@@ -347,6 +347,14 @@ internal static class Program
                 SelectExisting, SelectExisting)
             { Owner = owner };
         }
+        LocalImageOutputWindow CreateLocalOutput(System.Windows.Window owner)
+        {
+            LocalImageOutputWindow? window = null;
+            var desktop = new LocalImageOutputDesktop(() => window ?? owner, copyReader, logging);
+            var outputModel = new LocalImageDiskOutputViewModel(desktop.Output, desktop, logging.CreateLogger<LocalImageDiskOutputViewModel>());
+            window = new(outputModel, logging.CreateLogger<LocalImageOutputWindow>()) { Owner = owner };
+            return window;
+        }
         main = new MainWindow(model, demo, sink, logging.CreateLogger<MainWindow>(), documentSessions, renamer, creator, deleter, mover,
             employee => new DocumentWorkViewModel(employee, work, browser, creator, history),
             (source, ids, ending) => new WorkBatchViewModel(source.EmployeeId, ids, ending, batch, browser, creator, history), history,
@@ -365,7 +373,7 @@ internal static class Program
                 database is null ? null : CreateFormWorkflow, id => main!.PublishDocumentMutation(id), editingRuntime is null ? null : editingRuntime.CreateEntry,
                 editingRuntime is null ? null : editingRuntime.CreateStampEntry), webSelections, copyEvents,
             database is null ? null : CreateProperties, database is null ? null : CreateSignaturePanel, database is null ? null : CreateLinks,
-            database is null ? null : CreateFormWorkflow, editingRuntime);
+            database is null ? null : CreateFormWorkflow, editingRuntime, CreateLocalOutput, demo ? DemoFeatureEntryComposition.Create(logging) : null);
         using var errors = new DesktopExceptionObserver(application, main, logging.CreateLogger<DesktopExceptionObserver>());
         int result = application.Run(main); return errors.ExitCode != 0 ? errors.ExitCode : main.ShutdownExitCode != 0 ? main.ShutdownExitCode : result;
     }

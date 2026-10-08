@@ -23,6 +23,7 @@ internal static class Program
         if (args is ["--private-archive-probe-v1-stdio"]) return PrivateArchiveProbeHost.Run();
         if (args is ["--delete-private-stdio"]) return PrivateArtifactCleanupHost.Run();
         if (args is ["--prepare-stdio"]) return SourcePreparationHost.Run();
+        if (args is ["--prepare-held-stdio"]) return SourcePreparationHost.Run(heldSource: true);
         if (args is ["--prepare-output-stdio"]) return NativeOutputHost.Run();
         if (args is ["--annotations-once-stdio"]) return AnnotationInspectionHost.Run();
         if (args is ["--annotation-groups-once-stdio"]) return AnnotationGroupHost.Run();

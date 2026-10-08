@@ -48,6 +48,8 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
         this.backend = backend; this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
         Input = initial ?? throw new ArgumentNullException(nameof(initial));
         this.defaults = defaults ?? throw new ArgumentNullException(nameof(defaults)); defaults.Validate(backend);
+        if ((defaults.CaptureSource is not null || defaults.CaptureFaxOperationId is not null) && (editingSource is not null || acquisitionEditingSource is not null))
+            throw new ArgumentException("Capture-only review cannot replace an editing source.");
         if (defaults.AcquiredFaxSource is { } acquisition && (editingSource is not null ||
             acquisition.Capture.Facts.Origin != origin || acquisition.Capture.Facts.ActorId != actorId))
             throw new ArgumentException("Acquisition save source belongs to another scope or editing owner.");
@@ -67,13 +69,14 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
         if (defaults.AcquiredFaxSource is { } faxSource)
         { Format = faxSource.Artifact.Format; Status = "Заполните реквизиты сохранения факса."; }
         if (acquisitionEditingSource is not null) Format = acquisitionEditingSource.Selection.Format;
+        if (defaults.CaptureSource is { } captured) { Format = captured.Format; Status = "Проверьте реквизиты выбранного входящего файла."; }
         LoadDefaultsCommand = new((_, ct) => LoadDefaultsAsync(ct), logger,
             _ => !closing && !DefaultsLoaded && State == DocumentSaveDialogState.Editing && !IsBusy);
         RefreshTypeCommand = new((_, ct) => RefreshTypeAsync(ct), logger, _ => CanEditRequisites && Input.Values.TypeId > 0);
         ReviewRequisitesCommand = new((_, ct) => ReviewRequisitesAsync(ct), logger, _ => CanEditRequisites);
         FindSimilarCommand = new((_, ct) => FindSimilarAsync(ct), logger,
             _ => CanEdit && RequisitesAccepted && defaults.Similar is not null);
-        PickSourceCommand = new((_, ct) => PickAsync(ct), logger, _ => CanEdit && editingSource is null && defaults.AcquiredFaxSource is null);
+        PickSourceCommand = new((_, ct) => PickAsync(ct), logger, _ => CanEdit && editingSource is null && defaults.AcquiredFaxSource is null && defaults.CaptureSource is null);
         SaveCommand = new((_, ct) => SaveAsync(ct), logger, _ => CanEdit && HasSource && RequisitesAccepted);
         RecoverCommand = new((_, ct) => RecoverAsync(ct), logger,
             _ => !closing && State == DocumentSaveDialogState.ReconciliationRequired && Result is not null && !IsBusy);
@@ -100,8 +103,12 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
     public string Status { get; private set; } = "Выберите файл документа.";
     /// <summary>Actual last result or lowest local uncertainty observation; only IsComplete of the expected backend completes this dialog.</summary>
     public DocumentSaveResult? Result { get; private set; }
+    /// <summary>Confirmed detached requisites in capture-only mode; null on cancellation and never a save receipt.</summary>
+    public DocumentSaveRequest? CapturedRequest { get; private set; }
+    /// <summary>The outer acquisition owns the registered input and subsequent submission.</summary>
+    public bool UsesCapturedSource => defaults.CaptureSource is not null;
     /// <summary>An unconsumed picker registration, shared graph or registered acquisition is available for this action.</summary>
-    public bool HasSource => picked is not null || (editingSource is not null || defaults.AcquiredFaxSource is not null) && !editingSourceConsumed;
+    public bool HasSource => picked is not null || (editingSource is not null || defaults.AcquiredFaxSource is not null || defaults.CaptureSource is not null) && !editingSourceConsumed;
     /// <summary>The review borrows registered acquisition metadata; it cannot substitute a user-picked file.</summary>
     public bool UsesAcquiredFaxSource => defaults.AcquiredFaxSource is not null;
     /// <summary>Actual transfer time for the separate scan label, never the editable document date.</summary>
@@ -197,7 +204,7 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
         var choice = picked;
         if (!HasSource) return;
         var input = Input; var format = Format; var options = PostSave; var links = Links; var storage = OriginalStorageId;
-        Guid operation = Guid.NewGuid(); bool submitted = false;
+        Guid operation = defaults.CaptureSource?.OperationId ?? defaults.CaptureFaxOperationId ?? Guid.NewGuid(); bool submitted = false;
         using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));
         using var request = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token); active = request;
         Set(DocumentSaveDialogState.Reviewing, "Проверка реквизитов…");
@@ -220,6 +227,7 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
                 current.Review.Validation.Candidate);
             DocumentSaveSource source = (DocumentSaveSource?)acquisitionEditingSource?.Source ??
                 (DocumentSaveSource?)defaults.AcquiredFaxSource ?? (DocumentSaveSource?)editingSource?.Source ??
+                defaults.CaptureSource?.Source ??
                 new LocalDocumentSaveSource(choice!.Registration.Selection);
             var recipe = acquisitionEditingSource?.Selection ?? editingSource?.Selection;
             var output = recipe is null ? new DocumentSaveSelection(format, [], []) : recipe with
@@ -227,7 +235,14 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
             var save = new DocumentSaveRequest(operation, actorId, origin, null, source, intent,
                 output, links, defaults.AcquiredFaxSource?.Capture.Facts.Fax, warnings)
             { PostSave = options };
-            save.Validate(); submittedOperation = operation; submittedRequired = save.Required;
+            save.Validate();
+            if (defaults.CaptureSource is not null || defaults.CaptureFaxOperationId is not null)
+            {
+                CapturedRequest = save;
+                Set(DocumentSaveDialogState.Captured, "Реквизиты подтверждены. Сохранение продолжится в исходном окне.");
+                return;
+            }
+            submittedOperation = operation; submittedRequired = save.Required;
             Set(DocumentSaveDialogState.Saving, "Сохранение документа…"); submitted = true;
             Accept(await saves.SubmitAsync(save, request.Token));
         }
@@ -272,6 +287,8 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
         { Set(DocumentSaveDialogState.ReconciliationRequired, "Запись операции не найдена. Нужна сверка результата."); return; }
         if (result.Backend != backend || submittedOperation != result.OperationId || result.Required != submittedRequired)
         { Set(DocumentSaveDialogState.ReconciliationRequired, "Источник результата не подтверждён."); return; }
+        if (result.CleanupRequired)
+        { Set(DocumentSaveDialogState.ReconciliationRequired, "Результат сохранения получен. Освобождение рабочих файлов не завершено; повторите проверку."); return; }
         if (result.IsComplete)
         { Set(DocumentSaveDialogState.Completed, result.FollowUpIssues.IsEmpty ? "Документ сохранён." : "Документ сохранён. Дополнительные действия завершены не полностью."); return; }
         if (recovering && result.Outcome == DocumentSaveOutcome.NotStarted && result.Phase == DocumentSavePhase.Accepted)

@@ -8,12 +8,19 @@ public sealed partial class DocumentSaveCoordinator
     /// <summary>Probes durable identities and content without reconstructing PII-bearing user input or replaying writes.</summary>
     /// <remarks>Lost new identities require explicit reconciliation outside this API. Missing required metadata/persons
     /// need a fresh current review in a separately assigned finalization action; restart cannot guess those values.</remarks>
-    private async Task<DocumentSaveResult> RecoverCoreAsync(Guid operationId, CancellationToken token)
+    private async Task<DocumentSaveResult> RecoverCoreAsync(Guid operationId, CancellationToken token, AcquisitionRecoveryCapture? acquisition = null)
     {
         var entry = await journal.ReadAsync(operationId, token).ConfigureAwait(false);
         if (entry is null) return MissingJournal(operationId);
         DocumentSaveJournalRules.Validate(entry);
-        if (entry.Phase == DocumentSavePhase.Aborted) return FromEntry(entry, DocumentSaveIssue.None);
+        if (acquisition is not null && (entry.ActorId != acquisition.ActorId || entry.Backend != acquisition.Backend ||
+            entry.AcquisitionFingerprint != acquisition.Fingerprint))
+            return MissingJournal(operationId) with { Issue = DocumentSaveIssue.Denied };
+        if (entry.Phase == DocumentSavePhase.Aborted)
+        {
+            (entry, bool cleanupRequired) = await ReleaseAndRecordAsync(entry).ConfigureAwait(false);
+            return FromEntry(entry, DocumentSaveIssue.None) with { CleanupRequired = cleanupRequired };
+        }
         if (!DocumentSaveJournalRules.MayHaveDispatched(entry) || entry.Identities is null)
             return FromEntry(entry, DocumentSaveIssue.ReconciliationRequired);
         try
@@ -41,8 +48,8 @@ public sealed partial class DocumentSaveCoordinator
                     entry = await AdvanceAsync(entry, entry with { Phase = DocumentSavePhase.Completed }, recordDeadline.Token).ConfigureAwait(false);
                 }
             }
-            await ReleaseOwnedAsync(entry.OperationId).ConfigureAwait(false);
-            return FromEntry(entry, DocumentSaveIssue.None);
+            (entry, bool cleanupRequired) = await ReleaseAndRecordAsync(entry).ConfigureAwait(false);
+            return FromEntry(entry, DocumentSaveIssue.None) with { CleanupRequired = cleanupRequired };
         }
         catch (Exception error)
         {
@@ -50,5 +57,18 @@ public sealed partial class DocumentSaveCoordinator
             return FromEntry(entry, error is OperationCanceledException ? DocumentSaveIssue.Cancelled : DocumentSaveIssue.DependencyFailed,
                 DocumentSaveOutcome.OutcomeUnknown);
         }
+    }
+
+    /// <summary>Releases original owners first, then durably removes the discovery obligation under the same journal identity.</summary>
+    private async Task<(DocumentSaveJournalEntry Entry, bool CleanupRequired)> ReleaseAndRecordAsync(DocumentSaveJournalEntry entry)
+    {
+        if (!await ReleaseOwnedAsync(entry.OperationId).ConfigureAwait(false)) return (entry, true);
+        if (!entry.CleanupPending) return (entry, false);
+        try
+        {
+            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            return (await AdvanceAsync(entry, entry with { CleanupPending = false }, deadline.Token).ConfigureAwait(false), false);
+        }
+        catch (Exception error) { DiagnosticFailure(entry.OperationId, entry.Phase, error); return (entry, true); }
     }
 }

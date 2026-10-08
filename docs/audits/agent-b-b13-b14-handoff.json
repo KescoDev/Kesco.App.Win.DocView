@@ -1,0 +1,107 @@
+{
+    "assignment":  "B-B13-B14-01",
+    "date":  "2026-10-08",
+    "branch":  "codex/agent-b-b13-b14",
+    "source":  "f20b28e58f10d48bf1b7e8eb2845d31354975fd9",
+    "status":  "CompletedAvailableScope",
+    "completeAssignment":  true,
+    "productionAcceptance":  false,
+    "completionScope":  "Available authorized B-owned implementation and scoped stand verification; unavailable native effects are named gates, not simulated success",
+    "acceptedASource":  "2c02b540d599e7bebb695ae05d3bc891da826570",
+    "integrationMerge":  "f77fcacf36f566853af4008391eb2218b2a67ced",
+    "guardBlob":  "8012ceb658a2d445f279dddeae4716f2b10674f1",
+    "build":  {
+                  "configuration":  "Release",
+                  "errors":  0,
+                  "warnings":  0
+              },
+    "testsAreOverlappingCheckpoints":  true,
+    "checks":  [
+                   {
+                       "passed":  64,
+                       "skipped":  0,
+                       "failed":  0,
+                       "receipt":  "archive-udc-review-final.trx"
+                   },
+                   {
+                       "passed":  11,
+                       "skipped":  0,
+                       "failed":  0,
+                       "receipt":  "archive-review-final.trx"
+                   },
+                   {
+                       "passed":  39,
+                       "skipped":  0,
+                       "failed":  0,
+                       "receipt":  "acquisition-durable-cleanup-final.trx"
+                   },
+                   {
+                       "passed":  10,
+                       "skipped":  0,
+                       "failed":  0,
+                       "receipt":  "fax-incoming-composition-final.trx"
+                   },
+                   {
+                       "passed":  14,
+                       "skipped":  0,
+                       "failed":  0,
+                       "receipt":  "delivery-local-final.trx"
+                   },
+                   {
+                       "passed":  188,
+                       "skipped":  0,
+                       "failed":  0,
+                       "receipt":  "b13-b14-safety-native.trx"
+                   },
+                   {
+                       "passed":  151,
+                       "skipped":  0,
+                       "failed":  0,
+                       "receipt":  "accepted-a-b13-bridge.trx"
+                   }
+               ],
+    "latestGui":  {
+                      "wholeOwnedTreeProven":  true,
+                      "forcedCleanup":  false,
+                      "standReleaseSuccess":  true,
+                      "privateTempEvidence":  "docview-b-archive-review-070e609ff30d494caa1f7ea8baa88858",
+                      "success":  true,
+                      "sqlWrites":  0,
+                      "catalogUnchanged":  true,
+                      "actualExitCode":  0,
+                      "originalsPreserved":  true
+                  },
+    "priorGui":  [
+                     "docview-b-incoming-restart-871469255d564262942263e94355fbf0",
+                     "docview-b-fax-connected-877cd42ce835438c808726b78403364d",
+                     "docview-b-save-scoped-9b686440940e40c09dc46bf48b5e4884"
+                 ],
+    "representativeMarkWorker":  {
+                                     "peakCommittedBytes":  125997056,
+                                     "cpuMs":  1421,
+                                     "isGeneralPerformanceAcceptance":  false,
+                                     "outputBytes":  25176865
+                                 },
+    "remainingBImplementation":  [
+
+                                 ],
+    "externalGates":  [
+                          "Original native master/server/file CAS and full merge/delete transfer contract",
+                          "Electronic-data deletion trigger ambient rollback/begin/master effects",
+                          "Configured native archive origin/rights/audit/principal/destination authority",
+                          "Native EWS/UDC printer-job/profile/inspected-callback/scanner/fax/browser authority",
+                          "Production and SQL2008R2 runtime acceptance"
+                      ],
+    "unsupportedCapabilities":  [
+                                    "Archive active edited graph without independent current-editor revision adapter",
+                                    "Marked PDF above64 MiB or1024 pages, encryption/signatures/interactive forms",
+                                    "Nonlocal output UNC/cloud/removable/general ancestor replacement",
+                                    "Inactive legacy output preference persistence remains disabled"
+                                ],
+    "crossAgentFollowup":  [
+                               "A-owned DeliveryCoordinator conservatively keeps Unknown for dispatched delivery reconciled to proven B13 NotStarted after retained cleanup; change its receipt contract through coordinator/A, never fabricate Accepted"
+                           ],
+    "fullPageCacheDefault":  false,
+    "schemaChecksEnabled":  false,
+    "untrackedExperimentsPreserved":  true
+}

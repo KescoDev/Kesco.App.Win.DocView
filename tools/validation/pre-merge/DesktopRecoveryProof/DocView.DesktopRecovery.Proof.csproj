@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../../src/DocView.Presentation.Wpf/DocView.Presentation.Wpf.csproj" />
+  </ItemGroup>
+  <Target Name="CopyRecoveryWorker" AfterTargets="Build">
+    <ItemGroup>
+      <RecoveryWorker Include="../../../../src/DocView.Presentation.Wpf/bin/$(Configuration)/net10.0-windows/ImagingWorker/**/*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(RecoveryWorker)" DestinationFiles="@(RecoveryWorker->'$(OutDir)ImagingWorker/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

@@ -54,6 +54,7 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
     // Protects file ownership, retained-byte accounting and unused picker registrations; no IO runs under this lock.
     private readonly object resourcesSync = new();
     private readonly Dictionary<Guid, string> selections = [];
+    private readonly Dictionary<Guid, ImmutableArray<(FileStream Source, string Format)>> heldSelections = [];
     private readonly Dictionary<Guid, PrivateArtifactCleanupRequest> targets = [];
     private readonly Dictionary<Guid, ArtifactLease> leases = [];
     private long retainedBytes;
@@ -92,11 +93,35 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
         lock (resourcesSync)
         {
             ObjectDisposedException.ThrowIf(Volatile.Read(ref closing) != 0, this);
-            if (selections.Count >= 16) throw new DocumentContentException("Закройте незавершённый выбор файла импорта.");
+            if (selections.Count + heldSelections.Count >= 16) throw new DocumentContentException("Закройте незавершённый выбор файла импорта.");
             var id = Guid.NewGuid(); selections.Add(id, Path.GetFullPath(path)); return new(this, id);
         }
     }
-    internal void RemoveSelection(Guid id) { lock (resourcesSync) selections.Remove(id); }
+    internal void RemoveSelection(Guid id) { lock (resourcesSync) { selections.Remove(id); heldSelections.Remove(id); } }
+
+    /// <summary>Registers a borrowed read-only Windows file handle for one native import without reopening a source pathname.</summary>
+    /// <remarks>Caller owns the stream and keeps it open without concurrent reads/seeks through awaited preparation.
+    /// Registration consumes the existing sixteen-selection budget and grants no archive or deletion authority.</remarks>
+    public EditingImportChoice RegisterHeldImport(FileStream source, string format)
+        => RegisterHeldImports([(source, format)]);
+
+    /// <summary>Registers one ordered all-source import; inspection and native merging finish before any save dispatch.</summary>
+    /// <remarks>Streams are borrowed without pathname reopening. One to sixteen distinct files share existing
+    /// registration/preparation/artifact budgets. The caller holds every source through awaited preparation.</remarks>
+    public EditingImportChoice RegisterHeldImports(ImmutableArray<(FileStream Source, string Format)> sources)
+    {
+        if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException();
+        if (sources.IsDefaultOrEmpty || sources.Length > 16 || sources.Any(value => value.Source is null ||
+            !value.Source.CanRead || value.Source.CanWrite || !value.Source.CanSeek || !NativeSourceFormat.IsSupported(value.Format)) ||
+            sources.Select(value => value.Source).Distinct(ReferenceEqualityComparer.Instance).Count() != sources.Length)
+            throw new ArgumentException("Distinct supported read-only held files required.");
+        lock (resourcesSync)
+        {
+            ObjectDisposedException.ThrowIf(Volatile.Read(ref closing) != 0, this);
+            if (selections.Count + heldSelections.Count >= 16) throw new DocumentContentException("Закройте незавершённый выбор файла импорта.");
+            var id = Guid.NewGuid(); heldSelections.Add(id, sources); return new(this, id);
+        }
+    }
 
     /// <inheritdoc />
     public Task<IEditingArtifactLease> OpenSourceAsync(DocumentEditingAccess access, CancellationToken token)
@@ -213,13 +238,16 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
         ArgumentNullException.ThrowIfNull(selection);
         return RunPreparationAsync(async ct =>
         {
-            string path;
+            string? path = null; ImmutableArray<(FileStream Source, string Format)> held = default;
             lock (resourcesSync)
             {
-                if (!selections.Remove(selection.Id, out var captured)) throw new DocumentContentException("Выбор файла импорта больше недоступен.");
-                path = captured;
+                if (heldSelections.Remove(selection.Id, out var capturedHold)) held = capturedHold;
+                else if (selections.Remove(selection.Id, out var captured)) path = captured;
+                else throw new DocumentContentException("Выбор файла импорта больше недоступен.");
             }
-            return await PrepareOneAsync(path, Format(path), null, 0, ct).ConfigureAwait(false);
+            return !held.IsDefault
+                ? await PrepareHeldImportsAsync(held, ct).ConfigureAwait(false)
+                : await PrepareOneAsync(path!, Format(path!), null, 0, ct).ConfigureAwait(false);
         }, token);
     }
 
@@ -308,7 +336,7 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
     }
 
     /// <summary>Registers private ownership before dispatch; retains a file only after a complete verified worker receipt.</summary>
-    private async Task<IEditingArtifactLease> PrepareOneAsync(string path, string format, long? expectedBytes, int expectedPages, CancellationToken token, string? expectedSha256 = null)
+    private async Task<IEditingArtifactLease> PrepareOneAsync(string path, string format, long? expectedBytes, int expectedPages, CancellationToken token, string? expectedSha256 = null, FileStream? heldSource = null)
     {
         var id = Guid.NewGuid(); var target = new PrivateArtifactCleanupRequest(workspace, id, format);
         string preparedPath = PrivateArtifactCleanupProtocol.Resolve(target); bool transferred = false; FileStream? guard = null;
@@ -319,7 +347,9 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
         }
         try
         {
-            var result = await worker.PrepareAsync(new(path, preparedPath, expectedBytes, format, expectedPages), token).ConfigureAwait(false);
+            var result = heldSource is null
+                ? await worker.PrepareAsync(new(path, preparedPath, expectedBytes, format, expectedPages), token).ConfigureAwait(false)
+                : await worker.PrepareHeldAsync(heldSource, preparedPath, format, expectedBytes!.Value, token).ConfigureAwait(false);
             token.ThrowIfCancellationRequested();
             if (result.Format != format || expectedBytes is { } bytes && result.Bytes != bytes || expectedPages > 0 && result.Pages.Length != expectedPages)
                 throw new InvalidDataException("Inconsistent working-copy receipt.");
@@ -381,7 +411,14 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
         throw new DocumentContentException("Импорт этого формата ещё не подключён. Доступны TIF/PDF/JPEG/PNG/BMP.");
 
     /// <summary>Cancels preparation and observes one shared shutdown, retrying any owned failed cleanup target.</summary>
-    public ValueTask DisposeAsync() { lock (shutdownSync) return new(shutdown ??= Task.Run(ShutdownAsync)); }
+    public ValueTask DisposeAsync()
+    {
+        lock (shutdownSync)
+        {
+            if (shutdown is null || shutdown.IsCompleted && !shutdown.IsCompletedSuccessfully) shutdown = Task.Run(ShutdownAsync);
+            return new(shutdown);
+        }
+    }
     /// <summary>Stops admission, drains the active preparation, releases guards and cleans only registered private artifacts.</summary>
     private async Task ShutdownAsync()
     {
@@ -392,14 +429,14 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
         {
             // Stamp decodes have no artifact reader; still observe their process exit before disposing provider lifetime.
             await renderingGate.WaitAsync().ConfigureAwait(false); renderingGate.Release();
-            ArtifactLease[] owned; lock (resourcesSync) { selections.Clear(); owned = leases.Values.ToArray(); }
+            ArtifactLease[] owned; lock (resourcesSync) { selections.Clear(); heldSelections.Clear(); owned = leases.Values.ToArray(); }
             foreach (var lease in owned)
             {
                 try { await lease.DisposeAsync().ConfigureAwait(false); }
                 catch
                 {
                     // Await the first owned release before one shutdown retry; never race two deletions of this artifact.
-                    try { await ReleaseAsync(lease).ConfigureAwait(false); }
+                    try { await lease.DisposeAsync().ConfigureAwait(false); }
                     catch (Exception error) { failures.Add(error); logger.LogWarning("Editing artifact close failed with {ExceptionType}", error.GetType().Name); }
                 }
             }
@@ -410,8 +447,9 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
                 catch (Exception error) { failures.Add(error); logger.LogWarning("Editing partial close failed with {ExceptionType}", error.GetType().Name); }
             }
         }
-        finally { preparationGate.Release(); lifetime.Dispose(); }
+        finally { preparationGate.Release(); }
         if (failures.Count > 0) throw new AggregateException("Editing artifact cleanup was incomplete.", failures);
+        lifetime.Dispose();
     }
 
     /// <summary>Owns one local read-share guard and borrows provider cleanup; no native handle or path enters the public lease.</summary>
@@ -425,7 +463,7 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
         // A borrowed render holds this gate through process exit; deletion acquires it only after canceling all readers.
         private readonly SemaphoreSlim readerGate = new(1, 1);
         private bool releasing;
-        // Repeated window/session release awaits the same observed cleanup, never starts duplicate deletion.
+        // Concurrent release awaits the same cleanup; a completed failed attempt permits explicit owned cleanup retry.
         private readonly object releaseSync = new();
         private Task? release;
         public Guid Id { get; }
@@ -465,6 +503,13 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
         internal void CompleteRelease() => readers.Dispose();
         internal void ReleaseGuard() => guard.Dispose();
         public ValueTask DisposeAsync()
-        { lock (releaseSync) { releasing = true; return new(release ??= Task.Run(() => owner.ReleaseAsync(this))); } }
+        {
+            lock (releaseSync)
+            {
+                releasing = true;
+                if (release is null || release.IsCompleted && !release.IsCompletedSuccessfully) release = Task.Run(() => owner.ReleaseAsync(this));
+                return new(release);
+            }
+        }
     }
 }

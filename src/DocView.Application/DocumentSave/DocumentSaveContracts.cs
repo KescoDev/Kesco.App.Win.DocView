@@ -53,6 +53,10 @@ public sealed record DocumentSaveRequest(Guid OperationId, int ActorId, Document
     DocumentSaveSource Source, DocumentSaveIntent Intent, DocumentSaveSelection Selection, ImmutableArray<DocumentSaveLink> Links,
     DocumentSaveFax? Fax, ImmutableArray<DocumentPropertyIssue> Confirmations)
 {
+    /// <summary>Optional exact acquisition digest persisted in the existing journal before dispatch; not a permission token.</summary>
+    public string? AcquisitionFingerprint { get; init; }
+    /// <summary>Optional bounded protected capture for original-owner restart; never plaintext source names or contents.</summary>
+    public string? AcquisitionRecoveryEnvelope { get; init; }
     /// <summary>Explicit captured post-save choices; absent capture never launches guessed optional actions.</summary>
     public DocumentSavePostSaveOptions? PostSave { get; init; }
 
@@ -65,6 +69,9 @@ public sealed record DocumentSaveRequest(Guid OperationId, int ActorId, Document
     public void Validate()
     {
         ArgumentNullException.ThrowIfNull(Source); ArgumentNullException.ThrowIfNull(Intent); Intent.Validate();
+        if (!DocumentSaveAcquisitionCorrelation.Valid(AcquisitionFingerprint)) throw new ArgumentException("Invalid acquisition correlation.");
+        if (!DocumentSaveAcquisitionCorrelation.ValidEnvelope(AcquisitionRecoveryEnvelope) || AcquisitionRecoveryEnvelope is not null && AcquisitionFingerprint is null)
+            throw new ArgumentException("Invalid protected acquisition capture.");
         ArgumentNullException.ThrowIfNull(Selection); Selection.Validate();
         PostSave?.Validate();
         if (Selection.RetainPageRemainder && (Source is not EditingDocumentSaveSource ||
@@ -202,6 +209,15 @@ public sealed record DocumentSaveJournalEntry(Guid OperationId, long Revision, i
     DocumentSaveArtifact? Artifact, Guid? StageToken, DocumentSaveIdentities? Identities,
     DocumentSaveRequiredSteps Required, DocumentSaveRequiredSteps Completed)
 {
+    /// <summary>Immutable private acquisition correlation; absent on historical/non-acquisition operations.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? AcquisitionFingerprint { get; init; }
+    /// <summary>Immutable protected original acquisition, independently validated by the configured Infrastructure owner.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? AcquisitionRecoveryEnvelope { get; init; }
+    /// <summary>Original resource release remains discoverable even after business completion or proven abort.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool CleanupPending { get; init; }
     /// <summary>Receipt provenance; persisted before preparation and immutable across every phase.</summary>
     public required DocumentSaveBackend Backend { get; init; }
     /// <summary>Printed/original/main intent is safe scalar recovery evidence, not inferred from the saved caption.</summary>

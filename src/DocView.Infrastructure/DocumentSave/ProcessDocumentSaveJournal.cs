@@ -59,7 +59,7 @@ public sealed class ProcessDocumentSaveJournal : IDocumentSaveJournal
         string record = JsonSerializer.Serialize(entry, Json);
         string? expectedHash = current.Record is null ? null : Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(current.Record)));
         await transport.JournalAsync(new(root, "Write", entry.OperationId, record, expectedHash,
-            entry.Phase is DocumentSavePhase.Completed or DocumentSavePhase.Aborted), ct).ConfigureAwait(false);
+            !entry.CleanupPending && entry.Phase is DocumentSavePhase.Completed or DocumentSavePhase.Aborted), ct).ConfigureAwait(false);
         return true;
     }, token);
 
@@ -70,7 +70,7 @@ public sealed class ProcessDocumentSaveJournal : IDocumentSaveJournal
         var records = reply.Records!.Select(record => Parse(record.Record, record.OperationId)).ToImmutableArray();
         if (records.Select(entry => entry.OperationId).Distinct().Count() != records.Length)
             throw new InvalidDataException("Repeated pending operation identity.");
-        return records.Where(entry => entry.Phase is not (DocumentSavePhase.Completed or DocumentSavePhase.Aborted)).ToImmutableArray();
+        return records.Where(entry => entry.CleanupPending || entry.Phase is not (DocumentSavePhase.Completed or DocumentSavePhase.Aborted)).ToImmutableArray();
     }, token);
 
     /// <summary>Strictly validates bounded private scalar records before exposing recovery facts to Application.</summary>

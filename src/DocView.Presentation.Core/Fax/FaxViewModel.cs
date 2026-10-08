@@ -1,0 +1,104 @@
+using DocView.Application;
+using DocView.Domain;
+using DocView.Imaging.Contracts;
+
+namespace DocView.Presentation.Core;
+
+/// <summary>Lazy FaxIn/FaxOut owner with captured properties/spam/read intents, unsaved filter and late file retry.</summary>
+public sealed class FaxViewModel(FaxWorkspaceService service, FaxPageRequest initial, FaxSendWorkflow? sender = null,
+    Func<FaxSummary, CancellationToken, Task<DocumentSaveResult>>? save = null,
+    Func<FaxSummary, CancellationToken, Task>? composeMail = null, IIncomingPreviewRenderer? renderer = null) : OwnedFeatureViewModel
+{
+    private FaxSendRequest? sendCapture;
+    /// <summary>Send outcome is retained independently of folder refresh and property mutation receipts.</summary>
+    public DeliveryReceipt? SendReceipt { get; private set; }
+    /// <summary>Known refusal with completed cleanup reopens the draft; unknown/accepted actions never redial.</summary>
+    public bool CanSubmitSend => !IsBusy && CanSend && sendCapture is null && Selected?.Rights.Send == true;
+    /// <summary>Queries only the original unknown fax intent, even after refresh/reselection.</summary>
+    public bool CanReconcileSend => !IsBusy && sender is not null && sendCapture is not null && SendReceipt?.State == DeliveryState.Unknown;
+    /// <summary>Captured folder/filter; direction is never inferred from a send receipt.</summary>
+    public FaxPageRequest Request { get; set; } = initial;
+    /// <summary>Current bounded fax page, including rows whose physical file arrives later.</summary>
+    public FaxPage? Page { get; private set; }
+    /// <summary>Local selected row; each command freezes its ID/version before awaiting.</summary>
+    public FaxSummary? Selected { get; set; }
+    /// <summary>One bounded lazy fax preview, independent of SQL transfer status and native full-size cache.</summary>
+    public PageFrame? Preview { get; private set; }
+    /// <summary>Local incoming description draft; never substituted with the active row after capture.</summary>
+    public string Description { get; set; } = "";
+    /// <summary>Captured fax-server destination input; simulator does not dial it.</summary>
+    public string FaxNumber { get; set; } = "";
+    /// <summary>Actual configured send boundary is present; this alone does not authorize a selected fax.</summary>
+    public bool CanSend => sender is not null;
+    /// <summary>B13 save review/consumer is supplied by composition, not a second save implementation.</summary>
+    public bool CanSave => save is not null;
+    /// <summary>B15 composer factory exists; invoking it opens a draft, never automatically sends mail.</summary>
+    public bool CanComposeMail => composeMail is not null;
+    /// <summary>Installs passive selection and description together without any server read/write.</summary>
+    public void Select(FaxSummary? row)
+    { if (IsBusy) return; Selected = row; Preview = null; Description = row?.Description ?? ""; Changed(); }
+    /// <summary>Loads the captured incoming/outgoing/unsaved page and clears stale selection.</summary>
+    public Task RefreshAsync()
+    {
+        var request = Request;
+        return RunAsync(async token => { var page = await service.ListAsync(request, token); token.ThrowIfCancellationRequested(); Page = page; Selected = null; Preview = null; Receipt = null; Status = "Факсы: " + page.Items.Length + "."; });
+    }
+    /// <summary>Sets a captured incoming property, never repeats a write from UDP/list refresh notifications.</summary>
+    public Task MutateAsync(FaxMutationKind kind, bool value = false)
+    {
+        if (Selected is not { } row || Receipt?.State == DeliveryState.Unknown) return Task.CompletedTask;
+        var request = new FaxMutation(Guid.NewGuid(), Request.ActorId, row.Id, row.Version, kind, Description, value);
+        return RunAsync(async token => Display(await service.MutateAsync(request, token), "Изменение факса подтверждено."));
+    }
+    /// <summary>Captures one fax-server action; unknown outcome allows only status lookup, not another call.</summary>
+    public Task SendAsync()
+    {
+        if (!CanSubmitSend || sender is null || Selected is not { } row) return Task.CompletedTask;
+        sendCapture = new(Guid.NewGuid(), Request.ActorId, row.Id, row.Version, row.Recipient, FaxNumber, Description);
+        var capture = sendCapture;
+        return RunAsync(async token =>
+        {
+            var result = await sender.SubmitAsync(capture, token);
+            if (result.State == DeliveryState.NotStarted && result.Issue != DeliveryIssue.CleanupFailed) sendCapture = null;
+            ShowSend(result);
+        });
+    }
+    /// <summary>Explicit reconciliation of the original fax-server action, never another call.</summary>
+    public Task ReconcileSendAsync() => !CanReconcileSend || sender is null || sendCapture is null ? Task.CompletedTask : RunAsync(async token =>
+        ShowSend(await sender.ReconcileAsync(sendCapture.IntentId, sendCapture.ActorId, token)));
+    private void ShowSend(DeliveryReceipt value)
+    { SendReceipt = value; Display(value, "Факсовый сервер принял задание."); }
+    /// <summary>Delegates captured SaveFax to B13's supplied review/use-case chain; only actual complete identities are shown.</summary>
+    public Task SaveAsync()
+    {
+        if (save is null || Selected is not { } row || row.Saved || !row.Rights.Save || Receipt?.State == DeliveryState.Unknown) return Task.CompletedTask;
+        return RunAsync(async token =>
+        {
+            var result = await save(row, token);
+            Status = result.CanCheckpointNativeSource ? "Факс сохранён в архиве." : result.IsComplete ? "Сохранение в симуляторе подтверждено." : "Сохранение не подтверждено. Исходный факс сохранён.";
+        });
+    }
+    /// <summary>Opens B15 compose for the captured fax; no direct send and no early MarkResend.</summary>
+    public Task ComposeMailAsync()
+    {
+        if (composeMail is null || Selected is not { } row || !row.Rights.Read || !row.Rights.MailResend) return Task.CompletedTask;
+        return RunAsync(token => composeMail(row, token));
+    }
+    /// <summary>Tries a late physical file once; source is released independently without modifying status/association.</summary>
+    public Task LocateAsync()
+    {
+        if (Selected is not { } row) return Task.CompletedTask;
+        return RunAsync(async token =>
+        {
+            await using var source = await service.OpenAsync(Request.ActorId, row.Id, row.Version, token);
+            Preview = null;
+            if (source is not null && renderer is not null)
+            {
+                var frame = await renderer.RenderAsync(source, 0, token); FeaturePreviewRules.Validate(frame); token.ThrowIfCancellationRequested(); Preview = frame;
+            }
+            Status = source is null ? "Файл факса ещё недоступен. Обновите позднее." : "Файл факса доступен.";
+        });
+    }
+    /// <summary>Drains owned work and drops the single displayed frame before closing.</summary>
+    public override async ValueTask DisposeAsync() { await base.DisposeAsync(); Preview = null; }
+}

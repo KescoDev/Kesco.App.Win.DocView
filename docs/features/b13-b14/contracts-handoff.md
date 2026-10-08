@@ -1,0 +1,354 @@
+# B13/B14 producer contracts — current package
+
+All existing DocumentSaveRequest/Source/Coordinator, finished borrow, OutputPlan,
+DiskOutputWorkflow and DiskOutputPorts signatures remain unchanged. A continues
+using these existing contracts; Download is never Email/Print authority.
+
+## Additive local finished-artifact bridge
+
+Infrastructure will provide `FinishedLocalDiskOutputSource`, implementing the
+existing `IDiskOutputArtifactSource`, with constructor:
+
+```csharp
+FinishedLocalDiskOutputSource(ProcessEditingArtifactProvider provider,
+    DiskOutputRequest request,
+    IReadOnlyDictionary<Guid, DocumentSaveArtifact> finishedByItem);
+```
+
+The trusted preparation owner supplies one exact sealed PDF/TIFF descriptor per
+reviewed local plan item and keeps the corresponding existing artifact leases
+alive until workflow cleanup finishes. This is a small immutable binding map,
+not another artifact store. It contains no paths or archive authority. The owner
+must produce the bytes from the reviewed page/options graph; the bridge checks
+identity/format/page count and the provider's actual seal, not visual fidelity.
+
+Acquisition requires the same request and plan-item object, uses the existing
+internal B13 finished borrow and atomically transfers its already-open handle
+and independent release hold into FinishedDiskOutputArtifact.BorrowLocal. Failed
+transfer disposes only its own borrow. Existing workflow owns the transferred
+lease; existing preparation owner still owns the original output lease. Cleanup
+order is workflow/borrow, then prepared output, then provider.
+
+Archive sources are refused: native audit plus actual mark preparation is a
+separate capability. This API must not be used by A as an Email/Print preparation
+or authorization shortcut. No application-facing source path/byte-array API,
+second journal/store or new SQL write is introduced.
+
+## Additive local image-folder use case and presentation port
+
+`ILocalImageDiskOutput : IAsyncDisposable` exposes
+`Task<OutputSelectionItem> ImportAsync(EditingImportSelection, string, CancellationToken)`,
+`Task<OutputPlanResult> ReviewAsync(OutputSelection, CancellationToken)`,
+`Task<LocalImageDiskOutputResult> ExecuteAsync(OutputSelection, DiskOutputDestination, CancellationToken)`
+and `Task<LocalImageDiskOutputRecovery> RecoverCleanupAsync(CancellationToken)`.
+The result contains Review, nullable Batch, Issue and CleanupRequired. Recovery
+contains CleanupCompleted and immutable per-item reconciliation observations;
+original batch receipts remain unchanged. Missing receipt is not proof of rollback.
+This local-only owner consumes explicit image-folder imports, holds snapshots until
+close and refuses any archive-source substitution. No A consumer must adopt it.
+
+The portable presentation uses `ILocalImageDiskOutputInteraction` for explicit
+picker registrations: `Task<LocalImageDiskOutputImport?> PickSourceAsync(CancellationToken)`
+and `Task<DiskOutputDestination?> PickDestinationAsync(string, bool, CancellationToken)`.
+Import contains an owned IEditingImportRegistration and display name; destination
+registration remains owned by composition until workflow cleanup. No file I/O in
+ViewModels/views. Existing public producer interfaces remain unchanged.
+
+## Local Email/Print finished consumers after exact A merge
+
+Additive Infrastructure adapters (no changes to A interfaces):
+
+* `FinishedLocalMailPreparation(ProcessEditingArtifactProvider provider, MailDraft draft,
+  IReadOnlyDictionary<Guid, DocumentSaveArtifact> finishedByItem,
+  Func<CancellationToken, ValueTask<OutputFactsReadResult>> currentFacts)` implements IMailPreparation.
+* `FinishedLocalPrintPreparation(ProcessEditingArtifactProvider provider, PrintRequest request,
+  IReadOnlyDictionary<Guid, DocumentSaveArtifact> finishedByItem,
+  Func<CancellationToken, ValueTask<OutputFactsReadResult>> currentFacts,
+  Func<Guid, CancellationToken, ValueTask<PageFrame>> preview)` implements IPrintPreparation.
+* `FinishedLocalPrint : IPreparedPrint` exposes immutable ordered
+  `ImmutableArray<FinishedLocalDeliveryArtifact> Artifacts`; each entry contains
+  ItemId, already-open read-only Content, Length and ContentType.
+
+The trusted preparation owner must prepare exact options/layout before constructing
+these bindings and retain original artifact leases through consumer release. The
+adapters transfer the existing finished handle/hold, never reopen paths or store
+bytes. They verify provider seals and binding metadata, not driver/layout fidelity.
+Independent current Email/Print facts are mandatory on reads and acquisition;
+Download rights/audit are never used. Archive inputs and electronic forms are
+refused before borrowing: native audit/mark/form contracts remain separate.
+Partial acquisition returns a refused prepared owner retaining every acquired hold
+for DeliveryCoordinator cleanup; failed release retains the same owner. Preview is
+a borrowed finite native-render port, with no synthetic fallback in these adapters.
+
+## Held incoming-file admission (additive producer contract)
+
+`ProcessEditingArtifactProvider.RegisterHeldImport(FileStream source, string format)`
+returns the existing `EditingImportChoice`. It borrows an already-open, read-only,
+seekable Windows file handle; formats are existing TIF/PDF/JPEG/PNG/BMP identifiers.
+The acquisition owner must retain that stream through the awaited B13 preparation
+and dispose only after its consumer completes. This API never closes that stream,
+reopens its Name/path or grants archive permission. Unconsumed registrations are
+disposed normally and share the existing sixteen-registration bound.
+
+On OpenImportAsync, the adapter duplicates the exact held handle into its own
+deadline/job-limited preparation worker. That worker owns the duplicate, copies
+with the existing 128 KiB bound and inspects actual bytes into the same private
+artifact store/lease/cleanup protocol. Original stream position is not an input
+selection; preparation reads the complete exact held file. The caller must not
+concurrently read or reposition the borrowed handle. Existing path-based picker
+registration and all save consumer signatures remain compatible. Unsupported
+platform/stream/format or malformed native content refuses before dispatch.
+For an overlapped source handle, the worker derives its synchronous read handle
+using Windows ReOpenFile on the pinned duplicate, not a pathname; both child
+handles remain worker-owned. This preserves identity even if the name is replaced
+and does not move asynchronous I/O onto the UI. Sharing/access conflicts refuse.
+See the [Windows object-handle contract](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-reopenfile).
+
+## Acquisition correlation and original B13 recovery
+
+Additive `DocumentSaveRequest.AcquisitionFingerprint` and
+`DocumentSaveJournalEntry.AcquisitionFingerprint` are nullable SHA256 strings.
+Existing requests/records remain valid without them. Acquisition composition uses
+`DocumentSaveAcquisitionCorrelation.Fingerprint(AcquisitionRequest)` on the exact
+ordered actor/mode/target/source-version capture, including its random intent ID.
+The fingerprint is private correlation metadata, not an authorization token; no
+filenames or contents are added to the journal. It is immutable through phases.
+
+`DocumentSaveCoordinator.RecoverAcquisitionAsync(AcquisitionRequest capture,
+DocumentSaveBackend backend, CancellationToken token)` uses the existing queue,
+journal and recovery probe. Actor, backend and fingerprint must match before any
+probe/result is exposed. Missing/mismatched historical correlation stays Unknown;
+there is no source reopening, guessed receipt or replay after owner/window restart.
+Existing plain RecoverAsync remains unchanged for its original trusted owners.
+
+`SingleFileAcquisitionSaveConsumer(ProcessEditingArtifactProvider provider,
+DocumentSaveCoordinator saves, int actorId, DocumentSaveBackend backend,
+Func<AcquisitionRequest, LocalDocumentSaveSource, CancellationToken,
+Task<DocumentSaveRequest?>> review)` implements IAcquisitionSaveConsumer. It
+borrows dependencies, registers one exact held native file, awaits an explicit
+review callback (null means cancelled), binds original intent/fingerprint and
+calls the original coordinator. The callback performs capture/review only and
+must not dispatch a save. Unsupported multi-file selections refuse atomically;
+there is no partial batch disguised as a single save. Reconcile calls the
+correlated B13 API and never needs the original file handle. Sources are never
+deleted, and simulator results are never converted to native archive authority.
+
+`DocumentSaveResult.CleanupRequired` is an additive boolean observation, default
+false for existing construction. B13 sets it when either owned preparation or
+staging release fails; a confirmed save remains committed but must not be treated
+as released resources. Recovery retries original cleanup without dispatch.
+The acquisition consumer propagates this as DeliveryIssue.CleanupFailed, including
+proven pre-dispatch refusals, so a new import cannot bypass retained cleanup.
+
+For the incoming view's explicit requisites review, Presentation.Core adds
+`DocumentSaveCaptureSource(Guid OperationId, LocalDocumentSaveSource Source,
+EditingOutputFormat Format)` and optional `DocumentSaveDialogServices.CaptureSource`.
+The existing save view then performs the same type/person/warning/current review,
+but returns `DocumentSaveViewModel.CapturedRequest` in a distinct Captured state.
+It never calls SubmitAsync, reports a save result or consumes/disposes the borrowed
+registration. The outer acquisition consumer owns that registration and performs
+the original single submission after the actual review window closes. Ordinary
+save/fax/editor dialog behavior is unchanged; mixed source modes are refused.
+
+For B18's existing registered fax source, additive
+`DocumentSaveDialogServices.CaptureFaxOperationId : Guid?` enables the same
+capture-only review while retaining AcquiredFaxSource and mandatory fax/message
+defaults. It requires a nonempty ID and an existing acquired fax; local capture
+and editor sources cannot be mixed. The outer owner calls FaxSaveWorkflow with
+CapturedRequest after the dialog actually closes, retains the operation for
+recovery and owns its runtime until actual feature-window shutdown. This is a
+composition seam, not a second save engine or a native fax-server capability.
+
+## Ordered held-file batch preparation
+
+Additive `ProcessEditingArtifactProvider.RegisterHeldImports(
+ImmutableArray<(FileStream Source, string Format)> sources)` borrows 1–16 distinct
+read-only held Windows files in captured order. One registration uses the existing
+selection budget. Preparation inspects every source, then combines complete native
+page graphs through the existing output worker/store before B13 can dispatch.
+TIFF-only batches retain TIFF; any PDF input selects a PDF intermediate. The user's
+final TIFF/PDF choice remains the ordinary B13 preparation choice. All intermediate
+leases have the same bounded provider ownership/cleanup. Originals remain borrowed.
+SingleFileAcquisitionSaveConsumer retains its existing type/API for compatibility
+but supports the bounded batch through this additive registration. Reconciliation
+binds the existing exact ordered acquisition fingerprint and still never reimports.
+
+## Discoverable original recovery after restart
+
+Additive nullable `DocumentSaveRequest.AcquisitionRecoveryEnvelope` and the same
+property on DocumentSaveJournalEntry hold a bounded Windows-current-user protected,
+compressed acquisition capture. Maximum 4096 base64 characters; no plaintext
+filenames, descriptions or contents enter the phase journal. The Infrastructure
+codec authenticates/decompresses with a 128 KiB bound, validates the immutable
+fingerprint and actor, and rejects foreign/corrupt/oversize envelopes before use.
+This envelope is correlation metadata in the original save journal, not another
+save store or an authorization token.
+
+Additive `DocumentSaveJournalEntry.CleanupPending` defaults false for historical
+records. New admitted operations set it before the first durable journal write.
+Completed/Aborted records remain discoverable while it is true. Original owned
+release and a conditional same-terminal-phase journal transition clear it; failure
+retains it. A terminal record is moved to the existing journal's terminal area only
+after cleanup is recorded. ReadPendingAsync includes these cleanup-pending records.
+The immutable acquisition envelope survives all phase/cleanup transitions.
+
+Private incoming composition retains one trusted actor/session scope across window
+and process reopen. Startup discovers original pending records, validates protected
+captures and uses the existing B13 recovery/completion view before admitting new
+input. It does not infer prior effects from a source filename or create a new
+request to reconcile an old operation. Native composition requires its separately
+configured original authority; the private demo scope does not enable native SQL.
+The isolated codec follows Microsoft's [CryptProtectData](https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata)
+and [CryptUnprotectData](https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptunprotectdata)
+contracts, with current-user scope, forbidden prompts and owned LocalFree cleanup.
+
+## Physical archive release metadata
+
+Additive Imaging.Contracts `NativeArchiveReleaseMark(int LogId, int ImageId,
+int EmployeeId, string Transport = "D")` validates positive real identities and
+only legacy disk D/email E codes. Its Value is exactly
+`00714D50-<log:X4>#<transport>-<image:X4>-<employee:X4>`. This is private metadata,
+never authority, SQL input or diagnostic content. NativeOutputPlan and
+NativeOutputBegin gain nullable ReleaseMark properties; existing constructors
+and unmarked plans stay compatible. SourcePreparationReply gains nullable
+ReleaseMark read-back evidence on Ready only. Parents require an exact match;
+an old/ignoring worker cannot produce a marked artifact receipt.
+
+Additive `ProcessEditingArtifactProvider.PrepareMarkedNativeOutputAsync(
+DocumentEditingSnapshot graph, ImmutableArray<IEditingArtifactLease> sources,
+NativeArchiveReleaseMark mark, CancellationToken token)` uses the same admission,
+registered private target, worker and cleanup ownership as ordinary preparation.
+The caller must already have confirmed the original audit and current rights.
+The worker writes ImageDescription in every included classic TIFF directory or
+appends the mark to PDF Keywords, then independently reopens/hashes and reads it
+back. Original documents remain unchanged. This operation supplies no fake audit
+and does not itself enable native archive/UI release.
+
+The PDF metadata adapter uses PDFsharp Core 6.2.4 (MIT, isolated Imaging only,
+no drawing API). Its [reader](https://github.com/empira/PDFsharp/blob/v6.2.4/src/foundation/src/PDFsharp/src/PdfSharp/Pdf.IO/PdfReader.cs)
+loads indirect objects before returning, permitting a rewrite of the exclusively
+owned private stream without another temporary store. Admission is at most 64 MiB
+and 1024 pages inside the existing 512 MiB/five-minute native job. Encrypted,
+signed and interactive-form PDFs are refused before metadata modification.
+Independent PDFium reopen verifies Keywords and original page geometry/count;
+focused native tests additionally compare appearance/layers and source hashes.
+Larger/broader PDFs explicitly refuse this mark capability. TIFF modification
+retains raw tag entries/strip offsets and uses bounded directory buffers.
+
+Additive `ArchiveDiskReleaseFacts(ProcessEditingArtifactProvider provider,
+IDocumentContentReader content, DocumentReleaseAdmission admission,
+DocumentReadContext origin, IReadOnlyDictionary<Guid,
+(DocumentImageMetadata Image, IEditingArtifactLease Lease)> sources)` implements
+IDiskOutputReleaseFacts. Existing exact-origin content reads compare the complete
+captured image record, current catalog availability and the held provider seal;
+independent fresh release rights come from the existing admission primitive.
+No edit permission is substituted for Download, no new SQL query/workflow exists,
+and captured ContentVersion is retained only while all these facts still match.
+
+Additive `AuditedArchiveDiskOutputSource(ProcessEditingArtifactProvider provider,
+DiskOutputRequest request, ArchiveDiskReleaseFacts facts,
+DocumentReleaseAdmission admission, IReadOnlyDictionary<Guid,
+IEditingArtifactLease> sources, int employeeId, string machineName,
+string destinationDirectory)` implements IDiskOutputArtifactSource/IAsyncDisposable.
+It binds one exact bounded archive batch, freshly reviews before the original
+five-target audit, retains its actual admitted/unknown result, rechecks after it,
+prepares/read-backs marked bytes and transfers the existing finished handle/hold.
+The existing DiskOutputWorkflow performs another final fresh review before the
+publisher effect. One acquisition/audit attempt per item: Unknown never receives
+an invented identity or automatic retry. AuditObservations exposes safe original
+typed observations; successful/failed preparation cleanup retains owned leases
+until release/close succeeds. Ports/held original leases are borrowed. Native
+composition still requires actual source origin, configured original SQL adapters,
+authenticated employee and a trusted matching destination registration/directory.
+
+This initial ArchiveDiskReleaseFacts binding represents an immutable unchanged
+archive snapshot (EditingRevision=0), with explicit page/options capture. An active
+edited graph requires its own current-editor revision observation; nonzero revisions
+are refused as unsupported rather than treating a captured revision as fresh.
+
+## Inspected UDC Return into the original B13 owner
+
+Source inspection confirms the optional second number in legacy UDC filename
+`#document#type.tif` is passed as `printed` to DocImageDALC.DocImageInsert, hence
+`@КодПечатнойФормы`, **not** `@КодТипаДокумента`. MainFormDialog's first number is
+the existing document ID. Type=0 follows NewImage; positive Type follows PrintedForm
+with that exact current form ID. Native printer profile/job/callback correlation
+and the unavailable-document legacy fallback require their configured authority.
+
+Additive `HeldUdcSaveRequestFactory(ProcessEditingArtifactProvider provider,
+UdcReturnRequest captured, FileStream heldSource, DocumentSaveBackend backend,
+Func<UdcReturnRequest, LocalDocumentSaveSource, CancellationToken,
+Task<DocumentSaveRequest?>> review)` implements IUdcSaveRequestFactory/IAsyncDisposable.
+It binds one exact inspected callback, independently verifies held TIFF bytes/page
+count, borrows that existing sealed snapshot, and retains a real local registration
+through the original UdcReturnWorkflow submission. The review callback captures
+requisites/current target only, never dispatches. Wrong actor, target, operation,
+form mapping, backend, format or partial-page selection refuses before save.
+CapturedRequest retains the original immutable request for exact-owner recovery.
+Close follows UdcReturnWorkflow drain, retries owned snapshot/hold cleanup, and
+never closes/deletes/moves the caller's original file. There is no second save store.
+Native Return remains disabled without the real successful job/inspected callback
+binding; a picked filename, simulated print receipt or source version is insufficient.
+This in-process producer bridge does not claim native fresh-process UDC recovery.
+
+## Connected archive mutation review, before implementation
+
+Additive Presentation.Core `DocumentArchiveReviewKind` contains Merge,
+DocumentDelete and ElectronicFormDelete. `DocumentArchiveReviewOutcome` contains
+Cancelled, Conflict, Denied and CapabilityUnavailable; none is a mutation success.
+`IDocumentArchiveReviewInteraction : IDocumentMergeChoiceInteraction` adds
+`Task<bool> ConfirmDeletionAsync(DocumentArchiveReviewKind kind,
+DocumentMergeFacts target, CancellationToken token)`, returning only explicit Yes.
+`DocumentArchiveReviewViewModel(kind, first, second, IDocumentSaveTargetCatalog,
+interaction, ILoggerFactory)` owns review/confirmation and independent fresh
+full-facts reads with ten-second deadlines. Second is required only for Merge.
+It exposes the existing optional MergeChoice, captured First/Second, Outcome,
+Status and ConfirmCommand. Dispose cancels and joins its commands and choice.
+
+Default optional `IDocumentSaveStandInteraction.CanReviewArchiveMutations=false`
+and `ReviewArchiveMutationAsync(kind, token)` preserve existing implementers.
+The connected stand uses actual selected catalog captures and a separate second
+chooser; review never changes the first target or creates an operation. Known
+images/persons/signatures are shown; links/memberships/messages/financial/form
+transfer inventory remains explicitly unknown. Explicit accepted choices are
+rechecked for both targets, then report unavailable master capability. Document
+and electronic-form deletion have distinct captured prompts and no write port.
+The missing master procedure body and form trigger's ambient transaction effects
+remain native gates. No synthetic successful merge/delete receipt is introduced.
+
+## B-MERGE-R08 terminal acquisition recovery, before implementation
+
+Additive `DeliveryTerminalEvidence(IntentId, Fingerprint, Authority)` represents the original
+producer's verified terminal absence of business effects, not a query refusal.
+`DeliveryReconciliation(Receipt, TerminalEvidence = null)` carries that observation.
+`IAcquisitionSaveConsumer.ReconcileWithEvidenceAsync(request, token)` defaults to
+the existing query with no evidence. Only the B13 consumer opts in, after matching
+the original actor/backend/ordered capture against its journal and observing
+`Aborted` with `NotStarted`. Missing, denied, unconfirmed and nonterminal records
+cannot create evidence. Existing mail/print/fax reconciliation stays unchanged.
+
+`IAcquisitionSaveConsumer.RecoveryAuthority` defaults to null (no terminal proof).
+B13 binds its stable private authority key to backend and actor, independently of
+the acquisition fingerprint. Persisted evidence cannot be reused by another backend.
+`DeliveryCoordinator.ReconcileVerifiedAsync(id, fingerprint, query, token, authority)` checks
+the original dispatched delivery capture, validates the correlated evidence, and
+durably CAS-records `DeliveryAttempt.VerifiedNotStarted` (default false) and
+`TerminalAuthority` (default null). CAS refusal
+or storage failure returns Unknown. It never prepares or submits sources. The
+existing delivery journal persists this additive field; no new save store exists.
+A clean verified terminal receipt can be reopened without replay; retained cleanup
+requires another explicit recovery/cleanup action against its original owner.
+Acquisition recovery exposes NotStarted/CleanupFailed for explicit reconciliation,
+blocks new import until cleanup succeeds, and admits a new intent only through
+BeginNewImport. An old intent remains reserved even after terminal refusal.
+
+## B-MERGE-R08-R2-WIRING desktop composition, before implementation
+
+The existing DemoIncomingDesktop wrapper forwards the complete evidence query to
+its original lazy B13 consumer after EnsureAsync, using the unchanged capture and
+cancellation token. Its RecoveryAuthority is available without starting initialization
+and binds the same fixed simulator backend/actor used to construct that consumer.
+No receipt-only query can manufacture terminal evidence. No new public contract,
+producer, store or recovery workflow is introduced. The regression uses the actual
+wrapper and AcquisitionFeatureFactory/window with a private controlled original B13
+admission/cleanup fault; any fixture substitution is identified in its receipt.

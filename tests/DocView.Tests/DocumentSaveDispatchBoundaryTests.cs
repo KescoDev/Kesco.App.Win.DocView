@@ -5,8 +5,49 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Tests;
 
-public sealed class DocumentSaveDispatchBoundaryTests
+public sealed partial class DocumentSaveDispatchBoundaryTests
 {
+    [Fact]
+    public async Task AcquisitionRecoveryNeverSharesAnUnvalidatedInflightResult()
+    {
+        var ports = new Ports { HoldDispatch = true };
+        await using var coordinator = ports.Coordinator();
+        var request = Request();
+        var capture = new AcquisitionRequest(request.OperationId, 1, AcquisitionMode.NewDocument, null,
+            [new(Guid.NewGuid(), "fixture.pdf", 128, DateTime.UnixEpoch, DateTime.UnixEpoch, DateTime.UnixEpoch, "", "v1")]);
+        request = request with { AcquisitionFingerprint = DocumentSaveAcquisitionCorrelation.Fingerprint(capture) };
+        var saving = coordinator.SubmitAsync(request, default);
+        await ports.Entered.Task.WaitAsync(TimeSpan.FromSeconds(2));
+        try
+        {
+            var recovery = coordinator.RecoverAcquisitionAsync(capture with { ActorId = 2 }, DocumentSaveBackend.NativeArchive, default);
+            Assert.NotSame(saving, recovery);
+            var refused = await recovery.WaitAsync(TimeSpan.FromSeconds(2));
+            Assert.Equal(DocumentSaveOutcome.OutcomeUnknown, refused.Outcome); Assert.Null(refused.Identities);
+            Assert.Equal(DocumentSaveIssue.Busy, refused.Issue);
+        }
+        finally { ports.Release.TrySetResult(); }
+        await saving;
+        var mismatch = await coordinator.RecoverAcquisitionAsync(capture with { ActorId = 2 }, DocumentSaveBackend.NativeArchive, default);
+        Assert.Equal(DocumentSaveIssue.Denied, mismatch.Issue); Assert.Null(mismatch.Identities);
+        var original = await coordinator.RecoverAcquisitionAsync(capture, DocumentSaveBackend.NativeArchive, default);
+        Assert.Equal(DocumentSaveIssue.ReconciliationRequired, original.Issue);
+        Assert.Equal(1, ports.Dispatches);
+    }
+
+    [Fact]
+    public async Task AbortedCleanupRemainsExplicitAndRecoveryRetriesBothOwnersWithoutDispatch()
+    {
+        var ports = new Ports { RejectSecondAdmission = true, FailRelease = true };
+        await using var coordinator = ports.Coordinator(); var request = Request();
+        var rejected = await coordinator.SubmitAsync(request, default);
+        Assert.True(rejected.CleanupRequired); Assert.Equal(DocumentSaveOutcome.Rejected, rejected.Outcome);
+        Assert.Equal(2, ports.Releases); Assert.Equal(0, ports.Dispatches);
+        ports.FailRelease = false;
+        var recovered = await coordinator.RecoverAsync(request.OperationId, default);
+        Assert.False(recovered.CleanupRequired); Assert.Equal(DocumentSaveOutcome.NotStarted, recovered.Outcome);
+        Assert.Equal(4, ports.Releases); Assert.Equal(0, ports.Dispatches);
+    }
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -76,7 +117,7 @@ public sealed class DocumentSaveDispatchBoundaryTests
     private sealed class Ports : IDocumentSaveAdmission, IDocumentSavePreparation, IDocumentSaveStaging,
         IDocumentSaveJournal, IDocumentSaveServer, IDocumentSaveFinalization, IDocumentSaveFollowUps
     {
-        public bool CancelDispatch, HoldDispatch, RejectSecondAdmission;
+        public bool CancelDispatch, HoldDispatch, RejectSecondAdmission, FailRelease;
         public int Dispatches, Preparations, Releases, Finalizations, Admissions;
         public TaskCompletionSource Entered = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public TaskCompletionSource Release = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -87,7 +128,7 @@ public sealed class DocumentSaveDispatchBoundaryTests
         { Admissions++; return Task.FromResult(new DocumentSaveAdmission(RejectSecondAdmission && Admissions > 1 ? DocumentSaveIssue.Denied : DocumentSaveIssue.None, true, false, [], DocumentSaveBackend.NativeArchive)); }
         public Task<DocumentSaveArtifact> PrepareAsync(DocumentSaveRequest request, CancellationToken token)
         { Preparations++; return Task.FromResult(artifact); }
-        public Task ReleaseAsync(Guid operationId, CancellationToken token) { Releases++; return Task.CompletedTask; }
+        public Task ReleaseAsync(Guid operationId, CancellationToken token) { Releases++; if (FailRelease) throw new IOException("Injected cleanup refusal."); return Task.CompletedTask; }
         public Task<DocumentSaveStage> StageAsync(Guid operationId, int archiveId, DocumentSaveArtifact value, CancellationToken token) => Task.FromResult(new DocumentSaveStage(Guid.NewGuid(), archiveId, value));
         public Task<DocumentSaveJournalEntry?> ReadAsync(Guid operationId, CancellationToken token) => Task.FromResult(entry);
         public Task<ImmutableArray<DocumentSaveJournalEntry>> ReadPendingAsync(int maximum, CancellationToken token) => Task.FromResult(entry is null ? ImmutableArray<DocumentSaveJournalEntry>.Empty : [entry]);

@@ -38,7 +38,8 @@ internal sealed partial class EditingWorkerTransport
             }
         }
         var begin = new NativeOutputBegin(plan.OutputPath, plan.Sources.Length, plan.Pages.Length, plan.MaximumBytes, plan.Format,
-            annotationCount, plan.SourceCodePage, plan.FirstSaveUnixSeconds);
+            annotationCount, plan.SourceCodePage, plan.FirstSaveUnixSeconds)
+        { ReleaseMark = plan.ReleaseMark };
         NativeOutputProtocol.Validate(begin);
         return RunAsync("--prepare-output-stdio", async (input, ct) =>
         {

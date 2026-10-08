@@ -71,6 +71,10 @@ public interface IDocumentSaveStandInteraction : IAsyncDisposable
     Task<DocumentImageDeletionResult?> DeleteTargetAsync(CancellationToken token) => throw new NotSupportedException();
     /// <summary>Reopens the original deletion request and observes only exact historical proof, never another mutation.</summary>
     Task<DocumentImageDeletionResult?> RecoverDeletionAsync(DocumentImageDeletionResult original, CancellationToken token) => throw new NotSupportedException();
+    /// <summary>Connected review is available; this never grants an unavailable master mutation capability.</summary>
+    bool CanReviewArchiveMutations => false;
+    /// <summary>Reviews exact selected targets and returns a review-only observation without archive writes.</summary>
+    Task<DocumentArchiveReviewOutcome> ReviewArchiveMutationAsync(DocumentArchiveReviewKind kind, CancellationToken token) => throw new NotSupportedException();
 }
 
 /// <summary>Portable development desktop commands/status and retryable close, independent of WPF and runtime implementations.</summary>
@@ -177,12 +181,12 @@ public sealed partial class DocumentSaveStandViewModel : INotifyPropertyChanged,
     /// <summary>True only for a confirmed complete or proven no-effect observation; positive identities/Cancel alone never release recovery.</summary>
     /// <remarks>Shared by the portable root and stand adapter's direct-call admission. Does not probe or mutate a journal.
     /// A subset companion has its own explicit resolution requirement in addition to this originating result.</remarks>
-    public static bool IsResolvedObservation(DocumentSaveResult? result) => result is null || result.IsComplete ||
+    public static bool IsResolvedObservation(DocumentSaveResult? result) => result is null || !result.CleanupRequired && (result.IsComplete ||
         result is
         {
             Outcome: DocumentSaveOutcome.NotStarted or DocumentSaveOutcome.Rejected,
             Phase: DocumentSavePhase.Accepted or DocumentSavePhase.Aborted, Identities: null, Completed: DocumentSaveRequiredSteps.None
-        };
+        });
 
     /// <summary>Refuses displacement before invoking any platform write; every returned/late observation is retained before cleanup errors propagate.</summary>
     /// <remarks>Runs on the serialized presentation context. Recovery/reopen/close bypass this admission gate;
@@ -221,7 +225,8 @@ public sealed partial class DocumentSaveStandViewModel : INotifyPropertyChanged,
             throw new InvalidDataException("An unresolved recovery handle cannot be displaced.");
         LastSaveResult = result;
         if (result.IsComplete) ExistingTargetResult = result;
-        Status = result.IsComplete ? "Документ сохранён; обязательные действия завершены." :
+        Status = result.CleanupRequired ? "Результат сохранения получен. Проверьте освобождение рабочих файлов." :
+            result.IsComplete ? "Документ сохранён; обязательные действия завершены." :
             result.Outcome == DocumentSaveOutcome.OutcomeUnknown ? "Результат сохранения не подтверждён. Проверьте сохранение…" :
             result.Outcome == DocumentSaveOutcome.Committed ? "Сохранение завершено частично. Проверьте оставшиеся действия…" :
             "Сохранение не выполнено. Можно проверить состояние попытки.";

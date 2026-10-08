@@ -94,7 +94,7 @@ internal sealed partial class DocumentSaveWindow
             description.Text = model.Input.Values.Description; description.IsEnabled = protection.IsEnabled = model.CanEdit && ready;
             protection.IsChecked = model.Input.Values.Protected;
             received.Text = model.FaxTransferEndedAt is { } receivedAt ? $"Дата поступления: {receivedAt:dd.MM.yyyy HH:mm}" : "";
-            pick.Visibility = model.UsesEditingSource || model.UsesAcquiredFaxSource ? Visibility.Collapsed : Visibility.Visible;
+            pick.Visibility = model.UsesEditingSource || model.UsesAcquiredFaxSource || model.UsesCapturedSource ? Visibility.Collapsed : Visibility.Visible;
             tiff.IsChecked = model.Format == EditingOutputFormat.Tiff; pdf.IsChecked = model.Format == EditingOutputFormat.Pdf;
             tiff.IsEnabled = pdf.IsEnabled = original.IsEnabled = model.CanEdit;
             storage.SelectedValue = model.OriginalStorageId; storage.IsEnabled = model.CanEdit && original.IsChecked == true;
@@ -106,8 +106,8 @@ internal sealed partial class DocumentSaveWindow
             message.Visibility = model.PostSave?.Choices.CanChooseMessage == true ? Visibility.Visible : Visibility.Collapsed;
             status.Text = model.Status;
             recovery.Visibility = model.State is DocView.Presentation.Core.DocumentSaveDialogState.ReconciliationRequired or DocView.Presentation.Core.DocumentSaveDialogState.Recovering ? Visibility.Visible : Visibility.Collapsed;
-            accept.Content = model.State == DocView.Presentation.Core.DocumentSaveDialogState.Completed ? "Закрыть" : "ОК";
-            accept.IsEnabled = model.State == DocView.Presentation.Core.DocumentSaveDialogState.Completed ||
+            accept.Content = model.State is DocView.Presentation.Core.DocumentSaveDialogState.Completed or DocView.Presentation.Core.DocumentSaveDialogState.Captured ? "Закрыть" : "ОК";
+            accept.IsEnabled = model.State is DocView.Presentation.Core.DocumentSaveDialogState.Completed or DocView.Presentation.Core.DocumentSaveDialogState.Captured ||
                 (ready ? model.SaveCommand.CanExecute(null) && (original.IsChecked != true || model.OriginalStorageId is not null) : model.ReviewRequisitesCommand.CanExecute(null));
             if (ready && original.IsChecked == true && model.OriginalStorageId is null) status.Text = "Выберите хранилище оригинала.";
         }

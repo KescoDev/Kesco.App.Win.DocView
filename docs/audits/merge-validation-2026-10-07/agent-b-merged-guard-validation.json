@@ -1,0 +1,858 @@
+﻿{
+    "Task":  "MERGE-VAL-03 scoped",
+    "Status":  "SUCCESS_SCOPED",
+    "TestedSha":  "e83cb9abffdc8103ef4ddd39bf558238281129d5",
+    "TestedTree":  "34752a7af1c712e7219aae8be5b126b829325e8e",
+    "ComparisonBase":  "b1224940733146cb166a91cbbe311966d37605de",
+    "GuardAuthority":  "438ee5392d9394294ae77020039fe8a1b55f81d8",
+    "GuardManifestVerified":  true,
+    "EvidenceRoot":  "%TEMP%/docview-mergeval03-e83cb9a",
+    "FirstFailure":  null,
+    "ScopedTests":  {
+                        "Filter":  "LegacyBrowserConfigurationTests|WorkspaceCompositionTests|PreviewTests|OwnedWindowLifetimeTests",
+                        "Skipped":  0,
+                        "Failed":  0,
+                        "Passed":  55
+                    },
+    "Build":  {
+                  "Configuration":  "Release WPF and proof projects; Debug UIAutomation",
+                  "SchemaChecksRun":  false,
+                  "Errors":  0,
+                  "Warnings":  0
+              },
+    "Checks":  [
+                   {
+                       "Name":  "Session classification and wrappers",
+                       "Path":  "session/session-scope-regression.json",
+                       "Passed":  62
+                   },
+                   {
+                       "Name":  "Stand lease ports",
+                       "Path":  "lease/guard-regression-receipt.json",
+                       "Passed":  17
+                   },
+                   {
+                       "Name":  "Completed dialog native guard",
+                       "Path":  "native-guard/result.json",
+                       "Passed":  19
+                   },
+                   {
+                       "Name":  "Owned process scope",
+                       "Path":  "process/result.json",
+                       "Passed":  11
+                   },
+                   {
+                       "Name":  "Native shutdown",
+                       "Path":  "shutdown/Shutdown/result.json",
+                       "Passed":  5
+                   },
+                   {
+                       "Name":  "DemoChildConsistency",
+                       "Path":  "consistency/DemoChildConsistency/result.json",
+                       "Passed":  1
+                   },
+                   {
+                       "Name":  "NativeTextReachability",
+                       "Path":  "native-text/NativeTextReachability/result.json",
+                       "Passed":  2
+                   },
+                   {
+                       "Name":  "IE Host",
+                       "Path":  "ie-host/runtime-result.json",
+                       "Passed":  8
+                   },
+                   {
+                       "Name":  "IE Runtime",
+                       "Path":  "ie-runtime/runtime-result.json",
+                       "Passed":  1
+                   }
+               ],
+    "GuardPin":  {
+                     "value":  [
+                                   {
+                                       "Kind":  "LF",
+                                       "Passed":  true,
+                                       "Pin":  {
+                                                   "Commit":  "438ee5392d9394294ae77020039fe8a1b55f81d8",
+                                                   "GitBlob":  "974e976e9e10a3ee3d4c63f3354284cfb416d845",
+                                                   "RawSha256":  "1C0967CF38C8A85D5822A5349582E7A6ED659C300BC274325724629B54E80CC1"
+                                               }
+                                   },
+                                   {
+                                       "Kind":  "CRLF",
+                                       "Passed":  true,
+                                       "Pin":  {
+                                                   "Commit":  "438ee5392d9394294ae77020039fe8a1b55f81d8",
+                                                   "GitBlob":  "974e976e9e10a3ee3d4c63f3354284cfb416d845",
+                                                   "RawSha256":  "69C4B911D4ADB8A4B2C11A3867A0E9F33A939E2CC8F971FA4100D825C503B994"
+                                               }
+                                   },
+                                   {
+                                       "Kind":  "ChangedSource",
+                                       "Passed":  true
+                                   }
+                               ],
+                     "Count":  3
+                 },
+    "NativeTextClassifier":  {
+                                 "Success":  true,
+                                 "Classifier":  "CompletedDialogStandGuard",
+                                 "Probe":  "DocView.MergeTextProbe.exe",
+                                 "Kind":  "StandProcess",
+                                 "Mode":  "IsolatedCimFixture"
+                             },
+    "Binaries":  [
+                     {
+                         "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Presentation.Wpf.dll",
+                         "Sha256":  "9287E16F419C47EBED480D44E7E28AA9477339C77C0D00F0DBD61CB995698BF0"
+                     },
+                     {
+                         "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/LegacyBrowserHost/DocView.Browser.LegacyHost.exe",
+                         "Sha256":  "E712A2BE27EE1AD0187399C873668CDA6E54CF2071BBF6BFE365AB95F1AB5956"
+                     },
+                     {
+                         "Path":  "tools/DocView.UiAutomation/bin/Debug/net10.0-windows/DocView.UiAutomation.dll",
+                         "Sha256":  "BD5AEEFA659680B0ACBE5AEC03741C0B0A577AD5FA6FF7C0FAC7C9AB3AC0D46C"
+                     },
+                     {
+                         "Path":  "tools/validation/legacy-ie/HostProof/bin/Release/net10.0-windows/win-x64/DocView.LegacyIe.HostProof.dll",
+                         "Sha256":  "5EDC5F7F535A2BCFB42213A9567AF85E6896BB4C82317417F02877E870C0064D"
+                     },
+                     {
+                         "Path":  "tests/DocView.Tests/bin/Release/net10.0/DocView.Tests.dll",
+                         "Sha256":  "8041052B8D1E5639FA504084C8650027E85E89514E83648430981607F2FCB574"
+                     }
+                 ],
+    "Tools":  [
+                  {
+                      "Path":  "tools/Initialize-DocViewAdminWorkspace.ps1",
+                      "Sha256":  "30AF29081862AAC365B3B830205E5220866B626CC72531C2E5BF0ECE49DF9E02",
+                      "GitBlob":  "dd1c03673d5216d36dcdc9f9afbcc4c0da9ffd88"
+                  },
+                  {
+                      "Path":  "tools/Test-DocViewEditorConflict.ps1",
+                      "Sha256":  "E07A39739040229879F8CCF8927C04A19E393B46D65C8D1A9ECD07FFAEE3C656",
+                      "GitBlob":  "b511f8c43582fc7a020c56ea0969c326fbb19a25"
+                  },
+                  {
+                      "Path":  "tools/fixtures/add-admin-workspace.sql",
+                      "Sha256":  "D0D93F45972A0823B35E9E2B13E2E3ED76938E6EA47FAAA1916812CAEEC8D2AC",
+                      "GitBlob":  "0060f0cbce6f7540bd35170cb118bf27a5ef0b51"
+                  },
+                  {
+                      "Path":  "tools/validation/image-workflow/Test-DocViewImageWorkflow.ps1",
+                      "Sha256":  "3C4BD93E7D5071DDF920E9F789E1358A17AC3F6D65ACCBCA7D8B4F7AB1E66C6B",
+                      "GitBlob":  "2eca78f47c09bc11c911817ccf890166616c0a98"
+                  },
+                  {
+                      "Path":  "tools/validation/legacy-ie/HostProof/DocView.LegacyIe.HostProof.csproj",
+                      "Sha256":  "2173E6BD7A791F7DB16A39F36C4A7987606399AEE463DE738AC3B984B52413F8",
+                      "GitBlob":  "7e795bc21b760e163e65a3bc081443870c880a10"
+                  },
+                  {
+                      "Path":  "tools/validation/legacy-ie/HostProof/Program.cs",
+                      "Sha256":  "B12A7FF2D6A00107F36D33F52CE564D53B70ED5FF9227FB38EB362FE1219BDA6",
+                      "GitBlob":  "e3d6375949ad0335bc95e8b017626106a5bfc2a9"
+                  },
+                  {
+                      "Path":  "tools/validation/legacy-ie/Invoke-LegacyIeRuntimeProof.ps1",
+                      "Sha256":  "0E6D55F41753DC7E1786C3DDC4D0B1C5879E2C546514956871C471BA3AD58B10",
+                      "GitBlob":  "41ce833381906ed30f9cb2c21353eb6191e88d89"
+                  },
+                  {
+                      "Path":  "tools/validation/legacy-ie/PinnedStandGuard.ps1",
+                      "Sha256":  "F9DE2C148C076837D8CD93A3C1AF926D09D93C80FBACC5B8636B09C9ED6FB17F",
+                      "GitBlob":  "e52ab2c712d36f515bae67de8d55b5c8d3c29812"
+                  },
+                  {
+                      "Path":  "tools/validation/legacy-ie/README.md",
+                      "Sha256":  "2F732DEBE76E97EBA72322E966BAFCDEC1D9F489320FC803AC5F9392161BDF04",
+                      "GitBlob":  "e23b72ca61cc6954eb956b3ec4a66739be739424"
+                  },
+                  {
+                      "Path":  "tools/validation/legacy-ie/RuntimeProof/DocView.LegacyIe.RuntimeProof.csproj",
+                      "Sha256":  "6E378EF8C3ED8C4BA6E6253D42490C574855AB1935D0AA22334D6C0790777376",
+                      "GitBlob":  "6e8cc5a63f8c3c010b0e42725902495966304f09"
+                  },
+                  {
+                      "Path":  "tools/validation/legacy-ie/RuntimeProof/Program.cs",
+                      "Sha256":  "D001DB3489303FFA55B3B63D07F41376EA49B7E538017CD10326A1394CF6E02D",
+                      "GitBlob":  "f52c45a70b1ca2d351ead3a5d64c96752e3240cb"
+                  },
+                  {
+                      "Path":  "tools/validation/legacy-ie/RuntimeProof/RuntimeFixture.cs",
+                      "Sha256":  "5AA171286421D1C9FBC94A99C29B39577F756DFDB8BB0A1FE81D3C58A960E513",
+                      "GitBlob":  "83a3e1190b49d9499b71b76b3da2bee591c29e9a"
+                  },
+                  {
+                      "Path":  "tools/validation/legacy-ie/RuntimeProof/app.manifest",
+                      "Sha256":  "9224330A056D265385A1983C63ADDCCDC9CF5B129E07B5F9105258F19DFEA366",
+                      "GitBlob":  "e060f8d7b4eb5e69d219b5c8dee1958fa1e3002f"
+                  },
+                  {
+                      "Path":  "tools/validation/legacy-ie/RuntimeSupervisor/DocView.LegacyIe.RuntimeSupervisor.csproj",
+                      "Sha256":  "B0CFFD165C1779C4C41B913A490E91C0A06E30860B2793B0548C5B9E59EAAF53",
+                      "GitBlob":  "c7a82f56283f86d9222355e274997c06dea1a2f4"
+                  },
+                  {
+                      "Path":  "tools/validation/legacy-ie/RuntimeSupervisor/Program.cs",
+                      "Sha256":  "4A57A10B7546F6C6D2E75C896F63ADABEFD5C4BE3F861C0C1BF52B4FA205043D",
+                      "GitBlob":  "0df68b844656b76ec76614ae6823c7c103cc2767"
+                  },
+                  {
+                      "Path":  "tools/validation/legacy-ie/Write-HandoffReceipt.ps1",
+                      "Sha256":  "0ADA64201611BB5CA601314C3B9B2860E2A4B45CC5B85388353C59E8FF241D17",
+                      "GitBlob":  "7874c9edda2c0c96ed7fc7421297b208ee1cc44f"
+                  },
+                  {
+                      "Path":  "tools/validation/main-workspace/Test-WorkspacePropertiesReadOnly.ps1",
+                      "Sha256":  "9E30F83A4E36C6467B2C22D944B8C989ECE1837987012725F56BE09076070E72",
+                      "GitBlob":  "ff2b3e057cdde4a4bd78f9376bfc54e65258d0f6"
+                  },
+                  {
+                      "Path":  "tools/validation/post-merge/Assert-ValidationSource.ps1",
+                      "Sha256":  "C03D37303E7AD8A999B32FD75A81D6382BC862E0857253D3625CE96AD9A2EA52",
+                      "GitBlob":  "7b4eccb5788db2a3e0fb732941ba89dc8ceb4dfa"
+                  },
+                  {
+                      "Path":  "tools/validation/post-merge/CompletedDialogStandGuard-session.patch",
+                      "Sha256":  "C7F9D754A8E7C8D2BD2B6CE8F0633B83BE34910F23A06D0B1264305DE3468061",
+                      "GitBlob":  "1e92dd9782e3c82026fda7835e8c20bd6fc8a4b3"
+                  },
+                  {
+                      "Path":  "tools/validation/post-merge/DocumentShutdownProbe.cs",
+                      "Sha256":  "C1D8D7A07773F0CA1D0373D615409472AF6C950A784D92A073FEF5BA39B4CE57",
+                      "GitBlob":  "6a5ccc062aa6e007758227e961e33bfb439b8cfe"
+                  },
+                  {
+                      "Path":  "tools/validation/post-merge/Initialize-ChildConsistencySnapshot.ps1",
+                      "Sha256":  "B0192EC329CCA9188940BF9B658AA1A323D059EEEE38FC40B1D45B830DC3C49E",
+                      "GitBlob":  "0a0ef471d4a3dd68df74cbcf5e0611395a505887"
+                  },
+                  {
+                      "Path":  "tools/validation/post-merge/Invoke-AdmittedUiScenario.ps1",
+                      "Sha256":  "09ABF9C3E43CA24EBCAD0E890B74F111F879F69136E98A5C60629C20A6F2F5C4",
+                      "GitBlob":  "6c863853bd3974f94476c33e04c3463f77ba28fe"
+                  },
+                  {
+                      "Path":  "tools/validation/post-merge/Invoke-PostMergeStandCase.ps1",
+                      "Sha256":  "312C8734E2960553AF9AEABA762DE0AF67B4F8D00580B29C10E956363494FEFE",
+                      "GitBlob":  "900e45fa6512793932183c4f769d9c771193baf3"
+                  },
+                  {
+                      "Path":  "tools/validation/post-merge/NativeTextReachabilityProbe.cs",
+                      "Sha256":  "42F666A275801A76E54BAF0FC24F213244C4F99427140EA97CBBC74218601FC6",
+                      "GitBlob":  "99ed0530fa438cf50d75cd194de164b9e0a56e87"
+                  },
+                  {
+                      "Path":  "tools/validation/post-merge/OwnedProcessIdentity.ps1",
+                      "Sha256":  "93D4204F6BB404A99FDBF11147C724E04F691410BBFA6C0709907A6DDD2BAC0B",
+                      "GitBlob":  "cb341fa89997c798d07ebb537bcd96ec7e7b122f"
+                  },
+                  {
+                      "Path":  "tools/validation/post-merge/OwnedProcessScope.cs",
+                      "Sha256":  "CC672F699F5F0CF821CC2F5F0A6A962000B94C9C553FF1B8D779497562B97CFC",
+                      "GitBlob":  "9f5b1972c4a86009f1fa8008050731f8e5f6b427"
+                  },
+                  {
+                      "Path":  "tools/validation/post-merge/README.md",
+                      "Sha256":  "919C30FA69A4D1634E6FDD200534C8BBB6AAA43F2C2FE12E77B7FCBABE85AAC4",
+                      "GitBlob":  "a9e6af79a775123f535c732f7c75bbf4c05ba2fa"
+                  },
+                  {
+                      "Path":  "tools/validation/post-merge/Test-DocumentShutdown.ps1",
+                      "Sha256":  "D14F24546C0DCDF9A8B98FCA717BD70D2CD193C6D2875CF5C21A24A0902C9EBF",
+                      "GitBlob":  "bfa20b46210ba4cc1db45a378a46e0fb821d23ed"
+                  },
+                  {
+                      "Path":  "tools/validation/post-merge/Test-GuardSessionScope.ps1",
+                      "Sha256":  "161D1CA32CB9D31D8E59E09DE4222E08856AA4703DCF77E5539E395387083CCA",
+                      "GitBlob":  "82e104722e78730f7b5cadb64dff1f39e222d1fc"
+                  },
+                  {
+                      "Path":  "tools/validation/post-merge/Test-NativeTextReachability.ps1",
+                      "Sha256":  "A0228C4085F26D3287C929E5E9531B08B7AA0E840F4845792405A532685F2CFE",
+                      "GitBlob":  "ad9e735526ac5e38dacea07b26c35989618ab8f6"
+                  },
+                  {
+                      "Path":  "tools/validation/post-merge/Test-OwnedProcessScope.ps1",
+                      "Sha256":  "58B3ADBDD498C8BBF2E16ED4A71D79EE9D36342971059639A2017E6398FF31F5",
+                      "GitBlob":  "4004cc3285f9597cf751d10af9ae39b0c7da9035"
+                  },
+                  {
+                      "Path":  "tools/validation/search-workflow/Test-SearchNeighborReadiness.ps1",
+                      "Sha256":  "25F7EE3C077A93BB5B80B29CBCF60D7F8566680D5A5C15ABAFFF747BCBCD28C9",
+                      "GitBlob":  "7d69ec03223144de0bb156e846137b2ae49ba032"
+                  },
+                  {
+                      "Path":  "tools/validation/search-workflow/Test-SearchOwnerCorrections.ps1",
+                      "Sha256":  "CBE826AC90A13FB09FF91BF88565C2C7647EFD17F95EEB0694735CC8577C9B83",
+                      "GitBlob":  "0b3faf9095e3a649804b9b16459dbe09b62ea082"
+                  },
+                  {
+                      "Path":  "tools/validation/search-workflow/Test-SearchWorkflow.ps1",
+                      "Sha256":  "B59987B9A25F03097F157106834B47815D47417A265327F108B1EC45EE1D2091",
+                      "GitBlob":  "96375ec6e825b1be0ff71047e600de8ce290c32a"
+                  },
+                  {
+                      "Path":  "tools/validation/ui-parity/CompletedDialogStandGuard.ps1",
+                      "Sha256":  "69C4B911D4ADB8A4B2C11A3867A0E9F33A939E2CC8F971FA4100D825C503B994",
+                      "GitBlob":  "974e976e9e10a3ee3d4c63f3354284cfb416d845"
+                  },
+                  {
+                      "Path":  "tools/validation/ui-parity/Test-CompletedDialogStandGuard.ps1",
+                      "Sha256":  "9719C490AFAC349DCEF261D8F19465AE8B35C46AA5F8AE0C5850380074CE829A",
+                      "GitBlob":  "6c095a892a3048bf76e45fc78c787cfbd914a917"
+                  },
+                  {
+                      "Path":  "tools/validation/ui-parity/Test-CompletedDialogs-Adaptation.ps1",
+                      "Sha256":  "FFB4EADF30B2C712D24CDB0D8C760D5099A83CA5ED827D372EFA6AC8C10A243F",
+                      "GitBlob":  "77c8140d5995619da2dd92527030b7d1a23ab417"
+                  },
+                  {
+                      "Path":  "tools/validation/ui-parity/Test-CompletedDialogs.ps1",
+                      "Sha256":  "FBCC1E6A55D3B1D77F1D0AD17E88280B8F149EBD30ADC5A35FE04E3A0CA68079",
+                      "GitBlob":  "4b3c370f1053a497ec6d15f4b0e3bb67fd53a929"
+                  },
+                  {
+                      "Path":  "tools/validation/ui-parity/Test-WorkspaceVisuals.ps1",
+                      "Sha256":  "B8DD74BE764089C1977FED873BCE879CD8A0D232EEA0C1038240FC149CE8DA55",
+                      "GitBlob":  "6fa9b05de88bf4b76af4e8215ee082da381a1080"
+                  },
+                  {
+                      "Path":  "tools/validation/workspace-composition/README.md",
+                      "Sha256":  "D94F8AC24013FFD32AE1255EE2637894FA7AECCE2F8EEAA327C7146C6DA93A68",
+                      "GitBlob":  "225b902bc3fa54cc9f4c73f0551b84d9b4ef5f88"
+                  },
+                  {
+                      "Path":  "tools/validation/workspace-composition/StandLeaseGuard.ps1",
+                      "Sha256":  "932312FACB5238C4EF0DCD2C9FD0E259EBCBA167D3BE8BCD542AD894FD44AB76",
+                      "GitBlob":  "8012ceb658a2d445f279dddeae4716f2b10674f1"
+                  },
+                  {
+                      "Path":  "tools/validation/workspace-composition/Test-WorkspaceComposition.ps1",
+                      "Sha256":  "695EF15637A78446BD8ED35E0A303FA2BD5D1D8CAE9B77D492F671354E9B96DB",
+                      "GitBlob":  "5a0dcb2dd37e4bf036a240eb8effbf680e5ec13d"
+                  }
+              ],
+    "Receipts":  [
+                     {
+                         "Path":  "child-fixture.json",
+                         "Sha256":  "160A1EA230786C6EB75EB2C2EB140DD5DAA48B6B88A935AED04F2E073FAA94AD"
+                     },
+                     {
+                         "Path":  "guard-pin.json",
+                         "Sha256":  "2504A4D4ADF6EC0304B1FC2DAD156D2AD8CA1A35153D2F12CE115084B5FFF088"
+                     },
+                     {
+                         "Path":  "native-text-b-classifier.json",
+                         "Sha256":  "A0B457EE2A74D0A71417861F74018A790FA8CBC9F65B3454F54DF3C9483FCFB8"
+                     },
+                     {
+                         "Path":  "consistency/lease-batch-receipt.json",
+                         "Sha256":  "125FBCF0035413A5EF0FB3981B5B9719AD5710C72A00232A88CCFE4B50AC7132"
+                     },
+                     {
+                         "Path":  "consistency/DemoChildConsistency/capture-observation.json",
+                         "Sha256":  "B83378F770572B717BB6D2F54012DDE38FDC5C1D11A0A051E8C7DB9B04E7E5C1"
+                     },
+                     {
+                         "Path":  "consistency/DemoChildConsistency/geometry.json",
+                         "Sha256":  "F1945CD6C19E56B3C1C78943EF5EC18116907A4CA1EFC40A57D48AB1DB7ADFC5"
+                     },
+                     {
+                         "Path":  "consistency/DemoChildConsistency/owned-exit-observations.json",
+                         "Sha256":  "C458A524661209459B85F5E2E1B8E249241776B99FED2AB058E1D5B5FC84CBF3"
+                     },
+                     {
+                         "Path":  "consistency/DemoChildConsistency/owned-process.json",
+                         "Sha256":  "A16EE5F263F0EB2C96CDA1CEE8A7A7E6A9640DF11DB122B1785CB5718800FFE1"
+                     },
+                     {
+                         "Path":  "consistency/DemoChildConsistency/owned-runtime-identities.json",
+                         "Sha256":  "B9041E3932BF6BF07360A9F5E3454C023E0078ECF68A0D2491BC278E9D066B85"
+                     },
+                     {
+                         "Path":  "consistency/DemoChildConsistency/page-consistency.json",
+                         "Sha256":  "77CC14D6E2ADE80EA1CDFD87176EB2CC8FDCB2FF35110F3C83C3CB863F78E39B"
+                     },
+                     {
+                         "Path":  "consistency/DemoChildConsistency/result.json",
+                         "Sha256":  "D49AA54547FCF6CC3D78EF7173EB84016AB24668662A7535ADE8F7BB5FC5F1A5"
+                     },
+                     {
+                         "Path":  "consistency/DemoChildConsistency/source.json",
+                         "Sha256":  "7B2DD6B965A9FCBB36DBAE8970266F15C12175C9CF544FB06E3D98B24FE11ED5"
+                     },
+                     {
+                         "Path":  "consistency/DemoChildConsistency/state.json",
+                         "Sha256":  "EE7D288CAFCBBFC503DB8134ACE52EAEB0B564E2DC1C9C8962B7A8166045C32C"
+                     },
+                     {
+                         "Path":  "consistency/DemoChildConsistency-supervisor/harness-result.json",
+                         "Sha256":  "8C6CFAFE92955EC51B5EC50F76CA18DECCF68AC91DE551F8E4EF87798FAE67D4"
+                     },
+                     {
+                         "Path":  "consistency/DemoChildConsistency-supervisor/owned-exit-observations.json",
+                         "Sha256":  "AF4A7277FB9F9C25E9AFBDD9FD1EE6B0D29EF552732374B23015EF76C86BDEB3"
+                     },
+                     {
+                         "Path":  "consistency/DemoChildConsistency-supervisor/owned-runtime-identities.json",
+                         "Sha256":  "0A971D702BCB973A6B834C12A7E0BD1F817A4521904227EFF06CE22708FFF55A"
+                     },
+                     {
+                         "Path":  "ie-host/known-owned-processes.json",
+                         "Sha256":  "766551D480F4797A3C54C5951D3EC91D25022187EDF9222EFDD8632E977E2F94"
+                     },
+                     {
+                         "Path":  "ie-host/lease-release.json",
+                         "Sha256":  "09AC80A825EDE445A293CE6EB2BF3EEAE655B77794A813BC3AAA71CEFB59FDDD"
+                     },
+                     {
+                         "Path":  "ie-host/runtime-result.json",
+                         "Sha256":  "6D1F7B10A6C466AB291B2F981E44B9A7B25BD363E9EBA16C7996226929A393BE"
+                     },
+                     {
+                         "Path":  "ie-runtime/known-owned-processes.json",
+                         "Sha256":  "F252B633B6316DFFCC912A83BA23D6E0410B1CACBA129AD13CB094CB2D5D5EB3"
+                     },
+                     {
+                         "Path":  "ie-runtime/lease-release.json",
+                         "Sha256":  "92A4002671579620B45B9BA9422E5A3AA9AB260D791879B20C05F27EBC928EB2"
+                     },
+                     {
+                         "Path":  "ie-runtime/runtime-result.json",
+                         "Sha256":  "FB0FD361613719B785BAD92A8A2FD8AE2F07E9960A813A1F79E245940BA3FC25"
+                     },
+                     {
+                         "Path":  "lease/guard-regression-receipt.json",
+                         "Sha256":  "A9CC820F26190A6A2E7EFB2E46541C3C81938B2EF36390A43A31238E46F76C2B"
+                     },
+                     {
+                         "Path":  "lease/fake-identities/owned-exit-observations.json",
+                         "Sha256":  "EFFACE1BE59CA3EDD3C3339EF21BC55D5DEE18B9F93259791614C8211464E611"
+                     },
+                     {
+                         "Path":  "lease/fake-identities/owned-runtime-identities.json",
+                         "Sha256":  "331806C4A7B6857C55F296CD3436E26289F471A444BD0473AEDF795C28A64340"
+                     },
+                     {
+                         "Path":  "native-guard/clean-ledger.json",
+                         "Sha256":  "C589C2597ACE0D7753824BAD7E75A1243E083408104EC1A64D30B83369BE8C8B"
+                     },
+                     {
+                         "Path":  "native-guard/clean-release-proof.json",
+                         "Sha256":  "83A2C532AA648AE7908E739CD5B57DEC7567DF4CEA9FDAD1DD014BE3C2F6AB26"
+                     },
+                     {
+                         "Path":  "native-guard/replacement-ledger.json",
+                         "Sha256":  "3AE9D41F2D2E58FFA8DCD42AEDCE12C3EF8D082E4428E7EAE1195ED2F5A3A5D1"
+                     },
+                     {
+                         "Path":  "native-guard/result.json",
+                         "Sha256":  "28F131C1EB09BB07B711637A1FA468558FC15AC72F8079E528AEF0C2EDBF42AA"
+                     },
+                     {
+                         "Path":  "native-text/lease-batch-receipt.json",
+                         "Sha256":  "9F941F79E0E212B6D6ABFED547F1F6454525A7B070BFE96D7A6D3C9A877BAA0E"
+                     },
+                     {
+                         "Path":  "native-text/process-inventory.json",
+                         "Sha256":  "1A7CED3601BB03200E45865FD043AC2F935D1D2B494177ADA0F4CCAE75ADD8CA"
+                     },
+                     {
+                         "Path":  "native-text/NativeTextReachability/owned-exit-observations.json",
+                         "Sha256":  "72936766E027526C1E0BBFC9B2E9CADF231A496303516FF29DA56BE4364DF49A"
+                     },
+                     {
+                         "Path":  "native-text/NativeTextReachability/owned-process.json",
+                         "Sha256":  "1549CEF933FE9A69799DC651ADFAC014CB57D313627475B06B09008CBAAB055D"
+                     },
+                     {
+                         "Path":  "native-text/NativeTextReachability/owned-runtime-identities.json",
+                         "Sha256":  "1549CEF933FE9A69799DC651ADFAC014CB57D313627475B06B09008CBAAB055D"
+                     },
+                     {
+                         "Path":  "native-text/NativeTextReachability/probe-result.json",
+                         "Sha256":  "9BB4F42B0AC851E4E0587A600660336C7BD36A8CBDEB64960625712C8919F4B7"
+                     },
+                     {
+                         "Path":  "native-text/NativeTextReachability/prompt-last-line.json",
+                         "Sha256":  "F981B6FCABFC903453064F24298186998C0F12C9E0BAB2E7F18217EA70E819EE"
+                     },
+                     {
+                         "Path":  "native-text/NativeTextReachability/result.json",
+                         "Sha256":  "5355E099C93C9AA2C0D15A79DD4E1D5BC38DFC0642A689E5EBCDE365BFF6DAD1"
+                     },
+                     {
+                         "Path":  "native-text/NativeTextReachability/state.json",
+                         "Sha256":  "6E561AF707132AFD35D000FB71D544ACC6F871D03BBA52EA3E7DD38A6BCE3579"
+                     },
+                     {
+                         "Path":  "native-text/NativeTextReachability/summary-last-line.json",
+                         "Sha256":  "2EA4CC35A3762789BBCA2FC0BFD69901060733B569983EE3BD8FC3FF4A3649F2"
+                     },
+                     {
+                         "Path":  "process/result.json",
+                         "Sha256":  "EC93F40DE30CC0A2B7D6006269D90B6B8CF1600EB63AC49FA75ED89209B47001"
+                     },
+                     {
+                         "Path":  "process/Churn/harness-result.json",
+                         "Sha256":  "4DAF8733241F8EC953F2A7519996B09CC6FF1DEB3B637B6BC14D73A9F8439A62"
+                     },
+                     {
+                         "Path":  "process/Churn/owned-exit-observations.json",
+                         "Sha256":  "4189004270A3E417045216C06A0625F95AAFD986ACB97F9BD5C8FEDF5F9D2DCD"
+                     },
+                     {
+                         "Path":  "process/Churn/owned-runtime-identities.json",
+                         "Sha256":  "0F8270D34CB1B8ED2317C1ED5595956DAE844B3B54231B04B109566020F0EB4A"
+                     },
+                     {
+                         "Path":  "process/Deadline/harness-result.json",
+                         "Sha256":  "EF116A11E0E1E0B50E5F90C96CA062734737898ADA64A098332C0DEA637B92AD"
+                     },
+                     {
+                         "Path":  "process/Deadline/owned-exit-observations.json",
+                         "Sha256":  "AF343BDE8A155D69E51760485FC755DAE25FA7177707A7D38E06E4AC636F0DAA"
+                     },
+                     {
+                         "Path":  "process/Deadline/owned-runtime-identities.json",
+                         "Sha256":  "671B899145AC228382FE4F04554CA1E0C4768BC740E320AA77AEA735DD4B058B"
+                     },
+                     {
+                         "Path":  "process/Denied/harness-result.json",
+                         "Sha256":  "788A6219F3B0E7BD59A7F77FA20DACCD86E21D418AC1DCF1D9460AEE3C663B34"
+                     },
+                     {
+                         "Path":  "process/Denied/identity-read-failure.json",
+                         "Sha256":  "DF0D464ABE91453849D27C8C84B238C29D23059B7CD551B3D7426652E0B6CE91"
+                     },
+                     {
+                         "Path":  "process/Denied/owned-exit-observations.json",
+                         "Sha256":  "B5CFBC9125D13899A46574882F8E172093803CDF1E54857A84781C1DB5835C11"
+                     },
+                     {
+                         "Path":  "process/Fast/harness-result.json",
+                         "Sha256":  "8B215D59E7F346947D7BC742A9CB070342D7D69703CA1357F6E7715F24A5730C"
+                     },
+                     {
+                         "Path":  "process/Fast/owned-exit-observations.json",
+                         "Sha256":  "D41451093AFFA52D95B518DABB1156D7495E08FAF4CABC357493B23007D995C9"
+                     },
+                     {
+                         "Path":  "process/Fast/owned-runtime-identities.json",
+                         "Sha256":  "936021028700BBFB72E34246E09D47E34139E2919768C2FCBC36627378E1316A"
+                     },
+                     {
+                         "Path":  "process/Orphans/harness-result.json",
+                         "Sha256":  "1B3C25C17C6B755FDC23E72802DEE3CEF1A5A7481098ED05BA4AD73CD2C544AC"
+                     },
+                     {
+                         "Path":  "process/Orphans/owned-exit-observations.json",
+                         "Sha256":  "03C26E760E56192F594CD240F3290375F69F191F08885542B3BCF7AE9D88A149"
+                     },
+                     {
+                         "Path":  "process/Orphans/owned-runtime-identities.json",
+                         "Sha256":  "1FC4CB6572D344F19DE1380C98761F8FA121798373B5B1E1698019A3D31A3809"
+                     },
+                     {
+                         "Path":  "session/session-scope-regression.json",
+                         "Sha256":  "5FF133811F0CC49786BA667BA8CECA270AF2CFF0C754BBA254C002886E677ABD"
+                     },
+                     {
+                         "Path":  "session/multiple-owned-identities/owned-exit-observations.json",
+                         "Sha256":  "C6E362E1125E41629DB074D20A5095C930A82CA71C6D73535DA3BAA2FE90BFEB"
+                     },
+                     {
+                         "Path":  "session/multiple-owned-identities/owned-runtime-identities.json",
+                         "Sha256":  "EEEA86FEE5EC661287C630B2DAEB132290C6BCD9354FE95E6A7E4EB188D3393D"
+                     },
+                     {
+                         "Path":  "shutdown/lease-batch-receipt.json",
+                         "Sha256":  "FEC8A1B5F81BA20A2D5E8F0AC743D85E6F9EE5C0DA929D08B94E37DBBC1B9C02"
+                     },
+                     {
+                         "Path":  "shutdown/Shutdown/owned-exit-observations.json",
+                         "Sha256":  "8F5C66550E1EC3B422864CD26F1E6DA23F24792AFCACF90B6CE5CF9DF8330EFD"
+                     },
+                     {
+                         "Path":  "shutdown/Shutdown/owned-process.json",
+                         "Sha256":  "A4F284523DAC2A3216C11734D39476F4822C0304B7014F0A9098F9C0C3705BCB"
+                     },
+                     {
+                         "Path":  "shutdown/Shutdown/owned-runtime-identities.json",
+                         "Sha256":  "A4F284523DAC2A3216C11734D39476F4822C0304B7014F0A9098F9C0C3705BCB"
+                     },
+                     {
+                         "Path":  "shutdown/Shutdown/result.json",
+                         "Sha256":  "FCC7D6A21481A40ADCB2E9E9A2F81341454A6A6C39BA8C5F4EEE519E432AEA88"
+                     },
+                     {
+                         "Path":  "shutdown/Shutdown/source.json",
+                         "Sha256":  "7B2DD6B965A9FCBB36DBAE8970266F15C12175C9CF544FB06E3D98B24FE11ED5"
+                     },
+                     {
+                         "Path":  "shutdown/Shutdown/state.json",
+                         "Sha256":  "E0D322EC774843C82131C162096CF01E5F94034E3793A38AD45BB1355787B9AA"
+                     },
+                     {
+                         "Path":  "shutdown/Shutdown-supervisor/harness-result.json",
+                         "Sha256":  "FC1DB9454CF474B49257C23657097566E330C152FBDFFF93BAE45C2F3D637289"
+                     },
+                     {
+                         "Path":  "shutdown/Shutdown-supervisor/owned-exit-observations.json",
+                         "Sha256":  "86D542B926ADC388B478E8A01BBC09B14DF7AC3F6CA1502E16D88F233E1A13B9"
+                     },
+                     {
+                         "Path":  "shutdown/Shutdown-supervisor/owned-runtime-identities.json",
+                         "Sha256":  "6F86A12CD92AC84337643DC0B7D699B09EE55DB28B732A89E942DF56EAF1A752"
+                     },
+                     {
+                         "Path":  "tests/scoped.trx",
+                         "Sha256":  "7B48FA4E2AC422FA79DFAC0E2A4A562E1CCABD31089DED74FC38BEFB1BAD76DD"
+                     }
+                 ],
+    "ShutdownExit":  {
+                         "Success":  true,
+                         "NativeExitCode":  0,
+                         "NormalExit":  true,
+                         "ForcedCleanup":  false,
+                         "DeadlineSeconds":  210,
+                         "WholeTreeProven":  true,
+                         "RetainedSubsetProven":  true,
+                         "PipesDrained":  true,
+                         "ObservedOwnProcesses":  10,
+                         "FailureType":  null
+                     },
+    "ConsistencyExit":  {
+                            "Success":  true,
+                            "NativeExitCode":  0,
+                            "NormalExit":  true,
+                            "ForcedCleanup":  false,
+                            "DeadlineSeconds":  630,
+                            "WholeTreeProven":  true,
+                            "RetainedSubsetProven":  true,
+                            "PipesDrained":  true,
+                            "ObservedOwnProcesses":  27,
+                            "FailureType":  null
+                        },
+    "NativeTextRelease":  {
+                              "Acquired":  true,
+                              "CasesStarted":  1,
+                              "MutexReturned":  true,
+                              "StandReleaseSuccess":  true,
+                              "OwnExitProofs":  [
+                                                    {
+                                                        "OwnExitProven":  true,
+                                                        "ProcessStates":  [
+                                                                              {
+                                                                                  "Kind":  "Application",
+                                                                                  "Id":  7496,
+                                                                                  "ActualInstanceGone":  true,
+                                                                                  "IdentityKnown":  true
+                                                                              }
+                                                                          ],
+                                                        "Reason":  "ActualInstancesAbsent"
+                                                    }
+                                                ],
+                              "FirstFailureType":  null,
+                              "CleanupFailureType":  null
+                          },
+    "HostRelease":  {
+                        "Lease":  "Local\\DocView.AgentAB.StandLease",
+                        "Acquired":  true,
+                        "MutexReturned":  true,
+                        "Success":  true,
+                        "Proof":  {
+                                      "Readable":  true,
+                                      "Reusable":  true,
+                                      "Success":  true,
+                                      "ObservedUtc":  "2026-10-07T17:27:14.2447888Z",
+                                      "KnownIdentityCount":  13,
+                                      "RelevantInventory":  [
+
+                                                            ],
+                                      "FixtureCheck":  "exclusive lease and observable DocView/fixture runners; no SQL query"
+                                  },
+                        "ForcedSupervisorCleanup":  false,
+                        "FailureType":  null,
+                        "ProofKind":  "Host",
+                        "GuardCommit":  "438ee5392d9394294ae77020039fe8a1b55f81d8",
+                        "GuardSha256":  "69C4B911D4ADB8A4B2C11A3867A0E9F33A939E2CC8F971FA4100D825C503B994",
+                        "GuardGitBlob":  "974e976e9e10a3ee3d4c63f3354284cfb416d845",
+                        "SourceSha":  "e83cb9abffdc8103ef4ddd39bf558238281129d5",
+                        "SourceTree":  "34752a7af1c712e7219aae8be5b126b829325e8e",
+                        "SchemaChecksRun":  false,
+                        "SqlAccess":  false,
+                        "ArchiveAccess":  false
+                    },
+    "RuntimeRelease":  {
+                           "Lease":  "Local\\DocView.AgentAB.StandLease",
+                           "Acquired":  true,
+                           "MutexReturned":  true,
+                           "Success":  true,
+                           "Proof":  {
+                                         "Readable":  true,
+                                         "Reusable":  true,
+                                         "Success":  true,
+                                         "ObservedUtc":  "2026-10-07T17:28:36.9891573Z",
+                                         "KnownIdentityCount":  4,
+                                         "RelevantInventory":  [
+
+                                                               ],
+                                         "FixtureCheck":  "exclusive lease and observable DocView/fixture runners; no SQL query"
+                                     },
+                           "ForcedSupervisorCleanup":  false,
+                           "FailureType":  null,
+                           "ProofKind":  "Runtime",
+                           "GuardCommit":  "438ee5392d9394294ae77020039fe8a1b55f81d8",
+                           "GuardSha256":  "69C4B911D4ADB8A4B2C11A3867A0E9F33A939E2CC8F971FA4100D825C503B994",
+                           "GuardGitBlob":  "974e976e9e10a3ee3d4c63f3354284cfb416d845",
+                           "SourceSha":  "e83cb9abffdc8103ef4ddd39bf558238281129d5",
+                           "SourceTree":  "34752a7af1c712e7219aae8be5b126b829325e8e",
+                           "SchemaChecksRun":  false,
+                           "SqlAccess":  false,
+                           "ArchiveAccess":  false
+                       },
+    "Host":  {
+                 "Success":  true,
+                 "NormalExit":  true,
+                 "NativeExitCode":  0,
+                 "ActualExit":  true,
+                 "ForcedCleanup":  false,
+                 "DeadlineSeconds":  60,
+                 "FailureType":  null,
+                 "Proof":  {
+                               "RuntimeProofSuccess":  true,
+                               "Cases":  [
+                                             "embedded-style-dpi-resize-focus-minimize-restore-policy-selector-close",
+                                             "private-stdin-eof-normal-exit",
+                                             "foreign-parent-pid-denied",
+                                             "selector-bootstrap-explicitly-denied",
+                                             "malformed-oversize-rejected",
+                                             "malformed-unknown-field-rejected",
+                                             "malformed-partial-header-rejected",
+                                             "unchanged-chromium-load-negative-resources-normal-exit"
+                                         ],
+                               "ActualOwnedExits":  [
+                                                        {
+                                                            "NormalExit":  true,
+                                                            "NativeExitCode":  0,
+                                                            "ForcedCleanup":  false
+                                                        },
+                                                        {
+                                                            "NormalExit":  true,
+                                                            "NativeExitCode":  0,
+                                                            "ForcedCleanup":  false
+                                                        },
+                                                        {
+                                                            "NormalExit":  true,
+                                                            "NativeExitCode":  1,
+                                                            "ForcedCleanup":  false
+                                                        },
+                                                        {
+                                                            "NormalExit":  true,
+                                                            "NativeExitCode":  0,
+                                                            "ForcedCleanup":  false
+                                                        },
+                                                        {
+                                                            "NormalExit":  true,
+                                                            "NativeExitCode":  1,
+                                                            "ForcedCleanup":  false
+                                                        },
+                                                        {
+                                                            "NormalExit":  true,
+                                                            "NativeExitCode":  1,
+                                                            "ForcedCleanup":  false
+                                                        },
+                                                        {
+                                                            "NormalExit":  true,
+                                                            "NativeExitCode":  1,
+                                                            "ForcedCleanup":  false
+                                                        },
+                                                        {
+                                                            "NormalExit":  true,
+                                                            "NativeExitCode":  0,
+                                                            "ForcedCleanup":  false
+                                                        }
+                                                    ],
+                               "ForcedCleanupCount":  0,
+                               "FailureType":  null,
+                               "AssertionCode":  null,
+                               "LastPhase":  "Close",
+                               "LastHostState":  4,
+                               "LastHostCode":  null,
+                               "ActualDpi":  96,
+                               "MainMshtmlLoaded":  false,
+                               "MshtmlLoadedInOwnedHost":  true,
+                               "LegacyBinarySha256":  "E712A2BE27EE1AD0187399C873668CDA6E54CF2071BBF6BFE365AB95F1AB5956",
+                               "ChromiumBinarySha256":  "C79754032A69FE86A80B57949B18E5082B5A85C76F42267DA759C840DF4658B4",
+                               "ChromiumRegression":  {
+                                                          "MainLoads":  2,
+                                                          "NegativeRequests":  {
+
+                                                                               },
+                                                          "NegativeConnections":  1,
+                                                          "ClientDisconnects":  2,
+                                                          "NormalExit":  true
+                                                      },
+                               "ResourceBoundaryValidated":  false,
+                               "RealFormValidated":  false,
+                               "IwaValidated":  false
+                           },
+                 "BinarySha256":  "BD77F90161D74570CE966911BE59D173ED9E25D3D819C9512BB64FD2DBC131F1"
+             },
+    "Runtime":  {
+                    "Success":  true,
+                    "NormalExit":  true,
+                    "NativeExitCode":  0,
+                    "ActualExit":  true,
+                    "ForcedCleanup":  false,
+                    "DeadlineSeconds":  60,
+                    "FailureType":  null,
+                    "Proof":  {
+                                  "RuntimeProofSuccess":  true,
+                                  "FixedScriptSucceeded":  true,
+                                  "NumericDocumentModes":  {
+                                                               "plain":  7,
+                                                               "mode8":  8,
+                                                               "mode11":  11
+                                                           },
+                                  "ManagedNavigationDenials":  1,
+                                  "PopupDenials":  1,
+                                  "NegativeResourceRequests":  {
+                                                                   "xhr":  1,
+                                                                   "image":  1,
+                                                                   "css":  1,
+                                                                   "script":  1
+                                                               },
+                                  "NegativeConnections":  4,
+                                  "ClientDisconnects":  0,
+                                  "NegativeMainDocumentCompleted":  false,
+                                  "NegativeFailureType":  "TimeoutException",
+                                  "ResourceBoundaryValidated":  false,
+                                  "RegistryWrites":  false,
+                                  "ExternalBridge":  false,
+                                  "MainDocumentCompletionObserved":  3,
+                                  "ActualDpi":  96,
+                                  "ProcessArchitecture":  "X64",
+                                  "Os":  "10.0.26200.0",
+                                  "Runtime":  "10.0.12",
+                                  "FailureType":  null
+                              },
+                    "BinarySha256":  "5288AE55707ADF259D402D701DD6B72D86A1E2A587206B04B82FBD4656377447"
+                },
+    "OutOfScope":  [
+                       "Unfiltered tests/FullTests",
+                       "Seven CombinedGui matrix",
+                       "Full local/UNC imaging/save/delete",
+                       "LostSave/LostDelete",
+                       "Untouched historical form matrix",
+                       "Production IE navigation/resource policy/IWA acceptance"
+                   ],
+    "SqlAccess":  false,
+    "FixtureSetup":  false,
+    "ProductChanged":  false,
+    "Utc":  "2026-10-07T17:30:41.8721382Z"
+}

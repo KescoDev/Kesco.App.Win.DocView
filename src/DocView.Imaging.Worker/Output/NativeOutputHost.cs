@@ -66,16 +66,18 @@ internal static class NativeOutputHost
                 throw new InvalidDataException("Incomplete native output input.");
             foreach (var pair in edits) pages[pair.Key] = pages[pair.Key] with { Edits = pair.Value.ToImmutableArray() };
             var plan = new NativeOutputPlan(sources.MoveToImmutable(), pages.MoveToImmutable(), begin.OutputPath, begin.MaximumBytes, begin.Format,
-                begin.SourceCodePage, begin.FirstSaveUnixSeconds);
+                begin.SourceCodePage, begin.FirstSaveUnixSeconds)
+            { ReleaseMark = begin.ReleaseMark };
             var receipt = begin.Format == "PDF" ? PdfDocumentOutputWriter.Prepare(plan, rasterDecoder: new SkiaRasterPageDecoder(), pdfAppearance: new SkiaPdfAnnotationAppearance()) :
                 plan.Pages.All(page => page.Page.Raster is not null) ? RasterTiffDocumentOutputWriter.Prepare(plan, rasterizer: new SkiaAnnotationRasterizer(), rasterPixels: new SkiaRasterPageDecoder()) :
                 TiffDocumentOutputWriter.Prepare(plan, rasterizer: new SkiaAnnotationRasterizer(), rasterPixels: new SkiaRasterPageDecoder(), pdfAppearance: new SkiaPdfAnnotationAppearance());
+            if (plan.ReleaseMark is not null) receipt = ArchiveReleaseMetadataWriter.Write(plan, receipt);
             for (int index = 0; index < receipt.Pages.Length; index += SourcePreparationProtocol.BatchPages)
             {
                 var batch = receipt.Pages.AsSpan(index, Math.Min(SourcePreparationProtocol.BatchPages, receipt.Pages.Length - index)).ToArray();
                 Write(output, prefix, new("Pages", receipt.PageCount, receipt.Bytes, begin.Format, batch));
             }
-            Write(output, prefix, new("Ready", receipt.PageCount, receipt.Bytes, begin.Format, [], receipt.Sha256)); return 0;
+            Write(output, prefix, new("Ready", receipt.PageCount, receipt.Bytes, begin.Format, [], receipt.Sha256) { ReleaseMark = plan.ReleaseMark?.Value }); return 0;
         }
         catch (Exception error)
         {

@@ -189,6 +189,7 @@ internal sealed partial class MainWindow
         Item(doc, "Создать новый документ по эл. форме…", "Menu.NewForm", formWorkflowFactory is null ? null : () => OpenFormWorkflowAsync(ElectronicFormEntryKind.New)); Item(doc, "Сканировать новый документ…", "Menu.Scan", null); Separator(doc);
         Item(doc, "Найти…", "Menu.Search", OpenSearchAsync, searchDocuments); Item(doc, "Найти по коду…", "Menu.FindDocument", OpenIdSearchAsync, findDocument); Separator(doc);
         Item(doc, "Сохранить…", "Menu.Save", null); Item(doc, "Добавить эл. форму текущему документу…", "Menu.AddForm", formWorkflowFactory is null ? null : () => OpenFormWorkflowAsync(ElectronicFormEntryKind.Existing)); Separator(doc);
+        Item(doc, "Сохранить изображения с диска…", "Menu.LocalImageOutput", localOutputFactory is null ? null : OpenLocalOutputAsync);
         Item(doc, "Размещение в рабочих папках…", "Archive.WorkPlaces", () => OpenDocumentWorkAsync(workspace.Details?.DocumentId), workPlaces);
         Item(doc, "Изменить расположения…", "Archive.EditWork", () => OpenWorkBatchAsync(false), editWork);
         Item(doc, "Завершить работу с документом", "Archive.EndWork", () => OpenWorkBatchAsync(true), endWork); Separator(doc);
@@ -219,13 +220,16 @@ internal sealed partial class MainWindow
         Item(go, "к найденным документам", "Menu.GotoFound", () => OwnEmployeeId is { } employee ? workspace.ShowFoundAsync(employee) : Task.CompletedTask);
         Item(go, "в архив документов", "Menu.GotoCatalog", () => workspace.GoToCatalogAsync(workspace.Details?.DocumentId));
         Item(go, "Назад", "Catalog.Back", workspace.BackAsync);
-        Item(go, "к входящим факсам", "Menu.GotoFax", null); Item(go, "к сканированным документам", "Menu.GotoScan", null);
-        var send = Group("Отправить…", "Menu.Send"); Item(send, "изображение на печать", "Menu.Print", null);
+        Item(go, "к входящим факсам", "Menu.GotoFax", featureEntries?.Fax is null ? null : () => OpenFeatureAsync("Fax", featureEntries.Fax));
+        Item(go, "к сканированным документам", "Menu.GotoScan", featureEntries?.Incoming is null ? null : () => OpenFeatureAsync("Incoming", featureEntries.Incoming));
+        var send = Group("Отправить…", "Menu.Send"); Item(send, "изображение на печать", "Menu.Print", featureEntries?.Print is null ? null : () => OpenFeatureAsync("Print", featureEntries.Print));
         Item(send, "сообщение сотруднику…", "Archive.SendMessage", OpenSendAsync, sendMessage);
-        Item(send, "выделенные документы по эл.почте…", "Menu.Email", null); var links = Group("Связать…", "Menu.Link");
+        Item(send, "выделенные документы по эл.почте…", "Menu.Email", featureEntries?.Mail is null ? null : () => OpenFeatureAsync("Mail", featureEntries.Mail));
+        Item(send, "переписка по изображению…", "Menu.MailHistory", featureEntries?.MailHistory is null ? null : () => OpenFeatureAsync("MailHistory", featureEntries.MailHistory));
+        var links = Group("Связать…", "Menu.Link");
         Item(links, "Выбрать документ…", "Menu.LinkDocument", linkEditorFactory is null ? null : () => OpenLinksCoreAsync(true));
         Item(links, "Создать дочернюю эл. форму…", "Menu.ChildForm", formWorkflowFactory is null ? null : () => OpenFormWorkflowAsync(ElectronicFormEntryKind.Child));
-        var folderMenu = Group("Папка", "Menu.Folder"); Item(folderMenu, "Подключить папку на диске…", "Menu.DiskFolder", null);
+        var folderMenu = Group("Папка", "Menu.Folder"); Item(folderMenu, "Подключить папку на диске…", "Menu.DiskFolder", featureEntries?.Incoming is null ? null : () => OpenFeatureAsync("Incoming", featureEntries.Incoming));
         var help = Group("?", "Menu.Help");
         if (simulateNotificationAction is not null) Item(help, "Тестовый стенд: внешнее изменение", "Notifications.Simulate", simulateNotificationAction);
         return menu;

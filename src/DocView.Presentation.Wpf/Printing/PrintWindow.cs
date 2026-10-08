@@ -1,0 +1,50 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using DocView.Domain;
+using DocView.Presentation.Core;
+
+namespace DocView.Presentation.Wpf;
+
+/// <summary>Passive legacy print settings beside a lazy preview, with explicit submitted/unknown and Reprint actions.</summary>
+public sealed class PrintWindow : OwnedFeatureWindow
+{
+    /// <summary>Creates the print view; native printer listing/settings are supplied by the owning adapter, never UI I/O.</summary>
+    public PrintWindow(PrintViewModel model, Func<ValueTask>? release = null) : base(model, "Печать документа", "B16.Print", release)
+    {
+        var layout = new DockPanel { Margin = new Thickness(8) }; var settings = new StackPanel { Width = 340 };
+        settings.Children.Add(FeatureUi.Row("Принтер:", FeatureUi.Input(nameof(model.Printer), "B16.Printer")));
+        settings.Children.Add(FeatureUi.Row("Копии:", FeatureUi.Input(nameof(model.Copies), "B16.Copies")));
+        settings.Children.Add(FeatureUi.Row("Масштаб:", FeatureUi.Choice<PrintScale>(nameof(model.Scale), "B16.Scale")));
+        settings.Children.Add(FeatureUi.Row("Ориентация:", FeatureUi.Choice<PrintOrientation>(nameof(model.Orientation), "B16.Orientation")));
+        settings.Children.Add(FeatureUi.Row("Слева, мм:", FeatureUi.Input(nameof(model.LeftMargin), "B16.LeftMargin")));
+        settings.Children.Add(FeatureUi.Row("Сверху, мм:", FeatureUi.Input(nameof(model.TopMargin), "B16.TopMargin")));
+        settings.Children.Add(FeatureUi.Row("Справа, мм:", FeatureUi.Input(nameof(model.RightMargin), "B16.RightMargin")));
+        settings.Children.Add(FeatureUi.Row("Снизу, мм:", FeatureUi.Input(nameof(model.BottomMargin), "B16.BottomMargin")));
+        var annotations = new CheckBox { Content = "Печатать аннотации", Margin = new Thickness(8) };
+        annotations.SetBinding(CheckBox.IsCheckedProperty, new Binding(nameof(model.ShowAnnotations)) { Mode = BindingMode.TwoWay }); settings.Children.Add(annotations);
+        settings.Children.Add(new TextBlock { Text = "Порядок страниц, фрагмент и группы: из выбранного документа", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(8) });
+        DockPanel.SetDock(settings, Dock.Left); layout.Children.Add(settings);
+        var commands = new WrapPanel();
+        var page = model.Draft.Selection.Items.Where(x => x.IsSelected).SelectMany(x => x.Editing?.Pages ?? []).FirstOrDefault(x => x.IsIncluded);
+        commands.Children.Add(FeatureUi.Button("Предпросмотр", "B16.Preview", () => page is null ? Task.CompletedTask : model.PreviewAsync(page.Id)));
+        var submit = FeatureUi.Button("Печать", "B16.Submit", model.SubmitAsync); commands.Children.Add(submit);
+        var reconcile = FeatureUi.Button("Проверить исход", "B16.Reconcile", model.ReconcileAsync); commands.Children.Add(reconcile);
+        var reprint = FeatureUi.Button("Повторная печать", "B16.Reprint", () => { model.BeginReprint(); return Task.CompletedTask; }); commands.Children.Add(reprint);
+        var returnButton = FeatureUi.Button("Возврат в документ", "B16.Return", model.ReturnAsync); returnButton.IsEnabled = model.CanReturn; commands.Children.Add(returnButton);
+        commands.Children.Add(FeatureUi.Button("Закрыть", "B16.Close", () => { Close(); return Task.CompletedTask; }));
+        DockPanel.SetDock(commands, Dock.Bottom); layout.Children.Add(commands);
+        var status = FeatureUi.Status("B16.Status"); DockPanel.SetDock(status, Dock.Bottom); layout.Children.Add(status);
+        var preview = new Image { Margin = new Thickness(12), Stretch = System.Windows.Media.Stretch.Uniform };
+        System.Windows.Automation.AutomationProperties.SetAutomationId(preview, "B16.PreviewImage");
+        layout.Children.Add(preview); Content = layout;
+        DocView.Imaging.Contracts.PageFrame? shown = null;
+        void Update()
+        {
+            settings.IsEnabled = submit.IsEnabled = model.CanSubmit; reconcile.IsEnabled = model.CanReconcile; reprint.IsEnabled = model.CanReprint;
+            returnButton.IsEnabled = model.CanReturn && !model.IsBusy && model.Receipt?.State == DeliveryState.Accepted;
+            if (model.Preview is { } frame && !ReferenceEquals(shown, frame)) { shown = frame; preview.Source = FeaturePreviewImage.Create(frame); }
+        }
+        model.PropertyChanged += (_, _) => Update(); Update();
+    }
+}

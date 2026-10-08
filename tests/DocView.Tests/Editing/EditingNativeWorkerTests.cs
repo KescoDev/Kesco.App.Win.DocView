@@ -14,7 +14,9 @@ namespace DocView.Tests;
 public sealed partial class EditingNativeWorkerTests : IDisposable
 {
     private readonly string directory = Path.Combine(Path.GetTempPath(), "docview-edit-native-" + Guid.NewGuid().ToString("N"));
-    public EditingNativeWorkerTests() => Directory.CreateDirectory(directory);
+    private readonly Xunit.Abstractions.ITestOutputHelper testOutput;
+    public EditingNativeWorkerTests(Xunit.Abstractions.ITestOutputHelper testOutput)
+    { this.testOutput = testOutput; Directory.CreateDirectory(directory); }
     public void Dispose()
     {
         string target = Path.GetFullPath(directory), root = Path.GetFullPath(Path.GetTempPath()).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;

@@ -47,6 +47,9 @@ internal sealed class DocumentSaveStandWindow : Window
         Add("Сохранить изменения…", "ReplaceImage", model.ReplaceImageCommand);
         Add("Удалить изображение…", "DeleteImage", model.DeleteImageCommand);
         Add("Проверить удаление…", "DeletionRecovery", model.RecoverDeletionCommand);
+        Add("Объединить документы…", "Merge", model.ReviewMergeCommand);
+        Add("Удалить документ…", "DeleteDocument", model.ReviewDocumentDeleteCommand);
+        Add("Удалить электронную форму…", "DeleteElectronicForm", model.ReviewElectronicFormDeleteCommand);
         var selected = new TextBlock { Margin = new Thickness(16, 0, 16, 6) };
         selected.SetBinding(TextBlock.TextProperty, new Binding(nameof(model.SelectedTargetCaption)));
         AutomationProperties.SetAutomationId(selected, "Save.Stand.SelectedTarget");

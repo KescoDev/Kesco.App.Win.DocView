@@ -2,7 +2,11 @@ namespace DocView.Imaging.Contracts;
 
 /// <summary>Private bounded output header; enclosing provider reserves the exclusive output before worker dispatch.</summary>
 public sealed record NativeOutputBegin(string OutputPath, int SourceCount, int PageCount, long MaximumBytes, string Format = "PDF",
-    int AnnotationCount = 0, int? SourceCodePage = null, int? FirstSaveUnixSeconds = null);
+    int AnnotationCount = 0, int? SourceCodePage = null, int? FirstSaveUnixSeconds = null)
+{
+    /// <summary>Bounded original archive mark, independent of page layers and authorization.</summary>
+    public NativeArchiveReleaseMark? ReleaseMark { get; init; }
+}
 
 /// <summary>Versioned Begin/Source/Pages/Finish input frame, never a whole-document/raster payload.</summary>
 /// <remarks>Only Begin carries header, Source carries one descriptor, Pages carries a bounded ordered batch;
@@ -33,6 +37,7 @@ public static class NativeOutputProtocol
     public static void Validate(NativeOutputBegin begin)
     {
         ArgumentNullException.ThrowIfNull(begin);
+        begin.ReleaseMark?.Validate();
         if (string.IsNullOrWhiteSpace(begin.OutputPath) || begin.OutputPath.Length > 2048 || !Path.IsPathFullyQualified(begin.OutputPath) ||
             begin.SourceCount is < 1 or > MaximumSources || begin.PageCount is < 1 or > SourcePreparationProtocol.MaximumPages ||
             begin.Format == "TIF" && begin.PageCount > short.MaxValue ||
