@@ -1,9 +1,9 @@
-# Текущее владение — revision 17
+# Текущее владение — revision 18
 
-08.10.2026. Приоритет над revision16 и прежними активными пакетами: **Б ACTIVE B-MERGE-R08-R2-WIRING**, **А WAIT**. [Точное задание и whitelist](agent-b-pre-merge-corrections-2026-10-08.md), [review](../audits/pre-merge-review-2026-10-08.md).
+08.10.2026 12:38 МСК, приоритет последнего поручения пользователя: **А ACTIVE MERGE-VAL-04**, **Б WAIT**. [Точное задание](agent-a-merge-validation-2026-10-08.md), [review merge](../audits/merge-2026-10-08/coordinator-review.md).
 
-Повторный review B 8e149a0 принял M08-R1/M08-D1 scoped; осталось подключить terminal evidence/authority в фактическом DemoIncomingDesktop и проверить именно эту composition. Не повторять принятые матрицы. DemoIncomingDesktop/AcquisitionFeatureFactory и связанные tests/proof уже входят в B-owned roots.
+А тестирует exact merged product `614c81105544afcc5e0be3f496d1f9fed5e5cac0` в detached worktree, product/Guard/SQL definitions read-only. А владеет новыми reports `docs/audits/merge-validation-2026-10-08/agent-a-merged-validation.*` и только необходимыми validation harness files `tools/validation/merge-2026-10-08/`. Публикация — прежняя A-ветка, без source merge/изменения integration. Сейчас А имеет исключительный приоритет общего Windows/SQL/archive стенда для scoped проверки. Б source/tools не меняет и стенд не занимает.
 
-Б работает в codex/agent-b-b13-b14 и сохраняет shared/editor/Imaging/B13/B14 владение. Только на M08-R2 переданы DeliveryCoordinator.cs, DeliveryPorts.cs, DeliveryReceipt.cs, AcquisitionWorkflow.cs и при необходимости AcquisitionViewModel.cs, их связанные tests/proof. А не пишет product/shared/consumer файлы и стенд не занимает. Прочие A-owned feature roots и audit/measurement roots для Б read-only. Подробные постоянные границы [parallel plan](parallel-b13-b18-2026-10-07.md) действуют за пределами этого узкого исключения.
+Coordinator владеет integration/AGENTS/tasks/START-HERE/state и переходом веток. Новые completion ветки создаются после завершённого отчёта А и review, [условия](post-validation-b13-b18-rotation-2026-10-08.md). До этого прежние B13/B14/B15–B18 development batches не ACTIVE.
 
-Merge в integration выполняет координатор после review; затем exact post-merge validation выполняет Б. Сейчас новых веток/крупных пакетов нет. Guard438ee53 неизменён, cache default OFF, без полного suite и production acceptance.
+В следующем цикле: Б save/archive mutations/output/artifact/imaging/shared startup и registry/DIV; А Mail/Printing/Acquisition/Fax consumer features. Узкое R08 заимствование delivery/acquisition Б завершено; product writes сейчас не разрешены ни одному исполнителю. Все постоянные architecture/DB/lifecycle правила сохраняются. Guard438ee53/cache OFF/schema checks OFF; [установленная SQL baseline](local-master-stand-baseline-2026-10-08.md) заменяет blanket missing-master утверждения.

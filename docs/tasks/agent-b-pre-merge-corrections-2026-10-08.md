@@ -1,3 +1,7 @@
+# B-MERGE-R08 — завершён scoped
+
+**SUPERSEDED / COMPLETE_SCOPED.** Corrections приняты review Б `e54544b4e2d8086a968b3417a442cc3b1cdcf96e`, продукт включён в merge `614c81105544afcc5e0be3f496d1f9fed5e5cac0`. [Итоговый review](../audits/merge-2026-10-08/coordinator-review.md). Старые ACTIVE paragraphs ниже исторические, повторять их нельзя. **Б WAIT; А выполняет MERGE-VAL-04** по новому поручению пользователя.
+
 # B-MERGE-R08 — исправления до merge
 
 ## ACTIVE follow-up: B-MERGE-R08-R2-WIRING — 08.10.2026 11:42 МСК

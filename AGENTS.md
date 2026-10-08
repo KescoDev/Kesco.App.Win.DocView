@@ -1,5 +1,13 @@
 # DocView — постоянные правила агента
 
+## Приоритет пользователя 08.10.2026 12:38 МСК — merge и проверка А
+
+**А ACTIVE MERGE-VAL-04; Б WAIT.** Объединённый product source `614c81105544afcc5e0be3f496d1f9fed5e5cac0`, tree `8424a63bb255b9d0f075b7df1c7ddfff763a9b6f`. [Задание А](docs/tasks/agent-a-merge-validation-2026-10-08.md) канонически опубликовано в `codex/docview-rewrite`: проверка только затронутых merge изменений, без полного suite. А тестирует exact source в detached worktree и публикует reports в прежнюю собственную ветку; product/Guard read-only, integration пишет координатор. Это заменяет прежнее назначение post-merge validation Б и все исторические ACTIVE/WAIT/correction batches ниже.
+
+Последний M08-R2-WIRING принят scoped; [review](docs/audits/merge-2026-10-08/coordinator-review.md). [Локальная SQL baseline](docs/tasks/local-master-stand-baseline-2026-10-08.md): master procedures/WSC/Kesco_XP уже установлены по поручению пользователя; прежний blanket missing-master gate устарел. Никакой автоматической переустановки/DDL. Реальный native product save ещё требует подключения и проверки.
+
+После завершённого отчёта А и coordinator review создать новые ветки и completion tasks: Б B13–B14, А B15–B18 по [порядку перехода](docs/tasks/post-validation-b13-b18-rotation-2026-10-08.md). Сейчас новые ветки не создаются и эти пакеты не активны. Ошибки/блокировки из законченного тестирования явно включить в последующие задания, не скрывать. Ownership revision18. Guard438ee53/cache OFF/schema checks OFF, preserve local/untracked/user files, обычный push без force.
+
 ## Повторный review 08.10.2026 — B-MERGE-R08-R2-WIRING
 
 **Б ACTIVE B-MERGE-R08-R2-WIRING**, **А WAIT**. Проверен B `8e149a0fe2ab654db2d76d1f3857b3ba6025574b`; M08-R1 и M08-D1 приняты в ограниченной области по source review и pinned evidence Б. **M08-R2 остаётся блокером:** DemoIncomingDesktop передаёт в AcquisitionFeatureFactory себя как IAcquisitionSaveConsumer, но не передаёт RecoveryAuthority/ReconcileWithEvidenceAsync. Исправить реальный desktop wrapper и проверить этот путь по [актуальному дополнению задания](docs/tasks/agent-b-pre-merge-corrections-2026-10-08.md). Это назначение выше прежнего трёхпунктного batch ниже. Не повторять принятые viewport/PDF матрицы без изменения этих исходников. Product merge удержан; новых веток/крупных пакетов нет. Ownership revision17, остальные ограничения сохранены.

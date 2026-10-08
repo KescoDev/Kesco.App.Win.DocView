@@ -1,5 +1,11 @@
 # Проверка перед объединением — 08.10.2026
 
+## Текущий результат после третьего review
+
+M08-R2-WIRING принят scoped на Б `e54544b4e2d8086a968b3417a442cc3b1cdcf96e`; M08-R1/D1 ранее приняты. Product merge `614c81105544afcc5e0be3f496d1f9fed5e5cac0` выполнен по поручению пользователя; [итоговый review/manifest](merge-2026-10-08/coordinator-review.md). Нижние MERGE_HELD/открытые статусы — история предыдущих попыток, не текущий статус.
+
+Новая [SQL baseline](../tasks/local-master-stand-baseline-2026-10-08.md) учтена. Exact merged SHA теперь проверяет **А** по [MERGE-VAL-04](../tasks/agent-a-merge-validation-2026-10-08.md), Б WAIT. Это заменяет прежнее назначение проверки Б.
+
 ## Повторный review — 08.10.2026 11:42 МСК
 
 Решение: **CHANGES_REQUESTED / MERGE_HELD**, один оставшийся блокер **M08-R2-WIRING**. Просмотрен B `8e149a0fe2ab654db2d76d1f3857b3ba6025574b`, validated code ancestor `f45a276bb8446b171ce92c3ca2862655c2a6e2c0`; после него только два handoff-файла. A `063c6ff8affdf775dfa8b641787e7721c2a90bdf`, integration `e812b654984b4ab605d9a3c587e37cd8cae74066`. Продуктовый merge не выполнен.

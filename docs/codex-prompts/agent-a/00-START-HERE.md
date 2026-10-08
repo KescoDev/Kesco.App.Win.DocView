@@ -1,5 +1,8 @@
 # Agent A — START HERE
 
-**WAIT.** Повторный review Б `8e149a0fe2ab654db2d76d1f3857b3ba6025574b` принял M08-R1/M08-D1 scoped, но нашёл незакрытую передачу terminal evidence/authority в actual desktop composition. [Review](../../audits/pre-merge-review-2026-10-08.md), [узкий follow-up Б](../../tasks/agent-b-pre-merge-corrections-2026-10-08.md): B-MERGE-R08-R2-WIRING.
+**ACTIVE: MERGE-VAL-04 по поручению 08.10.2026 12:38 МСК.**
+Получить актуальное [задание](../../tasks/agent-a-merge-validation-2026-10-08.md) из `codex/docview-rewrite`. Exact tested product `614c81105544afcc5e0be3f496d1f9fed5e5cac0`, tree `8424a63bb255b9d0f075b7df1c7ddfff763a9b6f`; отдельный detached worktree, без новой ветки. Проверить изменения merge и прямые стыки, actual desktop recovery, native TIFF/PDF, B13–B18 composition и точечную [новую SQL baseline](../../tasks/local-master-stand-baseline-2026-10-08.md). Без FullTests/full benchmark/автоматической установки.
 
-Ваш audit `39393e47112bf3939097eb03508e30407c0de1ab` сохранён; его исторические FAIL не переписывать. А product/measurement/shared files не меняет, стенд не занимает. Сохранить local/untracked/пользовательские правки. Новых веток/крупных пакетов нет; ждать в codex/agent-a-b15-b18. Merge пока удержан, будущую exact merged SHA validation выполняет Б.
+Product/Guard/SQL definitions read-only; shared stand сейчас у А. Б ждёт. Исторический audit performance сохраняется, production optimization не назначена. Сохранить local/untracked/пользовательский DocumentEditingHostService.cs.
+
+Отчёты `docs/audits/merge-validation-2026-10-08/agent-a-merged-validation.md/.json` опубликовать обычным push только в существующую `codex/agent-a-b15-b18`, не в integration. Полное тестирование = результаты всех выбранных проверок или конкретные BLOCKED; не подменять FAIL успехом. После handoff ждать координатора: он создаст две новые ветки и completion tasks по [переходу](../../tasks/post-validation-b13-b18-rotation-2026-10-08.md). Не начинать B15–B18 completion сейчас.

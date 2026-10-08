@@ -1,3 +1,7 @@
+# Current baseline after merge 2026-10-08
+
+The historical checkpoint inventory below is preserved. Its blanket missing-master prerequisite is superseded by [the installed local server baseline](../../tasks/local-master-stand-baseline-2026-10-08.md): the supplied master procedures, WSC and x64 Kesco_XP now exist on the localhost SQL2022 stand. This does not implement or validate the native client adapter, actual metadata-dependent save/merge/delete, non-sysadmin permissions, or SQL2008R2 runtime. Those are concrete completion work, not proof that the dependencies are still missing. The desktop R2 terminal-evidence forwarding defect is fixed and reviewed. A now validates exact merged source under MERGE-VAL-04; new B13/B14 development waits for the post-validation branch assignment.
+
 # B-B13-B14-01 — implementation map
 
 Initial inspection at assignment `e6b7261`, after exact `e83cb9a` scoped merge
