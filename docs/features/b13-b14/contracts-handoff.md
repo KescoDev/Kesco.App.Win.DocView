@@ -418,3 +418,12 @@ and current archive metadata remain separate from prepared editor bytes. Output
 facts bind the materialized lease and captured revision; original Download audit,
 mark/read-back and finished holds stay unchanged. Related expansion is disabled
 for this single captured editor intent. Cleanup joins preparation before disposing.
+Native incoming/scanner composition after exact A merge: DOCVIEW_INCOMING_ROOT is an
+explicit local/UNC source, no native simulator fallback. Native B13 consumer exposes
+b13:NativeArchive:actor numeric authority before initialization and delegates original
+protected reconcile evidence to SingleFileAcquisitionSaveConsumer. New-document
+review captures held imports only; existing coordinator performs one native dispatch.
+Scanner chooser uses actual native-print-worker/WIA discovery; capture default OFF,
+DOCVIEW_WIA_CAPTURE_ENABLED=1 plus explicit device selection required. Scanner batch
+retains its source across review; ordered transfer files are checked against actual
+held metadata. B13 input remains bounded to 16 files per explicit import.

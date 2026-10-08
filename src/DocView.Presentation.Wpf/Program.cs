@@ -16,6 +16,12 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
+        // Exclusive protocol helpers run before logging/App/SQL composition. The caller owns
+        // their private pipes, finite deadlines and process drain; no ordinary UI fallback.
+        if (args.Length == 2 && args[0] == "--native-print-worker")
+            return NativePrintWorker.Run(args[1]);
+        if (args.Length == 3 && args[0] == "--native-incoming-worker")
+            return IncomingFileWorker.RunAsync(args[1], args[2]).GetAwaiter().GetResult();
         StartupCommandLine startup;
         try { startup = StartupCommandLine.Parse(args); }
         catch (StartupOptionException error) { Console.Error.WriteLine(error.IssueCode); return 2; }
@@ -369,6 +375,14 @@ internal static class Program
                     (source, ids) => new MessageSendViewModel(source, ids, composeService, sendService, mailingService),
                     () => new MailingListViewModel(mailingService), main!.OpenSavedNativeAsync, main!.RefreshSavedNativeAsync,
                     (_, _, token) => { token.ThrowIfCancellationRequested(); return Task.FromResult(DocumentSaveIssue.CapabilityUnavailable); })));
+        string? incomingRoot = Environment.GetEnvironmentVariable("DOCVIEW_INCOMING_ROOT");
+        FeatureEntryPoints? nativeFeatures = nativeSave is not null && !string.IsNullOrWhiteSpace(incomingRoot)
+            ? new(Incoming: owner => new NativeIncomingDesktop(incomingRoot, main!.NativeFeatureActor, nativeSave, editingRuntime!.Artifacts, owner).CreateWindow()) : null;
+        if (nativeSave is not null) nativeFeatures = (nativeFeatures ?? new()) with
+        {
+            Scanner = owner => NativeScannerDesktop.Create(owner, main!.NativeFeatureActor, nativeSave,
+                Environment.GetEnvironmentVariable("DOCVIEW_WIA_CAPTURE_ENABLED") == "1")
+        };
         main = new MainWindow(model, demo, sink, logging.CreateLogger<MainWindow>(), documentSessions, renamer, creator, deleter, mover,
             employee => new DocumentWorkViewModel(employee, work, browser, creator, history),
             (source, ids, ending) => new WorkBatchViewModel(source.EmployeeId, ids, ending, batch, browser, creator, history), history,
@@ -387,7 +401,7 @@ internal static class Program
                 database is null ? null : CreateFormWorkflow, id => main!.PublishDocumentMutation(id), editingRuntime is null ? null : editingRuntime.CreateEntry,
                 editingRuntime is null ? null : editingRuntime.CreateStampEntry), webSelections, copyEvents,
             database is null ? null : CreateProperties, database is null ? null : CreateSignaturePanel, database is null ? null : CreateLinks,
-            database is null ? null : CreateFormWorkflow, editingRuntime, CreateLocalOutput, demo ? DemoFeatureEntryComposition.Create(logging) : null, nativeSave,
+            database is null ? null : CreateFormWorkflow, editingRuntime, CreateLocalOutput, demo ? DemoFeatureEntryComposition.Create(logging) : nativeFeatures, nativeSave,
             database is null ? null : CreateArchiveOutput);
         using var errors = new DesktopExceptionObserver(application, main, logging.CreateLogger<DesktopExceptionObserver>());
         if (nativeSave is not null) editingRuntime!.ConfigureNativeSaveAs((owner, editor, selected, token) =>

@@ -226,3 +226,38 @@ visible dimensions (quarter turn), physical audit Keywords; 1 test passed, no sk
 Final A package is now published at f7dd2b059a8e73c9fddd56f1fa962d9ab41deea6;
 its independent tested source is e1e2b2faa1174ce284f2f2f045b46ab362afad4b.
 Exact merge and shared wiring follow this B checkpoint.
+### Exact final A merge and native incoming integration
+
+Merged final published A f7dd2b059a8e73c9fddd56f1fa962d9ab41deea6 without conflicts:
+merge 089e100e7db0c10a8dded171ea04798084c3203d, tree
+fcec16d9f41d81b27e05eaba0125de242fdcccd9. Focused affected merged tests:
+146 passed, none skipped. Real Release WPF/helpers build passed. Independent
+A source completion does not by itself accept shared native producers or devices.
+
+B now routes exclusive native-print-worker and native-incoming-worker protocols
+before normal application/logging/SQL startup. NativeIncomingDesktop binds an
+explicit DOCVIEW_INCOMING_ROOT to local/isolated UNC source, the existing artifact
+provider, original B13 coordinator and stable native actor recovery authority.
+New-document requisites capture does not dispatch; SingleFileAcquisitionSaveConsumer
+retains ordered original holds, prepares all files, then dispatches exactly once.
+Current composition does not expose AddToCurrent until its separate target review
+is connected. Preview reads the same held file through the bounded worker and
+retains failed cleanup until explicit close. No simulator fallback or source deletion.
+
+native-incoming-second: actual UI incoming selection/preview -> native requisites ->
+SQL Save completed, one marked document, canonical PDF hash equals source. Optional
+Send follow-up closed without sending; source unchanged and owned processes exited.
+First harness run failed because keyboard Home did not select an asynchronously
+loaded grid row; fixed by waiting for fixture inventory and selecting its UIA row.
+native-incoming-invalid-first: valid PDF plus corrupted TIFF refused before metadata
+creation (zero own marked documents); both original files unchanged, app exited.
+
+Native editor second GUI reopened document 37305/image 413 from the new successful
+Save, rotated and exported its selected page. Independent PDF read-back again passed:
+one page, correct rotated visible geometry and physical audit Keywords. This supplies
+actual native PDF save -> reopen -> edited output evidence, not just DTO agreement.
+native-scanner-first passed actual main-menu chooser and isolated WIA discovery:
+zero devices, capture disabled, no selection/capture, no SQL output audit, own worker
+and application exited. This verifies native startup/menu/adapter lifetime only;
+hardware acceptance remains false. DIV-141 records the replacement before activation.
+Focused format/verify and actual Release build passed for these shared bindings.

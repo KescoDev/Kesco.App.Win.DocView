@@ -3242,3 +3242,16 @@ Skip возвращает отдельный receipt; Cancel прекращае�
 отмена до/после commit, no replay и сохранность исходных/старых файлов; GUI review.
 Replace запрещён внутри любого известного исходного archive root. Непроверенные/UNC
 алиасы архива не дают capability Replace; CopyName остаётся доступным отдельно.
+
+## DIV-141 — Подключение WIA chooser к native B13
+
+08.10.2026, решение Б по делегированию DIV до подключения. Исходные
+DocControl.ScanNewCurrentDoc/SelectScanner пусты; новый WIA adapter пакета А —
+явное расширение, не заявление о прежнем активном workflow. Используется отдельный
+STA helper, bounded discovery/transfer, явные device/item/feed/DPI и исходный
+порядок TIFF transfer. Scanner batch владеет файлами до завершения окна review;
+B13 заимствует удержанные reads, не удаляет источник и не меняет серверный pattern.
+Capture по умолчанию выключен; DOCVIEW_WIA_CAPTURE_ENABLED=1 разрешает только
+действие с выбранным пользователем устройством. До аппаратной приёмки проверяются
+discovery/no-selection отказ, отмена и drain; отсутствие scanner не считается PASS
+сканирования. Предлагаемые альтернативы TWAIN/WinForms/CommonDialog не активируются.

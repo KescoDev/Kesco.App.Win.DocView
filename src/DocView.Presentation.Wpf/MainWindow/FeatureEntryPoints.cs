@@ -7,4 +7,5 @@ namespace DocView.Presentation.Wpf;
 /// They must not substitute simulator IDs for the shell's native current document. MainWindow retains and
 /// observes actual closure before releasing its dependencies.</remarks>
 internal sealed record FeatureEntryPoints(Func<Window, Window>? Mail = null, Func<Window, Window>? Print = null,
-    Func<Window, Window>? Incoming = null, Func<Window, Window>? Fax = null, Func<Window, Window>? MailHistory = null);
+    Func<Window, Window>? Incoming = null, Func<Window, Window>? Fax = null, Func<Window, Window>? MailHistory = null,
+    Func<Window, Window>? Scanner = null);

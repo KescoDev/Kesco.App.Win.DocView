@@ -5,12 +5,15 @@ namespace DocView.Presentation.Wpf;
 internal sealed partial class MainWindow
 {
     private readonly FeatureEntryPoints? featureEntries;
+    /// <summary>Current authenticated native actor for a newly captured feature owner; never a synthetic fallback.</summary>
+    internal int NativeFeatureActor => !closing && shell.OwnEmployeeId is > 0 ? shell.OwnEmployeeId.Value :
+        throw new InvalidOperationException("Authenticated actor unavailable.");
     private readonly Dictionary<string, (Window View, Task Closed)> featureWindows = [];
     private Task OpenFeatureAsync(string key, Func<Window, Window>? factory)
     {
         if (closing || factory is null) return Task.CompletedTask;
         if (featureWindows.TryGetValue(key, out var current)) { current.View.Activate(); return Task.CompletedTask; }
-        if (featureWindows.Count >= 5) return Task.CompletedTask;
+        if (featureWindows.Count >= 6) return Task.CompletedTask;
         var window = factory(this);
         var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         featureWindows.Add(key, (window, closed.Task));
