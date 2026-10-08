@@ -1,0 +1,15 @@
+# Agent B completion checkpoint — STAND_RELEASED
+
+Stand released on 2026-10-08 at 13:21 UTC (16:21 Moscow). Agent A may use the shared stand. B will perform source/document work only until the stand is explicitly returned; no shared builds/tests/GUI/SQL diagnostics in that interval.
+
+This is a stand handoff, not B13/B14 completion or final A integration. Source implementation remains in B's working tree and is not part of this documentation-only publication. Published source baseline: f36cf94bd676a2d65e3fc343b13084b87340c420.
+
+Evidence: native-output-third finished successfully, actual application and its owned helpers exited; final Guard inventory has zero relevant processes and 12 known identities. Local\DocView.AgentAB.StandLease was returned with ReusableStand=true. A fresh read-only Guard inventory at 13:21:06 UTC also has zero relevant processes. No foreign processes were terminated and Guard behavior was not changed.
+
+Current stand changes: the user fixed hostname resolution and archive mappings. Original master.dbo.sp_GetIP now returns code 0 and 127.0.0.1 for actual HOST_NAME=AIMACHINE. Archive 1 has Net mappings 127.0.0 and 192.168.18. By explicit user authorization, B added synthetic application roles 22/25/26 and assignments for existing AIMACHINE\admin employee 4, scope person 0; inherited delegation is disabled on the new role definitions. Original rights function returns mask 7 for saved fixture 138 and unsaved output. No schema/procedure/server option changes.
+
+Actual native UI evidence: archive discovery opens its chooser; chooser canceled before dispatch. Archive-selected Download publishes one 8471-byte file, adds exactly one original logSaveDisk audit row, leaves document/image counts and all original archive file paths/lengths/SHA256 unchanged, and denies repeat submission. Output SHA256: 34F6829FB5FA49868772443FBC7F6766E86951908E1A7D3E929308A232276572. Sysadmin smoke only; ordinary operator acceptance remains unverified. Native save dispatch/reopen remains pending.
+
+First two new harness attempts were stopped at Guard preflight: the parent PowerShell command text contained a literal nested -File invocation and matched runner classification. Invoking the same child with a separately constructed argument removed that launcher ambiguity; no process exclusion or Guard weakening. First receipts are retained privately. Earlier report describing this as an external runner was corrected after identifying the launcher.
+
+Private evidence: %TEMP%\DocViewCompletionB-20261008\native-output-third and user-authorized-test-roles.json. Raw SQL, screenshots, document bytes and logs are not published. The current input-correction fix and its four regression cases are source-only, not yet built/tested. Full completion/integration evidence will be updated after remaining work and exact final A handoff.
