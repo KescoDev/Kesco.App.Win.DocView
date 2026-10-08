@@ -1,0 +1,80 @@
+﻿{
+    "Source":  "87a6af27da719e9bda43224c60d32028a9f43498",
+    "Tree":  "3c351b2e2c419eb00986d76de4d23ecfbe4a5a5f",
+    "BaselineSource":  "396b224ef07f8b63de964bd16f1fe409aed6cada",
+    "DeltaScope":  "Only accessible names in DocumentPropertiesWindow, DocumentRightsWindow, SimilarDocumentsWindow, DocumentColumnsWindow plus icon-name regression; other production sources unchanged from baseline.",
+    "Runs":  [
+                 {
+                     "Mode":  "search",
+                     "Success":  true,
+                     "ActualExit":  true,
+                     "MutexReturned":  true,
+                     "Output":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-UiUnify-search-41a74429f58f4caf9afe57feb57c0582",
+                     "Source":  "396b224ef07f8b63de964bd16f1fe409aed6cada"
+                 },
+                 {
+                     "Mode":  "catalog",
+                     "Success":  true,
+                     "ActualExit":  true,
+                     "MutexReturned":  true,
+                     "Output":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-UiUnify-catalog-dacc4aa235314e149ed39c8a2b04a2c3",
+                     "Source":  "396b224ef07f8b63de964bd16f1fe409aed6cada"
+                 },
+                 {
+                     "Mode":  "people",
+                     "Success":  true,
+                     "ActualExit":  true,
+                     "MutexReturned":  true,
+                     "Output":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-UiUnify-people-91bae3440a724d259afeefc0e308a3d3",
+                     "Source":  "396b224ef07f8b63de964bd16f1fe409aed6cada"
+                 },
+                 {
+                     "Mode":  "folders",
+                     "Success":  true,
+                     "ActualExit":  true,
+                     "MutexReturned":  true,
+                     "Output":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-UiUnify-folders-d49fc4ee415942cb875ece4b6262356f",
+                     "Source":  "396b224ef07f8b63de964bd16f1fe409aed6cada"
+                 },
+                 {
+                     "Mode":  "metadata",
+                     "Success":  true,
+                     "ActualExit":  true,
+                     "MutexReturned":  true,
+                     "Output":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-UiUnify-metadata-8e495aab75a54c8ba77c0182a3ed0c1d",
+                     "Source":  "87a6af27da719e9bda43224c60d32028a9f43498"
+                 },
+                 {
+                     "Mode":  "panes",
+                     "Success":  true,
+                     "ActualExit":  true,
+                     "MutexReturned":  true,
+                     "Output":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-UiUnify-panes-e2b159b890f64cb3aff79cea4ed23c63",
+                     "Source":  "396b224ef07f8b63de964bd16f1fe409aed6cada"
+                 },
+                 {
+                     "Mode":  "features-keyboard",
+                     "Success":  true,
+                     "ActualExit":  true,
+                     "MutexReturned":  true,
+                     "Output":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-UiUnify-features-keyboard-3c758f7fcf764334996c3f8de46e431f",
+                     "Source":  "396b224ef07f8b63de964bd16f1fe409aed6cada"
+                 },
+                 {
+                     "Mode":  "scanner-keyboard",
+                     "Success":  true,
+                     "ActualExit":  true,
+                     "MutexReturned":  true,
+                     "Output":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-UiUnify-scanner-keyboard-96fd53fd12cf43bbb9e82a51a434ec3d",
+                     "Source":  "396b224ef07f8b63de964bd16f1fe409aed6cada"
+                 },
+                 {
+                     "Mode":  "dialogs-keyboard",
+                     "Success":  true,
+                     "ActualExit":  true,
+                     "MutexReturned":  true,
+                     "Output":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-UiUnify-dialogs-keyboard-20fd161222ca4f469a47f713a9964a74",
+                     "Source":  "87a6af27da719e9bda43224c60d32028a9f43498"
+                 }
+             ]
+}

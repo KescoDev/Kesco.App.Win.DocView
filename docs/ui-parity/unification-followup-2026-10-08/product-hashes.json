@@ -1,0 +1,230 @@
+﻿[
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Catalog/CatalogPreferencesWindow.cs",
+        "Sha256":  "CA5BA449EF0ECF2F0BA4095066B73B0A62AA7B808FAAC8465B4FC8A36045F729"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Catalog/CatalogShareWindow.cs",
+        "Sha256":  "09A5A2B475C40BBAC064F9BDA49FDD9F530EEDC3CF6D5FFE8D9ECE30D274C205"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Catalog/CurrentOrganizationWindow.cs",
+        "Sha256":  "137C6FC62F4887C4AA489F4CA4A27AAF6DFBFD63813F91FFDB403A2CFFBBC6FA"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Catalog/DocumentTypePickerWindow.cs",
+        "Sha256":  "727CCD7711B304CC0C1A2D64CC130A43509E6621AE76BFA4FC66E9219E6C9A8F"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Catalog/LookupWindow.cs",
+        "Sha256":  "146325190C2293344A8AAE751B045B03D4B81994A571C2DC61955CDCF5F9CF41"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Catalog/PrintedFormPickerWindow.cs",
+        "Sha256":  "66D01B322C8A81395F4DD4B0E6CA86E7025F5C38BEF3E42AE899DC9DD6EA6B42"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Catalog/StoragePickerWindow.cs",
+        "Sha256":  "AAB94558FAAFA9ABFA6DC9B3B6AF93176728CE6B52EE43CF3EB1EC97B883341F"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Catalog/TypeSelectionWindow.cs",
+        "Sha256":  "534C6AF5FA49CC726791CD14AD20E9C66C259EA8DE1D3663B1CF28523A3AC453"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/DocumentLinks/DocumentLinkRoleWindow.cs",
+        "Sha256":  "CA617EC5B377DA860B75CB009ED99ECF323DE68B33408E12DD3041904A7E80E2"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/DocumentLinks/DocumentLinksWindow.cs",
+        "Sha256":  "3525006F0A07FDAC98EB5CB58AE2A222DED1123AFB31977F6B5E484A9FFE0815"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/DocumentLinks/SimilarDocumentsWindow.cs",
+        "Sha256":  "D6D8881CD4813A062ABD95EB373D47C23701783AC5DA0973FF28E121346C51B8"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/DocumentProperties/DocumentPropertiesWindow.cs",
+        "Sha256":  "DC7ABE32F3D0EAD573B4C08D964F929A4CA46EC82ADE728EBE4F7D9C71F2CC42"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/DocumentProperties/DocumentPropertyAuditWindow.cs",
+        "Sha256":  "98463219447288D7C53CE92CB607DD5DEAEA5185F4A26096D391D31F36C2A7DB"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/DocumentProperties/DocumentPropertyDecisionWindow.cs",
+        "Sha256":  "079B02A5FF922ADC3CF5593D3EF21083E9DD71C889BD7D20EB8499ECDAF35A70"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/DocumentRights/DocumentRightsWindow.cs",
+        "Sha256":  "309BCDF277431AC456B67392C90A0156D13C077CE85A357C4C7AB7B01A633A0D"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Folders/FolderDeleteWindow.cs",
+        "Sha256":  "6F113A6B07DB4F1C89F8A8DE9FE9B1C5B391EDE27F405B7CA55BE83CA3BA2504"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Folders/FolderMoveWindow.cs",
+        "Sha256":  "226AD0E3DB455CBF08E4703C87BF33F7A1650CA8CD8BC1AB1612BAFE0676648D"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Folders/FolderNameWindow.cs",
+        "Sha256":  "4F1F8990AE904FCFDC96AE362E7582B61A167328AA2084201B533C2553C9AB00"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Folders/FolderRuleApplyWindow.cs",
+        "Sha256":  "3B4AF62729F49A7AB70D41AF8CDDFF4266D85478F2FEFBF7217DD77A20BD6AD1"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Folders/FolderRuleEditorWindow.cs",
+        "Sha256":  "B2849D941926BB778203717E7686231A9683C8C425972DC8E1737824EC12D068"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Folders/FolderRulesWindow.cs",
+        "Sha256":  "A99A9F5D318809E3660452438567A1C26B64E3C395D72E2659A4B5825A751677"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Folders/SharedFolderAccessWindow.cs",
+        "Sha256":  "EE809A5EA4C25993F39D5F5BD7E13BEAF5B270F49EF17F5E8C1BB82F283AE3A2"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Folders/SharedFolderMembershipWindow.cs",
+        "Sha256":  "C866BD9E53B75AB20574C3DD48BB9FEC513648BD6F6EB6CF79207D8969E7096C"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Messages/MailingListWindow.cs",
+        "Sha256":  "42A247D1A71FB81F99A5333E5F5F52A16DBFF7910026BF72780AFB82827F95B5"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Messages/MessagePane.cs",
+        "Sha256":  "3D7E103F5FE47804BE1A3D0E6AED5FC6ACD02050B10DA0E18DB794F7DD14BD46"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Messages/MessageSendWindow.cs",
+        "Sha256":  "C2147FD14F33B5A76115BACE47C530BCA19A1BF2FBE684E7E60A74DB724B0803"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Search/SearchChoiceWindow.cs",
+        "Sha256":  "5462D7915A849E9D08FD1AFB8EB2E7F2649E3B67A0BF92C08D655E5C71C0EA94"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Search/SearchDecisionWindow.cs",
+        "Sha256":  "29C5F95507E6331AD0B7EFE8105D37FAB4696575A0DE8846F483E93EE2C393D6"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Search/SearchDescriptionWindow.cs",
+        "Sha256":  "BFA275E141BC6795EF2537FE5849251B03AA38A4FCBB25DC6E716F6A0F7CF4B2"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Search/SearchDocumentIdsWindow.cs",
+        "Sha256":  "D623B3E11F56850E49EBDF9EE98DB6A1BB277A158B0DC2679A2A71F94CCC1E8B"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Search/SearchDocumentPickerWindow.cs",
+        "Sha256":  "E7B6A497C92380420A87E11C44E228DE1540B6360FB9842B6EED329961B4DA6B"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Search/SearchEmployeesWindow.cs",
+        "Sha256":  "EB45FADD77AD7ACC7D2F7173AEAA31E71330760FA78070F97395FFB6C31B10B5"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Search/SearchIntervalWindow.cs",
+        "Sha256":  "1F26868C963328431D511C2F07BF8C9FBC8DC091C5B7EAAE2ACAB6FD1AE1C193"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Search/SearchLinkedDocumentWindow.cs",
+        "Sha256":  "28395EFBCD7E50312385D3C19D879B79E28C4C4FA47857A930EA20CAF3AEA09C"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Search/SearchNumberWindow.cs",
+        "Sha256":  "C3BA18B86A5BBB5D5CD0CAC7282D7359F20178F3E335F4C741AB173DB8967EBA"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Search/SearchPersonsWindow.cs",
+        "Sha256":  "96B4C0D2A8C050670AD60CF3AA4398CADB1DFC9362356679930CFBDE79E7BAC0"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Search/SearchPrintedFormsWindow.cs",
+        "Sha256":  "B575E1DE67DB30E6ECBEF3D710DA2A4AEA5A519577AD949EFEA22CFD4A2B08EA"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Search/SearchQueryNameWindow.cs",
+        "Sha256":  "74AE8858BD01B288AF2C103613FBAB9D248209D50C7C0F924FEA765E658A36C6"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Search/SearchQueryReviewWindow.cs",
+        "Sha256":  "2B7A11AED96FF8AA8FF982E7C28CD248112E495A62592405897B0F710719F4F3"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Search/SearchSaveAsWindow.cs",
+        "Sha256":  "8EB63F09346C6C41213C91AADFC3A07CBDF9384D19F204DCF4D7E37AA2C11C33"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Search/SearchSingleCatalogWindow.cs",
+        "Sha256":  "6248E9ABF0544D2184AAF476579CE78C81788C7B19BE0242225800FE202759E2"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Search/SearchStorageWindow.cs",
+        "Sha256":  "9297767700EFF675708013D92B13AC71F459BBA48614DE5646E3088E32806276"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Search/SearchTextWindow.cs",
+        "Sha256":  "63778B3F8D3132A4A0D821C62191247008325593ED1EEFBE48D87C91BB84DA38"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Search/SourceSearchWindow.cs",
+        "Sha256":  "DED97A22CA5EC048E205FCFB748302EFB769B157DB53721C58280108E589E239"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Signatures/DocumentSignatureRemovalWindow.cs",
+        "Sha256":  "AF16DCACD1860BD3DC77F426B796892069DF90B7BC13AFD88F23BCDB3F418D9E"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Signatures/DocumentSignaturesPane.cs",
+        "Sha256":  "6C3B9CD1694F0FB474AD3F0A268348A73949292F49C1EE3A6D3B0C5D50E20252"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Signatures/DocumentStampChoiceWindow.cs",
+        "Sha256":  "1731896EB36F0A9E2F8905BEED99D260C667B56885E5571F60C2BDB2413C576D"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Signatures/SignatureEmployeeChoiceWindow.cs",
+        "Sha256":  "A85BB39D0DD1FC8E69A9C6F2BE38A08B0C85AE9272F4DF1FF74E9B82460DBE30"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Work/DocumentWorkWindow.cs",
+        "Sha256":  "9ED1D2D917655C23C7BBA85DD74602F00DB9D6C1E6B83207D2D6F0F39072276A"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Work/WorkBatchWindow.cs",
+        "Sha256":  "9AD89885D45A304F70502EDA1540D1321FC462A301E4F050133015B51AFA9ABF"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Workspace/DocumentColumnsWindow.cs",
+        "Sha256":  "126CE555AA40E3E4A7890E7191D294C8DE2563E30078F99B3ABE1C1DA6000566"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Mail/MailComposeWindow.cs",
+        "Sha256":  "C77D42C6A616EBFF0236B09B4506964EF13950865247FDD101EBD593A39AD856"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Mail/MailHistoryWindow.cs",
+        "Sha256":  "4550BD4F564591659AE3D0939EEB56130E70AE761A729F57CBF6CF5968364822"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Printing/PrintWindow.cs",
+        "Sha256":  "1C7C32CC480C0B2DB8DAF1240F09CCD558ABD805E15CA4CD3B6834E3060FE2B8"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Acquisition/IncomingFilesWindow.cs",
+        "Sha256":  "5E02ABD444C8F96E0D413AB4D6BEC70442314722DF83855C174A5289F64967E6"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Acquisition/ScannerWindow.cs",
+        "Sha256":  "63DA1222FF7F052E900FF37666E0B1E34F8C3D0FE34D3D2FCEEAFA9B728778D3"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Fax/FaxWindow.cs",
+        "Sha256":  "C6D43FCE0DBC032C255119162D521F687FB33E046FBB44F6E5CF08CBB7714EC0"
+    }
+]
