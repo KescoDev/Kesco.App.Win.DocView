@@ -29,6 +29,7 @@ internal sealed class SearchTextWindow : Window, IOwnedLookupWindow
         { control.Width = w; control.Height = h; Canvas.SetLeft(control, x); Canvas.SetTop(control, y); AutomationProperties.SetAutomationId(control, id); panel.Children.Add(control); }
         var input = new TextBox { Text = draft.Value, MaxLength = 110000 };
         Put(input, draft.IsFreeText ? 16 : 8, draft.IsFreeText ? 64 : 16, draft.IsFreeText ? 264 : 224, 20, "Found.Text.Value");
+        AutomationProperties.SetName(input, draft.IsFreeText ? "Строка поиска документа" : Title);
         if (draft.IsFreeText)
         {
             Put(new TextBlock { Text = "Поиск документа по типу, номеру и дате. Слова с буквами описывают тип, цифры — часть номера. Даты: дд.ММ.гггг или гггг-ММ-дд.", TextWrapping = TextWrapping.Wrap },

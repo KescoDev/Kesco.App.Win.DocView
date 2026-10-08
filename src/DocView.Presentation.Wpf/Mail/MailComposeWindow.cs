@@ -18,9 +18,9 @@ public sealed class MailComposeWindow : OwnedFeatureWindow
         var layout = new DockPanel { Margin = new Thickness(8) }; var header = new StackPanel();
         var sender = new ComboBox { ItemsSource = model.Senders, DisplayMemberPath = nameof(MailRecipient.Address), Margin = new Thickness(4) };
         AutomationProperties.SetAutomationId(sender, "B15.From"); sender.SetBinding(ComboBox.SelectedItemProperty, new Binding(nameof(model.Sender)) { Mode = BindingMode.TwoWay });
-        header.Children.Add(FeatureUi.Row("От:", sender));
-        header.Children.Add(FeatureUi.Row("Кому:", FeatureUi.Input(nameof(model.To), "B15.To")));
-        header.Children.Add(FeatureUi.Row("Тема:", FeatureUi.Input(nameof(model.Subject), "B15.Subject")));
+        header.Children.Add(FeatureVisuals.AccessibleRow("От:", sender));
+        header.Children.Add(FeatureVisuals.AccessibleRow("Кому:", FeatureUi.Input(nameof(model.To), "B15.To")));
+        header.Children.Add(FeatureVisuals.AccessibleRow("Тема:", FeatureUi.Input(nameof(model.Subject), "B15.Subject")));
         if (model.ResponseContext is { } response)
         {
             header.Children.Add(new TextBlock
@@ -51,6 +51,7 @@ public sealed class MailComposeWindow : OwnedFeatureWindow
         files.SelectionChanged += (_, _) => model.SelectAttachments(files.SelectedItems.Cast<OutputSelectionItem>().Select(x => x.CapturedFacts.ItemId));
         DockPanel.SetDock(files, Dock.Bottom); layout.Children.Add(files);
         var body = FeatureUi.Input(nameof(model.HtmlBody), "B15.Body", multiline: true);
+        AutomationProperties.SetName(body, "HTML письма");
         var formatting = new WrapPanel();
         foreach (var format in new[] { ("Жирный", "b"), ("Курсив", "i"), ("Подчёркнутый", "u") })
         {

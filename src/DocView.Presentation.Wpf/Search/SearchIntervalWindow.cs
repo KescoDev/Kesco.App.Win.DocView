@@ -98,6 +98,18 @@ internal sealed class SearchIntervalWindow : Window, IOwnedLookupWindow
                 captureFields.Add(() => { if (draft.Mode == mode) set(text.Text); });
             }
             Put(body, input, x, top, 136, draft.IsDate ? 23 : 20, "Found.Interval.Value." + (suffix ?? mode.ToString()));
+            AutomationProperties.SetName(input, (draft.IsDate ? "Дата: " : "Значение: ") + (suffix switch
+            {
+                "Minimum" => "от",
+                "Maximum" => "до",
+                _ => mode switch
+                {
+                    SearchIntervalMode.Equal => "совпадает",
+                    SearchIntervalMode.AtMost => "меньше или равно",
+                    SearchIntervalMode.AtLeast => "больше или равно",
+                    _ => "в интервале"
+                }
+            }));
             updateFields.Add(() => input.IsEnabled = draft.Mode == mode && !symbolic());
         }
         void Today(SearchIntervalMode mode, int top, bool initial, Action<bool> set)

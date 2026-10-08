@@ -28,10 +28,10 @@ public sealed class ScannerWindow : OwnedFeatureWindow
             choice.SetBinding(ComboBox.SelectedItemProperty, new Binding(selected) { Mode = BindingMode.TwoWay });
             return choice;
         }
-        panel.Children.Add(FeatureUi.Row("Сканер", Choice(nameof(model.Devices), nameof(model.Device), "B17.ScannerDevice")));
+        panel.Children.Add(FeatureVisuals.AccessibleRow("Сканер", Choice(nameof(model.Devices), nameof(model.Device), "B17.ScannerDevice")));
         panel.Children.Add(FeatureUi.Button("Обновить", "B17.ScannerRefresh", model.RefreshAsync));
         panel.Children.Add(FeatureUi.Button("Параметры", "B17.ScannerItems", model.ReadItemsAsync));
-        panel.Children.Add(FeatureUi.Row("Источник", Choice(nameof(model.Items), nameof(model.Item), "B17.ScannerItem")));
+        panel.Children.Add(FeatureVisuals.AccessibleRow("Источник", Choice(nameof(model.Items), nameof(model.Item), "B17.ScannerItem")));
         var feed = new ComboBox
         {
             ItemsSource = new Dictionary<ScannerFeedMode, string>
@@ -47,10 +47,10 @@ public sealed class ScannerWindow : OwnedFeatureWindow
         };
         AutomationProperties.SetAutomationId(feed, "B17.ScannerFeed");
         feed.SetBinding(ComboBox.SelectedValueProperty, new Binding(nameof(model.Feed)) { Mode = BindingMode.TwoWay });
-        panel.Children.Add(FeatureUi.Row("Режим", feed));
-        panel.Children.Add(FeatureUi.Row("Максимум страниц", FeatureUi.Input(nameof(model.MaximumPages), "B17.ScannerPages")));
-        panel.Children.Add(FeatureUi.Row("DPI по X", FeatureUi.Input(nameof(model.DpiX), "B17.ScannerDpiX")));
-        panel.Children.Add(FeatureUi.Row("DPI по Y", FeatureUi.Input(nameof(model.DpiY), "B17.ScannerDpiY")));
+        panel.Children.Add(FeatureVisuals.AccessibleRow("Режим", feed));
+        panel.Children.Add(FeatureVisuals.AccessibleRow("Максимум страниц", FeatureUi.Input(nameof(model.MaximumPages), "B17.ScannerPages")));
+        panel.Children.Add(FeatureVisuals.AccessibleRow("DPI по X", FeatureUi.Input(nameof(model.DpiX), "B17.ScannerDpiX")));
+        panel.Children.Add(FeatureVisuals.AccessibleRow("DPI по Y", FeatureUi.Input(nameof(model.DpiY), "B17.ScannerDpiY")));
         var commands = new WrapPanel();
         commands.Children.Add(FeatureUi.Button("Сканировать", "B17.ScannerStart", model.ScanAsync));
         commands.Children.Add(FeatureUi.Button("Отменить", "B17.ScannerCancel", () => { model.Cancel(); return Task.CompletedTask; }));

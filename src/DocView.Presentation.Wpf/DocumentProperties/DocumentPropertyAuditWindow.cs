@@ -36,6 +36,13 @@ internal sealed class DocumentPropertyAuditWindow : Window
                 Margin = new Thickness(0, 0, 0, 6)
             };
             AutomationProperties.SetAutomationId(text, id); fields.Children.Add(text);
+            AutomationProperties.SetName(text, id switch
+            {
+                "Properties.Audit.Employee" => "Сотрудник",
+                "Properties.Audit.Identity" => "Идентификаторы сотрудника и документа",
+                "Properties.Audit.Timestamp" => "Дата изменения",
+                _ => "Доступность профиля и контактов"
+            });
         }
         Field(card.EmployeeCaption, "Properties.Audit.Employee");
         Field($"Сотрудник: #{card.EmployeeId}; документ: #{card.DocumentId}", "Properties.Audit.Identity");

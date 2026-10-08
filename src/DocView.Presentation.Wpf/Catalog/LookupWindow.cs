@@ -35,6 +35,7 @@ internal sealed class LookupWindow : Window, IOwnedLookupWindow
         var layout = new DockPanel { Margin = new Thickness(12) }; Content = layout;
         var filter = new DockPanel { Margin = new Thickness(0, 0, 0, 8) }; DockPanel.SetDock(filter, Dock.Top); layout.Children.Add(filter);
         search = new TextBox { MaxLength = 300, Padding = new Thickness(4) }; AutomationProperties.SetAutomationId(search, "Lookup.Text");
+        AutomationProperties.SetName(search, "Поиск в справочнике");
         var find = Button("Найти", "Lookup.Search", () => controller.SearchAsync(search.Text)); DockPanel.SetDock(find, Dock.Right); filter.Children.Add(find); filter.Children.Add(search);
         search.KeyDown += async (_, e) => { if (!closing && e.Key == System.Windows.Input.Key.Enter) { e.Handled = true; await controller.SearchAsync(search.Text); } };
         var footer = new StackPanel(); DockPanel.SetDock(footer, Dock.Bottom); layout.Children.Add(footer);

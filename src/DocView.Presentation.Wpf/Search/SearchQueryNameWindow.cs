@@ -30,6 +30,7 @@ internal sealed class SearchQueryNameWindow : Window, IOwnedLookupWindow
         { control.Width = width; control.Height = height; Canvas.SetLeft(control, x); Canvas.SetTop(control, y); AutomationProperties.SetAutomationId(control, id); panel.Children.Add(control); }
         label = new() { Text = "Введите имя запроса:", TextTrimming = TextTrimming.CharacterEllipsis, TextWrapping = TextWrapping.Wrap }; Put(label, 8, 4, 264, 26, "Found.QueryName.Status");
         name = new() { Text = controller.OpenedQuery?.Name ?? "", MaxLength = 110000 }; Put(name, 8, 32, 264, 20, "Found.QueryName.Text");
+        AutomationProperties.SetName(name, "Имя запроса");
         ok = new() { Content = "OK", IsDefault = true }; Put(ok, 120, 64, 75, 23, "Found.QueryName.OK");
         var cancel = new Button { Content = "Отмена", IsCancel = true }; Put(cancel, 200, 64, 75, 23, "Found.QueryName.Cancel");
         name.TextChanged += (_, _) => controller.InvalidateSavedConfirmation(); ok.Click += async (_, _) => await SaveAsync(); cancel.Click += (_, _) => Close();

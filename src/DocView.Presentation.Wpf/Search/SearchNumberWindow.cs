@@ -24,6 +24,7 @@ internal sealed class SearchNumberWindow : Window, IOwnedLookupWindow
         void Put(FrameworkElement control, int x, int y, int width, int height, string id)
         { control.Width = width; control.Height = height; Canvas.SetLeft(control, x); Canvas.SetTop(control, y); AutomationProperties.SetAutomationId(control, id); panel.Children.Add(control); }
         var input = new TextBox { Text = draft.Value, MaxLength = 4000, IsEnabled = !draft.Missing }; Put(input, 16, 16, 458, 20, "Found.Number.Value");
+        AutomationProperties.SetName(input, "Номер документа");
         var missing = new CheckBox { Content = "без номера", IsChecked = draft.Missing }; Put(missing, 25, 42, 120, 17, "Found.Number.Missing");
         var help = new TextBlock { Text = draft.Description, TextWrapping = TextWrapping.Wrap }; Put(help, 13, 61, 446, 39, "Found.Number.Description");
         var ok = new Button { Content = "OK", IsDefault = true }; Put(ok, 324, 111, 75, 23, "Found.Number.OK");

@@ -80,7 +80,12 @@ internal static partial class Launcher
         window.Show();
         await CaptureOwnedAsync(window);
         Capture(window, "loaded");
-        window.Close();
+        bool nativeEscape = followup && GetForegroundWindow() == new System.Windows.Interop.WindowInteropHelper(window).Handle;
+        if (nativeEscape) await KeyAsync(window, 0x1B);
+        bool escapeClosed = !window.IsVisible;
+        if (window.IsVisible) window.Close();
+        completedCases.Add(new { View = type, NativeEscape = nativeEscape, EscapeClosed = escapeClosed });
+        System.IO.File.WriteAllText(System.IO.Path.Combine(directory, "dialog-close.json"), JsonSerializer.Serialize(completedCases));
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
         while (window.IsVisible) await Task.Delay(20, deadline.Token);
     }

@@ -26,9 +26,9 @@ public sealed class FaxWindow : OwnedFeatureWindow
         DockPanel.SetDock(commands, Dock.Top); layout.Children.Add(commands);
         var status = FeatureUi.Status("B18.Status"); DockPanel.SetDock(status, Dock.Bottom); layout.Children.Add(status);
         var details = new StackPanel { Width = 310 };
-        details.Children.Add(FeatureUi.Row("Описание:", FeatureUi.Input(nameof(model.Description), "B18.Description")));
+        details.Children.Add(FeatureVisuals.AccessibleRow("Описание:", FeatureUi.Input(nameof(model.Description), "B18.Description")));
         var number = FeatureUi.Input(nameof(model.FaxNumber), "B18.Number");
-        details.Children.Add(FeatureUi.Row("Номер факса:", number));
+        details.Children.Add(FeatureVisuals.AccessibleRow("Номер факса:", number));
         var edit = FeatureUi.Button("Изменить описание", "B18.Edit", () => model.MutateAsync(FaxMutationKind.Description));
         var spam = FeatureUi.Button("Спам / не спам", "B18.Spam", () => model.MutateAsync(FaxMutationKind.Spam, model.Selected?.Spam != true));
         var read = FeatureUi.Button("Прочитано", "B18.Read", () => model.MutateAsync(FaxMutationKind.Read, true));

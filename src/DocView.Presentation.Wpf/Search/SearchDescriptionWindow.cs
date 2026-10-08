@@ -26,6 +26,7 @@ internal sealed class SearchDescriptionWindow : Window, IOwnedLookupWindow
         { item.Width = width; item.Height = height; Canvas.SetLeft(item, x); Canvas.SetTop(item, y); AutomationProperties.SetAutomationId(item, id); panel.Children.Add(item); }
         Put(new TextBlock { Text = "Текст содержит:" }, 8, 8, 184, 16, "Found.Description.Label");
         var input = new TextBox { MaxLength = 4000 }; Put(input, 8, 24, 200, 20, "Found.Description.Input");
+        AutomationProperties.SetName(input, "Текст содержит");
         var add = new Button { Content = "Добавить" }; Put(add, 216, 24, 72, 24, "Found.Description.Add");
         var list = new ListBox { SelectionMode = SelectionMode.Single }; TypeSelectionWindow.Virtualize(list); CompletedDialogVisuals.RowCaptions(list, "."); Put(list, 8, 60, 192, 82, "Found.Description.List");
         var remove = new Button { Content = "Удалить" }; Put(remove, 218, 52, 72, 24, "Found.Description.Delete");

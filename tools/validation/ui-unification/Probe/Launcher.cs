@@ -22,6 +22,12 @@ internal static partial class Launcher
     private static string directory = "";
     private static readonly List<object> evidence = [];
     private static bool baselineCapture;
+    private static bool followup;
+    private static string scenario = "";
+    private static uint expectedDpi = 96;
+    private static bool verifyNames;
+    [DllImport("user32.dll")] private static extern IntPtr GetWindowDpiAwarenessContext(IntPtr window);
+    [DllImport("user32.dll")] private static extern int GetAwarenessFromDpiAwarenessContext(IntPtr context);
     [DllImport("user32.dll")] private static extern uint GetDpiForWindow(IntPtr window);
 
     [STAThread]
@@ -30,13 +36,22 @@ internal static partial class Launcher
         if (args.Length == 2 && args[0] == "--native-print-worker")
             return DocView.Presentation.Wpf.NativePrintWorker.Run(args[1]);
         if (args.Length != 2 || Console.ReadLine() != "RUN") return 2;
+        var modeParts = args[1].Split('@');
+        if (modeParts.Length > 3 || modeParts.Length >= 2 && !uint.TryParse(modeParts[1], out expectedDpi)) return 2;
+        verifyNames = modeParts.Length == 3 && modeParts[2] == "names";
+        args[1] = modeParts[0];
+        followup = args[1].EndsWith("-keyboard", StringComparison.Ordinal);
+        if (followup) args[1] = args[1][..^9];
         baselineCapture = args[1].EndsWith("-before", StringComparison.Ordinal);
         if (baselineCapture) args[1] = args[1][..^7];
-        if (args[1] is not ("features" or "scanner" or "dialogs")) return 2;
+        bool remaining = args[1] is "search" or "people" or "catalog" or "folders" or "metadata" or "panes";
+        followup |= remaining;
+        if (!remaining && args[1] is not ("features" or "scanner" or "dialogs")) return 2;
         directory = Path.GetFullPath(args[0]);
         if (!directory.StartsWith(Path.GetFullPath(Path.GetTempPath()), StringComparison.OrdinalIgnoreCase) || !Directory.Exists(directory)) return 2;
         System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.GetCultureInfo("ru-RU");
         System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.CurrentCulture;
+        if (remaining) return Remaining(args[1]);
         if (args[1] == "dialogs") return Dialogs();
         // Invoke the unchanged existing proof entry only after our supervisor assigned its process job.
         Console.SetIn(new StringReader("RUN\n"));
@@ -50,13 +65,22 @@ internal static partial class Launcher
     /// <summary>Finite paint settling between geometry changes; the fixture awaits this seam before its next action.</summary>
     internal static async Task CaptureOwnedAsync(Window window)
     {
-        await SettleAsync(window); Capture(window, "normal");
+        await SettleAsync(window);
+        uint actualDpi = GetDpiForWindow(new WindowInteropHelper(window).Handle);
+        if (followup && actualDpi != expectedDpi)
+        {
+            File.WriteAllText(Path.Combine(directory, "dpi-blocked.json"), JsonSerializer.Serialize(new { Status = "BLOCKED_ENV", expectedDpi, actualDpi }));
+            throw new InvalidOperationException("Native DPI mismatch.");
+        }
+        Capture(window, "normal");
+        if (followup) await AuditKeyboardAsync(window);
         if (window.MinWidth <= 0 || window.MinHeight <= 0 || window.SizeToContent != SizeToContent.Manual) return;
         double width = window.Width, height = window.Height;
         try
         {
             window.Width = window.MinWidth; window.Height = window.MinHeight;
             await SettleAsync(window); Capture(window, "minimum");
+            if (followup && window.GetType().Name is "FolderRuleEditorWindow" or "SearchDocumentPickerWindow" or "DocumentPropertiesWindow" or "PrintWindow" or "ScannerWindow" or "FaxWindow") await AuditKeyboardAsync(window);
         }
         finally { window.Width = width; window.Height = height; await SettleAsync(window); }
     }
@@ -108,10 +132,12 @@ internal static partial class Launcher
         evidence.Add(new
         {
             View = window.GetType().Name,
+            Scenario = scenario,
             BaselineCapture = baselineCapture,
             LayoutPassed = layoutPassed,
             Size = size,
             NativeDpi = GetDpiForWindow(new WindowInteropHelper(window).Handle),
+            DpiAwareness = GetAwarenessFromDpiAwarenessContext(GetWindowDpiAwarenessContext(new WindowInteropHelper(window).Handle)),
             width,
             height,
             window.MinWidth,

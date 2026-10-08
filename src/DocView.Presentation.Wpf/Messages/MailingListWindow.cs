@@ -126,6 +126,7 @@ internal sealed class MailingListEditorWindow : Window
             var heading = new StackPanel { Margin = new Thickness(0, 0, 0, 10) };
             heading.Children.Add(new TextBlock { Text = sharing ? $"Список «{controller.Name}» — кому доступен" : "Название списка рассылки" });
             if (!sharing) { name = new TextBox { Text = controller.Name, MaxLength = 100, Margin = new Thickness(0, 5, 0, 0) }; AutomationProperties.SetAutomationId(name, "Mailing.Name"); name.TextChanged += (_, _) => controller.Name = name.Text; heading.Children.Add(name); }
+            if (name is not null) AutomationProperties.SetName(name, "Название списка рассылки");
             DockPanel.SetDock(heading, Dock.Top); layout.Children.Add(heading);
             removal = new StackPanel { Orientation = Orientation.Horizontal, Visibility = Visibility.Collapsed, Margin = new Thickness(0, 8, 0, 8) };
             removal.Children.Add(new TextBlock { Text = "Удалить выбранных сотрудников?", VerticalAlignment = VerticalAlignment.Center });

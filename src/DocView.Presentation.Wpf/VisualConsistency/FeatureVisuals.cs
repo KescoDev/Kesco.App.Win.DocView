@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Globalization;
@@ -9,6 +10,29 @@ namespace DocView.Presentation.Wpf;
 /// <summary>Explicit visual layout for the feature dialogs, without model, command or lifetime changes.</summary>
 internal static class FeatureVisuals
 {
+    /// <summary>Associates the existing visible field caption with its input for UI Automation without changing layout or bindings.</summary>
+    internal static FrameworkElement AccessibleRow(string label, FrameworkElement input)
+    {
+        var row = (DockPanel)FeatureUi.Row(label, input);
+        AutomationProperties.SetLabeledBy(input, (TextBlock)row.Children[0]);
+        AutomationProperties.SetName(input, label.TrimEnd(':'));
+        return row;
+    }
+    /// <summary>Keeps long explanatory text bounded and reachable by keyboard instead of relying on a tooltip.</summary>
+    internal static ScrollViewer ReadableMessage(TextBlock text)
+    {
+        var scroll = new ScrollViewer
+        {
+            Content = text,
+            MaxHeight = 64,
+            Focusable = true,
+            IsTabStop = true,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled
+        };
+        AutomationProperties.SetName(scroll, text.Text);
+        return scroll;
+    }
     /// <summary>Shows the original Russian print choices while retaining the existing typed selection binding.</summary>
     internal static ComboBox PrintChoice(ComboBox choice)
     {
