@@ -144,5 +144,38 @@
                              "PrivateMutexReturned":  true,
                              "SharedLock":  false,
                              "ProtectedUserBlob":  "abf9a00dd0f61be53ee2f8530d805368d6b83e76"
-                         }
+                         },
+    "NativeFaxCheckpoint":  {
+                                "Status":  "IN_PROGRESS",
+                                "ProductSha":  "8ec07acd36f784eba0b6fcc3d66dd91579e60a56",
+                                "ProductTree":  "2afeae223790a7c4a0bc7b7fb5525d874f9bfae7",
+                                "Tests":  {
+                                              "Receipt":  "native-fax-second.trx",
+                                              "Passed":  29,
+                                              "Failed":  0,
+                                              "Skipped":  0
+                                          },
+                                "FirstReceipt":  {
+                                                     "Receipt":  "native-fax-first.trx",
+                                                     "Passed":  17,
+                                                     "Failed":  4,
+                                                     "Skipped":  0,
+                                                     "Corrections":  [
+                                                                         "Held reader reentrancy",
+                                                                         "Uncreated workspace assertion"
+                                                                     ]
+                                                 },
+                                "Build":  "Release WPF/helpers: 0 warnings/errors",
+                                "Format":  "focused whitespace + verify passed",
+                                "SourceAuthority":  "Actual SID-visible SQL folder/fax + held file",
+                                "Save":  "Common B13 capture-only review / FaxSaveWorkflow / original association",
+                                "Replay":  false,
+                                "Events":  [
+                                               2400,
+                                               2401
+                                           ],
+                                "NativeUiSave":  "NOT_RUN: authorized folder count 0, fax count 0",
+                                "ExternalAcceptance":  "USER_DEFERRED: EWS/mail/telephony/devices/drivers",
+                                "ProtectedUserBlob":  "abf9a00dd0f61be53ee2f8530d805368d6b83e76"
+                            }
 }
