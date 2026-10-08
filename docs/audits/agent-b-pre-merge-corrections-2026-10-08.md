@@ -1,5 +1,96 @@
 # B-MERGE-R08 — correction handoff, 08.10.2026
 
+## B-MERGE-R08-R2-WIRING follow-up — COMPLETE_SCOPED / ready for review
+
+Coordinator task `068764118666a69644c6d8185e7269e28f8e0b5a` was obtained by
+ordinary fast-forward, preserving untracked experiments and user-owned source.
+M08-R1/M08-D1 acceptance remains scoped; neither accepted matrix was repeated.
+Integration/main, A refs and production gates remain with the coordinator.
+
+Product correction: `cad51035bcacbd5c899730119c9a72cde362ccb1`.
+Final tested proof/source ancestor: `b0f496a026833d1ca702fd6802a72782128a7990`,
+tree `353f45217864abd8a80ec5804e1728aa12cd40a4`. The latter changes only proof
+assertions/documentation; the WPF product correction is identical to cad5103.
+The following handoff commit changes only this report and its JSON receipt.
+Historical f45a276 evidence/checkpoints below are preserved, not retested or
+represented as new final-source runs. The JSON `R2WiringFollowUp` supplies the
+new exact source/binary identities and each check's actual tested ancestor.
+
+DemoIncomingDesktop now exposes its fixed backend/actor RecoveryAuthority without
+IO, starting lazy initialization or waiting synchronously. These same configured
+constants construct the consumer and window. ReconcileWithEvidenceAsync awaits
+the existing EnsureAsync and delegates the original request/token, preserving
+the entire DeliveryReconciliation and terminal evidence. No receipt-only query
+manufactures proof, and generic delivery reconciliation is unchanged. Searching
+all src implementations found only this wrapper and the original B13 consumer;
+the factory already passes the wrapper unchanged. No other wrapper needs a fix.
+
+Final Windows composition regression passed **44 assertions, zero failures**:
+33 in the initial process and 11 after real process exit/reopen. Both construct
+the actual DemoIncomingDesktop, run its production lazy initialization, and use
+its CreateWindow/AcquisitionFeatureFactory/IncomingFilesWindow, real directory
+source and FileDeliveryAttemptStore. The narrowly controlled fixture replaces
+only the already-created concrete consumer with the same B13 consumer borrowing
+the existing runtime artifact provider and original ProcessDocumentSaveJournal,
+plus private admission/preparation/staging/cleanup and approved-capture callbacks.
+The actual DocumentSaveCoordinator creates Aborted on second-admission refusal.
+Its initial result is Rejected with cleanup debt; original journal recovery
+correctly produces NotStarted. No terminal proof is synthesized in the fixture.
+
+Observed actual receipt/buttons: Unknown blocks import/new intent; two explicit
+recoveries produce NotStarted/CleanupFailed and continue blocking new intent;
+explicit successful original cleanup produces clean NotStarted and enables only
+NewImport. That button clears the old capture; the next Import captures a
+different intent (its controlled review is cancelled). Original B13 preparation
+count stays one, admission count two, dispatch count zero. The original journal
+is Aborted/CleanupPending=false and the delivery attempt durably records matching
+fingerprint/VerifiedNotStarted/TerminalAuthority. A new process recovers the
+protected original capture, reads authority before lazy initialization, reopens
+the original clean verified attempt and exposes the same UI eligibility with
+zero imports, preparations, admissions or dispatches. Missing/wrong actor/wrong
+capture queries carry no evidence; malformed captures and generic unproven
+NotStarted remain Unknown. Existing persisted Accepted receipt remains Accepted.
+
+GUI evidence limit: the controlled abort drives the actual incoming window and
+its buttons, but substitutes approved requisites and B13 technical fault ports;
+the 128-byte input is a synthetic held-file fixture, not a PDF codec fixture.
+This is the permitted narrow seam of the same production wrapper, not a claim
+that the main menu/requisites dialog exposes deterministic abort fault controls.
+The actual main-menu/requisites/Accepted reply-loss path was checked separately
+with unchanged Test-DocViewIncomingRestart.ps1 at final source b0f496a: **PASS**,
+two normal application exits, protected original recovery after source rename,
+one canonical image, source unchanged, zero SQL writes. Earlier cad5103 Accepted
+run overlaps and is not counted again; its binary hashes are retained separately.
+
+Focused existing tests at cad5103: **23 passed, zero failed/skipped**,
+`r08-wiring-final.trx`. They cover acquisition workflow, terminal evidence/CAS,
+cleanup/new-intent eligibility, original B13 abort and original held-file restart.
+No corresponding production or test source changed in b0f496a. Focused format
+and verify, PS AST parse and Release WPF/proof build passed. The unchanged linked
+supervisor helper retains its previous tooling-only CS8632 warning; product/proof
+build has zero warnings/errors. No full suite, viewport/PDF matrix or benchmark.
+
+Initial and reopen proof windows reached actual Closed. Both inner jobs report
+normal exit 0 and ActiveProcesses=0 before disposal; outer owned-tree supervisors
+report normal exit 0, whole-tree proof, pipes drained and no forced cleanup.
+The final main-menu run also has normal whole-tree exit/drain. All three cases
+returned their stand lease; editing roots contain zero private files. Durable
+original save journals stay in their unique TEMP scopes and delivery attempts
+in the original configured private LocalAppData demo scopes. No foreign process
+was stopped. Guard438ee53 blobs, Local mutex, cache OFF and schema checks OFF
+remain intact; user-owned DocumentEditingHostService.cs and experiments remain.
+
+Final private raw roots: `docview-b-r08-wiring-verified-6124b4e9125143be9ef94dd042038d9b`
+and `docview-b-r08-wiring-accepted-verified-1aa2324a1bb14adaa4c1e37cd44d4f46`.
+Two earlier wiring trials reported raw Success=true despite a caught fixture
+assertion incorrectly expecting initial NotStarted instead of Rejected; those
+trials are explicitly **INVALID_HARNESS_ASSERTION**, never accepted as PASS.
+b0f496a fixes that expectation and independently retains all callback assertion
+failures across the workflow's conservative exception boundary. Final raw
+receipts contain no failed assertion. Prior R08 evidence below remains unchanged.
+
+## Historical R08 handoff — preserved evidence at f45a276
+
 **COMPLETE_SCOPED_CORRECTIONS / ready for coordinator review.** Published only to
 `codex/agent-b-b13-b14`; integration/main and A refs remain with the coordinator.
 This report does not authorize merge or replace validation of a future exact
