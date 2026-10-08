@@ -1,6 +1,6 @@
 # A-UI-UNIFY-01 — scoped handoff
 
-Status: **COMPLETE_SCOPED / review requested**, not global UI or production acceptance. Source/tools commit `141c24b774295c6723ae4c5230dd9d228c911531`, tree `08146694165182b1ec3b9566f43f741813e0e6ba`, baseline `533e5b7303dddcbe65c7aeb7bc13c9c7f45361d6`. Own branch `codex/agent-a-b15-b18-completion-2026-10-08`. This report is a subsequent documentation-only commit. B's prior integration pin `f7dd2b0` remains a distinct package; integrate this UI package only after review.
+Status: **COMPLETE_SCOPED / review requested**, not global UI or production acceptance. Product/capture source commit `141c24b774295c6723ae4c5230dd9d228c911531`, tree `08146694165182b1ec3b9566f43f741813e0e6ba`, baseline `533e5b7303dddcbe65c7aeb7bc13c9c7f45361d6`. Own branch `codex/agent-a-b15-b18-completion-2026-10-08`. Subsequent commits contain the report and a PowerShell 5 evidence-export serialization fix only; product and executed capture code are unchanged. B's prior integration pin `f7dd2b0` remains a distinct package; integrate this UI package only after review.
 
 All 57 permitted existing paths reviewed: 18 changed, 39 retained with source-backed decisions. Inventory has 106 entries: 19 changed Window types, 40 unchanged permitted class entries, 33 B-reserved surfaces, 14 embedded/host/OS entries. Counts differ because MailingListWindow.cs contains two windows and MessagePane contains MessageColumns. Retained paths are SOURCE review, not a newly tested runtime claim. Sources, legacy/submodule pins and decisions: [inventory](../ui-parity/unification-2026-10-08/inventory.csv), [provenance](../ui-parity/unification-2026-10-08/provenance.json), [visual rules](../ui-parity/unification-2026-10-08/visual-spec.md). No paired legacy runtime was available; Designer/resx and previously accepted assessments are the reference.
 
@@ -44,6 +44,8 @@ dotnet test tests/DocView.Tests/DocView.Tests.csproj -c Release --no-restore --f
 ```
 
 Formatting used `dotnet format whitespace <project> --no-restore --include <exact changed paths>`, then the same with `--verify-no-changes`; projects were WPF, Probe, Supervisor, Contracts. Product logic did not change after tests/native runs; final tool formatting/build was repeated. Export-ReviewedEvidence verifies image hashes and successful release receipts before exporting. Its explicit inspection list is a record of human review, not a screenshot classifier.
+
+Final exported JSON was read back independently: 19 after types, zero after layout failures, 58 inspected images. PowerShell 5 attaches collection metadata to a decoded array; the exporter now emits a plain array instead of a `{value, Count}` wrapper. This final report-serialization correction did not require re-running GUI/product tests.
 
 ## First failures and discarded evidence
 

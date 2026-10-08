@@ -38,7 +38,7 @@ $evidence = @(foreach($run in $runs) {
  [ordered]@{Phase=$run[0];Mode=$run[1];LocalArtifactDirectory=$directory;Supervisor=$supervisor;Release=$release;
    Runtime=(Get-Content (Join-Path $directory 'runtime-result.json') -Raw | ConvertFrom-Json);
    OwnedProcess=(Get-Content (Join-Path $directory 'owned-process.json') -Raw | ConvertFrom-Json);
-   Captures=$captures}
+   Captures=@($captures | ForEach-Object { $_ })}
 })
 $evidence | ConvertTo-Json -Depth 14 | Set-Content (Join-Path $target 'visual-evidence.json') -Encoding UTF8
 $provenance = Get-Content (Join-Path $target 'provenance.json') -Raw | ConvertFrom-Json
