@@ -23,6 +23,28 @@ internal sealed partial class MainWindow
             return Task.CompletedTask;
         return OpenCapturedFeatureAsync("Print", token => factory(this, origin, image, token));
     }
+    private Task OpenNativeMailAsync(bool history)
+    {
+        if (!history && featureEntries?.NativeMailSelection is { } selectedFactory)
+        {
+            if (closing || workspace.ReadContext is not { } context) return Task.CompletedTask;
+            int[] ids = documents.SelectedItems.Cast<DocView.Presentation.Core.ArchiveDocumentRow>().Select(row => row.DocumentId).Distinct().ToArray();
+            if (ids.Length is < 1 or > 16) return Task.CompletedTask;
+            var selected = ids.Length == 1 && model.Preview?.SelectedImage is { } rendition && rendition.DocumentId == ids[0] ? rendition : null;
+            return OpenCapturedFeatureAsync("Mail", token => selectedFactory(this, context, ids, selected, token));
+        }
+        string key = history ? "MailHistory" : "Mail";
+        if (history ? featureEntries?.NativeMailHistory is null : featureEntries?.NativeMail is null)
+            return OpenFeatureAsync(key, history ? featureEntries?.MailHistory : featureEntries?.Mail);
+        if (closing || model.Preview?.ContentContext is not { } origin || model.Preview.SelectedImage is not { } image)
+            return Task.CompletedTask;
+        return OpenCapturedFeatureAsync(key, token => history ? featureEntries!.NativeMailHistory!(this, origin, image, token) :
+            featureEntries!.NativeMail!(this, origin, image, null, token));
+    }
+    /// <summary>Response uses the history window's original image/context, never the later main selection.</summary>
+    internal Task OpenNativeMailResponseAsync(DocView.Domain.DocumentReadContext origin, DocView.Domain.DocumentImageMetadata image,
+        DocView.Domain.MailResponseContext response) => featureEntries?.NativeMail is not { } factory || response.ImageId != image.ImageId
+        ? Task.CompletedTask : OpenCapturedFeatureAsync("Mail", token => factory(this, origin, image, response, token));
     /// <summary>Captures one immutable source before yielding; parent close observes construction and the actual child drain.</summary>
     private Task OpenCapturedFeatureAsync(string key, Func<CancellationToken, Task<Window>> factory)
     {

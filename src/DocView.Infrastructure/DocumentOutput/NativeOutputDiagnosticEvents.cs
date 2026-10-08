@@ -19,4 +19,10 @@ internal static partial class NativeOutputDiagnosticEvents
     internal static partial void Failed(ILogger logger, Guid operationId, NativeOutputDiagnosticStep step, string exceptionType, Exception exception);
     [LoggerMessage(2374, LogLevel.Warning, "Native output {OperationId} refused {Step}; issue {IssueCode}")]
     internal static partial void Refused(ILogger logger, Guid operationId, NativeOutputDiagnosticStep step, DeliveryIssue issueCode);
+    [LoggerMessage(2375, LogLevel.Information, "Native mail {OperationId} item {ItemId} original audit mark log {LogId}; recipient count {Count}")]
+    internal static partial void MailAudit(ILogger logger, Guid operationId, Guid itemId, int logId, int count);
+    [LoggerMessage(2376, LogLevel.Information, "Native output {OperationId} item {ItemId} captured document {DocumentId} image {ImageId}")]
+    internal static partial void Captured(ILogger logger, Guid operationId, Guid itemId, int documentId, int imageId);
+    [LoggerMessage(2377, LogLevel.Information, "Native print {OperationId} item {ItemId} original audit log {LogId}")]
+    internal static partial void PrintAudit(ILogger logger, Guid operationId, Guid itemId, int logId);
 }

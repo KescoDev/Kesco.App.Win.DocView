@@ -10,7 +10,7 @@ namespace DocView.Infrastructure;
 public sealed record FinishedLocalDeliveryArtifact(Guid ItemId, Stream Content, long Length, string ContentType);
 
 /// <summary>Shared technical ownership for the independent Email and Print consumers, not a transport permission.</summary>
-internal sealed class FinishedLocalDeliveryArtifacts
+internal sealed class FinishedLocalDeliveryArtifacts : IArchiveMailFinishedHold
 {
     private sealed class Hold(Stream stream, Func<CancellationToken, ValueTask> release)
     {
@@ -25,8 +25,8 @@ internal sealed class FinishedLocalDeliveryArtifacts
     }
     private readonly List<Hold> holds = [];
     private readonly SemaphoreSlim releasing = new(1, 1);
-    internal ImmutableArray<FinishedLocalDeliveryArtifact> Artifacts { get; private set; } = [];
-    internal DeliveryIssue Issue { get; private set; }
+    public ImmutableArray<FinishedLocalDeliveryArtifact> Artifacts { get; private set; } = [];
+    public DeliveryIssue Issue { get; private set; }
 
     internal static ImmutableArray<(Guid Item, DocumentSaveArtifact Artifact)> Bind(OutputSelection selection,
         IReadOnlyDictionary<Guid, DocumentSaveArtifact> descriptors, OutputTransport transport)
@@ -81,7 +81,7 @@ internal sealed class FinishedLocalDeliveryArtifacts
         result.Artifacts = artifacts.ToImmutable(); return result;
     }
 
-    internal async ValueTask ReleaseAsync(CancellationToken token)
+    public async ValueTask ReleaseAsync(CancellationToken token)
     {
         if (!await releasing.WaitAsync(0, token).ConfigureAwait(false)) throw new DeliveryRefusalException(DeliveryIssue.Busy);
         try

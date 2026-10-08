@@ -3275,3 +3275,31 @@ DOCVIEW_NATIVE_PRINT_ENABLED=1 включает отправку только в
 Проверка: независимые Print rights, stale/отмена/повторный intent, исходный аудит,
 точные страницы/физическая геометрия, bounded preview и освобождение владельцев.
 Физическая приёмка требует разрешённого принтера; отсутствие устройства не PASS.
+
+## DIV-143 — Native Email: разрешённый sender без изменения primary SMTP
+
+Источник: legacy CreateEmailControl отправляет через EWS, сохраняет исходный
+LogEmail для каждой пары image/recipient и обновляет реальные ConversationId/ItemId.
+Административная замена primary SMTP не является контрактом нового клиента.
+Решение Б по делегированному пользователем выбору DIV: использовать только явно
+настроенные endpoint/mailbox/folders/sender identities, Windows auth и исходный EWS
+2010_SP1/2013 SaveOnly→SendItemSaveCopy→UID lookup. Не изменять аккаунт Exchange,
+не подменять Email rights Download, не повторять audit/dispatch после lost reply.
+Исходные audit IDs сохраняются в защищённом локальном intent metadata; #E содержит
+последний recipient LogID для attachment, как исходный цикл legacy. Этот metadata
+journal не создаёт новых SQL targets и не хранит attachment/body/address.
+Проверка: права/свежий capture, actual audit matrix/mark/holds, restart correlation,
+unknown reply и cleanup; реальный EWS отложен пользователем до рабочего тестового домена.
+
+## DIV-144 — Ответ/пересылка из подтверждённой переписки
+
+Источник: labels Reply/Forward в legacy не доказывают активный handler; A completion
+integration-request описывает установленный EWS response protocol. Решение Б:
+контролируемая дополнительная capability только при явном
+DOCVIEW_EWS_RESPONSES_ENABLED=1, fresh SQL image/conversation membership и проверке
+actual EWS folder/ItemId/ChangeKey/attachment inventory. Forward включает исходные
+attachments явно в UI. Каждый ответ имеет свой durable intent и тот же исходный
+LogEmail контракт; Unknown не разрешает resend. Без этой конфигурации capability
+отключена. Это не утверждение о parity неиспользуемого legacy handler.
+Проверка: существующие A EWS response tests плюс B capture/composition ownership;
+реальные ответ/пересылка проверяются в рабочем тестовом домене.

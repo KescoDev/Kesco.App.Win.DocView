@@ -427,3 +427,28 @@ Scanner chooser uses actual native-print-worker/WIA discovery; capture default O
 DOCVIEW_WIA_CAPTURE_ENABLED=1 plus explicit device selection required. Scanner batch
 retains its source across review; ordered transfer files are checked against actual
 held metadata. B13 input remains bounded to 16 files per explicit import.
+
+Native Email/Print composition (user-directed completion/logging): ArchiveMailPreparation
+and ArchivePrintPreparation capture real archive metadata/seals and independent
+CanEmail/CanPrint. No Download admission substitute. Email creates the original
+image×recipient LogEmail matrix, marks each attachment with its final recipient's
+actual LogID/#E, and transfers existing finished handles through A's consumer.
+FileMailAuditIntentStore persists only DPAPI-protected intent/actor/fingerprint/
+actual row IDs/correlation metadata; after restart the EWS callback updates those
+original rows, never repeats INSERT/send. Pending audit after lost reply refuses.
+ArchiveMailArtifactAccess is a technical facade on the same ProcessEditingArtifactProvider;
+FinishedLocalDeliveryArtifacts keeps original single transfer/partial cleanup.
+Email public plan/captured pages cannot be substituted; selected flags may change.
+Native composer/history factories now use the actual main image/origin/actor, real
+EwsMailboxClient and original SqlMailConversationCatalog. Parent close awaits child
+drain, then preparation/EWS/HTTP disposal. AllowResponses is explicit (DIV-144),
+with fresh native membership callback and captured history origin/image.
+
+Functional additive seams: MailFeatureFactory composer/history optional cleanup
+callbacks and MailHistoryWindow optional releaseSource argument. The latter is a
+functional lifetime change to an A visual-whitelist view; no layout/style edits.
+Coordinator/A should preserve this constructor seam when accepting visual work.
+By the user's project-wide logging instruction EwsMailboxClient also has a final
+optional ILogger argument; default NullLogger preserves existing callers/protocol.
+Typed HTTP/protocol/stream failure events feed the common provider. No consumer
+business flow, SQL pattern, retry policy or SOAP payload contract is changed.

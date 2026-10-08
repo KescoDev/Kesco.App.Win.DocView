@@ -22,7 +22,7 @@ internal static class SafeDiagnosticFields
     {"Enabled","Matches","Reconcile","Degraded","SizeRolling","DebugConsole","ConsoleAvailable","MetricsAvailable",
      "IsWrite","DispatchAttempted"}; // Closed execution-kind/dispatch observations; never settings or parameter contents.
     private static readonly HashSet<string> Ids = new(StringComparer.OrdinalIgnoreCase)
-    {"OperationId","DatabaseOperationId","ClientConnectionId","ReportId","SessionId","ItemId"}; // ItemId is an opaque output-item GUID, never an EWS ID/path.
+    {"OperationId","DatabaseOperationId","ClientConnectionId","ReportId","SessionId","ItemId","RequestId"}; // ItemId/RequestId are internal opaque GUIDs, never EWS IDs/paths.
     private static readonly HashSet<string> Codes = new(StringComparer.OrdinalIgnoreCase)
     {"Operation","Provider","Query","Outcome","IssueCode","Version","ExceptionType","ExceptionTypeName","ErrorType","Action","Command","Kind","Availability","MinimumLevel","Mode","Status","Step","CacheOutcome"};
     private static readonly Regex Code = new(@"\A[A-Za-z0-9_.+`-]{1,160}\z", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);

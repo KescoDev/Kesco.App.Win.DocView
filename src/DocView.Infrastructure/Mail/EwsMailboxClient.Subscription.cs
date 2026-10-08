@@ -75,10 +75,13 @@ public sealed partial class EwsMailboxClient
 
         private async Task RunAsync()
         {
+            Guid requestId = Guid.Empty;
             try
             {
                 while (!stop.IsCancellationRequested)
                 {
+                    requestId = Guid.NewGuid();
+                    try { EwsDiagnosticEvents.Started(owner.logger, requestId, "GetStreamingEvents"); } catch { }
                     var started = Stopwatch.GetTimestamp();
                     using var deadline = CancellationTokenSource.CreateLinkedTokenSource(stop.Token, owner.lifetime.Token);
                     deadline.CancelAfter(TimeSpan.FromSeconds(75));
@@ -86,6 +89,12 @@ public sealed partial class EwsMailboxClient
                         new XElement(M + "ConnectionTimeout", 1));
                     using var request = owner.Request("GetStreamingEvents", (writer, token) => body.WriteToAsync(writer, token));
                     using var response = await owner.client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, deadline.Token).ConfigureAwait(false);
+                    try
+                    {
+                        EwsDiagnosticEvents.HttpEnded(owner.logger, requestId, "GetStreamingEvents", response.StatusCode,
+                        (long)Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+                    }
+                    catch { }
                     if (!response.IsSuccessStatusCode) throw new DeliveryRefusalException(DeliveryIssue.Unavailable);
                     await using var stream = await response.Content.ReadAsStreamAsync(deadline.Token).ConfigureAwait(false);
                     using var cancelled = new CancellationReadStream(stream, deadline.Token);
@@ -122,7 +131,11 @@ public sealed partial class EwsMailboxClient
                 }
             }
             catch (OperationCanceledException) when (stop.IsCancellationRequested || owner.lifetime.IsCancellationRequested) { }
-            catch { Failure = DeliveryIssue.Unavailable; try { invalidate(new("subscription-unavailable", "*")); } catch { } }
+            catch (Exception error)
+            {
+                try { EwsDiagnosticEvents.Failed(owner.logger, requestId, "GetStreamingEvents", error.GetType().Name, error); } catch { }
+                Failure = DeliveryIssue.Unavailable; try { invalidate(new("subscription-unavailable", "*")); } catch { }
+            }
         }
 
         public ValueTask DisposeAsync()

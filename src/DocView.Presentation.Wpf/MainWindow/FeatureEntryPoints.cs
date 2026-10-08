@@ -10,4 +10,7 @@ internal sealed record FeatureEntryPoints(Func<Window, Window>? Mail = null, Fun
     Func<Window, Window>? Incoming = null, Func<Window, Window>? Fax = null, Func<Window, Window>? MailHistory = null,
     Func<Window, Window>? Scanner = null,
     Func<Window, DocView.Domain.DocumentReadContext, int, CancellationToken, Task<Window>>? IncomingAdd = null,
-    Func<Window, DocView.Domain.DocumentReadContext, DocView.Domain.DocumentImageMetadata, CancellationToken, Task<Window>>? NativePrint = null);
+    Func<Window, DocView.Domain.DocumentReadContext, DocView.Domain.DocumentImageMetadata, CancellationToken, Task<Window>>? NativePrint = null,
+    Func<Window, DocView.Domain.DocumentReadContext, DocView.Domain.DocumentImageMetadata, DocView.Domain.MailResponseContext?, CancellationToken, Task<Window>>? NativeMail = null,
+    Func<Window, DocView.Domain.DocumentReadContext, DocView.Domain.DocumentImageMetadata, CancellationToken, Task<Window>>? NativeMailHistory = null,
+    Func<Window, DocView.Domain.DocumentReadContext, int[], DocView.Domain.DocumentImageMetadata?, CancellationToken, Task<Window>>? NativeMailSelection = null);

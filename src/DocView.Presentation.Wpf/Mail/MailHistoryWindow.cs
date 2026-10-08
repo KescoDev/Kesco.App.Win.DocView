@@ -9,7 +9,7 @@ namespace DocView.Presentation.Wpf;
 public sealed class MailHistoryWindow : OwnedFeatureWindow
 {
     /// <summary>Creates history without preloading a mailbox or starting unowned subscriptions.</summary>
-    public MailHistoryWindow(MailHistoryViewModel model) : base(model, "Переписка", "B15.History", null)
+    public MailHistoryWindow(MailHistoryViewModel model, Func<ValueTask>? releaseSource = null) : base(model, "Переписка", "B15.History", releaseSource)
     {
         var layout = new DockPanel { Margin = new Thickness(8) }; var commands = new WrapPanel();
         commands.Children.Add(FeatureUi.Button("Обновить", "B15.HistoryLoad", () => model.LoadAsync()));

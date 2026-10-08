@@ -6,6 +6,8 @@ using System.Xml;
 using System.Xml.Linq;
 using DocView.Application;
 using DocView.Domain;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Infrastructure;
 
@@ -20,6 +22,7 @@ public sealed partial class EwsMailboxClient : IMailTransport, IEwsConversationR
     private static readonly XNamespace T = "http://schemas.microsoft.com/exchange/services/2006/types";
     private readonly HttpClient client;
     private readonly EwsMailboxOptions options;
+    private readonly ILogger<EwsMailboxClient> logger;
     private readonly Func<Guid, int, string, string, CancellationToken, ValueTask> correlate;
     private readonly Func<int, int, MailConversation, CancellationToken, ValueTask<bool>>? authorizeResponse;
     private readonly CancellationTokenSource lifetime = new();
@@ -32,12 +35,14 @@ public sealed partial class EwsMailboxClient : IMailTransport, IEwsConversationR
     /// <summary>Binds existing transport/audit owners; construction performs no network or SQL operation.</summary>
     public EwsMailboxClient(HttpClient client, EwsMailboxOptions options,
         Func<Guid, int, string, string, CancellationToken, ValueTask> correlate,
-        Func<int, int, MailConversation, CancellationToken, ValueTask<bool>>? authorizeResponse = null)
+        Func<int, int, MailConversation, CancellationToken, ValueTask<bool>>? authorizeResponse = null,
+        ILogger<EwsMailboxClient>? logger = null)
     {
         ArgumentNullException.ThrowIfNull(client); ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(correlate); options.Validate();
         this.client = client; this.options = options; this.correlate = correlate;
         this.authorizeResponse = authorizeResponse;
+        this.logger = logger ?? NullLogger<EwsMailboxClient>.Instance;
     }
 
     private void Actor(int actor)
@@ -51,6 +56,8 @@ public sealed partial class EwsMailboxClient : IMailTransport, IEwsConversationR
 
     private async Task<XDocument> CallAsync(string operation, Func<XmlWriter, CancellationToken, Task> body, CancellationToken token)
     {
+        Guid requestId = Guid.NewGuid(); var watch = System.Diagnostics.Stopwatch.StartNew();
+        try { EwsDiagnosticEvents.Started(logger, requestId, operation); } catch { }
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token);
         deadline.CancelAfter(TimeSpan.FromSeconds(60));
         await requests.WaitAsync(deadline.Token).ConfigureAwait(false);
@@ -58,6 +65,7 @@ public sealed partial class EwsMailboxClient : IMailTransport, IEwsConversationR
         {
             using var request = Request(operation, body);
             using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, deadline.Token).ConfigureAwait(false);
+            try { EwsDiagnosticEvents.HttpEnded(logger, requestId, operation, response.StatusCode, watch.ElapsedMilliseconds); } catch { }
             if (response.StatusCode != HttpStatusCode.OK) throw new DeliveryRefusalException(DeliveryIssue.Unavailable);
             await using var input = await response.Content.ReadAsStreamAsync(deadline.Token).ConfigureAwait(false);
             using var bytes = new MemoryStream();
@@ -72,12 +80,21 @@ public sealed partial class EwsMailboxClient : IMailTransport, IEwsConversationR
             using var reader = XmlReader.Create(bytes, new XmlReaderSettings
             { Async = true, DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 8 * 1024 * 1024 });
             var document = await XDocument.LoadAsync(reader, LoadOptions.None, deadline.Token).ConfigureAwait(false);
+            try
+            {
+                foreach (var code in document.Descendants(M + "ResponseCode").Take(128))
+                    EwsDiagnosticEvents.ProtocolEnded(logger, requestId, operation, EwsDiagnosticEvents.Classify(code.Value));
+            }
+            catch { }
             Validate(document, operation);
             return document;
         }
-        catch (OperationCanceledException) { throw; }
-        catch (DeliveryRefusalException) { throw; }
-        catch { throw new DeliveryRefusalException(DeliveryIssue.Unavailable); }
+        catch (OperationCanceledException)
+        { try { EwsDiagnosticEvents.Refused(logger, requestId, operation, token.IsCancellationRequested ? DeliveryIssue.Cancelled : DeliveryIssue.TimedOut); } catch { } throw; }
+        catch (DeliveryRefusalException refusal)
+        { try { EwsDiagnosticEvents.Refused(logger, requestId, operation, refusal.Issue); } catch { } throw; }
+        catch (Exception error)
+        { try { EwsDiagnosticEvents.Failed(logger, requestId, operation, error.GetType().Name, error); } catch { } throw new DeliveryRefusalException(DeliveryIssue.Unavailable); }
         finally { requests.Release(); }
     }
 

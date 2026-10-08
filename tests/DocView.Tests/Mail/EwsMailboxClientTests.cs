@@ -9,7 +9,7 @@ using DocView.Simulation;
 
 namespace DocView.Tests.Mail;
 
-public sealed class EwsMailboxClientTests
+public sealed partial class EwsMailboxClientTests
 {
     private static readonly XNamespace S = "http://schemas.xmlsoap.org/soap/envelope/";
     private static readonly XNamespace M = "http://schemas.microsoft.com/exchange/services/2006/messages";
@@ -165,12 +165,15 @@ public sealed class EwsMailboxClientTests
     {
         internal readonly System.Collections.Concurrent.ConcurrentQueue<XElement> Calls = new();
         internal bool LoseSend, ForeignFolder, WrongAttachment, LoseSubscription, FailUnsubscribe;
+        internal HttpStatusCode? FailureStatus;
+        internal string? ResponseCode;
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
         {
             Assert.Equal("ews.example.invalid", request.RequestUri!.Host);
             var document = XDocument.Parse(await request.Content!.ReadAsStringAsync(token));
             Assert.Equal("Exchange2010_SP1", (string?)document.Root!.Element(S + "Header")!.Element(T + "RequestServerVersion")!.Attribute("Version"));
             var call = document.Root.Element(S + "Body")!.Elements().Single(); Calls.Enqueue(call);
+            if (FailureStatus is { } status) return new(status) { Content = new StringContent("private external provider text") };
             if (call.Name == M + "SendItem" && LoseSend) throw new HttpRequestException("Synthetic lost acknowledgement.");
             if (call.Name == M + "Subscribe" && LoseSubscription) throw new HttpRequestException("Synthetic lost subscription reply.");
             if (call.Name == M + "Unsubscribe" && FailUnsubscribe) throw new HttpRequestException("Synthetic cleanup failure.");
@@ -197,8 +200,8 @@ public sealed class EwsMailboxClientTests
                 _ => throw new InvalidOperationException("Unexpected synthetic EWS operation.")
             };
             var reply = new XElement(S + "Envelope", new XElement(S + "Body", new XElement(M + (call.Name.LocalName + "Response"),
-                new XElement(M + "ResponseMessages", new XElement(M + (call.Name.LocalName + "ResponseMessage"), new XAttribute("ResponseClass", "Success"),
-                    new XElement(M + "ResponseCode", "NoError"), content)))));
+                new XElement(M + "ResponseMessages", new XElement(M + (call.Name.LocalName + "ResponseMessage"), new XAttribute("ResponseClass", ResponseCode is null ? "Success" : "Error"),
+                    new XElement(M + "ResponseCode", ResponseCode ?? "NoError"), content)))));
             return new(HttpStatusCode.OK) { Content = new StringContent(reply.ToString(SaveOptions.DisableFormatting), Encoding.UTF8, "text/xml") };
         }
         private static XElement Id(string element, string id, string? key = null) => new(T + element, new XAttribute("Id", id), key is null ? null : new XAttribute("ChangeKey", key));

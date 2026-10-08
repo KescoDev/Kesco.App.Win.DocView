@@ -324,3 +324,42 @@ Actual native preview JSONL contains the original operation IDs and closed stage
 See docs/logging.md for event ranges and how to collect complete safe diagnostic
 chains. Logs are not server idempotency or proof of delivery/commit; journal and
 read-only reconciliation remain authoritative after lost responses.
+
+### Native Email producer and EWS composition
+
+Native main-menu Email and Mails now capture the actual image/context/actor and
+use A's exact accepted EWS transport with Windows auth and explicit scope.
+ArchiveMailPreparation supports a bounded multiple-image capture with selection
+of original attachments, separate CanEmail, fresh metadata/property/seal checks,
+the original LogEmail image×recipient matrix and #E native output through the
+existing provider. Main-window invocation captures actual selected document IDs
+and a selected variant for a single document; multiple documents supply their real
+native image inventories with explicit capacity refusal. Editor selection expansion
+still remains separate from this archive Email capture.
+All attachment handles stay read-only until awaited delivery/cleanup. Failed
+partial preparation remains owned; final close drains the original source owner.
+Original audit rows and accepted UID correlation survive restart in DPAPI-protected
+private metadata; pending/lost audit never permits another INSERT or send.
+Reply/Forward are explicit opt-in under DIV-144 and fresh original SQL membership.
+No unconfigured network/default sender/folder or simulator fallback.
+
+59 affected Mail/finished-delivery tests passed after producer fixes; the later
+expanded native mail+error-email+compliance suite passed86, zero failed/skipped.
+New actual-DPAPI tests cover independent rights, revoked/changed facts, original
+four-row audit/last-recipient marks, selection/substitution, partial failure,
+restart/partial correlation, lost audit without replay, retained cleanup retry.
+Common real JSONL sink tests distinguish401/known SOAP denial/unknown provider code/
+lost send and prove OperationId/RequestId correlation without private content.
+First failing test receipts are retained (fixture IDs/masks and ImmutableArray
+assertion overload corrected, no product authority checks weakened).
+Real EWS/mail/device/driver acceptance remains user-deferred to working test domain.
+Overall B package remains IN_PROGRESS pending native branches/integration below.
+
+Final expanded Mail/finished-artifact/Print/error-email/compliance run passed105,
+failed0/skipped0. The additional16-image×100-recipient case persists/reconciles all
+1600 original audit IDs. Bounded compression before the existing128-KiB DPAPI
+transform supports that declared matrix; decoded metadata is capped512KiB, no
+document/attachment/body/address data. The first maximum-matrix failure receipt
+is preserved; no SQL replay was introduced. Native worker PDF mark verification
+passed2 cases (#D/#E, existing Keywords and original preserved). Latest affected
+Release WPF/helpers build and focused format/verify passed, no warnings/errors.

@@ -161,6 +161,7 @@ GUID `ItemId` — идентификатор элемента плана, не E
 | 2340–2347 | Download batch, source/destination preparation, последняя проверка прав, publication, cleanup, результаты каждого элемента включая пропущенные, recovery с исходным OperationId |
 | 2360–2363 | native StageTemp/VerifyTemp/InspectCanonical/ReleaseOwned, длительность/отмена/отказ и безопасная причина |
 | 2370–2374 | native capture, оригинальный Download audit с actual LogId, marked output, Print review/preview/prepare/render и отказ |
+| 2380–2382, 2390–2394 | native mail Send/Reconcile с исходным OperationId; EWS request GUID, исходная операция, HTTP status, закрытый protocol issue, безопасный стек/отказ |
 
 Неожиданные исключения передаются общему provider объектом: в локальном журнале
 безопасные type/HResult/method frames; в production письме полная цепочка safe
@@ -180,6 +181,28 @@ ProcessId и OperationId, затем вложенному DatabaseOperationId. �
 Реальные EWS/SMTP и оборудование проверяются в рабочем тестовом домене по решению
 пользователя; здесь выполнены mock transport/privacy tests и native Print preview
 без отправки/изменения бизнес-аудита.
+
+## Native EWS: конфигурация для рабочего тестового домена
+
+Это отдельный прикладной EWS transport; письмо об ошибках общего движка по-прежнему
+использует SMTP и original Kesco.Log HTML. Native EWS включается только через
+`DOCVIEW_EWS_ENABLED=1`; обязательны `DOCVIEW_EWS_ENDPOINT` (HTTPS без userinfo/query),
+`DOCVIEW_EWS_MAILBOX`, `DOCVIEW_EWS_SENT_FOLDER_ID`, `DOCVIEW_EWS_FOLDER_IDS`
+(реальные IDs, включая Sent, разделитель `|`) и `DOCVIEW_EWS_SENDERS`
+(заранее разрешённые SMTP addresses, разделитель `|`). Folder display names не
+заменяют IDs. `DOCVIEW_EWS_SERVER_VERSION` — Exchange2010_SP1 по умолчанию либо
+Exchange2013. `DOCVIEW_EWS_RESPONSES_ENABLED=1` включает controlled Reply/Forward
+из подтверждённой переписки по DIV-144. Windows credentials/TLS штатные, redirects,
+certificate bypass, primary-address mutation и автоматические send retries отсутствуют.
+При отсутствующей конфигурации команды отключены; при enabled malformed scope —
+явный безопасный отказ до сетевого запроса, без demo fallback.
+
+Для разбора EWS ошибки нужны OperationId и вложенные RequestId/Operation/HTTP status/
+protocol issue. Незнакомый ResponseCode классифицируется Unknown; MessageText,
+SOAP, opaque mailbox/message/folder IDs и внешние исключительные сообщения запрещены.
+HTTP200 не означает успешный EWS response или принятую отправку. UID reconciliation
+после перезапуска использует original protected audit metadata текущего Windows
+пользователя и только исходные LogEmail IDs. Не удалять эти journals для retry.
 
 Повтор категории/EventId/шаблона/типа исключения подавляется на 10 минут,
 всего допускается три отчёта в минуту. Обе проверки событийные, без polling/timer.

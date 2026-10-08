@@ -428,6 +428,19 @@ internal static class Program
                 }
             }
         };
+        if (database is not null && Environment.GetEnvironmentVariable("DOCVIEW_EWS_ENABLED") == "1")
+        {
+            var mail = new NativeMailDesktop(database, editingRuntime!.Artifacts, contentReader, propertyService!, logging);
+            nativeFeatures = (nativeFeatures ?? new()) with
+            {
+                NativeMail = (owner, origin, image, response, token) => mail.CreateComposerAsync(owner, origin, image,
+                    main!.NativeFeatureActor, response, token),
+                NativeMailSelection = (owner, origin, ids, image, token) => mail.CreateSelectionComposerAsync(owner, origin, ids, image,
+                    main!.NativeFeatureActor, token),
+                NativeMailHistory = (owner, origin, image, token) => mail.CreateHistoryAsync(owner, origin, image, main!.NativeFeatureActor,
+                    (response, cancellation) => { cancellation.ThrowIfCancellationRequested(); return main!.OpenNativeMailResponseAsync(origin, image, response); }, token)
+            };
+        }
         main = new MainWindow(model, demo, sink, logging.CreateLogger<MainWindow>(), documentSessions, renamer, creator, deleter, mover,
             employee => new DocumentWorkViewModel(employee, work, browser, creator, history),
             (source, ids, ending) => new WorkBatchViewModel(source.EmployeeId, ids, ending, batch, browser, creator, history), history,

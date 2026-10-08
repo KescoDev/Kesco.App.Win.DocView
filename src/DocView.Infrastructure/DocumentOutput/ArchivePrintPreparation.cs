@@ -156,6 +156,7 @@ public sealed class ArchivePrintPreparation : IPrintPreparation, IAsyncDisposabl
             Stage(request.IntentId, NativeOutputDiagnosticStep.ReleaseAudit);
             int auditId = await audit.CreateAsync(image.ImageId, machine, request.Printer, request.Selection.RawReason, deadline.Token).ConfigureAwait(false);
             if (auditId <= 0) throw new DeliveryRefusalException(DeliveryIssue.AuditFailed);
+            try { NativeOutputDiagnosticEvents.PrintAudit(logger, request.IntentId, Selection.Items[0].CapturedFacts.ItemId, auditId); } catch { }
             await RequireAsync(request, deadline.Token).ConfigureAwait(false);
             borrows++; return new Prepared(this, request, auditId);
         }

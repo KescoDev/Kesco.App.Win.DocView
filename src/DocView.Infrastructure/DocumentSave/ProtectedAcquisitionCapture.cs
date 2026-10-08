@@ -74,7 +74,8 @@ public static class ProtectedAcquisitionCapture
         finally { CryptographicOperations.ZeroMemory(ciphertext); CryptographicOperations.ZeroMemory(packed); }
     }
 
-    private static byte[] Transform(byte[] bytes, bool protect)
+    /// <summary>Current-user, no-UI DPAPI for bounded private recovery metadata; never protects artifact bytes or grants authority.</summary>
+    internal static byte[] Transform(byte[] bytes, bool protect)
     {
         if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException();
         IntPtr input = Marshal.AllocHGlobal(bytes.Length);
