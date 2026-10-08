@@ -92,16 +92,29 @@ internal static class Program
         bool observed = false;
         try
         {
-            using var choice = cancelled.RegisterImport(Path.Combine(corpus, "mega-8.pdf")); using var cancellation = new CancellationTokenSource(75);
-            try { await using var source = await cancelled.OpenImportAsync(choice.Selection, cancellation.Token); }
-            catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { observed = true; }
+            using var choice = cancelled.RegisterImport(Path.Combine(corpus, "mega-8.pdf")); using var cancellation = new CancellationTokenSource();
+            var pending = cancelled.OpenImportAsync(choice.Selection, cancellation.Token);
+            try
+            {
+                // Wait for the worker-created partial copy, so this proves native cancellation rather than
+                // merely cancelling queued admission before a process or workspace existed.
+                await WaitAsync(() => PrivateFiles(Path.Combine(root, "cancel-work")) > 0 || pending.IsCompleted, 20);
+                if (pending.IsCompleted) throw new InvalidOperationException("Native preparation completed before cancellation evidence.");
+            }
+            finally
+            {
+                cancellation.Cancel();
+                try { await using var source = await pending; }
+                catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { observed = true; }
+            }
         }
         finally { await cancelled.DisposeAsync(); }
-        int vectorFiles = Directory.GetFiles(Path.Combine(root, "vector-work"), "*", SearchOption.AllDirectories).Length;
-        int cancelledFiles = Directory.GetFiles(Path.Combine(root, "cancel-work"), "*", SearchOption.AllDirectories).Length;
+        int vectorFiles = PrivateFiles(Path.Combine(root, "vector-work"));
+        int cancelledFiles = PrivateFiles(Path.Combine(root, "cancel-work"));
         evidence.Add(new { Scenario = "NativePrepareCancellation", CancellationObserved = observed, PrivateFiles = cancelledFiles, VectorPrivateFiles = vectorFiles });
         if (!observed || vectorFiles != 0 || cancelledFiles != 0) throw new InvalidDataException();
     }
+    private static int PrivateFiles(string directory) => Directory.Exists(directory) ? Directory.GetFiles(directory, "*", SearchOption.AllDirectories).Length : 0;
     private static async Task UiAsync(bool pdf, bool cache)
     {
         string scope = Path.Combine(root, $"ui-{pdf}-{cache}"); Directory.CreateDirectory(scope);
