@@ -34,11 +34,15 @@ public sealed class DirectoryIncomingFileSource : IIncomingFileSource
 
     /// <summary>Registers one actual folder identity and watcher; no shared stand directories are created or mutated.</summary>
     public DirectoryIncomingFileSource(string directory, IncomingFolderKind kind, Guid sourceId, TimeSpan? stability = null)
+        : this(directory, kind, sourceId, stability, false) { }
+
+    // Remote OS calls are admitted only by the separately supervised incoming-file worker in this assembly.
+    internal DirectoryIncomingFileSource(string directory, IncomingFolderKind kind, Guid sourceId, TimeSpan? stability, bool isolatedNetwork)
     {
         if (!Enum.IsDefined(kind) || sourceId == Guid.Empty) throw new ArgumentException("An incoming source identity is required.");
         this.directory = Path.GetFullPath(directory); this.kind = kind; this.sourceId = sourceId;
-        if (this.directory.StartsWith(@"\\", StringComparison.Ordinal) ||
-            OperatingSystem.IsWindows() && new DriveInfo(Path.GetPathRoot(this.directory)!).DriveType != DriveType.Fixed)
+        if (!isolatedNetwork && (this.directory.StartsWith(@"\\", StringComparison.Ordinal) ||
+            OperatingSystem.IsWindows() && new DriveInfo(Path.GetPathRoot(this.directory)!).DriveType != DriveType.Fixed))
             throw new ArgumentException("A local fixed-volume incoming directory is required.");
         this.stability = stability ?? TimeSpan.FromMilliseconds(500);
         if (this.stability <= TimeSpan.Zero || this.stability > TimeSpan.FromSeconds(5) || !Directory.Exists(this.directory) ||

@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+  <ItemGroup><ProjectReference Include="../../../../src/DocView.DataAccess/DocView.DataAccess.csproj" /></ItemGroup>
+</Project>

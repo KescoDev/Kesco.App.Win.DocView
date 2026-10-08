@@ -18,10 +18,15 @@ public sealed class DirectoryFaxFileLocator(Func<int, int, CancellationToken, Va
         IIncomingFileRead? read = null; bool transferred = false;
         try
         {
-            var file = await source.FindAsync(fax.FileName, deadline.Token).ConfigureAwait(false);
-            if (file is null) return null;
             for (int probe = 0; ; probe++)
             {
+                var file = await source.FindAsync(fax.FileName, deadline.Token).ConfigureAwait(false);
+                if (file is null)
+                {
+                    if (probe >= 11) return null;
+                    await Task.Delay(TimeSpan.FromMilliseconds(Math.Min(1000, 100 * (probe + 1))), deadline.Token).ConfigureAwait(false);
+                    continue;
+                }
                 try { read = await source.OpenReadyAsync(file, deadline.Token).ConfigureAwait(false); break; }
                 catch (DeliveryRefusalException refusal) when (refusal.Issue == DeliveryIssue.Busy && probe < 11)
                 { await Task.Delay(TimeSpan.FromMilliseconds(Math.Min(1000, 100 * (probe + 1))), deadline.Token).ConfigureAwait(false); }

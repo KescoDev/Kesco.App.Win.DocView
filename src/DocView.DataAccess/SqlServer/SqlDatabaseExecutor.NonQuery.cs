@@ -31,10 +31,11 @@ public sealed partial class SqlDatabaseExecutor
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
         deadline.CancelAfter(TimeSpan.FromSeconds(commandTimeoutSeconds));
         // The outer owner deliberately outlives the catch blocks so observations are captured before disposal.
-        var connection = new SqlConnection(connectionString);
+        var connection = new SqlConnection();
         var command = connection.CreateCommand();
         try
         {
+            connection.ConnectionString = await GetConnectionStringAsync(deadline.Token).ConfigureAwait(false);
             command.CommandText = procedureName; command.CommandType = CommandType.StoredProcedure;
             command.CommandTimeout = commandTimeoutSeconds;
             foreach (var descriptor in parameters)

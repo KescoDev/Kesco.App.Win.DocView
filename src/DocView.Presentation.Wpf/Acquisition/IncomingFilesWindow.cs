@@ -46,6 +46,6 @@ public sealed class IncomingFilesWindow : OwnedFeatureWindow
             if (!ReferenceEquals(shownFrame, model.Preview)) { shownFrame = model.Preview; preview.Source = shownFrame is null ? null : FeaturePreviewImage.Create(shownFrame); }
         }
         model.PropertyChanged += (_, _) => Update(); Update();
-        Loaded += async (_, _) => await model.RefreshAsync();
+        Loaded += async (_, _) => { model.StartWatching(); await model.RefreshAsync(); };
     }
 }

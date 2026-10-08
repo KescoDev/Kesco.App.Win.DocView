@@ -7,8 +7,9 @@ no SQL/archive access. The console supervisor borrows the existing browser job a
 owns a separate native STA. First failures persist; forced cleanup never becomes PASS.
 #>
 [CmdletBinding()]
-param([Parameter(Mandatory)][string]$ArtifactDirectory,[switch]$ReviewFixes)
+param([Parameter(Mandatory)][string]$ArtifactDirectory,[switch]$ReviewFixes,[switch]$CompletionNative)
 $ErrorActionPreference='Stop'
+if($ReviewFixes -and $CompletionNative){throw 'Select one scoped proof'}
 $repository=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\..'))
 $artifact=[IO.Path]::GetFullPath($ArtifactDirectory)
 if(-not $artifact.StartsWith([IO.Path]::GetTempPath(),[StringComparison]::OrdinalIgnoreCase) -or $artifact.Contains('"')){throw 'Private literal TEMP required'}
@@ -33,6 +34,7 @@ try{
     if(-not(Test-Path -LiteralPath $proofExe) -or -not(Test-Path -LiteralPath $supervisorExe)){throw 'Fresh proof binaries missing'}
     $start=[Diagnostics.ProcessStartInfo]::new($supervisorExe,('"'+$proofExe+'" "'+$artifact+'"'))
     if($ReviewFixes){$start.Arguments+=' --review-fixes'}
+    if($CompletionNative){$start.Arguments+=' --completion-native'}
     $start.UseShellExecute=$false;$start.CreateNoWindow=$true
     $start.RedirectStandardOutput=$true;$start.RedirectStandardError=$true
     $process=[Diagnostics.Process]::Start($start);$null=$process.Handle
@@ -62,23 +64,32 @@ try{
         AdmissionCode=if(-not $context.Held){'STAND_LEASE_BUSY'}elseif($context.Preflight -and -not $context.Preflight.Reusable){'POST_ACQUIRE_STAND_BUSY'}else{$null};
         Preflight=$context.Preflight;CaseStarted=$context.CaseStarted;GuardCommit=$guardCommit;GuardSha256=$expectedGuardHash;GuardGitBlob=$pin.GitBlob})
 }finally{
-    if($process -and -not $process.HasExited){
-        $forced=$true
-        # Kill only the retained directly launched controller. Its browser job owns its proof subtree.
-        $process.Kill()
-        if(-not $process.WaitForExit(5000)){ $failure='OwnedSupervisorExitUnproved' }
-    }
-    if($context.Held){
-        try{$release=Get-CompletedDialogReleaseProof $ledger $context}catch{ $failure=$_.Exception.GetType().Name }
-        $mutex.ReleaseMutex()
+    $mutexReturned=$false
+    try{
+        try{
+            if($process -and -not $process.HasExited){
+                $forced=$true
+                # Kill only the retained directly launched controller. Its browser job owns its proof subtree.
+                $process.Kill()
+                if(-not $process.WaitForExit(5000)){ $failure='OwnedSupervisorExitUnproved' }
+            }
+        }catch{ $failure=$_.Exception.GetType().Name }
+        if($context.Held){
+            try{$release=Get-CompletedDialogReleaseProof $ledger $context}catch{ $failure=$_.Exception.GetType().Name }
+        }
+    }finally{
+        # Neither process cleanup nor evidence I/O may skip returning this thread's lease.
+        try{
+            if($context.Held){$mutex.ReleaseMutex();$mutexReturned=$true}
+        }finally{
+            try{if($process){$process.Dispose()}}finally{$mutex.Dispose()}
+        }
     }
     Save-CompletedDialogGuardJson (Join-Path $artifact 'lease-release.json') ([pscustomobject]@{
-        Lease='Local\DocView.AgentAB.StandLease';Acquired=$context.Held;MutexReturned=$context.Held;
+        Lease='Local\DocView.AgentAB.StandLease';Acquired=$context.Held;MutexReturned=$mutexReturned;
         Success=$context.CaseSucceeded -and $release.Success -and -not $forced -and -not $failure;
         Proof=$release;ForcedSupervisorCleanup=$forced;FailureType=$failure;
         ProofKind='B15B18';GuardCommit=$guardCommit;GuardSha256=$expectedGuardHash;GuardGitBlob=$pin.GitBlob;SourceSha=(git -C $repository rev-parse HEAD);
         SourceTree=(git -C $repository rev-parse 'HEAD^{tree}');SchemaChecksRun=$false;SqlAccess=$false;ArchiveAccess=$false})
-    if($process){$process.Dispose()}
-    $mutex.Dispose()
 }
 if($failure -or -not $context.CaseSucceeded -or -not $release.Success){throw 'B15-B18 GUI proof incomplete; see typed private receipts'}

@@ -15,7 +15,7 @@ public sealed record MailRecipient(string Address, string Name, int? PersonId = 
 /// Graph or administrative primary-address mutation cannot be inferred from this capture.</remarks>
 public sealed record MailDraft(Guid IntentId, int ActorId, MailRecipient Sender,
     ImmutableArray<MailRecipient> Recipients, string Subject, string HtmlBody, OutputSelection Attachments,
-    string? ReplyItemId = null, bool Forward = false)
+    string? ReplyItemId = null, bool Forward = false, MailResponseContext? ResponseContext = null)
 {
     /// <summary>Prevents body, addresses and selection metadata appearing in incidental diagnostics.</summary>
     public override string ToString() => nameof(MailDraft);
@@ -26,9 +26,10 @@ public sealed record MailDraft(Guid IntentId, int ActorId, MailRecipient Sender,
         Subject is not null && !string.IsNullOrWhiteSpace(Subject) && Subject.Length <= 998 &&
         HtmlBody is not null && HtmlBody.Length <= 2 * 1024 * 1024 &&
         Attachments is not null && Attachments.Transport == OutputTransport.Email && !Attachments.Items.IsDefaultOrEmpty &&
-        (!Forward || !string.IsNullOrWhiteSpace(ReplyItemId)) && (ReplyItemId is null || ReplyItemId.Length is > 0 and <= 2048);
+        (!Forward || !string.IsNullOrWhiteSpace(ReplyItemId)) && (ReplyItemId is null || ReplyItemId.Length is > 0 and <= 2048) &&
+        (ResponseContext is null || ResponseContext.IsValid() && ResponseContext.Selection.ItemId == ReplyItemId && ResponseContext.Forward == Forward);
 
-    private static bool ValidAddress(MailRecipient? recipient) => recipient is not null &&
+    internal static bool ValidAddress(MailRecipient? recipient) => recipient is not null &&
         recipient.Address is { Length: > 0 and <= 320 } && recipient.Name is { Length: <= 512 } &&
         recipient.PersonId is null or > 0 && recipient.SubordinatePersonId is null or > 0 &&
         !recipient.Address.Any(char.IsControl) && MailAddress.TryCreate(recipient.Address, out var parsed) &&
@@ -57,8 +58,24 @@ public sealed record MailMessageAttachment(string Id, string Name, long Length)
 
 /// <summary>One authorized lazy message body and attachment metadata, never an executable browser page.</summary>
 public sealed record MailMessage(string ConversationId, string ItemId, string Subject, string HtmlBody,
-    ImmutableArray<MailMessageAttachment> Attachments)
+    ImmutableArray<MailMessageAttachment> Attachments, string? ChangeKey = null, MailRecipient? Sender = null,
+    ImmutableArray<MailRecipient> ReplyTo = default)
 {
     /// <summary>Excludes private message content from diagnostics.</summary>
     public override string ToString() => nameof(MailMessage);
+}
+
+/// <summary>Authorized response-item snapshot; forward visibly includes these original attachments, never a hidden arbitrary ItemId.</summary>
+public sealed record MailResponseContext(int ImageId, MailConversation Selection, string ChangeKey, bool Forward,
+    ImmutableArray<MailMessageAttachment> OriginalAttachments, MailRecipient? Sender, ImmutableArray<MailRecipient> ReplyTo)
+{
+    /// <summary>Checks bounded metadata; native send still rechecks SQL membership, exact ChangeKey and actual folder.</summary>
+    public bool IsValid() => ImageId > 0 && Selection is not null && Selection.ItemId is { Length: > 0 and <= 2048 } &&
+        Selection.ConversationId is { Length: > 0 and <= 2048 } && ChangeKey is { Length: > 0 and <= 2048 } &&
+        !OriginalAttachments.IsDefault && OriginalAttachments.Length <= 100 &&
+        OriginalAttachments.All(x => x is not null && x.Id is { Length: > 0 and <= 2048 } && x.Name is { Length: <= 512 } && x.Length is >= 0 and <= 104857600) &&
+        OriginalAttachments.Select(x => x.Id).Distinct(StringComparer.Ordinal).Count() == OriginalAttachments.Length &&
+        !ReplyTo.IsDefault && ReplyTo.Length <= 100 && ReplyTo.All(MailDraft.ValidAddress) && (Sender is null || MailDraft.ValidAddress(Sender));
+    /// <inheritdoc />
+    public override string ToString() => nameof(MailResponseContext);
 }

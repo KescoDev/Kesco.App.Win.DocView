@@ -37,9 +37,10 @@ public sealed partial class SqlDatabaseExecutor
         Guid id = Guid.NewGuid(); var watch = Stopwatch.StartNew(); string outcome = "Failed"; IDisposable? scope = null; bool dispatchAttempted = false;
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
         deadline.CancelAfter(TimeSpan.FromSeconds(commandTimeoutSeconds));
-        var connection = new SqlConnection(connectionString); var command = connection.CreateCommand(); SqlDataReader? reader = null;
+        var connection = new SqlConnection(); var command = connection.CreateCommand(); SqlDataReader? reader = null;
         try
         {
+            connection.ConnectionString = await GetConnectionStringAsync(deadline.Token).ConfigureAwait(false);
             try { scope = logger.BeginScope(new Dictionary<string, object> { ["DatabaseOperationId"] = id, ["Query"] = operationName, ["Provider"] = "SqlServer" }); } catch { }
             command.CommandText = procedureName; command.CommandType = CommandType.StoredProcedure; command.CommandTimeout = commandTimeoutSeconds;
             foreach (var descriptor in parameters)
