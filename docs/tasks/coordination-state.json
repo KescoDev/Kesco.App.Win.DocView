@@ -78,7 +78,9 @@
       "integration_branch_publication_owner": "coordinator",
       "task_commit_locator": "initial shared coordinator commit of both completion refs",
       "audit_payload_transferred": false,
-      "reason": "automatic approval review rejected copying audit reports/scripts; pinned original report and harness links retained"
+      "reason": "automatic approval review rejected copying audit reports/scripts; pinned original report and harness links retained",
+      "initial_task_commit": "910f2c3246f9074f1ca9084442c32530163ebb69",
+      "common_branch_start_sha": "910f2c3246f9074f1ca9084442c32530163ebb69"
     },
     "current_request": {
       "user_direction": "Review A MERGE-VAL-04; if normal create new completion branches and tasks",
@@ -209,7 +211,8 @@
     "cadence": "hourly",
     "activation": "completed condition; do not create branches again",
     "stop_after_rotation": true,
-    "status": "DISABLE_AFTER_PUBLICATION"
+    "status": "COMPLETED_DISABLED",
+    "is_enabled": false
   },
   "accepted_validation_report_url": "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/d2ae453431c8bedad8150d62881b4a2010020784/docs/audits/merge-validation-2026-10-08/agent-a-merged-validation.md"
 }
