@@ -10,7 +10,7 @@ if($memory.FreePhysicalMemory -lt 2621440 -or (Get-PSDrive C).Free -lt 10GB){thr
 $worker=Join-Path $artifact 'source/src/DocView.Imaging.Worker/bin/Release/net10.0/win-x64/DocView.Imaging.Worker.exe'
 $workerDll=[IO.Path]::ChangeExtension($worker,'dll')
 if((Get-FileHash -LiteralPath $workerDll -Algorithm SHA256).Hash -ne '3BA02D475645FE786E01AF8D0A15A7F19BCD9F983425704463A765E8AFC04148'){throw 'Pinned worker binary mismatch'}
-$epoch=Join-Path $artifact ('final-validation-'+[DateTime]::UtcNow.ToString('yyyyMMdd-HHmmss')+'-'+[Guid]::NewGuid().ToString('N'))
+$epoch=Join-Path $artifact ('fv-'+[DateTime]::UtcNow.ToString('MMdd-HHmmss')+'-'+[Guid]::NewGuid().ToString('N').Substring(0,8))
 $null=New-Item -ItemType Directory -Path $epoch
 $stages=@('self-check','cache-contract','cache-session','ui-presentation','ui','ui-full-cache','ui-lifecycle','ui-full-cache-lifecycle','ui-cache')
 $completed=[Collections.Generic.List[string]]::new();$success=$false;$failureType=$null;$failedStage=$null;$cacheOutcomes=$null;$pixelComparisons=0;$selfProof=$null

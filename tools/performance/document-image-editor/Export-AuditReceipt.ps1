@@ -39,7 +39,7 @@ if($FinalValidationDirectory){
 }
 $failedTrials=@(Get-ChildItem -LiteralPath $artifact -Filter first-failure.json -Recurse -File | ForEach-Object{
     $value=Get-Content -LiteralPath $_.FullName -Raw -Encoding UTF8|ConvertFrom-Json
-    [pscustomobject]@{PrivateRun=$_.Directory.Parent.Name;Mode=$_.Directory.Name.Replace('lease-','');FailureType=$value.FailureType;FixedCode=$value.FixedCode;Category=$value.Category;CaseStarted=$value.CaseStarted}
+    [pscustomobject]@{PrivateRun=$_.Directory.Parent.Name;Mode=$_.Directory.Name.Replace('lease-','');FailureType=$value.FailureType;Phase=$value.Phase;HResult=$value.HResult;InnerType=$value.InnerType;InnerHResult=$value.InnerHResult;NativeErrorCode=$value.NativeErrorCode;FixedCode=$value.FixedCode;Category=$value.Category;CaseStarted=$value.CaseStarted}
 })
 $admissions=@(Get-ChildItem -LiteralPath $artifact -Filter 'headroom-rejection-*.json' -Recurse -File|ForEach-Object{
     Get-Content -LiteralPath $_.FullName -Raw -Encoding UTF8|ConvertFrom-Json

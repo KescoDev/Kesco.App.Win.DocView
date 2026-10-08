@@ -119,3 +119,13 @@ dotnet format whitespace tools/performance/document-image-editor/Supervisor/DocV
 Скрипт создаёт новый private epoch, проверяет hashes snapshot/worker, заново format/verify/build, затем последовательно выполняет self-check, capacity contract, actual native cache-session contract, presentation, OFF UI, ON UI, OFF/ON lifecycle и per-page thumbnail experiment. Перед каждым run действует прежний admission/Guard/job/deadline. Первые2page returns — warmup; ещё20short/6huge returns — отдельный warm group. OFF/ON сравниваются в одном boot/RAM epoch,46warm frame hashes должны совпасть. Native calls на warm ON записываются отдельно: cache miss не скрывается как performance success. Baseline и первые эксперименты до рестарта остаются отдельной эпохой; напрямую сравнивать их latency с post-restart запрещено.
 
 Native failure сохраняет первый receipt и останавливает новые стадии; failed product operations остаются в CSV даже при нормальном завершении harness. Скрипт ничего не коммитит/публикует. После прогона агент проверяет результаты, дополняет report, агрегирует старые и новые строки с раздельными EnvironmentKey, экспортирует final receipt и выполняет обычный push только в свою ветку. FinalValidationDirectory позволяет Export-AuditReceipt включить доказательство последнего pipeline. Private TEMP следует сохранить при рестарте: если corpus/snapshot утрачен, воспроизвести его через начало этого README и явно создать новую measurement epoch.
+
+Имена новых epochs сокращены до `fv-MMdd-HHmmss-XXXXXXXX`: неизменённый Guard добавляет к JSON имени GUID и `.tmp`, а Windows PowerShell использует API с legacy MAX_PATH. Обёртка до lease проверяет длину самого длинного Guard temporary path; при >=260 символов нужен более короткий private каталог. Не включать системные long-path настройки и не менять Guard ради стенда.
+
+При внешнем прерывании сохранять исходный trial, запускать недостающий режим в свежем коротком каталоге и не пересобирать DLL между парой OFF/ON. Для текущей восстановленной серии:
+
+```powershell
+& tools/performance/document-image-editor/Complete-Validation.ps1 -EpochDirectory $epochDirectory -FullPageOnDirectoryName ui-full-cache-resumed -FullPageOnLifecycleDirectoryName on-life-final
+```
+
+Finalizer требует normal actual exit0/empty owned job/lease proof для всех девяти стадий, одинаковые бинарные SHA и EnvironmentKey пары OFF/ON и46pixel comparisons. Отдельно сохраняет product FAIL и исключённые incomplete/manual-close/path-length trials. Это завершение измерений, не production acceptance. Во время GUI-прогона тестовые окна закрывает сам harness; ручное закрытие делает trial непригодным для проверки штатного сценария.

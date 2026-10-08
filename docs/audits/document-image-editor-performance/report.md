@@ -4,11 +4,13 @@
 
 ## Результат
 
-Самый большой подтверждённый выигрыш дают устранение чужой thumbnail-инвалидации и работа непосредственно с grayscale strips. Текущий LRU и virtualization уже существуют; увеличивать кэш/конкуренцию для компенсации лишних запросов не нужно. Полноразмерный кэш остаётся OFF по умолчанию. По уточнению пользователя добавлены отдельный ON-прогон и общий retention contract ёмкости1/n: [точная модель](common-page-retention.md). Их новые runtime-проверки пока pending: свободная RAM VM ниже заранее заданных2.5GiB. Аудит не объявлен завершённым и не опубликован в GitHub до этих проверок.
+Измерения завершены со статусом **COMPLETE_WITH_PRODUCT_FAILURES**: девять post-restart стадий имеют normal actual exit0, owned processes0 и успешный возврат lease. Это завершённый аудит, а не приёмка исправленного редактора. Два rapid-navigation FAIL и прежний отказ подготовки тяжёлого PDF сохранены в доказательствах. Focused format/verify и Release-сборки обоих инструментов прошли без warnings/errors; полный suite и проверки схемы не запускались.
+
+Самый большой подтверждённый выигрыш дают устранение чужой thumbnail-инвалидации и работа непосредственно с grayscale strips. Текущий LRU и virtualization уже существуют; увеличивать кэш/конкуренцию для компенсации лишних запросов не нужно. Полноразмерный кэш остаётся OFF по умолчанию. После расширения RAM выполнены отдельные OFF/ON WPF-прогоны, bucket contract и реальные native-session проверки OFF/ON1/3/8. Общий retention contract ёмкости1/n описан в [точной модели](common-page-retention.md); в product OFF пока обходит bucket, поэтому общий объект хранения остаётся предложением для внедрения.
 
 - На 1000 TIFF/PDF страниц реализуются только 5 видимых WPF rows. Но rotate/crop/undo/redo/annotation текущей страницы инвалидируют все 5: четыре чужих native decode и пять новых BitmapSource.
 - Benchmark-local per-page thumbnail key убрал чужие decode до нуля. Rotate→готовые видимые pixels: TIFF1000 **1725→713 мс**, PDF1000 **1298→444 мс**, TIFF192MP **7521→2484 мс**; N=3 в каждом варианте. Сам compiled WPF продолжает пересоздавать 5 bitmap — источник следующей правки UI.
-- В отдельном WPF presentation эксперименте стабильные строки и bounded frozen-bitmap LRU заменяют ровно **1 bitmap вместо 5**. Это UI-only experiment, не оптимизированный production editor; сравнение stage timings и allocations находится в receipt.
+- В отдельном WPF presentation эксперименте стабильные строки и bounded frozen-bitmap LRU заменяют ровно **1 bitmap вместо 5**. После рестарта средние managed allocations уменьшились **184 488→9 465 bytes**, N=20. Ускорение UI latency не доказано: median mutation→ContextIdle **5.79→15.13 мс**, включая фазу Dispatcher/кадра. Это уменьшение копирования и аллокаций в отдельном presenter, не готовая оптимизация production UI.
 - TIFF192MP→полный вписанный кадр 1200×1600: штатный viewer decode в среднем **910 мс**, прямой gray strip **612 мс**, offset/range LZW + gray sampling **303 мс**, median **294 мс**, N=3. У последнего варианта **86 одинаковых frame hashes, 27 одинаковых полных strips / 8 294 400 bytes**, два независимых известных LZW stream и пять malformed refusal cases.
 - PDF877MB/8×192MP: editor source preparation отказывает в исходном коде; viewer выводит кадр. Повторное открытие PDFium document для каждой страницы с тем же `PdfNativeGeometry.Read` проходит под **512 MiB**, median **359 мс** для всех восьми страниц, N=3. Size-only обход ~2 мс не сохраняет весь контракт geometry и не рекомендован как замена.
 
@@ -19,6 +21,26 @@
 ## Окружение и тяжёлые кейсы
 
 Windows 11 Pro 10.0.26200; .NET SDK10.0.401/runtime10.0.12, Release win-x64. QEMU Q35 VM, AMD Ryzen7 5700G, 8 logical CPU, RAM17 109 000 192 bytes. QEMU SCSI disk161 059 207 680 bytes. Microsoft Remote Display Adapter10.0.26100.9278/Basic Display10.0.26100.1; выбран CPU backend, GPU не измерен. Реальная WPF window1200×800 DIP, DpiScale **1.0**, lane150 DIP, 5 видимых rows.
+
+После рестарта физическая RAM **20 900 651 008 bytes**, OS-visible **20 410 792 KiB**. Новая серия имеет отдельные per-run environment/binary receipts. Старые алгоритмические сравнения выше относятся к прежней VM epoch; новая OFF/ON пара сравнивается только внутри одного boot/RAM EnvironmentKey.
+
+## FullPageCache ON после расширения RAM
+
+| Возврат к прогретой странице, median ms | OFF | ON | N на вариант |
+| --- | ---: | ---: | ---: |
+| TIFF1000 | 463.8875 | 34.06065 | 20 |
+| PDF1000 vector | 231.04925 | 25.91175 | 20 |
+| TIFF8×192MP | 1335.8855 | 35.5687 | 6 |
+
+После двух warmup-переходов на corpus все **46 пар** имеют одинаковые размеры и pixel SHA256. Native full-page renders на этих переходах: **OFF46, ON0**. Это выигрыш повторного просмотра; first render, thumbnail invalidation и rapid-navigation correctness нельзя считать исправленными кэшем. ON использует штатный factory с 8 entries/128MiB, тот же WPF/session/provider/worker pipeline. Оба прогона завершились normal exit0, actual exit, owned processes0 и успешным возвратом lease.
+
+Native-session contract для OFF/ON1/ON3/ON8 PASS: соответствующие полные сценарии выполнили 12/11/9/9 native renders; проверены hit/miss, размеры, rotate/undo, stale revision, отмена до/после native result, отзыв synthetic authority и owner close. Исходный TIFF не изменён, private files0. Bucket contract дополнительно проверяет LRU/byte/count/owner bounds и независимость thumbnails. Synthetic authority не доказывает SQL permission workflow.
+
+Lifecycle OFF и ON воспроизвели один product FAIL: rapid6first/last→missing frame, TimeoutException примерно91.2s. Обе проверки после отдельного явного диагностического Refresh штатно закрыли окна, private files0, actual owned processes0 и lease PASS. Close с незавершённым рендером и обычные повторные открытия/закрытия прошли. Кэш не исправляет координатор viewport.
+
+Первый ON trial прерван без supervisor/lease completion receipts; причина не установлена. Его partial JSONL сохранён вне Git и исключён из сравнений. Приведённые числа принадлежат отдельному завершённому `ui-full-cache-resumed`.
+
+Контрольный per-page thumbnail experiment в той же новой epoch подтвердил выигрыш при rotate→готовые видимые pixels, N=3: TIFF1000 **1708.96→646.55 мс**, PDF1000 **1296.55→458.76 мс**, TIFF192MP **7218.89→2345.49 мс**. Full-page cache в обоих этих вариантах OFF; это отдельный эффект устранения лишних thumbnail decode. Стабильные WPF rows остаются следующим production batch.
 
 Перед каждым native run: свободная RAM>=2.5 GiB, C:>=10 GiB, unchanged Guard438ee53 и `Local\DocView.AgentAB.StandLease`. Весь собственный subtree<=1 GiB commit/16 processes; каждый исходный worker и TIFF/PDF-local experiment<=512 MiB/1 process. При нехватке ресурсов запуск отвергается, bounds не повышаются. Сборки baseline идут из private `git archive`, не из moving ветки/каталога Б.
 
@@ -57,7 +79,7 @@ flowchart LR
 | Editor draft | `DocumentEditingSession` очередь8 waiting+1 active; session права/revision; `ProcessEditingArtifactProvider` 1 render+8 waits и1 prepare+8 waits; `EditingWorkerTransport.RunAsync` новый worker на каждый request |
 | Thumbnail | `EditingRenditionCache` 16 MiB/64 LRU, independent purpose; VM latest viewport<=32 ID, WPF5 rows; cache key включает revision всего graph |
 | Current displayed frame | Независимый bounded frame<=4 MP; старое намерение не публикуется после page/revision/access changes; WPF создаёт свою frozen copy |
-| Full-page cache | Baseline и завершённые эксперименты OFF; новый явно отдельный ON harness подготовлен, runtime pending из-за RAM. Default не меняется |
+| Full-page cache | Baseline OFF; отдельная post-restart ON серия 8 entries/128MiB и native contracts OFF/ON1/3/8. Default OFF не меняется |
 | Preparation | Private source copy/hash/flush, readonly seal, source<=1 GiB, provider retained<=4 GiB/64 artifacts; application initial/history<=16 artifacts |
 | Annotation/stamp/save | Small synthetic note preparation/reopen и stamp compositor реально вызваны. Реальный SQL save/export/output archive — read-only source analysis, не performance/parity proof |
 
@@ -89,6 +111,8 @@ PDF mega source preparation имеет четыре повторённых posit
 
 ## Приоритетный production patch plan — владелец Б
 
+Сообщение координатору по прямому поручению пользователя: **пустой кадр после быстрой навигации остаётся ошибкой продукта**. На small TIFF/PDF открыть редактор, выполнить6переходов first/last с интервалом20ms, закончить на ранее запрошенной странице. В воспроизведённом OFF trial окно оставалось открытым, `CanEdit=true`, `Availability=Available`, frame отсутствовал >90s, viewport idle, `attemptedPage == desired.Page`. Одна явно вызванная диагностическая `Refresh()` восстанавливает кадр. Предполагаемая причина локализована в `EditorViewportLoadCoordinator.NeedsWork/Capture/Reconcile`: attempted request ошибочно используется как подтверждение наличия готового кадра после отмены. Разделить attempted и completed rendition, сохранив отказ без бесконечных retries. Исходники редактора А не менял; пользователь подтвердил передачу ошибки координатору для владельца Б. Доказательства OFF/ON lifecycle хранятся в receipt, а ручное закрытие окон пользователем записано отдельным исключённым trial.
+
 | Приоритет / размер | Exact files/methods | Evidence → изменение | Риск и проверка |
 | --- | --- | --- | --- |
 | P0, небольшой совместный batch Core/Application/WPF | `src/DocView.Application/DocumentEditingSession/EditingRenditionCache.cs: Capture/Key`; `src/DocView.Presentation.Core/DocumentEditorViewModel/DocumentEditorViewModel.cs: ApplyAsync`; `.Thumbnails.cs: InvalidateThumbnails`; `src/DocView.Presentation.Wpf/DocumentEditor/EditorThumbnailLane.cs: Update/PageItem.Bind` | 4 unrelated decode/5bitmap copies → per-page rendition generation, delta invalidation, стабильные PageId rows/ItemsSource, сохранить чужие frame/Image.Source. Current frame refresh оставить независимым | Права и whole-graph expected revision перед/после остаются. Проверить rotate/crop/color/notes/undo/redo/delete/reorder/filter/source revoke; edit одной страницы =1 thumbnail, чужих decode/copy0. Full-page cache OFF |
@@ -105,7 +129,7 @@ PDF mega source preparation имеет четыре повторённых posit
 
 ## Ограничения и оставшиеся проверки
 
-Часть private files старых принудительно завершённых неуспешных trials сохранена вне Git. Автоматическая approval review отклонила рекурсивное удаление с причиной `blocked by policy`; безопасная read-only inventory записана в receipt. Это не active processes и не cleanup0 для всей истории: успешные завершённые прогоны имеют свои фактические cleanup proofs, остаток не скрыт. Новые ON/capacity/native-session/self-check/presentation прогоны подготовлены, focused format/verify/Release build обоих tools PASS без warnings/errors, runtime pending. Пользователь указал: расширение RAM после рестарта VM; до него завершить независимую подготовку. `Invoke-FinalValidation.ps1` повторит OFF/ON в одной новой boot/RAM epoch, сравнит46warm pixel hashes, сохранит native call counts и actual cleanup. Final publication после анализа этой новой серии; defaults OFF, product read-only, библиотеки отложены.
+Часть private files старых принудительно завершённых неуспешных trials сохранена вне Git. Автоматическая approval review отклонила рекурсивное удаление с причиной `blocked by policy`; безопасная read-only inventory записана в receipt. Это не cleanup0 для всей истории: успешные завершённые прогоны имеют собственные фактические cleanup proofs, остаток не скрыт. Post-restart результаты, завершение стадий и product FAIL перечислены отдельно в `FinalValidation` receipt. Defaults OFF, product read-only, альтернативные библиотеки отложены.
 
 Это CPU/VM/OS-cache-warm baseline, не cold disk и не production acceptance. Native short cases20requests, но first viewer thumbnail отдельноprocess-cold, поэтому persistent thumbnail warmN19 (для hugeN2); p95 приN<20 не публикуется. LongN3, WPF firstopen/burstN1. Quantized worker CPU и25ms samples дополняют друг друга; sampled maxima не continuous peaks. LastGcLoh — состояние последнегоGC, не peakLOH. IO job totals включают файлы и pipes, не только диск.
 

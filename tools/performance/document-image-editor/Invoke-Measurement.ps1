@@ -10,8 +10,11 @@ $ErrorActionPreference='Stop'
 $repository=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\..'))
 $artifact=[IO.Path]::GetFullPath($ArtifactDirectory)
 if(-not $artifact.StartsWith([IO.Path]::GetTempPath(),[StringComparison]::OrdinalIgnoreCase) -or $artifact.Contains('"')){throw 'Private literal TEMP required'}
-$null=New-Item -ItemType Directory -Path $artifact -Force
 $run=Join-Path $artifact ('lease-'+$Mode)
+# The unchanged Guard saves JSON atomically through a GUID-suffixed temporary path.
+# Windows PowerShell/.NET Framework file APIs must stay below the legacy MAX_PATH bound.
+if((Join-Path $run 'known-owned-processes.json.00000000000000000000000000000000.tmp').Length -ge 260){throw 'Artifact path too long for atomic Guard receipts; choose a shorter private directory'}
+$null=New-Item -ItemType Directory -Path $artifact -Force
 if((Test-Path -LiteralPath $run) -and @(Get-ChildItem -LiteralPath $run).Count){throw 'Fresh mode receipt directory required'}
 $memory=Get-CimInstance Win32_OperatingSystem
 $disk=Get-PSDrive -Name C
@@ -35,7 +38,7 @@ $guardHash=(Get-FileHash -LiteralPath $guard -Algorithm SHA256).Hash
 $mutex=[Threading.Mutex]::new($false,'Local\DocView.AgentAB.StandLease')
 $context=[pscustomobject]@{Held=$false;AcquireKind='Normal';Preflight=$null;CaseStarted=$false;CaseSucceeded=$false}
 $ledger=Join-Path $run 'known-owned-processes.json'
-$known=@();$process=$null;$failure=$null;$release=$null;$forced=$false
+$known=@();$process=$null;$failure=$null;$release=$null;$forced=$false;$phase='Admission'
 try{
     Enter-CompletedDialogStandLease $mutex $context
     $child=Join-Path $PSScriptRoot 'Measurement/bin/Release/net10.0-windows/win-x64/DocView.EditorPerf.Measurement.exe'
@@ -50,10 +53,12 @@ try{
     Save-CompletedDialogGuardJson (Join-Path $run 'binary-hashes.json') $binaryRows
     $start=[Diagnostics.ProcessStartInfo]::new($supervisor,('"'+$child+'" "'+$artifact+'" "'+[IO.Path]::GetFullPath($WorkerExecutable)+'" '+$Mode))
     $start.UseShellExecute=$false;$start.CreateNoWindow=$true;$start.RedirectStandardOutput=$true;$start.RedirectStandardError=$true
+    $phase='StartSupervisor'
     $process=[Diagnostics.Process]::Start($start);$null=$process.Handle
+    $phase='CaptureSupervisorIdentity'
     $known=@((Get-CompletedDialogOwnIdentity $process.Id 'runtime-supervisor'))
     Save-CompletedDialogGuardJson $ledger ([pscustomobject]@{Version=1;Known=$known})
-    $context.CaseStarted=$true
+    $context.CaseStarted=$true;$phase='Measure'
     $stdout=$process.StandardOutput.ReadToEndAsync();$stderr=$process.StandardError.ReadToEndAsync()
     $watch=[Diagnostics.Stopwatch]::StartNew()
     while(-not $process.WaitForExit(500)){
@@ -72,7 +77,8 @@ try{
 }catch{
     $failure=$_.Exception.GetType().Name
     $fixedCode=if($_.Exception.Message -in @('OWNERSHIP_UNREADABLE','OWN_IDENTITY_UNREADABLE','STAND_INVENTORY_UNREADABLE','POST_ACQUIRE_STAND_BUSY','STAND_LEASE_BUSY')){$_.Exception.Message}else{$null}
-    Save-CompletedDialogGuardJson (Join-Path $run 'first-failure.json') ([pscustomobject]@{FailureType=$failure;FixedCode=$fixedCode;Category=$_.Exception.Data['Category'];ProcessId=$_.Exception.Data['ProcessId'];Preflight=$context.Preflight;CaseStarted=$context.CaseStarted})
+    $inner=$_.Exception.InnerException
+    Save-CompletedDialogGuardJson (Join-Path $run 'first-failure.json') ([pscustomobject]@{FailureType=$failure;Phase=$phase;HResult=$_.Exception.HResult;InnerType=if($inner){$inner.GetType().Name}else{$null};InnerHResult=if($inner){$inner.HResult}else{$null};NativeErrorCode=if($inner -is [ComponentModel.Win32Exception]){$inner.NativeErrorCode}else{$null};FixedCode=$fixedCode;Category=$_.Exception.Data['Category'];ProcessId=$_.Exception.Data['ProcessId'];Preflight=$context.Preflight;CaseStarted=$context.CaseStarted})
 }finally{
     if($process -and -not $process.HasExited){$forced=$true;$process.Kill();if(-not $process.WaitForExit(5000)){$failure='OwnedSupervisorExitUnproved'}}
     if($context.Held){try{$release=Get-CompletedDialogReleaseProof $ledger $context}catch{$failure=$_.Exception.GetType().Name};$mutex.ReleaseMutex()}
