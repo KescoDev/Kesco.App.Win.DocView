@@ -1,10 +1,43 @@
 using PdfSharp.Pdf.IO;
+using BitMiracle.LibTiff.Classic;
 
 namespace DocView.Tests;
 
 /// <summary>Independent read-back of a supervised native editor Download; paths are explicit private test inputs.</summary>
 public sealed class EditorDownloadStandEvidenceTests
 {
+    [EditorTiffDownloadEvidenceFact]
+    public void SelectedRotatedPageAndPhysicalAuditMarkAreInActualPublishedTiff()
+    {
+        using var source = Tiff.Open(Environment.GetEnvironmentVariable("DOCVIEW_TEST_EDITOR_TIFF_SOURCE")!, "r");
+        using var output = Tiff.Open(Environment.GetEnvironmentVariable("DOCVIEW_TEST_EDITOR_TIFF_OUTPUT")!, "r");
+        Assert.NotNull(source); Assert.NotNull(output);
+        Assert.True(source.NumberOfDirectories() >= 1); Assert.Equal(1, output.NumberOfDirectories());
+        int originalWidth = source.GetField(TiffTag.IMAGEWIDTH)[0].ToInt();
+        int originalHeight = source.GetField(TiffTag.IMAGELENGTH)[0].ToInt();
+        int width = output.GetField(TiffTag.IMAGEWIDTH)[0].ToInt();
+        int height = output.GetField(TiffTag.IMAGELENGTH)[0].ToInt();
+        Assert.Equal(originalHeight, width); Assert.Equal(originalWidth, height);
+        var mark = output.GetField(TiffTag.IMAGEDESCRIPTION)?[0].ToString();
+        Assert.NotNull(mark);
+        Assert.Matches("^00714D50-[0-9A-F]{4,}#D-[0-9A-F]{4,}-[0-9A-F]{4,}$", mark);
+        int sourceImageId = int.Parse(Path.GetFileNameWithoutExtension(Environment.GetEnvironmentVariable("DOCVIEW_TEST_EDITOR_TIFF_SOURCE")!),
+            System.Globalization.CultureInfo.InvariantCulture);
+        Assert.Equal(sourceImageId, Convert.ToInt32(mark.Split('-')[2], 16));
+        var pixels = new int[checked(width * height)];
+        Assert.True(output.ReadRGBAImageOriented(width, height, pixels, Orientation.TOPLEFT));
+    }
+
+    public sealed class EditorTiffDownloadEvidenceFactAttribute : FactAttribute
+    {
+        public EditorTiffDownloadEvidenceFactAttribute()
+        {
+            if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("DOCVIEW_TEST_EDITOR_TIFF_SOURCE")) ||
+                string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("DOCVIEW_TEST_EDITOR_TIFF_OUTPUT")))
+                Skip = "Requires explicit supervised native TIFF editor output and source evidence paths.";
+        }
+    }
+
     [EditorDownloadEvidenceFact]
     public void SelectedRotatedPageAndPhysicalAuditMarkAreInActualPublishedPdf()
     {

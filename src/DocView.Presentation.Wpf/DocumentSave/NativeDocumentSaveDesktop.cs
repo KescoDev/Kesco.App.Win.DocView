@@ -81,7 +81,7 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
         if (context is SimulatorDocumentContext) throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);
         if (existingDocument is { } documentId)
         {
-            await ShowRenditionAsync(owner, context, documentId, selected.ArchiveId, typeRows, personRows, token); return;
+            await ShowRenditionAsync(owner, context, documentId, selected.ArchiveId, typeRows, personRows, storageRows, token); return;
         }
         DocumentSaveWindow? window = null;
         var interaction = new DocumentSaveInteraction(owner.Dispatcher, () => window ?? owner, editing.Artifacts.RegisterImport);
@@ -133,7 +133,7 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
 
     /// <summary>Captures an existing native target and imports a distinct new image; replacement remains a separate capability.</summary>
     private async Task ShowRenditionAsync(Window owner, DocumentReadContext context, int documentId, int archiveId,
-        IReadOnlyList<LookupEntry> typeRows, IReadOnlyList<LookupEntry> personRows, CancellationToken token)
+        IReadOnlyList<LookupEntry> typeRows, IReadOnlyList<LookupEntry> personRows, IReadOnlyList<LookupEntry> storageRows, CancellationToken token)
     {
         var propertyReader = new SqlDocumentPropertyStore(database);
         var contentReader = new SqlDocumentContentReader(database, Environment.MachineName);
@@ -163,7 +163,7 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
             var interaction = new DocumentSaveInteraction(owner.Dispatcher, () => window ?? owner, editing.Artifacts.RegisterImport);
             model = new(request, DocumentSaveBackend.NativeArchive, boundary!, saves!, interaction,
                 logging.CreateLogger<DocumentRenditionSaveViewModel>(), picked.Registration);
-            window = new(model, target, logging, typeRows, personRows, nativeDirectories: true) { Owner = owner };
+            window = new(model, target, logging, typeRows, personRows, nativeDirectories: true, storages: storageRows) { Owner = owner };
             await OwnedWindowRequest.ObserveAsync(window, window.ShowAsync(), token);
         }
         finally

@@ -181,7 +181,8 @@ WHERE e.SID=SUSER_SID() AND e.Примечания=N'DOCVIEW-TEST-v1' AND w.Ко
     $sourceFile=Get-Item -LiteralPath 'C:\docView_migration\TestArchive\v1\0000\00000003.tif'
     $fixturePath=Join-Path $ArtifactDirectory 'native-source.tif';Copy-Item -LiteralPath $sourceFile.FullName -Destination $fixturePath
     $sourceHash=(Get-FileHash -LiteralPath $fixturePath).Hash
-    Driver key 'Menu.Document' 'DOWN'
+    Step 'expand own document menu'
+    (Find 'Menu.Document').GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
     Wait {$null -ne (Find 'Menu.NativeRendition')} 'native rendition menu ready'
     Driver invoke 'Menu.NativeRendition'
     Wait {$null -ne (Find 'Save.Native.Archive.Window')} 'native archive discovered'

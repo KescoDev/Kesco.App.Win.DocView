@@ -8,4 +8,5 @@ namespace DocView.Presentation.Wpf;
 /// observes actual closure before releasing its dependencies.</remarks>
 internal sealed record FeatureEntryPoints(Func<Window, Window>? Mail = null, Func<Window, Window>? Print = null,
     Func<Window, Window>? Incoming = null, Func<Window, Window>? Fax = null, Func<Window, Window>? MailHistory = null,
-    Func<Window, Window>? Scanner = null);
+    Func<Window, Window>? Scanner = null,
+    Func<Window, DocView.Domain.DocumentReadContext, int, CancellationToken, Task<Window>>? IncomingAdd = null);

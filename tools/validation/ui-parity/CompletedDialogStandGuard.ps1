@@ -24,7 +24,7 @@ function Get-CompletedDialogStandSnapshot {
             [pscustomobject]@{
                 Id = [int]$item.ProcessId; ParentId = [int]$item.ParentProcessId; SessionId = [int]$item.SessionId
                 CreatedUtcTicks = if ($item.CreationDate) { $item.CreationDate.ToUniversalTime().Ticks } else { 0L }
-                Kind = $kind
+                Kind = $kind; Name = [string]$item.Name
             }
         }
         [pscustomobject]@{ Readable = $true; ObservedUtc = [DateTime]::UtcNow.ToString('o'); Rows = @($rows); FixtureCheck = 'private invocation; owned process identities only; no SQL query' }
@@ -92,6 +92,10 @@ function Enter-CompletedDialogStandLease($Mutex, $Context, [scriptblock]$Invento
     if (-not $Context.Held) { throw 'STAND_LEASE_BUSY' }
     $snapshot = & $InventoryReader
     $Context.Preflight = Get-CompletedDialogStandProof $snapshot @() @($PID)
+    # The launcher's existing console host exits with this launcher, after its finally.
+    # Capture its full identity before the scenario; later children are never exempt.
+    $consoleHosts = @($snapshot.Rows | Where-Object { $_.ParentId -eq $PID -and $_.Name -eq 'conhost.exe' -and $_.CreatedUtcTicks -gt 0 })
+    $Context.Preflight | Add-Member -NotePropertyName ConsoleHosts -NotePropertyValue $consoleHosts -Force
     if (-not $Context.Preflight.Reusable) { throw 'POST_ACQUIRE_STAND_BUSY' }
 }
 
@@ -128,6 +132,16 @@ function Get-CompletedDialogReleaseProof([string]$LedgerPath, $Context, [scriptb
         $known = @($ledger.Known)
     }
     $snapshot = & $InventoryReader
-    $proof = Get-CompletedDialogStandProof $snapshot $known @($PID)
+    $allowed = @($PID)
+    if ($Context.Preflight -and $Context.Preflight.PSObject.Properties['ConsoleHosts']) {
+        foreach ($hostIdentity in $Context.Preflight.ConsoleHosts) {
+            $match = @($snapshot.Rows | Where-Object {
+                $_.Id -eq $hostIdentity.Id -and $_.ParentId -eq $PID -and $_.Name -eq 'conhost.exe' -and
+                $_.CreatedUtcTicks -eq $hostIdentity.CreatedUtcTicks -and $_.SessionId -eq $hostIdentity.SessionId
+            })
+            if ($match.Count -eq 1) { $allowed += [int]$hostIdentity.Id }
+        }
+    }
+    $proof = Get-CompletedDialogStandProof $snapshot $known $allowed
     [pscustomobject]@{ Readable = $true; Reusable = $proof.Reusable; Success = $Context.CaseSucceeded -and $proof.Reusable; ObservedUtc = $proof.ObservedUtc; KnownIdentityCount = $proof.KnownIdentityCount; RelevantInventory = @($proof.RelevantInventory); FixtureCheck = $proof.FixtureCheck }
 }

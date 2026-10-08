@@ -204,6 +204,25 @@ try {
             Save-CompletedDialogGuardJson (Join-Path $ArtifactDirectory 'clean-release-proof.json') $proof
         }finally{if($context.Held){$mutex.ReleaseMutex()};$mutex.Dispose()}
     }
+    Case 'preexisting-console-host-is-launcher-lifetime-only' {
+        $context=Context; $context.CaseStarted=$true; $context.CaseSucceeded=$true
+        $owner=Row $PID 0 100; $hostRow=Row 15170 $PID 101
+        $hostRow | Add-Member -NotePropertyName Name -NotePropertyValue 'conhost.exe'
+        $context.Preflight=[pscustomobject]@{ConsoleHosts=@($hostRow)}
+        $ledger=Join-Path $ArtifactDirectory 'console-host-ledger.json'
+        Save-CompletedDialogGuardJson $ledger ([pscustomobject]@{Version=1;Known=@($owner,$hostRow)})
+        $proof=Get-CompletedDialogReleaseProof $ledger $context { Snapshot @($owner,$hostRow) }
+        Check ($proof.Success -and $proof.Reusable) 'EXACT_PREEXISTING_CONSOLE_HOST_BLOCKED_RELEASE'
+        $child=Row 15171 15170 102 'StandProcess'
+        $proof=Get-CompletedDialogReleaseProof $ledger $context { Snapshot @($owner,$hostRow,$child) }
+        Check (-not $proof.Reusable -and $proof.RelevantInventory.Count -eq 1 -and $proof.RelevantInventory[0].Id -eq 15171) 'CONSOLE_HOST_CHILD_WAS_EXEMPTED'
+        $changed=Row 15170 $PID 103; $changed | Add-Member -NotePropertyName Name -NotePropertyValue 'conhost.exe'
+        $proof=Get-CompletedDialogReleaseProof $ledger $context { Snapshot @($owner,$changed) }
+        Check (-not $proof.Reusable) 'REUSED_CONSOLE_HOST_ID_WAS_EXEMPTED'
+        $renamed=Row 15170 $PID 101 'StandProcess'; $renamed | Add-Member -NotePropertyName Name -NotePropertyValue 'DocView.exe'
+        $proof=Get-CompletedDialogReleaseProof $ledger $context { Snapshot @($owner,$renamed) }
+        Check (-not $proof.Reusable) 'NON_CONSOLE_PROCESS_WAS_EXEMPTED'
+    }
     Case 'returned-mutex-does-not-certify-failed-case-success' {
         $context=Context; $context.CaseStarted=$true
         $proof=Get-CompletedDialogReleaseProof (Join-Path $ArtifactDirectory 'clean-ledger.json') $context { Snapshot }

@@ -28,6 +28,7 @@ public sealed class DocumentRenditionSaveViewModel : INotifyPropertyChanged, IAs
     private readonly IDocumentSaveInteraction interaction;
     private readonly ILogger logger;
     private readonly DocumentSaveBackend backend;
+    private readonly bool captureOnly;
     private IEditingImportRegistration? sourceRegistration;
     private CancellationTokenSource? active;
     private Task? shutdown;
@@ -36,13 +37,14 @@ public sealed class DocumentRenditionSaveViewModel : INotifyPropertyChanged, IAs
     /// <summary>Captures one existing-target action without IO; a valid local registration transfers to this owner.</summary>
     public DocumentRenditionSaveViewModel(DocumentSaveRequest captured, DocumentSaveBackend backend,
         IDocumentSaveAdmission admission, DocumentSaveCoordinator saves, IDocumentSaveInteraction interaction,
-        ILogger<DocumentRenditionSaveViewModel> logger, IEditingImportRegistration? sourceRegistration = null)
+        ILogger<DocumentRenditionSaveViewModel> logger, IEditingImportRegistration? sourceRegistration = null, bool captureOnly = false)
     {
         ArgumentNullException.ThrowIfNull(captured); captured.Validate();
         if (!Enum.IsDefined(backend) || captured.Intent.Mode == DocumentSaveMode.NewDocument ||
             captured.DestinationOrigin is null ||
             (backend == DocumentSaveBackend.SimulatorArchive) != (captured.DestinationOrigin is SimulatorDocumentContext) ||
-            captured.Source is LocalDocumentSaveSource local && sourceRegistration?.Selection != local.Selection ||
+            captured.Source is LocalDocumentSaveSource local && !captureOnly && sourceRegistration?.Selection != local.Selection ||
+            captureOnly && (captured.Source is not LocalDocumentSaveSource || sourceRegistration is not null) ||
             captured.Source is EditingDocumentSaveSource && sourceRegistration is not null)
             throw new ArgumentException("Invalid rendition dialog capture.");
         if (captured.DestinationOrigin is SimulatorDocumentContext stand &&
@@ -58,6 +60,7 @@ public sealed class DocumentRenditionSaveViewModel : INotifyPropertyChanged, IAs
         this.interaction = interaction ?? throw new ArgumentNullException(nameof(interaction));
         this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
         this.sourceRegistration = sourceRegistration;
+        this.captureOnly = captureOnly;
         SaveCommand = new((_, ct) => SaveAsync(ct), logger, _ => CanSubmit);
         RecoverCommand = new((_, ct) => RecoverAsync(ct), logger,
             _ => !closing && !IsBusy && State == DocumentSaveDialogState.ReconciliationRequired && Result is not null);
@@ -68,6 +71,21 @@ public sealed class DocumentRenditionSaveViewModel : INotifyPropertyChanged, IAs
     public event PropertyChangedEventHandler? PropertyChanged;
     /// <summary>Immutable private action shown by the dialog; requisites are not mutable property-save input.</summary>
     public DocumentSaveRequest Captured { get; private set; }
+    /// <summary>Reviewed borrowed acquisition request; only the outer source owner may submit it and release its registration.</summary>
+    public DocumentSaveRequest? CapturedRequest { get; private set; }
+    /// <summary>Explicit original-storage choice for a new image; null preserves the original RPC default. Frozen before admission.</summary>
+    public int? OriginalStorageId
+    {
+        get => Captured.Intent.OriginalStorageId;
+        set
+        {
+            if (value == OriginalStorageId) return;
+            if (!CanSubmit || Captured.Intent.Mode == DocumentSaveMode.ReplaceImage || value is <= 0)
+                throw new InvalidOperationException("Original storage cannot change for this capture.");
+            Captured = Captured with { Intent = Captured.Intent with { OriginalStorageId = value } };
+            Captured.Validate(); Changed();
+        }
+    }
     /// <summary>Explicit main-image choice, editable only before review starts; target/source authority never changes.</summary>
     public bool MakeMain
     {
@@ -126,6 +144,12 @@ public sealed class DocumentRenditionSaveViewModel : INotifyPropertyChanged, IAs
                 !current.RequiredConfirmations.SequenceEqual(candidate.Confirmations))
             { Set(DocumentSaveDialogState.Editing, "Условия изменились. Заново откройте сохранение изображения."); return; }
             request.Token.ThrowIfCancellationRequested(); candidate.Validate();
+            if (captureOnly)
+            {
+                CapturedRequest = candidate; submitted = true;
+                Set(DocumentSaveDialogState.Captured, "Параметры подтверждены. Сохранение продолжится в исходном окне.");
+                return;
+            }
             Set(DocumentSaveDialogState.Saving, "Сохранение изображения…"); submitted = true;
             Accept(await saves.SubmitAsync(candidate, request.Token));
         }

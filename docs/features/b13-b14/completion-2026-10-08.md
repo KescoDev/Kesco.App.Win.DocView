@@ -1,7 +1,7 @@
 # B-COMPLETE-1314: native completion work
 
 Initial source `6760f89b72803fbe2da5af1e35f9b6ec46ba0dd2`, product `614c811`.
-This is the implementation ledger, not an acceptance receipt. Guard438ee53,
+This is the implementation ledger, not an acceptance receipt. Per-invocation process ownership,
 cache OFF and schema/column checks OFF remain mandatory.
 
 ## Observed original save chain
@@ -240,8 +240,7 @@ explicit DOCVIEW_INCOMING_ROOT to local/isolated UNC source, the existing artifa
 provider, original B13 coordinator and stable native actor recovery authority.
 New-document requisites capture does not dispatch; SingleFileAcquisitionSaveConsumer
 retains ordered original holds, prepares all files, then dispatches exactly once.
-Current composition does not expose AddToCurrent until its separate target review
-is connected. Preview reads the same held file through the bounded worker and
+Native AddToCurrent is connected through the separate captured-target review. Preview reads the same held file through the bounded worker and
 retains failed cleanup until explicit close. No simulator fallback or source deletion.
 
 native-incoming-second: actual UI incoming selection/preview -> native requisites ->
@@ -261,3 +260,32 @@ zero devices, capture disabled, no selection/capture, no SQL output audit, own w
 and application exited. This verifies native startup/menu/adapter lifetime only;
 hardware acceptance remains false. DIV-141 records the replacement before activation.
 Focused format/verify and actual Release build passed for these shared bindings.
+### Native zero-storage TIFF and captured AddToCurrent
+
+The user authorized synthetic storage code 0 on the dedicated SQL stand. The row
+was created through the existing storage trigger; identity state was restored.
+The original lookup SQL remains unchanged. Null original-storage intent continues
+to use the original procedure default 0. No client/schema/procedure repair.
+
+Native AddToCurrent captures the real read context, complete property/image facts,
+main image and signatures before opening the incoming window. A window-owned nonce
+binds this capture; it is not a database/editor identity. Actor and unchanged facts
+are checked before and after review. A signed target is refused. The new capture-only
+rendition review confirms choices without preparing, dispatching, owning the borrowed
+registration or claiming save completion. The original acquisition consumer then
+prepares all held sources and submits one original B13 intent/journal operation.
+
+Native GUI native-incoming-add-first: one new TIFF image in document 37306, canonical
+bytes equal the held input, original retained, actual app/worker drain. Native TIFF
+417 was reopened and rotated in native-tiff-editor-download-first: one finished TIFF,
+one original Download audit, dirty/Undo preserved, original bytes unchanged. Independent
+TIFF decoding confirms one page, swapped dimensions and source-image-correlated #D
+ImageDescription. Focused final tests:27 passed, none skipped/failed.
+
+Native rendition first dispatched before the zero row existed and failed SQL547;
+original operation 4c1077ae-2b53-4291-88cf-0fd4d9345a48 remains in its journal without
+redispatch. After zero insertion, native-rendition-zero-storage-second confirms
+business save, but its original overall cleanup receipt failed. The observed remaining
+PID was the launcher's pre-existing conhost; it exits with the launcher. Guard now
+allows only that exact preflight host identity, not changed/reused identities or its
+children. 21 guard checks passed. Later AddToCurrent/editor runs passed full release.

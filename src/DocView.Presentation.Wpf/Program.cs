@@ -377,7 +377,14 @@ internal static class Program
                     (_, _, token) => { token.ThrowIfCancellationRequested(); return Task.FromResult(DocumentSaveIssue.CapabilityUnavailable); })));
         string? incomingRoot = Environment.GetEnvironmentVariable("DOCVIEW_INCOMING_ROOT");
         FeatureEntryPoints? nativeFeatures = nativeSave is not null && !string.IsNullOrWhiteSpace(incomingRoot)
-            ? new(Incoming: owner => new NativeIncomingDesktop(incomingRoot, main!.NativeFeatureActor, nativeSave, editingRuntime!.Artifacts, owner).CreateWindow()) : null;
+            ? new(Incoming: owner => new NativeIncomingDesktop(incomingRoot, main!.NativeFeatureActor, nativeSave, editingRuntime!.Artifacts, owner).CreateWindow(),
+                IncomingAdd: async (owner, origin, documentId, token) =>
+                {
+                    int actor = main!.NativeFeatureActor;
+                    var target = await nativeSave.CaptureAcquisitionTargetAsync(origin, documentId, actor, token);
+                    token.ThrowIfCancellationRequested();
+                    return new NativeIncomingDesktop(incomingRoot, actor, nativeSave, editingRuntime!.Artifacts, owner, target).CreateWindow();
+                }) : null;
         if (nativeSave is not null) nativeFeatures = (nativeFeatures ?? new()) with
         {
             Scanner = owner => NativeScannerDesktop.Create(owner, main!.NativeFeatureActor, nativeSave,

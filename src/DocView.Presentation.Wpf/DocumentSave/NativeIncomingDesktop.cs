@@ -15,7 +15,7 @@ namespace DocView.Presentation.Wpf;
 /// <remarks>No fallback source, source deletion, database identity substitution or unowned initialization.
 /// Stable actor/root scope preserves incoming recovery across reopen; explicit configuration grants no SQL rights.</remarks>
 internal sealed class NativeIncomingDesktop(string root, int actor, NativeDocumentSaveDesktop save,
-    ProcessEditingArtifactProvider artifacts, Window parent) : IIncomingFileSource, IAcquisitionSaveConsumer, IDeliveryAttemptStore, IIncomingPreviewRenderer
+    ProcessEditingArtifactProvider artifacts, Window parent, NativeDocumentSaveDesktop.NativeAcquisitionTarget? target = null) : IIncomingFileSource, IAcquisitionSaveConsumer, IDeliveryAttemptStore, IIncomingPreviewRenderer
 {
     private readonly object sync = new();
     private readonly CancellationTokenSource lifetime = new();
@@ -29,9 +29,9 @@ internal sealed class NativeIncomingDesktop(string root, int actor, NativeDocume
     internal Window CreateWindow()
     {
         if (actor <= 0 || !Path.IsPathFullyQualified(root)) throw new DeliveryRefusalException(DeliveryIssue.Denied);
-        var window = AcquisitionFeatureFactory.Create(parent, this, actor, AcquisitionMode.NewDocument, null, this, this, this);
-        consumer = save.CreateAcquisitionConsumer(window, actor);
-        window.Title = "Приём файлов в архив";
+        var window = AcquisitionFeatureFactory.Create(parent, this, actor, target is null ? AcquisitionMode.NewDocument : AcquisitionMode.AddToCurrent, target?.Identity, this, this, this);
+        consumer = save.CreateAcquisitionConsumer(window, actor, target);
+        window.Title = target is null ? "Приём файлов в архив" : $"Добавление файлов в документ {target.Identity.DocumentId}";
         return window;
     }
 
