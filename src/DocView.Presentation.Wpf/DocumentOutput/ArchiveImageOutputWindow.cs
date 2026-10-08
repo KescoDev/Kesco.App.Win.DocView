@@ -4,6 +4,7 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Data;
 using DocView.Presentation.Core;
+using DocView.Domain;
 using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
@@ -42,6 +43,21 @@ internal sealed class ArchiveImageOutputWindow : Window, IOwnedLookupWindow
         Check(inputs, "Папка на локальном NTFS-диске, вне облачной синхронизации", nameof(model.ConfirmedLocal));
         Check(inputs, "Сохранить исходный формат каждого изображения", nameof(model.KeepFormat));
         Check(inputs, "PDF при изменении формата (иначе TIFF)", nameof(model.Pdf));
+        inputs.Children.Add(new TextBlock { Text = "Если файл с таким именем существует:" });
+        var collisions = new ComboBox
+        {
+            ItemsSource = new[]
+            {
+                new CollisionChoice(DiskOutputCollisionIntent.CopyName, "Сохранить копию под новым именем"),
+                new CollisionChoice(DiskOutputCollisionIntent.Replace, "Заменить существующий файл"),
+                new CollisionChoice(DiskOutputCollisionIntent.Skip, "Пропустить этот файл"),
+                new CollisionChoice(DiskOutputCollisionIntent.Cancel, "Остановить сохранение остальных файлов")
+            },
+            DisplayMemberPath = nameof(CollisionChoice.Caption),
+            SelectedValuePath = nameof(CollisionChoice.Value)
+        };
+        collisions.SetBinding(ComboBox.SelectedValueProperty, Edit(nameof(model.Collision)));
+        AutomationProperties.SetAutomationId(collisions, "ArchiveOutput.Collision"); inputs.Children.Add(collisions);
         var grid = new DataGrid
         {
             AutoGenerateColumns = false,
@@ -60,6 +76,7 @@ internal sealed class ArchiveImageOutputWindow : Window, IOwnedLookupWindow
         Loaded += async (_, _) => await model.Load.ExecuteAsync();
     }
     private static Binding Edit(string name) => new(name) { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged };
+    private sealed record CollisionChoice(DiskOutputCollisionIntent Value, string Caption);
     private static void Add(Panel panel, string caption, string command)
     {
         var button = new Button { Content = caption, Margin = new Thickness(4), Padding = new Thickness(7, 4, 7, 4) };

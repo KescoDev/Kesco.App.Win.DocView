@@ -89,20 +89,38 @@ public sealed partial class LocalDiskOutputPublisher
                 {
                     token.ThrowIfCancellationRequested();
                     var item = Preparation.Item;
-                    var name = probe == 0 ? item.LogicalFileName : item.LogicalBaseName + "_copy_" +
+                    var name = probe == 0 || Preparation.Request.CollisionIntent != DiskOutputCollisionIntent.CopyName ? item.LogicalFileName : item.LogicalBaseName + "_copy_" +
                         probe.ToString(CultureInfo.InvariantCulture) + "." + item.Extension;
                     if (!ValidName(name, Registration.Path)) return Failure(DiskOutputIssue.UnsupportedName);
                     CandidatePath = Path.Combine(Registration.Path, name);
-                    if (Occupied(CandidatePath)) continue;
+                    bool occupied = Occupied(CandidatePath);
+                    var collision = Preparation.Request.CollisionIntent;
+                    if (occupied)
+                    {
+                        if (collision == DiskOutputCollisionIntent.CopyName) continue;
+                        if (collision == DiskOutputCollisionIntent.Skip)
+                            return DiskPublicationOutcome.WithoutPublication(DiskOutputStatus.Skipped, DiskOutputIssue.ExistingFileSkipped);
+                        if (collision == DiskOutputCollisionIntent.Cancel) return Failure(DiskOutputIssue.Cancelled);
+                        if (Directory.Exists(CandidatePath) || (File.GetAttributes(CandidatePath) & FileAttributes.ReparsePoint) != 0)
+                            return Failure(DiskOutputIssue.UnsupportedCapability);
+                    }
                     var issue = await guard.ReviewAsync(token).ConfigureAwait(false);
                     if (issue != DiskOutputIssue.None) return Failure(issue);
                     await owner.HookAsync(LocalDiskOutputStep.BeforeCommit, this, token, artifact.Length, probe).ConfigureAwait(false);
                     token.ThrowIfCancellationRequested();
                     commitEntered = true;
-                    try { File.Move(StagingPath, CandidatePath, overwrite: false); }
+                    try
+                    {
+                        if (occupied && collision == DiskOutputCollisionIntent.Replace) File.Move(StagingPath, CandidatePath, overwrite: true);
+                        else File.Move(StagingPath, CandidatePath, overwrite: false);
+                    }
                     catch (IOException error) when ((error.HResult & 0xffff) is 80 or 183 || Occupied(CandidatePath))
-                    { commitEntered = false; continue; }
-                    catch (UnauthorizedAccessException) when (Occupied(CandidatePath)) { commitEntered = false; continue; }
+                    {
+                        if (occupied && collision == DiskOutputCollisionIntent.Replace) throw;
+                        commitEntered = false;
+                        continue;
+                    }
+                    catch (UnauthorizedAccessException) when (Occupied(CandidatePath) && collision == DiskOutputCollisionIntent.CopyName) { commitEntered = false; continue; }
                     HasStaging = false;
                     confirmed = new(Preparation.Request.OperationId, item.ReviewedFacts.ItemId,
                         Preparation.Request.Destination, publicationId, name, artifact.Length);

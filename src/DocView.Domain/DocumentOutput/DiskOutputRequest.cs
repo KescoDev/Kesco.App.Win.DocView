@@ -7,7 +7,13 @@ public readonly record struct DiskOutputDestination(Guid RegistrationId);
 public enum DiskOutputCollisionIntent
 {
     /// <summary>Use the logical name, or the first available base_copy_N.extension, starting at one.</summary>
-    CopyName
+    CopyName,
+    /// <summary>Explicitly replace the file at the requested destination name using an atomic local commit.</summary>
+    Replace,
+    /// <summary>Keep an existing destination file and continue with later items.</summary>
+    Skip,
+    /// <summary>Stop this batch on the first occupied destination without changing that target.</summary>
+    Cancel
 }
 
 /// <summary>Immutable disk submission using the existing validated plan and a registered destination.</summary>
@@ -19,14 +25,14 @@ public sealed class DiskOutputRequest
     /// <param name="operationId">Caller-owned attempt identity; not a DB identity or filename.</param>
     /// <param name="plan">Existing B14.01 Download plan, preserving the exact captured attachment order.</param>
     /// <param name="destination">Live registration whose path and lifetime belong to the platform owner.</param>
-    /// <param name="collisionIntent">Only the confirmed Download copy-name policy is currently supported.</param>
+    /// <param name="collisionIntent">Explicit destination policy; CopyName remains the default. Replace requires trusted source-folder exclusion.</param>
     public DiskOutputRequest(Guid operationId, OutputPlan plan, DiskOutputDestination destination,
         DiskOutputCollisionIntent collisionIntent = DiskOutputCollisionIntent.CopyName)
     {
         ArgumentNullException.ThrowIfNull(plan);
         if (operationId == Guid.Empty || destination.RegistrationId == Guid.Empty ||
             plan.Transport != OutputTransport.Download || plan.Items.IsDefaultOrEmpty ||
-            collisionIntent != DiskOutputCollisionIntent.CopyName)
+            !Enum.IsDefined(collisionIntent))
             throw new ArgumentException("Invalid disk output request.");
         OperationId = operationId;
         Plan = plan;

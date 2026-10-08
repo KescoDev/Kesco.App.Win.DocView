@@ -180,3 +180,15 @@ Release build: 0 warnings/errors. Related selection now expands direct links onl
 on request and retains per-image authorized origin through final release review.
 Linked choices are initially unchecked; further expansion requires another explicit
 selection. Aggregate inventory is bounded; overflow refuses without partial append.
+Collision review implemented and checked: CopyName default, explicit Replace, Skip,
+Cancel; DIV-140. Focused regression 116 passed, none skipped. First run had 4 failures
+(cancellation receipt regression and File.Replace conflict with identity pin); second
+run had one assertion requiring Locked where Windows rename reports AccessDenied.
+Fixed cancellation provenance, retained read-only pin with same-directory overwrite
+rename; locked target accepts either typed OS denial, preserves bytes and cleans up.
+Before/after commit cancellation and original source hashes are covered.
+Focused format/verify passed; actual Release WPF/helpers build 0 warnings/errors.
+Native UI native-output-collisions-first passed all four policies after initial
+Download: five original audit rows, two final 8471-byte files, selected archive
+source unchanged, no replay, own app/processes exited. Actor remains sysadmin.
+Archive-root overwrite exclusion is implemented; UNC capability remains unavailable.

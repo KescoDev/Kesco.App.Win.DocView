@@ -401,3 +401,10 @@ No receipt-only query can manufacture terminal evidence. No new public contract,
 producer, store or recovery workflow is introduced. The regression uses the actual
 wrapper and AcquisitionFeatureFactory/window with a private controlled original B13
 admission/cleanup fault; any fixture substitution is identified in its receipt.
+
+Additive collision contract (2026-10-08): ArchiveDiskOutputInput.Collision defaults
+to CopyName; explicit Replace/Skip/Cancel use DiskOutputCollisionIntent. Skip emits
+ExistingFileSkipped; collision Cancel stops later batch items as NotAttempted.
+Caller cancellation keeps its existing per-item Cancelled results. Replace requires
+local NTFS and exclusion of original archive roots; unknown UNC aliases deny it.
+No transport rights or original audit semantics are combined.

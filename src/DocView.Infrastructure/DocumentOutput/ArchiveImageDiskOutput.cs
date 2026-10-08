@@ -61,7 +61,7 @@ public sealed partial class ArchiveImageDiskOutput(ProcessEditingArtifactProvide
             input.Selected.IsDefaultOrEmpty || input.Selected.Length > 16 || input.Selected.Distinct().Count() != input.Selected.Length ||
             input.Pages.IsDefault || input.Pages.Any(page => page <= 0) || input.Pages.Distinct().Count() != input.Pages.Length ||
             !input.Pages.IsEmpty && input.Selected.Length != 1 || input.Format is { } format && !Enum.IsDefined(format) ||
-            input.Names is null || input.Names.Count > input.Selected.Length ||
+            !Enum.IsDefined(input.Collision) || input.Names is null || input.Names.Count > input.Selected.Length ||
             input.Names.Any(pair => !input.Selected.Contains(pair.Key) || !OutputPlanBuilder.IsRequestedBaseNameValid(pair.Value)))
             throw new ArgumentException("Invalid native output capture.");
         await operation.WaitAsync(token).ConfigureAwait(false);
@@ -72,6 +72,26 @@ public sealed partial class ArchiveImageDiskOutput(ProcessEditingArtifactProvide
             if (submitted || choices.IsDefault || input.Selected.Any(id => !choices.Any(choice => choice.Id == id)))
                 throw new InvalidOperationException("Capture unavailable or already submitted.");
             submitted = true;
+            if (input.Collision == DiskOutputCollisionIntent.Replace)
+            {
+                // A destination overwrite must never target an original archive folder. Local publisher rejects
+                // reparse ancestors; unknown/UNC archive aliases cannot establish this capability safely.
+                if (content is not IArchiveLocationProvider locations) throw new DocumentContentException("Не удалось проверить расположение исходного архива.");
+                string target = Path.TrimEndingDirectorySeparator(Path.GetFullPath(input.Directory));
+                foreach (var choice in choices.Where(choice => input.Selected.Contains(choice.Id)))
+                {
+                    var copies = await locations.ReadAsync(choice.Origin, choice.Image.DocumentId, choice.Image.ImageId, deadline.Token).ConfigureAwait(false);
+                    if (copies is null || copies.Count == 0) throw new DocumentContentException("Исходное изображение недоступно.");
+                    foreach (var copy in copies)
+                    {
+                        if (!Path.IsPathFullyQualified(copy.Root) || copy.Root.StartsWith("\\\\", StringComparison.Ordinal))
+                            throw new DocumentContentException("Замена файла недоступна для этого расположения архива. Выберите сохранение копии.");
+                        string root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(copy.Root));
+                        if (target.Equals(root, StringComparison.OrdinalIgnoreCase) || target.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+                            throw new DocumentContentException("Нельзя заменять файлы в папке исходного архива.");
+                    }
+                }
+            }
             destination = await publisher.RegisterDestinationAsync(input.Directory, input.ConfirmedLocal, deadline.Token).ConfigureAwait(false);
             var items = ImmutableArray.CreateBuilder<OutputSelectionItem>();
             var fresh = new Dictionary<Guid, (DocumentImageMetadata Image, IEditingArtifactLease Lease)>();
@@ -108,7 +128,7 @@ public sealed partial class ArchiveImageDiskOutput(ProcessEditingArtifactProvide
             var selection = new OutputSelection(OutputTransport.Download, input.Reason, items.ToImmutable());
             var built = OutputPlanBuilder.Build(selection, selection.Items.Select(item => item.CapturedFacts).ToImmutableArray());
             if (built.Plan is not { } plan) throw new DocumentContentException("Проверьте причину, страницы и параметры сохранения.");
-            var request = new DiskOutputRequest(Guid.NewGuid(), plan, destination.Destination);
+            var request = new DiskOutputRequest(Guid.NewGuid(), plan, destination.Destination, input.Collision);
             var factsReader = new ArchiveDiskReleaseFacts(provider, content, admission, choices.Single(choice => choice.Id == input.Selected[0]).Origin, fresh,
                 choices.Where(choice => input.Selected.Contains(choice.Id)).ToDictionary(choice => choice.Id, choice => choice.Origin));
             source = new(provider, request, factsReader, admission, leases, employeeId, machineName, input.Directory);

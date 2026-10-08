@@ -20,6 +20,8 @@ public sealed record ArchiveDiskOutputInput(ImmutableArray<Guid> Selected, strin
     /// <summary>Optional exact base names by selected choice, without extensions. Empty values keep automatic names.
     /// Names are reviewed by the existing output planner; paths are never accepted as file names.</summary>
     public ImmutableDictionary<Guid, string> Names { get; init; } = ImmutableDictionary<Guid, string>.Empty;
+    /// <summary>Explicit destination collision choice; default preserves original copy-name behavior.</summary>
+    public DiskOutputCollisionIntent Collision { get; init; } = DiskOutputCollisionIntent.CopyName;
 
     /// <summary>Suppresses user paths and reason in incidental diagnostics.</summary>
     public override string ToString() => nameof(ArchiveDiskOutputInput);

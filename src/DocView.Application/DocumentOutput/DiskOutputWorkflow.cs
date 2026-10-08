@@ -63,7 +63,9 @@ public sealed partial class DiskOutputWorkflow : IAsyncDisposable
                 if (result.Publication.File is { } file && !publicationIds.Add(file.PublicationId))
                     result = result with { WorkflowIssue = DiskOutputIssue.ProtocolViolation };
                 results.Add(result);
-                stop |= result.Publication.Status == DiskOutputStatus.Unknown || result.WorkflowIssue == DiskOutputIssue.ProtocolViolation ||
+                stop |= result.Publication.Status == DiskOutputStatus.Unknown ||
+                    (result.Publication.Status == DiskOutputStatus.Cancelled && !deadline.IsCancellationRequested) ||
+                    result.WorkflowIssue == DiskOutputIssue.ProtocolViolation ||
                     result.Publication.Issue == DiskOutputIssue.ProtocolViolation ||
                     result.Cleanup is DiskOutputCleanupStatus.Failed or DiskOutputCleanupStatus.TimedOut;
             }
@@ -140,9 +142,11 @@ public sealed partial class DiskOutputWorkflow : IAsyncDisposable
             var published = await destination.PublishAsync(artifact, guard, operationToken).ConfigureAwait(false);
             if (published is null)
                 return Unknown(DiskOutputIssue.ProtocolViolation);
-            if (published.Status == DiskOutputStatus.Skipped)
+            if (published.Status == DiskOutputStatus.Skipped &&
+                (preparation.Request.CollisionIntent != DiskOutputCollisionIntent.Skip || published.Issue != DiskOutputIssue.ExistingFileSkipped))
                 return Failure(DiskOutputIssue.ProtocolViolation);
-            if (published.Status == DiskOutputStatus.Cancelled && !callerToken.IsCancellationRequested && !lifetime.IsCancellationRequested)
+            if (published.Status == DiskOutputStatus.Cancelled && preparation.Request.CollisionIntent != DiskOutputCollisionIntent.Cancel &&
+                !callerToken.IsCancellationRequested && !lifetime.IsCancellationRequested)
                 return Failure(operationToken.IsCancellationRequested ? DiskOutputIssue.TimedOut : DiskOutputIssue.ProtocolViolation);
             if (published.Status == DiskOutputStatus.Published)
             {

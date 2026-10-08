@@ -188,13 +188,39 @@ WHERE e.SID=SUSER_SID() AND e.Примечания=N'DOCVIEW-TEST-v1' AND w.Ко
     if((Find 'ArchiveOutput.Save').Current.IsEnabled -or @(Get-ChildItem -LiteralPath $destination -File).Count -ne 1){throw 'DOWNLOAD_RESULT_OR_REPLAY_GATE_FAILED'}
     Driver invoke 'ArchiveOutput.Close' '' $outputWindow
     Wait {$null -eq (Find 'ArchiveOutput.Window')} 'archive output owned close'
+    $collisionResults=@()
+    foreach($policy in @('Replace','Skip','Cancel','CopyName')){
+        Step "new explicit Download intent: $policy"
+        $priorFile=Get-ChildItem -LiteralPath $destination -File
+        $priorHash=(Get-FileHash -LiteralPath $priorFile.FullName).Hash
+        Driver key 'Menu.Document' 'DOWN';Wait {$null -ne (Find 'Menu.ArchiveImageOutput')} 'output menu ready';Driver invoke 'Menu.ArchiveImageOutput'
+        Wait {$null -ne (Find 'ArchiveOutput.Window')} 'next output window'
+        $outputWindow=(Find 'ArchiveOutput.Window').Current.NativeWindowHandle
+        Wait {(Find 'ArchiveOutput.Status').Current.Name -like 'Выберите изображения*'} 'fresh output selection'
+        Driver set-text 'ArchiveOutput.Directory' $destination $outputWindow
+        Driver set-text 'ArchiveOutput.Reason' $reason $outputWindow
+        Driver toggle 'ArchiveOutput.ConfirmedLocal' '' $outputWindow
+        Driver key 'ArchiveOutput.Collision' 'HOME' $outputWindow
+        $index=@('CopyName','Replace','Skip','Cancel').IndexOf($policy)
+        for($n=0;$n -lt $index;$n++){Driver key 'ArchiveOutput.Collision' 'DOWN' $outputWindow}
+        Driver invoke 'ArchiveOutput.Save' '' $outputWindow
+        $expected=if($policy -in @('Skip','Cancel')){'Сохранено файлов: 0 из 1*'}else{'Сохранено файлов: 1 из 1*'}
+        Wait {(Find 'ArchiveOutput.Status').Current.Name -like $expected} "collision $policy completed"
+        $files=@(Get-ChildItem -LiteralPath $destination -File)
+        $expectedCount=if($policy -eq 'CopyName'){2}else{1}
+        if($files.Count -ne $expectedCount -or (Find 'ArchiveOutput.Save').Current.IsEnabled){throw 'COLLISION_RESULT_OR_REPLAY_GATE_FAILED'}
+        if($policy -in @('Skip','Cancel','CopyName') -and (Get-FileHash -LiteralPath $priorFile.FullName).Hash -ne $priorHash){throw 'COLLISION_EXISTING_TARGET_CHANGED'}
+        $collisionResults+=[pscustomobject]@{Policy=$policy;Passed=$true;Files=$files.Count}
+        Driver invoke 'ArchiveOutput.Close' '' $outputWindow
+        Wait {$null -eq (Find 'ArchiveOutput.Window')} 'collision owner closed'
+    }
     Driver close
     if(-not $process.WaitForExit(15000) -or $process.ExitCode -ne 0){throw 'NATIVE_APP_DRAIN_FAILED'}
     Observe
     $auditAfter=[int](Sql "SELECT COUNT(*) N FROM dbo.logSaveDisk WHERE ПричинаСохранения=N'$reason';").Rows[0].N
-    if((Get-FileHash -LiteralPath $sourcePath).Hash -ne $filesBefore -or $auditAfter -ne $auditBefore+1){throw 'ORIGINAL_INTEGRITY_OR_AUDIT_COUNT_FAILED'}
+    if((Get-FileHash -LiteralPath $sourcePath).Hash -ne $filesBefore -or $auditAfter -ne $auditBefore+5){throw 'ORIGINAL_INTEGRITY_OR_AUDIT_COUNT_FAILED'}
     $outFile=Get-ChildItem -LiteralPath $destination -File
-    Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Scenario='B completion native archive Download';Success=$true;NativeSaveDiscovery=$true;NativeSaveDispatched=$false;NativeDownload=$true;AuditDelta=$auditAfter-$auditBefore;OutputBytes=$outFile.Length;OutputSHA256=(Get-FileHash -LiteralPath $outFile.FullName).Hash;OriginalsUnchanged=$true;AppExited=$true;AutomaticReplay=$false;OrdinaryOperatorAccepted=$false})
+    Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{Scenario='B completion native archive Download';Success=$true;NativeSaveDiscovery=$true;NativeSaveDispatched=$false;NativeDownload=$true;AuditDelta=$auditAfter-$auditBefore;CollisionPolicies=$collisionResults;OutputFiles=@($outFile | ForEach-Object {[pscustomobject]@{Bytes=$_.Length;SHA256=(Get-FileHash -LiteralPath $_.FullName).Hash}});OriginalsUnchanged=$true;AppExited=$true;AutomaticReplay=$false;OrdinaryOperatorAccepted=$false})
 }catch{
     Save-CompletedDialogGuardJson (Join-Path $ArtifactDirectory 'first-failure.json') ([pscustomobject]@{Stage=$script:version;FailureType=$_.Exception.GetType().Name;FailureId=$_.FullyQualifiedErrorId;Line=$_.InvocationInfo.ScriptLineNumber;Command=$_.InvocationInfo.MyCommand.Name})
     if($process -and -not $process.HasExited -and $script:handle){

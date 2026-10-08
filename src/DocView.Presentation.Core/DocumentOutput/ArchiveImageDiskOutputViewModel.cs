@@ -21,6 +21,7 @@ public sealed class ArchiveImageDiskOutputViewModel : INotifyPropertyChanged, IA
     private bool busy, loaded, submitted, closing;
     private string directory = "", reason = "", pages = "", status = "Загрузка выбранных документов…";
     private bool confirmed, keepFormat = true, pdf;
+    private DiskOutputCollisionIntent collision;
 
     /// <summary>Captures actual origin/selection without starting a read; the owner initializes through Load.</summary>
     public ArchiveImageDiskOutputViewModel(IArchiveImageDiskOutput output, DocumentReadContext origin,
@@ -53,6 +54,8 @@ public sealed class ArchiveImageDiskOutputViewModel : INotifyPropertyChanged, IA
     public bool KeepFormat { get => keepFormat; set { if (!CanEdit) return; keepFormat = value; Changed(); } }
     /// <summary>PDF output when source format preservation is off; otherwise TIFF.</summary>
     public bool Pdf { get => pdf; set { if (!CanEdit) return; pdf = value; Changed(); } }
+    /// <summary>Explicit collision policy captured before dispatch; cannot change a running batch.</summary>
+    public DiskOutputCollisionIntent Collision { get => collision; set { if (!CanEdit || !Enum.IsDefined(value)) return; collision = value; Changed(); } }
     /// <summary>Input availability independent of selected row captions.</summary>
     public bool CanEdit => !closing && !busy && !submitted;
     /// <summary>Closed user-facing state.</summary>
@@ -72,7 +75,7 @@ public sealed class ArchiveImageDiskOutputViewModel : INotifyPropertyChanged, IA
     {
         var choices = await output.ReadChoicesAsync(origin, documents, token);
         foreach (var choice in choices) Items.Add(new(choice, selectedImage is { } image ? choice.Image.ImageId == image : choice.Image.ImageId == choice.MainImageId));
-        loaded = true; status = "Выберите изображения, папку и причину. Совпавшие имена получают суффикс копии.";
+        loaded = true; status = "Выберите изображения, папку, причину и действие при совпадении имён.";
     }
     private async Task SaveAsync(CancellationToken token)
     {
@@ -109,7 +112,8 @@ public sealed class ArchiveImageDiskOutputViewModel : INotifyPropertyChanged, IA
         submitted = true;
         var result = await output.ExecuteAsync(new(selected, directory, confirmed, reason, keepFormat ? null : pdf ? EditingOutputFormat.Pdf : EditingOutputFormat.Tiff, order)
         {
-            Names = Items.Where(row => row.Selected).ToImmutableDictionary(row => row.Choice.Id, row => row.RequestedName)
+            Names = Items.Where(row => row.Selected).ToImmutableDictionary(row => row.Choice.Id, row => row.RequestedName),
+            Collision = collision
         }, token);
         if (result.OperationId == Guid.Empty || result.Items.IsDefault || result.Items.Length != selected.Length ||
             !result.Items.Select(item => item.ItemId).SequenceEqual(selected) || result.Items.Any(item => item.Publication is null))
