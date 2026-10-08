@@ -1,9 +1,5 @@
 # Agent A — START HERE
 
-ACTIVE: **[A-IMG-PERF-01 — Document Image Editor Performance Boost Audit](../../tasks/agent-a-document-image-editor-performance-boost-audit.md)** в существующей `codex/agent-a-b15-b18`.
+**WAIT.** Повторный review Б `8e149a0fe2ab654db2d76d1f3857b3ba6025574b` принял M08-R1/M08-D1 scoped, но нашёл незакрытую передачу terminal evidence/authority в actual desktop composition. [Review](../../audits/pre-merge-review-2026-10-08.md), [узкий follow-up Б](../../tasks/agent-b-pre-merge-corrections-2026-10-08.md): B-MERGE-R08-R2-WIRING.
 
-[A-B15-B18-R1 принят](../../audits/agent-a-b15-b18-review-fixes-acceptance-2026-10-07.md) для трёх исправлений. Б интегрирует точный продуктовый результат `2c02b540d599e7bebb695ae05d3bc891da826570`; следующие audit commits не меняют этот handoff.
-
-Сейчас: аудит pipeline редактора, воспроизводимые замеры TIFF/PDF/UI/памяти и план ускорения. Product/editor/worker/shared code read-only; новые audit docs и отдельные measurement tools по точному whitelist. Full-page cache OFF; никаких автоматических оптимизаций, новых зависимостей или полного suite. Б сохраняет B13/B14/shared ownership.
-
-Результат: `docs/audits/document-image-editor-performance/report.md`, `baseline.csv`, `receipt.json`; инструмент воспроизведения при необходимости. Обычный push только `HEAD:refs/heads/codex/agent-a-b15-b18`. Сохранить local/untracked и пользовательский DocumentEditingHostService.cs.
+Ваш audit `39393e47112bf3939097eb03508e30407c0de1ab` сохранён; его исторические FAIL не переписывать. А product/measurement/shared files не меняет, стенд не занимает. Сохранить local/untracked/пользовательские правки. Новых веток/крупных пакетов нет; ждать в codex/agent-a-b15-b18. Merge пока удержан, будущую exact merged SHA validation выполняет Б.

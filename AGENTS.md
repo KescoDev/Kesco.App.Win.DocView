@@ -1,5 +1,13 @@
 # DocView — постоянные правила агента
 
+## Повторный review 08.10.2026 — B-MERGE-R08-R2-WIRING
+
+**Б ACTIVE B-MERGE-R08-R2-WIRING**, **А WAIT**. Проверен B `8e149a0fe2ab654db2d76d1f3857b3ba6025574b`; M08-R1 и M08-D1 приняты в ограниченной области по source review и pinned evidence Б. **M08-R2 остаётся блокером:** DemoIncomingDesktop передаёт в AcquisitionFeatureFactory себя как IAcquisitionSaveConsumer, но не передаёт RecoveryAuthority/ReconcileWithEvidenceAsync. Исправить реальный desktop wrapper и проверить этот путь по [актуальному дополнению задания](docs/tasks/agent-b-pre-merge-corrections-2026-10-08.md). Это назначение выше прежнего трёхпунктного batch ниже. Не повторять принятые viewport/PDF матрицы без изменения этих исходников. Product merge удержан; новых веток/крупных пакетов нет. Ownership revision17, остальные ограничения сохранены.
+
+## Назначение 08.10.2026 — pre-merge corrections
+
+**Б ACTIVE B-MERGE-R08**, codex/agent-b-b13-b14; **А WAIT**, codex/agent-a-b15-b18. [Review](docs/audits/pre-merge-review-2026-10-08.md) нашёл открытые M08-R1/R2; product merge пока не разрешён результатом проверки. [Задание Б и точный временный whitelist](docs/tasks/agent-b-pre-merge-corrections-2026-10-08.md), [ownership revision16](docs/tasks/development-ui-ownership.md) выше исторических назначений ниже. Аудит А завершён с product failures, не даёт разрешения внедрять performance plan. А стенд не занимает. Б исправляет viewport/recovery и диагностирует bounded PDF failure; новые consumer файлы переданы только для этого seam. После исправлений coordinator review/merge, проверка exact объединённого SHA остаётся у Б. Guard438ee53/cache OFF/schema checks OFF сохраняются; focused checks, без full suite.
+
 ## Назначение 07.10.2026 — аудит производительности редактора после приёмки А
 
 A1518-R1/R2/R3 [приняты в ограниченной области](docs/audits/agent-a-b15-b18-review-fixes-acceptance-2026-10-07.md), продуктовый A SHA `2c02b540d599e7bebb695ae05d3bc891da826570`. **А ACTIVE A-IMG-PERF-01** в прежней codex/agent-a-b15-b18: [точное задание](docs/tasks/agent-a-document-image-editor-performance-boost-audit.md), source read-only, новые audit/measurement roots. Это разрешённый пользователем ранний аудит редактора до B20; общий post-B20 аудит сохраняется. Б ACTIVE B13/B14 и интеграция exact принятого A SHA, без ожидания аудита. Существующие product/editor/artifact/worker/Guard/shared файлы остаются у Б. Эти назначения выше прежних WAIT/CHANGES_REQUESTED/A-B15-B18 ACTIVE и исторических ролей ниже. Full-page cache OFF, focused tests, no full suite.
