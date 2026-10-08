@@ -1,0 +1,13 @@
+{
+    "Status":  "PENDING_FINAL_A_HANDOFF",
+    "BSourceSHA":  "6b11f703e149f731c4d6d4e99f51b5a570d820a9",
+    "BSourceTree":  "da4d8ca3261d101930d4464215f0b3351a16a833",
+    "LastInspectedASHA":  "a8db59b1417d6376552a09d6d1b35163fc419093",
+    "FinalASHA":  null,
+    "MergeSHA":  null,
+    "MergeTree":  null,
+    "Integrated":  false,
+    "StandVerified":  false,
+    "ProductionVerified":  false,
+    "SharedLock":  false
+}

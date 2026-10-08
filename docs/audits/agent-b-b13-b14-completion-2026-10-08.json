@@ -1,19 +1,67 @@
-﻿{
-    "Status":  "STAND_RELEASED",
-    "ReleasedUtc":  "2026-10-08T13:21:06Z",
-    "SourceBaseline":  "f36cf94bd676a2d65e3fc343b13084b87340c420",
-    "DocumentationOnly":  true,
-    "ImplementationUncommitted":  true,
-    "MutexReturned":  true,
-    "RelevantProcesses":  0,
-    "KnownExitedIdentities":  12,
-    "NativeArchiveDiscovery":  "PASS",
-    "NativeSaveDispatch":  "NOT_RUN",
-    "NativeDownload":  "PASS",
-    "AuditDelta":  1,
-    "OriginalArchiveUnchanged":  true,
+{
+    "Status":  "IN_PROGRESS",
+    "SourceSHA":  "6b11f703e149f731c4d6d4e99f51b5a570d820a9",
+    "SourceTree":  "da4d8ca3261d101930d4464215f0b3351a16a833",
     "ActorClass":  "Windows SQL sysadmin",
     "OrdinaryOperator":  "NOT_VERIFIED",
-    "FinalAIntegration":  "PENDING",
-    "Completion":  "IN_PROGRESS"
+    "ProductionVerified":  false,
+    "NativeSave":  "BLOCKED: original sp_IsWorkingTest absent; no completed save/reopen",
+    "NativeDownload":  "PASS",
+    "CollisionPolicies":  [
+                              "CopyName",
+                              "Replace",
+                              "Skip",
+                              "Cancel"
+                          ],
+    "FocusedTests":  {
+                         "Receipt":  "collision-policy-third.trx",
+                         "Skipped":  0,
+                         "Failed":  0,
+                         "Passed":  116
+                     },
+    "NativeUI":  {
+                     "KnownIdentityCount":  32,
+                     "Receipt":  "native-output-collisions-first",
+                     "OriginalSourceUnchanged":  true,
+                     "SharedLock":  false,
+                     "OwnProcessesRemaining":  0,
+                     "PrivateMutexReturned":  true,
+                     "AuditDelta":  5
+                 },
+    "RetainedSaveOperations":  [
+                                   "4759474e-bc73-4e0e-92dd-2eceedcac504",
+                                   "82eff945-0e8e-4570-ba96-dcc3b3a91af3"
+                               ],
+    "FinalAIntegration":  "PENDING final published handoff",
+    "LastInspectedASHA":  "a8db59b1417d6376552a09d6d1b35163fc419093",
+    "MergeSHA":  null,
+    "Binaries":  [
+                     {
+                         "Path":  "DocView.Presentation.Wpf.dll",
+                         "SHA256":  "7B72310D9D0A300006557603A90CD31D0C09065C1F45B0B7A1C393AE93C41C57"
+                     },
+                     {
+                         "Path":  "DocView.Presentation.Wpf.exe",
+                         "SHA256":  "873D1D9163B9B96FAEBE9975CDF48EC6BD97D438115C4BFD98668C8C34B099BD"
+                     },
+                     {
+                         "Path":  "ImagingWorker/DocView.Imaging.Worker.dll",
+                         "SHA256":  "F8B64F32A31472B36EE6DC53AE3FE35197E2B96D341A860C0045183905FB22B1"
+                     },
+                     {
+                         "Path":  "ImagingWorker/DocView.Imaging.Worker.exe",
+                         "SHA256":  "EDF9FB039738EEAA2F5BE91CD3B36B53ACE72DCD88F48E2CC87C74B57CD2F38B"
+                     }
+                 ],
+    "UITool":  {
+                   "SHA256":  "87C0046EE8DF120986ED5C4F708F9BF7EED61114CDC6A49E17F7B7CC46003427",
+                   "Path":  "tools/validation/completion-b-2026-10-08/Test-DocViewNativeOutput.ps1"
+               },
+    "Remainder":  [
+                      "Native Save positive TIFF/PDF/reopen and ordinary operator",
+                      "Conditional replace/copy/remainder and durable post-save continuation",
+                      "Native merge/delete exact contracts and uncertainty",
+                      "Current-editor Download and UNC capability",
+                      "Final A integration and affected validation"
+                  ]
 }
