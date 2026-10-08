@@ -140,3 +140,26 @@ MutexReturned=true/ReusableStand=true; STAND_RELEASED. Receipt source is working
 under2e5837b with built logging changes, not a final-SHA replay claim. Focused format,
 verify and Release WPF/helpers build passed0warnings/errors. No EWS/SMTP/device send.
 Package remains IN_PROGRESS; external acceptance remains separately USER_DEFERRED.
+
+UI-THUMB-EMPTY: actual selected image metadata now governs preview lane/splitter;
+editor uses graph metadata count, independent of lazy bitmap completion. Empty
+context collapses both columns to zero and preserves toggle/remembered width.
+Visible editor refresh no longer resets a user-resized lane. Image-context changes
+publish an explicit portable PropertyChanged notification; original main-only port
+also supports image introduced by refresh. No model/file/SQL contract changes.
+thumbnail-context-first.trx:22pass0fail0skip. Actual WPF probe third:20 phases PASS,
+including two independent viewers, empty/clear/data-only/image, off across context,
+183-DIP preview width restoration, editor initial empty projection and 191-DIP
+resized refresh/toggle retention. Read-only synthetic ports; not native SQL parity.
+First GUI receipt retained: assertion wrongly required stale WPF ActualWidth to be
+zero inside an already collapsed imageArea. Corrected assertion checks zero declared
+columns and zero consumed layout (collapsed ancestor); no product workaround.
+Second preview-only14 phases passed; third adds6 editor phases. PNG empty/restored
+images inspected; startup has no empty lane. Third uses existing EditingFixture
+through reflection solely to construct deterministic test ports, not to mutate
+private product state. Builds/format/verify pass; protected user blob and original
+lookup SQL unchanged. Both windows/surfaces/controllers drained; actual probe exited;
+private guard MutexReturned=true, ReusableStand=true, SharedLock=false. STAND_RELEASED.
+Evidence is private TEMP/DocViewCompletionB-20261008/thumbnail-context-{first,second,third};
+receipts contain source/tool/binary fingerprints and identify working-tree build.
+Overall completion remains IN_PROGRESS; external EWS/equipment remains USER_DEFERRED.

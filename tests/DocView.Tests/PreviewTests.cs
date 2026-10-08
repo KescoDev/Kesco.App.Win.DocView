@@ -13,6 +13,21 @@ public sealed class PreviewTests
     private static DocumentPreview UseCase(Catalog catalog, Renderer renderer) => new(catalog, renderer, NullLogger<DocumentPreview>.Instance);
 
     [Fact]
+    public async Task MainImageContextPrecedesDecodeAndRefreshCanIntroduceImage()
+    {
+        var catalog = new Catalog(); await using var renderer = new Renderer();
+        await using var model = new PreviewViewModel(UseCase(catalog, renderer));
+        Assert.False(model.HasImageContext);
+        await model.SelectDocumentAsync(new(1), Details(10) with { MainImageId = null });
+        Assert.False(model.HasImageContext);
+        renderer.Pending = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        var pending = model.RefreshCurrentAsync(new(1), Details(10));
+        Assert.True(model.HasImageContext); Assert.Null(model.Frame);
+        model.Clear(); renderer.Pending.SetResult(Frame); await pending;
+        Assert.False(model.HasImageContext); Assert.Null(model.Frame);
+    }
+
+    [Fact]
     public async Task EveryRenderRechecksVisibilityAndComposesStoredRotation()
     {
         var catalog = new Catalog(); await using var renderer = new Renderer(); var preview = UseCase(catalog, renderer);
