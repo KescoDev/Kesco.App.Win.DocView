@@ -24,6 +24,7 @@ internal sealed class MessageSendWindow : Window
     internal bool UserCloseRequested { get; private set; }
     internal MessageSendWindow(MessageSendViewModel controller, Func<MailingListViewModel> mailingFactory)
     {
+        LegacyParityVisuals.Dialog(this);
         this.controller = controller; this.mailingFactory = mailingFactory;
         Title = "Отправить сообщение"; Width = 1020; Height = 690; MinWidth = 760; MinHeight = 540; ShowInTaskbar = false; WindowStartupLocation = WindowStartupLocation.CenterOwner;
         AutomationProperties.SetAutomationId(this, "Send.Window");

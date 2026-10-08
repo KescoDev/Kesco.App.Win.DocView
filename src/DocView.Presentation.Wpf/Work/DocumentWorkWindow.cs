@@ -30,6 +30,7 @@ internal sealed class DocumentWorkWindow : Window, IOwnedLookupWindow
     /// <summary>Builds code lookup, read-only current locations and destination/add controls entirely in C#.</summary>
     internal DocumentWorkWindow(DocumentWorkViewModel controller, int? documentId, ILogger? logger = null)
     {
+        LegacyParityVisuals.Dialog(this);
         this.controller = controller; this.logger = logger ?? NullLogger<DocumentWorkViewModel>.Instance; DataContext = controller;
         shutdown = new(CleanupAsync, action => Dispatcher.BeginInvoke(action), Close);
         Closed += (_, _) => shutdown.NotifyClosed();

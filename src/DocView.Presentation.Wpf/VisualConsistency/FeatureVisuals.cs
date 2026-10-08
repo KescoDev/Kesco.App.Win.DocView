@@ -1,0 +1,60 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Globalization;
+using DocView.Domain;
+
+namespace DocView.Presentation.Wpf;
+
+/// <summary>Explicit visual layout for the feature dialogs, without model, command or lifetime changes.</summary>
+internal static class FeatureVisuals
+{
+    /// <summary>Shows the original Russian print choices while retaining the existing typed selection binding.</summary>
+    internal static ComboBox PrintChoice(ComboBox choice)
+    {
+        var caption = new FrameworkElementFactory(typeof(TextBlock));
+        caption.SetBinding(TextBlock.TextProperty, new Binding(".") { Converter = new PrintCaption() });
+        caption.SetValue(TextBlock.TextWrappingProperty, TextWrapping.Wrap);
+        choice.ItemTemplate = new DataTemplate { VisualTree = caption };
+        return choice;
+    }
+
+    private sealed class PrintCaption : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => value switch
+        {
+            PrintOrientation.Auto => "Автоматическая",
+            PrintOrientation.Portrait => "Книжная",
+            PrintOrientation.Landscape => "Альбомная",
+            PrintScale.Original => "Исходный размер",
+            PrintScale.Fit => "Вписать в страницу",
+            _ => DependencyProperty.UnsetValue
+        };
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
+    }
+
+    /// <summary>Keeps a settings pane reachable when the owner shrinks; content retains its bindings and enabled state.</summary>
+    internal static ScrollViewer Settings(FrameworkElement content) => new()
+    {
+        Content = content,
+        VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+        HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
+        Focusable = false
+    };
+
+    /// <summary>Prevents long column headings from being silently cut off in narrow feature lists.</summary>
+    /// <remarks>Only header presentation and a scrollable minimum width change; row virtualization is retained.</remarks>
+    internal static void Headers(DataGrid grid)
+    {
+        grid.ColumnHeaderStyle = new Style(typeof(System.Windows.Controls.Primitives.DataGridColumnHeader), grid.ColumnHeaderStyle)
+        {
+            Setters =
+            {
+                new Setter(ContentControl.ContentTemplateProperty, LegacyParityVisuals.WrappedCaption()),
+                new Setter(Control.PaddingProperty, new Thickness(4)),
+                new Setter(FrameworkElement.MinWidthProperty, 72d)
+            }
+        };
+        grid.MinColumnWidth = 80;
+    }
+}

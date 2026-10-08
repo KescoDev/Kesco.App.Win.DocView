@@ -18,6 +18,7 @@ internal sealed class DocumentColumnsWindow : Window
     /// <summary>Builds the fixed bounded settings rows; callback owns profile persistence and optional list reload.</summary>
     internal DocumentColumnsWindow(DocumentColumnsViewModel model, Func<DocumentListProfile, Task> accepted)
     {
+        LegacyParityVisuals.Dialog(this);
         Title = "Настройка колонок"; Width = 510; Height = 390; MinWidth = 430; MinHeight = 320; WindowStartupLocation = WindowStartupLocation.CenterOwner;
         AutomationProperties.SetAutomationId(this, "Columns.Window");
         var root = new DockPanel { Margin = new Thickness(8) }; var footer = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };

@@ -12,7 +12,13 @@ public sealed class PrintWindow : OwnedFeatureWindow
     /// <summary>Creates the print view; native printer listing/settings are supplied by the owning adapter, never UI I/O.</summary>
     public PrintWindow(PrintViewModel model, Func<ValueTask>? release = null) : base(model, "Печать документа", "B16.Print", release)
     {
-        var layout = new DockPanel { Margin = new Thickness(8) }; var settings = new StackPanel { Width = 340 };
+        LegacyParityVisuals.Dialog(this);
+        var layout = new Grid { Margin = new Thickness(8) }; var settings = new StackPanel { Width = 340 };
+        layout.ColumnDefinitions.Add(new() { Width = new GridLength(360) });
+        layout.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
+        layout.RowDefinitions.Add(new() { Height = new GridLength(1, GridUnitType.Star) });
+        layout.RowDefinitions.Add(new() { Height = GridLength.Auto });
+        layout.RowDefinitions.Add(new() { Height = GridLength.Auto });
         settings.Children.Add(FeatureUi.Row("Принтер:", FeatureUi.Input(nameof(model.Printer), "B16.Printer")));
         var printerChoices = new ComboBox { Margin = new Thickness(8), MinWidth = 160 };
         System.Windows.Automation.AutomationProperties.SetAutomationId(printerChoices, "B16.PrinterChoices");
@@ -23,8 +29,8 @@ public sealed class PrintWindow : OwnedFeatureWindow
         var listPrinters = FeatureUi.Button("Обновить принтеры", "B16.ListPrinters", model.LoadPrintersAsync);
         settings.Children.Add(listPrinters);
         settings.Children.Add(FeatureUi.Row("Копии:", FeatureUi.Input(nameof(model.Copies), "B16.Copies")));
-        settings.Children.Add(FeatureUi.Row("Масштаб:", FeatureUi.Choice<PrintScale>(nameof(model.Scale), "B16.Scale")));
-        settings.Children.Add(FeatureUi.Row("Ориентация:", FeatureUi.Choice<PrintOrientation>(nameof(model.Orientation), "B16.Orientation")));
+        settings.Children.Add(FeatureUi.Row("Масштаб:", FeatureVisuals.PrintChoice(FeatureUi.Choice<PrintScale>(nameof(model.Scale), "B16.Scale"))));
+        settings.Children.Add(FeatureUi.Row("Ориентация:", FeatureVisuals.PrintChoice(FeatureUi.Choice<PrintOrientation>(nameof(model.Orientation), "B16.Orientation"))));
         settings.Children.Add(FeatureUi.Row("Слева, мм:", FeatureUi.Input(nameof(model.LeftMargin), "B16.LeftMargin")));
         settings.Children.Add(FeatureUi.Row("Сверху, мм:", FeatureUi.Input(nameof(model.TopMargin), "B16.TopMargin")));
         settings.Children.Add(FeatureUi.Row("Справа, мм:", FeatureUi.Input(nameof(model.RightMargin), "B16.RightMargin")));
@@ -32,7 +38,7 @@ public sealed class PrintWindow : OwnedFeatureWindow
         var annotations = new CheckBox { Content = "Печатать аннотации", Margin = new Thickness(8) };
         annotations.SetBinding(CheckBox.IsCheckedProperty, new Binding(nameof(model.ShowAnnotations)) { Mode = BindingMode.TwoWay }); settings.Children.Add(annotations);
         settings.Children.Add(new TextBlock { Text = "Порядок страниц, фрагмент и группы: из выбранного документа", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(8) });
-        DockPanel.SetDock(settings, Dock.Left); layout.Children.Add(settings);
+        layout.Children.Add(FeatureVisuals.Settings(settings));
         var commands = new WrapPanel();
         var page = model.Draft.Selection.Items.Where(x => x.IsSelected).SelectMany(x => x.Editing?.Pages ?? []).FirstOrDefault(x => x.IsIncluded);
         commands.Children.Add(FeatureUi.Button("Предпросмотр", "B16.Preview", () => page is null ? Task.CompletedTask : model.PreviewAsync(page.Id)));
@@ -43,11 +49,11 @@ public sealed class PrintWindow : OwnedFeatureWindow
         var cleanup = FeatureUi.Button("Освободить ресурсы", "B16.Cleanup", model.RetryCleanupAsync); commands.Children.Add(cleanup);
         var returnButton = FeatureUi.Button("Возврат в документ", "B16.Return", model.ReturnAsync); returnButton.IsEnabled = model.CanReturn; commands.Children.Add(returnButton);
         commands.Children.Add(FeatureUi.Button("Закрыть", "B16.Close", () => { Close(); return Task.CompletedTask; }));
-        DockPanel.SetDock(commands, Dock.Bottom); layout.Children.Add(commands);
-        var status = FeatureUi.Status("B16.Status"); DockPanel.SetDock(status, Dock.Bottom); layout.Children.Add(status);
+        Grid.SetRow(commands, 2); Grid.SetColumnSpan(commands, 2); layout.Children.Add(commands);
+        var status = FeatureUi.Status("B16.Status"); Grid.SetRow(status, 1); Grid.SetColumnSpan(status, 2); layout.Children.Add(status);
         var preview = new Image { Margin = new Thickness(12), Stretch = System.Windows.Media.Stretch.Uniform };
         System.Windows.Automation.AutomationProperties.SetAutomationId(preview, "B16.PreviewImage");
-        layout.Children.Add(preview); Content = layout;
+        Grid.SetColumn(preview, 1); layout.Children.Add(preview); Content = layout;
         DocView.Imaging.Contracts.PageFrame? shown = null;
         void Update()
         {

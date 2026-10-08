@@ -11,6 +11,7 @@ public sealed class MailHistoryWindow : OwnedFeatureWindow
     /// <summary>Creates history without preloading a mailbox or starting unowned subscriptions.</summary>
     public MailHistoryWindow(MailHistoryViewModel model) : base(model, "Переписка", "B15.History", null)
     {
+        LegacyParityVisuals.Dialog(this);
         var layout = new DockPanel { Margin = new Thickness(8) }; var commands = new WrapPanel();
         commands.Children.Add(FeatureUi.Button("Обновить", "B15.HistoryLoad", () => model.LoadAsync()));
         commands.Children.Add(FeatureUi.Button("Далее", "B15.HistoryNext", () => model.Page?.Continuation is { } next ? model.LoadAsync(next) : Task.CompletedTask));
@@ -28,13 +29,16 @@ public sealed class MailHistoryWindow : OwnedFeatureWindow
             IsReadOnly = true,
             AcceptsReturn = true,
             TextWrapping = TextWrapping.Wrap,
-            Height = 180,
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto
         };
         System.Windows.Automation.AutomationProperties.SetAutomationId(message, "B15.HistoryBody");
-        DockPanel.SetDock(message, Dock.Bottom); layout.Children.Add(message);
+        var content = new Grid();
+        content.RowDefinitions.Add(new RowDefinition { Height = new GridLength(2, GridUnitType.Star) });
+        content.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        content.RowDefinitions.Add(new RowDefinition { Height = new GridLength(2, GridUnitType.Star) });
+        Grid.SetRow(message, 2); content.Children.Add(message);
         var attachments = FeatureUi.Grid("B15.HistoryAttachments", ("Вложение", nameof(MailMessageAttachment.Name)), ("Размер", nameof(MailMessageAttachment.Length)));
-        attachments.Height = 100; DockPanel.SetDock(attachments, Dock.Bottom); layout.Children.Add(attachments);
+        Grid.SetRow(attachments, 1); content.Children.Add(attachments);
         commands.Children.Add(FeatureUi.Button("Сохранить вложение", "B15.HistorySaveAttachment", async () =>
         {
             if (model.IsBusy || attachments.SelectedItem is not MailMessageAttachment selected) return;
@@ -48,7 +52,7 @@ public sealed class MailHistoryWindow : OwnedFeatureWindow
             if (dialog.ShowDialog(this) == true) await model.SaveAttachmentAsync(selected.Id, dialog.FileName);
         }));
         rows.SelectionChanged += (_, _) => model.Selected = rows.SelectedItem as MailConversation;
-        layout.Children.Add(rows); Content = layout; MailConversationPage? shown = null;
+        content.Children.Add(rows); layout.Children.Add(content); Content = layout; MailConversationPage? shown = null;
         MailMessage? shownMessage = null;
         model.PropertyChanged += (_, _) =>
         {

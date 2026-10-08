@@ -14,6 +14,7 @@ public sealed class MailComposeWindow : OwnedFeatureWindow
     public MailComposeWindow(MailComposeViewModel model, Func<ValueTask>? release = null)
         : base(model, "Отправить документы по электронной почте", "B15.Compose", release)
     {
+        LegacyParityVisuals.Dialog(this);
         var layout = new DockPanel { Margin = new Thickness(8) }; var header = new StackPanel();
         var sender = new ComboBox { ItemsSource = model.Senders, DisplayMemberPath = nameof(MailRecipient.Address), Margin = new Thickness(4) };
         AutomationProperties.SetAutomationId(sender, "B15.From"); sender.SetBinding(ComboBox.SelectedItemProperty, new Binding(nameof(model.Sender)) { Mode = BindingMode.TwoWay });

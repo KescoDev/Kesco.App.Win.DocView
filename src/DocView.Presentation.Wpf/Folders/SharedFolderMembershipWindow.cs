@@ -25,6 +25,7 @@ internal sealed class SharedFolderMembershipWindow : Window, IOwnedLookupWindow
     private Task active = Task.CompletedTask; private bool closing;
     internal SharedFolderMembershipWindow(SharedFolderCommandsViewModel controller, string caption, ILogger logger, bool? present = null, IReadOnlyList<int>? documentIds = null)
     {
+        LegacyParityVisuals.Dialog(this);
         shutdown = new(CleanupAsync, action => Dispatcher.BeginInvoke(action), Close);
         model = new(controller, present, documentIds, ConfirmRemovalAsync, logger); DataContext = model;
         this.controller = controller; this.present = present; Title = present is null ? $"Свойства общей папки «{caption}»" : $"Расположения в общей папке «{caption}»"; Width = 550; Height = 290; MinWidth = 450; MinHeight = 240; ShowInTaskbar = false; WindowStartupLocation = WindowStartupLocation.CenterOwner;

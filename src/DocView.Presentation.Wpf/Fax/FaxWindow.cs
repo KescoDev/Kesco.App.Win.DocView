@@ -12,6 +12,7 @@ public sealed class FaxWindow : OwnedFeatureWindow
     public FaxWindow(FaxViewModel model, Func<ValueTask>? release = null) : base(model,
         model.Request.Direction == FaxDirection.Incoming ? "Входящие факсы" : "Исходящие факсы", "B18.Faxes", release)
     {
+        LegacyParityVisuals.Dialog(this);
         var layout = new DockPanel { Margin = new Thickness(8) }; var commands = new WrapPanel();
         commands.Children.Add(FeatureUi.Button("Обновить", "B18.Refresh", model.RefreshAsync));
         commands.Children.Add(FeatureUi.Button("Только несохранённые", "B18.Unsaved", () => { model.Request = model.Request with { UnsavedOnly = !model.Request.UnsavedOnly, Offset = 0 }; return model.RefreshAsync(); }));
@@ -34,10 +35,12 @@ public sealed class FaxWindow : OwnedFeatureWindow
         details.Children.Add(edit); details.Children.Add(spam); details.Children.Add(read);
         var preview = new Image { Height = 180, Margin = new Thickness(8), Stretch = System.Windows.Media.Stretch.Uniform };
         System.Windows.Automation.AutomationProperties.SetAutomationId(preview, "B18.PreviewImage"); details.Children.Add(preview);
-        DockPanel.SetDock(details, Dock.Right); layout.Children.Add(details);
+        var detailsScroll = FeatureVisuals.Settings(details);
+        DockPanel.SetDock(detailsScroll, Dock.Right); layout.Children.Add(detailsScroll);
         var list = FeatureUi.Grid("B18.Rows", ("Дата", nameof(FaxSummary.TransferEnded)), ("Отправитель", nameof(FaxSummary.Sender)),
             ("Получатель", nameof(FaxSummary.Recipient)), ("Описание", nameof(FaxSummary.Description)), ("Статус", nameof(FaxSummary.Status)), ("Сохранён", nameof(FaxSummary.Saved)));
         list.SelectionChanged += (_, _) => model.Select(list.SelectedItem as FaxSummary);
+        FeatureVisuals.Headers(list);
         layout.Children.Add(list); Content = layout;
         FaxPage? shown = null;
         DocView.Imaging.Contracts.PageFrame? shownFrame = null;

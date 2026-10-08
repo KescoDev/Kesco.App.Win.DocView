@@ -13,6 +13,7 @@ internal sealed class DocumentSignatureRemovalWindow : Window, IOwnedLookupWindo
     private DocumentSignatureRemovalChoice result = new(false, false);
     internal DocumentSignatureRemovalWindow(DocumentSignatureSnapshot snapshot, DocumentSignatureRow row)
     {
+        LegacyParityVisuals.Dialog(this);
         Title = "Снятие подписи"; Width = 490; SizeToContent = SizeToContent.Height; ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false; WindowStartupLocation = WindowStartupLocation.CenterOwner;
         AutomationProperties.SetAutomationId(this, "Signatures.Remove.Window"); bool financial = row.Kind == DocumentSignatureKind.Final && snapshot.Scope.ImageId is null && snapshot.ConfirmationTransactionCount > 0;
         var panel = new StackPanel { Margin = new Thickness(14) }; Content = panel;

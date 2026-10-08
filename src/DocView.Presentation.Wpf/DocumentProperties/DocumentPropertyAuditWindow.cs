@@ -15,6 +15,7 @@ internal sealed class DocumentPropertyAuditWindow : Window
     /// <summary>Builds bounded local fields without obtaining or inventing employee contact/profile data.</summary>
     internal DocumentPropertyAuditWindow(DocumentPropertyAuditCard card)
     {
+        LegacyParityVisuals.Dialog(this);
         Title = card.RoleCaption; Width = 420; Height = 240; MinWidth = 320; MinHeight = 220;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false;
         AutomationProperties.SetAutomationId(this, "Properties.Audit.Window");
