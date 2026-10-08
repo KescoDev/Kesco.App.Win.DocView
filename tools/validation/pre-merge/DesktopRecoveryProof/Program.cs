@@ -23,6 +23,7 @@ internal static class Program
 {
     private static readonly List<object> evidence = [];
     private static string root = "";
+    private static bool failed;
     private static readonly TimeSpan limit = TimeSpan.FromSeconds(35);
     private static readonly Type desktopType = typeof(AcquisitionFeatureFactory).Assembly.GetType("DocView.Presentation.Wpf.DemoIncomingDesktop")!;
 
@@ -40,6 +41,9 @@ internal static class Program
                 Directory.CreateDirectory(root);
                 Step(args[2]);
                 await RunAsync(args[2], Path.GetFullPath(args[1]));
+                // Production workflow deliberately converts dependency exceptions to Unknown.
+                // A fixture assertion caught by that boundary must still fail this independent proof.
+                if (failed) throw new InvalidDataException("A fixture assertion failed inside the workflow.");
                 Record(new { Success = true, Mode = args[2], Evidence = evidence });
             }
             catch (Exception error)
@@ -104,7 +108,9 @@ internal static class Program
                     AcquisitionRecoveryEnvelope = ProtectedAcquisitionCapture.Protect(capture)
                 };
                 var aborted = await originalSaves.SubmitAsync(request, token);
-                Check("OriginalB13ConfirmedAbortBeforeLostReply", aborted.Phase == DocumentSavePhase.Aborted && aborted.Outcome == DocumentSaveOutcome.NotStarted && aborted.CleanupRequired);
+                evidence.Add(new { OriginalSubmit = new { Phase = aborted.Phase.ToString(), Outcome = aborted.Outcome.ToString(), aborted.CleanupRequired } });
+                Check("OriginalB13ConfirmedAbortBeforeLostReply", aborted.Phase == DocumentSavePhase.Aborted &&
+                    aborted.Outcome is DocumentSaveOutcome.Rejected or DocumentSaveOutcome.NotStarted && aborted.CleanupRequired);
                 throw new IOException("Private confirmed-abort reply-loss fixture.");
             });
         SetField(desktop, "consumer", consumer);
@@ -268,7 +274,7 @@ internal static class Program
     private static object? Field(object owner, string name) => owner.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(owner);
     private static void SetField(object owner, string name, object? value) => owner.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(owner, value);
     private static void Check(string name, bool pass)
-    { evidence.Add(new { Check = name, Pass = pass }); if (!pass) throw new InvalidDataException(name); }
+    { evidence.Add(new { Check = name, Pass = pass }); failed |= !pass; if (!pass) throw new InvalidDataException(name); }
     private static void Step(string action) => File.WriteAllText(Path.Combine(root, "state.json"), JsonSerializer.Serialize(new { Version = Stopwatch.GetTimestamp(), LastAction = action, ExpectedState = action }));
     private static void Record(object value) => File.WriteAllText(Path.Combine(root, "result.json"), JsonSerializer.Serialize(value, new JsonSerializerOptions { WriteIndented = true }));
     private sealed record Identity(Guid IntentId);

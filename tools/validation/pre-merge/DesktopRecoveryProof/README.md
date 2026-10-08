@@ -27,7 +27,10 @@ intent and no original preparation/dispatch replay. A generic receipt-only query
 missing/wrong/malformed captures and evidence-free refusals remain Unknown. The next
 process recovers the protected original capture and reopens its actual delivery attempt
 through the cold wrapper, checking stable authority before any initialization and
-actual UI eligibility. Durable journals remain private TEMP evidence.
+actual UI eligibility. The original save journal stays in its unique TEMP scope;
+the original delivery store stays in its configured private LocalAppData demo
+scope. Neither is committed. The proof retains callback assertions independently
+of the workflow's conservative dependency-exception-to-Unknown boundary.
 
 This proves the exact desktop wrapper/factory/window seam. It does not claim that
 the main menu can inject a pre-dispatch cleanup fault or that the requisites dialog
