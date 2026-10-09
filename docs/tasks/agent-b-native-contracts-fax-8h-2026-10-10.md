@@ -1,6 +1,9 @@
 # B-NATIVE-CONTRACTS-FAX-08 — перезапись, факсовые получатели и native завершение, ориентир 8 часов
 
-**PREPARED_NOT_ACTIVE.** Сейчас WAIT_MERGE_ONLY_07. Начать только после приёмки MERGE-ONLY-07 и coordinator activation в новой ветке **codex/agent-b-native-contracts-fax-2026-10-10**. Оба агента стартуют от одного accepted SHA/tree из activation marker. Самостоятельно ветки/новый baseline не создавать и integration не менять.
+**ACTIVE — B-NATIVE-CONTRACTS-FAX-08.** Работа только в новой ветке **codex/agent-b-native-contracts-fax-2026-10-10**. MERGE-ONLY-07 принят; к нему не возвращаться. Принятый product **bd56399b5ae19471bdf5305dbc56835c324471af**, tree **1330ba39e53aeb03f045665851c1f13ae5ec00ed**. Общая исходная база новых веток **b076a98120c8fceefc8ef4b8b77185e30634d799**, tree **86b10b9a0acfb4028aaff5880d397a0b9fb5715c** (отчёт и отдельная обёртка проверки, product не менялся).
+
+Полное функциональное задание активировано координатором. Ordinary commit/push только своей новой ветки, integration ведёт координатор. Перед началом сохранить local/untracked/protected файлы; можно использовать свой текущий рабочий каталог после безопасного переключения, отдельный worktree нужен лишь при конфликте локальной работы. Восьмичасовой ориентир и резерв сохранены полностью.
+
 
 Обязателен [план/ownership](parallel-completion-8h-plan-2026-10-10.md). Исходные документы: B-NATIVE-FORMS-07 report и source/acceptance/integration-handoff, gate-conditional-overwrite.md, ADR0007, runtime-settings consumer-map (FaxRecipientData=DS_person), existing fax feature assignment. А подключает уже законченные ports к main UI; Б не ждёт этих bindings и не правит shared Program/MainWindow.
 

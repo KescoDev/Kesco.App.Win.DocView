@@ -1,0 +1,19 @@
+{
+  "id": "DOCVIEW-MERGE07-TO-PARALLEL08-2026-10-10",
+  "status": "ACTIVATED",
+  "accepted_product_sha": "bd56399b5ae19471bdf5305dbc56835c324471af",
+  "accepted_product_tree": "1330ba39e53aeb03f045665851c1f13ae5ec00ed",
+  "common_branch_base_sha": "b076a98120c8fceefc8ef4b8b77185e30634d799",
+  "common_branch_base_tree": "86b10b9a0acfb4028aaff5880d397a0b9fb5715c",
+  "branches": [
+    "codex/agent-a-desktop-integration-2026-10-10",
+    "codex/agent-b-native-contracts-fax-2026-10-10"
+  ],
+  "tasks": [
+    "A-DESKTOP-INTEGRATION-08",
+    "B-NATIVE-CONTRACTS-FAX-08"
+  ],
+  "old_refs_preserved": true,
+  "product_edits_by_coordinator": false,
+  "processes_started": false
+}

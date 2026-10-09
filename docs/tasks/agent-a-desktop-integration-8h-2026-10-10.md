@@ -1,6 +1,9 @@
 # A-DESKTOP-INTEGRATION-08 — сквозная интеграция готовых функций, ориентир 8 часов
 
-**PREPARED_NOT_ACTIVE.** Сейчас выполнить MERGE-ONLY-07 и остановиться для приёмки. Этот пакет начинается только после coordinator activation в новой ветке **codex/agent-a-desktop-integration-2026-10-10**. База — точный accepted integration SHA/tree из будущего activation marker, не самостоятельно выбранный moving ref.
+**ACTIVE — A-DESKTOP-INTEGRATION-08.** Работа только в новой ветке **codex/agent-a-desktop-integration-2026-10-10**. MERGE-ONLY-07 принят; к нему не возвращаться. Принятый product **bd56399b5ae19471bdf5305dbc56835c324471af**, tree **1330ba39e53aeb03f045665851c1f13ae5ec00ed**. Общая исходная база новых веток **b076a98120c8fceefc8ef4b8b77185e30634d799**, tree **86b10b9a0acfb4028aaff5880d397a0b9fb5715c** (отчёт и отдельная обёртка проверки, product не менялся).
+
+Полное функциональное задание активировано координатором. Ordinary commit/push только своей новой ветки, integration ведёт координатор. Перед началом сохранить local/untracked/protected файлы; можно использовать свой текущий рабочий каталог после безопасного переключения, отдельный worktree нужен лишь при конфликте локальной работы. Восьмичасовой ориентир и резерв сохранены полностью.
+
 
 Обязателен [план и исключительное владение](parallel-completion-8h-plan-2026-10-10.md). Исходные основания: merge bd56399, оба report.md/json от09.10, runtime-settings-completion/integration-handoff.md и native-save-forms-completion/integration-handoff.md. Функциональные изменения **теперь разрешены после activation**, в отличие от MERGE-ONLY-07.
 

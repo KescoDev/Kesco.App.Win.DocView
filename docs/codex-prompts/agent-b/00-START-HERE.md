@@ -1,3 +1,21 @@
+# Агент Б — START HERE, revision32
+
+**ACTIVE B-NATIVE-CONTRACTS-FAX-08**. Рабочая ветка **codex/agent-b-native-contracts-fax-2026-10-10**.
+[Полное задание](../../tasks/agent-b-native-contracts-fax-8h-2026-10-10.md), [владение32](../../tasks/parallel-completion-8h-plan-2026-10-10.md), [приёмка merge](../../audits/merge-only-2026-10-10/coordinator-acceptance.md).
+
+Принятый product **bd56399b5ae19471bdf5305dbc56835c324471af**, tree **1330ba39e53aeb03f045665851c1f13ae5ec00ed**. Общая исходная база новых веток **b076a98120c8fceefc8ef4b8b77185e30634d799**, tree **86b10b9a0acfb4028aaff5880d397a0b9fb5715c** (отчёт и отдельная обёртка проверки, product не менялся).
+
+1. Сохранить local/untracked/experiments/protected файлы; перейти на новую ветку обычным fetch/безопасным switch. Не reset/clean/force/rebase. При локальном конфликте — отдельный worktree, без потери прежней работы.
+2. Выполнить весь основной пакет примерно8часов и доступный резерв2–3ч; external gate не останавливает независимые пункты. Не ждать другой ветки.
+3. Писать product/tests/report только в свою новую ветку. Shared source другого владельца read-only; exact signatures/lifetime/injection handoff, moving refs не импортировать.
+4. Финал report.md/json в docs/audits/agent-b-native-contracts-fax-2026-10-10/, exact product SHA/tree/binary pins, actual/controlled/external scope, first failures, own cleanup, gates. Общие CSV/DIV/state/AGENTS — coordinator proposals, не прямые edits.
+
+MERGE-ONLY-07 больше не выполнять, прежние пакеты не возобновлять. В integration новые исправления не писать. Задание опубликовано в GitHub; процессы агента автоматически не запускались.
+
+---
+
+## История — не исполнять
+
 ## Следующий пакет подготовлен, пока НЕ начинать
 
 [B-NATIVE-CONTRACTS-FAX-08 — примерно8часов + резерв](../../tasks/agent-b-native-contracts-fax-8h-2026-10-10.md), [будущее владение/порядок](../../tasks/parallel-completion-8h-plan-2026-10-10.md). Сейчас **WAIT_MERGE_ONLY_07**. Новая функциональная ветка появится после PASS/review; подготовка не активирует работу в старой ветке.

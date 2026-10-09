@@ -1,3 +1,19 @@
+## Текущее назначение — revision32, независимые восьмичасовые пакеты
+
+**А ACTIVE A-DESKTOP-INTEGRATION-08**, только **codex/agent-a-desktop-integration-2026-10-10** — [задание](docs/tasks/agent-a-desktop-integration-8h-2026-10-10.md).
+**Б ACTIVE B-NATIVE-CONTRACTS-FAX-08**, только **codex/agent-b-native-contracts-fax-2026-10-10** — [задание](docs/tasks/agent-b-native-contracts-fax-8h-2026-10-10.md).
+
+MERGE-ONLY-07 принят scoped,0 merge defects; право А писать product в integration завершено. Принятый product **bd56399b5ae19471bdf5305dbc56835c324471af**, tree **1330ba39e53aeb03f045665851c1f13ae5ec00ed**. Общая исходная база новых веток **b076a98120c8fceefc8ef4b8b77185e30634d799**, tree **86b10b9a0acfb4028aaff5880d397a0b9fb5715c** (отчёт и отдельная обёртка проверки, product не менялся).
+[Приёмка](docs/audits/merge-only-2026-10-10/coordinator-acceptance.md), [исключительное владение](docs/tasks/parallel-completion-8h-plan-2026-10-10.md) обязательны. Все прежние PREPARED/WAIT/MERGE-ONLY и несовместимое старое владение ниже исторические.
+
+А — Program/shared MainWindow/DocumentWindow/shell/menu/print composition/recovery entry/signatures/settings. Б — native save/mutations/renderer/fax recipients и own UI; shared composition у А. Нет конкурентных правок и moving imports; additive ports и exact handoffs.8часов основного объёма +2–3ч резерва, без ожидания между блоками, без фиктивного растягивания.
+
+Сохранить local/untracked/protected файлы; безопасно перейти в свою новую ветку (отдельный worktree только если необходимо). Ordinary push только туда. No reset/clean/force/rebase; main/integration/legacy/submodules/tags/protected DocumentEditingHostService.cs read-only. Independent DS registry-first, SQL patterns/cache OFF/schema OFF, readable logs/date/run/<=3дня/SQL30s/secrets и USER_DEFERRED сохраняются. Finite own-process supervision без общего stand lock. Координатор Windows не запускал; полная production/B20 приёмка не заявлена.
+
+---
+
+## История назначений — при конфликте действует revision32 выше
+
 ## Подготовлены следующие пакеты — 10.10.2026 00:16 МСК, НЕ АКТИВНЫ
 
 По просьбе пользователя подготовлены [два пакета примерно на8часов с резервом и раздельным владением](docs/tasks/parallel-completion-8h-plan-2026-10-10.md): А A-DESKTOP-INTEGRATION-08, Б B-NATIVE-CONTRACTS-FAX-08. Это **не новое текущее назначение**: А продолжает только MERGE-ONLY-07, Б WAIT_MERGE_ONLY_07. Будущие ветки ещё не созданы; activation и ownership32 — только после coordinator review PASS. Новые функциональные пункты в integration не выполнять. Подробные файлы задач и критерии в плане.

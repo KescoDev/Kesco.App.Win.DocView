@@ -1,3 +1,9 @@
+# Revision32 — ACTIVE, 10.10.2026
+
+MERGE-ONLY-07 принят. Действует [исключительное владение двух независимых пакетов](parallel-completion-8h-plan-2026-10-10.md). А codex/agent-a-desktop-integration-2026-10-10; Б codex/agent-b-native-contracts-fax-2026-10-10.8часов основного scope + резерв. Program/MainWindow/DocumentWindow/signatures/shared print UI уА; native save/mutations/renderer/fax уБ. Только свои новые ветки; права integration corrections окончены. Исторические PREPARED/WAIT/revision31 ниже не действуют.
+
+---
+
 # Будущее владение32 подготовлено, но ещё не действует
 
 [План восьмичасовых пакетов](parallel-completion-8h-plan-2026-10-10.md) включится только после activation новых веток. Сейчас действует revision31 ниже: А MERGE-ONLY-07, Б WAIT. Не использовать будущий whitelist для текущих product edits.

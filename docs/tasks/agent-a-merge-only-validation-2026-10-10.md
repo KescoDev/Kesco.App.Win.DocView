@@ -1,3 +1,9 @@
+# Завершено — PASS_MERGE_ONLY принят
+
+MERGE-ONLY-07:0 найденных/оставшихся merge defects,80 tests passed; [приёмка](../audits/merge-only-2026-10-10/coordinator-acceptance.md). Product bd56399b5ae19471bdf5305dbc56835c324471af без corrections. Право А писать product в integration завершено. Перейти в codex/agent-a-desktop-integration-2026-10-10, выполнять A-DESKTOP-INTEGRATION-08. Нижеследующее задание историческое, повторно не выполнять.
+
+---
+
 # MERGE-ONLY-07 — А: проверка объединения, только ошибки merge
 
 **ACTIVE. Работать в codex/docview-rewrite. Б WAIT_MERGE_ONLY_07.**

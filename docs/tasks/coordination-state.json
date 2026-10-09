@@ -1,51 +1,54 @@
 {
   "schema_version": 4,
   "repository": "KescoDev/Kesco.App.Win.DocView",
-  "updated_at": "2026-10-09T21:21:05.215Z",
+  "updated_at": "2026-10-09T21:48:00.161Z",
   "owner": "ChatGPT coordinator",
-  "phase": "MERGED_AWAITING_MERGE_ONLY_07",
+  "phase": "PARALLEL_DESKTOP_INTEGRATION_AND_NATIVE_CONTRACTS_FAX",
   "integration_branch": "codex/docview-rewrite",
   "integration_source_sha": "bd56399b5ae19471bdf5305dbc56835c324471af",
   "integration_source_tree": "1330ba39e53aeb03f045665851c1f13ae5ec00ed",
-  "last_review": "docs/audits/merge-2026-10-10/coordinator-review.md",
-  "last_review_outcome": "MERGED_SOURCE_RUNTIME_PENDING",
+  "last_review": "docs/audits/merge-only-2026-10-10/coordinator-acceptance.md",
+  "last_review_outcome": "ACCEPTED_SCOPED_PASS_MERGE_ONLY_07",
   "guard_priority_sha": null,
   "guard_manifest": null,
-  "agent_a_branch": "codex/docview-rewrite",
-  "agent_b_branch": "codex/agent-b-native-save-forms-2026-10-09",
+  "agent_a_branch": "codex/agent-a-desktop-integration-2026-10-10",
+  "agent_b_branch": "codex/agent-b-native-contracts-fax-2026-10-10",
   "agents": {
     "A": {
       "status": "ACTIVE",
-      "task_id": "MERGE-ONLY-07",
-      "task": "docs/tasks/agent-a-merge-only-validation-2026-10-10.md",
-      "branch": "codex/docview-rewrite",
-      "source_base": "bd56399b5ae19471bdf5305dbc56835c324471af",
+      "task_id": "A-DESKTOP-INTEGRATION-08",
+      "task": "docs/tasks/agent-a-desktop-integration-8h-2026-10-10.md",
+      "branch": "codex/agent-a-desktop-integration-2026-10-10",
+      "source_base": "b076a98120c8fceefc8ef4b8b77185e30634d799",
       "product_base": "bd56399b5ae19471bdf5305dbc56835c324471af",
       "product_tree": "1330ba39e53aeb03f045665851c1f13ae5ec00ed",
-      "expected_handoff": "docs/audits/merge-only-2026-10-10/agent-a-report.md",
-      "expected_receipt": "docs/audits/merge-only-2026-10-10/agent-a-report.json",
-      "integration_executor": true,
-      "allowed_integration_push": true,
-      "integration_push_scope": "CAUSAL_MERGE_CORRECTIONS_AND_OWN_VALIDATION_REPORT_ONLY",
+      "expected_handoff": "docs/audits/agent-a-desktop-integration-2026-10-10/report.md",
+      "expected_receipt": "docs/audits/agent-a-desktop-integration-2026-10-10/report.json",
+      "integration_executor": false,
+      "allowed_integration_push": false,
       "product_source_read_only": false,
       "autostart": false
     },
     "B": {
-      "status": "WAIT_MERGE_ONLY_07",
-      "task_id": null,
-      "task": null,
-      "branch": "codex/agent-b-native-save-forms-2026-10-09",
-      "completed_handoff": "504e35363f75c12ce795ec46d19db3c4b3dba624",
+      "status": "ACTIVE",
+      "task_id": "B-NATIVE-CONTRACTS-FAX-08",
+      "task": "docs/tasks/agent-b-native-contracts-fax-8h-2026-10-10.md",
+      "branch": "codex/agent-b-native-contracts-fax-2026-10-10",
+      "source_base": "b076a98120c8fceefc8ef4b8b77185e30634d799",
+      "product_base": "bd56399b5ae19471bdf5305dbc56835c324471af",
+      "product_tree": "1330ba39e53aeb03f045665851c1f13ae5ec00ed",
+      "expected_handoff": "docs/audits/agent-b-native-contracts-fax-2026-10-10/report.md",
+      "expected_receipt": "docs/audits/agent-b-native-contracts-fax-2026-10-10/report.json",
       "integration_executor": false,
       "allowed_integration_push": false,
-      "product_source_read_only": true,
+      "product_source_read_only": false,
       "autostart": false
     }
   },
   "ownership": "docs/tasks/development-ui-ownership.md",
-  "ownership_revision": 31,
+  "ownership_revision": 32,
   "merge_plan": {
-    "status": "MERGED_RUNTIME_PENDING",
+    "status": "PASS_MERGE_ONLY_07_ACCEPTED",
     "agent_a": "dbc8facd488751cb6fe89e33a83f72b9de535f17",
     "agent_b": "504e35363f75c12ce795ec46d19db3c4b3dba624",
     "integration_base": "410b6e241a2a73076e0e2eb3d80287f08039d137",
@@ -56,13 +59,15 @@
     "overlapping_files": 0,
     "coordinator_product_edits": false,
     "post_merge_validation": {
-      "required": true,
+      "required": false,
       "owner": "A",
       "task_id": "MERGE-ONLY-07",
-      "status": "PENDING",
+      "status": "ACCEPTED_PASS_MERGE_ONLY",
       "scope": "CAUSAL_MERGE_REGRESSIONS_ONLY",
-      "tested_source_sha": null,
-      "remaining_merge_defects": null
+      "tested_source_sha": "9698ca11dff2456ad5b19c7dfb11184d03372322",
+      "remaining_merge_defects": 0,
+      "report_commit": "b076a98120c8fceefc8ef4b8b77185e30634d799",
+      "tested_tree": "791be16217a5d59bd57d9920dd79ed6544244cf6"
     }
   },
   "historical_state_commit": "438ee5392d9394294ae77020039fe8a1b55f81d8",
@@ -145,11 +150,11 @@
   "validation_policy": "Affected-only completion tests; no FullTests/benchmark. First failures retained. Native/stand/production evidence distinct.",
   "shared_stand_review_rule": "No shared lock even within one session; unique invocation mutex, own PID/starttime/SessionId/descendants and synthetic fixtures; bounded supervisor, owned cleanup only.",
   "integration_evidence_policy": "exclude_all_B_screenshots_and_embedded_bundles_and_agent_a_desktop_evidence_directory_from_final_tree_preserve_pinned_review_links",
-  "latest_user_direction": "10.10.2026 00:16 MSK: Prepare approximately eight-hour independent tasks for both agents; existing merge -> validation -> new branches order remains.",
+  "latest_user_direction": "10.10.2026 00:45 MSK: Review Agent A merge validation and assign each agent the prepared independent eight-hour package.",
   "audit_ownership": {
-    "owner": "A",
-    "task": "MERGE-ONLY-07",
-    "scope": "Merged source compatibility and causal merge regressions only",
+    "owner": "COORDINATOR",
+    "task": "REVIEW_INDEPENDENT_08_HANDOFFS",
+    "scope": "Exact published handoffs and later combined integration; no automatic full acceptance",
     "protected_user_file_read_only": true
   },
   "database_stand": {
@@ -172,7 +177,7 @@
     "status": "COMPLETED",
     "stop_after_rotation": true
   },
-  "accepted_validation_report_url": "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/c9216346cbc3eadf10dcf9668b7d5bcf858753ff/docs/audits/merge-only-2026-10-09/agent-a-report.md",
+  "accepted_validation_report_url": "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/b076a98120c8fceefc8ef4b8b77185e30634d799/docs/audits/merge-only-2026-10-10/agent-a-report.md",
   "ui_unification": {
     "task": "docs/tasks/agent-a-ui-unification-followup-2026-10-08.md",
     "whitelist": "docs/tasks/ui-unification-a-whitelist-2026-10-08.json",
@@ -411,11 +416,11 @@
     "next_task": "A-RUNTIME-SETTINGS-07_AND_B-NATIVE-FORMS-07"
   },
   "future_parallel_assignment": {
-    "status": "PREPARED_NOT_ACTIVE",
+    "status": "ACTIVATED",
     "plan": "docs/tasks/parallel-completion-8h-plan-2026-10-10.md",
     "gate": "COORDINATOR_ACCEPTED_PASS_MERGE_ONLY_07_ZERO_REMAINING_MERGE_DEFECTS",
-    "branches_created": false,
-    "accepted_base_sha": null,
+    "branches_created": true,
+    "accepted_base_sha": "b076a98120c8fceefc8ef4b8b77185e30634d799",
     "planned_ownership_revision": 32,
     "estimated_hours_per_agent": 8,
     "reserve_hours_per_agent": "2-3",
@@ -431,7 +436,8 @@
       "task_id": "B-NATIVE-CONTRACTS-FAX-08",
       "file": "docs/tasks/agent-b-native-contracts-fax-8h-2026-10-10.md",
       "scope": "Source/server overwrite contract, DS_person fax recipient workflow, owned native completion/renderer gaps"
-    }
+    },
+    "ownership_revision": 32
   },
   "previous_follow_up_automation": {
     "id": "6ac40c9624f08191a4e5b20240a56125",
@@ -552,6 +558,54 @@
     }
   },
   "current_transition": {
+    "id": "DOCVIEW-MERGE07-TO-PARALLEL08-2026-10-10",
+    "status": "ACTIVATED",
+    "accepted_product_sha": "bd56399b5ae19471bdf5305dbc56835c324471af",
+    "accepted_product_tree": "1330ba39e53aeb03f045665851c1f13ae5ec00ed",
+    "common_branch_base_sha": "b076a98120c8fceefc8ef4b8b77185e30634d799",
+    "common_branch_base_tree": "86b10b9a0acfb4028aaff5880d397a0b9fb5715c",
+    "branches": [
+      "codex/agent-a-desktop-integration-2026-10-10",
+      "codex/agent-b-native-contracts-fax-2026-10-10"
+    ],
+    "tasks": [
+      "A-DESKTOP-INTEGRATION-08",
+      "B-NATIVE-CONTRACTS-FAX-08"
+    ],
+    "old_refs_preserved": true,
+    "product_edits_by_coordinator": false,
+    "processes_started": false
+  },
+  "previous_merge_only_07_assignment": {
+    "A": {
+      "status": "ACTIVE",
+      "task_id": "MERGE-ONLY-07",
+      "task": "docs/tasks/agent-a-merge-only-validation-2026-10-10.md",
+      "branch": "codex/docview-rewrite",
+      "source_base": "bd56399b5ae19471bdf5305dbc56835c324471af",
+      "product_base": "bd56399b5ae19471bdf5305dbc56835c324471af",
+      "product_tree": "1330ba39e53aeb03f045665851c1f13ae5ec00ed",
+      "expected_handoff": "docs/audits/merge-only-2026-10-10/agent-a-report.md",
+      "expected_receipt": "docs/audits/merge-only-2026-10-10/agent-a-report.json",
+      "integration_executor": true,
+      "allowed_integration_push": true,
+      "integration_push_scope": "CAUSAL_MERGE_CORRECTIONS_AND_OWN_VALIDATION_REPORT_ONLY",
+      "product_source_read_only": false,
+      "autostart": false
+    },
+    "B": {
+      "status": "WAIT_MERGE_ONLY_07",
+      "task_id": null,
+      "task": null,
+      "branch": "codex/agent-b-native-save-forms-2026-10-09",
+      "completed_handoff": "504e35363f75c12ce795ec46d19db3c4b3dba624",
+      "integration_executor": false,
+      "allowed_integration_push": false,
+      "product_source_read_only": true,
+      "autostart": false
+    }
+  },
+  "previous_transition": {
     "id": "DOCVIEW-MERGE-ONLY-07-2026-10-10",
     "status": "MERGED_VALIDATION_ASSIGNED",
     "merge_commit": "bd56399b5ae19471bdf5305dbc56835c324471af",
