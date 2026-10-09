@@ -1,0 +1,242 @@
+{
+    "task_id":  "MERGE-ONLY-06",
+    "status":  "PASS_MERGE_ONLY",
+    "task_source_sha":  "e82af1d195c1abc9201f26b4e9de007574c0583e",
+    "tested_source_sha":  "5109c92cdec23a9255cfcdff52d11a9982e2ff27",
+    "tested_tree":  "aa89a12832c90609378ca56a74c052a448d6790c",
+    "parent_sources":  [
+                           "4bfef4d3d5a0f8f8bb136e915141a2c0652a7784",
+                           "d5cf8710482b5416dfc022d40d8faaf78312af61",
+                           "5d115962ac465dcf778cb209b0969ec5a839ffdd"
+                       ],
+    "final_product_sha":  "d67a844b023218a6bd9d3d7fd74603d61facc746",
+    "final_product_tree":  "03bedd15f022cb20de4cea73b64061bd11fa49fb",
+    "product_changes_since_baseline":  [
+                                           {
+                                               "Kind":  "USER_DIRECTED_EXE_NAME_CHANGE",
+                                               "Commit":  "d67a844b023218a6bd9d3d7fd74603d61facc746",
+                                               "ProductPath":  "src/DocView.Presentation.Wpf/DocView.Presentation.Wpf.csproj",
+                                               "Behavior":  "DocView.exe apphost; managed assembly identity preserved; build/publish/run naming metadata and launcher paths updated",
+                                               "MergeCorrection":  false,
+                                               "NewPublishTested":  false
+                                           }
+                                       ],
+    "merge_defects":  [
+
+                      ],
+    "remaining_merge_defects":  0,
+    "complete":  true,
+    "pre_existing_findings":  [
+                                  "M09E-01 DS roles/shared composition not wired",
+                                  "M09E-02 SQL diagnostics/session/startup notification delivery not wired",
+                                  "M09E-03 standalone splash not activated",
+                                  "M09E-04 post-save form initialization/reuse WIP",
+                                  "M09E-05 non-Work LoadMessagesFirst consumer missing",
+                                  "M09E-06 incomplete B19 native/full-path UI and consumers",
+                                  "M09E-07 acceptance matrix drift against B closure",
+                                  "10 PARTIAL BGA and domain/ordinary-rights/SQL2008R2/external/post-B20 gates unchanged; no implementation in merge-only scope"
+                              ],
+    "checks":  {
+                   "baseline_managed_wpf_build":  {
+                                                      "Success":  true,
+                                                      "Warnings":  0,
+                                                      "Errors":  0,
+                                                      "Evidence":  "DocView-MergeOnly06-build-d176d617e79f4578ac2d8595ac62b884"
+                                                  },
+                   "targeted_tests":  {
+                                          "Passed":  84,
+                                          "Failed":  0,
+                                          "Skipped":  0,
+                                          "Evidence":  "DocView-MergeOnly06-tests-5d2beab6adfb41c49b7017085b082be6",
+                                          "FullSuite":  false
+                                      },
+                   "additional_shell_tests":  {
+                                                  "Passed":  3,
+                                                  "Failed":  0,
+                                                  "Skipped":  0,
+                                                  "OverlapWith84":  false,
+                                                  "Evidence":  "DocView-MergeOnly06-shell-tests-dadd118041a1489bb2c8a9ba43915213"
+                                              },
+                   "actual_wpf_smoke":  {
+                                            "Passed":  25,
+                                            "Success":  true,
+                                            "Evidence":  "DocView-MergeOnly06-smoke-7908985150024c489320346803f7ec70",
+                                            "Assertions":  [
+                                                               "ActualMainHwnd",
+                                                               "MergedLanguageStartupAndContextSendConstructorCoexist",
+                                                               "MainLoadsSyntheticPreferencesBeforeNavigation",
+                                                               "EmptySelectionDisablesRootSend",
+                                                               "WorkSelectionEnablesRootSend",
+                                                               "ActualComposerHwnd",
+                                                               "ManageableWorkRetainsSendAndDel",
+                                                               "CatalogSelectionEnablesSameRootSend",
+                                                               "ActualComposerHwnd",
+                                                               "CatalogSendAndDelDisabledWhileSendEnabled",
+                                                               "ActualCatalogContextReachesSourceAuthority",
+                                                               "ConfirmedSyntheticSendCannotRepeatFromActualWindow",
+                                                               "MergedChildPreferencesRestoreBeforeInitialAndCapturedAction",
+                                                               "ChildLoadAndThumbnailBindingsRetained",
+                                                               "MergedLoadedBarrierSignalsActualLoaded",
+                                                               "ActualComposerHwnd",
+                                                               "ActualChildDocumentOwnsCapturedComposer",
+                                                               "ChildDocumentDoesNotAcquireWorkRemoval",
+                                                               "ParentCloseCancelsAndDrainsActualComposerBeforeChildCloses",
+                                                               "ClosedChildDetachesPreferenceBinding",
+                                                               "ActualInitialReadPendingBeforeClose",
+                                                               "LaunchWaitsForInitialNotOnlyLoaded",
+                                                               "CloseBeforeInitialCancelsAndJoinsOwnedRead",
+                                                               "ClosedLaunchRejectedAfterInitialDrain",
+                                                               "RootOwnShutdownCompletes"
+                                                           ],
+                                            "SyntheticSendCount":  1,
+                                            "NativeSend":  false,
+                                            "DatabaseWrites":  false,
+                                            "RemainingOwnWindows":  0,
+                                            "WpfAssemblySha256":  "9A66200A45B602DAD5F1A1308CBF9E2073D682A9F5BFE34E3D7ED33790A46FB2"
+                                        },
+                   "renamed_main":  {
+                                        "Success":  true,
+                                        "Passed":  6,
+                                        "Assertions":  [
+                                                           "PinnedDocViewExe",
+                                                           "ActualRenamedMainProcessAndHwnd",
+                                                           "ActualWpfMainAutomationId",
+                                                           "ActualMainControlsAvailable",
+                                                           "NormalMainOwnedClose",
+                                                           "ManagedAssemblyIdentityPreserved"
+                                                       ],
+                                        "Evidence":  "DocView-MergeOnly06-renamed-main-8756423bffde40308ee57e1f4b688763",
+                                        "NativeDpi":  96,
+                                        "ExpectedMainExe":  "DocView.exe",
+                                        "MainExeSha256":  "E4F7788286CB993C8B88FC15947CB357A7C6C54DA232E2CA83FED963A18F0C05",
+                                        "ManagedAssemblySha256":  "9A66200A45B602DAD5F1A1308CBF9E2073D682A9F5BFE34E3D7ED33790A46FB2",
+                                        "ManagedBytesUnchangedFromBaseline":  true,
+                                        "NewPublication":  false
+                                    },
+                   "tool_builds":  [
+                                       "DocView-MergeOnly06-host-proof-build-dacf15d849af45c38bc0baeb44aede7b",
+                                       "DocView-MergeOnly06-uia-build-7da56c619b2647b09c53e55b3ec04b0e"
+                                   ],
+                   "powershell_parse":  {
+                                            "Passed":  68
+                                        },
+                   "screenshot":  {
+                                      "Evidence":  "DocView-MergeOnly06-smoke-7908985150024c489320346803f7ec70",
+                                      "File":  "catalog-composer.png",
+                                      "Sha256":  "78C4336663EE8728B3BA2F2731658A442E52BC31A1536DB7E50B59DF89F2186F",
+                                      "Inspected":  true,
+                                      "Scope":  "Synthetic confirmed captured-catalog composer; not paired legacy/full visual acceptance"
+                                  }
+               },
+    "first_failures":  [
+                           {
+                               "Classification":  "TEST_HARNESS",
+                               "Evidence":  [
+                                                "DocView-MergeOnly06-proof-build-1eb91f7d933140cd82bf1caa2bcc628c",
+                                                "DocView-MergeOnly06-proof-build-c21a01b2d44442ffab4523f13bcfc056"
+                                            ],
+                               "Cause":  "New proof had ambiguous PageRequest and referenced nonexistent Preview public properties",
+                               "Fix":  "Explicit domain alias; existing ThumbnailsVisible and readonly observed load preference. Corrected before any GUI launch",
+                               "ProductDefect":  false
+                           },
+                           {
+                               "Classification":  "TEST_SELECTION",
+                               "Cause":  "Initial filter contained nonexistent ArchiveShellTests; 84 real tests still selected. Found actual shell tests in MainWorkspaceCompletionTests/MvvmTests",
+                               "Fix":  "Three explicit disjoint startup/predicate methods ran and passed",
+                               "ProductDefect":  false
+                           }
+                       ],
+    "owned_cleanup":  [
+                          {
+                              "Case":  "BaselineBuild",
+                              "Evidence":  "DocView-MergeOnly06-build-d176d617e79f4578ac2d8595ac62b884",
+                              "NormalExit":  true,
+                              "OwnProcesses":  24,
+                              "WholeTreeProven":  true,
+                              "PipesDrained":  true,
+                              "ForcedCleanup":  false,
+                              "MutexReturned":  true
+                          },
+                          {
+                              "Case":  "FocusedTests",
+                              "Evidence":  "DocView-MergeOnly06-tests-5d2beab6adfb41c49b7017085b082be6",
+                              "NormalExit":  true,
+                              "OwnProcesses":  17,
+                              "WholeTreeProven":  true,
+                              "PipesDrained":  true,
+                              "ForcedCleanup":  false,
+                              "MutexReturned":  true
+                          },
+                          {
+                              "Case":  "ShellTests",
+                              "Evidence":  "DocView-MergeOnly06-shell-tests-dadd118041a1489bb2c8a9ba43915213",
+                              "NormalExit":  true,
+                              "OwnProcesses":  5,
+                              "WholeTreeProven":  true,
+                              "PipesDrained":  true,
+                              "ForcedCleanup":  false,
+                              "MutexReturned":  true
+                          },
+                          {
+                              "Case":  "ActualWpfSmoke",
+                              "Evidence":  "DocView-MergeOnly06-smoke-7908985150024c489320346803f7ec70",
+                              "NormalExit":  true,
+                              "OwnProcesses":  1,
+                              "WholeTreeProven":  true,
+                              "PipesDrained":  true,
+                              "ForcedCleanup":  false,
+                              "MutexReturned":  true
+                          },
+                          {
+                              "Case":  "RenameBuild",
+                              "Evidence":  "DocView-MergeOnly06-rename-build-a93387b061334765bd95c619d9ae2671",
+                              "NormalExit":  true,
+                              "OwnProcesses":  4,
+                              "WholeTreeProven":  true,
+                              "PipesDrained":  true,
+                              "ForcedCleanup":  false,
+                              "MutexReturned":  true
+                          },
+                          {
+                              "Case":  "RenamedMain",
+                              "Evidence":  "DocView-MergeOnly06-renamed-main-8756423bffde40308ee57e1f4b688763",
+                              "NormalExit":  true,
+                              "OwnProcesses":  2,
+                              "WholeTreeProven":  true,
+                              "PipesDrained":  true,
+                              "ForcedCleanup":  false,
+                              "MutexReturned":  true
+                          },
+                          {
+                              "Case":  "UiAutomationBuild",
+                              "Evidence":  "DocView-MergeOnly06-uia-build-7da56c619b2647b09c53e55b3ec04b0e",
+                              "NormalExit":  true,
+                              "OwnProcesses":  5,
+                              "WholeTreeProven":  true,
+                              "PipesDrained":  true,
+                              "ForcedCleanup":  false,
+                              "MutexReturned":  true
+                          },
+                          {
+                              "Case":  "FinalProofBuild",
+                              "Evidence":  "DocView-MergeOnly06-host-proof-build-dacf15d849af45c38bc0baeb44aede7b",
+                              "NormalExit":  true,
+                              "OwnProcesses":  4,
+                              "WholeTreeProven":  true,
+                              "PipesDrained":  true,
+                              "ForcedCleanup":  false,
+                              "MutexReturned":  true
+                          }
+                      ],
+    "foreign_cleanup":  false,
+    "shared_admission":  false,
+    "schema_checks":  false,
+    "cache_default":  false,
+    "real_domain_deployed":  false,
+    "publication_deferred":  true,
+    "protected_user_file":  {
+                                "Changed":  false,
+                                "Sha256":  "3EBE6FE72D69E16CE8ACE151578C25E84B334C952D39A038AB8C54FDDE48A9AA"
+                            },
+    "next_action":  "Coordinator review PASS_MERGE_ONLY; coordinator creates/activates planned independent A/B branches. Agent does not start them."
+}
