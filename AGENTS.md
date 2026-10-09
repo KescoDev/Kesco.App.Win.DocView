@@ -1,3 +1,17 @@
+## Обязательное требование пользователя09.10.2026 17:43 МСК — LOG-SQL-NOTIFY-01
+
+[Полный контракт логов/SQL-уведомлений](docs/logging-sql-notification-requirements.md) имеет приоритет над историческими privacy/retention/file-layout правилами ниже. **Logging.DisableAnonymization=true** по умолчанию — читаемые диагностические данные без анонимизации; false возвращает redaction. Защита authentication secrets сохраняется. **Retention максимум3дня**, разделение **по дате и каждому запуску**, не общий файл всех экземпляров.
+
+**SqlErrors.ShowNotifications=true** по умолчанию: закрываемое немодальное SQL connection/execution/timeout уведомление. Session-only cache, одинаковая ошибка не чаще1показа и1log-event за30секунд; первая сразу, dismiss не сбрасываетcooldown, повтор только при новом поступлении ошибки. ФлагUIoff не отключает log.
+
+Ownership26: А common logging/config/rotation/redaction/session admission+UI presenter; Б DataAccess SQL error publication/DBrole и shared composition, без второгоlogger/throttler. Database factories по прежнему уА. Оба применяют в текущих заданиях и отражают в следующем handoff. Ранее14дней, shared:true файл и безусловная анонимизация больше не являются требованиями. Остальные ограничения DB/schema/cache/externaleffects сохраняются.
+
+## Обязательное требование пользователя09.10.2026 17:23 МСК — DB-CONNECTIONS-LEGACY-01
+
+**Каждой БД — своя независимо заданная строка подключения. Имена параметров строго как в legacy: DS_user, DS_doc, DS_person, DS_buh.** Никакой общей строки с подменой catalog, fallback на DS_doc/localhost или новых имён вместо legacy. Для дополнительных БД сначала подтвердить имя исходниками; не изобретать ключи. [Полные требования/источники/приёмка](docs/database-connection-requirements.md).
+
+А — конфигурационные ключи, DataAccess factories, templates/preflight/поставка; Б — правильные database-role consumers и shared composition, без дублирования parserА. Это уточнение ownership25 к revision24; текущие задачи продолжаются, прежний новый env/stand контракт подлежит приведению к legacy. DB server-visible patterns/USER_DEFERRED/schema checksOFF/защита секретов сохраняются. В следующем отчёте обоим отметить принятие требования и remaining issues. Ниже исторические указания не отменяют этот приоритет.
+
 ## Текущее назначение 09.10.2026 12:21 МСК — revision24
 
 Б закончил [аудит B01–B18](https://github.com/KescoDev/Kesco.App.Win.DocView/blob/e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d/docs/audits/b01-b18-gap-audit-2026-10-09/report.md); [review](docs/audits/b01-b18-gap-review-2026-10-09.md) **ACCEPTED_SCOPED_FOR_REMEDIATION**. **Б ACTIVE B-B01-B18-REMEDIATE-01**, [полное задание](docs/tasks/agent-b-b01-b18-remediation-2026-10-09.md). Прежний read-only audit режим снят для scope исправлений; ветка остаётся codex/agent-b-b01-b18-gap-audit-2026-10-09. Все21 ID закрывать evidence либо конкретным оставшимся gate, не одним общим PASS.

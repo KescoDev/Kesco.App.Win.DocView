@@ -1,3 +1,5 @@
+> **Нормативное обновление09.10.2026 17:43 МСК:** [LOG-SQL-NOTIFY-01](logging-sql-notification-requirements.md). Новые defaults: Logging.DisableAnonymization=true; SqlErrors.ShowNotifications=true; retention<=3дня; date/run logs; одинаковая SQL-ошибка1show/1log за30секунд. Ниже сохранено описание прежней реализации, если оно противоречит этому обновлению (14дней/sharedfile/безусловнаяredaction), его необходимо исправить в коде. Публикация этих требований сама по себе не доказывает реализацию.
+
 # Общий движок логирования DocView
 
 `Program → LoggerFactory → JsonFileLoggerProvider → Serilog Async → File`.
