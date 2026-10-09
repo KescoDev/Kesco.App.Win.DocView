@@ -86,7 +86,8 @@ function Menu([string]$Id){
     Step ('menu_'+$Id)
     try{$main.SetFocus()}catch [InvalidOperationException]{}
     $activated=[B19WindowNative]::SetForegroundWindow($process.MainWindowHandle)
-    Start-Sleep -Milliseconds 250
+    $focusWait=[Diagnostics.Stopwatch]::StartNew()
+    while([B19WindowNative]::GetForegroundWindow() -ne $process.MainWindowHandle -and $focusWait.ElapsedMilliseconds -lt 1000){Start-Sleep -Milliseconds 20}
     if([B19WindowNative]::GetForegroundWindow() -ne $process.MainWindowHandle){
         # Existing WindowDriver.Focus recovery: only this enabled owned nonmodal window changes state.
         # No unrelated input queues or foreground-lock settings are touched.
@@ -94,9 +95,11 @@ function Menu([string]$Id){
         $prior=$ownedWindow.Current.WindowVisualState
         if($main.Current.IsEnabled -and -not $ownedWindow.Current.IsModal){
             $ownedWindow.SetWindowVisualState([Windows.Automation.WindowVisualState]::Minimized)
-            $ownedWindow.SetWindowVisualState($prior)
+            $restoreState=if($prior -eq [Windows.Automation.WindowVisualState]::Minimized){[Windows.Automation.WindowVisualState]::Normal}else{$prior}
+            $ownedWindow.SetWindowVisualState($restoreState)
             $activated=[B19WindowNative]::SetForegroundWindow($process.MainWindowHandle)
-            Start-Sleep -Milliseconds 250
+            $focusWait.Restart()
+            while([B19WindowNative]::GetForegroundWindow() -ne $process.MainWindowHandle -and $focusWait.ElapsedMilliseconds -lt 1000){Start-Sleep -Milliseconds 20}
         }
     }
     $group=Find $main 'Menu.Settings';$expansion=$group.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern)
@@ -150,7 +153,7 @@ function Language([string]$Caption,[string]$ExpectedMenu){
 }
 try{
     $profile=Join-Path $artifact 'display.json';$log=Join-Path $artifact 'logs'
-    $start=[Diagnostics.ProcessStartInfo]::new((Join-Path $package 'DocView.Presentation.Wpf.exe'),('--demo --demo-display-profile "'+$profile+'" --log-directory "'+$log+'"'))
+    $start=[Diagnostics.ProcessStartInfo]::new((Join-Path $package 'DocView.Presentation.Wpf.exe'),('--demo --full-page-cache false --demo-display-profile "'+$profile+'" --log-directory "'+$log+'"'))
     $start.UseShellExecute=$false;$start.WorkingDirectory=$artifact
     $start.EnvironmentVariables['DOTNET_ROOT']=Join-Path $artifact 'missing-global-runtime'
     $start.EnvironmentVariables['DOTNET_ROOT_X64']=Join-Path $artifact 'missing-global-runtime'

@@ -1,24 +1,25 @@
 # B20 acceptance matrix
 
 Pinned starting product0c9df0a/tree1a48d800; task aa25842. This is a working
-evidence matrix, not a Complete claim. Exact final source/package/test references
-are added in the A handoff after the implementation and available runtime checks.
+evidence matrix, not a Complete claim. Current product4fdb22f; separate user
+self-contained packagebb2640f. See [checkpoint report](../../audits/agent-a-b19-b20-domain-2026-10-09.md)
+and adjacent JSON for exact trees/hashes/commands/first errors. Neither is full acceptance.
 
 | Mandatory area | Source / contract | Implementation / tests | Runtime evidence and gate |
 |---|---|---|---|
 | B01–B18 workflows and commands | migration-progress.csv; migration-agent-plan §§1–23 | Audit accepted scoped at e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d; 21 findings, 4P1/15P2/2P3 | Revision24 assigns remediation to B; all 21 remain gates until reviewed implementing pins/evidence. This audit does not cover new A code |
 | Last merge ownership/close/render context | MERGE-VAL-05 product0c9df0a | Pinned source review +22 focused tests | Accepted scoped report aa528f26;35 native HWND96DPI, keyboard11 +20thumbnail phases; not production acceptance |
-| B19 storage/default/cancel/malformed | settings-inventory.md; original options + SettingsDALC | WorkspaceDisplay tests, catalog boundary tests, language/legacy layout tests | Available targeted runtime pending current exact source; unresolved inventory items remain visible |
-| Locale / SQL captions | LanguageDALC, existing SQL fallback | SID-only language update; owned model and culture/caption adapter | RU/EN/ET native GUI, formatting/edit input coverage pending; real domain SID gate |
+| B19 storage/default/cancel/malformed | settings-inventory.md; original options + SettingsDALC | 66 focused tests pass, no skip/failure; current WPF build pass | bb2640f actual demo settings Cancel/defaults/roundtrip/Escape pass; 4fdb22f extended GUI foreground gate; unresolved inventory items remain visible |
+| Locale / SQL captions | LanguageDALC, existing SQL fallback | SID-only language update; owned model and culture/caption adapter | bb2640f actual published demo RU→EN→ET→RU pass; current typed-column/complete formatting/native SQL Apply and domain SID remain gates |
 | Unified commands and contexts | command-ui-matrix.md; ArchiveShellViewModel | Existing shared capabilities/ICommand; missing workflows disabled | No/single/multi-selection and keyboard checks scoped; complete80-command parity needs source + runtime evidence |
 | DPI/high contrast/long texts | Legacy UI composition and UIA contracts | Existing uniform visuals + passive localization | Native96 available;150/200 and paired same-scenario legacy captures unavailable unless actual desktop/context exists |
-| Release distribution | ADR0010, Publish-DocViewStand | Private runtime / main / imaging / Chromium / opt-in IE / read-only probe; manifest/SBOM/licenses/ZIP | Actual clean-source RC and SDKless main/helper checks pending; no self-contained-parity inference |
-| Deployment preflight | Existing config/env contract; read-only metadata SQL | Actual Microsoft.Data.SqlClient probe; no GetIP/settings initializer; finite owned job | Local metadata/archive check only; ordinary operator/environment validation cannot follow from admin VM |
+| Release distribution | ADR0010, Publish-DocViewStand | Actual clean pinned private-runtime and independent self-contained RCs; manifest/SBOM/licenses/ZIP | Actual main/static/private runtime, native TIFF/PDF helpers and owner EOF checks passed scoped; no clean-machine/engine-navigation/production inference |
+| Deployment preflight | Existing config/env contract; read-only metadata SQL | Actual Microsoft.Data.SqlClient probe; no GetIP/settings initializer; finite owned job | 25 actual restore/package/config/readonly/error assertions pass; local SQL major16; ordinary operator/domain validation cannot follow from VM |
 | SQL2008R2 provider/TLS/isolation | Original SQL/server-visible patterns | Source-compatible queries/writes; finite cancellation | REQUIRED real10.50 server/provider/auth/TLS and representational data; SQL2022 is insufficient |
 | Archives/native save/recovery/coexistence | Installed master/WSC/Kesco_XP; production save ports | Existing native flow, recovery and consumer seams | Scoped local evidence only; real SMB ACL, independent old/new clients, conflicts/rights revoke mandatory |
 | Web EForm/IE/Chromium/cookies/UDP | Browser origins/engine mapping and source protocols | Isolated hosts; opt-in IE POC | Test-domain allowed hosts/cookies/selection/notification ports REQUIRED; production endpoints deferred |
 | Print/UDC/scanner/fax/EWS | Original adapters and explicit opt-ins | Existing flows; preparation only | USER_DEFERRED real devices/drivers/mailbox/recipients; no send/install authorized by preparation |
-| Bounded reliability/performance | Explicit corpus/deadlines and parent+worker metrics | Risk-specific local checks | Current package/close/worker restart checks pending; mandatory full post-B20 UI/perf audit stays open |
+| Bounded reliability/performance | Explicit corpus/deadlines and parent+worker metrics | Small synthetic TIFF/PDF IPC, helper EOF, demo settings, 25 restored-copy checks | Private receipts include bounded parent/worker CPU/memory/handles; concurrent timings are not a comparative benchmark; full post-B20 audit stays open |
 | Upgrade/rollback | Original person/operator settings and immutable documents | New binary folder, read-only legacy import, Version1 compatibility, ZIP verifier | Own folders/settings fingerprints only; no document rollback or domain backup inferred |
 
 B20 remains InProgress until mandatory dependencies and external gates are

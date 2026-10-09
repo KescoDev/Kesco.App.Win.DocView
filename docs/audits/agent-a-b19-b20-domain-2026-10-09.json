@@ -1,0 +1,119 @@
+﻿{
+    "TaskId":  "A-B19-B20-DOMAIN-01",
+    "Status":  "IN_PROGRESS_SCOPED",
+    "TaskSource":  "aa25842",
+    "CoordinatorBoundarySource":  "33871b18d9dc2e036feebcfd428a0509d7783dd9",
+    "Revision":  24,
+    "PreservedCheckpoint":  "3f39d5211eb03cda5737e40520dad4e316c51feb",
+    "ProductSource":  "4fdb22f9e9bc4fa194a692bebcb20c8867ade744",
+    "ProductTree":  "2362c354ed77cc22c232045aed560decdef49cea",
+    "BaseProduct":  "0c9df0a4fbce1d2b2d5b133edc0ca259cd100c40",
+    "AcceptedBGapAudit":  "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+    "MovingBMerged":  false,
+    "PackageForUser":  {
+                           "Directory":  "C:\\docView_migration\\publish\\DocView-win-x64-B19B20 SelfContained А 63f226b8795449f48b40a21f03d4a8fc",
+                           "Zip":  "C:\\docView_migration\\publish\\DocView-win-x64-B19B20 SelfContained А 63f226b8795449f48b40a21f03d4a8fc.zip",
+                           "ZipBytes":  456182633,
+                           "ZipSha256":  "83E7B9249343ECCC38D487B77F6F10298B5FDB64A0FAC40BD2A67BFA725D25AA",
+                           "ManifestSha256":  "AEDC3780795E75E4577F87AA429104E54D183AED38296B3CDF7191C7683FAB87",
+                           "Source":  "bb2640f37c0866705d5c43994c017967fffc3de3",
+                           "Tree":  "768d2c61c57c0a9fa950c668ce5b524f31f28fd4",
+                           "RuntimeVersion":  "10.0.12",
+                           "MainSha256":  "E0079F612AEED4C1639E7A4E073106473197829784A794D5A43572D6D332F41C",
+                           "MainBytes":  76781066,
+                           "DistributionBytes":  969972850,
+                           "PrivateSharedRuntime":  false,
+                           "IndependentMainSelfContained":  true,
+                           "WholeDistributionSelfContained":  true,
+                           "SdkVersion":  "10.0.401",
+                           "PublishEvidenceName":  "DocView-B20-self-contained-publish-9b2c031a12fb4efbb5428fcd4076366a"
+                       },
+    "CurrentPrivatePackage":  {
+                                  "Directory":  "C:\\docView_migration\\publish\\DocView-win-x64-B19B20 Private А f6f76981c4fc450085e2d6961d12d57c",
+                                  "Zip":  "C:\\docView_migration\\publish\\DocView-win-x64-B19B20 Private А f6f76981c4fc450085e2d6961d12d57c.zip",
+                                  "ZipBytes":  286685419,
+                                  "ZipSha256":  "8E3BD6553BCE5645EBFB7F52E9B60C6659E023B95F52933FF432EC96AC205B73",
+                                  "ManifestSha256":  "94AD9312AE426A25C71696D455470FC577053F54174C6C536654FEE8777A611A",
+                                  "Source":  "4fdb22f9e9bc4fa194a692bebcb20c8867ade744",
+                                  "Tree":  "2362c354ed77cc22c232045aed560decdef49cea",
+                                  "RuntimeVersion":  "10.0.12",
+                                  "MainSha256":  "929EE46CB8C31898AB200C86AE02F825B744FA10029D2FFB48DA8A5EA9D6700D",
+                                  "MainBytes":  30532055,
+                                  "DistributionBytes":  673781454,
+                                  "PrivateSharedRuntime":  true,
+                                  "IndependentMainSelfContained":  false,
+                                  "WholeDistributionSelfContained":  true,
+                                  "SdkVersion":  "10.0.401",
+                                  "PublishEvidenceName":  "DocView-B20-current-private-publish-0fd308c3505445cdbcafc6d7317929c0"
+                              },
+    "FocusedTests":  {
+                         "Binding":  "Precommit execution on C# files committed in 4fdb22f; all subsequent changes are probe/docs only",
+                         "EvidenceName":  "DocView-B19-columns-locale-tests-98ad67721e0643e59add22b23204be84",
+                         "Skipped":  0,
+                         "Failed":  0,
+                         "Passed":  66
+                     },
+    "WpfBuild":  {
+                     "Success":  true,
+                     "EvidenceName":  "DocView-B19-columns-locale-WPF-35b06a8ad0144490809552c403e292e9"
+                 },
+    "Checks":  {
+                   "IntegrityEvidenceName":  "DocView-B20-integrity-0a190bb10fa3485bbfaaec71fbad896f",
+                   "PackageIntegrityAssertions":  26,
+                   "CurrentExtendedGui":  "FAILED_GUI_FOREGROUND_UNAVAILABLE",
+                   "PrivatePackageOnlyPreflightEvidenceName":  "DocView-DomainPreflight-c69e89f7290c40b6a799b2059aef390e",
+                   "SelfContainedHelpersEvidenceName":  "DocView-B20-helpers-7369ff3916f8444c9ea3081011fc5d50",
+                   "NativeDpi":  96,
+                   "SelfContainedGuiPassed":  true,
+                   "Scope":  "Explicit demo settings/UI, real published app/runtime; native TIFF/PDF helper; readonly local Windows SQL metadata, SQL2022 major16; own synthetic archive fixtures; no native settings writes",
+                   "RestoreEvidenceName":  "DocView-B20-domain-copy-ce672d707cfa4c128c1bff7cdc773e2d",
+                   "SelfContainedGuiEvidenceName":  "DocView-B19-published-ui-18076a4416e94fcbadb7de3fd802077b",
+                   "ActualSelfContainedRestoreAssertions":  25,
+                   "CurrentExtendedGuiEvidenceNames":  [
+                                                           "DocView-B19-published-ui-7608aed61ce24940b95dc34f4a38b047",
+                                                           "DocView-B19-published-ui-0154ef78793249bb94a31084f5f982db"
+                                                       ],
+                   "CurrentNativeHelpersPassed":  true
+               },
+    "Policies":  {
+                     "Sql2008R2Verified":  false,
+                     "OrdinaryOperatorVerified":  false,
+                     "SchemaChecks":  false,
+                     "CompleteB19":  false,
+                     "FullPageCacheDefault":  false,
+                     "ForeignCleanup":  false,
+                     "NativeSettingsWritesTested":  false,
+                     "OwnMutexReturned":  true,
+                     "CompleteB20":  false,
+                     "SharedAdmission":  false,
+                     "ProtectedUserFilePreserved":  true,
+                     "RealDomainDeployed":  false
+                 },
+    "FirstErrors":  [
+                        "PS5 UTF8 without BOM caused UnexpectedToken in Russian fixture; scripts use BOM",
+                        "Tiny ordered-hashtable Bytes measurement failed; entries are PSCustomObject",
+                        "Initial filter Preferences did not select classes; corrected explicit fully-qualified classes",
+                        "Real nested Windows ZIP failed PACKAGE_MANIFEST_PATH_INVALID; canonical paths and compatible validated restore added",
+                        "First independent self-contained publication failed because ZipArchiveMode assembly was not loaded; explicit assembly load and fresh-shell regression added",
+                        "Background UIA expansion/foreground failures retained; owned SetFocus and finite activation handling used, foreign input refused",
+                        "Self-contained main has static CoreCLR, so coreclr.dll module-only probe falsely failed; pinned PE runtime descriptors verified against upstream v10.0.12 and known Microsoft host",
+                        "UIA caption TextBlock was not SelectionItem; verified own ancestors now supply real pattern",
+                        "Private 4fdb22f extended UI failed GUI_FOREGROUND_UNAVAILABLE after initial settings Cancel; bounded activation follow-up also failed; no foreign input or acceptance claim"
+                    ],
+    "RemainingOwnWork":  [
+                             "Exact legacy column style/key import or explicit scoped source disposition",
+                             "Pane and startup preferences/last content position and link-view local preference inventory consumers",
+                             "Complete RU/EN/ET/formatting coverage and full80-command runtime coverage within coordinator ownership",
+                             "Independent-window and typed-column runtime acceptance on current source"
+                         ],
+    "ExternalGates":  [
+                          "21 BGA findings remain open pending reviewed exact B implementation/evidence",
+                          "Dedicated ordinary test-domain operator, SID mapping and SQL instance with trusted TLS",
+                          "Actual SQL2008R2 10.50 provider/isolation/rights checks",
+                          "Approved SMB/archive and dedicated mutable native save/settings fixtures with rollback owner",
+                          "Web origins/cookies/engine/UDP/IPC domain integration; IE remains scoped POC",
+                          "USER_DEFERRED actual print/UDC/WIA/fax/EWS endpoints and recipients",
+                          "Native DPI150/200, high contrast, paired legacy, clean machine/coexistence",
+                          "Separate full post-B20 UI/performance audit remains required"
+                      ]
+}
