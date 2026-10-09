@@ -10,6 +10,21 @@ namespace DocView.Presentation.Wpf;
 /// <summary>Source SubForm properties/AddEForm routing using this window's immutable scope and independent preview.</summary>
 internal sealed partial class DocumentWindow
 {
+    /// <summary>Joins actual initial loading and selects a real persisted variant only in this captured viewer.</summary>
+    internal async Task SelectElectronicFormAsync(DocumentLinkScope scope, CancellationToken token)
+    {
+        if (scope.Origin != controller.Context || scope.DocumentId != controller.DocumentId)
+            throw new DocumentContentException("Документ электронной формы изменился.");
+        await loaded.Task.WaitAsync(token); await initial.WaitAsync(token);
+        token.ThrowIfCancellationRequested();
+        if (closing || controller.Details is null) throw new DocumentContentException("Сохранённый документ недоступен.");
+        await controller.Preview.SelectVariantAsync(new(ContentVariantKind.ElectronicData, scope.DocumentId), token);
+        token.ThrowIfCancellationRequested();
+        if (closing || controller.Preview.ContentContext != scope.Origin || controller.Preview.ContentDocumentId != scope.DocumentId ||
+            controller.Preview.SelectedVariant != new DocumentContentKey(ContentVariantKind.ElectronicData, scope.DocumentId))
+            throw new DocumentContentException("Сохранённая электронная форма недоступна.");
+    }
+
     /// <summary>Joins actual initial loading before applying an authenticated source launch selection.</summary>
     internal async Task ApplyLaunchSelectionAsync(OpenDocumentLaunch request, CancellationToken token)
     {

@@ -11,6 +11,35 @@ internal sealed partial class MainWindow
     private readonly Func<ElectronicFormEntryRequest, Window, ElectronicFormWorkflowWindow>? formWorkflowFactory;
     private int? previousFormTypeId;
     private ElectronicFormDirection previousFormDirection;
+    /// <summary>Registers an independently owned form for captured committed IDs without borrowing the main draft or preview.</summary>
+    internal async Task<DocumentSaveIssue> OpenSavedFormNativeAsync(DocumentSaveIdentities identities, bool slave, CancellationToken token)
+    {
+        Dispatcher.VerifyAccess(); token.ThrowIfCancellationRequested();
+        var handoff = new CommittedSaveFormHandoff(identities, slave);
+        if (!CanRunSaveFollowUps || formWorkflowFactory is null) return DocumentSaveIssue.CapabilityUnavailable;
+        string key = $"SavedForm:{handoff.Scope.DocumentId}:{slave}";
+        var request = new ElectronicFormEntryRequest(slave ? ElectronicFormEntryKind.Child : ElectronicFormEntryKind.Existing,
+            handoff.Scope, null, null, null, ElectronicFormDirection.None, IsMainWindow: false);
+        await OpenCapturedFeatureAsync(key, constructionToken =>
+        {
+            token.ThrowIfCancellationRequested(); constructionToken.ThrowIfCancellationRequested();
+            return Task.FromResult<Window>(formWorkflowFactory(request, this));
+        });
+        return featureWindows.TryGetValue(key, out var owned) && owned.View.IsVisible
+            ? DocumentSaveIssue.None : DocumentSaveIssue.CapabilityUnavailable;
+    }
+
+    /// <summary>Existing electronic data is selected in its own captured document window; current main selection is never replaced.</summary>
+    internal async Task SelectSavedElectronicFormAsync(DocumentLinkScope scope, int requestedId, CancellationToken token)
+    {
+        Dispatcher.VerifyAccess(); token.ThrowIfCancellationRequested();
+        if (requestedId != scope.DocumentId) throw new DocumentContentException("Документ электронной формы изменился.");
+        await OpenDocumentAsync(scope.Origin, requestedId, token);
+        var key = new DocumentSessionKey(scope.Origin, requestedId);
+        if (!documentWindows.TryGetValue(key, out var owned)) throw new DocumentContentException("Просмотр сохранённого документа недоступен.");
+        await owned.SelectElectronicFormAsync(scope, token);
+    }
+
     private async Task OpenFormWorkflowAsync(ElectronicFormEntryKind kind)
     {
         if (closing || formWorkflowFactory is null || workWindow is not null || catalogDialog is not null ||

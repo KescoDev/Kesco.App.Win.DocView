@@ -390,7 +390,9 @@ internal static class Program
         {
             ElectronicFormPreviewService? handoff = request.Scope is { } scope && request.Preview is { } content
                 ? new(content, scope.Origin, scope.DocumentId, ReadContentDetails, logging.CreateLogger<ElectronicFormPreviewService>()) : null;
-            Task SelectExisting(int id, CancellationToken token) => handoff is null ? throw new DocumentContentException("Просмотр документа недоступен.") : handoff.SelectExistingAsync(id, token);
+            Task SelectExisting(int id, CancellationToken token) => handoff is not null ? handoff.SelectExistingAsync(id, token) :
+                request.Scope is { } savedScope ? main!.SelectSavedElectronicFormAsync(savedScope, id, token) :
+                throw new DocumentContentException("Просмотр документа недоступен.");
             return new(webForms.AllowedOrigins, logging.CreateLogger<ElectronicFormWorkflowWindow>(), request.Kind == ElectronicFormEntryKind.Child,
                 request.Kind != ElectronicFormEntryKind.Existing ? null : interaction => new(electronicEditor!, interaction, request.Scope!.Origin,
                     request.Scope.DocumentId, request.IsMainWindow, false, Guid.Empty, webForms.Fallback, webForms.AllowedOrigins, logging.CreateLogger<ElectronicFormEditorViewModel>()),
@@ -421,7 +423,7 @@ internal static class Program
                 new DocumentSaveDesktopActions(main!, () => main!.CanRunSaveFollowUps,
                     (source, ids) => new MessageSendViewModel(source, ids, composeService, sendService, mailingService),
                     () => new MailingListViewModel(mailingService), main!.OpenSavedNativeAsync, main!.RefreshSavedNativeAsync,
-                    (_, _, token) => { token.ThrowIfCancellationRequested(); return Task.FromResult(DocumentSaveIssue.CapabilityUnavailable); })));
+                    main!.OpenSavedFormNativeAsync)));
         string? incomingRoot = Environment.GetEnvironmentVariable("DOCVIEW_INCOMING_ROOT");
         var externalProfiles = new JsonExternalListProfileStore(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DocView", "ExternalDisplay"));
         FeatureEntryPoints? nativeFeatures = nativeSave is not null && !string.IsNullOrWhiteSpace(incomingRoot)
