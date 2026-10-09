@@ -54,3 +54,18 @@ immutable `Current`, preserving owner lifetime; no SQL in views or invented acti
 Current A command predicates still need reviewed B context integration. Static
 captions now require explicit opt-in; unmarked SQL/user text is never translated
 by string equality alone. This handoff does not claim complete B19/B20 acceptance.
+
+## B19 independent-window follow-up
+
+`DocumentWindow.Preferences.cs` restores the optional local subwindow placement,
+serializes owned passive message changes and drains them on close. The existing
+`DocumentWindow.cs` (not B's reserved `DocumentWindow.Actions.cs`) connects those
+owned operations; actions/callbacks are untouched. New MainWindow preference
+partial lends only the existing display owner. Existing open windows do not follow
+another child's layout. Native first launch reads two known General registry keys
+without writes; Version1 JSON gains an optional validated placement field.
+
+Typed column metadata has in-place RU/EN/ET caption notifications. Width binding
+captures the draft culture; source-known main headers are marked through the new
+A partial, without edits of B's existing MainWindow files. Source/product changes
+after the user's self-contained RC are separate: that sealed RC remains bb2640f.

@@ -3468,3 +3468,28 @@ ReadTimeout и GotoNext. Остальные исходные поля досту
 подключает Menu.MessageSettings только при наличии порта, не заменяет команды Б.
 Проверка: exact read/write target/parameters/no-op/cancel, failure+reload, live timer
 invalidation и independent owner lifetime; actual SQL2008R2/ordinary rights — gate.
+
+## DIV-154 — B19: сохранение положения InfoGrid независимого окна
+
+Источник: legacy SubFormDialog.LoadSettings/LoadMessage/SetMessageState,
+General.ShowInSubWindow (0 скрыто, 1 слева, 2 снизу), ShowInSubWindowPushed;
+существующий DocumentWindow.SetMessagePositionAsync. Решение агента: optional
+поле существующего Version1 JSON хранит выбор для следующего независимого окна.
+При первом запуске без JSON допустимые исходные значения читаются из HKCU без
+записи; явно снятый pushed восстанавливается как скрытое InfoGrid. Открытые окна
+сохраняют собственное положение и не перестраиваются вслед за соседним окном.
+Выбор меняет только локальное представление и passive message reads, без read
+marks, новой SQL-логики и detach/recreation browser HWND. Смена положения имеет
+одну наблюдаемую последовательность операций; устаревший ещё не начатый выбор
+пропускается, закрытие дожидается всех принятых операций. Повреждённый/future JSON
+не переписывается. Проверка: bounded import/default/old JSON/roundtrip, portable
+independent message owners, WPF build; текущая runtime приёмка отдельно от package
+bb2640f, собранного до этой реализации.
+
+Дополнение к DIV-151 (до реализации): подписи девяти типизированных document
+column fields переводятся отдельно от SQL captions и данных. Смена языка сообщает
+PropertyChanged только для Caption существующих detached column rows, не сбрасывает
+порядок/видимость/ширину, provider sort или navigation. Numeric Binding ширины
+захватывает культуру при создании редактора и не переосмысляет незавершённый ввод.
+Главные заголовки помечаются только при совпадении известного field ID и исходной
+константы; произвольные bound/document/SQL строки остаются вне переводчика.

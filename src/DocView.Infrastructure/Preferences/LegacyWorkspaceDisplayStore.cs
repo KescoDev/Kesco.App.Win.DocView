@@ -36,9 +36,11 @@ public sealed class LegacyWorkspaceDisplayStore(string filePath) : IWorkspaceDis
         }
         object? visible = layout?.GetValue("InfoGridVisible", null, RegistryValueOptions.DoNotExpandEnvironmentNames);
         bool? messages = visible is string text && bool.TryParse(text,out bool parsed) ? parsed : null;
+        object? subVisible = general?.GetValue("ShowInSubWindowPushed", null, RegistryValueOptions.DoNotExpandEnvironmentNames);
+        bool? subMessages = subVisible is string subText && bool.TryParse(subText,out bool subParsed) ? subParsed : null;
         return new LegacyWorkspaceLayout(Number(general,"ShowInMainWindow"),messages,
             Number(layout,"FoldersHeight"),Number(layout,"InfoGridWidth"),
-            Number(layout,"LeftPanelWidth"),Number(layout,"WindowWidth")).Import();
+            Number(layout,"LeftPanelWidth"),Number(layout,"WindowWidth"),Number(general,"ShowInSubWindow"),subMessages).Import();
     }
     /// <inheritdoc />
     public Task WriteAsync(WorkspaceDisplayPreferences preferences,CancellationToken token) => store.WriteAsync(preferences,token);

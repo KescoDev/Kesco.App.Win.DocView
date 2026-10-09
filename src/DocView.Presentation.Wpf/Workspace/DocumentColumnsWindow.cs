@@ -13,11 +13,15 @@ namespace DocView.Presentation.Wpf;
 /// validated by the portable controller and awaited by Main. Closing/cancel performs no writes.</remarks>
 internal sealed class DocumentColumnsWindow : Window
 {
+    private readonly DocumentColumnsViewModel model;
+    internal void ApplyUiLanguage(string code) => model.SetLanguage(code);
     private bool saving;
     private Task? acceptance;
     /// <summary>Builds the fixed bounded settings rows; callback owns profile persistence and optional list reload.</summary>
     internal DocumentColumnsWindow(DocumentColumnsViewModel model, Func<DocumentListProfile, Task> accepted)
     {
+        this.model = model;
+        var draftCulture = DesktopLanguagePresentation.Culture(Dispatcher);
         LegacyParityVisuals.Dialog(this);
         Title = "Настройка колонок"; Width = 510; Height = 390; MinWidth = 430; MinHeight = 320; WindowStartupLocation = WindowStartupLocation.CenterOwner;
         AutomationProperties.SetAutomationId(this, "Columns.Window");
@@ -30,7 +34,7 @@ internal sealed class DocumentColumnsWindow : Window
         AutomationProperties.SetAutomationId(grid, "Columns.List");
         grid.Columns.Add(new DataGridCheckBoxColumn { Header = "Показать", Binding = new Binding(nameof(DocumentColumnDraft.Visible)) { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged }, Width = 75 });
         grid.Columns.Add(new DataGridTextColumn { Header = "Колонка", Binding = new Binding(nameof(DocumentColumnDraft.Caption)), IsReadOnly = true, Width = new(1, DataGridLengthUnitType.Star) });
-        grid.Columns.Add(new DataGridTextColumn { Header = "Ширина", Binding = new Binding(nameof(DocumentColumnDraft.Width)) { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged }, Width = 90 });
+        grid.Columns.Add(new DataGridTextColumn { Header = "Ширина", Binding = new Binding(nameof(DocumentColumnDraft.Width)) { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged, ConverterCulture = draftCulture }, Width = 90 });
         var rows = new Style(typeof(DataGridRow)); rows.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, new Binding(nameof(DocumentColumnDraft.Field)) { StringFormat = "Columns.Row.{0}" })); grid.RowStyle = rows;
         foreach (var column in grid.Columns) DesktopLanguagePresentation.Mark(column, DataGridColumn.HeaderProperty);
         void Button(string text, string id, Action action) { var button = new Button { Content = text, IsCancel = id == "Columns.Cancel", Margin = new(3), Padding = new(8, 3, 8, 3) }; AutomationProperties.SetAutomationId(button, id); AutomationProperties.SetName(button, text switch { "↑" => "Переместить столбец вверх", "↓" => "Переместить столбец вниз", _ => text }); DesktopLanguagePresentation.Mark(button, ContentControl.ContentProperty); DesktopLanguagePresentation.Mark(button, AutomationProperties.NameProperty); button.Click += (_, _) => action(); footer.Children.Add(button); }
@@ -42,13 +46,13 @@ internal sealed class DocumentColumnsWindow : Window
         {
             if (saving) return;
             if (!grid.CommitEdit(DataGridEditingUnit.Cell, true) || !grid.CommitEdit(DataGridEditingUnit.Row, true))
-            { error.Text = "Исправьте значения ширины."; return; }
-            if (System.Windows.Controls.Validation.GetHasError(grid)) { error.Text = "Исправьте значения ширины."; return; }
+            { DesktopLanguagePresentation.SetStatic(error, TextBlock.TextProperty,"Исправьте значения ширины."); return; }
+            if (System.Windows.Controls.Validation.GetHasError(grid)) { DesktopLanguagePresentation.SetStatic(error, TextBlock.TextProperty,"Исправьте значения ширины."); return; }
             DocumentListProfile profile;
-            try { profile = model.Accept(); } catch (Exception failure) when (failure is InvalidDataException or ArgumentException) { error.Text = "Оставьте хотя бы одну колонку; ширина должна быть от 35 до 2000."; return; }
+            try { profile = model.Accept(); } catch (Exception failure) when (failure is InvalidDataException or ArgumentException) { DesktopLanguagePresentation.SetStatic(error, TextBlock.TextProperty,"Оставьте хотя бы одну колонку; ширина должна быть от 35 до 2000."); return; }
             saving = true; IsEnabled = false;
             try { acceptance = accepted(profile); await acceptance; saving = false; Close(); }
-            catch { error.Text = "Не удалось применить настройки."; }
+            catch { DesktopLanguagePresentation.SetStatic(error, TextBlock.TextProperty,"Не удалось применить настройки."); }
             finally { saving = false; IsEnabled = true; }
         };
         Button("Отмена", "Columns.Cancel", Close); root.Children.Add(grid); Content = root;

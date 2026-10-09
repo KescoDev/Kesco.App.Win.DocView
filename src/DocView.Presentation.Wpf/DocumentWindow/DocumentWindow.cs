@@ -49,9 +49,9 @@ internal sealed partial class DocumentWindow : Window
         var root = new DockPanel(); var toolbar = new WrapPanel { Orientation = Orientation.Horizontal };
         var refresh = new Button { Content = "Обновить (F5)", Margin = new Thickness(3) }; AutomationProperties.SetAutomationId(refresh, "Document.Refresh");
         refresh.Click += async (_, _) => { if (!closing) await controller.RefreshAsync(); }; toolbar.Children.Add(refresh); DockPanel.SetDock(toolbar, Dock.Top); root.Children.Add(toolbar);
-        var placement = new ComboBox { Width = 170, Margin = new Thickness(3), ItemsSource = new[] { "Сообщения скрыты", "Сообщения слева", "Сообщения снизу" }, SelectedIndex = 0 };
+        var placement = messagePlacement = new ComboBox { Width = 170, Margin = new Thickness(3), ItemsSource = new[] { "Сообщения скрыты", "Сообщения слева", "Сообщения снизу" }, SelectedIndex = 0 };
         AutomationProperties.SetAutomationId(placement, "Document.MessagePlacement"); toolbar.Children.Add(placement);
-        placement.SelectionChanged += async (_, _) => { if (!closing) await controller.SetMessagePositionAsync(placement.SelectedIndex); };
+        placement.SelectionChanged += async (_, _) => { await ChangeMessagePlacementAsync(placement.SelectedIndex); };
         ConfigureActions(toolbar, propertiesFactory, formsFactory, publish);
         DockPanel.SetDock(caption, Dock.Top); root.Children.Add(caption);
         surface = new(controller.Preview, logger, forms, configuration?.AllowedOrigins, configuration?.Fallback,
@@ -59,7 +59,7 @@ internal sealed partial class DocumentWindow : Window
             stampEntryFactory: stampEntryFactory is null ? null : view => stampEntryFactory(controller.Preview, this, view), hostCommands: true);
         toolbar.Children.Add(surface.HostCommandBand!); body.Children.Add(surface); root.Children.Add(body); Content = root;
         controller.PropertyChanged += Changed; controller.Preview.PropertyChanged += Changed;
-        Loaded += async (_, _) => { if (!closing) { initial = controller.RefreshAsync(); await initial; } };
+        Loaded += async (_, _) => { if (!closing) { initial = InitializeWithPreferencesAsync(); await initial; } };
         PreviewKeyDown += async (_, args) =>
         {
             if (closing) return;
@@ -132,6 +132,7 @@ internal sealed partial class DocumentWindow : Window
             if (files is not null) try { await files.DisposeAsync(); } catch (Exception error) { failures.Add(error); }
             try { await surface.DisposeAsync(); } catch (Exception error) { failures.Add(error); }
             try { await controller.DisposeAsync(); } catch (Exception error) { failures.Add(error); }
+            try { await placementChanges; } catch (Exception error) { failures.Add(error); }
             try { messagePane?.Dispose(); } catch (Exception error) { failures.Add(error); }
             try { await initial; } catch (Exception error) { failures.Add(error); }
         }

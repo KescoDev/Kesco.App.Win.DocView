@@ -56,9 +56,12 @@ internal sealed class DesktopLanguagePresentation : IDisposable
     {
         if (disposed || !windows.Add(window)) return;
         window.Closed += WindowClosed;
+        if (window is DocumentWindow document && window.Owner is MainWindow owner)
+            document.AttachPreferences(owner.LocalDisplayPreferences);
         if (window is MainWindow)
         {
             ((MainWindow)window).AttachMessagePreferences(model.MessageSettings);
+            ((MainWindow)window).MarkKnownColumnCaptions();
             if (window.Title is "Архив документов" or "Архив документов — тестовые данные") Mark(window, Window.TitleProperty);
             AdmitKnownMainMenus(window);
         }
@@ -99,6 +102,7 @@ internal sealed class DesktopLanguagePresentation : IDisposable
     }
     private void Apply(Window window)
     {
+        if (window is DocumentColumnsWindow columns) columns.ApplyUiLanguage(model.UiLanguage);
         window.Language = XmlLanguage.GetLanguage(OperatorLanguage.Culture(model.UiLanguage).IetfLanguageTag);
         ApplyMarked(window);
     }

@@ -13,7 +13,7 @@ authorize creating a DB row or overriding an unknown operator language.
 | FilterDocDate / FilterArchiveDate int0 | SettingsDateFiltersDialog; SettingsDALC | Operator vwНастройки; indices0..6, not number of days | Existing validated CatalogPreferences; original provider mapping; no local JSON copy |
 | Columns/order/visibility/width/key/sort up to5 terms | SettingsColumnsDialog; Grids/Styles/ColParams | OS user; HKCU Software/Kesco/DocView, per Style.OptionFolder; НаименованияСтолбцов, Сортировка, СтильИнициализирован; per-column options | Existing local Version1 JSON and per-source profiles; detached Cancel/reset/apply; automatic legacy column-key import still requires exact style/column mapping |
 | ShowInMainWindow int0 (between / left / below) | SettingsDocumentLoadDialog.LoadSettings/SaveSettings | OS user General registry | Current MessagePlacement0..2; read-only first-launch import; existing InfoGrid moved without new message consumer |
-| ShowInSubWindow int0 (window / left / below) | Same source | OS user General; application to independent subwindow | Existing independent DocumentWindow; persisted placement parity remains a B19 UI gap |
+| ShowInSubWindow int0; ShowInSubWindowPushed true (hidden / left / below in SubForm.LoadMessage) | Same source plus SubFormDialog.LoadSettings/LoadMessage | OS user General; application to independent subwindow | Validated optional JSON field; read-only first-launch import; each new child restores its own position, changes affect the next child default; existing windows stay independent; serialized owned positioning/close; source/default/roundtrip checked, current exact GUI pending |
 | InfoGridVisible bool true; FoldersHeight, LeftPanelWidth, InfoGridWidth (control defaults) | Forms/MainFormDialog.LoadSettings lines5560–5577 | OS user Layout registry | First-launch import of known safe values; width ratio when total available; own JSON wins, registry unchanged |
 | DocGridHeight / InfoGridHeight pixel splitter positions | MainFormDialog.LoadSettings lines5571/5580 | OS user Layout registry | Current DIP list/side/bottom dimensions persisted; unknown legacy track totals deliberately not guessed |
 | WindowX/Y/Width/Height, FullScreen last good state | MainFormDialog.LoadSettings lines5531–5552 | OS user Layout registry; physical pixels | New logical main restore bounds, visible-desktop check, minimized retains last normal/maximized state; Version1 optional field; raw old pixel bounds not exact-DPI imported |
@@ -44,6 +44,9 @@ operations; shutdown joins them. RU/EN/ET UI caption resources include241 unambi
 legacy .Text pairs (8 ambiguous source-caption pairs omitted), plus reviewed new
 captions; bound/document/SQL strings are excluded. Full translation/formatting
 coverage and native DPI150/200 remain separate runtime gates.
+Typed column field captions are explicitly localized in place, preserving detached
+width/visibility/order edits; numeric width binding captures the editor's culture.
+Ordinary business rows and SQL type captions never pass through this metadata port.
 
 Server default creation is the original sp_Настройки in product workflows, never
 the deployment preflight. No extra server-owned columns, DDL, schema checks,

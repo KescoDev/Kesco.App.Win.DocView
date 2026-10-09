@@ -4,6 +4,7 @@
 param([Parameter(Mandatory)][string]$PackageDirectory,
     [Parameter(Mandatory)][ValidatePattern('^[A-Fa-f0-9]{64}$')][string]$ExpectedManifestSha256,
     [string]$ArtifactDirectory=(Join-Path ([IO.Path]::GetTempPath()) ('DocView-B19-published-ui-'+[guid]::NewGuid().ToString('N'))),
+    [switch]$ExtendedPreferences,
     [string]$AdmissionFile)
 $ErrorActionPreference='Stop'
 $checkout=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))
@@ -21,6 +22,7 @@ if(-not $AdmissionFile){
     foreach($value in @($PSCommandPath,$artifact,$package)){if($value.Contains('"')){throw 'LITERAL_ARGUMENTS_REQUIRED'}}
     $barrier=Join-Path $artifact 'admitted'
     $arguments='-NoProfile -NonInteractive -STA -ExecutionPolicy Bypass -File "'+$PSCommandPath+'" -PackageDirectory "'+$package+'" -ExpectedManifestSha256 '+$ExpectedManifestSha256+' -ArtifactDirectory "'+$artifact+'" -AdmissionFile "'+$barrier+'"'
+    if($ExtendedPreferences){$arguments+=' -ExtendedPreferences'}
     $start=[Diagnostics.ProcessStartInfo]::new((Join-Path $PSHOME 'powershell.exe'),$arguments)
     $start.UseShellExecute=$false;$start.CreateNoWindow=$true;$start.RedirectStandardOutput=$true;$start.RedirectStandardError=$true
     $mutex=[Threading.Mutex]::new($false,('Local\DocView.B19.PublishedUI.'+[guid]::NewGuid().ToString('N')))
@@ -38,6 +40,7 @@ if(-not $AdmissionFile){
 $barrierWatch=[Diagnostics.Stopwatch]::StartNew()
 while(-not [IO.File]::Exists($AdmissionFile)){if($barrierWatch.Elapsed.TotalSeconds -gt 30){throw 'ADMISSION_DEADLINE'};Start-Sleep -Milliseconds 20}
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+Add-Type -AssemblyName System.Windows.Forms
 Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
@@ -45,6 +48,7 @@ public static class B19WindowNative {
     [DllImport("user32.dll")] public static extern uint GetDpiForWindow(IntPtr hwnd);
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hwnd);
     [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint pid);
 }
 '@
 $checks=[Collections.Generic.List[string]]::new();$metrics=[Collections.Generic.List[object]]::new()
@@ -73,7 +77,9 @@ function OwnWindow([string]$Id){
     $condition=[Windows.Automation.AndCondition]::new(
         [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ProcessIdProperty,$process.Id),
         [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,$Id))
-    [Windows.Automation.AutomationElement]::RootElement.FindFirst([Windows.Automation.TreeScope]::Children,$condition)
+    $found=[Windows.Automation.AutomationElement]::RootElement.FindFirst([Windows.Automation.TreeScope]::Children,$condition)
+    if($null -eq $found -and $null -ne $script:main){$found=$script:main.FindFirst([Windows.Automation.TreeScope]::Descendants,$condition)}
+    return $found
 }
 function Invoke($Element){Assert 'invoke_available' ($null -ne $Element -and $Element.Current.IsEnabled);$Element.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()}
 function Menu([string]$Id){
@@ -112,13 +118,32 @@ function Menu([string]$Id){
 }
 function Value($Element){$Element.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value}
 function SetValue($Element,[string]$Value){$Element.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue($Value)}
+function Escape-OwnedDialog($Dialog){
+    $handle=[IntPtr]$Dialog.Current.NativeWindowHandle
+    $owner=[uint32]0;$null=[B19WindowNative]::GetWindowThreadProcessId($handle,[ref]$owner)
+    Assert 'keyboard_dialog_owned' ($owner -eq $process.Id -and $handle -ne [IntPtr]::Zero)
+    try{$Dialog.SetFocus()}catch [InvalidOperationException]{}
+    $null=[B19WindowNative]::SetForegroundWindow($handle);Start-Sleep -Milliseconds 200
+    Assert 'keyboard_foreground_is_exact_owned_dialog' ([B19WindowNative]::GetForegroundWindow() -eq $handle)
+    [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+}
 function Metric([string]$Phase){$process.Refresh();$metrics.Add([pscustomobject]@{Phase=$Phase;WorkingSet=$process.WorkingSet64;PeakWorkingSet=$process.PeakWorkingSet64;Handles=$process.HandleCount;CpuMilliseconds=$process.TotalProcessorTime.TotalMilliseconds})}
+function Select-Caption($Combo,[string]$Caption){
+    $combo=$Combo
+    $combo.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
+    $option=$combo.FindFirst([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::NameProperty,$Caption))
+    # DisplayMemberPath can expose the caption on a TextBlock inside the real ComboBoxItem.
+    $selection=$null;$depth=0
+    while($null -ne $option -and $option.Current.ProcessId -eq $process.Id -and $depth++ -lt 8){
+        if($option.TryGetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern,[ref]$selection)){break}
+        $option=[Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($option)
+    }
+    Assert 'language_option_exists' ($null -ne $selection);$selection.Select()
+}
 function Language([string]$Caption,[string]$ExpectedMenu){
     Menu 'Menu.Language';Wait 'language_dialog' {$null -ne (OwnWindow 'Settings.Language.Window')}
     $dialog=OwnWindow 'Settings.Language.Window';$combo=Find $dialog 'Settings.Language.Choice'
-    $combo.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
-    $option=$combo.FindFirst([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::NameProperty,$Caption))
-    Assert 'language_option_exists' ($null -ne $option);$option.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
+    Select-Caption $combo $Caption
     Invoke (Find $dialog 'Settings.Language.Apply');Wait 'language_dialog_closed' {$null -eq (OwnWindow 'Settings.Language.Window')}
     Wait ('language_caption_'+$ExpectedMenu) {(Find $main 'Menu.Settings').Current.Name -eq $ExpectedMenu}
     $checks.Add('confirmed_locale_'+$ExpectedMenu)
@@ -139,9 +164,21 @@ try{
     Wait 'bounded_page_ready' {$null -ne (Find $main 'Archive.Refresh') -and (Find $main 'Archive.Refresh').Current.IsEnabled}
     Wait 'first_work_rows_ready' {$null -ne (Find $main 'Document.1') -or $null -ne (Find $main 'Document.125')}
     $dpi=[B19WindowNative]::GetDpiForWindow($process.MainWindowHandle)
+    $process.Refresh()
     $core=@($process.Modules | Where-Object ModuleName -eq 'coreclr.dll')
     $runtimeDirectory=if($receipt.PrivateSharedRuntime){Join-Path $package 'Runtime'}else{$bundleRoot}
+    Write-DocViewScenarioJson (Join-Path $artifact 'owned-runtime-origin.json') ([pscustomobject]@{
+        PrivateSharedRuntime=$receipt.PrivateSharedRuntime;ExpectedDirectory=$runtimeDirectory;LoadedCoreClr=@($core | ForEach-Object FileName);OwnedBundleRoot=$bundleRoot
+    })
     $privateRuntime=$core.Count -eq 1 -and $core[0].FileName.StartsWith($runtimeDirectory+'\',[StringComparison]::OrdinalIgnoreCase)
+    if(-not $receipt.PrivateSharedRuntime -and $receipt.MainSelfContained -and $receipt.MainSingleFile -and $core.Count -eq 0){
+        . (Join-Path $PSScriptRoot 'SingleFileRuntime.ps1')
+        $mainImage=Join-Path $package 'DocView.Presentation.Wpf.exe'
+        $privateRuntime=$process.MainModule.FileName -eq $mainImage -and
+            (Get-FileHash -LiteralPath $mainImage).Hash -eq $receipt.MainSha256 -and
+            [DocViewB20.SingleFileImage]::HasCoreClr($mainImage)
+        Assert 'actual_pinned_static_coreclr_image' $privateRuntime
+    }
     Assert 'actual_private_runtime_origin' $privateRuntime
     Metric 'main-ready'
     Menu 'Menu.MessageSettings';Wait 'messages_dialog' {$null -ne (OwnWindow 'Settings.Messages.Window')}
@@ -156,7 +193,34 @@ try{
     $dialog=OwnWindow 'Settings.Messages.Window';Assert 'confirmed_zero_roundtrip' ((Value (Find $dialog 'Settings.Messages.ReadTimeout')) -eq '0')
     Invoke (Find $dialog 'Settings.Messages.Defaults');Assert 'defaults_are_detached' ((Value (Find $dialog 'Settings.Messages.ReadTimeout')) -eq '5000')
     Invoke (Find $dialog 'Settings.Messages.Cancel');Wait 'defaults_cancel_closed' {$null -eq (OwnWindow 'Settings.Messages.Window')}
-    Language 'English' 'Settings';Language 'Eesti' 'Seaded';Language 'Русский' 'Настройки'
+    Menu 'Menu.MessageSettings';Wait 'keyboard_cancel_dialog' {$null -ne (OwnWindow 'Settings.Messages.Window')}
+    $dialog=OwnWindow 'Settings.Messages.Window';SetValue (Find $dialog 'Settings.Messages.ReadTimeout') '8000'
+    Escape-OwnedDialog $dialog;Wait 'keyboard_cancel_closed' {$null -eq (OwnWindow 'Settings.Messages.Window')}
+    Menu 'Menu.MessageSettings';Wait 'keyboard_cancel_reopen' {$null -ne (OwnWindow 'Settings.Messages.Window')}
+    $dialog=OwnWindow 'Settings.Messages.Window';Assert 'escape_cancel_preserved_confirmed_zero' ((Value (Find $dialog 'Settings.Messages.ReadTimeout')) -eq '0')
+    Invoke (Find $dialog 'Settings.Messages.Cancel');Wait 'keyboard_case_closed' {$null -eq (OwnWindow 'Settings.Messages.Window')}
+    Language 'English' 'Settings'
+    if($ExtendedPreferences){
+        Assert 'typed_main_header_english' ((Find $main 'Archive.Column.Title').Current.Name -eq 'Title')
+        Menu 'Menu.Columns';Wait 'localized_columns_dialog' {$null -ne (OwnWindow 'Columns.Window')}
+        $columns=OwnWindow 'Columns.Window';Assert 'localized_columns_title' ($columns.Current.Name -eq 'Column settings')
+        Escape-OwnedDialog $columns;Wait 'columns_keyboard_cancel' {$null -eq (OwnWindow 'Columns.Window')}
+    }
+    Language 'Eesti' 'Seaded';Language 'Русский' 'Настройки'
+    if($ExtendedPreferences){
+        $row=Find $main 'Document.1';if($null -eq $row){$row=Find $main 'Document.125'}
+        $row.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
+        Wait 'document_window_command_ready' {(Find $main 'Toolbar.NewWindow').Current.IsEnabled}
+        Invoke (Find $main 'Toolbar.NewWindow');Wait 'standalone_document' {$null -ne (OwnWindow 'Document.Window')}
+        $child=OwnWindow 'Document.Window';$placement=Find $child 'Document.MessagePlacement'
+        Select-Caption $placement 'Сообщения снизу';Wait 'standalone_messages_below' {$null -ne (Find $child 'Document.MessageSplitter')}
+        $child.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern).Close();Wait 'standalone_closed' {$null -eq (OwnWindow 'Document.Window')}
+        Invoke (Find $main 'Toolbar.NewWindow');Wait 'standalone_reopened' {$null -ne (OwnWindow 'Document.Window')}
+        $child=OwnWindow 'Document.Window';$placement=Find $child 'Document.MessagePlacement'
+        $selected=$placement.GetCurrentPattern([Windows.Automation.SelectionPattern]::Pattern).GetSelection()
+        Assert 'standalone_layout_roundtrip' ($selected.Count -eq 1 -and $selected[0].Current.Name -eq 'Сообщения снизу')
+        $child.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern).Close();Wait 'standalone_final_closed' {$null -eq (OwnWindow 'Document.Window')}
+    }
     Metric 'preferences-complete'
     Step 'owned_main_close';$main.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern).Close()
     Assert 'actual_normal_main_exit' ($process.WaitForExit(30000) -and $process.ExitCode -eq 0);$normal=$true

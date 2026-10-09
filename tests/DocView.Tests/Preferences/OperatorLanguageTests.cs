@@ -11,6 +11,20 @@ namespace DocView.Tests;
 /// <summary>Operator SID language, detached edits, uncertain writes and owned cancellation.</summary>
 public sealed class OperatorLanguageTests
 {
+    [Fact]
+    public void Column_locale_switch_keeps_detached_numeric_edits_visibility_order_and_field_identity()
+    {
+        var model=new DocumentColumnsViewModel(WorkspaceDisplayPreferences.DefaultProfile(DocumentListStyle.Work));
+        var row=model.Columns.Single(x=>x.Field==DocView.Domain.DocumentSortField.Title);
+        row.Width=117.5;row.Visible=false;model.Move(row,1);
+        int position=model.Columns.IndexOf(row);int changes=0;
+        row.PropertyChanged+=(_,e)=>{Assert.Equal(nameof(row.Caption),e.PropertyName);changes++;};
+        model.SetLanguage("en");Assert.Equal("Title",row.Caption);
+        model.SetLanguage("et");Assert.Equal("Nimetus",row.Caption);
+        Assert.Same(row,model.Columns[position]);Assert.Equal(117.5,row.Width);Assert.False(row.Visible);
+        var accepted=model.Accept().Columns.Single(x=>x.Field==row.Field);
+        Assert.Equal(position,accepted.Position);Assert.Equal(117.5,accepted.Width);Assert.False(accepted.Visible);Assert.Equal(2,changes);
+    }
     [Theory]
     [InlineData("ru", "ru-RU", "31.12.2026")]
     [InlineData("en", "en-GB", "31/12/2026")]

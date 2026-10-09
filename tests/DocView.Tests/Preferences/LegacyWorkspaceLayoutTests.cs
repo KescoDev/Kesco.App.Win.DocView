@@ -5,6 +5,17 @@ namespace DocView.Tests;
 
 public sealed class LegacyWorkspaceLayoutTests
 {
+    [Theory]
+    [InlineData(1, true, 1)]
+    [InlineData(2, true, 2)]
+    [InlineData(1, false, 0)]
+    [InlineData(2.5, true, 0)]
+    [InlineData(-1, true, 0)]
+    public void Subwindow_import_preserves_explicit_hidden_and_rejects_invalid_choices(double position,bool visible,int expected)
+    {
+        var value=new LegacyWorkspaceLayout(null,null,null,null,null,null,position,visible).Import();
+        Assert.Equal(expected,value.Layout.SubWindowMessagePlacement);value.Validate();
+    }
     [Fact]
     public void Import_retains_valid_layout_and_does_not_copy_document_identity_or_unknown_pixel_tracks()
     {
@@ -28,7 +39,7 @@ public sealed class LegacyWorkspaceLayoutTests
         string path=Path.Combine(directory,"display.json");var store=new JsonWorkspaceDisplayStore(path);
         var initial=new WorkspaceDisplayPreferences(new(),[WorkspaceDisplayPreferences.DefaultProfile(DocumentListStyle.Catalog)]);
         await store.WriteAsync(initial,default);var old=await store.ReadAsync(default);Assert.Null(old.Layout.Window);
-        var updated=old with {Layout=old.Layout with {Window=new(-720,20,1032,530,false)}};
+        var updated=old with {Layout=old.Layout with {Window=new(-720,20,1032,530,false),SubWindowMessagePlacement=2}};
         await store.WriteAsync(updated,default);var reopened=await store.ReadAsync(default);
         Assert.Equal(updated.Layout,reopened.Layout);Assert.Equal(old.Profiles[0].Columns,reopened.Profiles[0].Columns);
         var bad=updated with {Layout=updated.Layout with {Window=new(0,0,double.PositiveInfinity,500,false)}};
