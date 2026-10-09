@@ -3372,3 +3372,66 @@ sender выбирается из разрешённых, адресат ввод
 Проверка: настоящие private DPAPI bindings, held TIFF, revoked unsaved rights,
 changed fax, Unknown/Accepted/restart, zero archive audit и оригинал без изменений.
 Реальная EWS и fax-folder приёмка USER_DEFERRED до рабочего тестового домена.
+
+## DIV-148 — B19: подтверждённый язык и независимые владельцы UI
+
+Источник: legacy Settings/SettingsLanguageDialog.cs, LanguageDALC.ChangeLanguage,
+AppEnvironment.CurCultureInfo. Решение А по делегированному выбору: RU/EN/ET
+выбираются в отдельном диалоге; Cancel ничего не записывает. Native сохраняет
+только исходный UPDATE Инвентаризация.dbo.Сотрудники.Язык по SUSER_SID(), char
+@Lang, без клиентской транзакции, retry и дополнительных полей. После подтверждения
+сервера переносимое событие уведомляет владельцев presentation; культуры UI и
+форматирования меняются только в собственном UI-контексте. SQL caption fallback
+остаётся на сервере; неизвестный язык не подменяет его записью ru. Ошибка/неизвестный
+исход записи не меняет подтверждённый язык и требует явного повторного чтения.
+Исходный CMD_Exec считает успешным любой завершённый ExecuteNonQuery и допускает
+один повтор при deadlock/connection failure. Новый owner не повторяет запись и
+при нуле изменённых строк показывает отсутствующую SID-привязку: это клиентское
+отличие результата, SQL-оператор и write targets остаются исходными.
+Demo использует только явно выбранное хранилище в памяти. Переводы отсутствующих
+ресурсов сохраняют русский текст, без перевода пользовательских/документных строк.
+Проверка: Cancel, roundtrip, RU/EN/ET formatting, неизвестный язык, ошибка записи,
+событие после подтверждения и lifetime окна; реальный доменный SID — отдельный gate.
+
+## DIV-149 — B20: проверяемый новый пакет без SDK
+
+Источник: ADR0010 и Publish-DocViewStand.ps1. Решение А по делегированному выбору:
+release candidate требует чистый tracked source и exact HEAD/tree; runtime patch
+фиксируется до публикации. Сохраняются отдельные processes и один private runtime.
+LegacyBrowserHost также включается как opt-in POC; это не активация IE по умолчанию.
+Native imaging libraries в SharedRuntime остаются физическими x64 файлами для
+проверки архитектуры/хешей и исключения повторного извлечения в TEMP. Managed EXE
+остаётся single-file. Пакет получает manifest всех физических файлов, dependency
+SBOM, исходные лицензии, ZIP/SHA256 вне checkout. Поведение SQL/worker protocols,
+cache OFF и schema checks OFF не меняется. Проверка: содержимое, tamper/missing
+dependency, собственный SDKless startup/shutdown и откат отдельного binary folder.
+
+## DIV-150 — B19: восстановление layout без изменения legacy registry
+
+Источник: MainFormDialog.LoadSettings (General/ShowInMainWindow, Layout/InfoGridVisible,
+FoldersHeight, DocGridHeight, InfoGridWidth, LeftPanelWidth, WindowX/Y/Width/Height,
+FullScreen), уже принятый JsonWorkspaceDisplayStore. Решение А: при отсутствии
+нового profile только читать известные HKCU keys, импортировать допустимые layout
+значения в существующий local JSON через обычный owned save. Legacy registry не
+переписывается и не очищается. Повреждённый новый JSON не подменяется registry,
+действуют существующие defaults/error. Положение нового main window сохраняется
+в DIPs, с проверкой видимости на текущем desktop; старые pixel bounds не выдаются
+за точный DPI-перенос. Старый Version1 JSON без нового optional Window читается
+без потери профилей. История документа/page/scroll и чужие window state не
+копируются как automatic reopen/auth/navigation. Проверка: missing/new/malformed,
+roundtrip, сохранение registry и независимых list styles; actual DPI выше96 — gate.
+
+## DIV-151 — B19: единая доступность существующих команд
+
+Источник: MainFormDialog command registration/update handlers, новый ArchiveShell
+и MainWindow.NativeFeatures/DiskOutput. Решение А: меню с отсутствующим consumer
+остаётся disabled; пустые верхние группы также disabled. Предусловия текущего
+selection/context для архива/print/mail/переходов отражаются общей command policy,
+не только поздним return в handler. Это не новая авторизация или изменение SQL:
+fresh rights/версии/ограничение16 архивных IDs и бизнес-проверки остаются в flows.
+Register ограничен128 командами (80 source + дополнительные настройки), owned
+ICommand один для меню/toolbar/keyboard; отсутствующий workflow не имитируется.
+Форматирование чисел получает явную культуру владельца без ambient/global culture;
+уже введённый annotation draft сохраняет захваченный numeric culture при смене
+языка, чтобы не изменить смысл числа. Проверка: None/no/single/multi-selection,
+duplicate command intent, shutdown, RU/EN/ET decimal input и собственный GUI.

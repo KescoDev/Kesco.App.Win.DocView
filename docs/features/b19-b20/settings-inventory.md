@@ -1,0 +1,50 @@
+# B19 settings inventory — A-B19-B20-DOMAIN-01
+
+Task/source base: aa25842 / product0c9df0a. Legacy root is read-only
+`C:\docView_migration\docView_old`; source paths below are relative to it.
+This inventory records implementation and gaps separately; a default does not
+authorize creating a DB row or overriding an unknown operator language.
+
+| Setting / type / source default | Legacy source | Scope and storage | Current implementation / acceptance |
+|---|---|---|---|
+| Language ru/en/et; current employee value, no client default write | Kesco.App.Win.DocView/Settings/SettingsLanguageDialog.cs; Kesco.Lib.Win.Data/DALC/Corporate/LanguageDALC.cs | Operator SID; SELECT languages, SELECT employee language (NOLOCK), UPDATE only employee Язык char @Lang WHERE SID=SUSER_SID() | SqlOperatorLanguageStore + owned dialog; confirmed change event; root WPF Language, static captions; exact domain SID gate |
+| SQL type captions | SqlCatalogStore.TypeLookups; original DALC type caption query | Server employee language; ru native name / other-language TypeDoc / fn_СинонимыТиповДокументов; absent language may return no rows | Existing server fallback retained; never route through UI translation |
+| PersonID int0, GroupOrder varchar LT, SubLevelDocs false | SettingsDALC.UserSettings / SettingsGroupOrderDialog | Operator vwНастройки: КодЛица, ПорядокГруппировки, ДокументыПодуровней | Existing CatalogPreferences, source settings initializer + autocommit view update; independent captured baselines |
+| FilterDocDate / FilterArchiveDate int0 | SettingsDateFiltersDialog; SettingsDALC | Operator vwНастройки; indices0..6, not number of days | Existing validated CatalogPreferences; original provider mapping; no local JSON copy |
+| Columns/order/visibility/width/key/sort up to5 terms | SettingsColumnsDialog; Grids/Styles/ColParams | OS user; HKCU Software/Kesco/DocView, per Style.OptionFolder; НаименованияСтолбцов, Сортировка, СтильИнициализирован; per-column options | Existing local Version1 JSON and per-source profiles; detached Cancel/reset/apply; automatic legacy column-key import still requires exact style/column mapping |
+| ShowInMainWindow int0 (between / left / below) | SettingsDocumentLoadDialog.LoadSettings/SaveSettings | OS user General registry | Current MessagePlacement0..2; read-only first-launch import; existing InfoGrid moved without new message consumer |
+| ShowInSubWindow int0 (window / left / below) | Same source | OS user General; application to independent subwindow | Existing independent DocumentWindow; persisted placement parity remains a B19 UI gap |
+| InfoGridVisible bool true; FoldersHeight, LeftPanelWidth, InfoGridWidth (control defaults) | Forms/MainFormDialog.LoadSettings lines5560–5577 | OS user Layout registry | First-launch import of known safe values; width ratio when total available; own JSON wins, registry unchanged |
+| DocGridHeight / InfoGridHeight pixel splitter positions | MainFormDialog.LoadSettings lines5571/5580 | OS user Layout registry | Current DIP list/side/bottom dimensions persisted; unknown legacy track totals deliberately not guessed |
+| WindowX/Y/Width/Height, FullScreen last good state | MainFormDialog.LoadSettings lines5531–5552 | OS user Layout registry; physical pixels | New logical main restore bounds, visible-desktop check, minimized retains last normal/maximized state; Version1 optional field; raw old pixel bounds not exact-DPI imported |
+| DocID0, ImageID-1, Page0, ScrollPositionX/Y0, ContextMode.WorkFolder, FileName/Path empty | MainFormDialog constructor and RestoreScrollPositionFromOption | General registry; previous main-window navigation / content identity | Current per-owner page/view state; no unsafe automatic document/context reopen during upgrade; persisted parity requires captured source identity/rights lifecycle |
+| ShowPagesPanel true, ShowWebPanel current, ShowNoteBar current | MainFormDialog.LoadSettings | Layout registry; pane presentation | Current no-image thumbnail suppression accepted in product0c9df0a; per-operator pane toggle persistence still to connect |
+| LoadMessageFirst false; PersonMessage true | SettingsDocumentLoadDialog + MainFormDialog.LoadSettings | Layout/General registry | Current async owners independent; startup preference parity still to connect; not a new blocking ordering requirement |
+| NotifyMessage true | SettingsDALC; SettingsMessagesAndConfirmsDialog | vwНастройки.УведомлениеСообщения | Notification transport exists; visibility setting must not disable rights reconciliation; settings editor/consumer gap |
+| ReadTimeout int5000 ms,0 disables | Same source | vwНастройки.ВремяОтметкиПрочтения | Existing MessageReadService + owned one-shot selection deadline; live preference reload still to connect |
+| DeleteConfirm true, GroupConfirm true (unused) | Same source | vwНастройки.ПодтвУдаления/ПодтвГрупповыхОпераций | Existing safe confirmation flows; preference wiring gap, unused original field must not create an active workflow |
+| GotoNext true, GotoDocument true | Same source | vwНастройки.ПереходНаСледующийПриОтправкеСообщения / ИскатьНесколькоДокументовПоШтрихкоду | Send options read source GoToNext; barcode/command gaps belong to B01–B18 handoff |
+| MessageOnEndSign true | Same source | vwНастройки.ПодписьВыполненоСообщение | Signature chooser has separate reviewed local preference; original operator-setting parity requires reconciliation, no blind cross-storage migration |
+| ReadMessageOnEndWork byte2 (always0 / never1 / ask2) | Same source | vwНастройки.ПрочитыватьСообщениеПриЗавершенииРаботы | Existing work operation owners; source preference consumer wiring must be verified independently |
+| CatchScan string False | SettingsMessagesAndConfirmsDialog; MainForm constructor | General registry; scanner activation | Actual WIA opt-in separately USER_DEFERRED; no automatic capture on migration |
+| FaxesInUnsavedOnly true / FaxesOutUnsavedOnly false | SettingsFaxesDisplayDialog | Source view columns ФаксыВходящиеТолькоНеСохранённые / ФаксыОтправленныеТолькоНеСохранённые | Native fax filters/source are separate; configuration/runtime fixture acceptance remains gate |
+| LinkMode int1, LinkSort int2, OldLinkCount int15 | SettingsLinkShowDialog; LinkedDocumentsTreeViewControl | HKCU Software/Kesco/DocView/Document | Existing links owner/source provider; persisted UI view preference wiring still to verify |
+| FolderUpdateTime int-2 (source sentinel;0 disabled) | SettingsAdditionDialog; SettingsDALC | vwНастройки.ВремяОбновленияПапокЗапросов; tinyint only written when >-1 | No timer introduced by inventory; original folder workflow cadence requires B01–B18 audit |
+| PersonPrinter varchar empty | SettingsDALC; print workflow | vwНастройки.Принтер, operator (not machine discovery) | Native print explicit opt-in/printer config; spooler driver/ordinary rights gate; no printer install |
+| Save AddToWork/OpenSaved/SendMessage choices | SettingsDALC.SetSaveSettings | vwНастройки, original2/optional3 columns | Existing SqlDocumentSavePreferencesStore; simulator not native fallback |
+| SortMailingListByAuthor true / ShowNews false | SettingsDALC | Existing view columns, operator | Mailing lists/help entry audit required; no new empty command enabled |
+| Print AlwaysShow string True | DocControl.ShowPrintDialog | HKCU Software/Kesco/DocView/Document/Print | Actual print settings/driver acceptance separate; no inferred deployment dependency install |
+| Page cache / logging / native integration flags | New accepted runtime configuration / ADR0010 | Process/runtime configuration, not legacy person storage | FullPageCache OFF, diagnostic ErrorMail OFF, integrations explicit; preflight never enables them |
+
+Missing JSON returns defaults (native first launch may read known legacy layout);
+malformed/unknown-version/oversized JSON produces explicit failure and owner-retained
+defaults. It never triggers a registry overwrite, server write or migration of
+document paths/credentials. Cancel uses a detached draft. Writes are atomic owned
+operations; shutdown joins them. RU/EN/ET UI caption resources include241 unambiguous
+legacy .Text pairs (8 ambiguous source-caption pairs omitted), plus reviewed new
+captions; bound/document/SQL strings are excluded. Full translation/formatting
+coverage and native DPI150/200 remain separate runtime gates.
+
+Server default creation is the original sp_Настройки in product workflows, never
+the deployment preflight. No extra server-owned columns, DDL, schema checks,
+grant/account/driver changes or production endpoints are introduced.

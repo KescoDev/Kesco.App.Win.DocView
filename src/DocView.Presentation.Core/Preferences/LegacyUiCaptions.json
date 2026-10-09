@@ -1,0 +1,966 @@
+{
+    "Удалить":  {
+                    "en":  "Delete",
+                    "et":  "Kustuta"
+                },
+    "Показывать между деревом и списком документов":  {
+                                                          "en":  "Show under catalogue",
+                                                          "et":  "Näita all kataloog"
+                                                      },
+    "Показывать только НЕ сохраненные входящие факсы":  {
+                                                            "en":  "Show only NOT saved incoming fax",
+                                                            "et":  "Näita ainult ei salvestata sissetuleva faksi"
+                                                        },
+    "Правила постановки штампа":  {
+                                      "en":  "Rule for setting the stamp",
+                                      "et":  "Reeglit, milles tempel"
+                                  },
+    "Группировка...":  {
+                           "en":  "Order...",
+                           "et":  "Järjekord..."
+                       },
+    "Выбор языка интерфейса...":  {
+                                      "en":  "Interface language settings...",
+                                      "et":  "Interface keele seadeid..."
+                                  },
+    "Показывать в выпадающем окне":  {
+                                         "en":  "Show in external window",
+                                         "et":  "Näita väliste aken"
+                                     },
+    "Печать страницы":  {
+                            "en":  "Print page",
+                            "et":  "Prindi lehekülg"
+                        },
+    "Выбор сканера...":  {
+                             "en":  "Select scaner...",
+                             "et":  "Valige skanner..."
+                         },
+    "Сохранить выделенное как штамп...":  {
+                                              "en":  "Save selected as stamp...",
+                                              "et":  "Salvesta valitud tempel..."
+                                          },
+    "Сортировка типов:":  {
+                              "en":  "Sorting of type:",
+                              "et":  "Сортировка типов:"
+                          },
+    "Показать существующие":  {
+                                  "en":  "Show existing",
+                                  "et":  "Näita kättesaadav"
+                              },
+    "Уменьшить масштаб":  {
+                              "en":  "Zoom out",
+                              "et":  "Vähenda"
+                          },
+    "?":  {
+              "en":  "Help",
+              "et":  "Aitama"
+          },
+    "номером, датой и контроагентами":  {
+                                            "en":  "number, date and person",
+                                            "et":  "numbreid, kuupäeva ja isik"
+                                        },
+    "с документом в архиве":  {
+                                  "en":  "with document in archive",
+                                  "et":  "mis dokument arhiiv"
+                              },
+    "Сканировать изображение текущего элемента...":  {
+                                                         "en":  "Scan current document...",
+                                                         "et":  "Skaneeri jooksva dokumendi kujutist..."
+                                                     },
+    "Просмотр изображения":  {
+                                 "en":  "Drag",
+                                 "et":  "Lohista"
+                             },
+    "Полный доступ":  {
+                          "en":  "Full access",
+                          "et":  "Täielik juurdepääs"
+                      },
+    "Второй уровень:":  {
+                            "en":  "Second level:",
+                            "et":  "Teine tasand:"
+                        },
+    "Отображать сообщения":  {
+                                 "en":  "Show messages",
+                                 "et":  "Näita lugemiseks"
+                             },
+    "Показывать только НЕ сохраненные отправленные факсы":  {
+                                                                "en":  "Show only NOT saved outgoing fax",
+                                                                "et":  "Näita ainult ei salvestata lahkuv faks"
+                                                            },
+    "Свойства документа":  {
+                               "en":  "Document properties",
+                               "et":  "Dokumendi omadusi"
+                           },
+    "выделенные документы по эл.почте...":  {
+                                                "en":  "selected documents by email...",
+                                                "et":  "esiletõstetud dokumendid e-posti teel..."
+                                            },
+    "Прямая":  {
+                   "en":  "Line",
+                   "et":  "Rida"
+               },
+    "Слияние документов":  {
+                               "en":  "Merging of documents",
+                               "et":  "Dokumentide ühendamine"
+                           },
+    "Настройки отображения факсов":  {
+                                         "en":  "Fax representation settings",
+                                         "et":  "Faks esindus seaded"
+                                     },
+    "с документом в работе":  {
+                                  "en":  "With document in work",
+                                  "et":  "Koos dokumendiga töö"
+                              },
+    "Отображение сообщений в основном окне":  {
+                                                  "en":  "Messages representation in main window",
+                                                  "et":  "Sõnumid esindus põhiaken"
+                                              },
+    "Все":  {
+                "en":  "All",
+                "et":  "Kõik"
+            },
+    "Перейти...":  {
+                       "en":  "Goto...",
+                       "et":  "Mine..."
+                   },
+    "Выход из программы":  {
+                               "en":  "Exit",
+                               "et":  "Välju"
+                           },
+    "Размещение в рабочих папках...":  {
+                                           "en":  "Placing in the work folders...",
+                                           "et":  "Paigutus töökataloogides..."
+                                       },
+    "Отображение сообщений...":  {
+                                     "en":  "Representaion of messages...",
+                                     "et":  "Representaion sõnumeid ..."
+                                 },
+    "Правила установки штампа":  {
+                                     "en":  "Rule for setting the stamp",
+                                     "et":  "Reeglit, milles tempel"
+                                 },
+    "Показать в каталоге":  {
+                                "en":  "Show in folders",
+                                "et":  "Näita töökataloogides"
+                            },
+    "Создать папку":  {
+                          "en":  "Create folder",
+                          "et":  "Luua kausta"
+                      },
+    "документов":  {
+                       "en":  "documents",
+                       "et":  "документов"
+                   },
+    "давать права замещающим":  {
+                                    "en":  "enable proxies",
+                                    "et":  "enable proxies"
+                                },
+    "В отдельном окне":  {
+                             "en":  "In external window",
+                             "et":  "Väliste aken"
+                         },
+    "номером и датой":  {
+                            "en":  "number and date",
+                            "et":  "numbreid ja kuupäeva"
+                        },
+    "Текущий квартал":  {
+                            "en":  "This quarter only",
+                            "et":  "See veerand alles"
+                        },
+    "Права":  {
+                  "en":  "Rights",
+                  "et":  "Õigused"
+              },
+    "Заметка-рамка":  {
+                          "en":  "Frame note",
+                          "et":  "Märkus-raam"
+                      },
+    "Право на штамп":  {
+                           "en":  "Stamp permission",
+                           "et":  "Tempel ligipääsu õigused"
+                       },
+    "Изображения документа...":  {
+                                     "en":  "Document images...",
+                                     "et":  "Dokumendi pildid..."
+                                 },
+    "выделенные документы на выгрузку...":  {
+                                                "en":  "selected documents for download...",
+                                                "et":  "esiletõstetud dokumendid allalaadimiseks..."
+                                            },
+    "сообщение сотруднику...":  {
+                                    "en":  "message to empolyee...",
+                                    "et":  "sõnum töötaja..."
+                                },
+    "Добавить новое изображение текущего элемента...":  {
+                                                            "en":  "Add new image to current document...",
+                                                            "et":  "Lisa jooksva dokumendi uus kujutis..."
+                                                        },
+    "Отменить":  {
+                     "en":  "Cancel",
+                     "et":  "Loobu"
+                 },
+    "Масштаб":  {
+                    "en":  "Zoom",
+                    "et":  "Suum"
+                },
+    "Добавить эл. форму текущему документу...":  {
+                                                     "en":  "Add e-form to curent document...",
+                                                     "et":  "Lisa elektrooniline vorm jooksvale dokumendile..."
+                                                 },
+    "Удалить часть документа":  {
+                                    "en":  "Delete part of document",
+                                    "et":  "Kustuta dokumendi osa"
+                                },
+    "Все лица":  {
+                     "en":  "All Persons",
+                     "et":  "Kõik Isikid"
+                 },
+    "Создать новый документ по эл. форме...":  {
+                                                   "en":  "Create new document by e-form",
+                                                   "et":  "Uus dokument luuakse malli el. vorm"
+                                               },
+    "все документы папки на печать...":  {
+                                             "en":  "Print all document in folder...",
+                                             "et":  "Prindi kõik dokumendi kausta ..."
+                                         },
+    "Под каталогом":  {
+                          "en":  "Under catalogue",
+                          "et":  "Vastavalt kataloogi"
+                      },
+    "у документа нет номера":  {
+                                   "en":  "document has no number",
+                                   "et":  "dokumendil puudub number"
+                               },
+    "Возможно, один из них является другой версией сохраняемого документа. В таком случае следует произвести слияние документов. Вы можете сохранить документ без слияния, а также вернуться назад, нажав кнопку \"Отмена\" и снова изменить его свойства.":  {
+                                                                                                                                                                                                                                                                  "en":  "Probably, one of them is other version of the saved document. In that case it is necessary to make join  of documents. You can save the document without join and also return back and change its properties.",
+                                                                                                                                                                                                                                                                  "et":  "Tõenäoliselt üks neist on teiste versioon salvestatud dokumenti. Sellisel juhul on vaja teha liituda dokumente. Teil on võimalik salvestada dokumenti ilma liituma ja ka naasta ja muuda selle omadusi."
+                                                                                                                                                                                                                                                              },
+    "Заметка-текст":  {
+                          "en":  "Simple text note",
+                          "et":  "Märkus-tekst"
+                      },
+    "по:":  {
+                "en":  "to:",
+                "et":  "to:"
+            },
+    "Подписал сотрудник":  {
+                               "en":  "Employee",
+                               "et":  "Töötaja"
+                           },
+    "Дата документа":  {
+                           "en":  "Data of document",
+                           "et":  "Dokumendi kuupäev"
+                       },
+    "Выберите папки, в которых будет находиться документ:":  {
+                                                                 "en":  "Select folders, in which folders documen will be placing:",
+                                                                 "et":  "Vali kataloog, kus dokument asetades:"
+                                                             },
+    "к входящим факсам":  {
+                              "en":  "incoming fax",
+                              "et":  "sissetuleva faksi"
+                          },
+    "Наименование":  {
+                         "en":  "Name",
+                         "et":  "Nimetus"
+                     },
+    "Номер:":  {
+                   "en":  "Number:",
+                   "et":  "Number:"
+               },
+    "Имеют права":  {
+                        "en":  "Have rights",
+                        "et":  "On õigus"
+                    },
+    "Изменения в текущей версии":  {
+                                       "en":  "Changes in current version",
+                                       "et":  "Muutused jooksvas versioonis"
+                                   },
+    "Сделать основным":  {
+                             "en":  "Make main",
+                             "et":  "Tee peamine"
+                         },
+    "Спам":  {
+                 "en":  "Spam",
+                 "et":  "Rämpspost"
+             },
+    "Нажмите кнопку справа, чтобы посмотреть список сотрудников, имеющих права на этот документ":  {
+                                                                                                       "en":  "Push the button on the right to see, who have rights to this document",
+                                                                                                       "et":  "Pealkiri originaaldokumendi ei vasta teatud tüüpi"
+                                                                                                   },
+    "Масштаб по фрагменту":  {
+                                 "en":  "Zoom to selection",
+                                 "et":  "Vähenda valiku"
+                             },
+    "Правила помещения документов в папку":  {
+                                                 "en":  "Document placing in folders rules",
+                                                 "et":  "Dokumendi paigutamine kaustadesse reeglid"
+                                             },
+    "Слева от документа":  {
+                               "en":  "To the left of document",
+                               "et":  "Vasakule dokumendi"
+                           },
+    "Изменить описание...":  {
+                                 "en":  "Change description...",
+                                 "et":  "Muuda kirjeldus..."
+                             },
+    "Имеют доступ:":  {
+                          "en":  "Have access:",
+                          "et":  "Имеют доступ:"
+                      },
+    "Обновить":  {
+                     "en":  "Refresh",
+                     "et":  "Uuenda"
+                 },
+    "Настройки папок":  {
+                            "en":  "Folders settings",
+                            "et":  "Настройки папок"
+                        },
+    "оптимальное":  {
+                        "en":  "optimal",
+                        "et":  "optimaalne"
+                    },
+    "Сотрудники":  {
+                       "en":  "Employees",
+                       "et":  "Töötajate"
+                   },
+    "Общий доступ к папке":  {
+                                 "en":  "Share folder",
+                                 "et":  "Jaga kausta"
+                             },
+    "Фильтр...":  {
+                      "en":  "Filter...",
+                      "et":  "Filter..."
+                  },
+    "Загружать сообщения паралельно изображению":  {
+                                                       "en":  "Load message before images",
+                                                       "et":  "Laadi sõnum enne pilte"
+                                                   },
+    "Правила...":  {
+                       "en":  "Rules...",
+                       "et":  "Reeglid..."
+                   },
+    "Редактировать":  {
+                          "en":  "Edit",
+                          "et":  "Muuda"
+                      },
+    "Выбор языка":  {
+                        "en":  "Language selection",
+                        "et":  "Keelevaliku"
+                    },
+    "Включать документы с подуровней":  {
+                                            "en":  "Include document from sublevel",
+                                            "et":  "Kaasa dokumendi alamtase"
+                                        },
+    "Сохранить выделенное...":  {
+                                    "en":  "Save selected...",
+                                    "et":  "Salvesta valitud..."
+                                },
+    "Всегда отображать окно настроек печати":  {
+                                                   "en":  "Always display print settings window",
+                                                   "et":  "Alati kuvatakse prindisätete aken"
+                                               },
+    "Выбор архива":  {
+                         "en":  "Select archive",
+                         "et":  "Vali arhiiv"
+                     },
+    "Сортировка документов:":  {
+                                   "en":  "Sorting of documents:",
+                                   "et":  "Сортировка документов:"
+                               },
+    "Найдено Х похожих документов":  {
+                                         "en":  "Find Х simular documents",
+                                         "et":  "Otsi Х sarnast dokumenti"
+                                     },
+    "Добавление документа в работу":  {
+                                          "en":  "Adding document to work",
+                                          "et":  "Dokumendi lisamine töösse"
+                                      },
+    "Добавить к изображению":  {
+                                   "en":  "Add to image",
+                                   "et":  "Lisa pildile"
+                               },
+    "Сохранить...":  {
+                         "en":  "Save...",
+                         "et":  "Salvesta..."
+                     },
+    "Да":  {
+               "en":  "Yes",
+               "et":  "Jah"
+           },
+    "Найти по коду...":  {
+                             "en":  "Search by code...",
+                             "et":  "Otsi koodi järgi..."
+                         },
+    "Выбрать фрагмент":  {
+                             "en":  "Fragment selection",
+                             "et":  "Fragment valik"
+                         },
+    "Не найдены видимые колонки. Желаете сбросить настройки?":  {
+                                                                    "en":  "No visible columns were found. Do you wish to reset parameters to default?",
+                                                                    "et":  "Nr nähtavad veerud leiti. Kas te soovite nullida parameetrid default?"
+                                                                },
+    "Создать из файла":  {
+                             "en":  "Create from file",
+                             "et":  "Loo failist"
+                         },
+    "Только свои":  {
+                        "en":  "Only self",
+                        "et":  "Ainult ise"
+                    },
+    "Сохранить раздельно":  {
+                                "en":  "Save separately",
+                                "et":  "Salvesta eraldi"
+                            },
+    "Лица":  {
+                 "en":  "Person",
+                 "et":  "Isiku"
+             },
+    "Показывать все":  {
+                           "en":  "Show all",
+                           "et":  "Näita kõik"
+                       },
+    "Повернуть влево":  {
+                            "en":  "Rotate left",
+                            "et":  "Pööra vasakule"
+                        },
+    "Показывать при запуске Архива Документов":  {
+                                                     "en":  "Show on start",
+                                                     "et":  "Näita Dokumentide Arhiivi käivitamisel"
+                                                 },
+    "Версия программы:":  {
+                              "en":  "Program version:",
+                              "et":  "Programmi versiion:"
+                          },
+    "Добавить в работу...":  {
+                                 "en":  "Add to work...",
+                                 "et":  "Lisa töösse..."
+                             },
+    "Документ изменил:":  {
+                              "en":  "Editor:",
+                              "et":  "Muutis:"
+                          },
+    "Показывать под документом":  {
+                                      "en":  "Show under document",
+                                      "et":  "Näita tehtud"
+                                  },
+    "Списки рассылки...":  {
+                               "en":  "Mailing lists...",
+                               "et":  "Meililistides ..."
+                           },
+    "Фильтр документов":  {
+                              "en":  "Document filter",
+                              "et":  "Dokumendi filter"
+                          },
+    "Документ создал:":  {
+                             "en":  "Document created by:",
+                             "et":  "Dokument loodud:"
+                         },
+    "Открыть":  {
+                    "en":  "Open",
+                    "et":  "Ava"
+                },
+    "Текущий месяц":  {
+                          "en":  "This month only",
+                          "et":  "See kuu ainult"
+                      },
+    "Показывать беседы":  {
+                              "en":  "Show conversations",
+                              "et":  "Näita vestlusi"
+                          },
+    "Выберите документ, который будет удален при слиянии:":  {
+                                                                 "en":  "Select document, with will be deleted during the merging:",
+                                                                 "et":  "Valige dokument, mis kustutatakse ühendamisel:"
+                                                             },
+    "Выделение заметок":  {
+                              "en":  "Notes selection",
+                              "et":  "Märkused valik"
+                          },
+    "к найденным документам":  {
+                                   "en":  "found document",
+                                   "et":  "leitud dokumendi"
+                               },
+    "Печать изображения":  {
+                               "en":  "Print image",
+                               "et":  "Prindi kujutis"
+                           },
+    "Свойства общей папки":  {
+                                 "en":  "Shared folder properties",
+                                 "et":  "Свойства общей папки"
+                             },
+    "Нет":  {
+                "en":  "No",
+                "et":  "Ei"
+            },
+    "Текущий год":  {
+                        "en":  "This year only",
+                        "et":  "Sel aastal ainult"
+                    },
+    "Отображение сообщений в дополнительном окне":  {
+                                                        "en":  "Message representation in separate window",
+                                                        "et":  "Teade esinduse eraldi aknas"
+                                                    },
+    "Документ имеет название, отличное от типа":  {
+                                                      "en":  "Document has title different from the type",
+                                                      "et":  "Dokumenti nimi erineb tüüpi"
+                                                  },
+    "оттиск":  {
+                   "en":  "Stamp",
+                   "et":  "Tempel"
+               },
+    "Отправить...":  {
+                         "en":  "Send...",
+                         "et":  "Saada..."
+                     },
+    "Выбрать масштаб":  {
+                            "en":  "Select zoom",
+                            "et":  "Määra pildi suum"
+                        },
+    "Колонки...":  {
+                       "en":  "Columns...",
+                       "et":  "Veerud..."
+                   },
+    "Документ попадает в папку если :":  {
+                                             "en":  "Document will move to folder if:",
+                                             "et":  "Dokumendi liigub kausta, kui:"
+                                         },
+    "Заменить из файла":  {
+                              "en":  "Replace from file",
+                              "et":  "asendan failist"
+                          },
+    "Настройки вида списка документов":  {
+                                             "en":  "Settings of the documents viewes",
+                                             "et":  "Seaded dokumentide viewes"
+                                         },
+    "Выполнить правило":  {
+                              "en":  "Execute rule",
+                              "et":  "Execute reegel"
+                          },
+    "Под документом":  {
+                           "en":  "Under the document",
+                           "et":  "Slumine dokumente"
+                       },
+    "Подтвержение":  {
+                         "en":  "Confirmation",
+                         "et":  "Kinnitus"
+                     },
+    "Нет связей":  {
+                       "en":  "No links",
+                       "et":  "Seosed"
+                   },
+    "Выберите папку, в которую будет добавлен документ:":  {
+                                                               "en":  "Select folder, in which document will be added:",
+                                                               "et":  "Valige kataloogi, kus dokument lisatakse:"
+                                                           },
+    "применить во вложенных папках":  {
+                                          "en":  "use in subfolders",
+                                          "et":  "kasutada alamkaustu"
+                                      },
+    "Давать права на документ только при его пересылке":  {
+                                                              "en":  "Give the documents right on sending only",
+                                                              "et":  "Anna dokumente otse saata vaid"
+                                                          },
+    "Эл.форма под документом":  {
+                                    "en":  "E-form under document",
+                                    "et":  "Näita e-vormi tehtud"
+                                },
+    "Тип документа":  {
+                          "en":  "Document type",
+                          "et":  "Dokumendi tüüp"
+                      },
+    "Подключить папку на диске...":  {
+                                         "en":  "Connect directory on the disk...",
+                                         "et":  "Ühendage kataloog kettal ..."
+                                     },
+    "Закрыть программу":  {
+                              "en":  "Exit",
+                              "et":  "Välju"
+                          },
+    "Вы получили сообщение":  {
+                                  "en":  "You receive message",
+                                  "et":  "Te saate sõnum"
+                              },
+    "С прошлого квартала":  {
+                                "en":  "From previous quarter",
+                                "et":  "Alates eelmise kvartaliga"
+                            },
+    "Права на штамп":  {
+                           "en":  "Stamp permissions",
+                           "et":  "Tempel ligipääsu õigused"
+                       },
+    "Отображение сообщений":  {
+                                  "en":  "Representaion of messages",
+                                  "et":  "Representaion sõnumeid"
+                              },
+    "Отображения связей...":  {
+                                  "en":  "Show link...",
+                                  "et":  "Näita link ..."
+                              },
+    "Подтверждаю":  {
+                        "en":  "Confirm",
+                        "et":  "Kinnitama"
+                    },
+    "Дата изменения:":  {
+                            "en":  "Edited:",
+                            "et":  "Muudetud:"
+                        },
+    "Похожие документы":  {
+                              "en":  "Similar documents",
+                              "et":  "Sarnast dokumenti"
+                          },
+    "Вы отправили сообщение":  {
+                                   "en":  "You send message",
+                                   "et":  "Saata sõnum"
+                               },
+    "Панель страниц":  {
+                           "en":  "Pages panel",
+                           "et":  "Näita leheküljed"
+                       },
+    "Дата создания:":  {
+                           "en":  "Date of creation:",
+                           "et":  "Loomise kuupäev:"
+                       },
+    "Заметки":  {
+                    "en":  "Notes",
+                    "et":  "Märkused"
+                },
+    "Не показывать":  {
+                          "en":  "Do not show",
+                          "et":  "Ära näita"
+                      },
+    "Документ:":  {
+                      "en":  "Document:",
+                      "et":  "Dokument:"
+                  },
+    "Показывать значок отправки из архива":  {
+                                                 "en":  "Show \"spreadout\" sign",
+                                                 "et":  "Näita saatmise ikooni arhiivist"
+                                             },
+    "Штамп":  {
+                  "en":  "Stamp",
+                  "et":  "Tempel"
+              },
+    "Удалить из найденного":  {
+                                  "en":  "Delete from found",
+                                  "et":  "Kustuta leitud artiklitest"
+                              },
+    "Создал:":  {
+                    "en":  "Creator:",
+                    "et":  "Создал:"
+                },
+    "Масштабирование...":  {
+                               "en":  "Scaling...",
+                               "et":  "Kestendamine..."
+                           },
+    "Показывать слева от документа":  {
+                                          "en":  "Show to the left of document",
+                                          "et":  "Näita vasakule dokumendi"
+                                      },
+    "С прошлого года":  {
+                            "en":  "From previous year",
+                            "et":  "Alates eelmise aasta"
+                        },
+    "в рабочую папку":  {
+                            "en":  "work folder",
+                            "et":  "töökataloogi"
+                        },
+    "Лицо":  {
+                 "en":  "Person",
+                 "et":  "Isik"
+             },
+    "Повернуть вправо":  {
+                             "en":  "Rotate right",
+                             "et":  "Pööra paremale"
+                         },
+    "Название правила :":  {
+                               "en":  "Rule name :",
+                               "et":  "Reegel nimi:"
+                           },
+    "с открытым документом":  {
+                                  "en":  "With open document",
+                                  "et":  "Avatud dokumenti"
+                              },
+    "Права...":  {
+                     "en":  "Permissions...",
+                     "et":  "Luba..."
+                 },
+    "к сканированным документам":  {
+                                       "en":  "scaned document",
+                                       "et":  "scaned dokument"
+                                   },
+    "Выбрать":  {
+                    "en":  "Select",
+                    "et":  "Vali"
+                },
+    "Папки...":  {
+                     "en":  "Folders...",
+                     "et":  "Folders..."
+                 },
+    "Страницы с:":  {
+                        "en":  "Pages from:",
+                        "et":  "Leheküljed:"
+                    },
+    "Замещение":  {
+                      "en":  "Proxies",
+                      "et":  "Proxies"
+                  },
+    "Дата д-та:":  {
+                       "en":  "Date:",
+                       "et":  "Kuupäev:"
+                   },
+    "Заметка-текст с фоном":  {
+                                  "en":  "Text with background note",
+                                  "et":  "Märkus-tekst taustaga"
+                              },
+    "Не группировать, если меньше:":  {
+                                          "en":  "Show linear:",
+                                          "et":  "Не группировать, если меньше:"
+                                      },
+    "Страница":  {
+                     "en":  "Page",
+                     "et":  "Lehekülg"
+                 },
+    "Отображение факсов...":  {
+                                  "en":  "Representation of faxes...",
+                                  "et":  "Esindatuse faksid ..."
+                              },
+    "Обновлять выбранную папку запросов каждые":  {
+                                                      "en":  "Refresh selected query folder every",
+                                                      "et":  "Обновлять выбранную папку запросов каждые"
+                                                  },
+    "Сброс всех колонок":  {
+                               "en":  "Reset",
+                               "et":  "Reset"
+                           },
+    "Произвести слияние":  {
+                               "en":  "Join",
+                               "et":  "Join"
+                           },
+    "Архив документов":  {
+                             "en":  "Archive of documents",
+                             "et":  "Dokumentide arhiiv"
+                         },
+    "Свойства...":  {
+                        "en":  "Properties...",
+                        "et":  "Omadused..."
+                    },
+    "Увеличить масштаб":  {
+                              "en":  "Zoom in",
+                              "et":  "Suurenda"
+                          },
+    "Все типы":  {
+                     "en":  "All Types",
+                     "et":  "Kõik tüübid"
+                 },
+    "Папка для применения правила":  {
+                                         "en":  "Folder for rule use",
+                                         "et":  "Kausta reegel kasutamiseks"
+                                     },
+    "документ на печать":  {
+                               "en":  "document to printer",
+                               "et":  "dokumendi printer"
+                           },
+    "Похожие документы:":  {
+                               "en":  "Similar documents:",
+                               "et":  "Sarnast dokumenti:"
+                           },
+    "Закрыть":  {
+                    "en":  "Close",
+                    "et":  "Sulge"
+                },
+    "Заполненный прямоугольник":  {
+                                      "en":  "Filled rectangle",
+                                      "et":  "Ristküliku"
+                                  },
+    "Создать":  {
+                    "en":  "Create",
+                    "et":  "Loo"
+                },
+    "Сообщения и подтверждения...":  {
+                                         "en":  "Messages and confirmation...",
+                                         "et":  "Sõnumid ja kehaehituse..."
+                                     },
+    "фрагмент на печать":  {
+                               "en":  "fragment to printer",
+                               "et":  "fragment, et printer"
+                           },
+    "Размещение в рабочих папках":  {
+                                        "en":  "Placing in work folders",
+                                        "et":  "Paigutus töökataloogides"
+                                    },
+    "изображение на печать":  {
+                                  "en":  "image to printer",
+                                  "et":  "pilt printer"
+                              },
+    "Описание":  {
+                     "en":  "Description",
+                     "et":  "Kirjeldus"
+                 },
+    "Заменить":  {
+                     "en":  "Replace",
+                     "et":  "asendan"
+                 },
+    "Завершить работу с документом":  {
+                                          "en":  "End work with document",
+                                          "et":  "Lõpeta töö dokumendiga"
+                                      },
+    "Наим. англ.":  {
+                        "en":  "Name en.",
+                        "et":  "Nimetus eng."
+                    },
+    "Печать документа":  {
+                             "en":  "Print document",
+                             "et":  "Prindi dokument"
+                         },
+    "Порядок группировки":  {
+                                "en":  "Group order",
+                                "et":  "Group, et"
+                            },
+    "Сдвинуть вперед":  {
+                            "en":  "Move after",
+                            "et":  "Liiguta pärast"
+                        },
+    "Добавить контакт в справочник":  {
+                                          "en":  "Add contact to person",
+                                          "et":  "Lisa kontakt isik"
+                                      },
+    "Искать среди документов с теми же:":  {
+                                               "en":  "Search between documents with same:",
+                                               "et":  "Otsi vahele dokumentide sama:"
+                                           },
+    "Сканировать новый документ...":  {
+                                          "en":  "Scan new document...",
+                                          "et":  "Skaneerida uue dokumendi ..."
+                                      },
+    "Перейти":  {
+                    "en":  "Goto",
+                    "et":  "Goto"
+                },
+    "Для использования внутри компании":  {
+                                              "en":  "Restricted",
+                                              "et":  "Piiratud"
+                                          },
+    "Сброс сортировки":  {
+                             "en":  "Reset sorting",
+                             "et":  "Reset sorteerimine"
+                         },
+    "Заметка-маркер":  {
+                           "en":  "Marker note",
+                           "et":  "Märkus-marker"
+                       },
+    "Настройки отображения дерева связей.":  {
+                                                 "en":  "Link tree show settings",
+                                                 "et":  "Настройки отображения дерева связей."
+                                             },
+    "С прошлого месяца":  {
+                              "en":  "From previous month",
+                              "et":  "Alates eelmise kuu"
+                          },
+    "Все документы":  {
+                          "en":  "All documents",
+                          "et":  "Kõik dokumendid"
+                      },
+    "Открыть в отдельном окне":  {
+                                     "en":  "Open in separate window",
+                                     "et":  "Ava eraldi aknas"
+                                 },
+    "Вид":  {
+                "en":  "View",
+                "et":  "Vaade"
+            },
+    "Ф.И.О.":  {
+                   "en":  "User name",
+                   "et":  "Töötaja"
+               },
+    "Предыдущая":  {
+                       "en":  "Previous",
+                       "et":  "Eelmine"
+                   },
+    "Выберите папку для сохранения параметров":  {
+                                                     "en":  "Choose a folder to save the settings to",
+                                                     "et":  "Valige kaust parameetrite säilitamiseks"
+                                                 },
+    "минут":  {
+                  "en":  "minutes",
+                  "et":  "минут"
+              },
+    "Выбор изображения":  {
+                              "en":  "Image select",
+                              "et":  "Pilt vali"
+                          },
+    "Панель заметок":  {
+                           "en":  "Notes panel",
+                           "et":  "Märgib panel"
+                       },
+    "Сдвинуть назад":  {
+                           "en":  "Move before",
+                           "et":  "Liiguta enne"
+                       },
+    "Найти...":  {
+                     "en":  "Search...",
+                     "et":  "Otsi..."
+                 },
+    "Создать новый документ по эл.форме":  {
+                                               "en":  "Create new document by e-form",
+                                               "et":  "Uus dokument luuakse malli el. vorm"
+                                           },
+    "Правила сортировки сообщений":  {
+                                         "en":  "Message sorting rules",
+                                         "et":  "Teade sorteerimise eeskirju"
+                                     },
+    "OK":  {
+               "en":  "OK",
+               "et":  "OK"
+           },
+    "нормальное":  {
+                       "en":  "normal",
+                       "et":  "normaalne"
+                   },
+    "Первый уровень:":  {
+                            "en":  "First level:",
+                            "et":  "Esimene tasand:"
+                        },
+    "в архив документов":  {
+                               "en":  "archive",
+                               "et":  "dokumentide arhiiv"
+                           },
+    "Кривая":  {
+                   "en":  "Freehand line",
+                   "et":  "Freehand rida"
+               },
+    "Штампы":  {
+                   "en":  "Stamps",
+                   "et":  "Tempel"
+               },
+    "Папка":  {
+                  "en":  "Folder",
+                  "et":  "Kataloog"
+              },
+    "Следующая":  {
+                      "en":  "Next",
+                      "et":  "Järgmine"
+                  },
+    "Удалить из архива":  {
+                              "en":  "Delete from archiv",
+                              "et":  "Kustuta arhiivist"
+                          },
+    "для документов которой будет применено правило:":  {
+                                                            "en":  "for document in it the rule will be use:",
+                                                            "et":  "eest dokument see reegel on kasutada:"
+                                                        },
+    "Настройки":  {
+                      "en":  "Settings",
+                      "et":  "Konfiguratsioon"
+                  },
+    "Выберите папку,":  {
+                            "en":  "Select folder,",
+                            "et":  "Valige kataloogi,"
+                        },
+    "Сохранить отдельные страницы...":  {
+                                            "en":  "Save pages...",
+                                            "et":  "Salvesta osa..."
+                                        },
+    "Тип:":  {
+                 "en":  "Type:",
+                 "et":  "Tüüp:"
+             }
+}

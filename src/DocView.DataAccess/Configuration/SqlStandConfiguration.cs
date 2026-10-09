@@ -35,6 +35,15 @@ public static class SqlStandConfiguration
     /// <summary>Reads existing environment configuration; defaults to Windows login and explicit local-server certificate trust.</summary>
     /// <remarks>SQL password login requires DOCVIEW_SQL_AUTH=SqlPassword. No automatic authentication fallback occurs.</remarks>
     public static SqlDatabaseExecutor CreateExecutor(Microsoft.Extensions.Logging.ILogger<SqlDatabaseExecutor> logger)
+        => new(CreateConnectionString(), logger, resolveLegacyWorkstation: true);
+
+    /// <summary>Creates the deployment metadata probe without invoking legacy GetIP/TestConnection.</summary>
+    /// <remarks>Only deployment uses this boundary. It does not establish product workstation identity or
+    /// replace ordinary product execution. Metadata SQL must be read-only; no settings initializer is called.</remarks>
+    public static SqlDatabaseExecutor CreateReadOnlyProbeExecutor(Microsoft.Extensions.Logging.ILogger<SqlDatabaseExecutor> logger)
+        => new(CreateConnectionString(), logger, commandTimeoutSeconds: 5, resolveLegacyWorkstation: false);
+
+    private static string CreateConnectionString()
     {
         string? Read(string name) => Environment.GetEnvironmentVariable(name)
             ?? Environment.GetEnvironmentVariable(name, EnvironmentVariableTarget.User);
@@ -61,6 +70,6 @@ public static class SqlStandConfiguration
             builder.Password = Read("DOCVIEW_SQL_PASSWORD") ?? throw new InvalidOperationException("SQL password is not configured.");
         }
         else if (!authentication.Equals("Windows", StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("Unsupported database authentication mode.");
-        return new SqlDatabaseExecutor(builder.ConnectionString, logger, resolveLegacyWorkstation: true);
+        return builder.ConnectionString;
     }
 }

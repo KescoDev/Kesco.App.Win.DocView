@@ -7,6 +7,14 @@ namespace DocView.Presentation.Core;
 public sealed partial class EditorAnnotationDialogViewModel
 {
     private string? fontFamilyInput, fontSizeInput, primaryRgbInput, textRgbInput;
+    private CultureInfo formattingCulture = CultureInfo.CurrentCulture;
+    /// <summary>Captures the dialog's numeric culture before text editing. Later language changes cannot reinterpret a draft.</summary>
+    public void CaptureFormattingCulture(CultureInfo culture)
+    {
+        ArgumentNullException.ThrowIfNull(culture);
+        if (fontSizeInput is not null) return;
+        formattingCulture = CultureInfo.ReadOnly((CultureInfo)culture.Clone());
+    }
     /// <summary>Editable font family; invalid local names disable confirmation but do not replace the original font.</summary>
     public string FontFamilyInput
     {
@@ -23,7 +31,7 @@ public sealed partial class EditorAnnotationDialogViewModel
     /// <summary>Point size in the user's numeric culture; only finite positive values up to4096 reach the draft.</summary>
     public string FontPointSizeInput
     {
-        get => Active && IsCurrent ? fontSizeInput ?? style.Font?.PointSize.ToString(CultureInfo.CurrentCulture) ?? "" : "";
+        get => Active && IsCurrent ? fontSizeInput ?? style.Font?.PointSize.ToString(formattingCulture) ?? "" : "";
         set
         {
             if (!Active || !IsCurrent || !HasText) return;
@@ -61,7 +69,7 @@ public sealed partial class EditorAnnotationDialogViewModel
     }
     private bool HasInvalidStyleInput => HasText && (FontFamilyInput.Length == 0 || FontFamilyInput.Contains('\0') ||
         !PointSize(FontPointSizeInput, out _) || !Rgb(TextRgbInput, out _)) || HasPrimaryColor && !Rgb(PrimaryRgbInput, out _);
-    private static bool PointSize(string value, out double result) => double.TryParse(value, NumberStyles.Float, CultureInfo.CurrentCulture, out result) && double.IsFinite(result) && result is > 0 and <= 4096;
+    private bool PointSize(string value, out double result) => double.TryParse(value, NumberStyles.Float, formattingCulture, out result) && double.IsFinite(result) && result is > 0 and <= 4096;
     private static bool Rgb(string value, out uint result)
     { result = 0; return value.Length == 6 && uint.TryParse(value, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out result); }
 }

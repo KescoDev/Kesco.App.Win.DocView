@@ -23,6 +23,8 @@ internal sealed partial class MainWindow
             {
                 await InitializeDisplayAsync(startupLifetime.Token);
                 if (closing) return;
+                if (language is not null) await language.ReloadAsync();
+                if (closing) return;
                 await workspace.Catalog.InitializeSessionAsync();
                 if (closing) return;
                 if (model.ReadMarks is { } reads) await reads.InitializeAsync();

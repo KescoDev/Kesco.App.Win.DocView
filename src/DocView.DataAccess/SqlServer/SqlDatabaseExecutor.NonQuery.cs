@@ -10,8 +10,17 @@ namespace DocView.DataAccess;
 public sealed partial class SqlDatabaseExecutor
 {
     /// <inheritdoc />
-    public async Task<DatabaseNonQueryResult> ExecuteProcedureAsync(string operationName, string procedureName,
+    public Task<DatabaseNonQueryResult> ExecuteProcedureAsync(string operationName, string procedureName,
         ImmutableArray<DatabaseProcedureParameter> parameters, CancellationToken token)
+        => ExecuteOriginalNonQueryAsync(operationName, procedureName, parameters, token, CommandType.StoredProcedure);
+
+    /// <inheritdoc />
+    public Task<DatabaseNonQueryResult> ExecuteTextAsync(string operationName, string sql,
+        ImmutableArray<DatabaseProcedureParameter> parameters, CancellationToken token)
+        => ExecuteOriginalNonQueryAsync(operationName, sql, parameters, token, CommandType.Text);
+
+    private async Task<DatabaseNonQueryResult> ExecuteOriginalNonQueryAsync(string operationName, string procedureName,
+        ImmutableArray<DatabaseProcedureParameter> parameters, CancellationToken token, CommandType commandType)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(operationName); ArgumentException.ThrowIfNullOrWhiteSpace(procedureName);
         if (parameters.IsDefault || parameters.Any(parameter => parameter is null) ||
@@ -36,7 +45,7 @@ public sealed partial class SqlDatabaseExecutor
         try
         {
             connection.ConnectionString = await GetConnectionStringAsync(deadline.Token).ConfigureAwait(false);
-            command.CommandText = procedureName; command.CommandType = CommandType.StoredProcedure;
+            command.CommandText = procedureName; command.CommandType = commandType;
             command.CommandTimeout = commandTimeoutSeconds;
             foreach (var descriptor in parameters)
             {

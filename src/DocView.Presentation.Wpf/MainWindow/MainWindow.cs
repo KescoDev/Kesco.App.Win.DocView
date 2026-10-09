@@ -92,7 +92,8 @@ internal sealed partial class MainWindow : Window
         IAsyncDisposable? editingResources = null,
         Func<Window, LocalImageOutputWindow>? localOutputFactory = null, FeatureEntryPoints? featureEntries = null,
         NativeDocumentSaveDesktop? nativeSave = null,
-        Func<Window, DocumentReadContext, int[], int?, int, ArchiveImageOutputWindow>? archiveOutputFactory = null)
+        Func<Window, DocumentReadContext, int[], int?, int, ArchiveImageOutputWindow>? archiveOutputFactory = null,
+        OperatorLanguageViewModel? language = null)
     {
         this.model = model; this.logs = logs; this.logger = logger;
         this.electronicForms = electronicForms; this.webForms = webForms;
@@ -107,6 +108,7 @@ internal sealed partial class MainWindow : Window
         this.featureEntries = featureEntries;
         this.nativeSave = nativeSave;
         this.archiveOutputFactory = archiveOutputFactory;
+        this.language = language;
         display = new(displayStore, logger);
         this.sharedFolderService = sharedFolderService;
         workspace = new(model, catalog ?? throw new ArgumentNullException(nameof(catalog)), searchResults, display, sharedFolderService is null ? null : new SharedFoldersViewModel(sharedFolderService));
@@ -144,6 +146,7 @@ internal sealed partial class MainWindow : Window
         LegacyParityVisuals.Dialog(this);
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         WindowState = WindowState.Maximized;
+        StateChanged += (_, _) => { if (WindowState != WindowState.Minimized) lastWindowMaximized = WindowState == WindowState.Maximized; };
         DataContext = workspace;
         AutomationProperties.SetAutomationId(this, "DocView.MainWindow");
         simulateNotificationAction = simulateNotification;
@@ -818,6 +821,8 @@ internal sealed partial class MainWindow : Window
             else await folderViewModel.DisposeAsync();
             if (history is not null) { await history.DisposeAsync(); history.PropertyChanged -= ModelChanged; }
             if (columnsWindow is { } columns) await columns.CloseOwnedAsync();
+            if (languageWindow is { } languageDialog) await languageDialog.CloseOwnedAsync();
+            if (language is not null) await language.DisposeAsync();
             await display.DisposeAsync();
             await workspace.DisposeAsync(); workspace.PropertyChanged -= ModelChanged;
             await model.DisposeAsync(); model.PropertyChanged -= ModelChanged;

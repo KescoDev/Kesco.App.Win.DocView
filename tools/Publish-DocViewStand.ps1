@@ -15,11 +15,23 @@ The script refuses an existing non-empty destination and never removes files.
 param(
     [string]$Destination = (Join-Path 'C:\docView_migration\publish' ('DocView-win-x64-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))),
     [switch]$UncompressedMain,
-    [switch]$SharedRuntime
+    [switch]$SharedRuntime,
+    [ValidatePattern('^10\.0\.\d+$')][string]$RuntimeVersion,
+    [ValidatePattern('^[0-9a-f]{40}$')][string]$ExpectedSourceCommit
 )
 $ErrorActionPreference = 'Stop'
 $checkout = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+$sourceCommit = (& git -C $checkout rev-parse HEAD).Trim()
+if($LASTEXITCODE -ne 0){throw 'Source provenance unavailable.'}
+$sourceTree = (& git -C $checkout rev-parse 'HEAD^{tree}').Trim()
+if($ExpectedSourceCommit -and $sourceCommit -ne $ExpectedSourceCommit){throw 'Source commit changed.'}
+if(@(& git -C $checkout status --porcelain --untracked-files=no).Count){throw 'Release candidate requires clean tracked source.'}
+$sdkVersion = (& dotnet --version).Trim()
 $destinationPath = [IO.Path]::GetFullPath($Destination)
+$zipPath=$destinationPath.TrimEnd('\')+'.zip'
+foreach($adjacent in @($zipPath,$zipPath+'.sha256',$destinationPath.TrimEnd('\')+'.manifest.sha256')){
+    if(Test-Path -LiteralPath $adjacent){throw 'Adjacent publication artifact already exists.'}
+}
 if ($destinationPath.StartsWith($checkout.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase)) {
     throw 'Use a separate destination outside the source checkout.'
 }
@@ -34,7 +46,7 @@ if ($SharedRuntime) {
     # Copy only the exact runtime used by this SDK, not SDKs/ASP.NET/other versions.
     # Apphosts search this relative directory exclusively, without global/env fallback.
     $dotnetHome = Split-Path -Parent (Get-Command dotnet -CommandType Application).Source
-    $runtimeVersion = (& dotnet --list-runtimes | ForEach-Object { if ($_ -match '^Microsoft.NETCore.App (10\.0\.\d+) ') { [version]$Matches[1] } } | Sort-Object -Descending | Select-Object -First 1).ToString()
+    if(-not $runtimeVersion){$runtimeVersion = (& dotnet --list-runtimes | ForEach-Object { if ($_ -match '^Microsoft.NETCore.App (10\.0\.\d+) ') { [version]$Matches[1] } } | Sort-Object -Descending | Select-Object -First 1).ToString()}
     $runtimeRoot = Join-Path $destinationPath 'Runtime'
     foreach ($framework in @('Microsoft.NETCore.App', 'Microsoft.WindowsDesktop.App')) {
         $runtimeSource = Join-Path $dotnetHome ('shared\' + $framework + '\' + $runtimeVersion)
@@ -54,10 +66,12 @@ function Publish-Project([string]$RelativeProject, [string]$Output, [bool]$Singl
     $arguments = @('publish', (Join-Path $checkout $RelativeProject), '-c', 'Release', '-r', 'win-x64',
         '--self-contained', $contained, ('-p:SelfContained=' + $contained), '-o', $Output, '-m:1', '-v', 'minimal',
         '-p:PublishTrimmed=false', '-p:DebugType=embedded', '-p:DebugSymbols=false',
-        '-p:GenerateDocumentationFile=false', '-p:DocViewSkipPublishedWorkers=true', '-p:DocViewStandPublish=true')
+        '-p:GenerateDocumentationFile=false', '-p:DocViewSkipPublishedWorkers=true', '-p:DocViewStandPublish=true',
+        '--disable-build-servers', '-p:UseSharedCompilation=false')
     if ($SingleFile) {
         $compression = if($UncompressedMain -or $SharedRuntime){'false'}else{'true'}
-        $arguments += @('-p:PublishSingleFile=true', '-p:IncludeNativeLibrariesForSelfExtract=true', ('-p:EnableCompressionInSingleFile=' + $compression))
+        $extractNative=if($SharedRuntime -and $Output -ne $destinationPath){'false'}else{'true'}
+        $arguments += @('-p:PublishSingleFile=true', ('-p:IncludeNativeLibrariesForSelfExtract='+$extractNative), ('-p:EnableCompressionInSingleFile=' + $compression))
     } else {
         $arguments += '-p:PublishSingleFile=false'
     }
@@ -71,17 +85,38 @@ function Publish-Project([string]$RelativeProject, [string]$Output, [bool]$Singl
 Publish-Project 'src\DocView.Presentation.Wpf\DocView.Presentation.Wpf.csproj' $destinationPath $true
 Publish-Project 'src\DocView.Imaging.Worker\DocView.Imaging.Worker.csproj' (Join-Path $destinationPath 'ImagingWorker') ([bool]$SharedRuntime)
 Publish-Project 'src\DocView.Browser.Host\DocView.Browser.Host.csproj' (Join-Path $destinationPath 'BrowserHost') ([bool]$SharedRuntime)
+Publish-Project 'src\DocView.Browser.LegacyHost\DocView.Browser.LegacyHost.csproj' (Join-Path $destinationPath 'LegacyBrowserHost') ([bool]$SharedRuntime)
+Publish-Project 'tools\DocView.DeploymentProbe\DocView.DeploymentProbe.csproj' (Join-Path $destinationPath 'DeploymentProbe') ([bool]$SharedRuntime)
 $main = Join-Path $destinationPath 'DocView.Presentation.Wpf.exe'
 foreach ($required in @($main, (Join-Path $destinationPath 'ImagingWorker\DocView.Imaging.Worker.exe'),
-    (Join-Path $destinationPath 'BrowserHost\DocView.Browser.Host.exe'),
+    (Join-Path $destinationPath 'BrowserHost\DocView.Browser.Host.exe'), (Join-Path $destinationPath 'LegacyBrowserHost\DocView.Browser.LegacyHost.exe'),
     $(if($SharedRuntime){Join-Path $destinationPath ('Runtime\shared\Microsoft.NETCore.App\' + $runtimeVersion + '\coreclr.dll')}else{Join-Path $destinationPath 'ImagingWorker\coreclr.dll'}),
     $(if($SharedRuntime){Join-Path $destinationPath ('Runtime\shared\Microsoft.WindowsDesktop.App\' + $runtimeVersion + '\PresentationFramework.dll')}else{Join-Path $destinationPath 'BrowserHost\coreclr.dll'}))) {
     if (-not (Test-Path -LiteralPath $required -PathType Leaf)) { throw 'Required self-contained artifact is absent.' }
 }
+. (Join-Path $PSScriptRoot 'deployment/PackageIntegrity.ps1')
+foreach($relative in @('DocView.Presentation.Wpf.exe','ImagingWorker/DocView.Imaging.Worker.exe',
+    'BrowserHost/DocView.Browser.Host.exe','LegacyBrowserHost/DocView.Browser.LegacyHost.exe','BrowserHost/libcef.dll',
+    'BrowserHost/CefSharp.BrowserSubprocess.exe')){Assert-DocViewAmd64 (Join-Path $destinationPath $relative)}
+if($SharedRuntime){foreach($relative in @('ImagingWorker/pdfium.dll','ImagingWorker/libSkiaSharp.dll','ImagingWorker/libHarfBuzzSharp.dll')){
+    Assert-DocViewAmd64 (Join-Path $destinationPath $relative)
+}}
+foreach($locale in @('ru','en-GB','et')){
+    if(-not (Test-Path -LiteralPath (Join-Path $destinationPath ('BrowserHost/locales/'+$locale+'.pak')))){throw 'Required CEF locale absent.'}
+}
+$settings=Get-Content -LiteralPath (Join-Path $destinationPath 'appsettings.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+if($settings.DocumentView.FullPageCacheEnabled -ne $false -or $settings.Logging.ErrorMail.Enabled -ne $false){throw 'Unsafe package defaults.'}
+$licensesTarget=Join-Path $destinationPath 'licenses';$null=New-Item -ItemType Directory -Path $licensesTarget -Force
+Get-ChildItem -LiteralPath (Join-Path $checkout 'licenses') -File | Copy-Item -Destination $licensesTarget
+$deploymentTarget=Join-Path $destinationPath 'deployment';$null=New-Item -ItemType Directory -Path $deploymentTarget -Force
+Get-ChildItem -LiteralPath (Join-Path $checkout 'tools/deployment') -File | Copy-Item -Destination $deploymentTarget
+Copy-Item -LiteralPath (Join-Path $checkout 'tools/validation/post-merge/OwnedProcessScope.cs') -Destination $deploymentTarget
+Write-DocViewPackageSbom -Checkout $checkout -Destination $destinationPath -RuntimeVersion $runtimeVersion
 $files = @(Get-ChildItem -LiteralPath $destinationPath -File -Recurse)
 $receipt = [ordered]@{
     BuiltAtUtc = [DateTime]::UtcNow.ToString('o'); RuntimeIdentifier = 'win-x64'
-    SourceBaselineCommit = (& git -C $checkout rev-parse HEAD); WorkingTreeDirty = @(& git -C $checkout status --porcelain).Count -gt 0
+    SourceBaselineCommit = $sourceCommit; SourceTree = $sourceTree; WorkingTreeDirty = $false; SdkVersion=$sdkVersion
+    RuntimeProvenance='Installed Microsoft .NET runtime; package hashes retained, upstream supply-chain verification not claimed'
     MainExecutable = 'DocView.Presentation.Wpf.exe'; MainSelfContained = -not [bool]$SharedRuntime; MainSingleFile = $true
     HelpersSelfContained = -not [bool]$SharedRuntime; WholeDistributionSingleFile = $false
     DistributionSelfContained = $true; PrivateSharedRuntime = [bool]$SharedRuntime; RuntimeVersion = $runtimeVersion
@@ -98,10 +133,20 @@ Start: DocView.Presentation.Wpf.exe
 Synthetic mode: DocView.Presentation.Wpf.exe --demo
 Logging override: --log-directory <absolute-local-path> --log-level Debug
 Full-page cache remains OFF by default. Override: --full-page-cache true|false
-Keep ImagingWorker, BrowserHost, appsettings.json and licenses beside the main EXE.
+Keep ImagingWorker, BrowserHost, LegacyBrowserHost, appsettings.json and licenses beside the main EXE.
 The main EXE is single-file; the entire distribution is intentionally not one file.
 See publish-receipt.json for private shared runtime vs independent runtime mode.
 Keep Runtime if supplied. No system .NET install is required; CEF remains physical.
 This is a test publication of the current migration, not a production release.
 '@, [Text.UTF8Encoding]::new($false))
-[pscustomobject]@{ Directory = $destinationPath; Executable = $main; MainMiB = [math]::Round($receipt.MainBytes / 1MB, 1); DistributionMiB = [math]::Round($receipt.DistributionBytes / 1MB, 1) }
+if((& git -C $checkout rev-parse HEAD).Trim() -ne $sourceCommit -or @(& git -C $checkout status --porcelain --untracked-files=no).Count){throw 'Source changed during publication.'}
+$manifest=Write-DocViewPackageManifest -Directory $destinationPath -SourceCommit $sourceCommit -SourceTree $sourceTree
+Test-DocViewPackageManifest -Directory $destinationPath | Out-Null
+$manifestHash=(Get-FileHash -LiteralPath (Join-Path $destinationPath 'package-manifest.json') -Algorithm SHA256).Hash
+[IO.File]::WriteAllText($destinationPath.TrimEnd('\')+'.manifest.sha256',$manifestHash+'  package-manifest.json'+[Environment]::NewLine)
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+[IO.Compression.ZipFile]::CreateFromDirectory($destinationPath,$zipPath,[IO.Compression.CompressionLevel]::Optimal,$false)
+$zipHash=(Get-FileHash -LiteralPath $zipPath -Algorithm SHA256).Hash
+[IO.File]::WriteAllText($zipPath+'.sha256',$zipHash+'  '+[IO.Path]::GetFileName($zipPath)+[Environment]::NewLine)
+[pscustomobject]@{ Directory = $destinationPath; Executable = $main; MainMiB = [math]::Round($receipt.MainBytes / 1MB, 1);
+    DistributionMiB = [math]::Round($manifest.DistributionBytes / 1MB, 1); Zip=$zipPath; ZipSha256=$zipHash; ManifestSha256=$manifestHash }

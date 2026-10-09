@@ -1,0 +1,60 @@
+namespace DocView.Presentation.Core;
+
+/// <summary>Reviewed UI captions only; SQL captions, document values and wire serialization never pass through this catalog.</summary>
+public static class UiTextCatalog
+{
+    private static readonly IReadOnlyDictionary<string, Dictionary<string,string>> Legacy = LoadLegacy();
+    private static IReadOnlyDictionary<string, Dictionary<string,string>> LoadLegacy()
+    {
+        using var stream = typeof(UiTextCatalog).Assembly.GetManifestResourceStream("DocView.Presentation.Core.Preferences.LegacyUiCaptions.json")
+            ?? throw new InvalidDataException("Missing compiled UI caption resource.");
+        return System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, Dictionary<string,string>>>(stream)
+            ?? throw new InvalidDataException("Invalid compiled UI caption resource.");
+    }
+    private static readonly IReadOnlyDictionary<string, (string English, string Estonian)> Captions =
+        new Dictionary<string, (string, string)>(StringComparer.Ordinal)
+        {
+            ["Документ"] = ("Document", "Dokument"), ["Вид"] = ("View", "Vaade"),
+            ["Заметки"] = ("Annotations", "Märkused"), ["Настройки"] = ("Settings", "Seaded"),
+            ["Перейти…"] = ("Go to…", "Mine…"), ["Отправить…"] = ("Send…", "Saada…"),
+            ["Связать…"] = ("Link…", "Seo…"), ["Папка"] = ("Folder", "Kaust"),
+            ["Помощь"] = ("Help", "Abi"), ["Справка"] = ("Help", "Abi"),
+            ["Язык интерфейса"] = ("Interface language", "Kasutajaliidese keel"),
+            ["Язык интерфейса…"] = ("Interface language…", "Kasutajaliidese keel…"),
+            ["Отмена"] = ("Cancel", "Tühista"), ["Закрыть"] = ("Close", "Sulge"),
+            ["Да"] = ("Yes", "Jah"), ["Нет"] = ("No", "Ei"),
+            ["Применить"] = ("Apply", "Rakenda"), ["Сбросить"] = ("Reset", "Lähtesta"),
+            ["По умолчанию"] = ("Defaults", "Vaikeseaded"), ["Обновить"] = ("Refresh", "Värskenda"),
+            ["Найти…"] = ("Find…", "Otsi…"), ["Найти по коду…"] = ("Find by ID…", "Otsi koodi järgi…"),
+            ["Сохранить…"] = ("Save…", "Salvesta…"), ["Свойства…"] = ("Properties…", "Atribuudid…"),
+            ["Выход из программы"] = ("Exit", "Välju"), ["Очистить выделение"] = ("Clear selection", "Tühista valik"),
+            ["Группировка…"] = ("Grouping…", "Rühmitamine…"), ["Фильтр…"] = ("Filter…", "Filter…"),
+            ["Отображать сообщения"] = ("Show messages", "Näita sõnumeid"), ["Страница"] = ("Page", "Lehekülg"),
+            ["Предыдущая"] = ("Previous", "Eelmine"), ["Следующая"] = ("Next", "Järgmine"),
+            ["Масштаб"] = ("Zoom", "Suurendus"), ["Увеличить масштаб"] = ("Zoom in", "Suurenda"),
+            ["Уменьшить масштаб"] = ("Zoom out", "Vähenda"),
+            ["Настройка колонок"] = ("Column settings", "Veergude seaded"),
+            ["Настройка колонок…"] = ("Column settings…", "Veergude seaded…"),
+            ["Сообщения и подтверждения…"] = ("Messages and confirmations…", "Sõnumid ja kinnitused…"),
+            ["Списки рассылки…"] = ("Mailing lists…", "Postitusloendid…"),
+            ["Правила рабочей папки…"] = ("Work folder rules…", "Töökausta reeglid…"),
+            ["Общий доступ к рабочей папке…"] = ("Share work folder…", "Jaga töökausta…"),
+            ["Свойства общей папки…"] = ("Shared folder properties…", "Jagatud kausta atribuudid…"),
+            ["Отображение сообщений…"] = ("Message placement…", "Sõnumite paigutus…"),
+            ["Под каталогом"] = ("Below the catalog", "Kataloogi all"),
+            ["Слева от документа"] = ("Left of the document", "Dokumendist vasakul"),
+            ["Под документом"] = ("Below the document", "Dokumendi all"),
+            ["Назад"] = ("Back", "Tagasi"), ["Показать"] = ("Show", "Näita"),
+            ["Колонка"] = ("Column", "Veerg"), ["Ширина"] = ("Width", "Laius"),
+            ["Добавить"] = ("Add", "Lisa"), ["Удалить"] = ("Delete", "Kustuta"),
+            ["Изменить"] = ("Edit", "Muuda"), ["Выбрать"] = ("Select", "Vali"),
+            ["Создать"] = ("Create", "Loo"), ["Печать"] = ("Print", "Prindi"),
+            ["Архив документов"] = ("Document archive", "Dokumentide arhiiv"),
+            ["Архив документов — тестовые данные"] = ("Document archive — test data", "Dokumentide arhiiv — testiandmed")
+        };
+
+    /// <summary>Translates an explicitly identified static UI caption; missing resources retain the source text.</summary>
+    public static string Translate(string source, string? language) => Captions.TryGetValue(source, out var value)
+        ? language switch { "en" => value.English, "et" => value.Estonian, _ => source }
+        : language is "en" or "et" && Legacy.TryGetValue(source,out var translations) && translations.TryGetValue(language,out string? text) ? text : source;
+}

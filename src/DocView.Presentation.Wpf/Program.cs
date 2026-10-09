@@ -335,6 +335,8 @@ internal static class Program
             logging.CreateLogger<SourceSearchWorkflow>(), webLookup.ChooseEmployeesAsync, webLookup.ChoosePersonsAsync,
             (view, surface) => main!.RegisterDocumentPicker(view, surface));
         var application = new System.Windows.Application();
+        var operatorLanguage = new OperatorLanguageViewModel(database is null ? new SimulatedOperatorLanguageStore() : new SqlOperatorLanguageStore(database), logging.CreateLogger<OperatorLanguageViewModel>());
+        using var languagePresentation = new DesktopLanguagePresentation(application.Dispatcher, operatorLanguage);
         DocumentLinksViewModel CreateLinks(DocumentLinkScope scope, System.Windows.Window owner)
         {
             var interaction = new DocumentLinkInteractions(() => owner, searchWorkflow, () => main!.SignatureWorkspaceEmployeeId);
@@ -478,7 +480,7 @@ internal static class Program
             CreateSearch, catalog,
             (kind, value, format, multiple) => new LookupViewModel(catalogBrowser, kind, value, format, multiple), searchResults, searchWorkflow,
             demo ? (demoProfile is null ? null : new JsonWorkspaceDisplayStore(demoProfile)) :
-                new JsonWorkspaceDisplayStore(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DocView", "display-profiles.json")),
+                new LegacyWorkspaceDisplayStore(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DocView", "display-profiles.json")),
             (destination, caption) => new FolderRulesViewModel(destination, caption, ruleService, browser, history), sharedService,
             demo ? null : publish => new SelectedImageFileObserver(copyReader, publish, logging.CreateLogger<SelectedImageFileObserver>()),
             electronicForms, webForms, (context, id, publish) => new DocumentWindow(new(context, id, CreateContentPreview(), ReadContentDetails, () => new MessageViewModel(messageBrowser)),
@@ -488,7 +490,8 @@ internal static class Program
                 editingRuntime is null ? null : editingRuntime.CreateStampEntry), webSelections, copyEvents,
             database is null ? null : CreateProperties, database is null ? null : CreateSignaturePanel, database is null ? null : CreateLinks,
             database is null ? null : CreateFormWorkflow, editingRuntime, CreateLocalOutput, demo ? DemoFeatureEntryComposition.Create(logging) : nativeFeatures, nativeSave,
-            database is null ? null : CreateArchiveOutput);
+            database is null ? null : CreateArchiveOutput,
+            operatorLanguage);
         using var errors = new DesktopExceptionObserver(application, main, logging.CreateLogger<DesktopExceptionObserver>());
         if (args.Length == 1 && Path.GetExtension(args[0]).Equals(".tif", StringComparison.OrdinalIgnoreCase))
         {

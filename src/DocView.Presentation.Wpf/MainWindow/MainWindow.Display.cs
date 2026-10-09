@@ -15,6 +15,7 @@ internal sealed partial class MainWindow
     private bool applyingDisplay, displayReady;
     private DispatcherOperation? pendingLayoutCapture;
     private readonly HashSet<string> pendingLayoutTracks = [];
+    private bool lastWindowMaximized = true;
 
     /// <summary>Coalesces completed gestures into one owned capture after the new tracks have been arranged.</summary>
     /// <remarks>DragCompleted precedes WPF layout; reading ActualWidth synchronously can persist the previous size.
@@ -36,7 +37,8 @@ internal sealed partial class MainWindow
     private void FlushLayoutCapture()
     {
         pendingLayoutCapture?.Abort(); pendingLayoutCapture = null;
-        if (!displayReady || pendingLayoutTracks.Count == 0) return;
+        if (!displayReady) return;
+        pendingLayoutTracks.Add("Window");
         legacyBody?.UpdateLayout();
         CaptureLayout();
         pendingLayoutTracks.Clear();
@@ -86,6 +88,7 @@ internal sealed partial class MainWindow
         workspace.Catalog.ConfigureSort(display.Profile(DocumentListStyle.Catalog).Sort);
         workspace.Search?.ConfigureSort(display.Profile(DocumentListStyle.Found).Sort);
         var layout = display.Current.Layout; messagePlacement = layout.MessagePlacement;
+        RestoreWindowPlacement(layout.Window);
         if (legacyBody is not null)
         { legacyBody.ColumnDefinitions[0].Width = new(layout.LeftFraction, GridUnitType.Star); legacyBody.ColumnDefinitions[4].Width = new(1 - layout.LeftFraction, GridUnitType.Star); }
         if (legacyLeft is not null) legacyLeft.RowDefinitions[0].Height = new(layout.TreeHeight);
@@ -150,8 +153,28 @@ internal sealed partial class MainWindow
             MessagesVisible = visible,
             ListMessageHeight = pendingLayoutTracks.Contains("Layout.MessageListSplitter") && visible && messagePlacement == 0 ? Math.Clamp(legacyLeft.RowDefinitions[2].ActualHeight, 24, 2000) : old.ListMessageHeight,
             SideMessageWidth = pendingLayoutTracks.Contains("Layout.MessageSideSplitter") && visible && messagePlacement == 1 ? Math.Clamp(legacyBody.ColumnDefinitions[2].ActualWidth, 80, 3000) : old.SideMessageWidth,
-            BottomMessageHeight = pendingLayoutTracks.Contains("Layout.MessageBottomSplitter") && visible && messagePlacement == 2 ? Math.Clamp(legacyRight.RowDefinitions[2].ActualHeight, 40, 2000) : old.BottomMessageHeight
+            BottomMessageHeight = pendingLayoutTracks.Contains("Layout.MessageBottomSplitter") && visible && messagePlacement == 2 ? Math.Clamp(legacyRight.RowDefinitions[2].ActualHeight, 40, 2000) : old.BottomMessageHeight,
+            Window = pendingLayoutTracks.Contains("Window") ? CaptureWindowPlacement() ?? old.Window : old.Window
         });
+    }
+    private WorkspaceWindowPlacement? CaptureWindowPlacement()
+    {
+        var bounds = WindowState == WindowState.Normal ? new Rect(Left, Top, ActualWidth, ActualHeight) : RestoreBounds;
+        if (bounds.IsEmpty || !double.IsFinite(bounds.Left) || !double.IsFinite(bounds.Top) ||
+            !double.IsFinite(bounds.Width) || !double.IsFinite(bounds.Height) || bounds.Width < 720 || bounds.Height < 430) return null;
+        return new(Math.Clamp(bounds.Left,-100000,100000),Math.Clamp(bounds.Top,-100000,100000),
+            Math.Clamp(bounds.Width,720,16000),Math.Clamp(bounds.Height,430,16000),lastWindowMaximized);
+    }
+    private void RestoreWindowPlacement(WorkspaceWindowPlacement? value)
+    {
+        if (value is null) return;
+        var desktop = new Rect(SystemParameters.VirtualScreenLeft, SystemParameters.VirtualScreenTop,
+            SystemParameters.VirtualScreenWidth,SystemParameters.VirtualScreenHeight);
+        var visible = Rect.Intersect(desktop,new(value.Left,value.Top,value.Width,value.Height));
+        if (visible.IsEmpty || visible.Width < 100 || visible.Height < 100) return;
+        WindowState = WindowState.Normal; WindowStartupLocation = WindowStartupLocation.Manual;
+        Left = value.Left; Top = value.Top; Width = value.Width; Height = value.Height;
+        if (value.Maximized) WindowState = WindowState.Maximized;
     }
     /// <summary>Moves the existing InfoGrid using a local profile; all messages remain owned by MessageViewModel.</summary>
     private Task ChangeMessagePlacementAsync(int placement)

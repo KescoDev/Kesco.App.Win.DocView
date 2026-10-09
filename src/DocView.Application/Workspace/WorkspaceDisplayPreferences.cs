@@ -38,7 +38,10 @@ public sealed record DocumentListProfile(DocumentListStyle Style, DocumentSort S
 /// <summary>Source InfoGrid placement and explicit manually resized tracks; main-window default stays maximized.</summary>
 public sealed record WorkspaceLayoutPreference(int MessagePlacement = 0, bool MessagesVisible = true,
     double LeftFraction = .25, double TreeHeight = 183, double ListMessageHeight = 48,
-    double SideMessageWidth = 160, double BottomMessageHeight = 120);
+    double SideMessageWidth = 160, double BottomMessageHeight = 120, WorkspaceWindowPlacement? Window = null);
+
+/// <summary>Logical main-window restore bounds; geometry never authorizes reopening a document or context.</summary>
+public sealed record WorkspaceWindowPlacement(double Left, double Top, double Width, double Height, bool Maximized);
 
 /// <summary>Immutable local preference snapshot, separate from catalog's existing transactional DB settings.</summary>
 public sealed record WorkspaceDisplayPreferences(WorkspaceLayoutPreference Layout, IReadOnlyList<DocumentListProfile> Profiles)
@@ -62,6 +65,8 @@ public sealed record WorkspaceDisplayPreferences(WorkspaceLayoutPreference Layou
         if(Layout is null || !double.IsFinite(Layout.LeftFraction) || Layout.LeftFraction is < .1 or > .75 ||
             Layout.MessagePlacement is < 0 or > 2 || !Valid(Layout.TreeHeight,40,2000) ||
             !Valid(Layout.ListMessageHeight,24,2000) || !Valid(Layout.SideMessageWidth,80,3000) || !Valid(Layout.BottomMessageHeight,40,2000) ||
+            Layout.Window is { } window && (!Valid(window.Left,-100000,100000) || !Valid(window.Top,-100000,100000) ||
+                !Valid(window.Width,720,16000) || !Valid(window.Height,430,16000)) ||
             Profiles is null || Profiles.Count > Enum.GetValues<DocumentListStyle>().Length ||
             Profiles.Any(x=>x is null || !Enum.IsDefined(x.Style)) || Profiles.Select(x=>x.Style).Distinct().Count()!=Profiles.Count)
             throw new InvalidDataException("Invalid workspace display preferences.");
