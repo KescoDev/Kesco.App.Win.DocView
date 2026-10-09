@@ -18,6 +18,7 @@ internal static class Program
         if (args is ["--private-journal-v1-stdio"]) return PrivateJournalHost.Run();
         if (args is ["--private-save-artifact-v1-stdio"]) return PrivateSaveArtifactHost.Run();
         if (args is ["--private-archive-stage-v1-stdio"]) return PrivateArchiveStageHost.Run();
+        if (args is ["--native-archive-stage-v1-stdio"]) return PrivateArchiveStageHost.Run(native: true);
         if (args is ["--private-archive-commit-v1-stdio"]) return PrivateArchiveCommitHost.Run();
         if (args is ["--private-stand-catalog-v1-stdio"]) return PrivateStandCatalogHost.Run();
         if (args is ["--private-archive-probe-v1-stdio"]) return PrivateArchiveProbeHost.Run();

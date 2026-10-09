@@ -85,6 +85,8 @@ internal sealed partial class MainWindow
         var errorStyle = new Style(typeof(TextBlock)); var noError = new DataTrigger { Binding = new Binding(nameof(workspace.Error)), Value = "" };
         noError.Setters.Add(new Setter(VisibilityProperty, Visibility.Collapsed)); errorStyle.Triggers.Add(noError); error.Style = errorStyle;
         DockPanel.SetDock(error, Dock.Top); root.Children.Add(error);
+        AutomationProperties.SetAutomationId(nativeSaveFeedback, "Save.Native.Status");
+        DockPanel.SetDock(nativeSaveFeedback, Dock.Top); root.Children.Add(nativeSaveFeedback);
 
         legacyBody = new Grid(); AutomationProperties.SetAutomationId(legacyBody, "Layout.MainSplit");
         legacyBody.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star), MinWidth = 100 });
@@ -188,8 +190,11 @@ internal sealed partial class MainWindow
         var doc = Group("Документ", "Menu.Document");
         Item(doc, "Создать новый документ по эл. форме…", "Menu.NewForm", formWorkflowFactory is null ? null : () => OpenFormWorkflowAsync(ElectronicFormEntryKind.New)); Item(doc, "Сканировать новый документ…", "Menu.Scan", null); Separator(doc);
         Item(doc, "Найти…", "Menu.Search", OpenSearchAsync, searchDocuments); Item(doc, "Найти по коду…", "Menu.FindDocument", OpenIdSearchAsync, findDocument); Separator(doc);
-        Item(doc, "Сохранить…", "Menu.Save", null); Item(doc, "Добавить эл. форму текущему документу…", "Menu.AddForm", formWorkflowFactory is null ? null : () => OpenFormWorkflowAsync(ElectronicFormEntryKind.Existing)); Separator(doc);
+        Item(doc, "Сохранить…", "Menu.Save", nativeSave is null ? null : OpenNativeSaveAsync); Item(doc, "Добавить эл. форму текущему документу…", "Menu.AddForm", formWorkflowFactory is null ? null : () => OpenFormWorkflowAsync(ElectronicFormEntryKind.Existing)); Separator(doc);
         Item(doc, "Сохранить изображения с диска…", "Menu.LocalImageOutput", localOutputFactory is null ? null : OpenLocalOutputAsync);
+        Item(doc, "Сохранить выбранные изображения из архива…", "Menu.ArchiveImageOutput", archiveOutputFactory is null ? null : OpenArchiveOutputAsync);
+        Item(doc, "Добавить изображение к текущему документу…", "Menu.NativeRendition", nativeSave is null ? null : OpenNativeRenditionAsync);
+        Item(doc, "Проверить незавершённые сохранения…", "Menu.NativeRecovery", nativeSave is null ? null : OpenNativeRecoveryAsync);
         Item(doc, "Размещение в рабочих папках…", "Archive.WorkPlaces", () => OpenDocumentWorkAsync(workspace.Details?.DocumentId), workPlaces);
         Item(doc, "Изменить расположения…", "Archive.EditWork", () => OpenWorkBatchAsync(false), editWork);
         Item(doc, "Завершить работу с документом", "Archive.EndWork", () => OpenWorkBatchAsync(true), endWork); Separator(doc);
@@ -220,16 +225,20 @@ internal sealed partial class MainWindow
         Item(go, "к найденным документам", "Menu.GotoFound", () => OwnEmployeeId is { } employee ? workspace.ShowFoundAsync(employee) : Task.CompletedTask);
         Item(go, "в архив документов", "Menu.GotoCatalog", () => workspace.GoToCatalogAsync(workspace.Details?.DocumentId));
         Item(go, "Назад", "Catalog.Back", workspace.BackAsync);
-        Item(go, "к входящим факсам", "Menu.GotoFax", featureEntries?.Fax is null ? null : () => OpenFeatureAsync("Fax", featureEntries.Fax));
+        Item(go, "к входящим факсам", "Menu.GotoFax", featureEntries?.Fax is null && featureEntries?.NativeFaxIncoming != true ? null : () => OpenNativeFaxAsync(FaxDirection.Incoming));
+        Item(go, "к исходящим факсам", "Menu.GotoFaxOut", featureEntries?.NativeFaxOutgoing != true ? null : () => OpenNativeFaxAsync(FaxDirection.Outgoing));
         Item(go, "к сканированным документам", "Menu.GotoScan", featureEntries?.Incoming is null ? null : () => OpenFeatureAsync("Incoming", featureEntries.Incoming));
-        var send = Group("Отправить…", "Menu.Send"); Item(send, "изображение на печать", "Menu.Print", featureEntries?.Print is null ? null : () => OpenFeatureAsync("Print", featureEntries.Print));
+        Item(go, "Сканировать с устройства…", "Menu.Scanner", featureEntries?.Scanner is null ? null : () => OpenFeatureAsync("Scanner", featureEntries.Scanner));
+        var send = Group("Отправить…", "Menu.Send"); Item(send, "изображение на печать", "Menu.Print",
+            featureEntries?.Print is null && featureEntries?.NativePrint is null ? null : OpenNativePrintAsync);
         Item(send, "сообщение сотруднику…", "Archive.SendMessage", OpenSendAsync, sendMessage);
-        Item(send, "выделенные документы по эл.почте…", "Menu.Email", featureEntries?.Mail is null ? null : () => OpenFeatureAsync("Mail", featureEntries.Mail));
-        Item(send, "переписка по изображению…", "Menu.MailHistory", featureEntries?.MailHistory is null ? null : () => OpenFeatureAsync("MailHistory", featureEntries.MailHistory));
+        Item(send, "выделенные документы по эл.почте…", "Menu.Email", featureEntries?.Mail is null && featureEntries?.NativeMail is null && featureEntries?.NativeMailSelection is null ? null : () => OpenNativeMailAsync(false));
+        Item(send, "переписка по изображению…", "Menu.MailHistory", featureEntries?.MailHistory is null && featureEntries?.NativeMailHistory is null ? null : () => OpenNativeMailAsync(true));
         var links = Group("Связать…", "Menu.Link");
         Item(links, "Выбрать документ…", "Menu.LinkDocument", linkEditorFactory is null ? null : () => OpenLinksCoreAsync(true));
         Item(links, "Создать дочернюю эл. форму…", "Menu.ChildForm", formWorkflowFactory is null ? null : () => OpenFormWorkflowAsync(ElectronicFormEntryKind.Child));
         var folderMenu = Group("Папка", "Menu.Folder"); Item(folderMenu, "Подключить папку на диске…", "Menu.DiskFolder", featureEntries?.Incoming is null ? null : () => OpenFeatureAsync("Incoming", featureEntries.Incoming));
+        Item(folderMenu, "Добавить файлы из папки в текущий документ…", "Menu.IncomingAdd", featureEntries?.IncomingAdd is null ? null : OpenIncomingAddAsync);
         var help = Group("?", "Menu.Help");
         if (simulateNotificationAction is not null) Item(help, "Тестовый стенд: внешнее изменение", "Notifications.Simulate", simulateNotificationAction);
         return menu;

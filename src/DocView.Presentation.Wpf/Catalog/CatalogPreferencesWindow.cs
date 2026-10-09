@@ -34,8 +34,10 @@ internal sealed class CatalogPreferencesWindow : Window
         {
             At(new TextBlock { Text = "Первый уровень:" }, 8, 16, 120, 16, "Catalog.Grouping.FirstLabel");
             var first = new ComboBox { ItemsSource = new[] { "Лицо", "Тип документа" } }; At(first, 8, 32, 216, 21, "Catalog.Grouping.First");
+            AutomationProperties.SetName(first, "Первый уровень группировки");
             At(new TextBlock { Text = "Второй уровень:" }, 8, 64, 120, 16, "Catalog.Grouping.SecondLabel");
             var second = new ComboBox(); At(second, 8, 80, 216, 21, "Catalog.Grouping.Second");
+            AutomationProperties.SetName(second, "Второй уровень группировки");
             var sublevels = new CheckBox { Content = "Включать документы с подуровней", IsChecked = original.IncludeSublevels };
             At(sublevels, 8, 112, 216, 20, "Catalog.Grouping.Sublevels");
             first.SelectionChanged += (_, _) => { second.ItemsSource = new[] { "[Отсутствует]", first.SelectedIndex == 0 ? "Тип документа" : "Лицо" }; second.SelectedIndex = 0; };
@@ -50,6 +52,7 @@ internal sealed class CatalogPreferencesWindow : Window
         {
             var box = new GroupBox { Header = "Дата документа" }; At(box, 6, 12, 296, 128, "Catalog.Date.Group");
             var choices = new Canvas(); box.Content = choices;
+            System.Windows.Input.KeyboardNavigation.SetDirectionalNavigation(choices, System.Windows.Input.KeyboardNavigationMode.Cycle);
             var radios = new Dictionary<int, RadioButton>();
             (int Code, string Text, double X, double Y)[] positions = [(0,"Все документы",96,8),(5,"Текущий год",8,32),(6,"С прошлого года",152,32),
                 (1,"Текущий квартал",8,56),(2,"С прошлого квартала",152,56),(3,"Текущий месяц",8,80),(4,"С прошлого месяца",152,80)];

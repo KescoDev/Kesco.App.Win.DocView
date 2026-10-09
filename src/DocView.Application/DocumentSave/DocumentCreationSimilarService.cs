@@ -59,6 +59,7 @@ public sealed class DocumentCreationSimilarService(IDocumentCreationSimilarReade
         catch (Exception error)
         {
             try { DocumentSaveDiagnosticEvents.SimilarFailure(logger, review.OperationId, error.GetType().Name); } catch { }
+            DocumentSaveDiagnosticEvents.UnexpectedDependency(logger, review.OperationId, "Similar", error);
             throw new DocumentSaveOperationException(DocumentSaveIssue.DependencyFailed);
         }
         finally

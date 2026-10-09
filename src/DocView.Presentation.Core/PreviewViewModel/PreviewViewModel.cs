@@ -52,7 +52,7 @@ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDis
     public int Resolution => resolution;
 
     /// <summary>Invalidates the previous preview immediately on document/folder changes.</summary>
-    public void Clear() { RememberVariantViewport(); variantTransition.Cancel(); CancelCopy(); contentLoading.Cancel(); loading.Cancel(); RetireCurrent(); ClearContent(); folder = null; documentId = 0; PageIndex = 0; quarterTurns = 0; resolution = 1600; scroll = ViewportScrollPosition.Start; Frame = null; Status = "Выберите документ с изображением."; }
+    public void Clear() { RememberVariantViewport(); variantTransition.Cancel(); CancelCopy(); contentLoading.Cancel(); loading.Cancel(); RetireCurrent(); ClearContent(); Set(ref mainImageContext, false, nameof(HasImageContext)); folder = null; documentId = 0; PageIndex = 0; quarterTurns = 0; resolution = 1600; scroll = ViewportScrollPosition.Start; Frame = null; Status = "Выберите документ с изображением."; }
     /// <summary>Loads page one after metadata has established the current selection.</summary>
     public Task SelectDocumentAsync(WorkFolderKey key, DocumentDetails details)
         => SelectContextAsync(new WorkDocumentContext(key), details);
@@ -63,6 +63,7 @@ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDis
         Clear(); folder = context; documentId = details.DocumentId;
         if (content is not null || sessions is not null) return LoadContentAsync(null, cancellationToken);
         if (details.MainImageId is null) { Status = "Основное изображение не назначено."; return Task.CompletedTask; }
+        Set(ref mainImageContext, true, nameof(HasImageContext));
         return LoadAsync(0, 0, 1600, cancellationToken);
     }
 
@@ -75,6 +76,7 @@ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDis
         if (folder != context || documentId != details.DocumentId) return Task.CompletedTask;
         if (content is not null || sessions is not null) return LoadContentAsync(SelectedVariant, cancellationToken);
         if (details.MainImageId is null) { Clear(); return Task.CompletedTask; }
+        Set(ref mainImageContext, true, nameof(HasImageContext));
         return LoadAsync(requestedPage, requestedRotation, requestedResolution, cancellationToken);
     }
     /// <summary>Moves one page only within the decoded document's known bounds.</summary>

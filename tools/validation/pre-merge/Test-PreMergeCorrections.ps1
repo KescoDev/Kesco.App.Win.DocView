@@ -11,7 +11,7 @@ if(-not $ScenarioWorker){
     $env:DOCVIEW_R08_ORIGINAL_WORKER=$OriginalWorker
     if(-not $CorpusDirectory){throw 'Specify the exact A synthetic corpus directory'}
     $env:DOCVIEW_R08_CORPUS=[IO.Path]::GetFullPath($CorpusDirectory)
-    $mutex=[Threading.Mutex]::new($false,'Local\DocView.AgentAB.StandLease');$scriptPath=$PSCommandPath
+    $mutex=[Threading.Mutex]::new($false,('Local\DocView.Run.'+[guid]::NewGuid().ToString('N')));$scriptPath=$PSCommandPath
     $null=New-Item -ItemType Directory -Path $ArtifactDirectory
     try{
         $acquire={$held=$false;$abandoned=$false;try{$held=$mutex.WaitOne(0)}catch [Threading.AbandonedMutexException]{$held=$true;$abandoned=$true};[pscustomobject]@{Held=$held;Abandoned=$abandoned}}

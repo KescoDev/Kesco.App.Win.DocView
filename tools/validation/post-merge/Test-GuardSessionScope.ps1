@@ -17,64 +17,28 @@ function Row([string]$name,[int]$sessionId,[string]$command=''){
     [pscustomobject]@{ProcessId=31415;ParentProcessId=0;Name=$name;SessionId=$sessionId;CommandLine=$command;CreationDate=[DateTime]::UtcNow}
 }
 function Check([bool]$condition,[string]$name){if(-not $condition){throw $name};$results.Add([pscustomobject]@{Name=$name;Passed=$true})}
-foreach($runnerName in @('powershell.exe','pwsh.exe','dotnet.exe','cmd.exe')){
-    $script:rows=@((Row $runnerName ($session+1)))
-    Check (@(Get-DocViewStandProcessFacts).Count -eq 0) ('A foreign empty CommandLine ignored: '+$runnerName)
-    Check (@(Get-DocViewStandProcessFacts -GuiSessionOnly).Count -eq 0) ('A legacy GUI flag keeps foreign empty CommandLine ignored: '+$runnerName)
-    Check ((Get-CompletedDialogStandSnapshot).Rows.Count -eq 0) ('B foreign empty CommandLine ignored: '+$runnerName)
-    $script:rows=@((Row $runnerName $session))
-    Check (@(Get-DocViewStandProcessFacts).Count -eq 1) ('A current empty CommandLine refuses admission: '+$runnerName)
-    Check (@(Get-DocViewStandProcessFacts -GuiSessionOnly).Count -eq 1) ('A legacy GUI flag still refuses current empty CommandLine: '+$runnerName)
-    $denied=$false;try{$null=Get-CompletedDialogStandSnapshot}catch{$denied=$_.Exception.Data['Category'] -eq 'RUNNER_COMMAND_LINE_UNREADABLE'}
-    Check $denied ('B current empty CommandLine refuses admission: '+$runnerName)
-}
-# Throwing metadata getters prove that filtering precedes both classification and CommandLine access.
-$foreign=[pscustomobject]@{SessionId=$session+1}
-$foreign|Add-Member -MemberType ScriptProperty -Name Name -Value {throw 'ForeignNameMustNotBeRead'}
-$foreign|Add-Member -MemberType ScriptProperty -Name CommandLine -Value {throw 'ForeignCommandLineMustNotBeRead'}
-$script:rows=@($foreign)
-Check (@(Get-DocViewStandProcessFacts).Count -eq 0) 'A filters foreign session before reading any runner metadata'
-Check ((Get-CompletedDialogStandSnapshot).Rows.Count -eq 0) 'B filters foreign session before reading any runner metadata'
-foreach($fixture in @((Row 'DocView.Presentation.Wpf.exe' ($session+1)),(Row 'dotnet.exe' ($session+1) 'dotnet test DocView.Tests'))){
-    $script:rows=@($fixture)
-    Check (@(Get-DocViewStandProcessFacts).Count -eq 0) ('A independent foreign runtime ignored: '+$fixture.Name)
-    Check ((Get-CompletedDialogStandSnapshot).Rows.Count -eq 0) ('B independent foreign runtime ignored: '+$fixture.Name)
-}
-$script:rows=@((Row 'DocView.Presentation.Wpf.exe' $session))
-Check (@(Get-DocViewStandProcessFacts).Count -eq 1) 'A current GUI runtime blocks'
-Check ((Get-CompletedDialogStandSnapshot).Rows[0].Kind -eq 'StandProcess') 'B current GUI runtime blocks'
-$script:rows=@((Row 'powershell.exe' $session));$script:rows[0].SessionId=$null
-Check (@(Get-DocViewStandProcessFacts).Count -eq 1) 'A unknown session remains fail closed'
-$denied=$false;try{$null=Get-CompletedDialogStandSnapshot}catch{$denied=$_.Exception.Data['Category'] -eq 'RUNNER_COMMAND_LINE_UNREADABLE'}
-Check $denied 'B unknown session remains fail closed'
-$script:rows=@((Row 'dotnet.exe' $session 'dotnet DocView.UiAutomation.dll'))
-Check (@(Get-DocViewStandProcessFacts).Count -eq 1) 'A actual current automation driver blocks'
-$script:rows=@((Row 'DocView.Presentation.Wpf.exe' $session));$script:rows[0].SessionId=$null
-Check (@(Get-DocViewStandProcessFacts).Count -eq 1) 'A relevant runtime with unknown session blocks'
+# User override 2026-10-08: no inter-agent admission, even inside one session.
+$root=[pscustomobject]@{ProcessId=$PID;ParentProcessId=0;Name='powershell.exe';SessionId=$session;CreationDate=[DateTime]::UtcNow.AddSeconds(-10)}
+$foreign=Row 'powershell.exe' $session
+$foreign.CommandLine=$null
+$script:rows=@($root,$foreign)
+Check (@(Get-DocViewStandProcessFacts).Count -eq 0) 'unrelated same-session runner ignored without CommandLine'
+Check ((Get-CompletedDialogStandProof (Get-CompletedDialogStandSnapshot)).Reusable) 'unrelated native inventory does not gate admission'
+$foreign.ParentProcessId=$PID
+Check (@(Get-DocViewStandProcessFacts).Count -eq 1) 'own child remains observable'
+$identity=[pscustomobject]@{Id=$PID;ParentId=0;SessionId=$session;CreatedUtcTicks=$root.CreationDate.ToUniversalTime().Ticks}
+Check (-not (Get-CompletedDialogStandProof (Get-CompletedDialogStandSnapshot) @($identity) @($PID)).Reusable) 'own live child prevents completion proof'
 $script:unavailable=$true
 $denied=$false;try{$null=Get-DocViewStandProcessFacts}catch{$denied=$true}
-Check $denied 'A inventory failure remains fail closed'
-$denied=$false;try{$null=Get-CompletedDialogStandSnapshot}catch{$denied=$_.Exception.Message -eq 'STAND_INVENTORY_UNREADABLE'}
-Check $denied 'B inventory failure remains fail closed'
+Check $denied 'own inventory failure remains fail closed'
+$script:unavailable=$false
 foreach($wrapper in @('post-merge/Invoke-PostMergeStandCase.ps1','post-merge/Test-NativeTextReachability.ps1','post-merge/Test-DocumentShutdown.ps1','workspace-composition/Test-WorkspaceComposition.ps1','ui-parity/Test-CompletedDialogs.ps1','ui-parity/Test-CompletedDialogs-Adaptation.ps1','search-workflow/Test-SearchWorkflow.ps1','search-workflow/Test-SearchOwnerCorrections.ps1','search-workflow/Test-SearchNeighborReadiness.ps1')){
     $tokens=$null;$errors=$null
     $ast=[Management.Automation.Language.Parser]::ParseFile((Join-Path $Repository ('tools/validation/'+$wrapper)),[ref]$tokens,[ref]$errors)
     Check ($errors.Count -eq 0) ('wrapper syntax: '+$wrapper)
-    $literals=@($ast.FindAll({param($node) $node -is [Management.Automation.Language.StringConstantExpressionAst]},$true)|ForEach-Object Value)
-    Check ('Local\DocView.AgentAB.StandLease' -in $literals -and 'Global\DocView.AgentAB.StandLease' -notin $literals) ('session-local lease: '+$wrapper)
+    $text=$ast.Extent.Text
+    Check ($text.Contains('Local\DocView.Run.') -and -not $text.Contains("::new(`$false,'Local\DocView.AgentAB.StandLease'")) ('private invocation mutex: '+$wrapper)
 }
-# Exercise the nested image runner's actual occupancy expression, without launching UI.
-$tokens=$null;$errors=$null
-$imageAst=[Management.Automation.Language.Parser]::ParseFile((Join-Path $Repository 'tools/validation/image-workflow/Test-DocViewImageWorkflow.ps1'),[ref]$tokens,[ref]$errors)
-Check ($errors.Count -eq 0) 'image runner syntax'
-$occupancy=$imageAst.Find({param($node) $node -is [Management.Automation.Language.IfStatementAst] -and $node.Clauses[0].Item1.Extent.Text -like '*Get-Process DocView.Presentation.Wpf,testhost*'},$true)
-Check ($null -ne $occupancy) 'image runner occupancy guard found'
-$condition=[scriptblock]::Create($occupancy.Clauses[0].Item1.Extent.Text)
-function Get-Process {param($Name,$ErrorAction) $script:imageProcesses}
-$script:imageProcesses=@([pscustomobject]@{SessionId=$session+1})
-Check (-not (& $condition)) 'image runner ignores foreign GUI process'
-$script:imageProcesses=@([pscustomobject]@{SessionId=$session})
-Check ([bool](& $condition)) 'image runner refuses current GUI process'
 $null=New-Item -ItemType Directory -Path $ArtifactDirectory -Force
 function Check-MultipleOwnedManifest {
     $casePath=Join-Path $ArtifactDirectory 'multiple-owned-identities'

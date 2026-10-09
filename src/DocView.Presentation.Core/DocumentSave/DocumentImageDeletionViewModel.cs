@@ -149,7 +149,7 @@ public sealed class DocumentImageDeletionViewModel : INotifyPropertyChanged, IAs
         _ => "Удаление выбранного изображения недоступно."
     };
     private void Failure(Exception error)
-    { try { logger.LogWarning("Image deletion view operation failed with {ExceptionType}", error.GetType().Name); } catch { } }
+    { try { logger.LogWarning(new EventId(2447, "SavePresentationFailure"), error, "Image deletion view operation failed with {ExceptionType}", error.GetType().Name); } catch { } }
     private void Set(DocumentSaveDialogState state, string status) { State = state; Status = status; Changed(); }
     private void Changed()
     { DeleteCommand.NotifyCanExecuteChanged(); RecoverCommand.NotifyCanExecuteChanged(); PropertyChanged?.Invoke(this, new(null)); }

@@ -3216,3 +3216,159 @@ clock-basis change, superseded completion, independent owners и no extra read.
 Real/main-child GUI и3 placements проверены, extreme SQL sender name не добавлен;
 electronic creation-time fact остаётся unavailable, без выдуманного цвета.
 [Handoff](audits/agent-a-desktop-completion-handoff.md).
+
+## DIV-140 — Явный выбор обработки совпадения имён Download
+
+08.10.2026, решение агента Б по делегированию пользователем DIV, до реализации.
+Источник: CreateDownloadControl 392–444/476–523 и DIV-135 — архивный Download
+использует CopyName. Текущее completion-задание B14.01 отдельно требует
+replace/skip/cancel review. Сохраняется CopyName по умолчанию; дополнительные
+режимы пользователь выбирает явно до отправки: заменить файл, пропустить
+совпадение, остановить пакет при совпадении. Выбор относится только к папке
+выгрузки, не к исходному архивному изображению.
+
+Замена — атомарный File.Move(overwrite: true) уже подготовленного закрытого файла на локальном
+NTFS; прямой truncate/copy поверх цели запрещён. Reparse/directory target не
+заменяется. Ошибка блокировки/доступа/места до commit оставляет старую цель;
+отмена до commit не публикует, после подтверждённого commit не отменяет успех.
+Unknown сохраняет исходную identity/hash reconciliation и запрещает повтор.
+Replace означает явно подтверждённое замещение файла под выбранным именем на
+момент commit; UI не обещает CAS версии чужого файла. Default CopyName не меняется.
+Skip возвращает отдельный receipt; Cancel прекращает оставшиеся элементы пакета.
+Уже подтверждённые файлы не откатываются. Аудит исходной попытки может предшествовать
+обнаружению коллизии; запись не удаляется и не трактуется как доказательство выдачи.
+Никаких новых SQL workflow/параметров/полей, repair или прав эта политика не добавляет.
+Проверки: реальные локальные файлы для copy/replace/skip/cancel, locked target,
+отмена до/после commit, no replay и сохранность исходных/старых файлов; GUI review.
+Replace запрещён внутри любого известного исходного archive root. Непроверенные/UNC
+алиасы архива не дают capability Replace; CopyName остаётся доступным отдельно.
+
+## DIV-141 — Подключение WIA chooser к native B13
+
+08.10.2026, решение Б по делегированию DIV до подключения. Исходные
+DocControl.ScanNewCurrentDoc/SelectScanner пусты; новый WIA adapter пакета А —
+явное расширение, не заявление о прежнем активном workflow. Используется отдельный
+STA helper, bounded discovery/transfer, явные device/item/feed/DPI и исходный
+порядок TIFF transfer. Scanner batch владеет файлами до завершения окна review;
+B13 заимствует удержанные reads, не удаляет источник и не меняет серверный pattern.
+Capture по умолчанию выключен; DOCVIEW_WIA_CAPTURE_ENABLED=1 разрешает только
+действие с выбранным пользователем устройством. До аппаратной приёмки проверяются
+discovery/no-selection отказ, отмена и drain; отсутствие scanner не считается PASS
+сканирования. Предлагаемые альтернативы TWAIN/WinForms/CommonDialog не активируются.
+
+## DIV-142 — Native Print без автоматического повторного задания
+
+08.10.2026, решение Б по делегированию DIV до подключения основного UI.
+Источник: legacy DocPrintDialog и LogPrintData.Log — отдельный logPrint выбранного
+изображения перед передачей драйверу; прежние повторные попытки не обеспечивают
+серверной идемпотентности. После входа в драйвер потеря ответа означает Unknown:
+проверяется исходный intent/job, новое задание автоматически не отправляется.
+Исчезновение задания из очереди не доказывает физическую печать. Явная повторная
+печать доступна после известного результата и освобождения прежних ресурсов.
+
+Print использует собственное право и исходные поля logPrint, без logDownload/метки D.
+Выбранные origin/image и страницы захватываются до открытия настроек; права, полный
+baseline и source seal проверяются заново. Очередь задаётся DOCVIEW_NATIVE_PRINTER;
+DOCVIEW_NATIVE_PRINT_ENABLED=1 включает отправку только в эту разрешённую очередь.
+По умолчанию отправка выключена. Preview не создаёт аудит или задание. Превышение
+бюджета постраничного renderer вызывает явный отказ, без скрытого снижения DPI.
+Проверка: независимые Print rights, stale/отмена/повторный intent, исходный аудит,
+точные страницы/физическая геометрия, bounded preview и освобождение владельцев.
+Физическая приёмка требует разрешённого принтера; отсутствие устройства не PASS.
+
+## DIV-143 — Native Email: разрешённый sender без изменения primary SMTP
+
+Источник: legacy CreateEmailControl отправляет через EWS, сохраняет исходный
+LogEmail для каждой пары image/recipient и обновляет реальные ConversationId/ItemId.
+Административная замена primary SMTP не является контрактом нового клиента.
+Решение Б по делегированному пользователем выбору DIV: использовать только явно
+настроенные endpoint/mailbox/folders/sender identities, Windows auth и исходный EWS
+2010_SP1/2013 SaveOnly→SendItemSaveCopy→UID lookup. Не изменять аккаунт Exchange,
+не подменять Email rights Download, не повторять audit/dispatch после lost reply.
+Исходные audit IDs сохраняются в защищённом локальном intent metadata; #E содержит
+последний recipient LogID для attachment, как исходный цикл legacy. Этот metadata
+journal не создаёт новых SQL targets и не хранит attachment/body/address.
+Проверка: права/свежий capture, actual audit matrix/mark/holds, restart correlation,
+unknown reply и cleanup; реальный EWS отложен пользователем до рабочего тестового домена.
+
+## DIV-144 — Ответ/пересылка из подтверждённой переписки
+
+Источник: labels Reply/Forward в legacy не доказывают активный handler; A completion
+integration-request описывает установленный EWS response protocol. Решение Б:
+контролируемая дополнительная capability только при явном
+DOCVIEW_EWS_RESPONSES_ENABLED=1, fresh SQL image/conversation membership и проверке
+actual EWS folder/ItemId/ChangeKey/attachment inventory. Forward включает исходные
+attachments явно в UI. Каждый ответ имеет свой durable intent и тот же исходный
+LogEmail контракт; Unknown не разрешает resend. Без этой конфигурации capability
+отключена. Это не утверждение о parity неиспользуемого legacy handler.
+Проверка: существующие A EWS response tests плюс B capture/composition ownership;
+реальные ответ/пересылка проверяются в рабочем тестовом домене.
+
+## DIV-145 — Native fax capture и отказ от повторного Save после неопределённого результата
+
+Источник: SaveFaxInComponent/SaveFaxOutComponent → SaveFaxComponent → общий Save;
+FaxFolderDALC читает vwПапкиФаксов.Путь, FaxDALC — настоящий FileName/Direction.
+Установленное vwПапкиФаксов ограничивает входящие папки ролями 21/102 и лицом,
+исходящие остаются видимыми по исходному контракту. Это не гарантия права SQL DML:
+оно по-прежнему проверяется сервером при исходном действии.
+Решение Б по делегированному пользователем выбору DIV: захватывать открытый файл
+в существующий immutable imaging owner и перепроверять исходную строку/привязку
+до и после capture/preparation и перед RPC. После начала Save сохранять исходный
+OperationId: повторный клик выполняет только recovery, без нового Save/копирования.
+Раздельные reads не выдаются за server claim/CAS. SQL schema, процедуры, целевые
+записи и fax-association INSERT не меняются; дополнительные записи состояния нет.
+Настройка папки — действительный ID view, путь не угадывается по имени/серверу.
+SourceFileName — приватное read-only поле capture, в логах отсутствует.
+MailResend/Send требуют собственных source/transport контрактов; их отсутствие
+не разрешает ранний resend mark или отправку по выдуманному адресу/номеру.
+Проверка: actual held TIFF/PDF, закрытие оригинального handle и замена pathname,
+повторная подготовка, отказ чужому capture/изменённой association/имени, cleanup;
+SQL contract tests и сохранённый первый failed receipt. Реальная телефонная и EWS
+приёмка отложена пользователем; на текущем SQL-стенде нет fax-folder/fax fixtures.
+
+## DIV-146 — UDC: исходное задание переживает callback и перезапуск
+
+Источник: MainFormDialog.DocIsPrintedFromUDCHandler разбирает doc/type из имени
+TIFF, проверяет доступность документа и вызывает исходный DocImageInsert; затем
+Return открывает полученный документ. TestPrinter задаёт v6 profile и callback
+с одним OutFile. Старый обработчик не доказывает связь файла с заданием клиента.
+Решение Б по делегированному пользователем выбору DIV: opt-in
+DOCVIEW_NATIVE_UDC_ENABLED=1 использует фактический IntentId отправки, уникальное
+legacy-compatible имя, current-user DPAPI capture до dispatch и реальный spooler
+JobId. Callback/Return принимается только для этого исходного actor/doc/form/job,
+после проверки v6 profile и удерживаемого TIFF; активная UI selection не участвует.
+Внешний незарегистрированный filename не разрешает Save. Профиль не исправляется
+автоматически. Исчезнувшее задание остаётся Unknown до достоверного доказательства.
+Первый Return проходит свежую обычную native B13 review. Перед save admission
+сохраняется необратимый Return barrier; повторный callback/restart выполняет только
+original B13 recovery, без нового Print, audit или Save. Потеря ответа/краш между
+barrier и B13 journal может оставить неизвестный исход, не разрешающий replay.
+Original callback TIFF сохраняется. Локальный capture — приватные metadata, не
+новая SQL таблица или workflow. Права, исходный server-visible save и native gates
+не меняются. Проверка: nonce/actor/target substitution, actual job persistence,
+restart/read-only return, concurrent duplicate refusal и cleanup. Реальный UDC v6
+и callback приёмка отложены пользователем до рабочего стенда с драйвером.
+
+## DIV-147 — Факс в почту: исходный файл и MarkResend после принятия EWS
+
+Источник: CreateEmailControl.cs 762–795 логирует только `!IsNotFromDB`,
+849–853 запускает FaxOutData.MarkResend и удаление EditedFileName независимо
+от установленного результата асинхронного send. FaxDALC.MarkResend 437–448
+присваивает только Спам=1 для исходного КодФакса при Status=-1. Права для
+несохранённых источников читает исходная fn_ПраваНаОтправкуДокументаИзАрхива(NULL).
+Решение Б по делегированному выбору DIV: отдельный зарегистрированный FaxFolder
+source, fresh SID-visible fax/version/file и независимое unsaved CanEmail,
+существующий immutable imaging owner/finished handles. Для такого локального
+источника нет archive LogEmail/#E и выдуманных archive IDs. Original fax/mail
+intent/actor/version фиксируется current-user DPAPI до send; письмо использует
+существующий EWS consumer и UID. Только matching Accepted receipt разрешает
+исходный условный MarkResend. Unknown/ошибка mark не повторяет письмо, повторный
+reconcile читает тот же UID и исходную привязку. Save/fax status/association не
+изменяются; source и edited originals никогда не удаляются. Только свои временные
+результаты освобождаются после transport drain. Раздельные fresh read и исходный
+UPDATE не выдаются за server CAS. EWS включается явным существующим конфигом,
+sender выбирается из разрешённых, адресат вводится оператором. Это изменение
+момента optional mark, а не новая SQL операция или ранний признак доставки.
+Проверка: настоящие private DPAPI bindings, held TIFF, revoked unsaved rights,
+changed fax, Unknown/Accepted/restart, zero archive audit и оригинал без изменений.
+Реальная EWS и fax-folder приёмка USER_DEFERRED до рабочего тестового домена.

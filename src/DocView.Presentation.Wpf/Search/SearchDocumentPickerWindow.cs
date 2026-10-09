@@ -63,15 +63,18 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
         var header = new Grid { Margin = new Thickness(8) }; root.Children.Add(header);
         header.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
         header.ColumnDefinitions.Add(new() { Width = GridLength.Auto }); header.ColumnDefinitions.Add(new() { Width = GridLength.Auto });
-        var text = new TextBlock { Text = summary };
+        var text = new TextBlock { Text = summary, TextWrapping = TextWrapping.Wrap };
         var scroll = new ScrollViewer
         {
             Content = text,
+            Focusable = true,
+            IsTabStop = true,
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-            HorizontalScrollBarVisibility = ScrollBarVisibility.Auto
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled
         };
         header.Children.Add(scroll);
         AutomationProperties.SetAutomationId(scroll, "Found.DocumentPicker.Summary");
+        AutomationProperties.SetName(scroll, "Условия поиска");
         var edit = new Button { Content = "Изменить", Width = 75, Height = 23, Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Top };
         Grid.SetColumn(edit, 1); header.Children.Add(edit);
         AutomationProperties.SetAutomationId(edit, "Found.DocumentPicker.Edit"); edit.Click += (_, _) => { Retry = true; Close(); };
@@ -132,6 +135,7 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
         }; Grid.SetRow(peopleSplitter, 1); left.Children.Add(peopleSplitter);
         links = new TreeView { Background = SystemColors.ControlLightBrush, BorderThickness = new Thickness(0) };
         AutomationProperties.SetAutomationId(links, "Found.DocumentPicker.Links"); var linkGroup = new GroupBox { Header = "Связи", Content = links };
+        AutomationProperties.SetName(links, "Связи документа");
         Grid.SetRow(linkGroup, 2); left.Children.Add(linkGroup); ConfigureLinks();
         var vertical = new GridSplitter
         {

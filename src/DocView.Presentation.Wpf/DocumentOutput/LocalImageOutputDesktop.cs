@@ -15,7 +15,7 @@ internal sealed class LocalImageOutputDesktop : ILocalImageDiskOutputInteraction
 {
     private readonly Func<Window> owner;
     private readonly ProcessEditingArtifactProvider artifacts;
-    private readonly LocalDiskOutputPublisher publisher = new();
+    private readonly LocalDiskOutputPublisher publisher;
     private LocalDiskOutputRegistration? destination;
     private string? destinationPath;
     private bool disposed;
@@ -23,10 +23,11 @@ internal sealed class LocalImageOutputDesktop : ILocalImageDiskOutputInteraction
     internal LocalImageOutputDesktop(Func<Window> owner, IArchiveLocationProvider locations, ILoggerFactory logging)
     {
         this.owner = owner;
+        publisher = new(logger: logging.CreateLogger<LocalDiskOutputPublisher>());
         artifacts = new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DocView", "Editing", "DiskOutput"),
             Path.Combine(AppContext.BaseDirectory, "ImagingWorker", "DocView.Imaging.Worker.exe"), locations,
             logging.CreateLogger<ProcessEditingArtifactProvider>());
-        Output = new(artifacts, publisher);
+        Output = new(artifacts, publisher, logging.CreateLogger<DiskOutputWorkflow>());
     }
     public Task<LocalImageDiskOutputImport?> PickSourceAsync(CancellationToken token)
     {

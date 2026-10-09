@@ -48,7 +48,7 @@ public sealed partial class ProcessEditingArtifactProvider
         using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetimeToken, artifact.ReaderLifetime, deadline.Token);
         using var scope = logger.BeginScope(new Dictionary<string, object>
-        { ["OperationId"] = Guid.NewGuid(), ["Operation"] = "Editing.InspectGroups", ["PageCount"] = indices.Length });
+        { ["RequestId"] = Guid.NewGuid(), ["Operation"] = "Editing.InspectGroups", ["PageCount"] = indices.Length });
         try
         {
             await artifact.EnterReaderAsync(linked.Token).ConfigureAwait(false); reading = true;

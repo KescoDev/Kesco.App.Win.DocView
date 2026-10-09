@@ -14,12 +14,29 @@ public sealed class MailComposeWindow : OwnedFeatureWindow
     public MailComposeWindow(MailComposeViewModel model, Func<ValueTask>? release = null)
         : base(model, "Отправить документы по электронной почте", "B15.Compose", release)
     {
+        LegacyParityVisuals.Dialog(this);
         var layout = new DockPanel { Margin = new Thickness(8) }; var header = new StackPanel();
         var sender = new ComboBox { ItemsSource = model.Senders, DisplayMemberPath = nameof(MailRecipient.Address), Margin = new Thickness(4) };
         AutomationProperties.SetAutomationId(sender, "B15.From"); sender.SetBinding(ComboBox.SelectedItemProperty, new Binding(nameof(model.Sender)) { Mode = BindingMode.TwoWay });
-        header.Children.Add(FeatureUi.Row("От:", sender));
-        header.Children.Add(FeatureUi.Row("Кому:", FeatureUi.Input(nameof(model.To), "B15.To")));
-        header.Children.Add(FeatureUi.Row("Тема:", FeatureUi.Input(nameof(model.Subject), "B15.Subject")));
+        header.Children.Add(FeatureVisuals.AccessibleRow("От:", sender));
+        header.Children.Add(FeatureVisuals.AccessibleRow("Кому:", FeatureUi.Input(nameof(model.To), "B15.To")));
+        header.Children.Add(FeatureVisuals.AccessibleRow("Тема:", FeatureUi.Input(nameof(model.Subject), "B15.Subject")));
+        if (model.ResponseContext is { } response)
+        {
+            header.Children.Add(new TextBlock
+            {
+                Text = response.Forward
+                ? "Пересылка исходного письма вместе с его вложениями. Документы ниже будут добавлены к ним."
+                : "Ответ на выбранное письмо. Документы ниже будут приложены к ответу.",
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(8)
+            });
+            if (response.Forward && !response.OriginalAttachments.IsEmpty)
+            {
+                var inherited = FeatureUi.Grid("B15.ForwardAttachments", ("Вложения исходного письма", nameof(MailMessageAttachment.Name)));
+                inherited.Height = 90; inherited.ItemsSource = response.OriginalAttachments; header.Children.Add(inherited);
+            }
+        }
         DockPanel.SetDock(header, Dock.Top); layout.Children.Add(header);
         var commands = new WrapPanel();
         commands.Children.Add(FeatureUi.Button("Отправить", "B15.Send", model.SendAsync));
@@ -33,7 +50,23 @@ public sealed class MailComposeWindow : OwnedFeatureWindow
         foreach (var item in model.Attachments.Items.Where(x => x.IsSelected)) files.SelectedItems.Add(item);
         files.SelectionChanged += (_, _) => model.SelectAttachments(files.SelectedItems.Cast<OutputSelectionItem>().Select(x => x.CapturedFacts.ItemId));
         DockPanel.SetDock(files, Dock.Bottom); layout.Children.Add(files);
-        var body = FeatureUi.Input(nameof(model.HtmlBody), "B15.Body", multiline: true); layout.Children.Add(body); Content = layout;
+        var body = FeatureUi.Input(nameof(model.HtmlBody), "B15.Body", multiline: true);
+        AutomationProperties.SetName(body, "HTML письма");
+        var formatting = new WrapPanel();
+        foreach (var format in new[] { ("Жирный", "b"), ("Курсив", "i"), ("Подчёркнутый", "u") })
+        {
+            var tag = format.Item2;
+            formatting.Children.Add(FeatureUi.Button(format.Item1, "B15.Format." + tag, () =>
+            {
+                if (model.IsBusy || body.Text.Length + tag.Length * 2 + 5 > 2 * 1024 * 1024) return Task.CompletedTask;
+                body.SelectedText = "<" + tag + ">" + body.SelectedText + "</" + tag + ">";
+                body.GetBindingExpression(TextBox.TextProperty)?.UpdateSource(); body.Focus();
+                return Task.CompletedTask;
+            }));
+        }
+        formatting.Children.Add(new TextBlock { Text = "HTML письма", Margin = new Thickness(8), VerticalAlignment = VerticalAlignment.Center });
+        DockPanel.SetDock(formatting, Dock.Top); layout.Children.Add(formatting);
+        layout.Children.Add(body); Content = layout;
         model.PropertyChanged += (_, _) => header.IsEnabled = files.IsEnabled = body.IsEnabled = !model.IsBusy;
     }
 }

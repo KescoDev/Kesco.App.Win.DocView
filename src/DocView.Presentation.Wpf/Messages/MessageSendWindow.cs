@@ -24,6 +24,7 @@ internal sealed class MessageSendWindow : Window
     internal bool UserCloseRequested { get; private set; }
     internal MessageSendWindow(MessageSendViewModel controller, Func<MailingListViewModel> mailingFactory)
     {
+        LegacyParityVisuals.Dialog(this);
         this.controller = controller; this.mailingFactory = mailingFactory;
         Title = "Отправить сообщение"; Width = 1020; Height = 690; MinWidth = 760; MinHeight = 540; ShowInTaskbar = false; WindowStartupLocation = WindowStartupLocation.CenterOwner;
         AutomationProperties.SetAutomationId(this, "Send.Window");
@@ -38,6 +39,7 @@ internal sealed class MessageSendWindow : Window
         common = new TextBox { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, MaxLength = 1000, Height = 115 };
         common.Text = controller.CommonText;
         AutomationProperties.SetAutomationId(common, "Send.Common"); common.TextChanged += (_, _) => controller.CommonText = common.Text; commonPanel.Children.Add(common);
+        AutomationProperties.SetName(common, "Общее сообщение выбранным адресатам");
         DockPanel.SetDock(commonPanel, Dock.Top); layout.Children.Add(commonPanel);
         // Recipient intent stays on the left; explicit directory/list pickers on the right never preload all employees.
         var body = new Grid { Margin = new Thickness(0, 10, 0, 0) }; body.ColumnDefinitions.Add(new() { Width = new GridLength(2, GridUnitType.Star) }); body.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
@@ -49,6 +51,7 @@ internal sealed class MessageSendWindow : Window
         AutomationProperties.SetAutomationId(recipients, "Send.Recipients");
         var check = new FrameworkElementFactory(typeof(CheckBox)); check.SetBinding(CheckBox.IsCheckedProperty, new Binding(nameof(MessageRecipientRow.Common)) { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged });
         check.SetBinding(AutomationProperties.AutomationIdProperty, new Binding(nameof(MessageRecipientRow.Id)) { StringFormat = "Send.CommonRecipient.{0}" });
+        check.SetValue(AutomationProperties.NameProperty, "Использовать общее сообщение для адресата");
         recipients.Columns.Add(new DataGridTemplateColumn { Header = "Общее", CellTemplate = new DataTemplate { VisualTree = check }, Width = 60 });
         recipients.Columns.Add(new DataGridTextColumn { Header = "Адресат", Binding = new Binding(nameof(MessageRecipientRow.Name)), IsReadOnly = true, Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
         if (controller.CanUsePersonal)
@@ -63,6 +66,7 @@ internal sealed class MessageSendWindow : Window
         var right = new Grid(); right.RowDefinitions.Add(new() { Height = new GridLength(1, GridUnitType.Star) }); right.RowDefinitions.Add(new() { Height = new GridLength(1, GridUnitType.Star) }); Grid.SetColumn(right, 1); body.Children.Add(right);
         var picker = new DockPanel(); picker.Children.Add(DockTop(new TextBlock { Text = "Сотрудники" }));
         search = new TextBox { MaxLength = 200, Margin = new Thickness(0, 5, 0, 5) }; AutomationProperties.SetAutomationId(search, "Send.Search"); picker.Children.Add(DockTop(search));
+        AutomationProperties.SetName(search, "Поиск сотрудника");
         find = Button("Найти", "Send.Find", () => controller.SearchAsync(search.Text)); picker.Children.Add(DockTop(find));
         var ep = new WrapPanel(); searchPrevious = Button("Назад", "Send.EmployeePrevious", () => controller.SearchAsync(controller.SearchText, Math.Max(0, controller.SearchOffset - 100))); searchNext = Button("Далее", "Send.EmployeeNext", () => controller.SearchAsync(controller.SearchText, controller.SearchOffset + 100));
         add = Button("Добавить", "Send.AddEmployee", AddSelectedEmployeeAsync); ep.Children.Add(searchPrevious); ep.Children.Add(searchNext); ep.Children.Add(add); DockPanel.SetDock(ep, Dock.Bottom); picker.Children.Add(ep);

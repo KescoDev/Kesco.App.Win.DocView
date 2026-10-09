@@ -40,6 +40,11 @@ public sealed partial class PreviewViewModel
     public string ContentStatus { get => contentStatus; private set => Set(ref contentStatus, value); }
     /// <summary>Current image revision for viewport requests; this is never an authorization token.</summary>
     public DocumentImageMetadata? SelectedImage => selectedMetadata;
+    private bool mainImageContext;
+    /// <summary>Actual selected image metadata, including the earlier main-preview port; independent of lazy decoded pixels.</summary>
+    /// <remarks>Catalog selection/clear owns this context. Pending rendition of a selected image keeps it;
+    /// a cleared/non-image selection cannot use a stale frame as evidence that thumbnails should remain visible.</remarks>
+    public bool HasImageContext => selectedMetadata is not null || content is null && sessions is null && mainImageContext;
     /// <summary>Captured read origin for viewport children, which must revalidate it through their ports.</summary>
     public DocumentReadContext? ContentContext => folder;
     /// <summary>Current displayed document ID; notification routing is a hint and never an authorization decision.</summary>
@@ -80,7 +85,7 @@ public sealed partial class PreviewViewModel
     private void InstallVariant(DocumentContentVariant variant)
     {
         KeepOnlyCurrentCopy(variant.Key); RememberVariantViewport(); loading.Cancel(); Frame = null;
-        SelectedVariant = variant.Key; selectedMetadata = variant.Image; PropertyChanged?.Invoke(this, new(nameof(SelectedImage)));
+        SelectedVariant = variant.Key; selectedMetadata = variant.Image; PropertyChanged?.Invoke(this, new(nameof(SelectedImage))); PropertyChanged?.Invoke(this, new(nameof(HasImageContext)));
     }
 
     /// <summary>Refreshes metadata and clears revoked pixels while retaining accessible selection according to DIV-062.</summary>
@@ -100,7 +105,7 @@ public sealed partial class PreviewViewModel
                 ContentStatus = snapshot is null ? "Содержимое больше недоступно в выбранном контексте." :
                     snapshot.Images.Count == 0 && !snapshot.HasElectronicData ? "Нарушение целостности: документ не содержит данных или изображений." :
                     snapshot.MainImageId is { } main && !snapshot.Images.Any(x => x.ImageId == main) ? "Основное изображение не найдено среди доступных вариантов." : "";
-                SelectedVariant = null; selectedMetadata = null; PropertyChanged?.Invoke(this, new(nameof(SelectedImage)));
+                SelectedVariant = null; selectedMetadata = null; PropertyChanged?.Invoke(this, new(nameof(SelectedImage))); PropertyChanged?.Invoke(this, new(nameof(HasImageContext)));
                 if (next is null) Status = ContentStatus.Length > 0 ? ContentStatus : "Документ не содержит доступного изображения.";
             }, error => { CancelCopy(); RetireCurrent(); ClearContent(); Status = "Не удалось загрузить варианты документа. Обновите документ."; }, value => IsContentBusy = value, token);
         }
@@ -117,6 +122,6 @@ public sealed partial class PreviewViewModel
         viewports[identity] = new(requestedPage, requestedRotation, requestedResolution, scroll);
     }
     private void ClearContent()
-    { contentSnapshot = null; Variants = []; SelectedVariant = null; selectedMetadata = null; ContentStatus = ""; PropertyChanged?.Invoke(this, new(nameof(SelectedImage))); }
+    { contentSnapshot = null; Variants = []; SelectedVariant = null; selectedMetadata = null; ContentStatus = ""; PropertyChanged?.Invoke(this, new(nameof(SelectedImage))); PropertyChanged?.Invoke(this, new(nameof(HasImageContext))); }
     private sealed record VariantViewport(int Page, int Rotation, int Resolution, ViewportScrollPosition Scroll);
 }

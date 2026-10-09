@@ -1,0 +1,876 @@
+﻿[
+    {
+        "Directory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-UiUnify-search-41a74429f58f4caf9afe57feb57c0582",
+        "Source":  "396b224ef07f8b63de964bd16f1fe409aed6cada",
+        "Supervisor":  {
+                           "Invocation":  "6f01fcbc-7f23-4d7a-b56d-18430ba67a3e",
+                           "NormalExit":  true,
+                           "ActualExit":  true,
+                           "ExitCode":  0,
+                           "ForcedCleanup":  false,
+                           "FailureType":  null,
+                           "Success":  true
+                       },
+        "Release":  {
+                        "Invocation":  "6f01fcbc-7f23-4d7a-b56d-18430ba67a3e",
+                        "MutexReturned":  true,
+                        "SharedAdmission":  false
+                    },
+        "Cases":  {
+                      "RuntimeProofSuccess":  true,
+                      "Scenario":  "decision-details",
+                      "FailureType":  null,
+                      "FailureMethods":  [
+
+                                         ],
+                      "InnerType":  null,
+                      "Cases":  [
+                                    {
+                                        "Scenario":  "choice-format",
+                                        "View":  "SearchChoiceWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "choice-transport",
+                                        "View":  "SearchChoiceWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "description-long",
+                                        "View":  "SearchDescriptionWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "ids-selected",
+                                        "View":  "SearchDocumentIdsWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "number-long",
+                                        "View":  "SearchNumberWindow",
+                                        "NativeEscape":  false,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEnter",
+                                        "EnterClosed":  true,
+                                        "OwnerFocusReturned":  true,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "text-long",
+                                        "View":  "SearchTextWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "text-free",
+                                        "View":  "SearchTextWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "interval-date",
+                                        "View":  "SearchIntervalWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "interval-number",
+                                        "View":  "SearchIntervalWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "decision-long",
+                                        "View":  "SearchDecisionWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "decision-details",
+                                        "View":  "SearchDecisionWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    }
+                                ],
+                      "Sql":  false,
+                      "NativeTransport":  false
+                  },
+        "DialogClose":  null,
+        "CaptureManifestSha256":  "BB993F2FF7078117334ABCEA4E4C474531FBB957B80F1BDA49CBF762747E7FEA",
+        "KeyboardManifestSha256":  "48954C71635F676BD26C4B26C47386476EBDA7AB92CA450E13EAE1FE8D5E2889"
+    },
+    {
+        "Directory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-UiUnify-catalog-dacc4aa235314e149ed39c8a2b04a2c3",
+        "Source":  "396b224ef07f8b63de964bd16f1fe409aed6cada",
+        "Supervisor":  {
+                           "Invocation":  "9c0ac4ab-9811-4203-be0e-64863044c4fd",
+                           "NormalExit":  true,
+                           "ActualExit":  true,
+                           "ExitCode":  0,
+                           "ForcedCleanup":  false,
+                           "FailureType":  null,
+                           "Success":  true
+                       },
+        "Release":  {
+                        "Invocation":  "9c0ac4ab-9811-4203-be0e-64863044c4fd",
+                        "MutexReturned":  true,
+                        "SharedAdmission":  false
+                    },
+        "Cases":  {
+                      "RuntimeProofSuccess":  true,
+                      "Scenario":  "single-FinancialType",
+                      "FailureType":  null,
+                      "FailureMethods":  [
+
+                                         ],
+                      "InnerType":  null,
+                      "Cases":  [
+                                    {
+                                        "Scenario":  "preferences-Grouping",
+                                        "View":  "CatalogPreferencesWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "preferences-DocumentDate",
+                                        "View":  "CatalogPreferencesWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "catalog-share-long",
+                                        "View":  "CatalogShareWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "organization",
+                                        "View":  "CurrentOrganizationWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "type-picker-True",
+                                        "View":  "DocumentTypePickerWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "type-picker-False",
+                                        "View":  "DocumentTypePickerWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "printed-form-picker",
+                                        "View":  "PrintedFormPickerWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "storage-picker",
+                                        "View":  "StoragePickerWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "type-selection",
+                                        "View":  "TypeSelectionWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "single-Accounting",
+                                        "View":  "SearchSingleCatalogWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "single-FinancialType",
+                                        "View":  "SearchSingleCatalogWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    }
+                                ],
+                      "Sql":  false,
+                      "NativeTransport":  false
+                  },
+        "DialogClose":  null,
+        "CaptureManifestSha256":  "07702E921563CE6E1CB0449281D3CFC87048745F39EA5B99764B8E2A44F12759",
+        "KeyboardManifestSha256":  "AE06AFB5E98E1ACBE68BFCBB14164DE35EC58E6AF062CF5B4C3812B1254E7C51"
+    },
+    {
+        "Directory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-UiUnify-people-91bae3440a724d259afeefc0e308a3d3",
+        "Source":  "396b224ef07f8b63de964bd16f1fe409aed6cada",
+        "Supervisor":  {
+                           "Invocation":  "e74ddd88-7383-4cfd-bfe4-8f520ae5233f",
+                           "NormalExit":  true,
+                           "ActualExit":  true,
+                           "ExitCode":  0,
+                           "ForcedCleanup":  false,
+                           "FailureType":  null,
+                           "Success":  true
+                       },
+        "Release":  {
+                        "Invocation":  "e74ddd88-7383-4cfd-bfe4-8f520ae5233f",
+                        "MutexReturned":  true,
+                        "SharedAdmission":  false
+                    },
+        "Cases":  {
+                      "RuntimeProofSuccess":  true,
+                      "Scenario":  "linked-document",
+                      "FailureType":  null,
+                      "FailureMethods":  [
+
+                                         ],
+                      "InnerType":  null,
+                      "Cases":  [
+                                    {
+                                        "Scenario":  "employees-single",
+                                        "View":  "SearchEmployeesWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "employees-pair",
+                                        "View":  "SearchEmployeesWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "persons",
+                                        "View":  "SearchPersonsWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "printed-forms",
+                                        "View":  "SearchPrintedFormsWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "storage",
+                                        "View":  "SearchStorageWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "linked-document",
+                                        "View":  "SearchLinkedDocumentWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    }
+                                ],
+                      "Sql":  false,
+                      "NativeTransport":  false
+                  },
+        "DialogClose":  null,
+        "CaptureManifestSha256":  "17A01345EB4C94ECE0987B44395F601ABBE868C3D4DC5F263F5A46BEBC398587",
+        "KeyboardManifestSha256":  "AC278DB58AF6CC2219249507E0FF7AB3F0C785F795C3BA7F102C9D09B7D1C462"
+    },
+    {
+        "Directory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-UiUnify-folders-d49fc4ee415942cb875ece4b6262356f",
+        "Source":  "396b224ef07f8b63de964bd16f1fe409aed6cada",
+        "Supervisor":  {
+                           "Invocation":  "20701c5c-4636-4ae8-8155-8b738fc425fb",
+                           "NormalExit":  true,
+                           "ActualExit":  true,
+                           "ExitCode":  0,
+                           "ForcedCleanup":  false,
+                           "FailureType":  null,
+                           "Success":  true
+                       },
+        "Release":  {
+                        "Invocation":  "20701c5c-4636-4ae8-8155-8b738fc425fb",
+                        "MutexReturned":  true,
+                        "SharedAdmission":  false
+                    },
+        "Cases":  {
+                      "RuntimeProofSuccess":  true,
+                      "Scenario":  "source-search-True",
+                      "FailureType":  null,
+                      "FailureMethods":  [
+
+                                         ],
+                      "InnerType":  null,
+                      "Cases":  [
+                                    {
+                                        "Scenario":  "folder-create",
+                                        "View":  "FolderNameWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "folder-rename",
+                                        "View":  "FolderNameWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "folder-delete-long",
+                                        "View":  "FolderDeleteWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "folder-move",
+                                        "View":  "FolderMoveWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "rules-empty",
+                                        "View":  "FolderRulesWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  false,
+                                        "CloseRoute":  "UIA Cancel/Close",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "rule-edit",
+                                        "View":  "FolderRuleEditorWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  false,
+                                        "CloseRoute":  "UIA Cancel/Close",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "rule-apply",
+                                        "View":  "FolderRuleApplyWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  false,
+                                        "CloseRoute":  "UIA Cancel/Close",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "shared-access",
+                                        "View":  "SharedFolderAccessWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  false,
+                                        "CloseRoute":  "UIA Cancel/Close",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "saved-query-name",
+                                        "View":  "SearchQueryNameWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "saved-query-save-as",
+                                        "View":  "SearchSaveAsWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "source-search-False",
+                                        "View":  "SourceSearchWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "source-search-True",
+                                        "View":  "SourceSearchWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    }
+                                ],
+                      "Sql":  false,
+                      "NativeTransport":  false
+                  },
+        "DialogClose":  null,
+        "CaptureManifestSha256":  "F39FBE3338ADD610FEA85AAEFACC282E866E54589A8A75917914A2F2AB58C1A8",
+        "KeyboardManifestSha256":  "7AFEC781511676E59AC10381DFD56E78F40C4380A80A8FA9B7C44425C6198440"
+    },
+    {
+        "Directory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-UiUnify-metadata-8e495aab75a54c8ba77c0182a3ed0c1d",
+        "Source":  "87a6af27da719e9bda43224c60d32028a9f43498",
+        "Supervisor":  {
+                           "Invocation":  "659fba2a-bf15-46f5-a562-55770b2eed1d",
+                           "NormalExit":  true,
+                           "ActualExit":  true,
+                           "ExitCode":  0,
+                           "ForcedCleanup":  false,
+                           "FailureType":  null,
+                           "Success":  true
+                       },
+        "Release":  {
+                        "Invocation":  "659fba2a-bf15-46f5-a562-55770b2eed1d",
+                        "MutexReturned":  true,
+                        "SharedAdmission":  false
+                    },
+        "Cases":  {
+                      "RuntimeProofSuccess":  true,
+                      "Scenario":  "links-empty",
+                      "FailureType":  null,
+                      "FailureMethods":  [
+
+                                         ],
+                      "InnerType":  null,
+                      "Cases":  [
+                                    {
+                                        "Scenario":  "properties-view",
+                                        "View":  "DocumentPropertiesWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "rights",
+                                        "View":  "DocumentRightsWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "property-warning-MissingCustomName",
+                                        "View":  "DocumentPropertyDecisionWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "property-warning-FutureDate",
+                                        "View":  "DocumentPropertyDecisionWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "property-warning-MissingNumber",
+                                        "View":  "DocumentPropertyDecisionWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "property-warning-NumberWithoutDigits",
+                                        "View":  "DocumentPropertyDecisionWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "property-warning-SinglePerson",
+                                        "View":  "DocumentPropertyDecisionWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "property-warning-CountryMismatch",
+                                        "View":  "DocumentPropertyDecisionWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "similar",
+                                        "View":  "SimilarDocumentsWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "link-role",
+                                        "View":  "DocumentLinkRoleWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "links-empty",
+                                        "View":  "DocumentLinksWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    }
+                                ],
+                      "Sql":  false,
+                      "NativeTransport":  false
+                  },
+        "DialogClose":  null,
+        "CaptureManifestSha256":  "43A1FD0ACD968CE75F2792CB7D464FBD6258FCD69DAE6D506B3300773D3088D7",
+        "KeyboardManifestSha256":  "4B26074C6528C43ECA028FA913819D723CB2D8B22585C1D92E02A53426DABCB3"
+    },
+    {
+        "Directory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-UiUnify-panes-e2b159b890f64cb3aff79cea4ed23c63",
+        "Source":  "396b224ef07f8b63de964bd16f1fe409aed6cada",
+        "Supervisor":  {
+                           "Invocation":  "f0ba12ac-da0c-446d-9fde-0c258394c8f2",
+                           "NormalExit":  true,
+                           "ActualExit":  true,
+                           "ExitCode":  0,
+                           "ForcedCleanup":  false,
+                           "FailureType":  null,
+                           "Success":  true
+                       },
+        "Release":  {
+                        "Invocation":  "f0ba12ac-da0c-446d-9fde-0c258394c8f2",
+                        "MutexReturned":  true,
+                        "SharedAdmission":  false
+                    },
+        "Cases":  {
+                      "RuntimeProofSuccess":  true,
+                      "Scenario":  "signatures-empty",
+                      "FailureType":  null,
+                      "FailureMethods":  [
+
+                                         ],
+                      "InnerType":  null,
+                      "Cases":  [
+                                    {
+                                        "Scenario":  "messages-False",
+                                        "View":  "MessagePane",
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "messages-True",
+                                        "View":  "MessagePane",
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "document-picker-empty",
+                                        "View":  "SearchDocumentPickerWindow",
+                                        "NativeEscape":  true,
+                                        "EscapeClosed":  true,
+                                        "CloseRoute":  "NativeEscape",
+                                        "EnterClosed":  null,
+                                        "OwnerFocusReturned":  null,
+                                        "ActualClosed":  true
+                                    },
+                                    {
+                                        "Scenario":  "signatures-empty",
+                                        "View":  "DocumentSignaturesPane",
+                                        "ActualClosed":  true
+                                    }
+                                ],
+                      "Sql":  false,
+                      "NativeTransport":  false
+                  },
+        "DialogClose":  null,
+        "CaptureManifestSha256":  "A1672C20B4B49138A16519539AA71FF49952F473CED97447079F39B0AD6DB4CA",
+        "KeyboardManifestSha256":  "40FE23908CBF640A7364F3833FC998212D24D436829BF137ADA6ED30B28922C6"
+    },
+    {
+        "Directory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-UiUnify-features-keyboard-3c758f7fcf764334996c3f8de46e431f",
+        "Source":  "396b224ef07f8b63de964bd16f1fe409aed6cada",
+        "Supervisor":  {
+                           "Invocation":  "90300582-eb76-4f4c-920c-65857f9c2c17",
+                           "NormalExit":  true,
+                           "ActualExit":  true,
+                           "ExitCode":  0,
+                           "ForcedCleanup":  false,
+                           "FailureType":  null,
+                           "Success":  true
+                       },
+        "Release":  {
+                        "Invocation":  "90300582-eb76-4f4c-920c-65857f9c2c17",
+                        "MutexReturned":  true,
+                        "SharedAdmission":  false
+                    },
+        "Cases":  null,
+        "DialogClose":  null,
+        "CaptureManifestSha256":  "DF212BCF326093C759AF8B31608CB588A32725CF16AA9F44AE03F779FF3E5AD8",
+        "KeyboardManifestSha256":  "46D84DF1D3240BAFF6CDC16478FDEE0ACCFCB835559BD8D4E568AB41E5DF43A6"
+    },
+    {
+        "Directory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-UiUnify-scanner-keyboard-96fd53fd12cf43bbb9e82a51a434ec3d",
+        "Source":  "396b224ef07f8b63de964bd16f1fe409aed6cada",
+        "Supervisor":  {
+                           "Invocation":  "f2ac2665-aeb0-4ce7-ae67-11bb8f5877af",
+                           "NormalExit":  true,
+                           "ActualExit":  true,
+                           "ExitCode":  0,
+                           "ForcedCleanup":  false,
+                           "FailureType":  null,
+                           "Success":  true
+                       },
+        "Release":  {
+                        "Invocation":  "f2ac2665-aeb0-4ce7-ae67-11bb8f5877af",
+                        "MutexReturned":  true,
+                        "SharedAdmission":  false
+                    },
+        "Cases":  null,
+        "DialogClose":  null,
+        "CaptureManifestSha256":  "8EBEAB4E425A5EC57F984A7643E90758F6FB09F9BD06D5853A3C6EC47D7672B1",
+        "KeyboardManifestSha256":  "E624B2A6315CCA2ED4755D6AD1715E75967164B411C528849A3CEC6D1372BE0B"
+    },
+    {
+        "Directory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-UiUnify-dialogs-keyboard-20fd161222ca4f469a47f713a9964a74",
+        "Source":  "87a6af27da719e9bda43224c60d32028a9f43498",
+        "Supervisor":  {
+                           "Invocation":  "00e97c73-2fbd-4e0f-b40f-bd0a91f11fc5",
+                           "NormalExit":  true,
+                           "ActualExit":  true,
+                           "ExitCode":  0,
+                           "ForcedCleanup":  false,
+                           "FailureType":  null,
+                           "Success":  true
+                       },
+        "Release":  {
+                        "Invocation":  "00e97c73-2fbd-4e0f-b40f-bd0a91f11fc5",
+                        "MutexReturned":  true,
+                        "SharedAdmission":  false
+                    },
+        "Cases":  null,
+        "DialogClose":  {
+                            "value":  [
+                                          {
+                                              "View":  "LookupWindow",
+                                              "NativeEscape":  true,
+                                              "EscapeClosed":  false
+                                          },
+                                          {
+                                              "View":  "DocumentPropertyAuditWindow",
+                                              "NativeEscape":  true,
+                                              "EscapeClosed":  true
+                                          },
+                                          {
+                                              "View":  "DocumentColumnsWindow",
+                                              "NativeEscape":  true,
+                                              "EscapeClosed":  false
+                                          },
+                                          {
+                                              "View":  "DocumentWorkWindow",
+                                              "NativeEscape":  true,
+                                              "EscapeClosed":  true
+                                          },
+                                          {
+                                              "View":  "WorkBatchWindow",
+                                              "NativeEscape":  true,
+                                              "EscapeClosed":  true
+                                          },
+                                          {
+                                              "View":  "SharedFolderMembershipWindow",
+                                              "NativeEscape":  true,
+                                              "EscapeClosed":  false
+                                          },
+                                          {
+                                              "View":  "MailingListWindow",
+                                              "NativeEscape":  true,
+                                              "EscapeClosed":  false
+                                          },
+                                          {
+                                              "View":  "MailingListEditorWindow",
+                                              "NativeEscape":  true,
+                                              "EscapeClosed":  false
+                                          },
+                                          {
+                                              "View":  "MessageSendWindow",
+                                              "NativeEscape":  true,
+                                              "EscapeClosed":  true
+                                          },
+                                          {
+                                              "View":  "SignatureEmployeeChoiceWindow",
+                                              "NativeEscape":  true,
+                                              "EscapeClosed":  true
+                                          },
+                                          {
+                                              "View":  "DocumentSignatureRemovalWindow",
+                                              "NativeEscape":  true,
+                                              "EscapeClosed":  true
+                                          },
+                                          {
+                                              "View":  "DocumentStampChoiceWindow",
+                                              "NativeEscape":  true,
+                                              "EscapeClosed":  true
+                                          },
+                                          {
+                                              "View":  "SearchQueryReviewWindow",
+                                              "NativeEscape":  true,
+                                              "EscapeClosed":  true
+                                          }
+                                      ],
+                            "Count":  13
+                        },
+        "CaptureManifestSha256":  "0BB6545CFC6A7F2A589BB27CE5067CD580905CB04EB1CD2B2D547D027F7C260B",
+        "KeyboardManifestSha256":  "654EF4C47E01A9D8AEC26369E1C20D7F2372251CF6BFF33BA8B6A4B6D5C4C6A6"
+    }
+]

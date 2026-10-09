@@ -17,6 +17,12 @@ internal sealed partial class DocumentEditingRuntime
     private Window? applicationOwner;
     private Func<SelectedImageFileObserver?>? fileObserver;
     private bool reviewingShutdown;
+    private Func<Window, DocumentEditorViewModel, bool, CancellationToken, Task>? nativeSaveAs;
+    private Func<Window, DocumentEditorViewModel, bool, CancellationToken, Task>? nativeDownload;
+    /// <summary>Binds captured current-editor output to independent native Download authority and audit.</summary>
+    internal void ConfigureNativeDownload(Func<Window, DocumentEditorViewModel, bool, CancellationToken, Task> download) => nativeDownload = download;
+    /// <summary>Binds native SaveAs to the existing shared draft/provider; in-place replacement is a distinct capability.</summary>
+    internal void ConfigureNativeSaveAs(Func<Window, DocumentEditorViewModel, bool, CancellationToken, Task> save) => nativeSaveAs = save;
     internal event EventHandler? ViewsChanged;
     /// <summary>Bounded captured origins for notification subscriptions; they never grant present access.</summary>
     internal IEnumerable<DocumentEditingOwnerKey> ViewKeys => windows.Keys.Concat(opening.Keys).Concat(embedded.Keys.Select(model => model.Key))
@@ -90,7 +96,9 @@ internal sealed partial class DocumentEditingRuntime
             // A readonly child may close while this independent captured draft is still open.
             // Owning by the application avoids WPF forcibly closing a dirty editor with that readonly child.
             window = new DocumentEditorWindow(model, logging, observer, artifacts.RegisterImport,
-                editor => new EditorAnnotationGroupsViewModel(editor, authors, logging.CreateLogger<EditorAnnotationGroupsViewModel>()), physicalDisplay)
+                editor => new EditorAnnotationGroupsViewModel(editor, authors, logging.CreateLogger<EditorAnnotationGroupsViewModel>()), physicalDisplay,
+                nativeSaveAs is null ? null : (editor, selected, ct) => nativeSaveAs(window ?? applicationOwner!, editor, selected, ct),
+                nativeDownload is null ? null : (editor, selected, ct) => nativeDownload(window ?? applicationOwner!, editor, selected, ct))
             { Owner = applicationOwner };
             windows.Add(key, window);
             window.Closed += (_, _) => { windows.Remove(key); ViewsChanged?.Invoke(this, EventArgs.Empty); };

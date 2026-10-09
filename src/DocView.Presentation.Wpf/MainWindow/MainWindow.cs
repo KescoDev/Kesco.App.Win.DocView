@@ -90,7 +90,9 @@ internal sealed partial class MainWindow : Window
         Func<DocumentLinkScope, Window, DocumentLinksViewModel>? linkEditorFactory = null,
         Func<ElectronicFormEntryRequest, Window, ElectronicFormWorkflowWindow>? formWorkflowFactory = null,
         IAsyncDisposable? editingResources = null,
-        Func<Window, LocalImageOutputWindow>? localOutputFactory = null, FeatureEntryPoints? featureEntries = null)
+        Func<Window, LocalImageOutputWindow>? localOutputFactory = null, FeatureEntryPoints? featureEntries = null,
+        NativeDocumentSaveDesktop? nativeSave = null,
+        Func<Window, DocumentReadContext, int[], int?, int, ArchiveImageOutputWindow>? archiveOutputFactory = null)
     {
         this.model = model; this.logs = logs; this.logger = logger;
         this.electronicForms = electronicForms; this.webForms = webForms;
@@ -103,6 +105,8 @@ internal sealed partial class MainWindow : Window
         this.formWorkflowFactory = formWorkflowFactory;
         this.localOutputFactory = localOutputFactory;
         this.featureEntries = featureEntries;
+        this.nativeSave = nativeSave;
+        this.archiveOutputFactory = archiveOutputFactory;
         display = new(displayStore, logger);
         this.sharedFolderService = sharedFolderService;
         workspace = new(model, catalog ?? throw new ArgumentNullException(nameof(catalog)), searchResults, display, sharedFolderService is null ? null : new SharedFoldersViewModel(sharedFolderService));
@@ -449,7 +453,7 @@ internal sealed partial class MainWindow : Window
         if (documents is not null) documents.IsEnabled = !initializingWorkspace && !workspace.IsPreparingNavigation;
         ApplyDisplayProfile();
         SyncVisibleSelection();
-        shell.UpdateViewState(new(closing, workWindow is not null, catalogDialog is not null, searchActionBusy, Initializing: initializingWorkspace));
+        shell.UpdateViewState(new(closing, workWindow is not null || nativeSaveBusy, catalogDialog is not null, searchActionBusy, Initializing: initializingWorkspace));
         notifications.SetAvailability(!closing && archiveLoaded && (RootCanReconcile || ActiveDocumentChild),
             !ActiveDocumentChild && (workspace.IsBusy || workspace.IsCardBusy));
         if (deferredRootRefresh && RootCanReconcile && !workspace.IsBusy && !workspace.IsCardBusy)
@@ -735,6 +739,15 @@ internal sealed partial class MainWindow : Window
         if (closing) return;
         FlushLayoutCapture();
         closing = true; IsEnabled = false;
+        if (nativeSave is not null)
+        {
+            try { await nativeSave.CloseWindowsAsync(); }
+            catch (Exception error)
+            {
+                logger.LogWarning("Native save window drain requires retry: {ExceptionType}", error.GetType().Name);
+                closing = false; IsEnabled = true; UpdateState(); return;
+            }
+        }
         // Dirty Cancel must happen before cancelling the workspace, transports or any reusable child resources.
         if (editingResources is DocumentEditingRuntime editorRuntime)
         {
@@ -813,6 +826,7 @@ internal sealed partial class MainWindow : Window
             if (model.Preview is not null) model.Preview.PropertyChanged -= ModelChanged;
             if (previewResources is not null) await previewResources.DisposeAsync();
             if (editingResources is DocumentEditingRuntime drainedEditors) drainedEditors.ViewsChanged -= EditingViewsChanged;
+            if (nativeSave is not null) await nativeSave.DisposeAsync();
             if (editingResources is not null) await editingResources.DisposeAsync();
             copyEvents?.Dispose();
             if (webSelections is not null) await webSelections.DisposeAsync();

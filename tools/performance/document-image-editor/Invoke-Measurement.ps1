@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
 Finite private imaging benchmark under the unchanged 438ee53 session guard.
 #>
@@ -35,7 +35,7 @@ $actualBlob=git -C $repository hash-object --path=tools/validation/ui-parity/Com
 if($LASTEXITCODE -ne 0 -or $actualBlob -ne $expectedBlob){throw 'GUARD_SOURCE_PIN_MISMATCH'}
 $guardHash=(Get-FileHash -LiteralPath $guard -Algorithm SHA256).Hash
 . $guard
-$mutex=[Threading.Mutex]::new($false,'Local\DocView.AgentAB.StandLease')
+$mutex=[Threading.Mutex]::new($false,('Local\DocView.Run.'+[guid]::NewGuid().ToString('N')))
 $context=[pscustomobject]@{Held=$false;AcquireKind='Normal';Preflight=$null;CaseStarted=$false;CaseSucceeded=$false}
 $ledger=Join-Path $run 'known-owned-processes.json'
 $known=@();$process=$null;$failure=$null;$release=$null;$forced=$false;$phase='Admission'

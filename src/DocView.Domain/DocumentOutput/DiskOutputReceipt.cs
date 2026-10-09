@@ -65,7 +65,9 @@ public enum DiskOutputIssue
     /// <summary>A port violated its receipt, identity or final-review contract.</summary>
     ProtocolViolation,
     /// <summary>The final filesystem effect has no reliable acknowledgement.</summary>
-    PublicationUnconfirmed
+    PublicationUnconfirmed,
+    /// <summary>The caller explicitly chose to keep an occupied destination file.</summary>
+    ExistingFileSkipped
 }
 
 /// <summary>Resource-release outcome, independent of whether a completed file was published.</summary>
@@ -120,10 +122,10 @@ public sealed class DiskPublicationOutcome
     {
         DiskOutputStatus.Cancelled => issue == DiskOutputIssue.Cancelled,
         DiskOutputStatus.Skipped => issue is DiskOutputIssue.Busy or DiskOutputIssue.NotAttempted or
-            DiskOutputIssue.CleanupRequired or DiskOutputIssue.OwnerClosed,
+            DiskOutputIssue.CleanupRequired or DiskOutputIssue.OwnerClosed or DiskOutputIssue.ExistingFileSkipped,
         DiskOutputStatus.Unknown => issue is DiskOutputIssue.PublicationUnconfirmed or DiskOutputIssue.ProtocolViolation,
         DiskOutputStatus.Failed => issue is not (DiskOutputIssue.Cancelled or DiskOutputIssue.PublicationUnconfirmed or
-            DiskOutputIssue.Busy or DiskOutputIssue.NotAttempted or DiskOutputIssue.CleanupRequired or DiskOutputIssue.OwnerClosed),
+            DiskOutputIssue.Busy or DiskOutputIssue.NotAttempted or DiskOutputIssue.CleanupRequired or DiskOutputIssue.OwnerClosed or DiskOutputIssue.ExistingFileSkipped),
         _ => false
     };
 }

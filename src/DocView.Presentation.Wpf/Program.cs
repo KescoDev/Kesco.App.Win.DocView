@@ -16,6 +16,12 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
+        // Exclusive protocol helpers run before logging/App/SQL composition. The caller owns
+        // their private pipes, finite deadlines and process drain; no ordinary UI fallback.
+        if (args.Length == 2 && args[0] == "--native-print-worker")
+            return NativePrintWorker.Run(args[1]);
+        if (args.Length == 3 && args[0] == "--native-incoming-worker")
+            return IncomingFileWorker.RunAsync(args[1], args[2]).GetAwaiter().GetResult();
         StartupCommandLine startup;
         try { startup = StartupCommandLine.Parse(args); }
         catch (StartupOptionException error) { Console.Error.WriteLine(error.IssueCode); return 2; }
@@ -355,6 +361,114 @@ internal static class Program
             window = new(outputModel, logging.CreateLogger<LocalImageOutputWindow>()) { Owner = owner };
             return window;
         }
+        ArchiveImageOutputWindow CreateArchiveOutput(System.Windows.Window owner, DocumentReadContext origin, int[] ids, int? image, int actor)
+        {
+            var release = new DocumentReleaseAdmission(new SqlDocumentReleaseRightsReader(database!), new SqlDocumentReleaseReasonProjector(database!),
+                new SqlArchiveDownloadAuditWriter(database!), logging.CreateLogger<DocumentReleaseAdmission>());
+            var output = new ArchiveImageDiskOutput(editingRuntime!.Artifacts, contentReader, propertyService!, release, actor, Environment.MachineName,
+                sqlCatalog, logger: logging.CreateLogger<DiskOutputWorkflow>());
+            var outputModel = new ArchiveImageDiskOutputViewModel(output, origin, [.. ids], image, logging.CreateLogger<ArchiveImageDiskOutputViewModel>());
+            return new(outputModel, logging.CreateLogger<ArchiveImageOutputWindow>()) { Owner = owner };
+        }
+        var nativeSave = database is null ? null : new NativeDocumentSaveDesktop(database, sqlCatalog!, (ILookupReader)catalogReader,
+            editingRuntime!, logging, actor => new DocumentSaveNativeActions(actor, work, propertyService!,
+                new DocumentSaveDesktopActions(main!, () => main!.CanRunSaveFollowUps,
+                    (source, ids) => new MessageSendViewModel(source, ids, composeService, sendService, mailingService),
+                    () => new MailingListViewModel(mailingService), main!.OpenSavedNativeAsync, main!.RefreshSavedNativeAsync,
+                    (_, _, token) => { token.ThrowIfCancellationRequested(); return Task.FromResult(DocumentSaveIssue.CapabilityUnavailable); })));
+        string? incomingRoot = Environment.GetEnvironmentVariable("DOCVIEW_INCOMING_ROOT");
+        FeatureEntryPoints? nativeFeatures = nativeSave is not null && !string.IsNullOrWhiteSpace(incomingRoot)
+            ? new(Incoming: owner => new NativeIncomingDesktop(incomingRoot, main!.NativeFeatureActor, nativeSave, editingRuntime!.Artifacts, owner, logging: logging).CreateWindow(),
+                IncomingAdd: async (owner, origin, documentId, token) =>
+                {
+                    int actor = main!.NativeFeatureActor;
+                    var target = await nativeSave.CaptureAcquisitionTargetAsync(origin, documentId, actor, token);
+                    token.ThrowIfCancellationRequested();
+                    return new NativeIncomingDesktop(incomingRoot, actor, nativeSave, editingRuntime!.Artifacts, owner, target, logging).CreateWindow();
+                }) : null;
+        if (nativeSave is not null) nativeFeatures = (nativeFeatures ?? new()) with
+        {
+            Scanner = owner => NativeScannerDesktop.Create(owner, main!.NativeFeatureActor, nativeSave,
+                Environment.GetEnvironmentVariable("DOCVIEW_WIA_CAPTURE_ENABLED") == "1", logging)
+        };
+        string? nativePrinter = Environment.GetEnvironmentVariable("DOCVIEW_NATIVE_PRINTER");
+        string? faxInSetting = Environment.GetEnvironmentVariable("DOCVIEW_FAX_IN_FOLDER_ID");
+        string? faxOutSetting = Environment.GetEnvironmentVariable("DOCVIEW_FAX_OUT_FOLDER_ID");
+        int faxIn = NativeFaxFolder(faxInSetting), faxOut = NativeFaxFolder(faxOutSetting);
+        var nativeFaxMail = database is not null && Environment.GetEnvironmentVariable("DOCVIEW_EWS_ENABLED") == "1"
+            ? new NativeMailDesktop(database, editingRuntime!.Artifacts, contentReader, propertyService!, logging) : null;
+        if (database is not null && nativeSave is not null && (faxIn > 0 || faxOut > 0)) nativeFeatures = (nativeFeatures ?? new()) with
+        {
+            NativeFaxIncoming = faxIn > 0,
+            NativeFaxOutgoing = faxOut > 0,
+            NativeFax = (owner, direction, token) => NativeFaxDesktop.CreateAsync(owner, main!.NativeFeatureActor,
+                direction == FaxDirection.Incoming ? faxIn : faxOut, direction, database, nativeSave, editingRuntime!.Artifacts, logging, token, nativeFaxMail)
+        };
+        static int NativeFaxFolder(string? setting) => string.IsNullOrWhiteSpace(setting) ? 0 :
+            int.TryParse(setting, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int folder) && folder > 0
+                ? folder : throw new DeliveryRefusalException(DeliveryIssue.Invalid);
+        if (database is not null && !string.IsNullOrWhiteSpace(nativePrinter)) nativeFeatures = (nativeFeatures ?? new()) with
+        {
+            NativePrint = async (owner, origin, image, token) =>
+            {
+                int actor = main!.NativeFeatureActor;
+                bool enabled = Environment.GetEnvironmentVariable("DOCVIEW_NATIVE_PRINT_ENABLED") == "1";
+                var catalogAdapter = new IsolatedWindowsPrintAdapter(new NativePrintProcess(Environment.ProcessPath!, logging.CreateLogger<NativePrintProcess>()), actor, nativePrinter, enabled);
+                IPrintAdapter adapter = catalogAdapter;
+                if (Environment.GetEnvironmentVariable("DOCVIEW_NATIVE_UDC_ENABLED") == "1")
+                {
+                    if (nativeSave is null) throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
+                    var captures = await NativeDocumentSaveDesktop.OpenUdcStoreAsync(actor, token);
+                    adapter = new DurableUdcPrintAdapter(captures, catalogAdapter, capture =>
+                        new IsolatedWindowsPrintAdapter(new NativePrintProcess(Environment.ProcessPath!, logging.CreateLogger<NativePrintProcess>()),
+                            actor, nativePrinter, enabled, capture), actor, nativePrinter, image.DocumentId, image.ImageId, Environment.ProcessPath!,
+                        logging.CreateLogger<DurableUdcPrintAdapter>());
+                }
+                var admission = new DocumentReleaseAdmission(new SqlDocumentReleaseRightsReader(database),
+                    new SqlDocumentReleaseReasonProjector(database), new SqlArchiveDownloadAuditWriter(database),
+                    logging.CreateLogger<DocumentReleaseAdmission>());
+                ArchivePrintPreparation? preparation = null;
+                try
+                {
+                    preparation = await ArchivePrintPreparation.OpenAsync(editingRuntime!.Artifacts, editingRuntime.Artifacts,
+                        editingRuntime.Artifacts, contentReader, propertyService!, admission, origin, image,
+                        new SqlPrintBusinessAudit(database), (IPrinterCatalog)adapter, actor, Environment.MachineName, enabled, token,
+                        logging.CreateLogger<ArchivePrintPreparation>());
+                    var request = new PrintRequest(Guid.NewGuid(), actor, nativePrinter, 1, PrintOrientation.Auto,
+                        PrintScale.Fit, new(0, 0, 0, 0), true, [], preparation.Selection);
+                    string journalPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                        "DocView", "NativePrint", actor.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                    await Task.Run(() => Directory.CreateDirectory(journalPath), token);
+                    var journal = new FileDeliveryAttemptStore(journalPath);
+                    token.ThrowIfCancellationRequested();
+                    var owned = preparation;
+                    return PrintFeatureFactory.Create(owner, request, journal, owned, adapter,
+                        returnToDocument: adapter is DurableUdcPrintAdapter ? (receipt, cancellation) => main!.ReturnUdcAndOpenAsync(owner, receipt.IntentId, null, cancellation) : null,
+                        releaseAdapter: async () =>
+                    { await ((IAsyncDisposable)adapter).DisposeAsync(); if (!ReferenceEquals(adapter, catalogAdapter)) await catalogAdapter.DisposeAsync(); await owned.DisposeAsync(); });
+                }
+                catch
+                {
+                    await ((IAsyncDisposable)adapter).DisposeAsync();
+                    if (!ReferenceEquals(adapter, catalogAdapter)) await catalogAdapter.DisposeAsync();
+                    if (preparation is not null) await preparation.DisposeAsync();
+                    throw;
+                }
+            }
+        };
+        if (database is not null && Environment.GetEnvironmentVariable("DOCVIEW_EWS_ENABLED") == "1")
+        {
+            var mail = new NativeMailDesktop(database, editingRuntime!.Artifacts, contentReader, propertyService!, logging);
+            nativeFeatures = (nativeFeatures ?? new()) with
+            {
+                NativeMail = (owner, origin, image, response, token) => mail.CreateComposerAsync(owner, origin, image,
+                    main!.NativeFeatureActor, response, token),
+                NativeMailSelection = (owner, origin, ids, image, token) => mail.CreateSelectionComposerAsync(owner, origin, ids, image,
+                    main!.NativeFeatureActor, token),
+                NativeMailHistory = (owner, origin, image, token) => mail.CreateHistoryAsync(owner, origin, image, main!.NativeFeatureActor,
+                    (response, cancellation) => { cancellation.ThrowIfCancellationRequested(); return main!.OpenNativeMailResponseAsync(origin, image, response); }, token)
+            };
+        }
         main = new MainWindow(model, demo, sink, logging.CreateLogger<MainWindow>(), documentSessions, renamer, creator, deleter, mover,
             employee => new DocumentWorkViewModel(employee, work, browser, creator, history),
             (source, ids, ending) => new WorkBatchViewModel(source.EmployeeId, ids, ending, batch, browser, creator, history), history,
@@ -373,8 +487,39 @@ internal static class Program
                 database is null ? null : CreateFormWorkflow, id => main!.PublishDocumentMutation(id), editingRuntime is null ? null : editingRuntime.CreateEntry,
                 editingRuntime is null ? null : editingRuntime.CreateStampEntry), webSelections, copyEvents,
             database is null ? null : CreateProperties, database is null ? null : CreateSignaturePanel, database is null ? null : CreateLinks,
-            database is null ? null : CreateFormWorkflow, editingRuntime, CreateLocalOutput, demo ? DemoFeatureEntryComposition.Create(logging) : null);
+            database is null ? null : CreateFormWorkflow, editingRuntime, CreateLocalOutput, demo ? DemoFeatureEntryComposition.Create(logging) : nativeFeatures, nativeSave,
+            database is null ? null : CreateArchiveOutput);
         using var errors = new DesktopExceptionObserver(application, main, logging.CreateLogger<DesktopExceptionObserver>());
+        if (args.Length == 1 && Path.GetExtension(args[0]).Equals(".tif", StringComparison.OrdinalIgnoreCase))
+        {
+            if (nativeSave is null || Environment.GetEnvironmentVariable("DOCVIEW_NATIVE_UDC_ENABLED") != "1" ||
+                !Path.IsPathFullyQualified(args[0]) || !UdcPendingJob.TryReadIntent(Path.GetFileName(args[0]), out var callbackIntent))
+                throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
+            main.ConfigureUdcCallback(callbackIntent, args[0]);
+        }
+        if (nativeSave is not null) editingRuntime!.ConfigureNativeSaveAs((owner, editor, selected, token) =>
+            nativeSave.ShowNewAsync(owner, editor.ArchiveKey?.Origin, token, editor: editor, selectedOnly: selected));
+        if (database is not null) editingRuntime!.ConfigureNativeDownload(async (owner, editor, selected, token) =>
+        {
+            if (editor.ArchiveKey is not { } key) throw new DocumentContentException("Исходное изображение недоступно.");
+            var access = new DocumentEditingAccessService(propertyService!, contentReader, logging.CreateLogger<DocumentEditingAccessService>());
+            var current = await access.ReadAsync(key.Origin, key.Image, token);
+            if (current.Availability != DocumentEditingAvailability.Available || current.Access is not { } baseline)
+                throw new DocumentContentException("Исходное изображение изменилось или недоступно.");
+            var capture = editor.CaptureArchiveSave(baseline, selected);
+            var preparation = new EditingDownloadPreparation(capture.Source, capture.Selection);
+            var admission = new DocumentReleaseAdmission(new SqlDocumentReleaseRightsReader(database), new SqlDocumentReleaseReasonProjector(database),
+                new SqlArchiveDownloadAuditWriter(database), logging.CreateLogger<DocumentReleaseAdmission>());
+            var output = new ArchiveImageDiskOutput(editingRuntime.Artifacts, contentReader, propertyService!, admission,
+                baseline.Properties.ActorId, Environment.MachineName, editing: preparation, editingOwners: editingRuntime.Owners,
+                logger: logging.CreateLogger<DiskOutputWorkflow>());
+            var outputModel = new ArchiveImageDiskOutputViewModel(output, key.Origin, [key.Image.DocumentId], key.Image.ImageId,
+                logging.CreateLogger<ArchiveImageDiskOutputViewModel>(), allowRelated: false);
+            var window = new ArchiveImageOutputWindow(outputModel, logging.CreateLogger<ArchiveImageOutputWindow>())
+            { Owner = owner, Title = "Выгрузка текущей редакции" };
+            try { await OwnedWindowRequest.ObserveAsync(window, window.ShowAsync(), token); }
+            finally { await window.CloseOwnedAsync(); }
+        });
         int result = application.Run(main); return errors.ExitCode != 0 ? errors.ExitCode : main.ShutdownExitCode != 0 ? main.ShutdownExitCode : result;
     }
 }

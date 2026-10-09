@@ -25,6 +25,11 @@ public interface IEwsConversationReader
     ValueTask<MailConversationPage> ReadAsync(int actorId, ImmutableArray<string> conversations, string? continuation, CancellationToken token);
     /// <summary>Rechecks actual item's conversation and mailbox scope before returning one body and attachment metadata.</summary>
     ValueTask<MailMessage> ReadMessageAsync(int actorId, MailConversation selection, CancellationToken token);
+    /// <summary>Copies one freshly authorized file attachment into a caller-owned private staging stream.</summary>
+    /// <remarks>No path is accepted. Caller must discard partial output on failure and explicitly publish only
+    /// after success. Reading history never calls this method automatically.</remarks>
+    ValueTask<long> CopyAttachmentAsync(int actorId, MailConversation selection, string attachmentId, Stream destination, CancellationToken token)
+        => ValueTask.FromException<long>(new DeliveryRefusalException(DeliveryIssue.Unavailable));
     /// <summary>Transfers one owned finite streaming subscription; notifications cannot send or write business audits.</summary>
     ValueTask<IMailConversationSubscription> SubscribeAsync(int actorId, Action<MailConversationEvent> invalidate, CancellationToken token);
 }
@@ -67,5 +72,13 @@ public sealed class MailConversationSource(IMailConversationCatalog catalog, IEw
     /// <inheritdoc />
     public ValueTask<IMailConversationSubscription> SubscribeAsync(int actorId, Action<MailConversationEvent> invalidate, CancellationToken token) =>
         mailbox.SubscribeAsync(actorId, invalidate, token);
+    /// <inheritdoc />
+    public async ValueTask<long> CopyAttachmentAsync(int actorId, int imageId, MailConversation selection, string attachmentId,
+        Stream destination, CancellationToken token)
+    {
+        if (!await catalog.ContainsAsync(actorId, imageId, selection.ConversationId, token).ConfigureAwait(false))
+            throw new DeliveryRefusalException(DeliveryIssue.Denied);
+        return await mailbox.CopyAttachmentAsync(actorId, selection, attachmentId, destination, token).ConfigureAwait(false);
+    }
     private sealed record Cursor(string? Catalog, string? Mailbox);
 }

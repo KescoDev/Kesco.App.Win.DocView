@@ -8,6 +8,8 @@ using DocView.Imaging.Contracts;
 using DocView.ImagingFixtures;
 using DocView.Infrastructure;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Logging;
+using System.Text.Json;
 
 namespace DocView.Tests;
 
@@ -298,13 +300,18 @@ public sealed class DocumentSaveArtifactBorrowTests : IDisposable
     [InlineData(false)]
     public async Task PreTransferReleaseFailuresAttemptBothStepsAndRetryOnlyFailedStep(bool failStream)
     {
+        using var logs = new LoggingTests.TemporaryLogs();
+        await using var sink = new JsonFileLoggerProvider(new DocViewLoggingOptions { Directory = logs.Path });
+        using var logging = DocViewLoggingComposition.CreateFactory(sink);
+        var logger = logging.CreateLogger("FinishedBorrowRegression"); var operation = Guid.NewGuid();
         string file = Path.Combine(directory, "cleanup.bin"); await File.WriteAllTextAsync(file, "synthetic bytes");
         var handle = new FailOnceFileStream(file, failStream); var nativeHandle = handle.SafeFileHandle; int holdCalls = 0;
-        var borrow = new FinishedDocumentSaveArtifactBorrow(handle, handle.Length, _ =>
+        FinishedDocumentSaveArtifactBorrow borrow;
+        using (DiagnosticOperationScope.Begin(logger, operation)) borrow = new FinishedDocumentSaveArtifactBorrow(handle, handle.Length, _ =>
         {
             holdCalls++; if (!failStream && holdCalls == 1) throw new IOException("private-cleanup-canary");
             return ValueTask.CompletedTask;
-        }, []);
+        }, [], logger);
         var error = await Assert.ThrowsAsync<IOException>(async () => await borrow.DisposeAsync());
         Assert.DoesNotContain("private-cleanup-canary", error.ToString()); Assert.Null(error.InnerException);
         Assert.Equal(1, handle.CloseCalls); Assert.Equal(1, holdCalls);
@@ -312,6 +319,15 @@ public sealed class DocumentSaveArtifactBorrowTests : IDisposable
         await borrow.DisposeAsync(); await borrow.DisposeAsync();
         Assert.Equal(failStream ? 2 : 1, handle.CloseCalls); Assert.Equal(failStream ? 1 : 2, holdCalls);
         Assert.True(nativeHandle.IsClosed); Assert.True(File.Exists(file));
+        await sink.DisposeAsync();
+        using var acquired = JsonDocument.Parse(Assert.Single(logs.Lines, line => line.Contains("AcquireHold", StringComparison.Ordinal)));
+        using var failure = JsonDocument.Parse(Assert.Single(logs.Lines, line => line.Contains("FinishedArtifactHoldFailure", StringComparison.Ordinal)));
+        var acquireFields = acquired.RootElement.GetProperty("Properties"); var failureFields = failure.RootElement.GetProperty("Properties");
+        Assert.Equal(operation.ToString(), acquireFields.GetProperty("OperationId").GetString());
+        Assert.Equal(acquireFields.GetProperty("RequestId").GetString(), failureFields.GetProperty("RequestId").GetString());
+        Assert.Equal(failStream ? "CloseHeldStream" : "ReleaseHeldArtifact", failureFields.GetProperty("Step").GetString());
+        Assert.Contains("IOException", failure.RootElement.ToString());
+        Assert.DoesNotContain(logs.Lines, line => line.Contains("private-cleanup-canary", StringComparison.Ordinal) || line.Contains(file, StringComparison.OrdinalIgnoreCase));
     }
 
     [Fact]

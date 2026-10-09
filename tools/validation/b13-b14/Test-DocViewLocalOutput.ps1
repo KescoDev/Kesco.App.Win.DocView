@@ -7,7 +7,7 @@ $tools=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
 . "$tools\validation\workspace-composition\StandLeaseGuard.ps1"
 . "$tools\validation\post-merge\OwnedProcessIdentity.ps1"
 if(-not $ScenarioWorker){
-    $mutex=[Threading.Mutex]::new($false,'Local\DocView.AgentAB.StandLease')
+    $mutex=[Threading.Mutex]::new($false,('Local\DocView.Run.'+[guid]::NewGuid().ToString('N')))
     $workerPath=$PSCommandPath
     $null=New-Item -ItemType Directory -Path $ArtifactDirectory -Force
     try{

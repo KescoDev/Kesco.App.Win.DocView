@@ -24,6 +24,7 @@ internal sealed class DocumentStampChoiceWindow : Window, IOwnedLookupWindow
     private bool closing, allowClose;
     internal DocumentStampChoiceWindow(DocumentStampChoiceViewModel model, ILogger logger)
     {
+        LegacyParityVisuals.Dialog(this);
         this.model = model; this.logger = logger; DataContext = model;
         Title = "Выбор штампа"; Width = 490; Height = 410; MinWidth = 459; MinHeight = 316;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false;

@@ -17,6 +17,7 @@ internal sealed class SearchQueryReviewWindow : Window
     private bool accepted;
     internal SearchQueryReviewWindow(SearchResultsViewModel controller)
     {
+        LegacyParityVisuals.Dialog(this);
         this.controller = controller;
         Title = "Поиск документов"; Width = 520; Height = 300; MinWidth = 360; MinHeight = 220;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;

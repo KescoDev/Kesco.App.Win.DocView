@@ -420,6 +420,48 @@ public sealed class DocumentRenditionDesktopTests
             new LocalDocumentSaveSource(selection.Selection), new(DocumentSaveMode.NewImage, 1, 11, null, null, false, null,
                 new(target.Values, false, true, [1])), new(EditingOutputFormat.Pdf, [], []), [], null, []);
     }
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AcquisitionReviewBorrowsSourceAndNeverDispatchesOrClaimsSaved(bool stale)
+    {
+        var ports = new SavePorts(); await using var saves = ports.Coordinator();
+        using var selection = new Registration(); var request = Request(selection);
+        var interaction = new Review { OnReview = () => ports.Denied = stale };
+        var model = new DocumentRenditionSaveViewModel(request, DocumentSaveBackend.SimulatorArchive, ports, saves,
+            interaction, NullLogger<DocumentRenditionSaveViewModel>.Instance, captureOnly: true);
+        model.MakeMain = true;
+        model.OriginalStorageId = 1;
+        await model.SaveCommand.ExecuteAsync();
+        Assert.Null(model.Result); Assert.Equal(0, ports.Preparations); Assert.Equal(0, ports.Dispatches);
+        if (stale) { Assert.Null(model.CapturedRequest); Assert.Equal(DocumentSaveDialogState.Editing, model.State); }
+        else
+        {
+            Assert.Equal(DocumentSaveDialogState.Captured, model.State);
+            Assert.Equal(request.OperationId, model.CapturedRequest!.OperationId);
+            Assert.Same(request.Source, model.CapturedRequest.Source);
+            Assert.Same(request.DestinationBaseline, model.CapturedRequest.DestinationBaseline);
+            Assert.True(model.CapturedRequest.Intent.MakeMain);
+            Assert.Equal(1, model.CapturedRequest.Intent.OriginalStorageId);
+            Assert.Throws<InvalidOperationException>(() => model.OriginalStorageId = 2);
+            await model.SaveCommand.ExecuteAsync(); Assert.Equal(1, interaction.Reviews);
+        }
+        await model.DisposeAsync(); Assert.False(selection.Disposed);
+    }
+
+    [Fact]
+    public async Task AcquisitionReviewCloseJoinsCancellationWithoutReleasingOuterSource()
+    {
+        var ports = new SavePorts(); await using var saves = ports.Coordinator();
+        using var selection = new Registration(); var interaction = new Review { Hold = true };
+        var model = new DocumentRenditionSaveViewModel(Request(selection), DocumentSaveBackend.SimulatorArchive,
+            ports, saves, interaction, NullLogger<DocumentRenditionSaveViewModel>.Instance, captureOnly: true);
+        var pending = model.SaveCommand.ExecuteAsync(); await interaction.Entered.Task.WaitAsync(TimeSpan.FromSeconds(3));
+        await model.DisposeAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(3)); await pending;
+        Assert.True(interaction.Drained); Assert.False(selection.Disposed); Assert.Null(model.CapturedRequest);
+        Assert.Equal(0, ports.Dispatches); Assert.Equal(0, ports.Preparations);
+    }
+
     private static DocumentRenditionSaveViewModel Model(DocumentSaveRequest request, SavePorts ports, DocumentSaveCoordinator saves, Review review, Registration selection) =>
         new(request, DocumentSaveBackend.SimulatorArchive, ports, saves, review, NullLogger<DocumentRenditionSaveViewModel>.Instance, selection);
     private sealed class Registration : IEditingImportRegistration

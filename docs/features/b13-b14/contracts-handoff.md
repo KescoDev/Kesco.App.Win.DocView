@@ -1,5 +1,54 @@
 # B13/B14 producer contracts — current package
 
+## Completion native authority (08.10.2026; additive)
+
+Existing save/acquisition/finished-output contracts remain compatible. B is
+adding `INativeDocumentSaveRepository` under Application/DocumentSave with
+`DiscoverArchivesAsync(actorId, token)` (the original effectful
+`sp_АрхивыИзображенийЛокальные`, bounded32 rows, no retry),
+`ReadArchiveAsync(archiveId, actorId, token)`, `CheckAsync(request, token)`,
+`DispatchAsync(request, stage, ownedBasename, token)` and
+`ReadCommittedAsync(journalEntry, token)`. Persistence owns exact original SQL
+RPC/read semantics; Infrastructure owns physical staging and independent file
+verification in the existing finite worker/private-artifact ownership system.
+No repository method copies files or creates a second artifact/catalog store.
+Discovery is separate from recovery: it can initiate original preliminary
+replication and is never treated as a read-only probe. `IOriginalArchiveDiscoveryExecutor`
+provides that one bounded RPC in DataAccess and preserves dispatch uncertainty.
+
+`IDurableDocumentSaveArtifactVerifier.VerifyAsync(operationId, artifact, token)`
+is additive to the existing artifact store. Native shutdown uses independent
+private source evidence after the coordinator/views have drained; it does not
+require archive Temp to remain after the original server move. Failed verification
+retains preparation ownership. No archive cleanup or dispatch is authorized by transfer.
+
+`IArchiveImageDiskOutput` / `ArchiveDiskOutputChoice` / `ArchiveDiskOutputInput`
+provide native metadata selection and one owned Download submission. The port
+borrows the existing provider, exposes no source stream/path authority, rereads
+independent Download rights, and uses existing audit/physical mark/workflow.
+`ReadChoicesAsync` is read-only; `ReadRelatedChoicesAsync` explicitly expands direct links of captured documents, returning unchecked choices with their own read origins. `ArchiveDiskOutputInput.Names` optionally captures exact base names by selected choice; empty names keep automatic naming. `RecoverCleanupAsync` cannot repeat an audit or
+publication. A's Email/Print consumers continue through their own existing rights.
+Current public limits:16 explicit documents/images, local fixed NTFS destination,
+copy-name collisions, optional ordered pages for one image and native TIFF/PDF.
+These limits are capabilities, not complete legacy/native output acceptance.
+
+Native composition supplies the existing `DocumentSaveCoordinator` and existing
+`IDocumentSaveAdmission/Server/Finalization` to consumers with
+`DocumentSaveBackend.NativeArchive`. The existing simulator remains explicit
+demo/test composition. Failed native admission/RPC never selects simulator.
+Current actor/archive eligibility and exact destination revisions are reread;
+uncertain results retain the original journal and prohibit content replay.
+The installed master runtime does not grant native replacement CAS or ordinary
+operator rights. Missing local Net/ACL and external forms remain explicit gates.
+
+A continues through existing save consumers. B owns final shared factory/startup
+wiring after exact A handoff; A must not add its own SQL/image rows or artifact
+store. Native authority cannot be obtained from a standalone receipt or matching
+scalar IDs. The complete phase/evidence matrix is in
+`completion-2026-10-08.md`; exact checkpoint implementation/evidence and access
+gates are recorded there. Native menus are connected for local new document,
+new image and editor SaveAs; replacement/copy/consumer routes have separate gates.
+
 All existing DocumentSaveRequest/Source/Coordinator, finished borrow, OutputPlan,
 DiskOutputWorkflow and DiskOutputPorts signatures remain unchanged. A continues
 using these existing contracts; Download is never Email/Print authority.
@@ -289,7 +338,56 @@ Close follows UdcReturnWorkflow drain, retries owned snapshot/hold cleanup, and
 never closes/deletes/moves the caller's original file. There is no second save store.
 Native Return remains disabled without the real successful job/inspected callback
 binding; a picked filename, simulated print receipt or source version is insufficient.
-This in-process producer bridge does not claim native fresh-process UDC recovery.
+The initial in-process producer bridge did not provide native fresh-process UDC
+recovery. The durable composition below now supplies that connection; real UDC v6
+job/profile/callback acceptance remains USER_DEFERRED, not a tested-driver claim.
+
+### Durable actual UDC dispatch and native Return composition
+
+`FileUdcJobStore` persists original `UdcPrintCapture`/actor/printer/request SHA256,
+one-way DispatchStarted, real JobId and one-way ReturnStarted in current-user
+DPAPI metadata. Capacity4096,16KiB plaintext, strict bounded JSON, per-intent exclusive
+local file handle, reparse-ancestor refusal, durable flush before atomic replace.
+No capture eviction, artifact store, SQL table, shared agent mutex or printer write.
+`UdcPendingJob.IsValid` now requires the exact canonical nonce basename;
+`TryReadIntent` only derives an exact protected-journal lookup, never save authority.
+
+`DurableUdcPrintAdapter` supplies an additive B-owned IPrintAdapter/IPrinterCatalog
+wrapper. It captures the actual request created by A's PrintViewModel at Submit,
+not the initial window draft GUID. Before entering the original isolated adapter
+it durably records capture/dispatch. Only actual observed numeric spooler IDs are
+bound; another job/actor/target/form cannot replace them. Restart Reconcile queries
+the original nonce job title without Submit/audit. Close drains retained adapters,
+failed cleanup retains its same owner for explicit retry. A consumer/view files
+are unchanged. Original Print rights, fresh native facts, LogPrint and layout apply.
+
+Native Program enables this wrapper only with DOCVIEW_NATIVE_UDC_ENABLED=1 in
+addition to explicit DOCVIEW_NATIVE_PRINTER. Submission still requires
+DOCVIEW_NATIVE_PRINT_ENABLED=1. No queue/profile/callback settings are rewritten.
+PrintFeatureFactory's existing Return callback now routes an accepted original
+intent to NativeDocumentSaveDesktop. Legacy single quoted OutFile argument also
+routes after authenticated workspace initialization; it cannot use current selection.
+Private metadata root: LocalApplicationData/DocView/NativeUdc/<actual actor>.
+
+Native Return holds the per-intent lease through inspection/review/save/cleanup,
+validates original actor/executable/queue/path and the actual completed job/v6
+profile/held TIFF, and uses fresh explicit DocumentNodeContext(original document)
+reads before/after capture-only native rendition review. Type0 is NewImage; positive
+Type is exact PrintedForm, subject to the existing native capability gates.
+`UdcReturnAdmissionFactory` durably records ReturnStarted after reviewed request
+validation, immediately before original UdcReturnWorkflow→B13 Save. Repeat callback
+or restart with that barrier reads only original actor/backend/doc/form/mode journal
+and calls exact B13 Recover. Missing journal after a barrier remains unresolved;
+no reconstructed request, fallback new document, Print/Save/audit replay or deletion.
+The original callback TIFF survives. Failed source cleanup retains the desktop owner
+and lock until retry; parent close joins it before the shared provider is disposed.
+
+DIV-146 documents this original-job-only capability. Disappeared/completion-unproven
+spooler jobs, external unregistered legacy basenames, printed replacement without
+native authority and real driver/profile behavior remain explicit gates. Numeric
+job alone is submission evidence, not completed-file/save proof. Native UDC v6
+acceptance remains user-deferred; available tests use actual Windows DPAPI/local
+sharing/held TIFF worker and explicit fake spooler/simulator target authority.
 
 ## Connected archive mutation review, before implementation
 
@@ -352,3 +450,145 @@ No receipt-only query can manufacture terminal evidence. No new public contract,
 producer, store or recovery workflow is introduced. The regression uses the actual
 wrapper and AcquisitionFeatureFactory/window with a private controlled original B13
 admission/cleanup fault; any fixture substitution is identified in its receipt.
+
+Additive collision contract (2026-10-08): ArchiveDiskOutputInput.Collision defaults
+to CopyName; explicit Replace/Skip/Cancel use DiskOutputCollisionIntent. Skip emits
+ExistingFileSkipped; collision Cancel stops later batch items as NotAttempted.
+Caller cancellation keeps its existing per-item Cancelled results. Replace requires
+local NTFS and exclusion of original archive roots; unknown UNC aliases deny it.
+No transport rights or original audit semantics are combined.
+
+Current-editor Download (2026-10-08): EditingDownloadPreparation captures the existing
+draft ID/revision/baseline and DocumentSaveSelection, then transfers one independent
+artifact through the original registry/session queue. It does not dispatch Save,
+reset dirty/checkpoint, grant Download rights or introduce another artifact store.
+ArchiveImageDiskOutput accepts this optional owner/registry; original source seal
+and current archive metadata remain separate from prepared editor bytes. Output
+facts bind the materialized lease and captured revision; original Download audit,
+mark/read-back and finished holds stay unchanged. Related expansion is disabled
+for this single captured editor intent. Cleanup joins preparation before disposing.
+Native incoming/scanner composition after exact A merge: DOCVIEW_INCOMING_ROOT is an
+explicit local/UNC source, no native simulator fallback. Native B13 consumer exposes
+b13:NativeArchive:actor numeric authority before initialization and delegates original
+protected reconcile evidence to SingleFileAcquisitionSaveConsumer. New-document
+review captures held imports only; existing coordinator performs one native dispatch.
+Scanner chooser uses actual native-print-worker/WIA discovery; capture default OFF,
+DOCVIEW_WIA_CAPTURE_ENABLED=1 plus explicit device selection required. Scanner batch
+retains its source across review; ordered transfer files are checked against actual
+held metadata. B13 input remains bounded to 16 files per explicit import.
+
+Native Email/Print composition (user-directed completion/logging): ArchiveMailPreparation
+and ArchivePrintPreparation capture real archive metadata/seals and independent
+CanEmail/CanPrint. No Download admission substitute. Email creates the original
+image×recipient LogEmail matrix, marks each attachment with its final recipient's
+actual LogID/#E, and transfers existing finished handles through A's consumer.
+FileMailAuditIntentStore persists only DPAPI-protected intent/actor/fingerprint/
+actual row IDs/correlation metadata; after restart the EWS callback updates those
+original rows, never repeats INSERT/send. Pending audit after lost reply refuses.
+ArchiveMailArtifactAccess is a technical facade on the same ProcessEditingArtifactProvider;
+FinishedLocalDeliveryArtifacts keeps original single transfer/partial cleanup.
+Email public plan/captured pages cannot be substituted; selected flags may change.
+Native composer/history factories now use the actual main image/origin/actor, real
+EwsMailboxClient and original SqlMailConversationCatalog. Parent close awaits child
+drain, then preparation/EWS/HTTP disposal. AllowResponses is explicit (DIV-144),
+with fresh native membership callback and captured history origin/image.
+
+Functional additive seams: MailFeatureFactory composer/history optional cleanup
+callbacks and MailHistoryWindow optional releaseSource argument. The latter is a
+functional lifetime change to an A visual-whitelist view; no layout/style edits.
+Coordinator/A should preserve this constructor seam when accepting visual work.
+By the user's project-wide logging instruction EwsMailboxClient also has a final
+optional ILogger argument; default NullLogger preserves existing callers/protocol.
+Typed HTTP/protocol/stream failure events feed the common provider. No consumer
+business flow, SQL pattern, retry policy or SOAP payload contract is changed.
+
+Native fax shared integration now binds Program/MainWindow incoming/outgoing menu
+to actual SqlNativeFaxAccess/SqlFaxWorkspaceStore and DirectoryFaxFileLocator.
+Configure DOCVIEW_FAX_IN_FOLDER_ID / DOCVIEW_FAX_OUT_FOLDER_ID with actual positive
+IDs from the authorized original view. Roots come only from that view, including
+SID-dependent roles21/102 for incoming; filesystem and actual SQL write ACLs remain
+independent. No sysadmin-derived grant or fabricated fax/archive identity.
+NativeDocumentSaveDesktop owns NativeFaxSourceRegistry through save-queue shutdown
+and durable transfer. It borrows original reads only during capture; its immutable
+finished-hold denies write/delete and must not reacquire its already held reader.
+Common capture-only save review retains mandatory message/defaults/transfer date;
+FaxSaveWorkflow submits the original request, original SQL association finalizes it.
+Acquisition facts remain FaxAcquisitionContext; saved document origin is native Work.
+Additive DocumentFaxSaveFacts.SourceFileName is private read-only change evidence;
+native SQL capture and final admission use the original FileName column. No write.
+Native fax view reuse is functional composition only; FaxWindow layout untouched.
+Pinned operation recovery never recaptures a file or submits Save a second time.
+Native unsaved-fax Mail is connected as described below; telephony dispatch still
+requires the original configured job/reconciliation contract. A filename or folder
+visibility cannot enable either transport. Durable UDC binding is connected as
+described above, with real driver acceptance separately deferred.
+
+Under the user's common logging scope NativePrintProcess adds a final optional
+ILogger<NativePrintProcess> argument; existing callers keep NullLogger behavior.
+No A consumer/driver behavior is changed. Program and the B-owned scanner wrapper
+pass the common logger; safe transport/cleanup causes are recorded before existing
+closed refusal/Unknown conversion. Dependency RequestId scope preserves its parent
+OperationId. Post-commit finalization/follow-up diagnostics retain confirmed masks
+and actual safe causes, with no SQL retry or optional-action replay.
+
+B file-sharing diagnostic extension: SourcePreparationReply, PrivateArchiveStageReply
+and PrivateArtifactCleanupReply have optional FileFailureHResult (error-only Windows
+HRESULT, validated by WorkerFileFailure). No success authority/version/backend/DB
+pattern changed. HeldUdcSaveRequestFactory and LocalDiskOutputPublisher accept final
+optional ILogger arguments. Consumer APIs remain compatible; parent operation scope
+now survives nested editing preparation. Original Kesco.Log email XSLT is unchanged.
+
+UI-THUMB-EMPTY is implemented/pushed in b06092a: 22 portable tests +20 real WPF
+synthetic-port phases pass, private guard released. This functional change touches
+shared viewer/editor only, not A's57 reserved views. UI-FAX-DISPLAY source inspection:
+FaxPropertyEdiorControl/PropertiesFaxDialog merely host labels; actual FaxFillClass
+uses local time + ObjectToString (midnight dd.MM.yyyy, otherwise current-culture
+DateTime), archive-association captions from resources. FaxesStyle uses Saved as a
+boolean presentation and raw Status for coloring, not a localized status dictionary.
+No guessed mapping of -1 into a delivery receipt/status was introduced. FaxWindow
+visual metadata remains reserved A; projection/layout follow-up remains separately
+coordinated rather than changing its raw workflow identities or current A view.
+
+## Final available-package handoff, 09.10.2026
+
+Native Save's existing Work/Open/Message/Remember/Navigate choices now reach the
+portable immutable request instead of disabled presentation controls. Open-in-new-
+window is available only with ContinueOnDesktop; disabling Work clears navigation
+and requires the original message choice. Mandatory acquisition message cannot be
+unchecked. Choices freeze after capture/submission. Storage0 is the original
+no-paper-original sentinel, never a positive OriginalStorageId: checking PaperOriginal
+without a positive location still fails validation. SqlCatalogStore.Lookups.cs is
+unchanged; the authorized zero row exists only on the test SQL server.
+
+Both UDC startup callback and Print Return use ReturnUdcAndOpenAsync: confirmed actual
+IDs may refresh/open the saved document. Optional navigation failure appends a safe
+follow-up issue; resource cleanup failure retains owners and sets CleanupRequired on
+an already observed B13 result. Neither failure discards committed IDs or permits a
+second Print/Save. Real UDC v6 callback/job/driver acceptance remains user-deferred.
+
+DIV-147 precedes the native fax-mail producer. NativeFaxMailPreparation borrows an
+actual authorized held FaxFolder read only while capturing into the existing imaging
+provider. It checks current fax identity/version and the original independent
+unsaved Email bit before and after capture/preparation. It creates neither archive
+identity nor LogEmail/#E. FileMailAuditIntentStore adds optional protected Fax metadata
+and CaptureFaxAsync/ReadFaxAsync, binding original mail intent/actor/fax/version
+before send; archive matrix/correlation behavior remains unchanged. NativeFaxMailTransport
+passes the original EWS receipt and marks only matching Accepted outcomes through
+SqlFaxMailResendMarker's original Status=-1 update. Restart reconciliation reads the
+same protected capture and never sends again; mark failure preserves Accepted.
+
+Program/NativeFaxDesktop create the existing A composer only when explicit native
+EWS configuration and independent Email authority exist. Actual Closed completion
+is awaited before releasing the borrowed original; parent close drains child,
+delivery, source holds and preview owners. No original fax file is deleted. Native
+fax folders/rows are absent on this stand, so this code is contract/real-file tested,
+not native fax UI/EWS accepted. A consumer/layout changes are not part of this handoff.
+
+Common-logging additions to A-owned adapter code are final optional logger arguments
+on DirectoryIncomingFileSource and SqlFaxMailResendMarker; original caller behavior,
+SQL statements and protocols are unchanged. Local incoming/fax reads report the
+actual numeric sharing cause before Busy/Unavailable translation. Numeric FaxId is
+an explicit safe diagnostic field; filenames, roots, sender/recipient and body are
+absent. B13 presentation/owned-close failures now pass the actual exception into
+the common safe provider, including original operation IDs where already available.
+No raw exception text enters JSON or the byte-identical legacy Kesco.Log letter.

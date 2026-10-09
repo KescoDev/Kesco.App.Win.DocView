@@ -1,0 +1,69 @@
+﻿{
+    "Source":  "396b224ef07f8b63de964bd16f1fe409aed6cada",
+    "Tree":  "0d8c0131605efbd4164104fa4ab00351cd68e5b8",
+    "Runs":  [
+                 {
+                     "Mode":  "search",
+                     "Success":  true,
+                     "ActualExit":  true,
+                     "MutexReturned":  true,
+                     "Output":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-UiUnify-search-41a74429f58f4caf9afe57feb57c0582"
+                 },
+                 {
+                     "Mode":  "catalog",
+                     "Success":  true,
+                     "ActualExit":  true,
+                     "MutexReturned":  true,
+                     "Output":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-UiUnify-catalog-dacc4aa235314e149ed39c8a2b04a2c3"
+                 },
+                 {
+                     "Mode":  "people",
+                     "Success":  true,
+                     "ActualExit":  true,
+                     "MutexReturned":  true,
+                     "Output":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-UiUnify-people-91bae3440a724d259afeefc0e308a3d3"
+                 },
+                 {
+                     "Mode":  "folders",
+                     "Success":  true,
+                     "ActualExit":  true,
+                     "MutexReturned":  true,
+                     "Output":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-UiUnify-folders-d49fc4ee415942cb875ece4b6262356f"
+                 },
+                 {
+                     "Mode":  "metadata",
+                     "Success":  true,
+                     "ActualExit":  true,
+                     "MutexReturned":  true,
+                     "Output":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-UiUnify-metadata-2ee0d9d7442647418aa91552f9f38289"
+                 },
+                 {
+                     "Mode":  "panes",
+                     "Success":  true,
+                     "ActualExit":  true,
+                     "MutexReturned":  true,
+                     "Output":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-UiUnify-panes-e2b159b890f64cb3aff79cea4ed23c63"
+                 },
+                 {
+                     "Mode":  "features-keyboard",
+                     "Success":  true,
+                     "ActualExit":  true,
+                     "MutexReturned":  true,
+                     "Output":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-UiUnify-features-keyboard-3c758f7fcf764334996c3f8de46e431f"
+                 },
+                 {
+                     "Mode":  "scanner-keyboard",
+                     "Success":  true,
+                     "ActualExit":  true,
+                     "MutexReturned":  true,
+                     "Output":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-UiUnify-scanner-keyboard-96fd53fd12cf43bbb9e82a51a434ec3d"
+                 },
+                 {
+                     "Mode":  "dialogs-keyboard",
+                     "Success":  true,
+                     "ActualExit":  true,
+                     "MutexReturned":  true,
+                     "Output":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-UiUnify-dialogs-keyboard-ecb0b97cbf7c4c94a3e42cc1cc78962b"
+                 }
+             ]
+}

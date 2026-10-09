@@ -18,6 +18,7 @@ internal sealed class EditingFixture : IEditingArtifactProvider, IEditingArtifac
     internal readonly List<Lease> Leases = [];
     internal Func<CancellationToken, Task>? BeforeSource, BeforeImport, BeforeRender;
     internal Func<Task>? AfterRender;
+    internal Action? AfterOutputPrepared;
     internal int SourceCalls, RenderCalls, AnnotationCalls;
     internal readonly DocumentEditingSessionFactory Factory;
 
@@ -54,7 +55,7 @@ internal sealed class EditingFixture : IEditingArtifactProvider, IEditingArtifac
             NativePages = graph.Pages.Where(page => page.IsIncluded)
             .Select(page => EditingOutputGeometryPolicy.For(page, graph.Format)).ToImmutableArray()
         };
-        Leases.Add(output); return Task.FromResult<IEditingArtifactLease>(output);
+        Leases.Add(output); AfterOutputPrepared?.Invoke(); return Task.FromResult<IEditingArtifactLease>(output);
     }
     public async Task<PageFrame> RenderAsync(IEditingArtifactLease source, EditingPage page, EditingPageAnnotations? annotations,
         EditingAnnotationView view, int maxWidth, int maxHeight, CancellationToken token)

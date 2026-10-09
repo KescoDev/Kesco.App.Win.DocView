@@ -6,17 +6,30 @@ namespace DocView.Presentation.Core;
 
 /// <summary>Captured print settings/preview owner; Submitted is displayed separately from physical printing.</summary>
 public sealed class PrintViewModel(PrintWorkflow workflow, PrintRequest initial,
-    Func<DeliveryReceipt, CancellationToken, Task<DocumentSaveResult>>? returnToDocument = null) : OwnedFeatureViewModel
+    Func<DeliveryReceipt, CancellationToken, Task<DocumentSaveResult>>? returnToDocument = null,
+    IPrinterCatalog? printers = null) : OwnedFeatureViewModel
 {
     private PrintRequest? captured;
+    /// <summary>Actual lazy queue enumeration; no synthetic printer is inserted when native configuration is unavailable.</summary>
+    public System.Collections.Immutable.ImmutableArray<string> PrinterChoices { get; private set; } = [];
+    /// <summary>True only when composition supplies the isolated native catalog.</summary>
+    public bool CanListPrinters => printers is not null && CanSubmit;
+    /// <summary>Explicit driver read; bounded process ownership is provided by the catalog.</summary>
+    public Task LoadPrintersAsync() => printers is null ? Task.CompletedTask : RunAsync(async token =>
+    { PrinterChoices = await printers.ListAsync(token); Status = "Список принтеров загружен."; });
     /// <summary>A draft may submit after a known refusal with completed cleanup; uncertain jobs retain their capture.</summary>
     public bool CanSubmit => !IsBusy && captured is null;
     /// <summary>Only a captured unknown job can be reconciled.</summary>
     public bool CanReconcile => !IsBusy && captured is not null && Receipt?.State == DeliveryState.Unknown;
     /// <summary>Confirmed submission and completed cleanup permit an explicit Reprint action.</summary>
     public bool CanReprint => !IsBusy && Receipt is { State: DeliveryState.Accepted } receipt && receipt.Issue != DeliveryIssue.CleanupFailed;
-    /// <summary>Immutable settings draft replaced by the view before submit; includes pages/crop/groups/form.</summary>
-    public PrintRequest Draft { get; set; } = initial;
+    private PrintRequest draft = initial;
+    /// <summary>Immutable settings draft replaced by the view before submit; every change invalidates the old preview.</summary>
+    public PrintRequest Draft
+    {
+        get => draft;
+        set { if (draft == value) return; draft = value; Preview = null; Changed(); }
+    }
     /// <summary>Local printer choice; actual available-device validation remains at preparation.</summary>
     public string Printer { get => Draft.Printer; set => Draft = Draft with { Printer = value }; }
     /// <summary>Local copies draft, validated by the print request before any driver call.</summary>
@@ -60,6 +73,8 @@ public sealed class PrintViewModel(PrintWorkflow workflow, PrintRequest initial,
         return RunAsync(async token =>
         {
             var next = await workflow.PreviewAsync(request, pageId, token);
+            token.ThrowIfCancellationRequested();
+            if (Draft != request) return;
             Preview = next; Status = "Предпросмотр подготовлен.";
         });
     }
@@ -79,6 +94,32 @@ public sealed class PrintViewModel(PrintWorkflow workflow, PrintRequest initial,
     /// <summary>Queries only the existing intent/job after an uncertain submission.</summary>
     public Task ReconcileAsync() => !CanReconcile || captured is null ? Task.CompletedTask : RunAsync(async token =>
         Display(await workflow.ReconcileAsync(captured.IntentId, captured.ActorId, token), "Задание передано принтеру. Физическая печать не подтверждена."));
+    /// <summary>Explicit cancel of an observed spooler job; acknowledgement is not proof that no sheet was printed.</summary>
+    public Task CancelJobAsync()
+    {
+        var receipt = Receipt;
+        if (receipt?.State != DeliveryState.Accepted) return Task.CompletedTask;
+        return RunAsync(async token => Status = await workflow.CancelJobAsync(receipt, token)
+            ? "Запрос отмены передан принтеру. Часть страниц могла быть напечатана."
+            : "Отмена задания не подтверждена.");
+    }
+    /// <summary>Explicit resource-only recovery preserves the actual job receipt and never invokes submit.</summary>
+    public Task RetryCleanupAsync()
+    {
+        var receipt = Receipt;
+        if (receipt?.Issue != DeliveryIssue.CleanupFailed) return Task.CompletedTask;
+        return RunAsync(async token =>
+        {
+            if (!await workflow.RetryCleanupAsync(token)) return;
+            Receipt = receipt with
+            {
+                Issue = receipt.State == DeliveryState.Accepted ? DeliveryIssue.None :
+                receipt.State == DeliveryState.Unknown ? DeliveryIssue.Unconfirmed : DeliveryIssue.Unavailable
+            };
+            if (receipt.State == DeliveryState.NotStarted) captured = null;
+            Status = "Ресурсы освобождены. Исход задания не изменён.";
+        });
+    }
     /// <summary>Explicit Reprint creates a new action only after a confirmed previous submission, never an unknown one.</summary>
     public void BeginReprint()
     { if (!CanReprint) return; captured = null; Receipt = null; ReturnResult = null; Status = "Новое задание повторной печати."; Changed(); }

@@ -109,7 +109,7 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
             InsertEditingPages => TimeSpan.FromMinutes(2),
             ReadEditingAnnotationGroups => TimeSpan.FromMinutes(2),
             PrepareEditingOutput => TimeSpan.FromMinutes(5),
-            PrepareEditingSave => TimeSpan.FromMinutes(5),
+            PrepareEditingSave or PrepareEditingDownload => TimeSpan.FromMinutes(5),
             _ => operationTimeout
         });
         if (queue.Writer.TryWrite(pending)) return pending.Completion.Task;
@@ -201,6 +201,12 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
                 return new(EditingRequestOutcome.Unavailable, Capture(), AvailabilityMessage());
             }
             bool applied;
+            if (pending.Request is PrepareEditingDownload download)
+            {
+                var output = await PrepareDownloadOutputAsync(download.Owner, pending.Token).ConfigureAwait(false);
+                outcome = "PreparedDownload";
+                return new(EditingRequestOutcome.Unchanged, Capture()) { DownloadPrepared = output };
+            }
             if (pending.Request is PrepareEditingSave save)
             {
                 var output = await PrepareSaveOutputAsync(save, pending.Token).ConfigureAwait(false);

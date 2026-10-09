@@ -85,7 +85,7 @@ internal sealed class DocumentSaveStandWindow : Window
         }
         catch (Exception failure)
         {
-            try { logger.LogWarning("Standalone root close failed with {ExceptionType}", failure.GetType().Name); } catch { }
+            try { logger.LogWarning(new EventId(2446, "SaveOwnedWindowCloseFailure"), failure, "Standalone root close failed with {ExceptionType}", failure.GetType().Name); } catch { }
             status.SetCurrentValue(TextBlock.TextProperty, "Стенд не удалось закрыть. Повторите закрытие.");
         }
         finally { if (!allowClose) closing = false; }

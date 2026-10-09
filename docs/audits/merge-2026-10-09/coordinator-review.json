@@ -1,0 +1,78 @@
+{
+  "date": "2026-10-09",
+  "result": "ACCEPTED_SCOPED_FOR_SOURCE_MERGE",
+  "integration_base": "6760f89b72803fbe2da5af1e35f9b6ec46ba0dd2",
+  "agent_a": "0c19c6b6de5d61068dc14c960239f6754238a668",
+  "agent_b": "dbc0dbc79dc2434c1792a7b3985a2d1b1e75249a",
+  "common_ab_base": "f7dd2b059a8e73c9fddd56f1fa962d9ab41deea6",
+  "a_product": "87a6af27da719e9bda43224c60d32028a9f43498",
+  "b_product": "40ac13866865b0b0d39c948e441e8976076897a8",
+  "review_scope": [
+    "Agent reports and source attribution",
+    "A UI production diffs and whitelist",
+    "Native Save/options and recovery composition",
+    "Archive Email/Print rights, audit and held artifacts",
+    "Fax held-source/save/mail and accepted-only mark",
+    "Durable UDC dispatch/Return barriers and original journal recovery",
+    "Diagnostics redaction and original error-letter formatting",
+    "Empty thumbnail context and preserved toggle/width",
+    "Three-way blob merge and constructor cleanup preservation"
+  ],
+  "blocking_findings": [],
+  "source_resolution": {
+    "path": "src/DocView.Presentation.Wpf/Mail/MailHistoryWindow.cs",
+    "resolution": "Full A UI plus sole B constructor delta: optional releaseSource passed to OwnedFeatureWindow",
+    "all_other_production_blobs": "exact input A/B blobs",
+    "automatic_git_merge_file": "exit0; equality verified separately"
+  },
+  "agent_evidence": {
+    "A": {
+      "runtime_types": 59,
+      "paths": 57,
+      "selected_successful_runs": 9,
+      "native_keyboard_states": 86,
+      "personally_inspected_images_by_agent": 76,
+      "native_dpi": [
+        96
+      ]
+    },
+    "B": {
+      "affected_tests_passed": 316,
+      "failed": 0,
+      "skipped": 0,
+      "build_warnings": 0,
+      "build_errors": 0,
+      "native_selected_tiff_save_and_reopen": true,
+      "built_working_tree_published_as": "40ac13866865b0b0d39c948e441e8976076897a8",
+      "post_commit_rebuild_claimed": false
+    }
+  },
+  "coordinator_windows_run": false,
+  "coordinator_dotnet_build": false,
+  "coordinator_png_inspection": false,
+  "post_merge_validation": "PENDING_MERGE_VAL_05; exact merge SHA to Agent A",
+  "production_accepted": false,
+  "preserved": {
+    "submodules": true,
+    "original_lookup_sql": true,
+    "protected_editing_host": true,
+    "cache_default_off": true,
+    "schema_checks_off": true,
+    "no_shared_agent_lock": true,
+    "no_new_raw_evidence_binaries": true
+  },
+  "remaining_gates": [
+    "Native125/150/200 and paired legacy/runtime reader UI acceptance",
+    "Ordinary non-sysadmin/ACL acceptance",
+    "Native replace/copy/remainder/finalization continuation/full revision destructive authority",
+    "UNC Download; PDF mark64MiB/1024 page limit",
+    "Current-editor/subset native Print and current-editor Mail not claimed",
+    "Native fax authorized data and source-backed display mapping",
+    "EWS/physical printers/scanner/UDC/PDF24/telephony deferred by user to test domain"
+  ],
+  "thumbnail_fix": {
+    "source": "b06092a746c6d6f64edfaf9a128fb934a34ffac3",
+    "result": "included; A earlier no-B-response report is historical",
+    "post_merge_check_required": true
+  }
+}

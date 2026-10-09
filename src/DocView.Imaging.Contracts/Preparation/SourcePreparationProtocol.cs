@@ -51,6 +51,8 @@ public sealed record SourcePreparationReply(string Kind, int PageCount, long Byt
 {
     /// <summary>Exact independently reopened mark on Ready only; null for ordinary preparation and page batches.</summary>
     public string? ReleaseMark { get; init; }
+    /// <summary>Optional numeric Windows cause on Error only; never a path/message or success authority.</summary>
+    public int? FileFailureHResult { get; init; }
 }
 
 /// <summary>Framing and allocation limits shared by private preparation host and adapter.</summary>

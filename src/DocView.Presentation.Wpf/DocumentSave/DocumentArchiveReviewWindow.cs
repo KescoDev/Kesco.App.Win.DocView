@@ -96,6 +96,6 @@ internal sealed class DocumentArchiveReviewWindow : Window, IOwnedLookupWindow
     {
         base.OnClosing(args); if (allowClose) return; args.Cancel = true;
         try { await CloseOwnedAsync(); }
-        catch (Exception error) { try { logger.LogWarning("Archive review close failed with {ExceptionType}", error.GetType().Name); } catch { } }
+        catch (Exception error) { try { logger.LogWarning(new EventId(2446, "SaveOwnedWindowCloseFailure"), error, "Archive review close failed with {ExceptionType}", error.GetType().Name); } catch { } }
     }
 }

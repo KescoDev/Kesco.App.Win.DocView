@@ -24,6 +24,7 @@ internal sealed class WorkBatchWindow : Window
     /// <summary>Builds a recognizable document-list/folder-choice dialog; end-work instead displays explicit confirmation and message choice.</summary>
     internal WorkBatchWindow(WorkBatchViewModel controller, ILogger logger)
     {
+        LegacyParityVisuals.Dialog(this);
         this.controller = controller; this.logger = logger; DataContext = controller; Title = controller.EndWork ? "Завершение работы" : "Расположения документов";
         Width = 700; Height = 620; MinWidth = 570; MinHeight = 450; ShowInTaskbar = false; WindowStartupLocation = WindowStartupLocation.CenterOwner;
         AutomationProperties.SetAutomationId(this, "WorkBatch.Window");

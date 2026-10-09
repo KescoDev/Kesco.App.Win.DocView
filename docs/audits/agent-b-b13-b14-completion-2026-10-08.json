@@ -1,0 +1,748 @@
+{
+    "Status":  "READY_FOR_REVIEW_WITH_EXPLICIT_GATES",
+    "Task":  "B-COMPLETE-1314",
+    "AvailablePackageDone":  true,
+    "TaskFullyAccepted":  false,
+    "RegistryStagesCompleted":  false,
+    "SourceSHA":  "40ac13866865b0b0d39c948e441e8976076897a8",
+    "SourceTree":  "7c58d2cbd60a75a4236051489d5fec0483005f91",
+    "BSourceSHA":  "40ac13866865b0b0d39c948e441e8976076897a8",
+    "BSourceTree":  "7c58d2cbd60a75a4236051489d5fec0483005f91",
+    "Branch":  "codex/agent-b-b13-b14-completion-2026-10-08",
+    "LastInspectedASHA":  "f7dd2b059a8e73c9fddd56f1fa962d9ab41deea6",
+    "FinalASHA":  "f7dd2b059a8e73c9fddd56f1fa962d9ab41deea6",
+    "MergeSHA":  "089e100e7db0c10a8dded171ea04798084c3203d",
+    "MergeTree":  "fcec16d9f41d81b27e05eaba0125de242fdcccd9",
+    "Integrated":  true,
+    "MovingAVisualRefMerged":  false,
+    "ActorClass":  "Windows SQL sysadmin",
+    "OrdinaryOperator":  "NOT_VERIFIED",
+    "StandVerified":  false,
+    "ProductionVerified":  false,
+    "StageStates":  {
+                        "B13.01":  {
+                                       "RegistryStatus":  "InProgress",
+                                       "FullStageImplemented":  false,
+                                       "ImplementedScope":  [
+                                                                "Original native new document/new image SQL-master path",
+                                                                "Current-editor all/selected capture",
+                                                                "Incoming NewDocument/AddToCurrent",
+                                                                "Fax source/association producer",
+                                                                "Durable UDC Return",
+                                                                "Read-only original journal recovery",
+                                                                "Captured required/optional actions and real UI choices"
+                                                            ],
+                                       "SimulatorVerified":  true,
+                                       "StandVerified":  false,
+                                       "StandVerifiedScope":  [
+                                                                  "TIFF/PDF new Save/reopen/editor",
+                                                                  "Rotated selected TIFF Save with original dirty preservation",
+                                                                  "Native incoming valid/mixed-invalid/add-to-current",
+                                                                  "Actual original Download/mark",
+                                                                  "Owned exit/private guard"
+                                                              ],
+                                       "ProductionVerified":  false,
+                                       "Gates":  [
+                                                     "NATIVE-CONDITIONAL-MUTATION",
+                                                     "NATIVE-CONTINUATION-REMAINDER",
+                                                     "ORDINARY-OPERATOR",
+                                                     "EXTERNAL-ENDPOINTS-DEVICES"
+                                                 ]
+                                   },
+                        "B13.02":  {
+                                       "RegistryStatus":  "InProgress",
+                                       "FullStageImplemented":  false,
+                                       "ImplementedScope":  [
+                                                                "Original installed mutation/trigger/helper inventory and confirmation/fresh review/refusal",
+                                                                "Simulator deletion/merge/recovery proof"
+                                                            ],
+                                       "SimulatorVerified":  true,
+                                       "StandVerified":  false,
+                                       "ProductionVerified":  false,
+                                       "Gates":  [
+                                                     "NATIVE-CONDITIONAL-MUTATION"
+                                                 ]
+                                   },
+                        "B14.01":  {
+                                       "RegistryStatus":  "InProgress",
+                                       "ImplementedWithinDocumentedOutputCapability":  true,
+                                       "ImplementedScope":  [
+                                                                "Archive selected/multiple/related variants and custom names",
+                                                                "Current editor graph/page-order/crop/annotations/stamps",
+                                                                "Independent Download authority/original audit and physical TIFF/PDF mark",
+                                                                "Finished immutable transfer/cleanup and local collision CopyName/Replace/Skip/Cancel",
+                                                                "Exact A native Email/Print producers"
+                                                            ],
+                                       "SimulatorVerified":  true,
+                                       "StandVerified":  false,
+                                       "StandVerifiedScope":  [
+                                                                  "Native archive/editor Download/audit/mark/read-back",
+                                                                  "Native collision policies",
+                                                                  "Native Print catalog/preview/normal owned close with submit off"
+                                                              ],
+                                       "ProductionVerified":  false,
+                                       "Gates":  [
+                                                     "ORDINARY-OPERATOR",
+                                                     "OUTPUT-CAPABILITY",
+                                                     "EXTERNAL-ENDPOINTS-DEVICES"
+                                                 ]
+                                   }
+                    },
+    "AccessAndContractGates":  [
+                                   {
+                                       "Id":  "NATIVE-CONDITIONAL-MUTATION",
+                                       "Disposition":  "MISSING_EXACT_AUTHORITY_CONTRACT",
+                                       "Scope":  "Replace/copy/printed replacement/merge/document-image-eform deletion",
+                                       "Objects":  [
+                                                       "dbo.sp_ИзображенияДокументов_InsUpd",
+                                                       "master.dbo.sp_Delete_Документ",
+                                                       "master.dbo.sp_Delete",
+                                                       "Deleter.wsc/Synch",
+                                                       "document/image/electronic-data triggers"
+                                                   ],
+                                       "Reason":  "Original metadata COMMIT before master file action, separate helper SSPI connections, effectful Mode0 and post-commit effects do not prove captured full revision and operation correlation. ADR0007/native mutation proof gate remains. Names and installed bodies are present; no destructive probe or invented server workflow."
+                                   },
+                                   {
+                                       "Id":  "NATIVE-CONTINUATION-REMAINDER",
+                                       "Disposition":  "EXPLICIT_ASSIGNMENT_CAPABILITY_GATE",
+                                       "Scope":  "Native missing-required-group continuation and page-remainder replacement",
+                                       "Reason":  "Existing continuation assignment authorizes standalone port only. Native original protected approved group capture/write-proof and replacement authority are absent. Native restart is read-only; selected Save retains original dirty draft. No optional replay."
+                                   },
+                                   {
+                                       "Id":  "ORDINARY-OPERATOR",
+                                       "Disposition":  "ACCESS_ACCEPTANCE_NOT_VERIFIED",
+                                       "Reason":  "Observed Windows SQL actor is sysadmin; available test accounts do not establish ordinary non-sysadmin/Temp/archive/SQL permission acceptance. No grants/options/user mutations performed."
+                                   },
+                                   {
+                                       "Id":  "EXTERNAL-ENDPOINTS-DEVICES",
+                                       "Disposition":  "USER_DEFERRED",
+                                       "Scope":  "EWS send/Reply/Forward, physical printer, UDCv6/PDF24/profile/job, scanner, fax-server/number",
+                                       "Reason":  "User explicitly schedules real tests in working test domain; original contracts and safe logs supplied. No external business send/print/call on this stand."
+                                   },
+                                   {
+                                       "Id":  "NATIVE-FAX-STAND",
+                                       "Disposition":  "NO_AUTHORIZED_FIXTURE_AT_INSPECTION",
+                                       "Reason":  "Zero authorized fax folders/rows on inspected stand. Native source/mail/association code and actual held-file tests do not establish native fax UI/EWS acceptance."
+                                   },
+                                   {
+                                       "Id":  "FAX-SENDER-RENDERER",
+                                       "Disposition":  "MISSING_EXACT_EXTERNAL_CONTRACT",
+                                       "Scope":  "Native fax-server dispatch and actual electronic renderer",
+                                       "Reason":  "Original fax RPC status-only result does not provide original job identity/reconcile/cancel authority. Actual renderer/template/language/version/rights contract absent. IE POC gate retained."
+                                   },
+                                   {
+                                       "Id":  "OUTPUT-CAPABILITY",
+                                       "Disposition":  "DOCUMENTED_BOUNDED_CAPABILITY",
+                                       "Reason":  "Fixed local NTFS publication only; UNC explicitly refuses. PDF mark prepared output \u003c=64MiB/1024pages. Native Print producer captures full selected archive image; editor/subset Print and editor-mail graph not claimed. Related output GUI proof remains unverified. No cache/budget increase or inactive UseParametersToSave workflow."
+                                   }
+                               ],
+    "FinalAffectedTests":  {
+                               "Receipt":  "b-completion-final-available-package.trx",
+                               "Passed":  316,
+                               "Failed":  0,
+                               "Skipped":  0,
+                               "Duration":  "8m32s",
+                               "StandaloneWorkerOptIn":  true,
+                               "NativeMutationAcceptance":  false,
+                               "CountsOverlapEarlierSuites":  true
+                           },
+    "LatestNativeSave":  [
+                             {
+                                 "Receipt":  "native-new-tiff-options-third",
+                                 "Result":  {
+                                                "Scenario":  "B native new document Save and reopen",
+                                                "Format":  "TIF",
+                                                "DocumentId":  37309,
+                                                "ImageId":  420,
+                                                "Pages":  2,
+                                                "Success":  true,
+                                                "NativeSaveAttempted":  true,
+                                                "MatchingDocuments":  1,
+                                                "NativePersistenceConfirmed":  true,
+                                                "SourceUnchanged":  true,
+                                                "OriginalUnchanged":  true,
+                                                "OriginalWorkAdded":  true,
+                                                "NativeReopened":  true,
+                                                "NativeEditorInspected":  true,
+                                                "MessageChoiceOff":  true,
+                                                "AppExited":  true,
+                                                "CompletedAccepted":  true,
+                                                "OrdinaryOperatorAccepted":  false
+                                            }
+                             },
+                             {
+                                 "Receipt":  "native-new-pdf-options-second",
+                                 "Result":  {
+                                                "Scenario":  "B native new document Save and reopen",
+                                                "Format":  "PDF",
+                                                "DocumentId":  37310,
+                                                "ImageId":  421,
+                                                "Pages":  3,
+                                                "Success":  true,
+                                                "NativeSaveAttempted":  true,
+                                                "MatchingDocuments":  1,
+                                                "NativePersistenceConfirmed":  true,
+                                                "SourceUnchanged":  true,
+                                                "OriginalUnchanged":  true,
+                                                "OriginalWorkAdded":  true,
+                                                "NativeReopened":  true,
+                                                "NativeEditorInspected":  true,
+                                                "MessageChoiceOff":  true,
+                                                "AppExited":  true,
+                                                "CompletedAccepted":  true,
+                                                "OrdinaryOperatorAccepted":  false
+                                            }
+                             },
+                             {
+                                 "Receipt":  "native-editor-selected-save-final",
+                                 "Result":  {
+                                                "Scenario":  "B native new document Save and reopen",
+                                                "Entry":  "EditorSelected",
+                                                "Format":  "TIF",
+                                                "DocumentId":  37313,
+                                                "ImageId":  424,
+                                                "Pages":  1,
+                                                "Success":  true,
+                                                "NativeSaveAttempted":  true,
+                                                "MatchingDocuments":  1,
+                                                "NativePersistenceConfirmed":  true,
+                                                "SourceUnchanged":  true,
+                                                "OriginalUnchanged":  true,
+                                                "OriginalWorkAdded":  true,
+                                                "NativeReopened":  true,
+                                                "NativeEditorInspected":  true,
+                                                "MessageChoiceOff":  true,
+                                                "AppExited":  true,
+                                                "CompletedAccepted":  true,
+                                                "OrdinaryOperatorAccepted":  false,
+                                                "DirtyPreserved":  true,
+                                                "RemainderReplacementAttempted":  false
+                                            },
+                                 "Physical":  {
+                                                  "Pages":  1,
+                                                  "Width":  3200,
+                                                  "Height":  2400,
+                                                  "SourceWidth":  2400,
+                                                  "SourceHeight":  3200,
+                                                  "DirtyPreserved":  true,
+                                                  "RemainderReplacementAttempted":  false
+                                              }
+                             }
+                         ],
+    "NativePrint":  {
+                        "Receipt":  "native-print-udc-durability",
+                        "Result":  {
+                                       "Scenario":  "B native selected archive Print preview",
+                                       "Success":  true,
+                                       "SourceImageId":  417,
+                                       "SourceDocumentId":  37306,
+                                       "ActualQueueCatalog":  true,
+                                       "NativeTiffRasterPreview":  true,
+                                       "PreviewReopened":  true,
+                                       "SubmissionEnabled":  false,
+                                       "SubmissionRefused":  true,
+                                       "PrintAuditDelta":  0,
+                                       "DownloadAuditDelta":  0,
+                                       "OriginalsUnchanged":  true,
+                                       "AppExited":  true,
+                                       "OwnedChildDrained":  true,
+                                       "PhysicalPrintAccepted":  false,
+                                       "OrdinaryOperatorAccepted":  false
+                                   },
+                        "RealDriverAccepted":  false
+                    },
+    "FaxMail":  {
+                    "NativeComposerConnected":  true,
+                    "IndependentUnsavedEmail":  true,
+                    "ProtectedOriginalBinding":  true,
+                    "ArchiveAuditForLocalFax":  0,
+                    "OnlyMatchingAcceptedMarks":  true,
+                    "RestartDoesNotSend":  true,
+                    "OriginalFileDeleted":  false,
+                    "RealFileTests":  true,
+                    "RealEwsAccepted":  false,
+                    "NativeFaxUiAccepted":  false,
+                    "Div":  "DIV-147"
+                },
+    "Udc":  {
+                "ProducerSource":  "2a65b205cab7add1e5ec9bc3d12e4d6a45b88d8f",
+                "DurableOriginalJobTargetIntent":  true,
+                "OriginalCompletedJobRequired":  true,
+                "ReturnBarrier":  true,
+                "OriginalB13Only":  true,
+                "CommittedResultPreservedOnCleanupOrNavigationFailure":  true,
+                "RealDriverAccepted":  false,
+                "Div":  "DIV-146"
+            },
+    "Diagnostics":  {
+                        "CommonILoggerAndCompliance":  true,
+                        "NewEvents":  [
+                                          2437,
+                                          2438,
+                                          2439,
+                                          2440,
+                                          2441,
+                                          2442,
+                                          2443,
+                                          2444,
+                                          2445,
+                                          2446,
+                                          2447
+                                      ],
+                        "LegacyLetterSHA256":  "B80D4C56DFA1AB0A82C8069D498A27C3191CE9F5DB42D49D471D22E8FF18D32F",
+                        "SafeActualStackAndHResult":  true,
+                        "WindowsSharingCodes":  [
+                                                    32,
+                                                    33
+                                                ],
+                        "AccessDeniedDistinct":  5,
+                        "RawMessagesPathsBodiesAddresses":  false,
+                        "ParentOperationPreserved":  true,
+                        "RemoteIncomingOriginalStackClaimed":  false,
+                        "SmtpAccepted":  false
+                    },
+    "PublicContractChanges":  [
+                                  "FileMailAuditIntentStore final optional protected Fax capture metadata and CaptureFaxAsync/ReadFaxAsync",
+                                  "SqlNativeFaxAccess final optional mailConfigured=false",
+                                  "DirectoryIncomingFileSource and SqlFaxMailResendMarker final optional common logger arguments",
+                                  "Numeric FaxId safe field",
+                                  "Portable Save capture choice methods; existing A consumer/layout unchanged"
+                              ],
+    "Ownership":  {
+                      "AFunctionalPin":  "f7dd2b059a8e73c9fddd56f1fa962d9ab41deea6",
+                      "AVisualLayoutChanged":  false,
+                      "AFunctionalLoggerSeamsOnly":  [
+                                                         "DirectoryIncomingFileSource",
+                                                         "SqlFaxMailResendMarker"
+                                                     ],
+                      "BSourceProducerRoots":  [
+                                                   "DocumentOutput/NativeFaxMailPreparation.cs",
+                                                   "DocumentOutput/NativeFaxMailTransport.cs"
+                                               ],
+                      "ProtectedUserBlob":  "abf9a00dd0f61be53ee2f8530d805368d6b83e76",
+                      "LookupQueryUnchangedFrom":  "582552b",
+                      "ExperimentsUntouched":  true
+                  },
+    "Integrity":  {
+                      "OriginalsUnchanged":  true,
+                      "ForeignProcessesKilled":  false,
+                      "ForeignFilesDeleted":  false,
+                      "OwnedAppExited":  true,
+                      "OwnedProcessesRemaining":  0,
+                      "PrivateGuardReturned":  true,
+                      "ReusableStand":  true,
+                      "SharedLock":  false,
+                      "SqlSchemaOptionsGrantsChanged":  false,
+                      "NewClientColumnWrites":  false,
+                      "SimulatorFallback":  false,
+                      "FullSuite":  false,
+                      "FullPageCacheEnabled":  false,
+                      "OriginalUncertainOperationsReplayed":  false
+                  },
+    "Build":  {
+                  "Configuration":  "Release",
+                  "WpfAndActualHelpers":  true,
+                  "Warnings":  0,
+                  "Errors":  0,
+                  "FocusedFormatAndVerify":  "PASS",
+                  "PsSyntax":  "PASS",
+                  "BuildGitHead":  "2a65b205cab7add1e5ec9bc3d12e4d6a45b88d8f",
+                  "BuiltWorkingTreeCodePublishedAs":  "40ac13866865b0b0d39c948e441e8976076897a8",
+                  "PostCommitRebuildClaimed":  false,
+                  "Note":  "Final tests/GUI ran on the finalized working-tree source before ordinary product commit; only documentation changed after the final build. Binary/physical tool fingerprints below identify exactly executed files."
+              },
+    "Fingerprints":  {
+                         "value":  [
+                                       {
+                                           "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Presentation.Wpf.dll",
+                                           "SHA256":  "74018383EA4C17E0C68DB752871CBD8E1A64924424DD873C888BCE09B7E3AF7E"
+                                       },
+                                       {
+                                           "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Presentation.Wpf.exe",
+                                           "SHA256":  "4699B778F94F94C00CF56B81E7BA49EA38100B230EDB994DC4A5B289463AAA43"
+                                       },
+                                       {
+                                           "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/ImagingWorker/DocView.Imaging.Worker.dll",
+                                           "SHA256":  "49EC61075C51B9079E452F1C8E58FE8D389EF34F6B4298D4C7CA08487CA2E034"
+                                       },
+                                       {
+                                           "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/ImagingWorker/DocView.Imaging.Worker.exe",
+                                           "SHA256":  "B20CA08D1905FA83BF4FCF694ABA5D696F44980ADD41FEECC25679293F460BF1"
+                                       },
+                                       {
+                                           "Path":  "tools/validation/completion-b-2026-10-08/Test-DocViewNativeSave.ps1",
+                                           "SHA256":  "F7FD257BCDBEF8159BF3756C24E6E688F63F319EB959C085A75905B9D5BCC15A"
+                                       },
+                                       {
+                                           "Path":  "src/DocView.Infrastructure/Logging/LegacyErrorLetter.xslt",
+                                           "SHA256":  "B80D4C56DFA1AB0A82C8069D498A27C3191CE9F5DB42D49D471D22E8FF18D32F"
+                                       },
+                                       {
+                                           "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/BrowserHost/DocView.Browser.Host.dll",
+                                           "SHA256":  "5C75098A38A60A494080E64D4B87A192CFC39D8D7D953B4E4B665B5ECE682FFD"
+                                       },
+                                       {
+                                           "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/BrowserHost/DocView.Browser.Host.exe",
+                                           "SHA256":  "53CF303F31EF6155A9D77CCEA8000E6F9D34AF88B7A3E1273FB206DA9A077ECD"
+                                       },
+                                       {
+                                           "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/LegacyBrowserHost/DocView.Browser.LegacyHost.dll",
+                                           "SHA256":  "1A8DE40D3A0B0D489971003903F6D4417DF46A5ACDD71D81656AEC1D76D7D50B"
+                                       },
+                                       {
+                                           "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/LegacyBrowserHost/DocView.Browser.LegacyHost.exe",
+                                           "SHA256":  "1F342E47284D688152CA3A1A3C727EDD1FE5FB2D7BA09436736138C547865069"
+                                       },
+                                       {
+                                           "Path":  "tools/validation/ui-parity/CompletedDialogStandGuard.ps1",
+                                           "SHA256":  "2125621521DCCF80943EB5B81731D65F47812778160D5F758FF97345DA2CD2E8"
+                                       },
+                                       {
+                                           "Path":  "tools/Invoke-DocViewUiScenario.ps1",
+                                           "SHA256":  "79C8A16E09844B07D21F0268DC6CEFA95CE3AF3BEDF2B99908716BE3F05A24C9"
+                                       }
+                                   ],
+                         "Count":  12
+                     },
+    "EvidenceRoot":  "%TEMP%\\DocViewCompletionB-20261008",
+    "ReceiptHashes":  [
+                          {
+                              "Receipt":  "b-completion-final-available-package.trx",
+                              "SHA256":  "96412EC08794FC7B3D1F357CEF8577C5DCD463D6FAF535110B3F5E518063EBD8"
+                          },
+                          {
+                              "Receipt":  "udc-durable-final.trx",
+                              "SHA256":  "AA356F9F52121B1B21DFB33C151EEA8E909BADC6942EE9033CC84B4DCEFF4265"
+                          },
+                          {
+                              "Receipt":  "save-options-udc-return-final.trx",
+                              "SHA256":  "324B3DAA072C3F9B5FB57886CE739D9B1585FC8787D4CC86621B348D151D2A2E"
+                          },
+                          {
+                              "Receipt":  "native-fax-mail-first-runtime.trx",
+                              "SHA256":  "552FF4F4950782EC9699F24532783C416DC661F5B0F7CD0CDB09FC16EE653FEE"
+                          },
+                          {
+                              "Receipt":  "native-fax-mail-second.trx",
+                              "SHA256":  "0FE20F909012C38832C7355EFDA4AC70BC7138CC261553587ED9872A75CF0555"
+                          },
+                          {
+                              "Receipt":  "native-fax-mail-sharing-third.trx",
+                              "SHA256":  "9E5997412F0A6CD705087445C09BE0FE554CA4911FE439DB4A02FB77D1015CB4"
+                          },
+                          {
+                              "Receipt":  "native-new-tiff-options-third\\result.json",
+                              "SHA256":  "44AB6854C7E5F716F2AB2ABE4D1A634D7BBDF8B13D71ADAF45EA90F1A120EE3F"
+                          },
+                          {
+                              "Receipt":  "native-new-pdf-options-second\\result.json",
+                              "SHA256":  "432EC615937541D62E8581EDBC882CD4F3ED57FC6EE007749864F5A450639724"
+                          },
+                          {
+                              "Receipt":  "native-editor-selected-save-first\\first-failure.json",
+                              "SHA256":  "960E02ED28A96181F03C763F31BEA1D96C4CF4C35665F4F2D86ACDFFBFB3A46A"
+                          },
+                          {
+                              "Receipt":  "native-editor-selected-save-second\\result.json",
+                              "SHA256":  "D43650B0625D3536EBE9A4700CB0A4FBACDC8FE12378DD0B064F615DCFC9EA39"
+                          },
+                          {
+                              "Receipt":  "native-editor-selected-save-final\\result.json",
+                              "SHA256":  "D36C91239DF91466A1935D1860FA6D00F536069377D05995D58B04E7F3E395E5"
+                          },
+                          {
+                              "Receipt":  "native-editor-selected-save-final\\native-editor-physical.json",
+                              "SHA256":  "523AB4823AC189E384121E0C9E84EF8C2C06B035DFA5920880C3C2B209345DA1"
+                          },
+                          {
+                              "Receipt":  "native-editor-selected-save-final\\known-owned-processes.json",
+                              "SHA256":  "BDA06420CF6E25B0C8AF52D1682C8B89DB0B2FA99C550E3107971FC450108BA5"
+                          },
+                          {
+                              "Receipt":  "native-editor-selected-save-final\\stand-final-inventory.json",
+                              "SHA256":  "2592916846D049CBD39AA7F03E85343C454746D6055C2436BCBB2907F33BFB94"
+                          },
+                          {
+                              "Receipt":  "native-editor-selected-save-final\\lease-release.json",
+                              "SHA256":  "63990068D0BE93DA9228605C92FCCCF074A4E387B04B9D858E47CD67FC8361D8"
+                          },
+                          {
+                              "Receipt":  "native-print-udc-durability\\result.json",
+                              "SHA256":  "041CF1907D3507A8E87AAD6DC9FFF17C1F67329AB902884B17667B793B56CCA9"
+                          }
+                      ],
+    "LineEndings":  {
+                        "GitSource":  "LF normalized",
+                        "NativeSavePsWorkingCopy":  "mixed LF/CRLF, parsed and executed successfully",
+                        "LegacyLetterWorkingCopy":  "CRLF, same SHA256 as original",
+                        "ProtectedUserWorkingCopy":  "CRLF, Git blob unchanged"
+                    },
+    "FirstFailures":  [
+                          "Native TIFF options first/second: Save/reopen persisteddocuments37307 and37308, harness closed wrong editor owner; retained, corrected exact Editor.Window close",
+                          "Native PDF first: harness source selection incorrectly required Storage0; denied before dispatch, corrected exact own413 source without SQL query changes",
+                          "Selected Save first: actual37311/422 persisted and physical one-page rotation passed; later UIA ElementNotEnabled at newly saved editor entry; retained, bounded pre-invoke readiness only",
+                          "Fax-mail initial build: missing Contracts using and guessed window API corrected to actual Closed completion",
+                          "Fax-mail first-runtime.trx:25 pass1 fail, exact FileStream type assertion corrected to assignable finished read subclass; read-only/length/content assertions retained",
+                          "Earlier Unknown operations and historical failed process release receipts retained; no guessed delete/redispatch"
+                      ],
+    "RetainedSaveOperations":  [
+                                   "4759474e-bc73-4e0e-92dd-2eceedcac504",
+                                   "82eff945-0e8e-4570-ba96-dcc3b3a91af3",
+                                   "4c1077ae-2b53-4291-88cf-0fd4d9345a48"
+                               ],
+    "Commands":  [
+                     "dotnet format whitespace \"Архив документов.sln\" --no-restore --include \u003cexact changed CS files\u003e --verbosity quiet",
+                     "dotnet format whitespace \"Архив документов.sln\" --no-restore --include \u003csame files\u003e --verify-no-changes --verbosity quiet",
+                     "dotnet build src/DocView.Presentation.Wpf/DocView.Presentation.Wpf.csproj -c Release --no-restore --verbosity minimal",
+                     "DOCVIEW_TEST_SAVE_STAND=1; dotnet test tests/DocView.Tests/DocView.Tests.csproj -c Release --no-restore --filter \"FullyQualifiedName~DocumentSaveUiChoiceTests|FullyQualifiedName~UdcDurabilityTests|FullyQualifiedName~DocumentSaveUdcCompositionTests|FullyQualifiedName~DocumentSaveFaxCompositionTests|FullyQualifiedName~DocumentSaveRecoveryDesktopTests|FullyQualifiedName~DocumentSaveSubsetDesktopTests|FullyQualifiedName~DocumentSaveStandRuntimeTests|FullyQualifiedName~DocumentRenditionDesktopTests|FullyQualifiedName~DocumentArchiveReviewTests|FullyQualifiedName~DocumentImageDeletionReopenTests|FullyQualifiedName~DocView.Tests.Mail.|FullyQualifiedName~SqlNativeFaxAccessTests|FullyQualifiedName~DocView.Tests.Fax.|FullyQualifiedName~LoggingTests|FullyQualifiedName~ErrorEmail|FullyQualifiedName~EditingNativeWorkerTests.ActualFaxMail|FullyQualifiedName~EditingNativeWorkerTests.FaxMailRefuses|FullyQualifiedName~AcquisitionWorkflowTests\" --logger \"trx;LogFileName=b-completion-final-available-package.trx\" --results-directory \"%TEMP%\\DocViewCompletionB-20261008\" --verbosity minimal",
+                     "DOCVIEW_COMPLETION_B_SAVE_FORMAT=TIF; DOCVIEW_COMPLETION_B_SAVE_ENTRY=EditorSelected; tools/validation/completion-b-2026-10-08/Test-DocViewNativeSave.ps1 -ArtifactDirectory \"%TEMP%\\DocViewCompletionB-20261008\\native-editor-selected-save-final\""
+                 ],
+    "HistoricalEvidence":  {
+                               "Status":  "IN_PROGRESS",
+                               "SourceSHA":  "d8f78f352d7989ba889dfd25f1bf48bd4cea7839",
+                               "SourceTree":  "8e4c5859bea23ed75f7a2bf63fe31441fbb802f9",
+                               "ActorClass":  "Windows SQL sysadmin",
+                               "OrdinaryOperator":  "NOT_VERIFIED",
+                               "ProductionVerified":  false,
+                               "NativeSave":  "PASS_SCOPED: original supplied procedure installed, native PDF metadata/server file/reopen; optional Send cancelled",
+                               "NativeDownload":  "PASS",
+                               "CollisionPolicies":  [
+                                                         "CopyName",
+                                                         "Replace",
+                                                         "Skip",
+                                                         "Cancel"
+                                                     ],
+                               "FocusedTests":  {
+                                                    "Receipt":  "collision-policy-third.trx",
+                                                    "Skipped":  0,
+                                                    "Failed":  0,
+                                                    "Passed":  116
+                                                },
+                               "NativeUI":  {
+                                                "KnownIdentityCount":  32,
+                                                "Receipt":  "native-output-collisions-first",
+                                                "OriginalSourceUnchanged":  true,
+                                                "SharedLock":  false,
+                                                "OwnProcessesRemaining":  0,
+                                                "PrivateMutexReturned":  true,
+                                                "AuditDelta":  5
+                                            },
+                               "RetainedSaveOperations":  [
+                                                              "4759474e-bc73-4e0e-92dd-2eceedcac504",
+                                                              "82eff945-0e8e-4570-ba96-dcc3b3a91af3",
+                                                              "4c1077ae-2b53-4291-88cf-0fd4d9345a48"
+                                                          ],
+                               "FinalAIntegration":  "EXACT_MERGE_DONE; native incoming/scanner/Email/Print connected; Fax/UDC and remaining B13/B14 branches in progress",
+                               "LastInspectedASHA":  "f7dd2b059a8e73c9fddd56f1fa962d9ab41deea6",
+                               "MergeSHA":  "089e100e7db0c10a8dded171ea04798084c3203d",
+                               "Binaries":  [
+                                                {
+                                                    "Path":  "DocView.Presentation.Wpf.dll",
+                                                    "SHA256":  "F31C92C445D7BB7A18C2A5D20DDB41A61BC853E7D1E109B200912BC7146FCCF1"
+                                                },
+                                                {
+                                                    "Path":  "DocView.Presentation.Wpf.exe",
+                                                    "SHA256":  "E5F5B144A5EC4F65C0631F69CFEDBED3D56438FB7663D3185850C6C859C0AF3E"
+                                                },
+                                                {
+                                                    "Path":  "ImagingWorker/DocView.Imaging.Worker.dll",
+                                                    "SHA256":  "94086E5BE9CDAA7F0BE89CEA577E56411A71C70F6A9267207939819276CB298C"
+                                                },
+                                                {
+                                                    "Path":  "ImagingWorker/DocView.Imaging.Worker.exe",
+                                                    "SHA256":  "74BCED728D7313F2D0434F4CC62CCDCE5BF95309066AA25554380431A48BFA95"
+                                                }
+                                            ],
+                               "UITool":  {
+                                              "SHA256":  "87C0046EE8DF120986ED5C4F708F9BF7EED61114CDC6A49E17F7B7CC46003427",
+                                              "Path":  "tools/validation/completion-b-2026-10-08/Test-DocViewNativeOutput.ps1"
+                                          },
+                               "Remainder":  [
+                                                 "Ordinary non-sysadmin operator; remaining TIFF new-document matrix",
+                                                 "Conditional replace/copy/remainder and durable post-save continuation",
+                                                 "Native merge/delete exact contracts and uncertainty",
+                                                 "UNC disk output capability",
+                                                 "Shared Mail/Print/Fax/UDC wiring"
+                                             ],
+                               "LaterEvidence":  {
+                                                     "MergedTests":  {
+                                                                         "Skipped":  0,
+                                                                         "Failed":  0,
+                                                                         "Passed":  146
+                                                                     },
+                                                     "EditorTests":  {
+                                                                         "Skipped":  0,
+                                                                         "Failed":  0,
+                                                                         "Passed":  22
+                                                                     },
+                                                     "EditorPhysicalPdfReadback":  "PASS, one rotated selected page and physical Keywords",
+                                                     "EditorNativeUI":  "PASS on native saved document37305/image413",
+                                                     "NativeIncoming":  "PASS, original and canonical hashes match",
+                                                     "CorruptMixedIncoming":  "PASS, zero own metadata rows, originals preserved",
+                                                     "NativeScanner":  "PASS discovery/no devices/helper drain; capture disabled",
+                                                     "ProvidedProcedureSHA256":  "FB1EDF1D863D1127AEF253846DF90FC0E75F5BF7A04E69552358B2ACFA5ACF79",
+                                                     "RenditionFocused":  {
+                                                                              "Passed":  37,
+                                                                              "Failed":  0,
+                                                                              "Skipped":  4,
+                                                                              "Receipt":  "native-rendition-focused.trx"
+                                                                          },
+                                                     "NativeRenditionUI":  "Business persistence PASS after authorized zero-storage fixture; original full release receipt failed on preexisting launcher conhost. Later incoming-add/editor receipts fully passed; prior failures preserved.",
+                                                     "RenditionWorkerFocused":  {
+                                                                                    "Passed":  4,
+                                                                                    "Failed":  0,
+                                                                                    "Skipped":  0,
+                                                                                    "Receipt":  "native-rendition-worker-focused.trx",
+                                                                                    "Scope":  "Explicit standalone simulator with real imaging worker; not native SQL"
+                                                                                },
+                                                     "IncomingAddToCurrent":  "PASS: native-incoming-add-first, one TIFF, canonical/source hashes match, all owned processes exited",
+                                                     "NativeTiffEditorDownload":  "PASS: native-tiff-editor-download-first, image417, one marked rotated page, source unchanged, dirty preserved, owned processes exited",
+                                                     "NativeTiffFinalTests":  {
+                                                                                  "Passed":  27,
+                                                                                  "Failed":  0,
+                                                                                  "Skipped":  0,
+                                                                                  "Receipt":  "incoming-add-and-native-tiff-final.trx"
+                                                                              },
+                                                     "ConsoleHostGuardRegression":  {
+                                                                                        "Passed":  21,
+                                                                                        "Failed":  0,
+                                                                                        "Receipt":  "guard-console-host-first",
+                                                                                        "SharedLock":  false
+                                                                                    },
+                                                     "ZeroStorage":  "User-authorized test-server data only; original trigger; identity restored; product lookup SQL unchanged"
+                                                 },
+                               "BSourceSHA":  "8c20c484f1f9991221f3f6c5e0830d5566258a2e",
+                               "BSourceTree":  "355e2daacea6a42413e73cbfb75c2db3ce59f121",
+                               "LatestCheckpoint":  {
+                                                        "Status":  "IN_PROGRESS",
+                                                        "PrintGui":  "native-print-logging-fourth",
+                                                        "PrintGuiPassed":  true,
+                                                        "PhysicalPrintAccepted":  false,
+                                                        "NativeMailStandAccepted":  false,
+                                                        "MailCompositionTests":  {
+                                                                                     "Receipt":  "native-mail-composition-second.trx",
+                                                                                     "Passed":  105,
+                                                                                     "Failed":  0,
+                                                                                     "Skipped":  0
+                                                                                 },
+                                                        "PhysicalPdfMarks":  {
+                                                                                 "Receipt":  "native-email-physical-mark.trx",
+                                                                                 "Passed":  2,
+                                                                                 "Failed":  0,
+                                                                                 "Skipped":  0
+                                                                             },
+                                                        "CommonDiagnostics":  {
+                                                                                  "Receipt":  "b13-b14-logging-final.trx",
+                                                                                  "Passed":  130,
+                                                                                  "Failed":  0,
+                                                                                  "Skipped":  0
+                                                                              },
+                                                        "ExternalAcceptance":  "USER_DEFERRED: EWS/mail/devices/drivers to working test domain",
+                                                        "LegacyLetterSHA256":  "B80D4C56DFA1AB0A82C8069D498A27C3191CE9F5DB42D49D471D22E8FF18D32F",
+                                                        "OwnedPrintExit":  true,
+                                                        "PrivateMutexReturned":  true,
+                                                        "SharedLock":  false,
+                                                        "ProtectedUserBlob":  "abf9a00dd0f61be53ee2f8530d805368d6b83e76"
+                                                    },
+                               "NativeFaxCheckpoint":  {
+                                                           "Status":  "IN_PROGRESS",
+                                                           "ProductSha":  "8ec07acd36f784eba0b6fcc3d66dd91579e60a56",
+                                                           "ProductTree":  "2afeae223790a7c4a0bc7b7fb5525d874f9bfae7",
+                                                           "Tests":  {
+                                                                         "Receipt":  "native-fax-second.trx",
+                                                                         "Passed":  29,
+                                                                         "Failed":  0,
+                                                                         "Skipped":  0
+                                                                     },
+                                                           "FirstReceipt":  {
+                                                                                "Receipt":  "native-fax-first.trx",
+                                                                                "Passed":  17,
+                                                                                "Failed":  4,
+                                                                                "Skipped":  0,
+                                                                                "Corrections":  [
+                                                                                                    "Held reader reentrancy",
+                                                                                                    "Uncreated workspace assertion"
+                                                                                                ]
+                                                                            },
+                                                           "Build":  "Release WPF/helpers: 0 warnings/errors",
+                                                           "Format":  "focused whitespace + verify passed",
+                                                           "SourceAuthority":  "Actual SID-visible SQL folder/fax + held file",
+                                                           "Save":  "Common B13 capture-only review / FaxSaveWorkflow / original association",
+                                                           "Replay":  false,
+                                                           "Events":  [
+                                                                          2400,
+                                                                          2401
+                                                                      ],
+                                                           "NativeUiSave":  "NOT_RUN: authorized folder count 0, fax count 0",
+                                                           "ExternalAcceptance":  "USER_DEFERRED: EWS/mail/telephony/devices/drivers",
+                                                           "ProtectedUserBlob":  "abf9a00dd0f61be53ee2f8530d805368d6b83e76"
+                                                       },
+                               "PostCommitDeviceDiagnostics":  {
+                                                                   "Status":  "IN_PROGRESS",
+                                                                   "Tests":  {
+                                                                                 "Receipt":  "native-device-postcommit-final.trx",
+                                                                                 "Passed":  67,
+                                                                                 "Failed":  0,
+                                                                                 "Skipped":  0
+                                                                             },
+                                                                   "Gui":  {
+                                                                               "Receipt":  "native-print-logging-fifth",
+                                                                               "Pass":  true,
+                                                                               "PhysicalSubmission":  false,
+                                                                               "AuditDeltas":  0,
+                                                                               "OriginalPreserved":  true,
+                                                                               "OwnedExit":  true,
+                                                                               "PrivateMutexReturned":  true,
+                                                                               "SharedLock":  false,
+                                                                               "Reusable":  true,
+                                                                               "Source":  "Working tree under 2e5837b with built logging changes"
+                                                                           },
+                                                                   "Events":  [
+                                                                                  2320,
+                                                                                  2410,
+                                                                                  2411,
+                                                                                  2412,
+                                                                                  2413
+                                                                              ],
+                                                                   "ActualCauses":  "Safe stack/HResult before closed issue conversion",
+                                                                   "ExternalAcceptance":  "USER_DEFERRED"
+                                                               },
+                               "ThumbnailContext":  {
+                                                        "Source":  "b06092a",
+                                                        "PortablePassed":  22,
+                                                        "ActualWpfPhases":  20,
+                                                        "PrivateGuardReleased":  true,
+                                                        "Status":  "SCOPED_PASS"
+                                                    },
+                               "FileSharingDiagnostics":  {
+                                                              "Status":  "SCOPED_PASS",
+                                                              "Source":  "Working tree under b06092a with built changes",
+                                                              "Receipt":  "file-sharing-final.trx",
+                                                              "Passed":  179,
+                                                              "Failed":  0,
+                                                              "Skipped":  0,
+                                                              "Events":  [
+                                                                             2420,
+                                                                             2421,
+                                                                             2422,
+                                                                             2423,
+                                                                             2424,
+                                                                             2425,
+                                                                             2426,
+                                                                             2427
+                                                                         ],
+                                                              "WorkerWindowsCodes":  true,
+                                                              "OriginalOperationPreserved":  true,
+                                                              "RawMessagesOrPaths":  false,
+                                                              "Gui":  "native-tiff-sharing-logging",
+                                                              "NativeDownload":  true,
+                                                              "AuditDelta":  1,
+                                                              "OriginalsUnchanged":  true,
+                                                              "AutomaticReplay":  false,
+                                                              "OwnedExit":  true,
+                                                              "PrivateGuardReleased":  true,
+                                                              "ExternalAcceptance":  "USER_DEFERRED",
+                                                              "FirstWorkerReceipt":  "file-sharing-worker-first.trx: 1 pass / 2 fail retained and corrected"
+                                                          }
+                           }
+}

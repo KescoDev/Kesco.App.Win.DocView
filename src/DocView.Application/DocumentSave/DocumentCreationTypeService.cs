@@ -45,6 +45,7 @@ public sealed class DocumentCreationTypeService(IDocumentCreationTypeReader read
         catch (Exception error)
         {
             try { DocumentSaveDiagnosticEvents.TypeOptionsFailure(logger, operationId, error.GetType().Name); } catch { }
+            DocumentSaveDiagnosticEvents.UnexpectedDependency(logger, operationId, "CreationType", error);
             throw new DocumentSaveOperationException(DocumentSaveIssue.DependencyFailed);
         }
         finally

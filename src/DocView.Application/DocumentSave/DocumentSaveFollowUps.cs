@@ -81,6 +81,7 @@ public sealed class DocumentSaveFollowUps(DocumentSaveTemplateSession templates,
             return [DocumentSaveIssue.InvalidReceipt];
         if (!completion.CanCheckpointNativeSource) return [DocumentSaveIssue.CapabilityUnavailable];
         if (request.PostSave is not { } plan) return [];
+        using var correlation = DiagnosticOperationScope.Begin(logger, request.OperationId);
         if (Interlocked.Increment(ref waiting) > 17)
         { Interlocked.Decrement(ref waiting); return [DocumentSaveIssue.Busy]; }
         bool entered = false; var watch = Stopwatch.StartNew();
@@ -152,7 +153,8 @@ public sealed class DocumentSaveFollowUps(DocumentSaveTemplateSession templates,
                 issue = error is DocumentSaveOperationException known ? known.Issue : token.IsCancellationRequested ?
                     DocumentSaveIssue.Cancelled : deadline.IsCancellationRequested ? DocumentSaveIssue.TimedOut :
                     error is OperationCanceledException ? DocumentSaveIssue.Cancelled : DocumentSaveIssue.DependencyFailed;
-                try { DocumentSaveDiagnosticEvents.FollowUpFailure(logger, request.OperationId, kind, error.GetType().Name); } catch { }
+                try { DocumentSaveDiagnosticEvents.FollowUpFailure(logger, request.OperationId, kind, error.GetType().Name, error); } catch { }
+                DocumentSaveDiagnosticEvents.UnexpectedDependency(logger, request.OperationId, kind.ToString(), error);
             }
             if (issue != DocumentSaveIssue.None) AddIssue(issue);
             try { DocumentSaveDiagnosticEvents.FollowUpEnded(logger, request.OperationId, kind, issue, stepWatch.ElapsedMilliseconds); } catch { }

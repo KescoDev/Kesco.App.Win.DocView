@@ -51,10 +51,45 @@ public sealed class SqlFaxContractTests
         Assert.Throws<ArgumentOutOfRangeException>(() => new SqlFaxWorkspaceStore(database, new Rights(), 15));
     }
 
-    private static CapturingDatabase Database(int direction = 1) => new()
+    [Fact]
+    public async Task MailResendRequiresEstablishedMatchingReceiptAndWritesOnlyOriginalSpamColumn()
     {
-        Rows = JsonSerializer.Serialize(new[] { new { Id = 1, FolderId = 1, Direction = direction, Status = (short)0,
-            Read = false, Spam = false, Saved = false, TransferEnded = new DateTime(2026, 10, 7), Description = "Synthetic fax",
+        var database = Database(2, -1); var source = new SqlFaxWorkspaceStore(database, new Rights());
+        var row = (await source.ReadAsync(7, 1, default))!;
+        var capture = new FaxMailResendCapture(Guid.NewGuid(), 7, 1, row.Version);
+        var receipt = new DeliveryReceipt(capture.MailIntentId, DeliveryState.Accepted, DeliveryIssue.None, "sent-item");
+        Assert.Equal(FaxMailMarkState.Unavailable, await new SqlFaxMailResendMarker(database, source).MarkAsync(capture, receipt, default));
+        var marker = new SqlFaxMailResendMarker(database, source, true);
+        Assert.Equal(FaxMailMarkState.Unavailable, await marker.MarkAsync(capture,
+            new(capture.MailIntentId, DeliveryState.Unknown, DeliveryIssue.Unconfirmed), default));
+        Assert.Equal(FaxMailMarkState.Unavailable, await marker.MarkAsync(capture, receipt with { IntentId = Guid.NewGuid() }, default));
+        Assert.Equal(FaxMailMarkState.SourceChanged, await marker.MarkAsync(capture with { FaxVersion = Guid.NewGuid() }, receipt, default));
+        Assert.Empty(database.Writes);
+        Assert.Equal(FaxMailMarkState.Marked, await marker.MarkAsync(capture, receipt, default));
+        var write = Assert.Single(database.Writes);
+        Assert.Contains("UPDATE vwФаксы SET Спам=1 WHERE КодФакса=@Id AND Status=-1", write.Sql);
+        Assert.DoesNotContain("SET Status", write.Sql); Assert.DoesNotContain("КодИзображенияДокумента=", write.Sql);
+        database.Rows = Database(2, -1, true).Rows;
+        Assert.Equal(FaxMailMarkState.AlreadyMarked, await marker.MarkAsync(capture, receipt, default));
+        Assert.Single(database.Writes);
+    }
+
+    [Fact]
+    public async Task MailMarkLostReplyRemainsUnknownWithoutChangingMailReceipt()
+    {
+        var database = Database(2, -1); var source = new SqlFaxWorkspaceStore(database, new Rights());
+        var row = (await source.ReadAsync(7, 1, default))!;
+        var capture = new FaxMailResendCapture(Guid.NewGuid(), 7, 1, row.Version);
+        var receipt = new DeliveryReceipt(capture.MailIntentId, DeliveryState.Accepted, DeliveryIssue.None, "sent-item");
+        database.LoseWriteResponse = true;
+        Assert.Equal(FaxMailMarkState.Unknown, await new SqlFaxMailResendMarker(database, source, true).MarkAsync(capture, receipt, default));
+        Assert.Equal(DeliveryState.Accepted, receipt.State); Assert.Single(database.Writes);
+    }
+
+    private static CapturingDatabase Database(int direction = 1, short status = 0, bool spam = false) => new()
+    {
+        Rows = JsonSerializer.Serialize(new[] { new { Id = 1, FolderId = 1, Direction = direction, Status = status,
+            Read = false, Spam = spam, Saved = false, TransferEnded = new DateTime(2026, 10, 7), Description = "Synthetic fax",
             FileName = "synthetic.tif", Sender = "Sender", Recipient = "Recipient" } })
     };
     private sealed class Rights : IFaxOperatorRights

@@ -10,6 +10,21 @@ public sealed class AcquisitionViewModel(IIncomingFileSource source, Acquisition
     AcquisitionMode mode, AcquisitionTarget? target, IIncomingPreviewRenderer? renderer = null) : OwnedFeatureViewModel
 {
     private ImmutableArray<IncomingFile> selected = [];
+    private readonly CancellationTokenSource watching = new();
+    private readonly SynchronizationContext? context = SynchronizationContext.Current;
+    private Task? watchTask;
+    private int refreshPosted;
+    private long selectionVersion;
+    private bool dirty, closing, watchingDisposed;
+    /// <summary>Directory events invalidated the current page; they never authorize import or source deletion.</summary>
+    public bool IsStale { get; private set; }
+    /// <summary>Begins the single owned source-event reader when the actual window loads; no polling timer or auto-import.</summary>
+    public void StartWatching()
+    {
+        if (watchTask is not null || closing) return;
+        PropertyChanged += AfterAction;
+        watchTask = ObserveAsync();
+    }
     /// <summary>Original ordered sources and target retained until a known outcome explicitly admits a new import.</summary>
     public AcquisitionRequest? CapturedImport { get; private set; }
     /// <summary>Import outcome independent of refresh, preview and current selection.</summary>
@@ -25,20 +40,24 @@ public sealed class AcquisitionViewModel(IIncomingFileSource source, Acquisition
     /// <summary>Current bounded page; preview/import never enumerate the whole directory on the UI thread.</summary>
     public IncomingFilePage? Page { get; private set; }
     /// <summary>Explicit current-page multi-selection; selected file versions remain captured across await.</summary>
-    public ImmutableArray<IncomingFile> Selected { get => selected; set { selected = value; Changed(); } }
+    public ImmutableArray<IncomingFile> Selected
+    {
+        get => selected;
+        set { ImmutableArray<IncomingFile> next = value.IsDefault ? [] : value; if (selected.SequenceEqual(next)) return; selected = next; selectionVersion++; Preview = null; Changed(); }
+    }
     /// <summary>Current bounded preview frame, loaded only after exact source readiness and released on selection refresh.</summary>
     public PageFrame? Preview { get; private set; }
     /// <summary>Refreshes a page, clearing stale selection; notification handlers coalesce a refresh without auto-import.</summary>
     public Task RefreshAsync(string? continuation = null) => RunAsync(async token =>
     {
         var page = await source.ListAsync(continuation, token); token.ThrowIfCancellationRequested();
-        Page = page; Selected = []; Preview = null; Status = "Файлы: " + page.Items.Length + ".";
+        Page = page; Selected = []; Preview = null; IsStale = false; Status = "Файлы: " + page.Items.Length + ".";
     });
     /// <summary>Previews one captured file through the existing isolated renderer port, never opens a UI path.</summary>
     public Task PreviewAsync()
     {
         if (Selected.Length != 1 || renderer is null) return Task.CompletedTask;
-        var file = Selected[0];
+        var file = Selected[0]; var version = selectionVersion;
         return RunAsync(async token =>
         {
             IIncomingFileRead? held = null;
@@ -51,7 +70,9 @@ public sealed class AcquisitionViewModel(IIncomingFileSource source, Acquisition
             await using (held)
             {
                 var frame = await renderer.RenderAsync(held, 0, token); FeaturePreviewRules.Validate(frame);
-                token.ThrowIfCancellationRequested(); Preview = frame; Status = "Предпросмотр подготовлен.";
+                token.ThrowIfCancellationRequested();
+                if (selectionVersion != version) return;
+                Preview = frame; Status = "Предпросмотр подготовлен.";
             }
         });
     }
@@ -77,5 +98,49 @@ public sealed class AcquisitionViewModel(IIncomingFileSource source, Acquisition
     private void ShowImport(DeliveryReceipt value)
     { ImportReceipt = value; Display(value, "Приём файлов подтверждён владельцем сохранения."); }
     /// <summary>Drains current import and stops this owner's watcher/metadata source; original files remain intact.</summary>
-    public override async ValueTask DisposeAsync() { await base.DisposeAsync(); Preview = null; await source.DisposeAsync(); }
+    public override async ValueTask DisposeAsync()
+    {
+        closing = true; PropertyChanged -= AfterAction;
+        if (!watchingDisposed)
+        {
+            await watching.CancelAsync();
+            if (watchTask is not null) await watchTask;
+            watching.Dispose(); watchingDisposed = true;
+        }
+        await base.DisposeAsync(); Preview = null; await source.DisposeAsync();
+    }
+
+    private async Task ObserveAsync()
+    {
+        try
+        {
+            await foreach (var change in source.ChangesAsync(watching.Token).ConfigureAwait(false))
+            { _ = change; ScheduleRefresh(); }
+        }
+        catch (OperationCanceledException) when (watching.IsCancellationRequested) { }
+        catch { Publish(() => { IsStale = true; Status = "Наблюдение за папкой прервано. Обновите список."; Changed(); }); }
+    }
+    private void AfterAction(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
+    { if (dirty && !IsBusy && !closing && CapturedImport is null) ScheduleRefresh(); }
+    private void ScheduleRefresh()
+    {
+        if (Interlocked.Exchange(ref refreshPosted, 1) != 0) return;
+        Publish(() =>
+        {
+            Interlocked.Exchange(ref refreshPosted, 0);
+            dirty = true; IsStale = true;
+            if (!IsBusy && CapturedImport is null)
+            {
+                dirty = false;
+                // RunAsync owns/observes this task and close awaits it. Events during the load coalesce into one next load.
+                _ = RefreshAsync();
+            }
+            else Changed();
+        });
+    }
+    private void Publish(Action action)
+    {
+        void Invoke(object? unused) { if (!closing) action(); }
+        if (context is null) Invoke(null); else context.Post(Invoke, null);
+    }
 }

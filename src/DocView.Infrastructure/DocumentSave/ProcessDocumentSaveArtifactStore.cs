@@ -1,4 +1,5 @@
 using DocView.Domain;
+using DocView.Application;
 using DocView.Imaging.Contracts;
 using Microsoft.Extensions.Logging;
 
@@ -9,7 +10,7 @@ namespace DocView.Infrastructure;
 /// bound processes; a two-minute queue/operation deadline includes source reader reservation. The caller owns
 /// the returned task. No automatic replay, source deletion, SQL/archive completion or dirty reset is performed.
 /// Files stay until explicit ReleaseAsync after the coordinator records proven abort/required completion.</remarks>
-public sealed class ProcessDocumentSaveArtifactStore
+public sealed class ProcessDocumentSaveArtifactStore : IDurableDocumentSaveArtifactVerifier
 {
     private readonly Func<ProcessEditingArtifactProvider> source;
     private readonly string root;

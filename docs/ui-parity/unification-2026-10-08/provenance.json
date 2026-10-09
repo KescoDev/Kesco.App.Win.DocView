@@ -1,0 +1,27 @@
+﻿{
+    "Task":  "A-UI-UNIFY-01",
+    "Source":  "533e5b7303dddcbe65c7aeb7bc13c9c7f45361d6",
+    "LegacySource":  "cda8bc4eb27e7c72189ed40781b1d10cbebf1537",
+    "LegacySubmodules":  [
+                             " e04c55a34e04b207020138eadbacd9336fee0159 Kesco.Lib.Win.Data (heads/main)",
+                             " 28ab4732a4930a7ffc75b3aa00fbf1480879e1df Kesco.Lib.Win.DocViewHelp (heads/main)",
+                             " cde65781b44a50b6abeef150baec2e23688e6cbd Kesco.Lib.Win.Document (heads/main)",
+                             " 8e6c4548e66ddbacf6d53a8b7fdf020c3d6f46a2 Kesco.Lib.Win.DocumentImageEditor (heads/main)",
+                             " 4cdb8b426fe1529edec10bf83f985cf453efd1d8 Kesco.Lib.Win.Error (heads/main)",
+                             " 092f402f552eeace3fd0e661d9b52a28a3748ee0 Kesco.Lib.Win.HtmlEditorControl (heads/main)",
+                             " b07f8a814cdd5732cb23574855444aebb8988493 Kesco.Lib.Win.Log (heads/main)",
+                             " 1a96b30a8ee8bcf1bd1e21f8183265a1199dbd26 Kesco.Lib.Win.Options (heads/main)",
+                             " af381199bca2a86827e609f69af6f98fc87d5869 Kesco.Lib.Win.PrintReport (heads/main)",
+                             " d3dc573b204efcbba617c4e52fd7d9960c33c359 Kesco.Lib.Win.Receive (heads/main)",
+                             " 29798040c02cc4820b0641cabf85f31aa0e7114f Kesco.Lib.Win.SingleInstance (heads/main)",
+                             " c745f94502d1e9129b499b00e6842abab8ee1d1a Kesco.Lib.Win.Win (heads/main)"
+                         ],
+    "Language":  "ru-RU fixture; existing date bindings may use framework culture (see integration-request)",
+    "Dpi":  "Native 96 only; raster125/150/200 supplementary, not native acceptance",
+    "Theme":  "Windows system colors; no global resources",
+    "WindowSettings":  "Per-window synthetic defaults; no persisted production profile",
+    "RuntimePair":  "Current-product before/after; legacy SOURCE_ONLY",
+    "InventoryRows":  106,
+    "WhitelistPaths":  57,
+    "SourceOnly":  false
+}

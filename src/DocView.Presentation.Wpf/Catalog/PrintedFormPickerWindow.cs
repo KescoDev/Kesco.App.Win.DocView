@@ -43,6 +43,8 @@ internal sealed class PrintedFormPickerWindow : Window, IOwnedLookupWindow
         AutomationProperties.SetAutomationId(label, "Found.PrintPicker.Label"); top.Children.Add(label);
         filter.Width = 128; filter.HorizontalAlignment = HorizontalAlignment.Left; Grid.SetColumn(filter, 1);
         AutomationProperties.SetAutomationId(filter, "Found.PrintPicker.Filter"); top.Children.Add(filter);
+        AutomationProperties.SetLabeledBy(filter, label);
+        AutomationProperties.SetName(filter, "Фильтр печатных форм и типов документов");
         var scopes = new WrapPanel { Margin = new Thickness(0, 2, 0, 0) }; Grid.SetRow(scopes, 1); Grid.SetColumn(scopes, 1); top.Children.Add(scopes);
         inTypes.Margin = new Thickness(0, 0, 8, 2); inForms.Margin = new Thickness(0, 0, 0, 2);
         AutomationProperties.SetAutomationId(inTypes, "Found.PrintPicker.InTypes"); AutomationProperties.SetAutomationId(inForms, "Found.PrintPicker.InForms");

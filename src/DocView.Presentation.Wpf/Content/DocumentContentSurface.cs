@@ -219,12 +219,13 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
             if (pageCount != displayedPageCount) { displayedPageCount = pageCount; number.ItemsSource = new PreviewPageNumbers(pageCount); }
             if (!number.IsKeyboardFocusWithin) number.SelectedItem = pageCount > 0 ? preview.PageIndex + 1 : null;
             web.Visibility = isWeb && !editing ? Visibility.Visible : Visibility.Collapsed; imageArea.Visibility = isWeb || editing ? Visibility.Collapsed : Visibility.Visible;
-            if (!preview.ThumbnailsVisible && imageArea.ColumnDefinitions[0].Width.Value > 0)
+            bool showThumbnails = preview.ThumbnailsVisible && preview.HasImageContext;
+            if (!showThumbnails && imageArea.ColumnDefinitions[0].Width.Value > 0)
             { thumbnailWidth = imageArea.ColumnDefinitions[0].Width; imageArea.ColumnDefinitions[0].Width = new(0); }
-            else if (preview.ThumbnailsVisible && imageArea.ColumnDefinitions[0].Width.Value == 0)
+            else if (showThumbnails && imageArea.ColumnDefinitions[0].Width.Value == 0)
                 imageArea.ColumnDefinitions[0].Width = thumbnailWidth;
-            imageArea.ColumnDefinitions[1].Width = new(preview.ThumbnailsVisible ? 5 : 0);
-            thumbnails.Visibility = thumbnailSplitter.Visibility = preview.ThumbnailsVisible ? Visibility.Visible : Visibility.Collapsed;
+            imageArea.ColumnDefinitions[1].Width = new(showThumbnails ? 5 : 0);
+            thumbnails.Visibility = thumbnailSplitter.Visibility = showThumbnails ? Visibility.Visible : Visibility.Collapsed;
             status.Text = string.Join(" · ", new[] { preview.ContentStatus, preview.CopyStatus, preview.CommandError, editingEntry?.Status, inlineEditor?.Status, stamps?.Status, isWeb ? (electronic?.Status ?? "Браузерный адаптер недоступен.") : preview.Status }.Where(x => !string.IsNullOrWhiteSpace(x)));
             var frame = preview.Frame;
             if (!ReferenceEquals(displayed, frame))

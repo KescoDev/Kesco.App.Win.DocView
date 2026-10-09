@@ -241,7 +241,7 @@ public sealed partial class DocumentSaveStandViewModel : INotifyPropertyChanged,
     }
     /// <summary>View callback failures cannot leave admission busy forever or bypass the root's owned close observation.</summary>
     private void ObserveNotification(Action notify) { try { notify(); } catch (Exception error) { Failure(error); } }
-    private void Failure(Exception error) { try { logger.LogWarning("Standalone desktop action failed with {ExceptionType}", error.GetType().Name); } catch { } }
+    private void Failure(Exception error) { try { logger.LogWarning(new EventId(2447, "SavePresentationFailure"), error, "Standalone desktop action failed with {ExceptionType}", error.GetType().Name); } catch { } }
 
     /// <summary>Shares one close observation; rejection/error permits a subsequent explicit attempt.</summary>
     public Task<bool> PrepareCloseAsync()

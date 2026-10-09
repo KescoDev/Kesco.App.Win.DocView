@@ -105,7 +105,7 @@ public sealed class DocumentMergeSelectionViewModel : INotifyPropertyChanged, IA
         catch (OperationCanceledException) { Status = "Выбор объединения отменён."; }
         catch (Exception error)
         {
-            try { logger.LogWarning("Merge choice confirmation failed with {ExceptionType}", error.GetType().Name); } catch { }
+            try { logger.LogWarning(new EventId(2447, "SavePresentationFailure"), error, "Merge choice confirmation failed with {ExceptionType}", error.GetType().Name); } catch { }
             Status = "Не удалось подтвердить выбор объединения.";
         }
         finally { active = null; Changed(); }

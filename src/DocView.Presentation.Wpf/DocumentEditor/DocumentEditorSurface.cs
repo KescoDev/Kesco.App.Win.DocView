@@ -33,6 +33,7 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
     private readonly ColumnDefinition splitterColumn = new() { Width = new GridLength(5) };
     private readonly GridSplitter thumbnailSplitter = new() { Width = 5, HorizontalAlignment = HorizontalAlignment.Stretch };
     private double thumbnailWidth = 150;
+    private readonly ToggleButton showThumbnails = new() { IsChecked = true };
     private readonly TextBlock status = new() { TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4) };
     private readonly List<AsyncUiCommand> localCommands = [];
     private readonly List<Action> refreshers = [];
@@ -46,7 +47,9 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
     private double requestedScrollX, requestedScrollY;
 
     internal DocumentEditorSurface(DocumentEditorViewModel editor, ILoggerFactory logging, Func<string, IEditingImportRegistration>? registerImport = null,
-        Func<DocumentEditorViewModel, EditorAnnotationGroupsViewModel>? createGroups = null, IPhysicalDisplayReader? physicalDisplay = null)
+        Func<DocumentEditorViewModel, EditorAnnotationGroupsViewModel>? createGroups = null, IPhysicalDisplayReader? physicalDisplay = null,
+        Func<DocumentEditorViewModel, bool, CancellationToken, Task>? nativeSaveAs = null,
+        Func<DocumentEditorViewModel, bool, CancellationToken, Task>? nativeDownload = null)
     {
         this.editor = editor; this.registerImport = registerImport; this.createGroups = createGroups; logger = logging.CreateLogger<DocumentEditorSurface>(); DataContext = editor; Background = SystemColors.ControlBrush;
         AutomationProperties.SetAutomationId(this, "Editor.Surface");
@@ -58,6 +61,16 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         // Editing actions belong to the page/thumbnail context menus, as in the source control.
         var output = new WrapPanel { Margin = new Thickness(3), MinHeight = 27 }; SetDock(output, Dock.Top); Children.Add(output);
         AutomationProperties.SetAutomationId(output, "Editor.OutputToolbar");
+        if (nativeDownload is not null)
+        {
+            Add(output, "Выгрузить текущую редакцию…", "Editor.DownloadAll", Local(ct => nativeDownload(editor, false, ct), () => editor.CanEdit));
+            Add(output, "Выгрузить выбранные страницы…", "Editor.DownloadSelected", Local(ct => nativeDownload(editor, true, ct), () => editor.CanEdit));
+        }
+        if (nativeSaveAs is not null)
+        {
+            Add(output, "Сохранить как новый документ…", "Editor.NativeSaveAll", Local(ct => nativeSaveAs(editor, false, ct), () => editor.CanEdit));
+            Add(output, "Сохранить выбранные страницы…", "Editor.NativeSaveSelected", Local(ct => nativeSaveAs(editor, true, ct), () => editor.CanEdit));
+        }
         output.Children.Add(new TextBlock { Text = "Документ:", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 5, 0) });
         Choice(output, "Editor.Format", editor.OutputCommand, () => editor.State?.Graph.Format, new Dictionary<EditingOutputFormat, string> { [EditingOutputFormat.Tiff] = "TIF", [EditingOutputFormat.Pdf] = "PDF" });
         output.Children.Add(new TextBlock { Text = "Страница:", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 3, 0) });
@@ -69,15 +82,13 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         var tools = new WrapPanel { Margin = new Thickness(3, 0, 3, 3), MinHeight = 28 }; SetDock(tools, Dock.Top); Children.Add(tools);
         AutomationProperties.SetAutomationId(tools, "Editor.ViewToolbar");
         Compact(tools, "Отменить", "Editor.Undo", editor.UndoCommand); Compact(tools, "Повторить", "Editor.Redo", editor.RedoCommand);
-        var show = new ToggleButton { Content = CommandIcons.Content("Editor.ShowThumbnails", "Миниатюры", true), ToolTip = "Миниатюры", IsChecked = true, Width = 28, Height = 26, Margin = new Thickness(2, 0, 4, 0), VerticalAlignment = VerticalAlignment.Center };
+        var show = showThumbnails;
+        show.Content = CommandIcons.Content("Editor.ShowThumbnails", "Миниатюры", true); show.ToolTip = "Миниатюры";
+        show.Width = 28; show.Height = 26; show.Margin = new Thickness(2, 0, 4, 0); show.VerticalAlignment = VerticalAlignment.Center;
         AutomationProperties.SetAutomationId(show, "Editor.ShowThumbnails"); AutomationProperties.SetName(show, "Миниатюры"); tools.Children.Add(show);
         void ChangeThumbnailVisibility(object sender, RoutedEventArgs args)
         {
-            bool visible = show.IsChecked == true;
-            if (!visible) thumbnailWidth = Math.Max(1, thumbnailColumn.ActualWidth);
-            thumbnailColumn.Width = new GridLength(visible ? thumbnailWidth : 0);
-            splitterColumn.Width = new GridLength(visible ? 5 : 0);
-            thumbnails.Visibility = thumbnailSplitter.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+            UpdateThumbnailVisibility();
             Demand();
         }
         show.Checked += ChangeThumbnailVisibility; show.Unchecked += ChangeThumbnailVisibility;
@@ -166,6 +177,7 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         updating = true;
         try
         {
+            UpdateThumbnailVisibility();
             foreach (var refresh in refreshers) refresh();
             // Show one current issue/action, with failures taking precedence over ordinary progress.
             status.Text = new[] { error, editor.RenderError, editor.DisplayError, viewport.Status, editor.Status }
@@ -175,6 +187,20 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
             Demand();
         }
         finally { updating = false; }
+    }
+    /// <summary>Metadata context, rather than loaded thumbnail pixels, controls visibility; empty context preserves local user choice/width.</summary>
+    private void UpdateThumbnailVisibility()
+    {
+        bool visible = showThumbnails.IsChecked == true && editor.Pages.Count > 0;
+        if (!visible && thumbnailColumn.Width.Value > 0)
+        {
+            thumbnailWidth = thumbnailColumn.ActualWidth > 0 ? thumbnailColumn.ActualWidth : thumbnailColumn.Width.Value;
+            thumbnailColumn.Width = new GridLength(0);
+        }
+        else if (visible && thumbnailColumn.Width.Value == 0)
+            thumbnailColumn.Width = new GridLength(thumbnailWidth);
+        splitterColumn.Width = new GridLength(visible ? 5 : 0);
+        thumbnails.Visibility = thumbnailSplitter.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
     }
     private void MeasureViewport()
     {

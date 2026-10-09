@@ -53,6 +53,7 @@ public sealed partial class ProcessEditingArtifactProvider
             bool reading = false, returned = false, holdReleased = false, reservationReleased = false;
             SafeFileHandle? readHandle = null; FileStream? stream = null; FinishedDocumentSaveArtifactBorrow? borrow = null;
             var elapsed = Stopwatch.StartNew(); string outcome = "Failed";
+            string step = "WaitArtifactReader";
             using var limit = new CancellationTokenSource(TimeSpan.FromMinutes(2));
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetimeToken, lease.ReaderLifetime, limit.Token);
             try
@@ -62,15 +63,17 @@ public sealed partial class ProcessEditingArtifactProvider
                 linked.Token.ThrowIfCancellationRequested(); observer?.Invoke(FinishedArtifactBorrowStage.ReaderEntered);
                 if (!lease.HasReadGuard) throw new InvalidDataException("Save artifact source seal is unavailable.");
                 linked.Token.ThrowIfCancellationRequested();
+                step = "OpenFinishedRead";
                 var handle = File.OpenHandle(PrivateArtifactCleanupProtocol.Resolve(source), FileMode.Open, FileAccess.Read,
                     FileShare.Read, FileOptions.Asynchronous | FileOptions.SequentialScan);
                 lock (resourcesSync) readHandle = handle;
                 try { stream = new FinishedReadFileStream(handle, HandleClosed); }
                 catch { handle.Dispose(); throw; }
                 observer?.Invoke(FinishedArtifactBorrowStage.HandleOpened); linked.Token.ThrowIfCancellationRequested();
+                step = "ValidateFinishedRead";
                 if (stream.Length != artifact.Bytes || stream.Position != 0)
                     throw new InvalidDataException("Finished artifact length is inconsistent.");
-                borrow = new(stream, artifact.Bytes, ReleaseHoldAsync, [token, lifetimeToken, lease.ReaderLifetime]);
+                borrow = new(stream, artifact.Bytes, ReleaseHoldAsync, [token, lifetimeToken, lease.ReaderLifetime], logger, artifact.Token);
                 stream = null;
                 linked.Token.ThrowIfCancellationRequested(); returned = true; outcome = "Acquired";
                 return borrow;
@@ -79,7 +82,12 @@ public sealed partial class ProcessEditingArtifactProvider
             catch (ObjectDisposedException) { throw new ObjectDisposedException(nameof(ProcessEditingArtifactProvider)); }
             catch (Exception error)
             {
-                try { logger.LogWarning("Finished artifact acquire failed with {ExceptionType}", error.GetType().Name); } catch { }
+                try
+                {
+                    logger.LogError(new EventId(2424, "FinishedArtifactAcquireFailure"), error,
+                    "Finished artifact item {ItemId} acquire at {Step} failed with {ExceptionType}", artifact.Token, step, error.GetType().Name);
+                }
+                catch { }
                 throw new IOException("Finished artifact acquisition did not complete.");
             }
             finally

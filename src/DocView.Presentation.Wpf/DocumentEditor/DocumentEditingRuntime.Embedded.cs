@@ -27,7 +27,9 @@ internal sealed partial class DocumentEditingRuntime
 
     /// <summary>Constructs only a View for the already acquired common model; its consumer lifetime belongs to the content surface.</summary>
     internal DocumentEditorSurface CreateEmbeddedSurface(DocumentEditorViewModel model) => new(model, logging,
-        artifacts.RegisterImport, editor => new(editor, authors, logging.CreateLogger<EditorAnnotationGroupsViewModel>()), physicalDisplay);
+        artifacts.RegisterImport, editor => new(editor, authors, logging.CreateLogger<EditorAnnotationGroupsViewModel>()), physicalDisplay,
+        nativeSaveAs is null ? null : (editor, selected, ct) => nativeSaveAs(applicationOwner!, editor, selected, ct),
+        nativeDownload is null ? null : (editor, selected, ct) => nativeDownload(applicationOwner!, editor, selected, ct));
 
     private async Task<DocumentEditorViewModel> AcquireEmbeddedAsync(DocumentEditingOwnerKey key, CancellationToken token)
     {

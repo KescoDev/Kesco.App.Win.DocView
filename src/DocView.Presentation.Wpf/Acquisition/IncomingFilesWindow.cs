@@ -12,6 +12,7 @@ public sealed class IncomingFilesWindow : OwnedFeatureWindow
     /// <summary>Creates an exclusive incoming-folder view; opening the window does not initiate import or scanning.</summary>
     public IncomingFilesWindow(AcquisitionViewModel model, Func<ValueTask>? release = null) : base(model, "Приём файлов", "B17.Incoming", release)
     {
+        LegacyParityVisuals.Dialog(this);
         var layout = new DockPanel { Margin = new Thickness(8) }; var commands = new WrapPanel();
         commands.Children.Add(FeatureUi.Button("Обновить", "B17.Refresh", () => model.RefreshAsync()));
         commands.Children.Add(FeatureUi.Button("Далее", "B17.Next", () => model.Page?.Continuation is { } next ? model.RefreshAsync(next) : Task.CompletedTask));
@@ -29,6 +30,7 @@ public sealed class IncomingFilesWindow : OwnedFeatureWindow
         var list = FeatureUi.Grid("B17.Files", ("Дата сканирования / создания", nameof(IncomingFile.DisplayDate)),
             ("Описание", nameof(IncomingFile.Description)), ("Файл", nameof(IncomingFile.RelativeName)));
         list.SelectionMode = DataGridSelectionMode.Extended;
+        FeatureVisuals.Headers(list);
         list.SelectionChanged += (_, _) => { if (!model.IsBusy) model.Selected = list.SelectedItems.Cast<IncomingFile>().ToImmutableArray(); };
         layout.Children.Add(list); Content = layout;
         IncomingFilePage? shown = null;
@@ -46,6 +48,6 @@ public sealed class IncomingFilesWindow : OwnedFeatureWindow
             if (!ReferenceEquals(shownFrame, model.Preview)) { shownFrame = model.Preview; preview.Source = shownFrame is null ? null : FeaturePreviewImage.Create(shownFrame); }
         }
         model.PropertyChanged += (_, _) => Update(); Update();
-        Loaded += async (_, _) => await model.RefreshAsync();
+        Loaded += async (_, _) => { model.StartWatching(); await model.RefreshAsync(); };
     }
 }

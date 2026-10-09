@@ -18,9 +18,6 @@ if(-not $ScenarioWorker){
  try{
   if(-not $SourceRepository){$SourceRepository=$repository}
   $env:DOCVIEW_B_UI03_EDGES_SOURCE_REPOSITORY=[IO.Path]::GetFullPath($SourceRepository)
-  while(@(Get-Process -ErrorAction SilentlyContinue | Where-Object {$_.ProcessName -in @('DocView','DocView.Presentation.Wpf','DocView.UiAutomation','DocView.RuleVisualProbe','DocView.MetadataVisualProbe','DocView.ViewerEdgeProbe') -or $_.ProcessName -like '*WindowDriver*'}).Count -gt 0){
-   Write-Host 'Waiting for the other DocView/GUI driver owner to release the stand.'; Start-Sleep -Seconds 10
-  }
   & "$tools\Invoke-DocViewUiScenario.ps1" -ScriptPath $PSCommandPath -ArtifactDirectory $ArtifactDirectory -TimeoutSeconds 480 -StepTimeoutSeconds 90
  }finally{$env:DOCVIEW_B_UI03_EDGES_SOURCE_REPOSITORY=$previous}
  return
@@ -34,7 +31,6 @@ $script:version=0;$script:handle=0;$process=$null
 function Step([string]$Action){$script:version++;Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'state.json') ([pscustomobject]@{Version=$script:version;LastAction=$Action;ExpectedState=$Action;WindowHandle=$handle})}
 function Wait([scriptblock]$Condition,[string]$Label){Step $Label;$watch=[Diagnostics.Stopwatch]::StartNew();do{if(& $Condition){return};if($process -and $process.HasExited){throw 'Probe exited before expected state; see private probe-result.json'};Start-Sleep -Milliseconds 50}while($watch.Elapsed.TotalSeconds -lt 25);throw $Label}
 function Driver([string]$Action,[string]$Id='', [string]$Key='', [string]$Output='', [long]$Window=$handle){
- Wait {@(Get-Process -ErrorAction SilentlyContinue | Where-Object {$_.ProcessName -eq 'DocView.UiAutomation' -or $_.ProcessName -like '*WindowDriver*'}).Count -eq 0} 'foreign GUI driver released'
  Step "$Action $Id $Key";$arguments=@{Action=$Action;ProcessId=$process.Id;WindowHandle=$Window;TimeoutSeconds=8}
  if($Id){$arguments.AutomationId=$Id};if($Key){$arguments.Key=$Key};if($Output){$arguments.OutputPath=$Output}
  $null=& "$tools\Invoke-DocViewUi.ps1" @arguments

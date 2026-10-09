@@ -20,6 +20,11 @@ public static class OutputPlanBuilder
     /// <summary>Aggregate retained string reservation, including existing annotation metadata.</summary>
     public const int MaximumCharacters = DocumentEditingState.MaximumAnnotationCharacters;
 
+    /// <summary>Checks an optional logical base name without repairing or truncating it. Empty selects automatic naming;
+    /// filesystem-specific restrictions still belong to the destination publisher.</summary>
+    public static bool IsRequestedBaseNameValid(string? value) => value is not null &&
+        value.Length <= MaximumStringCharacters && LogicalComponent(value, allowEmpty: true);
+
     /// <summary>Returns an immutable plan or one safe typed refusal, with no native/transport side effects.</summary>
     /// <param name="selection">Exact immutable draft, in current attachment order.</param>
     /// <param name="currentFacts">Exactly one completed current observation for each selected slot.</param>

@@ -27,20 +27,21 @@ public abstract class OwnedFeatureViewModel : INotifyPropertyChanged, IAsyncDisp
     {
         if (closed) return Task.CompletedTask;
         if (IsBusy) return active;
-        IsBusy = true; current = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
-        current.CancelAfter(TimeSpan.FromMinutes(2)); Changed();
+        IsBusy = true; var operation = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token); current = operation;
+        operation.CancelAfter(TimeSpan.FromMinutes(2));
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         active = completion.Task;
-        _ = ExecuteAsync(); return active;
+        Changed();
+        _ = ExecuteAsync(); return completion.Task;
         async Task ExecuteAsync()
         {
-            try { await action(current.Token); }
+            try { await action(operation.Token); }
             catch (OperationCanceledException) { Status = "Операция отменена."; }
             catch (DeliveryRefusalException refusal) { Status = SafeIssue(refusal.Issue); }
             catch { Status = "Операция недоступна."; }
             finally
             {
-                current.Dispose(); current = null; IsBusy = false; Changed(); completion.TrySetResult();
+                operation.Dispose(); current = null; IsBusy = false; completion.TrySetResult(); Changed();
             }
         }
     }

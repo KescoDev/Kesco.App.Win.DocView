@@ -18,6 +18,7 @@ internal sealed class SignatureEmployeeChoiceWindow : Window, IOwnedLookupWindow
     private bool closing, allowClose;
     internal SignatureEmployeeChoiceWindow(SignatureEmployeeChoiceViewModel viewModel)
     {
+        LegacyParityVisuals.Dialog(this);
         this.viewModel = viewModel; DataContext = viewModel; Title = "Подпись документа"; Width = 400; MaxHeight = 650; SizeToContent = SizeToContent.Height;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false; AutomationProperties.SetAutomationId(this, "Signatures.Choose.Window");
         var panel = new StackPanel { Margin = new Thickness(10) }; Content = new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
@@ -26,6 +27,7 @@ internal sealed class SignatureEmployeeChoiceWindow : Window, IOwnedLookupWindow
         void Button(string caption, int employeeId, bool remove)
         {
             var button = new Button { Content = caption, MinHeight = 29, Margin = new Thickness(0, 0, 0, 5), Command = viewModel.ChooseCommand, CommandParameter = new SignatureEmployeeChoice(employeeId, remove) };
+            button.ContentTemplate = LegacyParityVisuals.WrappedCaption();
             AutomationProperties.SetAutomationId(button, $"Signatures.Choose.{employeeId}.{(remove ? "Remove" : "Sign")}"); panel.Children.Add(button);
         }
         int actor = viewModel.Snapshot.Properties.ActorId; Button("Подписать", actor, false); Button("Подписать и убрать из работы", actor, true);

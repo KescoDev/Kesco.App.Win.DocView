@@ -1,4 +1,5 @@
 using DocView.Domain;
+using System.Diagnostics;
 
 namespace DocView.Application;
 
@@ -59,6 +60,8 @@ public sealed partial class DiskOutputWorkflow
 
     private async Task<DiskOutputRecoveryResult> RecoverCoreAsync(bool closeOwner)
     {
+        using var correlation = DiagnosticOperationScope.Begin(logger, lastOperationId);
+        var watch = Stopwatch.StartNew();
         IDiskOutputArtifactLease? artifact;
         IDiskOutputDestinationLease? destination;
         lock (ownerSync)
@@ -76,18 +79,23 @@ public sealed partial class DiskOutputWorkflow
         {
             if (destination is not null)
             {
-                cleanup = await ReleaseAsync(destination.ReleaseAsync).ConfigureAwait(false);
+                cleanup = await ReleaseAsync(destination.ReleaseAsync, destination.Preparation.Item.ReviewedFacts.ItemId,
+                    DiskOutputDiagnosticStep.DestinationCleanup).ConfigureAwait(false);
                 if (cleanup == DiskOutputCleanupStatus.Released) { lock (ownerSync) retainedDestination = null; }
             }
             if (artifact is not null)
             {
-                var released = await ReleaseAsync(artifact.ReleaseAsync).ConfigureAwait(false);
+                var released = await ReleaseAsync(artifact.ReleaseAsync, artifact.Preparation.Item.ReviewedFacts.ItemId,
+                    DiskOutputDiagnosticStep.SourceCleanup).ConfigureAwait(false);
                 if (released == DiskOutputCleanupStatus.Released) { lock (ownerSync) retainedArtifact = null; }
                 cleanup = CombineCleanup(cleanup, released);
             }
         }
         finally { ExitOperation(); }
-        lock (ownerSync) return new(StateCore(), cleanup, HasRetained ? DiskOutputIssue.CleanupRequired : DiskOutputIssue.None);
+        DiskOutputRecoveryResult result;
+        lock (ownerSync) result = new(StateCore(), cleanup, HasRetained ? DiskOutputIssue.CleanupRequired : DiskOutputIssue.None);
+        try { DiskOutputDiagnosticEvents.Recovered(logger, lastOperationId, result.State, result.Issue, watch.ElapsedMilliseconds); } catch { }
+        return result;
     }
 
     /// <summary>Closes admission, cancels and drains the current owned job, then attempts retained cleanup once.</summary>

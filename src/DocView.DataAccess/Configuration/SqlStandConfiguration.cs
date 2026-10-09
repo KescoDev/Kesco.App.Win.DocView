@@ -18,11 +18,16 @@ public static class SqlStandConfiguration
             throw new InvalidOperationException("Both accounting SQL server and database must be configured.");
         var builder = new SqlConnectionStringBuilder
         {
-            DataSource = server, InitialCatalog = catalog, IntegratedSecurity = true,
-            ConnectTimeout = 5, CommandTimeout = 25, ApplicationName = "DocView.Accounting",
+            DataSource = server,
+            InitialCatalog = catalog,
+            IntegratedSecurity = true,
+            ConnectTimeout = 5,
+            CommandTimeout = 25,
+            ApplicationName = "DocView.Accounting",
             Encrypt = SqlConnectionEncryptOption.Mandatory,
             TrustServerCertificate = server.Equals("localhost", StringComparison.OrdinalIgnoreCase) || server is "." or "(local)",
-            MultipleActiveResultSets = false, ConnectRetryCount = 0
+            MultipleActiveResultSets = false,
+            ConnectRetryCount = 0
         };
         return new SqlDatabaseExecutor(builder.ConnectionString, logger);
     }
@@ -37,10 +42,16 @@ public static class SqlStandConfiguration
         var local = server.Equals("localhost", StringComparison.OrdinalIgnoreCase) || server is "." or "(local)";
         var builder = new SqlConnectionStringBuilder
         {
-            DataSource = server, InitialCatalog = "Документы", IntegratedSecurity = true,
-            ConnectTimeout = 5, CommandTimeout = 25, ApplicationName = "DocView",
+            DataSource = server,
+            InitialCatalog = "Документы",
+            IntegratedSecurity = true,
+            ConnectTimeout = 5,
+            CommandTimeout = 25,
+            ApplicationName = "DocView",
             Encrypt = SqlConnectionEncryptOption.Mandatory,
-            TrustServerCertificate = local, MultipleActiveResultSets = false, ConnectRetryCount = 0
+            TrustServerCertificate = local,
+            MultipleActiveResultSets = false,
+            ConnectRetryCount = 0
         };
         var authentication = Read("DOCVIEW_SQL_AUTH") ?? "Windows";
         if (authentication.Equals("SqlPassword", StringComparison.OrdinalIgnoreCase))
@@ -50,6 +61,6 @@ public static class SqlStandConfiguration
             builder.Password = Read("DOCVIEW_SQL_PASSWORD") ?? throw new InvalidOperationException("SQL password is not configured.");
         }
         else if (!authentication.Equals("Windows", StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("Unsupported database authentication mode.");
-        return new SqlDatabaseExecutor(builder.ConnectionString, logger);
+        return new SqlDatabaseExecutor(builder.ConnectionString, logger, resolveLegacyWorkstation: true);
     }
 }

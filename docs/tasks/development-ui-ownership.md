@@ -1,10 +1,16 @@
-# Текущее владение — revision 19
+# Текущее владение — revision 21
 
-**А ACTIVE A-COMPLETE-1518; Б ACTIVE B-COMPLETE-1314.** [Полный актуальный порядок и таблица exact ownership](post-validation-b13-b18-rotation-2026-10-08.md) приоритетны над всеми прежними revisions и historical tasks.
+08.10.2026 22:05 МСК: **А ACTIVE A-UI-UNIFY-02**, [доводка и runtime-проверка](agent-a-ui-unification-followup-2026-10-08.md). Б продолжает B-COMPLETE-1314 независимо. Revision20 ниже сохраняет границы57-file whitelist; дополнительно А может исправлять local presentation metadata (Automation Name/LabeledBy/Label.Target/focus/TabIndex) по узким правилам нового задания. Commands/handlers/default/cancel/constructor contracts и функциональная логика не передаются. MailHistory cleanup callback Б сохранить при последующем merge. Старый report961f930 сохранён; source review позволяет продолжить, но не даёт global UI/native acceptance или разрешения на движущийся merge. Новые reports отдельные. Главный редактор и UI-THUMB-EMPTY остаются у Б. Нет общей блокировки стенда.
 
-- А: `codex/agent-a-b15-b18-completion-2026-10-08`, [задание](agent-a-b15-b18-completion-2026-10-08.md). Mail/Printing/Acquisition/Fax во всех слоях, свои tests/views/factories/tools. DeliveryCoordinator/DeliveryPorts/DeliveryReceipt и AcquisitionWorkflow/ViewModel снова у А.
-- Б: `codex/agent-b-b13-b14-completion-2026-10-08`, [задание](agent-b-b13-b14-completion-2026-10-08.md). DocumentSave/ArchiveMutations/Output, related artifact/imaging/worker, native SQL save и B13 wrappers, все shared startup/MainWindow/csproj/config, Guard diagnostics, registry/DIV. FinishedLocalMail/PrintPreparation в DocumentOutput — Б.
-- Координатор: AGENTS/tasks/START-HERE/state и integration publication. Reports MERGE-VAL-04 сохраняются на exact A d2ae453, ссылки в общем порядке; перенос audit payload автоматической проверкой отклонён.
-- Б первым использует общий стенд, затем явная STAND_RELEASED передача; все shared GUI/SQL/archive/build/diagnostics последовательны, в том числе между сессиями. Source work обоих активен.
-- Публичные producer changes Б additive с ранним contracts-handoff; shared wiring А — точный integration-request. Б merge exact final new A SHA в своей новой ветке, проверяет affected seams, push только свою ветку.
-- MERGE-VAL-04 принят scoped, но native save/ordinary operator/full mutations и external EWS/UDC/scanner/fax gates не закрыты. Старые WAIT/validation-only назначения не действуют. Guard438ee53/cache OFF/schema checks OFF, без полного suite. Старые ветки не удалять.
+## Предыдущие границы (действуют с уточнениями выше)
+
+# Текущее владение — revision 20
+
+Поручение пользователя 08.10.2026 20:14 МСК: **А ACTIVE A-UI-UNIFY-01; Б продолжает B-COMPLETE-1314 и функциональную интеграцию.**
+
+- А: [задание](agent-a-ui-unification-2026-10-08.md), [57 точных existing views и новые roots](ui-unification-a-whitelist-2026-10-08.json). Только визуал в existing files; functional consumers A завершены отдельным пакетом f7dd2b0. Legacy read-only. Остальное UI инвентаризируется, shared изменения описываются для Б.
+- Б: прежний функциональный scope по [completion task](agent-b-b13-b14-completion-2026-10-08.md). Program/MainWindow, DocumentSave/Output/Editor/Window, ElectronicForms/WebSelection, shared Controls/config/csproj/Guard/registry/DIV остаются у Б. Временно не менять визуальные части 57 views А; функциональную необходимость в тех же файлах выделить отдельно для согласования, не переписывать конкурентный визуальный diff.
+- Б интегрирует exact прежний final А f7dd2b059a8e73c9fddd56f1fa962d9ab41deea6. Новый визуальный пакет не является условием завершения текущей интеграции; отдельный merge после review, не движущийся A ref.
+- Обе текущие ветки сохраняются. Координатор владеет tasks/AGENTS/START-HERE/state и публикацией integration/main.
+- Общая блокировка/очередь стенда отменена пользователем полностью; только собственные invocation/PID/starttime/SessionId/descendants/fixtures, finite supervisor и owned cleanup. Исторический Guard438ee53 не восстанавливать поверх нового указания.
+- Cache OFF, schema checks OFF, серверные DB patterns и privacy сохраняются. Визуальная унификация не закрывает native/production gates. Только focused checks.

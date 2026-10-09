@@ -72,7 +72,7 @@ public sealed class DocumentDetachedCopyViewModel : INotifyPropertyChanged, IAsy
     private void Changed()
     { LoadCommand.NotifyCanExecuteChanged(); SelectCommand.NotifyCanExecuteChanged(); PropertyChanged?.Invoke(this, new(null)); }
     private void Failure(Exception error)
-    { try { logger.LogWarning("Independent copy preview failed with {ExceptionType}", error.GetType().Name); } catch { } }
+    { try { logger.LogWarning(new EventId(2447, "SavePresentationFailure"), error, "Independent copy preview failed with {ExceptionType}", error.GetType().Name); } catch { } }
 
     /// <summary>Stops admission, joins renditions, then disposes only an actually transferred sealed-copy lease.</summary>
     public ValueTask DisposeAsync()

@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
 Finite first WebOC runtime proof under the user-authorized session-scoped native guard.
 .DESCRIPTION
@@ -21,7 +21,7 @@ $pin=Assert-LegacyIeGuardPin $repository $guard
 $guardCommit=$pin.Commit
 $expectedGuardHash=$pin.RawSha256
 . $guard
-$mutex=[Threading.Mutex]::new($false,'Local\DocView.AgentAB.StandLease')
+$mutex=[Threading.Mutex]::new($false,('Local\DocView.Run.'+[guid]::NewGuid().ToString('N')))
 $context=[pscustomobject]@{Held=$false;AcquireKind='Normal';Preflight=$null;CaseStarted=$false;CaseSucceeded=$false}
 $ledger=Join-Path $artifact 'known-owned-processes.json'
 $known=@();$process=$null;$stdout=$null;$stderr=$null;$failure=$null;$release=$null;$forced=$false

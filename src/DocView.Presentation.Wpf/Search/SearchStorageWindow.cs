@@ -32,6 +32,7 @@ internal sealed class SearchStorageWindow : Window, IOwnedLookupWindow
         void Put(FrameworkElement item, int x, int y, int w, int h, string id)
         { item.Width = w; item.Height = h; Canvas.SetLeft(item, x); Canvas.SetTop(item, y); AutomationProperties.SetAutomationId(item, id); panel.Children.Add(item); }
         Put(name, 16, 16, 208, 20, "Found.Storage.Name");
+        AutomationProperties.SetName(name, "Хранилище");
         var choose = new Button { Content = "Выбрать" }; Put(choose, 232, 16, 75, 23, "Found.Storage.Choose");
         Put(subnodes, 16, 48, 136, 24, "Found.Storage.Subnodes");
         CompletedDialogVisuals.BoundedText(status, 28); Put(status, 16, 76, 314, 28, "Found.Storage.Status");

@@ -2,6 +2,8 @@ using System.Collections.Immutable;
 using DocView.Application;
 using DocView.Domain;
 using DocView.Imaging.Contracts;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Infrastructure;
 
@@ -19,6 +21,7 @@ public sealed class AuditedArchiveDiskOutputSource : IDiskOutputArtifactSource, 
     private readonly ImmutableDictionary<Guid, IEditingArtifactLease> sources;
     private readonly int employeeId;
     private readonly string machineName, destinationDirectory;
+    private readonly ILogger logger;
     private readonly SemaphoreSlim operation = new(1, 1);
     private readonly CancellationTokenSource lifetime = new();
     private readonly object resources = new();
@@ -35,10 +38,11 @@ public sealed class AuditedArchiveDiskOutputSource : IDiskOutputArtifactSource, 
     /// <summary>Binds actual source leases, principal metadata and a trusted directory matching this destination registration.</summary>
     public AuditedArchiveDiskOutputSource(ProcessEditingArtifactProvider provider, DiskOutputRequest request,
         ArchiveDiskReleaseFacts facts, DocumentReleaseAdmission admission, IReadOnlyDictionary<Guid, IEditingArtifactLease> sources,
-        int employeeId, string machineName, string destinationDirectory)
+        int employeeId, string machineName, string destinationDirectory, ILogger? logger = null)
     {
         this.provider = provider ?? throw new ArgumentNullException(nameof(provider)); this.request = request ?? throw new ArgumentNullException(nameof(request));
         this.facts = facts ?? throw new ArgumentNullException(nameof(facts)); this.admission = admission ?? throw new ArgumentNullException(nameof(admission));
+        this.logger = logger ?? NullLogger.Instance;
         ArgumentNullException.ThrowIfNull(sources);
         if (employeeId <= 0 || string.IsNullOrWhiteSpace(machineName) || machineName.Length > DocumentReleaseAuditRequest.MaximumMachineLength ||
             string.IsNullOrWhiteSpace(destinationDirectory) || destinationDirectory.Length > DocumentReleaseAuditRequest.MaximumDirectoryLength ||
@@ -69,12 +73,20 @@ public sealed class AuditedArchiveDiskOutputSource : IDiskOutputArtifactSource, 
             if (!attempted.Add(item.ReviewedFacts.ItemId)) return Refuse(DiskOutputIssue.AuditAdmissionMissing);
             var issue = await ReviewAsync(item, deadline.Token).ConfigureAwait(false); if (issue != DiskOutputIssue.None) return Refuse(issue);
             var archive = (ArchiveOutputSource)item.ReviewedFacts.Source;
+            try { NativeOutputDiagnosticEvents.Stage(logger, request.OperationId, NativeOutputDiagnosticStep.ReleaseAudit); } catch { }
             var audit = await admission.AdmitArchiveAsync(archive.DocumentId, archive.ImageId, machineName, destinationDirectory,
                 request.Plan.RawReason, deadline.Token).ConfigureAwait(false);
             lock (resources) observations.Add(item.ReviewedFacts.ItemId, audit);
+            try
+            {
+                NativeOutputDiagnosticEvents.Audit(logger, request.OperationId, item.ReviewedFacts.ItemId, audit.Status,
+                audit.Issue, audit.AdmissionId ?? 0);
+            }
+            catch { }
             if (audit.Status != DocumentReleaseAuditStatus.Admitted) return Refuse(DiskOutputIssue.AuditAdmissionMissing);
             issue = await ReviewAsync(item, deadline.Token).ConfigureAwait(false); if (issue != DiskOutputIssue.None) return Refuse(issue);
             var graph = new DocumentEditingSnapshot(item.ReviewedFacts.EditingRevision, item.Pages, item.Format!.Value, false, false, false, false, item.Annotations);
+            try { NativeOutputDiagnosticEvents.Stage(logger, request.OperationId, NativeOutputDiagnosticStep.MarkedOutput); } catch { }
             var output = await provider.PrepareMarkedNativeOutputAsync(graph, [sources[item.ReviewedFacts.ItemId]],
                 new(audit.AdmissionId!.Value, archive.ImageId, employeeId), deadline.Token).ConfigureAwait(false);
             owned = new(output); lock (resources) outputs.Add(output.Id, owned);

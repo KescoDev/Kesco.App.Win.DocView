@@ -14,19 +14,24 @@ namespace DocView.DataAccess;
 /// SQL Server 2008 R2 query compatibility belongs to the provider; driver interoperability still needs real-server validation.
 /// Inspired by Clayzor.Lib.DALC's execution boundary; no source code is copied from that project.
 /// </remarks>
-public sealed partial class SqlDatabaseExecutor : ITransactionalDatabaseExecutor, INonTransactionalDatabaseExecutor, INonQueryDatabaseExecutor, IBoundedProcedureQueryExecutor, IOriginalCatalogQueryExecutor
+public sealed partial class SqlDatabaseExecutor : ITransactionalDatabaseExecutor, INonTransactionalDatabaseExecutor, INonQueryDatabaseExecutor, IBoundedProcedureQueryExecutor, IOriginalCatalogQueryExecutor, IOriginalArchiveDiscoveryExecutor
 {
     private readonly string connectionString;
     private readonly ILogger<SqlDatabaseExecutor> logger;
     private readonly int commandTimeoutSeconds;
+    private readonly bool resolveLegacyWorkstation;
+    private readonly SemaphoreSlim workstationGate = new(1, 1);
+    private string? resolvedConnectionString;
 
     /// <summary>Creates an executor; the caller supplies configuration but never logs the connection string.</summary>
-    public SqlDatabaseExecutor(string connectionString, ILogger<SqlDatabaseExecutor> logger, int commandTimeoutSeconds = 25)
+    public SqlDatabaseExecutor(string connectionString, ILogger<SqlDatabaseExecutor> logger, int commandTimeoutSeconds = 25,
+        bool resolveLegacyWorkstation = false)
     {
         if (commandTimeoutSeconds is < 1 or > 120) throw new ArgumentOutOfRangeException(nameof(commandTimeoutSeconds));
         this.connectionString = connectionString;
         this.logger = logger;
         this.commandTimeoutSeconds = commandTimeoutSeconds;
+        this.resolveLegacyWorkstation = resolveLegacyWorkstation;
     }
 
     /// <inheritdoc />
@@ -59,7 +64,7 @@ public sealed partial class SqlDatabaseExecutor : ITransactionalDatabaseExecutor
         logger.LogDebug("Database operation started on thread {ThreadId}", Environment.CurrentManagedThreadId);
         try
         {
-            await using var connection = new SqlConnection(connectionString);
+            await using var connection = new SqlConnection(await GetConnectionStringAsync(cancellationToken).ConfigureAwait(false));
             await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
             await using var transaction = write
                 ? (SqlTransaction)await connection.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken).ConfigureAwait(false) : null;

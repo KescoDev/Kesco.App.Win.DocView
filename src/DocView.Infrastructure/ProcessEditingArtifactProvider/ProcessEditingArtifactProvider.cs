@@ -267,7 +267,7 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
             var watch = Stopwatch.StartNew(); string outcome = "Failed"; bool acquired = false;
             using var scope = logger.BeginScope(new Dictionary<string, object?>
             {
-                ["OperationId"] = Guid.NewGuid(),
+                ["RequestId"] = Guid.NewGuid(),
                 ["Operation"] = nativeOutput ? "Editing.PrepareNativeOutput" : "Editing.PrepareArtifact",
                 ["DocumentId"] = documentId,
                 ["ImageId"] = imageId
@@ -287,6 +287,12 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
             { outcome = "TimedOut"; throw new DocumentContentException("Подготовка рабочей копии превысила время ожидания."); }
             catch (SourcePreparationFailureException error)
             {
+                try
+                {
+                    logger.Log(error.Code == "PreparationFailed" ? LogLevel.Error : LogLevel.Warning, new EventId(2426, "EditingSourceFileFailure"), error,
+                    "Editing source preparation ended with {IssueCode}", error.Code);
+                }
+                catch { }
                 outcome = error.Code; throw new DocumentContentException(error.Code switch
                 {
                     "IntegrityViolation" => "Файл изображения не соответствует исходным данным. Обновите документ и проверьте архивную копию.",
@@ -299,7 +305,7 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
             catch (DocumentContentException) { outcome = "Unavailable"; throw; }
             catch (Exception error)
             {
-                logger.LogWarning("Editing artifact preparation failed with {ExceptionType}", error.GetType().Name);
+                try { logger.LogError(new EventId(2426, "EditingSourceFileFailure"), error, "Editing artifact preparation failed with {ExceptionType}", error.GetType().Name); } catch { }
                 throw new DocumentContentException("Не удалось подготовить рабочую копию изображения.");
             }
             finally

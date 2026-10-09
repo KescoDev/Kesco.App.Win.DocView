@@ -23,6 +23,7 @@ internal sealed class MailingListWindow : Window
     private bool closing, allowClose;
     internal MailingListWindow(MailingListViewModel controller)
     {
+        LegacyParityVisuals.Dialog(this);
         this.controller = controller; Title = "Списки рассылки"; Width = 900; Height = 590; MinWidth = 650; MinHeight = 440;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false; AutomationProperties.SetAutomationId(this, "Mailing.Window");
         var layout = new DockPanel { Margin = new Thickness(12) };
@@ -108,6 +109,7 @@ internal sealed class MailingListEditorWindow : Window
     private Task? closeTask;
     internal MailingListEditorWindow(MailingListViewModel controller)
     {
+        LegacyParityVisuals.Dialog(this);
         this.controller = controller; bool deleting = controller.Mode == MailingListEditMode.Delete, sharing = controller.Mode == MailingListEditMode.Sharing;
         Title = deleting ? "Удалить список рассылки" : sharing ? "Общий доступ к списку" : controller.Mode == MailingListEditMode.Create ? "Создать список рассылки" : "Изменить список рассылки";
         Width = deleting ? 530 : 850; Height = deleting ? 230 : 560; MinWidth = 500; MinHeight = deleting ? 230 : 430; WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false;
@@ -124,6 +126,7 @@ internal sealed class MailingListEditorWindow : Window
             var heading = new StackPanel { Margin = new Thickness(0, 0, 0, 10) };
             heading.Children.Add(new TextBlock { Text = sharing ? $"Список «{controller.Name}» — кому доступен" : "Название списка рассылки" });
             if (!sharing) { name = new TextBox { Text = controller.Name, MaxLength = 100, Margin = new Thickness(0, 5, 0, 0) }; AutomationProperties.SetAutomationId(name, "Mailing.Name"); name.TextChanged += (_, _) => controller.Name = name.Text; heading.Children.Add(name); }
+            if (name is not null) AutomationProperties.SetName(name, "Название списка рассылки");
             DockPanel.SetDock(heading, Dock.Top); layout.Children.Add(heading);
             removal = new StackPanel { Orientation = Orientation.Horizontal, Visibility = Visibility.Collapsed, Margin = new Thickness(0, 8, 0, 8) };
             removal.Children.Add(new TextBlock { Text = "Удалить выбранных сотрудников?", VerticalAlignment = VerticalAlignment.Center });

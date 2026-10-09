@@ -127,7 +127,18 @@ Host/Port/Security/From/To. Разрешены `StartTls` (обычно 587) и 
 `DOCVIEW_ERROR_MAIL_PASSWORD`; значения не попадают в JSON/логи. Если оба отсутствуют,
 возможен настроенный оператором TLS relay без аутентификации. Неполная пара — ошибка.
 
-HTML содержит ReportId, UTC, версию, экземпляр/процесс, категорию, уровень,
+HTML формируется исходным `Kesco.Lib.Win.Log/Letter.xslt`, встроенным как
+`DocView.LegacyErrorLetter.xslt`: Verdana, бордовые заголовки, CommonInfo,
+отдельная таблица каждой причины и жёлтые блоки полного стека. Источник —
+`docView_old/Kesco.Lib.Win.Log/Letter.xslt`, SHA-256
+`B80D4C56DFA1AB0A82C8069D498A27C3191CE9F5DB42D49D471D22E8FF18D32F`.
+Subject сохраняет legacy `Error [DocView]component:message` (Critical имеет
+отдельный префикс), удаляет управляющие символы и ограничен 254 символами.
+Применяется только встроенный доверенный XSLT без script/document()/внешнего
+resolver. Это общий формат всех категорий проекта, через существующий provider
+и SMTP transport, без отдельного сборщика B13/B14.
+
+Письмо содержит ReportId, UTC, версию, экземпляр/процесс, категорию, уровень,
 EventId, безопасный шаблон/context и **полные method stacks всех inner exceptions**.
 Каждое значение HTML-encoded; без скриптов, внешних изображений, вложений, документов
 или копий файлов журналов. Raw exception.Message/Data и source file paths исключены:
@@ -135,6 +146,63 @@ EventId, безопасный шаблон/context и **полные method stac
 не усечение стека. Если exception не передан, отчёт явно помечает стек точки
 логирования; места обработки исключений передают объект через общий provider.
 Отчёт более 256 KiB/256 исключений отвергается с локальным предупреждением.
+
+## Корреляция Save и archive output
+
+`DiagnosticOperationScope` в Application переносит исходный `OperationId` через
+await в уже существующий ILogger pipeline. Запись или ошибка sink не меняет
+исход операции и владение cleanup. Поля содержат только проверенные GUID,
+числовые IDs реально подтверждённых объектов и закрытые коды этапов/результатов.
+GUID `ItemId` — идентификатор элемента плана, не EWS ItemId.
+
+| События | Наблюдение |
+| --- | --- |
+| 2301–2303, 2317–2319 | durable Save phase, исход/отказ/неожиданная ошибка, действие Save/Recover/ContinueCompletion, подтверждённые archive/document/image IDs и completion flags |
+| 2340–2347 | Download batch, source/destination preparation, последняя проверка прав, publication, cleanup, результаты каждого элемента включая пропущенные, recovery с исходным OperationId |
+| 2360–2363 | native StageTemp/VerifyTemp/InspectCanonical/ReleaseOwned, длительность/отмена/отказ и безопасная причина |
+| 2370–2374 | native capture, оригинальный Download audit с actual LogId, marked output, Print review/preview/prepare/render и отказ |
+| 2380–2382, 2390–2394 | native mail Send/Reconcile с исходным OperationId; EWS request GUID, исходная операция, HTTP status, закрытый protocol issue, безопасный стек/отказ |
+
+Неожиданные исключения передаются общему provider объектом: в локальном журнале
+безопасные type/HResult/method frames; в production письме полная цепочка safe
+method stacks. Raw Message/Data, SQL, адреса/URL, имена, пути, причины выдачи,
+контент документов/писем не записываются даже при Debug.
+
+Для отладки включать `--log-level Information` (при необходимости `Debug`) и
+`--log-directory <absolute local directory>`. Нужна полная цепочка JSONL за
+проблемный запуск, а не последняя строка: отбирать по ApplicationInstanceId,
+ProcessId и OperationId, затем вложенному DatabaseOperationId. Уровень Warning
+скрывает последовательность успешных фаз. Проверять также dropped/write-failure
+счётчики: отсутствие строки при потерях не означает отсутствие действия.
+
+Лог не заменяет durable journal, read-only reconciliation и фактическую проверку
+серверного/файлового результата. После lost reply статус Unknown сохраняется;
+одна строка dispatch не доказывает commit, получение письма или физическую печать.
+Реальные EWS/SMTP и оборудование проверяются в рабочем тестовом домене по решению
+пользователя; здесь выполнены mock transport/privacy tests и native Print preview
+без отправки/изменения бизнес-аудита.
+
+## Native EWS: конфигурация для рабочего тестового домена
+
+Это отдельный прикладной EWS transport; письмо об ошибках общего движка по-прежнему
+использует SMTP и original Kesco.Log HTML. Native EWS включается только через
+`DOCVIEW_EWS_ENABLED=1`; обязательны `DOCVIEW_EWS_ENDPOINT` (HTTPS без userinfo/query),
+`DOCVIEW_EWS_MAILBOX`, `DOCVIEW_EWS_SENT_FOLDER_ID`, `DOCVIEW_EWS_FOLDER_IDS`
+(реальные IDs, включая Sent, разделитель `|`) и `DOCVIEW_EWS_SENDERS`
+(заранее разрешённые SMTP addresses, разделитель `|`). Folder display names не
+заменяют IDs. `DOCVIEW_EWS_SERVER_VERSION` — Exchange2010_SP1 по умолчанию либо
+Exchange2013. `DOCVIEW_EWS_RESPONSES_ENABLED=1` включает controlled Reply/Forward
+из подтверждённой переписки по DIV-144. Windows credentials/TLS штатные, redirects,
+certificate bypass, primary-address mutation и автоматические send retries отсутствуют.
+При отсутствующей конфигурации команды отключены; при enabled malformed scope —
+явный безопасный отказ до сетевого запроса, без demo fallback.
+
+Для разбора EWS ошибки нужны OperationId и вложенные RequestId/Operation/HTTP status/
+protocol issue. Незнакомый ResponseCode классифицируется Unknown; MessageText,
+SOAP, opaque mailbox/message/folder IDs и внешние исключительные сообщения запрещены.
+HTTP200 не означает успешный EWS response или принятую отправку. UID reconciliation
+после перезапуска использует original protected audit metadata текущего Windows
+пользователя и только исходные LogEmail IDs. Не удалять эти journals для retry.
 
 Повтор категории/EventId/шаблона/типа исключения подавляется на 10 минут,
 всего допускается три отчёта в минуту. Обе проверки событийные, без polling/timer.
@@ -179,3 +247,108 @@ bounded lazy visuals, source hashes unchanged. Подробные artifacts и �
 asynchronous test readiness: [assignment](features/logging-assignment.md).
 Реальная SMTP-доставка и production эксплуатация не проверены. Ранняя stand
 single-file/private-runtime публикация не заменяет production acceptance B20.
+### Native fax source diagnostics
+
+Events2400/2401 observe Capture/OpenPreparedSource/ReleaseCapture with closed outcome,
+elapsed time and internal capture RequestId. During B13 preparation the original
+save OperationId scope remains intact. Actual dependency exceptions enter the same
+safe stack/error-letter pipeline; expected refusal/cancellation is Warning.
+Source names, folder paths, sender/recipient defaults and document hashes are not
+diagnostic fields. CaptureService logs actual unexpected causes before translating
+them to its closed application issue. Information level is sufficient to locate
+capture/preparation/release failure; a phase log does not establish DB commit.
+
+Events2320 and2313/2316 retain safe actual causes for creation/default reads,
+required finalization and optional follow-ups. Unexpected faults enter Error/support
+mail before conversion to closed application issues; expected refusal/cancel stays
+Warning. Confirmed native IDs and completed groups remain on the original receipt.
+
+NativePrintProcess has an additive optional ILogger argument. Production Print/WIA
+composition passes the common factory. Events2410–2413 show internal RequestId,
+original Intent/OperationId, closed driver stage/issue, numeric HRESULT/job ID and
+elapsed time, including actual transport/owned cleanup cause before conversion.
+No printer/device label, executable/pipe/source path or command payload is logged.
+Numeric JobId is an explicitly reviewed spooler identifier; it proves neither
+physical printing nor UDC completion. Existing dispatch/cancel/cleanup semantics
+and bounded isolated STA worker remain unchanged.
+
+### File sharing and finished-resource diagnostics (B, 08.10.2026)
+
+The common sanitizer extracts numeric Windows causes from up to16 nested exceptions:
+`ExceptionHResults`, `WindowsErrorCode`, `WindowsErrorCodes`, and `FileSharingIssue`
+(`SharingViolation`=32 / `LockViolation`=33). Access denied remains code5 and is not
+mislabelled as sharing. Extraction never reads Message/Data/path text. The same safe
+context appears in the unchanged original Kesco.Log error-letter layout.
+
+Events2420/2421 identify UDC held-source inspect/review/release under the original
+intent. Events2422–2424 correlate finished acquire/transfer/stream-close/hold-release
+with internal RequestId and opaque artifact ItemId, even when later cleanup has no
+parent scope. The acquire event retains its original OperationId. A consumer failure
+still exposes only the existing safe public exception; logging does not weaken the
+one-shot transfer, read sharing, immutable seal, or independent cleanup retry.
+
+Event2425 captures actual local disk publication failures before result translation:
+OpenStaging, ReadFinishedSource, FlushStaging, CloseStaging, PinStaging, PublishTarget,
+ReleasePublication. Native/archive and local desktop compositions supply the same
+project logger. OperationId + ItemId identify the attempt without a document filename.
+
+Private source/native-output, archive-stage and owned-cleanup IPC replies carry an
+optional validated numeric HRESULT_FROM_WIN32 only on errors. They carry no remote
+exception message/path/stack and no new success authority. An old absent field stays
+compatible; malformed or success-plus-failure evidence is rejected. Parent events2363,
+2426/2427 preserve sharing/ACL cause before safe UI/refusal translation. These events
+contain the local receiver stack, not a claim of obtaining the worker's original stack.
+Preparation/annotations/groups/stamps use nested RequestId instead of replacing the
+parent Save/Download OperationId. Real ReOpenFile failures retain GetLastWin32Error.
+
+Diagnose by original OperationId, then Step/ItemId/RequestId and numeric cause. A
+SharingViolation alone cannot identify a foreign process; the application never
+claims an external lock owner or terminates another process. Do not broaden FileShare
+or repeat Save/audit/send to bypass it. Explicit cleanup retries release only retained
+owned resources; read-only verification can resume after the blocker is closed.
+
+### Durable UDC job and Return diagnostics
+
+Events2430/2431 report original UDC capture/dispatch/observed-job persistence,
+read-only reconciliation and retained adapter cleanup under actual submitted
+OperationId. Failure before driver entry is distinct from Unknown after the
+dispatch barrier. A metadata/receipt failure after submission never grants replay.
+Events2432/2433 identify callback phases ValidateCallback, ReadProfile,
+ValidateProfile, ReadJob, ValidateCompletedJob, OpenOriginal, InspectTiff and
+BindVersion, with closed IssueCode and safe actual cause. Original filenames,
+queue names, callback paths, request fingerprints and metadata contents are absent.
+Events2434–2436 identify native Return refusal, admission/recovery and resource
+release; a cleanup failure retains the original owner. Existing common provider,
+Windows sharing classification and original Kesco.Log letter apply unchanged.
+Collect the original operation across job, callback, held source and B13 events.
+Missing-job/completion evidence is not inferred from a TIFF filename or queue
+disappearance. ReturnStarted with no original B13 journal remains unresolved;
+support must not reprint, re-audit or resubmit that intent to conceal the gap.
+
+### Final B13/B14 entry, fax-mail and close coverage
+
+Event2437 retains an actual safe optional UDC navigation cause after confirmed Save;
+the committed receipt is preserved. Events2438/2439 cover fax-mail source capture,
+fresh facts, protected intent/preparation, finished hold and resource-only close.
+Events2440/2441 report established EWS acceptance followed by original fax mark
+outcome/failure; event2442 records the actual dependency cause at ReadCurrent or
+OriginalUpdate before its closed mark state. These events never authorize resend.
+Numeric FaxId is explicitly allowed alongside OperationId/RequestId/ItemId; neither
+fax filename/folder nor addressing or body is allowed.
+
+Event2443 reports OpenSave/OpenRendition/OpenRecovery entry failure. Event2444 records
+local incoming/fax OpenReady kernel sharing/ACL causes before Busy/Unavailable.
+Its operation/source GUID identifies the owned attempt; it cannot identify the
+foreign process holding a lock. The isolated network incoming protocol still has
+closed remote refusal evidence, not an original remote exception stack. Event2445
+covers native fax OpenMail/CloseOriginal failure. CleanupRequired keeps committed
+identities and retains resource owners. Events2446/2447 pass actual B13 owned-window
+close/presentation causes through the same sanitizer; existing operation correlation
+is retained, and no presentation flow or retry policy changes.
+
+Information shows ordinary phases; Warning covers closed expected refusal/retained
+cleanup, Error covers unexpected entry/source/transport causes. Diagnose the first
+failed phase and numeric HResult/Win32 cause, then verify the original journal and
+IDs. A later successful explicit cleanup is not another business dispatch. Actual
+Error emails use the unchanged legacy Kesco.Log XSLT and project-wide safe context;
+SMTP delivery and external EWS remain user-deferred on the current stand.

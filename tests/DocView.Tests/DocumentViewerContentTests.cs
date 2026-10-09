@@ -42,6 +42,29 @@ public sealed class DocumentViewerContentTests
         public async ValueTask DisposeAsync() { Disposals++; if (OnDispose is not null) await OnDispose(); }
     }
     [Fact]
+    public async Task ImageContextUsesMetadataDuringPendingDecodeAndClearsForDataOnly()
+    {
+        var fixture = new Fixture(); await using var preview = new PreviewViewModel(fixture.Catalog);
+        var changes = new List<bool>();
+        preview.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(preview.HasImageContext)) changes.Add(preview.HasImageContext); };
+        Assert.False(preview.HasImageContext);
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        fixture.Render.BeforeReturn = _ => { entered.TrySetResult(); return release.Task; };
+        var pending = preview.SelectContextAsync(Scope, Details());
+        await entered.Task.WaitAsync(TimeSpan.FromSeconds(2));
+        Assert.True(preview.HasImageContext); Assert.Null(preview.Frame);
+        preview.Clear(); Assert.False(preview.HasImageContext);
+        release.SetResult(); await pending; Assert.Null(preview.Frame); Assert.False(preview.HasImageContext);
+        fixture.Render.BeforeReturn = null;
+        await preview.SelectContextAsync(Scope, Details()); Assert.True(preview.HasImageContext);
+        await preview.SelectVariantAsync(new(ContentVariantKind.ElectronicData, 1));
+        Assert.False(preview.HasImageContext); Assert.Null(preview.Frame);
+        await preview.SelectVariantAsync(Image().Key); Assert.True(preview.HasImageContext);
+        Assert.Contains(true, changes); Assert.False(changes[^2]); Assert.True(changes[^1]);
+    }
+
+    [Fact]
     public async Task PendingDemoRendererShutdownCancelsActiveAndQueuedRequests()
     {
         var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);

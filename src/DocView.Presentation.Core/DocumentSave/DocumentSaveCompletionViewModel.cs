@@ -170,7 +170,7 @@ public sealed class DocumentSaveCompletionViewModel : INotifyPropertyChanged, IA
         { Review = null; Set(DocumentSaveDialogState.ReconciliationRequired, "Действие отменено. Проверьте фактический результат."); }
         catch (Exception error)
         {
-            try { logger.LogWarning("Save completion view failed: {OperationId}; {ExceptionType}", OperationId, error.GetType().Name); } catch { }
+            try { logger.LogWarning(new EventId(2447, "SavePresentationFailure"), error, "Save completion view failed: {OperationId}; {ExceptionType}", OperationId, error.GetType().Name); } catch { }
             Review = null; Set(DocumentSaveDialogState.ReconciliationRequired, "Не удалось завершить действие. Проверьте результат или обновите данные.");
         }
         finally { active = null; Changed(); }
@@ -214,7 +214,7 @@ public sealed class DocumentSaveCompletionViewModel : INotifyPropertyChanged, IA
     }
     /// <summary>A faulty bound-view callback is logged safely and cannot orphan cancellation/drain or command admission.</summary>
     private void ObserveNotification(Action notify)
-    { try { notify(); } catch (Exception error) { try { logger.LogWarning("Completion view notification failed with {ExceptionType}", error.GetType().Name); } catch { } } }
+    { try { notify(); } catch (Exception error) { try { logger.LogWarning(new EventId(2447, "SavePresentationFailure"), error, "Completion view notification failed with {ExceptionType}", error.GetType().Name); } catch { } } }
     private void CommandChanged(object? sender, PropertyChangedEventArgs args) => Changed();
 
     /// <summary>Publishes one close task before callbacks, cancels and joins prompts/commands; shared services remain borrowed.</summary>

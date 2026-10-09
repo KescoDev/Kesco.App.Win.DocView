@@ -313,7 +313,7 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
         ? "Выберите хотя бы одно лицо." : errors.Contains(DocumentPropertyIssue.InvalidType) ? "Выберите тип документа."
         : errors.Contains(DocumentPropertyIssue.InvalidPersons) ? "Проверьте выбранные лица."
         : errors.Contains(DocumentPropertyIssue.FieldTooLong) ? "Сократите слишком длинные реквизиты." : "Проверьте реквизиты документа.";
-    private void Failure(Exception error) { try { logger.LogWarning("Save dialog failed with {ExceptionType}", error.GetType().Name); } catch { } }
+    private void Failure(Exception error) { try { logger.LogWarning(new EventId(2447, "SavePresentationFailure"), error, "Save dialog failed with {ExceptionType}", error.GetType().Name); } catch { } }
     private void Set(DocumentSaveDialogState state, string status)
     { if (closing) return; State = state; Status = status; Changed(); }
     private void Changed()

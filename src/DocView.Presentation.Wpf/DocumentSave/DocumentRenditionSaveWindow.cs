@@ -23,20 +23,22 @@ internal sealed class DocumentRenditionSaveWindow : Window, IOwnedLookupWindow
     private readonly Button accept = new() { Content = "OK", MinWidth = 87 };
     private readonly Button recovery = new() { Content = "Проверить…", MinWidth = 87 };
     private readonly CheckBox main = new() { Content = "Сделать основным", Margin = new Thickness(5, 6, 0, 0) };
+    private readonly ComboBox storage = new() { MinWidth = 150, SelectedValuePath = "Tag" };
     private readonly TextBlock status = new() { TextWrapping = TextWrapping.Wrap, MaxWidth = 360 };
     private bool closing, allowClose, rendering;
     private Task? shutdown;
 
     internal DocumentRenditionSaveWindow(DocumentRenditionSaveViewModel model, DocumentMergeFacts target,
-        ILoggerFactory logging, IReadOnlyList<LookupEntry> types, IReadOnlyList<LookupEntry> persons)
+        ILoggerFactory logging, IReadOnlyList<LookupEntry> types, IReadOnlyList<LookupEntry> persons, bool nativeDirectories = false,
+        IReadOnlyList<LookupEntry>? storages = null)
     {
         target.Validate(); this.model = model; logger = logging.CreateLogger<DocumentRenditionSaveWindow>();
         bool replacement = model.Captured.Intent.Mode == DocumentSaveMode.ReplaceImage;
         hasMain = !replacement && target.MainImageId is not null;
         if (replacement) main.Visibility = Visibility.Collapsed;
-        if (!model.IsSimulator || model.Captured.DestinationOrigin != target.Origin ||
+        if (model.IsSimulator == nativeDirectories || model.Captured.DestinationOrigin != target.Origin ||
             model.Captured.DestinationBaseline is not { } baseline || !baseline.HasSameRevision(target.Properties))
-            throw new ArgumentException("Rendition view requires its exact captured stand target.");
+            throw new ArgumentException("Rendition view requires its exact captured target and directory provenance.");
         Title = replacement ? "Сохранение изменений изображения" : "Сохранение изображения в документ"; Width = 730; SizeToContent = SizeToContent.Height;
         ResizeMode = ResizeMode.NoResize; WindowStartupLocation = WindowStartupLocation.CenterOwner;
         ShowInTaskbar = false; Background = SystemColors.ControlBrush; FontSize = 12;
@@ -49,7 +51,15 @@ internal sealed class DocumentRenditionSaveWindow : Window, IOwnedLookupWindow
         foreach (var button in new[] { recovery, accept, cancel })
         { button.Margin = new Thickness(5, 0, 0, 0); button.Padding = new Thickness(7, 4, 7, 4); actions.Children.Add(button); }
         Id(accept, "Accept"); Id(cancel, "Cancel"); Id(recovery, "Recover"); Id(status, "Status"); Id(main, "Main");
-        accept.Click += async (_, _) => { if (model.State == DocumentSaveDialogState.Completed) Close(); else await model.SaveCommand.ExecuteAsync(); };
+        accept.Click += async (_, _) =>
+        {
+            if (model.State == DocumentSaveDialogState.Completed) Close();
+            else
+            {
+                await model.SaveCommand.ExecuteAsync();
+                if (model.CapturedRequest is not null) Close();
+            }
+        };
         recovery.Command = model.RecoverCommand; cancel.Click += (_, _) => Close();
 
         // Expanded AddDB's recognizable two columns, with no requisites-edit RPC masquerading as image insertion.
@@ -93,6 +103,14 @@ internal sealed class DocumentRenditionSaveWindow : Window, IOwnedLookupWindow
             TextWrapping = TextWrapping.Wrap
         });
         right.Children.Add(new GroupBox { Header = "Изображение", Content = image, Margin = new Thickness(0, 3, 0, 0) });
+        if (!replacement && storages is { Count: > 0 })
+        {
+            storage.Items.Add(new ComboBoxItem { Content = "Без оригинала", Tag = null });
+            foreach (var item in storages) storage.Items.Add(new ComboBoxItem { Content = item.Caption, Tag = item.Id == 0 ? null : item.Id });
+            storage.SelectedIndex = 0; Id(storage, "OriginalStorage");
+            storage.SelectionChanged += (_, _) => { if (!rendering) model.OriginalStorageId = storage.SelectedValue as int?; };
+            right.Children.Add(new GroupBox { Header = "Хранилище оригинала", Content = storage, Margin = new Thickness(0, 3, 0, 0) });
+        }
         right.Children.Add(new GroupBox { Header = "Связи", Content = new TextBlock { Text = "Связи документа сохраняются.", Margin = new Thickness(6) }, MinHeight = 95, Margin = new Thickness(0, 3, 0, 0) });
         main.Checked += (_, _) => { if (!rendering) model.MakeMain = true; };
         main.Unchecked += (_, _) => { if (!rendering) model.MakeMain = false; };
@@ -116,6 +134,7 @@ internal sealed class DocumentRenditionSaveWindow : Window, IOwnedLookupWindow
         try
         {
             status.Text = model.Status; main.IsChecked = model.MakeMain; main.IsEnabled = model.CanSubmit && hasMain;
+            storage.IsEnabled = model.CanSubmit;
             accept.Content = model.State == DocumentSaveDialogState.Completed ? "Закрыть" : "OK";
             accept.IsEnabled = model.CanSubmit || model.State == DocumentSaveDialogState.Completed;
             recovery.Visibility = model.State == DocumentSaveDialogState.ReconciliationRequired ? Visibility.Visible : Visibility.Collapsed;
@@ -147,7 +166,7 @@ internal sealed class DocumentRenditionSaveWindow : Window, IOwnedLookupWindow
         }
         catch (Exception error)
         {
-            try { logger.LogWarning("Rendition window close failed with {ExceptionType}", error.GetType().Name); } catch { }
+            try { logger.LogWarning(new EventId(2446, "SaveOwnedWindowCloseFailure"), error, "Rendition window close failed with {ExceptionType}", error.GetType().Name); } catch { }
             status.Text = "Окно не удалось закрыть. Повторите закрытие.";
         }
         finally { if (!allowClose) { closing = false; IsEnabled = true; } }

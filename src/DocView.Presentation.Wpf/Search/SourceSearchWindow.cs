@@ -99,6 +99,7 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
         options.AddHandler(System.Windows.Controls.Primitives.ToggleButton.UncheckedEvent, conditionChanged);
         var splitter = new GridSplitter { Height = 3, HorizontalAlignment = HorizontalAlignment.Stretch, ResizeDirection = GridResizeDirection.Rows, ResizeBehavior = GridResizeBehavior.PreviousAndNext };
         AutomationProperties.SetAutomationId(splitter, "Found.SummarySplitter"); Grid.SetRow(splitter, 2); root.Children.Add(splitter);
+        AutomationProperties.SetName(splitter, "Размер списка условий поиска");
         var description = new DockPanel { Background = SystemColors.WindowBrush }; Grid.SetRow(description, 3); root.Children.Add(description);
         CompletedDialogVisuals.BoundedText(status); AutomationProperties.SetAutomationId(status, "Found.Status"); DockPanel.SetDock(status, Dock.Bottom); description.Children.Add(status);
         summary = new ListBox { Background = SystemColors.WindowBrush, BorderThickness = new Thickness(0) };

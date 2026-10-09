@@ -25,8 +25,13 @@ internal sealed class SearchDocumentIdsWindow : Window, IOwnedLookupWindow
         { control.Width = width; control.Height = height; Canvas.SetLeft(control, x); Canvas.SetTop(control, y); AutomationProperties.SetAutomationId(control, id); panel.Children.Add(control); }
         Put(new TextBlock { Text = "Код документа:" }, 8, 8, 88, 16, "Found.DocumentIds.Label");
         var input = new TextBox { MaxLength = 32 }; Put(input, 96, 5, 88, 20, "Found.DocumentIds.Input");
-        var columns = new GridView(); columns.Columns.Add(new GridViewColumn { Header = "Номер", Width = 155,
-            DisplayMemberBinding = new System.Windows.Data.Binding(".") });
+        AutomationProperties.SetName(input, "Код документа");
+        var columns = new GridView(); columns.Columns.Add(new GridViewColumn
+        {
+            Header = "Номер",
+            Width = 155,
+            DisplayMemberBinding = new System.Windows.Data.Binding(".")
+        });
         var list = new ListView { SelectionMode = SelectionMode.Single, View = columns }; TypeSelectionWindow.Virtualize(list);
         Put(list, 8, 32, 176, 56, "Found.DocumentIds.List");
         var add = new Button { Content = "Добавить" }; Put(add, 188, 5, 65, 23, "Found.DocumentIds.Add");

@@ -12,6 +12,8 @@ public sealed record DocumentFaxSaveFacts(DocumentReadContext Origin, int ActorI
     DateTime? TransferEndedAt, int? AssociatedImageId, string SenderAddress,
     int SenderPersonId, string SenderName, int RecipientPersonId, string RecipientName)
 {
+    /// <summary>Optional original fax-view basename for native held-file capture/change detection; never diagnostics.</summary>
+    public string SourceFileName { get; init; } = "";
     /// <summary>Rejects malformed actual observations without inventing sender/default/date values.</summary>
     public void Validate()
     {
@@ -20,6 +22,7 @@ public sealed record DocumentFaxSaveFacts(DocumentReadContext Origin, int ActorI
             SenderPersonId < 0 || RecipientPersonId < 0 || SenderAddress is null || SenderAddress.Length > 4096 ||
             SenderName is null || SenderName.Length > 1024 || RecipientName is null || RecipientName.Length > 1024 ||
             SenderAddress.Contains('\0') || SenderName.Contains('\0') || RecipientName.Contains('\0') ||
+            SourceFileName is null || SourceFileName.Length > 2048 || SourceFileName.Contains('\0') ||
             !HasMatchingOrigin(Origin, ActorId, Fax))
             throw new ArgumentException("Invalid fax acquisition facts.");
     }
@@ -70,6 +73,7 @@ public sealed class DocumentFaxSaveCaptureService(IDocumentFaxSaveFactsReader re
         if (actorId <= 0 || fax.FaxId <= 0 || !DocumentFaxSaveFacts.HasMatchingOrigin(origin, actorId, fax))
             throw new ArgumentException("An actual acquisition origin and actor are required.");
         Guid operation = Guid.NewGuid(); var watch = Stopwatch.StartNew(); string outcome = "Failed";
+        using var correlation = DiagnosticOperationScope.Begin(diagnostics, operation);
         using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
         try
@@ -92,7 +96,7 @@ public sealed class DocumentFaxSaveCaptureService(IDocumentFaxSaveFactsReader re
         catch (DocumentSaveOperationException error) { outcome = error.Issue.ToString(); throw; }
         catch (Exception error)
         {
-            try { diagnostics.LogWarning("Fax save capture failed for {OperationId} with {ExceptionType}", operation, error.GetType().Name); } catch { }
+            try { diagnostics.LogError(error, "Fax save capture failed for {OperationId} with {ExceptionType}", operation, error.GetType().Name); } catch { }
             throw new DocumentSaveOperationException(DocumentSaveIssue.DependencyFailed);
         }
         finally

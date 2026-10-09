@@ -56,12 +56,15 @@ internal sealed class DocumentPropertiesWindow : Window, IOwnedLookupWindow
         var requisites = Group("Документ", requisiteScroll, new Thickness(0, 0, 7, 0)); Grid.SetRowSpan(requisites, 2); top.Children.Add(requisites);
         var description = new TextBox { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MaxLength = 500, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         BindInput(description, nameof(viewModel.Description), nameof(viewModel.CanEditDescription), "Properties.Description");
+        AutomationProperties.SetName(description, "Описание документа");
         var descriptionGroup = Group("Описание", description, new Thickness(0, 0, 0, 5)); Grid.SetColumn(descriptionGroup, 1); top.Children.Add(descriptionGroup);
         var personPanel = new DockPanel();
         var personActions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
         DockPanel.SetDock(personActions, Dock.Bottom); personPanel.Children.Add(personActions);
         peoplePrevious = new Button { Content = "←", Width = 28, Height = 23 }; AutomationProperties.SetAutomationId(peoplePrevious, "Properties.Persons.Previous"); personActions.Children.Add(peoplePrevious);
         peopleNext = new Button { Content = "→", Width = 28, Height = 23, Margin = new Thickness(3, 0, 6, 0) }; AutomationProperties.SetAutomationId(peopleNext, "Properties.Persons.Next"); personActions.Children.Add(peopleNext);
+        AutomationProperties.SetName(peoplePrevious, "Предыдущая страница лиц документа");
+        AutomationProperties.SetName(peopleNext, "Следующая страница лиц документа");
         personActions.Children.Add(Action("Выбрать…", "Properties.Persons.Choose", nameof(viewModel.ChoosePersonsCommand), 85));
         peoplePrevious.Click += (_, _) => QueuePeople(Math.Max(0, personOffset - 100), true); peopleNext.Click += (_, _) => QueuePeople(checked(personOffset + 100), true);
         personStatus = new TextBlock { TextWrapping = TextWrapping.Wrap }; DockPanel.SetDock(personStatus, Dock.Bottom); personPanel.Children.Add(personStatus);
@@ -114,9 +117,13 @@ internal sealed class DocumentPropertiesWindow : Window, IOwnedLookupWindow
         Label("Тип:", 0); var type = new DockPanel { Margin = new Thickness(0, 0, 0, 5) }; var choose = Action("…", "Properties.Type.Choose", nameof(viewModel.ChooseTypeCommand), 28); DockPanel.SetDock(choose, Dock.Right); type.Children.Add(choose);
         // TextBox.Text defaults to TwoWay even for a readonly visual; this display label has no public setter.
         var typeName = new TextBox { IsReadOnly = true, TextWrapping = TextWrapping.Wrap, MinHeight = 30, MaxHeight = 48, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }; typeName.SetBinding(TextBox.TextProperty, new Binding(nameof(viewModel.TypeCaption)) { Mode = BindingMode.OneWay }); AutomationProperties.SetAutomationId(typeName, "Properties.Type"); type.Children.Add(typeName); Input(type, 0);
+        AutomationProperties.SetName(typeName, "Тип документа");
+        AutomationProperties.SetName(choose, "Выбрать тип документа");
         Input(Check("Документ имеет название, отличное от типа", nameof(viewModel.UseCustomName), nameof(viewModel.CanChooseCustomName), "Properties.UseCustomName"), 1, true);
         var name = new TextBox { TextWrapping = TextWrapping.Wrap, AcceptsReturn = true, MinHeight = 34, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, MaxLength = 100, Margin = new Thickness(0, 4, 0, 4) }; BindInput(name, nameof(viewModel.Name), nameof(viewModel.CanEditName), "Properties.Name"); Input(name, 2);
+        AutomationProperties.SetName(name, "Название документа");
         Label("Номер:", 3); var number = new TextBox { MaxLength = 50, Margin = new Thickness(0, 2, 0, 3) }; BindInput(number, nameof(viewModel.Number), nameof(viewModel.CanEditNumber), "Properties.Number"); Input(number, 3);
+        AutomationProperties.SetName(number, "Номер документа");
         Input(Check("у документа нет номера", nameof(viewModel.NoNumber), nameof(viewModel.CanChooseNoNumber), "Properties.NoNumber"), 4);
         Label("Дата д-та:", 5); var date = new DatePicker { Margin = new Thickness(0, 5, 0, 0), SelectedDateFormat = DatePickerFormat.Short };
         date.SetBinding(DatePicker.SelectedDateProperty, new Binding(nameof(viewModel.Date)) { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged, Converter = new BusinessDate() });

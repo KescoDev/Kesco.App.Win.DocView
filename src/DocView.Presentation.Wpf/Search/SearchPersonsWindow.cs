@@ -47,6 +47,7 @@ internal sealed class SearchPersonsWindow : Window, IOwnedLookupWindow
         void Put(FrameworkElement item, int x, int y, int width, int height, string id)
         { item.Width = width; item.Height = height; Canvas.SetLeft(item, x); Canvas.SetTop(item, y); AutomationProperties.SetAutomationId(item, id); panel.Children.Add(item); }
         Put(input, 8, 10, 176, 22, "Found.Persons.Input"); Put(list, 8, 34, 176, 250, "Found.Persons.Items");
+        AutomationProperties.SetName(input, "Лицо-контрагент");
         Put(find, 189, 8, 80, 23, "Found.Persons.Find"); Put(all, 189, 39, 80, 23, "Found.Persons.FindAll"); Put(delete, 189, 72, 80, 23, "Found.Persons.Delete");
         Put(any, 208, 104, 48, 16, "Found.Persons.Any"); Put(every, 208, 128, 48, 16, "Found.Persons.Every");
         Put(status, 8, 288, 266, 14, "Found.Persons.Status"); Put(ok, 122, 304, 75, 23, "Found.Persons.OK");

@@ -54,6 +54,7 @@ internal sealed class FolderRuleEditorWindow : Window, IOwnedLookupWindow
         nameSection.Children.Add(new TextBlock { Text = "Название правила:" });
         var name = new TextBox { Text = draft.Name, MaxLength = 300, Margin = new Thickness(0, 4, 0, 8) };
         AutomationProperties.SetAutomationId(name, "FolderRule.Name"); name.TextChanged += (_, _) => draft.Name = name.Text; nameSection.Children.Add(name);
+        AutomationProperties.SetName(name, "Название правила");
         var modes = new StackPanel { Margin = new Thickness(0, 0, 0, 8) }; top.Children.Add(modes);
         foreach (var (caption, mode) in new[] { ("При получении сообщения", FolderRuleMode.Received), ("При отправке сообщения", FolderRuleMode.Sent) })
         {
@@ -63,7 +64,7 @@ internal sealed class FolderRuleEditorWindow : Window, IOwnedLookupWindow
             modes.Children.Add(radio);
         }
         var footer = new StackPanel(); Grid.SetRow(footer, 2); panel.Children.Add(footer);
-        var explanation = new TextBlock { Text = $"Совпадающие документы помещаются в «{controller.Caption}». Сохранение не применяет правило к текущим документам.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 6) }; CompletedDialogVisuals.BoundedText(explanation); footer.Children.Add(explanation);
+        var explanation = new TextBlock { Text = $"Совпадающие документы помещаются в «{controller.Caption}». Сохранение не применяет правило к текущим документам.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 6) }; footer.Children.Add(FeatureVisuals.ReadableMessage(explanation));
         CompletedDialogVisuals.BoundedText(status); AutomationProperties.SetAutomationId(status, "FolderRule.Editor.Status"); Grid.SetRow(status, 4); panel.Children.Add(status);
         var buttons = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 8, 0, 0) }; Grid.SetRow(buttons, 5); panel.Children.Add(buttons);
         save = Button("Сохранить", "FolderRule.Save", async () =>
@@ -98,6 +99,8 @@ internal sealed class FolderRuleEditorWindow : Window, IOwnedLookupWindow
             enabled.Checked += (_, _) => row.Enabled = true; enabled.Unchecked += (_, _) => row.Enabled = false; grid.Children.Add(enabled);
             var input = new TextBox { Text = row.Value, MaxLength = row.Key == "MessageText" ? 300 : 10, Margin = new Thickness(5, 0, 0, 0) };
             AutomationProperties.SetAutomationId(input, "FolderRule.Value." + row.Key); Grid.SetColumn(input, 1); grid.Children.Add(input);
+            AutomationProperties.SetLabeledBy(input, enabled);
+            AutomationProperties.SetName(input, row.Caption);
             input.TextChanged += (_, _) => row.Value = input.Text;
             if (row.Lookup is not null || row.IsDocument)
             {
@@ -113,6 +116,7 @@ internal sealed class FolderRuleEditorWindow : Window, IOwnedLookupWindow
                     finally { choosing = false; Render(); }
                 });
                 Grid.SetColumn(pick, 2); grid.Children.Add(pick);
+                AutomationProperties.SetName(pick, "Выбрать: " + row.Caption);
             }
             conditions.Children.Add(grid);
             if (row.Key == "TypeId")
