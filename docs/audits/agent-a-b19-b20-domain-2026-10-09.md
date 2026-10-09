@@ -3,8 +3,8 @@
 Status: **IN_PROGRESS_SCOPED**, not final B19/B20 acceptance. Coordinator revision24
 `33871b18d9dc2e036feebcfd428a0509d7783dd9` integrated; pre-existing shared edits
 preserved at `3f39d5211eb03cda5737e40520dad4e316c51feb`. Current product source
-`f75e5d06454bbe43c6276898de1e6bcc9696643b`, tree
-`d7a839403f77a4f0fa9e30b06e3c091e498027fd`. See the adjacent JSON for hashes,
+`f50ae2dcbf0961f31c6bd6c5f5b4e274bcb6b2b5`, tree
+`2647fb476a1ceb50c26f5d487e8591514ffb6a15`. See the adjacent JSON for hashes,
 artifact identities, first errors and required gates. No moving B ref was merged.
 
 ## Implemented and checked
@@ -22,6 +22,12 @@ artifact identities, first errors and required gates. No moving B ref was merged
   main-window placement, corrupt/future profile protection. New independent-window
   placement defaults and typed column locale notifications preserve open-window
   independence and draft width/visibility/order; width binding captures culture.
+  Initialized legacy DocGrid profiles import through explicit field/folder mappings;
+  FoundQuery reads original FoundStyle and preferred new{field} keys are retained
+  without registry writes. Captions/raw sort/authorization data are excluded.
+  Main headers retain the confirmed locale after sort/context changes. ShowPagesPanel
+  uses the existing bounded display owner; open views remain independent, without
+  decoder/selection/page/cache mutation. The no-image suppression gate remains.
 - Clean pinned Release publication in both private-shared-runtime and independent
   self-contained modes, AMD64/native assets/locales, manifest/ZIP hashes, bundled
   notices and dependency metadata. Provenance/redistribution review is scoped,
@@ -30,12 +36,27 @@ artifact identities, first errors and required gates. No moving B ref was merged
   runbook. Product startup/TestConnection/GetIP/settings behavior is a separate
   integration phase; it is never called automatic read-only preflight.
 
-98 targeted tests passed, zero failures/skips; WPF Release build passed. The latest
-follow-up removes a UI wait behind an obsolete passive read. Its cancellation-ignoring
-reader regression proves immediate panel geometry, latest rows and unchanged viewport.
-Tests/build ran on the C# content subsequently committed in f75e5d0. Earlier66
-tests cover4fdb22f; sealed packages are retained at their original pins. Current
-f75e5d0 follow-up has **no actual GUI acceptance yet**. Integrity regression:26 assertions, including fresh PS5 assembly
+Latest49 targeted tests passed, zero failures/skips; WPF Release build passed with
+zero warnings/errors. Earlier62 profile/caption checks and98 passive-message tests
+retain their exact evidence; overlapping counts are not added. New thumbnail
+regressions prove old JSON/default/false/corrupt protection, independent views and
+no extra read/render or cancellation of an in-flight decode. Tests/build ran on
+the C# content subsequently committed in f50ae2d. Source a338468 actual developer
+GUI passed settings/Escape/RU→EN→ET→RU, sorted headers, columns and independent
+placement/reopen. Current f50ae2d developer GUI passed thumbnail hide, unchanged
+page/main view, new-child restore, show, placement and normal child/main shutdown.
+Native DPI96, explicit demo data/rendering and installed .NET; this is not newly
+published/runtime-isolated/ordinary-operator acceptance.
+
+User clarified on09.10.2026 that publication was one-time; further publication
+builds are deferred. An already-running publication was cancelled: all49 owned
+processes exited, pipes drained, job whole-tree zero and unique mutex returned.
+Exit-1 is cancellation, not successful publication. Its unaccepted partial folder
+remains because automatic tool review rejected deletion (`blocked by policy`,
+no detailed reason supplied). No deletion workaround was run. The original user
+ZIP and protected user-file hashes remain unchanged.
+
+Integrity regression:26 assertions, including fresh PS5 assembly
 loading and nested ZIP paths. Actual self-contained ZIP restore:25 assertions,
 including missing config/helper, malformed/unsafe/secret config, unavailable local
 SQL and missing local SMB share, readonly archive access and preserved own settings,
@@ -101,7 +122,7 @@ have separate existing environment variables documented in the runbook.
 Reproducible source commands:
 
 ```powershell
-git diff --stat 33871b1 f75e5d0
+git diff --stat 33871b1 f50ae2d
 & tools/validation/b19-b20/Invoke-ScopedCommand.ps1 -Case Publish `
   -PackageMode SelfContained -Destination '<new outside-Git folder>' `
   -ArtifactDirectory "$env:TEMP\<new invocation>" -DeadlineSeconds 900
@@ -119,19 +140,29 @@ passed runtime origin and initial message settings checks, then Windows refused
 owned foreground after Cancel. A follow-up with bounded activation also failed
 GUI_FOREGROUND_UNAVAILABLE. No foreign input was sent; own processes exited,
 job whole-tree cleanup was proved and invocation mutex returned. Current-source
-column/independent-window GUI acceptance remains open, not a proven product bug
-or an accepted gate. Self-contained bb2640f GUI success does not close this gate.
-The later f75e5d0 passive-read follow-up is separately source/test/build verified;
+column/independent-window tests now pass on separate developer-build pins, not on
+that sealed package. Self-contained bb2640f is not relabelled as the current source.
+The f75e5d0 follow-up has source/test/build and normal-window-path GUI evidence;
 neither sealed package is relabelled as containing it. The first new regression
 compile used the wrong synthetic DTO property MessageId; corrected to Id before
 the98-test success. This first error is retained rather than replacing history.
 
 Own remaining work is still visible in [inventory](../features/b19-b20/settings-inventory.md)
-and [command matrix](../features/b19-b20/command-ui-matrix.md): exact legacy column
-style/key migration disposition, pane/startup/last-position and link-view preference
+and [command matrix](../features/b19-b20/command-ui-matrix.md): remaining web/annotation
+pane/startup/last-position and link-view preference
 consumers, wider language/formatting and command runtime coverage. These are not
 all external blockers or all reassigned to B. Current shared command predicates are
 preliminary; B owns context projection and functional B01–B18 remediation.
+
+First errors of this continuation are retained in JSON: missing Application namespace
+before62-test pass; UIA selection left an open popup; SelectionPattern.GetSelection
+was the wrong probe API (Current.GetSelection is correct), so successful reopen
+was initially reported as a failed last action. Temporary lifecycle instrumentation
+proved creation/Closed and was removed. Thumbnail whole-settings GUI initially
+failed foreground admission; focused own-PID UIA avoids menus/keyboard. WindowPattern
+close stalled once; normal WM_CLOSE to verified own HWND completed the actual WPF
+Closing/drain path. Final GUI passed20 assertions, native96, normal exit and no
+forced process cleanup. Earlier failures are not erased or reported as product bugs.
 
 B20 cannot close over the21 pinned BGA findings (4P1/15P2/2P3), untested ordinary
 rights/SQL2008R2/native integration or USER_DEFERRED endpoints. Required inputs:

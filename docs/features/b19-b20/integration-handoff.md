@@ -76,7 +76,8 @@ owner-phase overloads carry only a passive-read cancellation token. Source revie
 found and removed a UI wait behind an old provider read; the regression uses a
 cancellation-ignoring reader, proves immediate layout/latest rows and unchanged
 viewport.98 focused tests and latest WPF build pass; latest follow-up is not in
-either already-sealed package and still needs actual GUI acceptance.
+either already-sealed package. Subsequent a338468 developer GUI verified normal
+demo child placement/close/reopen; this does not verify native passive SQL reads.
 
 ## Legacy columns and live sort-header locale follow-up
 
@@ -110,3 +111,12 @@ No-image suppression and full-page/thumbnail caches remain the original contract
 bb2640f user ZIP and 4fdb22f private-runtime package keep their exact pins. Current
 GUI validation can use ordinary Release output with explicit installed-runtime
 scope; it must not claim a new self-contained package or clean-machine acceptance.
+
+Current product checkpoint: f50ae2dcbf0961f31c6bd6c5f5b4e274bcb6b2b5, tree
+2647fb476a1ceb50c26f5d487e8591514ffb6a15. Latest49 targeted tests and WPF build
+pass. Actual developer-build thumbnail-only GUI passed20 assertions: child hide,
+unchanged page/frame and parent pane, normal owned-HWND close, next child restores
+hidden preference, toggle/close and main exit. Earlier a338468 developer GUI passed
+settings defaults/Cancel/Escape, RU/EN/ET, sorted-title locale/priority, Columns Escape
+and independent child placement. Exact commands/private artifacts/first probe
+errors are in the adjacent audit; no native settings/write or new package claim.

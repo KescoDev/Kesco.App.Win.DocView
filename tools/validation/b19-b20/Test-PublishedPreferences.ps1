@@ -158,8 +158,8 @@ function Close-OwnedDocumentWindow($Dialog){
     $handle=[IntPtr]$Dialog.Current.NativeWindowHandle
     $owner=[uint32]0;$null=[B19WindowNative]::GetWindowThreadProcessId($handle,[ref]$owner)
     Assert 'closing_document_native_window_owned' ($owner -eq $process.Id -and $handle -ne [IntPtr]::Zero -and $Dialog.Current.AutomationId -eq 'Document.Window')
-    # Normal WM_CLOSE enters the real cancellable WPF Closing/drain path. Unlike
-    # SC_CLOSE from WindowPattern, it is independent of foreground/popup capture.
+    # Normal WM_CLOSE enters the real cancellable WPF Closing/drain path without
+    # sending foreground keyboard input or terminating the process.
     Assert 'owned_document_close_posted' ([B19WindowNative]::PostMessage($handle,0x0010,[IntPtr]::Zero,[IntPtr]::Zero))
 }
 function Metric([string]$Phase){$process.Refresh();$metrics.Add([pscustomobject]@{Phase=$Phase;WorkingSet=$process.WorkingSet64;PeakWorkingSet=$process.PeakWorkingSet64;Handles=$process.HandleCount;CpuMilliseconds=$process.TotalProcessorTime.TotalMilliseconds})}
