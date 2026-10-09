@@ -1,3 +1,7 @@
+## Следующий пакет подготовлен, пока НЕ начинать
+
+[A-DESKTOP-INTEGRATION-08 — примерно8часов + резерв](../../tasks/agent-a-desktop-integration-8h-2026-10-10.md), [будущее владение/порядок](../../tasks/parallel-completion-8h-plan-2026-10-10.md). Сейчас остаётся **MERGE-ONLY-07 в codex/docview-rewrite**. После его отчёта остановиться для приёмки; будущая новая ветка создаётся координатором после PASS/review. Эта подготовка не разрешает смешивать integration backlog с проверкой merge.
+
 # Агент А — START HERE, revision 31
 
 **ACTIVE MERGE-ONLY-07. Перейти в codex/docview-rewrite.**

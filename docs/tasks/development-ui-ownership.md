@@ -1,3 +1,9 @@
+# Будущее владение32 подготовлено, но ещё не действует
+
+[План восьмичасовых пакетов](parallel-completion-8h-plan-2026-10-10.md) включится только после activation новых веток. Сейчас действует revision31 ниже: А MERGE-ONLY-07, Б WAIT. Не использовать будущий whitelist для текущих product edits.
+
+---
+
 # Revision 31 — MERGE-ONLY-07
 
 10.10.2026 пользователь разрешил merge и последующую проверку А. Product bd56399b5ae19471bdf5305dbc56835c324471af, tree 1330ba39e53aeb03f045665851c1f13ae5ec00ed. А в codex/docview-rewrite владеет **только причинно доказанными merge corrections** в затронутых файлах и своими checks/report. Это не передача всего backlog. Б WAIT_MERGE_ONLY_07, прежнее параллельное владение revision30 временно не активно.

@@ -1,7 +1,7 @@
 {
   "schema_version": 4,
   "repository": "KescoDev/Kesco.App.Win.DocView",
-  "updated_at": "2026-10-09T21:13:32.218Z",
+  "updated_at": "2026-10-09T21:21:05.215Z",
   "owner": "ChatGPT coordinator",
   "phase": "MERGED_AWAITING_MERGE_ONLY_07",
   "integration_branch": "codex/docview-rewrite",
@@ -145,7 +145,7 @@
   "validation_policy": "Affected-only completion tests; no FullTests/benchmark. First failures retained. Native/stand/production evidence distinct.",
   "shared_stand_review_rule": "No shared lock even within one session; unique invocation mutex, own PID/starttime/SessionId/descendants and synthetic fixtures; bounded supervisor, owned cleanup only.",
   "integration_evidence_policy": "exclude_all_B_screenshots_and_embedded_bundles_and_agent_a_desktop_evidence_directory_from_final_tree_preserve_pinned_review_links",
-  "latest_user_direction": "10.10.2026 00:10 MSK: Merge A/B, A validates exact combined source and fixes merge regressions only, B waits; new functional branches after accepted PASS.",
+  "latest_user_direction": "10.10.2026 00:16 MSK: Prepare approximately eight-hour independent tasks for both agents; existing merge -> validation -> new branches order remains.",
   "audit_ownership": {
     "owner": "A",
     "task": "MERGE-ONLY-07",
@@ -411,14 +411,26 @@
     "next_task": "A-RUNTIME-SETTINGS-07_AND_B-NATIVE-FORMS-07"
   },
   "future_parallel_assignment": {
-    "status": "PENDING_MERGE_ONLY_07_REVIEW",
+    "status": "PREPARED_NOT_ACTIVE",
+    "plan": "docs/tasks/parallel-completion-8h-plan-2026-10-10.md",
+    "gate": "COORDINATOR_ACCEPTED_PASS_MERGE_ONLY_07_ZERO_REMAINING_MERGE_DEFECTS",
     "branches_created": false,
-    "gate": "PASS_MERGE_ONLY_REVIEWED_AND_ZERO_REMAINING_MERGE_DEFECTS",
+    "accepted_base_sha": null,
+    "planned_ownership_revision": 32,
+    "estimated_hours_per_agent": 8,
+    "reserve_hours_per_agent": "2-3",
+    "duration_is_estimate": true,
     "A": {
-      "scope": "Shared integration of finished native commands/print/preferences"
+      "branch": "codex/agent-a-desktop-integration-2026-10-10",
+      "task_id": "A-DESKTOP-INTEGRATION-08",
+      "file": "docs/tasks/agent-a-desktop-integration-8h-2026-10-10.md",
+      "scope": "Shared desktop/native command/imageless print/recovery/signature preference integration"
     },
     "B": {
-      "scope": "Source/server contract review for conditional overwrite BGA005/007; preserve ADR until explicit decision"
+      "branch": "codex/agent-b-native-contracts-fax-2026-10-10",
+      "task_id": "B-NATIVE-CONTRACTS-FAX-08",
+      "file": "docs/tasks/agent-b-native-contracts-fax-8h-2026-10-10.md",
+      "scope": "Source/server overwrite contract, DS_person fax recipient workflow, owned native completion/renderer gaps"
     }
   },
   "previous_follow_up_automation": {

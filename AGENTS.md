@@ -1,3 +1,7 @@
+## Подготовлены следующие пакеты — 10.10.2026 00:16 МСК, НЕ АКТИВНЫ
+
+По просьбе пользователя подготовлены [два пакета примерно на8часов с резервом и раздельным владением](docs/tasks/parallel-completion-8h-plan-2026-10-10.md): А A-DESKTOP-INTEGRATION-08, Б B-NATIVE-CONTRACTS-FAX-08. Это **не новое текущее назначение**: А продолжает только MERGE-ONLY-07, Б WAIT_MERGE_ONLY_07. Будущие ветки ещё не созданы; activation и ownership32 — только после coordinator review PASS. Новые функциональные пункты в integration не выполнять. Подробные файлы задач и критерии в плане.
+
 ## Текущее назначение — revision 31, 10.10.2026: merge и только его проверка
 
 **А ACTIVE MERGE-ONLY-07 в codex/docview-rewrite; Б WAIT_MERGE_ONLY_07.** Пользователь подтвердил merge -> проверка -> новые функциональные ветки после PASS. Product merge **bd56399b5ae19471bdf5305dbc56835c324471af**, tree **1330ba39e53aeb03f045665851c1f13ae5ec00ed**; оба handoff сохранены. [Проверка](docs/tasks/agent-a-merge-only-validation-2026-10-10.md), [source review](docs/audits/merge-2026-10-10/coordinator-review.md).
