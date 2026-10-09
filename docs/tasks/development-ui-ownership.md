@@ -1,3 +1,9 @@
+# Дополнение владения — revision26, LOG-SQL-NOTIFY-01
+
+[Обязательный новый контракт](../logging-sql-notification-requirements.md): А common logging config/redaction toggle/day-run sinks/retention/session SQL-diagnostic admission+30s throttle/portable contracts/WPF presenter; Б DataAccess executor SQL error classification/publication и shared Program/MainWindow wiring, устранение повторных outer error logs. DataAccess connection configuration/factories остаются А по revision25. Не создавать второй throttler/logger; обеспечить typed handoff. SQL producer не глотает оригинальное exception/outcome.
+
+Это узкое расширение текущих заданий; существующие локальные edits сохранить. Defaults изменены прямым требованием пользователя; прежние безусловная anonymization/14days/sharedfile отменены. Нельзя сохранять старую policy как скрытый fallback. Credentials защита, остальные DB/Guard/privacy ограничения вне изменения сохраняются. Реализация ещё требует evidence.
+
 # Уточнение владения — revision25, DB-CONNECTIONS-LEGACY-01
 
 [Обязательное требование пользователя](../database-connection-requirements.md). А владеет отдельными legacy-key configurations и DataAccess configuration/factory, templates/preflight/deployment; Б — database-role consumers и Program/MainWindow shared composition. Нужные изменения SqlStandConfiguration.cs и новых configuration factories переданы А; существующие B workflows/provider use cases — Б. Не редактировать один parser параллельно; exact typed handoff. Остальная revision24 ниже сохраняется. Новое правило выше старого «сохранить existing env contract»; implementation compliance ещё не принята.
