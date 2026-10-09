@@ -3,7 +3,7 @@
     "Получатель факса подтверждён.": { "en": "Fax recipient confirmed.", "et": "Faksi saaja kinnitatud." },
     "Удаление отклонено до выполнения. Для нового действия обновите данные.": {
         "en": "Deletion refused before execution. Refresh the data before a new action.",
-        "et": "Kustutamine keelduti enne käivitamist. Enne uut toimingut värskenda andmeid."
+        "et": "Kustutamisest keelduti enne käivitamist. Enne uut toimingut värskenda andmeid."
     },
     "Получатель факса":  {
                              "en":  "Fax recipient",

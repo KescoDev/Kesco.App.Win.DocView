@@ -1,0 +1,210 @@
+{
+    "task":  "B-NATIVE-CONTRACTS-FAX-08",
+    "agent":  "B",
+    "status":  "PACKAGED_FOR_SCOPED_REVIEW",
+    "branch":  "codex/agent-b-native-contracts-fax-2026-10-10",
+    "acceptedProduct":  "bd56399b5ae19471bdf5305dbc56835c324471af",
+    "acceptedTree":  "1330ba39e53aeb03f045665851c1f13ae5ec00ed",
+    "branchSourceBase":  "b076a98120c8fceefc8ef4b8b77185e30634d799",
+    "coordinatorActivation":  "46a1f9ee7e34dffcf3b737a18e1a20b6d3e35cd8",
+    "verifiedProduct":  "fcff87e529323bc4e3c7b342a165053275b32054",
+    "verifiedTree":  "3ad8ef4e1ccf13b096ea2bbdd4fc61d8bb5c212e",
+    "completedBlocks":  [
+                            "B0",
+                            "B1",
+                            "B2",
+                            "B3",
+                            "B4",
+                            "B5",
+                            "Reserve1",
+                            "Reserve2",
+                            "Reserve3",
+                            "Reserve4",
+                            "Reserve5"
+                        ],
+    "build":  {
+                  "errors":  0,
+                  "preexistingWarnings":  1,
+                  "warning":  "A-owned CS4014 MainWindow.MessageNotifications.cs:73",
+                  "sdk":  "10.0.401",
+                  "runtime":  "10.0.12",
+                  "affectedProject":  "tools/validation/native-contracts-fax-8h/FaxProof/DocView.FaxRecipient.Proof.csproj"
+              },
+    "tests":  {
+                  "total":  80,
+                  "passed":  80,
+                  "failed":  0,
+                  "skipped":  0,
+                  "receipt":  "tests/final-product-complete.xml",
+                  "fullSuite":  false
+              },
+    "gui":  {
+                "success":  true,
+                "checks":  17,
+                "receipt":  "gui/final-complete/fax-recipient.json",
+                "scope":  "ActualRecipientAndFaxHwndExistingFactoryDeliveryWorkflowSqlRecordingProviderSyntheticContactsControlledSenderAndPrivateJournalNoExternalDispatch",
+                "controlledSenderCalls":  1,
+                "externalSend":  0,
+                "databaseWrites":  0,
+                "physicalPrint":  0,
+                "remainingOwnWindows":  0,
+                "wpfSha256":  "65C7244665B8F934100206FFDE70A6255A302CA0CD7DBF9D96E4407C8638A10E"
+            },
+    "cleanup":  {
+                    "receipt":  "gui/final-complete/supervisor.json",
+                    "sharedLock":  false,
+                    "mutexReturned":  true,
+                    "ownExitProven":  true,
+                    "ownedProcesses":  2,
+                    "remainingOwnProcesses":  0,
+                    "released":  "STAND_RELEASED"
+                },
+    "localSql":  {
+                     "success":  true,
+                     "receipt":  "local-sql/local-person-readonly.json",
+                     "scope":  "Current administrator SID, localhost, read-only provider; not ordinary operator/domain acceptance",
+                     "writes":  0
+                 },
+    "capabilities":  [
+                         {
+                             "name":  "Fax recipient read-only",
+                             "status":  "CONNECTED_OWN_FACTORIES_AND_IMPLEMENTED_NOT_WIRED_SHARED_STARTUP",
+                             "remaining":  "A-owned independent DS_person/optional DS_user and locale injection"
+                         },
+                         {
+                             "name":  "Recipient to fax workflow",
+                             "status":  "CONNECTED_CONTROLLED_PORTS",
+                             "remaining":  "Actual source/audit/preparation, distinct native Send rights and approved endpoint remain USER_DEFERRED"
+                         },
+                         {
+                             "name":  "Native Aborted mutation/image recovery",
+                             "status":  "FIXED_SCOPED",
+                             "remaining":  "Real-domain ordinary-operator acceptance USER_DEFERRED"
+                         },
+                         {
+                             "name":  "Directory CRUD",
+                             "status":  "EXTERNAL_GATE",
+                             "remaining":  "Exact external ContactDialog/editor persistence contract"
+                         },
+                         {
+                             "name":  "Ordinary overwrite",
+                             "status":  "DECISION_REQUIRED",
+                             "remaining":  "ADR0007 retained; actual SQL commit and WSC Delete/Copy gap"
+                         },
+                         {
+                             "name":  "Printed previous replacement",
+                             "status":  "DECISION_REQUIRED",
+                             "remaining":  "Separate overwrite and previous-image partial inventory contract"
+                         },
+                         {
+                             "name":  "Selected source remainder",
+                             "status":  "DECISION_REQUIRED",
+                             "remaining":  "Separate second-operation approval, retain first committed Save"
+                         },
+                         {
+                             "name":  "HTML print-template",
+                             "status":  "DECISION_REQUIRED_MISSING_SPECIFIC_SOURCE_EXTERNAL_GATE",
+                             "remaining":  "Original template assets, auth/origins/layout/orientation and approved renderer"
+                         },
+                         {
+                             "name":  "EN/ET new captions",
+                             "status":  "OWNER_HANDOFF",
+                             "remaining":  "A imports exact JSON into existing catalog; current missing keys use Russian fallback"
+                         },
+                         {
+                             "name":  "Real endpoints/devices/ordinary operator/SQL2008R2/RC",
+                             "status":  "USER_DEFERRED",
+                             "remaining":  "Later independent acceptance in actual test domain"
+                         }
+                     ],
+    "firstFailures":  [
+                          "tests/first-failure.xml",
+                          "gui/first/fax-recipient.json",
+                          "local-sql/first-failure.json"
+                      ],
+    "sourceReproducer":  "Receipt-only image recovery dropped Aborted; actual service/view regression now preserves exact outcome",
+    "sourcePackets":  [
+                          "../../features/native-contracts-fax-8h/overwrite-contract.md",
+                          "../../features/native-contracts-fax-8h/recipient-source-contract.md",
+                          "../../features/native-contracts-fax-8h/source-review.md",
+                          "../../features/native-contracts-fax-8h/html-print-decision.md"
+                      ],
+    "handoff":  "../../handoffs/agent-b-native-contracts-fax/integration.md",
+    "proposal":  "../../proposals/agent-b-native-contracts-fax/capability-status.md",
+    "binaryHashes":  [
+                         {
+                             "file":  "DocView.Presentation.Wpf.dll",
+                             "sha256":  "65C7244665B8F934100206FFDE70A6255A302CA0CD7DBF9D96E4407C8638A10E",
+                             "bytes":  1927680,
+                             "scope":  "Final controlled WPF proof"
+                         },
+                         {
+                             "file":  "DocView.Application.dll",
+                             "sha256":  "E324347331B1A39942F992F5D2BE84C4C52EABD068944103CCC54F907AA0CE94",
+                             "bytes":  1610240,
+                             "scope":  "Final controlled WPF proof"
+                         },
+                         {
+                             "file":  "DocView.Domain.dll",
+                             "sha256":  "6A161F4EB45FA4513EFAC9F723ECFA4CAD1718F26A379B198853BDD609591658",
+                             "bytes":  585728,
+                             "scope":  "Final controlled WPF proof"
+                         },
+                         {
+                             "file":  "DocView.Presentation.Core.dll",
+                             "sha256":  "AB12EDA41933FD196A4EE9AD6355398F4B47B798991399435CB27242AB5E1F56",
+                             "bytes":  1770496,
+                             "scope":  "Final controlled WPF proof"
+                         },
+                         {
+                             "file":  "DocView.Infrastructure.dll",
+                             "sha256":  "96E022A98ED399201399B6EC0D8751BC470883446A51441C1E745F498E128D9F",
+                             "bytes":  1643520,
+                             "scope":  "Final controlled WPF proof"
+                         },
+                         {
+                             "file":  "DocView.Persistence.SqlServer.dll",
+                             "sha256":  "0BC8D1C61F63B26A29500400C0D07FEA619AE9616280C12EDBE49A71F32E9694",
+                             "bytes":  1217024,
+                             "scope":  "Final controlled WPF proof"
+                         },
+                         {
+                             "file":  "DocView.FaxRecipient.Proof.dll",
+                             "sha256":  "AC757950824A8CB7C8C63454157A82B709A70F9D7462FAEBE38206725AEF52DA",
+                             "bytes":  43520,
+                             "scope":  "Final controlled WPF proof"
+                         },
+                         {
+                             "file":  "DocView.Tests.dll",
+                             "sha256":  "B9409A5FE57F9352C1347B53F7A878FAF127B2FE64FE76291CE3EADF6D850526",
+                             "bytes":  6832640,
+                             "scope":  "Final targeted 80-test run"
+                         },
+                         {
+                             "file":  "DocView.Imaging.Worker.exe",
+                             "sha256":  "9C65AF81B483E782EE593535BF201E6639FA1D58D8D71E90D87CA401E753A97A",
+                             "bytes":  162816,
+                             "scope":  "Actual private journal worker in final targeted tests"
+                         },
+                         {
+                             "file":  "DocView.Imaging.Worker.dll",
+                             "sha256":  "CA1F25F35B9FE12AD2825F13A6AF1A233AF7943E3A16F169A7196B11DFD354CB",
+                             "bytes":  71168,
+                             "scope":  "Actual private journal worker in final targeted tests"
+                         },
+                         {
+                             "file":  "DocView.FaxRecipient.Proof.exe",
+                             "sha256":  "F75C7101A1333221ABA740D16D261AC25AD420E4C38FB9ED561FDB5D62986753",
+                             "bytes":  162816,
+                             "scope":  "Actual final controlled WPF proof apphost"
+                         }
+                     ],
+    "protectedUserGitBlob":  "abf9a00dd0f61be53ee2f8530d805368d6b83e76",
+    "untrackedExperimentsPreserved":  true,
+    "serverMutation":  false,
+    "cacheEnabled":  false,
+    "schemaColumnChecks":  false,
+    "movingAImported":  false,
+    "productionAcceptance":  false,
+    "coordinatorAcceptance":  false
+}

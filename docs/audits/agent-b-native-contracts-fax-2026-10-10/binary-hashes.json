@@ -46,5 +46,23 @@
         "sha256":  "B9409A5FE57F9352C1347B53F7A878FAF127B2FE64FE76291CE3EADF6D850526",
         "bytes":  6832640,
         "scope":  "Final targeted 80-test run"
+    },
+    {
+        "file":  "DocView.Imaging.Worker.exe",
+        "sha256":  "9C65AF81B483E782EE593535BF201E6639FA1D58D8D71E90D87CA401E753A97A",
+        "bytes":  162816,
+        "scope":  "Actual private journal worker in final targeted tests"
+    },
+    {
+        "file":  "DocView.Imaging.Worker.dll",
+        "sha256":  "CA1F25F35B9FE12AD2825F13A6AF1A233AF7943E3A16F169A7196B11DFD354CB",
+        "bytes":  71168,
+        "scope":  "Actual private journal worker in final targeted tests"
+    },
+    {
+        "file":  "DocView.FaxRecipient.Proof.exe",
+        "sha256":  "F75C7101A1333221ABA740D16D261AC25AD420E4C38FB9ED561FDB5D62986753",
+        "bytes":  162816,
+        "scope":  "Actual final controlled WPF proof apphost"
     }
 ]
