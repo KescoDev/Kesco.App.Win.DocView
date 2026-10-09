@@ -1,3 +1,9 @@
+## Новое требование09.10.2026 17:43 МСК — LOG-SQL-NOTIFY-01
+
+Включить в текущее задание [новые обязательные правила логов и SQL-уведомлений](../logging-sql-notification-requirements.md). Default Logging.DisableAnonymization=true, retention<=3дня, date/run isolation; default SqlErrors.ShowNotifications=true, закрываемый UI и единый session duplicate throttle30секунд для показа/логирования. Предыдущее blanket redaction/14дней/shared log отменено этим прямым указанием пользователя; credentials не писать.
+
+А — common logging/config/retention/redaction/admission contract+UI; Б — SQL boundary classification/event publication, отсутствие повторных outerlogs и shared Program/MainWindow wiring. Не дублировать механизм и не перезаписывать concurrent/local changes. Фабрики DS_* уА, executor SQL diagnostic publication уБ. Сначала typed handoff, затем exact integration; продолжать независимые части. В следующем отчёте explicitly acknowledge LOG-SQL-NOTIFY-01 и actual defaults/tests/остатки.
+
 ## Дополнение09.10.2026 17:23 МСК — DB-CONNECTIONS-LEGACY-01
 
 Применить [обязательное требование пользователя](../database-connection-requirements.md): независимая строка каждой БД; DS_user/DS_doc/DS_person/DS_buh строго как legacy. Прежнее указание сохранять новый DOCVIEW_SQL_* env contract не разрешает подменять legacy имена. А реализует конфигурационный контракт и factories/preflight, Б применяет роли к consumers/shared composition. Не затирать concurrent/local changes; exact typed handoff и targeted routing tests. В следующем отчёте — acknowledgement, changed paths, compliance и remaining issues. Это дополнение к текущему заданию, не его перезапуск.

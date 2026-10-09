@@ -1,3 +1,11 @@
+## Обязательное требование пользователя09.10.2026 17:43 МСК — LOG-SQL-NOTIFY-01
+
+[Полный контракт логов/SQL-уведомлений](docs/logging-sql-notification-requirements.md) имеет приоритет над историческими privacy/retention/file-layout правилами ниже. **Logging.DisableAnonymization=true** по умолчанию — читаемые диагностические данные без анонимизации; false возвращает redaction. Защита authentication secrets сохраняется. **Retention максимум3дня**, разделение **по дате и каждому запуску**, не общий файл всех экземпляров.
+
+**SqlErrors.ShowNotifications=true** по умолчанию: закрываемое немодальное SQL connection/execution/timeout уведомление. Session-only cache, одинаковая ошибка не чаще1показа и1log-event за30секунд; первая сразу, dismiss не сбрасываетcooldown, повтор только при новом поступлении ошибки. ФлагUIoff не отключает log.
+
+Ownership26: А common logging/config/rotation/redaction/session admission+UI presenter; Б DataAccess SQL error publication/DBrole и shared composition, без второгоlogger/throttler. Database factories по прежнему уА. Оба применяют в текущих заданиях и отражают в следующем handoff. Ранее14дней, shared:true файл и безусловная анонимизация больше не являются требованиями. Остальные ограничения DB/schema/cache/externaleffects сохраняются.
+
 ## Обязательное требование пользователя09.10.2026 17:23 МСК — DB-CONNECTIONS-LEGACY-01
 
 **Каждой БД — своя независимо заданная строка подключения. Имена параметров строго как в legacy: DS_user, DS_doc, DS_person, DS_buh.** Никакой общей строки с подменой catalog, fallback на DS_doc/localhost или новых имён вместо legacy. Для дополнительных БД сначала подтвердить имя исходниками; не изобретать ключи. [Полные требования/источники/приёмка](docs/database-connection-requirements.md).
