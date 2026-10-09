@@ -1,0 +1,202 @@
+{
+    "Task":  "B-NATIVE-FORMS-07",
+    "Status":  "SCOPED_HANDOFF_WITH_GATES",
+    "AvailableIndependentWorkExhausted":  true,
+    "ProductionAcceptance":  false,
+    "GeneratedUtc":  "2026-10-09T20:50:50.2703890Z",
+    "Branch":  "codex/agent-b-native-save-forms-2026-10-09",
+    "ProductCommit":  "1ebf65f184f31bc1d8ebb5042e13c8bd3b9ff127",
+    "ProductTree":  "3b624dd63c9b9abec8a93a1c72ec9b1f877724ba",
+    "ReportCommit":  "Subsequent documentation-only commit; see published branch HEAD",
+    "AcceptedBase":  "d67a844b023218a6bd9d3d7fd74603d61facc746",
+    "AcceptedBaseTree":  "03bedd15f022cb20de4cea73b64061bd11fa49fb",
+    "ActivationDocsBase":  "410b6e241a2a73076e0e2eb3d80287f08039d137",
+    "LegacyCommit":  "cda8bc4eb27e7c72189ed40781b1d10cbebf1537",
+    "Commits":  [
+                    {
+                        "Sha":  "b681d330b9d38cd0d31fc6ed06d9e03a49757ca0",
+                        "Purpose":  "Typed post-save captured ownership/initialization and owned window lifecycle"
+                    },
+                    {
+                        "Sha":  "4426b1d22667e0fc706e41ae036179fcc402d427",
+                        "Purpose":  "Native copy, image deletion and missing-group continuation"
+                    },
+                    {
+                        "Sha":  "1ebf65f184f31bc1d8ebb5042e13c8bd3b9ff127",
+                        "Purpose":  "Original native document/form/merge, recovery-only UI, portable form print and actual Report2005 worker/import"
+                    }
+                ],
+    "Findings":  [
+                     {
+                         "Id":  "BGA-016",
+                         "Related":  "M09E-04",
+                         "Status":  "FIXED_SCOPED",
+                         "Evidence":  "native-ui-final.json; b1-tests.xml",
+                         "Files":  "MainWindow.ElectronicForms.cs; DocumentWindow.Actions.cs; CommittedSaveFormResult; ElectronicFormRouteResult"
+                     },
+                     {
+                         "Id":  "BGA-005",
+                         "Status":  "PARTIAL_WITH_EXACT_CONTRACT_GATE",
+                         "Evidence":  "native-forms-first-full.xml; source-matrix.md",
+                         "Files":  "SqlNativeDocumentSaveRepository; NativeDocumentSaveDesktop.ShowCopyAsync",
+                         "Gate":  "Conditional in-place/printed-previous overwrite protocol required by accepted ADR0007"
+                     },
+                     {
+                         "Id":  "BGA-006",
+                         "Status":  "FIXED_SCOPED",
+                         "Evidence":  "native-final-mutation-logs.xml; native-ui-final.json; native-forms-first-full.xml",
+                         "Files":  "NativeImageDeletionBoundary; NativeArchiveMutationBoundary; SqlNativeArchiveMutationRepository; NativeDocumentSaveDesktop.ArchiveMutations",
+                         "Gate":  "Live ordinary operator and native master/TITAN/COM/cross-DB positive acceptance"
+                     },
+                     {
+                         "Id":  "BGA-007",
+                         "Status":  "PARTIAL_WITH_EXACT_CONTRACT_GATE",
+                         "Evidence":  "native-forms-first-full.xml; gate-conditional-overwrite.md",
+                         "Gate":  "Native source remainder conditional in-place overwrite; first Save/source preserved"
+                     },
+                     {
+                         "Id":  "BGA-008",
+                         "Status":  "FIXED_SCOPED",
+                         "Evidence":  "native-forms-first-full.xml; b234-tests.xml",
+                         "Files":  "NativeDocumentSaveCompletion; ProtectedNativeCompletionCapture; NativeCompletionTests",
+                         "Gate":  "Historical missing capture/open uncertain fence cannot be retried without authority"
+                     },
+                     {
+                         "Id":  "BGA-014",
+                         "Status":  "FIXED_SCOPED_WITH_EXPLICIT_RENDERER_GATE",
+                         "Evidence":  "eform-worker-final.json; native-ui-final.json; native-forms-first-full.xml",
+                         "Files":  "SqlElectronicFormPrintReader; ElectronicFormPrintPolicy/Preparation; IsolatedElectronicFormPrintRenderer; ElectronicFormPrintWorker/EmfRasterizer; NativeElectronicFormPrintDesktop",
+                         "Gate":  "Approved HTML renderer/orientation probe; trusted live Report2005; actual printer/media/UDC"
+                     }
+                 ],
+    "Validation":  {
+                       "SDK":  "10.0.401",
+                       "Runtime":  "10.0.12",
+                       "WpfAndProofBuildErrors":  0,
+                       "WpfAndProofBuildWarnings":  0,
+                       "ExistingTestCompileWarnings":  "Two CA1416 in A-owned LegacyDatabaseConfigurationTests.cs:92-93",
+                       "DistinctLatestPassed":  181,
+                       "DistinctUnresolved":  0,
+                       "InitialFocusedRun":  {
+                                                 "Total":  180,
+                                                 "Passed":  179,
+                                                 "Failed":  1
+                                             },
+                       "CorrectedRedactionRun":  {
+                                                     "Passed":  2,
+                                                     "Failed":  0
+                                                 },
+                       "FinalMutationLogRun":  {
+                                                   "Passed":  16,
+                                                   "Failed":  0
+                                               },
+                       "Observations":  "latest-test-observations.json",
+                       "ActualWpfChecks":  39,
+                       "ActualEformWorkerChecks":  15,
+                       "ForbiddenWrites":  0,
+                       "RemainingOwnWindows":  0,
+                       "WpfScope":  "ActualMainFormsMutationAndPrintChooserWindowsNativeBrowserJobPrivateStdioChildHwndControlledReadSqlMutationJournalPortsAndSyntheticLoadedPageNoHtmlRendererOrDatabaseWrites",
+                       "EformScope":  "ActualOwnedStaNamedPipeJobReport2005AdapterGdiEmfTiffImagingWorkerControlledSqlAndSoapNoPhysicalPrinting",
+                       "PhysicalPrint":  false,
+                       "LiveSqlMutations":  false,
+                       "LiveEndpoint":  false
+                   },
+    "Binaries":  {
+                     "value":  [
+                                   {
+                                       "Path":  "src/DocView.Presentation.Wpf/bin/Debug/net10.0-windows/DocView.Presentation.Wpf.dll",
+                                       "Sha256":  "D8DC9B2961E39E40E4C5B9372D046638250657910EBC49BF79803FC9CAD872B6",
+                                       "Bytes":  1824768
+                                   },
+                                   {
+                                       "Path":  "src/DocView.Infrastructure/bin/Debug/net10.0/DocView.Infrastructure.dll",
+                                       "Sha256":  "91844DC6D07153559A89E66BF0B33A73E9B6A4C0CCCCBA492A3203052C9CF53F",
+                                       "Bytes":  1632768
+                                   },
+                                   {
+                                       "Path":  "src/DocView.Application/bin/Debug/net10.0/DocView.Application.dll",
+                                       "Sha256":  "99DEBDF7C62083B8BC60CB4A579A41B7E10AB2677BA6D3BC270A297FC1BD58D6",
+                                       "Bytes":  1595392
+                                   },
+                                   {
+                                       "Path":  "src/DocView.Persistence.SqlServer/bin/Debug/net10.0/DocView.Persistence.SqlServer.dll",
+                                       "Sha256":  "BB4321293E56BC1FA50F9B3C8D597FB5CCD0F508C39D8B358F48AF3BD1E462C8",
+                                       "Bytes":  1197056
+                                   },
+                                   {
+                                       "Path":  "src/DocView.Presentation.Core/bin/Debug/net10.0/DocView.Presentation.Core.dll",
+                                       "Sha256":  "87644CDC5152B6CD85B45B4DC112A6D3F03A3C43C8E5DB253950C8E82F032EBC",
+                                       "Bytes":  1703424
+                                   },
+                                   {
+                                       "Path":  "src/DocView.Imaging.Worker/bin/Debug/net10.0/win-x64/DocView.Imaging.Worker.exe",
+                                       "Sha256":  "989D4A60D9648397617BFBD59E2B8D2EC965C3ED687C21E2931FA4F19F22AF48",
+                                       "Bytes":  162816
+                                   },
+                                   {
+                                       "Path":  "tools/validation/native-save-forms-completion/EFormProof/bin/Debug/net10.0-windows/DocView.EForm.Proof.dll",
+                                       "Sha256":  "7AC5E9E1EB03AEBE55571E1C9E579DA5ED5B03CA756C76EE3A74B7C2664C92E6",
+                                       "Bytes":  35328
+                                   },
+                                   {
+                                       "Path":  "tools/validation/native-save-forms-completion/PostSaveProof/bin/Debug/net10.0-windows/DocView.PostSave.Proof.dll",
+                                       "Sha256":  "056E8429F84AB47EC88930F3440E795FE1A26CDA1121A621A5F54DD677287E2D",
+                                       "Bytes":  70144
+                                   },
+                                   {
+                                       "Path":  "tests/DocView.Tests/bin/Debug/net10.0/DocView.Tests.dll",
+                                       "Sha256":  "5C83FD081A6B3D5DA237EB0DC318D82589FA2B67F6366ED04DA9C98DE2BE8C48",
+                                       "Bytes":  6720000
+                                   }
+                               ],
+                     "Count":  9
+                 },
+    "Cleanup":  [
+                    {
+                        "Evidence":  "native-ui-supervisor-final.json",
+                        "OwnExitProven":  true,
+                        "MutexReturned":  true,
+                        "SharedLock":  false,
+                        "RecordedProcesses":  4
+                    },
+                    {
+                        "Evidence":  "eform-supervisor-final.json",
+                        "OwnExitProven":  true,
+                        "MutexReturned":  true,
+                        "SharedLock":  false,
+                        "RecordedProcesses":  12
+                    }
+                ],
+    "StandReleased":  true,
+    "ProtectedUserBlob":  "abf9a00dd0f61be53ee2f8530d805368d6b83e76",
+    "ExperimentsPreserved":  true,
+    "SharedSourceEdited":  false,
+    "CacheEnabled":  false,
+    "SchemaColumnChecksEnabled":  false,
+    "MainIntegrationTagsSubmodulesChanged":  false,
+    "MovingRefsImported":  false,
+    "FirstFailures":  [
+                          "b1-first-native-exit-failure.json: B-owned late-exit observer fixed",
+                          "b3-first-sql-contract-failure.xml: audit assignment assertion narrowed; SQL unchanged",
+                          "b5-first-argument-supervisor.json: proof supports wrapper two-argument invocation",
+                          "b5-first-workspace-failure.json: documented empty provider scope exact cleanup, not product defect",
+                          "b6-first-confirmation-fixture-failure.json: captured fixture image added",
+                          "b6-first-close-failure.json: actual product OnClosing reentry fixed with Dispatcher final close",
+                          "b7-first-redaction-failure.xml: test explicitly selects redaction under readable logging default"
+                      ],
+    "RemainingGates":  [
+                           "Accepted conditional server/file overwrite contract, BGA-005/007",
+                           "Shared A additive menu/CanExecute/factory composition per integration-handoff.md",
+                           "Approved HTML print renderer/orientation probe and trusted live Report2005",
+                           "Real domain/ordinary operator/SQL2008R2/master/TITAN/COM/cross-DB acceptance",
+                           "Real printers/custom media/UDC/EWS/fax/scanner and RC publication USER_DEFERRED"
+                       ],
+    "Handoff":  "docs/features/native-save-forms-completion/integration-handoff.md",
+    "ProgressProposal":  "docs/proposals/agent-b-native/progress-proposal.md",
+    "DivProposals":  [
+                         "DIV202",
+                         "DIV203",
+                         "DIV204",
+                         "DIV205"
+                     ]
+}
