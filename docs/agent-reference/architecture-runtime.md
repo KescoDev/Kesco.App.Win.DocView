@@ -613,3 +613,7 @@ Do not remove a behavior merely because its purpose is unclear.
 If a legacy behavior is ambiguous, follow the active delegation for every DIV:
 record the evidence, uncertainty and recommended decision in
 `docs/legacy-divergences.md`, then implement it within the authorized scope.
+
+## Дополнение пользователя09.10.2026 — независимые legacy подключения
+
+Обязателен [контракт подключений](../database-connection-requirements.md): отдельная полная строка каждой базы, точные DS_user/DS_doc/DS_person/DS_buh, без наследования/подмены catalog/fallback и без новых имён вместо legacy. Дополнительные ключи только после source inventory. Значения/credentials не публиковать. Новая конфигурация/поставка и business consumers должны соответствовать этому контракту; прежние stand defaults не являются исключением.

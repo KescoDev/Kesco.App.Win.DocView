@@ -1,3 +1,7 @@
+# Уточнение владения — revision25, DB-CONNECTIONS-LEGACY-01
+
+[Обязательное требование пользователя](../database-connection-requirements.md). А владеет отдельными legacy-key configurations и DataAccess configuration/factory, templates/preflight/deployment; Б — database-role consumers и Program/MainWindow shared composition. Нужные изменения SqlStandConfiguration.cs и новых configuration factories переданы А; существующие B workflows/provider use cases — Б. Не редактировать один parser параллельно; exact typed handoff. Остальная revision24 ниже сохраняется. Новое правило выше старого «сохранить existing env contract»; implementation compliance ещё не принята.
+
 # Текущее владение — revision24
 
 09.10.2026 12:21 МСК. А продолжает **A-B19-B20-DOMAIN-01**; Б audit завершён и принят scoped, теперь **B-B01-B18-REMEDIATE-01** в прежней новой B ветке. [Review](../audits/b01-b18-gap-review-2026-10-09.md), [исправления Б](agent-b-b01-b18-remediation-2026-10-09.md), [точные43existing paths/roots по пакетам](b01-b18-remediation-scope-2026-10-09.json).

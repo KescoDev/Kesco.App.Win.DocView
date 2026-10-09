@@ -1,7 +1,7 @@
 {
   "schema_version": 4,
   "repository": "KescoDev/Kesco.App.Win.DocView",
-  "updated_at": "2026-10-09T12:21:46+03:00",
+  "updated_at": "2026-10-09T17:23:40+03:00",
   "owner": "ChatGPT coordinator",
   "phase": "parallel_b19_b20_and_b01_b18_remediation",
   "integration_branch": "codex/docview-rewrite",
@@ -40,7 +40,7 @@
     }
   },
   "ownership": "docs/tasks/development-ui-ownership.md",
-  "ownership_revision": 24,
+  "ownership_revision": 25,
   "merge_plan": {
     "status": "SOURCE_MERGED_SCOPED_VALIDATION_ACCEPTED",
     "agent_a": "0c19c6b6de5d61068dc14c960239f6754238a668",
@@ -135,7 +135,7 @@
   "validation_policy": "Affected-only completion tests; no FullTests/benchmark. First failures retained. Native/stand/production evidence distinct.",
   "shared_stand_review_rule": "No shared lock even within one session; unique invocation mutex, own PID/starttime/SessionId/descendants and synthetic fixtures; bounded supervisor, owned cleanup only.",
   "integration_evidence_policy": "exclude_all_B_screenshots_and_embedded_bundles_and_agent_a_desktop_evidence_directory_from_final_tree_preserve_pinned_review_links",
-  "latest_user_direction": "09.10.2026 12:21 MSK: review B report and assign fixes for findings",
+  "latest_user_direction": "09.10.2026 17:23 MSK: separate connection string for every DB; exact legacy connection parameter names; notify both agents",
   "audit_ownership": {
     "task": "B-B01-B18-REMEDIATE-01",
     "owner": "B",
@@ -202,5 +202,26 @@
     "codex/agent-b-b13-b14",
     "codex/agent-a-b15-b18-completion-2026-10-08",
     "codex/agent-b-b13-b14-completion-2026-10-08"
-  ]
+  ],
+  "database_connection_contract": {
+    "id": "DB-CONNECTIONS-LEGACY-01",
+    "required": true,
+    "document": "docs/database-connection-requirements.md",
+    "keys": [
+      "DS_user",
+      "DS_doc",
+      "DS_person",
+      "DS_buh"
+    ],
+    "legacy_source": "cda8bc4eb27e7c72189ed40781b1d10cbebf1537",
+    "independent_values_per_database": true,
+    "aliases_replace_legacy": false,
+    "configuration_owner": "A",
+    "consumer_composition_owner": "B",
+    "implementation_verified": false,
+    "acknowledgements": {
+      "A": "REQUESTED",
+      "B": "REQUESTED"
+    }
+  }
 }
