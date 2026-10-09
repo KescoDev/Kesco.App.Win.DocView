@@ -1,0 +1,93 @@
+{
+    "Success":  false,
+    "SharedLock":  false,
+    "MutexReturned":  true,
+    "OwnExitProven":  true,
+    "FailureType":  "RuntimeException",
+    "Processes":  [
+                      {
+                          "Id":  16908,
+                          "StartTimeUtcTicks":  "639271732318062279",
+                          "SessionId":  3,
+                          "Exited":  true
+                      },
+                      {
+                          "Id":  2624,
+                          "StartTimeUtcTicks":  "639271732313060564",
+                          "SessionId":  3,
+                          "Exited":  true
+                      },
+                      {
+                          "Id":  8720,
+                          "StartTimeUtcTicks":  "639271732348309155",
+                          "SessionId":  3,
+                          "Exited":  true
+                      },
+                      {
+                          "Id":  9380,
+                          "StartTimeUtcTicks":  "639271732340906940",
+                          "SessionId":  3,
+                          "Exited":  true
+                      },
+                      {
+                          "Id":  15748,
+                          "StartTimeUtcTicks":  "639271732348373652",
+                          "SessionId":  3,
+                          "Exited":  true
+                      },
+                      {
+                          "Id":  5880,
+                          "StartTimeUtcTicks":  "639271732336406058",
+                          "SessionId":  3,
+                          "Exited":  true
+                      },
+                      {
+                          "Id":  16148,
+                          "StartTimeUtcTicks":  "639271732313128980",
+                          "SessionId":  3,
+                          "Exited":  true
+                      },
+                      {
+                          "Id":  17372,
+                          "StartTimeUtcTicks":  "639271732346516761",
+                          "SessionId":  3,
+                          "Exited":  true
+                      },
+                      {
+                          "Id":  16076,
+                          "StartTimeUtcTicks":  "639271732318264545",
+                          "SessionId":  3,
+                          "Exited":  true
+                      },
+                      {
+                          "Id":  10636,
+                          "StartTimeUtcTicks":  "639271732336342678",
+                          "SessionId":  3,
+                          "Exited":  true
+                      },
+                      {
+                          "Id":  3124,
+                          "StartTimeUtcTicks":  "639271732346449520",
+                          "SessionId":  3,
+                          "Exited":  true
+                      },
+                      {
+                          "Id":  14556,
+                          "StartTimeUtcTicks":  "639271732300375467",
+                          "SessionId":  3,
+                          "Exited":  true
+                      },
+                      {
+                          "Id":  2532,
+                          "StartTimeUtcTicks":  "639271732340842412",
+                          "SessionId":  3,
+                          "Exited":  true
+                      },
+                      {
+                          "Id":  18168,
+                          "StartTimeUtcTicks":  "639271732300256948",
+                          "SessionId":  3,
+                          "Exited":  true
+                      }
+                  ]
+}

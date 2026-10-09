@@ -67,7 +67,7 @@ internal sealed partial class DocumentSaveStandDesktop
     }
 
     /// <summary>Yes/No prompt whose actual lifetime is observed by the portable review request.</summary>
-    private sealed class ArchiveConfirmationWindow : Window, IOwnedLookupWindow
+    internal sealed class ArchiveConfirmationWindow : Window, IOwnedLookupWindow
     {
         private readonly TaskCompletionSource closed = new(TaskCreationOptions.RunContinuationsAsynchronously);
         internal bool Accepted { get; private set; }

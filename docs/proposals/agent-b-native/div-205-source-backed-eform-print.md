@@ -1,0 +1,9 @@
+# Proposed DIV205 — source-backed image-less electronic-form print producer
+
+Pinned source: PrintDataDALC.GetEFormPrintTypeData -> fn_ПечатныеФормы(@DocID), the five original row fields; DocControl.SwitchPrintEform/PrintUrl/StartPrintEformWithOrientation; Report2005.RenderReport; DocPrintDialog skips LogPrint when WebMode. The local function body was read only (SHA256 D143AD4D9E5BDE9C927981581F425AF126F4CEE18398D1DE64F4C23896890626), not asserted as tested domain/SQL2008R2 source.
+
+Decision: use actual electronic-data modification metadata, document authority and selected returned row as the capture/version. No SelectedImage, invented server Version/Language field, EWS/Email prerequisite or fake image LogPrint. An actual owned temporary rendition may be imported through the existing artifact owner for raster printing; its registration is a real local file identity. Its print-only facts always recheck the original electronic-form capture, never generic free-file default rights.
+
+Preserve HTML0/2/3 and HTML1 vs Report2005 branching, captured paper hint, PrintUrl argument meaning, Windows default credentials, original id/DT parameters and ru-ru report parameter language, IMAGE/EMF per-page 300-DPI rendering and GetExecutionInfo2. Endpoint comes only from trusted configured ReportingServiceURL; none is guessed. URI origin policy rejects ambiguous/contradictory document arguments and unapproved redirects. HTML legacy print-template renderer remains an explicit gate until an approved real renderer contract exists; IE POC is not substituted.
+
+Reports run in the existing finite owned native worker before printer interaction. Render output must match capture, identities, actual artifact and inspected pages. Failure, unsupported renderer, timeout/cancel/owner exit or changed source cannot print or create image audit. Live renderer/printer/UDC acceptance remains USER_DEFERRED; controlled actual worker proofs are reported as such.

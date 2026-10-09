@@ -1,0 +1,71 @@
+using System.Security.AccessControl;
+using System.Security.Principal;
+using System.Text.Json;
+using DocView.Application;
+
+namespace DocView.Infrastructure;
+
+/// <summary>One user-private renderer staging directory with exact marker and finite owned cleanup inventory.</summary>
+public sealed class ElectronicFormRenderScope : IDisposable
+{
+    private readonly ElectronicFormReportCommand command;
+    private readonly int actor;
+    private bool disposed;
+    /// <summary>Private scope directory passed only over the authenticated owned-worker pipe.</summary>
+    public string Directory { get; }
+    /// <summary>The only allowed renderer output filename.</summary>
+    public string OutputPath => Path.Combine(Directory, "report.tif");
+    /// <summary>Creates the unique local directory with an explicit current-user ACL before any report request.</summary>
+    public ElectronicFormRenderScope(ElectronicFormReportCommand command, int actor)
+    {
+        if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException();
+        command.Validate(); if (actor <= 0) throw new ArgumentException("Native actor required.");
+        this.command = command; this.actor = actor;
+        var root = new DirectoryInfo(Path.GetFullPath(Path.GetTempPath()));
+        if ((root.Attributes & FileAttributes.ReparsePoint) != 0 || root.FullName.StartsWith("\\\\", StringComparison.Ordinal))
+            throw new IOException("Unsafe renderer staging root.");
+        Directory = Path.Combine(root.FullName, "docview-eform-render-" + command.ScopeId.ToString("N"));
+        var security = new DirectorySecurity(); security.SetAccessRuleProtection(true, false);
+        security.AddAccessRule(new FileSystemAccessRule(WindowsIdentity.GetCurrent().User!, FileSystemRights.FullControl,
+            InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit, PropagationFlags.None, AccessControlType.Allow));
+        if (System.IO.Directory.Exists(Directory)) throw new IOException("Renderer scope already exists.");
+        new DirectoryInfo(Directory).Create(security);
+        try
+        {
+            using var marker = new FileStream(Path.Combine(Directory, "scope.json"), FileMode.CreateNew, FileAccess.Write, FileShare.Read);
+            JsonSerializer.Serialize(marker, new Marker(command.ScopeId, command.DocumentId, command.FormId, actor, command.VersionFingerprint)); marker.Flush(true);
+        }
+        catch
+        {
+            // This constructor created the unique empty ACL-protected directory; no worker was dispatched.
+            var owned = new DirectoryInfo(Directory);
+            if ((owned.Attributes & FileAttributes.ReparsePoint) != 0 || owned.EnumerateFileSystemInfos().Any(file => file.Name != "scope.json" || (file.Attributes & FileAttributes.ReparsePoint) != 0))
+                throw new IOException("Renderer construction cleanup debt.");
+            File.Delete(Path.Combine(Directory, "scope.json")); owned.Delete(false); throw;
+        }
+    }
+    /// <summary>Worker/parent both verify the exact scope identity and reject links or unexpected files.</summary>
+    public static void Validate(string directory, ElectronicFormReportCommand command, int actor)
+    {
+        if (!Path.IsPathFullyQualified(directory) || directory.StartsWith("\\\\", StringComparison.Ordinal)) throw new InvalidDataException("Invalid renderer directory.");
+        var info = new DirectoryInfo(directory);
+        if (info.Name != "docview-eform-render-" + command.ScopeId.ToString("N") ||
+            !string.Equals(info.Parent?.FullName.TrimEnd(Path.DirectorySeparatorChar), Path.GetFullPath(Path.GetTempPath()).TrimEnd(Path.DirectorySeparatorChar), StringComparison.OrdinalIgnoreCase) ||
+            (info.Attributes & FileAttributes.ReparsePoint) != 0) throw new InvalidDataException("Invalid renderer scope.");
+        foreach (var file in info.EnumerateFileSystemInfos())
+            if (file.Name is not ("scope.json" or "report.tif") || file is not FileInfo || (file.Attributes & FileAttributes.ReparsePoint) != 0)
+                throw new InvalidDataException("Unexpected renderer inventory.");
+        var markerInfo = new FileInfo(Path.Combine(info.FullName, "scope.json"));
+        if (markerInfo.Length is <= 0 or > 2048) throw new InvalidDataException("Invalid scope marker.");
+        using var input = markerInfo.OpenRead(); var marker = JsonSerializer.Deserialize<Marker>(input);
+        if (marker != new Marker(command.ScopeId, command.DocumentId, command.FormId, actor, command.VersionFingerprint))
+            throw new InvalidDataException("Mismatched renderer ownership.");
+    }
+    /// <summary>Deletes only this validated scope's two known files, then its now-empty directory; failure remains observable.</summary>
+    public void Dispose()
+    {
+        if (disposed) return; Validate(Directory, command, actor);
+        File.Delete(OutputPath); File.Delete(Path.Combine(Directory, "scope.json")); System.IO.Directory.Delete(Directory, false); disposed = true;
+    }
+    private sealed record Marker(Guid ScopeId, int DocumentId, int FormId, int ActorId, string VersionFingerprint);
+}

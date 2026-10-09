@@ -1,4 +1,4 @@
-﻿# B2/B3/B4 checkpoint — native copy, image deletion and missing groups
+# B2/B3/B4 checkpoint — native copy, image deletion and missing groups
 
 Not a complete B-NATIVE-FORMS-07 handoff. B1 is separately recorded in b1-checkpoint.md.
 

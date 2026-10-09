@@ -1,0 +1,93 @@
+{
+  "Success": true,
+  "Scope": "ActualMainFormsMutationAndPrintChooserWindowsNativeBrowserJobPrivateStdioChildHwndControlledReadSqlMutationJournalPortsAndSyntheticLoadedPageNoHtmlRendererOrDatabaseWrites",
+  "Checks": [
+    "ActualMainHwnd",
+    "LoadedOwnedRouteIsNotPersistedSave",
+    "ActualJobPrivateStdioAndEmbeddedChildHwnd",
+    "RepeatedRequestReauthorizesWithoutLosingUnsavedBrowser",
+    "ChangedRouteRefusesAndDrainsOwnHelper",
+    "MissingUrlCannotBecomeVisibleSuccess",
+    "ConstructionFailureBeforeOwnership",
+    "RevokedAuthorityRefusesBeforeHostStart",
+    "CancellationJoinsActualWindowInitialization",
+    "SecondOwnedHelperAccepted",
+    "LateHelperExitObservedWithCommittedSaveRetained",
+    "CapturedOptionalRoutePreservesMainSelectionAndDoesNotReplaySave",
+    "NewCapturedViewerSelectsActualElectronicVariant",
+    "ReusedViewerRefreshesDeletedFormCatalog",
+    "ReusedViewerRefreshesNewlyPersistedForm",
+    "ReusedViewerReauthorizationClearsStaleDetailsAndVariant",
+    "ActualMutationHwnd_Merge",
+    "ActualCapturedMutationCommand_Merge",
+    "ActualMutationOneShotConfirmedUi_Merge",
+    "ActualMutationRecoveryNoReplay_Merge",
+    "ActualMutationHwnd_DocumentDelete",
+    "ActualCapturedMutationCommand_DocumentDelete",
+    "ActualMutationOneShotConfirmedUi_DocumentDelete",
+    "ActualMutationRecoveryNoReplay_DocumentDelete",
+    "ActualMutationHwnd_ElectronicFormDelete",
+    "ActualCapturedMutationCommand_ElectronicFormDelete",
+    "ActualMutationOneShotConfirmedUi_ElectronicFormDelete",
+    "ActualSecondWholeDocumentConfirmation",
+    "ActualMutationRecoveryNoReplay_ElectronicFormDelete",
+    "ActualUnknownUiRecoveryOnlyNoEnabledRepeat",
+    "ActualUnknownUiNeverReplays",
+    "ActualHistoricalMutationWindowRestoredWithoutCurrentSource",
+    "ActualImagePromptDefaultsToNo",
+    "ActualImagePromptCancelNeverApproves",
+    "ActualHistoricalImageDeletionWindowIsRecoveryOnly",
+    "ActualHistoricalImageDeletionNeverRepeats",
+    "ActualImagelessTemplateChooserHasPreciseUnsupportedGate",
+    "ActualImagelessChooserCloseCancelsAndJoinsOwnedRendering",
+    "ParentCloseCancelsAndDrainsOwnedForm"
+  ],
+  "FailureType": null,
+  "ForbiddenWrites": 0,
+  "RemainingOwnWindows": 0,
+  "Helpers": [
+    {
+      "Pid": 5420,
+      "Birth": "2026-10-09T20:46:53.1165398Z",
+      "Session": 3,
+      "Shows": 1,
+      "ExitProven": true
+    },
+    {
+      "Pid": 0,
+      "Birth": "0001-01-01T00:00:00",
+      "Session": 0,
+      "Shows": 0,
+      "ExitProven": true
+    },
+    {
+      "Pid": 0,
+      "Birth": "0001-01-01T00:00:00",
+      "Session": 0,
+      "Shows": 0,
+      "ExitProven": true
+    },
+    {
+      "Pid": 0,
+      "Birth": "0001-01-01T00:00:00",
+      "Session": 0,
+      "Shows": 0,
+      "ExitProven": true
+    },
+    {
+      "Pid": 1948,
+      "Birth": "2026-10-09T20:46:53.4933612Z",
+      "Session": 3,
+      "Shows": 1,
+      "ExitProven": true
+    },
+    {
+      "Pid": 0,
+      "Birth": "0001-01-01T00:00:00",
+      "Session": 0,
+      "Shows": 0,
+      "ExitProven": true
+    }
+  ],
+  "WpfSha256": "D8DC9B2961E39E40E4C5B9372D046638250657910EBC49BF79803FC9CAD872B6"
+}

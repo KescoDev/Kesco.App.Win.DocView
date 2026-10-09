@@ -49,6 +49,24 @@ public sealed partial class DocumentEditingOwnerRegistry
     internal Task<IAsyncDisposable> ReserveRemainderReplacementAsync(DocumentEditingAccess current, CancellationToken token) =>
         ReserveArchiveImageWriteAsync(current.Image.ImageId, token);
 
+    /// <summary>Reserves all captured native mutation images together; open drafts are refused without implicit discard.</summary>
+    public async Task<IAsyncDisposable> ReserveNativeArchiveMutationAsync(NativeArchiveMutationRequest request, CancellationToken token)
+    {
+        request.Validate(); var images = request.First.Images.Concat(request.Second?.Images ?? []).Select(image => image.ImageId).Distinct().ToArray();
+        var marker = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await gate.WaitAsync(token).ConfigureAwait(false);
+        try
+        {
+            if (disposed || Volatile.Read(ref closing) != 0 || archiveMutationReservations.Values.Distinct().Count() >= MaximumOwners ||
+                archiveMutationReservations.Count + images.Length > MaximumOwners * 2048 ||
+                images.Any(image => owners.ContainsKey(image) || archiveMutationReservations.ContainsKey(image) || stampReservations.ContainsKey(image) ||
+                    uncertainStamps.ContainsKey(image) || savePreparations.ContainsKey(image))) throw new DocumentSaveOperationException(DocumentSaveIssue.Busy);
+            foreach (int image in images) archiveMutationReservations.Add(image, marker);
+        }
+        finally { gate.Release(); }
+        return new PrintedReplacementReservation(this, images, marker);
+    }
+
     /// <summary>Reserves absence of all affected printed-form editors atomically before the stand's one file dispatch.</summary>
     /// <remarks>DIV-131. Root save boundary supplies actual full facts from its own namespace. Busy never
     /// discards drafts or waits for a hidden user choice. At most8 image markers; caller holds/disposes

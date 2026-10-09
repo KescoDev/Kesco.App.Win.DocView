@@ -48,7 +48,7 @@ internal static class Program
                 foreach (var display in displays) if (!display.ExitProven) { exit = 1; failure ??= "OwnedHelperExitUnproven"; }
                 File.WriteAllText(Path.Combine(args[0], "post-save.json"), JsonSerializer.Serialize(new
                 {
-                    Success = exit == 0, Scope = "ActualMainFormWindowNativeBrowserJobPrivateStdioChildHwndControlledReadPortsAndSyntheticLoadedPageNoHtmlRendererOrSqlWrites",
+                    Success = exit == 0, Scope = "ActualMainFormsMutationAndPrintChooserWindowsNativeBrowserJobPrivateStdioChildHwndControlledReadSqlMutationJournalPortsAndSyntheticLoadedPageNoHtmlRendererOrDatabaseWrites",
                     Checks = checks, FailureType = failure, ForbiddenWrites = forbiddenWrites, RemainingOwnWindows = app.Windows.Count,
                     Helpers = displays.Select(x => new { x.Pid, x.Birth, x.Session, x.Shows, x.ExitProven }),
                     WpfSha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(Views.Location)))
@@ -103,6 +103,7 @@ internal static class Program
         Require(feedback.Visibility == Visibility.Visible && feedback.Text.Contains("Повторять"), "LateHelperExitObservedWithCommittedSaveRetained");
         Require(originalContext == workspace.ReadContext && selection.SequenceEqual(workspace.CaptureMessageSelection()) && forbiddenWrites == 0, "CapturedOptionalRoutePreservesMainSelectionAndDoesNotReplaySave");
         await ViewerAsync(main);
+        await NativeFormsUiProof.RunAsync(main, checks);
         ports.Block = new(TaskCreationOptions.RunContinuationsAsynchronously); var pending = Open(); await ports.Block.Task.WaitAsync(TimeSpan.FromSeconds(5)); main.Close(); result = await pending;
         await WaitAsync(() => !main.IsVisible); Require(result.Route.State == ElectronicFormRouteState.Cancelled && ports.ReadDrained, "ParentCloseCancelsAndDrainsOwnedForm");
     }

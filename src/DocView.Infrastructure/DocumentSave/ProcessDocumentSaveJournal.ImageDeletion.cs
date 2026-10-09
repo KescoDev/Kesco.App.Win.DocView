@@ -35,6 +35,7 @@ public sealed partial class ProcessDocumentSaveJournal
     {
         using var json = JsonDocument.Parse(record);
         if (!json.RootElement.TryGetProperty("RecordKind", out var kind)) return false;
+        if (kind.GetString() == "NativeArchiveMutation.v1") { _ = ParseMutation(record, operationId); return true; }
         if (kind.GetString() != "NativeImageDeletion.v1") throw new InvalidDataException("Unknown private operation kind.");
         _ = ParseImageDeletion(record, operationId); return true;
     }

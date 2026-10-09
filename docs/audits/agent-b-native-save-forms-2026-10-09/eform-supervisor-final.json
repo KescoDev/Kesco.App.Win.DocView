@@ -1,0 +1,81 @@
+{
+    "Success":  true,
+    "SharedLock":  false,
+    "MutexReturned":  true,
+    "OwnExitProven":  true,
+    "FailureType":  null,
+    "Processes":  [
+                      {
+                          "Id":  10692,
+                          "StartTimeUtcTicks":  "639271755911846990",
+                          "SessionId":  3,
+                          "Exited":  true
+                      },
+                      {
+                          "Id":  4180,
+                          "StartTimeUtcTicks":  "639271755899001205",
+                          "SessionId":  3,
+                          "Exited":  true
+                      },
+                      {
+                          "Id":  19444,
+                          "StartTimeUtcTicks":  "639271755913675140",
+                          "SessionId":  3,
+                          "Exited":  true
+                      },
+                      {
+                          "Id":  6116,
+                          "StartTimeUtcTicks":  "639271755881601167",
+                          "SessionId":  3,
+                          "Exited":  true
+                      },
+                      {
+                          "Id":  4092,
+                          "StartTimeUtcTicks":  "639271755892893464",
+                          "SessionId":  3,
+                          "Exited":  true
+                      },
+                      {
+                          "Id":  11316,
+                          "StartTimeUtcTicks":  "639271755911761569",
+                          "SessionId":  3,
+                          "Exited":  true
+                      },
+                      {
+                          "Id":  11428,
+                          "StartTimeUtcTicks":  "639271755906088373",
+                          "SessionId":  3,
+                          "Exited":  true
+                      },
+                      {
+                          "Id":  11600,
+                          "StartTimeUtcTicks":  "639271755881499846",
+                          "SessionId":  3,
+                          "Exited":  true
+                      },
+                      {
+                          "Id":  13264,
+                          "StartTimeUtcTicks":  "639271755899064522",
+                          "SessionId":  3,
+                          "Exited":  true
+                      },
+                      {
+                          "Id":  512,
+                          "StartTimeUtcTicks":  "639271755913745650",
+                          "SessionId":  3,
+                          "Exited":  true
+                      },
+                      {
+                          "Id":  2212,
+                          "StartTimeUtcTicks":  "639271755906015918",
+                          "SessionId":  3,
+                          "Exited":  true
+                      },
+                      {
+                          "Id":  5288,
+                          "StartTimeUtcTicks":  "639271755892959956",
+                          "SessionId":  3,
+                          "Exited":  true
+                      }
+                  ]
+}

@@ -15,6 +15,8 @@ public sealed class NativeImageDeletionTests
         Assert.True(result.IsComplete); Assert.Equal(1, ports.Writes); Assert.Equal("Confirmed", ports.Entry!.Phase);
         Assert.DoesNotContain("Properties", ports.Entry.ProtectedState);
         var restarted = ports.Boundary(); var receipt = await restarted.RecoverImageDeletionAsync(request.Original.Origin, request.OperationId, default);
+        var capture = await restarted.ReadRetainedRequestAsync(request.OperationId, default);
+        Assert.NotNull(capture); Assert.Equal(request.ImageId, capture.ImageId); Assert.True(request.Original.HasSameRevision(capture.Original));
         Assert.NotNull(receipt); Assert.True(result.Receipt!.After.HasSameRevision(receipt.After));
         var duplicate = await restarted.DeleteImageOnceAsync(request, default);
         Assert.True(duplicate.IsComplete); Assert.Equal(1, ports.Writes);
@@ -29,6 +31,8 @@ public sealed class NativeImageDeletionTests
         var result = await ports.Boundary().DeleteImageOnceAsync(request, default);
         Assert.Equal(DocumentImageDeletionOutcome.OutcomeUnknown, result.Outcome); Assert.Equal("DispatchIntent", ports.Entry!.Phase);
         Assert.Null(await ports.Boundary().RecoverImageDeletionAsync(request.Original.Origin, request.OperationId, default));
+        var retained = await ports.Boundary().ReadRetainedRequestAsync(request.OperationId, default);
+        Assert.NotNull(retained); Assert.True(request.Original.HasSameRevision(retained.Original));
         var duplicate = await ports.Boundary().DeleteImageOnceAsync(request, default);
         Assert.Equal(DocumentImageDeletionOutcome.OutcomeUnknown, duplicate.Outcome); Assert.Equal(1, ports.Writes);
     }

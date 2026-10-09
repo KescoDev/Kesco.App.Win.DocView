@@ -32,7 +32,10 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
     private ProcessDocumentSaveArtifactStore? durable;
     private NativeFaxSourceRegistry? faxSources;
     private DocumentImageDeletionService? imageDeletion;
+    private NativeImageDeletionBoundary? nativeImageDeletion;
+    private NativeArchiveMutationBoundary? archiveMutations;
     private readonly HashSet<DocumentImageDeletionWindow> deletionWindows = [];
+    private readonly HashSet<DocumentArchiveReviewWindow> mutationWindows = [];
     private int actorId;
     private CancellationTokenSource? entryCancellation;
     private Task? entry;
@@ -119,8 +122,11 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
         actorId = currentActor;
         string worker = Path.Combine(AppContext.BaseDirectory, "ImagingWorker", "DocView.Imaging.Worker.exe");
         journal = new(worker, logging.CreateLogger<ProcessDocumentSaveJournal>());
-        imageDeletion = new(new NativeImageDeletionBoundary(new SqlNativeImageDeletionRepository(database, database, Environment.MachineName),
-            journal, currentActor, logging.CreateLogger<NativeImageDeletionBoundary>()), logging.CreateLogger<DocumentImageDeletionService>(), editing.Owners);
+        nativeImageDeletion = new(new SqlNativeImageDeletionRepository(database, database, Environment.MachineName),
+            journal, currentActor, logging.CreateLogger<NativeImageDeletionBoundary>());
+        imageDeletion = new(nativeImageDeletion, logging.CreateLogger<DocumentImageDeletionService>(), editing.Owners);
+        archiveMutations = new(new SqlNativeArchiveMutationRepository(database, database, Environment.MachineName), journal,
+            currentActor, logging.CreateLogger<NativeArchiveMutationBoundary>(), editing.Owners);
         durable = new(editing.Artifacts, worker, logging.CreateLogger<ProcessDocumentSaveArtifactStore>());
         var staging = new NativeDocumentSaveStaging(repository, durable, journal, worker, currentActor, logging.CreateLogger<NativeDocumentSaveStaging>());
         boundary = new NativeDocumentSaveBoundary(repository, staging, currentActor);
@@ -184,6 +190,7 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
     internal async Task CloseWindowsAsync()
     {
         foreach (var view in deletionWindows.ToArray()) await view.CloseOwnedAsync();
+        foreach (var view in mutationWindows.ToArray()) await view.CloseOwnedAsync();
         if (entryCancellation is not null) await entryCancellation.CancelAsync();
         if (entry is not { } pending) return;
         try { await pending; }
@@ -201,6 +208,7 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
         if (disposed) return;
         await CloseWindowsAsync();
         if (imageDeletion is not null) await imageDeletion.DisposeAsync();
+        if (archiveMutations is not null) await archiveMutations.DisposeAsync();
         if (saves is not null && !queueStopped) { await saves.DisposeAsync(); queueStopped = true; }
         await ReleaseUdcAsync();
         if (preparation is not null) await preparation.TransferNativeForShutdownAsync(journal!, durable!, CancellationToken.None);

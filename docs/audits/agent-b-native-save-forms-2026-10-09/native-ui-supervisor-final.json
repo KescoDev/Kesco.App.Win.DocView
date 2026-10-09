@@ -1,0 +1,33 @@
+{
+    "Success":  true,
+    "SharedLock":  false,
+    "MutexReturned":  true,
+    "OwnExitProven":  true,
+    "FailureType":  null,
+    "Processes":  [
+                      {
+                          "Id":  10892,
+                          "StartTimeUtcTicks":  "639271756109033055",
+                          "SessionId":  3,
+                          "Exited":  true
+                      },
+                      {
+                          "Id":  5420,
+                          "StartTimeUtcTicks":  "639271756131165398",
+                          "SessionId":  3,
+                          "Exited":  true
+                      },
+                      {
+                          "Id":  168,
+                          "StartTimeUtcTicks":  "639271756131235294",
+                          "SessionId":  3,
+                          "Exited":  true
+                      },
+                      {
+                          "Id":  17472,
+                          "StartTimeUtcTicks":  "639271756108934676",
+                          "SessionId":  3,
+                          "Exited":  true
+                      }
+                  ]
+}

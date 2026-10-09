@@ -1,0 +1,907 @@
+[
+    {
+        "Test":  "DocView.Tests.CommittedFormRouteTests.ActualPersistedSelectionIsDistinctFromNewEditorNavigation",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.CommittedFormRouteTests.ChildRecheckPreservesUnchangedBrowserButRejectsRevokedCapturedContract(revoke: False)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.CommittedFormRouteTests.ChildRecheckPreservesUnchangedBrowserButRejectsRevokedCapturedContract(revoke: True)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.CommittedFormRouteTests.ChildWithoutEligibleContractCannotBecomeAnAcceptedChooserOrEditor",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.CommittedFormRouteTests.CloseCancelsAndJoinsAnActiveDisplayBeforeAnyAcceptedRoute",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.CommittedFormRouteTests.LateFailureIsObservedAfterAcceptanceWithoutInventingPersistedData",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.CommittedFormRouteTests.MissingConfiguredUrlRefusesBeforeDisplayAndDoesNotImplySaveFailure",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.CommittedFormRouteTests.OwnedEditorAcceptanceDoesNotConfirmServerPersistenceAndRecheckDoesNotReplaceIt",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.CommittedFormRouteTests.ReusedEditorRereadsRevokedOrChangedRouteBeforeAccepting(revoke: False)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.CommittedFormRouteTests.ReusedEditorRereadsRevokedOrChangedRouteBeforeAccepting(revoke: True)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.CommittedFormRouteTests.SelectionFailureCannotPublishPersistedRouteOrSuccessfulOptionalReceipt",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentArchiveReviewTests.CloseCancelsAndJoinsActualPromptAndRetainsCapturedInputs",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentArchiveReviewTests.ConfirmedMergeRechecksBothExactTargetsAndRejectsChangedFacts(change: \"description\")",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentArchiveReviewTests.ConfirmedMergeRechecksBothExactTargetsAndRejectsChangedFacts(change: \"rights\")",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentArchiveReviewTests.ConfirmedMergeRechecksBothExactTargetsAndRejectsChangedFacts(change: \"second\")",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentArchiveReviewTests.DeletionConfirmsExactTargetButNeverReportsMutationSuccess(accept: False)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentArchiveReviewTests.DeletionConfirmsExactTargetButNeverReportsMutationSuccess(accept: True)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentArchiveReviewTests.DeniedDeletionNeverOpensConfirmation",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentArchiveReviewTests.ElectronicDataAndPrintedImageDeletionAreDistinctAndAbsentDataCannotBeConfirmed",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentArchiveReviewTests.MergeShowsSourceSurvivorAndAcceptedChoiceRemainsUnavailable",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentArchiveReviewTests.MergeWarningNoRetainsChoiceAndPublishesNoAcceptedIntent",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentArchiveReviewTests.TwoDescriptionsNeedExplicitChoiceBeforeTheUnavailableReview",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveAcquisitionTests.OriginalHeldImportReopensBothOwnersAndRecoversWithoutSourceReplay(lostReply: False, cleanupBlocked: False, files: 1, malformedLast: False)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveAcquisitionTests.OriginalHeldImportReopensBothOwnersAndRecoversWithoutSourceReplay(lostReply: False, cleanupBlocked: False, files: 2, malformedLast: False)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveAcquisitionTests.OriginalHeldImportReopensBothOwnersAndRecoversWithoutSourceReplay(lostReply: False, cleanupBlocked: False, files: 2, malformedLast: True)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveAcquisitionTests.OriginalHeldImportReopensBothOwnersAndRecoversWithoutSourceReplay(lostReply: False, cleanupBlocked: True, files: 1, malformedLast: False)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveAcquisitionTests.OriginalHeldImportReopensBothOwnersAndRecoversWithoutSourceReplay(lostReply: True, cleanupBlocked: False, files: 1, malformedLast: False)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveAcquisitionTests.OriginalHeldImportReopensBothOwnersAndRecoversWithoutSourceReplay(lostReply: True, cleanupBlocked: False, files: 2, malformedLast: False)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveDispatchBoundaryTests.AbortedCleanupRemainsExplicitAndRecoveryRetriesBothOwnersWithoutDispatch",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveDispatchBoundaryTests.AcquisitionRecoveryNeverSharesAnUnvalidatedInflightResult",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveDispatchBoundaryTests.DuplicateSubmitJoinsOneDispatchAndCannotRetargetTheCapturedAction",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveDispatchBoundaryTests.LostOrCancelledDispatchRetainsBarrierAndNeverResendsOnRecoveryOrRestart(cancel: False)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveDispatchBoundaryTests.LostOrCancelledDispatchRetainsBarrierAndNeverResendsOnRecoveryOrRestart(cancel: True)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveDispatchBoundaryTests.OriginalAbortedB13AuthorityPreservesNoEffectAcrossRepeatedCleanupAndDeliveryRestart",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveDispatchBoundaryTests.PostCommitFinalizationFailureRetainsConfirmedPrefixAndSafeCauseWithoutTreatingTheSaveAsRolledBack(expected: False)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveDispatchBoundaryTests.PostCommitFinalizationFailureRetainsConfirmedPrefixAndSafeCauseWithoutTreatingTheSaveAsRolledBack(expected: True)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveDispatchBoundaryTests.RejectionAfterPreparationAbortsBeforeDispatchAndReleasesOnlyOwnedArtifacts",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveDispatchBoundaryTests.SaveAndRecoveryShareOriginalCorrelationWithNestedProvidersWithoutAnotherDispatch",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveFaxCompositionTests.ReviewedFaxDispatchesOnceAssociatesOriginalAndRetainsSource",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveOwnershipTests.CloseCancelsAndJoinsActiveCommandBeforeDisposingPlatformOwner",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveOwnershipTests.RefusedDraftCloseKeepsOwnerAliveAndAllowsExplicitRetry",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveOwnershipTests.StartupRestorationReadsNamespaceWithoutInventingAnOperationOrDispatch",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveRecoveryDesktopTests.ApprovedFreshReviewCarriesCurrentCountryWarnings",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveRecoveryDesktopTests.CancelledActiveReadDrainsWithoutDiscardingOriginalHandle",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveRecoveryDesktopTests.ClosingDuringSubmittedCompletionRetainsLateActualCompleteObservation",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveRecoveryDesktopTests.ConfirmationListsExactMissingTargetsWithoutRawPrivateRequisitesOrConfirmedGroups",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveRecoveryDesktopTests.FaultyPresentationSubscribersCannotOrphanBusyStateOrOwnedClose",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveRecoveryDesktopTests.FreshApprovedAttemptIsSingleFlightAndTerminalResultPreventsReplay",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveRecoveryDesktopTests.InvalidRecoveryProvenanceRetainsTrustedUnknownAndDisablesContinuation(mismatch: \"backend\")",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveRecoveryDesktopTests.InvalidRecoveryProvenanceRetainsTrustedUnknownAndDisablesContinuation(mismatch: \"content\")",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveRecoveryDesktopTests.InvalidRecoveryProvenanceRetainsTrustedUnknownAndDisablesContinuation(mismatch: \"identity\")",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveRecoveryDesktopTests.InvalidRecoveryProvenanceRetainsTrustedUnknownAndDisablesContinuation(mismatch: \"missing\")",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveRecoveryDesktopTests.InvalidRecoveryProvenanceRetainsTrustedUnknownAndDisablesContinuation(mismatch: \"operation\")",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveRecoveryDesktopTests.LateObservedIdentitiesCannotRetargetAndConfirmedPrefixCannotRegress",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveRecoveryDesktopTests.MissingJournalAfterPartialCheckClearsApprovalWithoutRelabellingKnownContent",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveRecoveryDesktopTests.MissingJournalDoesNotMakeRetainedCompleteReceiptACurrentSuccessfulCheck",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveRecoveryDesktopTests.NativeCapabilityRemainsReadonlyAndDoesNotCallOptionalPorts",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveRecoveryDesktopTests.PromptCloseCancelsAndDrainsBeforeClosedAndCoordinatorRemainsBorrowed",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveRecoveryDesktopTests.ReadonlyRecoveryThenCancelledFreshPromptCannotDispatchContentOrCompletion",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveRecoveryDesktopTests.RootCloseCancelsAndJoinsActiveRecoveryThenFailedDisposalAllowsRetry",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveRecoveryDesktopTests.RootDoesNotLabelProvenNoEffectRejectionAsPartialSave(outcome: NotStarted)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveRecoveryDesktopTests.RootDoesNotLabelProvenNoEffectRejectionAsPartialSave(outcome: Rejected)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveRecoveryDesktopTests.RootKeepsHistoricalCompleteHandleWithoutClaimingFailedOrCancelledCheckSucceeded",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveRecoveryDesktopTests.RootRejectsForeignRecoveryWithoutReplacingOriginal(mismatch: \"backend\")",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveRecoveryDesktopTests.RootRejectsForeignRecoveryWithoutReplacingOriginal(mismatch: \"identity\")",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveRecoveryDesktopTests.RootRejectsForeignRecoveryWithoutReplacingOriginal(mismatch: \"operation\")",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveRecoveryDesktopTests.RootRetainsUnknownHandleAcrossCancelAndReopenAndNeverStartsAnotherSaveForRecovery",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveRecoveryDesktopTests.StaleOrRevokedReviewCannotApplyGroupsAndRequiresNewReview(revoked: False)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveRecoveryDesktopTests.StaleOrRevokedReviewCannotApplyGroupsAndRequiresNewReview(revoked: True)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveSubsetDesktopTests.ChosenNumbersResolveOnceInIncludedOrderAndPreserveSplitAnnotationsTransformsAndExclusion",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveSubsetDesktopTests.CopyRendersOnlyRequestedPagesAndSurvivesOriginalAndRemainderDisposal",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveSubsetDesktopTests.DesktopCaptureRejectsOldRevisionWholeGraphAndKeepsCapturedStableIds",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveSubsetDesktopTests.DuplicateSubsetSubmitJoinsOneRequestAndDoesNotOverlapReopenOrRemainder",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveSubsetDesktopTests.FailedCopyHandoffDrainsRendererButCallerStillOwnsLease",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveSubsetDesktopTests.FailedTransferredCopyLeaseDisposalRetainsOwnerUntilExplicitRetry",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveSubsetDesktopTests.FirstCompletionAndCancelledOrFailedRemainderDoNotReleaseHoldUntilExplicitDisposition(fax: False)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveSubsetDesktopTests.FirstCompletionAndCancelledOrFailedRemainderDoNotReleaseHoldUntilExplicitDisposition(fax: True)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveSubsetDesktopTests.FullCaptureShutdownNeedsExactIndependentlySealedStageBeforeReleasingItsOnlyOutput(fault: \"Changed\")",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveSubsetDesktopTests.FullCaptureShutdownNeedsExactIndependentlySealedStageBeforeReleasingItsOnlyOutput(fault: \"ExpectedImage\")",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveSubsetDesktopTests.FullCaptureShutdownNeedsExactIndependentlySealedStageBeforeReleasingItsOnlyOutput(fault: \"Missing\")",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveSubsetDesktopTests.FullCaptureShutdownNeedsExactIndependentlySealedStageBeforeReleasingItsOnlyOutput(fault: \"Unsealed\")",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveSubsetDesktopTests.InvalidOrAllMultipleDoesNotClipOrSave(value: \"\")",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveSubsetDesktopTests.InvalidOrAllMultipleDoesNotClipOrSave(value: \"1,0\")",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveSubsetDesktopTests.InvalidOrAllMultipleDoesNotClipOrSave(value: \"1,4\")",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveSubsetDesktopTests.InvalidOrAllMultipleDoesNotClipOrSave(value: \"1-2-3\")",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveSubsetDesktopTests.InvalidOrAllMultipleDoesNotClipOrSave(value: \"1-3\")",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveSubsetDesktopTests.InvalidOrWholeRangeCannotAcceptAndRawTextRemains(from: \"\", to: \"\")",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveSubsetDesktopTests.InvalidOrWholeRangeCannotAcceptAndRawTextRemains(from: \"0\", to: \"1\")",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveSubsetDesktopTests.InvalidOrWholeRangeCannotAcceptAndRawTextRemains(from: \"1\", to: \"3\")",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveSubsetDesktopTests.InvalidOrWholeRangeCannotAcceptAndRawTextRemains(from: \"1\", to: \"99\")",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveSubsetDesktopTests.InvalidOrWholeRangeCannotAcceptAndRawTextRemains(from: \"2\", to: \"1\")",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveSubsetDesktopTests.LateConfirmedFirstReceiptSurvivesCancellationAndCleanupFailureWithoutReplay",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveSubsetDesktopTests.LateOrdinaryReceiptAndFailedCloseRetainExactHandleAfterCancelledWrite(fax: False)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveSubsetDesktopTests.LateOrdinaryReceiptAndFailedCloseRetainExactHandleAfterCancelledWrite(fax: True)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveSubsetDesktopTests.OrdinaryUnknownLocalOrFaxSaveKeepsItsRecoveryUntilExactCompletion(fax: False)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveSubsetDesktopTests.OrdinaryUnknownLocalOrFaxSaveKeepsItsRecoveryUntilExactCompletion(fax: True)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveSubsetDesktopTests.ProvenAbortedFirstOffersOnlyExplicitPrivateDiscardAndChecksJournalAtExecution",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveSubsetDesktopTests.ProvenNoEffectOrdinaryReceiptPermitsFreshWriteButAbortedSubsetRequiresDisposition(phase: Aborted)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveSubsetDesktopTests.ProvenNoEffectOrdinaryReceiptPermitsFreshWriteButAbortedSubsetRequiresDisposition(phase: Accepted)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveSubsetDesktopTests.RecoveryReceiptSurvivesFailedWindowCleanupAndKeepsSameSubsetUntilDisposition",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveSubsetDesktopTests.RootCloseJoinsActiveRemainderAndRefusedCleanupCanBeRetried",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveSubsetDesktopTests.ShutdownHandoffRequiresExactSealedStageAndRetainsOwnershipUntilVerified(fault: \"Changed\")",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveSubsetDesktopTests.ShutdownHandoffRequiresExactSealedStageAndRetainsOwnershipUntilVerified(fault: \"Missing\")",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveSubsetDesktopTests.ShutdownHandoffRequiresExactSealedStageAndRetainsOwnershipUntilVerified(fault: \"Unsealed\")",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveSubsetDesktopTests.StandShutdownHandoffNeverAdoptsNativePreparation",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveSubsetDesktopTests.UnknownFirstObservationCannotOpenAssumedSavedSourceOrRemainderAndReopenNeverResubmits",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveSubsetDesktopTests.UnresolvedSubsetCannotBeDisplacedByDistinctLocalOrFaxSave(partial: False, fax: False)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveSubsetDesktopTests.UnresolvedSubsetCannotBeDisplacedByDistinctLocalOrFaxSave(partial: False, fax: True)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveSubsetDesktopTests.UnresolvedSubsetCannotBeDisplacedByDistinctLocalOrFaxSave(partial: True, fax: False)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveSubsetDesktopTests.UnresolvedSubsetCannotBeDisplacedByDistinctLocalOrFaxSave(partial: True, fax: True)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveUdcCompositionTests.DurableReturnBarrierPrecedesOriginalSaveAndSurvivesRestartWithoutAnotherReview(cancelReview: False)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveUdcCompositionTests.DurableReturnBarrierPrecedesOriginalSaveAndSurvivesRestartWithoutAnotherReview(cancelReview: True)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveUdcCompositionTests.IncompleteOrMismatchedUdcCaptureCannotPublish(mismatch: \"wrong-form\")",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveUdcCompositionTests.IncompleteOrMismatchedUdcCaptureCannotPublish(mismatch: \"wrong-pages\")",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveUdcCompositionTests.IncompleteOrMismatchedUdcCaptureCannotPublish(mismatch: \"wrong-target\")",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveUdcCompositionTests.InspectedReturnUsesOriginalTargetAndPrintedFormMappingWithoutReopeningSource(printedForm: 0)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveUdcCompositionTests.InspectedReturnUsesOriginalTargetAndPrintedFormMappingWithoutReopeningSource(printedForm: 77)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveUdcCompositionTests.MissingUdcDriverReportsProfilePhaseAndOriginalIntentBeforeReadingOrSavingCallback",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveUdcCompositionTests.UdcReviewFailureRetainsOriginalOperationAndSafeCauseWithoutCallbackPayload(knownRefusal: False)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-redaction-corrected.xml"
+    },
+    {
+        "Test":  "DocView.Tests.DocumentSaveUdcCompositionTests.UdcReviewFailureRetainsOriginalOperationAndSafeCauseWithoutCallbackPayload(knownRefusal: True)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-redaction-corrected.xml"
+    },
+    {
+        "Test":  "DocView.Tests.ElectronicFormPrintTests.ActualReportPaperCannotSilentlyBecomeDriverDefaultPaper",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.ElectronicFormPrintTests.OriginalHtmlPlaceholderAndPrintMarkersRemainBoundToActualDocument",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.ElectronicFormPrintTests.PrintOnlyActualRenditionHasNoSyntheticImageOrBusinessAuditAndKeepsBorrowUntilRelease",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.ElectronicFormPrintTests.RefusalBeforeOrAfterRendererDoesNotReachAnyPrinter(fault: \"cancel\")",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.ElectronicFormPrintTests.RefusalBeforeOrAfterRendererDoesNotReachAnyPrinter(fault: \"revoked\")",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.ElectronicFormPrintTests.RefusalBeforeOrAfterRendererDoesNotReachAnyPrinter(fault: \"stale\")",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.ElectronicFormPrintTests.RefusalBeforeOrAfterRendererDoesNotReachAnyPrinter(fault: \"wrong\")",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.ElectronicFormPrintTests.ReportCommandContainsActualIdsOriginalDtAndCapturedOrigin",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.ElectronicFormPrintTests.RevokedDuringRenderCannotReturnPixelsOrRepeatAttempt",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.ElectronicFormPrintTests.UnsupportedHtmlOrTypeCannotActivateTheIePoc(type: 0, url: \"https://forms.test/template\")",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.ElectronicFormPrintTests.UnsupportedHtmlOrTypeCannotActivateTheIePoc(type: 1, url: \"https://forms.test/template\")",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.ElectronicFormPrintTests.UnsupportedHtmlOrTypeCannotActivateTheIePoc(type: 2, url: \"https://forms.test/template\")",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.ElectronicFormPrintTests.UnsupportedHtmlOrTypeCannotActivateTheIePoc(type: 3, url: \"https://forms.test/template\")",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.ElectronicFormPrintTests.UnsupportedHtmlOrTypeCannotActivateTheIePoc(type: 4, url: \"/reports/test\")",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.NativeArchiveMutationTests.ActualJournalWorkerRetainsMixedMutationIntentAfterShutdownAndReopen",
+        "Outcome":  "Passed",
+        "Evidence":  "native-final-mutation-logs.xml"
+    },
+    {
+        "Test":  "DocView.Tests.NativeArchiveMutationTests.ElectronicFormWithoutImagesRequiresDistinctWholeDocumentConfirmation",
+        "Outcome":  "Passed",
+        "Evidence":  "native-final-mutation-logs.xml"
+    },
+    {
+        "Test":  "DocView.Tests.NativeArchiveMutationTests.FreshPrewriteGuardRefusesWithoutMutationOrDispatchIntent(issue: Conflict)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-final-mutation-logs.xml"
+    },
+    {
+        "Test":  "DocView.Tests.NativeArchiveMutationTests.FreshPrewriteGuardRefusesWithoutMutationOrDispatchIntent(issue: Denied)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-final-mutation-logs.xml"
+    },
+    {
+        "Test":  "DocView.Tests.NativeArchiveMutationTests.KnownNewReadFailureBeforeFenceIsRejectedWithoutMutation",
+        "Outcome":  "Passed",
+        "Evidence":  "native-final-mutation-logs.xml"
+    },
+    {
+        "Test":  "DocView.Tests.NativeArchiveMutationTests.LostResponseOrStorageFailureKeepsIntentAndNeverRepeatsPartialMutation(loseResponse: False)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-final-mutation-logs.xml"
+    },
+    {
+        "Test":  "DocView.Tests.NativeArchiveMutationTests.LostResponseOrStorageFailureKeepsIntentAndNeverRepeatsPartialMutation(loseResponse: True)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-final-mutation-logs.xml"
+    },
+    {
+        "Test":  "DocView.Tests.NativeArchiveMutationTests.NormalResponseAndExactPostconditionsRetainHistoricalReceiptWithoutReplay(kind: DocumentDelete)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-final-mutation-logs.xml"
+    },
+    {
+        "Test":  "DocView.Tests.NativeArchiveMutationTests.NormalResponseAndExactPostconditionsRetainHistoricalReceiptWithoutReplay(kind: ElectronicFormDelete)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-final-mutation-logs.xml"
+    },
+    {
+        "Test":  "DocView.Tests.NativeArchiveMutationTests.NormalResponseAndExactPostconditionsRetainHistoricalReceiptWithoutReplay(kind: Merge)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-final-mutation-logs.xml"
+    },
+    {
+        "Test":  "DocView.Tests.NativeArchiveMutationTests.RestartRestoresOriginalUnknownTargetsIntoRecoveryOnlyView",
+        "Outcome":  "Passed",
+        "Evidence":  "native-final-mutation-logs.xml"
+    },
+    {
+        "Test":  "DocView.Tests.NativeArchiveMutationTests.UnknownAndHistoricalRecoveryLogsRetainExactTargetsWithoutExceptionPayload",
+        "Outcome":  "Passed",
+        "Evidence":  "native-final-mutation-logs.xml"
+    },
+    {
+        "Test":  "DocView.Tests.NativeCompletionTests.CancelBeforeFenceCannotRunAnyOriginalGroup",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.NativeCompletionTests.CurrentUserProtectedOriginalMetadataRoundTripsAndRejectsAnotherJournalActor(existing: False)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.NativeCompletionTests.CurrentUserProtectedOriginalMetadataRoundTripsAndRejectsAnotherJournalActor(existing: True)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.NativeCompletionTests.ExistingJournalDoesNotPermitDroppingOpenFenceOrChangingProtectedCapture",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.NativeCompletionTests.ExplicitContinuationUsesOriginalMissingGroupsWithoutAnotherContentDispatch",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.NativeCompletionTests.FreshRevocationOrRevisionChangeRefusesBeforeAttemptFence(revoke: False)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.NativeCompletionTests.FreshRevocationOrRevisionChangeRefusesBeforeAttemptFence(revoke: True)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.NativeCompletionTests.KnownPrewriteRefusalClosesAttemptAndPermitsNewExplicitFreshReview",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.NativeCompletionTests.LostGroupResponseKeepsDurableFenceAndRestartCannotRepeatIt",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.NativeCompletionTests.OwnedCoordinatorObservesNativeFenceUpdatesAndNeverRedispatchesContent(loseGroupReply: False)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.NativeCompletionTests.OwnedCoordinatorObservesNativeFenceUpdatesAndNeverRedispatchesContent(loseGroupReply: True)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.NativeImageDeletionTests.ActualPrivateWorkerRetainsUnknownDeletionAlongsideSaveInventoryAcrossReopen",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.NativeImageDeletionTests.AdmissionOrRevocationBeforeDispatchHasNoSqlEffect(issue: Conflict, failingCheck: 2)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.NativeImageDeletionTests.AdmissionOrRevocationBeforeDispatchHasNoSqlEffect(issue: Denied, failingCheck: 1)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.NativeImageDeletionTests.CancelBeforeAdmissionDoesNotCreateJournalOrWrite",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.NativeImageDeletionTests.ConfirmedExactReceiptSurvivesRestartAndNeverCallsDeleteTwice",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.NativeImageDeletionTests.JournalFailureAfterActualDeleteIsUnknownAndRetainedIntentFencesRestart",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.NativeImageDeletionTests.LostResponseOrInvalidPostconditionRetainsIntentAndCannotReplay(lostResponse: False)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.NativeImageDeletionTests.LostResponseOrInvalidPostconditionRetainsIntentAndCannotReplay(lostResponse: True)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.SqlNativeArchiveMutationTests.ElectronicDataDeletesTheOriginalViewWithoutImageCascadesOrAuditWrites",
+        "Outcome":  "Passed",
+        "Evidence":  "native-final-mutation-logs.xml"
+    },
+    {
+        "Test":  "DocView.Tests.SqlNativeArchiveMutationTests.MergePreservesSourceFirstSurvivorPropertiesAndPersonOrder(survivor: 11)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-final-mutation-logs.xml"
+    },
+    {
+        "Test":  "DocView.Tests.SqlNativeArchiveMutationTests.MergePreservesSourceFirstSurvivorPropertiesAndPersonOrder(survivor: 21)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-final-mutation-logs.xml"
+    },
+    {
+        "Test":  "DocView.Tests.SqlNativeArchiveMutationTests.WholeDocumentUsesOnlyOriginalMasterIdsAndExplicitExecuteBit",
+        "Outcome":  "Passed",
+        "Evidence":  "native-final-mutation-logs.xml"
+    },
+    {
+        "Test":  "DocView.Tests.SqlNativeDocumentSaveRepositoryTests.AnotherActorCannotDispatchOriginalArchiveDiscovery",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.SqlNativeDocumentSaveRepositoryTests.CapturedEditorCopyUsesNewRenditionMatrixForSameOrDifferentDocument(destination: 11)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.SqlNativeDocumentSaveRepositoryTests.CapturedEditorCopyUsesNewRenditionMatrixForSameOrDifferentDocument(destination: 41)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.SqlNativeDocumentSaveRepositoryTests.DiscoveryUsesSeparateOriginalEffectfulRpcAndNeverRetriesUnknown",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.SqlNativeDocumentSaveRepositoryTests.FaxDispatchRechecksOriginalAssociationAndSourceNameBeforeAnyArchiveRpc(associated: False, renamed: False)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.SqlNativeDocumentSaveRepositoryTests.FaxDispatchRechecksOriginalAssociationAndSourceNameBeforeAnyArchiveRpc(associated: False, renamed: True)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.SqlNativeDocumentSaveRepositoryTests.FaxDispatchRechecksOriginalAssociationAndSourceNameBeforeAnyArchiveRpc(associated: True, renamed: False)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.SqlNativeDocumentSaveRepositoryTests.MissingLocalNetworkRejectsBeforeOriginalRpcWithoutSimulatorFallback",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.SqlNativeDocumentSaveRepositoryTests.MissingOrCoercedOutputCannotFabricateReturnedIdentities(output: \"null\")",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.SqlNativeDocumentSaveRepositoryTests.MissingOrCoercedOutputCannotFabricateReturnedIdentities(output: \"string\")",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.SqlNativeDocumentSaveRepositoryTests.OriginalInsertIsCalledOnceAndFailedActualOutputsRemainUnknown(lateFault: False)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    },
+    {
+        "Test":  "DocView.Tests.SqlNativeDocumentSaveRepositoryTests.OriginalInsertIsCalledOnceAndFailedActualOutputsRemainUnknown(lateFault: True)",
+        "Outcome":  "Passed",
+        "Evidence":  "native-forms-first-full.xml"
+    }
+]

@@ -17,7 +17,7 @@ namespace DocView.Infrastructure;
 /// Conditional full-record hashes close the cross-process read/write race; phase semantics stay Application-owned.
 /// Unknown/unfinished files survive restart. Native recovery metadata is current-user encrypted; it grants
 /// only explicit missing-group continuation, never content dispatch replay.</remarks>
-public sealed partial class ProcessDocumentSaveJournal : IDocumentSaveJournal, INativeImageDeletionJournal
+public sealed partial class ProcessDocumentSaveJournal : IDocumentSaveJournal, INativeImageDeletionJournal, INativeArchiveMutationJournal
 {
     private static readonly JsonSerializerOptions Json = new()
     {
@@ -67,12 +67,13 @@ public sealed partial class ProcessDocumentSaveJournal : IDocumentSaveJournal, I
     /// <inheritdoc />
     public Task<ImmutableArray<DocumentSaveJournalEntry>> ReadPendingAsync(int maximum, CancellationToken token) => RunAsync(async ct =>
     {
-        var reply = await transport.JournalAsync(new(root, "Pending", Guid.Empty, Maximum: maximum), ct).ConfigureAwait(false);
+        if (maximum is < 1 or > PrivateJournalProtocol.MaximumPending) throw new ArgumentOutOfRangeException(nameof(maximum));
+        var reply = await transport.JournalAsync(new(root, "Pending", Guid.Empty, Maximum: PrivateJournalProtocol.MaximumPending), ct).ConfigureAwait(false);
         var records = reply.Records!.Where(record => !IsImageDeletion(record.Record, record.OperationId))
             .Select(record => Parse(record.Record, record.OperationId)).ToImmutableArray();
         if (records.Select(entry => entry.OperationId).Distinct().Count() != records.Length)
             throw new InvalidDataException("Repeated pending operation identity.");
-        return records.Where(entry => entry.CleanupPending || entry.Phase is not (DocumentSavePhase.Completed or DocumentSavePhase.Aborted)).ToImmutableArray();
+        return records.Where(entry => entry.CleanupPending || entry.Phase is not (DocumentSavePhase.Completed or DocumentSavePhase.Aborted)).Take(maximum).ToImmutableArray();
     }, token);
 
     /// <summary>Strictly validates bounded private scalar records before exposing recovery facts to Application.</summary>

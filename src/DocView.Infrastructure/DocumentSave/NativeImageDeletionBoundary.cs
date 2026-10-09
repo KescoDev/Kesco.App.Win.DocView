@@ -20,6 +20,14 @@ public sealed class NativeImageDeletionBoundary(INativeImageDeletionRepository r
     public DocumentSaveBackend Backend => DocumentSaveBackend.NativeArchive;
     /// <inheritdoc />
     public bool CanDeleteImages => true;
+    /// <summary>Returns the encrypted actor-bound original target for recovery-only UI after restart, without current-source reads or write authority.</summary>
+    public async Task<DocumentImageDeletionRequest?> ReadRetainedRequestAsync(Guid operationId, CancellationToken token)
+    {
+        if (operationId == Guid.Empty) throw new ArgumentException("An exact retained operation is required.");
+        var entry = await journal.ReadImageDeletionAsync(operationId, token).ConfigureAwait(false); if (entry is null) return null;
+        var capture = Read(entry); if (entry.ActorId != actorId) throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);
+        return new(capture.OperationId, capture.Before, capture.ImageId);
+    }
     /// <inheritdoc />
     public async Task<DocumentMergeFacts?> ReadDeletionFactsAsync(DocumentReadContext origin, int documentId, CancellationToken token)
     {
