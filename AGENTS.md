@@ -1,3 +1,9 @@
+## Требование пользователя 09.10.2026 18:09 МСК — STARTUP-SPLASH-01
+
+**Сразу при старте DocView показать исходную картинку Архива из legacy; после готовности главного окна сразу скрыть/освободить.** Источник: Forms/SplashForm.resx → cabinet.Image, подпись «Архив документов». [Полный контракт](docs/features/startup-splash-requirements.md): первая отрисовка до длительной инициализации/SQL, без фиксированного sleep, cleanup при ready/error/cancel, SQL-уведомления не перекрывать.
+
+Ownership 27: А — новый WPF presenter/resources/поставка; Б — shared Program/MainWindow lifecycle/IPC wiring. Не переносить WinForms/DoEvents, не менять legacy. Предыдущие DB-CONNECTIONS-SOURCE-02 и LOG-SQL-NOTIFY-01 полностью сохраняются. Применить в текущих заданиях и подтвердить в следующем handoff; предыдущие назначения ниже уточнены этим требованием.
+
 ## Требование пользователя09.10.2026 17:55 МСК — DB-CONNECTIONS-SOURCE-02
 
 Строку подключения **каждой БД** получать сначала из одноимённого значения `HKEY_CURRENT_USER\SOFTWARE\Kesco`; если раздел/значение отсутствует — из переменной окружения с тем же legacy именем: DS_user/DS_doc/DS_person/DS_buh. Registry выше environment, выбор независим для каждого ключа. Нет silent fallback на другое подключение; invalid/access denied не считать отсутствием.
