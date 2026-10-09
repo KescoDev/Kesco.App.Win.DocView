@@ -1,4 +1,131 @@
-# A-B19-B20-DOMAIN-01 — implementation and domain package checkpoint
+# A-B19-B20-DOMAIN-01 — stopped at user request, scoped coordinator handoff
+
+Implementation and testing stopped at the user's explicit request on09.10.2026.
+Only this handoff/report and ordinary own-branch publication followed that request.
+B19/B20 remain **InProgress**; no complete/native/domain acceptance is claimed.
+
+Current product **8d5873c63c057cb235b7d8797853acf57e36667e**, tree
+**ae874766735e4eaaa5df40b356f0bef347441835**. Ownership27/coordinator
+f32e6d4ba5b4a80dd6063bd378ab55535057a0ba integrated. Mandatory requirements
+DB-CONNECTIONS-LEGACY-01 (5ef9d26), LOG-SQL-NOTIFY-01 (5bdde6c),
+DB-CONNECTIONS-SOURCE-02 (2b9c83b), STARTUP-SPLASH-01 (f32e6d4) acknowledged.
+No moving B source merged; shared existing startup/SQL consumers remain with B.
+Protected DocumentEditingHostService.cs remains untracked and unchanged, SHA256
+3EBE6FE72D69E16CE8ACE151578C25E84B334C952D39A038AB8C54FDDE48A9AA.
+
+## Completed source work
+
+- **4019dd2**: source-compatible Version1 optional load/web/note/last-viewport
+  settings, readonly original registry import, detached defaults/Cancel/Apply,
+  guarded initial image/message ordering and stale-selection exclusion, independent
+  window defaults, successful-frame-only metadata-matched main viewport persistence.
+  New TIFF toolbar reuses guarded existing annotation/crop commands. No global
+  image invalidation/cache mutation. Original-column fax/workflow stores and owned
+  fax settings model/window supplied; native/demo ports explicit, no native fallback.
+- **dbb95e5**: independent DS_user/DS_doc/DS_person/DS_buh factories and preflight.
+  Exact current-user HKCU SOFTWARE/Kesco value has per-key priority; environment
+  same-name only when absent. Empty/invalid/type/access error does not fall back.
+  No common connection, derived catalog, old DOCVIEW_SQL aliases or implicit server.
+  WSID/client TestConnection behavior belongs to Documents role, metadata preflight
+  remains separate. Config construction performs no SQL IO and reports no secrets.
+- **dbb95e5**: Logging.DisableAnonymization=true, retention1-3 days/max72h,
+  date/run isolated files, safe marked-folder cleanup, readable actual classified
+  diagnostics with unconditional credential/document/connection-string protection.
+  Default SqlErrors.ShowNotifications=true; bounded run-owned common30s duplicate
+  admission supplies one log/one optional UI notification. Actual nonmodal WPF
+  notification presenter supports protected reason, close, locale and owned teardown.
+- **8d5873c**: exact legacy cabinet GIF embedded as WPF Resource, source hash and
+  provenance recorded. First-paint awaited before heavy initialization; immediate
+  idempotent ready/error/cancel/shutdown closure; RU/EN/ET, work-area fit, no Topmost,
+  taskbar entry, artificial minimum interval or helper process. Typed integration
+  instructions include actual ready signal and Application.MainWindow/shutdown rules.
+- Inventory, command matrix, DIV159-164, deployment DS templates/preflight/runbook,
+  contracts and acceptance matrix updated. Existing earlier B19 profile/language/
+  messages/links and historical package checks remain pinned below and in JSON.
+
+Exact contracts for the next integration:
+[load/operator seams](../features/b19-b20/integration-handoff.md),
+[DS/log/SQL handoff](../features/b19-b20/new-mandatory-contracts-handoff.md),
+[splash lifecycle/resource handoff](../features/b19-b20/startup-splash-handoff.md).
+
+## Checks actually completed
+
+| Evidence directory under private TEMP | Result and limit |
+|---|---|
+| DocView-B19-final-contract-tests-3b17d449acda4c39be5968db3d173a2f | **150 PASS, 0 FAIL, 0 SKIP**; preferences/locale/selection, DS source/factory, logging/privacy/email and SQL diagnostic admission; SQL stand excluded explicitly, no full suite |
+| DocView-B19-final-probe-build-3e9f0330c673496eb7d10fbf2d745501 | DeploymentProbe build:0 warnings/errors |
+| DocView-B19-splash-final-build-3a0d199e4c4046d8adf427f6c0fe9749 | Actual WPF and SqlDiagnosticProbe build:0 warnings/errors |
+| DocView-B19-SqlUi-aae9e57e15774ab0be47d2931e9a7e22 | **19 actual GUI checks PASS**, DPI96: SQL connection/execution/timeout notification, close/cooldown/duplicates/Dispatcher/shutdown/log drain; actual Load defaults/Cancel/Apply/locales and Fax draft Cancel |
+| DocView-B19-SplashUi-60dd130f1e8942c1bdf6050471918b42 | **29 actual GUI checks PASS**, DPI96; resource SHA from embedded assembly, visible HWND, RU/EN/ET, bounds, actual first paint before controlled slow work, synthetic main ContentRendered then close, fatal/cancel/shutdown/idempotency |
+| DocView-B19-load-ui-29f01d06b88a4ce498b8b09100a3da66 | **Not passed**:43 completed checks, then child page-isolation assertion; full-path gate remains |
+
+Successful final invocations exited normally, owned whole tree zero, pipes drained,
+unique Local mutex released, no forced/foreign process cleanup. No shared admission.
+UI probes above are controlled actual WPF windows with synthetic models; SQL publication
+and real main startup are **not** connected/proven by these tests. Screenshot
+legacy-splash-native96.png inspected outside Git; no native150/200 or paired legacy claim.
+Latest150 tests bind to dbb95e5 C#; the later isolated splash was built/GUI-tested
+separately. Earlier overlapping125/98/62/49/45 runs are not added to150.
+
+Reproduction from the exact product checkout:
+
+```powershell
+$filter='(FullyQualifiedName~DocView.Tests.Preferences|FullyQualifiedName~OperatorLanguage|FullyQualifiedName~DocumentViewerContentTests|FullyQualifiedName~PreviewTests|FullyQualifiedName~ArchiveTests|FullyQualifiedName~ArchiveInteractionTests|FullyQualifiedName~DocumentWindow|FullyQualifiedName~LegacyDatabaseConfigurationTests|FullyQualifiedName~SqlDiagnosticSessionTests|FullyQualifiedName~LoggingTests|FullyQualifiedName~LoggingPolicy2026Tests|FullyQualifiedName~ErrorEmailTests)&FullyQualifiedName!~SqlStand'
+& ./tools/validation/b19-b20/Invoke-ScopedCommand.ps1 -Case Tests -Filter $filter -ArtifactDirectory (Join-Path $env:TEMP ('DocView-B19-review-'+[guid]::NewGuid().ToString('N'))) -DeadlineSeconds 300
+& ./tools/validation/b19-b20/Invoke-ScopedCommand.ps1 -Case Build -BuildTarget SqlDiagnosticProbe -ArtifactDirectory (Join-Path $env:TEMP ('DocView-B19-review-build-'+[guid]::NewGuid().ToString('N'))) -DeadlineSeconds 300
+$probe=(Resolve-Path './tools/validation/b19-b20/SqlDiagnosticProbe/bin/Release/net10.0-windows/SqlDiagnosticProbe.exe').Path
+& ./tools/validation/b19-b20/Test-SqlDiagnosticUi.ps1 -ProbeExecutable $probe -ExpectedSha256 (Get-FileHash -LiteralPath $probe).Hash -Case StartupSplash
+```
+
+Use Case SqlAndPreferences for the separate19-check controlled window path.
+Commands are reproducibility instructions, not additional runs after the stop request.
+
+## Not completed and next owner/action
+
+1. **B integration**: DS role routing to real consumers; actual SQL boundary
+   classification/publication, duplicate outer-log removal and main presenter lifetime;
+   splash admission before heavy startup, actual main ready/error/cancel/shutdown,
+   second-process forwarding/helper exclusions. Use the same typed contracts,
+   not parallel implementations. These are open required product gates.
+2. **B19 full runtime acceptance**: main load/new-child page isolation remains
+   unresolved. The first assertion may involve duplicate main/child UIA IDs; retained
+   main UIA element in probe, subsequent bounded runs refused unavailable foreground.
+   No product fix or successful full-path verification is claimed. Actual annotation
+   toolbar, full RU/EN/ET/formatting, native profile migration and complete command
+   parity remain unverified. Portable and controlled-window proof is scoped.
+3. **Consumer settings**: B non-Work load ordering and fax/workflow/message/barcode/
+   folder-refresh/news/printer consumers require activation and actual native evidence.
+   A stores/drafts/contracts are ready; no new empty command was enabled.
+4. **B20 domain/native gates**:21 original BGA findings require reviewed exact B
+   fixes/evidence; ordinary test-domain user/SID mapping, actual SQL2008R2 10.50
+   provider/TLS/rights, approved SMB/archive/native-write fixtures and rollback owner
+   are missing. SQL2022/admin/local demo evidence cannot close these gates.
+5. **User-deferred work**: further publication, actual print/UDC/WIA/fax/EWS/web
+   endpoints. No new package built. Old bb2640f user self-contained and4fdb22f
+   private-runtime ZIP hashes/source identities unchanged; they lack the new mandatory
+   DS/log/SQL/splash implementation and must not be called latest compliant RCs.
+6. Native150/200/multiple monitors/high contrast/paired legacy/clean-machine/coexistence
+   and separate full post-B20 UI/performance audit remain mandatory. Real test domain
+   is prepared, **not deployed**. Agent stops here as requested; no new tasks begun.
+
+First failed checks/compiler/probe errors and their dispositions are retained in
+JSON. The splash's first28-check run rejected an overstrict shutdown-reason assertion:
+Application.Shutdown closed its Window before Dispatcher.ShutdownStarted. Final probe
+verifies actual cleanup and permits unsolicited Cancelled; explicit host Shutdown
+preserves its first terminal reason. This is a corrected test expectation, not a
+claimed product fix. Earlier default Application Name/active-log-directory and
+classified-readable regressions were fixed before final150 PASS.
+
+No DB/schema/procedure/grant/option mutation, native settings write, new publication,
+external send or foreign cleanup was performed in this continuation. Cache/schema
+checks remain OFF. Previous policy rejection below is historical, not a current blocker.
+
+## Historical checkpoint retained verbatim below (superseded current-work labels)
+
+The following records d6e3960 and earlier pins. Its wording about remaining independent
+implementation is historical; current completion and gates are exclusively above.
+
+# Historical A-B19-B20-DOMAIN-01 — implementation and domain package checkpoint
 
 Status: **IN_PROGRESS_SCOPED**, not final B19/B20 acceptance. Coordinator revision24
 `33871b18d9dc2e036feebcfd428a0509d7783dd9` integrated; pre-existing shared edits
