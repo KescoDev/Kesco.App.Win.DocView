@@ -11,7 +11,7 @@ authorize creating a DB row or overriding an unknown operator language.
 | SQL type captions | SqlCatalogStore.TypeLookups; original DALC type caption query | Server employee language; ru native name / other-language TypeDoc / fn_СинонимыТиповДокументов; absent language may return no rows | Existing server fallback retained; never route through UI translation |
 | PersonID int0, GroupOrder varchar LT, SubLevelDocs false | SettingsDALC.UserSettings / SettingsGroupOrderDialog | Operator vwНастройки: КодЛица, ПорядокГруппировки, ДокументыПодуровней | Existing CatalogPreferences, source settings initializer + autocommit view update; independent captured baselines |
 | FilterDocDate / FilterArchiveDate int0 | SettingsDateFiltersDialog; SettingsDALC | Operator vwНастройки; indices0..6, not number of days | Existing validated CatalogPreferences; original provider mapping; no local JSON copy |
-| Columns/order/visibility/width/key/sort up to5 terms | SettingsColumnsDialog; Grids/Styles/ColParams | OS user; HKCU Software/Kesco/DocView, per Style.OptionFolder; НаименованияСтолбцов, Сортировка, СтильИнициализирован; per-column options | Existing local Version1 JSON and per-source profiles; detached Cancel/reset/apply; automatic legacy column-key import still requires exact style/column mapping |
+| Columns/order/visibility/width/key/sort up to5 terms | SettingsColumnsDialog; SelectDataGrid.Init/Layout; Grids/Styles/ColParams | OS user; HKCU Software/Kesco/DocView/Layout/DocGrid/{source style}; НаименованияСтолбцов, Сортировка, СтильИнициализирован; per-column options | Version1 JSON and detached Cancel/reset/apply; absent JSON imports initialized Work/SharedWork/FullAccessWork/Found/SavedQuery/Catalog through explicit field mapping. FoundQuery reads original FoundStyle; new{field} priority preserved without registry writes/deletes. Invalid fields fall back, unknown sort never reaches SQL; source pixel values retain numeric width, cross-DPI parity remains gate |
 | ShowInMainWindow int0 (between / left / below) | SettingsDocumentLoadDialog.LoadSettings/SaveSettings | OS user General registry | Current MessagePlacement0..2; read-only first-launch import; existing InfoGrid moved without new message consumer |
 | ShowInSubWindow int0; ShowInSubWindowPushed true (hidden / left / below in SubForm.LoadMessage) | Same source plus SubFormDialog.LoadSettings/LoadMessage | OS user General; application to independent subwindow | Validated optional JSON field; read-only first-launch import; each new child restores its own position, changes affect the next child default; existing windows stay independent; serialized owned positioning/close; source/default/roundtrip checked, current exact GUI pending |
 | InfoGridVisible bool true; FoldersHeight, LeftPanelWidth, InfoGridWidth (control defaults) | Forms/MainFormDialog.LoadSettings lines5560–5577 | OS user Layout registry | First-launch import of known safe values; width ratio when total available; own JSON wins, registry unchanged |
@@ -47,6 +47,18 @@ coverage and native DPI150/200 remain separate runtime gates.
 Typed column field captions are explicitly localized in place, preserving detached
 width/visibility/order edits; numeric width binding captures the editor's culture.
 Ordinary business rows and SQL type captions never pass through this metadata port.
+The live main-grid header observer now preserves the confirmed locale after source
+sort/context updates, including priority [1..5]. It observes only the known typed
+columns and unbound canonical literals; no provider/navigation/draft mutation.
+Owned subscriptions are removed on window close and presentation-scope disposal.
+
+Legacy profile import excludes InfoGrid, fax/disk/mail/image grids and arbitrary
+style folders. ColParams metadata captions/key flags do not become new business
+capabilities. Missing or uninitialized styles keep current defaults; bounded
+partial profiles normalize nine unique positions and preserve valid dimensions.
+Initialized Found and SavedQuery start from the shared legacy snapshot, then their
+new confirmed edits remain independent. Present malformed/future JSON still wins
+over registry and remains untouched by the owner, as documented in DIV-152/156.
 
 Server default creation is the original sp_Настройки in product workflows, never
 the deployment preflight. No extra server-owned columns, DDL, schema checks,

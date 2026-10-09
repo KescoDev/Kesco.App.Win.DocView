@@ -3507,3 +3507,31 @@ read queue, LatestOperation. Обнаружено при source review: посл
 concurrency остаётся1. Проверка: cancellation-ignoring старый read, немедленное
 новое положение, отсутствие старых строк и сохранность viewport; legacy SQL targets
 не меняются, runtime latest package gate сохраняется отдельно.
+
+## DIV-156 — B19: bounded read-only перенос legacy DocGrid profiles
+
+Источник: SelectDataGrid.Init(Layout)/SetSort, Style constructor, ColParams.LoadList,
+getOption/Save, ColParam string format, FoundQueryStyle constructor. Решение агента
+до реализации: только при отсутствии нового JSON читать известные HKCU
+Layout/DocGrid/{WorkFolderStyle,SharedWorkFolderStyle,FullAccessFolderStyle,
+FoundStyle,DBDocsStyle}. FoundQuery использует исходный FoundStyle; оба новых
+локальных style IDs получают его snapshot, затем могут редактироваться независимо.
+Только явно инициализированные профили и известные document field IDs переносятся;
+new{field} имеет исходный приоритет, без удаления/записи registry. Системные поля,
+сохранённые captions и authorization/context/image identities не импортируются.
+Порядок нормализуется в девять уникальных позиций, валидные ширины/видимость
+сохраняются, ошибочные отдельные значения используют defaults. All-hidden snapshot
+восстанавливает видимость по defaults. Сортировка переводится только в существующие
+typed fields (до пяти, visible-only); неизвестная/некорректная грамматика целиком
+использует source default, никогда не передаёт registry text SQL provider.
+Размеры/count ограничены; unknown/future JSON по-прежнему не переписывается.
+Проверка: source mapping, partial/corrupt/duplicate/new-key/import isolation,
+typed sort rejection и старый/новый JSON roundtrip на собственных fixtures.
+
+Дополнение к DIV-151 (до исправления): source review выявил, что ApplyDisplayProfile
+снова присваивает RU header при изменении sort/контекста, включая суффикс приоритета.
+Новый собственный B19 partial наблюдает только HeaderProperty девяти известных
+typed columns, распознаёт каноническую подпись и суффикс [1..5], переводит metadata
+и сохраняет приоритет. Bound/unknown headers исключаются. Подписки снимаются с
+собственных columns при закрытии/Dispose presentation scope; нет навигации,
+provider reload, изменения sort или draft, нет таймера/global culture mutation.

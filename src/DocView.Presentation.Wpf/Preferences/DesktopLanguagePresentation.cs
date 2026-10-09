@@ -61,7 +61,7 @@ internal sealed class DesktopLanguagePresentation : IDisposable
         if (window is MainWindow)
         {
             ((MainWindow)window).AttachMessagePreferences(model.MessageSettings);
-            ((MainWindow)window).MarkKnownColumnCaptions();
+            ((MainWindow)window).AttachColumnCaptionPreferences();
             if (window.Title is "Архив документов" or "Архив документов — тестовые данные") Mark(window, Window.TitleProperty);
             AdmitKnownMainMenus(window);
         }
@@ -102,6 +102,7 @@ internal sealed class DesktopLanguagePresentation : IDisposable
     }
     private void Apply(Window window)
     {
+        if (window is MainWindow main) main.ApplyColumnCaptionPreferences(model.UiLanguage);
         if (window is DocumentColumnsWindow columns) columns.ApplyUiLanguage(model.UiLanguage);
         window.Language = XmlLanguage.GetLanguage(OperatorLanguage.Culture(model.UiLanguage).IetfLanguageTag);
         ApplyMarked(window);
@@ -109,13 +110,15 @@ internal sealed class DesktopLanguagePresentation : IDisposable
     private void WindowClosed(object? sender, EventArgs e)
     {
         var window = (Window)sender!; window.Closed -= WindowClosed; windows.Remove(window);
+        if (window is MainWindow main) main.DetachColumnCaptionPreferences();
     }
     /// <inheritdoc />
     public void Dispose()
     {
         if (disposed) return;
         disposed = true; model.Changed -= LanguageChanged; Scopes.Remove(dispatcher);
-        foreach (var window in windows) window.Closed -= WindowClosed;
+        foreach (var window in windows)
+        { window.Closed -= WindowClosed; if (window is MainWindow main) main.DetachColumnCaptionPreferences(); }
         windows.Clear();
     }
 }

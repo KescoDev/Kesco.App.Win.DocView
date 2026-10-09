@@ -205,13 +205,22 @@ try{
     Language 'English' 'Settings'
     if($ExtendedPreferences){
         Assert 'typed_main_header_english' ((Find $main 'Archive.Column.Title').Current.Name -eq 'Title')
+        Invoke (Find $main 'Archive.Column.Title')
+        Wait 'sorted_typed_header_keeps_confirmed_english' {(Find $main 'Archive.Column.Title').Current.Name -eq 'Title [1]'}
+        $checks.Add('sorted_typed_header_keeps_confirmed_english')
         Menu 'Menu.Columns';Wait 'localized_columns_dialog' {$null -ne (OwnWindow 'Columns.Window')}
         $columns=OwnWindow 'Columns.Window';Assert 'localized_columns_title' ($columns.Current.Name -eq 'Column settings')
         Escape-OwnedDialog $columns;Wait 'columns_keyboard_cancel' {$null -eq (OwnWindow 'Columns.Window')}
     }
     Language 'Eesti' 'Seaded';Language 'Русский' 'Настройки'
     if($ExtendedPreferences){
+        Assert 'sorted_header_locale_switch_preserves_priority' ((Find $main 'Archive.Column.Title').Current.Name -eq 'Название [1]')
         $row=Find $main 'Document.1';if($null -eq $row){$row=Find $main 'Document.125'}
+        if($null -eq $row){
+            $row=@($main.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ControlTypeProperty,[Windows.Automation.ControlType]::DataItem)) |
+                Where-Object {$_.Current.ProcessId -eq $process.Id -and $_.Current.AutomationId -match '^Document\.[0-9]+$'} | Select-Object -First 1)[0]
+        }
+        Assert 'visible_owned_document_row_available' ($null -ne $row)
         $row.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
         Wait 'document_window_command_ready' {(Find $main 'Toolbar.NewWindow').Current.IsEnabled}
         Invoke (Find $main 'Toolbar.NewWindow');Wait 'standalone_document' {$null -ne (OwnWindow 'Document.Window')}

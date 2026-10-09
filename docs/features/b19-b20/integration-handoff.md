@@ -77,3 +77,21 @@ found and removed a UI wait behind an old provider read; the regression uses a
 cancellation-ignoring reader, proves immediate layout/latest rows and unchanged
 viewport.98 focused tests and latest WPF build pass; latest follow-up is not in
 either already-sealed package and still needs actual GUI acceptance.
+
+## Legacy columns and live sort-header locale follow-up
+
+New Application `LegacyDocumentListProfile` translates known initialized legacy
+DocGrid styles/fields to existing typed snapshots. Infrastructure's existing native
+legacy display adapter now reads those known HKCU styles only when JSON is absent.
+It never writes legacy registry, captions, raw SQL ordering or authorization state.
+FoundQuery shares original FoundStyle on import; subsequent new profiles remain
+independent. Present JSON keeps precedence including explicit corrupt/future failure.
+
+New `MainWindow.ColumnLanguage.cs` owns HeaderProperty observers; the existing
+A presentation scope connects/disposes them. No new edits of B's existing
+MainWindow methods/Program/43 roots. B's ApplyDisplayProfile may continue assigning
+canonical RU metadata plus [priority]; the observer retains the confirmed locale
+and priority, leaving functional sorting/context unchanged. Bound/unknown headers
+are excluded. Portable strict-recognition tests and an extended actual GUI case
+cover the discovered reset. Do not infer full B19 locale/runtime acceptance from
+the portable tests or previously sealed package pins.
