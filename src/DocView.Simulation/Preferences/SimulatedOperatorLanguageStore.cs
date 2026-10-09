@@ -3,8 +3,12 @@ using DocView.Application;
 namespace DocView.Simulation;
 
 /// <summary>Explicit demo-only language state; never participates in native persistence or fallback.</summary>
-public sealed class SimulatedOperatorLanguageStore : IOperatorLanguageStore, IOperatorMessagePreferences
+public sealed class SimulatedOperatorLanguageStore : IOperatorLanguageStore, IOperatorMessagePreferences, IOperatorFaxPreferences, IOperatorWorkflowPreferences
 {
+    /// <inheritdoc />
+    public IWorkflowPreferenceStore WorkflowPreferences { get; } = new SimulatedWorkflowPreferenceStore();
+    /// <inheritdoc />
+    public IFaxPreferenceStore FaxPreferences { get; } = new SimulatedFaxPreferenceStore();
     /// <inheritdoc />
     public IMessagePreferenceStore MessagePreferences { get; } = new SimulatedMessagePreferenceStore();
     private string current = "ru";

@@ -55,6 +55,9 @@ public sealed class WorkspaceDisplayViewModel(IWorkspaceDisplayStore? store, ILo
     public void SetLayout(WorkspaceLayoutPreference layout) => Update(Current with { Layout = layout });
     /// <summary>Confirms local link defaults for future popup owners, preserving layout and list profiles.</summary>
     public void SetLinkPreferences(DocumentLinkDisplayPreference preferences) => Update(Current with { Links = preferences });
+    /// <summary>Captures only an already displayed authorized viewport, retaining other local profile fields.</summary>
+    public void SetLastViewport(LastImageViewport value)
+    { if (Current.LastViewport != value) Update(Current with { LastViewport = value }); }
     private void Update(WorkspaceDisplayPreferences value)
     {
         if (closed) return; value.Validate(); Current = value;

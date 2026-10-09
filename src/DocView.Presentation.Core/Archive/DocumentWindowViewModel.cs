@@ -87,8 +87,9 @@ public sealed class DocumentWindowViewModel : INotifyPropertyChanged, IAsyncDisp
             if (previous is null)
             {
                 var current = await read(Context, DocumentId, ct); Validate(current);
-                if (current is not null) await Task.WhenAll(Preview.SelectContextAsync(Context, current, ct),
-                    messages is not null && messagePosition > 0 ? messages.SelectContextAsync(Context, DocumentId, ct) : Task.CompletedTask);
+                if (current is not null) await Preview.RunContentSelectionAsync(() => Preview.SelectContextAsync(Context, current, ct),
+                    () => messages is not null && messagePosition > 0 ? messages.SelectContextAsync(Context, DocumentId, ct) : Task.CompletedTask,
+                    () => !closed && !ct.IsCancellationRequested);
                 else { Preview.Clear(); messages?.Clear(); }
                 return current;
             }

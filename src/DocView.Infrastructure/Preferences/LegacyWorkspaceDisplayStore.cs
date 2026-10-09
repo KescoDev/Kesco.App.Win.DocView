@@ -41,9 +41,13 @@ public sealed class LegacyWorkspaceDisplayStore(string filePath) : IWorkspaceDis
         bool? subMessages = subVisible is string subText && bool.TryParse(subText,out bool subParsed) ? subParsed : null;
         object? pages = layout?.GetValue("ShowPagesPanel", null, RegistryValueOptions.DoNotExpandEnvironmentNames);
         bool? showPages = pages is string pagesText && bool.TryParse(pagesText, out bool pagesParsed) ? pagesParsed : null;
+        bool? Boolean(RegistryKey? key, string name) => key?.GetValue(name, null, RegistryValueOptions.DoNotExpandEnvironmentNames) is string boolean &&
+            bool.TryParse(boolean, out bool result) ? result : null;
         var preferences = new LegacyWorkspaceLayout(Number(general,"ShowInMainWindow"),messages,
             Number(layout,"FoldersHeight"),Number(layout,"InfoGridWidth"),
-            Number(layout,"LeftPanelWidth"),Number(layout,"WindowWidth"),Number(general,"ShowInSubWindow"),subMessages,showPages).Import();
+            Number(layout,"LeftPanelWidth"),Number(layout,"WindowWidth"),Number(general,"ShowInSubWindow"),subMessages,showPages)
+            { LoadMessagesFirst = Boolean(layout,"LoadMessageFirst"), ShowWebPanel = Boolean(layout,"ShowWebPanel"), ShowNoteBar = Boolean(layout,"ShowNoteBar"),
+                PersonMessage = Boolean(general,"PersonMessage"), CatchBarcode = Boolean(general,"CatchScan") }.Import();
         using var grid = layout?.OpenSubKey("DocGrid", false);
         var profiles = new List<DocumentListProfile>();
         foreach (var style in Enum.GetValues<DocumentListStyle>())

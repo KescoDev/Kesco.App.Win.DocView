@@ -217,8 +217,11 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
         if (version == selectionVersion && Details is { } selected)
         {
             ReadMarks?.ArmAutomatic(selected.DocumentId, !document.IsRead);
-            await Task.WhenAll(Messages?.SelectAsync(folder, selected.DocumentId) ?? Task.CompletedTask,
-                Preview?.SelectDocumentAsync(folder, selected) ?? Task.CompletedTask);
+            if (Preview is { } viewport) await viewport.RunContentSelectionAsync(
+                () => viewport.SelectDocumentAsync(folder, selected),
+                () => Messages?.SelectAsync(folder, selected.DocumentId) ?? Task.CompletedTask,
+                () => version == selectionVersion && Details == selected && SelectedFolder?.Key == folder);
+            else if (Messages is not null) await Messages.SelectAsync(folder, selected.DocumentId);
         }
     }
 

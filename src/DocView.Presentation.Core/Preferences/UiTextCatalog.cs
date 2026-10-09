@@ -14,6 +14,19 @@ public static class UiTextCatalog
     private static readonly IReadOnlyDictionary<string, (string English, string Estonian)> Captions =
         new Dictionary<string, (string, string)>(StringComparer.Ordinal)
         {
+            ["Загрузка документов"] = ("Document loading", "Dokumentide laadimine"),
+            ["Отображение факсов"] = ("Fax display settings", "Fakside kuvamise seaded"),
+            ["Входящие: только несохранённые факсы"] = ("Incoming: unsaved faxes only", "Sissetulevad: ainult salvestamata faksid"),
+            ["Исходящие: только несохранённые факсы"] = ("Outgoing: unsaved faxes only", "Väljaminevad: ainult salvestamata faksid"),
+            ["Загрузка документов…"] = ("Document loading…", "Dokumentide laadimine…"),
+            ["Сообщения в главном окне"] = ("Messages in the main window", "Sõnumid peaaknas"),
+            ["Сообщения в новом окне"] = ("Messages in a new window", "Sõnumid uues aknas"),
+            ["Сообщения скрыты"] = ("Messages hidden", "Sõnumid peidetud"),
+            ["Сначала загружать сообщения"] = ("Load messages first", "Laadi sõnumid esimesena"),
+            ["Предпочитать электронную форму при выборе документа"] = ("Prefer the electronic form when selecting a document", "Dokumendi valimisel eelista elektroonilist vormi"),
+            ["Показывать панель заметок TIFF"] = ("Show the TIFF annotation toolbar", "Näita TIFF-märkuste tööriistariba"),
+            ["Панель заметок TIFF"] = ("TIFF annotation toolbar", "TIFF-märkuste tööriistariba"),
+            ["Электронная форма"] = ("Electronic form", "Elektrooniline vorm"),
             ["Отображение связей"] = ("Link display settings", "Seoste kuvamise seaded"),
             ["Отображение связей…"] = ("Link display settings…", "Seoste kuvamise seaded…"),
             ["Порядок документов:"] = ("Document order:", "Dokumentide järjestus:"),

@@ -15,6 +15,11 @@ public sealed class OperatorLanguageViewModel(IOperatorLanguageStore store, ILog
     /// <summary>Optional same-boundary global preferences; owned/disposed with this operator scope.</summary>
     public MessageSettingsViewModel? MessageSettings { get; } = store is IOperatorMessagePreferences source
         ? new(source.MessagePreferences, logger) : null;
+    /// <summary>DEP-A19 fax settings source, owned here and exposed for B's existing native consumer.</summary>
+    public FaxSettingsViewModel? FaxSettings { get; } = store is IOperatorFaxPreferences fax
+        ? new(fax.FaxPreferences, logger) : null;
+    /// <summary>DEP-A19 typed workflow source; each B consumer owns and observes its actual requests.</summary>
+    public IWorkflowPreferenceStore? WorkflowPreferences { get; } = (store as IOperatorWorkflowPreferences)?.WorkflowPreferences;
     /// <summary>Supported options supplied by the original catalog, with source captions retained.</summary>
     public IReadOnlyList<OperatorLanguageOption> Options { get; private set; } = [];
     /// <summary>Confirmed supported language, or null for absent/unsupported mapping.</summary>
@@ -99,6 +104,7 @@ public sealed class OperatorLanguageViewModel(IOperatorLanguageStore store, ILog
         closed = true; lifetime.Cancel();
         if (operation is not null) await operation.ConfigureAwait(false);
         if (MessageSettings is not null) await MessageSettings.DisposeAsync().ConfigureAwait(false);
+        if (FaxSettings is not null) await FaxSettings.DisposeAsync().ConfigureAwait(false);
         Changed = null; PropertyChanged = null; lifetime.Dispose();
     }
 }

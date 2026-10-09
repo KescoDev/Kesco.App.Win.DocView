@@ -3572,3 +3572,66 @@ read-only до отдельного semantic решения. Новый собс
 добавляет settings entry без override существующих B handlers. Проверка:
 legacy/old JSON/invalid/corrupt/future preservation, Cancel/defaults/roundtrip,
 captured old/new popup prefs и explicit caller override, actual settings GUI.
+
+## DIV-159 — B19: настройки загрузки и панели в независимых владельцах
+
+Источник: SettingsDocumentLoadDialog.LoadSettings/SaveSettings, MainFormDialog
+LoadSettings/AfterLoadCell/RealAnalyzeCurrentCell, DocControl.ShowWebPanel,
+SubFormDialog.On_ShowWeb и ShowNoteBar. Решение до реализации: optional typed
+настройки в существующем Version1 local profile, readonly import известных
+Layout/General keys при отсутствии JSON. Defaults LoadMessageFirst=false,
+ShowWebPanel=false, ShowNoteBar=false. Detached Cancel/defaults ничего не пишут.
+MessagePlacement использует существующий layout owner; предпочтения дочернего
+окна применяются только новым окнам. Порядок passive message/image read реализуется
+явным awaited контрактом с проверкой актуальности между фазами. Параллельные
+refresh notifications сохраняют прежнюю семантику. B-owned non-Work navigation
+получает контракт handoff, без конкурирующей правки reserved consumers.
+Вместо второго одновременно открытого browser в source split новое приложение
+сохраняет свою принятую variant strip: ShowWeb переключает существующий eform/image
+variant через прежний transition guard; default влияет на следующий выбор документа,
+не меняет текущий viewport при чтении профиля. Eform-only документ остаётся доступным.
+Нет новых SQL/cookie/engine/save flows. ShowNoteBar относится только к новому
+компактному TIFF annotation toolbar; скрытие не скрывает сами annotations и не
+инвалидирует fullpage/thumbnail caches. Открытые владельцы независимы, подписки
+снимаются при Unloaded/close. Проверки: old JSON, defaults/Cancel/Apply/roundtrip,
+отмена старой selection между фазами, независимость panes и отсутствие лишнего render.
+
+## DIV-160 — B19: безопасное восстановление последнего viewport
+
+Источник: MainFormDialog.RestoreScrollPositionFromOption и DocID/ImageID/Page/
+ScrollPositionX/Y. Решение до реализации: optional одиночный typed snapshot в том
+же bounded JSON; только document/image ID, image revision/size и нормализованные
+scroll offsets, page/zoom/rotation. Нет пути, документа, SQL scope или credentials.
+Snapshot никогда автоматически не открывает документ и не выбирает другую image.
+Используется только после обычной авторизации и совпадения выбранных document/image/
+revision/size; уже существующий window-local viewport приоритетнее. Другой документ,
+изменённая/revoked image и неверная page не используют сохранённое положение.
+Legacy pixel scroll не импортируется без достоверной geometry. Только отображённые
+успешные frames сохраняются, pending/stale requests не становятся preferences.
+Child windows сохраняют собственный runtime viewport, main единственный владелец
+persisted last position. Проверка: roundtrip, match/mismatch/revision/page bounds,
+нет auto-open/extra render, corrupt/future protection и owner detach.
+
+## DIV-161 — B19: оставшиеся operator preferences без новых DB targets
+
+Источник: SettingsFaxesDisplayDialog, SettingsDALC.UserSettings/SetSettings и
+Исходный vwНастройки. Решение до реализации: typed fax read/changed-field update
+только ФаксыВходящиеТолькоНеСохранённые/ФаксыОтправленныеТолькоНеСохранённые,
+source defaults true/false в памяти, без sp_Настройки/retry/дополнительных columns.
+Отсутствующий authenticated row — ошибка, uncertain write требует explicit reread.
+Контракт доступен Б для R03; consumer UI не выдаётся за подключённый до его exact
+integration. Scanner activation/PersonMessage/news/help, не имеющие законченного
+consumer в current scope, остаются явно documented dependency, а не активной
+пустой кнопкой. Проверка: SQL shape/parameters/changed fields, mapping/error,
+bounded owner cancellation и explicit native/demo separation.
+
+Дополнение до реализации: остальные исходные workflow settings также передаются
+typed port: ИскатьНесколькоДокументовПоШтрихкоду, ЛичныеСпискиРассылкиПоказыватьПервыми,
+ПоказыватьНовости, ВремяОбновленияПапокЗапросов и Принтер. Local PersonMessage=true
+и CatchScan=false читаются из исходного General только при отсутствии JSON.
+CatchScan относится к приёму barcode/launch, а не к WIA capture. Default import
+не активирует ни IPC receiver, ни устройство. FolderUpdateTime null представляет
+исходный sentinel «не присваивать», при записи null поле не включается; остальные
+изменения только original view fields. Consumer ownership B01–B18 не передаётся А.
+Отсутствующие consumers не заменяются новыми UI действиями; конкретные seams и
+test evidence фиксируются в integration-handoff.

@@ -11,6 +11,7 @@ param([Parameter(Mandatory)][Alias('BuildDirectory')][string]$PackageDirectory,
     [switch]$ThumbnailPreferences,
     [switch]$IndependentWindowOnly,
     [switch]$LinkPreferencesOnly,
+    [switch]$LoadPreferencesOnly,
     [switch]$KeyboardReopen,
     [switch]$DiagnosticUiCommands,
     [string]$AdmissionFile)
@@ -44,6 +45,7 @@ if(-not $AdmissionFile){
     if($ThumbnailPreferences){$arguments+=' -ThumbnailPreferences'}
     if($IndependentWindowOnly){$arguments+=' -IndependentWindowOnly'}
     if($LinkPreferencesOnly){$arguments+=' -LinkPreferencesOnly'}
+    if($LoadPreferencesOnly){$arguments+=' -LoadPreferencesOnly'}
     if($KeyboardReopen){$arguments+=' -KeyboardReopen'}
     if($DiagnosticUiCommands){$arguments+=' -DiagnosticUiCommands'}
     $start=[Diagnostics.ProcessStartInfo]::new((Join-Path $PSHOME 'powershell.exe'),$arguments)
@@ -136,7 +138,8 @@ function Menu([string]$Id){
     if([B19WindowNative]::GetForegroundWindow() -ne $process.MainWindowHandle){
         # A retained own-PID UIA Invoke sends no keyboard/mouse input to the foreground.
         # This scoped case can continue only with the exact owned preference command.
-        if($LinkPreferencesOnly -and $Id -in @('Menu.LinkSettings','Menu.Language')){
+        if(($LinkPreferencesOnly -and $Id -in @('Menu.LinkSettings','Menu.Language')) -or
+            ($LoadPreferencesOnly -and $Id -in @('Menu.DocumentLoadSettings','Menu.Language'))){
             $target=Find $group $Id
             if($null -ne $target -and $target.Current.ProcessId -eq $process.Id -and $target.Current.AutomationId -eq $Id){
                 $checks.Add('menu_exact_owned_uia_without_foreground_'+$Id);Invoke $target;return
@@ -241,7 +244,7 @@ try{
         Assert 'actual_installed_runtime_developer_build' ($core.Count -eq 1 -and $core[0].FileName.StartsWith($installedRuntime+'\',[StringComparison]::OrdinalIgnoreCase))
     }else{Assert 'actual_private_runtime_origin' $privateRuntime}
     Metric 'main-ready'
-    if(-not $IndependentWindowOnly -and -not $LinkPreferencesOnly){
+    if(-not $IndependentWindowOnly -and -not $LinkPreferencesOnly -and -not $LoadPreferencesOnly){
     Menu 'Menu.MessageSettings';Wait 'messages_dialog' {$null -ne (OwnWindow 'Settings.Messages.Window')}
     $dialog=OwnWindow 'Settings.Messages.Window';$delay=Find $dialog 'Settings.Messages.ReadTimeout'
     Assert 'default_5000' ((Value $delay) -eq '5000');SetValue $delay 'bad'
@@ -271,6 +274,43 @@ try{
         Escape-OwnedDialog $columns;Wait 'columns_keyboard_cancel' {$null -eq (OwnWindow 'Columns.Window')}
     }
     Language 'Eesti' 'Seaded';Language 'Русский' 'Настройки'
+    }
+    if($LoadPreferencesOnly){
+        Menu 'Menu.DocumentLoadSettings';Wait 'load_settings_open' {$null -ne (OwnWindow 'Settings.Load.Window')}
+        $dialog=OwnWindow 'Settings.Load.Window'
+        $first=Find $dialog 'Settings.Load.MessagesFirst'
+        Assert 'load_default_image_first' ($first.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Current.ToggleState -eq [Windows.Automation.ToggleState]::Off)
+        Select-Caption (Find $dialog 'Settings.Load.MainPlacement') 'Под документом'
+        $first.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Toggle()
+        Invoke (Find $dialog 'Settings.Load.Cancel');Wait 'load_cancel_closed' {$null -eq (OwnWindow 'Settings.Load.Window')}
+        Menu 'Menu.DocumentLoadSettings';Wait 'load_cancel_reopen' {$null -ne (OwnWindow 'Settings.Load.Window')}
+        $dialog=OwnWindow 'Settings.Load.Window'
+        $selected=(Find $dialog 'Settings.Load.MainPlacement').GetCurrentPattern([Windows.Automation.SelectionPattern]::Pattern).Current.GetSelection()
+        Assert 'load_cancel_preserves_main_default' ($selected.Count -eq 1 -and $selected[0].Current.Name -eq 'Под каталогом')
+        Assert 'load_cancel_preserves_order' ((Find $dialog 'Settings.Load.MessagesFirst').GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Current.ToggleState -eq [Windows.Automation.ToggleState]::Off)
+        Select-Caption (Find $dialog 'Settings.Load.MainPlacement') 'Под документом'
+        Select-Caption (Find $dialog 'Settings.Load.ChildPlacement') 'Под документом'
+        (Find $dialog 'Settings.Load.MessagesFirst').GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Toggle()
+        Invoke (Find $dialog 'Settings.Load.Apply');Wait 'load_apply_closed' {$null -eq (OwnWindow 'Settings.Load.Window')}
+        Menu 'Menu.DocumentLoadSettings';Wait 'load_confirmed_reopen' {$null -ne (OwnWindow 'Settings.Load.Window')}
+        $dialog=OwnWindow 'Settings.Load.Window'
+        $selected=(Find $dialog 'Settings.Load.MainPlacement').GetCurrentPattern([Windows.Automation.SelectionPattern]::Pattern).Current.GetSelection()
+        Assert 'load_apply_main_roundtrip' ($selected.Count -eq 1 -and $selected[0].Current.Name -eq 'Под документом')
+        Assert 'load_apply_order_roundtrip' ((Find $dialog 'Settings.Load.MessagesFirst').GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Current.ToggleState -eq [Windows.Automation.ToggleState]::On)
+        Invoke (Find $dialog 'Settings.Load.Defaults')
+        Assert 'load_defaults_detached' ((Find $dialog 'Settings.Load.MessagesFirst').GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Current.ToggleState -eq [Windows.Automation.ToggleState]::Off)
+        Invoke (Find $dialog 'Settings.Load.Cancel');Wait 'load_defaults_cancel' {$null -eq (OwnWindow 'Settings.Load.Window')}
+        Language 'English' 'Settings'
+        Menu 'Menu.DocumentLoadSettings';Wait 'load_english_dialog' {$null -ne (OwnWindow 'Settings.Load.Window')}
+        $dialog=OwnWindow 'Settings.Load.Window';Assert 'load_english_title' ($dialog.Current.Name -eq 'Document loading')
+        Assert 'load_english_label' ((Find $dialog 'Settings.Load.MessagesFirst').Current.Name -eq 'Load messages first')
+        Assert 'load_defaults_cancel_retains_order' ((Find $dialog 'Settings.Load.MessagesFirst').GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Current.ToggleState -eq [Windows.Automation.ToggleState]::On)
+        Invoke (Find $dialog 'Settings.Load.Cancel');Wait 'load_english_cancel' {$null -eq (OwnWindow 'Settings.Load.Window')}
+        Language 'Eesti' 'Seaded'
+        Menu 'Menu.DocumentLoadSettings';Wait 'load_estonian_dialog' {$null -ne (OwnWindow 'Settings.Load.Window')}
+        $dialog=OwnWindow 'Settings.Load.Window';Assert 'load_estonian_title' ($dialog.Current.Name -eq 'Dokumentide laadimine')
+        Invoke (Find $dialog 'Settings.Load.Cancel');Wait 'load_estonian_cancel' {$null -eq (OwnWindow 'Settings.Load.Window')}
+        Language 'Русский' 'Настройки'
     }
     if($LinkPreferencesOnly){
         Menu 'Menu.LinkSettings';Wait 'link_settings_open' {$null -ne (OwnWindow 'Settings.Links.Window')}
@@ -317,7 +357,7 @@ try{
         Language 'Русский' 'Настройки'
     }
     if($ExtendedPreferences){
-        if(-not $IndependentWindowOnly){Assert 'sorted_header_locale_switch_preserves_priority' ((Find $main 'Archive.Column.Title').Current.Name -eq 'Название [1]')}
+        if(-not $IndependentWindowOnly -and -not $LoadPreferencesOnly){Assert 'sorted_header_locale_switch_preserves_priority' ((Find $main 'Archive.Column.Title').Current.Name -eq 'Название [1]')}
         $row=Find $main 'Document.1';if($null -eq $row){$row=Find $main 'Document.125'}
         if($null -eq $row){
             $row=@($main.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ControlTypeProperty,[Windows.Automation.ControlType]::DataItem)) |
@@ -327,6 +367,16 @@ try{
         $selectedRowId=$row.Current.AutomationId
         $row.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
         Wait 'document_window_command_ready' {(Find $main 'Toolbar.NewWindow').Current.IsEnabled}
+        if($LoadPreferencesOnly){
+            Wait 'main_render_ready_for_last_viewport' {(Find $main 'Preview.Next').Current.IsEnabled}
+            Invoke (Find $main 'Preview.Next')
+            Wait 'main_second_page' {(Value (Find $main 'Preview.PageNumber')) -eq '2'}
+            Wait 'main_last_viewport_persisted' {
+                if(-not [IO.File]::Exists($profile)){return $false}
+                try{$saved=Get-Content -LiteralPath $profile -Raw -Encoding UTF8 | ConvertFrom-Json;return $saved.LastViewport.Page -eq 1}catch{return $false}
+            }
+            $checks.Add('main_last_viewport_persisted')
+        }
         if($ThumbnailPreferences){
             Wait 'main_image_toolbar_ready' {(Find $main 'Preview.ShowThumbnails').Current.IsEnabled}
             $mainThumbnails=Find $main 'Preview.Thumbnails'
@@ -334,6 +384,12 @@ try{
         }
         Invoke (Find $main 'Toolbar.NewWindow');Wait 'standalone_document' {$null -ne (OwnWindow 'Document.Window')}
         $child=OwnWindow 'Document.Window';$placement=Find $child 'Document.MessagePlacement'
+        if($LoadPreferencesOnly){
+            Wait 'new_child_own_first_page' {(Value (Find $child 'Preview.PageNumber')) -eq '1'}
+            Assert 'child_does_not_adopt_main_saved_page' ((Value (Find $main 'Preview.PageNumber')) -eq '2')
+            $selected=$placement.GetCurrentPattern([Windows.Automation.SelectionPattern]::Pattern).Current.GetSelection()
+            Assert 'load_child_default_applied' ($selected.Count -eq 1 -and $selected[0].Current.Name -eq 'Сообщения снизу')
+        }
         if($ThumbnailPreferences){
             Wait 'child_image_toolbar_ready' {(Find $child 'Preview.ShowThumbnails').Current.IsEnabled}
             Assert 'child_initial_thumbnails_visible' (Thumbnail-LaneShown $child)

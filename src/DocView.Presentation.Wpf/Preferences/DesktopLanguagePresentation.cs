@@ -20,10 +20,27 @@ internal sealed class DesktopLanguagePresentation : IDisposable
     private readonly OperatorLanguageViewModel model;
     private readonly Dispatcher dispatcher;
     private readonly HashSet<Window> windows = [];
+    private readonly HashSet<DocumentEditorSurface> editors = [];
     private bool disposed;
     private sealed record Caption(string Source) { internal string Last { get; set; } = Source; }
-    static DesktopLanguagePresentation() => EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent,
-        new RoutedEventHandler(OwnedWindowLoaded));
+    static DesktopLanguagePresentation()
+    {
+        EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent, new RoutedEventHandler(OwnedWindowLoaded));
+        EventManager.RegisterClassHandler(typeof(DocumentEditorSurface), FrameworkElement.LoadedEvent, new RoutedEventHandler(OwnedEditorLoaded));
+    }
+    private static void OwnedEditorLoaded(object sender, RoutedEventArgs e)
+    {
+        if (!ReferenceEquals(sender, e.OriginalSource) || sender is not DocumentEditorSurface editor ||
+            !Scopes.TryGetValue(editor.Dispatcher, out var scope) || scope.disposed || !scope.editors.Add(editor)) return;
+        Window? owner = Window.GetWindow(editor);
+        for (int i = 0; i < 8 && owner is not null; i++, owner = owner.Owner)
+            if (owner is MainWindow root)
+            { editor.AttachAnnotationPreferences(root.LocalDisplayPreferences); break; }
+        editor.Unloaded += scope.EditorUnloaded;
+        if (Window.GetWindow(editor) is { } window) scope.Apply(window);
+    }
+    private void EditorUnloaded(object sender, RoutedEventArgs args)
+    { var editor = (DocumentEditorSurface)sender; editor.Unloaded -= EditorUnloaded; editor.DetachAnnotationPreferences(); editors.Remove(editor); }
     private static void OwnedWindowLoaded(object sender, RoutedEventArgs e)
     {
         if (ReferenceEquals(sender, e.OriginalSource) && sender is Window window && Scopes.TryGetValue(window.Dispatcher, out var scope))
@@ -57,13 +74,15 @@ internal sealed class DesktopLanguagePresentation : IDisposable
         if (disposed || !windows.Add(window)) return;
         window.Closed += WindowClosed;
         if (window is DocumentWindow document && window.Owner is MainWindow owner)
-        { document.AttachPreferences(owner.LocalDisplayPreferences); document.AttachThumbnailPreferences(owner.LocalDisplayPreferences); }
+        { document.AttachPreferences(owner.LocalDisplayPreferences); document.AttachThumbnailPreferences(owner.LocalDisplayPreferences);
+            document.AttachLoadPreferences(owner.LocalDisplayPreferences); }
         if (window is MainWindow)
         {
             ((MainWindow)window).AttachMessagePreferences(model.MessageSettings);
             ((MainWindow)window).AttachColumnCaptionPreferences();
             ((MainWindow)window).AttachThumbnailPreferences();
             ((MainWindow)window).AttachLinkPreferences();
+            ((MainWindow)window).AttachLoadPreferences();
             if (window.Title is "Архив документов" or "Архив документов — тестовые данные") Mark(window, Window.TitleProperty);
             AdmitKnownMainMenus(window);
         }
@@ -115,7 +134,9 @@ internal sealed class DesktopLanguagePresentation : IDisposable
         if (window is MainWindow main) main.DetachColumnCaptionPreferences();
         if (window is MainWindow root) root.DetachThumbnailPreferences();
         if (window is MainWindow linkOwner) linkOwner.DetachLinkPreferences();
+        if (window is MainWindow loadOwner) loadOwner.DetachLoadPreferences();
         if (window is DocumentWindow document) document.DetachThumbnailPreferences();
+        if (window is DocumentWindow loadedDocument) loadedDocument.DetachLoadPreferences();
     }
     /// <inheritdoc />
     public void Dispose()
@@ -125,9 +146,11 @@ internal sealed class DesktopLanguagePresentation : IDisposable
         foreach (var window in windows)
         {
             window.Closed -= WindowClosed;
-            if (window is MainWindow main) { main.DetachColumnCaptionPreferences(); main.DetachThumbnailPreferences(); main.DetachLinkPreferences(); }
-            if (window is DocumentWindow document) document.DetachThumbnailPreferences();
+            if (window is MainWindow main) { main.DetachColumnCaptionPreferences(); main.DetachThumbnailPreferences(); main.DetachLinkPreferences(); main.DetachLoadPreferences(); }
+            if (window is DocumentWindow document) { document.DetachThumbnailPreferences(); document.DetachLoadPreferences(); }
         }
         windows.Clear();
+        foreach (var editor in editors) { editor.Unloaded -= EditorUnloaded; editor.DetachAnnotationPreferences(); }
+        editors.Clear();
     }
 }

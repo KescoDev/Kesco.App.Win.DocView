@@ -39,7 +39,19 @@ public sealed record DocumentListProfile(DocumentListStyle Style, DocumentSort S
 public sealed record WorkspaceLayoutPreference(int MessagePlacement = 0, bool MessagesVisible = true,
     double LeftFraction = .25, double TreeHeight = 183, double ListMessageHeight = 48,
     double SideMessageWidth = 160, double BottomMessageHeight = 120, WorkspaceWindowPlacement? Window = null,
-    int SubWindowMessagePlacement = 0, bool ShowPagesPanel = true);
+    int SubWindowMessagePlacement = 0, bool ShowPagesPanel = true)
+{
+    /// <summary>Source passive message read precedes image loading; no write or read mark is implied.</summary>
+    public bool LoadMessagesFirst { get; init; }
+    /// <summary>Default electronic variant on the next document, never an automatic context reopen.</summary>
+    public bool ShowWebPanel { get; init; }
+    /// <summary>Local TIFF annotation command bar, independent of rendered annotation visibility.</summary>
+    public bool ShowNoteBar { get; init; }
+    /// <summary>Original General.PersonMessage default, consumed by the message-recipient workflow.</summary>
+    public bool PersonMessage { get; init; } = true;
+    /// <summary>Original General.CatchScan barcode/launch opt-in, never automatic physical scanner activation.</summary>
+    public bool CatchBarcode { get; init; }
+}
 
 /// <summary>Logical main-window restore bounds; geometry never authorizes reopening a document or context.</summary>
 public sealed record WorkspaceWindowPlacement(double Left, double Top, double Width, double Height, bool Maximized);
@@ -48,6 +60,8 @@ public sealed record WorkspaceWindowPlacement(double Left, double Top, double Wi
 public sealed record WorkspaceDisplayPreferences(WorkspaceLayoutPreference Layout, IReadOnlyList<DocumentListProfile> Profiles,
     DocumentLinkDisplayPreference? Links = null)
 {
+    /// <summary>One successful main viewport; contains no path or authorization context and never opens a document.</summary>
+    public LastImageViewport? LastViewport { get; init; }
     /// <summary>Preserves the original two-argument public constructor for existing callers.</summary>
     public WorkspaceDisplayPreferences(WorkspaceLayoutPreference Layout, IReadOnlyList<DocumentListProfile> Profiles)
         : this(Layout, Profiles, null) { }
@@ -70,6 +84,7 @@ public sealed record WorkspaceDisplayPreferences(WorkspaceLayoutPreference Layou
     /// <summary>Rejects corrupt or unbounded local data before it reaches layout or provider ordering.</summary>
     public void Validate()
     {
+        LastViewport?.Validate();
         Links?.Validate();
         if(Layout is null || !double.IsFinite(Layout.LeftFraction) || Layout.LeftFraction is < .1 or > .75 ||
             Layout.MessagePlacement is < 0 or > 2 || Layout.SubWindowMessagePlacement is < 0 or > 2 || !Valid(Layout.TreeHeight,40,2000) ||
