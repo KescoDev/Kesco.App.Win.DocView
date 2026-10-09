@@ -1,5 +1,9 @@
 # Integration handoff — work in progress
 
+**STOPPED_BY_USER 09.10.2026 ~19:13 MSK; not a completed integration candidate.**
+See [stop-handoff](stop-handoff-2026-10-09.md) for completed pins, all remaining
+packages/shared requirements and unfinished build-only R08 `f17d0f2`.
+
 R05 code `3b0255ea010d3ebb2f684b5243524f0b6155ae85`, tree `61c19ceadf17fb7e8ca1a72cbcd3e989e2c74550`: new NetworkDiskOutputPublisher/Worker/WindowsNetworkOutputTargetGuard; independent ConfirmedNetwork in archive input/model/window; owned-network registration and explicit Unknown reconciliation in ArchiveImageDiskOutput. Program adds only the early private `--native-network-output-worker` mode before ordinary UI/SQL composition. No new helper binary/config/package requirement: the installed DocView.exe serves this mode, with optional explicit worker executable at the existing archive owner constructor. Preserve this functional branch when integrating A's bootstrap additions. Local NTFS publisher and its authority checks stay unchanged.
 
 PDF release writer replaces eager metadata rewrite with bounded PdfIncrementalMetadataAppender. No product package/project edits. Original audit acquisition/LogID and Download rights stay in existing ports/workflow; no SQL text/DDL/grant/server changes. Keep the archive window's deferred Dispatcher Close fix: synchronous cleanup otherwise leaves its closed receipt pending. Three owned proof tools and the improved own supervisor are validation-only, not shared Guard.146 affected tests plus two additional refusal cases,16 actual SMB assertions,27 real output-worker assertions and12 real Download-window assertions pass; report/closure retain physical hashes, scope and first failures. Protected editor host blob still `abf9a00dd0f61be53ee2f8530d805368d6b83e76`; experiments untouched. This remains an intermediate checkpoint, not the final merge-validation candidate.

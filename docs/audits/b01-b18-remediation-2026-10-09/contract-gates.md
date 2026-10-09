@@ -1,5 +1,9 @@
 # Contract gates — work in progress
 
+**STOPPED_BY_USER 09.10.2026 ~19:13 MSK.** No further implementation/probes.
+[Stop handoff](stop-handoff-2026-10-09.md) distinguishes unfinished code from
+typed A handoffs and USER_DEFERRED live acceptance; the task is incomplete.
+
 R07 available code, actual Main/tree/menu/child UI and authorized SMB navigation
 are fixed scoped. Domain acceptance must exercise every actually visible
 vwПапкиФаксов direction/folder, original local server discovery/replication

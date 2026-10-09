@@ -1,7 +1,7 @@
 {
     "schemaVersion":  1,
     "task":  "B-B01-B18-REMEDIATE-01",
-    "phase":  "IN_PROGRESS",
+    "phase":  "STOPPED_BY_USER",
     "branch":  "codex/agent-b-b01-b18-gap-audit-2026-10-09",
     "taskCommit":  "84e57208b21db48de9a852f0d91bf5bf59939c67",
     "findings":  [
@@ -27,7 +27,7 @@
                                         "ReceiptSha256":  "38964B9FDC7F7DC47FC9B7C4B9BE0AE2101FA95415BB1EF7898BDA9F8FEC6B2F"
                                     },
                          "remainingGate":  "ComposeMessage and R07 actual file-selection consumer are connected; native requested-page proof, R08 print and source callback/replicate/tray/console remain.",
-                         "nextAction":  "Continue assigned portable consumer packages and actual owner proofs; retain explicit refusals until connected."
+                         "nextAction":  "After explicit resumption, complete assigned implementation/reproduction and focused owned GUI/fault evidence; see stop-handoff. No work continues during this user-requested stop."
                      },
                      {
                          "id":  "BGA-002",
@@ -117,8 +117,8 @@
                          "implementingCommit":  null,
                          "implementingTree":  null,
                          "checks":  null,
-                         "remainingGate":  "Ordered remediation in progress; not classified as an environment blocker.",
-                         "nextAction":  "Implement and validate the assigned package before disposition."
+                         "remainingGate":  "Native replace/copy and previous printed-rendition replacement remain gated; original SQL matrix, adapter and fault/recovery proof unfinished. Not an environment-only blocker.",
+                         "nextAction":  "After explicit resumption, complete assigned implementation/reproduction and focused owned GUI/fault evidence; see stop-handoff. No work continues during this user-requested stop."
                      },
                      {
                          "id":  "BGA-006",
@@ -133,8 +133,8 @@
                          "implementingCommit":  null,
                          "implementingTree":  null,
                          "checks":  null,
-                         "remainingGate":  "Ordered remediation in progress; not classified as an environment blocker.",
-                         "nextAction":  "Implement and validate the assigned package before disposition."
+                         "remainingGate":  "Native merge and image/document/eform delete full-facts mutation adapter, original commit matrix and recovery proof unfinished; existing gates retained.",
+                         "nextAction":  "After explicit resumption, complete assigned implementation/reproduction and focused owned GUI/fault evidence; see stop-handoff. No work continues during this user-requested stop."
                      },
                      {
                          "id":  "BGA-007",
@@ -149,8 +149,8 @@
                          "implementingCommit":  null,
                          "implementingTree":  null,
                          "checks":  null,
-                         "remainingGate":  "Ordered remediation in progress; not classified as an environment blocker.",
-                         "nextAction":  "Implement and validate the assigned package before disposition."
+                         "remainingGate":  "Native remainder replacement not completed/accepted; existing synthetic stand/remainder evidence is not native parity.",
+                         "nextAction":  "After explicit resumption, complete assigned implementation/reproduction and focused owned GUI/fault evidence; see stop-handoff. No work continues during this user-requested stop."
                      },
                      {
                          "id":  "BGA-008",
@@ -165,8 +165,8 @@
                          "implementingCommit":  null,
                          "implementingTree":  null,
                          "checks":  null,
-                         "remainingGate":  "Ordered remediation in progress; not classified as an environment blocker.",
-                         "nextAction":  "Implement and validate the assigned package before disposition."
+                         "remainingGate":  "Native required missing-group completion remains unfinished; no new DB workflow or fabricated completion.",
+                         "nextAction":  "After explicit resumption, complete assigned implementation/reproduction and focused owned GUI/fault evidence; see stop-handoff. No work continues during this user-requested stop."
                      },
                      {
                          "id":  "BGA-009",
@@ -333,8 +333,8 @@
                          "implementingCommit":  null,
                          "implementingTree":  null,
                          "checks":  null,
-                         "remainingGate":  "Ordered remediation in progress; not classified as an environment blocker.",
-                         "nextAction":  "Implement and validate the assigned package before disposition."
+                         "remainingGate":  "Original fn_ПечатныеФормы and HTML/Report2005 branch inspected; electronic-form-only producer, typed renderer handoff, wiring and negative cases unfinished. Live renderer remains a separate gate.",
+                         "nextAction":  "After explicit resumption, complete assigned implementation/reproduction and focused owned GUI/fault evidence; see stop-handoff. No work continues during this user-requested stop."
                      },
                      {
                          "id":  "BGA-015",
@@ -372,11 +372,17 @@
                                                   "kind":  "SOURCE_CONFIRMED"
                                               },
                          "status":  "PARTIAL",
-                         "implementingCommit":  null,
-                         "implementingTree":  null,
-                         "checks":  null,
-                         "remainingGate":  "Ordered remediation in progress; not classified as an environment blocker.",
-                         "nextAction":  "Implement and validate the assigned package before disposition."
+                         "implementingCommit":  "f17d0f21c2d930f07b58661a10eb04a07a364984",
+                         "implementingTree":  "760d9382a1dd85938f270b4f52e89d2f3dd0be99",
+                         "checks":  {
+                                        "Acceptance":  "UNVALIDATED_WIP_BUILD_ONLY",
+                                        "WpfBuild":  "0 warnings/errors before user stop",
+                                        "FocusedTestsRunForCheckpoint":  false,
+                                        "GuiProofRunForCheckpoint":  false,
+                                        "NativeSqlOrBrowserAcceptance":  false
+                                    },
+                         "remainingGate":  "Unfinished captured-ID workflow wiring saved at user stop; build only. Fresh reused-child facts, init failure, cancellation/revoke/parent close and committed-receipt/no replay tests remain.",
+                         "nextAction":  "After explicit resumption, complete assigned implementation/reproduction and focused owned GUI/fault evidence; see stop-handoff. No work continues during this user-requested stop."
                      },
                      {
                          "id":  "BGA-017",
@@ -418,8 +424,8 @@
                          "implementingCommit":  null,
                          "implementingTree":  null,
                          "checks":  null,
-                         "remainingGate":  "Ordered remediation in progress; not classified as an environment blocker.",
-                         "nextAction":  "Implement and validate the assigned package before disposition."
+                         "remainingGate":  "New cold actual-worker F06 reproduction not run before user stop; historical suspected failure remains unverified, not NOT_REPRODUCED.",
+                         "nextAction":  "After explicit resumption, complete assigned implementation/reproduction and focused owned GUI/fault evidence; see stop-handoff. No work continues during this user-requested stop."
                      },
                      {
                          "id":  "BGA-019",
@@ -434,8 +440,8 @@
                          "implementingCommit":  null,
                          "implementingTree":  null,
                          "checks":  null,
-                         "remainingGate":  "Ordered remediation in progress; not classified as an environment blocker.",
-                         "nextAction":  "Implement and validate the assigned package before disposition."
+                         "remainingGate":  "New actual catalog-worker startup/read reproduction and root cause not completed; no readiness workaround or NOT_REPRODUCED claim.",
+                         "nextAction":  "After explicit resumption, complete assigned implementation/reproduction and focused owned GUI/fault evidence; see stop-handoff. No work continues during this user-requested stop."
                      },
                      {
                          "id":  "BGA-020",
@@ -450,8 +456,8 @@
                          "implementingCommit":  null,
                          "implementingTree":  null,
                          "checks":  null,
-                         "remainingGate":  "Ordered remediation in progress; not classified as an environment blocker.",
-                         "nextAction":  "Implement and validate the assigned package before disposition."
+                         "remainingGate":  "Actual repeated maximize/restore/native HWND/DPI proof not run before user stop; historical geometry finding remains unverified.",
+                         "nextAction":  "After explicit resumption, complete assigned implementation/reproduction and focused owned GUI/fault evidence; see stop-handoff. No work continues during this user-requested stop."
                      },
                      {
                          "id":  "BGA-021",
@@ -479,5 +485,15 @@
                          "remainingGate":  "Code/source contracts and available UI/SMB checks fixed scoped. Native ordinary-operator SQL2008R2 writes/notification delivery, rendered scanner capture and external fax/mail are not accepted by these checks. BGA-013 is fixed scoped by d79e2c3; live domain discovery/access remains separate acceptance.",
                          "nextAction":  "Exact merged validation and domain native acceptance on owned authorized fixtures; continue R02/R05-R09 independently."
                      }
-                 ]
+                 ],
+    "stopDisposition":  {
+                            "reason":  "Explicit user request to stop implementation and publish coordinator handoff",
+                            "reportedUtc":  "2026-10-09T16:17:06.5939944Z",
+                            "report":  "stop-handoff-2026-10-09.md",
+                            "taskComplete":  false,
+                            "fixedScoped":  11,
+                            "partial":  10,
+                            "unvalidatedProductCheckpoint":  "f17d0f21c2d930f07b58661a10eb04a07a364984",
+                            "protectedUserBlob":  "abf9a00dd0f61be53ee2f8530d805368d6b83e76"
+                        }
 }

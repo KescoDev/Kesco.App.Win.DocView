@@ -1,5 +1,10 @@
 # B01–B18 remediation — working checkpoints
 
+**STOPPED_BY_USER 09.10.2026 ~19:13 MSK.** The overall task is incomplete:
+11 findings FIXED_SCOPED,10 PARTIAL. The authoritative stop disposition and
+unfinished build-only R08 checkpoint are in [stop-handoff](stop-handoff-2026-10-09.md).
+Historical instructions to continue below do not authorize work after this stop.
+
 Task B-B01-B18-REMEDIATE-01 (`84e57208b21db48de9a852f0d91bf5bf59939c67`) is **IN_PROGRESS**, not final acceptance. The accepted audit at `e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d` remains immutable. R04a is the first implementation checkpoint; R01–R09 continue in the prescribed order.
 
 ## R04a / BGA-017
