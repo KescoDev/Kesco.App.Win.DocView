@@ -26,7 +26,7 @@
                                         "Consumer":  "Synthetic, no SQL/send",
                                         "ReceiptSha256":  "38964B9FDC7F7DC47FC9B7C4B9BE0AE2101FA95415BB1EF7898BDA9F8FEC6B2F"
                                     },
-                         "remainingGate":  "ComposeMessage consumer connected by 31253af; native requested-page proof, R07 file/R08 print and source callback/replicate/tray/console remain.",
+                         "remainingGate":  "ComposeMessage and R07 actual file-selection consumer are connected; native requested-page proof, R08 print and source callback/replicate/tray/console remain.",
                          "nextAction":  "Continue assigned portable consumer packages and actual owner proofs; retain explicit refusals until connected."
                      },
                      {
@@ -76,7 +76,7 @@
                                         "FaxReceiptSha256":  "53C14B0A2705C417CD57C6E106B685F21E70A3CAF161289F14C30E0594F03924",
                                         "ScannerReceiptSha256":  "BC778B59346D46E6DF1E50FD4C4701A2EB7EFBBA96D6B6EFCC4731BAE562854E"
                                     },
-                         "remainingGate":  "Code/source contracts and available UI/SMB checks fixed scoped. Native ordinary-operator SQL2008R2 writes/notification delivery, rendered scanner capture and external fax/mail are not accepted by these checks. BGA-013 common folder discovery remains separate.",
+                         "remainingGate":  "Code/source contracts and available UI/SMB checks fixed scoped. Native ordinary-operator SQL2008R2 writes/notification delivery, rendered scanner capture and external fax/mail are not accepted by these checks. BGA-013 is fixed scoped by d79e2c3; live domain discovery/access remains separate acceptance.",
                          "nextAction":  "Exact merged validation and domain native acceptance on owned authorized fixtures; continue R02/R05-R09 independently."
                      },
                      {
@@ -265,7 +265,7 @@
                                         "FaxReceiptSha256":  "53C14B0A2705C417CD57C6E106B685F21E70A3CAF161289F14C30E0594F03924",
                                         "ScannerReceiptSha256":  "BC778B59346D46E6DF1E50FD4C4701A2EB7EFBBA96D6B6EFCC4731BAE562854E"
                                     },
-                         "remainingGate":  "Code/source contracts and available UI/SMB checks fixed scoped. Native ordinary-operator SQL2008R2 writes/notification delivery, rendered scanner capture and external fax/mail are not accepted by these checks. BGA-013 common folder discovery remains separate.",
+                         "remainingGate":  "Code/source contracts and available UI/SMB checks fixed scoped. Native ordinary-operator SQL2008R2 writes/notification delivery, rendered scanner capture and external fax/mail are not accepted by these checks. BGA-013 is fixed scoped by d79e2c3; live domain discovery/access remains separate acceptance.",
                          "nextAction":  "Exact merged validation and domain native acceptance on owned authorized fixtures; continue R02/R05-R09 independently."
                      },
                      {
@@ -291,7 +291,7 @@
                                         "FaxReceiptSha256":  "53C14B0A2705C417CD57C6E106B685F21E70A3CAF161289F14C30E0594F03924",
                                         "ScannerReceiptSha256":  "BC778B59346D46E6DF1E50FD4C4701A2EB7EFBBA96D6B6EFCC4731BAE562854E"
                                     },
-                         "remainingGate":  "Code/source contracts and available UI/SMB checks fixed scoped. Native ordinary-operator SQL2008R2 writes/notification delivery, rendered scanner capture and external fax/mail are not accepted by these checks. BGA-013 common folder discovery remains separate.",
+                         "remainingGate":  "Code/source contracts and available UI/SMB checks fixed scoped. Native ordinary-operator SQL2008R2 writes/notification delivery, rendered scanner capture and external fax/mail are not accepted by these checks. BGA-013 is fixed scoped by d79e2c3; live domain discovery/access remains separate acceptance.",
                          "nextAction":  "Exact merged validation and domain native acceptance on owned authorized fixtures; continue R02/R05-R09 independently."
                      },
                      {
@@ -303,12 +303,22 @@
                                                   "finding":  "BGA-013",
                                                   "kind":  "SOURCE_CONFIRMED"
                                               },
-                         "status":  "PARTIAL",
-                         "implementingCommit":  null,
-                         "implementingTree":  null,
-                         "checks":  null,
-                         "remainingGate":  "Ordered remediation in progress; not classified as an environment blocker.",
-                         "nextAction":  "Implement and validate the assigned package before disposition."
+                         "status":  "FIXED_SCOPED",
+                         "implementingCommit":  "d79e2c32eb3ff3e462c679c41f171379f634a5b0",
+                         "implementingTree":  "df2d3cc30343da22b43f0f70ca767ebae0130944",
+                         "checks":  {
+                                        "FocusedTests":  59,
+                                        "Failed":  0,
+                                        "Skipped":  0,
+                                        "WpfBuild":  "0 warnings/errors",
+                                        "ActualDesktopAssertions":  35,
+                                        "Authority":  "Synthetic SQL/business ports; actual local and authorized SMB sources; no native writes/send",
+                                        "ReceiptSha256":  "D14BC06E9E717D83C4C2DE739E4539EC0868BBCCE5E20B8159DEF8B5067B247B",
+                                        "Proof":  "tools/validation/gap-remediation-diagnostics/ExternalFoldersProof",
+                                        "Evidence":  "%TEMP%\\DocView-R07-External-ec84bfe1945744c9b7f8a30015508efc"
+                                    },
+                         "remainingGate":  "Original ordinary-operator SQL/server discovery/relative paths/ACL and UDP12 acceptance, actual dirty native editor and external effects remain domain checks; Mails is unused/reserved in pinned legacy.",
+                         "nextAction":  "Run exact integrated build in authorized real domain; exercise all visible fax folders, initial server roots, live revoke/dirty/notification/close without replay."
                      },
                      {
                          "id":  "BGA-014",
@@ -349,7 +359,7 @@
                                         "FaxReceiptSha256":  "53C14B0A2705C417CD57C6E106B685F21E70A3CAF161289F14C30E0594F03924",
                                         "ScannerReceiptSha256":  "BC778B59346D46E6DF1E50FD4C4701A2EB7EFBBA96D6B6EFCC4731BAE562854E"
                                     },
-                         "remainingGate":  "Code/source contracts and available UI/SMB checks fixed scoped. Native ordinary-operator SQL2008R2 writes/notification delivery, rendered scanner capture and external fax/mail are not accepted by these checks. BGA-013 common folder discovery remains separate.",
+                         "remainingGate":  "Code/source contracts and available UI/SMB checks fixed scoped. Native ordinary-operator SQL2008R2 writes/notification delivery, rendered scanner capture and external fax/mail are not accepted by these checks. BGA-013 is fixed scoped by d79e2c3; live domain discovery/access remains separate acceptance.",
                          "nextAction":  "Exact merged validation and domain native acceptance on owned authorized fixtures; continue R02/R05-R09 independently."
                      },
                      {
@@ -466,7 +476,7 @@
                                         "FaxReceiptSha256":  "53C14B0A2705C417CD57C6E106B685F21E70A3CAF161289F14C30E0594F03924",
                                         "ScannerReceiptSha256":  "BC778B59346D46E6DF1E50FD4C4701A2EB7EFBBA96D6B6EFCC4731BAE562854E"
                                     },
-                         "remainingGate":  "Code/source contracts and available UI/SMB checks fixed scoped. Native ordinary-operator SQL2008R2 writes/notification delivery, rendered scanner capture and external fax/mail are not accepted by these checks. BGA-013 common folder discovery remains separate.",
+                         "remainingGate":  "Code/source contracts and available UI/SMB checks fixed scoped. Native ordinary-operator SQL2008R2 writes/notification delivery, rendered scanner capture and external fax/mail are not accepted by these checks. BGA-013 is fixed scoped by d79e2c3; live domain discovery/access remains separate acceptance.",
                          "nextAction":  "Exact merged validation and domain native acceptance on owned authorized fixtures; continue R02/R05-R09 independently."
                      }
                  ]

@@ -27,6 +27,35 @@ A settings integration must retain these functional optional editor callbacks an
 
 70 focused tests and 34 actual HWND/physical-readback assertions; final evidence `%TEMP%\DocView-R06-Editor-434bbea9b35f48a5b777f8c89f37e5a5`. Protected host blob `abf9a00dd0f61be53ee2f8530d805368d6b83e76` is unchanged. Common guard/bootstrap/config/package files are untouched. Overall remediation remains IN_PROGRESS.
 
+# R07 / external contexts and file launch checkpoint
+
+Final product `d79e2c32eb3ff3e462c679c41f171379f634a5b0`, tree
+`df2d3cc30343da22b43f0f70ca767ebae0130944`, initial c55bf74. Application
+ExternalFolderCatalog/source ports; Domain child-directory page; Persistence
+authenticated view pagination and single-attempt original server discovery;
+Infrastructure local/UNC worker directory pages and local profiles; Core
+ExternalContextProjection/ExternalNavigationNode and additive tree links; WPF
+NativeExternalFolders/ExternalFoldersWindow and owned column bindings.
+
+Native Fax/Incoming factories gain optional profiles and legacy path catalog;
+old callers remain valid. Program supplies one catalog and actual captured
+native factories. MainWindow tree/menu uses these sources; R01 OpenFile supplies
+exact source selection without automatic import and explicit missing/capacity
+refusals. Preserve these optional functional seams during A settings/splash work.
+
+59 focused tests,35 actual desktop/SMB assertions, no full suite. Final receipt
+`%TEMP%\DocView-R07-External-ec84bfe1945744c9b7f8a30015508efc`, SHA256
+`D14BC06E9E717D83C4C2DE739E4539EC0868BBCCE5E20B8159DEF8B5067B247B`.
+Native DB/operator/live notification rights remain domain acceptance. Pinned
+source has no active Mails folder producer. Protected host remains blob
+`abf9a00dd0f61be53ee2f8530d805368d6b83e76`; Guard/config/server settings unchanged.
+
+STARTUP-SPLASH-01 acknowledged from e82f88e: A owns source asset/presenter, B
+owns early startup/MainReady/first-paint/failure/forwarding lifecycle. No typed
+presenter/resolver/SQL admission publication was found at exact A f32e6d4.
+Integration remains pending, including actual HKCU-first DS_* access. Existing
+DB-CONNECTIONS/LOG-SQL-NOTIFY requirements remain mandatory alongside remediation.
+
 # R01 checkpoint
 
 Code `1ad5d31b2803deedbd8bdadb3c28732246b71101`, tree `29a6e62745c65b9c3c7c9cb38533acabd8cfff46`.

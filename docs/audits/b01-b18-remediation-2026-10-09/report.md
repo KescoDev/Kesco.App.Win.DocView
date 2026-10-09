@@ -98,6 +98,65 @@ Final evidence `%TEMP%\DocView-R06-Editor-434bbea9b35f48a5b777f8c89f37e5a5`, rec
 
 Retained first failures: first 26-case TRX had fixture cleanup failing to explicitly discard its own dirty drafts; second had three incorrect test expectations (ImmutableArray value equality and typed cancellation). Neither required production rollback. GUI `cbbef7db0d0742d3b83afd7a6d02e20d` had mismatched synthetic persisted/property dates; `98735454c9f14198b3dc24cd1fc69e4e` / `49cd0451c65c4168865c59756b6e3343` incorrectly assumed an empty selection survived the source-style automatic thumbnail selection. `d2c446dc5fcd48b6a8fef54e036400e6` passed only seven shallow assertions and is explicitly insufficient acceptance. Stronger `a27a4f24e4904ebf92289ec7604bdab0` / `c50b05f7cd124921973cfab1c52d6568` exposed a missing probe-owned precreated journal directory; actual production already creates it. `6c3823d63738426482072996f723e38b` / `0f915a94ce9d487d89fe7e0c38319e24` retain the actual enabled-busy-Send defect before its fix. `6167d4e153694b06823d6094a7adee72` timed out waiting for all-page exclusion after a presentation selection changed; the bounded setup now issues the exact exclusion through the actual owner queue, without retry/sleep or a product workaround. `c9dc1aab8a8649dfab4c36a0edd4a719` is the prior 34-assertion success before final safe fact logging. Final receipt alone pins current acceptance; retained first results are not overwritten.
 
+## R07 / BGA-013 and R01 file consumer
+
+Initial code `c55bf749edfe4301072a6f1cafce297d7a12d2e4`; final product
+`d79e2c32eb3ff3e462c679c41f171379f634a5b0`, tree
+`df2d3cc30343da22b43f0f70ca767ebae0130944`. DIV-201 preceded behavior.
+The common tree/menu now opens owned lazy external navigators and existing
+Fax/Incoming windows. The parent archive context/selection remain active;
+external files never acquire fabricated DocumentId/WorkItemId authority.
+
+SqlAuthorizedFaxFolderReader pages the original SID-visible vwПапкиФаксов in
+both directions, with original localized captions, no configured-folder limit
+and per-open rechecks. Relative paths use the original local-server procedure's
+five positional columns, verified with the actual Dapper row parser. Effectful
+discovery is attempted once per application catalog, including failure; its
+initiating owner awaits SQL cancellation/resource drain. Scanner preserves the
+first nonempty legacy ScanPath; denial cannot silently choose another server.
+Explicit fax ACL denial is not hidden by selecting another replica.
+
+Immediate subdirectories use bounded100-row, source-bound cursors and no recursive
+enumeration. Reparse children/escape/Windows path aliases refuse. UNC calls stay
+in the existing finite owned helper. Back/F5/next clear stale selection; revoke
+cannot open another child. Source-specific width/order/visibility profiles use
+validated bounded local JSON, atomic unique temporaries and a drained coalescing
+save queue. SystemFolder/Scaner retain distinct source format/date semantics.
+
+All11 ContextMode values preserve source identity. Mails is reserved: full source
+search finds only its enum declaration, no active producer. Existing mail/history
+workflows remain; no invented mailbox browser. R01 OpenFile now opens an owned
+SystemFolder/file view, resolves exact startup selection beyond the first page,
+and never imports automatically. Missing source/format or child capacity has an
+explicit refusal/busy receipt.
+
+59 focused tests passed,0 failed/skipped; final TRX
+`TestResults/agent-b-r07/agent-b-r07-final-drain.trx`. WPF/proof builds0 warnings/errors.
+Actual desktop proof passes35 assertions: Main/navigation/Fax/Incoming HWNDs,
+both allowed fax folders and revocation, incoming/outgoing separation, actual
+common-tree container selection/menu commands, local child/back/empty, real
+authorized SMB navigation, scanner formats/timestamps vs ordinary raster,
+profile persistence/reopen/separation, exact typed Main file launch, preserved
+parent selection with a refusing navigation guard, zero Save/send/SQL effects,
+and all own windows/helpers drained. This uses synthetic SQL/business authority;
+it does not establish ordinary-operator native SQL or an actual dirty draft.
+
+Final evidence `%TEMP%\DocView-R07-External-ec84bfe1945744c9b7f8a30015508efc`;
+receipt SHA256 `D14BC06E9E717D83C4C2DE739E4539EC0868BBCCE5E20B8159DEF8B5067B247B`;
+WPF `E97931E5E1E0ED78409CE9A789D3AB375D46F9E5AD845E69D4941781732FF478`,
+Infrastructure `42F1C77E82C5C8C26BF40051DC972F1481D4BFB9689055D8E035D0DEA054326F`.
+Own exits and unique Local mutex return are proved: STAND_RELEASED.
+First GUI `768fc4958d93477b87724f47434c1839` timed out because the probe raised
+Click on a command-bound menu; corrected proof invokes its actual ICommand.
+Previous28/34-assertion successes are retained, not final acceptance.
+
+STARTUP-SPLASH-01 (`e82f88e`) acknowledged: A owns legacy asset/presenter, B owns
+early first-paint/MainReady/error/cancel/IPC wiring. Typed splash, DS_* registry
+resolver and common SQL admission contracts were not published at exact A
+`f32e6d4` after fetch. Their integration remains mandatory; acknowledgements do
+not establish implemented defaults or registry-based SQL access. Independent
+R08/R04b/R09 work continues. Overall task remains IN_PROGRESS.
+
 ## Preserved boundaries
 
 R04a changes no SQL text; R01 adds only the original image-to-document read against vwИзображенияДокументов (DocImageDALC original tableName/idField). No new column writes, schema, procedures, grants, registry, worker/bootstrap/configuration, shared Controls or Guard edits. Existing lookup/name/tree methods are reused; directory picking makes no write. Cache OFF/schema checks OFF. Protected `DocumentEditingHostService.cs` remains blob `abf9a00dd0f61be53ee2f8530d805368d6b83e76`. User `experiments/` remains untracked and untouched. External EWS/device/fax/renderer/native destructive gates are not implicitly closed by these checkpoints.
