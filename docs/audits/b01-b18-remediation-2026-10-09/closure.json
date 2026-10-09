@@ -1,0 +1,356 @@
+{
+  "schemaVersion": 1,
+  "task": "B-B01-B18-REMEDIATE-01",
+  "phase": "IN_PROGRESS",
+  "branch": "codex/agent-b-b01-b18-gap-audit-2026-10-09",
+  "taskCommit": "84e57208b21db48de9a852f0d91bf5bf59939c67",
+  "findings": [
+    {
+      "id": "BGA-001",
+      "severity": "P1",
+      "originalEvidence": {
+        "auditCommit": "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+        "path": "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+        "finding": "BGA-001",
+        "kind": "SOURCE_CONFIRMED"
+      },
+      "status": "PARTIAL",
+      "implementingCommit": null,
+      "implementingTree": null,
+      "checks": null,
+      "remainingGate": "Ordered remediation in progress; not classified as an environment blocker.",
+      "nextAction": "Implement and validate the assigned package before disposition."
+    },
+    {
+      "id": "BGA-002",
+      "severity": "P2",
+      "originalEvidence": {
+        "auditCommit": "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+        "path": "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+        "finding": "BGA-002",
+        "kind": "SOURCE_CONFIRMED"
+      },
+      "status": "PARTIAL",
+      "implementingCommit": null,
+      "implementingTree": null,
+      "checks": null,
+      "remainingGate": "Ordered remediation in progress; not classified as an environment blocker.",
+      "nextAction": "Implement and validate the assigned package before disposition."
+    },
+    {
+      "id": "BGA-003",
+      "severity": "P2",
+      "originalEvidence": {
+        "auditCommit": "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+        "path": "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+        "finding": "BGA-003",
+        "kind": "SOURCE_CONFIRMED"
+      },
+      "status": "PARTIAL",
+      "implementingCommit": null,
+      "implementingTree": null,
+      "checks": null,
+      "remainingGate": "Ordered remediation in progress; not classified as an environment blocker.",
+      "nextAction": "Implement and validate the assigned package before disposition."
+    },
+    {
+      "id": "BGA-004",
+      "severity": "P2",
+      "originalEvidence": {
+        "auditCommit": "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+        "path": "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+        "finding": "BGA-004",
+        "kind": "SOURCE_CONFIRMED"
+      },
+      "status": "PARTIAL",
+      "implementingCommit": null,
+      "implementingTree": null,
+      "checks": null,
+      "remainingGate": "Ordered remediation in progress; not classified as an environment blocker.",
+      "nextAction": "Implement and validate the assigned package before disposition."
+    },
+    {
+      "id": "BGA-005",
+      "severity": "P1",
+      "originalEvidence": {
+        "auditCommit": "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+        "path": "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+        "finding": "BGA-005",
+        "kind": "SOURCE_CONFIRMED"
+      },
+      "status": "PARTIAL",
+      "implementingCommit": null,
+      "implementingTree": null,
+      "checks": null,
+      "remainingGate": "Ordered remediation in progress; not classified as an environment blocker.",
+      "nextAction": "Implement and validate the assigned package before disposition."
+    },
+    {
+      "id": "BGA-006",
+      "severity": "P1",
+      "originalEvidence": {
+        "auditCommit": "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+        "path": "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+        "finding": "BGA-006",
+        "kind": "SOURCE_CONFIRMED"
+      },
+      "status": "PARTIAL",
+      "implementingCommit": null,
+      "implementingTree": null,
+      "checks": null,
+      "remainingGate": "Ordered remediation in progress; not classified as an environment blocker.",
+      "nextAction": "Implement and validate the assigned package before disposition."
+    },
+    {
+      "id": "BGA-007",
+      "severity": "P2",
+      "originalEvidence": {
+        "auditCommit": "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+        "path": "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+        "finding": "BGA-007",
+        "kind": "SOURCE_CONFIRMED"
+      },
+      "status": "PARTIAL",
+      "implementingCommit": null,
+      "implementingTree": null,
+      "checks": null,
+      "remainingGate": "Ordered remediation in progress; not classified as an environment blocker.",
+      "nextAction": "Implement and validate the assigned package before disposition."
+    },
+    {
+      "id": "BGA-008",
+      "severity": "P2",
+      "originalEvidence": {
+        "auditCommit": "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+        "path": "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+        "finding": "BGA-008",
+        "kind": "SOURCE_CONFIRMED"
+      },
+      "status": "PARTIAL",
+      "implementingCommit": null,
+      "implementingTree": null,
+      "checks": null,
+      "remainingGate": "Ordered remediation in progress; not classified as an environment blocker.",
+      "nextAction": "Implement and validate the assigned package before disposition."
+    },
+    {
+      "id": "BGA-009",
+      "severity": "P2",
+      "originalEvidence": {
+        "auditCommit": "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+        "path": "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+        "finding": "BGA-009",
+        "kind": "SOURCE_CONFIRMED"
+      },
+      "status": "PARTIAL",
+      "implementingCommit": null,
+      "implementingTree": null,
+      "checks": null,
+      "remainingGate": "Ordered remediation in progress; not classified as an environment blocker.",
+      "nextAction": "Implement and validate the assigned package before disposition."
+    },
+    {
+      "id": "BGA-010",
+      "severity": "P2",
+      "originalEvidence": {
+        "auditCommit": "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+        "path": "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+        "finding": "BGA-010",
+        "kind": "SOURCE_CONFIRMED"
+      },
+      "status": "PARTIAL",
+      "implementingCommit": null,
+      "implementingTree": null,
+      "checks": null,
+      "remainingGate": "Ordered remediation in progress; not classified as an environment blocker.",
+      "nextAction": "Implement and validate the assigned package before disposition."
+    },
+    {
+      "id": "BGA-011",
+      "severity": "P2",
+      "originalEvidence": {
+        "auditCommit": "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+        "path": "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+        "finding": "BGA-011",
+        "kind": "SOURCE_CONFIRMED"
+      },
+      "status": "PARTIAL",
+      "implementingCommit": null,
+      "implementingTree": null,
+      "checks": null,
+      "remainingGate": "Ordered remediation in progress; not classified as an environment blocker.",
+      "nextAction": "Implement and validate the assigned package before disposition."
+    },
+    {
+      "id": "BGA-012",
+      "severity": "P3",
+      "originalEvidence": {
+        "auditCommit": "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+        "path": "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+        "finding": "BGA-012",
+        "kind": "RUNTIME_CONFIRMED"
+      },
+      "status": "PARTIAL",
+      "implementingCommit": null,
+      "implementingTree": null,
+      "checks": null,
+      "remainingGate": "Ordered remediation in progress; not classified as an environment blocker.",
+      "nextAction": "Implement and validate the assigned package before disposition."
+    },
+    {
+      "id": "BGA-013",
+      "severity": "P2",
+      "originalEvidence": {
+        "auditCommit": "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+        "path": "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+        "finding": "BGA-013",
+        "kind": "SOURCE_CONFIRMED"
+      },
+      "status": "PARTIAL",
+      "implementingCommit": null,
+      "implementingTree": null,
+      "checks": null,
+      "remainingGate": "Ordered remediation in progress; not classified as an environment blocker.",
+      "nextAction": "Implement and validate the assigned package before disposition."
+    },
+    {
+      "id": "BGA-014",
+      "severity": "P2",
+      "originalEvidence": {
+        "auditCommit": "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+        "path": "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+        "finding": "BGA-014",
+        "kind": "SOURCE_CONFIRMED"
+      },
+      "status": "PARTIAL",
+      "implementingCommit": null,
+      "implementingTree": null,
+      "checks": null,
+      "remainingGate": "Ordered remediation in progress; not classified as an environment blocker.",
+      "nextAction": "Implement and validate the assigned package before disposition."
+    },
+    {
+      "id": "BGA-015",
+      "severity": "P2",
+      "originalEvidence": {
+        "auditCommit": "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+        "path": "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+        "finding": "BGA-015",
+        "kind": "SOURCE_CONFIRMED"
+      },
+      "status": "PARTIAL",
+      "implementingCommit": null,
+      "implementingTree": null,
+      "checks": null,
+      "remainingGate": "Ordered remediation in progress; not classified as an environment blocker.",
+      "nextAction": "Implement and validate the assigned package before disposition."
+    },
+    {
+      "id": "BGA-016",
+      "severity": "P2",
+      "originalEvidence": {
+        "auditCommit": "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+        "path": "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+        "finding": "BGA-016",
+        "kind": "SOURCE_CONFIRMED"
+      },
+      "status": "PARTIAL",
+      "implementingCommit": null,
+      "implementingTree": null,
+      "checks": null,
+      "remainingGate": "Ordered remediation in progress; not classified as an environment blocker.",
+      "nextAction": "Implement and validate the assigned package before disposition."
+    },
+    {
+      "id": "BGA-017",
+      "severity": "P1",
+      "originalEvidence": {
+        "auditCommit": "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+        "path": "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+        "finding": "BGA-017",
+        "kind": "SOURCE_CONFIRMED"
+      },
+      "status": "FIXED_SCOPED",
+      "implementingCommit": "b49acf19c5541a1eb195d1ca48516b4c11235857",
+      "implementingTree": "5f9353d3fa16bd41738bdcd856098391a6d7a43c",
+      "checks": {
+        "managedTests": 42,
+        "acquisitionFaxUdcRegressionTests": 17,
+        "actualHwndAssertions": 8,
+        "sqlWrites": 0,
+        "physicalNativeSaveVerified": false,
+        "receiptSha256": "C766851BEED43D7D01E094726AE71D49F4963349A7EA121A91DCE64CE99AB396",
+        "assemblySha256": "34B7DD519356F7E050E84E74413C634975D53083DF22A3C3EE0D956806647441",
+        "ownedProcessesExited": 4,
+        "ownedWindowsRemaining": 0,
+        "mutexReturned": true
+      },
+      "remainingGate": "Native SQL/domain save and every route are separate acceptance; the capacity defect is removed from all source consumers.",
+      "nextAction": "Integrate exact checkpoint and validate native New/Rendition/Acquisition/Fax/UDC under the ordinary domain operator."
+    },
+    {
+      "id": "BGA-018",
+      "severity": "P2",
+      "originalEvidence": {
+        "auditCommit": "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+        "path": "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+        "finding": "BGA-018",
+        "kind": "SUSPECTED_UNVERIFIED"
+      },
+      "status": "PARTIAL",
+      "implementingCommit": null,
+      "implementingTree": null,
+      "checks": null,
+      "remainingGate": "Ordered remediation in progress; not classified as an environment blocker.",
+      "nextAction": "Implement and validate the assigned package before disposition."
+    },
+    {
+      "id": "BGA-019",
+      "severity": "P2",
+      "originalEvidence": {
+        "auditCommit": "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+        "path": "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+        "finding": "BGA-019",
+        "kind": "SUSPECTED_UNVERIFIED"
+      },
+      "status": "PARTIAL",
+      "implementingCommit": null,
+      "implementingTree": null,
+      "checks": null,
+      "remainingGate": "Ordered remediation in progress; not classified as an environment blocker.",
+      "nextAction": "Implement and validate the assigned package before disposition."
+    },
+    {
+      "id": "BGA-020",
+      "severity": "P3",
+      "originalEvidence": {
+        "auditCommit": "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+        "path": "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+        "finding": "BGA-020",
+        "kind": "SUSPECTED_UNVERIFIED"
+      },
+      "status": "PARTIAL",
+      "implementingCommit": null,
+      "implementingTree": null,
+      "checks": null,
+      "remainingGate": "Ordered remediation in progress; not classified as an environment blocker.",
+      "nextAction": "Implement and validate the assigned package before disposition."
+    },
+    {
+      "id": "BGA-021",
+      "severity": "P2",
+      "originalEvidence": {
+        "auditCommit": "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+        "path": "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+        "finding": "BGA-021",
+        "kind": "SOURCE_CONFIRMED"
+      },
+      "status": "PARTIAL",
+      "implementingCommit": null,
+      "implementingTree": null,
+      "checks": null,
+      "remainingGate": "Ordered remediation in progress; not classified as an environment blocker.",
+      "nextAction": "Implement and validate the assigned package before disposition."
+    }
+  ]
+}
