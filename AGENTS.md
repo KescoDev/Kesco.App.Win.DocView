@@ -1,3 +1,11 @@
+## Текущее назначение 09.10.2026 12:21 МСК — revision24
+
+Б закончил [аудит B01–B18](https://github.com/KescoDev/Kesco.App.Win.DocView/blob/e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d/docs/audits/b01-b18-gap-audit-2026-10-09/report.md); [review](docs/audits/b01-b18-gap-review-2026-10-09.md) **ACCEPTED_SCOPED_FOR_REMEDIATION**. **Б ACTIVE B-B01-B18-REMEDIATE-01**, [полное задание](docs/tasks/agent-b-b01-b18-remediation-2026-10-09.md). Прежний read-only audit режим снят для scope исправлений; ветка остаётся codex/agent-b-b01-b18-gap-audit-2026-10-09. Все21 ID закрывать evidence либо конкретным оставшимся gate, не одним общим PASS.
+
+**А продолжает B19–B20/domain preparation**. [Ownership24](docs/tasks/development-ui-ownership.md) передаёт новые functional edits R00/Program/MainWindow/StartupCommandLine и R01–R08 Б; А сохраняет прежние локальные edits и публикует handoff, новые B19 extensions делает отдельно. Не перезаписывать конкурентный код и не merge moving refs. DEP-A19 settings у А; CSV rows A19/20 vs B01–18; новые DIV А148..199, Б200..299. Protected user file/DB patterns/Guard/cacheOFF/schemaOFF/USER_DEFERRED неизменны. Общая блокировка стенда запрещена.
+
+Ниже исторические назначения; эта revision24 выше прежних B audit-only и широкого A shared ownership.
+
 ## Текущее назначение 09.10.2026 10:46 МСК — revision23
 
 MERGE-VAL-05 принят как **ACCEPTED_SCOPED**: [review](docs/audits/merge-validation-2026-10-09/coordinator-acceptance.md), финальный report А `aa528f26b9a4281b18533149a00a54c6f2ccb1b4`. Проверенный product `0c9df0a4fbce1d2b2d5b133edc0ca259cd100c40`.
