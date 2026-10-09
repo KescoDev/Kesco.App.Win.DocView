@@ -1,7 +1,7 @@
 {
   "schema_version": 4,
   "repository": "KescoDev/Kesco.App.Win.DocView",
-  "updated_at": "2026-10-09T17:43:01.864Z",
+  "updated_at": "2026-10-09T17:44:48.711Z",
   "owner": "ChatGPT coordinator",
   "phase": "PARALLEL_RUNTIME_SETTINGS_AND_NATIVE_SAVE_FORMS",
   "integration_branch": "codex/docview-rewrite",
@@ -27,7 +27,9 @@
       "integration_executor": false,
       "allowed_integration_push": false,
       "product_source_read_only": false,
-      "autostart": false
+      "autostart": false,
+      "activation_commit": "df9597cc5af7a28b1878c64351427f3f192e911b",
+      "activation_tree": "ce913878d87ed8ece7b5021e4207f30bcd29f810"
     },
     "B": {
       "status": "ACTIVE",
@@ -42,7 +44,9 @@
       "integration_executor": false,
       "allowed_integration_push": false,
       "product_source_read_only": false,
-      "autostart": false
+      "autostart": false,
+      "activation_commit": "df9597cc5af7a28b1878c64351427f3f192e911b",
+      "activation_tree": "ce913878d87ed8ece7b5021e4207f30bcd29f810"
     }
   },
   "ownership": "docs/tasks/development-ui-ownership.md",
@@ -170,8 +174,8 @@
     "id": "6ac91c4945d881918972e79045990f61",
     "purpose": "Review MERGE-ONLY-06 then create two large independent branches/tasks once",
     "cadence": "hourly",
-    "is_enabled": true,
-    "status": "TRANSITION_PUBLISHING_READBACK_PENDING",
+    "is_enabled": false,
+    "status": "COMPLETED",
     "stop_after_rotation": true
   },
   "accepted_validation_report_url": "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/c9216346cbc3eadf10dcf9668b7d5bcf858753ff/docs/audits/merge-only-2026-10-09/agent-a-report.md",
@@ -417,7 +421,8 @@
       "branch": "codex/agent-b-native-save-forms-2026-10-09",
       "task": "B-NATIVE-FORMS-07",
       "file": "docs/tasks/agent-b-native-save-forms-completion-2026-10-09.md"
-    }
+    },
+    "activation_commit": "df9597cc5af7a28b1878c64351427f3f192e911b"
   },
   "previous_follow_up_automation": {
     "id": "6ac40c9624f08191a4e5b20240a56125",
@@ -464,7 +469,7 @@
   },
   "transition": {
     "id": "DOCVIEW-MERGE-ONLY-06-TO-PARALLEL-2026-10-09",
-    "status": "ACTIVATION_PUBLISHING",
+    "status": "COMPLETED",
     "accepted_product_sha": "d67a844b023218a6bd9d3d7fd74603d61facc746",
     "accepted_product_tree": "03bedd15f022cb20de4cea73b64061bd11fa49fb",
     "common_branch_base_sha": "c9216346cbc3eadf10dcf9668b7d5bcf858753ff",
@@ -474,6 +479,38 @@
       "codex/agent-b-native-save-forms-2026-10-09"
     ],
     "old_refs_preserved": true,
-    "product_edits_by_coordinator": false
+    "product_edits_by_coordinator": false,
+    "completed_at": "2026-10-09T17:44:48.711Z",
+    "activation_commit": "df9597cc5af7a28b1878c64351427f3f192e911b",
+    "activation_tree": "ce913878d87ed8ece7b5021e4207f30bcd29f810",
+    "readback": [
+      {
+        "ref": "codex/docview-rewrite",
+        "head": "df9597cc5af7a28b1878c64351427f3f192e911b",
+        "verified": [
+          "docs/tasks/coordination-state.json",
+          "docs/tasks/agent-a-runtime-settings-completion-2026-10-09.md",
+          "docs/codex-prompts/agent-a/00-START-HERE.md"
+        ]
+      },
+      {
+        "ref": "codex/agent-a-runtime-settings-2026-10-09",
+        "head": "df9597cc5af7a28b1878c64351427f3f192e911b",
+        "verified": [
+          "docs/tasks/coordination-state.json",
+          "docs/tasks/agent-a-runtime-settings-completion-2026-10-09.md",
+          "docs/codex-prompts/agent-a/00-START-HERE.md"
+        ]
+      },
+      {
+        "ref": "codex/agent-b-native-save-forms-2026-10-09",
+        "head": "df9597cc5af7a28b1878c64351427f3f192e911b",
+        "verified": [
+          "docs/tasks/coordination-state.json",
+          "docs/tasks/agent-b-native-save-forms-completion-2026-10-09.md",
+          "docs/codex-prompts/agent-b/00-START-HERE.md"
+        ]
+      }
+    ]
   }
 }

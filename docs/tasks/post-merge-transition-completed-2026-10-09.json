@@ -1,0 +1,46 @@
+{
+  "id": "DOCVIEW-MERGE-ONLY-06-TO-PARALLEL-2026-10-09",
+  "status": "COMPLETED",
+  "accepted_product_sha": "d67a844b023218a6bd9d3d7fd74603d61facc746",
+  "accepted_product_tree": "03bedd15f022cb20de4cea73b64061bd11fa49fb",
+  "common_branch_base_sha": "c9216346cbc3eadf10dcf9668b7d5bcf858753ff",
+  "common_branch_base_tree": "7d536f6a89fd9115121acabd70deded137ace9d9",
+  "branches": [
+    "codex/agent-a-runtime-settings-2026-10-09",
+    "codex/agent-b-native-save-forms-2026-10-09"
+  ],
+  "old_refs_preserved": true,
+  "product_edits_by_coordinator": false,
+  "completed_at": "2026-10-09T17:44:48.711Z",
+  "activation_commit": "df9597cc5af7a28b1878c64351427f3f192e911b",
+  "activation_tree": "ce913878d87ed8ece7b5021e4207f30bcd29f810",
+  "readback": [
+    {
+      "ref": "codex/docview-rewrite",
+      "head": "df9597cc5af7a28b1878c64351427f3f192e911b",
+      "verified": [
+        "docs/tasks/coordination-state.json",
+        "docs/tasks/agent-a-runtime-settings-completion-2026-10-09.md",
+        "docs/codex-prompts/agent-a/00-START-HERE.md"
+      ]
+    },
+    {
+      "ref": "codex/agent-a-runtime-settings-2026-10-09",
+      "head": "df9597cc5af7a28b1878c64351427f3f192e911b",
+      "verified": [
+        "docs/tasks/coordination-state.json",
+        "docs/tasks/agent-a-runtime-settings-completion-2026-10-09.md",
+        "docs/codex-prompts/agent-a/00-START-HERE.md"
+      ]
+    },
+    {
+      "ref": "codex/agent-b-native-save-forms-2026-10-09",
+      "head": "df9597cc5af7a28b1878c64351427f3f192e911b",
+      "verified": [
+        "docs/tasks/coordination-state.json",
+        "docs/tasks/agent-b-native-save-forms-completion-2026-10-09.md",
+        "docs/codex-prompts/agent-b/00-START-HERE.md"
+      ]
+    }
+  ]
+}
