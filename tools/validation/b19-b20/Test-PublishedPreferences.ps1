@@ -133,7 +133,17 @@ function Menu([string]$Id){
         MenuOffscreen=$group.Current.IsOffscreen;MenuEnabled=$group.Current.IsEnabled;MenuBounds=$group.Current.BoundingRectangle.ToString()
         ForegroundRequested=$activated;ForegroundOwned=[B19WindowNative]::GetForegroundWindow() -eq $process.MainWindowHandle
     })
-    if([B19WindowNative]::GetForegroundWindow() -ne $process.MainWindowHandle){throw 'GUI_FOREGROUND_UNAVAILABLE'}
+    if([B19WindowNative]::GetForegroundWindow() -ne $process.MainWindowHandle){
+        # A retained own-PID UIA Invoke sends no keyboard/mouse input to the foreground.
+        # This scoped case can continue only with the exact owned preference command.
+        if($LinkPreferencesOnly -and $Id -in @('Menu.LinkSettings','Menu.Language')){
+            $target=Find $group $Id
+            if($null -ne $target -and $target.Current.ProcessId -eq $process.Id -and $target.Current.AutomationId -eq $Id){
+                $checks.Add('menu_exact_owned_uia_without_foreground_'+$Id);Invoke $target;return
+            }
+        }
+        throw 'GUI_FOREGROUND_UNAVAILABLE'
+    }
     $expansion.Expand()
     Start-Sleep -Milliseconds 250
     $menuDiagnostics=@($group.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition) | ForEach-Object {

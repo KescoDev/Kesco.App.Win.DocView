@@ -145,3 +145,10 @@ and popup queue/lifetime are unchanged; open popups are not reloaded/cancelled.
 SQL reader, source relation mutation handlers and authorization remain untouched.
 LinkMode retains imported state but its control is disabled (DIV-158 records the
 source no-op); threshold/sort use existing source provider semantics.
+
+Link-settings product pin: d6e39608cfbe79c6836d4619fef9f05e4da9e367 / tree
+0fa635c30a7dd880f5d7a0c15448304b8b493e57.45 targeted tests and WPF Release
+build pass. Actual developer GUI45 assertions passed scoped defaults/Cancel/Apply/
+reopen/defaults Cancel/Escape and RU/EN/ET settings labels, installed runtime/demo
+only; normal main/owned-tree exit, pipes drained and unique mutex returned.
+No new publication; final domain/native/full B19/B20 gates remain open.

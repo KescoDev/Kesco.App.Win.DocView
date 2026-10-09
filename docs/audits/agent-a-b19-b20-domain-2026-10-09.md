@@ -3,8 +3,8 @@
 Status: **IN_PROGRESS_SCOPED**, not final B19/B20 acceptance. Coordinator revision24
 `33871b18d9dc2e036feebcfd428a0509d7783dd9` integrated; pre-existing shared edits
 preserved at `3f39d5211eb03cda5737e40520dad4e316c51feb`. Current product source
-`f50ae2dcbf0961f31c6bd6c5f5b4e274bcb6b2b5`, tree
-`2647fb476a1ceb50c26f5d487e8591514ffb6a15`. See the adjacent JSON for hashes,
+`d6e39608cfbe79c6836d4619fef9f05e4da9e367`, tree
+`0fa635c30a7dd880f5d7a0c15448304b8b493e57`. See the adjacent JSON for hashes,
 artifact identities, first errors and required gates. No moving B ref was merged.
 
 ## Implemented and checked
@@ -28,6 +28,12 @@ artifact identities, first errors and required gates. No moving B ref was merged
   Main headers retain the confirmed locale after sort/context changes. ShowPagesPanel
   uses the existing bounded display owner; open views remain independent, without
   decoder/selection/page/cache mutation. The no-image suppression gate remains.
+- Local link display preferences use the same Version1 profile/queue, readonly
+  import of three known Document registry keys, detached Cancel/defaults/Apply and
+  typed sort/threshold defaults for future popups. Existing popups and explicit
+  caller preferences retain their captured settings. Original two-argument profile
+  constructor/deconstruction remain available. SQL reader/rights/queries unchanged;
+  imported LinkMode is retained with a disabled control, as documented in DIV-158.
 - Clean pinned Release publication in both private-shared-runtime and independent
   self-contained modes, AMD64/native assets/locales, manifest/ZIP hashes, bundled
   notices and dependency metadata. Provenance/redistribution review is scoped,
@@ -36,14 +42,21 @@ artifact identities, first errors and required gates. No moving B ref was merged
   runbook. Product startup/TestConnection/GetIP/settings behavior is a separate
   integration phase; it is never called automatic read-only preflight.
 
-Latest49 targeted tests passed, zero failures/skips; WPF Release build passed with
-zero warnings/errors. Earlier62 profile/caption checks and98 passive-message tests
-retain their exact evidence; overlapping counts are not added. New thumbnail
+Latest45 targeted tests passed, zero failures/skips; WPF Release build passed with
+zero warnings/errors. Earlier49 thumbnail,62 profile/caption and98 passive-message
+checks retain their exact evidence; overlapping counts are not added. New link
+regressions prove original import/default/clamp, detached draft and count validation,
+old JSON/roundtrip, unknown/future byte protection, public compatibility, captured
+old/new popup settings and explicit override. Tests/build bind to C# committed in
+d6e3960. Its actual developer GUI passed45 assertions (including trust/availability
+checks): defaults/invalid count, Cancel/Apply/reopen, defaults Cancel, owned Escape,
+RU/EN/ET title and input names, normal main exit. Four own processes exited normally,
+whole-tree zero and pipes drained; unique mutex returned. Earlier thumbnail
 regressions prove old JSON/default/false/corrupt protection, independent views and
 no extra read/render or cancellation of an in-flight decode. Tests/build ran on
 the C# content subsequently committed in f50ae2d. Source a338468 actual developer
 GUI passed settings/Escape/RU→EN→ET→RU, sorted headers, columns and independent
-placement/reopen. Current f50ae2d developer GUI passed thumbnail hide, unchanged
+placement/reopen. Previous f50ae2d developer GUI passed thumbnail hide, unchanged
 page/main view, new-child restore, show, placement and normal child/main shutdown.
 Native DPI96, explicit demo data/rendering and installed .NET; this is not newly
 published/runtime-isolated/ordinary-operator acceptance.
@@ -122,7 +135,7 @@ have separate existing environment variables documented in the runbook.
 Reproducible source commands:
 
 ```powershell
-git diff --stat 33871b1 f50ae2d
+git diff --stat 33871b1 d6e3960
 & tools/validation/b19-b20/Invoke-ScopedCommand.ps1 -Case Publish `
   -PackageMode SelfContained -Destination '<new outside-Git folder>' `
   -ArtifactDirectory "$env:TEMP\<new invocation>" -DeadlineSeconds 900
@@ -149,8 +162,8 @@ the98-test success. This first error is retained rather than replacing history.
 
 Own remaining work is still visible in [inventory](../features/b19-b20/settings-inventory.md)
 and [command matrix](../features/b19-b20/command-ui-matrix.md): remaining web/annotation
-pane/startup/last-position and link-view preference
-consumers, wider language/formatting and command runtime coverage. These are not
+pane/startup/last-position consumers, wider language/formatting and command runtime
+coverage; the unused source LinkMode remains deliberately read-only. These are not
 all external blockers or all reassigned to B. Current shared command predicates are
 preliminary; B owns context projection and functional B01–B18 remediation.
 
@@ -163,6 +176,15 @@ failed foreground admission; focused own-PID UIA avoids menus/keyboard. WindowPa
 close stalled once; normal WM_CLOSE to verified own HWND completed the actual WPF
 Closing/drain path. Final GUI passed20 assertions, native96, normal exit and no
 forced process cleanup. Earlier failures are not erased or reported as product bugs.
+
+Link follow-up first errors are retained: five test invocations initially used Int32
+InlineData for nullable Double, corrected before44 and final45 passing checks; a
+new probe branch was inserted in a skipped scope, caught and moved before launching
+GUI. The first link GUI passed core settings/Escape and switched to English, then
+foreground admission failed before opening the translated dialog. The second
+bounded run completed all45 assertions with normal owned foreground. Probe now has
+a scoped exact-PID UIA preference-menu fallback without keyboard/mouse input; this
+successful run did not exercise that fallback and does not prove its runtime behavior.
 
 B20 cannot close over the21 pinned BGA findings (4P1/15P2/2P3), untested ordinary
 rights/SQL2008R2/native integration or USER_DEFERRED endpoints. Required inputs:
