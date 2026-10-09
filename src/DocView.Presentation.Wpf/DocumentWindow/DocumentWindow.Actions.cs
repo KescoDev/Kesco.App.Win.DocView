@@ -22,9 +22,11 @@ internal sealed partial class DocumentWindow
     private Window? activeAction;
     private Task actionTask = Task.CompletedTask;
     private bool actionHeld;
+    private readonly CancellationTokenSource actionLifetime = new();
     private void ConfigureActions(Panel toolbar,
         Func<DocumentReadContext, int, Window, DocumentPropertiesWindow>? properties,
-        Func<ElectronicFormEntryRequest, Window, ElectronicFormWorkflowWindow>? forms, Action<int>? publish)
+        Func<ElectronicFormEntryRequest, Window, ElectronicFormWorkflowWindow>? forms, Action<int>? publish,
+        Func<DocumentReadContext, int, Window, CancellationToken, Task<MessageSendWindow>>? messages)
     {
         void Action(string caption, string id, Func<Task> operation)
         {
@@ -42,6 +44,15 @@ internal sealed partial class DocumentWindow
             var request = new ElectronicFormEntryRequest(ElectronicFormEntryKind.Existing, new(controller.Context, controller.DocumentId), controller.Preview,
                 null, null, ElectronicFormDirection.None, IsMainWindow: false);
             var window = forms(request, this); activeAction = window; await window.ShowOwnedAsync(); if (!closing) publish?.Invoke(controller.DocumentId);
+        });
+        if (messages is not null) Action("Отправить сообщение…", "Document.SendMessage", async () =>
+        {
+            var window = await messages(controller.Context, controller.DocumentId, this, actionLifetime.Token);
+            activeAction = window;
+            var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            window.Closed += (_, _) => closed.TrySetResult();
+            window.Show(); await OwnedWindowRequest.ObserveAsync(window, closed.Task, actionLifetime.Token);
+            if (!closing) publish?.Invoke(controller.DocumentId);
         });
         UpdateActions();
     }

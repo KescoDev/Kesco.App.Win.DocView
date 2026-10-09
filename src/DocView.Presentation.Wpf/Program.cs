@@ -529,10 +529,13 @@ internal static class Program
                 electronicForms, webForms, logging.CreateLogger<DocumentWindow>(), demo ? null : new SelectedImageFileObserver(copyReader, publish, logging.CreateLogger<SelectedImageFileObserver>()),
                 database is null ? null : CreateSignaturePanel, database is null ? null : CreateProperties,
                 database is null ? null : CreateFormWorkflow, id => main!.PublishDocumentMutation(id), editingRuntime is null ? null : editingRuntime.CreateEntry,
-                editingRuntime is null ? null : editingRuntime.CreateStampEntry), webSelections, copyEvents,
+                editingRuntime is null ? null : editingRuntime.CreateStampEntry,
+                (origin, id, owner, token) => main!.CreateCapturedComposerAsync(origin, [id], owner, token)), webSelections, copyEvents,
             database is null ? null : CreateProperties, database is null ? null : CreateSignaturePanel, database is null ? null : CreateLinks,
             database is null ? null : CreateFormWorkflow, editingRuntime, CreateLocalOutput, demo ? DemoFeatureEntryComposition.Create(logging) : nativeFeatures, nativeSave,
-            database is null ? null : CreateArchiveOutput);
+            database is null ? null : CreateArchiveOutput,
+            capture => new MessageSendViewModel(capture, new(composeService, ReadContentDetails), composeService, sendService, mailingService, catalogBrowser.SearchEmployeeNamesAsync),
+            new(composeService, ReadContentDetails));
         using var errors = new DesktopExceptionObserver(application, main, logging.CreateLogger<DesktopExceptionObserver>());
         if (launches is not null)
         {

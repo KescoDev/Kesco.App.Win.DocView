@@ -43,8 +43,16 @@ public sealed class MessageSendService(IMessageSendStore store, WorkBatchService
         return ExecuteAsync(source, plan, removeWork, token);
     }
 
+    /// <summary>Source-neutral captured send; non-Work origins cannot enter work removal.</summary>
+    public Task<MessageSendResult> SendAsync(CapturedMessageDocumentSelection capture, string commonText,
+        IReadOnlyList<MessageRecipientDraft> recipients, bool removeWork, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(capture);
+        if (removeWork && capture.RemovalSource is null) throw new ArgumentException("Work removal is unavailable for this captured source.");
+        return ExecuteAsync(capture.RemovalSource, MessageSendPlan.Create(capture.DocumentIds, commonText, recipients), removeWork, token, capture.ActorId);
+    }
     /// <summary>Observes each commit before starting the next cancellable stage; removal is reachable only after all dispatch confirmations.</summary>
-    private async Task<MessageSendResult> ExecuteAsync(WorkFolderKey source, MessageSendPlan plan, bool removeWork, CancellationToken token)
+    private async Task<MessageSendResult> ExecuteAsync(WorkFolderKey? source, MessageSendPlan plan, bool removeWork, CancellationToken token, int actorId = 0)
     {
         var operationId = Guid.NewGuid(); var watch = Stopwatch.StartNew(); List<MessageQueuedReceipt> prepared = []; int dispatched = 0;
         WorkBatchReceipt? removal = null; var status = MessageSendStatus.Failed;
@@ -54,7 +62,7 @@ public sealed class MessageSendService(IMessageSendStore store, WorkBatchService
         {
             foreach (var message in plan.Messages)
             {
-                var receipt = await RunAsync(ct => store.PrepareAsync(message, ct), token).ConfigureAwait(false);
+                var receipt = await RunAsync(ct => store.PrepareAsync(message with { ActorId = actorId }, ct), token).ConfigureAwait(false);
                 if (receipt is null) { status = MessageSendStatus.Unavailable; return Result(); }
                 if (receipt.MessageId <= 0 || receipt.DocumentId != message.DocumentId) throw new InvalidDataException("Invalid queued message receipt.");
                 prepared.Add(receipt);
@@ -65,6 +73,7 @@ public sealed class MessageSendService(IMessageSendStore store, WorkBatchService
             if (removeWork)
             {
                 token.ThrowIfCancellationRequested();
+                if (source is null) throw new InvalidDataException("Captured removal source missing.");
                 removal = await work.ApplyAsync(new(source.EmployeeId, plan.DocumentIds,
                     source.FolderId is null ? [] : [new(source, false)], source.FolderId is null), token).ConfigureAwait(false);
                 if (removal is null) { status = MessageSendStatus.Unavailable; return Result(); }

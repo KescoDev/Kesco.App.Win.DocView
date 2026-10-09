@@ -12,7 +12,7 @@ namespace DocView.Presentation.Wpf;
 /// <summary>Programmatic WPF composer preserving common/personal text, recipients, lists and Send/SendAndDel commands.</summary>
 /// <remarks>MainWindow owns this modeless window and its queue controller. One optional list-creation child is owned
 /// explicitly; closing drains both controllers. Providers and business validation remain outside event handlers.</remarks>
-internal sealed class MessageSendWindow : Window
+internal sealed class MessageSendWindow : Window, IOwnedLookupWindow
 {
     private readonly MessageSendViewModel controller; private readonly Func<MailingListViewModel> mailingFactory;
     private readonly TextBox common, search; private readonly TextBlock status; private readonly DataGrid recipients;
@@ -101,7 +101,8 @@ internal sealed class MessageSendWindow : Window
     private void Update()
     {
         bool editable = !closing && child is null && controller.CanEdit;
-        common.IsEnabled = recipients.IsEnabled = search.IsEnabled = find.IsEnabled = checkAll.IsEnabled = send.IsEnabled = sendRemove.IsEnabled = add.IsEnabled = addList.IsEnabled = createList.IsEnabled = editable;
+        common.IsEnabled = recipients.IsEnabled = search.IsEnabled = find.IsEnabled = checkAll.IsEnabled = send.IsEnabled = add.IsEnabled = addList.IsEnabled = createList.IsEnabled = editable;
+        sendRemove.IsEnabled = editable && controller.CanRemoveWork;
         remove.IsEnabled = editable && recipients.SelectedItem is MessageRecipientRow { Subscriber: false };
         searchPrevious.IsEnabled = editable && controller.SearchOffset > 0; searchNext.IsEnabled = editable && controller.SearchHasMore;
         listPrevious.IsEnabled = editable && controller.ListOffset > 0; listNext.IsEnabled = editable && controller.ListsHaveMore;
@@ -123,6 +124,7 @@ internal sealed class MessageSendWindow : Window
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously); closeTask = completion.Task;
         _ = CloseObservedAsync(completion); return closeTask;
     }
+    Task IOwnedLookupWindow.CloseOwnedAsync() => CloseOwnedAsync();
     /// <summary>Observes one drain and transfers its failure to every owner; no second shutdown is started on reentry.</summary>
     private async Task CloseObservedAsync(TaskCompletionSource completion)
     {

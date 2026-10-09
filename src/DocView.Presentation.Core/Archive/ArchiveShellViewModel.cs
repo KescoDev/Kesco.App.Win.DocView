@@ -72,9 +72,9 @@ public sealed class ArchiveShellViewModel : INotifyPropertyChanged, IAsyncDispos
     public bool CanOpenSearch => WorkIdle && !view.CatalogDialogOpen && capabilities.Search && OwnEmployeeId.HasValue;
     /// <summary>Mailing-list manager needs its adapter but not a selected work row.</summary>
     public bool CanOpenMailingLists => WorkIdle && capabilities.Mailing;
-    /// <summary>Source sending requires an authorized work selection of at most 100 distinct documents.</summary>
-    public bool CanOpenSend => CanOpenMailingLists && capabilities.Send && archive.SelectedFolder?.CanManageWork == true &&
-        Workspace.CaptureWorkSelection().Select(x => x.DocumentId).Distinct().Count() is > 0 and <= 100;
+    /// <summary>Original database-context sending uses captured archive IDs independently of Work membership.</summary>
+    public bool CanOpenSend => CanOpenMailingLists && capabilities.Send && !Workspace.IsBusy && OwnEmployeeId.HasValue &&
+        Workspace.CaptureMessageSelection().Length is > 0 and <= 100;
     /// <summary>Work editor is scoped to the actual operator and configured write adapter.</summary>
     public bool CanOpenDocumentWork => WorkIdle && capabilities.DocumentWork && OwnEmployeeId.HasValue;
     /// <summary>One captured document card with a configured property adapter; provider still decides view/edit authority.</summary>

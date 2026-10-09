@@ -100,6 +100,10 @@ public sealed partial class ArchiveWorkspaceViewModel : INotifyPropertyChanged, 
     public WorkDocument[] CaptureWorkSelection() => IsWork ? selection.Rows.Where(x => x.Work is not null).Select(x => x.Work!).ToArray() : [];
     /// <summary>Captured shared-origin IDs from all selected pages; the write service limits and reauthorizes them.</summary>
     public int[] CaptureSharedSelection() => IsShared ? selection.Rows.Select(x => x.DocumentId).ToArray() : [];
+    /// <summary>Captured source-neutral archive identities across pages, without synthesizing Work membership.</summary>
+    public int[] CaptureMessageSelection() => CapturedMessageDocumentSelection.Supports(ReadContext) ? selection.Rows.Select(row => row.DocumentId).ToArray() : [];
+    /// <summary>Includes retained rows on other pages in the original pre-compose read decision.</summary>
+    public bool HasUnreadMessageSelection => selection.Rows.Any(row => !row.IsRead);
     /// <summary>Explicitly clears all pages of selection and their document surface.</summary>
     public async Task ClearSelectionAsync() { if (!await PrepareNavigationAsync()) return; selection.Clear(); selectionError = ""; selectionRevision++; ClearSurface(); work.ClearDocumentSelection(); if (IsShared) Shared!.ClearDocumentSelection(); else if (IsSearch) Search!.ClearDocumentSelection(); else if (IsCatalog) Catalog.ClearDocumentSelection(); Publish(); }
     /// <summary>Current list operation owns its corresponding request slot.</summary>

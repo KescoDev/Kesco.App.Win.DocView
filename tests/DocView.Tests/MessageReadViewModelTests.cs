@@ -38,6 +38,18 @@ public sealed class MessageReadViewModelTests
         Assert.Single(history.Undo); Assert.Equal(0, reconciliations); Assert.Single(store.Marked);
     }
     [Fact]
+    public async Task CapturedPreComposeMarkCancelsBeforeOwnerJoinAndKeepsLateConfirmedReceipt()
+    {
+        var store = new Store { Completion = new(TaskCreationOptions.RunContinuationsAsynchronously) };
+        var service = Service(store); await using var history = History(service);
+        await using var controller = new MessageReadViewModel(service, history, () => Task.CompletedTask);
+        int[] ids = [1, 2]; var accepted = controller.MarkCapturedIdsAsync(ids); ids[0] = 99;
+        await store.Entered.Task; controller.CancelPendingWrites(); Assert.True(store.Token.IsCancellationRequested);
+        Assert.False(accepted.IsCompleted); store.Completion.SetResult(new(1, 1, 10, 20, true)); await accepted;
+        Assert.Equal(new[] { 1 }, store.Marked); Assert.Single(history.Undo); Assert.False(controller.IsBusy);
+        await Assert.ThrowsAsync<ArgumentException>(() => controller.MarkCapturedIdsAsync([1, 1]));
+    }
+    [Fact]
     public async Task UnknownOutcomeRequiresExplicitRefreshAndSpaceNeverUnreads()
     {
         var store = new Store { Fail = true }; var service = Service(store); await using var history = History(service); int reconciled = 0;

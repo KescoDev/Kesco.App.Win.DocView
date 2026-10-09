@@ -69,6 +69,16 @@ public sealed class MessageReadViewModel(MessageReadService service, WorkHistory
         if (documents.Count == 0 || RequiresRefresh || suspended || (readOnly && !read)) return Task.CompletedTask;
         return Enqueue(documents.Select(d => d.DocumentId).Distinct().ToArray(), read);
     }
+    /// <summary>Original pre-compose database mark using captured IDs without fabricated Work rows.</summary>
+    public Task MarkCapturedIdsAsync(IReadOnlyList<int> documents)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this); if (IsBusy) return active;
+        int[] ids = documents.ToArray();
+        if (ids.Length is 0 or > 100 || ids.Any(id => id <= 0) || ids.Distinct().Count() != ids.Length) throw new ArgumentException("Invalid message document selection.");
+        return RequiresRefresh || suspended ? Task.CompletedTask : Enqueue(ids, true);
+    }
+    /// <summary>Owner cancels the one accepted mark before joining a pre-compose command during shutdown.</summary>
+    public void CancelPendingWrites() { if (!disposed) writeCancellation?.Cancel(); }
     /// <summary>Accepts one captured mutation and creates its cancellable resource; the consumer owns disposal/completion.</summary>
     private Task Enqueue(int[] ids, bool read)
     {

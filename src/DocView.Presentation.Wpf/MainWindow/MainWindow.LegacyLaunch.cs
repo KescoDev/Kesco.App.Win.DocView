@@ -62,7 +62,21 @@ internal sealed partial class MainWindow
                 await OpenSourceSearchAsync(request.CriteriaXml, remember: true); return Result(LegacyLaunchOutcome.Completed, "LaunchSearchClosed");
             case SearchLaunch: return Result(LegacyLaunchOutcome.Refused, "LaunchSearchCallbackContractUnavailable");
             case CheckSimilarLaunch: return Result(LegacyLaunchOutcome.Refused, "LaunchSimilarCallbackContractUnavailable");
-            case ComposeMessageLaunch: return Result(LegacyLaunchOutcome.Refused, "LaunchMessageConsumerPendingR02");
+            case ComposeMessageLaunch request:
+                if (workWindow is not null || messageSelectionPreparing) return Result(LegacyLaunchOutcome.Busy, "LaunchMessageBusy");
+                if (request.OpenDocument)
+                {
+                    if (launchTargets is null) return Result(LegacyLaunchOutcome.Refused, "LaunchNativeTargetAdapterUnavailable");
+                    var document = await launchTargets.ResolveAsync(new(request.DocumentId, null), token);
+                    await OpenDocumentAsync(document.Context, document.DocumentId, token);
+                }
+                var composer = await CreateCapturedComposerAsync(new DocumentNodeContext(request.DocumentId), [request.DocumentId], this, token, request);
+                var composerClosed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                workWindow = composer;
+                composer.Closed += (_, _) => { if (ReferenceEquals(workWindow, composer)) workWindow = null; composerClosed.TrySetResult(); UpdateState(); };
+                try { composer.Show(); UpdateState(); await OwnedWindowRequest.ObserveAsync(composer, composerClosed.Task, token); }
+                finally { await composer.CloseOwnedAsync(); }
+                return Result(LegacyLaunchOutcome.Completed, "LaunchMessageComposerClosed");
             case PrintDocumentsLaunch: return Result(LegacyLaunchOutcome.Refused, "LaunchPrintConsumerPendingR08");
             case OpenFileLaunch: return Result(LegacyLaunchOutcome.Refused, "LaunchFileConsumerPendingR07");
             case ConsoleLaunch: return Result(LegacyLaunchOutcome.Refused, "LaunchConsoleRequiresStartupConfiguration");
