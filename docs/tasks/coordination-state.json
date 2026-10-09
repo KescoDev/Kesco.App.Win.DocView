@@ -5,8 +5,8 @@
   "owner": "ChatGPT coordinator",
   "phase": "source_merged_pending_exact_validation",
   "integration_branch": "codex/docview-rewrite",
-  "integration_source_sha": null,
-  "integration_source_tree": null,
+  "integration_source_sha": "0c9df0a4fbce1d2b2d5b133edc0ca259cd100c40",
+  "integration_source_tree": "1a48d800df570f753b654fa7ac051e96fd6b88b5",
   "last_review": "docs/audits/merge-2026-10-09/coordinator-review.md",
   "last_review_outcome": "ACCEPTED_SCOPED_FOR_SOURCE_MERGE",
   "guard_priority_sha": null,
@@ -15,26 +15,27 @@
   "agent_b_branch": "codex/agent-b-b13-b14-completion-2026-10-08",
   "agents": {
     "A": {
-      "status": "PENDING_MERGE_VAL_05",
-      "task_id": "A-UI-UNIFY-02",
-      "task": "docs/tasks/agent-a-ui-unification-followup-2026-10-08.md",
+      "status": "ACTIVE",
+      "task_id": "MERGE-VAL-05",
+      "task": "docs/tasks/agent-a-merge-validation-2026-10-09.md",
       "branch": "codex/agent-a-b15-b18-completion-2026-10-08",
-      "source_base": "961f9304426bbfea17e2cc6262a94debbce2167d",
-      "expected_handoff": "docs/audits/agent-a-ui-unification-followup-2026-10-08.md",
-      "expected_receipt": "docs/audits/agent-a-ui-unification-followup-2026-10-08.json",
+      "source_base": "0c9df0a4fbce1d2b2d5b133edc0ca259cd100c40",
+      "source_tree": "1a48d800df570f753b654fa7ac051e96fd6b88b5",
+      "expected_handoff": "docs/audits/merge-validation-2026-10-09/agent-a-merged-validation.md",
+      "expected_receipt": "docs/audits/merge-validation-2026-10-09/agent-a-merged-validation.json",
       "integration_executor": false
     },
     "B": {
-      "status": "WAIT_REVIEW",
+      "status": "WAIT_VALIDATION",
       "task_id": "B-COMPLETE-1314",
       "task": "docs/tasks/agent-b-b13-b14-completion-2026-10-08.md",
       "branch": "codex/agent-b-b13-b14-completion-2026-10-08",
       "source_base": "832a782fad2603dc630c58248a2b74afca669b0f",
       "expected_handoff": "docs/audits/agent-b-b13-b14-completion-2026-10-08.md",
       "expected_receipt": "docs/audits/agent-b-b13-b14-completion-2026-10-08.json",
-      "integration_executor": true,
+      "integration_executor": false,
       "local_merge_destination": "codex/agent-b-b13-b14-completion-2026-10-08",
-      "a_integration_condition": "Integrate pinned completed A f7dd2b059a8e73c9fddd56f1fa962d9ab41deea6; UI package separately after review, do not wait for it."
+      "a_integration_condition": "Completed; source integrated at 0c9df0a4fbce1d2b2d5b133edc0ca259cd100c40"
     }
   },
   "ownership": "docs/tasks/development-ui-ownership.md",
@@ -50,7 +51,7 @@
       "task_id": "MERGE-VAL-05",
       "scope": "affected merge seams only",
       "full_suite_required": false,
-      "status": "PENDING"
+      "status": "ASSIGNED"
     }
   },
   "historical_state_commit": "438ee5392d9394294ae77020039fe8a1b55f81d8",
@@ -173,7 +174,7 @@
     "shared_b_files_read_only": true,
     "separate_review_merge": true,
     "previous_report_sha": "961f9304426bbfea17e2cc6262a94debbce2167d",
-    "previous_review": "production source diff reviewed to continue; no coordinator native run or screenshot review; final UI acceptance pending"
-  },
-  "integration_commit_locator": "Merge commit adding docs/audits/merge-2026-10-09/coordinator-review.json; populated after publication"
+    "previous_review": "production source diff reviewed to continue; no coordinator native run or screenshot review; final UI acceptance pending",
+    "acceptance": "ACCEPTED_SCOPED_FOR_SOURCE_MERGE; exact merged runtime validation pending MERGE-VAL-05"
+  }
 }

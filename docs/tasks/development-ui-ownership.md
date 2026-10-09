@@ -1,3 +1,9 @@
+# Текущее владение — revision22
+
+09.10.2026: А ACTIVE MERGE-VAL-05: [задание](agent-a-merge-validation-2026-10-09.md), exact source `0c9df0a4fbce1d2b2d5b133edc0ca259cd100c40`. Product/Guard/legacy read-only; собственный worktree, focused Windows build/UI/lifetime checks и свой отчёт. Б WAIT_VALIDATION, завершённый product пакет не расширять. Координатор владеет integration/tasks/state. Общего lock/очереди стенда нет; уникальный invocation и owned cleanup обязательны. Все внешние USER_DEFERRED gates сохраняются.
+
+## Исторические границы
+
 # Текущее владение — revision 21
 
 08.10.2026 22:05 МСК: **А ACTIVE A-UI-UNIFY-02**, [доводка и runtime-проверка](agent-a-ui-unification-followup-2026-10-08.md). Б продолжает B-COMPLETE-1314 независимо. Revision20 ниже сохраняет границы57-file whitelist; дополнительно А может исправлять local presentation metadata (Automation Name/LabeledBy/Label.Target/focus/TabIndex) по узким правилам нового задания. Commands/handlers/default/cancel/constructor contracts и функциональная логика не передаются. MailHistory cleanup callback Б сохранить при последующем merge. Старый report961f930 сохранён; source review позволяет продолжить, но не даёт global UI/native acceptance или разрешения на движущийся merge. Новые reports отдельные. Главный редактор и UI-THUMB-EMPTY остаются у Б. Нет общей блокировки стенда.
