@@ -106,6 +106,7 @@ foreach($locale in @('ru','en-GB','et')){
 }
 $settings=Get-Content -LiteralPath (Join-Path $destinationPath 'appsettings.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 if($settings.DocumentView.FullPageCacheEnabled -ne $false -or $settings.Logging.ErrorMail.Enabled -ne $false){throw 'Unsafe package defaults.'}
+if($settings.Logging.RetentionDays -ne 3 -or $settings.Logging.DisableAnonymization -ne $true -or $settings.SqlErrors.ShowNotifications -ne $true){throw 'LOG_SQL_DEFAULTS_REQUIRED'}
 $licensesTarget=Join-Path $destinationPath 'licenses';$null=New-Item -ItemType Directory -Path $licensesTarget -Force
 Get-ChildItem -LiteralPath (Join-Path $checkout 'licenses') -File | Copy-Item -Destination $licensesTarget
 $deploymentTarget=Join-Path $destinationPath 'deployment';$null=New-Item -ItemType Directory -Path $deploymentTarget -Force
@@ -135,14 +136,15 @@ DocView migration stand — Windows x64, .NET 10
 Start: DocView.Presentation.Wpf.exe
 Synthetic mode: DocView.Presentation.Wpf.exe --demo
 Native domain launch from Windows PowerShell in this folder:
-  $env:DOCVIEW_SQL_SERVER = 'test-sql.domain.example\INSTANCE'
-  $env:DOCVIEW_SQL_AUTH = 'Windows'
+  # Configure DS_user, DS_doc, DS_person, optional DS_buh independently.
+  # Each exact key: HKCU SOFTWARE Kesco; only if absent, same process environment variable.
+  # See deployment/test-domain-config.example.ps1 (placeholders only).
   & .\DocView.Presentation.Wpf.exe
-DOCVIEW_SQL_SERVER is read from the process environment, then the current-user
-environment; absent means localhost. Catalog is Documents (Cyrillic: Документы).
-Use the intended domain operator with SID mapping and rights to Documents,
-Inventory (Инвентаризация) and Reference (Справочники). Remote SQL uses mandatory
-TLS and certificate validation; this package does not bypass certificate checks.
+No default server/catalog/authentication and no cross-role connection fallback.
+Preflight reports key/source only. Auth/TLS/provider options remain independent.
+Use the intended ordinary domain operator and verify actual legacy cross-database rights.
+Logging: Logging.DisableAnonymization=true, Logging.RetentionDays=3 (hard limit 1-3),
+SqlErrors.ShowNotifications=true. Secrets are always removed; logs are date/run isolated.
 Optional approved web origins: DOCVIEW_WEB_ALLOWED_ORIGINS (semicolon-separated).
 First run: deployment/test-domain-runbook.md; read-only preflight is separate
 from product startup and explicit writes. Keep the entire folder after extraction.

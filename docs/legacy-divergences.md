@@ -3635,3 +3635,29 @@ CatchScan относится к приёму barcode/launch, а не к WIA capt
 изменения только original view fields. Consumer ownership B01–B18 не передаётся А.
 Отсутствующие consumers не заменяются новыми UI действиями; конкретные seams и
 test evidence фиксируются в integration-handoff.
+
+## DIV-162 — обязательные DS_* по требованиям пользователя 09.10.2026
+
+Источник: legacy Program.SetConnectionString:174–188; coordinator 5ef9d26,
+2b9c83b, DB-CONNECTIONS-LEGACY-01/SOURCE-02. Решение: независимые DS_user,
+DS_doc, DS_person, DS_buh, read-only HKCU SOFTWARE Kesco → environment процесса
+только при отсутствии имени. Invalid/access error не заменяется environment.
+Никаких default localhost/catalog/auth/TLS и производных подключений. Legacy
+server-visible query contexts/трёхчастные имена остаются; consumer routing у Б.
+Проверка: fake ports, source precedence, независимость options, safe failures,
+нет network/registry/env mutations; domain preflight тот же resolver.
+
+## DIV-163 — логирование и SQL-уведомления по LOG-SQL-NOTIFY-01
+
+Источник: прямое требование пользователя, coordinator 5bdde6c. До реализации
+фиксируется новый default: DisableAnonymization=true; RetentionDays=3 (1–3);
+SqlErrors.ShowNotifications=true. Читаемые bounded diagnostic values, без
+credentials/полных connection strings/автоматической сериализации документов.
+JSON journals date/run isolated, только маркированные owned paths; cleanup
+startup/date/size rollover, failure наблюдаем. Единый portable admission service
+monotonic/thread-safe 30s до sinks/UI; закрываемый owned WPF presenter без
+MessageBox/replay timers. Активный fingerprint не вытесняется ради нового:
+при насыщении новые ошибки suppress/count, исходный outcome не меняется.
+Б публикует classified diagnostics из executor и подключает shared composition;
+А не дублирует SQL boundary. Проверка fake time/concurrency/flags/saturation,
+оба redaction modes/secrets, date/run/retention и supervised synthetic WPF.

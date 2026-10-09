@@ -17,7 +17,12 @@ public sealed record DocViewLoggingOptions
     /// <summary>Optional advanced per-day part limit; null retains every part throughout the configured days.</summary>
     public int? RetainedFileCount { get; init; }
     /// <summary>Retained local calendar days including today, cleaned on open/day change without a timer.</summary>
-    public int RetentionDays { get; init; } = 14;
+    public int RetentionDays { get; init; } = 3;
+    /// <summary>Diagnostic values remain readable; authentication secrets are always removed.</summary>
+    public bool DisableAnonymization { get; init; } = true;
+    /// <summary>Independent UI flag; disabling notifications does not disable admitted error logging.</summary>
+    public bool ShowSqlNotifications { get; init; } = true;
+    internal Guid ApplicationInstanceId { get; init; } = Guid.NewGuid();
     /// <summary>Explicit process-launch diagnostic console; independent Debug threshold and bounded queue.</summary>
     public bool DebugConsole { get; init; }
     /// <summary>Pending event capacity; overflow drops/counts events rather than blocking producers.</summary>
@@ -58,11 +63,18 @@ public sealed record DocViewLoggingOptions
                         FileSizeLimitBytes = settings.FileSizeLimitBytes,
                         RetainedFileCount = settings.RetainedFileCount,
                         RetentionDays = settings.RetentionDays,
+                        DisableAnonymization = settings.DisableAnonymization,
                         QueueCapacity = settings.QueueCapacity,
                         ShutdownTimeoutSeconds = settings.ShutdownTimeoutSeconds
                     };
                     options.Validate();
                     mail = settings.ErrorMail;
+                }
+                if (root.TryGetProperty("SqlErrors", out var sql))
+                {
+                    var settings = sql.Deserialize<SqlSettings>(new JsonSerializerOptions { UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow })
+                        ?? throw new InvalidDataException();
+                    options = options with { ShowSqlNotifications = settings.ShowNotifications };
                 }
             }
         }
@@ -81,9 +93,22 @@ public sealed record DocViewLoggingOptions
             try { ValidateDirectory(directoryOverride); options = options with { Directory = Path.GetFullPath(directoryOverride) }; }
             catch (ArgumentException) { issues.Add("LoggingDirectoryOverrideInvalid"); }
         }
+        BooleanOverride("DOCVIEW_LOG_DISABLE_ANONYMIZATION", value => options = options with { DisableAnonymization = value });
+        BooleanOverride("DOCVIEW_SQL_SHOW_NOTIFICATIONS", value => options = options with { ShowSqlNotifications = value });
+        string? retention = environment("DOCVIEW_LOG_RETENTION_DAYS");
+        if (retention is not null)
+        {
+            if (int.TryParse(retention, out int days) && days is >= 1 and <= 3) options = options with { RetentionDays = days };
+            else issues.Add("LoggingRetentionOverrideInvalid");
+        }
         var resolved = ProductionErrorMailOptions.Resolve(mail, environment, out string? mailIssue);
         if (mailIssue is not null) issues.Add(mailIssue);
         return options with { Issues = issues.ToArray(), ErrorMail = resolved };
+        void BooleanOverride(string name, Action<bool> apply)
+        {
+            string? value = environment(name); if (value is null) return;
+            if (bool.TryParse(value, out bool enabled)) apply(enabled); else issues.Add(name + "Invalid");
+        }
     }
     internal LogLevel MinimumFor(string category)
     {
@@ -96,7 +121,7 @@ public sealed record DocViewLoggingOptions
     public void Validate()
     {
         ValidateDirectory(Directory);
-        if (Levels is null || FileSizeLimitBytes is < 4096 or > 128 * 1024 * 1024 || RetainedFileCount is < 1 or > 64 || RetentionDays is < 1 or > 90 ||
+        if (Levels is null || FileSizeLimitBytes is < 4096 or > 128 * 1024 * 1024 || RetainedFileCount is < 1 or > 64 || RetentionDays is < 1 or > 3 ||
            QueueCapacity is < 1 or > 8192 || ShutdownTimeoutSeconds is < 1 or > 10 || Levels.Count is < 1 or > 32 ||
            Levels.Any(x => x.Key.Length is < 1 or > 160 || !Enum.IsDefined(x.Value))) throw new ArgumentException("Invalid bounded logging policy.");
     }
@@ -125,9 +150,11 @@ public sealed record DocViewLoggingOptions
         public Dictionary<string, string> LogLevel { get; init; } = new() { { "Default", "Information" } };
         public long? FileSizeLimitBytes { get; init; } = 16 * 1024 * 1024;
         public int? RetainedFileCount { get; init; }
-        public int RetentionDays { get; init; } = 14;
+        public int RetentionDays { get; init; } = 3;
+        public bool DisableAnonymization { get; init; } = true;
         public int QueueCapacity { get; init; } = 1024;
         public int ShutdownTimeoutSeconds { get; init; } = 5;
         public ErrorMailSettings? ErrorMail { get; init; }
     }
+    private sealed record SqlSettings { public bool ShowNotifications { get; init; } = true; }
 }

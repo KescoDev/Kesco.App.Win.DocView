@@ -9,9 +9,9 @@ configuration; this checklist records status and purpose only.
 | --- | --- | --- |
 | Test DNS/domain, Windows x64 host/OS and ordinary operator | REQUIRED | Dedicated test host, interactive RDP context and non-admin launch; administrator VM result is insufficient |
 | Operator Windows SID mapping | REQUIRED | Exactly one `Инвентаризация.dbo.Сотрудники` mapping, valid language RU/EN/ET and original application rights; no account creation/grant in preflight |
-| SQL DNS/instance/version | REQUIRED | Existing `DOCVIEW_SQL_SERVER`; Windows auth, original `Документы`, `Инвентаризация`, `Справочники`; actual SQL2008R2 10.50 test endpoint |
+| SQL DNS/instance/version | REQUIRED | Independent full `DS_user`/`DS_doc`/`DS_person` values; per-key HKCU SOFTWARE Kesco then same process env if absent. Original cross-database contexts/rights preserved; actual SQL2008R2 10.50 test endpoint |
 | SQL provider/TLS | UNVERIFIED | Published Microsoft.Data.SqlClient version, server certificate trust and negotiated compatibility under ordinary identity; no weakening encryption or server option changes |
-| Accounting directory | REQUIRED if used | Existing `DOCVIEW_ACCOUNTING_SQL_SERVER` and `DOCVIEW_ACCOUNTING_SQL_DATABASE`, both supplied explicitly |
+| Accounting directory | REQUIRED if used | Independent full `DS_buh` value; no derivation from DS_doc, no authentication/TLS override |
 | Archive/SMB paths and read fixture | REQUIRED | Existing archive catalogs/replicas, a permitted TIFF and PDF fixture, ordinary read ACL, mapping/rights revocation scenarios; keep raw paths in private input |
 | Native save fixtures and rollback owner | REQUIRED, later phase | Dedicated mutable documents/work/fax records, approved original master/WSC/Kesco_XP endpoint and rollback owner; local installed dependencies are not domain acceptance |
 | Web origins/engine selection/session | REQUIRED | `DOCVIEW_WEB_ALLOWED_ORIGINS`, `DOCVIEW_WEB_FORM_FALLBACK`, `DOCVIEW_WEB_FORM_ENGINES`; permitted selectors and existing cookies; real navigation/rights prerequisites. Existing IE POC is not a completed adapter |

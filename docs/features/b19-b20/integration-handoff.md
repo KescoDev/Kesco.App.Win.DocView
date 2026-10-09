@@ -152,3 +152,50 @@ build pass. Actual developer GUI45 assertions passed scoped defaults/Cancel/Appl
 reopen/defaults Cancel/Escape and RU/EN/ET settings labels, installed runtime/demo
 only; normal main/owned-tree exit, pipes drained and unique mutex returned.
 No new publication; final domain/native/full B19/B20 gates remain open.
+
+## Revision26/SOURCE-02 mandatory handoff
+
+[DB resolver/factories and SQL diagnostic/logging contracts](new-mandatory-contracts-handoff.md)
+acknowledge all three new coordinator commits. Actual implementation and targeted
+checks are pinned in the current audit. B owns consumer routing, SQL boundary
+publication and shared Program/MainWindow presenter lifetime. These are required
+integration gates; earlier issued packages retain their old source identities.
+
+## Load/viewport/operator continuation (product4019dd2)
+
+New `MainWindow.LoadPreferences.cs`/`DocumentWindow.LoadPreferences.cs` borrow the
+existing display owner and attach once after ready/Loaded. `DocumentLoadSettingsDraft`
+merges confirmed defaults with latest layout so concurrent window geometry/columns
+are retained. Cancel/defaults remain draft-only. Source load order, ShowWeb default,
+ShowNoteBar and independent main/child placement use optional existing Version1
+JSON fields and readonly first-launch import. No reserved B43 files were edited.
+
+`PreviewViewModel.RunContentSelectionAsync(imagePhase,messagePhase,isCurrent)`
+awaits the chosen first phase and admits second only when still current. A connected
+current Work `ArchiveViewModel` and `DocumentWindowViewModel` initial selection;
+refresh-notification concurrency remains unchanged. B must connect the **same**
+contract in reserved `ArchiveWorkspaceViewModel` non-Work selection, preserving
+selection revision/token/close/transition checks; no competing wrapper/callback.
+
+Main LastViewport stores only successful actual image metadata including both
+modified/saved revision stamps, bytes/page/rotation/resolution/normalized scroll.
+Matches current already authorized selected image; no auto-open/context selection.
+A dedicated scroll-capture event does not raise generic render invalidation.
+Local window viewport wins, children do not persist or adopt main last viewport.
+ShowWeb persists only after existing transition guard confirms explicit switching;
+profile initialization does not start IO, cancel requests or overwrite selected eform.
+
+New annotation toolbar partial reuses existing crop/annotation dialog/command guard;
+ShowNoteBar affects command visibility only. It retains bounded controls/commands
+across Unloaded/reload and detaches subscriptions. Existing R00 editor handlers,
+renderer, save/output/IPC/cache code are untouched. Actual toolbar GUI acceptance
+is tracked separately from portable preference tests.
+
+Native SqlFaxPreferenceStore uses existing vwНастройки's two original bit fields;
+FaxSettingsViewModel owns read/save/deadline/cancel/uncertain-reread and an owned
+FaxSettingsWindow is ready. B supplies actual fax-filter consumer and command
+admission. SqlWorkflowPreferenceStore exposes original barcode-multi/mailing-order/
+news/folder-refresh/printer fields, original view updates only. Nullable refresh
+means original 'do not assign' sentinel; no default DB write. Local PersonMessage/
+CatchBarcode are readonly imported original General settings. B owns actual IPC,
+mailing/news/print/folder timer use. Native/demo stores explicit, never fallback.

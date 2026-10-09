@@ -30,7 +30,9 @@ public sealed class JsonFileLoggerProvider : ILoggerProvider, ISupportExternalSc
     private int stopped;
     private long rejected;
     /// <summary>Non-secret correlation distinguishing this run in the common collection.</summary>
-    public Guid ApplicationInstanceId { get; } = Guid.NewGuid();
+    public Guid ApplicationInstanceId { get; }
+    /// <summary>Common factory and final compatibility boundary use the same immutable redaction mode.</summary>
+    public bool DisableAnonymization => options.DisableAnonymization;
     /// <summary>First part in the startup day's directory; size rolls create further docview_nnn.jsonl parts.</summary>
     public string FilePath { get; }
     /// <summary>Events dropped by saturation/stopped/invalid producers; sink failures have a separate counter.</summary>
@@ -60,7 +62,8 @@ public sealed class JsonFileLoggerProvider : ILoggerProvider, ISupportExternalSc
     // Deterministic tests inject a synthetic transport/blocked sink; desktop configuration cannot activate these hooks.
     internal JsonFileLoggerProvider(DocViewLoggingOptions options, IErrorEmailTransport? transport, ILogEventSink? testSink = null, ILogEventSink? testConsoleSink = null)
     {
-        options.Validate(); this.options = options with { Levels = new Dictionary<string, LogLevel>(options.Levels, StringComparer.OrdinalIgnoreCase) };
+        options.Validate(); options = options with { ApplicationInstanceId = Guid.NewGuid() }; ApplicationInstanceId = options.ApplicationInstanceId;
+        this.options = options with { Levels = new Dictionary<string, LogLevel>(options.Levels, StringComparer.OrdinalIgnoreCase) };
         FilePath = DailyDirectoryFileSink.FirstPath(options, DateOnly.FromDateTime(DateTime.Now));
         bool fileReady = testSink is not null || PrepareFile();
         var configuration = new LoggerConfiguration().MinimumLevel.Verbose()
@@ -150,7 +153,7 @@ public sealed class JsonFileLoggerProvider : ILoggerProvider, ISupportExternalSc
             if (!IsEnabled(level)) { if (Volatile.Read(ref owner.stopped) != 0 && !duringDrain) Interlocked.Increment(ref owner.rejected); return; }
             try
             {
-                var safe = SafeLogState.Create(state, owner.scopes, exception); target.Log(level, eventId, safe, null, (value, _) => value.ToString());
+                var safe = SafeLogState.Create(state, owner.scopes, exception, owner.options.DisableAnonymization); target.Log(level, eventId, safe, null, (value, _) => value.ToString());
                 if (!duringDrain && minimum != LogLevel.None && level >= minimum) owner.mail?.Publish(category, level, eventId, safe, exception, owner.ApplicationInstanceId);
             }
             catch { Interlocked.Increment(ref owner.rejected); }

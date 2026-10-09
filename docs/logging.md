@@ -1,4 +1,4 @@
-> **Нормативное обновление09.10.2026 17:43 МСК:** [LOG-SQL-NOTIFY-01](logging-sql-notification-requirements.md). Новые defaults: Logging.DisableAnonymization=true; SqlErrors.ShowNotifications=true; retention<=3дня; date/run logs; одинаковая SQL-ошибка1show/1log за30секунд. Ниже сохранено описание прежней реализации, если оно противоречит этому обновлению (14дней/sharedfile/безусловнаяredaction), его необходимо исправить в коде. Публикация этих требований сама по себе не доказывает реализацию.
+> **Current A implementation09.10.2026:** LOG-SQL-NOTIFY-01 реализован в common policy/sinks/session admission/owned presenter; exact source/checks в [B19/B20 отчёте](audits/agent-a-b19-b20-domain-2026-10-09.md). DB boundary publication/shared composition остаётся Б. Исторические dated reports ниже сохраняют исходные pins и не доказывают текущую production integration.
 
 # Общий движок логирования DocView
 
@@ -17,16 +17,16 @@ Application, DataAccess, инфраструктурные адаптеры и Vi
 - Default корень журнала — `AppContext.BaseDirectory`, непосредственно рядом
   с основным exe, независимо от текущего каталога и будущей single-file упаковки.
   `appsettings.json/Logging` содержит уровни, размер части 16 MiB, хранение
-  14 календарных дней включая сегодня, очередь 1024 события, deadline завершения 5 секунд.
+  3 календарных дня включая сегодня (допустимы1–3, верхний предел72ч), очередь 1024 события, deadline завершения 5 секунд.
   `RetainedFileCount=null` сохраняет все части каждого оставленного дня;
   `FileSizeLimitBytes=null` явно отключает размерное разделение.
-  Только явные env overrides: `DOCVIEW_LOG_LEVEL`, `DOCVIEW_LOG_DIRECTORY`.
+  Env overrides: `DOCVIEW_LOG_LEVEL`, `DOCVIEW_LOG_DIRECTORY`, `DOCVIEW_LOG_DISABLE_ANONYMIZATION`, `DOCVIEW_LOG_RETENTION_DAYS`; SQL UI flag — `DOCVIEW_SQL_SHOW_NOTIFICATIONS`.
   Каталог должен быть абсолютным локальным путём. Неверные/избыточные/дублированные
   настройки дают безопасный код предупреждения и defaults, без вывода значений.
-- Общие `yyyy-MM-dd/docview[_nnn].jsonl` разделяются по размеру внутри каталога дня,
+- Независимые `yyyy-MM-dd/<ApplicationInstanceId>/docview[_nnn].jsonl` разделяются по размеру внутри каталога дня,
   retention действует между запусками. Дата — локальная дата исходного события,
   поэтому очередь, пересёкшая полночь, не переносит старые события в новый день.
-  `shared:true` разрешает совместную запись нескольких экземпляров;
+  `shared:false`: каждый новый запуск получает отдельный GUID-каталог/файл;
   `ApplicationInstanceId` и `ProcessId` различают их. UTC timestamp, SourceContext,
   EventId, ThreadId, correlation и безопасные Properties доступны в каждом событии.
 - Producer не ждёт диск; переполнение отбрасывает события и увеличивает счётчик.
@@ -36,14 +36,14 @@ Application, DataAccess, инфраструктурные адаптеры и Vi
   Недоступный каталог обнаруживается до показа WPF, учитывается как sink failure
   и не препятствует запуску; локальная запись остаётся недоступной до следующего
   запуска с рабочим каталогом. Нет бесконечного повтора или скрытого сетевого fallback.
-  Cleanup запускается при открытии/смене дня, без таймера. Только dated directories
-  с фиксированным `.docview-log-day` marker; удаляются известные docview JSONL parts,
+  Cleanup запускается при startup/смене дня/size trigger, без UI-таймера. Только dated directories
+  с `.docview-log-day` и GUID-run `.docview-log-run` markers; удаляются известные docview JSONL parts,
   каталог удаляется только пустым, нерекурсивно. Неизвестные файлы/подкаталоги,
   unowned directories и reparse points сохраняются. Scan ограничен 4096 каталогами
   и 65536 файлами за проход, safe failure/limit counter при невозможности cleanup.
-- Неизвестные поля и сложные объекты маскируются, не сериализуются. Дополнительный
+- В anonymized режиме неизвестные поля маскируются; сложные объекты не сериализуются в обоих режимах. Обязательный
   фильтр чувствительных имён полей
-  (пароли, tokens, connection strings, SQL, URLs, XML, contents, email/body) маскируются.
+  (password/pwd/passphrase, tokens/cookies, private keys, connection strings, contents/SQL parameters/body) действует в обоих режимах; остальные diagnostic names/paths читаемы при default DisableAnonymization=true.
   Не более 32 исходных полей, 1024 символов на строку/шаблон, 8192 на значения.
   Локально сохраняются тип/цепочка/HResult и первые 16 методов стека.
   Запрещены интерполированные сообщения с данными: движок не может распознать
@@ -51,32 +51,25 @@ Application, DataAccess, инфраструктурные адаптеры и Vi
 
 ## Параметры основного exe
 
-Новая обязательная policy .NET data-redaction по запросу 03.10.2026:
-typed `LoggerMessage` events, явная classification чувствительных параметров,
-`Microsoft.Extensions.Compliance.Redaction` и logging integration
-`Microsoft.Extensions.Telemetry` (`AddRedaction`/`EnableRedaction`). Разрешённые
-диагностические поля/типы проходят review, неизвестные поля маскируются по умолчанию.
-Реализовано: `DocViewLoggingComposition.CreateFactory` включает `AddRedaction` /
-`EnableRedaction`; стандартный `ErasingRedactor` для Confidential/Personal и
-fallback неизвестных classifications. Portable taxonomy в Application, конкретная
-composition/redactors в Infrastructure. `RuntimeDiagnosticEvents` задаёт typed
-startup/cache события. Существующие use cases сохраняют audited constant ILogger
-templates; поэтапно применяют typed events в своём модуле. CA2254 — compile error
-для dynamic templates production source. Дополнительные buffering/sampling/network
-exporters и raw exception enrichment не включаются.
+Текущий default Logging.DisableAnonymization=true сохраняет bounded diagnostic
+paths/names/reasons. False включает стандартный ErasingRedactor для classified
+values и прежний closed compatibility mapping. Оба режима проходят один factory
+и final SafeLogState до file/console/email. Readable mode использует штатный
+NullRedactorProvider; известный pooled JustInTimeRedactor материализуется в bounded
+span до возврата в producer pool. Произвольные объекты не сериализуются. Секретные
+поля, password/token/cookie/private-key assignments, full connection strings и
+неявные document/SQL-parameter payloads запрещены независимо от флага.
 
-`SafeDiagnosticFields` содержит проверенные compatibility пары field/type:
-numeric ID/count/timing/geometry, bool flags, Guid correlation/report/session IDs
-(selection SessionId не является capability), bounded fixed technical code names
-и enums. Произвольные значения/scopes, неизвестные поля, complex objects и
-decimal financial values маскируются по умолчанию. Новые поля требуют review
-значения и источника; правильное имя не придаёт пользовательскому тексту доверие.
-Typed classified value стирается стандартным redactor даже под именем разрешённого
-technical field. `SensitiveNames` — только дополнительная защита. Она не обнаруживает секрет,
-переименованный в `Value`, или данные в dynamic literal template. Минимизация у
-источника, classification, fixed events, closed compatibility contracts и проверка
-call sites дополняют друг друга; автоматическое распознавание любых личных данных
-не заявляется. [Официальный redaction контракт](https://learn.microsoft.com/en-us/dotnet/core/extensions/data-redaction).
+Logging.RetentionDays default3, hard1–3; optional env
+DOCVIEW_LOG_DISABLE_ANONYMIZATION / DOCVIEW_LOG_RETENTION_DAYS.
+SqlErrors.ShowNotifications defaulttrue, independent env
+DOCVIEW_SQL_SHOW_NOTIFICATIONS. Общий SqlDiagnosticSession допускает один log/UI
+на fingerprint за30секунд monotonic time, thread-safe/bounded/no active eviction,
+no replay timer. Owned SqlErrorNotificationPresenter показывает закрываемое
+немодальное окно на Dispatcher и отменяет queued delivery при shutdown. B должен
+подключить общий publisher в executor/background boundaries, удалить duplicate
+outer SQL error logs и подключить presenter lifetime в shared composition.
+Подробный [typed handoff](features/b19-b20/new-mandatory-contracts-handoff.md).
 
 ```powershell
 .\DocView.Presentation.Wpf.exe --full-page-cache false --log-directory "D:\DocViewLogs" --log-level Warning --debug-console

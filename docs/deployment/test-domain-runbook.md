@@ -5,25 +5,34 @@ domain. This is a preparation runbook; actual deployment requires the inputs in
 [test-domain-inputs](test-domain-inputs.md). Keep all evidence private. B20 remains
 open over mandatory business, SQL2008R2, ordinary-rights and external gates.
 
-The SQL instance is supplied through the existing `DOCVIEW_SQL_SERVER` environment
-variable, read from the launch process first, then the current-user environment.
-Without it the default is `localhost`; the document catalog is fixed as `Документы`.
-For a native domain launch (no `--demo`) from the extracted directory:
+Each database receives its own full legacy value: `DS_user`, `DS_doc`, `DS_person`,
+and optional `DS_buh`. Each exact key is read from the current operator's
+`HKCU\SOFTWARE\Kesco`, then from the same process environment variable only when
+that registry value is absent. Empty/invalid/access failure never triggers fallback.
+Server, catalogue, authentication and TLS are specified independently inside each
+value; there is no localhost/default-catalog or cross-role substitution.
+Configure using the placeholder-only example outside Git, then launch:
 
 ```powershell
-$env:DOCVIEW_SQL_SERVER = 'test-sql.domain.example\INSTANCE'
-$env:DOCVIEW_SQL_AUTH = 'Windows'
+. '<private reviewed configuration>\test-domain-config.ps1'
 & .\DocView.Presentation.Wpf.exe
 ```
 
 Use the intended domain operator, with existing SID mapping and database access.
-Remote SQL requires a valid trusted TLS certificate; no bypass or credentials are
-bundled. The optional accounting connection has separate existing environment
-variables `DOCVIEW_ACCOUNTING_SQL_SERVER` and `DOCVIEW_ACCOUNTING_SQL_DATABASE`.
+Authentication and TLS remain those supplied in each approved DS_* value; this
+client does not change them to make another role accessible. Credentials are not
+bundled. Missing DS_buh disables only the optional accounting integration.
 Approved web origins are supplied separately by `DOCVIEW_WEB_ALLOWED_ORIGINS`.
 Both publication modes include their runtime and need neither SDK nor an installed
 .NET10 runtime: `-SharedRuntime` uses one private runtime; omitting it publishes
 independent self-contained main/helpers. Keep the entire distribution together.
+
+The previous bb2640f/4fdb22f packages are sealed historical artifacts and predate
+DB-CONNECTIONS-SOURCE-02/LOG-SQL-NOTIFY-01. They are not relabelled as compliant.
+Further publication is USER_DEFERRED. Obtain a newly reviewed exact integrated
+package before using this updated domain runbook: B's role routing/executor
+diagnostic publication and shared notification composition must be integrated.
+Current Release/source checks are not a new deployment or clean-machine check.
 
 1. Obtain the reviewed ZIP SHA256 and manifest SHA256 from the coordinator's exact
    handoff. Choose a **new** local binary directory with ordinary read/execute
@@ -58,7 +67,9 @@ independent self-contained main/helpers. Keep the entire distribution together.
    ```
 
    Omitting SQL/archive flags checks package/config/runtime only (`PACKAGE_ONLY_OK`).
-   Metadata uses Windows auth and read-only SELECT/HAS_DBACCESS, **not** product
+   Current preflight reports key/source only and resolves DS_* through the same
+   read-only resolver. Metadata uses DS_doc's supplied auth and unchanged legacy
+   cross-database SELECT/HAS_DBACCESS, **not** product
    TestConnection/GetIP, sp_Настройки, replication/read markers or any native save.
    Archives are opened FileAccess.Read without content logging. Identity-owned job
    deadline is 25s plus finite pipe/cleanup deadlines; `invocation-release.json`

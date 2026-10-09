@@ -1,4 +1,4 @@
-﻿#requires -Version 5.1
+#requires -Version 5.1
 <#
 .SYNOPSIS
 Runs one bounded B19/B20 build, targeted test or publication in an invocation-owned job.
@@ -12,7 +12,7 @@ param([Parameter(Mandatory)][ValidateSet('Build','Tests','Publish')][string]$Cas
     [Parameter(Mandatory)][string]$ArtifactDirectory,
     [string]$Filter='FullyQualifiedName~OperatorLanguage', [string]$Destination,
     [ValidateSet('SharedRuntime','SelfContained')][string]$PackageMode='SharedRuntime',
-    [ValidateSet('Wpf','DeploymentProbe')][string]$BuildTarget='Wpf',
+    [ValidateSet('Wpf','DeploymentProbe','SqlDiagnosticProbe')][string]$BuildTarget='Wpf',
     [ValidateRange(30,1800)][int]$DeadlineSeconds=300, [string]$AdmissionFile)
 $ErrorActionPreference='Stop'
 $root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))
@@ -28,7 +28,7 @@ if($AdmissionFile){
     Set-Location -LiteralPath $root
     try{
         switch($Case){
-            Build { $project=if($BuildTarget -eq 'DeploymentProbe'){'tools/DocView.DeploymentProbe/DocView.DeploymentProbe.csproj'}else{'src/DocView.Presentation.Wpf/DocView.Presentation.Wpf.csproj'}; & dotnet build $project -c Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -p:DocViewSkipPublishedWorkers=true -v:minimal }
+            Build { $project=switch($BuildTarget){ 'DeploymentProbe'{'tools/DocView.DeploymentProbe/DocView.DeploymentProbe.csproj'} 'SqlDiagnosticProbe'{'tools/validation/b19-b20/SqlDiagnosticProbe/SqlDiagnosticProbe.csproj'} default{'src/DocView.Presentation.Wpf/DocView.Presentation.Wpf.csproj'} }; & dotnet build $project -c Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -p:DocViewSkipPublishedWorkers=true -v:minimal }
             Tests { & dotnet test tests/DocView.Tests/DocView.Tests.csproj -c Release -m:1 --disable-build-servers -p:UseSharedCompilation=false --filter $Filter --logger 'trx;LogFileName=targeted.trx' --results-directory $artifact -v:minimal }
             Publish { & (Join-Path $root 'tools/Publish-DocViewStand.ps1') -Destination $Destination -SharedRuntime:($PackageMode -eq 'SharedRuntime'); if(-not (Test-Path -LiteralPath (Join-Path $Destination 'publish-receipt.json'))){throw 'Publication receipt missing'} }
         }

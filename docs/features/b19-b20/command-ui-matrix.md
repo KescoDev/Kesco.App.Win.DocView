@@ -36,9 +36,9 @@ Task aa25842, product base0c9df0a. Exactly80 source registrations from legacy Fo
 | Search | 1093 | MainWindow / ArchiveShell / feature ports | SOURCE_MAP_REVIEW; exact runtime pending |
 | FindID | 1097 | MainWindow / ArchiveShell / feature ports | SOURCE_MAP_REVIEW; exact runtime pending |
 | SettingsMessages | 1101 | MainWindow.MessageSettings / MessageSettingsViewModel / MessageSettingsWindow | GLOBAL_SETTINGS_IMPLEMENTED: original typed SQL fields; active ReadTimeout/GotoNext, other B consumers DEP-A19. Defaults/Cancel/Escape/RU-EN-ET developer and earlier published demo checks; native operator fixture remains gate |
-| SettingsFaxes | 1105 | B19 settings inventory | B19_IMPLEMENTATION_PENDING / dependent consumer gap |
+| SettingsFaxes | 1105 | FaxSettingsViewModel/Window; SqlFaxPreferenceStore | Typed original2-field settings and owned UI ready; B actual fax consumer/admission remains gate. No active empty main command |
 | SettingsMailingLists | 1109 | MainWindow / ArchiveShell / feature ports | SOURCE_MAP_REVIEW; exact runtime pending |
-| SettingsDocumentLoad | 1113 | B19 settings inventory | B19_IMPLEMENTATION_PENDING / dependent consumer gap |
+| SettingsDocumentLoad | 1113 | DocumentLoadSettingsDraft/Window; new own MainWindow.LoadPreferences | Implemented detached defaults/Cancel/Apply/roundtrip/RU-EN-ET; source-order and saved viewport contracts verified. Current Work/child binding, B non-Work navigation gate; exact GUI result in audit |
 | SettingsGroupOrder | 1117 | CatalogPreferences / CatalogSettingsBoundaryTests | SOURCE_MAPPED; original settings update, UI runtime pending |
 | MarkReadMessages | 1121 | MainWindow / ArchiveShell / feature ports | SOURCE_MAP_REVIEW; exact runtime pending |
 | SetMarkerTiffAnnotation | 1124 | DocumentEditorViewModel / DocumentEditorSurface | EDITOR_CONTEXT_SOURCE; current image, rights, busy, page/frame required; scoped runtime pending |
@@ -79,7 +79,7 @@ Task aa25842, product base0c9df0a. Exactly80 source registrations from legacy Fo
 | EndWork | 1255 | MainWindow / ArchiveShell / feature ports | SOURCE_MAP_REVIEW; exact runtime pending |
 | DeleteFromFound | 1259 | Existing stage contract + command consumer | GATE_B01_B18: exact full workflow/UI wiring must be audited, no empty action |
 | Exit | 1263 | MainWindow / ArchiveShell / feature ports | SOURCE_MAP_REVIEW; exact runtime pending |
-| SettingsScaner | 1266 | B19 settings inventory | B19_IMPLEMENTATION_PENDING / dependent consumer gap |
+| SettingsScaner | 1266 | local CatchBarcode and operator WorkflowPreferences | Original barcode/launch settings typed and preserved; B IPC/launch consumer remains gate. WIA separate opt-in, no new empty action |
 | Help | 1270 | Existing stage contract + command consumer | GATE_B01_B18: exact full workflow/UI wiring must be audited, no empty action |
 | DeletePart | 1274 | DocumentEditorViewModel / DocumentEditorSurface | EDITOR_CONTEXT_SOURCE; current image, rights, busy, page/frame required; scoped runtime pending |
 | Undo | 1278 | MainWindow / ArchiveShell / feature ports | SOURCE_MAP_REVIEW; exact runtime pending |

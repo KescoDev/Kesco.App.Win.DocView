@@ -52,8 +52,8 @@ content extraction выключены. Production native prerequisites пров�
 
 Запуск: main EXE двойным кликом или `--demo` для synthetic adapters. CLI:
 `--full-page-cache false`, `--log-directory <absolute-local-path>`, `--log-level Debug`,
-`--debug-console`. Default cache OFF, email OFF, logs рядом с EXE, 14 дней.
-Ordinary SQL stand использует existing env contract; секретов в package/receipt нет.
+`--debug-console`. Default cache OFF, email OFF; Logging.DisableAnonymization=true, RetentionDays=3 (hard1–3/max72h), SqlErrors.ShowNotifications=true. Journals: date/run GUID, common SQL duplicate admission30s.
+Native/domain database configuration: independent DS_user/DS_doc/DS_person/DS_buh full values; each current HKCU SOFTWARE Kesco key wins, same process env only when absent. No default localhost/catalog/auth or derived connection. See docs/database-connection-requirements.md. Previous sealed packages predate this contract; further publication USER_DEFERRED until exact B integration/review. Secrets never enter package/receipt.
 
 ## Проверка
 

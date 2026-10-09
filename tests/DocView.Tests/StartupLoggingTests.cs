@@ -13,11 +13,11 @@ namespace DocView.Tests;
 public sealed class StartupLoggingTests
 {
     [Fact]
-    public void DefaultsUseExecutableDirectoryAndFourteenDaySizedPartsPolicy()
+    public void DefaultsUseExecutableDirectoryAndThreeDaySizedPartsPolicy()
     {
         var options = DocViewLoggingOptions.Load("absent.json", _ => null);
         Assert.Equal(AppContext.BaseDirectory, options.Directory); Assert.Equal(16 * 1024 * 1024, options.FileSizeLimitBytes);
-        Assert.Equal(14, options.RetentionDays); Assert.Null(options.RetainedFileCount); Assert.False(options.DebugConsole);
+        Assert.Equal(3, options.RetentionDays); Assert.Null(options.RetainedFileCount); Assert.False(options.DebugConsole);
     }
     [Fact]
     public void ExplicitLaunchOptionsOverrideEnvironmentAndKeepCategoryAndRemainingArguments()
@@ -66,12 +66,12 @@ public sealed class StartupLoggingTests
             await using var provider = new JsonFileLoggerProvider(directory.Path); provider.CreateLogger("Launch").LogInformation("Daily continuation {Run}", run);
             await provider.DisposeAsync(); Assert.Null(provider.LastWriteError);
         }
-        Assert.Equal(2, Directory.GetFiles(folder, "*.jsonl").Length); Assert.True(new FileInfo(path).Length > 16 * 1024 * 1024);
+        Assert.Single(Directory.GetFiles(folder, "*.jsonl")); Assert.Equal(3, Directory.GetFiles(directory.Path, "*.jsonl", SearchOption.AllDirectories).Length); Assert.True(new FileInfo(path).Length > 16 * 1024 * 1024);
         Assert.Single(Directory.GetDirectories(directory.Path));
         Assert.Equal(2, directory.Lines.Count(x => x.Contains("Daily continuation", StringComparison.Ordinal)));
     }
     [Fact]
-    public async Task ConcurrentInstancesReserveAndAppendToTheSameOwnedDailyDirectory()
+    public async Task ConcurrentInstancesReserveSeparateOwnedRunFiles()
     {
         using var directory = new LoggingTests.TemporaryLogs();
         var providers = await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => Task.Run(() => new JsonFileLoggerProvider(directory.Path))));
@@ -81,12 +81,12 @@ public sealed class StartupLoggingTests
             await Task.WhenAll(providers.Select(x => x.DisposeAsync().AsTask()));
             Assert.All(providers, x => Assert.Equal(0, x.WriteFailureCount));
             Assert.Equal(8, directory.Lines.Count(x => x.Contains("Concurrent instance", StringComparison.Ordinal)));
-            Assert.Single(Directory.GetFiles(directory.Path, "*.jsonl", SearchOption.AllDirectories));
+            Assert.Equal(8, Directory.GetFiles(directory.Path, "*.jsonl", SearchOption.AllDirectories).Length);
         }
         finally { foreach (var provider in providers) await provider.DisposeAsync(); }
     }
     [Fact]
-    public async Task FourteenDayRetentionRemovesOnlyRecognizedOldLogFiles()
+    public async Task ThreeDayRetentionRemovesOnlyRecognizedOldLogFiles()
     {
         using var directory = new LoggingTests.TemporaryLogs();
         var options = new DocViewLoggingOptions { Directory = directory.Path };
@@ -97,9 +97,9 @@ public sealed class StartupLoggingTests
         }
         string unrelated = Path.Combine(directory.Path, "operator.jsonl"); File.WriteAllText(unrelated, "keep");
         await using var provider = new JsonFileLoggerProvider(directory.Path); provider.CreateLogger("Launch").LogInformation("Fourteen-day retention"); await provider.DisposeAsync();
-        Assert.Equal(14, Directory.GetDirectories(directory.Path).Length); Assert.True(File.Exists(unrelated));
+        Assert.Equal(3, Directory.GetDirectories(directory.Path).Length); Assert.True(File.Exists(unrelated));
         Assert.False(Directory.Exists(Path.Combine(directory.Path, DateTime.Now.AddDays(-15).ToString("yyyy-MM-dd"))));
-        Assert.Equal(27, Directory.GetFiles(directory.Path, "*.jsonl", SearchOption.AllDirectories).Count(x => Path.GetFileName(x).StartsWith("docview", StringComparison.Ordinal)));
+        Assert.Equal(5, Directory.GetFiles(directory.Path, "*.jsonl", SearchOption.AllDirectories).Count(x => Path.GetFileName(x).StartsWith("docview", StringComparison.Ordinal)));
     }
     [Fact]
     public void DayTransitionRoutesQueuedEventsByTimestampAndNeverDeletesUnownedOrUnknownFiles()
@@ -118,7 +118,7 @@ public sealed class StartupLoggingTests
         Assert.Equal(2, File.ReadLines(DailyDirectoryFileSink.FirstPath(options, day)).Count());
         Assert.Single(File.ReadLines(DailyDirectoryFileSink.FirstPath(options, day.AddDays(1))));
         Assert.False(File.Exists(Path.Combine(old, "docview_123.jsonl"))); Assert.True(File.Exists(Path.Combine(old, "user-note.txt")));
-        Assert.True(File.Exists(Path.Combine(unowned, "docview.jsonl"))); Assert.True(File.Exists(Path.Combine(old, DailyDirectoryFileSink.MarkerName)));
+        Assert.True(File.Exists(Path.Combine(unowned, "docview.jsonl"))); Assert.True(File.Exists(Path.Combine(old, DailyDirectoryFileSink.RunMarkerName)));
     }
     [Fact]
     public async Task ConsoleReceivesSanitizedDebugEvenWhenFileRequiresWarning()
@@ -182,7 +182,7 @@ public sealed class StartupLoggingTests
     public async Task ProductionInformationAndDebugConsoleExcludeCredentialsPersonalDataAndExceptionMessages()
     {
         using var directory = new LoggingTests.TemporaryLogs(); var console = new CaptureSink();
-        await using var provider = new JsonFileLoggerProvider(new() { Directory = directory.Path, DebugConsole = true }, null, testConsoleSink: console);
+        await using var provider = new JsonFileLoggerProvider(new() { Directory = directory.Path, DebugConsole = true, DisableAnonymization = false }, null, testConsoleSink: console);
         var log = provider.CreateLogger("Production");
         using (log.BeginScope(new Dictionary<string, object>{{"UserName","sensitive-user"},{"PersonName","sensitive-person"},
             {"ApiKey","sensitive-key"},{"Capability","sensitive-capability"},{"Phone","sensitive-phone"},{"Address","sensitive-address"}}))

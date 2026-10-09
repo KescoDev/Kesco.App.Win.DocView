@@ -140,7 +140,9 @@ function Menu([string]$Id){
         # This scoped case can continue only with the exact owned preference command.
         if(($LinkPreferencesOnly -and $Id -in @('Menu.LinkSettings','Menu.Language')) -or
             ($LoadPreferencesOnly -and $Id -in @('Menu.DocumentLoadSettings','Menu.Language'))){
-            $target=Find $group $Id
+            $expansion.Expand();Start-Sleep -Milliseconds 250
+            $target=Find $main $Id
+            Write-DocViewScenarioJson (Join-Path $artifact 'menu-lookup.json') ([pscustomobject]@{RequestedId=$Id;Found=$null -ne $target;ForegroundOwned=$false;Expanded=$expansion.Current.ExpandCollapseState.ToString()})
             if($null -ne $target -and $target.Current.ProcessId -eq $process.Id -and $target.Current.AutomationId -eq $Id){
                 $checks.Add('menu_exact_owned_uia_without_foreground_'+$Id);Invoke $target;return
             }
@@ -153,7 +155,7 @@ function Menu([string]$Id){
         [pscustomobject]@{Id=$_.Current.AutomationId;Enabled=$_.Current.IsEnabled;Offscreen=$_.Current.IsOffscreen;Class=$_.Current.ClassName}
     })
     Write-DocViewScenarioJson (Join-Path $artifact 'owned-menu-diagnostics.json') ([pscustomobject]@{Expanded=$expansion.Current.ExpandCollapseState.ToString();Children=$menuDiagnostics})
-    $target=Find $group $Id
+    $target=Find $main $Id
     Write-DocViewScenarioJson (Join-Path $artifact 'menu-lookup.json') ([pscustomobject]@{RequestedId=$Id;Found=$null -ne $target})
     Invoke $target
 }

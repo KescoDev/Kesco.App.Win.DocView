@@ -22,6 +22,8 @@ $integrity=Test-DocViewPackageManifest -Directory $root -AllowConfigurationOverr
 $configPath=Join-Path $root 'appsettings.json'
 try{$config=Get-Content -LiteralPath $configPath -Raw -Encoding UTF8 | ConvertFrom-Json}catch{throw 'CONFIGURATION_MISSING_OR_INVALID'}
 if($config.DocumentView.FullPageCacheEnabled -ne $false -or $config.Logging.ErrorMail.Enabled -ne $false){throw 'CONFIGURATION_SAFE_DEFAULTS_REQUIRED'}
+if($config.Logging.RetentionDays -notin @(1,2,3) -or $config.Logging.DisableAnonymization -isnot [bool] -or
+    $config.SqlErrors.ShowNotifications -isnot [bool]){throw 'LOG_SQL_CONFIGURATION_INVALID'}
 function Assert-NoConfigurationSecrets($Value){
     if($null -eq $Value -or $Value -is [string] -or $Value -is [ValueType]){return}
     if($Value -is [array]){foreach($entry in $Value){Assert-NoConfigurationSecrets $entry};return}
