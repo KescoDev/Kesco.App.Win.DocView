@@ -15,7 +15,7 @@
 | А | codex/agent-a-runtime-settings-2026-10-09 | [A-RUNTIME-SETTINGS-07](agent-a-runtime-settings-completion-2026-10-09.md) |
 | Б | codex/agent-b-native-save-forms-2026-10-09 | [B-NATIVE-FORMS-07](agent-b-native-save-forms-completion-2026-10-09.md) |
 
-Сейчас эти имена **PLANNED, ветки не созданы**. Coordinator creates once from the same accepted baseline, then activates branch-specific task/START-HERE/AGENTS/state. Существующее имя сначала проверить; историю/локальную работу не перезаписывать. Старые refs не удалять автоматически. После выдачи обеих задач условное наблюдение отключить.
+**ACTIVE, revision 30.** PASS_MERGE_ONLY принят; координатор создаёт обе ветки ровно один раз от общей базы и публикует эти задания/START-HERE/AGENTS/state. Принятый product: **d67a844b023218a6bd9d3d7fd74603d61facc746**, tree **03bedd15f022cb20de4cea73b64061bd11fa49fb**. Исходный merge **5109c92cdec23a9255cfcdff52d11a9982e2ff27**, tree **aa89a12832c90609378ca56a74c052a448d6790c** принят как PASS_MERGE_ONLY, remaining_merge_defects=0. Общая база создания обеих веток/current integration до активации: **c9216346cbc3eadf10dcf9668b7d5bcf858753ff**, tree **7d536f6a89fd9115121acabd70deded137ace9d9** (добавлены отчёт и isolated proof, product после d67a844 не менялся). Точный результат readback и activation SHA — в coordination-state transition. Существующее имя сначала проверить; историю/локальную работу не перезаписывать. Старые refs не удалять автоматически. После выдачи обеих задач условное наблюдение отключить.
 
 ## Исключительное владение
 

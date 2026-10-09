@@ -1,3 +1,9 @@
+# Revision 30 — два активных независимых пакета
+
+MERGE-ONLY-06 принят: [приёмка](../audits/merge-only-2026-10-09/coordinator-acceptance.md). А ACTIVE A-RUNTIME-SETTINGS-07 в codex/agent-a-runtime-settings-2026-10-09; Б ACTIVE B-NATIVE-FORMS-07 в codex/agent-b-native-save-forms-2026-10-09. **Полная таблица исключительного владения в [parallel-plan](post-merge-parallel-plan-2026-10-09.md) теперь активна.** Все прежние широкие/shared/WAIT/PLANNED назначения ниже исторические. Protected/legacy/submodule read-only; общие реестры и DIV через отдельные proposals координатору; independently buildable additive contracts, no moving refs.
+
+Принятый product: **d67a844b023218a6bd9d3d7fd74603d61facc746**, tree **03bedd15f022cb20de4cea73b64061bd11fa49fb**. Исходный merge **5109c92cdec23a9255cfcdff52d11a9982e2ff27**, tree **aa89a12832c90609378ca56a74c052a448d6790c** принят как PASS_MERGE_ONLY, remaining_merge_defects=0. Общая база создания обеих веток/current integration до активации: **c9216346cbc3eadf10dcf9668b7d5bcf858753ff**, tree **7d536f6a89fd9115121acabd70deded137ace9d9** (добавлены отчёт и isolated proof, product после d67a844 не менялся).
+
 # Revision 29 — текущая работа только merge-only
 
 Пользователь 09.10.2026 19:49 МСК отменил broad A-POST-MERGE-06. **А — MERGE-ONLY-06 в codex/docview-rewrite**, Б WAIT_MERGE_ONLY. А исправляет исключительно доказанные merge regressions, с правом обычного push integration для этого scope; новые функциональные задачи и существующие gaps запрещены в integration.

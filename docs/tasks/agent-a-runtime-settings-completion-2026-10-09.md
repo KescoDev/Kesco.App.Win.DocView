@@ -1,8 +1,8 @@
 # A-RUNTIME-SETTINGS-07 — запуск, диагностика, настройки и runtime UI
 
-**PLANNED — НЕ НАЧИНАТЬ ДО PASS_MERGE_ONLY И СОЗДАНИЯ НОВОЙ ВЕТКИ КООРДИНАТОРОМ.** Этот файл не является текущим заданием в docview-rewrite.
+**ACTIVE — ПОЛНЫЙ НЕЗАВИСИМЫЙ ПАКЕТ. Работа только в указанной новой ветке; integration ведёт координатор.**
 
-Планируемая ветка: **codex/agent-a-runtime-settings-2026-10-09**. Accepted source/tree и activation SHA координатор впишет при создании. Обязательны [ownership/план разделения](post-merge-parallel-plan-2026-10-09.md) и [review](../audits/merge-2026-10-09-evening/coordinator-review.md). Scope: M09E-01/02/03/05/06, runtime часть M09E-07, BGA-001/018/019/020 и доступный B19 backlog. Б независимо завершает native save/mutations/forms; эти roots не править.
+Рабочая ветка: **codex/agent-a-runtime-settings-2026-10-09**. Принятый product: **d67a844b023218a6bd9d3d7fd74603d61facc746**, tree **03bedd15f022cb20de4cea73b64061bd11fa49fb**. Исходный merge **5109c92cdec23a9255cfcdff52d11a9982e2ff27**, tree **aa89a12832c90609378ca56a74c052a448d6790c** принят как PASS_MERGE_ONLY, remaining_merge_defects=0. Общая база создания обеих веток/current integration до активации: **c9216346cbc3eadf10dcf9668b7d5bcf858753ff**, tree **7d536f6a89fd9115121acabd70deded137ace9d9** (добавлены отчёт и isolated proof, product после d67a844 не менялся). Activation commit: commit с сообщением `Activate independent DocView packages after accepted MERGE-ONLY-06`; точный SHA записан в coordination-state transition после readback. Обязательны [ownership/план разделения](post-merge-parallel-plan-2026-10-09.md) и [review](../audits/merge-2026-10-09-evening/coordinator-review.md). Scope: M09E-01/02/03/05/06, runtime часть M09E-07, BGA-001/018/019/020 и доступный B19 backlog. Б независимо завершает native save/mutations/forms; эти roots не править.
 
 ## А0 — готовый baseline и карта потребителей
 
@@ -55,6 +55,9 @@ BGA-001: закончить active legacy callback/replicate/tray/console и req
 BGA-018/019/020: адресные cold actual-worker/readiness/catalog startup/maximize-restore reproduction. Сохранять первый failure и exact setup; исправлять только установленную причину. Не делать full stress sweep, повторный зелёный benchmark, произвольный sleep/timeout increase. Если source unchanged и сценарий не воспроизведён — honest NOT_REPRODUCED с границами, не фиктивный FIXED.
 
 ## А8 — доступная тестовая готовность и передача
+
+Имя главного apphost — DocView.exe; managed identity остаётся DocView.Presentation.Wpf. Developer build/launch проверены в d67a844, новая публикация не выполнялась. Уточнить поддержку historical sealed packages: WindowDriver допускает старое имя, но Invoke-DocViewUiScenario.ps1 теперь принимает только DocView.exe. Не заявлять общую совместимость всех wrappers без проверки; сохранить старые sealed ZIP, при необходимости source-only привести receipt/name admission к явному согласованному контракту, без новой RC публикации.
+
 
 Обновить runbook/preflight source под реальные role factories, logging/startup flags, deployment arbitrary cwd и user context. Существующие sealed ZIP не перезаписывать; future package/domain acceptance список отдельно. Coordinator получает runtime/settings progress proposals B19/B20 и M09E-07 без записи общего CSV/state.
 

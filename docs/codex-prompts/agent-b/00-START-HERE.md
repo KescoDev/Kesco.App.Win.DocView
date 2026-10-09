@@ -1,3 +1,20 @@
+# Агент B — START HERE, revision 30
+
+**ACTIVE**: [полное задание](../../tasks/agent-b-native-save-forms-completion-2026-10-09.md). Рабочая ветка **codex/agent-b-native-save-forms-2026-10-09**. Старые задания закрыты/отозваны и не возобновляются.
+
+Принятый product: **d67a844b023218a6bd9d3d7fd74603d61facc746**, tree **03bedd15f022cb20de4cea73b64061bd11fa49fb**. Исходный merge **5109c92cdec23a9255cfcdff52d11a9982e2ff27**, tree **aa89a12832c90609378ca56a74c052a448d6790c** принят как PASS_MERGE_ONLY, remaining_merge_defects=0. Общая база создания обеих веток/current integration до активации: **c9216346cbc3eadf10dcf9668b7d5bcf858753ff**, tree **7d536f6a89fd9115121acabd70deded137ace9d9** (добавлены отчёт и isolated proof, product после d67a844 не менялся).
+
+1. Проверить свежие AGENTS.md, coordination-state.json и [пофайловое владение](../../tasks/post-merge-parallel-plan-2026-10-09.md). Сохранить local/untracked/protected файлы; при конфликте отдельный worktree. Никаких reset/clean/force/rebase.
+2. Перейти на новую собственную ветку, сверить общий base и activation marker. Не продолжать в старой ветке или integration.
+3. Выполнить весь пакет Б0–Б8, обычные commits/push только своей ветки. Не ждать другую ветку и не запрашивать подтверждение после каждого подпункта; при внешнем gate продолжать доступную независимую часть.
+4. Отчёт report.md/json — в docs/audits/agent-b-native-save-forms-2026-10-09/. Exact SHA/tree, binaries, findings→checks, first failures и owned cleanup обязательны. Common registry/DIV изменения только в собственные proposals, exact typed handoff координатору.
+
+MERGE-ONLY-06 повторно не выполнять; прежние проверки не выдавать за acceptance изменённого кода. SQL/schema/cache/USER_DEFERRED/independent invocation ограничения сохранены. Агенты получают задания через GitHub; автоматический запуск процессов не выполнялся.
+
+---
+
+## Исторические назначения (не исполнять)
+
 ## WAIT_MERGE_ONLY — 09.10.2026 19:49 МСК
 
 Б пока не работает. А проверяет только merge regressions в codex/docview-rewrite. Широкое единоличное задание А отменено. После PASS_MERGE_ONLY и review координатор создаст для тебя **новую** ветку и большой [B-NATIVE-FORMS-07](../../tasks/agent-b-native-save-forms-completion-2026-10-09.md) по [плану разделения](../../tasks/post-merge-parallel-plan-2026-10-09.md). Сейчас PLANNED, не начинать и не править старую ветку. Локальную работу/evidence сохранить.

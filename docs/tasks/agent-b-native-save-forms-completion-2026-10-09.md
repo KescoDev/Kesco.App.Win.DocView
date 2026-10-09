@@ -1,8 +1,8 @@
 # B-NATIVE-FORMS-07 — native сохранение, мутации и электронные формы
 
-**PLANNED — НЕ НАЧИНАТЬ ДО PASS_MERGE_ONLY И СОЗДАНИЯ НОВОЙ ВЕТКИ КООРДИНАТОРОМ.** Этот файл не разрешает продолжение старого B задания или работу в docview-rewrite.
+**ACTIVE — ПОЛНЫЙ НЕЗАВИСИМЫЙ ПАКЕТ. Работа только в указанной новой ветке; integration ведёт координатор.**
 
-Планируемая ветка: **codex/agent-b-native-save-forms-2026-10-09**. Accepted source/tree и activation SHA координатор впишет при создании. Обязательны [ownership/план](post-merge-parallel-plan-2026-10-09.md), [review](../audits/merge-2026-10-09-evening/coordinator-review.md) и stopped closure Б. Scope: **BGA-005/006/007/008/014/016, M09E-04**, соответствующая часть B13–B18 native gaps и полная доступная проверка своих finished paths. Запуск/SQL logging/settings/IPC/R09 у А.
+Рабочая ветка: **codex/agent-b-native-save-forms-2026-10-09**. Принятый product: **d67a844b023218a6bd9d3d7fd74603d61facc746**, tree **03bedd15f022cb20de4cea73b64061bd11fa49fb**. Исходный merge **5109c92cdec23a9255cfcdff52d11a9982e2ff27**, tree **aa89a12832c90609378ca56a74c052a448d6790c** принят как PASS_MERGE_ONLY, remaining_merge_defects=0. Общая база создания обеих веток/current integration до активации: **c9216346cbc3eadf10dcf9668b7d5bcf858753ff**, tree **7d536f6a89fd9115121acabd70deded137ace9d9** (добавлены отчёт и isolated proof, product после d67a844 не менялся). Activation commit: commit с сообщением `Activate independent DocView packages after accepted MERGE-ONLY-06`; точный SHA записан в coordination-state transition после readback. Обязательны [ownership/план](post-merge-parallel-plan-2026-10-09.md), [review](../audits/merge-2026-10-09-evening/coordinator-review.md) и stopped closure Б. Scope: **BGA-005/006/007/008/014/016, M09E-04**, соответствующая часть B13–B18 native gaps и полная доступная проверка своих finished paths. Запуск/SQL logging/settings/IPC/R09 у А.
 
 ## Б0 — source matrix и независимый adapter seam
 

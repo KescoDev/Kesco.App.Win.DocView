@@ -1,55 +1,54 @@
 {
   "schema_version": 4,
   "repository": "KescoDev/Kesco.App.Win.DocView",
-  "updated_at": "2026-10-09T16:55:36.840Z",
+  "updated_at": "2026-10-09T17:43:01.864Z",
   "owner": "ChatGPT coordinator",
-  "phase": "MERGE_ONLY_VALIDATION_THEN_TWO_INDEPENDENT_BRANCHES",
+  "phase": "PARALLEL_RUNTIME_SETTINGS_AND_NATIVE_SAVE_FORMS",
   "integration_branch": "codex/docview-rewrite",
-  "integration_source_sha": "5109c92cdec23a9255cfcdff52d11a9982e2ff27",
-  "integration_source_tree": "aa89a12832c90609378ca56a74c052a448d6790c",
-  "last_review": "docs/audits/merge-2026-10-09-evening/coordinator-review.md",
-  "last_review_outcome": "SOURCE_REVIEW_CHANGES_REQUESTED_RUNTIME_NOT_RUN",
+  "integration_source_sha": "d67a844b023218a6bd9d3d7fd74603d61facc746",
+  "integration_source_tree": "03bedd15f022cb20de4cea73b64061bd11fa49fb",
+  "last_review": "docs/audits/merge-only-2026-10-09/coordinator-acceptance.md",
+  "last_review_outcome": "ACCEPTED_SCOPED_PASS_MERGE_ONLY",
   "guard_priority_sha": null,
   "guard_manifest": null,
-  "agent_a_branch": "codex/docview-rewrite",
-  "agent_b_branch": "codex/agent-b-b01-b18-gap-audit-2026-10-09",
+  "agent_a_branch": "codex/agent-a-runtime-settings-2026-10-09",
+  "agent_b_branch": "codex/agent-b-native-save-forms-2026-10-09",
   "agents": {
     "A": {
-      "status": "READY_TO_RESUME",
-      "task_id": "MERGE-ONLY-06",
-      "task": "docs/tasks/agent-a-merge-only-validation-2026-10-09.md",
-      "branch": "codex/docview-rewrite",
-      "source_base": "5109c92cdec23a9255cfcdff52d11a9982e2ff27",
-      "product_base": "5109c92cdec23a9255cfcdff52d11a9982e2ff27",
-      "expected_handoff": "docs/audits/merge-only-2026-10-09/agent-a-report.md",
-      "expected_receipt": "docs/audits/merge-only-2026-10-09/agent-a-report.json",
+      "status": "ACTIVE",
+      "task_id": "A-RUNTIME-SETTINGS-07",
+      "task": "docs/tasks/agent-a-runtime-settings-completion-2026-10-09.md",
+      "branch": "codex/agent-a-runtime-settings-2026-10-09",
+      "source_base": "c9216346cbc3eadf10dcf9668b7d5bcf858753ff",
+      "product_base": "d67a844b023218a6bd9d3d7fd74603d61facc746",
+      "product_tree": "03bedd15f022cb20de4cea73b64061bd11fa49fb",
+      "expected_handoff": "docs/audits/agent-a-runtime-settings-2026-10-09/report.md",
+      "expected_receipt": "docs/audits/agent-a-runtime-settings-2026-10-09/report.json",
       "integration_executor": false,
-      "exclusive_correction_owner": false,
-      "autostart": false,
-      "allowed_integration_push": "MERGE_REGRESSIONS_AND_REPORT_ONLY"
+      "allowed_integration_push": false,
+      "product_source_read_only": false,
+      "autostart": false
     },
     "B": {
-      "status": "WAIT_MERGE_ONLY",
-      "task_id": "B-B01-B18-REMEDIATE-01",
-      "task": "docs/tasks/agent-b-b01-b18-remediation-2026-10-09.md",
-      "branch": "codex/agent-b-b01-b18-gap-audit-2026-10-09",
-      "source_base": "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
-      "product_base": "0c9df0a4fbce1d2b2d5b133edc0ca259cd100c40",
-      "expected_handoff": "docs/audits/b01-b18-remediation-2026-10-09/report.md",
-      "expected_receipt": "docs/audits/b01-b18-remediation-2026-10-09/closure.json",
-      "product_source_read_only": true,
+      "status": "ACTIVE",
+      "task_id": "B-NATIVE-FORMS-07",
+      "task": "docs/tasks/agent-b-native-save-forms-completion-2026-10-09.md",
+      "branch": "codex/agent-b-native-save-forms-2026-10-09",
+      "source_base": "c9216346cbc3eadf10dcf9668b7d5bcf858753ff",
+      "product_base": "d67a844b023218a6bd9d3d7fd74603d61facc746",
+      "product_tree": "03bedd15f022cb20de4cea73b64061bd11fa49fb",
+      "expected_handoff": "docs/audits/agent-b-native-save-forms-2026-10-09/report.md",
+      "expected_receipt": "docs/audits/agent-b-native-save-forms-2026-10-09/report.json",
       "integration_executor": false,
-      "audit_source": "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
-      "autostart": false,
-      "stopped_head": "5d115962ac465dcf778cb209b0969ec5a839ffdd",
-      "backlog_transferred_to": null,
-      "future_task": "B-NATIVE-FORMS-07"
+      "allowed_integration_push": false,
+      "product_source_read_only": false,
+      "autostart": false
     }
   },
   "ownership": "docs/tasks/development-ui-ownership.md",
-  "ownership_revision": 29,
+  "ownership_revision": 30,
   "merge_plan": {
-    "status": "MERGED_SOURCE_REVIEW_CHANGES_REQUESTED",
+    "status": "PASS_MERGE_ONLY_ACCEPTED",
     "agent_a": "d5cf8710482b5416dfc022d40d8faaf78312af61",
     "agent_b": "5d115962ac465dcf778cb209b0969ec5a839ffdd",
     "integration_base": "4bfef4d3d5a0f8f8bb136e915141a2c0652a7784",
@@ -57,11 +56,15 @@
     "merge_tree": "aa89a12832c90609378ca56a74c052a448d6790c",
     "history_preserved": true,
     "post_merge_validation": {
-      "required": true,
+      "required": false,
       "owner": "A",
       "task_id": "MERGE-ONLY-06",
-      "status": "PENDING",
-      "scope": "CAUSAL_MERGE_REGRESSIONS_ONLY"
+      "status": "ACCEPTED_PASS_MERGE_ONLY",
+      "scope": "CAUSAL_MERGE_REGRESSIONS_ONLY",
+      "report_commit": "c9216346cbc3eadf10dcf9668b7d5bcf858753ff",
+      "tested_source_sha": "5109c92cdec23a9255cfcdff52d11a9982e2ff27",
+      "tested_tree": "aa89a12832c90609378ca56a74c052a448d6790c",
+      "remaining_merge_defects": 0
     }
   },
   "historical_state_commit": "438ee5392d9394294ae77020039fe8a1b55f81d8",
@@ -146,10 +149,9 @@
   "integration_evidence_policy": "exclude_all_B_screenshots_and_embedded_bundles_and_agent_a_desktop_evidence_directory_from_final_tree_preserve_pinned_review_links",
   "latest_user_direction": "09.10.2026 19:49 MSK: Agent A in docview-rewrite fixes merge-introduced errors only; after none remain split branches and give each agent a large independent task",
   "audit_ownership": {
-    "owner": "A",
-    "task": "MERGE-ONLY-06",
-    "scope": "docs/tasks/agent-a-merge-only-validation-2026-10-09.md",
-    "product_edit_scope": "PROVEN_MERGE_REGRESSION_ONLY",
+    "owner": "COORDINATOR",
+    "task": "FINAL_PARALLEL_INTEGRATION",
+    "scope": "Exact immutable handoffs and affected seams after independent packages",
     "protected_user_file_read_only": true
   },
   "database_stand": {
@@ -169,10 +171,10 @@
     "purpose": "Review MERGE-ONLY-06 then create two large independent branches/tasks once",
     "cadence": "hourly",
     "is_enabled": true,
-    "status": "WAITING_FOR_MERGE_ONLY_REPORT",
+    "status": "TRANSITION_PUBLISHING_READBACK_PENDING",
     "stop_after_rotation": true
   },
-  "accepted_validation_report_url": "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/aa528f26b9a4281b18533149a00a54c6f2ccb1b4/docs/audits/merge-validation-2026-10-09/agent-a-merged-validation.md",
+  "accepted_validation_report_url": "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/c9216346cbc3eadf10dcf9668b7d5bcf858753ff/docs/audits/merge-only-2026-10-09/agent-a-report.md",
   "ui_unification": {
     "task": "docs/tasks/agent-a-ui-unification-followup-2026-10-08.md",
     "whitelist": "docs/tasks/ui-unification-a-whitelist-2026-10-08.json",
@@ -399,13 +401,13 @@
       }
     ],
     "runtime_rerun": false,
-    "next_task": "MERGE-ONLY-06"
+    "next_task": "A-RUNTIME-SETTINGS-07_AND_B-NATIVE-FORMS-07"
   },
   "future_parallel_assignment": {
-    "status": "PLANNED_NOT_ACTIVE",
+    "status": "ACTIVATED",
     "plan": "docs/tasks/post-merge-parallel-plan-2026-10-09.md",
     "gate": "PASS_MERGE_ONLY_REVIEWED_AND_ZERO_REMAINING_MERGE_DEFECTS",
-    "branches_created": false,
+    "branches_created": true,
     "A": {
       "branch": "codex/agent-a-runtime-settings-2026-10-09",
       "task": "A-RUNTIME-SETTINGS-07",
@@ -425,5 +427,53 @@
     "stop_after_rotation": true,
     "status": "COMPLETED_DISABLED",
     "is_enabled": false
+  },
+  "integration_head_before_transition": "c9216346cbc3eadf10dcf9668b7d5bcf858753ff",
+  "previous_merge_only_assignment": {
+    "A": {
+      "status": "READY_TO_RESUME",
+      "task_id": "MERGE-ONLY-06",
+      "task": "docs/tasks/agent-a-merge-only-validation-2026-10-09.md",
+      "branch": "codex/docview-rewrite",
+      "source_base": "5109c92cdec23a9255cfcdff52d11a9982e2ff27",
+      "product_base": "5109c92cdec23a9255cfcdff52d11a9982e2ff27",
+      "expected_handoff": "docs/audits/merge-only-2026-10-09/agent-a-report.md",
+      "expected_receipt": "docs/audits/merge-only-2026-10-09/agent-a-report.json",
+      "integration_executor": false,
+      "exclusive_correction_owner": false,
+      "autostart": false,
+      "allowed_integration_push": "MERGE_REGRESSIONS_AND_REPORT_ONLY"
+    },
+    "B": {
+      "status": "WAIT_MERGE_ONLY",
+      "task_id": "B-B01-B18-REMEDIATE-01",
+      "task": "docs/tasks/agent-b-b01-b18-remediation-2026-10-09.md",
+      "branch": "codex/agent-b-b01-b18-gap-audit-2026-10-09",
+      "source_base": "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+      "product_base": "0c9df0a4fbce1d2b2d5b133edc0ca259cd100c40",
+      "expected_handoff": "docs/audits/b01-b18-remediation-2026-10-09/report.md",
+      "expected_receipt": "docs/audits/b01-b18-remediation-2026-10-09/closure.json",
+      "product_source_read_only": true,
+      "integration_executor": false,
+      "audit_source": "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+      "autostart": false,
+      "stopped_head": "5d115962ac465dcf778cb209b0969ec5a839ffdd",
+      "backlog_transferred_to": null,
+      "future_task": "B-NATIVE-FORMS-07"
+    }
+  },
+  "transition": {
+    "id": "DOCVIEW-MERGE-ONLY-06-TO-PARALLEL-2026-10-09",
+    "status": "ACTIVATION_PUBLISHING",
+    "accepted_product_sha": "d67a844b023218a6bd9d3d7fd74603d61facc746",
+    "accepted_product_tree": "03bedd15f022cb20de4cea73b64061bd11fa49fb",
+    "common_branch_base_sha": "c9216346cbc3eadf10dcf9668b7d5bcf858753ff",
+    "common_branch_base_tree": "7d536f6a89fd9115121acabd70deded137ace9d9",
+    "branches": [
+      "codex/agent-a-runtime-settings-2026-10-09",
+      "codex/agent-b-native-save-forms-2026-10-09"
+    ],
+    "old_refs_preserved": true,
+    "product_edits_by_coordinator": false
   }
 }

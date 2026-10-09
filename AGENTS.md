@@ -1,3 +1,16 @@
+## Текущее назначение — revision 30, независимые пакеты после PASS_MERGE_ONLY
+
+MERGE-ONLY-06 завершён и принят; право А писать merge corrections в integration окончено. Отозванное A-POST-MERGE-06 не возобновлять. Ниже все прежние ACTIVE/WAIT/PLANNED и shared ownership исторические, если противоречат этой revision.
+
+- **А ACTIVE A-RUNTIME-SETTINGS-07**, только **codex/agent-a-runtime-settings-2026-10-09**: [полное задание](docs/tasks/agent-a-runtime-settings-completion-2026-10-09.md).
+- **Б ACTIVE B-NATIVE-FORMS-07**, только **codex/agent-b-native-save-forms-2026-10-09**: [полное задание](docs/tasks/agent-b-native-save-forms-completion-2026-10-09.md).
+
+Принятый product: **d67a844b023218a6bd9d3d7fd74603d61facc746**, tree **03bedd15f022cb20de4cea73b64061bd11fa49fb**. Исходный merge **5109c92cdec23a9255cfcdff52d11a9982e2ff27**, tree **aa89a12832c90609378ca56a74c052a448d6790c** принят как PASS_MERGE_ONLY, remaining_merge_defects=0. Общая база создания обеих веток/current integration до активации: **c9216346cbc3eadf10dcf9668b7d5bcf858753ff**, tree **7d536f6a89fd9115121acabd70deded137ace9d9** (добавлены отчёт и isolated proof, product после d67a844 не менялся).
+
+[Приёмка](docs/audits/merge-only-2026-10-09/coordinator-acceptance.md), [исключительное владение](docs/tasks/post-merge-parallel-plan-2026-10-09.md) обязательны. А — Program/shared startup, DataAccess/SQL/logs/splash/preferences/non-Work/UI/IPC/R09. Б — native DocumentSave/ArchiveMutations/ElectronicForms/post-save/print producer, MainWindow.ElectronicForms.cs/Features.cs/FeatureEntryPoints.cs/DocumentWindow.Actions.cs. Каждый завершает большой независимый пакет, без промежуточного ожидания другого; shared contracts additive через exact handoff координатору. Moving refs не импортировать. Общие CSV/DIV/AGENTS/state/ownership ведёт координатор, исполнители подают раздельные proposals.
+
+Сначала сохранить local/untracked/experiments и protected DocumentEditingHostService.cs; при необходимости отдельный worktree от новой ветки. Обычный push только своей новой ветки. Старые refs сохранены; main/integration/submodules/tags не менять. No force/reset/clean/rebase. SQL server-visible patterns, cache OFF/schema-column checks OFF, secrets protection и USER_DEFERRED публикация/домен/реальные endpoints сохраняются. Нет общей блокировки даже одного RDP; unique invocation и finite cleanup только своих PID/starttime/session/descendants. Проверки агента приняты по отчёту и source review; координатор Windows/WPF не запускал, production acceptance не заявляет.
+
 ## Приоритет пользователя 09.10.2026 19:49 МСК — revision 29, только merge corrections
 
 **Отменено широкое A-POST-MERGE-06 и его единое владение всем backlog.** Сейчас А получает [MERGE-ONLY-06](docs/tasks/agent-a-merge-only-validation-2026-10-09.md) **в codex/docview-rewrite**: проверить объединённую версию и исправить только причинно подтверждённые ошибки merge. Это узкое прямое разрешение А на обычный commit/push в integration; оно выше прежнего запрета ниже и заканчивается после merge-only handoff. Main/submodules/старые agent ветки не менять. Б WAIT_MERGE_ONLY.
