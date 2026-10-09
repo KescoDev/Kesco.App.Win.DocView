@@ -17,7 +17,7 @@ namespace DocView.Presentation.Wpf;
 /// Stable actor/root scope preserves incoming recovery across reopen; explicit configuration grants no SQL rights.</remarks>
 internal sealed class NativeIncomingDesktop(string root, int actor, NativeDocumentSaveDesktop save,
     ProcessEditingArtifactProvider artifacts, Window parent, NativeDocumentSaveDesktop.NativeAcquisitionTarget? target = null,
-    ILoggerFactory? logging = null) : IIncomingFileSource, IAcquisitionSaveConsumer, IDeliveryAttemptStore, IIncomingPreviewRenderer
+    ILoggerFactory? logging = null, IncomingFolderKind kind = IncomingFolderKind.Scanner) : IIncomingFileSource, IAcquisitionSaveConsumer, IDeliveryAttemptStore, IIncomingPreviewRenderer
 {
     private readonly object sync = new();
     private readonly CancellationTokenSource lifetime = new();
@@ -30,7 +30,7 @@ internal sealed class NativeIncomingDesktop(string root, int actor, NativeDocume
 
     internal Window CreateWindow()
     {
-        if (actor <= 0 || !Path.IsPathFullyQualified(root)) throw new DeliveryRefusalException(DeliveryIssue.Denied);
+        if (actor <= 0 || !Path.IsPathFullyQualified(root) || !Enum.IsDefined(kind)) throw new DeliveryRefusalException(DeliveryIssue.Denied);
         var window = AcquisitionFeatureFactory.Create(parent, this, actor, target is null ? AcquisitionMode.NewDocument : AcquisitionMode.AddToCurrent, target?.Identity, this, this, this);
         consumer = save.CreateAcquisitionConsumer(window, actor, target);
         window.Title = target is null ? "Приём файлов в архив" : $"Добавление файлов в документ {target.Identity.DocumentId}";
@@ -54,8 +54,8 @@ internal sealed class NativeIncomingDesktop(string root, int actor, NativeDocume
                     "DocView", "NativeIncoming", identity.ToString("N"));
                 Directory.CreateDirectory(journalRoot); attempts = new(journalRoot);
                 source = root.StartsWith("\\\\", StringComparison.Ordinal)
-                    ? new IsolatedNetworkIncomingFileSource(Environment.ProcessPath!, root, IncomingFolderKind.SystemFolder, identity)
-                    : new DirectoryIncomingFileSource(root, IncomingFolderKind.SystemFolder, identity, logger: logging?.CreateLogger<DirectoryIncomingFileSource>());
+                    ? new IsolatedNetworkIncomingFileSource(Environment.ProcessPath!, root, kind, identity)
+                    : new DirectoryIncomingFileSource(root, kind, identity, logger: logging?.CreateLogger<DirectoryIncomingFileSource>());
             })).WaitAsync(token);
         }
     }

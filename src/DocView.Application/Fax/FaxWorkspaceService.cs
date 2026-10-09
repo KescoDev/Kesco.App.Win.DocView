@@ -13,6 +13,9 @@ public interface IFaxWorkspaceStore
     ValueTask<FaxSummary?> ReadAsync(int actorId, int faxId, CancellationToken token);
     /// <summary>Rechecks rights/version immediately before its one legacy mutation and returns actual/unknown evidence.</summary>
     ValueTask<DeliveryReceipt> MutateAsync(FaxMutation mutation, CancellationToken token);
+    /// <summary>One original SetField batch UPDATE; unsupported providers refuse without per-row fallback writes.</summary>
+    ValueTask<DeliveryReceipt> SetReadBatchAsync(FaxReadBatch batch, CancellationToken token) =>
+        ValueTask.FromResult(new DeliveryReceipt(batch.IntentId, DeliveryState.NotStarted, DeliveryIssue.Unavailable));
 }
 /// <summary>Late-file locator for authorized folder/fax identity; no arbitrary path fallback.</summary>
 public interface IFaxFileLocator
@@ -24,6 +27,25 @@ public interface IFaxFileLocator
 /// <summary>Dedicated lazy fax list, incoming properties/spam/read and private intent duplicate protection.</summary>
 public sealed class FaxWorkspaceService(IFaxWorkspaceStore store, IFaxFileLocator files, DeliveryCoordinator delivery)
 {
+    /// <summary>Captures one incoming-folder read/unread batch, rechecks every row and never retries an unknown write.</summary>
+    public Task<DeliveryReceipt> SetReadBatchAsync(FaxReadBatch batch, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(batch);
+        if (!batch.IsValid()) return Task.FromResult(new DeliveryReceipt(batch.IntentId, DeliveryState.NotStarted, DeliveryIssue.Invalid));
+        string fingerprint = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(batch)));
+        return delivery.SendAsync(batch.IntentId, fingerprint, PrepareAsync, (_, cancellation) => store.SetReadBatchAsync(batch, cancellation), token);
+        async ValueTask<IPreparedDelivery> PrepareAsync(CancellationToken cancellation)
+        {
+            foreach (var target in batch.Targets)
+            {
+                var row = await store.ReadAsync(batch.ActorId, target.Id, cancellation).ConfigureAwait(false);
+                if (row is null || !ValidRow(row) || !row.Rights.Read || !row.Rights.EditIncoming || row.Direction != FaxDirection.Incoming || row.FolderId != batch.FolderId)
+                    throw new DeliveryRefusalException(DeliveryIssue.Denied);
+                if (row.Id != target.Id || row.Version != target.Version) throw new DeliveryRefusalException(DeliveryIssue.SourceChanged);
+            }
+            return new MutationAdmission();
+        }
+    }
     /// <summary>Loads one bounded page; retains late-file rows rather than silently dropping authorized faxes.</summary>
     public async ValueTask<FaxPage> ListAsync(FaxPageRequest request, CancellationToken token)
     {

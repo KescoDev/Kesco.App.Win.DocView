@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using DocView.Application;
 using DocView.Domain;
 using DocView.Imaging.Contracts;
@@ -10,6 +11,21 @@ public sealed class FaxViewModel(FaxWorkspaceService service, FaxPageRequest ini
     Func<FaxSummary, CancellationToken, Task>? composeMail = null, IIncomingPreviewRenderer? renderer = null) : OwnedFeatureViewModel
 {
     private FaxSendRequest? sendCapture;
+    private bool mutationUnknown;
+    /// <summary>Visible selected batch, captured independently of future list/selection changes.</summary>
+    public ImmutableArray<FaxSummary> Selection { get; private set; } = [];
+    /// <summary>Read-only source facts for the passive property pane.</summary>
+    public IReadOnlyList<FaxPropertyDisplay> Properties => FaxPropertyDisplay.For(Selected);
+    /// <summary>Only one current authorized row can enter Save review; configured provider alone is insufficient.</summary>
+    public bool CanSaveSelected => !IsBusy && !mutationUnknown && save is not null && SingleSelected is { Saved: false, Rights.Read: true, Rights.Save: true };
+    /// <summary>Mail opens only for one current authorized row and its independent mail right.</summary>
+    public bool CanComposeSelected => !IsBusy && composeMail is not null && SingleSelected is { Rights.Read: true, Rights.MailResend: true };
+    /// <summary>Original incoming property actions require one captured authorized selection.</summary>
+    public bool CanMutateSelected => !IsBusy && !mutationUnknown && SingleSelected is { Direction: FaxDirection.Incoming, Rights.Read: true, Rights.EditIncoming: true };
+    /// <summary>Mixed read/unread batch receives one explicit target bit; all rows must be in the same folder.</summary>
+    public bool CanSetReadSelection => !IsBusy && !mutationUnknown && Selection.Length is > 0 and <= 100 &&
+        Selection.All(row => row.FolderId == Request.FolderId && row.Direction == FaxDirection.Incoming && row.Rights.Read && row.Rights.EditIncoming);
+    private FaxSummary? SingleSelected => Selection.Length > 1 ? null : Selected is { } row && row.FolderId == Request.FolderId && row.Direction == Request.Direction ? row : null;
     /// <summary>Send outcome is retained independently of folder refresh and property mutation receipts.</summary>
     public DeliveryReceipt? SendReceipt { get; private set; }
     /// <summary>Known refusal with completed cleanup reopens the draft; unknown/accepted actions never redial.</summary>
@@ -36,19 +52,53 @@ public sealed class FaxViewModel(FaxWorkspaceService service, FaxPageRequest ini
     public bool CanComposeMail => composeMail is not null;
     /// <summary>Installs passive selection and description together without any server read/write.</summary>
     public void Select(FaxSummary? row)
-    { if (IsBusy) return; Selected = row; Preview = null; Description = row?.Description ?? ""; Changed(); }
+    { if (IsBusy) return; SelectMany(row is null ? [] : [row]); }
+    /// <summary>Freezes passive multi-selection only from the displayed captured folder/page.</summary>
+    public void SelectMany(IReadOnlyCollection<FaxSummary> rows)
+    {
+        if (IsBusy || rows.Count > 100 || rows.Any(row => row is null || row.FolderId != Request.FolderId || row.Direction != Request.Direction ||
+            !row.Rights.Read || Page is not null && !Page.Items.Contains(row)) || rows.Select(row => row.Id).Distinct().Count() != rows.Count) return;
+        Selection = [.. rows]; Selected = Selection.Length == 1 ? Selection[0] : null;
+        Preview = null; Description = Selected?.Description ?? ""; Changed();
+    }
     /// <summary>Loads the captured incoming/outgoing/unsaved page and clears stale selection.</summary>
     public Task RefreshAsync()
     {
         var request = Request;
-        return RunAsync(async token => { var page = await service.ListAsync(request, token); token.ThrowIfCancellationRequested(); Page = page; Selected = null; Preview = null; Receipt = null; Status = "Факсы: " + page.Items.Length + "."; });
+        return RunAsync(token => LoadAsync(request, token));
+    }
+    private async Task LoadAsync(FaxPageRequest request, CancellationToken token)
+    {
+        Selected = null; Selection = []; Preview = null; Page = null;
+        var page = await service.ListAsync(request, token); token.ThrowIfCancellationRequested();
+        if (Request != request) return;
+        Page = page;
+        if (!mutationUnknown) { Receipt = null; Status = "Факсы: " + page.Items.Length + "."; }
     }
     /// <summary>Sets a captured incoming property, never repeats a write from UDP/list refresh notifications.</summary>
     public Task MutateAsync(FaxMutationKind kind, bool value = false)
     {
-        if (Selected is not { } row || Receipt?.State == DeliveryState.Unknown) return Task.CompletedTask;
+        if (!CanMutateSelected || Selected is not { } row) return Task.CompletedTask;
         var request = new FaxMutation(Guid.NewGuid(), Request.ActorId, row.Id, row.Version, kind, Description, value);
-        return RunAsync(async token => Display(await service.MutateAsync(request, token), "Изменение факса подтверждено."));
+        var folder = Request;
+        return RunAsync(async token => await ObserveMutationAsync(await service.MutateAsync(request, token), folder, token));
+    }
+    /// <summary>One captured original read/unread batch; no current selection is consulted after awaiting.</summary>
+    public Task SetReadSelectionAsync(bool value)
+    {
+        if (!CanSetReadSelection) return Task.CompletedTask;
+        var folder = Request;
+        var batch = new FaxReadBatch(Guid.NewGuid(), folder.ActorId, folder.FolderId, [.. Selection.Select(row => new FaxReadTarget(row.Id, row.Version))], value);
+        return RunAsync(async token => await ObserveMutationAsync(await service.SetReadBatchAsync(batch, token), folder, token));
+    }
+    private async Task ObserveMutationAsync(DeliveryReceipt result, FaxPageRequest folder, CancellationToken token)
+    {
+        mutationUnknown |= result.State == DeliveryState.Unknown || result.Issue == DeliveryIssue.CleanupFailed;
+        Display(result, "Изменение факса подтверждено.");
+        if (result.State == DeliveryState.Accepted && Request == folder)
+        {
+            await LoadAsync(folder, token); Receipt = result; Status = "Изменение факса подтверждено.";
+        }
     }
     /// <summary>Captures one fax-server action; unknown outcome allows only status lookup, not another call.</summary>
     public Task SendAsync()
@@ -71,7 +121,7 @@ public sealed class FaxViewModel(FaxWorkspaceService service, FaxPageRequest ini
     /// <summary>Delegates captured SaveFax to B13's supplied review/use-case chain; only actual complete identities are shown.</summary>
     public Task SaveAsync()
     {
-        if (save is null || Selected is not { } row || row.Saved || !row.Rights.Save || Receipt?.State == DeliveryState.Unknown) return Task.CompletedTask;
+        if (!CanSaveSelected || save is null || Selected is not { } row) return Task.CompletedTask;
         return RunAsync(async token =>
         {
             var result = await save(row, token);
@@ -81,7 +131,7 @@ public sealed class FaxViewModel(FaxWorkspaceService service, FaxPageRequest ini
     /// <summary>Opens B15 compose for the captured fax; no direct send and no early MarkResend.</summary>
     public Task ComposeMailAsync()
     {
-        if (composeMail is null || Selected is not { } row || !row.Rights.Read || !row.Rights.MailResend) return Task.CompletedTask;
+        if (!CanComposeSelected || composeMail is null || Selected is not { } row) return Task.CompletedTask;
         return RunAsync(token => composeMail(row, token));
     }
     /// <summary>Tries a late physical file once; source is released independently without modifying status/association.</summary>

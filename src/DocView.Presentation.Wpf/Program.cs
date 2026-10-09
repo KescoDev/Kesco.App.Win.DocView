@@ -446,7 +446,7 @@ internal static class Program
             NativeFaxIncoming = faxIn > 0,
             NativeFaxOutgoing = faxOut > 0,
             NativeFax = (owner, direction, token) => NativeFaxDesktop.CreateAsync(owner, main!.NativeFeatureActor,
-                direction == FaxDirection.Incoming ? faxIn : faxOut, direction, database, nativeSave, editingRuntime!.Artifacts, logging, token, nativeFaxMail)
+                direction == FaxDirection.Incoming ? faxIn : faxOut, direction, database, nativeSave, editingRuntime!.Artifacts, logging, token, nativeFaxMail, subscriptionFactory, sqlCatalog)
         };
         static int NativeFaxFolder(string? setting) => string.IsNullOrWhiteSpace(setting) ? 0 :
             int.TryParse(setting, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int folder) && folder > 0
