@@ -1,7 +1,7 @@
 # B20 acceptance matrix
 
 Pinned starting product0c9df0a/tree1a48d800; task aa25842. This is a working
-evidence matrix, not a Complete claim. Current product8d5873c; private package4fdb22f; separate user
+evidence matrix, not a Complete claim. Current productc71fa52; private package4fdb22f; separate user
 self-contained packagebb2640f. See [checkpoint report](../../audits/agent-a-b19-b20-domain-2026-10-09.md)
 and adjacent JSON for exact trees/hashes/commands/first errors. Neither is full acceptance.
 
@@ -13,7 +13,7 @@ and adjacent JSON for exact trees/hashes/commands/first errors. Neither is full 
 | Locale / SQL captions | LanguageDALC, existing SQL fallback | SID-only language update; owned model and culture/caption adapter; strict live typed-header locale | a338468 actual developer-build RU→EN→ET→RU and EN/RU sorted-title priority/Columns Escape pass; complete formatting/native SQL Apply and domain SID remain gates |
 | Unified commands and contexts | command-ui-matrix.md; ArchiveShellViewModel | Existing shared capabilities/ICommand; missing workflows disabled | No/single/multi-selection and keyboard checks scoped; complete80-command parity needs source + runtime evidence |
 | DPI/high contrast/long texts | Legacy UI composition and UIA contracts | Existing uniform visuals + passive localization | Native96 available;150/200 and paired same-scenario legacy captures unavailable unless actual desktop/context exists |
-| DS roles/source precedence | DB-CONNECTIONS-LEGACY-01 / SOURCE-02 | Independent DS_user/doc/person/buh; HKCU exact value wins, env only absent; invalid/type/access errors fail without fallback; targeted factory tests pass | B actual consumer routing required; no SQL connection attempted by config tests; sealed packages predate new contract |
+| DS roles/source precedence | DB-CONNECTIONS-LEGACY-01 / SOURCE-02; user trust default / DIV165 | Independent DS_*; HKCU REG_SZ/REG_EXPAND_SZ wins, env only absent; invalid/type/access fail; absent TrustServerCertificate defaults true, explicit false/Encrypt/auth retained.15 targeted PASS/0SKIP | Actual production resolver/factory SELECT1 succeeded for DS_user/doc/person on current stand. DS_buh user-confirmed unavailable. B actual routing and ordinary domain/full queries still required; sealed packages predate new contract |
 | Logs and SQL notification admission | LOG-SQL-NOTIFY-01 | Readable default true; retention1-3/max72h; date/run files; common30s one-log/one-show admission, bounded duplicate cache; actual logging and junction tests pass | Actual nonmodal WPF SQL error and Load/Fax19 GUI checks pass; B boundary publication/shared presenter/outer-log cleanup still gate |
 | Legacy startup splash | STARTUP-SPLASH-01 / DIV164 | Exact embedded legacy GIF verified; first-paint/ready/error/cancel/shutdown lifecycle, RU/EN/ET, WPF layout | 29 actual GUI checks PASS, native96; independent cwd and screenshot. B product startup/forwarding, real config/SQL and future package gates open |
 | Release distribution | ADR0010, Publish-DocViewStand | Existing clean pinned private-runtime and independent self-contained RCs; manifest/SBOM/licenses/ZIP; further publication USER_DEFERRED | Earlier actual main/static/private runtime, native TIFF/PDF helpers and owner EOF checks passed scoped; current developer build is not a new RC. Cancelled a338468 publication is not deliverable; no clean-machine/engine-navigation/production inference |

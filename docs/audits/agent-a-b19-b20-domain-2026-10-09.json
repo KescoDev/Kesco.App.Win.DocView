@@ -5,8 +5,8 @@
     "CoordinatorBoundarySource":  "f32e6d4ba5b4a80dd6063bd378ab55535057a0ba",
     "Revision":  27,
     "PreservedCheckpoint":  "3f39d5211eb03cda5737e40520dad4e316c51feb",
-    "ProductSource":  "8d5873c63c057cb235b7d8797853acf57e36667e",
-    "ProductTree":  "ae874766735e4eaaa5df40b356f0bef347441835",
+    "ProductSource":  "c71fa52c3226ba23d34d74d31a2f3e3da4d6c683",
+    "ProductTree":  "529beb3c7ee3dcb6f88c608b54e2199e9ded7dc9",
     "BaseProduct":  "0c9df0a4fbce1d2b2d5b133edc0ca259cd100c40",
     "AcceptedBGapAudit":  "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
     "MovingBMerged":  false,
@@ -403,5 +403,68 @@
                                        "WholeTreeProven":  true,
                                        "PipesDrained":  true,
                                        "MutexReturned":  true
-                                   }
+                                   },
+    "PreviousProductBeforeRegistryFollowup":  {
+                                                  "Source":  "8d5873c63c057cb235b7d8797853acf57e36667e",
+                                                  "Tree":  "ae874766735e4eaaa5df40b356f0bef347441835"
+                                              },
+    "RegistrySqlCorrection":  {
+                                  "ExplicitlyAuthorizedByUser":  true,
+                                  "Source":  "c71fa52c3226ba23d34d74d31a2f3e3da4d6c683",
+                                  "Tree":  "529beb3c7ee3dcb6f88c608b54e2199e9ded7dc9",
+                                  "TrustServerCertificateDefault":  true,
+                                  "ExplicitFalsePreserved":  true,
+                                  "RegistryExpandStringSupported":  true,
+                                  "ActiveRegistryMutated":  false,
+                                  "CipherAndAuthChanged":  false,
+                                  "Tests":  {
+                                                "EvidenceName":  "DocView-RegistryTrust-tests-74d102ed8316480db868e23abb7fc501",
+                                                "Passed":  15,
+                                                "Failed":  0,
+                                                "Skipped":  0
+                                            },
+                                  "ProductionSmoke":  {
+                                                          "EvidenceName":  "DocView-RegistrySqlSmoke-Production-c257388ac0a046fd926567afcd266620",
+                                                          "Checks":  [
+                                                                         {
+                                                                             "Key":  "DS_user",
+                                                                             "RegistryKind":  "ExpandString",
+                                                                             "Source":  "HKCU",
+                                                                             "FactoryCode":  "OK",
+                                                                             "Attempted":  true,
+                                                                             "Success":  true,
+                                                                             "Code":  "SELECT_ONE_OK",
+                                                                             "ElapsedMs":  431
+                                                                         },
+                                                                         {
+                                                                             "Key":  "DS_doc",
+                                                                             "RegistryKind":  "ExpandString",
+                                                                             "Source":  "HKCU",
+                                                                             "FactoryCode":  "OK",
+                                                                             "Attempted":  true,
+                                                                             "Success":  true,
+                                                                             "Code":  "SELECT_ONE_OK",
+                                                                             "ElapsedMs":  5
+                                                                         },
+                                                                         {
+                                                                             "Key":  "DS_person",
+                                                                             "RegistryKind":  "ExpandString",
+                                                                             "Source":  "HKCU",
+                                                                             "FactoryCode":  "OK",
+                                                                             "Attempted":  true,
+                                                                             "Success":  true,
+                                                                             "Code":  "SELECT_ONE_OK",
+                                                                             "ElapsedMs":  4
+                                                                         }
+                                                                     ],
+                                                          "DiagnosticAdapter":  false,
+                                                          "TrustOverride":  false,
+                                                          "SqlWrites":  false,
+                                                          "GetIPCalled":  false,
+                                                          "WholeTreeProven":  true,
+                                                          "MutexReturned":  true
+                                                      },
+                                  "Accounting":  "USER_CONFIRMED_UNAVAILABLE; completed bounded previous retry SQL4060, excluded from final smoke",
+                                  "BConsumerIntegrationStillRequired":  true
+                              }
 }

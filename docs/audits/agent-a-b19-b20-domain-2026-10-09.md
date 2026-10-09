@@ -1,5 +1,50 @@
 # A-B19-B20-DOMAIN-01 — stopped at user request, scoped coordinator handoff
 
+## Latest authorized correction: production registry SQL connections work
+
+Current product **c71fa52c3226ba23d34d74d31a2f3e3da4d6c683**, tree
+**529beb3c7ee3dcb6f88c608b54e2199e9ded7dc9**. The user explicitly authorized
+default SQL certificate trust and source correction after the stopped handoff.
+This narrow correction supersedes the two registry/TLS blockers diagnosed below;
+the rest of the task remains stopped and its B19/B20 acceptance gates remain open.
+
+Changed DocView.DataAccess/Configuration/LegacyDatabaseConnections.cs:
+accept both REG_SZ and REG_EXPAND_SZ through standard current-user registry reads;
+the latter expands environment references. Wrong types/invalid/access failures
+still refuse without fallback. TrustServerCertificate=true is inserted when absent
+from each independently resolved DS_*. Explicit false/true is respected, Encrypt/
+auth/server/catalog unchanged, no registry rewrite. DIV165 precedes implementation.
+Public role/factory contracts unchanged; B consumers need the exact corrected source.
+
+**Actual production parser and role factory**, no diagnostic source or TLS override:
+DS_user, DS_doc and DS_person from HKCU SOFTWARE/Kesco each opened and executed
+SELECT1 successfully. Eight-second per-role cancellation and5-second command budget;
+metadata mode intentionally omits legacy TestConnection/GetIP. This verifies
+connection/auth/TLS/SELECT1 under the current stand account, not ordinary domain
+rights, SQL2008R2 or all application business queries/native settings writes.
+
+Evidence outside Git:
+- DocView-RegistryTrust-tests-74d102ed8316480db868e23abb7fc501:
+  **15 PASS/0FAIL/0SKIP** (exact keys, independent roles, default/explicit trust,
+  options preservation, actual isolated HKCU REG_SZ/REG_EXPAND_SZ/DWORD rejection).
+  Test registry fixture is a unique SOFTWARE/DocView.Tests/GUID subtree, cleaned
+  in finally; active SOFTWARE/Kesco values never edited. No unit-test SQL connection.
+- DocView-RegistrySqlSmoke-Production-c257388ac0a046fd926567afcd266620:
+  **3/3 SELECT_ONE_OK**, FactoryCode OK, source HKCU/ExpandString, provider assembly6.0.0.0.
+  Five owned processes normal exit, whole tree zero/pipes drained/Local mutex returned.
+- Prior diagnostic trust run30dbd343710b464782e7ce6f76cafef3:
+  three successful roles, DS_buh short deadline. The already-started bounded
+  accounting-only retry aa3979c041c34d119d35d364713f2e2f returned SQL4060/AccessDenied.
+  The user explicitly confirmed DS_buh is unavailable; excluded from the final
+  production smoke, no subsequent retry, substitute database or access grant.
+
+No current-user DS_* value, connection string/password, SQL document or raw provider
+message is included in Git/logs/reports. No SQL/registry/server options/DDL write,
+TrustServerCertificate registry persistence, new publication or full-task restart.
+The changed resolver automatically supplies this default to its existing factories;
+it does not prove B's reserved Program/consumer routing has already been integrated.
+Deployment runbook/inputs and typed handoff document the exact behavior.
+
 ## Follow-up: actual current-user registry connections attempted
 
 After the stop/handoff, the user explicitly requested trying SQL connections from
