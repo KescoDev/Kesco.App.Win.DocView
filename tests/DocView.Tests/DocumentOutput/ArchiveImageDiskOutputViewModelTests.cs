@@ -10,6 +10,16 @@ namespace DocView.Tests.DocumentOutput;
 public sealed class ArchiveImageDiskOutputViewModelTests
 {
     [Fact]
+    public async Task NetworkApprovalDoesNotReuseLocalApprovalAndDestinationChangeRevokesBoth()
+    {
+        var port = new Port(); await using var model = Model(port, null); await model.Load.ExecuteAsync();
+        model.Directory = @"\\synthetic\share"; model.Reason = "fixture reason"; model.ConfirmedLocal = true;
+        Assert.False(model.Save.CanExecute(null)); model.ConfirmedNetwork = true; Assert.True(model.Save.CanExecute(null));
+        model.Directory = @"\\synthetic\other"; Assert.False(model.ConfirmedLocal); Assert.False(model.ConfirmedNetwork);
+        Assert.False(model.Save.CanExecute(null)); model.ConfirmedNetwork = true; await model.Save.ExecuteAsync();
+        Assert.True(port.Input!.ConfirmedNetwork); Assert.False(port.Input.ConfirmedLocal); Assert.Equal(1, port.Submits);
+    }
+    [Fact]
     public async Task RelatedImagesRequireExplicitSelectionAndCannotExpandAfterSubmission()
     {
         var port = new Port(); await using var model = Model(port, null);

@@ -20,7 +20,7 @@ public sealed class ArchiveImageDiskOutputViewModel : INotifyPropertyChanged, IA
     private CancellationTokenSource? active;
     private bool busy, loaded, submitted, closing;
     private string directory = "", reason = "", pages = "", status = "Загрузка выбранных документов…";
-    private bool confirmed, keepFormat = true, pdf;
+    private bool confirmed, confirmedNetwork, keepFormat = true, pdf;
     private DiskOutputCollisionIntent collision;
 
     /// <summary>Captures actual origin/selection without starting a read; the owner initializes through Load.</summary>
@@ -30,7 +30,7 @@ public sealed class ArchiveImageDiskOutputViewModel : INotifyPropertyChanged, IA
         this.output = output; this.origin = origin; this.documents = documents; this.selectedImage = selectedImage;
         Load = Command(LoadAsync, () => !loaded);
         Related = Command(RelatedAsync, () => allowRelated && loaded && !submitted);
-        Save = Command(SaveAsync, () => loaded && !submitted && confirmed && !string.IsNullOrWhiteSpace(directory));
+        Save = Command(SaveAsync, () => loaded && !submitted && (directory.StartsWith("\\\\", StringComparison.Ordinal) ? confirmedNetwork : confirmed) && !string.IsNullOrWhiteSpace(directory));
         Recover = Command(RecoverAsync, () => submitted);
         Cancel = new((_, _) => { active?.Cancel(); return Task.CompletedTask; }, logger, _ => busy);
         AsyncUiCommand Command(Func<CancellationToken, Task> action, Func<bool> allowed) => new((_, token) => RunAsync(action, token), logger,
@@ -43,13 +43,15 @@ public sealed class ArchiveImageDiskOutputViewModel : INotifyPropertyChanged, IA
     /// <summary>Confirmed file results and independent cleanup observations.</summary>
     public ObservableCollection<string> Receipts { get; } = [];
     /// <summary>Raw existing destination for technical registration.</summary>
-    public string Directory { get => directory; set { if (!CanEdit) return; directory = value; Changed(); } }
+    public string Directory { get => directory; set { if (!CanEdit) return; if (directory != value) { confirmed = false; confirmedNetwork = false; } directory = value; Changed(); } }
     /// <summary>Raw required Download reason.</summary>
     public string Reason { get => reason; set { if (!CanEdit) return; reason = value; Changed(); } }
     /// <summary>Optional one-image page order, using comma-separated positive one-based indices.</summary>
     public string Pages { get => pages; set { if (!CanEdit) return; pages = value; Changed(); } }
     /// <summary>Explicit local destination capability required by the existing publisher.</summary>
     public bool ConfirmedLocal { get => confirmed; set { if (!CanEdit) return; confirmed = value; Changed(); } }
+    /// <summary>UNC approval is independent of the local NTFS declaration and resets on destination changes.</summary>
+    public bool ConfirmedNetwork { get => confirmedNetwork; set { if (!CanEdit) return; confirmedNetwork = value; Changed(); } }
     /// <summary>Retains each source's native format; clearing requires an explicit output choice.</summary>
     public bool KeepFormat { get => keepFormat; set { if (!CanEdit) return; keepFormat = value; Changed(); } }
     /// <summary>PDF output when source format preservation is off; otherwise TIFF.</summary>
@@ -113,7 +115,7 @@ public sealed class ArchiveImageDiskOutputViewModel : INotifyPropertyChanged, IA
         var result = await output.ExecuteAsync(new(selected, directory, confirmed, reason, keepFormat ? null : pdf ? EditingOutputFormat.Pdf : EditingOutputFormat.Tiff, order)
         {
             Names = Items.Where(row => row.Selected).ToImmutableDictionary(row => row.Choice.Id, row => row.RequestedName),
-            Collision = collision
+            Collision = collision, ConfirmedNetwork = confirmedNetwork
         }, token);
         if (result.OperationId == Guid.Empty || result.Items.IsDefault || result.Items.Length != selected.Length ||
             !result.Items.Select(item => item.ItemId).SequenceEqual(selected) || result.Items.Any(item => item.Publication is null))

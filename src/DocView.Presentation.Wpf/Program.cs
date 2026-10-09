@@ -22,6 +22,8 @@ internal static class Program
             return NativePrintWorker.Run(args[1]);
         if (args.Length == 3 && args[0] == "--native-incoming-worker")
             return IncomingFileWorker.RunAsync(args[1], args[2]).GetAwaiter().GetResult();
+        if (args.Length == 2 && args[0] == "--native-network-output-worker")
+            return NetworkDiskOutputWorker.RunAsync(args[1]).GetAwaiter().GetResult();
         StartupCommandLine startup;
         try { startup = StartupCommandLine.Parse(args); }
         catch (StartupOptionException error) { Console.Error.WriteLine(error.IssueCode); return 2; }

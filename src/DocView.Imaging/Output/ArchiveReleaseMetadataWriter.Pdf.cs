@@ -1,30 +1,24 @@
 using System.Runtime.InteropServices;
 using DocView.Imaging.Contracts;
 using PDFiumCore;
-using PdfSharp.Pdf.IO;
 
 namespace DocView.Imaging;
 
 public static partial class ArchiveReleaseMetadataWriter
 {
-    /// <summary>Bounded PDFsharp metadata rewrite of one exclusively owned prepared stream, followed by PDFium read-back.</summary>
-    /// <remarks>PDFsharp eagerly reads indirect objects before returning. No extra file/store or raster buffer.
+    /// <summary>Bounded incremental metadata append to the exclusively owned prepared stream, followed by PDFium read-back.</summary>
+    /// <remarks>Only cross-reference records and the information dictionary are inspected; page/content streams remain untouched.
     /// Refuses encryption/signatures/interactive forms before modification; worker job also bounds malicious expansion.
     /// Existing Keywords survive as a prefix. Original page boxes/rotation and layer count must survive independent reopen.</remarks>
     private static void WritePdf(NativeOutputPlan plan, PreparedNativeOutput prepared, string mark, CancellationToken token)
     {
-        if (prepared.Bytes > 64L * 1024 * 1024 || prepared.PageCount > 1024) throw new UnsupportedDocumentFeaturesException();
         var before = ReadPdf(plan, prepared, token);
         string expected = before.Keywords.Length == 0 ? mark : before.Keywords + " " + mark;
+        if ((long)expected.Length * 2 + 2 > 128 * 1024) throw new UnsupportedDocumentFeaturesException();
         using (var stream = File.Open(plan.OutputPath, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
-        using (var document = PdfReader.Open(stream, PdfDocumentOpenMode.Modify))
         {
             token.ThrowIfCancellationRequested();
-            if (document.PageCount != prepared.PageCount || document.Info.Keywords != before.Keywords) throw new FileMetadataMismatchException();
-            document.Info.Keywords = expected;
-            stream.Position = 0; stream.SetLength(0); document.Save(stream, closeStream: false);
-            if (stream.Length > plan.MaximumBytes) throw new UnsupportedDocumentFeaturesException();
-            stream.Flush(flushToDisk: true);
+            PdfIncrementalMetadataAppender.Append(stream, expected, plan.MaximumBytes, token);
         }
         var after = ReadPdf(plan, prepared, token);
         if (after.Keywords != expected || !after.Layers.SequenceEqual(before.Layers)) throw new FileMetadataMismatchException();

@@ -14,12 +14,15 @@ namespace DocView.Infrastructure;
 public sealed partial class ArchiveImageDiskOutput(ProcessEditingArtifactProvider provider, IDocumentContentReader content,
     DocumentPropertyService properties, DocumentReleaseAdmission admission, int employeeId, string machineName,
     IDocumentLinkTreeReader? links = null, EditingDownloadPreparation? editing = null,
-    DocumentEditingOwnerRegistry? editingOwners = null, ILogger<DiskOutputWorkflow>? logger = null) : IArchiveImageDiskOutput
+    DocumentEditingOwnerRegistry? editingOwners = null, ILogger<DiskOutputWorkflow>? logger = null,
+    string? networkWorkerExecutable = null) : IArchiveImageDiskOutput
 {
     private readonly LocalDiskOutputPublisher publisher = new(logger: logger);
+    private NetworkDiskOutputPublisher? networkPublisher;
+    private DiskOutputRequest? capturedNetworkRequest;
     private readonly List<IEditingArtifactLease> originals = [];
     private ImmutableArray<ArchiveDiskOutputChoice> choices;
-    private LocalDiskOutputRegistration? destination;
+    private IAsyncDisposable? destination;
     private AuditedArchiveDiskOutputSource? source;
     private DiskOutputWorkflow? workflow;
     private bool submitted, disposed;
@@ -107,7 +110,18 @@ public sealed partial class ArchiveImageDiskOutput(ProcessEditingArtifactProvide
                     }
                 }
             }
-            destination = await publisher.RegisterDestinationAsync(input.Directory, input.ConfirmedLocal, deadline.Token).ConfigureAwait(false);
+            IDiskOutputPublisher activePublisher; DiskOutputDestination destinationId;
+            if (input.Directory.StartsWith("\\\\", StringComparison.Ordinal))
+            {
+                networkPublisher ??= new(networkWorkerExecutable ?? Environment.ProcessPath ?? throw new DocumentContentException("Сетевой помощник недоступен."), logger: logger);
+                var registered = await networkPublisher.RegisterDestinationAsync(input.Directory, input.ConfirmedNetwork, deadline.Token).ConfigureAwait(false);
+                destination = registered; destinationId = registered.Destination; activePublisher = networkPublisher;
+            }
+            else
+            {
+                var registered = await publisher.RegisterDestinationAsync(input.Directory, input.ConfirmedLocal, deadline.Token).ConfigureAwait(false);
+                destination = registered; destinationId = registered.Destination; activePublisher = publisher;
+            }
             var items = ImmutableArray.CreateBuilder<OutputSelectionItem>();
             var fresh = new Dictionary<Guid, (DocumentImageMetadata Image, IEditingArtifactLease Lease)>();
             var leases = new Dictionary<Guid, IEditingArtifactLease>();
@@ -155,11 +169,12 @@ public sealed partial class ArchiveImageDiskOutput(ProcessEditingArtifactProvide
             var selection = new OutputSelection(OutputTransport.Download, input.Reason, items.ToImmutable());
             var built = OutputPlanBuilder.Build(selection, selection.Items.Select(item => item.CapturedFacts).ToImmutableArray());
             if (built.Plan is not { } plan) throw new DocumentContentException("Проверьте причину, страницы и параметры сохранения.");
-            var request = new DiskOutputRequest(operationId, plan, destination.Destination, input.Collision);
+            var request = new DiskOutputRequest(operationId, plan, destinationId, input.Collision);
+            if (networkPublisher is not null) capturedNetworkRequest = request;
             var factsReader = new ArchiveDiskReleaseFacts(provider, content, admission, choices.Single(choice => choice.Id == input.Selected[0]).Origin, fresh,
                 choices.Where(choice => input.Selected.Contains(choice.Id)).ToDictionary(choice => choice.Id, choice => choice.Origin), prepared);
             source = new(provider, request, factsReader, admission, leases, employeeId, machineName, input.Directory, diagnostics);
-            workflow = new(source, publisher, factsReader, logger: logger);
+            workflow = new(source, activePublisher, factsReader, logger: logger);
             var result = await workflow.ExecuteAsync(request, deadline.Token).ConfigureAwait(false);
             outcome = result.Items.Any(item => item.Publication.Status == DiskOutputStatus.Unknown) ? "Unconfirmed" : "Observed";
             return result;
@@ -185,6 +200,9 @@ public sealed partial class ArchiveImageDiskOutput(ProcessEditingArtifactProvide
         {
             if (workflow is null) return true;
             token.ThrowIfCancellationRequested();
+            if (networkPublisher is not null && capturedNetworkRequest is { } capture)
+                foreach (var item in capture.Plan.Items)
+                    _ = await networkPublisher.ReconcileAsync(capture.OperationId, item.ReviewedFacts.ItemId, token).ConfigureAwait(false);
             var result = await workflow.RecoverCleanupAsync().ConfigureAwait(false);
             return result.Issue == DiskOutputIssue.None;
         }
@@ -203,6 +221,7 @@ public sealed partial class ArchiveImageDiskOutput(ProcessEditingArtifactProvide
             if (editing is not null) await editing.DisposeAsync().ConfigureAwait(false);
             foreach (var lease in originals.ToArray()) { await lease.DisposeAsync().ConfigureAwait(false); originals.Remove(lease); }
             if (destination is not null) await destination.DisposeAsync().ConfigureAwait(false);
+            if (networkPublisher is not null) await networkPublisher.DisposeAsync().ConfigureAwait(false);
             await publisher.DisposeAsync().ConfigureAwait(false); disposed = true;
         }
         finally { operation.Release(); }
