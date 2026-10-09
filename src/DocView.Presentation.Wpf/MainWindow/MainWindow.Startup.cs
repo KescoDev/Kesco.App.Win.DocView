@@ -43,6 +43,7 @@ internal sealed partial class MainWindow
         finally
         {
             initializingWorkspace = false;
+            launches?.MarkReady();
             logger.LogInformation("Workspace initialization finished in {ElapsedMs} ms; ready {Ready}; closing {Closing}",
                 watch.ElapsedMilliseconds, archiveLoaded, closing);
             if (!closing) UpdateState();

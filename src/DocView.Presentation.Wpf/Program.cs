@@ -34,16 +34,60 @@ internal static class Program
         RuntimeDiagnosticEvents.LoggingPolicy(logger,
             options.Levels["Default"].ToString(), options.RetentionDays, options.FileSizeLimitBytes is not null, options.DebugConsole, sink.ConsoleAvailable);
         RuntimeDiagnosticEvents.DiagnosticEnabled(logger, sink.ConsoleAvailable);
-        try { return Run(startup, sink, logging); }
+        LegacyLaunchDispatcher? launches = null; WindowsLaunchIpc? launchIpc = null; MainWindow? launchOwner = null;
+        try
+        {
+            var remaining = startup.RemainingArguments;
+            bool isolatedStand = remaining.Any(value => value.StartsWith("--demo", StringComparison.OrdinalIgnoreCase));
+            bool udcCallback = remaining.Count == 1 && Path.GetExtension(remaining[0]).Equals(".tif", StringComparison.OrdinalIgnoreCase) &&
+                UdcPendingJob.TryReadIntent(Path.GetFileName(remaining[0]), out _);
+            // Explicit demo invocations and the existing owned UDC callback remain independent of resident routing.
+            // The UDC durable capture/duplicate barrier retains sole ownership of its callback.
+            if (!udcCallback)
+            {
+                launches = new((command, token) => launchOwner is { } owner
+                    ? owner.Dispatcher.InvokeAsync(() => owner.ExecuteLegacyLaunchAsync(command, token), System.Windows.Threading.DispatcherPriority.Normal, token).Task.Unwrap()
+                    : Task.FromResult(new LegacyLaunchReceipt(Guid.Empty, LegacyLaunchOutcome.Refused, "LaunchOwnerNotReady")),
+                    logging.CreateLogger<LegacyLaunchDispatcher>());
+                if (!isolatedStand)
+                {
+                    launchIpc = WindowsLaunchIpc.TryStart(AppContext.BaseDirectory, launches.Submit, logger);
+                    if (launchIpc is null)
+                    {
+                        var receipt = WindowsLaunchIpc.ForwardAsync(AppContext.BaseDirectory, startup.LaunchRequest!, CancellationToken.None).GetAwaiter().GetResult();
+                        logger.LogInformation(new EventId(1064, "LaunchForwarded"), "Launch forwarded: {Outcome}; {IssueCode}", receipt.Outcome, receipt.IssueCode);
+                        return receipt.Outcome is LegacyLaunchOutcome.Queued or LegacyLaunchOutcome.Completed or LegacyLaunchOutcome.NoAction or LegacyLaunchOutcome.Duplicate ? 0 : 3;
+                    }
+                }
+                _ = launches.Submit(startup.LaunchRequest!);
+            }
+            return Run(startup, sink, logging, launches, window => launchOwner = window);
+        }
         catch (Exception error) { logger.LogCritical(new EventId(1002, "StartupFailure"), error, "DocView startup or message loop failed"); return 1; }
         finally
         {
-            // MainWindow normally awaits this before closing. This final bounded wait runs only before WPF
-            // starts or after its message loop has returned/failed; no active UI operation waits on a sink.
-            sink.DisposeAsync().AsTask().GetAwaiter().GetResult();
+            // MainWindow joins its queue before borrowed services. Pre-UI failures cancel an unreleased ready barrier.
+            launches?.BeginShutdown();
+            try { JoinLaunchOwner(launchIpc?.DisposeAsync().AsTask()); }
+            finally
+            {
+                try { JoinLaunchOwner(launches?.DisposeAsync().AsTask()); }
+                finally
+                {
+                    // MainWindow normally awaits this before closing. This wait runs only outside its message loop.
+                    sink.DisposeAsync().AsTask().GetAwaiter().GetResult();
+                }
+            }
         }
     }
-    private static int Run(StartupCommandLine startup, JsonFileLoggerProvider sink, ILoggerFactory logging)
+    private static void JoinLaunchOwner(Task? drain)
+    {
+        if (drain is null) return;
+        if (!drain.Wait(TimeSpan.FromSeconds(30))) throw new LegacyLaunchException("LaunchShutdownNotDrained");
+        drain.GetAwaiter().GetResult();
+    }
+    private static int Run(StartupCommandLine startup, JsonFileLoggerProvider sink, ILoggerFactory logging,
+        LegacyLaunchDispatcher? launches, Action<MainWindow> setLaunchOwner)
     {
         string[] args = startup.RemainingArguments.ToArray();
         if (args.Contains("--demo-save", StringComparer.OrdinalIgnoreCase) || args.Contains("--demo-save-unc", StringComparer.OrdinalIgnoreCase) ||
@@ -490,7 +534,13 @@ internal static class Program
             database is null ? null : CreateFormWorkflow, editingRuntime, CreateLocalOutput, demo ? DemoFeatureEntryComposition.Create(logging) : nativeFeatures, nativeSave,
             database is null ? null : CreateArchiveOutput);
         using var errors = new DesktopExceptionObserver(application, main, logging.CreateLogger<DesktopExceptionObserver>());
-        if (args.Length == 1 && Path.GetExtension(args[0]).Equals(".tif", StringComparison.OrdinalIgnoreCase))
+        if (launches is not null)
+        {
+            setLaunchOwner(main);
+            main.ConfigureLegacyLaunch(launches, database is null ? null : new(new SqlLegacyLaunchTargetReader(database), ReadContentDetails));
+        }
+        if (args.Length == 1 && Path.GetExtension(args[0]).Equals(".tif", StringComparison.OrdinalIgnoreCase) &&
+            UdcPendingJob.TryReadIntent(Path.GetFileName(args[0]), out _))
         {
             if (nativeSave is null || Environment.GetEnvironmentVariable("DOCVIEW_NATIVE_UDC_ENABLED") != "1" ||
                 !Path.IsPathFullyQualified(args[0]) || !UdcPendingJob.TryReadIntent(Path.GetFileName(args[0]), out var callbackIntent))

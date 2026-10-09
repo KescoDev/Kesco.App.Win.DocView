@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using DocView.Application;
 
 namespace DocView.Infrastructure;
 
@@ -18,6 +19,8 @@ public sealed record StartupCommandLine
     public LogLevel? LogLevel { get; private init; }
     /// <summary>Requests the optional Debug console; does not change the file threshold.</summary>
     public bool DebugConsole { get; private init; }
+    /// <summary>Typed private launch input; parser construction performs no IO or application action.</summary>
+    public LegacyLaunchRequest? LaunchRequest { get; private init; }
     /// <summary>Parses space-separated or equals-form values, rejecting duplicate recognized options.</summary>
     /// <exception cref="StartupOptionException">A recognized option is malformed; IssueCode is safe to display.</exception>
     public static StartupCommandLine Parse(IReadOnlyList<string> arguments)
@@ -62,7 +65,10 @@ public sealed record StartupCommandLine
                 catch (ArgumentException) { throw new StartupOptionException("LogDirectoryOptionInvalid"); }
             }
         }
-        return result with { RemainingArguments = Array.AsReadOnly(remaining.ToArray()) };
+        LegacyLaunchRequest launch;
+        try { launch = LegacyLaunchDecoder.DecodeArguments(remaining); }
+        catch (LegacyLaunchException failure) { throw new StartupOptionException(failure.IssueCode); }
+        return result with { RemainingArguments = Array.AsReadOnly(remaining.ToArray()), LaunchRequest = launch };
     }
     /// <summary>Overrides only explicit CLI fields after the loaded file policy; keeps mail/privacy/category policy.</summary>
     public DocViewLoggingOptions Apply(DocViewLoggingOptions options)

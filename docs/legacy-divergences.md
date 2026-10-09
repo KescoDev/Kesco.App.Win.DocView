@@ -3372,3 +3372,36 @@ sender выбирается из разрешённых, адресат ввод
 Проверка: настоящие private DPAPI bindings, held TIFF, revoked unsaved rights,
 changed fax, Unknown/Accepted/restart, zero archive audit и оригинал без изменений.
 Реальная EWS и fax-folder приёмка USER_DEFERRED до рабочего тестового домена.
+
+## DIV-200 — Legacy launch: authenticated per-user/session/deployment IPC and bounded typed requests
+
+Источник: legacy Program.CheckSingleInstance/BuildArgsString и HideForm.AnalyzeArgs,
+ParseCommandeLine/ProcessXML/OpenDoc (Program.cs40–110,281–315;
+HideForm.cs260–331,782–900,902–949,1260–1469), pinned
+`cda8bc4eb27e7c72189ed40781b1d10cbebf1537`. Исходный общий single-instance
+канал передаёт строку команд; legacy XML допускает несколько команд, ID/imageID,
+page0→1, explicit newwindow, callbacks и параметры сообщения. SendDoc1683–1702
+не выполняет отправку: разбор этой команды не разрешает добавить сетевой эффект.
+
+Решение Б по делегированному выбору DIV, до реализации: сохранить типизированные
+legacy команды и отдельную UI-авторизацию, заменить общий канал на Windows named
+pipe с CurrentUserOnly и проверкой kernel-reported peer PID/SID/SessionId. Имя
+зависит от Windows SID, сеанса и корня текущей поставки: независимые стенды и
+агенты не блокируют друг друга. Это product routing, не общий stand guard;
+никаких Global/shared mutex или завершения чужих процессов.
+
+Пакет имеет bounded размер/число команд, request ID/срок и однократную очередь
+до готовности UI. DTD/external entities запрещены, неизвестная/непредставимая
+команда получает safe explicit refusal. Duplicate/expired/shutdown/queue-full
+не выполняют действие; transport uncertainty не вызывает automatic replay.
+Parser/IPC не выполняют SQL, Save, печать или отправку. Подключённые consumer
+пути повторно проверяют собственные captured contexts/rights. Неустановленный
+renderer, replication или внешний callback сохраняет конкретный отказ, а не
+успех. Не писать raw XML, пути, message/callback payload в журналы/почту.
+
+Последствия: старый неаутентифицированный Windows-message transport не принимается;
+разные SID/сеансы/поставки независимы. Повреждённые аргументы не заменяются
+молчаливыми ID/defaults. Проверка: XML/text vectors, malformed/DTD/limits,
+duplicate/delay/readiness/close/dirty-state, реальные два процесса с передачей
+typed request и peer identity, отсутствие SQL/send при decode/transport. Реальные
+external callbacks/device effects остаются отдельными gates, без новых DB writes.

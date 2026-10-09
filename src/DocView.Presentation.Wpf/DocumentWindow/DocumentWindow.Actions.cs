@@ -10,6 +10,14 @@ namespace DocView.Presentation.Wpf;
 /// <summary>Source SubForm properties/AddEForm routing using this window's immutable scope and independent preview.</summary>
 internal sealed partial class DocumentWindow
 {
+    /// <summary>Joins actual initial loading before applying an authenticated source launch selection.</summary>
+    internal async Task ApplyLaunchSelectionAsync(OpenDocumentLaunch request, CancellationToken token)
+    {
+        await loaded.Task.WaitAsync(token); await initial;
+        token.ThrowIfCancellationRequested();
+        if (closing) throw new LegacyLaunchException("LaunchWindowClosing");
+        await controller.ApplyLaunchSelectionAsync(request.ImageId, request.Page, token);
+    }
     private readonly List<Button> actionButtons = [];
     private Window? activeAction;
     private Task actionTask = Task.CompletedTask;

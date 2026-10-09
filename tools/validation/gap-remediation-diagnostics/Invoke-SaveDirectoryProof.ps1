@@ -1,9 +1,10 @@
 <# Runs the actual Save directory HWND proof with unique invocation ownership and finite cleanup. #>
 [CmdletBinding()]
-param([Parameter(Mandatory)][string]$EvidenceDirectory,[Parameter(Mandatory)][string]$WorkerExecutable)
+param([Parameter(Mandatory)][string]$EvidenceDirectory,[Parameter(Mandatory)][string]$WorkerExecutable,[string]$ProofExecutable)
 $ErrorActionPreference='Stop'
 $root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\..'))
 $probe=Join-Path $PSScriptRoot 'SaveDirectoryProof\bin\Debug\net10.0-windows\DocView.SaveDirectory.Proof.exe'
+if($ProofExecutable){$probe=[IO.Path]::GetFullPath($ProofExecutable)}
 $null=New-Item -ItemType Directory -Path $EvidenceDirectory -Force
 $owned=@{};$process=$null;$failure=$null;$held=$false;$released=$false;$success=$false
 $session=[Diagnostics.Process]::GetCurrentProcess().SessionId

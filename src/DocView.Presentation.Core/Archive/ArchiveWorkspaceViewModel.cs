@@ -282,6 +282,21 @@ public sealed partial class ArchiveWorkspaceViewModel : INotifyPropertyChanged, 
         if (revision == selectionRevision) AdoptCurrentDocument();
         await LoadSurfaceAsync(revision);
     }
+    /// <summary>Navigates an explicit legacy path through the existing guard and catalog authority, without a Work fallback.</summary>
+    public async Task<bool> GoToCatalogPathAsync(CatalogPath path, CancellationToken token)
+    {
+        if (closed || Catalog.IsWriting || Search?.IsWriting == true || !await PrepareNavigationAsync(token)) return false;
+        Switch(true); long revision = selectionRevision; work.DeactivateReadContext();
+        if (display is not null) Catalog.ConfigureSort(display.Profile(DocumentListStyle.Catalog).Sort);
+        if (Catalog.Preferences is null) await Catalog.RefreshAsync();
+        token.ThrowIfCancellationRequested();
+        if (closed || revision != selectionRevision || !Catalog.CanNavigate) return false;
+        await Catalog.NavigateAsync(path); Publish();
+        token.ThrowIfCancellationRequested();
+        if (closed || revision != selectionRevision || Catalog.Path != path || !Catalog.CanNavigate) return false;
+        AdoptCurrentDocument(); await LoadSurfaceAsync(revision, token); return true;
+    }
+
     /// <summary>Starts media only for the current confirmed typed metadata context; each provider rechecks access.</summary>
     private async Task LoadSurfaceAsync(long revision, CancellationToken cancellationToken = default)
     {

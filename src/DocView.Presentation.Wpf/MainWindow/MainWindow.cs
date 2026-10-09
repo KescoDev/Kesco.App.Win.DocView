@@ -779,6 +779,7 @@ internal sealed partial class MainWindow : Window
             logger.LogWarning("Feature shutdown requires retry: {ExceptionType}", error.GetType().Name);
             closing = false; IsEnabled = true; UpdateState(); return;
         }
+        launches?.BeginShutdown();
         shell.UpdateViewState(new(Closing: true)); startupLifetime.Cancel(); workspace.Cancel();
         var shutdownWatch = System.Diagnostics.Stopwatch.StartNew();
         logger.LogInformation(new EventId(1010, "ApplicationShutdownStarted"), "Main window shutdown started");
@@ -809,6 +810,7 @@ internal sealed partial class MainWindow : Window
             if (workWindow is MessageSendWindow composer) await composer.CloseOwnedAsync();
             else if (workWindow is IOwnedLookupWindow ownedSearch) await ownedSearch.CloseOwnedAsync();
             else if (workViewModel is { } work) { await work.DisposeAsync(); workWindow?.Close(); }
+            if (launches is not null) await launches.DisposeAsync();
             logger.LogDebug("Main window child workflow shutdown completed");
             // Signature panels borrow shared history; drain them before history or the preview registry closes.
             if (contentSurface is not null) await contentSurface.DisposeAsync();

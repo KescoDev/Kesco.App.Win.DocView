@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using DocView.Application;
 using DocView.Domain;
 
 namespace DocView.Presentation.Core;
@@ -91,6 +92,12 @@ public sealed class DocumentWindowViewModel : INotifyPropertyChanged, IAsyncDisp
         _ => { details = null; Preview.Clear(); messages?.Clear(); status = "Не удалось обновить документ."; Changed(); }, value => { busy = value; Changed(); }, token);
     }
     private void Validate(DocumentDetails? value) { if (value is not null && value.DocumentId != DocumentId) throw new InvalidDataException("Wrong standalone document."); }
+    /// <summary>Applies an explicit source image/page request to this already authorized window, preserving its transition guard.</summary>
+    public async Task ApplyLaunchSelectionAsync(int? imageId, int page, CancellationToken token)
+    {
+        if (closed || details is null || busy || page <= 0) throw new LegacyLaunchException("LaunchDocumentNotReady");
+        await LegacyPreviewLaunchSelection.ApplyAsync(Preview, imageId, page, token);
+    }
     private void Changed() { UpdateMessageDisplay(); PropertyChanged?.Invoke(this, new(null)); }
     /// <summary>Cancels/drains metadata and all view requests, then releases only this window's decoder lease.</summary>
     public async ValueTask DisposeAsync()

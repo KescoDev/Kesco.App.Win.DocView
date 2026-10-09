@@ -29,6 +29,7 @@ internal sealed partial class DocumentWindow : Window
     private MessagePane? messagePane;
     private GridSplitter? messageSplitter;
     private Task initial = Task.CompletedTask;
+    private readonly TaskCompletionSource loaded = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private Exception? shutdownFailure;
     private bool closing, allowClose;
     internal DocumentSessionKey SessionKey => new(controller.Context, controller.DocumentId);
@@ -59,7 +60,7 @@ internal sealed partial class DocumentWindow : Window
             stampEntryFactory: stampEntryFactory is null ? null : view => stampEntryFactory(controller.Preview, this, view), hostCommands: true);
         toolbar.Children.Add(surface.HostCommandBand!); body.Children.Add(surface); root.Children.Add(body); Content = root;
         controller.PropertyChanged += Changed; controller.Preview.PropertyChanged += Changed;
-        Loaded += async (_, _) => { if (!closing) { initial = controller.RefreshAsync(); await initial; } };
+        Loaded += async (_, _) => { if (!closing) { initial = controller.RefreshAsync(); loaded.TrySetResult(); await initial; } };
         PreviewKeyDown += async (_, args) =>
         {
             if (closing) return;
@@ -123,7 +124,7 @@ internal sealed partial class DocumentWindow : Window
     internal async Task CloseOwnedAsync() { if (!closing) Close(); await completion.Task; }
     private async void OnClosing(object? sender, CancelEventArgs args)
     {
-        if (allowClose) return; args.Cancel = true; if (closing) return; closing = true; IsEnabled = false;
+        if (allowClose) return; args.Cancel = true; if (closing) return; closing = true; IsEnabled = false; loaded.TrySetCanceled();
         var failures = new List<Exception>();
         try
         {
