@@ -167,8 +167,13 @@ internal static class Program
         var ordinaryProfile = await profiles.ReadAsync(LegacyWorkspaceContext.SystemFolder, CancellationToken.None);
         Require(ordinaryProfile is null || ordinaryProfile.Columns.Single(column => column.Key == nameof(IncomingFile.RelativeName)).Width != 333 &&
             ordinaryProfile.Columns.Single(column => column.Key == nameof(IncomingFile.Description)).Visible, "ScannerProfileCannotOverwriteOrdinaryFolderProfile");
-        await ((AsyncUiCommand)Find<MenuItem>(main, "Menu.GotoScan").Command).ExecuteAsync();
+        var tree = Find<TreeView>(main, "Archive.Folders");
+        var scanRoot = workspace.Folders.OfType<ExternalNavigationNode>().Single(node => node.Kind == LegacyWorkspaceContext.Scaner);
+        Find<ScrollViewer>(tree, "").ScrollToBottom();
+        await WaitAsync(() => tree.ItemContainerGenerator.ContainerFromItem(scanRoot) is TreeViewItem);
+        ((TreeViewItem)tree.ItemContainerGenerator.ContainerFromItem(scanRoot)).SetCurrentValue(TreeViewItem.IsSelectedProperty, true);
         var reopened = await NavigatorAsync(LegacyWorkspaceContext.Scaner); var reopenedModel = (ExternalContextProjection)reopened.DataContext;
+        Require(originalContext == workspace.ReadContext && draftReviews == 0, "ActualCommonTreeItemOpensExternalOwnerWithoutDirtyNavigation");
         await ClickAsync(reopened, "External.Open", () => incomingModels.Count == 3 && !incomingModels[2].IsBusy && incomingModels[2].Page is not null);
         var restored = Find<DataGrid>(appWindow<IncomingFilesWindow>(reopened), "B17.Files");
         Require(restored.Columns[2].Width.Value == 333 && restored.Columns[2].DisplayIndex == 0 && restored.Columns[1].Visibility == Visibility.Collapsed, "ActualReopenedScannerAppliesIndependentProfile");
