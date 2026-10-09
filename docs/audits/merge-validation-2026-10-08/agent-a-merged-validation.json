@@ -1,0 +1,2435 @@
+{
+    "Task":  "MERGE-VAL-04",
+    "Status":  "COMPLETE",
+    "Result":  "SUCCESS_SCOPED",
+    "ResultScope":  "Final scoped product checks passed with separately committed harness adjustments. Original failed attempts retained; not production acceptance and not a claim that original wrappers all passed.",
+    "Date":  "2026-10-08",
+    "Source":  "614c81105544afcc5e0be3f496d1f9fed5e5cac0",
+    "Tree":  "8424a63bb255b9d0f075b7df1c7ddfff763a9b6f",
+    "PreviousIntegration":  "a1f6aff89639ec494cfcc2d35588c0d8c33f0540",
+    "Parents":  [
+                    "a1f6aff89639ec494cfcc2d35588c0d8c33f0540",
+                    "e54544b4e2d8086a968b3417a442cc3b1cdcf96e",
+                    "b6d8170b303201700403decdc0f3891e24fb9b8c"
+                ],
+    "Provenance":  {
+                       "Task":  "MERGE-VAL-04",
+                       "Source":  "614c81105544afcc5e0be3f496d1f9fed5e5cac0",
+                       "Tree":  "8424a63bb255b9d0f075b7df1c7ddfff763a9b6f",
+                       "Sdk":  "10.0.401",
+                       "Os":  "10.0.26200",
+                       "BootUtc":  "\/Date(1791443836500)\/",
+                       "VisibleMemoryKiB":  20410792,
+                       "FreeMemoryKiB":  5969060,
+                       "Processor":  "AMD Ryzen 7 5700G with Radeon Graphics         ",
+                       "LogicalProcessors":  8,
+                       "Configuration":  "Release",
+                       "Binaries":  [
+                                        {
+                                            "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Presentation.Wpf.dll",
+                                            "Sha256":  "E143E6F43B6E396627F64FA93062FC80CEDC3AE6E40577F65A4E9231FC23B18B"
+                                        },
+                                        {
+                                            "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Presentation.Wpf.exe",
+                                            "Sha256":  "F09668E40B60329612FA3912463DAD4A4D2FD922BA873D3C484D5A5D9C11ED7E"
+                                        },
+                                        {
+                                            "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Application.dll",
+                                            "Sha256":  "A8F8625A0AAB7CC9361235E76F505B4F19940BF1F2AAD7A4ABF513BC51F13C12"
+                                        },
+                                        {
+                                            "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Infrastructure.dll",
+                                            "Sha256":  "FD5967EF43594D29174B0239B2529188C5778F72CF9992BBCBB2A6A6F454691B"
+                                        },
+                                        {
+                                            "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Presentation.Core.dll",
+                                            "Sha256":  "2CC38F87AB5C58CEBF7BC249FA52030D63508EFC86D4A493EE949E6DCE06F95C"
+                                        },
+                                        {
+                                            "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Persistence.SqlServer.dll",
+                                            "Sha256":  "E66CDCA53FFBE44F40D76450FC6366CF603A0A18B4EACB0A8833A2142643B1BB"
+                                        },
+                                        {
+                                            "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/ImagingWorker/DocView.Imaging.Worker.dll",
+                                            "Sha256":  "8F3534B230E70A60AFF365DD65CC0E7D26D428EA985D7D919C76B46AD559EFA1"
+                                        },
+                                        {
+                                            "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/ImagingWorker/DocView.Imaging.Worker.exe",
+                                            "Sha256":  "7A45EB242A1323F51C1750B805E7E6820A66CF2B65A445AA0818FB48B1C30AB9"
+                                        },
+                                        {
+                                            "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/ImagingWorker/DocView.Imaging.dll",
+                                            "Sha256":  "9AE48692761FEAEA527CBE5B4D6BFE5DD7733FB78D6316BD337F8546490F54EA"
+                                        },
+                                        {
+                                            "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/BrowserHost/DocView.Browser.Host.exe",
+                                            "Sha256":  "0E5BCB89ADAD361F64F8D374B73677399E5848205A0B0C2C999F1587C6DA4497"
+                                        },
+                                        {
+                                            "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/LegacyBrowserHost/DocView.Browser.LegacyHost.exe",
+                                            "Sha256":  "FBC52E6075F01A0AD5C0AD18A26E4C2CBFA3FA3D18D94A703FCEA9D7A9340A6C"
+                                        },
+                                        {
+                                            "Path":  "tests/DocView.Tests/bin/Release/net10.0/DocView.Tests.dll",
+                                            "Sha256":  "D1963E71085CDB74B34EF105249D406F6EA3E74E19CA36B61DA8BEFF8D13B557"
+                                        },
+                                        {
+                                            "Path":  "tools/validation/pre-merge/DesktopRecoveryProof/bin/Release/net10.0-windows/DocView.DesktopRecovery.Proof.dll",
+                                            "Sha256":  "DD3CD5EF80700A30152EEC29FFDE0B78C2E5FC31565663B5E32F85AEB984AC4E"
+                                        },
+                                        {
+                                            "Path":  "tools/validation/pre-merge/DesktopRecoveryProof/bin/Release/net10.0-windows/DocView.DesktopRecovery.Proof.exe",
+                                            "Sha256":  "15F3A443E8BA52C6D6BF4CFA7A7488F9A985AE0F0E5946F01E23D1783520D1F4"
+                                        },
+                                        {
+                                            "Path":  "tools/validation/pre-merge/Proof/bin/Release/net10.0-windows/DocView.PreMerge.Proof.dll",
+                                            "Sha256":  "77F0423C0A7C777D10F2AB245450197FB48EA6CDB822DDFFCEB2DECDE45031F3"
+                                        },
+                                        {
+                                            "Path":  "tools/validation/pre-merge/Proof/bin/Release/net10.0-windows/DocView.PreMerge.Proof.exe",
+                                            "Sha256":  "BCE4658BAEBCE878A1D495473DB42A4FF434231013D6FF63DC82F78358D0A338"
+                                        },
+                                        {
+                                            "Path":  "tools/validation/pre-merge/Supervisor/bin/Release/net10.0-windows/DocView.PreMerge.Supervisor.dll",
+                                            "Sha256":  "16F53690C75C82EF12202B98931627610439AEB037D6D3CF1FF888DD6ACD7D7F"
+                                        },
+                                        {
+                                            "Path":  "tools/validation/pre-merge/Supervisor/bin/Release/net10.0-windows/DocView.PreMerge.Supervisor.exe",
+                                            "Sha256":  "D990736C2D409EA0F152A2449C3678A0397A0A027716A13EB2B4B843D01ED076"
+                                        },
+                                        {
+                                            "Path":  "tools/validation/b15-b18/GuiProof/bin/Release/net10.0-windows/win-x64/DocView.B15B18.GuiProof.dll",
+                                            "Sha256":  "96BB8144AD8DE11D48BE532203081E45F5D4750307FD4B8A681BF41E9952F3F1"
+                                        },
+                                        {
+                                            "Path":  "tools/validation/b15-b18/GuiProof/bin/Release/net10.0-windows/win-x64/DocView.B15B18.GuiProof.exe",
+                                            "Sha256":  "B9F65229EDD0C6A2F7B33B09AA7272314267368E7F0ECC52A415052A18F1D440"
+                                        },
+                                        {
+                                            "Path":  "tools/validation/b15-b18/Supervisor/bin/Release/net10.0/win-x64/DocView.B15B18.Supervisor.dll",
+                                            "Sha256":  "8CC9115C55A90C1BD349DC7AF095719A415FFD9BF02C086B18A292873292271E"
+                                        },
+                                        {
+                                            "Path":  "tools/validation/b15-b18/Supervisor/bin/Release/net10.0/win-x64/DocView.B15B18.Supervisor.exe",
+                                            "Sha256":  "A8EA7BC3579CA67BD704DD578ABD5FACF03D4315F3DC3F0CAB7554B3733ECFFB"
+                                        },
+                                        {
+                                            "Path":  "tools/DocView.UiAutomation/bin/Debug/net10.0-windows/DocView.UiAutomation.dll",
+                                            "Sha256":  "FFB96E1B67F3E9CFFB8E7907D6021153AB130229C7BDA23A2835A1DB92F44185"
+                                        },
+                                        {
+                                            "Path":  "tools/DocView.UiAutomation/bin/Debug/net10.0-windows/DocView.UiAutomation.exe",
+                                            "Sha256":  "CC2B402C73A161B3F205E75A0EBBEE14B08E77B496E067873E30F1645EFE1587"
+                                        }
+                                    ],
+                       "MegaPdfBytes":  877338012,
+                       "MegaPdfSha256":  "175B989B08DE6BB6B02EED95838F0ABC5FEA46FB052777F288C1E3A2C9A3A8B2",
+                       "GuardBlobs":  [
+                                          "8012ceb658a2d445f279dddeae4716f2b10674f1",
+                                          "974e976e9e10a3ee3d4c63f3354284cfb416d845"
+                                      ],
+                       "ProductSourceModified":  false,
+                       "SchemaChecks":  false,
+                       "FullSuite":  false,
+                       "FullPageCacheDefault":  false,
+                       "BinariesUnchangedAfterGui":  true
+                   },
+    "Builds":  {
+                   "value":  [
+                                 {
+                                     "Project":  "tools/validation/pre-merge/DesktopRecoveryProof/DocView.DesktopRecovery.Proof.csproj",
+                                     "ExitCode":  0,
+                                     "Log":  "build-DocView.DesktopRecovery.Proof.log"
+                                 },
+                                 {
+                                     "Project":  "tools/validation/pre-merge/Proof/DocView.PreMerge.Proof.csproj",
+                                     "ExitCode":  0,
+                                     "Log":  "build-DocView.PreMerge.Proof.log"
+                                 },
+                                 {
+                                     "Project":  "tools/validation/pre-merge/Supervisor/DocView.PreMerge.Supervisor.csproj",
+                                     "ExitCode":  0,
+                                     "Log":  "build-DocView.PreMerge.Supervisor.log"
+                                 },
+                                 {
+                                     "Project":  "tools/validation/b15-b18/GuiProof/DocView.B15B18.GuiProof.csproj",
+                                     "ExitCode":  0,
+                                     "Log":  "build-DocView.B15B18.GuiProof.log"
+                                 },
+                                 {
+                                     "Project":  "tools/validation/b15-b18/Supervisor/DocView.B15B18.Supervisor.csproj",
+                                     "ExitCode":  0,
+                                     "Log":  "build-DocView.B15B18.Supervisor.log"
+                                 },
+                                 {
+                                     "Project":  "tests/DocView.Tests/DocView.Tests.csproj",
+                                     "ExitCode":  0,
+                                     "Log":  "build-DocView.Tests.log"
+                                 }
+                             ],
+                   "Count":  6
+               },
+    "AdditionalBuilds":  [
+                             "WPF Release with actual published workers: exit 0, no warnings",
+                             "UiAutomation Debug: exit 0, no warnings"
+                         ],
+    "BuildWarning":  "PreMerge.Supervisor CS8632 in linked BrowserProcessJob.cs:31; no product build warning",
+    "FocusedTests":  {
+                         "Total":  "148",
+                         "Passed":  "148",
+                         "Failed":  "0",
+                         "Skipped":  0,
+                         "Results":  [
+                                         {
+                                             "Name":  "DocView.Tests.Mail.SqlBusinessAuditTests.MailAuditPreservesImageRecipientWritesAndOmitsServerOwnedFields",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0068610"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.EditingNativeWorkerTests.FullPdfPassthroughAppendsMetadataWithoutLosingExistingKeywords(transport: \"E\")",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.8163084"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.EditingNativeWorkerTests.InvalidMarkRefusesBeforeNativePreparationAndLeavesSourceOwned",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.2887336"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Fax.SqlFaxContractTests.IncomingWritesOnlyCapturedColumnAndPreservesAssociationRead(kind: Read, column: \"РџСЂРѕС‡РёС‚Р°РЅ\")",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0002682"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Mail.MailWorkflowTests.DownloadDoesNotGrantMailAndFinalMailRevocationPreventsAnyLetter(revokedAfterPrepare: True)",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0033449"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Acquisition.AcquisitionReviewRegressionTests.ProvenNotStartedAllowsExplicitCorrectedImportAfterAllPartialHoldsAreReleased",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0016172"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Mail.DeliveryTerminalRecoveryTests.CasFailureRemainsUnknownAndVerifiedAbortSurvivesActualJournalReopenWithoutReplay(throws: True)",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0383381"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Acquisition.AcquisitionWorkflowTests.ScanMetadataUsesEmbeddedDateRatherThanFilesystemDate(name: \"20261007153045123.pdf\", creationYear: 2025, year: 2026, month: 10, day: 7, description: \"\")",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0000222"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Mail.MailConversationSourceTests.EachMailboxPageUsesFreshCatalogAndRevokedMembershipNeverReadsBody",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0053713"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Mail.MailWorkflowTests.InvalidComposeHasNoPreparationOrSend(invalid: \"sender\")",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0001254"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Acquisition.AcquisitionReviewRegressionTests.DefaultProducerRecoveryPreservesUnknownWithoutAnotherImport",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0010952"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentSaveUdcCompositionTests.InspectedReturnUsesOriginalTargetAndPrintedFormMappingWithoutReopeningSource(printedForm: 0)",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:15.0356373"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentOutput.FinishedLocalDeliveryTests.EmailRevokedAfterBorrowRefusesTransportAndReleasesNativeHold",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.6663646"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Fax.FaxReviewRegressionTests.NotStartedCanBeCorrectedInSameViewWithoutAutomaticRedial(refusal: \"number\")",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0004466"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Mail.DeliveryTerminalRecoveryTests.CasFailureRemainsUnknownAndVerifiedAbortSurvivesActualJournalReopenWithoutReplay(throws: False)",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0530441"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Printing.PrintReviewRegressionTests.NotStartedCanBeCorrectedInSameViewAndSubmitsExactlyOnce(refusal: \"preparation\")",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0002109"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentOutput.AuditedArchiveDiskOutputTests.RetainedMarkedOutputCleanupRecoversOriginalBorrowWithoutRepeatingAuditOrPublication",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.9039583"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Printing.PrintReviewRegressionTests.NotStartedCanBeCorrectedInSameViewAndSubmitsExactlyOnce(refusal: \"printer\")",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0030662"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentOutput.AuditedArchiveDiskOutputTests.StaleDeniedOrUnknownCannotPublishOrReplayAudit(failure: \"stale\")",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.3122573"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Acquisition.AcquisitionWorkflowTests.PartialSourceFailureDoesNotSaveAndReleasesEveryEarlierHold",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0016808"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Mail.MailWorkflowTests.InvalidComposeHasNoPreparationOrSend(invalid: \"recipient\")",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0001157"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentSaveAcquisitionTests.OriginalHeldImportReopensBothOwnersAndRecoversWithoutSourceReplay(lostReply: False, cleanupBlocked: True, files: 1, malformedLast: False)",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:11.4363568"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Mail.DeliveryCoordinatorTests.RealLocalJournalPersistsDispatchBarrierAndRefusesChangedTransition",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0226642"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentArchiveReviewTests.DeletionConfirmsExactTargetButNeverReportsMutationSuccess(accept: False)",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0028021"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentOutput.AuditedArchiveDiskOutputTests.StaleDeniedOrUnknownCannotPublishOrReplayAudit(failure: \"post-audit\")",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.3424087"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Printing.SqlPrintAuditTests.SingleImagePrintWritesExactlyOriginalFourColumnsWithoutEmployeeOrTime",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0015720"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentOutput.LocalImageDiskOutputTests.RepresentativeLargeTiffUsesRealSubsetPreparationAndReopensTwoPublishedPages",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:01.4628941"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Mail.DeliveryCoordinatorTests.LateCancellationKeepsActualAcceptanceAndMalformedReceiptRemainsUnknown",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0015542"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentOutput.LocalImageOutputViewModelTests.FailedCloseRetainsInteractionForExplicitSecondClose",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0008338"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentOutput.LocalImageOutputViewModelTests.UnknownReceiptSurvivesExplicitRecoveryWithoutReplay",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0041973"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentSaveDispatchBoundaryTests.DuplicateSubmitJoinsOneDispatchAndCannotRetargetTheCapturedAction",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0040336"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Fax.SqlFaxContractTests.UnsavedPagingUsesSql2008WindowSyntaxAndNoSchemaOrStatusWrite",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0042871"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Acquisition.AcquisitionReviewRegressionTests.DisposingEmptyWatcherCompletesPendingReaderWithoutPolling",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0095858"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentArchiveReviewTests.DeletionConfirmsExactTargetButNeverReportsMutationSuccess(accept: True)",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0005075"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Acquisition.AcquisitionWorkflowTests.ScanMetadataUsesEmbeddedDateRatherThanFilesystemDate(name: \"scan_20261007153045.pdf\", creationYear: 2025, year: 2026, month: 10, day: 7, description: \"scan\")",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0006656"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Fax.SqlFaxContractTests.IncomingWritesOnlyCapturedColumnAndPreservesAssociationRead(kind: Description, column: \"РћРїРёСЃР°РЅРёРµ\")",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0005938"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentSaveAcquisitionTests.OriginalHeldImportReopensBothOwnersAndRecoversWithoutSourceReplay(lostReply: False, cleanupBlocked: False, files: 1, malformedLast: False)",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:11.5069177"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentSaveDispatchBoundaryTests.LostOrCancelledDispatchRetainsBarrierAndNeverResendsOnRecoveryOrRestart(cancel: True)",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0059366"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Mail.MailWorkflowTests.LazyHistoryReconnectOwnsOneSubscriptionAndDuplicateEventsOnlyInvalidateOnce",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0074749"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentEditorViewModelTests.RapidSelectionThenSizeAndRevisionPublishLatestFrame",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0244068"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentArchiveReviewTests.CloseCancelsAndJoinsActualPromptAndRetainsCapturedInputs",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0098908"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentArchiveReviewTests.TwoDescriptionsNeedExplicitChoiceBeforeTheUnavailableReview",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0036241"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Fax.FaxWorkflowTests.OutgoingPropertiesAndMixedRightsAreRefusedWithoutAnyWrite",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0009896"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Mail.DeliveryCoordinatorTests.PreparationTimeoutNeverSubmitsAndPartialHoldsRemainOwnedForRetry",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0664000"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentSaveUdcCompositionTests.InspectedReturnUsesOriginalTargetAndPrintedFormMappingWithoutReopeningSource(printedForm: 77)",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:15.0878415"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Acquisition.AcquisitionReviewRegressionTests.OverflowDuringPausedDrainDeliversRescanWithoutAnyLaterProducerEventAndWaitsWhenEmpty",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0071609"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentSaveFaxCompositionTests.ReviewedFaxDispatchesOnceAssociatesOriginalAndRetainsSource",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:11.1849534"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentOutput.FinishedLocalDeliveryTests.PartialBorrowFailureTransfersRefusedOwnerAndReleasesEarlierExactHandle",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.6910766"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentSaveDispatchBoundaryTests.LostOrCancelledDispatchRetainsBarrierAndNeverResendsOnRecoveryOrRestart(cancel: False)",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0011168"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentArchiveReviewTests.ElectronicDataAndPrintedImageDeletionAreDistinctAndAbsentDataCannotBeConfirmed",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0006424"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.EditingNativeWorkerTests.PdfPreparationRetainsDistinctBoxesRotationAndSourceSealAcrossReopenedPages",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.3291645"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentOutput.LocalImageDiskOutputTests.RealSubsetPublishesReadableOutputWithoutOverwritingOriginalOrCollision(pdf: True)",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:01.0781452"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Mail.SqlBusinessAuditTests.CorrelationRejectsMixedOwnersAndZeroChangedRows",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0064450"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Printing.PrintReviewRegressionTests.NotStartedCanBeCorrectedInSameViewAndSubmitsExactlyOnce(refusal: \"copies\")",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0003413"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentArchiveReviewTests.DeniedDeletionNeverOpensConfirmation",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0006413"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Fax.FaxReviewRegressionTests.NotStartedCanBeCorrectedInSameViewWithoutAutomaticRedial(refusal: \"final-rights\")",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0120426"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Acquisition.AcquisitionReviewRegressionTests.VerifiedAbortKeepsCleanupDebtUntilExplicitRecoveryThenRequiresNewIntent",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0031162"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Acquisition.AcquisitionReviewRegressionTests.AcceptedRepeatRequiresExplicitNewActionAndKeepsOriginalSources",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0009238"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentSaveAcquisitionTests.OriginalHeldImportReopensBothOwnersAndRecoversWithoutSourceReplay(lostReply: False, cleanupBlocked: False, files: 2, malformedLast: False)",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:11.7459559"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Printing.PrintWorkflowTests.UdcCallbackPreservesDocumentNotImageIdentityAndRejectsMalformedNames(name: \"#12(2)#34(1).tif\", doc: 12, type: 34)",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0004386"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.EditingNativeWorkerTests.HeldImportUsesExactNativeHandleAfterNameReplacementAndLeavesCallerOwnership(pdf: True, asynchronous: False)",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.6615083"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.EditingNativeWorkerTests.HeldImportUsesExactNativeHandleAfterNameReplacementAndLeavesCallerOwnership(pdf: False, asynchronous: False)",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.7104608"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Fax.FaxSaveGuardTests.AlreadyAssociatedFaxCannotReachB13AndLostSaveIsNotDispatchedTwice",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.2838088"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Acquisition.AcquisitionReviewRegressionTests.ExplicitCleanupDoesNotTurnUnknownIntoANewImportPermission",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0010552"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Fax.SqlFaxContractTests.FreshRightsOutgoingOrChangedSourcePreventWriteAndLostResponseIsUnknown",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0014176"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.EditingNativeWorkerTests.HeldImportUsesExactNativeHandleAfterNameReplacementAndLeavesCallerOwnership(pdf: False, asynchronous: True)",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.5727702"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentArchiveReviewTests.ConfirmedMergeRechecksBothExactTargetsAndRejectsChangedFacts(change: \"description\")",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0004136"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Acquisition.AcquisitionWorkflowTests.ScannerCancellationAfterNPagesAndDisconnectReleaseTransferredStreams",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0638425"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.EditingNativeWorkerTests.HeldImportRefusesMalformedContentAndDisposedRegistrationsWithoutClosingCaller",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.2797549"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Fax.FaxWorkflowTests.FaxResponseLostIsUnknownAndStatusLookupDoesNotDialAgain",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0011369"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Acquisition.AcquisitionReviewRegressionTests.NotStartedWithFailedPartialCleanupDoesNotPermitNewIntent",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0009556"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Printing.PrintReviewRegressionTests.FinalDeniedWithFailedReleaseKeepsPrintCaptureBlockedUntilOwnerCleanup",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0014982"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentArchiveReviewTests.ConfirmedMergeRechecksBothExactTargetsAndRejectsChangedFacts(change: \"second\")",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0001386"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentSaveDispatchBoundaryTests.RejectionAfterPreparationAbortsBeforeDispatchAndReleasesOnlyOwnedArtifacts",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0022652"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Fax.FaxReviewRegressionTests.NotStartedFailedCleanupDoesNotAdmitCorrectedFaxUntilOwnedResourcesAreDrained",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0009251"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.EditingNativeWorkerTests.ProviderCloseRetainsOwnershipForExplicitRetryAfterLockRelease",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.5433875"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentEditorViewModelTests.IndependentViewportFrameSurvivesOtherViewportCancellationAndClose",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.1606752"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Printing.PrintWorkflowTests.InvalidLayoutOrSelectionHasNoDriverEffect(change: \"transport\")",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0005788"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.EditingNativeWorkerTests.HeldImportUsesExactNativeHandleAfterNameReplacementAndLeavesCallerOwnership(pdf: True, asynchronous: True)",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.5237769"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentOutput.LocalImageDiskOutputTests.CleanupFailureBlocksReplayThenReleasesSameOwnerWithoutDuplicatingPublishedFile",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:02.6366360"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Mail.DeliveryCoordinatorTests.ConcurrentIntentIsBusyAndCancellationAfterDispatchIsUnknownWithIndependentCleanup",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0039795"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentSaveUdcCompositionTests.IncompleteOrMismatchedUdcCaptureCannotPublish(mismatch: \"wrong-pages\")",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:07.3067291"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Mail.MailConversationSourceTests.SqlCatalogRetainsOriginalOperatorImageScopeAndNeverLoadsBodiesOrWrites",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0215103"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentOutput.AuditedArchiveDiskOutputTests.ActualMarkedOutputUsesOneOriginalAuditAndFinalFreshRightsWithoutModifyingSource(pdf: True)",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:01.2848694"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentSaveAcquisitionTests.OriginalHeldImportReopensBothOwnersAndRecoversWithoutSourceReplay(lostReply: True, cleanupBlocked: False, files: 2, malformedLast: False)",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:15.3811961"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentOutput.AuditedArchiveDiskOutputTests.StaleDeniedOrUnknownCannotPublishOrReplayAudit(failure: \"final-rights\")",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.7989578"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Printing.PrintWorkflowTests.UdcCallbackPreservesDocumentNotImageIdentityAndRejectsMalformedNames(name: \"../#12.tif\", doc: 0, type: 0)",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0000080"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Mail.DeliveryCoordinatorTests.DuplicateAndChangedCaptureDoNotLeakAdmissionOrRepeatPreparation",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0011945"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.EditingNativeWorkerTests.MalformedPdfRefusesAndCleansPartialBeforeAnotherOrdinaryImport",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.7625366"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Mail.DeliveryTerminalRecoveryTests.GenericRefusalMissingWrongCaptureAndUncorrelatedProofCannotEstablishNoEffects",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0319737"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.EditingNativeWorkerTests.RepresentativeMarkedPdfRetainsRealBoundedWorkerCountersAndReadableImages",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:03.1384578"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Printing.PrintWorkflowTests.InvalidLayoutOrSelectionHasNoDriverEffect(change: \"margin\")",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0018329"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Printing.PrintWorkflowTests.LazyPreviewIsBoundedAndUnavailableEformDoesNotPretendToRender",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0075845"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.EditingNativeWorkerTests.ActualArchiveMarkPreservesNativePagesAppearanceAnnotationsAndOriginal(pdf: True)",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:02.9895934"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentOutput.LocalImageDiskOutputTests.RealSubsetPublishesReadableOutputWithoutOverwritingOriginalOrCollision(pdf: False)",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:01.3419350"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentOutput.LocalImageDiskOutputTests.ForgedArchiveOrContentVersionAndCancelledIntentNeverPublish",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.3991600"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Printing.PrintWorkflowTests.UdcCallbackPreservesDocumentNotImageIdentityAndRejectsMalformedNames(name: \"#2147483648.tif\", doc: 0, type: 0)",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0017340"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentSaveAcquisitionTests.OriginalHeldImportReopensBothOwnersAndRecoversWithoutSourceReplay(lostReply: True, cleanupBlocked: False, files: 1, malformedLast: False)",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:21.4121585"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Printing.PrintWorkflowTests.InvalidLayoutOrSelectionHasNoDriverEffect(change: \"page\")",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.1688054"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Fax.FaxWorkflowTests.LateFileAndUnsavedFilterRemainIndependentFromListStatus",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0021484"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentOutput.LocalImageOutputViewModelTests.ReviewAndOrderChangesNeverPublishAndCaptureIsDetached",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0018561"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentSaveDispatchBoundaryTests.OriginalAbortedB13AuthorityPreservesNoEffectAcrossRepeatedCleanupAndDeliveryRestart",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0050270"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentEditorViewModelTests.RefusalSettlesSameIntentButReturningToPageRetries",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0069119"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Mail.MailWorkflowTests.DownloadDoesNotGrantMailAndFinalMailRevocationPreventsAnyLetter(revokedAfterPrepare: False)",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0143471"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Acquisition.AcquisitionWorkflowTests.ScanMetadataUsesEmbeddedDateRatherThanFilesystemDate(name: \"_1007153045.tif\", creationYear: 2026, year: 2026, month: 10, day: 7, description: \"\")",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0003244"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Printing.PrintWorkflowTests.UdcCallbackPreservesDocumentNotImageIdentityAndRejectsMalformedNames(name: \"#12#0.tif\", doc: 0, type: 0)",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0000227"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentOutput.AuditedArchiveDiskOutputTests.StaleDeniedOrUnknownCannotPublishOrReplayAudit(failure: \"unknown-audit\")",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.3264656"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentOutput.FinishedLocalDeliveryTests.PrintUsesSeparateRightsActualNativePreviewAndFinishedReadHandle",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:01.0944170"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Printing.PrintWorkflowTests.UnknownPrintNeverAutomaticallyRepeatsAndPrintRightsRemainIndependent",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0050755"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Mail.MailWorkflowTests.LostReplyReconciliationDoesNotResendAndAllAttachmentHoldsAreReleased",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0029353"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Printing.PrintWorkflowTests.InvalidLayoutOrSelectionHasNoDriverEffect(change: \"printer\")",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0085498"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Fax.SqlFaxContractTests.IncomingWritesOnlyCapturedColumnAndPreservesAssociationRead(kind: Spam, column: \"РЎРїР°Рј\")",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0295782"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Printing.PrintWorkflowTests.UdcCallbackPreservesDocumentNotImageIdentityAndRejectsMalformedNames(name: \"#12.pdf\", doc: 0, type: 0)",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0004108"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Acquisition.AcquisitionReviewRegressionTests.UnknownImportSurvivesRepeatRefreshPreviewReselectionAndRecoversOnlyOriginalCapture",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0299927"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Printing.PrintWorkflowTests.InvalidLayoutOrSelectionHasNoDriverEffect(change: \"copies\")",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0001281"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentSaveDispatchBoundaryTests.AcquisitionRecoveryNeverSharesAnUnvalidatedInflightResult",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0044008"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.EditingNativeWorkerTests.FullPdfPassthroughAppendsMetadataWithoutLosingExistingKeywords(transport: \"D\")",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:01.2043031"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Acquisition.AcquisitionWorkflowTests.SignedAddTargetIsRefusedBeforeOpeningAnySourceAndCancellationKeepsOriginal",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0010724"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentArchiveReviewTests.ConfirmedMergeRechecksBothExactTargetsAndRejectsChangedFacts(change: \"rights\")",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.1325948"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Mail.MailWorkflowTests.InvalidComposeHasNoPreparationOrSend(invalid: \"subject\")",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0011722"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentSaveUdcCompositionTests.IncompleteOrMismatchedUdcCaptureCannotPublish(mismatch: \"wrong-form\")",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:07.5847193"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Mail.MailWorkflowTests.InvalidComposeHasNoPreparationOrSend(invalid: \"attachments\")",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0002960"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Acquisition.AcquisitionWorkflowTests.RealDirectoryReadinessDeniesIncompleteLockedAndReplacedVersionsThenHoldsAgainstDelete",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0503943"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Acquisition.AcquisitionWorkflowTests.MalformedScanDateReturnsFallbackInsteadOfInventingScanTime(name: \"random.pdf\")",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0003722"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentArchiveReviewTests.MergeWarningNoRetainsChoiceAndPublishesNoAcceptedIntent",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0008897"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentOutput.LocalImageOutputViewModelTests.InvalidPageTextNeverUsesPreviousValidValueOrDispatches",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0063604"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Printing.PrintWorkflowTests.SyntheticPrintPdfOpensIndependentlyWithCapturedOrderCopiesAndAnnotationIntent",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.6864863"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentArchiveReviewTests.MergeShowsSourceSurvivorAndAcceptedChoiceRemainsUnavailable",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0013176"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentSaveDispatchBoundaryTests.AbortedCleanupRemainsExplicitAndRecoveryRetriesBothOwnersWithoutDispatch",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0026706"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Fax.FaxReviewRegressionTests.UnknownSendRetainsOriginalIntentAcrossRefreshAndSelectionAndAcceptedNeverRedials",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0025898"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentOutput.FinishedLocalDeliveryTests.MailReadsExactNativeBytesWithEmailOnlyRightsAndNeverReplaysUnknown",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.6655238"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Acquisition.AcquisitionReviewRegressionTests.AcceptedRecoveryCannotHideRetainedCleanupAndCannotAdmitAnotherSave",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0018300"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentOutput.AuditedArchiveDiskOutputTests.ActualMarkedOutputUsesOneOriginalAuditAndFinalFreshRightsWithoutModifyingSource(pdf: False)",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.7719317"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Mail.DeliveryCoordinatorTests.AcceptedButLostReplyDoesNotSendAgainAcrossCoordinatorRestart",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0013274"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Acquisition.AcquisitionWorkflowTests.LazyDirectoryPagesDoNotDropEqualDateFilesAndWatcherOverflowRequiresRescan",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.2906994"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentOutput.AuditedArchiveDiskOutputTests.StaleDeniedOrUnknownCannotPublishOrReplayAudit(failure: \"denied\")",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.3318834"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentSaveAcquisitionTests.OriginalHeldImportReopensBothOwnersAndRecoversWithoutSourceReplay(lostReply: False, cleanupBlocked: False, files: 2, malformedLast: True)",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:05.3659144"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Printing.PrintWorkflowTests.UdcCallbackPreservesDocumentNotImageIdentityAndRejectsMalformedNames(name: \"#12.tif\", doc: 12, type: 0)",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0000542"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Acquisition.AcquisitionWorkflowTests.MalformedScanDateReturnsFallbackInsteadOfInventingScanTime(name: \"_0231153045.tif\")",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0002265"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Fax.FaxWorkflowTests.CapturedIncomingMutationIsNotRepeatedByDuplicateIntentOrUdp12",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0110879"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Printing.PrintReviewRegressionTests.UnknownIgnoresDraftChangesAndReprintUntilReconciledAcceptedRequiresExplicitReprint",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0017296"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Acquisition.AcquisitionWorkflowTests.MalformedScanDateReturnsFallbackInsteadOfInventingScanTime(name: \"scan_20261307153045.pdf\")",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0000219"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Fax.FaxReviewRegressionTests.NotStartedCanBeCorrectedInSameViewWithoutAutomaticRedial(refusal: \"preparation\")",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0001670"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentSaveUdcCompositionTests.IncompleteOrMismatchedUdcCaptureCannotPublish(mismatch: \"wrong-target\")",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:07.8210658"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentOutput.FinishedLocalDeliveryTests.PlanWithSameIdentityButDifferentPagesCannotBorrowDraftOutput",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.6656817"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.DocumentEditorViewModelTests.CompletedFrameReturnsAfterCancelledDifferentPageWithoutRefresh",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0081954"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.EditingNativeWorkerTests.ActualArchiveMarkPreservesNativePagesAppearanceAnnotationsAndOriginal(pdf: False)",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:03.5779758"
+                                         },
+                                         {
+                                             "Name":  "DocView.Tests.Printing.PrintReviewRegressionTests.NotStartedCanBeCorrectedInSameViewAndSubmitsExactlyOnce(refusal: \"rights\")",
+                                             "Outcome":  "Passed",
+                                             "Duration":  "00:00:00.0002399"
+                                         }
+                                     ]
+                     },
+    "TestFilter":  "FullyQualifiedName~AcquisitionReviewRegressionTests|FullyQualifiedName~AcquisitionWorkflowTests|FullyQualifiedName~DocumentArchiveReviewTests|FullyQualifiedName~AuditedArchiveDiskOutputTests|FullyQualifiedName~FinishedLocalDeliveryTests|FullyQualifiedName~LocalImageDiskOutputTests|FullyQualifiedName~LocalImageOutputViewModelTests|FullyQualifiedName~DocumentSaveAcquisitionTests|FullyQualifiedName~DocumentSaveDispatchBoundaryTests|FullyQualifiedName~DocumentSaveFaxCompositionTests|FullyQualifiedName~DocumentSaveUdcCompositionTests|FullyQualifiedName~FaxReviewRegressionTests|FullyQualifiedName~FaxSaveGuardTests|FullyQualifiedName~FaxWorkflowTests|FullyQualifiedName~SqlFaxContractTests|FullyQualifiedName~DeliveryCoordinatorTests|FullyQualifiedName~DeliveryTerminalRecoveryTests|FullyQualifiedName~MailConversationSourceTests|FullyQualifiedName~MailWorkflowTests|FullyQualifiedName~SqlBusinessAuditTests|FullyQualifiedName~PrintReviewRegressionTests|FullyQualifiedName~PrintWorkflowTests|FullyQualifiedName~SqlPrintAuditTests|FullyQualifiedName~CompletedFrameReturnsAfterCancelledDifferentPageWithoutRefresh|FullyQualifiedName~RapidSelectionThenSizeAndRevisionPublishLatestFrame|FullyQualifiedName~IndependentViewportFrameSurvivesOtherViewportCancellationAndClose|FullyQualifiedName~RefusalSettlesSameIntentButReturningToPageRetries|FullyQualifiedName~HeldImport|FullyQualifiedName~PdfPreparationRetainsDistinctBoxesRotationAndSourceSealAcrossReopenedPages|FullyQualifiedName~MalformedPdfRefusesAndCleansPartialBeforeAnotherOrdinaryImport|FullyQualifiedName~ActualArchiveMarkPreservesNativePagesAppearanceAnnotationsAndOriginal|FullyQualifiedName~InvalidMarkRefusesBeforeNativePreparationAndLeavesSourceOwned|FullyQualifiedName~RepresentativeMarkedPdfRetainsRealBoundedWorkerCountersAndReadableImages|FullyQualifiedName~FullPdfPassthroughAppendsMetadataWithoutLosingExistingKeywords|FullyQualifiedName~ProviderCloseRetainsOwnershipForExplicitRetryAfterLockRelease",
+    "TestToPathMapping":  [
+                              {
+                                  "Contract":  "Recovery / held imports / UDC / fax to B13",
+                                  "Paths":  [
+                                                "src/DocView.Application/DocumentSave/",
+                                                "src/DocView.Presentation.Wpf/DocumentSave/",
+                                                "src/DocView.Infrastructure/DocumentSave/",
+                                                "src/DocView.Infrastructure/ProcessEditingArtifactProvider/"
+                                            ],
+                                  "Tests":  [
+                                                "DocumentSaveAcquisitionTests",
+                                                "DocumentSaveDispatchBoundaryTests",
+                                                "DocumentSaveFaxCompositionTests",
+                                                "DocumentSaveUdcCompositionTests",
+                                                "EditingNativeWorkerTests.HeldImport*"
+                                            ],
+                                  "Gui":  [
+                                              "desktop-recovery",
+                                              "incoming-driver-ready",
+                                              "subset-current-contract",
+                                              "delete-exclusive",
+                                              "local-output"
+                                          ]
+                              },
+                              {
+                                  "Contract":  "Viewport final demand / PDF native geometry",
+                                  "Paths":  [
+                                                "src/DocView.Presentation.Core/DocumentEditorViewModel/",
+                                                "src/DocView.Imaging.Worker/"
+                                            ],
+                                  "Tests":  [
+                                                "CompletedFrameReturnsAfterCancelledDifferentPageWithoutRefresh",
+                                                "RapidSelectionThenSizeAndRevisionPublishLatestFrame",
+                                                "IndependentViewportFrameSurvivesOtherViewportCancellationAndClose",
+                                                "RefusalSettlesSameIntentButReturningToPageRetries",
+                                                "PdfPreparationRetainsDistinctBoxesRotationAndSourceSealAcrossReopenedPages",
+                                                "MalformedPdfRefusesAndCleansPartialBeforeAnotherOrdinaryImport",
+                                                "ProviderCloseRetainsOwnershipForExplicitRetryAfterLockRelease"
+                                            ],
+                                  "Gui":  [
+                                              "viewport-pdf"
+                                          ]
+                              },
+                              {
+                                  "Contract":  "Native mark / Download rights / local output / finished streams",
+                                  "Paths":  [
+                                                "src/DocView.Application/DocumentOutput/",
+                                                "src/DocView.Infrastructure/DocumentOutput/",
+                                                "src/DocView.Infrastructure/ProcessEditingArtifactProvider/",
+                                                "src/DocView.Imaging.Worker/",
+                                                "src/DocView.Presentation.Wpf/DocumentOutput/"
+                                            ],
+                                  "Tests":  [
+                                                "AuditedArchiveDiskOutputTests",
+                                                "FinishedLocalDeliveryTests",
+                                                "LocalImageDiskOutputTests",
+                                                "LocalImageOutputViewModelTests",
+                                                "EditingNativeWorkerTests.ActualArchiveMark*",
+                                                "EditingNativeWorkerTests.InvalidMark*",
+                                                "EditingNativeWorkerTests.RepresentativeMarkedPdf*",
+                                                "EditingNativeWorkerTests.FullPdfPassthrough*"
+                                            ],
+                                  "Gui":  [
+                                              "local-output",
+                                              "features"
+                                          ]
+                              },
+                              {
+                                  "Contract":  "Mail / Printing / Acquisition / Fax / SQL audit",
+                                  "Paths":  [
+                                                "src/DocView.Application/Mail/",
+                                                "src/DocView.Application/Printing/",
+                                                "src/DocView.Application/Acquisition/",
+                                                "src/DocView.Application/Fax/",
+                                                "src/DocView.Presentation.Core/Mail/",
+                                                "src/DocView.Presentation.Core/Printing/",
+                                                "src/DocView.Presentation.Core/Acquisition/",
+                                                "src/DocView.Presentation.Core/Fax/",
+                                                "src/DocView.Persistence.SqlServer/Mail/",
+                                                "src/DocView.Persistence.SqlServer/Printing/",
+                                                "src/DocView.Persistence.SqlServer/Fax/"
+                                            ],
+                                  "Tests":  [
+                                                "DeliveryCoordinatorTests",
+                                                "DeliveryTerminalRecoveryTests",
+                                                "MailConversationSourceTests",
+                                                "MailWorkflowTests",
+                                                "SqlBusinessAuditTests",
+                                                "PrintReviewRegressionTests",
+                                                "PrintWorkflowTests",
+                                                "SqlPrintAuditTests",
+                                                "AcquisitionReviewRegressionTests",
+                                                "AcquisitionWorkflowTests",
+                                                "FaxReviewRegressionTests",
+                                                "FaxSaveGuardTests",
+                                                "FaxWorkflowTests",
+                                                "SqlFaxContractTests"
+                                            ],
+                                  "Gui":  [
+                                              "features",
+                                              "local-output",
+                                              "desktop-recovery"
+                                          ]
+                              },
+                              {
+                                  "Contract":  "Distinct archive document / merge / electronic form confirmation",
+                                  "Paths":  [
+                                                "src/DocView.Application/DocumentArchiveMutations/",
+                                                "src/DocView.Presentation.Core/DocumentSave/",
+                                                "src/DocView.Presentation.Wpf/DocumentSave/"
+                                            ],
+                                  "Tests":  [
+                                                "DocumentArchiveReviewTests"
+                                            ],
+                                  "Gui":  [
+                                              "archive-review"
+                                          ]
+                              }
+                          ],
+    "GuiAttempts":  [
+                        {
+                            "Run":  "desktop-recovery",
+                            "Cases":  [
+                                          {
+                                              "Case":  "Initial",
+                                              "Success":  true,
+                                              "ResultSha256":  "8035FFC3C8727D96787C257C1362B0C222BDDF0F4084E862940CCACE7828EA07",
+                                              "Supervisor":  {
+                                                                 "Success":  true,
+                                                                 "NativeExitCode":  0,
+                                                                 "NormalExit":  true,
+                                                                 "ForcedCleanup":  false,
+                                                                 "DeadlineSeconds":  220,
+                                                                 "WholeTreeProven":  true,
+                                                                 "RetainedSubsetProven":  true,
+                                                                 "PipesDrained":  true,
+                                                                 "ObservedOwnProcesses":  53,
+                                                                 "FailureType":  null
+                                                             }
+                                          },
+                                          {
+                                              "Case":  "Reopen",
+                                              "Success":  true,
+                                              "ResultSha256":  "B3B39A9B4D6322FEA5B0096A956533C4673B451EA178D4CC4F33F58C740E48A0",
+                                              "Supervisor":  {
+                                                                 "Success":  true,
+                                                                 "NativeExitCode":  0,
+                                                                 "NormalExit":  true,
+                                                                 "ForcedCleanup":  false,
+                                                                 "DeadlineSeconds":  220,
+                                                                 "WholeTreeProven":  true,
+                                                                 "RetainedSubsetProven":  true,
+                                                                 "PipesDrained":  true,
+                                                                 "ObservedOwnProcesses":  16,
+                                                                 "FailureType":  null
+                                                             }
+                                          }
+                                      ],
+                            "LeaseAcquired":  true,
+                            "MutexReturned":  true,
+                            "StandReleaseSuccess":  true,
+                            "OwnExitProven":  true,
+                            "FirstFailureType":  null,
+                            "CleanupFailureType":  null,
+                            "LeaseReceiptSha256":  "4BA9360FE4DCB815B2F850BF8BEBE3AA4ED7FD8BA1703EC39B99CE71AA7B6CE3"
+                        },
+                        {
+                            "Run":  "incoming-restart",
+                            "Cases":  [
+                                          {
+                                              "Case":  "IncomingRestart",
+                                              "Success":  false,
+                                              "ResultSha256":  "D5F5669C270308E6C18C3B04BBE94B083AF74E64BF84CECAF9D9BDF765079E83",
+                                              "Supervisor":  {
+                                                                 "Success":  false,
+                                                                 "NativeExitCode":  1,
+                                                                 "NormalExit":  true,
+                                                                 "ForcedCleanup":  false,
+                                                                 "DeadlineSeconds":  330,
+                                                                 "WholeTreeProven":  true,
+                                                                 "RetainedSubsetProven":  true,
+                                                                 "PipesDrained":  true,
+                                                                 "ObservedOwnProcesses":  6,
+                                                                 "FailureType":  null
+                                                             }
+                                          }
+                                      ],
+                            "LeaseAcquired":  true,
+                            "MutexReturned":  true,
+                            "StandReleaseSuccess":  false,
+                            "OwnExitProven":  true,
+                            "FirstFailureType":  "RuntimeException",
+                            "CleanupFailureType":  null,
+                            "LeaseReceiptSha256":  "AA2C3D4C49633C045F745849A82804446EA9544229CD18B8B2D6F5E92499953D"
+                        },
+                        {
+                            "Run":  "incoming-observed",
+                            "Cases":  [
+                                          {
+                                              "Case":  "IncomingRestart",
+                                              "Success":  false,
+                                              "ResultSha256":  "BEE181D5EB6D19CDC2AA3D5ACCDED727275F7C5D6D06BFE1EF66539EBC5826C0",
+                                              "Supervisor":  {
+                                                                 "Success":  false,
+                                                                 "NativeExitCode":  1,
+                                                                 "NormalExit":  true,
+                                                                 "ForcedCleanup":  false,
+                                                                 "DeadlineSeconds":  330,
+                                                                 "WholeTreeProven":  true,
+                                                                 "RetainedSubsetProven":  true,
+                                                                 "PipesDrained":  true,
+                                                                 "ObservedOwnProcesses":  12,
+                                                                 "FailureType":  null
+                                                             }
+                                          }
+                                      ],
+                            "LeaseAcquired":  true,
+                            "MutexReturned":  true,
+                            "StandReleaseSuccess":  false,
+                            "OwnExitProven":  true,
+                            "FirstFailureType":  "RuntimeException",
+                            "CleanupFailureType":  null,
+                            "LeaseReceiptSha256":  "1FA59A3165559B45891E80F9365076BC4EE8B439A9312D7A087F50CA27222018"
+                        },
+                        {
+                            "Run":  "incoming-driver-ready",
+                            "Cases":  [
+                                          {
+                                              "Case":  "IncomingRestart",
+                                              "Success":  true,
+                                              "ResultSha256":  "19A1BB01FA04E480216468DEA21F5B9FC0C4F9E10DE133299C085063FCD1A78E",
+                                              "Supervisor":  {
+                                                                 "Success":  true,
+                                                                 "NativeExitCode":  0,
+                                                                 "NormalExit":  true,
+                                                                 "ForcedCleanup":  false,
+                                                                 "DeadlineSeconds":  330,
+                                                                 "WholeTreeProven":  true,
+                                                                 "RetainedSubsetProven":  true,
+                                                                 "PipesDrained":  true,
+                                                                 "ObservedOwnProcesses":  174,
+                                                                 "FailureType":  null
+                                                             }
+                                          }
+                                      ],
+                            "LeaseAcquired":  true,
+                            "MutexReturned":  true,
+                            "StandReleaseSuccess":  true,
+                            "OwnExitProven":  true,
+                            "FirstFailureType":  null,
+                            "CleanupFailureType":  null,
+                            "LeaseReceiptSha256":  "48AA29D2C30763DA6D7D1649E1D1EC4C7AC8663B907FB241B765319D6E4B34AB"
+                        },
+                        {
+                            "Run":  "viewport-pdf",
+                            "Cases":  [
+                                          {
+                                              "Case":  "Corrections",
+                                              "Success":  true,
+                                              "ResultSha256":  "AEAD6FD24F92C0C5DD6AB14833338A97DB58AC6B1D3EC29292444488FE16B8A2",
+                                              "Supervisor":  {
+                                                                 "Success":  true,
+                                                                 "NativeExitCode":  0,
+                                                                 "NormalExit":  true,
+                                                                 "ForcedCleanup":  false,
+                                                                 "DeadlineSeconds":  430,
+                                                                 "WholeTreeProven":  true,
+                                                                 "RetainedSubsetProven":  true,
+                                                                 "PipesDrained":  true,
+                                                                 "ObservedOwnProcesses":  123,
+                                                                 "FailureType":  null
+                                                             }
+                                          }
+                                      ],
+                            "LeaseAcquired":  true,
+                            "MutexReturned":  true,
+                            "StandReleaseSuccess":  true,
+                            "OwnExitProven":  true,
+                            "FirstFailureType":  null,
+                            "CleanupFailureType":  null,
+                            "LeaseReceiptSha256":  "F68D1612743F915E8A8CAD3FD3D40ECCFAE036E67B2BEE69622782AE610CE50C"
+                        },
+                        {
+                            "Run":  "save-scoped",
+                            "Cases":  [
+                                          {
+                                              "Case":  "SubsetRecovery",
+                                              "Success":  false,
+                                              "ResultSha256":  "A60F3468F599C2BF28D06965C728AC1C4B127273AE08855C2D0EEA350C27664D",
+                                              "Supervisor":  {
+                                                                 "Success":  false,
+                                                                 "NativeExitCode":  1,
+                                                                 "NormalExit":  true,
+                                                                 "ForcedCleanup":  false,
+                                                                 "DeadlineSeconds":  630,
+                                                                 "WholeTreeProven":  true,
+                                                                 "RetainedSubsetProven":  true,
+                                                                 "PipesDrained":  true,
+                                                                 "ObservedOwnProcesses":  334,
+                                                                 "FailureType":  null
+                                                             }
+                                          }
+                                      ],
+                            "LeaseAcquired":  true,
+                            "MutexReturned":  true,
+                            "StandReleaseSuccess":  false,
+                            "OwnExitProven":  true,
+                            "FirstFailureType":  "RuntimeException",
+                            "CleanupFailureType":  null,
+                            "LeaseReceiptSha256":  "E8A51D705808DAD009736FBC50E8BF55326ECFDA3DC725E6F7956A3F05F3B938"
+                        },
+                        {
+                            "Run":  "subset-current-contract",
+                            "Cases":  [
+                                          {
+                                              "Case":  "SubsetRecovery",
+                                              "Success":  true,
+                                              "ResultSha256":  "C90592B8C4A24270137913D3361E59337253294C043123D42962DB84A26D8C22",
+                                              "Supervisor":  {
+                                                                 "Success":  true,
+                                                                 "NativeExitCode":  0,
+                                                                 "NormalExit":  true,
+                                                                 "ForcedCleanup":  false,
+                                                                 "DeadlineSeconds":  630,
+                                                                 "WholeTreeProven":  true,
+                                                                 "RetainedSubsetProven":  true,
+                                                                 "PipesDrained":  true,
+                                                                 "ObservedOwnProcesses":  462,
+                                                                 "FailureType":  null
+                                                             }
+                                          }
+                                      ],
+                            "LeaseAcquired":  true,
+                            "MutexReturned":  true,
+                            "StandReleaseSuccess":  true,
+                            "OwnExitProven":  true,
+                            "FirstFailureType":  null,
+                            "CleanupFailureType":  null,
+                            "LeaseReceiptSha256":  "6D86CA6EB8D2BA5964CA043AF04D411713D600346FADB420D1AC373104F0CAAA"
+                        },
+                        {
+                            "Run":  "local-output",
+                            "Cases":  [
+                                          {
+                                              "Case":  "LocalOutput",
+                                              "Success":  true,
+                                              "ResultSha256":  "2C972DA05801DD0DFEE861B0DE4BBAA3840C5421D9E1709059C766701EFDEFA8",
+                                              "Supervisor":  {
+                                                                 "Success":  true,
+                                                                 "NativeExitCode":  0,
+                                                                 "NormalExit":  true,
+                                                                 "ForcedCleanup":  false,
+                                                                 "DeadlineSeconds":  270,
+                                                                 "WholeTreeProven":  true,
+                                                                 "RetainedSubsetProven":  true,
+                                                                 "PipesDrained":  true,
+                                                                 "ObservedOwnProcesses":  284,
+                                                                 "FailureType":  null
+                                                             }
+                                          }
+                                      ],
+                            "LeaseAcquired":  true,
+                            "MutexReturned":  true,
+                            "StandReleaseSuccess":  true,
+                            "OwnExitProven":  true,
+                            "FirstFailureType":  null,
+                            "CleanupFailureType":  null,
+                            "LeaseReceiptSha256":  "7DAD743D55D1A6D774DB47DDDAB520079C81FC1D344440DFDFDE78D34F9A1C17"
+                        },
+                        {
+                            "Run":  "archive-review",
+                            "Cases":  [
+                                          {
+                                              "Case":  "ArchiveReview",
+                                              "Success":  true,
+                                              "ResultSha256":  "BDF4991F0571D8E48ECB7E9EDD82BD6160ABDE788FC33344A93E966C4D43EBA0",
+                                              "Supervisor":  {
+                                                                 "Success":  true,
+                                                                 "NativeExitCode":  0,
+                                                                 "NormalExit":  true,
+                                                                 "ForcedCleanup":  false,
+                                                                 "DeadlineSeconds":  390,
+                                                                 "WholeTreeProven":  true,
+                                                                 "RetainedSubsetProven":  true,
+                                                                 "PipesDrained":  true,
+                                                                 "ObservedOwnProcesses":  304,
+                                                                 "FailureType":  null
+                                                             }
+                                          }
+                                      ],
+                            "LeaseAcquired":  true,
+                            "MutexReturned":  true,
+                            "StandReleaseSuccess":  true,
+                            "OwnExitProven":  true,
+                            "FirstFailureType":  null,
+                            "CleanupFailureType":  null,
+                            "LeaseReceiptSha256":  "A7F698356B58C2549D2142CBCDE28AAAF3C45BAB1483D34ECB7605357EB232F2"
+                        },
+                        {
+                            "Run":  "delete-independent",
+                            "Cases":  [
+                                          {
+                                              "Case":  "DeleteRecovery",
+                                              "Success":  true,
+                                              "ResultSha256":  "C011684D0A0014403DF0F09FB3D416860CFB6D8251C6331AD415D4BAFB72C04B",
+                                              "Supervisor":  {
+                                                                 "Success":  true,
+                                                                 "NativeExitCode":  0,
+                                                                 "NormalExit":  true,
+                                                                 "ForcedCleanup":  false,
+                                                                 "DeadlineSeconds":  630,
+                                                                 "WholeTreeProven":  true,
+                                                                 "RetainedSubsetProven":  true,
+                                                                 "PipesDrained":  true,
+                                                                 "ObservedOwnProcesses":  427,
+                                                                 "FailureType":  null
+                                                             }
+                                          }
+                                      ],
+                            "LeaseAcquired":  true,
+                            "MutexReturned":  true,
+                            "StandReleaseSuccess":  false,
+                            "OwnExitProven":  true,
+                            "FirstFailureType":  "RuntimeException",
+                            "CleanupFailureType":  "RuntimeException",
+                            "LeaseReceiptSha256":  "010F645CBD976DC670A4F9CC66FCFC46188AC9F9F2810161CBC82CA941BECB95"
+                        },
+                        {
+                            "Run":  "delete-exclusive",
+                            "Cases":  [
+                                          {
+                                              "Case":  "DeleteRecovery",
+                                              "Success":  true,
+                                              "ResultSha256":  "4D60805CDE1B2A7C6BF3A86F51FA0E8A98C4451988BB1AFCD24F06BBAF877586",
+                                              "Supervisor":  {
+                                                                 "Success":  true,
+                                                                 "NativeExitCode":  0,
+                                                                 "NormalExit":  true,
+                                                                 "ForcedCleanup":  false,
+                                                                 "DeadlineSeconds":  630,
+                                                                 "WholeTreeProven":  true,
+                                                                 "RetainedSubsetProven":  true,
+                                                                 "PipesDrained":  true,
+                                                                 "ObservedOwnProcesses":  425,
+                                                                 "FailureType":  null
+                                                             }
+                                          }
+                                      ],
+                            "LeaseAcquired":  true,
+                            "MutexReturned":  true,
+                            "StandReleaseSuccess":  true,
+                            "OwnExitProven":  true,
+                            "FirstFailureType":  null,
+                            "CleanupFailureType":  null,
+                            "LeaseReceiptSha256":  "E6C702876DD63CE2CE5049AEDE1AD9C10773A4CB5AB5EB533AA6ECF444A0DAE9"
+                        }
+                    ],
+    "DesktopRecovery":  [
+                            {
+                                "Phase":  "Initial",
+                                "Success":  true,
+                                "Checks":  [
+                                               {
+                                                   "Check":  "AuthorityBeforeLazyInitialization",
+                                                   "Pass":  true
+                                               },
+                                               {
+                                                   "Check":  "AuthorityAfterLazyInitialization",
+                                                   "Pass":  true
+                                               },
+                                               {
+                                                   "Check":  "ActualDirectoryFixtureListed",
+                                                   "Pass":  true
+                                               },
+                                               {
+                                                   "Check":  "OriginalB13ConfirmedAbortBeforeLostReply",
+                                                   "Pass":  true
+                                               },
+                                               {
+                                                   "Check":  "UnknownAfterAbortReplyLossActualButtonsMatchModel",
+                                                   "Pass":  true
+                                               },
+                                               {
+                                                   "Check":  "UnknownBlocksNewAndRepeatedImport",
+                                                   "Pass":  true
+                                               },
+                                               {
+                                                   "Check":  "EnabledActualButton-B17.Reconcile",
+                                                   "Pass":  true
+                                               },
+                                               {
+                                                   "Check":  "VerifiedNotStartedCleanupDebt0ActualButtonsMatchModel",
+                                                   "Pass":  true
+                                               },
+                                               {
+                                                   "Check":  "CleanupDebtBlocksNewIntent0",
+                                                   "Pass":  true
+                                               },
+                                               {
+                                                   "Check":  "EnabledActualButton-B17.Reconcile",
+                                                   "Pass":  true
+                                               },
+                                               {
+                                                   "Check":  "VerifiedNotStartedCleanupDebt1ActualButtonsMatchModel",
+                                                   "Pass":  true
+                                               },
+                                               {
+                                                   "Check":  "CleanupDebtBlocksNewIntent1",
+                                                   "Pass":  true
+                                               },
+                                               {
+                                                   "Check":  "WrongActorRemainsUnknown",
+                                                   "Pass":  true
+                                               },
+                                               {
+                                                   "Check":  "WrongActorHasNoTerminalEvidence",
+                                                   "Pass":  true
+                                               },
+                                               {
+                                                   "Check":  "WrongCaptureRemainsUnknown",
+                                                   "Pass":  true
+                                               },
+                                               {
+                                                   "Check":  "WrongCaptureHasNoTerminalEvidence",
+                                                   "Pass":  true
+                                               },
+                                               {
+                                                   "Check":  "MissingOriginalRemainsUnknown",
+                                                   "Pass":  true
+                                               },
+                                               {
+                                                   "Check":  "MissingOriginalHasNoTerminalEvidence",
+                                                   "Pass":  true
+                                               },
+                                               {
+                                                   "Check":  "MalformedCaptureRemainsUnknown",
+                                                   "Pass":  true
+                                               },
+                                               {
+                                                   "Check":  "GenericUnprovenNotStartedRemainsUnknown",
+                                                   "Pass":  true
+                                               },
+                                               {
+                                                   "Check":  "ExistingAcceptedReceiptPreserved",
+                                                   "Pass":  true
+                                               },
+                                               {
+                                                   "Check":  "EnabledActualButton-B17.Reconcile",
+                                                   "Pass":  true
+                                               },
+                                               {
+                                                   "Check":  "VerifiedNotStartedCleanActualButtonsMatchModel",
+                                                   "Pass":  true
+                                               },
+                                               {
+                                                   "Check":  "CleanResultAdmitsOnlyExplicitNewIntent",
+                                                   "Pass":  true
+                                               },
+                                               {
+                                                   "Check":  "SameOriginalDurableProofAndCleanup",
+                                                   "Pass":  true
+                                               },
+                                               {
+                                                   "Check":  "NoOriginalSideEffectReplay",
+                                                   "Pass":  true
+                                               },
+                                               {
+                                                   "Check":  "OldIntentCannotRepeatImport",
+                                                   "Pass":  true
+                                               },
+                                               {
+                                                   "Check":  "EnabledActualButton-B17.NewImport",
+                                                   "Pass":  true
+                                               },
+                                               {
+                                                   "Check":  "ExplicitNewIntentResetsCapture",
+                                                   "Pass":  true
+                                               },
+                                               {
+                                                   "Check":  "EnabledActualButton-B17.Import",
+                                                   "Pass":  true
+                                               },
+                                               {
+                                                   "Check":  "ExplicitFreshImportGetsDifferentIntentWithoutOldReplay",
+                                                   "Pass":  true
+                                               },
+                                               {
+                                                   "Check":  "ActualIncomingNormalClose",
+                                                   "Pass":  true
+                                               },
+                                               {
+                                                   "Check":  "NoPrivateEditingFilesAfterDrain",
+                                                   "Pass":  true
+                                               }
+                                           ],
+                                "Buttons":  [
+                                                {
+                                                    "Scenario":  "UnknownAfterAbortReplyLoss",
+                                                    "State":  "Unknown",
+                                                    "Issue":  "Unconfirmed",
+                                                    "ImportEnabled":  false,
+                                                    "ReconcileEnabled":  true,
+                                                    "NewImportEnabled":  false
+                                                },
+                                                {
+                                                    "Scenario":  "VerifiedNotStartedCleanupDebt0",
+                                                    "State":  "NotStarted",
+                                                    "Issue":  "CleanupFailed",
+                                                    "ImportEnabled":  false,
+                                                    "ReconcileEnabled":  true,
+                                                    "NewImportEnabled":  false
+                                                },
+                                                {
+                                                    "Scenario":  "VerifiedNotStartedCleanupDebt1",
+                                                    "State":  "NotStarted",
+                                                    "Issue":  "CleanupFailed",
+                                                    "ImportEnabled":  false,
+                                                    "ReconcileEnabled":  true,
+                                                    "NewImportEnabled":  false
+                                                },
+                                                {
+                                                    "Scenario":  "VerifiedNotStartedClean",
+                                                    "State":  "NotStarted",
+                                                    "Issue":  "Cancelled",
+                                                    "ImportEnabled":  false,
+                                                    "ReconcileEnabled":  false,
+                                                    "NewImportEnabled":  true
+                                                }
+                                            ],
+                                "CounterEvidence":  [
+                                                        {
+                                                            "Fixture":  "Original B13 admission second-check refusal; cleanup refusal; approved capture and lost abort reply supplied through test reflection seam",
+                                                            "ActualWrapper":  "DocView.Presentation.Wpf.DemoIncomingDesktop",
+                                                            "ActualFactory":  "DocView.Presentation.Wpf.AcquisitionFeatureFactory",
+                                                            "Reviews":  2,
+                                                            "FreshReviews":  1,
+                                                            "Preparations":  1,
+                                                            "Dispatches":  0,
+                                                            "Releases":  10,
+                                                            "Admissions":  2,
+                                                            "Closed":  1,
+                                                            "FullPageCache":  false,
+                                                            "SqlWrites":  0
+                                                        }
+                                                    ]
+                            },
+                            {
+                                "Phase":  "Reopen",
+                                "Success":  true,
+                                "Checks":  [
+                                               {
+                                                   "Check":  "AuthorityBeforeLazyInitialization",
+                                                   "Pass":  true
+                                               },
+                                               {
+                                                   "Check":  "ColdDurableVerifiedAttemptReopen",
+                                                   "Pass":  true
+                                               },
+                                               {
+                                                   "Check":  "OriginalJournalStillAbortedAndClean",
+                                                   "Pass":  true
+                                               },
+                                               {
+                                                   "Check":  "AuthorityAfterLazyInitialization",
+                                                   "Pass":  true
+                                               },
+                                               {
+                                                   "Check":  "ReopenedOriginalUnknownViewActualButtonsMatchModel",
+                                                   "Pass":  true
+                                               },
+                                               {
+                                                   "Check":  "EnabledActualButton-B17.Reconcile",
+                                                   "Pass":  true
+                                               },
+                                               {
+                                                   "Check":  "ReopenedCleanNotStartedViewActualButtonsMatchModel",
+                                                   "Pass":  true
+                                               },
+                                               {
+                                                   "Check":  "ReopenedViewAdmitsExplicitNewIntent",
+                                                   "Pass":  true
+                                               },
+                                               {
+                                                   "Check":  "ReopenDoesNotImportPrepareOrDispatch",
+                                                   "Pass":  true
+                                               },
+                                               {
+                                                   "Check":  "ActualIncomingNormalClose",
+                                                   "Pass":  true
+                                               },
+                                               {
+                                                   "Check":  "NoPrivateEditingFilesAfterDrain",
+                                                   "Pass":  true
+                                               }
+                                           ],
+                                "Buttons":  [
+                                                {
+                                                    "Scenario":  "ReopenedOriginalUnknownView",
+                                                    "State":  "Unknown",
+                                                    "Issue":  "Unconfirmed",
+                                                    "ImportEnabled":  false,
+                                                    "ReconcileEnabled":  true,
+                                                    "NewImportEnabled":  false
+                                                },
+                                                {
+                                                    "Scenario":  "ReopenedCleanNotStartedView",
+                                                    "State":  "NotStarted",
+                                                    "Issue":  "Cancelled",
+                                                    "ImportEnabled":  false,
+                                                    "ReconcileEnabled":  false,
+                                                    "NewImportEnabled":  true
+                                                }
+                                            ],
+                                "CounterEvidence":  [
+                                                        {
+                                                            "Fixture":  "Original B13 admission second-check refusal; cleanup refusal; approved capture and lost abort reply supplied through test reflection seam",
+                                                            "ActualWrapper":  "DocView.Presentation.Wpf.DemoIncomingDesktop",
+                                                            "ActualFactory":  "DocView.Presentation.Wpf.AcquisitionFeatureFactory",
+                                                            "Reviews":  0,
+                                                            "FreshReviews":  0,
+                                                            "Preparations":  0,
+                                                            "Dispatches":  0,
+                                                            "Releases":  0,
+                                                            "Admissions":  0,
+                                                            "Closed":  1,
+                                                            "FullPageCache":  false,
+                                                            "SqlWrites":  0
+                                                        }
+                                                    ]
+                            }
+                        ],
+    "Viewport":  {
+                     "Success":  true,
+                     "BaselineDiagnosis":  false,
+                     "Mega":  [
+                                  {
+                                      "Scenario":  "ExactMegaPdfPreparation",
+                                      "Success":  true,
+                                      "FailureType":  null,
+                                      "Geometry":  [
+                                                       {
+                                                           "SourcePageIndex":  0,
+                                                           "Width":  600,
+                                                           "Height":  800,
+                                                           "DpiX":  72,
+                                                           "DpiY":  72,
+                                                           "Tiff":  null,
+                                                           "Pdf":  {
+                                                                       "QuarterTurns":  0,
+                                                                       "MediaBox":  {
+                                                                                        "Left":  0,
+                                                                                        "Bottom":  0,
+                                                                                        "Right":  600,
+                                                                                        "Top":  800
+                                                                                    },
+                                                                       "CropBox":  null,
+                                                                       "EffectiveBox":  {
+                                                                                            "Left":  0,
+                                                                                            "Bottom":  0,
+                                                                                            "Right":  600,
+                                                                                            "Top":  800
+                                                                                        }
+                                                                   },
+                                                           "Raster":  null
+                                                       },
+                                                       {
+                                                           "SourcePageIndex":  1,
+                                                           "Width":  600,
+                                                           "Height":  800,
+                                                           "DpiX":  72,
+                                                           "DpiY":  72,
+                                                           "Tiff":  null,
+                                                           "Pdf":  {
+                                                                       "QuarterTurns":  0,
+                                                                       "MediaBox":  {
+                                                                                        "Left":  0,
+                                                                                        "Bottom":  0,
+                                                                                        "Right":  600,
+                                                                                        "Top":  800
+                                                                                    },
+                                                                       "CropBox":  null,
+                                                                       "EffectiveBox":  {
+                                                                                            "Left":  0,
+                                                                                            "Bottom":  0,
+                                                                                            "Right":  600,
+                                                                                            "Top":  800
+                                                                                        }
+                                                                   },
+                                                           "Raster":  null
+                                                       },
+                                                       {
+                                                           "SourcePageIndex":  2,
+                                                           "Width":  600,
+                                                           "Height":  800,
+                                                           "DpiX":  72,
+                                                           "DpiY":  72,
+                                                           "Tiff":  null,
+                                                           "Pdf":  {
+                                                                       "QuarterTurns":  0,
+                                                                       "MediaBox":  {
+                                                                                        "Left":  0,
+                                                                                        "Bottom":  0,
+                                                                                        "Right":  600,
+                                                                                        "Top":  800
+                                                                                    },
+                                                                       "CropBox":  null,
+                                                                       "EffectiveBox":  {
+                                                                                            "Left":  0,
+                                                                                            "Bottom":  0,
+                                                                                            "Right":  600,
+                                                                                            "Top":  800
+                                                                                        }
+                                                                   },
+                                                           "Raster":  null
+                                                       },
+                                                       {
+                                                           "SourcePageIndex":  3,
+                                                           "Width":  600,
+                                                           "Height":  800,
+                                                           "DpiX":  72,
+                                                           "DpiY":  72,
+                                                           "Tiff":  null,
+                                                           "Pdf":  {
+                                                                       "QuarterTurns":  0,
+                                                                       "MediaBox":  {
+                                                                                        "Left":  0,
+                                                                                        "Bottom":  0,
+                                                                                        "Right":  600,
+                                                                                        "Top":  800
+                                                                                    },
+                                                                       "CropBox":  null,
+                                                                       "EffectiveBox":  {
+                                                                                            "Left":  0,
+                                                                                            "Bottom":  0,
+                                                                                            "Right":  600,
+                                                                                            "Top":  800
+                                                                                        }
+                                                                   },
+                                                           "Raster":  null
+                                                       },
+                                                       {
+                                                           "SourcePageIndex":  4,
+                                                           "Width":  600,
+                                                           "Height":  800,
+                                                           "DpiX":  72,
+                                                           "DpiY":  72,
+                                                           "Tiff":  null,
+                                                           "Pdf":  {
+                                                                       "QuarterTurns":  0,
+                                                                       "MediaBox":  {
+                                                                                        "Left":  0,
+                                                                                        "Bottom":  0,
+                                                                                        "Right":  600,
+                                                                                        "Top":  800
+                                                                                    },
+                                                                       "CropBox":  null,
+                                                                       "EffectiveBox":  {
+                                                                                            "Left":  0,
+                                                                                            "Bottom":  0,
+                                                                                            "Right":  600,
+                                                                                            "Top":  800
+                                                                                        }
+                                                                   },
+                                                           "Raster":  null
+                                                       },
+                                                       {
+                                                           "SourcePageIndex":  5,
+                                                           "Width":  600,
+                                                           "Height":  800,
+                                                           "DpiX":  72,
+                                                           "DpiY":  72,
+                                                           "Tiff":  null,
+                                                           "Pdf":  {
+                                                                       "QuarterTurns":  0,
+                                                                       "MediaBox":  {
+                                                                                        "Left":  0,
+                                                                                        "Bottom":  0,
+                                                                                        "Right":  600,
+                                                                                        "Top":  800
+                                                                                    },
+                                                                       "CropBox":  null,
+                                                                       "EffectiveBox":  {
+                                                                                            "Left":  0,
+                                                                                            "Bottom":  0,
+                                                                                            "Right":  600,
+                                                                                            "Top":  800
+                                                                                        }
+                                                                   },
+                                                           "Raster":  null
+                                                       },
+                                                       {
+                                                           "SourcePageIndex":  6,
+                                                           "Width":  600,
+                                                           "Height":  800,
+                                                           "DpiX":  72,
+                                                           "DpiY":  72,
+                                                           "Tiff":  null,
+                                                           "Pdf":  {
+                                                                       "QuarterTurns":  0,
+                                                                       "MediaBox":  {
+                                                                                        "Left":  0,
+                                                                                        "Bottom":  0,
+                                                                                        "Right":  600,
+                                                                                        "Top":  800
+                                                                                    },
+                                                                       "CropBox":  null,
+                                                                       "EffectiveBox":  {
+                                                                                            "Left":  0,
+                                                                                            "Bottom":  0,
+                                                                                            "Right":  600,
+                                                                                            "Top":  800
+                                                                                        }
+                                                                   },
+                                                           "Raster":  null
+                                                       },
+                                                       {
+                                                           "SourcePageIndex":  7,
+                                                           "Width":  600,
+                                                           "Height":  800,
+                                                           "DpiX":  72,
+                                                           "DpiY":  72,
+                                                           "Tiff":  null,
+                                                           "Pdf":  {
+                                                                       "QuarterTurns":  0,
+                                                                       "MediaBox":  {
+                                                                                        "Left":  0,
+                                                                                        "Bottom":  0,
+                                                                                        "Right":  600,
+                                                                                        "Top":  800
+                                                                                    },
+                                                                       "CropBox":  null,
+                                                                       "EffectiveBox":  {
+                                                                                            "Left":  0,
+                                                                                            "Bottom":  0,
+                                                                                            "Right":  600,
+                                                                                            "Top":  800
+                                                                                        }
+                                                                   },
+                                                           "Raster":  null
+                                                       }
+                                                   ],
+                                      "PrivateFiles":  0,
+                                      "WorkerDiagnostics":  [
+                                                                "PeakCommittedBytes=119844864;PeakWorkingSetBytes=143958016;Mode=--prepare-stdio",
+                                                                "Mode=--prepare-stdio;Outcome=Completed;ElapsedMs=3714",
+                                                                "Outcome=Prepared;ElapsedMs=3734",
+                                                                "PeakCommittedBytes=7213056;PeakWorkingSetBytes=28954624;Mode=--delete-private-stdio",
+                                                                "Mode=--delete-private-stdio;Outcome=Completed;ElapsedMs=214"
+                                                            ]
+                                  }
+                              ],
+                     "Vector":  [
+                                    {
+                                        "Scenario":  "Vector1000Pdf",
+                                        "Pages":  1000,
+                                        "First":  {
+                                                      "SourcePageIndex":  0,
+                                                      "Width":  600,
+                                                      "Height":  800,
+                                                      "DpiX":  72,
+                                                      "DpiY":  72,
+                                                      "Tiff":  null,
+                                                      "Pdf":  {
+                                                                  "QuarterTurns":  0,
+                                                                  "MediaBox":  {
+                                                                                   "Left":  0,
+                                                                                   "Bottom":  0,
+                                                                                   "Right":  600,
+                                                                                   "Top":  800
+                                                                               },
+                                                                  "CropBox":  null,
+                                                                  "EffectiveBox":  {
+                                                                                       "Left":  0,
+                                                                                       "Bottom":  0,
+                                                                                       "Right":  600,
+                                                                                       "Top":  800
+                                                                                   }
+                                                              },
+                                                      "Raster":  null
+                                                  },
+                                        "Last":  {
+                                                     "SourcePageIndex":  999,
+                                                     "Width":  600,
+                                                     "Height":  800,
+                                                     "DpiX":  72,
+                                                     "DpiY":  72,
+                                                     "Tiff":  null,
+                                                     "Pdf":  {
+                                                                 "QuarterTurns":  0,
+                                                                 "MediaBox":  {
+                                                                                  "Left":  0,
+                                                                                  "Bottom":  0,
+                                                                                  "Right":  600,
+                                                                                  "Top":  800
+                                                                              },
+                                                                 "CropBox":  null,
+                                                                 "EffectiveBox":  {
+                                                                                      "Left":  0,
+                                                                                      "Bottom":  0,
+                                                                                      "Right":  600,
+                                                                                      "Top":  800
+                                                                                  }
+                                                             },
+                                                     "Raster":  null
+                                                 }
+                                    }
+                                ],
+                     "Cancellation":  [
+                                          {
+                                              "Scenario":  "NativePrepareCancellation",
+                                              "CancellationObserved":  true,
+                                              "PrivateFiles":  0,
+                                              "VectorPrivateFiles":  0
+                                          }
+                                      ],
+                     "Frames":  [
+                                    {
+                                        "Scenario":  "CompletedA-CancelledB-A",
+                                        "Pdf":  false,
+                                        "Cache":  false,
+                                        "FramePresent":  true,
+                                        "CurrentPageMatches":  true,
+                                        "Revision":  1,
+                                        "PixelsSha256":  "DA02112D93B3FED49397F9CD36EBBA5A2FD4A00D56E436C43D2351FC63567E2B",
+                                        "Rendering":  false,
+                                        "Working":  false
+                                    },
+                                    {
+                                        "Scenario":  "SixFirstLast20ms",
+                                        "Pdf":  false,
+                                        "Cache":  false,
+                                        "FramePresent":  true,
+                                        "CurrentPageMatches":  true,
+                                        "Revision":  1,
+                                        "PixelsSha256":  "DA02112D93B3FED49397F9CD36EBBA5A2FD4A00D56E436C43D2351FC63567E2B",
+                                        "Rendering":  false,
+                                        "Working":  false
+                                    },
+                                    {
+                                        "Scenario":  "CompletedA-CancelledB-A",
+                                        "Pdf":  true,
+                                        "Cache":  false,
+                                        "FramePresent":  true,
+                                        "CurrentPageMatches":  true,
+                                        "Revision":  1,
+                                        "PixelsSha256":  "183F0028BBA5F87579FA4BEA225D13E40A716EE0127AD85FE1708069F11C048B",
+                                        "Rendering":  false,
+                                        "Working":  false
+                                    },
+                                    {
+                                        "Scenario":  "SixFirstLast20ms",
+                                        "Pdf":  true,
+                                        "Cache":  false,
+                                        "FramePresent":  true,
+                                        "CurrentPageMatches":  true,
+                                        "Revision":  1,
+                                        "PixelsSha256":  "183F0028BBA5F87579FA4BEA225D13E40A716EE0127AD85FE1708069F11C048B",
+                                        "Rendering":  false,
+                                        "Working":  false
+                                    },
+                                    {
+                                        "Scenario":  "CompletedA-CancelledB-A",
+                                        "Pdf":  false,
+                                        "Cache":  true,
+                                        "FramePresent":  true,
+                                        "CurrentPageMatches":  true,
+                                        "Revision":  1,
+                                        "PixelsSha256":  "DA02112D93B3FED49397F9CD36EBBA5A2FD4A00D56E436C43D2351FC63567E2B",
+                                        "Rendering":  false,
+                                        "Working":  false
+                                    },
+                                    {
+                                        "Scenario":  "SixFirstLast20ms",
+                                        "Pdf":  false,
+                                        "Cache":  true,
+                                        "FramePresent":  true,
+                                        "CurrentPageMatches":  true,
+                                        "Revision":  1,
+                                        "PixelsSha256":  "DA02112D93B3FED49397F9CD36EBBA5A2FD4A00D56E436C43D2351FC63567E2B",
+                                        "Rendering":  false,
+                                        "Working":  false
+                                    },
+                                    {
+                                        "Scenario":  "CompletedA-CancelledB-A",
+                                        "Pdf":  true,
+                                        "Cache":  true,
+                                        "FramePresent":  true,
+                                        "CurrentPageMatches":  true,
+                                        "Revision":  1,
+                                        "PixelsSha256":  "183F0028BBA5F87579FA4BEA225D13E40A716EE0127AD85FE1708069F11C048B",
+                                        "Rendering":  false,
+                                        "Working":  false
+                                    },
+                                    {
+                                        "Scenario":  "SixFirstLast20ms",
+                                        "Pdf":  true,
+                                        "Cache":  true,
+                                        "FramePresent":  true,
+                                        "CurrentPageMatches":  true,
+                                        "Revision":  1,
+                                        "PixelsSha256":  "183F0028BBA5F87579FA4BEA225D13E40A716EE0127AD85FE1708069F11C048B",
+                                        "Rendering":  false,
+                                        "Working":  false
+                                    }
+                                ],
+                     "Close":  [
+                                   {
+                                       "Scenario":  "WpfNormalClose",
+                                       "Pdf":  false,
+                                       "Cache":  false,
+                                       "Closing":  4,
+                                       "Closed":  2,
+                                       "PrivateFiles":  0
+                                   },
+                                   {
+                                       "Scenario":  "WpfNormalClose",
+                                       "Pdf":  true,
+                                       "Cache":  false,
+                                       "Closing":  4,
+                                       "Closed":  2,
+                                       "PrivateFiles":  0
+                                   },
+                                   {
+                                       "Scenario":  "WpfNormalClose",
+                                       "Pdf":  false,
+                                       "Cache":  true,
+                                       "Closing":  4,
+                                       "Closed":  2,
+                                       "PrivateFiles":  0
+                                   },
+                                   {
+                                       "Scenario":  "WpfNormalClose",
+                                       "Pdf":  true,
+                                       "Cache":  true,
+                                       "Closing":  4,
+                                       "Closed":  2,
+                                       "PrivateFiles":  0
+                                   }
+                               ]
+                 },
+    "GuiEvidence":  [
+                        {
+                            "Run":  "incoming-driver-ready",
+                            "Evidence":  {
+                                             "Success":  true,
+                                             "NormalProcessExits":  2,
+                                             "OriginalCaptureDiscovered":  true,
+                                             "OriginalNameUnavailable":  true,
+                                             "CanonicalImages":  1,
+                                             "OriginalPreserved":  true,
+                                             "SqlWrites":  0
+                                         }
+                        },
+                        {
+                            "Run":  "subset-current-contract",
+                            "Evidence":  {
+                                             "Success":  true,
+                                             "Case":  "UnknownFirst",
+                                             "Checks":  [
+                                                            "empty/all/out-of-range rejected; proper subset enabled",
+                                                            "first unknown retained; runtime reopen readonly; original completion without first resubmit",
+                                                            "actual private catalog counts and selected/original page metadata checked after process exit",
+                                                            "unchanged source; actual root exit zero; tracked workers exit without forced cleanup"
+                                                        ],
+                                             "Unc":  false,
+                                             "ProductionParity":  false,
+                                             "NativeExitCode":  0
+                                         }
+                        },
+                        {
+                            "Run":  "local-output",
+                            "Evidence":  {
+                                             "Success":  true,
+                                             "NativeExitCode":  0,
+                                             "MainMenu":  true,
+                                             "ReasonRefused":  true,
+                                             "PublishedFiles":  1,
+                                             "OriginalAndCollisionPreserved":  true,
+                                             "ActualOutputClosed":  true,
+                                             "ActualFeatureCloses":  4,
+                                             "ActualIncomingB13Save":  true,
+                                             "IncomingReplayDisabled":  true,
+                                             "ActualFaxB13SaveAndAssociation":  true,
+                                             "ParentDrainedMailChild":  true,
+                                             "SimulatedTransports":  true,
+                                             "SqlWrites":  0
+                                         }
+                        },
+                        {
+                            "Run":  "archive-review",
+                            "Evidence":  {
+                                             "Success":  true,
+                                             "Status":  "Passed",
+                                             "Scenario":  "ArchiveReview",
+                                             "MergeChoice":  "ReviewedUnavailable",
+                                             "DocumentDelete":  "NoAndYesUnavailable",
+                                             "ElectronicForm":  "AbsentUnavailable",
+                                             "CatalogUnchanged":  true,
+                                             "OriginalHashPreserved":  true,
+                                             "SqlCalls":  0,
+                                             "MainExitCode":  0
+                                         }
+                        },
+                        {
+                            "Run":  "delete-exclusive",
+                            "Evidence":  {
+                                             "Success":  true,
+                                             "Case":  "LostDelete",
+                                             "Checks":  [
+                                                            "main guard; allowed non-main explicit cancel and one-shot removal; historical save files preserved; exact lost-response recovery where armed",
+                                                            "source and canonical hashes unchanged; no automatic replay; actual normal root/owned decoder exits"
+                                                        ],
+                                             "Unc":  false,
+                                             "ProductionParity":  false,
+                                             "NativeExitCode":  0,
+                                             "OwnedDecoderExitCodes":  [
+                                                                           0
+                                                                       ]
+                                         }
+                        }
+                    ],
+    "FeatureWindows":  {
+                           "Success":  true,
+                           "NormalExit":  true,
+                           "NativeExitCode":  0,
+                           "ActualExit":  true,
+                           "ForcedCleanup":  false,
+                           "DeadlineSeconds":  60,
+                           "FailureType":  null,
+                           "Proof":  {
+                                         "RuntimeProofSuccess":  true,
+                                         "Passed":  [
+                                                        "Mail compose/accepted response lost/source release",
+                                                        "Mail explicit UID reconciliation/no resend",
+                                                        "Mail cancel/unknown boundary/no accepted effect/cleanup",
+                                                        "Mails lazy page/owned subscription",
+                                                        "Print lazy preview/actual WPF pixels/submitted receipt/synthetic PDF/holds released",
+                                                        "Incoming lazy list/stable readiness/preview/import fake/original retained",
+                                                        "Fax unsaved/late file/properties spam/fake resend unknown/reconcile/cleanup",
+                                                        "FaxOut number enabled/incoming properties disabled/one synthetic job/unknown reconciliation"
+                                                    ],
+                                         "FailureType":  null,
+                                         "FirstFailurePhase":  null,
+                                         "FirstFailureCode":  null,
+                                         "WindowCount":  7,
+                                         "ActualWindowsClosed":  7,
+                                         "SqlAccess":  false,
+                                         "NativeTransport":  false,
+                                         "SharedFixtureMutation":  false,
+                                         "ReviewFixesOnly":  false
+                                     },
+                           "ManagedBinarySha256":  {
+                                                       "DocView.B15B18.GuiProof.dll":  "96BB8144AD8DE11D48BE532203081E45F5D4750307FD4B8A681BF41E9952F3F1",
+                                                       "DocView.Domain.dll":  "B2E2096D097A4231FFAF7E27B667474FB0E04B1D4280403B178A67875163CDBD",
+                                                       "DocView.Application.dll":  "A8F8625A0AAB7CC9361235E76F505B4F19940BF1F2AAD7A4ABF513BC51F13C12",
+                                                       "DocView.Infrastructure.dll":  "FD5967EF43594D29174B0239B2529188C5778F72CF9992BBCBB2A6A6F454691B",
+                                                       "DocView.Persistence.SqlServer.dll":  "E66CDCA53FFBE44F40D76450FC6366CF603A0A18B4EACB0A8833A2142643B1BB",
+                                                       "DocView.DataAccess.dll":  "86D670B673A1C203C95EF776910BC0CF3F692C6E170C6E08CFAA7C00F760DEBD",
+                                                       "DocView.Presentation.Core.dll":  "2CC38F87AB5C58CEBF7BC249FA52030D63508EFC86D4A493EE949E6DCE06F95C",
+                                                       "DocView.Presentation.Wpf.dll":  "E143E6F43B6E396627F64FA93062FC80CEDC3AE6E40577F65A4E9231FC23B18B",
+                                                       "DocView.Simulation.dll":  "D5922CF4E8D36B9EB176C8762086C873E559522BEE1BA8217D61280EC31B7258",
+                                                       "DocView.Imaging.Contracts.dll":  "2BF3B29AA8C7F4C773F00254404FE18F5518701543D506ED5AF620A6ADC93A07"
+                                                   },
+                           "BinarySha256":  "B9F65229EDD0C6A2F7B33B09AA7272314267368E7F0ECC52A415052A18F1D440"
+                       },
+    "FeatureLease":  {
+                         "Lease":  "Local\\DocView.AgentAB.StandLease",
+                         "Acquired":  true,
+                         "MutexReturned":  true,
+                         "Success":  true,
+                         "Proof":  {
+                                       "Readable":  true,
+                                       "Reusable":  true,
+                                       "Success":  true,
+                                       "ObservedUtc":  "2026-10-08T10:23:19.6474961Z",
+                                       "KnownIdentityCount":  4,
+                                       "RelevantInventory":  [
+
+                                                             ],
+                                       "FixtureCheck":  "exclusive lease and observable DocView/fixture runners; no SQL query"
+                                   },
+                         "ForcedSupervisorCleanup":  false,
+                         "FailureType":  null,
+                         "ProofKind":  "B15B18",
+                         "GuardCommit":  "438ee53",
+                         "GuardSha256":  "69C4B911D4ADB8A4B2C11A3867A0E9F33A939E2CC8F971FA4100D825C503B994",
+                         "GuardGitBlob":  "974e976e9e10a3ee3d4c63f3354284cfb416d845",
+                         "SourceSha":  "614c81105544afcc5e0be3f496d1f9fed5e5cac0",
+                         "SourceTree":  "8424a63bb255b9d0f075b7df1c7ddfff763a9b6f",
+                         "SchemaChecksRun":  false,
+                         "SqlAccess":  false,
+                         "ArchiveAccess":  false
+                     },
+    "FirstFailures":  [
+                          {
+                              "Run":  "incoming-restart",
+                              "Status":  "FAIL",
+                              "Observed":  "Incoming menu unavailable",
+                              "Resolution":  "Harness 2eb24d7: bounded 10s exact-identity menu readiness observation. Original harness did not record count/enabled state; root cause of initial instantaneous observation remains unproven. Current exact menu enabled and full restart scenario passed."
+                          },
+                          {
+                              "Run":  "incoming-observed",
+                              "Status":  "FAIL",
+                              "Observed":  "DocView.UiAutomation Debug executable missing",
+                              "Resolution":  "Built exact-source UiAutomation Debug project, exit 0; no product changes. Subsequent scenario completed."
+                          },
+                          {
+                              "Run":  "save-scoped",
+                              "Status":  "FAIL",
+                              "Observed":  "UnknownFirst expected old generic status; actual status CleanupRequired, Recover enabled, Accept disabled.",
+                              "Resolution":  "Harness fc1b3f3 accepts exact merged cleanup-pending text in addition to generic Unknown. All remaining assertions unchanged; original completion/remainder/catalog/hash checks pass. Coordinator sets CleanupPending before preparation; view prioritizes cleanup over generic unknown text."
+                          },
+                          {
+                              "Run":  "delete-independent",
+                              "Status":  "FAIL",
+                              "Observed":  "Scenario and owned-process supervisor passed; StandPostflightSurvivors refused release-success.",
+                              "Resolution":  "Original failure preserved. No survivor identities captured by unchanged guard. Concurrent diagnostic PowerShell commands containing validation paths are a plausible cause, not proven. Fresh inventory empty. One exclusive-shell rerun passed scenario, own exit and release; no process killed to clear stand."
+                          }
+                      ],
+    "HarnessCommits":  [
+                           "2eb24d7bda38c28fe4c7f2e1d77c1ce9ae625b66",
+                           "295f943d23581421dd2caaabc024535baf5e9178",
+                           "fc1b3f3d224f5fbd1a8cc296915d623c8961435b"
+                       ],
+    "HarnessFiles":  [
+                         {
+                             "Path":  "tools/validation/merge-2026-10-08/Invoke-DocViewDeleteProof.ps1",
+                             "Sha256":  "4128B69A6322361798F727C85AA5501B93B1FBDC6004FBF693981629868C43F1"
+                         },
+                         {
+                             "Path":  "tools/validation/merge-2026-10-08/Invoke-DocViewSubsetProof.ps1",
+                             "Sha256":  "56CD49405E8E462DBD7DCD12366AFD0F9252BD0FD03A290CAC4A8EE6F7EFC44A"
+                         },
+                         {
+                             "Path":  "tools/validation/merge-2026-10-08/Test-DocViewIncomingRestart.ps1",
+                             "Sha256":  "0D71C8E1C6FC5998E9D046D5F5DE98A17467BF5AA933D598A063AF5426EA4CF8"
+                         },
+                         {
+                             "Path":  "tools/validation/merge-2026-10-08/Test-DocViewSubsetDesktop.ps1",
+                             "Sha256":  "298597D7FB2DBAE3A2802AD877AC968546A8281CE5D26C2A8AB8649A1ABDAC4B"
+                         }
+                     ],
+    "SqlBaseline":  {
+                        "Identity":  [
+                                         {
+                                             "Edition":  "Developer Edition (64-bit)",
+                                             "ProductVersion":  "16.0.1000.6",
+                                             "IsSysadmin":  1
+                                         }
+                                     ],
+                        "Objects":  [
+                                        {
+                                            "name":  "sp_CopyDocImage",
+                                            "type_desc":  "SQL_STORED_PROCEDURE",
+                                            "DefinitionSha256":  "943E2F09BB856B5A87160F1D567A6BF02CE4AA491BBF563EA453DB608DCD2972",
+                                            "GetIpLengthFix":  0
+                                        },
+                                        {
+                                            "name":  "sp_CreateDocImage",
+                                            "type_desc":  "SQL_STORED_PROCEDURE",
+                                            "DefinitionSha256":  "37482539FC13973F66E5E250A6E67B288F519A6231ED420228BB6D66784C2803",
+                                            "GetIpLengthFix":  0
+                                        },
+                                        {
+                                            "name":  "sp_Delete",
+                                            "type_desc":  "SQL_STORED_PROCEDURE",
+                                            "DefinitionSha256":  "7177CB5FE77E02B697E80F3BF4C2A7AEAE1007C53F041FD016370A15ED33A6C6",
+                                            "GetIpLengthFix":  0
+                                        },
+                                        {
+                                            "name":  "sp_Delete_Р”РѕРєСѓРјРµРЅС‚",
+                                            "type_desc":  "SQL_STORED_PROCEDURE",
+                                            "DefinitionSha256":  "F9CA187B4475FB1E321D3E23C0E48972C425D1D6CE44D79DF7E2780E52CBBC54",
+                                            "GetIpLengthFix":  0
+                                        },
+                                        {
+                                            "name":  "sp_FileSize",
+                                            "type_desc":  "SQL_STORED_PROCEDURE",
+                                            "DefinitionSha256":  "D17798447CB42A8E6AD8520582736EE6F34FA1509C89DADDD528B40473F27EBF",
+                                            "GetIpLengthFix":  0
+                                        },
+                                        {
+                                            "name":  "sp_GetIP",
+                                            "type_desc":  "SQL_STORED_PROCEDURE",
+                                            "DefinitionSha256":  "2042F4404B1853350EAA527EFCA836CD839FEF82C7C94ADD668E6BF9A7EB09BA",
+                                            "GetIpLengthFix":  1
+                                        },
+                                        {
+                                            "name":  "xp_SendIpMessage",
+                                            "type_desc":  "EXTENDED_STORED_PROCEDURE",
+                                            "DefinitionSha256":  null,
+                                            "GetIpLengthFix":  0
+                                        }
+                                    ],
+                        "Options":  [
+                                        {
+                                            "name":  "show advanced options",
+                                            "ValueInUse":  0
+                                        },
+                                        {
+                                            "name":  "Ole Automation Procedures",
+                                            "ValueInUse":  1
+                                        },
+                                        {
+                                            "name":  "xp_cmdshell",
+                                            "ValueInUse":  1
+                                        }
+                                    ],
+                        "Role":  [
+                                     {
+                                         "name":  "Domain Users",
+                                         "type_desc":  "DATABASE_ROLE",
+                                         "MemberCount":  0
+                                     }
+                                 ],
+                        "ExtendedProcedure":  [
+                                                  {
+                                                      "name":  "xp_SendIpMessage",
+                                                      "dll_name":  "C:\\SCRIPTS\\Kesco_XP.dll"
+                                                  }
+                                              ],
+                        "DllSha256":  "5E658A3B4CC0D661EEAA4731C242D99B0A507A12C69D205E34FCC3989C536EF2",
+                        "Com":  [
+                                    {
+                                        "Name":  "KescoDocs",
+                                        "Clsid":  "{1716F4E2-5BD2-4A97-941D-B3783C14CE25}",
+                                        "RegisteredPath":  "file:///C:/SCRIPTS/KescoDocs.wsc",
+                                        "FileExists":  true,
+                                        "Sha256":  "236FCBB39E9D7E0C594E2715CB34E1180B54DDB7D6665991CA18C7C02AA6B902"
+                                    },
+                                    {
+                                        "Name":  "KescoProcess",
+                                        "Clsid":  "{3BA9F6CD-F1E8-4BF8-9281-479957C8F0A7}",
+                                        "RegisteredPath":  "file:///C:/SCRIPTS/KescoProcess.wsc",
+                                        "FileExists":  true,
+                                        "Sha256":  "8140083EB92AD84F3EDDB0447F06B01EF9A2F4265E43717C8E713BA9A5FBCA53"
+                                    },
+                                    {
+                                        "Name":  "Deleter",
+                                        "Clsid":  "{D49E8125-0821-4BCA-BDC8-12BAE75F4876}",
+                                        "RegisteredPath":  "file:///C:/SCRIPTS/Deleter.wsc",
+                                        "FileExists":  true,
+                                        "Sha256":  "8586DD7E06FC30A665F15D1C87CA30D9B4AE33F503DC5D9FB31514F9A93BC5FE"
+                                    }
+                                ],
+                        "NumericGetIp":  [
+                                             {
+                                                 "Length":  7,
+                                                 "Pass":  true
+                                             },
+                                             {
+                                                 "Length":  9,
+                                                 "Pass":  true
+                                             },
+                                             {
+                                                 "Length":  11,
+                                                 "Pass":  true
+                                             },
+                                             {
+                                                 "Length":  15,
+                                                 "Pass":  true
+                                             }
+                                         ],
+                        "InstallReceiptHash":  "E2D29584CD6E4D79458946DBF3A6BDE3EF3BB2D6BA352258D844D9201FA688FF",
+                        "InstallSqlObjects":  7,
+                        "InstallWscComponents":  3,
+                        "PriorSmokeChecks":  [
+                                                 "CreateDocImage: PASS",
+                                                 "CopyDocImage exact hash: PASS",
+                                                 "Kesco_XP exact loopback UDP: PASS",
+                                                 "Delete equal-ID no-op: PASS"
+                                             ],
+                        "PriorSmokeReexecuted":  false,
+                        "DdlOrOptionsChanged":  false,
+                        "ColumnSchemaScan":  false,
+                        "OperatorScope":  "Windows authentication / SQL sysadmin; non-sysadmin unverified"
+                    },
+    "Sql2008R2":  "Source-only review of changed SQL mail/print audit and fax workspace statements; parameterized INSERT/UPDATE/SELECT, SCOPE_IDENTITY, ROW_NUMBER/TOP/DATEADD. SQL2022 runtime is not SQL2008R2 acceptance.",
+    "FinalStand":  {
+                       "Utc":  "2026-10-08T10:25:49.2392663Z",
+                       "SessionId":  3,
+                       "RelevantProcesses":  [
+
+                                             ],
+                       "ProductTrackedDiff":  [
+
+                                              ],
+                       "Source":  "614c81105544afcc5e0be3f496d1f9fed5e5cac0",
+                       "AllOriginalBinaryHashesUnchanged":  true
+                   },
+    "PrivateArtifacts":  "%TEMP%/dv-mv04-f864e141",
+    "PreservedUserFileSha256":  "3EBE6FE72D69E16CE8ACE151578C25E84B334C952D39A038AB8C54FDDE48A9AA",
+    "ProductChanges":  0,
+    "GuardChanges":  0,
+    "SqlDefinitionsChanged":  0,
+    "Limitations":  [
+                        "Production archive save not connected in this merge; B13 completion owned by B after coordinator review.",
+                        "Full native merge/document/electronic-form deletion remains unavailable; only distinct review/refusal behavior validated.",
+                        "SQL Windows-auth sysadmin only; ordinary operator permissions, DNS/WMI cross-machine access not proven.",
+                        "Prior tiny private-file move/copy and loopback UDP smoke reused, not rerun and not proof of valid TIFF/PDF UI archive save.",
+                        "Mail/print/fax endpoints simulated; EWS server, real spooler/UDC/scanner/fax-server protocols remain external gates.",
+                        "No full suite, full benchmark, schema/column audit, production writes, options/grant changes, reinstall, baseline PDF worker run.",
+                        "Menu first-observation cause and first delete postflight survivor identity not established."
+                    ],
+    "RemainingOwners":  {
+                            "Coordinator":  "Review this scoped result, record initial failures, create completion branches/tasks; user requests removal of simulator from production save flow.",
+                            "A":  "B15 EWS, B16 native print/UDC, B17 real scan/folder workflows, B18 configured fax, within next coordinator assignment.",
+                            "B":  "Native archive save; true archive-selected audited B14 output; native merge/document/image/form mutations; operator/ACL and SQL2008R2 gates."
+                        }
+}
