@@ -5,7 +5,6 @@ param([string]$ArtifactDirectory=(Join-Path ([IO.Path]::GetTempPath()) ('DocView
 $ErrorActionPreference='Stop'
 $root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))
 . (Join-Path $root 'tools/deployment/PackageIntegrity.ps1')
-Add-Type -AssemblyName System.IO.Compression.FileSystem
 $artifact=[IO.Path]::GetFullPath($ArtifactDirectory)
 if(-not $artifact.StartsWith([IO.Path]::GetTempPath().TrimEnd('\')+'\',[StringComparison]::OrdinalIgnoreCase) -or (Test-Path -LiteralPath $artifact)){throw 'NEW_PRIVATE_TEMP_REQUIRED'}
 $null=New-Item -ItemType Directory -Path $artifact
@@ -28,6 +27,9 @@ try{
     $commit=(& git -C $root rev-parse HEAD).Trim();$tree=(& git -C $root rev-parse 'HEAD^{tree}').Trim()
     $null=Write-DocViewPackageManifest $package $commit $tree
     Assert-Case 'healthy_manifest_spaces_non_ascii' (Test-DocViewPackageManifest $package).Success
+    $bootstrapZip=Join-Path $artifact 'fresh-powershell-zip.zip'
+    New-DocViewPackageZip $package $bootstrapZip
+    Assert-Case 'publisher_loads_compression_before_enum_use' (Test-Path -LiteralPath $bootstrapZip)
     [IO.File]::WriteAllText($binary,'tampered binaries')
     Expect-Failure 'tamper' {Test-DocViewPackageManifest $package} 'PACKAGE_FILE_HASH_MISMATCH'
     [IO.File]::WriteAllText($binary,'original binaries')

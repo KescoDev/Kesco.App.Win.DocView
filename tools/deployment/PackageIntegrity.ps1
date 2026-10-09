@@ -104,7 +104,7 @@ function Write-DocViewPackageSbom([string]$Checkout,[string]$Destination,[string
 
 function New-DocViewPackageZip([string]$Directory,[string]$Zip) {
     if(Test-Path -LiteralPath $Zip){throw 'ZIP_REQUIRES_NEW_FILE'}
-    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    Add-Type -AssemblyName System.IO.Compression,System.IO.Compression.FileSystem
     $root=[IO.Path]::GetFullPath($Directory).TrimEnd('\')
     $archive=[IO.Compression.ZipFile]::Open($Zip,[IO.Compression.ZipArchiveMode]::Create)
     try{
