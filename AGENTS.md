@@ -1,3 +1,12 @@
+## Текущее назначение 09.10.2026 10:46 МСК — revision23
+
+MERGE-VAL-05 принят как **ACCEPTED_SCOPED**: [review](docs/audits/merge-validation-2026-10-09/coordinator-acceptance.md), финальный report А `aa528f26b9a4281b18533149a00a54c6f2ccb1b4`. Проверенный product `0c9df0a4fbce1d2b2d5b133edc0ca259cd100c40`.
+
+- **А ACTIVE A-B19-B20-DOMAIN-01**, `codex/agent-a-b19-b20-domain-prep-2026-10-09`: [B19–B20 и подготовка запуска в реальном тестовом домене](docs/tasks/agent-a-b19-b20-domain-prep-2026-10-09.md). Реализация, package/preflight/runbook и доступные проверки; B20 не закрывать поверх открытых обязательных gates.
+- **Б ACTIVE B-B01-B18-GAP-AUDIT-01**, `codex/agent-b-b01-b18-gap-audit-2026-10-09`: [независимый аудит остатков бизнес-логики и UI B01–B18](docs/tasks/agent-b-b01-b18-gap-audit-2026-10-09.md). Product read-only; доказательные findings/coverage и backlog, без конкурентных исправлений.
+- [Ownership revision23](docs/tasks/development-ui-ownership.md) и новые START-HERE выше всех исторических ACTIVE/WAIT/validation-only/старых branch names ниже. Текущий push только в новую собственную ветку. Общая блокировка/очередь стенда полностью отменена: уникальные invocation и owned cleanup. Cache OFF/schema checks OFF/DB patterns и внешние USER_DEFERRED сохраняются.
+- Работа продолжается без промежуточных подтверждений; источники и acceptance scope фиксировать честно. Реальный тестовый домен сейчас **подготовить**, не объявлять запущенным без фактического запуска. После B20 отдельный полный UI/performance audit сохраняется.
+
 ## Текущее назначение 09.10.2026 — revision22
 
 Merge опубликован: `0c9df0a4fbce1d2b2d5b133edc0ca259cd100c40`, tree `1a48d800df570f753b654fa7ac051e96fd6b88b5`. **А ACTIVE MERGE-VAL-05**, [точное задание](docs/tasks/agent-a-merge-validation-2026-10-09.md); **Б WAIT_VALIDATION**. А проверяет exact source в отдельном worktree, product/Guard read-only, публикует только свой отчёт. Предыдущие задания и указания ACTIVE/очереди стенда ниже исторические; не возобновлять их. Общей блокировки стенда нет. Исходники объединены после scoped review, полный B13–B18/production acceptance не заявлен.

@@ -1,47 +1,47 @@
 {
   "schema_version": 4,
   "repository": "KescoDev/Kesco.App.Win.DocView",
-  "updated_at": "2026-10-09T08:59:28+03:00",
+  "updated_at": "2026-10-09T10:46:15+03:00",
   "owner": "ChatGPT coordinator",
-  "phase": "source_merged_pending_exact_validation",
+  "phase": "parallel_b19_b20_domain_preparation_and_b01_b18_gap_audit",
   "integration_branch": "codex/docview-rewrite",
   "integration_source_sha": "0c9df0a4fbce1d2b2d5b133edc0ca259cd100c40",
   "integration_source_tree": "1a48d800df570f753b654fa7ac051e96fd6b88b5",
-  "last_review": "docs/audits/merge-2026-10-09/coordinator-review.md",
-  "last_review_outcome": "ACCEPTED_SCOPED_FOR_SOURCE_MERGE",
+  "last_review": "docs/audits/merge-validation-2026-10-09/coordinator-acceptance.md",
+  "last_review_outcome": "ACCEPTED_SCOPED",
   "guard_priority_sha": null,
   "guard_manifest": null,
-  "agent_a_branch": "codex/agent-a-b15-b18-completion-2026-10-08",
-  "agent_b_branch": "codex/agent-b-b13-b14-completion-2026-10-08",
+  "agent_a_branch": "codex/agent-a-b19-b20-domain-prep-2026-10-09",
+  "agent_b_branch": "codex/agent-b-b01-b18-gap-audit-2026-10-09",
   "agents": {
     "A": {
       "status": "ACTIVE",
-      "task_id": "MERGE-VAL-05",
-      "task": "docs/tasks/agent-a-merge-validation-2026-10-09.md",
-      "branch": "codex/agent-a-b15-b18-completion-2026-10-08",
-      "source_base": "0c9df0a4fbce1d2b2d5b133edc0ca259cd100c40",
-      "source_tree": "1a48d800df570f753b654fa7ac051e96fd6b88b5",
-      "expected_handoff": "docs/audits/merge-validation-2026-10-09/agent-a-merged-validation.md",
-      "expected_receipt": "docs/audits/merge-validation-2026-10-09/agent-a-merged-validation.json",
+      "task_id": "A-B19-B20-DOMAIN-01",
+      "task": "docs/tasks/agent-a-b19-b20-domain-prep-2026-10-09.md",
+      "branch": "codex/agent-a-b19-b20-domain-prep-2026-10-09",
+      "source_base": "b27bde2863f30f850e3ac9930f627838bae7d699",
+      "product_base": "0c9df0a4fbce1d2b2d5b133edc0ca259cd100c40",
+      "expected_handoff": "docs/audits/agent-a-b19-b20-domain-2026-10-09.md",
+      "expected_receipt": "docs/audits/agent-a-b19-b20-domain-2026-10-09.json",
       "integration_executor": false
     },
     "B": {
-      "status": "WAIT_VALIDATION",
-      "task_id": "B-COMPLETE-1314",
-      "task": "docs/tasks/agent-b-b13-b14-completion-2026-10-08.md",
-      "branch": "codex/agent-b-b13-b14-completion-2026-10-08",
-      "source_base": "832a782fad2603dc630c58248a2b74afca669b0f",
-      "expected_handoff": "docs/audits/agent-b-b13-b14-completion-2026-10-08.md",
-      "expected_receipt": "docs/audits/agent-b-b13-b14-completion-2026-10-08.json",
-      "integration_executor": false,
-      "local_merge_destination": "codex/agent-b-b13-b14-completion-2026-10-08",
-      "a_integration_condition": "Completed; source integrated at 0c9df0a4fbce1d2b2d5b133edc0ca259cd100c40"
+      "status": "ACTIVE",
+      "task_id": "B-B01-B18-GAP-AUDIT-01",
+      "task": "docs/tasks/agent-b-b01-b18-gap-audit-2026-10-09.md",
+      "branch": "codex/agent-b-b01-b18-gap-audit-2026-10-09",
+      "source_base": "b27bde2863f30f850e3ac9930f627838bae7d699",
+      "product_base": "0c9df0a4fbce1d2b2d5b133edc0ca259cd100c40",
+      "expected_handoff": "docs/audits/b01-b18-gap-audit-2026-10-09/report.md",
+      "expected_receipt": "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+      "product_source_read_only": true,
+      "integration_executor": false
     }
   },
   "ownership": "docs/tasks/development-ui-ownership.md",
-  "ownership_revision": 22,
+  "ownership_revision": 23,
   "merge_plan": {
-    "status": "SOURCE_MERGED_VALIDATION_PENDING",
+    "status": "SOURCE_MERGED_SCOPED_VALIDATION_ACCEPTED",
     "agent_a": "0c19c6b6de5d61068dc14c960239f6754238a668",
     "agent_b": "dbc0dbc79dc2434c1792a7b3985a2d1b1e75249a",
     "integration_base": "6760f89b72803fbe2da5af1e35f9b6ec46ba0dd2",
@@ -49,9 +49,9 @@
       "required": true,
       "owner": "A",
       "task_id": "MERGE-VAL-05",
-      "scope": "affected merge seams only",
-      "full_suite_required": false,
-      "status": "ASSIGNED"
+      "status": "ACCEPTED_SCOPED",
+      "report_commit": "aa528f26b9a4281b18533149a00a54c6f2ccb1b4",
+      "source": "0c9df0a4fbce1d2b2d5b133edc0ca259cd100c40"
     }
   },
   "historical_state_commit": "438ee5392d9394294ae77020039fe8a1b55f81d8",
@@ -134,16 +134,15 @@
   "validation_policy": "Affected-only completion tests; no FullTests/benchmark. First failures retained. Native/stand/production evidence distinct.",
   "shared_stand_review_rule": "No shared lock even within one session; unique invocation mutex, own PID/starttime/SessionId/descendants and synthetic fixtures; bounded supervisor, owned cleanup only.",
   "integration_evidence_policy": "exclude_all_B_screenshots_and_embedded_bundles_and_agent_a_desktop_evidence_directory_from_final_tree_preserve_pinned_review_links",
-  "latest_user_direction": "09.10.2026: Review final agent reports/source and merge if no errors",
+  "latest_user_direction": "09.10.2026 10:46 MSK: review A validation; new branches: A B19-B20 + real test-domain preparation; B audit B1-B18 missing business logic and unfinished UI",
   "audit_ownership": {
-    "task": "A-IMG-PERF-01",
-    "owner": "A",
+    "task": "B-B01-B18-GAP-AUDIT-01",
+    "owner": "B",
     "write_roots": [
-      "docs/audits/document-image-editor-performance/",
-      "tools/performance/document-image-editor/"
+      "docs/audits/b01-b18-gap-audit-2026-10-09/",
+      "tools/validation/b01-b18-gap-audit/"
     ],
-    "existing_product_read_only": true,
-    "B_retains_shared_editor_worker": true
+    "existing_product_read_only": true
   },
   "database_stand": {
     "baseline": "docs/tasks/local-master-stand-baseline-2026-10-08.md",
@@ -166,7 +165,7 @@
     "status": "COMPLETED_DISABLED",
     "is_enabled": false
   },
-  "accepted_validation_report_url": "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/d2ae453431c8bedad8150d62881b4a2010020784/docs/audits/merge-validation-2026-10-08/agent-a-merged-validation.md",
+  "accepted_validation_report_url": "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/aa528f26b9a4281b18533149a00a54c6f2ccb1b4/docs/audits/merge-validation-2026-10-09/agent-a-merged-validation.md",
   "ui_unification": {
     "task": "docs/tasks/agent-a-ui-unification-followup-2026-10-08.md",
     "whitelist": "docs/tasks/ui-unification-a-whitelist-2026-10-08.json",
@@ -175,6 +174,12 @@
     "separate_review_merge": true,
     "previous_report_sha": "961f9304426bbfea17e2cc6262a94debbce2167d",
     "previous_review": "production source diff reviewed to continue; no coordinator native run or screenshot review; final UI acceptance pending",
-    "acceptance": "ACCEPTED_SCOPED_FOR_SOURCE_MERGE; exact merged runtime validation pending MERGE-VAL-05"
-  }
+    "acceptance": "source merged, MERGE-VAL-05 affected runtime SUCCESS_SCOPED; global B19/paired legacy/high-DPI still open"
+  },
+  "previous_agent_branches": {
+    "A": "codex/agent-a-b15-b18-completion-2026-10-08",
+    "B": "codex/agent-b-b13-b14-completion-2026-10-08",
+    "I": "codex/docview-rewrite"
+  },
+  "production_accepted": false
 }

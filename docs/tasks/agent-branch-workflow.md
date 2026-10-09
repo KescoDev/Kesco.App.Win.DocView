@@ -1,69 +1,19 @@
-# Публикация работы Agent A и Agent B
+# Публикация работы агентов — 09.10.2026, revision23
 
-Ветки обновлены 06.10.2026; разрешение обычного push от 05.10.2026 по прямому решению пользователя:
-«Разреши исполнителям самостоятельно пушить все-таки, иначе как ты будешь проверять».
-
-Агенты самостоятельно делают локальные commits и обычный push собственных
-checkpoint и финального handoff в назначенную ветку. Повторное разрешение на
-каждый push не требуется. Прежний запрет push для этих двух веток отменён.
-Координатор ChatGPT продолжает самостоятельно публиковать задания в этих ветках.
-
-| Агент | Единственная разрешённая remote branch |
+| Агент | Единственная текущая рабочая remote branch |
 | --- | --- |
-| A | `codex/agent-a-development` |
-| B | `codex/agent-b-legacy-ui` |
+| А | `codex/agent-a-b19-b20-domain-prep-2026-10-09` |
+| Б | `codex/agent-b-b01-b18-gap-audit-2026-10-09` |
 
-## Получение новых заданий и публикация
-
-1. Проверить status, локальный HEAD, origin и назначенную remote branch.
-   Имя локальной ветки может отличаться; переименование не требуется.
-2. Получать coordinator/task updates из своей origin branch. При отсутствии
-   расходящихся собственных commits — fast-forward. При расхождении разрешён
-   обычный merge именно своей origin branch с сохранением обеих историй.
-   Чужие незакоммиченные файлы не удалять и не прятать через stash.
-3. Проверить собственный diff/whitelist и выполнить проверки своего checkpoint.
-   Незавершённый checkpoint можно опубликовать с честным статусом; FAIL/BLOCKED
-   не выдавать за PASS. Временные test outputs/fixtures/credentials не коммитить.
-4. После осмысленных checkpoints делать обычный push только своей команды:
+Разрешены локальные commits и обычный push своей работы/финального handoff без повторного разрешения. Сохранить local/untracked/user files; получить новую ветку через fetch и отдельный worktree. Старые refs не удалять/не переписывать. При non-fast-forward прочитать свою origin branch, сохранить обе истории ordinary merge; force/reset чужой работы запрещены.
 
 ```powershell
-# Только Agent A:
-git push origin HEAD:refs/heads/codex/agent-a-development
-
-# Только Agent B:
-git push origin HEAD:refs/heads/codex/agent-b-legacy-ui
+# Только А:
+git push origin HEAD:refs/heads/codex/agent-a-b19-b20-domain-prep-2026-10-09
+# Только Б:
+git push origin HEAD:refs/heads/codex/agent-b-b01-b18-gap-audit-2026-10-09
 ```
 
-5. Проверить успешную публикацию и SHA remote HEAD. Продолжать задание после
-   промежуточного push. Финальные implementation/tests/handoff обязательно
-   опубликовать и передать точный SHA, путь отчёта и фактические результаты проверок.
+Не push main/integration/чужие ветки/submodules/tags и не применять --all/--mirror/--force. Не импортировать чужой moving branch; coordinator объединяет после review. Промежуточный commit не завершает задачу. После полного handoff проверить published remote SHA, сообщить task/report paths и results/gates; затем ждать нового задания по своему START-HERE. Во время выполнения GitHub не опрашивать без причины; после handoff сохраняется прежний15-minute polling workflow агента. Это не создание новой автоматизации координатора.
 
-При non-fast-forward не force: получить обновления своей origin branch,
-обычно объединить их разрешённым merge, проверить и повторить обычный push.
-При технической блокировке публикации сохранить локальные commits и сообщить
-причину; не подменять назначенную ветку другой.
-
-## Сохранённые границы
-
-- Не force-push, не переписывать опубликованную историю и не удалять ветки.
-- Не push в main, codex/docview-rewrite, чужую agent branch, submodules или tags;
-  не использовать push --all/--mirror/--tags.
-- Не merge/rebase/cherry-pick работу другого агента и не выполнять общий
-  интеграционный merge. Merge updates своей origin branch из пункта 2 разрешён.
-- Разрешение push не расширяет функциональную область задания, не разрешает
-  изменение DB contracts/schema или включение production integrations.
-- Ownership семи roots Б и остальных B00–B13 файлов А задан текущими заданиями
-  и AGENTS. Общие task/ownership инструкции обновляет координатор.
-
-Приоритет у последнего решения пользователя и актуального AGENTS/этого правила.
-Старые handoff сохраняют исторический факт работы без push; их не переписывать.
-Старые operational запреты push не применять к назначенным audit-веткам.
-
-## Автоматическая координация
-
-Координатор проверяет опубликованные изменения и новый handoff по текущему заданию.
-В handoff явно указать путь task-файла и SHA его исходного задания, итоговый статус,
-реальные commands/results и blockers. Один промежуточный push не означает завершение.
-`docs/tasks/coordination-state.json` ведёт только координатор; исполнитель его не меняет.
-Новая task-публикация координатора становится следующим заданием после получения
-updates собственной ветки и чтения актуального START-HERE.
+AGENTS/tasks/ownership/state ведёт координатор. Б пишет только свой audit/helper root; А — scope B19/B20 из задания. Последнее пользовательское назначение и ownership revision23 выше старых branch lists в исторических файлах.

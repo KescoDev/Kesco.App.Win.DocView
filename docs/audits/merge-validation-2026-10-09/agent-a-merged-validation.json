@@ -1,0 +1,1619 @@
+﻿{
+    "Task":  "MERGE-VAL-05",
+    "Status":  "SUCCESS_SCOPED",
+    "CoordinatorReview":  "REQUESTED",
+    "SourceCommit":  "0c9df0a4fbce1d2b2d5b133edc0ca259cd100c40",
+    "SourceTree":  "1a48d800df570f753b654fa7ac051e96fd6b88b5",
+    "IntegrationBranch":  "codex/docview-rewrite",
+    "ReportBranch":  "codex/agent-a-b15-b18-completion-2026-10-08",
+    "ReportBase":  "a88344e",
+    "ProductSourceDiffEmpty":  true,
+    "GuardUnchanged":  true,
+    "Environment":  {
+                        "SourceSha":  "0c9df0a4fbce1d2b2d5b133edc0ca259cd100c40",
+                        "SourceTree":  "1a48d800df570f753b654fa7ac051e96fd6b88b5",
+                        "TrackedSourceStatus":  null,
+                        "OS":  "Microsoft Windows NT 10.0.26200.0",
+                        "SessionId":  3,
+                        "PSVersion":  "5.1.26100.9444",
+                        "DotnetVersion":  "10.0.401",
+                        "StartedUtc":  "2026-10-09T07:16:26.7803620Z"
+                    },
+    "DotnetRuntimes":  [
+                           "Microsoft.AspNetCore.App 10.0.12",
+                           "Microsoft.NETCore.App 10.0.12",
+                           "Microsoft.WindowsDesktop.App 10.0.12"
+                       ],
+    "Build":  {
+                  "ProductReleaseExit":  0,
+                  "ProductWarnings":  0,
+                  "ProductErrors":  0,
+                  "LogSha256":  "F1B3611486EA6A064668A2EA25177E6049E3C0E500F34024F0D141006339D430",
+                  "SupervisorReleaseExit":  0,
+                  "FinalProbeReleaseExit":  0,
+                  "FinalProbeWarnings":  0,
+                  "FinalProbeErrors":  0
+              },
+    "Tests":  [
+                  {
+                      "File":  "context-mail.trx",
+                      "Sha256":  "FB7974F61582594A272CB446601639DF79B0E1E3908DAA13A74E0DEAFE1F7F6B",
+                      "Counters":  "\u003cCounters total=\"4\" executed=\"4\" passed=\"4\" failed=\"0\" error=\"0\" timeout=\"0\" aborted=\"0\" inconclusive=\"0\" passedButRunAborted=\"0\" notRunnable=\"0\" notExecuted=\"0\" disconnected=\"0\" warning=\"0\" completed=\"0\" inProgress=\"0\" pending=\"0\" xmlns=\"http://microsoft.com/schemas/VisualStudio/TeamTest/2010\" /\u003e",
+                      "Tests":  [
+                                    {
+                                        "Name":  "DocView.Tests.DocumentViewerContentTests.ImageContextUsesMetadataDuringPendingDecodeAndClearsForDataOnly",
+                                        "Outcome":  "Passed"
+                                    },
+                                    {
+                                        "Name":  "DocView.Tests.DocumentViewerContentTests.RemovedSelectedVariantUsesExplicitDataFallbackWithoutInventingMainImage",
+                                        "Outcome":  "Passed"
+                                    },
+                                    {
+                                        "Name":  "DocView.Tests.DocumentViewerContentTests.VariantSwitchAndExternalRefreshPreserveIndependentViewportAndClearRevokedPixels",
+                                        "Outcome":  "Passed"
+                                    },
+                                    {
+                                        "Name":  "DocView.Tests.Mail.MailWorkflowTests.LazyHistoryReconnectOwnsOneSubscriptionAndDuplicateEventsOnlyInvalidateOnce",
+                                        "Outcome":  "Passed"
+                                    }
+                                ]
+                  },
+                  {
+                      "File":  "focused.trx",
+                      "Sha256":  "A58DDA9633EC704B28657550F4603D041F3C4B5E6A8C68D33B0C3D31B4EE3B9C",
+                      "Counters":  "\u003cCounters total=\"18\" executed=\"18\" passed=\"18\" failed=\"0\" error=\"0\" timeout=\"0\" aborted=\"0\" inconclusive=\"0\" passedButRunAborted=\"0\" notRunnable=\"0\" notExecuted=\"0\" disconnected=\"0\" warning=\"0\" completed=\"0\" inProgress=\"0\" pending=\"0\" xmlns=\"http://microsoft.com/schemas/VisualStudio/TeamTest/2010\" /\u003e",
+                      "Tests":  [
+                                    {
+                                        "Name":  "DocView.Tests.OwnedWindowLifetimeTests.FaultedMemberCloseReleasesCapturedOwnerAndPreservesRefresh(asynchronous: True)",
+                                        "Outcome":  "Passed"
+                                    },
+                                    {
+                                        "Name":  "DocView.Tests.OwnedWindowLifetimeTests.ChildFinishClosesExactlyOnceAndStillWaitsActualClosed",
+                                        "Outcome":  "Passed"
+                                    },
+                                    {
+                                        "Name":  "DocView.Tests.OwnedWindowLifetimeTests.SynchronousShowFailureStillClosesReleasesAndUpdatesCaller",
+                                        "Outcome":  "Passed"
+                                    },
+                                    {
+                                        "Name":  "DocView.Tests.OwnedWindowLifetimeTests.ChildFinishFailureIsReportedAfterActualClosure",
+                                        "Outcome":  "Passed"
+                                    },
+                                    {
+                                        "Name":  "DocView.Tests.OwnedWindowLifetimeTests.RefreshFailureDoesNotLoseReleaseOrStickyUncertainOutcome",
+                                        "Outcome":  "Passed"
+                                    },
+                                    {
+                                        "Name":  "DocView.Tests.PreviewTests.PageBoundsAndSourceChangesClearPreviousPixelsAndErrors",
+                                        "Outcome":  "Passed"
+                                    },
+                                    {
+                                        "Name":  "DocView.Tests.OwnedWindowLifetimeTests.FailedChildFinishStillReconcilesCapturedEditorOnceAfterClosed",
+                                        "Outcome":  "Passed"
+                                    },
+                                    {
+                                        "Name":  "DocView.Tests.PreviewTests.DirectPageSelectionValidatesWithoutLosingTheFrameAndPublishesCoherentState",
+                                        "Outcome":  "Passed"
+                                    },
+                                    {
+                                        "Name":  "DocView.Tests.OwnedWindowLifetimeTests.UserAndOwnerCloseJoinOneObservedActualCloseAndDrain(failure: False)",
+                                        "Outcome":  "Passed"
+                                    },
+                                    {
+                                        "Name":  "DocView.Tests.OwnedWindowLifetimeTests.ChildClosedBeforeOrDuringFinishIsNotClosedAgain(duringFinish: False)",
+                                        "Outcome":  "Passed"
+                                    },
+                                    {
+                                        "Name":  "DocView.Tests.PreviewTests.SupersededSelectionCannotPublishEvenWhenRendererIgnoresCancellation",
+                                        "Outcome":  "Passed"
+                                    },
+                                    {
+                                        "Name":  "DocView.Tests.Mail.OwnedFeatureActionTests.CompletionObserverStartingAnotherActionCannotReplaceFirstCallersTask",
+                                        "Outcome":  "Passed"
+                                    },
+                                    {
+                                        "Name":  "DocView.Tests.OwnedWindowLifetimeTests.ChildClosedBeforeOrDuringFinishIsNotClosedAgain(duringFinish: True)",
+                                        "Outcome":  "Passed"
+                                    },
+                                    {
+                                        "Name":  "DocView.Tests.Mail.OwnedFeatureActionTests.ReentrantBusyObserverReceivesTheActualOwnedTask",
+                                        "Outcome":  "Passed"
+                                    },
+                                    {
+                                        "Name":  "DocView.Tests.PreviewTests.MainImageContextPrecedesDecodeAndRefreshCanIntroduceImage",
+                                        "Outcome":  "Passed"
+                                    },
+                                    {
+                                        "Name":  "DocView.Tests.OwnedWindowLifetimeTests.UserAndOwnerCloseJoinOneObservedActualCloseAndDrain(failure: True)",
+                                        "Outcome":  "Passed"
+                                    },
+                                    {
+                                        "Name":  "DocView.Tests.PreviewTests.EveryRenderRechecksVisibilityAndComposesStoredRotation",
+                                        "Outcome":  "Passed"
+                                    },
+                                    {
+                                        "Name":  "DocView.Tests.OwnedWindowLifetimeTests.FaultedMemberCloseReleasesCapturedOwnerAndPreservesRefresh(asynchronous: False)",
+                                        "Outcome":  "Passed"
+                                    }
+                                ]
+                  }
+              ],
+    "TotalFocusedTests":  22,
+    "FailedTests":  0,
+    "SkippedTests":  0,
+    "AcceptedRuns":  [
+                         {
+                             "Run":  "merge-0cd09dd7a440438bbfeb40747527c978",
+                             "Supervisor":  {
+                                                "Invocation":  "fd9ae460-3888-4c02-a485-98ae4ae673db",
+                                                "NormalExit":  true,
+                                                "ActualExit":  true,
+                                                "ExitCode":  0,
+                                                "ForcedCleanup":  false,
+                                                "FailureType":  null,
+                                                "Success":  true
+                                            },
+                             "Release":  {
+                                             "Invocation":  "fd9ae460-3888-4c02-a485-98ae4ae673db",
+                                             "MutexReturned":  true,
+                                             "SharedAdmission":  false
+                                         },
+                             "Owner":  {
+                                           "Invocation":  "fd9ae460-3888-4c02-a485-98ae4ae673db",
+                                           "Id":  14084,
+                                           "StartUtcTicks":  639271278752912689,
+                                           "SessionId":  3
+                                       },
+                             "Fingerprints":  {
+                                                  "SourceSha":  "0c9df0a4fbce1d2b2d5b133edc0ca259cd100c40",
+                                                  "SourceTree":  "1a48d800df570f753b654fa7ac051e96fd6b88b5",
+                                                  "Binaries":  [
+                                                                   {
+                                                                       "File":  "probe.exe",
+                                                                       "Sha256":  "03F648FAF5FBEC8B72CD6966611BEC54303E37E4132F6ED5B3069A92E01526FF"
+                                                                   },
+                                                                   {
+                                                                       "File":  "DocView.UiUnification.Supervisor.exe",
+                                                                       "Sha256":  "D31FA3998526C4AC89420F20BD97D012E7568165E38DDB5F05C7796B3855C6C8"
+                                                                   },
+                                                                   {
+                                                                       "File":  "DocView.Application.dll",
+                                                                       "Sha256":  "140634F1749C5F707172F9A9AA1612270D912674947A8BC25D57954694EFD24E"
+                                                                   },
+                                                                   {
+                                                                       "File":  "DocView.Browser.Contracts.dll",
+                                                                       "Sha256":  "0F1D88F9F5EE0620437F3FE18DE1215399B98CBEC58D1B24D4D6BF9A6222167B"
+                                                                   },
+                                                                   {
+                                                                       "File":  "DocView.Browser.Wpf.dll",
+                                                                       "Sha256":  "8576551E47C1A865BD8F269068BA52221FEDE349C44AC33D23F0A2F2926DE573"
+                                                                   },
+                                                                   {
+                                                                       "File":  "DocView.DataAccess.dll",
+                                                                       "Sha256":  "DC74158B8F5E64BD1622EA5291E70C67F360F6B8D6912FB141AF7003BA6FCAB5"
+                                                                   },
+                                                                   {
+                                                                       "File":  "DocView.Domain.dll",
+                                                                       "Sha256":  "5266BDB14D8F17DFDC890FF457F037872D956DA1BEFF8A949B5AAF42D2F29C77"
+                                                                   },
+                                                                   {
+                                                                       "File":  "DocView.Imaging.Contracts.dll",
+                                                                       "Sha256":  "DF5303D93F7DD378A950348F7623B86F33DFED2CAE0AE5D21BF9DDF7B1A6A3B1"
+                                                                   },
+                                                                   {
+                                                                       "File":  "DocView.Infrastructure.dll",
+                                                                       "Sha256":  "EFAE4B29F05556E2811E36CB017E0B7F0CC9B57EB6BB1404592DD06ED5C0C46A"
+                                                                   },
+                                                                   {
+                                                                       "File":  "DocView.Persistence.SqlServer.dll",
+                                                                       "Sha256":  "BD89E09D2AA26471B82361869D97871FD49A1A8CCC46C7E5312CB63B026AC68C"
+                                                                   },
+                                                                   {
+                                                                       "File":  "DocView.Presentation.Core.dll",
+                                                                       "Sha256":  "D61496387D9687E9256DDC8212BFCC18FF4B79F1993BC480C7E66A3B6C453555"
+                                                                   },
+                                                                   {
+                                                                       "File":  "DocView.Presentation.Wpf.dll",
+                                                                       "Sha256":  "9CF8F960D2663B8673C8B2A930A3A32E82CBF09B4084DFF144B6C114FCDF0389"
+                                                                   },
+                                                                   {
+                                                                       "File":  "DocView.Simulation.dll",
+                                                                       "Sha256":  "7FEDDE5D3FA3C2C3420E16D0C3082BF8B3B77C860C268E2EC4E741BAED478B5A"
+                                                                   }
+                                                               ],
+                                                  "HarnessSources":  [
+                                                                         {
+                                                                             "File":  "Launcher.cs",
+                                                                             "Sha256":  "4D63D581BDB922B0A8CBF7373B1FA18F4452EB92482042BF19A619DF612DE978"
+                                                                         },
+                                                                         {
+                                                                             "File":  "Launcher.Keyboard.cs",
+                                                                             "Sha256":  "B8197E6DB287A8AE07EEB43B500BBE2312D29F209AD0180E69CED0E36056D692"
+                                                                         },
+                                                                         {
+                                                                             "File":  "Launcher.Merge.cs",
+                                                                             "Sha256":  "21B60CE93F0A4EF99195ACDB1EEA9273981E4A6B5910A817C711A4B8044729A2"
+                                                                         },
+                                                                         {
+                                                                             "File":  "Launcher.NativeCapture.cs",
+                                                                             "Sha256":  "E391DC81C895E19B6A1E8CE4377C6C058ED5BD51803B3C784A4560637CD45FB7"
+                                                                         },
+                                                                         {
+                                                                             "File":  "ThumbnailContextProbe.cs",
+                                                                             "Sha256":  "D54E21AA9F5AE041AD56979DF3CF25C42DBB19B62B69473A7CB66AEDB2CD4FC0"
+                                                                         }
+                                                                     ],
+                                                  "WrapperSha256":  "B6B777191967835272D32EB328CABF8EF015F037EB4A82A751B8F0A999CC02CB"
+                                              },
+                             "Cases":  {
+                                           "RuntimeProofSuccess":  true,
+                                           "Mode":  "merge",
+                                           "Cases":  [
+                                                         {
+                                                             "Scenario":  "mail-history-owned-release",
+                                                             "Passed":  true
+                                                         },
+                                                         {
+                                                             "Scenario":  "mail-history-optional-release",
+                                                             "Passed":  true
+                                                         },
+                                                         {
+                                                             "Scenario":  "print-factory-options",
+                                                             "Passed":  true
+                                                         },
+                                                         {
+                                                             "Scenario":  "save-warning-cancel-result",
+                                                             "Passed":  true,
+                                                             "NativeEscapeClosed":  true
+                                                         },
+                                                         {
+                                                             "Scenario":  "save-warning-default-enter",
+                                                             "Passed":  true,
+                                                             "NativeDefaultCancel":  true
+                                                         },
+                                                         {
+                                                             "Scenario":  "save-warning-interaction",
+                                                             "Passed":  true
+                                                         },
+                                                         {
+                                                             "Scenario":  "catalog-options-Grouping",
+                                                             "Passed":  true
+                                                         },
+                                                         {
+                                                             "Scenario":  "catalog-options-DocumentDate",
+                                                             "Passed":  true
+                                                         },
+                                                         {
+                                                             "Scenario":  "column-options",
+                                                             "Passed":  true
+                                                         }
+                                                     ],
+                                           "Sql":  false,
+                                           "ArchiveWrites":  false,
+                                           "NativeTransport":  false
+                                       },
+                             "NativeCaptureCount":  14,
+                             "NativeDpi":  [
+                                               96
+                                           ],
+                             "KeyboardStates":  10,
+                             "NativeKeyboardStates":  10,
+                             "NativeCaptures":  [
+                                                    {
+                                                        "View":  "MailHistoryWindow",
+                                                        "Scenario":  "mail-history-owned-release",
+                                                        "Size":  "normal",
+                                                        "NativeDpi":  96,
+                                                        "LayoutPassed":  true,
+                                                        "Image":  {
+                                                                      "File":  "MailHistoryWindow-0-native.png",
+                                                                      "Kind":  "OWNED_HWND_CLIENT_PRINTWINDOW",
+                                                                      "width":  884,
+                                                                      "height":  611,
+                                                                      "Sha256":  "57AF09DD6066F3C0645B8A555FEEF3B752E4E14A716951AA5525307FA689E7E9"
+                                                                  }
+                                                    },
+                                                    {
+                                                        "View":  "MailHistoryWindow",
+                                                        "Scenario":  "mail-history-owned-release",
+                                                        "Size":  "minimum",
+                                                        "NativeDpi":  96,
+                                                        "LayoutPassed":  true,
+                                                        "Image":  {
+                                                                      "File":  "MailHistoryWindow-1-native.png",
+                                                                      "Kind":  "OWNED_HWND_CLIENT_PRINTWINDOW",
+                                                                      "width":  604,
+                                                                      "height":  401,
+                                                                      "Sha256":  "DA778D24A797DE20C2C128887B837254AB2461DB3EA0B8F9AA9ACDFF902005B2"
+                                                                  }
+                                                    },
+                                                    {
+                                                        "View":  "MailHistoryWindow",
+                                                        "Scenario":  "mail-history-owned-release",
+                                                        "Size":  "normal",
+                                                        "NativeDpi":  96,
+                                                        "LayoutPassed":  true,
+                                                        "Image":  {
+                                                                      "File":  "MailHistoryWindow-2-native.png",
+                                                                      "Kind":  "OWNED_HWND_CLIENT_PRINTWINDOW",
+                                                                      "width":  884,
+                                                                      "height":  611,
+                                                                      "Sha256":  "2C78C40DC632100821426E40305C7501F93A4E59B99BD521DFE421E5055AB7BC"
+                                                                  }
+                                                    },
+                                                    {
+                                                        "View":  "MailHistoryWindow",
+                                                        "Scenario":  "mail-history-owned-release",
+                                                        "Size":  "minimum",
+                                                        "NativeDpi":  96,
+                                                        "LayoutPassed":  true,
+                                                        "Image":  {
+                                                                      "File":  "MailHistoryWindow-3-native.png",
+                                                                      "Kind":  "OWNED_HWND_CLIENT_PRINTWINDOW",
+                                                                      "width":  604,
+                                                                      "height":  401,
+                                                                      "Sha256":  "35F59829650C7ABDA7B23946262E56F987069DAD5CF6604DD0B390B10FC60A05"
+                                                                  }
+                                                    },
+                                                    {
+                                                        "View":  "MailHistoryWindow",
+                                                        "Scenario":  "mail-history-optional-release",
+                                                        "Size":  "normal",
+                                                        "NativeDpi":  96,
+                                                        "LayoutPassed":  true,
+                                                        "Image":  {
+                                                                      "File":  "MailHistoryWindow-4-native.png",
+                                                                      "Kind":  "OWNED_HWND_CLIENT_PRINTWINDOW",
+                                                                      "width":  884,
+                                                                      "height":  611,
+                                                                      "Sha256":  "0E29AA005F45A63014C4B5D34A686568965BAE37C3E67E7AF988F3CA0355C9FA"
+                                                                  }
+                                                    },
+                                                    {
+                                                        "View":  "MailHistoryWindow",
+                                                        "Scenario":  "mail-history-optional-release",
+                                                        "Size":  "minimum",
+                                                        "NativeDpi":  96,
+                                                        "LayoutPassed":  true,
+                                                        "Image":  {
+                                                                      "File":  "MailHistoryWindow-5-native.png",
+                                                                      "Kind":  "OWNED_HWND_CLIENT_PRINTWINDOW",
+                                                                      "width":  604,
+                                                                      "height":  401,
+                                                                      "Sha256":  "DA778D24A797DE20C2C128887B837254AB2461DB3EA0B8F9AA9ACDFF902005B2"
+                                                                  }
+                                                    },
+                                                    {
+                                                        "View":  "PrintWindow",
+                                                        "Scenario":  "print-factory-options",
+                                                        "Size":  "normal",
+                                                        "NativeDpi":  96,
+                                                        "LayoutPassed":  true,
+                                                        "Image":  {
+                                                                      "File":  "PrintWindow-6-native.png",
+                                                                      "Kind":  "OWNED_HWND_CLIENT_PRINTWINDOW",
+                                                                      "width":  884,
+                                                                      "height":  611,
+                                                                      "Sha256":  "EC6928A074193B5BCD326BA8CEA0DB77427569A42225325BBCEDEFFB203ECC4B"
+                                                                  }
+                                                    },
+                                                    {
+                                                        "View":  "PrintWindow",
+                                                        "Scenario":  "print-factory-options",
+                                                        "Size":  "minimum",
+                                                        "NativeDpi":  96,
+                                                        "LayoutPassed":  true,
+                                                        "Image":  {
+                                                                      "File":  "PrintWindow-7-native.png",
+                                                                      "Kind":  "OWNED_HWND_CLIENT_PRINTWINDOW",
+                                                                      "width":  604,
+                                                                      "height":  401,
+                                                                      "Sha256":  "115C4F924A1C0DFF5656E84DA06BE55E2DF5963BFEBD621F5AB15B820EEA1AA9"
+                                                                  }
+                                                    },
+                                                    {
+                                                        "View":  "DocumentSaveWarningWindow",
+                                                        "Scenario":  "save-warning-interaction",
+                                                        "Size":  "normal",
+                                                        "NativeDpi":  96,
+                                                        "LayoutPassed":  true,
+                                                        "Image":  {
+                                                                      "File":  "DocumentSaveWarningWindow-8-native.png",
+                                                                      "Kind":  "OWNED_HWND_CLIENT_PRINTWINDOW",
+                                                                      "width":  424,
+                                                                      "height":  110,
+                                                                      "Sha256":  "2B37261CD7B556BD6BE3417A5E630677BC214F17A13723607AFA522E271092C9"
+                                                                  }
+                                                    },
+                                                    {
+                                                        "View":  "DocumentSaveWarningWindow",
+                                                        "Scenario":  "save-warning-interaction",
+                                                        "Size":  "normal",
+                                                        "NativeDpi":  96,
+                                                        "LayoutPassed":  true,
+                                                        "Image":  {
+                                                                      "File":  "DocumentSaveWarningWindow-9-native.png",
+                                                                      "Kind":  "OWNED_HWND_CLIENT_PRINTWINDOW",
+                                                                      "width":  424,
+                                                                      "height":  110,
+                                                                      "Sha256":  "2B37261CD7B556BD6BE3417A5E630677BC214F17A13723607AFA522E271092C9"
+                                                                  }
+                                                    },
+                                                    {
+                                                        "View":  "CatalogPreferencesWindow",
+                                                        "Scenario":  "catalog-options-Grouping",
+                                                        "Size":  "normal",
+                                                        "NativeDpi":  96,
+                                                        "LayoutPassed":  true,
+                                                        "Image":  {
+                                                                      "File":  "CatalogPreferencesWindow-10-native.png",
+                                                                      "Kind":  "OWNED_HWND_CLIENT_PRINTWINDOW",
+                                                                      "width":  234,
+                                                                      "height":  175,
+                                                                      "Sha256":  "0A55E9D6422945DDDCB7A437008B609875DD026EE40954A2BF1DD352672560CE"
+                                                                  }
+                                                    },
+                                                    {
+                                                        "View":  "CatalogPreferencesWindow",
+                                                        "Scenario":  "catalog-options-DocumentDate",
+                                                        "Size":  "normal",
+                                                        "NativeDpi":  96,
+                                                        "LayoutPassed":  true,
+                                                        "Image":  {
+                                                                      "File":  "CatalogPreferencesWindow-11-native.png",
+                                                                      "Kind":  "OWNED_HWND_CLIENT_PRINTWINDOW",
+                                                                      "width":  314,
+                                                                      "height":  187,
+                                                                      "Sha256":  "A39879D1BA6C6A8C4065DCD1F3EAB6A7DB60BC3F123EC67A3E88E5A78432B916"
+                                                                  }
+                                                    },
+                                                    {
+                                                        "View":  "DocumentColumnsWindow",
+                                                        "Scenario":  "column-options",
+                                                        "Size":  "normal",
+                                                        "NativeDpi":  96,
+                                                        "LayoutPassed":  true,
+                                                        "Image":  {
+                                                                      "File":  "DocumentColumnsWindow-12-native.png",
+                                                                      "Kind":  "OWNED_HWND_CLIENT_PRINTWINDOW",
+                                                                      "width":  494,
+                                                                      "height":  351,
+                                                                      "Sha256":  "F1F14B97C6B6A8D9E4BC697850E46AA91D05E050B75253EDE346372B79C09171"
+                                                                  }
+                                                    },
+                                                    {
+                                                        "View":  "DocumentColumnsWindow",
+                                                        "Scenario":  "column-options",
+                                                        "Size":  "minimum",
+                                                        "NativeDpi":  96,
+                                                        "LayoutPassed":  true,
+                                                        "Image":  {
+                                                                      "File":  "DocumentColumnsWindow-13-native.png",
+                                                                      "Kind":  "OWNED_HWND_CLIENT_PRINTWINDOW",
+                                                                      "width":  414,
+                                                                      "height":  281,
+                                                                      "Sha256":  "1C9A5C6B73490898433D3AAB03C62D79FD0518E1E2AA6AA756840762CF376895"
+                                                                  }
+                                                    }
+                                                ],
+                             "ReceiptHashes":  [
+                                                   {
+                                                       "File":  "cases.json",
+                                                       "Sha256":  "25FCF91A4BC025B9EA96D4712ACC5BCF1207FE974092FAEB3F0D46A1DE85BDDA"
+                                                   },
+                                                   {
+                                                       "File":  "CatalogPreferencesWindow-commands.json",
+                                                       "Sha256":  "7A862FEAFEE46118E2D41477C0B02B46DA58E04B375F8C549C712CEFC47DEDD2"
+                                                   },
+                                                   {
+                                                       "File":  "DocumentColumnsWindow-commands.json",
+                                                       "Sha256":  "766E45521E2C10390FB8A4B3B28B34E45E322468F205DEB733422AEACE681D69"
+                                                   },
+                                                   {
+                                                       "File":  "DocumentSaveWarningWindow-commands.json",
+                                                       "Sha256":  "AF3BE60C334C9D0838081FFA56C11418B31F5BA078E8502625A62A015F62D10C"
+                                                   },
+                                                   {
+                                                       "File":  "fingerprints.json",
+                                                       "Sha256":  "D10DE32055975D9A9B206A70BEA09A8656662FEB89085810935EB24635A8C010"
+                                                   },
+                                                   {
+                                                       "File":  "invocation-release.json",
+                                                       "Sha256":  "2D3B6E3F87C0CB9C0F5F4DB82DB280E3A9A22A027A8ABDB070D009E66895D087"
+                                                   },
+                                                   {
+                                                       "File":  "keyboard-evidence.json",
+                                                       "Sha256":  "AB5E37F7D1DE334591E7BF5D369BFB08F8C77FFE26BDC2CD927694914A42CACA"
+                                                   },
+                                                   {
+                                                       "File":  "mail-release.json",
+                                                       "Sha256":  "EDC918F84553944B7368F1EF217322EC9E495B0A50C7E7E8CD06481A5CAE384A"
+                                                   },
+                                                   {
+                                                       "File":  "MailHistoryWindow-commands.json",
+                                                       "Sha256":  "2936D1401604646EE0F661BE90EB47E1A2C9F5DCF6D9E535172AF77CC60B8DA0"
+                                                   },
+                                                   {
+                                                       "File":  "owned-process.json",
+                                                       "Sha256":  "37681CA61369043A23BA0E7ADEB7211F41981111C4D13AAA12DA56291E571A57"
+                                                   },
+                                                   {
+                                                       "File":  "PrintWindow-commands.json",
+                                                       "Sha256":  "BB9D88119EB2DCF88FA619E372DC0E5613BFDF256D55CCF65998C73AA977D508"
+                                                   },
+                                                   {
+                                                       "File":  "runtime-result.json",
+                                                       "Sha256":  "A27188068D29D8190BDD7E4335D29C6ABB31432530166DA89943479672BD1041"
+                                                   },
+                                                   {
+                                                       "File":  "supervisor-result.json",
+                                                       "Sha256":  "E7EE1631BD2EF1FDC027DFD9ED1F300B5755C1EE1583C83181259865B0419F93"
+                                                   },
+                                                   {
+                                                       "File":  "visual-captures.json",
+                                                       "Sha256":  "DDDA5CFABCB3B7178352863CF593E02CE69EE7A76E9869EF9A8A442CC8DC6389"
+                                                   }
+                                               ]
+                         },
+                         {
+                             "Run":  "thumbnail-c5142b65a25a4f87a247dd8ff02ae30c",
+                             "Supervisor":  {
+                                                "Invocation":  "9b6f333f-890f-4372-85a4-2902bf7fdf12",
+                                                "NormalExit":  true,
+                                                "ActualExit":  true,
+                                                "ExitCode":  0,
+                                                "ForcedCleanup":  false,
+                                                "FailureType":  null,
+                                                "Success":  true
+                                            },
+                             "Release":  {
+                                             "Invocation":  "9b6f333f-890f-4372-85a4-2902bf7fdf12",
+                                             "MutexReturned":  true,
+                                             "SharedAdmission":  false
+                                         },
+                             "Owner":  {
+                                           "Invocation":  "9b6f333f-890f-4372-85a4-2902bf7fdf12",
+                                           "Id":  16612,
+                                           "StartUtcTicks":  639271279378874367,
+                                           "SessionId":  3
+                                       },
+                             "Fingerprints":  {
+                                                  "SourceSha":  "0c9df0a4fbce1d2b2d5b133edc0ca259cd100c40",
+                                                  "SourceTree":  "1a48d800df570f753b654fa7ac051e96fd6b88b5",
+                                                  "Binaries":  [
+                                                                   {
+                                                                       "File":  "probe.exe",
+                                                                       "Sha256":  "03F648FAF5FBEC8B72CD6966611BEC54303E37E4132F6ED5B3069A92E01526FF"
+                                                                   },
+                                                                   {
+                                                                       "File":  "DocView.UiUnification.Supervisor.exe",
+                                                                       "Sha256":  "D31FA3998526C4AC89420F20BD97D012E7568165E38DDB5F05C7796B3855C6C8"
+                                                                   },
+                                                                   {
+                                                                       "File":  "DocView.Application.dll",
+                                                                       "Sha256":  "140634F1749C5F707172F9A9AA1612270D912674947A8BC25D57954694EFD24E"
+                                                                   },
+                                                                   {
+                                                                       "File":  "DocView.Browser.Contracts.dll",
+                                                                       "Sha256":  "0F1D88F9F5EE0620437F3FE18DE1215399B98CBEC58D1B24D4D6BF9A6222167B"
+                                                                   },
+                                                                   {
+                                                                       "File":  "DocView.Browser.Wpf.dll",
+                                                                       "Sha256":  "8576551E47C1A865BD8F269068BA52221FEDE349C44AC33D23F0A2F2926DE573"
+                                                                   },
+                                                                   {
+                                                                       "File":  "DocView.DataAccess.dll",
+                                                                       "Sha256":  "DC74158B8F5E64BD1622EA5291E70C67F360F6B8D6912FB141AF7003BA6FCAB5"
+                                                                   },
+                                                                   {
+                                                                       "File":  "DocView.Domain.dll",
+                                                                       "Sha256":  "5266BDB14D8F17DFDC890FF457F037872D956DA1BEFF8A949B5AAF42D2F29C77"
+                                                                   },
+                                                                   {
+                                                                       "File":  "DocView.Imaging.Contracts.dll",
+                                                                       "Sha256":  "DF5303D93F7DD378A950348F7623B86F33DFED2CAE0AE5D21BF9DDF7B1A6A3B1"
+                                                                   },
+                                                                   {
+                                                                       "File":  "DocView.Infrastructure.dll",
+                                                                       "Sha256":  "EFAE4B29F05556E2811E36CB017E0B7F0CC9B57EB6BB1404592DD06ED5C0C46A"
+                                                                   },
+                                                                   {
+                                                                       "File":  "DocView.Persistence.SqlServer.dll",
+                                                                       "Sha256":  "BD89E09D2AA26471B82361869D97871FD49A1A8CCC46C7E5312CB63B026AC68C"
+                                                                   },
+                                                                   {
+                                                                       "File":  "DocView.Presentation.Core.dll",
+                                                                       "Sha256":  "D61496387D9687E9256DDC8212BFCC18FF4B79F1993BC480C7E66A3B6C453555"
+                                                                   },
+                                                                   {
+                                                                       "File":  "DocView.Presentation.Wpf.dll",
+                                                                       "Sha256":  "9CF8F960D2663B8673C8B2A930A3A32E82CBF09B4084DFF144B6C114FCDF0389"
+                                                                   },
+                                                                   {
+                                                                       "File":  "DocView.Simulation.dll",
+                                                                       "Sha256":  "7FEDDE5D3FA3C2C3420E16D0C3082BF8B3B77C860C268E2EC4E741BAED478B5A"
+                                                                   }
+                                                               ],
+                                                  "HarnessSources":  [
+                                                                         {
+                                                                             "File":  "Launcher.cs",
+                                                                             "Sha256":  "4D63D581BDB922B0A8CBF7373B1FA18F4452EB92482042BF19A619DF612DE978"
+                                                                         },
+                                                                         {
+                                                                             "File":  "Launcher.Keyboard.cs",
+                                                                             "Sha256":  "B8197E6DB287A8AE07EEB43B500BBE2312D29F209AD0180E69CED0E36056D692"
+                                                                         },
+                                                                         {
+                                                                             "File":  "Launcher.Merge.cs",
+                                                                             "Sha256":  "21B60CE93F0A4EF99195ACDB1EEA9273981E4A6B5910A817C711A4B8044729A2"
+                                                                         },
+                                                                         {
+                                                                             "File":  "Launcher.NativeCapture.cs",
+                                                                             "Sha256":  "E391DC81C895E19B6A1E8CE4377C6C058ED5BD51803B3C784A4560637CD45FB7"
+                                                                         },
+                                                                         {
+                                                                             "File":  "ThumbnailContextProbe.cs",
+                                                                             "Sha256":  "D54E21AA9F5AE041AD56979DF3CF25C42DBB19B62B69473A7CB66AEDB2CD4FC0"
+                                                                         }
+                                                                     ],
+                                                  "WrapperSha256":  "B6B777191967835272D32EB328CABF8EF015F037EB4A82A751B8F0A999CC02CB"
+                                              },
+                             "Cases":  {
+                                           "RuntimeProofSuccess":  true,
+                                           "Mode":  "thumbnail",
+                                           "Cases":  [
+                                                         {
+                                                             "Scenario":  "thumbnail-transitions",
+                                                             "Passed":  true
+                                                         }
+                                                     ],
+                                           "Sql":  false,
+                                           "ArchiveWrites":  false,
+                                           "NativeTransport":  false
+                                       },
+                             "NativeCaptureCount":  20,
+                             "NativeDpi":  [
+                                               96
+                                           ],
+                             "KeyboardStates":  0,
+                             "NativeKeyboardStates":  0,
+                             "NativeCaptures":  [
+                                                    {
+                                                        "View":  "Window",
+                                                        "Scenario":  "startup-empty",
+                                                        "Size":  null,
+                                                        "NativeDpi":  96,
+                                                        "LayoutPassed":  null,
+                                                        "Image":  {
+                                                                      "File":  "thumbnail-startup-empty-native.png",
+                                                                      "Kind":  "OWNED_HWND_CLIENT_PRINTWINDOW",
+                                                                      "width":  684,
+                                                                      "height":  461,
+                                                                      "Sha256":  "A32F6EAC6EDE73B235A31C730EC3D43A9E9CC89B44AE37B1F084BE143E405342"
+                                                                  }
+                                                    },
+                                                    {
+                                                        "View":  "Window",
+                                                        "Scenario":  "image",
+                                                        "Size":  null,
+                                                        "NativeDpi":  96,
+                                                        "LayoutPassed":  null,
+                                                        "Image":  {
+                                                                      "File":  "thumbnail-image-native.png",
+                                                                      "Kind":  "OWNED_HWND_CLIENT_PRINTWINDOW",
+                                                                      "width":  684,
+                                                                      "height":  461,
+                                                                      "Sha256":  "3320D3F052CECB5611FE94B28DE7E4D015FE30206C1C8F69CDEE5252F368A0A7"
+                                                                  }
+                                                    },
+                                                    {
+                                                        "View":  "Window",
+                                                        "Scenario":  "second-image",
+                                                        "Size":  null,
+                                                        "NativeDpi":  96,
+                                                        "LayoutPassed":  null,
+                                                        "Image":  {
+                                                                      "File":  "thumbnail-second-image-native.png",
+                                                                      "Kind":  "OWNED_HWND_CLIENT_PRINTWINDOW",
+                                                                      "width":  634,
+                                                                      "height":  411,
+                                                                      "Sha256":  "DE0A78DFEB24FB6D692D88AB064CBFB6C7524323F8D8A9D137F08DD993877D3C"
+                                                                  }
+                                                    },
+                                                    {
+                                                        "View":  "Window",
+                                                        "Scenario":  "resized-refresh",
+                                                        "Size":  null,
+                                                        "NativeDpi":  96,
+                                                        "LayoutPassed":  null,
+                                                        "Image":  {
+                                                                      "File":  "thumbnail-resized-refresh-native.png",
+                                                                      "Kind":  "OWNED_HWND_CLIENT_PRINTWINDOW",
+                                                                      "width":  684,
+                                                                      "height":  461,
+                                                                      "Sha256":  "9D2E7E95483425C791E184E42E28CA67D635920BEC9845F2F1F24CB504BB020C"
+                                                                  }
+                                                    },
+                                                    {
+                                                        "View":  "Window",
+                                                        "Scenario":  "image-clear",
+                                                        "Size":  null,
+                                                        "NativeDpi":  96,
+                                                        "LayoutPassed":  null,
+                                                        "Image":  {
+                                                                      "File":  "thumbnail-image-clear-native.png",
+                                                                      "Kind":  "OWNED_HWND_CLIENT_PRINTWINDOW",
+                                                                      "width":  684,
+                                                                      "height":  461,
+                                                                      "Sha256":  "A32F6EAC6EDE73B235A31C730EC3D43A9E9CC89B44AE37B1F084BE143E405342"
+                                                                  }
+                                                    },
+                                                    {
+                                                        "View":  "Window",
+                                                        "Scenario":  "data-only",
+                                                        "Size":  null,
+                                                        "NativeDpi":  96,
+                                                        "LayoutPassed":  null,
+                                                        "Image":  {
+                                                                      "File":  "thumbnail-data-only-native.png",
+                                                                      "Kind":  "OWNED_HWND_CLIENT_PRINTWINDOW",
+                                                                      "width":  684,
+                                                                      "height":  461,
+                                                                      "Sha256":  "7988AC8B01715F5025B20A4B593869A6569C57EFC8EF3CAF1B96879BBE9D2C23"
+                                                                  }
+                                                    },
+                                                    {
+                                                        "View":  "Window",
+                                                        "Scenario":  "image-restored-width",
+                                                        "Size":  null,
+                                                        "NativeDpi":  96,
+                                                        "LayoutPassed":  null,
+                                                        "Image":  {
+                                                                      "File":  "thumbnail-image-restored-width-native.png",
+                                                                      "Kind":  "OWNED_HWND_CLIENT_PRINTWINDOW",
+                                                                      "width":  684,
+                                                                      "height":  461,
+                                                                      "Sha256":  "9D2E7E95483425C791E184E42E28CA67D635920BEC9845F2F1F24CB504BB020C"
+                                                                  }
+                                                    },
+                                                    {
+                                                        "View":  "Window",
+                                                        "Scenario":  "toggle-off",
+                                                        "Size":  null,
+                                                        "NativeDpi":  96,
+                                                        "LayoutPassed":  null,
+                                                        "Image":  {
+                                                                      "File":  "thumbnail-toggle-off-native.png",
+                                                                      "Kind":  "OWNED_HWND_CLIENT_PRINTWINDOW",
+                                                                      "width":  684,
+                                                                      "height":  461,
+                                                                      "Sha256":  "894F0111F5DA83648F72965F366AD0B3D268534D66FFAEE0B80C1310E1FA6B81"
+                                                                  }
+                                                    },
+                                                    {
+                                                        "View":  "Window",
+                                                        "Scenario":  "off-data-only",
+                                                        "Size":  null,
+                                                        "NativeDpi":  96,
+                                                        "LayoutPassed":  null,
+                                                        "Image":  {
+                                                                      "File":  "thumbnail-off-data-only-native.png",
+                                                                      "Kind":  "OWNED_HWND_CLIENT_PRINTWINDOW",
+                                                                      "width":  684,
+                                                                      "height":  461,
+                                                                      "Sha256":  "7988AC8B01715F5025B20A4B593869A6569C57EFC8EF3CAF1B96879BBE9D2C23"
+                                                                  }
+                                                    },
+                                                    {
+                                                        "View":  "Window",
+                                                        "Scenario":  "off-image",
+                                                        "Size":  null,
+                                                        "NativeDpi":  96,
+                                                        "LayoutPassed":  null,
+                                                        "Image":  {
+                                                                      "File":  "thumbnail-off-image-native.png",
+                                                                      "Kind":  "OWNED_HWND_CLIENT_PRINTWINDOW",
+                                                                      "width":  684,
+                                                                      "height":  461,
+                                                                      "Sha256":  "894F0111F5DA83648F72965F366AD0B3D268534D66FFAEE0B80C1310E1FA6B81"
+                                                                  }
+                                                    },
+                                                    {
+                                                        "View":  "Window",
+                                                        "Scenario":  "second-unaffected",
+                                                        "Size":  null,
+                                                        "NativeDpi":  96,
+                                                        "LayoutPassed":  null,
+                                                        "Image":  {
+                                                                      "File":  "thumbnail-second-unaffected-native.png",
+                                                                      "Kind":  "OWNED_HWND_CLIENT_PRINTWINDOW",
+                                                                      "width":  634,
+                                                                      "height":  411,
+                                                                      "Sha256":  "DE0A78DFEB24FB6D692D88AB064CBFB6C7524323F8D8A9D137F08DD993877D3C"
+                                                                  }
+                                                    },
+                                                    {
+                                                        "View":  "Window",
+                                                        "Scenario":  "toggle-restored-width",
+                                                        "Size":  null,
+                                                        "NativeDpi":  96,
+                                                        "LayoutPassed":  null,
+                                                        "Image":  {
+                                                                      "File":  "thumbnail-toggle-restored-width-native.png",
+                                                                      "Kind":  "OWNED_HWND_CLIENT_PRINTWINDOW",
+                                                                      "width":  684,
+                                                                      "height":  461,
+                                                                      "Sha256":  "9D2E7E95483425C791E184E42E28CA67D635920BEC9845F2F1F24CB504BB020C"
+                                                                  }
+                                                    },
+                                                    {
+                                                        "View":  "Window",
+                                                        "Scenario":  "image-to-electronic",
+                                                        "Size":  null,
+                                                        "NativeDpi":  96,
+                                                        "LayoutPassed":  null,
+                                                        "Image":  {
+                                                                      "File":  "thumbnail-image-to-electronic-native.png",
+                                                                      "Kind":  "OWNED_HWND_CLIENT_PRINTWINDOW",
+                                                                      "width":  684,
+                                                                      "height":  461,
+                                                                      "Sha256":  "4AC34CBFF9B8237CA63B50120C14BC9787D6328AC2FF58D9BFE28F2400CFEA5F"
+                                                                  }
+                                                    },
+                                                    {
+                                                        "View":  "Window",
+                                                        "Scenario":  "electronic-to-image",
+                                                        "Size":  null,
+                                                        "NativeDpi":  96,
+                                                        "LayoutPassed":  null,
+                                                        "Image":  {
+                                                                      "File":  "thumbnail-electronic-to-image-native.png",
+                                                                      "Kind":  "OWNED_HWND_CLIENT_PRINTWINDOW",
+                                                                      "width":  684,
+                                                                      "height":  461,
+                                                                      "Sha256":  "9D2E7E95483425C791E184E42E28CA67D635920BEC9845F2F1F24CB504BB020C"
+                                                                  }
+                                                    },
+                                                    {
+                                                        "View":  "Window",
+                                                        "Scenario":  "editor-before-projection",
+                                                        "Size":  null,
+                                                        "NativeDpi":  96,
+                                                        "LayoutPassed":  null,
+                                                        "Image":  {
+                                                                      "File":  "thumbnail-editor-before-projection-native.png",
+                                                                      "Kind":  "OWNED_HWND_CLIENT_PRINTWINDOW",
+                                                                      "width":  684,
+                                                                      "height":  461,
+                                                                      "Sha256":  "9D2E7E95483425C791E184E42E28CA67D635920BEC9845F2F1F24CB504BB020C"
+                                                                  }
+                                                    },
+                                                    {
+                                                        "View":  "Window",
+                                                        "Scenario":  "editor-metadata-ready",
+                                                        "Size":  null,
+                                                        "NativeDpi":  96,
+                                                        "LayoutPassed":  null,
+                                                        "Image":  {
+                                                                      "File":  "thumbnail-editor-metadata-ready-native.png",
+                                                                      "Kind":  "OWNED_HWND_CLIENT_PRINTWINDOW",
+                                                                      "width":  684,
+                                                                      "height":  461,
+                                                                      "Sha256":  "B5DE3B08B29040EF79C8D25575AA6A741950AA16C3DCEDF348EB4AC4A9AE91EC"
+                                                                  }
+                                                    },
+                                                    {
+                                                        "View":  "Window",
+                                                        "Scenario":  "editor-resized-refresh",
+                                                        "Size":  null,
+                                                        "NativeDpi":  96,
+                                                        "LayoutPassed":  null,
+                                                        "Image":  {
+                                                                      "File":  "thumbnail-editor-resized-refresh-native.png",
+                                                                      "Kind":  "OWNED_HWND_CLIENT_PRINTWINDOW",
+                                                                      "width":  684,
+                                                                      "height":  461,
+                                                                      "Sha256":  "B5DE3B08B29040EF79C8D25575AA6A741950AA16C3DCEDF348EB4AC4A9AE91EC"
+                                                                  }
+                                                    },
+                                                    {
+                                                        "View":  "Window",
+                                                        "Scenario":  "editor-toggle-off",
+                                                        "Size":  null,
+                                                        "NativeDpi":  96,
+                                                        "LayoutPassed":  null,
+                                                        "Image":  {
+                                                                      "File":  "thumbnail-editor-toggle-off-native.png",
+                                                                      "Kind":  "OWNED_HWND_CLIENT_PRINTWINDOW",
+                                                                      "width":  684,
+                                                                      "height":  461,
+                                                                      "Sha256":  "B5DE3B08B29040EF79C8D25575AA6A741950AA16C3DCEDF348EB4AC4A9AE91EC"
+                                                                  }
+                                                    },
+                                                    {
+                                                        "View":  "Window",
+                                                        "Scenario":  "editor-refresh-stays-off",
+                                                        "Size":  null,
+                                                        "NativeDpi":  96,
+                                                        "LayoutPassed":  null,
+                                                        "Image":  {
+                                                                      "File":  "thumbnail-editor-refresh-stays-off-native.png",
+                                                                      "Kind":  "OWNED_HWND_CLIENT_PRINTWINDOW",
+                                                                      "width":  684,
+                                                                      "height":  461,
+                                                                      "Sha256":  "B5DE3B08B29040EF79C8D25575AA6A741950AA16C3DCEDF348EB4AC4A9AE91EC"
+                                                                  }
+                                                    },
+                                                    {
+                                                        "View":  "Window",
+                                                        "Scenario":  "editor-toggle-width-restored",
+                                                        "Size":  null,
+                                                        "NativeDpi":  96,
+                                                        "LayoutPassed":  null,
+                                                        "Image":  {
+                                                                      "File":  "thumbnail-editor-toggle-width-restored-native.png",
+                                                                      "Kind":  "OWNED_HWND_CLIENT_PRINTWINDOW",
+                                                                      "width":  684,
+                                                                      "height":  461,
+                                                                      "Sha256":  "B5DE3B08B29040EF79C8D25575AA6A741950AA16C3DCEDF348EB4AC4A9AE91EC"
+                                                                  }
+                                                    }
+                                                ],
+                             "ReceiptHashes":  [
+                                                   {
+                                                       "File":  "cases.json",
+                                                       "Sha256":  "4156600237C230F5673C8EFF60244D705D3124098998E7529A11273192A6A0D7"
+                                                   },
+                                                   {
+                                                       "File":  "fingerprints.json",
+                                                       "Sha256":  "D10DE32055975D9A9B206A70BEA09A8656662FEB89085810935EB24635A8C010"
+                                                   },
+                                                   {
+                                                       "File":  "invocation-release.json",
+                                                       "Sha256":  "C0C8A56E3BF31E105E4D18B59532691DCA46FBF33A3D4D26169350C544ADD7D2"
+                                                   },
+                                                   {
+                                                       "File":  "owned-process.json",
+                                                       "Sha256":  "65761F4A4155B91654AF4D0E07D3330379A5DCCBD5BE7CCB91069D1BC01B87CC"
+                                                   },
+                                                   {
+                                                       "File":  "runtime-result.json",
+                                                       "Sha256":  "1353ACEAF773CC61571BBD4657BB61DE0A1D831E433CB93C53AC7F98ED6E5E77"
+                                                   },
+                                                   {
+                                                       "File":  "supervisor-result.json",
+                                                       "Sha256":  "04FB9D5F86FDFBF006AA3698C68F60767783B26B7A81D55B44102EFB266E35B0"
+                                                   },
+                                                   {
+                                                       "File":  "thumbnail-phases.json",
+                                                       "Sha256":  "15A8241659ACBD2128ADC2AF4749242EEA5EC70146A2974D80B380C2C2E93CD9"
+                                                   },
+                                                   {
+                                                       "File":  "visual-captures.json",
+                                                       "Sha256":  "2AAE336DE895336507493E4277B8CDD71B6EA8D07BC4AEAFF5DB0370BFE3D23A"
+                                                   }
+                                               ]
+                         },
+                         {
+                             "Run":  "save-pages-6192029d55f040749ba313720f21afd4",
+                             "Supervisor":  {
+                                                "Invocation":  "f7857ea3-eccc-45d8-88a3-130390305fdf",
+                                                "NormalExit":  true,
+                                                "ActualExit":  true,
+                                                "ExitCode":  0,
+                                                "ForcedCleanup":  false,
+                                                "FailureType":  null,
+                                                "Success":  true
+                                            },
+                             "Release":  {
+                                             "Invocation":  "f7857ea3-eccc-45d8-88a3-130390305fdf",
+                                             "MutexReturned":  true,
+                                             "SharedAdmission":  false
+                                         },
+                             "Owner":  {
+                                           "Invocation":  "f7857ea3-eccc-45d8-88a3-130390305fdf",
+                                           "Id":  13000,
+                                           "StartUtcTicks":  639271279414089350,
+                                           "SessionId":  3
+                                       },
+                             "Fingerprints":  {
+                                                  "SourceSha":  "0c9df0a4fbce1d2b2d5b133edc0ca259cd100c40",
+                                                  "SourceTree":  "1a48d800df570f753b654fa7ac051e96fd6b88b5",
+                                                  "Binaries":  [
+                                                                   {
+                                                                       "File":  "probe.exe",
+                                                                       "Sha256":  "03F648FAF5FBEC8B72CD6966611BEC54303E37E4132F6ED5B3069A92E01526FF"
+                                                                   },
+                                                                   {
+                                                                       "File":  "DocView.UiUnification.Supervisor.exe",
+                                                                       "Sha256":  "D31FA3998526C4AC89420F20BD97D012E7568165E38DDB5F05C7796B3855C6C8"
+                                                                   },
+                                                                   {
+                                                                       "File":  "DocView.Application.dll",
+                                                                       "Sha256":  "140634F1749C5F707172F9A9AA1612270D912674947A8BC25D57954694EFD24E"
+                                                                   },
+                                                                   {
+                                                                       "File":  "DocView.Browser.Contracts.dll",
+                                                                       "Sha256":  "0F1D88F9F5EE0620437F3FE18DE1215399B98CBEC58D1B24D4D6BF9A6222167B"
+                                                                   },
+                                                                   {
+                                                                       "File":  "DocView.Browser.Wpf.dll",
+                                                                       "Sha256":  "8576551E47C1A865BD8F269068BA52221FEDE349C44AC33D23F0A2F2926DE573"
+                                                                   },
+                                                                   {
+                                                                       "File":  "DocView.DataAccess.dll",
+                                                                       "Sha256":  "DC74158B8F5E64BD1622EA5291E70C67F360F6B8D6912FB141AF7003BA6FCAB5"
+                                                                   },
+                                                                   {
+                                                                       "File":  "DocView.Domain.dll",
+                                                                       "Sha256":  "5266BDB14D8F17DFDC890FF457F037872D956DA1BEFF8A949B5AAF42D2F29C77"
+                                                                   },
+                                                                   {
+                                                                       "File":  "DocView.Imaging.Contracts.dll",
+                                                                       "Sha256":  "DF5303D93F7DD378A950348F7623B86F33DFED2CAE0AE5D21BF9DDF7B1A6A3B1"
+                                                                   },
+                                                                   {
+                                                                       "File":  "DocView.Infrastructure.dll",
+                                                                       "Sha256":  "EFAE4B29F05556E2811E36CB017E0B7F0CC9B57EB6BB1404592DD06ED5C0C46A"
+                                                                   },
+                                                                   {
+                                                                       "File":  "DocView.Persistence.SqlServer.dll",
+                                                                       "Sha256":  "BD89E09D2AA26471B82361869D97871FD49A1A8CCC46C7E5312CB63B026AC68C"
+                                                                   },
+                                                                   {
+                                                                       "File":  "DocView.Presentation.Core.dll",
+                                                                       "Sha256":  "D61496387D9687E9256DDC8212BFCC18FF4B79F1993BC480C7E66A3B6C453555"
+                                                                   },
+                                                                   {
+                                                                       "File":  "DocView.Presentation.Wpf.dll",
+                                                                       "Sha256":  "9CF8F960D2663B8673C8B2A930A3A32E82CBF09B4084DFF144B6C114FCDF0389"
+                                                                   },
+                                                                   {
+                                                                       "File":  "DocView.Simulation.dll",
+                                                                       "Sha256":  "7FEDDE5D3FA3C2C3420E16D0C3082BF8B3B77C860C268E2EC4E741BAED478B5A"
+                                                                   }
+                                                               ],
+                                                  "HarnessSources":  [
+                                                                         {
+                                                                             "File":  "Launcher.cs",
+                                                                             "Sha256":  "4D63D581BDB922B0A8CBF7373B1FA18F4452EB92482042BF19A619DF612DE978"
+                                                                         },
+                                                                         {
+                                                                             "File":  "Launcher.Keyboard.cs",
+                                                                             "Sha256":  "B8197E6DB287A8AE07EEB43B500BBE2312D29F209AD0180E69CED0E36056D692"
+                                                                         },
+                                                                         {
+                                                                             "File":  "Launcher.Merge.cs",
+                                                                             "Sha256":  "21B60CE93F0A4EF99195ACDB1EEA9273981E4A6B5910A817C711A4B8044729A2"
+                                                                         },
+                                                                         {
+                                                                             "File":  "Launcher.NativeCapture.cs",
+                                                                             "Sha256":  "E391DC81C895E19B6A1E8CE4377C6C058ED5BD51803B3C784A4560637CD45FB7"
+                                                                         },
+                                                                         {
+                                                                             "File":  "ThumbnailContextProbe.cs",
+                                                                             "Sha256":  "D54E21AA9F5AE041AD56979DF3CF25C42DBB19B62B69473A7CB66AEDB2CD4FC0"
+                                                                         }
+                                                                     ],
+                                                  "WrapperSha256":  "B6B777191967835272D32EB328CABF8EF015F037EB4A82A751B8F0A999CC02CB"
+                                              },
+                             "Cases":  {
+                                           "RuntimeProofSuccess":  true,
+                                           "Mode":  "save-pages",
+                                           "Cases":  [
+                                                         {
+                                                             "Scenario":  "save-pages-cancel",
+                                                             "Passed":  true,
+                                                             "NativeEscape":  true,
+                                                             "RepeatedOwnedCleanup":  true
+                                                         },
+                                                         {
+                                                             "Scenario":  "save-pages-owned-chooser",
+                                                             "Passed":  true
+                                                         }
+                                                     ],
+                                           "Sql":  false,
+                                           "ArchiveWrites":  false,
+                                           "NativeTransport":  false
+                                       },
+                             "NativeCaptureCount":  1,
+                             "NativeDpi":  [
+                                               96
+                                           ],
+                             "KeyboardStates":  null,
+                             "NativeKeyboardStates":  1,
+                             "NativeCaptures":  [
+                                                    {
+                                                        "View":  "DocumentSavePageSelectionWindow",
+                                                        "Scenario":  "save-pages-owned-chooser",
+                                                        "Size":  "normal",
+                                                        "NativeDpi":  96,
+                                                        "LayoutPassed":  true,
+                                                        "Image":  {
+                                                                      "File":  "DocumentSavePageSelectionWindow-0-native.png",
+                                                                      "Kind":  "OWNED_HWND_CLIENT_PRINTWINDOW",
+                                                                      "width":  524,
+                                                                      "height":  139,
+                                                                      "Sha256":  "E28DC146DB628C0E229619586BE3D54D974BC0023413474F4E6AFBBF4A5B2C6D"
+                                                                  }
+                                                    }
+                                                ],
+                             "ReceiptHashes":  [
+                                                   {
+                                                       "File":  "cases.json",
+                                                       "Sha256":  "3D1625952D1D10A122802091187555A9C578F88442EDAC2866A40F8CF2761093"
+                                                   },
+                                                   {
+                                                       "File":  "DocumentSavePageSelectionWindow-commands.json",
+                                                       "Sha256":  "06D85004A9A16A5F29BD8D896759FFCCAFEFD6A2E79C9B34EC326E6E72DFFB60"
+                                                   },
+                                                   {
+                                                       "File":  "fingerprints.json",
+                                                       "Sha256":  "D10DE32055975D9A9B206A70BEA09A8656662FEB89085810935EB24635A8C010"
+                                                   },
+                                                   {
+                                                       "File":  "invocation-release.json",
+                                                       "Sha256":  "3E1BFD976C5DD3159AD062CB60BA04B93DC5372A686C9C4DB3F25EAB5150AEE6"
+                                                   },
+                                                   {
+                                                       "File":  "keyboard-evidence.json",
+                                                       "Sha256":  "5D9533AEB4F38BE2A1557732CDAA1073B61D6290A05C9E30F1068D31556A5349"
+                                                   },
+                                                   {
+                                                       "File":  "owned-process.json",
+                                                       "Sha256":  "8BB3875FCEF7F49474464D701EDE568CA8F02C08BF010D7251116B358A614CCE"
+                                                   },
+                                                   {
+                                                       "File":  "runtime-result.json",
+                                                       "Sha256":  "B37B8A7F0F6E53C0900F2BB708FAF67D86C34B33A56CF65BB403345044E6944D"
+                                                   },
+                                                   {
+                                                       "File":  "supervisor-result.json",
+                                                       "Sha256":  "B0230474F2E7489DDEE37F6F78DEE362E6D43E7195CC9AF751270D70961FE4F0"
+                                                   },
+                                                   {
+                                                       "File":  "visual-captures.json",
+                                                       "Sha256":  "F705B7878E52DD2EECCEFBA4A3296ED6ABA5C4EE532667B08E1F6A1A7B808B92"
+                                                   }
+                                               ]
+                         }
+                     ],
+    "AcceptedNativeCaptures":  35,
+    "NativeKeyboardStates":  11,
+    "ThumbnailPhases":  [
+                            {
+                                "Phase":  "startup-empty",
+                                "Passed":  true,
+                                "LaneWidth":  0,
+                                "ActualWidth":  0,
+                                "AncestorVisibility":  "Visible",
+                                "SplitterWidth":  0,
+                                "Visibility":  "Collapsed"
+                            },
+                            {
+                                "Phase":  "image",
+                                "Passed":  true,
+                                "LaneWidth":  124,
+                                "ActualWidth":  124,
+                                "AncestorVisibility":  "Visible",
+                                "SplitterWidth":  5,
+                                "Visibility":  "Visible"
+                            },
+                            {
+                                "Phase":  "second-image",
+                                "Passed":  true,
+                                "LaneWidth":  124,
+                                "ActualWidth":  124,
+                                "AncestorVisibility":  "Visible",
+                                "SplitterWidth":  5,
+                                "Visibility":  "Visible"
+                            },
+                            {
+                                "Phase":  "resized-refresh",
+                                "Passed":  true,
+                                "LaneWidth":  183,
+                                "ActualWidth":  183,
+                                "AncestorVisibility":  "Visible",
+                                "SplitterWidth":  5,
+                                "Visibility":  "Visible"
+                            },
+                            {
+                                "Phase":  "image-clear",
+                                "Passed":  true,
+                                "LaneWidth":  0,
+                                "ActualWidth":  0,
+                                "AncestorVisibility":  "Visible",
+                                "SplitterWidth":  0,
+                                "Visibility":  "Collapsed"
+                            },
+                            {
+                                "Phase":  "data-only",
+                                "Passed":  true,
+                                "LaneWidth":  0,
+                                "ActualWidth":  0,
+                                "AncestorVisibility":  "Collapsed",
+                                "SplitterWidth":  0,
+                                "Visibility":  "Collapsed"
+                            },
+                            {
+                                "Phase":  "image-restored-width",
+                                "Passed":  true,
+                                "LaneWidth":  183,
+                                "ActualWidth":  183,
+                                "AncestorVisibility":  "Visible",
+                                "SplitterWidth":  5,
+                                "Visibility":  "Visible"
+                            },
+                            {
+                                "Phase":  "toggle-off",
+                                "Passed":  true,
+                                "LaneWidth":  0,
+                                "ActualWidth":  0,
+                                "AncestorVisibility":  "Visible",
+                                "SplitterWidth":  0,
+                                "Visibility":  "Collapsed"
+                            },
+                            {
+                                "Phase":  "off-data-only",
+                                "Passed":  true,
+                                "LaneWidth":  0,
+                                "ActualWidth":  0,
+                                "AncestorVisibility":  "Collapsed",
+                                "SplitterWidth":  0,
+                                "Visibility":  "Collapsed"
+                            },
+                            {
+                                "Phase":  "off-image",
+                                "Passed":  true,
+                                "LaneWidth":  0,
+                                "ActualWidth":  0,
+                                "AncestorVisibility":  "Visible",
+                                "SplitterWidth":  0,
+                                "Visibility":  "Collapsed"
+                            },
+                            {
+                                "Phase":  "second-unaffected",
+                                "Passed":  true,
+                                "LaneWidth":  124,
+                                "ActualWidth":  124,
+                                "AncestorVisibility":  "Visible",
+                                "SplitterWidth":  5,
+                                "Visibility":  "Visible"
+                            },
+                            {
+                                "Phase":  "toggle-restored-width",
+                                "Passed":  true,
+                                "LaneWidth":  183,
+                                "ActualWidth":  183,
+                                "AncestorVisibility":  "Visible",
+                                "SplitterWidth":  5,
+                                "Visibility":  "Visible"
+                            },
+                            {
+                                "Phase":  "image-to-electronic",
+                                "Passed":  true,
+                                "LaneWidth":  0,
+                                "ActualWidth":  183,
+                                "AncestorVisibility":  "Collapsed",
+                                "SplitterWidth":  0,
+                                "Visibility":  "Collapsed"
+                            },
+                            {
+                                "Phase":  "electronic-to-image",
+                                "Passed":  true,
+                                "LaneWidth":  183,
+                                "ActualWidth":  183,
+                                "AncestorVisibility":  "Visible",
+                                "SplitterWidth":  5,
+                                "Visibility":  "Visible"
+                            },
+                            {
+                                "Phase":  "editor-before-projection",
+                                "Passed":  true,
+                                "Width":  0,
+                                "Pages":  0
+                            },
+                            {
+                                "Phase":  "editor-metadata-ready",
+                                "Passed":  true,
+                                "Width":  150,
+                                "Pages":  2
+                            },
+                            {
+                                "Phase":  "editor-resized-refresh",
+                                "Passed":  true,
+                                "Width":  191,
+                                "Pages":  2
+                            },
+                            {
+                                "Phase":  "editor-toggle-off",
+                                "Passed":  true,
+                                "Width":  0,
+                                "Pages":  2
+                            },
+                            {
+                                "Phase":  "editor-refresh-stays-off",
+                                "Passed":  true,
+                                "Width":  0,
+                                "Pages":  2
+                            },
+                            {
+                                "Phase":  "editor-toggle-width-restored",
+                                "Passed":  true,
+                                "Width":  191,
+                                "Pages":  2
+                            }
+                        ],
+    "MailLifetime":  {
+                         "Passed":  true,
+                         "ReleaseCount":  1,
+                         "Subscriptions":  0,
+                         "RepeatedCloseDuringRelease":  true,
+                         "RepeatedCloseAfterClosed":  true,
+                         "RepeatedModelCleanup":  true,
+                         "Reads":  1,
+                         "MessageReads":  1
+                     },
+    "FirstGuiFailures":  [
+                             {
+                                 "Run":  "merge-5b9e6d7da9924008a6cf3658bb56f3e4",
+                                 "Classification":  "HARNESS_FAILURE_NOT_PRODUCT",
+                                 "FirstCases":  {
+                                                    "RuntimeProofSuccess":  false,
+                                                    "Mode":  "merge",
+                                                    "Cases":  [
+                                                                  {
+                                                                      "Scenario":  "mail-history-owned-release",
+                                                                      "Passed":  true
+                                                                  },
+                                                                  {
+                                                                      "Scenario":  "mail-history-optional-release",
+                                                                      "Passed":  true
+                                                                  },
+                                                                  {
+                                                                      "Scenario":  "print-factory-options",
+                                                                      "Passed":  true
+                                                                  },
+                                                                  {
+                                                                      "Scenario":  "save-warning-interaction",
+                                                                      "Passed":  false,
+                                                                      "FailureType":  "ArgumentNullException",
+                                                                      "Methods":  [
+                                                                                      "ArgumentNullException.Throw",
+                                                                                      "VisualTreeHelper.GetChildrenCount",
+                                                                                      "\u003cDescendants\u003ed__16.MoveNext",
+                                                                                      "OfTypeIterator`1.MoveNext",
+                                                                                      "IEnumerableWhereIterator`1.ToArray",
+                                                                                      "\u003cAuditKeyboardAsync\u003ed__28.MoveNext",
+                                                                                      "ExceptionDispatchInfo.Throw",
+                                                                                      "TaskAwaiter.ThrowForNonSuccess"
+                                                                                  ]
+                                                                  },
+                                                                  {
+                                                                      "Scenario":  "catalog-options-Grouping",
+                                                                      "Passed":  true
+                                                                  },
+                                                                  {
+                                                                      "Scenario":  "catalog-options-DocumentDate",
+                                                                      "Passed":  true
+                                                                  },
+                                                                  {
+                                                                      "Scenario":  "column-options",
+                                                                      "Passed":  true
+                                                                  }
+                                                              ],
+                                                    "Sql":  false,
+                                                    "ArchiveWrites":  false,
+                                                    "NativeTransport":  false
+                                                },
+                                 "Supervisor":  {
+                                                    "Invocation":  "e89fa76e-cd7c-463b-aeb6-64e85b2ee7ba",
+                                                    "NormalExit":  true,
+                                                    "ActualExit":  true,
+                                                    "ExitCode":  1,
+                                                    "ForcedCleanup":  false,
+                                                    "FailureType":  "InvalidOperationException",
+                                                    "Success":  false
+                                                },
+                                 "Release":  {
+                                                 "Invocation":  "e89fa76e-cd7c-463b-aeb6-64e85b2ee7ba",
+                                                 "MutexReturned":  true,
+                                                 "SharedAdmission":  false
+                                             },
+                                 "Cause":  "MissingPersons is blocking, not a confirmable warning; partially constructed Window was incorrectly selected before observing the faulted ConfirmAsync task.",
+                                 "ReceiptSha256":  "147B8D80F19FF62B7FFF1D1B62A01B52186F6DE0DC3D7DA2A6E7F8C396C17DB3"
+                             },
+                             {
+                                 "Run":  "merge-f3972898baa0472e96418fc0d0bf25d6",
+                                 "Classification":  "HARNESS_FAILURE_NOT_PRODUCT",
+                                 "FirstCases":  {
+                                                    "RuntimeProofSuccess":  false,
+                                                    "Mode":  "merge",
+                                                    "Cases":  [
+                                                                  {
+                                                                      "Scenario":  "mail-history-owned-release",
+                                                                      "Passed":  true
+                                                                  },
+                                                                  {
+                                                                      "Scenario":  "mail-history-optional-release",
+                                                                      "Passed":  true
+                                                                  },
+                                                                  {
+                                                                      "Scenario":  "print-factory-options",
+                                                                      "Passed":  true
+                                                                  },
+                                                                  {
+                                                                      "Scenario":  "save-warning-cancel-result",
+                                                                      "Passed":  true,
+                                                                      "NativeEscapeClosed":  true
+                                                                  },
+                                                                  {
+                                                                      "Scenario":  "save-warning-interaction",
+                                                                      "Passed":  false,
+                                                                      "FailureType":  "InvalidOperationException",
+                                                                      "Methods":  [
+                                                                                      "\u003cSaveWarning\u003ed__39.MoveNext",
+                                                                                      "ExceptionDispatchInfo.Throw",
+                                                                                      "TaskAwaiter.ThrowForNonSuccess",
+                                                                                      "TaskAwaiter.HandleNonSuccessAndDebuggerNotification",
+                                                                                      "\u003cCase\u003ed__34.MoveNext"
+                                                                                  ]
+                                                                  },
+                                                                  {
+                                                                      "Scenario":  "catalog-options-Grouping",
+                                                                      "Passed":  true
+                                                                  },
+                                                                  {
+                                                                      "Scenario":  "catalog-options-DocumentDate",
+                                                                      "Passed":  true
+                                                                  },
+                                                                  {
+                                                                      "Scenario":  "column-options",
+                                                                      "Passed":  true
+                                                                  }
+                                                              ],
+                                                    "Sql":  false,
+                                                    "ArchiveWrites":  false,
+                                                    "NativeTransport":  false
+                                                },
+                                 "Supervisor":  {
+                                                    "Invocation":  "2765bb78-2e3a-4297-afe8-6aaf16f74f29",
+                                                    "NormalExit":  true,
+                                                    "ActualExit":  true,
+                                                    "ExitCode":  1,
+                                                    "ForcedCleanup":  false,
+                                                    "FailureType":  "InvalidOperationException",
+                                                    "Success":  false
+                                                },
+                                 "Release":  {
+                                                 "Invocation":  "2765bb78-2e3a-4297-afe8-6aaf16f74f29",
+                                                 "MutexReturned":  true,
+                                                 "SharedAdmission":  false
+                                             },
+                                 "Cause":  "Native Enter was sent after traversal without selecting a neutral/default target; focus remained on affirmative action, so default-button cancellation was an invalid harness expectation.",
+                                 "ReceiptSha256":  "B7112EEFECB4C16D39077E455C84FE16E7F1C28E7032D017C4E9A7D49F68122B"
+                             }
+                         ],
+    "ProbeSetup":  {
+                       "InitialWarnings":  [
+                                               "CS0649: baselineCapture",
+                                               "CS0649: verifyNames"
+                                           ],
+                       "FirstCompileFailure":  "CS0117: ThumbnailCapture helper was referenced before its declaration was added",
+                       "ProductFailure":  false,
+                       "LogsRetained":  true
+                   },
+    "AllOwnedInvocations":  [
+                                {
+                                    "Run":  "merge-0cd09dd7a440438bbfeb40747527c978",
+                                    "Id":  14084,
+                                    "SessionId":  3,
+                                    "StartUtcTicks":  639271278752912689,
+                                    "StillOwnedRunning":  false
+                                },
+                                {
+                                    "Run":  "merge-5b9e6d7da9924008a6cf3658bb56f3e4",
+                                    "Id":  14084,
+                                    "SessionId":  3,
+                                    "StartUtcTicks":  639271274522018480,
+                                    "StillOwnedRunning":  false
+                                },
+                                {
+                                    "Run":  "merge-f3972898baa0472e96418fc0d0bf25d6",
+                                    "Id":  18500,
+                                    "SessionId":  3,
+                                    "StartUtcTicks":  639271277294295368,
+                                    "StillOwnedRunning":  false
+                                },
+                                {
+                                    "Run":  "save-pages-6192029d55f040749ba313720f21afd4",
+                                    "Id":  13000,
+                                    "SessionId":  3,
+                                    "StartUtcTicks":  639271279414089350,
+                                    "StillOwnedRunning":  false
+                                },
+                                {
+                                    "Run":  "save-pages-dc1195e8cefa447b80bfac07cf146a0d",
+                                    "Id":  16876,
+                                    "SessionId":  3,
+                                    "StartUtcTicks":  639271276606623515,
+                                    "StillOwnedRunning":  false
+                                },
+                                {
+                                    "Run":  "save-warning-06da667f288c46e9b1067489eda1c240",
+                                    "Id":  10912,
+                                    "SessionId":  3,
+                                    "StartUtcTicks":  639271275511515250,
+                                    "StillOwnedRunning":  false
+                                },
+                                {
+                                    "Run":  "save-warning-ed750a7fb8a44219b65e82fef35b17c8",
+                                    "Id":  18320,
+                                    "SessionId":  3,
+                                    "StartUtcTicks":  639271278256484640,
+                                    "StillOwnedRunning":  false
+                                },
+                                {
+                                    "Run":  "thumbnail-c5142b65a25a4f87a247dd8ff02ae30c",
+                                    "Id":  16612,
+                                    "SessionId":  3,
+                                    "StartUtcTicks":  639271279378874367,
+                                    "StillOwnedRunning":  false
+                                },
+                                {
+                                    "Run":  "thumbnail-f6c0103545584a22a3e694dbeeebe4b3",
+                                    "Id":  20612,
+                                    "SessionId":  3,
+                                    "StartUtcTicks":  639271274937499756,
+                                    "StillOwnedRunning":  false
+                                }
+                            ],
+    "Cleanup":  {
+                    "RunningOwnedProcesses":  0,
+                    "AllNineInvocationMutexesReturned":  true,
+                    "ForeignProcessInventory":  false,
+                    "ForeignProcessesTerminated":  false,
+                    "SharedAdmission":  false
+                },
+    "PreservedUserFileSha256":  "3EBE6FE72D69E16CE8ACE151578C25E84B334C952D39A038AB8C54FDDE48A9AA",
+    "Configuration":  {
+                          "CacheDefault":  "OFF",
+                          "SchemaChecksRun":  false,
+                          "SqlWrites":  false,
+                          "ArchiveWrites":  false,
+                          "PhysicalPrint":  false,
+                          "NativeMailSend":  false
+                      },
+    "Scope":  {
+                  "Native":  "Real WPF windows, owned PrintWindow HWND captures at 96 DPI and native input",
+                  "Ports":  "Synthetic readonly conversation/content ports and existing EditingFixture",
+                  "CodecMeasurement":  false,
+                  "FullB13B18Acceptance":  false,
+                  "MatchedLegacyRuntime":  false,
+                  "HighDpiAcceptance":  false,
+                  "OrdinaryOperatorAcl":  false,
+                  "FullSuite":  false,
+                  "WholeUiMatrix":  false
+              },
+    "ProductDefects":  [
+
+                       ],
+    "ScopedBlockers":  [
+
+                       ],
+    "Deferred":  [
+                     "native DPI 120/144/192",
+                     "paired legacy runtime",
+                     "ordinary operator/ACL",
+                     "native destructive archive save",
+                     "EWS/devices/printers/UDC/fax USER_DEFERRED"
+                 ],
+    "PrivateEvidenceRoot":  "DocView-MV05-0b1c845b85d64735ab188dc98775b294",
+    "RawArtifactsInGit":  false,
+    "FinishedUtc":  "2026-10-09T07:35:44.4776355Z",
+    "PrivateHarnessBundle":  {
+                                 "File":  "private-harness.zip",
+                                 "Sha256":  "58C610F22DC990FDD23A201BB4695E7E517006CD42223C834BF61F4935410654",
+                                 "InGit":  false
+                             }
+}
