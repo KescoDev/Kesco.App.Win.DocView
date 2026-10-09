@@ -92,9 +92,6 @@ internal sealed partial class NativeDocumentSaveDesktop
         try { await OwnedWindowRequest.ObserveAsync(chooser, chooser.ShowAsync(), token); }
         finally { await chooser.CloseOwnedAsync(); }
         if (chooser.Selected is not { } selected) return null;
-        var typeRows = await ChoicesAsync(LookupKind.DocumentType, token);
-        var personRows = await ChoicesAsync(LookupKind.Person, token);
-        var storageRows = await ChoicesAsync(LookupKind.Storage, token);
         if (target is not null)
         {
             var facts = target.Facts; var properties = facts.Properties;
@@ -109,7 +106,10 @@ internal sealed partial class NativeDocumentSaveDesktop
                 logging.CreateLogger<DocumentRenditionSaveViewModel>(), captureOnly: true);
             try
             {
-                rendition = new(renditionModel, facts, logging, typeRows, personRows, nativeDirectories: true, storages: storageRows) { Owner = owner };
+                var rows = await directories.ResolveSelectedAsync(properties.Values.TypeId,
+                    [.. properties.Persons.Select(person => person.PersonId)], token);
+                rendition = new(renditionModel, facts, logging, rows.Types, rows.Persons, nativeDirectories: true,
+                    directories: directories) { Owner = owner };
                 await OwnedWindowRequest.ObserveAsync(rendition, rendition.ShowAsync(), token);
                 if (renditionModel.CapturedRequest is null) return null;
                 if (!facts.HasSameRevision(await ReadAcquisitionTargetAsync(facts.Origin, properties.DocumentId, capture.ActorId, token)))
@@ -118,7 +118,6 @@ internal sealed partial class NativeDocumentSaveDesktop
             }
             finally { if (rendition is not null) await rendition.CloseOwnedAsync(); else await renditionModel.DisposeAsync(); }
         }
-        if (typeRows.Count == 0) throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
         DocumentSaveWindow? window = null;
         var interaction = new DocumentSaveInteraction(owner.Dispatcher, () => window ?? owner, editing.Artifacts.RegisterImport);
         var services = new DocumentSaveDialogServices(types, preferences, templates.Snapshot, similar)
@@ -128,10 +127,10 @@ internal sealed partial class NativeDocumentSaveDesktop
         };
         var model = new DocumentSaveViewModel(review, saves!, interaction, capture.ActorId, selected.ArchiveId,
             new WorkDocumentContext(new(capture.ActorId, null)), DocumentSaveBackend.NativeArchive,
-            new(new(typeRows[0].Id, "", "", null, false, ""), false, false, []), services, logging.CreateLogger<DocumentSaveViewModel>());
+            new(new(0, "", "", null, false, ""), false, false, []), services, logging.CreateLogger<DocumentSaveViewModel>());
         try
         {
-            window = new(model, logging, typeRows, personRows, storageRows, nativeDirectories: true) { Owner = owner };
+            window = new(model, logging, [], [], [], nativeDirectories: true, directories: directories) { Owner = owner };
             await OwnedWindowRequest.ObserveAsync(window, window.ShowAsync(), token);
             return model.CapturedRequest;
         }

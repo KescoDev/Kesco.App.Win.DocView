@@ -36,13 +36,20 @@ internal sealed partial class DocumentSaveWindow : Window, IOwnedLookupWindow
     private Task initialization = Task.CompletedTask;
     private Task? shutdown;
     private readonly Grid body;
+    private readonly PagedSaveDirectoryViewModel? directories;
+    private readonly OwnedSaveDirectoryPicker? directoryPicker;
+    private readonly CancellationTokenSource directoryLifetime = new();
+    private readonly Button chooseType = new() { Content = "…", MinWidth = 24 }, choosePersons = new() { Content = "Выбрать…" }, chooseStorage = new() { Content = "…", MinWidth = 24 };
 
     /// <summary>Constructs visual sections only; directory display does not authorize writes or open selected files.</summary>
     internal DocumentSaveWindow(DocumentSaveViewModel model, ILoggerFactory logging,
-        IReadOnlyList<LookupEntry> types, IReadOnlyList<LookupEntry> persons, IReadOnlyList<LookupEntry> storages, bool nativeDirectories = false)
+        IReadOnlyList<LookupEntry> types, IReadOnlyList<LookupEntry> persons, IReadOnlyList<LookupEntry> storages, bool nativeDirectories = false,
+        PagedSaveDirectoryViewModel? directories = null)
     {
         this.model = model ?? throw new ArgumentNullException(nameof(model));
         logger = logging.CreateLogger<DocumentSaveWindow>(); ValidateChoices(types); ValidateChoices(persons); ValidateChoices(storages, allowZero: true);
+        if (directories is not null && !nativeDirectories) throw new ArgumentException("Native picker requires native directories.");
+        this.directories = directories; directoryPicker = directories is null ? null : new(this, directories, logger);
         if (model.IsSimulator == nativeDirectories) throw new ArgumentException("Directory provenance differs from save backend.", nameof(model));
         Title = "Сохранение документа в архив"; ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; Width = 358; SizeToContent = SizeToContent.Height;
@@ -71,6 +78,7 @@ internal sealed partial class DocumentSaveWindow : Window, IOwnedLookupWindow
         BuildRequisites(left); BuildArchiveOptions(left, right, storages);
         Grid.SetColumn(right, 1); right.Margin = new Thickness(6, 0, 0, 0); body.Children.Add(right);
         WireInput(); model.PropertyChanged += ModelChanged;
+        WireDirectories();
         Closed += (_, _) => closed.TrySetResult();
         PreviewKeyDown += (_, args) => { if (args.Key == Key.Escape) { args.Handled = true; Close(); } };
         Render();
@@ -79,14 +87,14 @@ internal sealed partial class DocumentSaveWindow : Window, IOwnedLookupWindow
     /// <summary>Shows and owns initialization until actual close; callers observe cancellation through OwnedWindowRequest.</summary>
     internal async Task ShowAsync()
     {
-        Show(); initialization = model.LoadDefaultsCommand.ExecuteAsync(); await initialization; await closed.Task;
+        Show(); initialization = InitializeAsync(); await initialization; await closed.Task;
     }
 
     /// <summary>Rejects malformed/unbounded fixture lists without assuming native directory authority.</summary>
     private static void ValidateChoices(IReadOnlyList<LookupEntry> values, bool allowZero = false)
     {
         ArgumentNullException.ThrowIfNull(values);
-        if (values.Count > 1024 || values.Any(x => x is null || x.Id < 0 || !allowZero && x.Id == 0 || string.IsNullOrWhiteSpace(x.Caption)) || values.Select(x => x.Id).Distinct().Count() != values.Count)
+        if (values.Any(x => x is null || x.Id < 0 || !allowZero && x.Id == 0 || string.IsNullOrWhiteSpace(x.Caption)) || values.Select(x => x.Id).Distinct().Count() != values.Count)
             throw new ArgumentException("Invalid directory choices.");
     }
 

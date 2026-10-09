@@ -370,7 +370,7 @@ internal static class Program
             var outputModel = new ArchiveImageDiskOutputViewModel(output, origin, [.. ids], image, logging.CreateLogger<ArchiveImageDiskOutputViewModel>());
             return new(outputModel, logging.CreateLogger<ArchiveImageOutputWindow>()) { Owner = owner };
         }
-        var nativeSave = database is null ? null : new NativeDocumentSaveDesktop(database, sqlCatalog!, (ILookupReader)catalogReader,
+        var nativeSave = database is null ? null : new NativeDocumentSaveDesktop(database, sqlCatalog!, catalogBrowser,
             editingRuntime!, logging, actor => new DocumentSaveNativeActions(actor, work, propertyService!,
                 new DocumentSaveDesktopActions(main!, () => main!.CanRunSaveFollowUps,
                     (source, ids) => new MessageSendViewModel(source, ids, composeService, sendService, mailingService),
