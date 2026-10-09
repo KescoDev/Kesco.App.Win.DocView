@@ -1,5 +1,39 @@
 # A-B19-B20-DOMAIN-01 — stopped at user request, scoped coordinator handoff
 
+## Follow-up: actual current-user registry connections attempted
+
+After the stop/handoff, the user explicitly requested trying SQL connections from
+the registry. This authorizes the narrow diagnostic below, not resuming the full task.
+Evidence: private TEMP DocView-RegistrySqlSmoke-d9bb6b2d31c24d979faf7a697b2e5981;
+product source remains8d5873c. Built a private bounded console probe referencing
+the actual DocView.DataAccess resolver/executor and Microsoft.Data.SqlClient.
+
+- All four HKCU SOFTWARE/Kesco values DS_user/DS_doc/DS_person/DS_buh exist as
+  **REG_EXPAND_SZ**. Production CurrentUserSource currently accepts only REG_SZ;
+  each exact production Resolve call failed **RegistryTypeInvalid** before SQL.
+  This is a newly reproduced configuration-compatibility blocker, not a missing key.
+- Separately, diagnostic-only source normalization used standard Registry.GetValue
+  expansion, then the same actual role factory/executor in readOnlyMetadataProbe
+  mode. Each attempted open plus SELECT1 had an8-second cancellation bound.
+  No value/credential was printed or persisted. No environment or neighbouring
+  connection fallback; original auth/TLS options preserved.
+- **All four attempts failed TLS authentication**: SqlException.Number
+  -2146893019 / **0x80090325**, severity20/state0. Local Windows error translation:
+  «Цепочка сертификатов выпущена центром сертификации, не имеющим доверия».
+  SELECT1 did not execute; no successful connection or product acceptance claimed.
+- No TrustServerCertificate/encryption override, registry edit, SQL write,
+  TestConnection/GetIP/settings initialization, schema checks or external send.
+  Private diagnostic adapter is not applied to production. Product correction and
+  the SQL certificate trust remedy remain separate required follow-ups.
+- Finite supervisor exit0 means diagnostic execution completed, **not SQL success**.
+  Seven owned processes exited normally, whole tree zero, pipes drained,
+  no forced cleanup, unique Local mutex returned. Private console compilation
+  emitted platform compatibility warnings; this is not a zero-warning product build.
+
+Registry values and SQL connection strings are excluded from this report and Git.
+The earlier statement below that SQL was not attempted applies to the previous
+implementation continuation; this follow-up records the newly authorized attempts.
+
 Implementation and testing stopped at the user's explicit request on09.10.2026.
 Only this handoff/report and ordinary own-branch publication followed that request.
 B19/B20 remain **InProgress**; no complete/native/domain acceptance is claimed.

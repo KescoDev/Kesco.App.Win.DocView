@@ -325,5 +325,83 @@
                                                             }
                                                         ],
                                             "OwnedMenuWithoutForegroundFallbackUsed":  false
-                                        }
+                                        },
+    "RegistryConnectionFollowup":  {
+                                       "RequestedByUser":  true,
+                                       "EvidenceName":  "DocView-RegistrySqlSmoke-d9bb6b2d31c24d979faf7a697b2e5981",
+                                       "ProductSource":  "8d5873c63c057cb235b7d8797853acf57e36667e",
+                                       "Checks":  [
+                                                      {
+                                                          "Key":  "DS_user",
+                                                          "RegistryKind":  "ExpandString",
+                                                          "FactoryCode":  "RegistryTypeInvalid",
+                                                          "Attempted":  true,
+                                                          "Success":  false,
+                                                          "Code":  "SQL_Execution",
+                                                          "Provider":  {
+                                                                           "Number":  -2146893019,
+                                                                           "Severity":  20,
+                                                                           "State":  0,
+                                                                           "HResult":  -2146232060
+                                                                       },
+                                                          "ElapsedMs":  370
+                                                      },
+                                                      {
+                                                          "Key":  "DS_doc",
+                                                          "RegistryKind":  "ExpandString",
+                                                          "FactoryCode":  "RegistryTypeInvalid",
+                                                          "Attempted":  true,
+                                                          "Success":  false,
+                                                          "Code":  "SQL_Execution",
+                                                          "Provider":  {
+                                                                           "Number":  -2146893019,
+                                                                           "Severity":  20,
+                                                                           "State":  0,
+                                                                           "HResult":  -2146232060
+                                                                       },
+                                                          "ElapsedMs":  6
+                                                      },
+                                                      {
+                                                          "Key":  "DS_person",
+                                                          "RegistryKind":  "ExpandString",
+                                                          "FactoryCode":  "RegistryTypeInvalid",
+                                                          "Attempted":  true,
+                                                          "Success":  false,
+                                                          "Code":  "SQL_Execution",
+                                                          "Provider":  {
+                                                                           "Number":  -2146893019,
+                                                                           "Severity":  20,
+                                                                           "State":  0,
+                                                                           "HResult":  -2146232060
+                                                                       },
+                                                          "ElapsedMs":  5
+                                                      },
+                                                      {
+                                                          "Key":  "DS_buh",
+                                                          "RegistryKind":  "ExpandString",
+                                                          "FactoryCode":  "RegistryTypeInvalid",
+                                                          "Attempted":  true,
+                                                          "Success":  false,
+                                                          "Code":  "SQL_Execution",
+                                                          "Provider":  {
+                                                                           "Number":  -2146893019,
+                                                                           "Severity":  20,
+                                                                           "State":  0,
+                                                                           "HResult":  -2146232060
+                                                                       },
+                                                          "ElapsedMs":  5
+                                                      }
+                                                  ],
+                                       "AnySqlSuccess":  false,
+                                       "CertificateErrorHex":  "0x80090325",
+                                       "RegistryMutation":  false,
+                                       "ProductionSourceFixApplied":  false,
+                                       "TrustOverrideApplied":  false,
+                                       "SqlWrites":  false,
+                                       "GetIPCalled":  false,
+                                       "NormalOwnedExit":  true,
+                                       "WholeTreeProven":  true,
+                                       "PipesDrained":  true,
+                                       "MutexReturned":  true
+                                   }
 }
