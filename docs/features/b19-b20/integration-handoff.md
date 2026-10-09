@@ -155,6 +155,10 @@ No new publication; final domain/native/full B19/B20 gates remain open.
 
 ## Revision26/SOURCE-02 mandatory handoff
 
+Revision27 adds [STARTUP-SPLASH-01 presenter/resource handoff](startup-splash-handoff.md).
+Actual isolated WPF lifecycle proof is available; shared startup/IPC activation and
+real SQL startup remain B's required integration gates. New publication is deferred.
+
 [DB resolver/factories and SQL diagnostic/logging contracts](new-mandatory-contracts-handoff.md)
 acknowledge all three new coordinator commits. Actual implementation and targeted
 checks are pinned in the current audit. B owns consumer routing, SQL boundary

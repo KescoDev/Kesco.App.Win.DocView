@@ -14,9 +14,10 @@ internal static partial class Program
     [STAThread]
     private static int Main(string[] args)
     {
-        if (args.Length != 2) return 2;
+        if (args.Length is not (2 or 3)) return 2;
         var deadline = DateTime.UtcNow.AddSeconds(20);
         while (!File.Exists(args[0])) { if (DateTime.UtcNow > deadline) return 3; Thread.Sleep(20); }
+        if (args.Length == 3 && args[2] == "StartupSplash") return SplashRun(args[1]);
         var app = new System.Windows.Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         var checks = new List<string>(); bool success = false; string failure = ""; uint dpi = 0;
         var owner = new Window { Title = "DocView synthetic SQL notification probe", Width = 640, Height = 300,

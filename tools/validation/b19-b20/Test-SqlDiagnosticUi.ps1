@@ -2,6 +2,7 @@
 [CmdletBinding()]
 param([Parameter(Mandatory)][string]$ProbeExecutable,
       [Parameter(Mandatory)][ValidatePattern('^[A-Fa-f0-9]{64}$')][string]$ExpectedSha256,
+      [ValidateSet('SqlAndPreferences','StartupSplash')][string]$Case='SqlAndPreferences',
       [string]$ArtifactDirectory=(Join-Path $env:TEMP ('DocView-B19-SqlUi-'+[guid]::NewGuid().ToString('N'))))
 $ErrorActionPreference='Stop'
 $exe=[IO.Path]::GetFullPath($ProbeExecutable);$artifact=[IO.Path]::GetFullPath($ArtifactDirectory)
@@ -12,7 +13,9 @@ $null=New-Item -ItemType Directory -Path $artifact
 . (Join-Path $PSScriptRoot '../../Write-DocViewUiScenarioState.ps1')
 $admission=Join-Path $artifact 'admitted'
 foreach($value in @($exe,$artifact,$admission)){if($value.Contains('"')){throw 'LITERAL_ARGUMENTS_REQUIRED'}}
-$start=[Diagnostics.ProcessStartInfo]::new($exe,('"'+$admission+'" "'+$artifact+'"'))
+$arguments='"'+$admission+'" "'+$artifact+'"'
+if($Case -eq 'StartupSplash'){$arguments+=' StartupSplash'}
+$start=[Diagnostics.ProcessStartInfo]::new($exe,$arguments)
 $start.UseShellExecute=$false;$start.CreateNoWindow=$true;$start.WorkingDirectory=$artifact
 $start.RedirectStandardOutput=$true;$start.RedirectStandardError=$true
 $mutex=[Threading.Mutex]::new($false,('Local\DocView.SqlUi.'+[guid]::NewGuid().ToString('N')))

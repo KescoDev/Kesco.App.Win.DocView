@@ -3661,3 +3661,19 @@ MessageBox/replay timers. Активный fingerprint не вытесняетс
 Б публикует classified diagnostics из executor и подключает shared composition;
 А не дублирует SQL boundary. Проверка fake time/concurrency/flags/saturation,
 оба redaction modes/secrets, date/run/retention и supervised synthetic WPF.
+
+## DIV-164 — STARTUP-SPLASH-01: explicit WPF lifecycle до включения в product
+
+Источник legacy cda8bc4 Program.LaunchApp/SplashForm/MainFormDialog_Load и новое
+прямое требование f32e6d4. До production admission фиксируется reuse точных GIF
+cabinet.Image bytes, original209×218/client336×272/Verdana17.25pt, RU/EN/ET.
+Explicit presenter вместо WinForms/DoEvents/automatic SDK SplashScreen. Await
+ContentRendered до тяжёлой async startup работы; actual main ContentRendered
+сигналирует close, no minimum duration. Не headless/helper/forwarding activation.
+Topmost=false/ShowActivated=false не перекрывают SQL-errors/чужие приложения;
+это выбранное агентом решение по делегированному DIV, не новое одобрение.
+Терминальный owner closes on ready/error/cancel/shutdown один раз, освобождает
+bitmap/subscriptions. Shared Program/IPC/MainWindow admission у Б; до его exact
+integration продукт не объявляется показывающим splash. Проверка asset hashes,
+controlled actual WPF firstpaint/ready/close/native96, idempotent cleanup/error/
+cancel/shutdown; publication USER_DEFERRED и реальные startup gates сохраняются.
