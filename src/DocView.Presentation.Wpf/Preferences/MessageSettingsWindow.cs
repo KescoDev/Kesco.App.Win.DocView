@@ -1,0 +1,88 @@
+using System.ComponentModel;
+using System.Globalization;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using DocView.Application;
+using DocView.Presentation.Core;
+
+namespace DocView.Presentation.Wpf;
+
+/// <summary>Detached global message settings; only connected consumers can be edited.</summary>
+/// <remarks>Cancel/X/defaults never write. A failed save requires reread; no automatic retry or SQL in the view.</remarks>
+internal sealed class MessageSettingsWindow : Window
+{
+    private readonly MessageSettingsViewModel model;
+    private readonly CultureInfo draftCulture;
+    private readonly TextBox delay;
+    private readonly CheckBox next;
+    private readonly TextBlock status;
+    private readonly Button ok, cancel, defaults;
+    private Task? saving;
+    internal MessageSettingsWindow(MessageSettingsViewModel model)
+    {
+        this.model = model; draftCulture = DesktopLanguagePresentation.Culture(Dispatcher);
+        LegacyParityVisuals.Dialog(this);
+        Title = "Сообщения и подтверждения"; Width = 560; Height = 350; MinWidth = 470; MinHeight = 310;
+        WindowStartupLocation = WindowStartupLocation.CenterOwner;
+        AutomationProperties.SetAutomationId(this, "Settings.Messages.Window");
+        DesktopLanguagePresentation.Mark(this, TitleProperty);
+        var root = new DockPanel { Margin = new(10) };
+        var footer = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+        DockPanel.SetDock(footer, Dock.Bottom); root.Children.Add(footer);
+        Button Action(string text, string id)
+        {
+            var button = new Button { Content = text, MinWidth = 80, Margin = new(3) };
+            AutomationProperties.SetAutomationId(button, id); DesktopLanguagePresentation.Mark(button, ContentControl.ContentProperty);
+            footer.Children.Add(button); return button;
+        }
+        defaults = Action("По умолчанию", "Settings.Messages.Defaults");
+        ok = Action("OK", "Settings.Messages.Apply"); ok.IsDefault = true;
+        cancel = Action("Отмена", "Settings.Messages.Cancel"); cancel.IsCancel = true;
+        status = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new(0, 6, 0, 6) };
+        AutomationProperties.SetAutomationId(status, "Settings.Messages.Status");
+        DockPanel.SetDock(status, Dock.Bottom); root.Children.Add(status);
+        var body = new StackPanel(); root.Children.Add(body); Content = root;
+        delay = new TextBox { Text = (model.Current?.ReadTimeout ?? 5000).ToString(draftCulture), MaxLength = 12, MinWidth = 140, HorizontalAlignment = HorizontalAlignment.Left };
+        AutomationProperties.SetAutomationId(delay, "Settings.Messages.ReadTimeout");
+        AutomationProperties.SetName(delay, "Задержка автопрочтения, мс (0 — отключено)");
+        DesktopLanguagePresentation.Mark(delay, AutomationProperties.NameProperty);
+        var label = new Label { Content = "Задержка автопрочтения, мс (0 — отключено)", Target = delay };
+        DesktopLanguagePresentation.Mark(label, ContentControl.ContentProperty); body.Children.Add(label); body.Children.Add(delay);
+        next = new CheckBox { Content = "Перейти к следующему документу после отправки сообщения", IsChecked = model.Current?.GotoNext, Margin = new(0, 8, 0, 8) };
+        AutomationProperties.SetAutomationId(next, "Settings.Messages.GotoNext");
+        DesktopLanguagePresentation.Mark(next, ContentControl.ContentProperty); body.Children.Add(next);
+        var unavailable = new TextBlock { Text = "Другие параметры пока недоступны.", TextWrapping = TextWrapping.Wrap };
+        AutomationProperties.SetAutomationId(unavailable, "Settings.Messages.RemainingConsumers");
+        DesktopLanguagePresentation.Mark(unavailable, TextBlock.TextProperty); body.Children.Add(unavailable);
+        defaults.Click += (_, _) => { delay.Text = "5000"; next.IsChecked = true; Update(); };
+        cancel.Click += (_, _) => Close();
+        ok.Click += async (_, _) => { saving = SaveAsync(); await saving; };
+        delay.TextChanged += (_, _) => Update(); next.Checked += (_, _) => Update(); next.Unchecked += (_, _) => Update();
+        model.PropertyChanged += Changed;
+        Loaded += (_, _) => { Update(); delay.Focus(); delay.SelectAll(); };
+        Closing += (_, e) => { if (saving is { IsCompleted: false }) e.Cancel = true; };
+        Closed += (_, _) => { model.PropertyChanged -= Changed; Owner?.Activate(); };
+    }
+    private void Changed(object? sender, PropertyChangedEventArgs e) => Update();
+    private bool ValidDelay(out int value) => int.TryParse(delay.Text, NumberStyles.Integer, draftCulture, out value);
+    private void Update()
+    {
+        bool ready = !model.IsBusy && !model.RequiresReload && model.Current is not null;
+        delay.IsEnabled = next.IsEnabled = defaults.IsEnabled = ready; cancel.IsEnabled = !model.IsBusy;
+        ok.IsEnabled = ready && ValidDelay(out _) && next.IsChecked is not null;
+        string text = model.Issue switch
+        {
+            "Preferences.ReadFailed" or "Preferences.MappingUnavailable" => "Настройки оператора недоступны. Закройте и откройте окно для повторного чтения.",
+            "Preferences.SaveOutcomeUnconfirmed" => "Сохранение не подтверждено. Закройте и откройте окно для повторного чтения.",
+            _ => ValidDelay(out _) ? "" : "Введите целое число миллисекунд."
+        };
+        DesktopLanguagePresentation.SetStatic(status, TextBlock.TextProperty, text);
+    }
+    private async Task SaveAsync()
+    {
+        if (model.Current is not { } current || !ValidDelay(out int milliseconds) || next.IsChecked is not bool goNext) return;
+        if (await model.SaveAsync(current with { ReadTimeout = milliseconds, GotoNext = goNext }))
+        { saving = null; Close(); }
+    }
+}

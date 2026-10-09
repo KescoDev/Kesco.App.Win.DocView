@@ -13,6 +13,7 @@
     <None Include="../../licenses/Microsoft.Extensions-10.10.0-MIT.txt" Link="licenses/Microsoft.Extensions-10.10.0-MIT.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="../../licenses/MailKit-4.18.1.txt;../../licenses/MimeKit-4.18.1.txt;../../licenses/BouncyCastle-2.7.0.txt" Link="licenses/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Resource Include="Assets/Icons/*.png" />
+    <Resource Include="Assets/Startup/LegacyCabinet.gif" />
     <ProjectReference Include="../DocView.Application/DocView.Application.csproj" />
     <ProjectReference Include="../DocView.Presentation.Core/DocView.Presentation.Core.csproj" />
     <ProjectReference Include="../DocView.Persistence.SqlServer/DocView.Persistence.SqlServer.csproj" />

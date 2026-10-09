@@ -49,7 +49,9 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
     internal DocumentEditorSurface(DocumentEditorViewModel editor, ILoggerFactory logging, Func<string, IEditingImportRegistration>? registerImport = null,
         Func<DocumentEditorViewModel, EditorAnnotationGroupsViewModel>? createGroups = null, IPhysicalDisplayReader? physicalDisplay = null,
         Func<DocumentEditorViewModel, bool, CancellationToken, Task>? nativeSaveAs = null,
-        Func<DocumentEditorViewModel, bool, CancellationToken, Task>? nativeDownload = null)
+        Func<DocumentEditorViewModel, bool, CancellationToken, Task>? nativeDownload = null,
+        Func<DocumentEditorViewModel, bool, CancellationToken, Task>? nativeMail = null,
+        Func<DocumentEditorViewModel, bool, CancellationToken, Task>? nativePrint = null)
     {
         this.editor = editor; this.registerImport = registerImport; this.createGroups = createGroups; logger = logging.CreateLogger<DocumentEditorSurface>(); DataContext = editor; Background = SystemColors.ControlBrush;
         AutomationProperties.SetAutomationId(this, "Editor.Surface");
@@ -70,6 +72,16 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         {
             Add(output, "Сохранить как новый документ…", "Editor.NativeSaveAll", Local(ct => nativeSaveAs(editor, false, ct), () => editor.CanEdit));
             Add(output, "Сохранить выбранные страницы…", "Editor.NativeSaveSelected", Local(ct => nativeSaveAs(editor, true, ct), () => editor.CanEdit));
+        }
+        if (nativeMail is not null)
+        {
+            Add(output, "Почта: текущая редакция…", "Editor.MailAll", Local(ct => nativeMail(editor, false, ct), () => CanTransport(false), finiteAction: false));
+            Add(output, "Почта: выбранные страницы…", "Editor.MailSelected", Local(ct => nativeMail(editor, true, ct), () => CanTransport(true), finiteAction: false));
+        }
+        if (nativePrint is not null)
+        {
+            Add(output, "Печать: текущая редакция…", "Editor.PrintAll", Local(ct => nativePrint(editor, false, ct), () => CanTransport(false), finiteAction: false));
+            Add(output, "Печать: выбранные страницы…", "Editor.PrintSelected", Local(ct => nativePrint(editor, true, ct), () => CanTransport(true), finiteAction: false));
         }
         output.Children.Add(new TextBlock { Text = "Документ:", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 5, 0) });
         Choice(output, "Editor.Format", editor.OutputCommand, () => editor.State?.Graph.Format, new Dictionary<EditingOutputFormat, string> { [EditingOutputFormat.Tiff] = "TIF", [EditingOutputFormat.Pdf] = "PDF" });
@@ -160,11 +172,13 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
             foreach (ComboBoxItem item in combo.Items) item.IsEnabled = !closing && command.CanExecute(item.Tag);
         });
     }
-    private AsyncUiCommand Local(Func<CancellationToken, Task> action, Func<bool> enabled)
+    private bool CanTransport(bool selected) => editor.CanEdit && editor.ArchiveKey is not null &&
+        (selected ? editor.SelectedPages.Any(id => editor.FindPage(id)?.IsIncluded == true) : editor.Pages.Any(page => page.IsIncluded));
+    private AsyncUiCommand Local(Func<CancellationToken, Task> action, Func<bool> enabled, bool finiteAction = true)
     {
         var command = new AsyncUiCommand(async (_, token) =>
         {
-            error = ""; using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+            error = ""; using var deadline = new CancellationTokenSource(finiteAction ? TimeSpan.FromMinutes(2) : Timeout.InfiniteTimeSpan);
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
             await action(linked.Token);
         }, logger, _ => !closing && enabled() && !localCommands.Any(value => value.IsRunning), () => { error = "Не удалось завершить действие редактора. Черновик сохранён."; Refresh(); });

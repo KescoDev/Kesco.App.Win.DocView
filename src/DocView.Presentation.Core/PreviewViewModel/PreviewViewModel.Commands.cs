@@ -59,6 +59,7 @@ public sealed partial class PreviewViewModel
     public AsyncUiCommand SelectVariantCommand { get; private set; } = null!;
     private void InitializeCommands(ILogger logger)
     {
+        InitializeLoadCommands(logger);
         AsyncUiCommand Add(Func<CancellationToken, Task> action, Func<bool> enabled)
         {
             var command = new AsyncUiCommand((_, token) => action(token), logger, _ => enabled()); commands.Add(command); return command;

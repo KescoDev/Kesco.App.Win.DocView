@@ -49,7 +49,7 @@ internal sealed partial class DocumentEditorSurface
         };
         foreach (var pair in modes) scale.Items.Add(new ComboBoxItem { Content = pair.Value, Tag = pair.Key });
         foreach (double value in new[] { .1, .25, .33, .5, .75, 1, 2, 5 })
-            scale.Items.Add(new ComboBoxItem { Content = (value * 100).ToString("0.#", CultureInfo.CurrentCulture) + "%", Tag = value });
+            scale.Items.Add(new ComboBoxItem { Content = (value * 100).ToString("0.#", DesktopLanguagePresentation.Culture(Dispatcher)) + "%", Tag = value });
         scale.SelectionChanged += async (_, _) =>
         {
             if (updating || closing || scale.SelectedItem is not ComboBoxItem item) return;
@@ -61,7 +61,7 @@ internal sealed partial class DocumentEditorSurface
             if (args.Key != Key.Enter) return;
             args.Handled = true; scale.IsDropDownOpen = false;
             string input = scale.Text.Trim().TrimEnd('%');
-            if (double.TryParse(input, NumberStyles.Float, CultureInfo.CurrentCulture, out double percent) && editor.DisplayScaleCommand.CanExecute(percent / 100))
+            if (double.TryParse(input, NumberStyles.Float, DesktopLanguagePresentation.Culture(Dispatcher), out double percent) && editor.DisplayScaleCommand.CanExecute(percent / 100))
             { error = ""; await editor.DisplayScaleCommand.ExecuteAsync(percent / 100); }
             else { error = "Введите допустимый масштаб в процентах."; Refresh(); }
         };
@@ -70,7 +70,7 @@ internal sealed partial class DocumentEditorSurface
             foreach (ComboBoxItem item in scale.Items)
                 item.IsEnabled = item.Tag is EditorDisplayMode mode ? editor.DisplayModeCommand.CanExecute(mode) : editor.DisplayScaleCommand.CanExecute(item.Tag);
             if (!scale.IsKeyboardFocusWithin)
-                scale.Text = modes.TryGetValue(editor.DisplayMode, out string? name) ? name : (editor.DisplayScale * 100).ToString("0.#", CultureInfo.CurrentCulture) + "%";
+                scale.Text = modes.TryGetValue(editor.DisplayMode, out string? name) ? name : (editor.DisplayScale * 100).ToString("0.#", DesktopLanguagePresentation.Culture(Dispatcher)) + "%";
             scale.IsEnabled = !editor.IsClosed && editor.IncludedPageCount > 0;
         });
         parent.Children.Add(scale);

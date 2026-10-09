@@ -92,7 +92,10 @@ internal sealed partial class MainWindow : Window
         IAsyncDisposable? editingResources = null,
         Func<Window, LocalImageOutputWindow>? localOutputFactory = null, FeatureEntryPoints? featureEntries = null,
         NativeDocumentSaveDesktop? nativeSave = null,
-        Func<Window, DocumentReadContext, int[], int?, int, ArchiveImageOutputWindow>? archiveOutputFactory = null)
+        Func<Window, DocumentReadContext, int[], int?, int, ArchiveImageOutputWindow>? archiveOutputFactory = null,
+        Func<CapturedMessageDocumentSelection, MessageSendViewModel>? contextSendFactory = null,
+        MessageDocumentSelectionController? messageSelectionAuthority = null,
+        OperatorLanguageViewModel? language = null)
     {
         this.model = model; this.logs = logs; this.logger = logger;
         this.electronicForms = electronicForms; this.webForms = webForms;
@@ -107,6 +110,7 @@ internal sealed partial class MainWindow : Window
         this.featureEntries = featureEntries;
         this.nativeSave = nativeSave;
         this.archiveOutputFactory = archiveOutputFactory;
+        this.language = language;
         display = new(displayStore, logger);
         this.sharedFolderService = sharedFolderService;
         workspace = new(model, catalog ?? throw new ArgumentNullException(nameof(catalog)), searchResults, display, sharedFolderService is null ? null : new SharedFoldersViewModel(sharedFolderService));
@@ -122,6 +126,7 @@ internal sealed partial class MainWindow : Window
         this.history = history;
         this.mailingFactory = mailingFactory;
         this.sendFactory = sendFactory;
+        this.contextSendFactory = contextSendFactory; this.messageSelectionAuthority = messageSelectionAuthority;
         this.notificationSource = notificationSource;
         notifications = new NotificationCoordinator(async (batch, token) =>
         {
@@ -138,12 +143,13 @@ internal sealed partial class MainWindow : Window
         folderViewModel = new(model, folderRenamer, folderCreator, folderDeleter, folderMover);
         shell = new(workspace, model, folderViewModel, history,
             new(searchWorkflow is not null, documentWorkFactory is not null, workBatchFactory is not null,
-                mailingFactory is not null, sendFactory is not null, folderRulesFactory is not null, sharedFolderService is not null, propertiesWindowFactory is not null), logger);
+                mailingFactory is not null, sendFactory is not null || contextSendFactory is not null, folderRulesFactory is not null, sharedFolderService is not null, propertiesWindowFactory is not null), logger);
         Title = demo ? "Архив документов — тестовые данные" : "Архив документов";
         Width = 1032; Height = 530; MinWidth = 720; MinHeight = 430;
         LegacyParityVisuals.Dialog(this);
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         WindowState = WindowState.Maximized;
+        StateChanged += (_, _) => { if (WindowState != WindowState.Minimized) lastWindowMaximized = WindowState == WindowState.Maximized; };
         DataContext = workspace;
         AutomationProperties.SetAutomationId(this, "DocView.MainWindow");
         simulateNotificationAction = simulateNotification;
@@ -169,7 +175,7 @@ internal sealed partial class MainWindow : Window
         AttachHistoryMenu(undoWork, false); AttachHistoryMenu(redoWork, true);
         if (model.ReadMarks is { } readMarks)
         {
-            if (sendFactory is not null) sendMessage = ActionButton("Отправить сообщение (F7)…", "Archive.SendMessage", OpenSendAsync);
+            if (sendFactory is not null || contextSendFactory is not null) sendMessage = ActionButton("Отправить сообщение (F7)…", "Archive.SendMessage", OpenSendAsync);
             if (mailingFactory is not null) mailingLists = ActionButton("Списки рассылки…", "Archive.MailingLists", OpenMailingListsAsync);
             markRead = ActionButton("Отметить прочитанным", "Archive.MarkRead", () => MarkMessagesAsync(false));
             readStatus = new TextBlock { Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
@@ -179,6 +185,11 @@ internal sealed partial class MainWindow : Window
         historyStatus = new TextBlock { Margin = new Thickness(8, 2, 8, 2), TextWrapping = TextWrapping.Wrap };
         AutomationProperties.SetAutomationId(historyStatus, "Archive.HistoryStatus");
         var tree = navigationTree = new TreeView { Margin = new Thickness(0), BorderBrush = Brushes.LightGray };
+        if (featureEntries?.ExternalFolders is not null) workspace.ConfigureExternalNavigation([
+            new(DocView.Application.LegacyWorkspaceContext.FaxIn, "Входящие факсы", "External.FaxIn"),
+            new(DocView.Application.LegacyWorkspaceContext.FaxOut, "Исходящие факсы", "External.FaxOut"),
+            new(DocView.Application.LegacyWorkspaceContext.Scaner, "Сканированные документы", "External.Scaner"),
+            new(DocView.Application.LegacyWorkspaceContext.SystemFolder, "Папка на диске…", "External.SystemFolder")]);
         AutomationProperties.SetAutomationId(tree, "Archive.Folders");
         tree.SetBinding(ItemsControl.ItemsSourceProperty, new Binding(nameof(workspace.Folders)));
         var treeStyle = new Style(typeof(TreeViewItem));
@@ -198,6 +209,12 @@ internal sealed partial class MainWindow : Window
             long refusal = workspace.NavigationRefusalVersion; var origin = workspace.ReadContext;
             try
             {
+                if (e.NewValue is ExternalNavigationNode external)
+                {
+                    try { await RunAsync(() => OpenExternalFoldersAsync(external.Kind)); }
+                    finally { RestoreTreeSelection(tree, e.OldValue, e.NewValue); }
+                    return;
+                }
                 if (e.NewValue is SharedFolderNode shared && !shared.IsPlaceholder) { await RunAsync(() => workspace.SelectAsync(shared)); return; }
                 if (e.NewValue is SearchNavigationNode found && !found.IsPlaceholder && (!workspace.IsSearch || !ReferenceEquals(workspace.Search?.Selected, found)))
                 { await RunAsync(() => SelectSearchNodeAsync(found)); return; }
@@ -627,11 +644,14 @@ internal sealed partial class MainWindow : Window
     private int? OwnEmployeeId => shell.OwnEmployeeId;
     private bool CanOpenMailingLists => shell.CanOpenMailingLists;
     private bool CanOpenSearch => shell.CanOpenSearch;
-    private bool CanOpenSend => shell.CanOpenSend;
+    private bool CanOpenSend => !messageSelectionPreparing && shell.CanOpenSend;
     /// <summary>Forwards captured selection to the shared controller and owns the asynchronous composer window lifetime.</summary>
     private async Task OpenSendAsync()
     {
-        if (!CanOpenSend || !await workspace.PrepareNavigationAsync() || !CanOpenSend) return;
+        if (!CanOpenSend) return;
+        if (contextSendFactory is not null && messageSelectionAuthority is not null)
+        { await (messagePreparationTask = OpenContextSendAsync()); return; }
+        if (!workspace.IsWork || !await workspace.PrepareNavigationAsync() || !CanOpenSend) return;
         var source = model.SelectedFolder!.Key;
         var context = await interactions.PrepareCapturedSendAsync(source, CapturedDocuments());
         if (closing || workWindow is not null || !workspace.IsWork || model.SelectedFolder?.Key != context.Source) return;
@@ -779,11 +799,14 @@ internal sealed partial class MainWindow : Window
             logger.LogWarning("Feature shutdown requires retry: {ExceptionType}", error.GetType().Name);
             closing = false; IsEnabled = true; UpdateState(); return;
         }
+        launches?.BeginShutdown();
         shell.UpdateViewState(new(Closing: true)); startupLifetime.Cancel(); workspace.Cancel();
+        model.ReadMarks?.CancelPendingWrites();
         var shutdownWatch = System.Diagnostics.Stopwatch.StartNew();
         logger.LogInformation(new EventId(1010, "ApplicationShutdownStarted"), "Main window shutdown started");
         try
         {
+            try { await messagePreparationTask; } catch (OperationCanceledException) { }
             notifications.SetEnabled(false);
             if (imageFiles is not null) await imageFiles.DisposeAsync();
             if (subscriptions is not null) await subscriptions.DisposeAsync();
@@ -809,6 +832,7 @@ internal sealed partial class MainWindow : Window
             if (workWindow is MessageSendWindow composer) await composer.CloseOwnedAsync();
             else if (workWindow is IOwnedLookupWindow ownedSearch) await ownedSearch.CloseOwnedAsync();
             else if (workViewModel is { } work) { await work.DisposeAsync(); workWindow?.Close(); }
+            if (launches is not null) await launches.DisposeAsync();
             logger.LogDebug("Main window child workflow shutdown completed");
             // Signature panels borrow shared history; drain them before history or the preview registry closes.
             if (contentSurface is not null) await contentSurface.DisposeAsync();
@@ -818,6 +842,8 @@ internal sealed partial class MainWindow : Window
             else await folderViewModel.DisposeAsync();
             if (history is not null) { await history.DisposeAsync(); history.PropertyChanged -= ModelChanged; }
             if (columnsWindow is { } columns) await columns.CloseOwnedAsync();
+            if (languageWindow is { } languageDialog) await languageDialog.CloseOwnedAsync();
+            if (language is not null) await language.DisposeAsync();
             await display.DisposeAsync();
             await workspace.DisposeAsync(); workspace.PropertyChanged -= ModelChanged;
             await model.DisposeAsync(); model.PropertyChanged -= ModelChanged;
@@ -850,3 +876,4 @@ internal sealed partial class MainWindow : Window
         catch (Exception error) { logger.LogWarning("Notification transport failed ({ErrorType}); control reconciliation remains enabled", error.GetType().Name); }
     }
 }
+

@@ -55,9 +55,13 @@ public sealed partial class MessageViewModel(MessageBrowser browser, Func<int>? 
     public Task RefreshCurrentAsync(CancellationToken cancellationToken = default) => LoadAsync(Offset, cancellationToken);
     /// <summary>Hides and cancels, or reloads the last selection when the user reopens the panel.</summary>
     public Task SetVisibleAsync(bool visible)
+        => SetVisibleAsync(visible,default);
+    /// <summary>Owner-phase visibility; cancels only the queued passive read, never a read mark or message write.</summary>
+    public Task SetVisibleAsync(bool visible,CancellationToken cancellationToken)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
-        IsVisible = visible; return LoadAsync(0);
+        cancellationToken.ThrowIfCancellationRequested();
+        IsVisible = visible; return LoadAsync(0,cancellationToken);
     }
     /// <summary>Changes pages only at known boundaries; one queue consumer bounds provider concurrency.</summary>
     public Task ChangePageAsync(int direction) => !IsBusy && direction == 1 && HasMore ? LoadAsync(Offset + 100)

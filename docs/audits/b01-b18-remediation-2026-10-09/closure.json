@@ -1,0 +1,499 @@
+{
+    "schemaVersion":  1,
+    "task":  "B-B01-B18-REMEDIATE-01",
+    "phase":  "STOPPED_BY_USER",
+    "branch":  "codex/agent-b-b01-b18-gap-audit-2026-10-09",
+    "taskCommit":  "84e57208b21db48de9a852f0d91bf5bf59939c67",
+    "findings":  [
+                     {
+                         "id":  "BGA-001",
+                         "severity":  "P1",
+                         "originalEvidence":  {
+                                                  "auditCommit":  "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+                                                  "path":  "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+                                                  "finding":  "BGA-001",
+                                                  "kind":  "SOURCE_CONFIRMED"
+                                              },
+                         "status":  "PARTIAL",
+                         "implementingCommit":  "1ad5d31b2803deedbd8bdadb3c28732246b71101",
+                         "implementingTree":  "29a6e62745c65b9c3c7c9cb38533acabd8cfff46",
+                         "checks":  {
+                                        "FocusedTests":  73,
+                                        "Failed":  0,
+                                        "Skipped":  0,
+                                        "WpfBuild":  "0 warnings/errors",
+                                        "ActualTransportAssertions":  10,
+                                        "Consumer":  "Synthetic, no SQL/send",
+                                        "ReceiptSha256":  "38964B9FDC7F7DC47FC9B7C4B9BE0AE2101FA95415BB1EF7898BDA9F8FEC6B2F"
+                                    },
+                         "remainingGate":  "ComposeMessage and R07 actual file-selection consumer are connected; native requested-page proof, R08 print and source callback/replicate/tray/console remain.",
+                         "nextAction":  "After explicit resumption, complete assigned implementation/reproduction and focused owned GUI/fault evidence; see stop-handoff. No work continues during this user-requested stop."
+                     },
+                     {
+                         "id":  "BGA-002",
+                         "severity":  "P2",
+                         "originalEvidence":  {
+                                                  "auditCommit":  "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+                                                  "path":  "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+                                                  "finding":  "BGA-002",
+                                                  "kind":  "SOURCE_CONFIRMED"
+                                              },
+                         "status":  "FIXED_SCOPED",
+                         "implementingCommit":  "31253afc9295c4acbe166ccaec5ec66351b5f02d",
+                         "implementingTree":  "79a4b98229873cca7e84098f9757e0b23ea6473c",
+                         "checks":  {
+                                        "FocusedTests":  57,
+                                        "Failed":  0,
+                                        "Skipped":  0,
+                                        "ActualMainChildComposerAssertions":  15,
+                                        "NativeSqlDispatches":  0,
+                                        "WpfBuild":  "0 warnings/errors",
+                                        "ReceiptSha256":  "ECD260EB10E4575704E7DA044A4B925DB3F4D6784D640ED05C9D6142758F7C25"
+                                    },
+                         "remainingGate":  "Ordinary-operator SQL2008R2 and live original dispatcher acceptance remain domain checks, not inferred from synthetic desktop ports.",
+                         "nextAction":  "Include actual domain send/revoke/partial dispatch cases in exact integrated-source validation."
+                     },
+                     {
+                         "id":  "BGA-003",
+                         "severity":  "P2",
+                         "originalEvidence":  {
+                                                  "auditCommit":  "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+                                                  "path":  "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+                                                  "finding":  "BGA-003",
+                                                  "kind":  "SOURCE_CONFIRMED"
+                                              },
+                         "status":  "FIXED_SCOPED",
+                         "implementingCommit":  "915da5652f7846333825f29e6f47e728b9e233e1",
+                         "implementingTree":  "49c8fe7d7b64600adffa5953da51f9736112bae6",
+                         "checks":  {
+                                        "FocusedTests":  50,
+                                        "Failed":  0,
+                                        "Skipped":  0,
+                                        "ActualFaxHwndAssertions":  10,
+                                        "ActualScannerLocalSmbAssertions":  9,
+                                        "NativeSqlMutations":  0,
+                                        "ExternalSendEffects":  0,
+                                        "FaxReceiptSha256":  "53C14B0A2705C417CD57C6E106B685F21E70A3CAF161289F14C30E0594F03924",
+                                        "ScannerReceiptSha256":  "BC778B59346D46E6DF1E50FD4C4701A2EB7EFBBA96D6B6EFCC4731BAE562854E"
+                                    },
+                         "remainingGate":  "Code/source contracts and available UI/SMB checks fixed scoped. Native ordinary-operator SQL2008R2 writes/notification delivery, rendered scanner capture and external fax/mail are not accepted by these checks. BGA-013 is fixed scoped by d79e2c3; live domain discovery/access remains separate acceptance.",
+                         "nextAction":  "Exact merged validation and domain native acceptance on owned authorized fixtures; continue R02/R05-R09 independently."
+                     },
+                     {
+                         "id":  "BGA-004",
+                         "severity":  "P2",
+                         "originalEvidence":  {
+                                                  "auditCommit":  "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+                                                  "path":  "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+                                                  "finding":  "BGA-004",
+                                                  "kind":  "SOURCE_CONFIRMED"
+                                              },
+                         "status":  "FIXED_SCOPED",
+                         "implementingCommit":  "f515c9712ae251bf8f705cab3bd146c615f5ceab",
+                         "implementingTree":  "9d1f82c07f27a1c99ea9436ea85ca11a96008ae2",
+                         "checks":  {
+                                        "FocusedTests":  70,
+                                        "Failed":  0,
+                                        "Skipped":  0,
+                                        "ActualHwndAndWorkerAssertions":  34,
+                                        "ReceiptSha256":  "BF383DC392F7F3F1363D20CF731D38512D7DD61018DA1BF535F79BDC09DD4A2E",
+                                        "Evidence":  "%TEMP%\\DocView-R06-Editor-434bbea9b35f48a5b777f8c89f37e5a5",
+                                        "BusinessEffects":  "Explicit fake audit and transport; zero SQL/EWS/printer writes",
+                                        "WpfBuild":  "0 warnings/errors"
+                                    },
+                         "remainingGate":  "Actual ordinary-operator SQL audit/EWS/printer/UDC acceptance remains USER_DEFERRED. Existing signed/DB-stamped edit refusal retained; positive DB-stamp appearance in the separate read-only archive output path not claimed.",
+                         "nextAction":  "Run configured native Mail/Print under approved domain operator and inspect sent/printed bytes, original audit IDs/rights and owned close; continue remaining R07/R08/R04b/R09 packages independently."
+                     },
+                     {
+                         "id":  "BGA-005",
+                         "severity":  "P1",
+                         "originalEvidence":  {
+                                                  "auditCommit":  "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+                                                  "path":  "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+                                                  "finding":  "BGA-005",
+                                                  "kind":  "SOURCE_CONFIRMED"
+                                              },
+                         "status":  "PARTIAL",
+                         "implementingCommit":  null,
+                         "implementingTree":  null,
+                         "checks":  null,
+                         "remainingGate":  "Native replace/copy and previous printed-rendition replacement remain gated; original SQL matrix, adapter and fault/recovery proof unfinished. Not an environment-only blocker.",
+                         "nextAction":  "After explicit resumption, complete assigned implementation/reproduction and focused owned GUI/fault evidence; see stop-handoff. No work continues during this user-requested stop."
+                     },
+                     {
+                         "id":  "BGA-006",
+                         "severity":  "P1",
+                         "originalEvidence":  {
+                                                  "auditCommit":  "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+                                                  "path":  "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+                                                  "finding":  "BGA-006",
+                                                  "kind":  "SOURCE_CONFIRMED"
+                                              },
+                         "status":  "PARTIAL",
+                         "implementingCommit":  null,
+                         "implementingTree":  null,
+                         "checks":  null,
+                         "remainingGate":  "Native merge and image/document/eform delete full-facts mutation adapter, original commit matrix and recovery proof unfinished; existing gates retained.",
+                         "nextAction":  "After explicit resumption, complete assigned implementation/reproduction and focused owned GUI/fault evidence; see stop-handoff. No work continues during this user-requested stop."
+                     },
+                     {
+                         "id":  "BGA-007",
+                         "severity":  "P2",
+                         "originalEvidence":  {
+                                                  "auditCommit":  "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+                                                  "path":  "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+                                                  "finding":  "BGA-007",
+                                                  "kind":  "SOURCE_CONFIRMED"
+                                              },
+                         "status":  "PARTIAL",
+                         "implementingCommit":  null,
+                         "implementingTree":  null,
+                         "checks":  null,
+                         "remainingGate":  "Native remainder replacement not completed/accepted; existing synthetic stand/remainder evidence is not native parity.",
+                         "nextAction":  "After explicit resumption, complete assigned implementation/reproduction and focused owned GUI/fault evidence; see stop-handoff. No work continues during this user-requested stop."
+                     },
+                     {
+                         "id":  "BGA-008",
+                         "severity":  "P2",
+                         "originalEvidence":  {
+                                                  "auditCommit":  "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+                                                  "path":  "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+                                                  "finding":  "BGA-008",
+                                                  "kind":  "SOURCE_CONFIRMED"
+                                              },
+                         "status":  "PARTIAL",
+                         "implementingCommit":  null,
+                         "implementingTree":  null,
+                         "checks":  null,
+                         "remainingGate":  "Native required missing-group completion remains unfinished; no new DB workflow or fabricated completion.",
+                         "nextAction":  "After explicit resumption, complete assigned implementation/reproduction and focused owned GUI/fault evidence; see stop-handoff. No work continues during this user-requested stop."
+                     },
+                     {
+                         "id":  "BGA-009",
+                         "severity":  "P2",
+                         "originalEvidence":  {
+                                                  "auditCommit":  "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+                                                  "path":  "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+                                                  "finding":  "BGA-009",
+                                                  "kind":  "SOURCE_CONFIRMED"
+                                              },
+                         "status":  "FIXED_SCOPED",
+                         "implementingCommit":  "3b0255ea010d3ebb2f684b5243524f0b6155ae85",
+                         "implementingTree":  "61c19ceadf17fb7e8ca1a72cbcd3e989e2c74550",
+                         "checks":  {
+                                        "AffectedTests":  146,
+                                        "AdditionalRefusalCases":  2,
+                                        "Failed":  0,
+                                        "Skipped":  0,
+                                        "WpfAndProofBuilds":  "0 warnings/errors",
+                                        "SmbAssertions":  16,
+                                        "ActualDownloadHwndAssertions":  12,
+                                        "ActualOutputWorkerAssertions":  27,
+                                        "ActualWorkerPeakCommittedBytes":  [
+                                                                               83968000,
+                                                                               20246528,
+                                                                               83378176
+                                                                           ],
+                                        "WorkerJobLimitBytes":  536870912,
+                                        "SmbReceiptSha256":  "641D95D78720279E1020B59D67E6D02A61BEE299DD564D0B705D2420B5BB035A",
+                                        "PdfReceiptSha256":  "96B31E710A998D3B5575404C467569E0D6D76C1069711AFA16CC2A8634DEBC6D",
+                                        "HwndReceiptSha256":  "BFBFE208564AC09F759562DF79B5C3E0AAAA081566ED8D7A46E62E259BEA6527",
+                                        "NativeSqlWrites":  0,
+                                        "OwnExitProven":  true,
+                                        "UniqueLocalMutexReturned":  true
+                                    },
+                         "remainingGate":  "Ordinary-operator native release audit/Download-rights acceptance; unproven archive aliases refuse Replace. Lost helper identity retains Unknown. Nonidentity/non-Flate or indirect-length metadata profiles remain explicit unsupported refusal.",
+                         "nextAction":  "Run original logDownload/LogID acquisition against authorized domain archive/destination; provide any required unsupported PDF metadata fixture and extend its bounded decoder without eager buffering or mutation replay."
+                     },
+                     {
+                         "id":  "BGA-010",
+                         "severity":  "P2",
+                         "originalEvidence":  {
+                                                  "auditCommit":  "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+                                                  "path":  "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+                                                  "finding":  "BGA-010",
+                                                  "kind":  "SOURCE_CONFIRMED"
+                                              },
+                         "status":  "FIXED_SCOPED",
+                         "implementingCommit":  "3b0255ea010d3ebb2f684b5243524f0b6155ae85",
+                         "implementingTree":  "61c19ceadf17fb7e8ca1a72cbcd3e989e2c74550",
+                         "checks":  {
+                                        "AffectedTests":  146,
+                                        "AdditionalRefusalCases":  2,
+                                        "Failed":  0,
+                                        "Skipped":  0,
+                                        "WpfAndProofBuilds":  "0 warnings/errors",
+                                        "SmbAssertions":  16,
+                                        "ActualDownloadHwndAssertions":  12,
+                                        "ActualOutputWorkerAssertions":  27,
+                                        "ActualWorkerPeakCommittedBytes":  [
+                                                                               83968000,
+                                                                               20246528,
+                                                                               83378176
+                                                                           ],
+                                        "WorkerJobLimitBytes":  536870912,
+                                        "SmbReceiptSha256":  "641D95D78720279E1020B59D67E6D02A61BEE299DD564D0B705D2420B5BB035A",
+                                        "PdfReceiptSha256":  "96B31E710A998D3B5575404C467569E0D6D76C1069711AFA16CC2A8634DEBC6D",
+                                        "HwndReceiptSha256":  "BFBFE208564AC09F759562DF79B5C3E0AAAA081566ED8D7A46E62E259BEA6527",
+                                        "NativeSqlWrites":  0,
+                                        "OwnExitProven":  true,
+                                        "UniqueLocalMutexReturned":  true
+                                    },
+                         "remainingGate":  "Ordinary-operator native release audit/Download-rights acceptance; unproven archive aliases refuse Replace. Lost helper identity retains Unknown. Nonidentity/non-Flate or indirect-length metadata profiles remain explicit unsupported refusal.",
+                         "nextAction":  "Run original logDownload/LogID acquisition against authorized domain archive/destination; provide any required unsupported PDF metadata fixture and extend its bounded decoder without eager buffering or mutation replay."
+                     },
+                     {
+                         "id":  "BGA-011",
+                         "severity":  "P2",
+                         "originalEvidence":  {
+                                                  "auditCommit":  "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+                                                  "path":  "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+                                                  "finding":  "BGA-011",
+                                                  "kind":  "SOURCE_CONFIRMED"
+                                              },
+                         "status":  "FIXED_SCOPED",
+                         "implementingCommit":  "915da5652f7846333825f29e6f47e728b9e233e1",
+                         "implementingTree":  "49c8fe7d7b64600adffa5953da51f9736112bae6",
+                         "checks":  {
+                                        "FocusedTests":  50,
+                                        "Failed":  0,
+                                        "Skipped":  0,
+                                        "ActualFaxHwndAssertions":  10,
+                                        "ActualScannerLocalSmbAssertions":  9,
+                                        "NativeSqlMutations":  0,
+                                        "ExternalSendEffects":  0,
+                                        "FaxReceiptSha256":  "53C14B0A2705C417CD57C6E106B685F21E70A3CAF161289F14C30E0594F03924",
+                                        "ScannerReceiptSha256":  "BC778B59346D46E6DF1E50FD4C4701A2EB7EFBBA96D6B6EFCC4731BAE562854E"
+                                    },
+                         "remainingGate":  "Code/source contracts and available UI/SMB checks fixed scoped. Native ordinary-operator SQL2008R2 writes/notification delivery, rendered scanner capture and external fax/mail are not accepted by these checks. BGA-013 is fixed scoped by d79e2c3; live domain discovery/access remains separate acceptance.",
+                         "nextAction":  "Exact merged validation and domain native acceptance on owned authorized fixtures; continue R02/R05-R09 independently."
+                     },
+                     {
+                         "id":  "BGA-012",
+                         "severity":  "P3",
+                         "originalEvidence":  {
+                                                  "auditCommit":  "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+                                                  "path":  "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+                                                  "finding":  "BGA-012",
+                                                  "kind":  "RUNTIME_CONFIRMED"
+                                              },
+                         "status":  "FIXED_SCOPED",
+                         "implementingCommit":  "915da5652f7846333825f29e6f47e728b9e233e1",
+                         "implementingTree":  "49c8fe7d7b64600adffa5953da51f9736112bae6",
+                         "checks":  {
+                                        "FocusedTests":  50,
+                                        "Failed":  0,
+                                        "Skipped":  0,
+                                        "ActualFaxHwndAssertions":  10,
+                                        "ActualScannerLocalSmbAssertions":  9,
+                                        "NativeSqlMutations":  0,
+                                        "ExternalSendEffects":  0,
+                                        "FaxReceiptSha256":  "53C14B0A2705C417CD57C6E106B685F21E70A3CAF161289F14C30E0594F03924",
+                                        "ScannerReceiptSha256":  "BC778B59346D46E6DF1E50FD4C4701A2EB7EFBBA96D6B6EFCC4731BAE562854E"
+                                    },
+                         "remainingGate":  "Code/source contracts and available UI/SMB checks fixed scoped. Native ordinary-operator SQL2008R2 writes/notification delivery, rendered scanner capture and external fax/mail are not accepted by these checks. BGA-013 is fixed scoped by d79e2c3; live domain discovery/access remains separate acceptance.",
+                         "nextAction":  "Exact merged validation and domain native acceptance on owned authorized fixtures; continue R02/R05-R09 independently."
+                     },
+                     {
+                         "id":  "BGA-013",
+                         "severity":  "P2",
+                         "originalEvidence":  {
+                                                  "auditCommit":  "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+                                                  "path":  "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+                                                  "finding":  "BGA-013",
+                                                  "kind":  "SOURCE_CONFIRMED"
+                                              },
+                         "status":  "FIXED_SCOPED",
+                         "implementingCommit":  "d79e2c32eb3ff3e462c679c41f171379f634a5b0",
+                         "implementingTree":  "df2d3cc30343da22b43f0f70ca767ebae0130944",
+                         "checks":  {
+                                        "FocusedTests":  59,
+                                        "Failed":  0,
+                                        "Skipped":  0,
+                                        "WpfBuild":  "0 warnings/errors",
+                                        "ActualDesktopAssertions":  35,
+                                        "Authority":  "Synthetic SQL/business ports; actual local and authorized SMB sources; no native writes/send",
+                                        "ReceiptSha256":  "D14BC06E9E717D83C4C2DE739E4539EC0868BBCCE5E20B8159DEF8B5067B247B",
+                                        "Proof":  "tools/validation/gap-remediation-diagnostics/ExternalFoldersProof",
+                                        "Evidence":  "%TEMP%\\DocView-R07-External-ec84bfe1945744c9b7f8a30015508efc"
+                                    },
+                         "remainingGate":  "Original ordinary-operator SQL/server discovery/relative paths/ACL and UDP12 acceptance, actual dirty native editor and external effects remain domain checks; Mails is unused/reserved in pinned legacy.",
+                         "nextAction":  "Run exact integrated build in authorized real domain; exercise all visible fax folders, initial server roots, live revoke/dirty/notification/close without replay."
+                     },
+                     {
+                         "id":  "BGA-014",
+                         "severity":  "P2",
+                         "originalEvidence":  {
+                                                  "auditCommit":  "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+                                                  "path":  "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+                                                  "finding":  "BGA-014",
+                                                  "kind":  "SOURCE_CONFIRMED"
+                                              },
+                         "status":  "PARTIAL",
+                         "implementingCommit":  null,
+                         "implementingTree":  null,
+                         "checks":  null,
+                         "remainingGate":  "Original fn_ПечатныеФормы and HTML/Report2005 branch inspected; electronic-form-only producer, typed renderer handoff, wiring and negative cases unfinished. Live renderer remains a separate gate.",
+                         "nextAction":  "After explicit resumption, complete assigned implementation/reproduction and focused owned GUI/fault evidence; see stop-handoff. No work continues during this user-requested stop."
+                     },
+                     {
+                         "id":  "BGA-015",
+                         "severity":  "P2",
+                         "originalEvidence":  {
+                                                  "auditCommit":  "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+                                                  "path":  "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+                                                  "finding":  "BGA-015",
+                                                  "kind":  "SOURCE_CONFIRMED"
+                                              },
+                         "status":  "FIXED_SCOPED",
+                         "implementingCommit":  "915da5652f7846333825f29e6f47e728b9e233e1",
+                         "implementingTree":  "49c8fe7d7b64600adffa5953da51f9736112bae6",
+                         "checks":  {
+                                        "FocusedTests":  50,
+                                        "Failed":  0,
+                                        "Skipped":  0,
+                                        "ActualFaxHwndAssertions":  10,
+                                        "ActualScannerLocalSmbAssertions":  9,
+                                        "NativeSqlMutations":  0,
+                                        "ExternalSendEffects":  0,
+                                        "FaxReceiptSha256":  "53C14B0A2705C417CD57C6E106B685F21E70A3CAF161289F14C30E0594F03924",
+                                        "ScannerReceiptSha256":  "BC778B59346D46E6DF1E50FD4C4701A2EB7EFBBA96D6B6EFCC4731BAE562854E"
+                                    },
+                         "remainingGate":  "Code/source contracts and available UI/SMB checks fixed scoped. Native ordinary-operator SQL2008R2 writes/notification delivery, rendered scanner capture and external fax/mail are not accepted by these checks. BGA-013 is fixed scoped by d79e2c3; live domain discovery/access remains separate acceptance.",
+                         "nextAction":  "Exact merged validation and domain native acceptance on owned authorized fixtures; continue R02/R05-R09 independently."
+                     },
+                     {
+                         "id":  "BGA-016",
+                         "severity":  "P2",
+                         "originalEvidence":  {
+                                                  "auditCommit":  "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+                                                  "path":  "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+                                                  "finding":  "BGA-016",
+                                                  "kind":  "SOURCE_CONFIRMED"
+                                              },
+                         "status":  "PARTIAL",
+                         "implementingCommit":  "f17d0f21c2d930f07b58661a10eb04a07a364984",
+                         "implementingTree":  "760d9382a1dd85938f270b4f52e89d2f3dd0be99",
+                         "checks":  {
+                                        "Acceptance":  "UNVALIDATED_WIP_BUILD_ONLY",
+                                        "WpfBuild":  "0 warnings/errors before user stop",
+                                        "FocusedTestsRunForCheckpoint":  false,
+                                        "GuiProofRunForCheckpoint":  false,
+                                        "NativeSqlOrBrowserAcceptance":  false
+                                    },
+                         "remainingGate":  "Unfinished captured-ID workflow wiring saved at user stop; build only. Fresh reused-child facts, init failure, cancellation/revoke/parent close and committed-receipt/no replay tests remain.",
+                         "nextAction":  "After explicit resumption, complete assigned implementation/reproduction and focused owned GUI/fault evidence; see stop-handoff. No work continues during this user-requested stop."
+                     },
+                     {
+                         "id":  "BGA-017",
+                         "severity":  "P1",
+                         "originalEvidence":  {
+                                                  "auditCommit":  "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+                                                  "path":  "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+                                                  "finding":  "BGA-017",
+                                                  "kind":  "SOURCE_CONFIRMED"
+                                              },
+                         "status":  "FIXED_SCOPED",
+                         "implementingCommit":  "b49acf19c5541a1eb195d1ca48516b4c11235857",
+                         "implementingTree":  "5f9353d3fa16bd41738bdcd856098391a6d7a43c",
+                         "checks":  {
+                                        "managedTests":  42,
+                                        "acquisitionFaxUdcRegressionTests":  17,
+                                        "actualHwndAssertions":  8,
+                                        "sqlWrites":  0,
+                                        "physicalNativeSaveVerified":  false,
+                                        "receiptSha256":  "C766851BEED43D7D01E094726AE71D49F4963349A7EA121A91DCE64CE99AB396",
+                                        "assemblySha256":  "34B7DD519356F7E050E84E74413C634975D53083DF22A3C3EE0D956806647441",
+                                        "ownedProcessesExited":  4,
+                                        "ownedWindowsRemaining":  0,
+                                        "mutexReturned":  true
+                                    },
+                         "remainingGate":  "Native SQL/domain save and every route are separate acceptance; the capacity defect is removed from all source consumers.",
+                         "nextAction":  "Integrate exact checkpoint and validate native New/Rendition/Acquisition/Fax/UDC under the ordinary domain operator."
+                     },
+                     {
+                         "id":  "BGA-018",
+                         "severity":  "P2",
+                         "originalEvidence":  {
+                                                  "auditCommit":  "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+                                                  "path":  "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+                                                  "finding":  "BGA-018",
+                                                  "kind":  "SUSPECTED_UNVERIFIED"
+                                              },
+                         "status":  "PARTIAL",
+                         "implementingCommit":  null,
+                         "implementingTree":  null,
+                         "checks":  null,
+                         "remainingGate":  "New cold actual-worker F06 reproduction not run before user stop; historical suspected failure remains unverified, not NOT_REPRODUCED.",
+                         "nextAction":  "After explicit resumption, complete assigned implementation/reproduction and focused owned GUI/fault evidence; see stop-handoff. No work continues during this user-requested stop."
+                     },
+                     {
+                         "id":  "BGA-019",
+                         "severity":  "P2",
+                         "originalEvidence":  {
+                                                  "auditCommit":  "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+                                                  "path":  "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+                                                  "finding":  "BGA-019",
+                                                  "kind":  "SUSPECTED_UNVERIFIED"
+                                              },
+                         "status":  "PARTIAL",
+                         "implementingCommit":  null,
+                         "implementingTree":  null,
+                         "checks":  null,
+                         "remainingGate":  "New actual catalog-worker startup/read reproduction and root cause not completed; no readiness workaround or NOT_REPRODUCED claim.",
+                         "nextAction":  "After explicit resumption, complete assigned implementation/reproduction and focused owned GUI/fault evidence; see stop-handoff. No work continues during this user-requested stop."
+                     },
+                     {
+                         "id":  "BGA-020",
+                         "severity":  "P3",
+                         "originalEvidence":  {
+                                                  "auditCommit":  "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+                                                  "path":  "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+                                                  "finding":  "BGA-020",
+                                                  "kind":  "SUSPECTED_UNVERIFIED"
+                                              },
+                         "status":  "PARTIAL",
+                         "implementingCommit":  null,
+                         "implementingTree":  null,
+                         "checks":  null,
+                         "remainingGate":  "Actual repeated maximize/restore/native HWND/DPI proof not run before user stop; historical geometry finding remains unverified.",
+                         "nextAction":  "After explicit resumption, complete assigned implementation/reproduction and focused owned GUI/fault evidence; see stop-handoff. No work continues during this user-requested stop."
+                     },
+                     {
+                         "id":  "BGA-021",
+                         "severity":  "P2",
+                         "originalEvidence":  {
+                                                  "auditCommit":  "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+                                                  "path":  "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+                                                  "finding":  "BGA-021",
+                                                  "kind":  "SOURCE_CONFIRMED"
+                                              },
+                         "status":  "FIXED_SCOPED",
+                         "implementingCommit":  "915da5652f7846333825f29e6f47e728b9e233e1",
+                         "implementingTree":  "49c8fe7d7b64600adffa5953da51f9736112bae6",
+                         "checks":  {
+                                        "FocusedTests":  50,
+                                        "Failed":  0,
+                                        "Skipped":  0,
+                                        "ActualFaxHwndAssertions":  10,
+                                        "ActualScannerLocalSmbAssertions":  9,
+                                        "NativeSqlMutations":  0,
+                                        "ExternalSendEffects":  0,
+                                        "FaxReceiptSha256":  "53C14B0A2705C417CD57C6E106B685F21E70A3CAF161289F14C30E0594F03924",
+                                        "ScannerReceiptSha256":  "BC778B59346D46E6DF1E50FD4C4701A2EB7EFBBA96D6B6EFCC4731BAE562854E"
+                                    },
+                         "remainingGate":  "Code/source contracts and available UI/SMB checks fixed scoped. Native ordinary-operator SQL2008R2 writes/notification delivery, rendered scanner capture and external fax/mail are not accepted by these checks. BGA-013 is fixed scoped by d79e2c3; live domain discovery/access remains separate acceptance.",
+                         "nextAction":  "Exact merged validation and domain native acceptance on owned authorized fixtures; continue R02/R05-R09 independently."
+                     }
+                 ],
+    "stopDisposition":  {
+                            "reason":  "Explicit user request to stop implementation and publish coordinator handoff",
+                            "reportedUtc":  "2026-10-09T16:17:06.5939944Z",
+                            "report":  "stop-handoff-2026-10-09.md",
+                            "taskComplete":  false,
+                            "fixedScoped":  11,
+                            "partial":  10,
+                            "unvalidatedProductCheckpoint":  "f17d0f21c2d930f07b58661a10eb04a07a364984",
+                            "protectedUserBlob":  "abf9a00dd0f61be53ee2f8530d805368d6b83e76"
+                        }
+}

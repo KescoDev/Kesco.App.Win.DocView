@@ -12,7 +12,7 @@ internal static class SafeDiagnosticFields
     private static readonly HashSet<string> Numbers = new(StringComparer.OrdinalIgnoreCase)
     {
         "Accepted","Rejected","Count","DocumentCount","MessageCount","VisibleCount","FrameCount","RequestedCount","CompletedCount",
-        "Prepared","Dispatched","DroppedCount","WriteFailureCount","FailureCount","Sent","Failed","Suppressed",
+        "Prepared","Dispatched","DroppedCount","WriteFailureCount","FailureCount","Sent","Failed","Suppressed","SuppressedCount",
         "DocumentId","ImageId","ArchiveId","EmployeeId","FolderId","ParentFolderId","DestinationId","SignatureId","TypeId","LogId","JobId","FaxId",
         "PageIndex","Width","Height","Offset","Generation","ProcessId","ThreadId","Number","Severity","State",
         "ElapsedMs","CodecMs","LifetimeSeconds","CacheBytes","CacheEntries","RetentionDays","MissingContentCount","SignatureWithoutFormCount",
@@ -24,7 +24,7 @@ internal static class SafeDiagnosticFields
     private static readonly HashSet<string> Ids = new(StringComparer.OrdinalIgnoreCase)
     {"OperationId","DatabaseOperationId","ClientConnectionId","ReportId","SessionId","ItemId","RequestId"}; // ItemId/RequestId are internal opaque GUIDs, never EWS IDs/paths.
     private static readonly HashSet<string> Codes = new(StringComparer.OrdinalIgnoreCase)
-    {"Operation","Provider","Query","Outcome","IssueCode","Version","ExceptionType","ExceptionTypeName","ErrorType","Action","Command","Kind","Availability","MinimumLevel","Mode","Status","Step","CacheOutcome"};
+    {"Operation","Provider","Query","Outcome","IssueCode","Version","ExceptionType","ExceptionTypeName","ErrorType","Action","Command","Kind","Availability","MinimumLevel","Mode","Status","Step","CacheOutcome","DatabaseKey","FailureKind","CommandType"};
     private static readonly Regex Code = new(@"\A[A-Za-z0-9_.+`-]{1,160}\z", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
     /// <summary>Admits only reviewed field/type pairs; numeric/enum-looking strings do not acquire trust.</summary>
     internal static bool Allows(string name, object? value)

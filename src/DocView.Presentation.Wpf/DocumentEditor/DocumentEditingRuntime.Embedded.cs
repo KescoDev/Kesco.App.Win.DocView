@@ -29,7 +29,9 @@ internal sealed partial class DocumentEditingRuntime
     internal DocumentEditorSurface CreateEmbeddedSurface(DocumentEditorViewModel model) => new(model, logging,
         artifacts.RegisterImport, editor => new(editor, authors, logging.CreateLogger<EditorAnnotationGroupsViewModel>()), physicalDisplay,
         nativeSaveAs is null ? null : (editor, selected, ct) => nativeSaveAs(applicationOwner!, editor, selected, ct),
-        nativeDownload is null ? null : (editor, selected, ct) => nativeDownload(applicationOwner!, editor, selected, ct));
+        nativeDownload is null ? null : (editor, selected, ct) => nativeDownload(applicationOwner!, editor, selected, ct),
+        nativeEditorMail is null ? null : (editor, selected, ct) => nativeEditorMail(applicationOwner!, editor, selected, ct),
+        nativeEditorPrint is null ? null : (editor, selected, ct) => nativeEditorPrint(applicationOwner!, editor, selected, ct));
 
     private async Task<DocumentEditorViewModel> AcquireEmbeddedAsync(DocumentEditingOwnerKey key, CancellationToken token)
     {

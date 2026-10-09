@@ -29,6 +29,7 @@ internal sealed partial class DocumentWindow : Window
     private MessagePane? messagePane;
     private GridSplitter? messageSplitter;
     private Task initial = Task.CompletedTask;
+    private readonly TaskCompletionSource loaded = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private Exception? shutdownFailure;
     private bool closing, allowClose;
     internal DocumentSessionKey SessionKey => new(controller.Context, controller.DocumentId);
@@ -40,7 +41,8 @@ internal sealed partial class DocumentWindow : Window
         Func<DocumentReadContext, int, Window, DocumentPropertiesWindow>? propertiesFactory = null,
         Func<ElectronicFormEntryRequest, Window, ElectronicFormWorkflowWindow>? formsFactory = null,
         Action<int>? publish = null, Func<PreviewViewModel, Window, DocumentEditorEntryViewModel>? editingEntryFactory = null,
-        Func<PreviewViewModel, Window, DocumentContentSurface, DocumentStampEntryViewModel>? stampEntryFactory = null)
+        Func<PreviewViewModel, Window, DocumentContentSurface, DocumentStampEntryViewModel>? stampEntryFactory = null,
+        Func<DocumentReadContext, int, Window, CancellationToken, Task<MessageSendWindow>>? messageFactory = null)
     {
         this.controller = controller; this.logger = logger; this.files = files;
         Title = $"Документ {controller.DocumentId}"; Width = 1000; Height = 700; MinWidth = 600; MinHeight = 400;
@@ -49,17 +51,17 @@ internal sealed partial class DocumentWindow : Window
         var root = new DockPanel(); var toolbar = new WrapPanel { Orientation = Orientation.Horizontal };
         var refresh = new Button { Content = "Обновить (F5)", Margin = new Thickness(3) }; AutomationProperties.SetAutomationId(refresh, "Document.Refresh");
         refresh.Click += async (_, _) => { if (!closing) await controller.RefreshAsync(); }; toolbar.Children.Add(refresh); DockPanel.SetDock(toolbar, Dock.Top); root.Children.Add(toolbar);
-        var placement = new ComboBox { Width = 170, Margin = new Thickness(3), ItemsSource = new[] { "Сообщения скрыты", "Сообщения слева", "Сообщения снизу" }, SelectedIndex = 0 };
+        var placement = messagePlacement = new ComboBox { Width = 170, Margin = new Thickness(3), ItemsSource = new[] { "Сообщения скрыты", "Сообщения слева", "Сообщения снизу" }, SelectedIndex = 0 };
         AutomationProperties.SetAutomationId(placement, "Document.MessagePlacement"); toolbar.Children.Add(placement);
-        placement.SelectionChanged += async (_, _) => { if (!closing) await controller.SetMessagePositionAsync(placement.SelectedIndex); };
-        ConfigureActions(toolbar, propertiesFactory, formsFactory, publish);
+        placement.SelectionChanged += async (_, _) => { await ChangeMessagePlacementAsync(placement.SelectedIndex); };
+        ConfigureActions(toolbar, propertiesFactory, formsFactory, publish, messageFactory);
         DockPanel.SetDock(caption, Dock.Top); root.Children.Add(caption);
         surface = new(controller.Preview, logger, forms, configuration?.AllowedOrigins, configuration?.Fallback,
             signaturePanel: signaturePanelFactory?.Invoke(controller.Preview, this), editingEntry: editingEntryFactory?.Invoke(controller.Preview, this),
             stampEntryFactory: stampEntryFactory is null ? null : view => stampEntryFactory(controller.Preview, this, view), hostCommands: true);
         toolbar.Children.Add(surface.HostCommandBand!); body.Children.Add(surface); root.Children.Add(body); Content = root;
         controller.PropertyChanged += Changed; controller.Preview.PropertyChanged += Changed;
-        Loaded += async (_, _) => { if (!closing) { initial = controller.RefreshAsync(); await initial; } };
+        Loaded += async (_, _) => { if (!closing) { initial = InitializeWithPreferencesAsync(); loaded.TrySetResult(); await initial; } };
         PreviewKeyDown += async (_, args) =>
         {
             if (closing) return;
@@ -123,7 +125,8 @@ internal sealed partial class DocumentWindow : Window
     internal async Task CloseOwnedAsync() { if (!closing) Close(); await completion.Task; }
     private async void OnClosing(object? sender, CancelEventArgs args)
     {
-        if (allowClose) return; args.Cancel = true; if (closing) return; closing = true; IsEnabled = false;
+        if (allowClose) return; args.Cancel = true; if (closing) return; closing = true; IsEnabled = false; loaded.TrySetCanceled(); actionLifetime.Cancel();
+        placementUpdates.Cancel();
         var failures = new List<Exception>();
         try
         {
@@ -132,8 +135,11 @@ internal sealed partial class DocumentWindow : Window
             if (files is not null) try { await files.DisposeAsync(); } catch (Exception error) { failures.Add(error); }
             try { await surface.DisposeAsync(); } catch (Exception error) { failures.Add(error); }
             try { await controller.DisposeAsync(); } catch (Exception error) { failures.Add(error); }
+            try { await placementChanges; } catch (Exception error) { failures.Add(error); }
+            try { await placementUpdates.DisposeAsync(); } catch (Exception error) { failures.Add(error); }
             try { messagePane?.Dispose(); } catch (Exception error) { failures.Add(error); }
             try { await initial; } catch (Exception error) { failures.Add(error); }
+            actionLifetime.Dispose();
         }
         finally
         {
@@ -152,3 +158,4 @@ internal sealed partial class DocumentWindow : Window
         }
     }
 }
+

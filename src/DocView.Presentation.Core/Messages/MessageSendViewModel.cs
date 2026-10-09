@@ -30,7 +30,11 @@ public sealed class MessageRecipientRow(MessageEmployee employee, bool subscribe
 /// Confirmed/uncertain sends cannot be repeated from this draft. A known pre-write access loss permits correction.</remarks>
 public sealed class MessageSendViewModel : INotifyPropertyChanged, IAsyncDisposable
 {
-    private readonly WorkFolderKey source; private readonly int[] documents;
+    private readonly WorkFolderKey? source; private readonly int[] documents;
+    private readonly CapturedMessageDocumentSelection? capture;
+    private readonly MessageDocumentSelectionController? selectionAuthority;
+    private readonly Func<IReadOnlyList<int>, CancellationToken, Task<IReadOnlyList<LookupEntry>>>? launchEmployees;
+    private ComposeMessageLaunch? launchDraft;
     private readonly MessageComposeService compose; private readonly MessageSendService sender; private readonly MailingListService mailing;
     private readonly Channel<Func<CancellationToken, Task>> queue = Channel.CreateBounded<Func<CancellationToken, Task>>(new BoundedChannelOptions(1) { SingleReader = true, SingleWriter = true });
     private readonly CancellationTokenSource lifetime = new(); private Task? consumer, disposal; private Task active = Task.CompletedTask;
@@ -38,6 +42,25 @@ public sealed class MessageSendViewModel : INotifyPropertyChanged, IAsyncDisposa
     /// <summary>Captures context before navigation can change the send/removal destination.</summary>
     public MessageSendViewModel(WorkFolderKey source, IReadOnlyList<int> documents, MessageComposeService compose, MessageSendService sender, MailingListService mailing)
     { this.source = source; this.documents = documents.ToArray(); this.compose = compose; this.sender = sender; this.mailing = mailing; }
+    /// <summary>Captures a source-neutral selection and its actual read/actor authority.</summary>
+    public MessageSendViewModel(CapturedMessageDocumentSelection capture, MessageDocumentSelectionController authority,
+        MessageComposeService compose, MessageSendService sender, MailingListService mailing,
+        Func<IReadOnlyList<int>, CancellationToken, Task<IReadOnlyList<LookupEntry>>>? launchEmployees = null)
+    {
+        this.capture = capture; selectionAuthority = authority; source = capture.RemovalSource;
+        documents = capture.DocumentIds.ToArray(); this.compose = compose; this.sender = sender; this.mailing = mailing; this.launchEmployees = launchEmployees;
+    }
+    /// <summary>Configures an authenticated launch draft before loading; never sends or adds invented employees.</summary>
+    public void ConfigureLaunchDraft(ComposeMessageLaunch request)
+    {
+        request.Validate();
+        if (disposed || consumer is not null || launchDraft is not null || documents.Length != 1 || documents[0] != request.DocumentId)
+            throw new LegacyLaunchException("LaunchMessageDraftInvalid");
+        if (!request.EmployeeIds.IsEmpty && launchEmployees is null) throw new LegacyLaunchException("LaunchMessageEmployeeAdapterUnavailable");
+        launchDraft = request; CommonText = request.Message;
+    }
+    /// <summary>Removal belongs only to the actual captured Work source.</summary>
+    public bool CanRemoveWork => source is not null;
     /// <summary>Observable draft rows; provider loads and explicit selection commands are the only producers.</summary>
     public ObservableCollection<MessageRecipientRow> Recipients { get; } = [];
     /// <summary>Plain draft body; the send use case owns normalization/validation.</summary>
@@ -79,11 +102,27 @@ public sealed class MessageSendViewModel : INotifyPropertyChanged, IAsyncDisposa
     /// <summary>Initial lookup populates unchecked, nonremovable subscribers without marking or sending messages.</summary>
     public Task LoadAsync() => Submit(async token =>
     {
+        CurrentEmployeeId = 0;
+        if (capture is not null && !await selectionAuthority!.AuthorizeAsync(capture, token))
+        { Status = "Документы или текущий сотрудник больше недоступны."; return; }
         var context = await compose.LoadAsync(documents, token); token.ThrowIfCancellationRequested();
-        if (context is null) { Status = "Документы или текущий сотрудник больше недоступны."; return; }
-        CurrentEmployeeId = context.CurrentEmployeeId; GoToNext = context.GoToNext; Recipients.Clear();
+        if (context is null || capture is not null && context.CurrentEmployeeId != capture.ActorId) { Status = "Документы или текущий сотрудник больше недоступны."; return; }
+        GoToNext = context.GoToNext; Recipients.Clear();
         foreach (var employee in context.Subscribers) Recipients.Add(new(employee, true, false));
+        if (launchDraft is { } seed)
+        {
+            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(30));
+            foreach (var ids in seed.EmployeeIds.Chunk(100))
+            {
+                var employees = await launchEmployees!(ids, deadline.Token); deadline.Token.ThrowIfCancellationRequested();
+                if (employees.Count != ids.Length || employees.Any(employee => !ids.Contains(employee.Id)) || employees.Select(employee => employee.Id).Distinct().Count() != ids.Length)
+                    throw new LegacyLaunchException("LaunchMessageEmployeeUnavailable");
+                foreach (int id in ids) Add(new(id, employees.Single(employee => employee.Id == id).Caption), context.CurrentEmployeeId);
+            }
+            if (seed.CheckAll) foreach (var recipient in Recipients) recipient.Common = recipient.Id != context.CurrentEmployeeId;
+        }
         var lists = await mailing.ListAsync(new(), false, token); Lists = lists.Items; ListsHaveMore = lists.HasMore; ListOffset = 0;
+        CurrentEmployeeId = context.CurrentEmployeeId;
         Status = "Выберите адресатов и введите сообщение.";
     });
     /// <summary>Explicit search/page event; no per-keystroke timer or full directory preload.</summary>
@@ -95,12 +134,13 @@ public sealed class MessageSendViewModel : INotifyPropertyChanged, IAsyncDisposa
     /// <summary>Adds an employee from the current validated search results; duplicate selection rechecks only non-self common recipients.</summary>
     public void AddEmployee(int id) { if (CanEdit && SearchResults.FirstOrDefault(x => x.Id == id) is { } employee) { Add(employee); Changed(); } }
     /// <summary>Preserves subscriber/personal state while repeated non-self selection enables the common message, as in legacy.</summary>
-    private void Add(MessageEmployee employee)
+    private void Add(MessageEmployee employee, int? actor = null)
     {
+        int current = actor ?? CurrentEmployeeId;
         var existing = Recipients.FirstOrDefault(x => x.Id == employee.Id);
-        if (existing is not null) { if (employee.Id != CurrentEmployeeId) existing.Common = true; return; }
+        if (existing is not null) { if (employee.Id != current) existing.Common = true; return; }
         if (Recipients.Count >= 10000) throw new ArgumentException("Слишком много адресатов.");
-        Recipients.Add(new(employee, false, employee.Id != CurrentEmployeeId));
+        Recipients.Add(new(employee, false, employee.Id != current));
     }
     /// <summary>Rechecks list visibility at selection time; adds members without replacing subscribers or personal drafts.</summary>
     public Task AddListAsync(int id) => CanEdit ? Submit(async token =>
@@ -119,13 +159,17 @@ public sealed class MessageSendViewModel : INotifyPropertyChanged, IAsyncDisposa
     public Task SendAsync(bool removeWork)
     {
         if (IsBusy) return active; if (!CanEdit) return Task.CompletedTask;
+        if (removeWork && !CanRemoveWork) return Task.CompletedTask;
         var body = CommonText; var recipients = Recipients.Select(x => new MessageRecipientDraft(x.Id, x.Common, CanUsePersonal ? x.PersonalText : "")).ToArray();
         try { MessageSendPlan.Create(documents, body, recipients); }
         catch (ArgumentException) { Status = "Введите непустой текст и выберите адресата; максимум 1000 символов на сообщение."; Changed(); return Task.CompletedTask; }
         return Submit(async token =>
         {
+            if (capture is not null && !await selectionAuthority!.AuthorizeAsync(capture, token))
+            { Status = "Документы или текущий сотрудник больше недоступны. Ничего не отправлено."; return; }
             RequiresOwnerRefresh = true;
-            Result = await sender.SendAsync(source, documents, body, recipients, removeWork, token);
+            Result = capture is not null ? await sender.SendAsync(capture, body, recipients, removeWork, token)
+                : await sender.SendAsync(source!, documents, body, recipients, removeWork, token);
             RequiresReconciliation = Result.Status != MessageSendStatus.Completed && (Result.Prepared.Count > 0 || Result.Status is MessageSendStatus.Failed or MessageSendStatus.Cancelled or MessageSendStatus.TimedOut);
             Status = Result.Status == MessageSendStatus.Completed ? $"Отправка подтверждена: {Result.Dispatched}." + (removeWork ? " Документы удалены из выбранной работы." : "") :
                 Result.Status == MessageSendStatus.Unavailable && Result.Prepared.Count == 0 ? "Документ или один из адресатов больше недоступен. Ничего не отправлено; документы оставлены в работе." :

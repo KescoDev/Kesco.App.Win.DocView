@@ -18,11 +18,12 @@ internal sealed partial class DocumentSaveWindow
     private void BuildRequisites(StackPanel left)
     {
         var fields = new StackPanel { Margin = new Thickness(6) };
-        var typeLine = new DockPanel(); DockPanel.SetDock(back, Dock.Right); typeLine.Children.Add(back); typeLine.Children.Add(type);
+        var typeLine = new DockPanel(); DockPanel.SetDock(back, Dock.Right); typeLine.Children.Add(back); typeLine.Children.Add(DirectoryField(type, chooseType));
         fields.Children.Add(Line("Тип:", typeLine)); fields.Children.Add(customName);
         fields.Children.Add(Line("", name)); fields.Children.Add(Line("Номер:", number)); fields.Children.Add(Line("", noNumber)); fields.Children.Add(Line("Дата:", date));
         left.Children.Add(new GroupBox { Header = "Документ", Content = fields, MinHeight = 197 });
-        left.Children.Add(new GroupBox { Header = "Лица", Content = people, Margin = new Thickness(0, 3, 0, 0) });
+        var personPanel = new DockPanel(); DockPanel.SetDock(choosePersons, Dock.Bottom); personPanel.Children.Add(choosePersons); personPanel.Children.Add(people);
+        left.Children.Add(new GroupBox { Header = "Лица", Content = personPanel, Margin = new Thickness(0, 3, 0, 0) });
         Id(type, "Type"); Id(name, "Name"); Id(number, "Number"); Id(date, "Date"); Id(customName, "CustomName"); Id(noNumber, "NoNumber"); Id(back, "Back");
         back.Click += (_, _) => model.ReturnToRequisites();
     }
@@ -34,7 +35,7 @@ internal sealed partial class DocumentSaveWindow
         right.Children.Add(new GroupBox { Header = "Описание", Content = description });
         var image = new StackPanel { Margin = new Thickness(6) };
         Id(received, "ReceivedAt"); image.Children.Add(received); image.Children.Add(original);
-        storage = Choices(storages); Id(storage, "OriginalStorage"); image.Children.Add(Line("Хранилище:", storage));
+        storage = Choices(storages); Id(storage, "OriginalStorage"); image.Children.Add(Line("Хранилище:", DirectoryField(storage, chooseStorage)));
         var source = new DockPanel { Margin = new Thickness(0, 4, 0, 0) };
         pick.Command = model.PickSourceCommand; DockPanel.SetDock(pick, Dock.Right); source.Children.Add(pick);
         var formats = new StackPanel { Orientation = Orientation.Horizontal }; tiff.Margin = new Thickness(0, 4, 12, 0); pdf.Margin = new Thickness(0, 4, 0, 0);
@@ -82,6 +83,7 @@ internal sealed partial class DocumentSaveWindow
             Width = ready || model.State is DocView.Presentation.Core.DocumentSaveDialogState.ReconciliationRequired or DocView.Presentation.Core.DocumentSaveDialogState.Recovering ? 735 : 358;
             body.ColumnDefinitions[1].Width = ready ? new GridLength(371) : new GridLength(0);
             right.Visibility = options.Visibility = ready ? Visibility.Visible : Visibility.Collapsed;
+            PreserveSelectedRows();
             type.SelectedValue = model.Input.Values.TypeId; name.Text = model.Input.Values.Name; number.Text = model.Input.Values.Number;
             customName.IsChecked = model.Input.UseCustomName; noNumber.IsChecked = model.Input.NoNumber;
             date.SelectedDate = model.Input.Values.Date?.ToDateTime(TimeOnly.MinValue);
@@ -92,6 +94,7 @@ internal sealed partial class DocumentSaveWindow
                 else if (!selected && people.SelectedItems.Contains(entry)) people.SelectedItems.Remove(entry);
             }
             type.IsEnabled = date.IsEnabled = people.IsEnabled = customName.IsEnabled = noNumber.IsEnabled = model.CanEditRequisites;
+            chooseType.IsEnabled = choosePersons.IsEnabled = model.CanEditRequisites;
             name.IsEnabled = model.CanEditRequisites && model.Input.UseCustomName && model.TypeOptions?.HasCustomName != false;
             number.IsEnabled = model.CanEditRequisites && !model.Input.NoNumber;
             back.Visibility = ready ? Visibility.Visible : Visibility.Collapsed; back.IsEnabled = model.CanEdit;
@@ -102,6 +105,7 @@ internal sealed partial class DocumentSaveWindow
             tiff.IsChecked = model.Format == EditingOutputFormat.Tiff; pdf.IsChecked = model.Format == EditingOutputFormat.Pdf;
             tiff.IsEnabled = pdf.IsEnabled = original.IsEnabled = model.CanEdit;
             storage.SelectedValue = model.OriginalStorageId; storage.IsEnabled = model.CanEdit && original.IsChecked == true;
+            chooseStorage.IsEnabled = model.CanEdit;
             if (model.OriginalStorageId is not null) original.IsChecked = true;
             work.IsChecked = model.PostSave?.Choices.AddToWork == true; open.IsChecked = model.PostSave?.OpenInNewWindow == true;
             message.IsChecked = model.PostSave?.Choices.SendMessage == true;

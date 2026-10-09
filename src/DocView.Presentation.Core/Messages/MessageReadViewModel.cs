@@ -10,7 +10,7 @@ namespace DocView.Presentation.Core;
 /// A separate latest-selection queue owns at most one cancellable deadline wait and one pending selection.
 /// This wait implements legacy ReadTimeout, never periodic polling. Each task/resource has an owning consumer;
 /// shutdown cancels waiting/I/O and drains both queues. Confirmed writes enter history before later cancellable work.</remarks>
-public sealed class MessageReadViewModel(MessageReadService service, WorkHistoryViewModel history,
+public sealed partial class MessageReadViewModel(MessageReadService service, WorkHistoryViewModel history,
     Func<Task> reconcile, TimeProvider? timeProvider = null) : INotifyPropertyChanged, IAsyncDisposable
 {
     private readonly Channel<WriteJob> writes = Channel.CreateBounded<WriteJob>(new BoundedChannelOptions(1) { SingleReader = true, SingleWriter = true });
@@ -36,7 +36,8 @@ public sealed class MessageReadViewModel(MessageReadService service, WorkHistory
     /// <summary>Owns settings loading for this window lifetime; no fallback writes or hidden default on provider failure.</summary>
     private async Task InitializeCoreAsync()
     {
-        try { options = await service.LoadOptionsAsync(lifetime.Token); }
+        long revision = optionsRevision;
+        try { var loaded = await service.LoadOptionsAsync(lifetime.Token); if (!disposed && revision == optionsRevision) options = loaded; }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
         catch (Exception) { Status = "Не удалось загрузить настройку автопрочтения. Доступна ручная отметка."; Changed(); }
     }
@@ -69,6 +70,16 @@ public sealed class MessageReadViewModel(MessageReadService service, WorkHistory
         if (documents.Count == 0 || RequiresRefresh || suspended || (readOnly && !read)) return Task.CompletedTask;
         return Enqueue(documents.Select(d => d.DocumentId).Distinct().ToArray(), read);
     }
+    /// <summary>Original pre-compose database mark using captured IDs without fabricated Work rows.</summary>
+    public Task MarkCapturedIdsAsync(IReadOnlyList<int> documents)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this); if (IsBusy) return active;
+        int[] ids = documents.ToArray();
+        if (ids.Length is 0 or > 100 || ids.Any(id => id <= 0) || ids.Distinct().Count() != ids.Length) throw new ArgumentException("Invalid message document selection.");
+        return RequiresRefresh || suspended ? Task.CompletedTask : Enqueue(ids, true);
+    }
+    /// <summary>Owner cancels the one accepted mark before joining a pre-compose command during shutdown.</summary>
+    public void CancelPendingWrites() { if (!disposed) writeCancellation?.Cancel(); }
     /// <summary>Accepts one captured mutation and creates its cancellable resource; the consumer owns disposal/completion.</summary>
     private Task Enqueue(int[] ids, bool read)
     {
@@ -135,3 +146,4 @@ public sealed class MessageReadViewModel(MessageReadService service, WorkHistory
     private sealed record WriteJob(int[] Ids, bool Read, TaskCompletionSource Completion, CancellationTokenSource Cancellation);
     private sealed record AutoJob(long Revision, int Document, DateTimeOffset Due);
 }
+

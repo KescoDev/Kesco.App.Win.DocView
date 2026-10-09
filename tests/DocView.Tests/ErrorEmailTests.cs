@@ -13,7 +13,7 @@ public sealed class ErrorEmailTests
     public async Task CommonProviderCollectsLocallyAndMailsFullExceptionStackOnlyOnce()
     {
         using var directory = new LoggingTests.TemporaryLogs(); var transport = new RecordingTransport();
-        await using var sink = new JsonFileLoggerProvider(new DocViewLoggingOptions { Directory = directory.Path }, transport);
+        await using var sink = new JsonFileLoggerProvider(new DocViewLoggingOptions { Directory = directory.Path, DisableAnonymization = false }, transport);
         var log = sink.CreateLogger("DocumentUseCase"); Exception error; try { ThrowDeep(30); throw new Exception(); } catch (Exception caught) { error = caught; }
         var operation = Guid.NewGuid();
         using (log.BeginScope(new Dictionary<string, object> { { "OperationId", operation }, { "Body", "secret-content" } }))
@@ -71,7 +71,7 @@ public sealed class ErrorEmailTests
     public async Task DeliveryFailureIsLocalWarningAndNeverAutomaticallyRetried()
     {
         using var directory = new LoggingTests.TemporaryLogs(); var transport = new RecordingTransport(fail: true);
-        await using var sink = new JsonFileLoggerProvider(new DocViewLoggingOptions { Directory = directory.Path }, transport);
+        await using var sink = new JsonFileLoggerProvider(new DocViewLoggingOptions { Directory = directory.Path, DisableAnonymization = false }, transport);
         sink.CreateLogger("Application").LogCritical(new InvalidOperationException("secret"), "Fatal operation"); await sink.DisposeAsync();
         Assert.Single(transport.Reports); Assert.Equal(1, sink.EmailFailureCount);
         Assert.Contains(directory.Lines, x => x.Contains("Support diagnostic delivery failed", StringComparison.Ordinal));

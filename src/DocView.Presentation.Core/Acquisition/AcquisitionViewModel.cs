@@ -16,6 +16,14 @@ public sealed class AcquisitionViewModel(IIncomingFileSource source, Acquisition
     private int refreshPosted;
     private long selectionVersion;
     private bool dirty, closing, watchingDisposed;
+    private string? initialFile;
+    /// <summary>Configures one source-verified startup selection, without import, invented IDs or an unbounded directory search.</summary>
+    public void ConfigureInitialFile(string name)
+    {
+        if (Page is not null || initialFile is not null || closing || string.IsNullOrWhiteSpace(name) || name.Length > 1024 ||
+            name is "." or ".." || name.IndexOfAny(['/', '\\', ':', '\0']) >= 0) throw new DeliveryRefusalException(DeliveryIssue.Invalid);
+        initialFile = name;
+    }
     /// <summary>Directory events invalidated the current page; they never authorize import or source deletion.</summary>
     public bool IsStale { get; private set; }
     /// <summary>Begins the single owned source-event reader when the actual window loads; no polling timer or auto-import.</summary>
@@ -50,6 +58,14 @@ public sealed class AcquisitionViewModel(IIncomingFileSource source, Acquisition
     /// <summary>Refreshes a page, clearing stale selection; notification handlers coalesce a refresh without auto-import.</summary>
     public Task RefreshAsync(string? continuation = null) => RunAsync(async token =>
     {
+        if (initialFile is { } requested)
+        {
+            initialFile = null;
+            var file = await source.FindAsync(requested, token) ?? throw new DeliveryRefusalException(DeliveryIssue.Unavailable);
+            token.ThrowIfCancellationRequested();
+            Page = new([file], null); Selected = [file]; Preview = null; IsStale = false; Status = "Выбран файл для просмотра. Сохранение требует отдельной команды.";
+            return;
+        }
         var page = await source.ListAsync(continuation, token); token.ThrowIfCancellationRequested();
         Page = page; Selected = []; Preview = null; IsStale = false; Status = "Файлы: " + page.Items.Length + ".";
     });

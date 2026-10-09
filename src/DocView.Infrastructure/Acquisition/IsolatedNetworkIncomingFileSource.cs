@@ -11,7 +11,7 @@ namespace DocView.Infrastructure;
 /// <remarks>Composition supplies an authorized UNC scope. Remote enumeration/open/watch/copy never runs in the UI
 /// process. Original handles stay open in the helper while consumers borrow the copied read-only FileStream. A killed
 /// helper cannot change the already captured local bytes. No failure/cancellation deletes or modifies an original.</remarks>
-public sealed class IsolatedNetworkIncomingFileSource : IIncomingFileSource
+public sealed class IsolatedNetworkIncomingFileSource : IIncomingFileSource, IIncomingFolderBrowser
 {
     private static readonly SemaphoreSlim workers = new(4, 4);
     private readonly string executable, directory;
@@ -45,6 +45,16 @@ public sealed class IsolatedNetworkIncomingFileSource : IIncomingFileSource
         var result = await RequestAsync(new("list", Continuation: continuation), token).ConfigureAwait(false);
         var page = result.Page ?? throw new DeliveryRefusalException(DeliveryIssue.Unavailable);
         if (page.Items.IsDefault || page.Items.Length > 100 || page.Items.Any(x => x.SourceId != sourceId))
+            throw new DeliveryRefusalException(DeliveryIssue.Unavailable);
+        return page;
+    }
+
+    /// <inheritdoc />
+    public async ValueTask<IncomingDirectoryPage> ReadDirectoriesAsync(string? continuation, CancellationToken token)
+    {
+        var result = await RequestAsync(new("folders", Continuation: continuation), token).ConfigureAwait(false);
+        var page = result.Directories ?? throw new DeliveryRefusalException(DeliveryIssue.Unavailable);
+        if (page.Items.IsDefault || page.Items.Length > 100 || page.Items.Any(row => !DirectoryIncomingFileSource.ValidDirectoryName(row.Name)))
             throw new DeliveryRefusalException(DeliveryIssue.Unavailable);
         return page;
     }

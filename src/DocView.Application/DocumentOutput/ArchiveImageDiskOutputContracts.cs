@@ -17,6 +17,8 @@ public sealed record ArchiveDiskOutputChoice(Guid Id, DocumentReadContext Origin
 public sealed record ArchiveDiskOutputInput(ImmutableArray<Guid> Selected, string Directory, bool ConfirmedLocal,
     string Reason, EditingOutputFormat? Format, ImmutableArray<int> Pages)
 {
+    /// <summary>Independent explicit approval for an existing UNC destination; does not weaken local NTFS capability checks.</summary>
+    public bool ConfirmedNetwork { get; init; }
     /// <summary>Optional exact base names by selected choice, without extensions. Empty values keep automatic names.
     /// Names are reviewed by the existing output planner; paths are never accepted as file names.</summary>
     public ImmutableDictionary<Guid, string> Names { get; init; } = ImmutableDictionary<Guid, string>.Empty;

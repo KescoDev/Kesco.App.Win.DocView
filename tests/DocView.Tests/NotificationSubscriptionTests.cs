@@ -104,6 +104,26 @@ public sealed class NotificationSubscriptionTests
         Assert.Empty(store.Inner.Registrations); Assert.All(factory.Created, r => Assert.True(r.Disposed));
     }
 
+    [Fact]
+    public async Task NumericFaxFolderRegistrationRoutesOnlyItsOwnHintsAndCleansUpBoundSockets()
+    {
+        var store = new ObservedStore(); var factory = new Receivers(); var published = new List<DatabaseNotification>();
+        await using var session = Session(store, factory, hint => published.Add(hint));
+        session.SelectFaxFolders([9]); await store.Next("ensure:12:9");
+        var subscription = Assert.Single(store.Inner.Registrations, item => item.Condition == 12);
+        var receiver = factory.Created.Single(item => item.Endpoint == subscription.Endpoint);
+        receiver.Emit(new(DatabaseNotificationKind.Fax, FolderId: 10));
+        receiver.Emit(new(DatabaseNotificationKind.Document, DocumentId: 9)); Assert.Empty(published);
+        receiver.Emit(new(DatabaseNotificationKind.Fax, FolderId: 9)); await store.Next("ensure:12:9");
+        Assert.Equal(9, Assert.Single(published).FolderId); Assert.Equal(0, store.Inner.UsageCount(9));
+        session.SelectFaxFolders([]); await store.Next("remove");
+        Assert.DoesNotContain(store.Inner.Registrations, item => item.Condition == 12); Assert.True(receiver.Disposed);
+        receiver.Emit(new(DatabaseNotificationKind.Fax, FolderId: 9));
+        Assert.Single(published);
+        await session.DisposeAsync(); Assert.Empty(store.Inner.Registrations); Assert.True(store.RemovalObservedBoundReceiver);
+        Assert.All(factory.Created, item => Assert.True(item.Disposed));
+    }
+
     private static NotificationSubscriptionSession Session(ObservedStore store, Receivers factory, Action<DatabaseNotification>? publish = null)
     {
         store.Factory = factory;

@@ -26,6 +26,8 @@ internal sealed class EditorAnnotationWindow : Window
     {
         if (model.HasText && model.Font is null) throw new InvalidOperationException("Annotation font is unavailable.");
         this.model = model; DataContext = model;
+        var numericCulture = DesktopLanguagePresentation.Culture(Dispatcher);
+        model.CaptureFormattingCulture(numericCulture);
         Title = model.Kind switch { EditingAnnotationKind.Marker => "Маркер", EditingAnnotationKind.Frame => "Рамка", EditingAnnotationKind.Text => "Текст", _ => "Заметка" };
         Width = model.HasText ? 510 : 380; SizeToContent = SizeToContent.Height; MaxHeight = 720;
         ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false; WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -44,7 +46,7 @@ internal sealed class EditorAnnotationWindow : Window
             family.ItemsSource = new[] { "Arial", "Times New Roman", "Courier New", model.Font!.Family }.Distinct(StringComparer.Ordinal).ToArray();
             AutomationProperties.SetAutomationId(family, "Editor.Annotation.FontFamily"); font.Children.Add(family);
             var size = new ComboBox { Width = 72, IsEditable = true };
-            size.ItemsSource = new double[] { 6, 8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 36, 48, 72, 96 }.Select(value => value.ToString(System.Globalization.CultureInfo.CurrentCulture)).ToArray();
+            size.ItemsSource = new double[] { 6, 8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 36, 48, 72, 96 }.Select(value => value.ToString(numericCulture)).ToArray();
             size.SetBinding(ComboBox.TextProperty, new Binding(nameof(model.FontPointSizeInput)) { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged });
             size.Loaded += (_, _) => { if (size.Template.FindName("PART_EditableTextBox", size) is TextBox input) input.MaxLength = 32; };
             AutomationProperties.SetAutomationId(size, "Editor.Annotation.FontSize"); font.Children.Add(size);

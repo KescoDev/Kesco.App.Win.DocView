@@ -14,7 +14,7 @@ public sealed class LoggingTests
     {
         using var directory = new TemporaryLogs(); string source = Path.Combine(directory.Path, "private-incoming-fax.tif");
         await File.WriteAllBytesAsync(source, [1, 2, 3]); var identity = Guid.NewGuid(); var operation = Guid.NewGuid();
-        await using var sink = new JsonFileLoggerProvider(directory.Path);
+        await using var sink = new JsonFileLoggerProvider(new DocViewLoggingOptions { Directory = directory.Path, DisableAnonymization = false });
         using var factory = DocViewLoggingComposition.CreateFactory(sink);
         var logger = factory.CreateLogger<DirectoryIncomingFileSource>();
         await using var incoming = new DirectoryIncomingFileSource(directory.Path, DocView.Domain.IncomingFolderKind.SystemFolder,
@@ -46,7 +46,7 @@ public sealed class LoggingTests
         Assert.True(OperatingSystem.IsWindows());
         using var directory = new TemporaryLogs();
         string source = Path.Combine(directory.Path, "private-lock-source.bin"); await File.WriteAllTextAsync(source, "private-document-bytes");
-        await using var sink = new JsonFileLoggerProvider(directory.Path); var log = sink.CreateLogger("FileSharing");
+        await using var sink = new JsonFileLoggerProvider(new DocViewLoggingOptions { Directory = directory.Path, DisableAnonymization = false }); var log = sink.CreateLogger("FileSharing");
         var operation = Guid.NewGuid();
         using (var held = new FileStream(source, FileMode.Open, FileAccess.Read, FileShare.None))
         {
@@ -72,7 +72,7 @@ public sealed class LoggingTests
     [Fact]
     public async Task LockViolationInsideAggregateRetainsAllNumericCodesWithoutUsingMessages()
     {
-        using var directory = new TemporaryLogs(); await using var sink = new JsonFileLoggerProvider(directory.Path);
+        using var directory = new TemporaryLogs(); await using var sink = new JsonFileLoggerProvider(new DocViewLoggingOptions { Directory = directory.Path, DisableAnonymization = false });
         sink.CreateLogger("FileSharing").LogError(new AggregateException("private-root",
             new System.ComponentModel.Win32Exception(33, "private-lock"), new UnauthorizedAccessException("private-denial")), "File cleanup failed");
         await sink.DisposeAsync();
@@ -87,7 +87,7 @@ public sealed class LoggingTests
     [Fact]
     public async Task StructuredLogDrainsOnShutdownAndPreservesCorrelationAcrossAwait()
     {
-        using var directory = new TemporaryLogs(); await using var sink = new JsonFileLoggerProvider(directory.Path);
+        using var directory = new TemporaryLogs(); await using var sink = new JsonFileLoggerProvider(new DocViewLoggingOptions { Directory = directory.Path, DisableAnonymization = false });
         var log = sink.CreateLogger("Test");
         var operation = Guid.NewGuid();
         using (log.BeginScope(new Dictionary<string, object> { { "OperationId", operation } }))
@@ -123,7 +123,7 @@ public sealed class LoggingTests
     [Fact]
     public async Task SensitiveScopesStateAndExceptionMessagesNeverReachJson()
     {
-        using var directory = new TemporaryLogs(); await using var sink = new JsonFileLoggerProvider(directory.Path); var log = sink.CreateLogger("Test");
+        using var directory = new TemporaryLogs(); await using var sink = new JsonFileLoggerProvider(new DocViewLoggingOptions { Directory = directory.Path, DisableAnonymization = false }); var log = sink.CreateLogger("Test");
         using (log.BeginScope(new Dictionary<string, object> { { "Password", "secret-password" }, { "ConnectionString", "secret-connection" } }))
             log.LogError(new InvalidOperationException("secret-exception", new ArgumentException("secret-inner")),
                 "Failed {Token} {Query} {Body} {Document}", "secret-token", "SELECT secret-query", "secret-body", new SecretObject());
@@ -135,10 +135,10 @@ public sealed class LoggingTests
     [Fact]
     public async Task SharedDailyCollectionRetainsBothApplicationInstances()
     {
-        using var directory = new TemporaryLogs(); await using var first = new JsonFileLoggerProvider(directory.Path); await using var second = new JsonFileLoggerProvider(directory.Path);
+        using var directory = new TemporaryLogs(); await using var first = new JsonFileLoggerProvider(new DocViewLoggingOptions { Directory = directory.Path, DisableAnonymization = false }); await using var second = new JsonFileLoggerProvider(new DocViewLoggingOptions { Directory = directory.Path, DisableAnonymization = false });
         first.CreateLogger("One").LogInformation("First instance"); second.CreateLogger("Two").LogInformation("Second instance");
         await first.DisposeAsync(); await second.DisposeAsync();
-        Assert.Single(Directory.GetFiles(directory.Path, "*.jsonl", SearchOption.AllDirectories)); Assert.Equal(4, directory.Lines.Length);
+        Assert.Equal(2, Directory.GetFiles(directory.Path, "*.jsonl", SearchOption.AllDirectories).Length); Assert.NotEqual(first.FilePath, second.FilePath); Assert.Equal(4, directory.Lines.Length);
         Assert.Contains(directory.Lines, x => x.Contains(first.ApplicationInstanceId.ToString(), StringComparison.Ordinal));
         Assert.Contains(directory.Lines, x => x.Contains(second.ApplicationInstanceId.ToString(), StringComparison.Ordinal));
     }
@@ -152,7 +152,7 @@ public sealed class LoggingTests
             for (int index = 0; index < 100; index++) log.LogInformation("Roll {Sequence} {Payload}", index, new string('x', 1000));
             await sink.DisposeAsync(); Assert.Equal(0, sink.DroppedCount); Assert.Null(sink.LastWriteError);
         }
-        Assert.InRange(Directory.GetFiles(directory.Path, "*.jsonl", SearchOption.AllDirectories).Length, 1, 2);
+        Assert.InRange(Directory.GetFiles(directory.Path, "*.jsonl", SearchOption.AllDirectories).Length, 2, 4);
         foreach (string line in directory.Lines) { using var parsed = JsonDocument.Parse(line); Assert.True(parsed.RootElement.TryGetProperty("Timestamp", out _)); }
     }
     [Fact]

@@ -27,12 +27,16 @@ internal sealed class DocumentRenditionSaveWindow : Window, IOwnedLookupWindow
     private readonly TextBlock status = new() { TextWrapping = TextWrapping.Wrap, MaxWidth = 360 };
     private bool closing, allowClose, rendering;
     private Task? shutdown;
+    private readonly OwnedSaveDirectoryPicker? directoryPicker;
+    private readonly Button chooseStorage = new() { Content = "Выбрать…" };
 
     internal DocumentRenditionSaveWindow(DocumentRenditionSaveViewModel model, DocumentMergeFacts target,
         ILoggerFactory logging, IReadOnlyList<LookupEntry> types, IReadOnlyList<LookupEntry> persons, bool nativeDirectories = false,
-        IReadOnlyList<LookupEntry>? storages = null)
+        IReadOnlyList<LookupEntry>? storages = null, PagedSaveDirectoryViewModel? directories = null)
     {
         target.Validate(); this.model = model; logger = logging.CreateLogger<DocumentRenditionSaveWindow>();
+        if (directories is not null && !nativeDirectories) throw new ArgumentException("Native picker requires native directories.");
+        directoryPicker = directories is null ? null : new(this, directories, logger);
         bool replacement = model.Captured.Intent.Mode == DocumentSaveMode.ReplaceImage;
         hasMain = !replacement && target.MainImageId is not null;
         if (replacement) main.Visibility = Visibility.Collapsed;
@@ -103,13 +107,30 @@ internal sealed class DocumentRenditionSaveWindow : Window, IOwnedLookupWindow
             TextWrapping = TextWrapping.Wrap
         });
         right.Children.Add(new GroupBox { Header = "Изображение", Content = image, Margin = new Thickness(0, 3, 0, 0) });
-        if (!replacement && storages is { Count: > 0 })
+        if (!replacement && (storages is { Count: > 0 } || directoryPicker is not null))
         {
             storage.Items.Add(new ComboBoxItem { Content = "Без оригинала", Tag = null });
-            foreach (var item in storages) storage.Items.Add(new ComboBoxItem { Content = item.Caption, Tag = item.Id == 0 ? null : item.Id });
+            foreach (var item in storages ?? []) storage.Items.Add(new ComboBoxItem { Content = item.Caption, Tag = item.Id == 0 ? null : item.Id });
             storage.SelectedIndex = 0; Id(storage, "OriginalStorage");
             storage.SelectionChanged += (_, _) => { if (!rendering) model.OriginalStorageId = storage.SelectedValue as int?; };
-            right.Children.Add(new GroupBox { Header = "Хранилище оригинала", Content = storage, Margin = new Thickness(0, 3, 0, 0) });
+            var storagePanel = new DockPanel(); DockPanel.SetDock(chooseStorage, Dock.Right);
+            chooseStorage.Visibility = directoryPicker is null ? Visibility.Collapsed : Visibility.Visible;
+            Id(chooseStorage, "ChooseStorage"); storagePanel.Children.Add(chooseStorage); storagePanel.Children.Add(storage);
+            chooseStorage.Click += async (_, _) =>
+            {
+                if (closing || !model.CanSubmit || directoryPicker is null) return;
+                var selected = await directoryPicker.StorageAsync(model.OriginalStorageId);
+                if (selected is null || closing || !model.CanSubmit) return;
+                rendering = true;
+                try
+                {
+                    storage.Items.Clear(); storage.Items.Add(new ComboBoxItem { Content = "Без оригинала", Tag = null });
+                    storage.Items.Add(new ComboBoxItem { Content = selected.Caption, Tag = selected.Id }); storage.SelectedValue = selected.Id;
+                }
+                finally { rendering = false; }
+                model.OriginalStorageId = selected.Id;
+            };
+            right.Children.Add(new GroupBox { Header = "Хранилище оригинала", Content = storagePanel, Margin = new Thickness(0, 3, 0, 0) });
         }
         right.Children.Add(new GroupBox { Header = "Связи", Content = new TextBlock { Text = "Связи документа сохраняются.", Margin = new Thickness(6) }, MinHeight = 95, Margin = new Thickness(0, 3, 0, 0) });
         main.Checked += (_, _) => { if (!rendering) model.MakeMain = true; };
@@ -135,6 +156,7 @@ internal sealed class DocumentRenditionSaveWindow : Window, IOwnedLookupWindow
         {
             status.Text = model.Status; main.IsChecked = model.MakeMain; main.IsEnabled = model.CanSubmit && hasMain;
             storage.IsEnabled = model.CanSubmit;
+            chooseStorage.IsEnabled = model.CanSubmit;
             accept.Content = model.State == DocumentSaveDialogState.Completed ? "Закрыть" : "OK";
             accept.IsEnabled = model.CanSubmit || model.State == DocumentSaveDialogState.Completed;
             recovery.Visibility = model.State == DocumentSaveDialogState.ReconciliationRequired ? Visibility.Visible : Visibility.Collapsed;
@@ -161,6 +183,7 @@ internal sealed class DocumentRenditionSaveWindow : Window, IOwnedLookupWindow
     {
         try
         {
+            if (directoryPicker is not null) await directoryPicker.DisposeAsync();
             model.CancelCurrent(); await model.DisposeAsync(); model.PropertyChanged -= ModelChanged;
             await Dispatcher.InvokeAsync(() => { allowClose = true; Close(); });
         }

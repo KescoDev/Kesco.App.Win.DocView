@@ -15,11 +15,12 @@ namespace DocView.Presentation.Wpf;
 /// cancels and joins that entry before disposing the save queue and transferring temporary preparations to verified
 /// durable evidence. Unknown outcomes survive restart without replay; native archive data never goes to JSON catalogs.</remarks>
 internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor database, IEditingAnnotationAuthorReader authors,
-    ILookupReader lookups, DocumentEditingRuntime editing, ILoggerFactory logging,
+    CatalogBrowser catalog, DocumentEditingRuntime editing, ILoggerFactory logging,
     Func<int, IDocumentSavePostSaveActions> actions) : IAsyncDisposable
 {
     private readonly INativeDocumentSaveRepository repository = new SqlNativeDocumentSaveRepository(database, database, database, Environment.MachineName);
     private readonly DocumentSaveTemplateSession templates = new();
+    private readonly PagedSaveDirectoryViewModel directories = new(catalog);
     private readonly DocumentSavePreferencesService preferences = new(new SqlDocumentSavePreferencesStore(database), logging.CreateLogger<DocumentSavePreferencesService>());
     private readonly DocumentCreationReviewService review = new(new SqlDocumentCreationFactsReader(database), logging.CreateLogger<DocumentCreationReviewService>());
     private readonly DocumentCreationTypeService types = new(new SqlDocumentCreationTypeReader(database), logging.CreateLogger<DocumentCreationTypeService>());
@@ -74,46 +75,26 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
         var chooser = new NativeSaveArchiveWindow(archives) { Owner = owner };
         await OwnedWindowRequest.ObserveAsync(chooser, chooser.ShowAsync(), token);
         if (chooser.Selected is not { } selected) return;
-        var typeRows = await ChoicesAsync(LookupKind.DocumentType, token);
-        var personRows = await ChoicesAsync(LookupKind.Person, token);
-        var storageRows = await ChoicesAsync(LookupKind.Storage, token);
-        if (typeRows.Count == 0) throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
         var context = origin ?? new WorkDocumentContext(new WorkFolderKey(currentActor, null));
         if (context is SimulatorDocumentContext) throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);
         if (existingDocument is { } documentId)
         {
-            await ShowRenditionAsync(owner, context, documentId, selected.ArchiveId, typeRows, personRows, storageRows, token); return;
+            await ShowRenditionAsync(owner, context, documentId, selected.ArchiveId, token); return;
         }
         DocumentSaveWindow? window = null;
         var interaction = new DocumentSaveInteraction(owner.Dispatcher, () => window ?? owner, editing.Artifacts.RegisterImport);
-        var input = new DocumentPropertyDraft(new(typeRows[0].Id, "", "", null, false, ""), false, false, []);
+        var input = new DocumentPropertyDraft(new(0, "", "", null, false, ""), false, false, []);
         var defaults = new DocumentSaveDialogServices(types, preferences, templates.Snapshot, similar);
         var model = new DocumentSaveViewModel(review, saves!, interaction, currentActor, selected.ArchiveId, context,
             DocumentSaveBackend.NativeArchive, input, defaults, logging.CreateLogger<DocumentSaveViewModel>(), editingSource);
         try
         {
-            window = new(model, logging, typeRows, personRows, storageRows, nativeDirectories: true) { Owner = owner };
+            window = new(model, logging, [], [], [], nativeDirectories: true, directories: directories) { Owner = owner };
             await OwnedWindowRequest.ObserveAsync(window, window.ShowAsync(), token);
         }
         finally
         {
             if (window is not null) await window.CloseOwnedAsync(); else await model.DisposeAsync();
-        }
-    }
-
-    /// <summary>Bounded directory composition refuses overflow explicitly rather than silently dropping native choices.</summary>
-    private async Task<IReadOnlyList<LookupEntry>> ChoicesAsync(LookupKind kind, CancellationToken token)
-    {
-        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromMinutes(1));
-        var rows = new List<LookupEntry>();
-        while (true)
-        {
-            var page = await lookups.ReadLookupAsync(kind, "", new(rows.Count, 200), deadline.Token);
-            if (page.Items.Count > 200 || rows.Count + page.Items.Count > 1024)
-                throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
-            rows.AddRange(page.Items);
-            if (!page.HasMore) return rows.AsReadOnly();
-            if (page.Items.Count == 0) throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
         }
     }
 
@@ -135,7 +116,7 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
 
     /// <summary>Captures an existing native target and imports a distinct new image; replacement remains a separate capability.</summary>
     private async Task ShowRenditionAsync(Window owner, DocumentReadContext context, int documentId, int archiveId,
-        IReadOnlyList<LookupEntry> typeRows, IReadOnlyList<LookupEntry> personRows, IReadOnlyList<LookupEntry> storageRows, CancellationToken token)
+        CancellationToken token)
     {
         var propertyReader = new SqlDocumentPropertyStore(database);
         var contentReader = new SqlDocumentContentReader(database, Environment.MachineName);
@@ -165,7 +146,10 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
             var interaction = new DocumentSaveInteraction(owner.Dispatcher, () => window ?? owner, editing.Artifacts.RegisterImport);
             model = new(request, DocumentSaveBackend.NativeArchive, boundary!, saves!, interaction,
                 logging.CreateLogger<DocumentRenditionSaveViewModel>(), picked.Registration);
-            window = new(model, target, logging, typeRows, personRows, nativeDirectories: true, storages: storageRows) { Owner = owner };
+            var rows = await directories.ResolveSelectedAsync(target.Properties.Values.TypeId,
+                [.. target.Properties.Persons.Select(person => person.PersonId)], token);
+            window = new(model, target, logging, rows.Types, rows.Persons, nativeDirectories: true,
+                directories: directories) { Owner = owner };
             await OwnedWindowRequest.ObserveAsync(window, window.ShowAsync(), token);
         }
         finally

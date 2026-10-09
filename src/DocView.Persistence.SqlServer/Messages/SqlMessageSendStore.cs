@@ -21,7 +21,7 @@ public sealed class SqlMessageSendStore(ITransactionalDatabaseExecutor database,
         try
         {
             var rows=await database.WriteAsync<MessageQueuedReceipt>("MessageSend.Prepare",PrepareSql,
-                new{message.DocumentId,message.Body,message.Personal,Recipients=Xml(message.RecipientIds)},token).ConfigureAwait(false);
+                new{message.DocumentId,message.Body,message.Personal,message.ActorId,Recipients=Xml(message.RecipientIds)},token).ConfigureAwait(false);
             return rows.SingleOrDefault();
         }
         catch(DatabaseFailureException error){throw new MessageSendException(error.OperationId.ToString("N"));}
@@ -66,6 +66,7 @@ public sealed class SqlMessageSendStore(ITransactionalDatabaseExecutor database,
         DECLARE @Current int,@MessageId int,@X xml=CONVERT(xml,@Recipients);
         IF (SELECT COUNT(*) FROM Инвентаризация.dbo.Сотрудники WITH(HOLDLOCK) WHERE SID=SUSER_SID())<>1 RETURN;
         SELECT @Current=КодСотрудника FROM Инвентаризация.dbo.Сотрудники WITH(HOLDLOCK) WHERE SID=SUSER_SID();
+        IF @ActorId<0 OR (@ActorId>0 AND @ActorId<>@Current) RETURN;
         IF NOT EXISTS(SELECT 1 FROM dbo.vwДокументы WITH(HOLDLOCK) WHERE КодДокумента=@DocumentId) RETURN;
         DECLARE @Ids table(Id int PRIMARY KEY);INSERT @Ids SELECT n.value('@id','int') FROM @X.nodes('/ids/i') a(n);
         IF NOT EXISTS(SELECT 1 FROM @Ids) RETURN;

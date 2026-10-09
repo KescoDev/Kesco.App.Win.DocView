@@ -10,8 +10,24 @@ internal sealed partial class MainWindow
         throw new InvalidOperationException("Authenticated actor unavailable.");
     private readonly Dictionary<string, (Window View, Task Closed)> featureWindows = [];
     private readonly Dictionary<string, Task> featureConstructions = [];
-    private Task OpenNativeFaxAsync(DocView.Domain.FaxDirection direction) => featureEntries?.NativeFax is not { } factory
-        ? OpenFeatureAsync("Fax", featureEntries?.Fax)
+    private Task OpenExternalFoldersAsync(DocView.Application.LegacyWorkspaceContext kind, string? path = null)
+    {
+        if (closing || featureEntries?.ExternalFolders is not { } factory) return Task.CompletedTask;
+        if (kind == DocView.Application.LegacyWorkspaceContext.SystemFolder && path is null)
+        {
+            var picker = new Microsoft.Win32.OpenFolderDialog { Title = "Папка документов", Multiselect = false };
+            if (picker.ShowDialog(this) != true) return Task.CompletedTask;
+            path = picker.FolderName;
+        }
+        string? captured = path;
+        return OpenCapturedFeatureAsync("External" + kind + ":" + captured, token => factory(this, kind, captured, token));
+    }
+    private Task OpenIncomingFileAsync(string path) => featureEntries?.NativeIncomingFile is not { } factory
+        ? Task.FromException(new DocView.Application.LegacyLaunchException("LaunchFileSourceUnavailable"))
+        : OpenCapturedFeatureAsync("IncomingFile:" + path, token => factory(this, path, token));
+    private Task OpenNativeFaxAsync(DocView.Domain.FaxDirection direction) => featureEntries?.ExternalFolders is not null
+        ? OpenExternalFoldersAsync(direction == DocView.Domain.FaxDirection.Incoming ? DocView.Application.LegacyWorkspaceContext.FaxIn : DocView.Application.LegacyWorkspaceContext.FaxOut)
+        : featureEntries?.NativeFax is not { } factory ? OpenFeatureAsync("Fax", featureEntries?.Fax)
         : OpenCapturedFeatureAsync("Fax" + direction, token => factory(this, direction, token));
     private Task OpenIncomingAddAsync()
     {

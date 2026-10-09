@@ -10,13 +10,38 @@ namespace DocView.Presentation.Wpf;
 /// <summary>Source SubForm properties/AddEForm routing using this window's immutable scope and independent preview.</summary>
 internal sealed partial class DocumentWindow
 {
+    /// <summary>Joins actual initial loading and selects a real persisted variant only in this captured viewer.</summary>
+    internal async Task SelectElectronicFormAsync(DocumentLinkScope scope, CancellationToken token)
+    {
+        if (scope.Origin != controller.Context || scope.DocumentId != controller.DocumentId)
+            throw new DocumentContentException("Документ электронной формы изменился.");
+        await loaded.Task.WaitAsync(token); await initial.WaitAsync(token);
+        token.ThrowIfCancellationRequested();
+        if (closing || controller.Details is null) throw new DocumentContentException("Сохранённый документ недоступен.");
+        await controller.Preview.SelectVariantAsync(new(ContentVariantKind.ElectronicData, scope.DocumentId), token);
+        token.ThrowIfCancellationRequested();
+        if (closing || controller.Preview.ContentContext != scope.Origin || controller.Preview.ContentDocumentId != scope.DocumentId ||
+            controller.Preview.SelectedVariant != new DocumentContentKey(ContentVariantKind.ElectronicData, scope.DocumentId))
+            throw new DocumentContentException("Сохранённая электронная форма недоступна.");
+    }
+
+    /// <summary>Joins actual initial loading before applying an authenticated source launch selection.</summary>
+    internal async Task ApplyLaunchSelectionAsync(OpenDocumentLaunch request, CancellationToken token)
+    {
+        await loaded.Task.WaitAsync(token); await initial;
+        token.ThrowIfCancellationRequested();
+        if (closing) throw new LegacyLaunchException("LaunchWindowClosing");
+        await controller.ApplyLaunchSelectionAsync(request.ImageId, request.Page, token);
+    }
     private readonly List<Button> actionButtons = [];
     private Window? activeAction;
     private Task actionTask = Task.CompletedTask;
     private bool actionHeld;
+    private readonly CancellationTokenSource actionLifetime = new();
     private void ConfigureActions(Panel toolbar,
         Func<DocumentReadContext, int, Window, DocumentPropertiesWindow>? properties,
-        Func<ElectronicFormEntryRequest, Window, ElectronicFormWorkflowWindow>? forms, Action<int>? publish)
+        Func<ElectronicFormEntryRequest, Window, ElectronicFormWorkflowWindow>? forms, Action<int>? publish,
+        Func<DocumentReadContext, int, Window, CancellationToken, Task<MessageSendWindow>>? messages)
     {
         void Action(string caption, string id, Func<Task> operation)
         {
@@ -34,6 +59,15 @@ internal sealed partial class DocumentWindow
             var request = new ElectronicFormEntryRequest(ElectronicFormEntryKind.Existing, new(controller.Context, controller.DocumentId), controller.Preview,
                 null, null, ElectronicFormDirection.None, IsMainWindow: false);
             var window = forms(request, this); activeAction = window; await window.ShowOwnedAsync(); if (!closing) publish?.Invoke(controller.DocumentId);
+        });
+        if (messages is not null) Action("Отправить сообщение…", "Document.SendMessage", async () =>
+        {
+            var window = await messages(controller.Context, controller.DocumentId, this, actionLifetime.Token);
+            activeAction = window;
+            var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            window.Closed += (_, _) => closed.TrySetResult();
+            window.Show(); await OwnedWindowRequest.ObserveAsync(window, closed.Task, actionLifetime.Token);
+            if (!closing) publish?.Invoke(controller.DocumentId);
         });
         UpdateActions();
     }

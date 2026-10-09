@@ -1,0 +1,19 @@
+using DocView.Application;
+using Microsoft.Extensions.Logging;
+
+namespace DocView.Infrastructure;
+
+/// <summary>Composition borrows the common logger; A owns admission, B owns boundary publication.</summary>
+public static class SqlDiagnosticLogging
+{
+    /// <summary>Creates the sole run session before SQL producers and the owned presenter are wired.</summary>
+    public static SqlDiagnosticSession CreateSession(ILogger logger, DocViewLoggingOptions options, TimeProvider? clock = null)
+        => new(value =>
+        {
+            var item = value.Diagnostic;
+            logger.LogError(new EventId(1095, "SqlDiagnostic"),
+                "SQL {DatabaseKey} {FailureKind} during {Operation} ({CommandType}); code {Number}, state {State}, severity {Severity}: {DiagnosticReason}; suppressed {SuppressedCount}",
+                item.DatabaseKey, item.Kind, item.Operation, item.CommandType, item.Number, item.State, item.Severity,
+                item.Reason, value.Suppressed);
+        }, DiagnosticText.Protect, options.ShowSqlNotifications, clock, disableAnonymization: options.DisableAnonymization);
+}

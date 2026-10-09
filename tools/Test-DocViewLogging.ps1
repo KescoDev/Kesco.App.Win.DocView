@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
 Supervised common collector startup/async operation/actual process shutdown smoke, with no SMTP or production data.
 #>
@@ -68,7 +68,7 @@ try{
     Step 'verify drained structured journal'
     $records=@(Get-ChildItem -LiteralPath $logRoot -Filter '*.jsonl' -Recurse | ForEach-Object {Get-Content -LiteralPath $_.FullName -Encoding UTF8 | ForEach-Object {$_ | ConvertFrom-Json}})
     $policy=@($records|Where-Object{$_.MessageTemplate -like 'Logging startup policy:*'})
-    if($policy.Count -ne 1 -or $policy[0].Properties.MinimumLevel -ne 'Information' -or -not $policy[0].Properties.ConsoleAvailable -or $policy[0].Properties.RetentionDays -ne 14){throw 'CLI logging/console policy not applied'}
+    if($policy.Count -ne 1 -or $policy[0].Properties.MinimumLevel -ne 'Information' -or -not $policy[0].Properties.ConsoleAvailable -or $policy[0].Properties.RetentionDays -ne 3){throw 'CLI logging/console policy not applied'}
     if($records|Where-Object{$_.Level -eq 'Debug'}){throw 'Debug console widened Information file policy'}
     if(Test-Path -LiteralPath (Join-Path $ArtifactDirectory 'unused-env-logs')){throw 'CLI directory did not override environment'}
     $checks.Add('cli-logging-priority-with-independent-debug-console')

@@ -15,11 +15,18 @@ public static class DocViewLoggingComposition
     /// <summary>Creates the owned standard factory; caller also awaits the sink's bounded off-UI drain.</summary>
     public static ILoggerFactory CreateFactory(JsonFileLoggerProvider sink) => LoggerFactory.Create(builder =>
     {
-        builder.Services.AddRedaction(redaction =>
+        if (sink.DisableAnonymization)
+            builder.Services.AddSingleton<IRedactorProvider>(NullRedactorProvider.Instance);
+        else
         {
-            redaction.SetRedactor<ErasingRedactor>(DocViewLogClassifications.Confidential, DocViewLogClassifications.Personal);
-            redaction.SetFallbackRedactor<ErasingRedactor>();
-        });
+            builder.Services.AddRedaction(redaction =>
+            {
+                redaction.SetRedactor<ErasingRedactor>(DocViewLogClassifications.Confidential, DocViewLogClassifications.Personal);
+                redaction.SetFallbackRedactor<ErasingRedactor>();
+            });
+        }
+        // Generated classified events require an explicit pass-through provider in readable mode;
+        // simply omitting EnableRedaction silently erases their values in the generated fallback.
         builder.EnableRedaction(redaction => redaction.ApplyDiscriminator = false);
         builder.SetMinimumLevel(LogLevel.Trace).AddProvider(sink);
     });

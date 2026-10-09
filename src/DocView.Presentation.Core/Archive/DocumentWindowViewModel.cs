@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using DocView.Application;
 using DocView.Domain;
 
 namespace DocView.Presentation.Core;
@@ -53,16 +54,29 @@ public sealed class DocumentWindowViewModel : INotifyPropertyChanged, IAsyncDisp
     private void UpdateMessageDisplay() => messages?.SetDisplayContext(displayActor, Preview.ContentContext, Preview.SelectedImage);
     /// <summary>Shows/hides passive messages through the source layout choices, without read marks or document writes.</summary>
     public async Task SetMessagePositionAsync(int position)
+        => await SetMessagePositionAsync(position,default);
+    /// <summary>Changes only immediate panel geometry, independent of an older provider read.</summary>
+    public void RequestMessagePosition(int position)
     {
         if (position is < 0 or > 2) throw new ArgumentOutOfRangeException(nameof(position)); if (closed) return;
-        if (position > 0 && messages is null) messages = messageFactory?.Invoke(); messagePosition = position; Changed();
+        if (position > 0 && messages is null) messages = messageFactory?.Invoke();
+        if(messagePosition != position) { messagePosition = position; Changed(); }
+    }
+    /// <summary>Owner-phase passive load; latest layout owners may cancel an obsolete read without touching rendering/writes.</summary>
+    public async Task SetMessagePositionAsync(int position,CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();if(closed)return;
+        RequestMessagePosition(position);
         if (messages is null) return;
-        if (position == 0) await messages.SetVisibleAsync(false);
+        if (position == 0) await messages.SetVisibleAsync(false,cancellationToken);
         else
         {
-            if (!messages.IsVisible) await messages.SetVisibleAsync(true);
-            if (details is not null && !messages.HasContext) await messages.SelectContextAsync(Context, DocumentId);
+            bool reopeningBound = !messages.IsVisible && messages.HasContext;
+            if (!messages.IsVisible) await messages.SetVisibleAsync(true,cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+            if (details is not null && !reopeningBound) await messages.SelectContextAsync(Context, DocumentId,cancellationToken);
         }
+        cancellationToken.ThrowIfCancellationRequested();
     }
     /// <summary>Loads or refreshes under the original scope; notification owner may cancel its current phase.</summary>
     public Task RefreshAsync(CancellationToken token = default)
@@ -74,8 +88,9 @@ public sealed class DocumentWindowViewModel : INotifyPropertyChanged, IAsyncDisp
             if (previous is null)
             {
                 var current = await read(Context, DocumentId, ct); Validate(current);
-                if (current is not null) await Task.WhenAll(Preview.SelectContextAsync(Context, current, ct),
-                    messages is not null && messagePosition > 0 ? messages.SelectContextAsync(Context, DocumentId, ct) : Task.CompletedTask);
+                if (current is not null) await Preview.RunContentSelectionAsync(() => Preview.SelectContextAsync(Context, current, ct),
+                    () => messages is not null && messagePosition > 0 ? messages.SelectContextAsync(Context, DocumentId, ct) : Task.CompletedTask,
+                    () => !closed && !ct.IsCancellationRequested);
                 else { Preview.Clear(); messages?.Clear(); }
                 return current;
             }
@@ -91,6 +106,12 @@ public sealed class DocumentWindowViewModel : INotifyPropertyChanged, IAsyncDisp
         _ => { details = null; Preview.Clear(); messages?.Clear(); status = "Не удалось обновить документ."; Changed(); }, value => { busy = value; Changed(); }, token);
     }
     private void Validate(DocumentDetails? value) { if (value is not null && value.DocumentId != DocumentId) throw new InvalidDataException("Wrong standalone document."); }
+    /// <summary>Applies an explicit source image/page request to this already authorized window, preserving its transition guard.</summary>
+    public async Task ApplyLaunchSelectionAsync(int? imageId, int page, CancellationToken token)
+    {
+        if (closed || details is null || busy || page <= 0) throw new LegacyLaunchException("LaunchDocumentNotReady");
+        await LegacyPreviewLaunchSelection.ApplyAsync(Preview, imageId, page, token);
+    }
     private void Changed() { UpdateMessageDisplay(); PropertyChanged?.Invoke(this, new(null)); }
     /// <summary>Cancels/drains metadata and all view requests, then releases only this window's decoder lease.</summary>
     public async ValueTask DisposeAsync()
@@ -100,3 +121,4 @@ public sealed class DocumentWindowViewModel : INotifyPropertyChanged, IAsyncDisp
         finally { try { if (messages is not null) await messages.DisposeAsync(); } finally { await Preview.DisposeAsync(); } }
     }
 }
+

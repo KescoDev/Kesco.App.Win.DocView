@@ -130,4 +130,28 @@ public sealed class WorkspaceCompositionTests
         }
         finally { await left.DisposeAsync(); }
     }
+    [Fact]
+    public async Task Latest_panel_geometry_does_not_wait_for_cancellation_ignoring_read_and_preserves_viewport()
+    {
+        var fixture=new DocumentViewerContentTests.Fixture();var preview=new PreviewViewModel(fixture.Catalog);
+        var entered=new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release=new TaskCompletionSource<MessagePage?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        CancellationToken obsoleteToken=default;
+        var reader=new Reader(token=>{if(!entered.Task.IsCompleted){obsoleteToken=token;entered.SetResult();return release.Task;}return Task.FromResult<MessagePage?>(new([Message() with {Id=2}],false));});
+        await using var window=new DocumentWindowViewModel(DocumentViewerContentTests.Scope,1,preview,
+            (_,_,_)=>Task.FromResult<DocumentDetails?>(DocumentViewerContentTests.Details()),()=>Model(reader));
+        await window.RefreshAsync();var frame=preview.Frame;using var phase=new CancellationTokenSource();
+        try
+        {
+            var obsolete=window.SetMessagePositionAsync(1,phase.Token);await entered.Task.WaitAsync(TimeSpan.FromSeconds(3));
+            phase.Cancel();window.RequestMessagePosition(2);
+            Assert.Equal(2,window.MessagePosition);Assert.True(obsoleteToken.IsCancellationRequested);Assert.False(obsolete.IsCompleted);Assert.Same(frame,preview.Frame);
+            var current=window.SetMessagePositionAsync(2);
+            release.SetResult(new([Message()],false));
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>obsolete);
+            await current.WaitAsync(TimeSpan.FromSeconds(3));
+            Assert.Equal(2,Assert.Single(window.Messages!.Items).Id);Assert.Same(frame,preview.Frame);Assert.Equal(2,reader.Reads);
+        }
+        finally{release.TrySetResult(new([Message()],false));}
+    }
 }

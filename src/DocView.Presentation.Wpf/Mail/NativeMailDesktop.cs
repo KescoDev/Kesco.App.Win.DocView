@@ -14,7 +14,7 @@ namespace DocView.Presentation.Wpf;
 /// <remarks>No network/audit/send at startup or window construction. Construction only captures authorized archive
 /// sources. All original audit/correlation and finished handles are retained through awaited send and retryable close.
 /// Missing explicit configuration never selects demo or a default mailbox. No administrative Exchange operations.</remarks>
-internal sealed class NativeMailDesktop(DocView.DataAccess.SqlDatabaseExecutor database, ProcessEditingArtifactProvider artifacts,
+internal sealed partial class NativeMailDesktop(DocView.DataAccess.SqlDatabaseExecutor database, ProcessEditingArtifactProvider artifacts,
     IDocumentContentReader content, DocumentPropertyService properties, ILoggerFactory logs)
 {
     private static EwsMailboxOptions Options(int actor) => NativeMailConfiguration.Read(Environment.GetEnvironmentVariable, actor) ??

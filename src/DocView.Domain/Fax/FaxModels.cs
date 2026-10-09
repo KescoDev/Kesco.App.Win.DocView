@@ -10,6 +10,14 @@ public enum FaxDirection
     /// <summary>Sent fax (Direction=2).</summary>
     Outgoing = 2
 }
+/// <summary>Original FaxIn/FaxOut properties. Empty server facts remain empty, not invented zero measurements.</summary>
+public sealed record FaxTransferFacts(string Csid, string SenderAddress, string RecipientAddress,
+    string Modem, string Speed, string Duration, string ReceivedPages, string SentPages, int? EditorId,
+    DateTimeOffset? Edited, string StatusMessage = "", string EditorName = "")
+{
+    /// <inheritdoc />
+    public override string ToString() => nameof(FaxTransferFacts);
+}
 /// <summary>Separate observed operator capabilities; an accessible file alone grants none.</summary>
 public sealed record FaxRights(bool Read, bool EditIncoming, bool Save, bool MailResend, bool Send);
 /// <summary>Lazy authorized fax row; raw server status is preserved rather than guessed into a transport enum.</summary>
@@ -19,6 +27,8 @@ public sealed record FaxSummary(int Id, int FolderId, FaxDirection Direction, sh
     bool Spam, bool Saved, DateTimeOffset TransferEnded, string Description, string FileName,
     string Sender, string Recipient, Guid Version, FaxRights Rights)
 {
+    /// <summary>Original read-only transfer/editor facts; no fact is a client-owned server field.</summary>
+    public FaxTransferFacts? Facts { get; init; }
     /// <summary>Legacy resend mark is conditional and must not be generalized to other status codes.</summary>
     public bool CanMarkResend => Direction == FaxDirection.Outgoing && Status == -1;
     /// <summary>Excludes names, descriptions and file labels from incidental logs.</summary>
@@ -45,6 +55,15 @@ public enum FaxMutationKind
 /// <summary>One captured mutation. Providers recheck current operator/row; no new server-owned fields are assigned.</summary>
 public sealed record FaxMutation(Guid IntentId, int ActorId, int FaxId, Guid Version, FaxMutationKind Kind,
     string Description = "", bool Value = false);
+/// <summary>Captured original SetField read-state batch; all rows receive the same explicit bit value.</summary>
+public sealed record FaxReadBatch(Guid IntentId, int ActorId, int FolderId, ImmutableArray<FaxReadTarget> Targets, bool Value)
+{
+    /// <summary>Bounds the current visible batch and rejects duplicate/empty identities before any read/write.</summary>
+    public bool IsValid() => IntentId != Guid.Empty && ActorId > 0 && FolderId > 0 && !Targets.IsDefaultOrEmpty && Targets.Length <= 100 &&
+        Targets.All(target => target is not null && target.Id > 0 && target.Version != Guid.Empty) && Targets.Select(target => target.Id).Distinct().Count() == Targets.Length;
+}
+/// <summary>Immutable fax identity/version, never replaced with a later UI selection.</summary>
+public sealed record FaxReadTarget(int Id, Guid Version);
 /// <summary>Captured fax-server request. Real sender mapping is gated until its established contract is available.</summary>
 public sealed record FaxSendRequest(Guid IntentId, int ActorId, int FaxId, Guid Version,
     string Recipient, string Number, string Subject)

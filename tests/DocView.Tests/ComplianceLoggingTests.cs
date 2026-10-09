@@ -15,7 +15,7 @@ public sealed partial class ComplianceLoggingTests
     public async Task RenamedClassifiedValuesAreErasedEvenWhenNamedLikeApprovedOperationField()
     {
         using var directory = new LoggingTests.TemporaryLogs(); var console = new CaptureSink(); var mail = new CaptureMail();
-        await using var provider = new JsonFileLoggerProvider(new() { Directory = directory.Path, DebugConsole = true }, mail, testConsoleSink: console);
+        await using var provider = new JsonFileLoggerProvider(new() { Directory = directory.Path, DebugConsole = true, DisableAnonymization = false }, mail, testConsoleSink: console);
         using var factory = DocViewLoggingComposition.CreateFactory(provider); var logger = factory.CreateLogger("Compliance");
         using (logger.BeginScope(new Dictionary<string, object> { { "UnrecognizedValue", "secret-scope" }, { "OperationId", Guid.NewGuid() } }))
         {
@@ -32,7 +32,7 @@ public sealed partial class ComplianceLoggingTests
     [Fact]
     public async Task UnknownFieldsAreDeniedRegardlessOfNameTypeOrScopeAndSafeIdentifiersRemain()
     {
-        using var directory = new LoggingTests.TemporaryLogs(); await using var provider = new JsonFileLoggerProvider(directory.Path);
+        using var directory = new LoggingTests.TemporaryLogs(); await using var provider = new JsonFileLoggerProvider(new DocViewLoggingOptions { Directory = directory.Path, DisableAnonymization = false });
         using var factory = DocViewLoggingComposition.CreateFactory(provider); var logger = factory.CreateLogger("Compatibility");
         using (logger.BeginScope(new Dictionary<string, object> { { "ArbitraryContext", "secret-scope" } }))
             logger.LogInformation("Compatible {Value} {UnknownAmount} {DocumentId}", "secret-value", 987654m, 42);
@@ -44,7 +44,7 @@ public sealed partial class ComplianceLoggingTests
     [Fact]
     public async Task TypedRuntimePolicyRetainsStableFieldsAndEventIdsThroughStandardFactory()
     {
-        using var directory = new LoggingTests.TemporaryLogs(); await using var provider = new JsonFileLoggerProvider(directory.Path);
+        using var directory = new LoggingTests.TemporaryLogs(); await using var provider = new JsonFileLoggerProvider(new DocViewLoggingOptions { Directory = directory.Path, DisableAnonymization = false });
         using var factory = DocViewLoggingComposition.CreateFactory(provider);
         RuntimeDiagnosticEvents.LoggingPolicy(factory.CreateLogger("Runtime"), nameof(LogLevel.Warning), 14, true, false, false);
         RuntimeDiagnosticEvents.CachePolicy(factory.CreateLogger("Runtime"), false, 128L * 1024 * 1024, 8);
@@ -56,7 +56,7 @@ public sealed partial class ComplianceLoggingTests
     [Fact]
     public async Task DirectProviderCannotPublishRawClassifiedStateWhenFactoryCompositionIsMissing()
     {
-        using var directory = new LoggingTests.TemporaryLogs(); await using var provider = new JsonFileLoggerProvider(directory.Path);
+        using var directory = new LoggingTests.TemporaryLogs(); await using var provider = new JsonFileLoggerProvider(new DocViewLoggingOptions { Directory = directory.Path, DisableAnonymization = false });
         PrivateRenamed(provider.CreateLogger("DirectProvider"), "secret-renamed", "secret-approved-name", 42);
         await provider.DisposeAsync(); Assert.DoesNotContain("secret-", string.Join("\n", directory.Lines), StringComparison.Ordinal);
     }

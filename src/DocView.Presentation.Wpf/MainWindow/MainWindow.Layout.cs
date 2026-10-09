@@ -205,13 +205,14 @@ internal sealed partial class MainWindow
         var view = Group("Вид", "Menu.View"); Item(view, "Обновить", "Menu.Refresh", workspace.RefreshAsync, refresh);
         Item(view, "Очистить выделение", "Menu.ClearSelection", workspace.ClearSelectionAsync);
         Item(view, "Группировка…", "Menu.Grouping", OpenCatalogGroupingAsync); Item(view, "Фильтр…", "Menu.Filter", OpenCatalogFilterAsync); Separator(view);
-        Item(view, "Отображать сообщения", "Menu.ShowMessages", () => model.Messages?.SetVisibleAsync(!model.Messages.IsVisible) ?? Task.CompletedTask);
+        Item(view, "Отображать сообщения", "Menu.ShowMessages", model.Messages is null ? null : () => model.Messages.SetVisibleAsync(!model.Messages.IsVisible));
         var page = new MenuItem { Header = "Страница" }; view.Items.Add(page);
         Item(page, "Предыдущая", "Menu.PagePrevious", () => model.Preview?.ChangePageAsync(-1) ?? Task.CompletedTask);
         Item(page, "Следующая", "Menu.PageNext", () => model.Preview?.ChangePageAsync(1) ?? Task.CompletedTask);
         var scale = new MenuItem { Header = "Масштаб" }; view.Items.Add(scale); Item(scale, "Увеличить масштаб", "Menu.ZoomIn", () => model.Preview?.ZoomAsync(1) ?? Task.CompletedTask);
         Item(scale, "Уменьшить масштаб", "Menu.ZoomOut", () => model.Preview?.ZoomAsync(-1) ?? Task.CompletedTask);
         Group("Заметки", "Menu.Notes"); var settings = Group("Настройки", "Menu.Settings");
+        Item(settings, "Язык интерфейса…", "Menu.Language", language is null ? null : OpenLanguageAsync);
         Item(settings, "Сообщения и подтверждения…", "Menu.MessageSettings", null);
         Item(settings, "Списки рассылки…", "Archive.MailingLists", OpenMailingListsAsync, mailingLists);
         Item(settings, "Правила рабочей папки…", "Menu.FolderRules", OpenFolderRulesAsync, folderRulesCommand);
@@ -225,9 +226,9 @@ internal sealed partial class MainWindow
         Item(go, "к найденным документам", "Menu.GotoFound", () => OwnEmployeeId is { } employee ? workspace.ShowFoundAsync(employee) : Task.CompletedTask);
         Item(go, "в архив документов", "Menu.GotoCatalog", () => workspace.GoToCatalogAsync(workspace.Details?.DocumentId));
         Item(go, "Назад", "Catalog.Back", workspace.BackAsync);
-        Item(go, "к входящим факсам", "Menu.GotoFax", featureEntries?.Fax is null && featureEntries?.NativeFaxIncoming != true ? null : () => OpenNativeFaxAsync(FaxDirection.Incoming));
-        Item(go, "к исходящим факсам", "Menu.GotoFaxOut", featureEntries?.NativeFaxOutgoing != true ? null : () => OpenNativeFaxAsync(FaxDirection.Outgoing));
-        Item(go, "к сканированным документам", "Menu.GotoScan", featureEntries?.Incoming is null ? null : () => OpenFeatureAsync("Incoming", featureEntries.Incoming));
+        Item(go, "к входящим факсам", "Menu.GotoFax", featureEntries?.Fax is null && featureEntries?.NativeFaxIncoming != true && featureEntries?.ExternalFolders is null ? null : () => OpenNativeFaxAsync(FaxDirection.Incoming));
+        Item(go, "к исходящим факсам", "Menu.GotoFaxOut", featureEntries?.NativeFaxOutgoing != true && featureEntries?.ExternalFolders is null ? null : () => OpenNativeFaxAsync(FaxDirection.Outgoing));
+        Item(go, "к сканированным документам", "Menu.GotoScan", featureEntries?.ExternalFolders is not null ? () => OpenExternalFoldersAsync(DocView.Application.LegacyWorkspaceContext.Scaner) : featureEntries?.Incoming is null ? null : () => OpenFeatureAsync("Incoming", featureEntries.Incoming));
         Item(go, "Сканировать с устройства…", "Menu.Scanner", featureEntries?.Scanner is null ? null : () => OpenFeatureAsync("Scanner", featureEntries.Scanner));
         var send = Group("Отправить…", "Menu.Send"); Item(send, "изображение на печать", "Menu.Print",
             featureEntries?.Print is null && featureEntries?.NativePrint is null ? null : OpenNativePrintAsync);
@@ -237,10 +238,11 @@ internal sealed partial class MainWindow
         var links = Group("Связать…", "Menu.Link");
         Item(links, "Выбрать документ…", "Menu.LinkDocument", linkEditorFactory is null ? null : () => OpenLinksCoreAsync(true));
         Item(links, "Создать дочернюю эл. форму…", "Menu.ChildForm", formWorkflowFactory is null ? null : () => OpenFormWorkflowAsync(ElectronicFormEntryKind.Child));
-        var folderMenu = Group("Папка", "Menu.Folder"); Item(folderMenu, "Подключить папку на диске…", "Menu.DiskFolder", featureEntries?.Incoming is null ? null : () => OpenFeatureAsync("Incoming", featureEntries.Incoming));
+        var folderMenu = Group("Папка", "Menu.Folder"); Item(folderMenu, "Подключить папку на диске…", "Menu.DiskFolder", featureEntries?.ExternalFolders is not null ? () => OpenExternalFoldersAsync(DocView.Application.LegacyWorkspaceContext.SystemFolder) : featureEntries?.Incoming is null ? null : () => OpenFeatureAsync("Incoming", featureEntries.Incoming));
         Item(folderMenu, "Добавить файлы из папки в текущий документ…", "Menu.IncomingAdd", featureEntries?.IncomingAdd is null ? null : OpenIncomingAddAsync);
         var help = Group("?", "Menu.Help");
         if (simulateNotificationAction is not null) Item(help, "Тестовый стенд: внешнее изменение", "Notifications.Simulate", simulateNotificationAction);
+        foreach (MenuItem group in menu.Items) if (!group.HasItems) group.IsEnabled = false;
         return menu;
     }
 
@@ -325,3 +327,4 @@ internal sealed partial class MainWindow
         finally { catalogDialog = null; UpdateState(); }
     }
 }
+

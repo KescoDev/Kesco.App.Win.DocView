@@ -3,6 +3,15 @@
 Принято для тестового дистрибутива по указанию пользователя 04.10.2026.
 Production packaging остаётся приёмкой B20.
 
+Дополнение B19/B20 09.10.2026: тот же private runtime используется opt-in
+LegacyHost и новым finite read-only DeploymentProbe. Native imaging DLL остаются
+физическими в shared режиме. Поставка фиксирует exact source/tree и patch,
+hashes физических файлов, SDK/runtime provenance, лицензии, NuGet metadata
+SBOM и ZIP. Installed runtime hashes не заменяют upstream provenance review;
+этот gate и clean-machine/ordinary rights/SQL2008R2 остаются в acceptance matrix.
+Preflight без SDK и server-side product startup не доказывает workstation/IP
+контракт приложения.
+
 ## Контекст
 
 DocView, imaging worker и Chromium host — отдельные процессы. Три self-contained

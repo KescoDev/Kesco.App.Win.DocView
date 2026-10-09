@@ -3372,3 +3372,392 @@ sender выбирается из разрешённых, адресат ввод
 Проверка: настоящие private DPAPI bindings, held TIFF, revoked unsaved rights,
 changed fax, Unknown/Accepted/restart, zero archive audit и оригинал без изменений.
 Реальная EWS и fax-folder приёмка USER_DEFERRED до рабочего тестового домена.
+
+## DIV-148 — B19: подтверждённый язык и независимые владельцы UI
+
+Источник: legacy Settings/SettingsLanguageDialog.cs, LanguageDALC.ChangeLanguage,
+AppEnvironment.CurCultureInfo. Решение А по делегированному выбору: RU/EN/ET
+выбираются в отдельном диалоге; Cancel ничего не записывает. Native сохраняет
+только исходный UPDATE Инвентаризация.dbo.Сотрудники.Язык по SUSER_SID(), char
+@Lang, без клиентской транзакции, retry и дополнительных полей. После подтверждения
+сервера переносимое событие уведомляет владельцев presentation; культуры UI и
+форматирования меняются только в собственном UI-контексте. SQL caption fallback
+остаётся на сервере; неизвестный язык не подменяет его записью ru. Ошибка/неизвестный
+исход записи не меняет подтверждённый язык и требует явного повторного чтения.
+Исходный CMD_Exec считает успешным любой завершённый ExecuteNonQuery и допускает
+один повтор при deadlock/connection failure. Новый owner не повторяет запись и
+при нуле изменённых строк показывает отсутствующую SID-привязку: это клиентское
+отличие результата, SQL-оператор и write targets остаются исходными.
+Demo использует только явно выбранное хранилище в памяти. Переводы отсутствующих
+ресурсов сохраняют русский текст, без перевода пользовательских/документных строк.
+Проверка: Cancel, roundtrip, RU/EN/ET formatting, неизвестный язык, ошибка записи,
+событие после подтверждения и lifetime окна; реальный доменный SID — отдельный gate.
+
+## DIV-149 — B20: проверяемый новый пакет без SDK
+
+Источник: ADR0010 и Publish-DocViewStand.ps1. Решение А по делегированному выбору:
+release candidate требует чистый tracked source и exact HEAD/tree; runtime patch
+фиксируется до публикации. Сохраняются отдельные processes и один private runtime.
+LegacyBrowserHost также включается как opt-in POC; это не активация IE по умолчанию.
+Native imaging libraries в SharedRuntime остаются физическими x64 файлами для
+проверки архитектуры/хешей и исключения повторного извлечения в TEMP. Managed EXE
+остаётся single-file. Пакет получает manifest всех физических файлов, dependency
+SBOM, исходные лицензии, ZIP/SHA256 вне checkout. Поведение SQL/worker protocols,
+cache OFF и schema checks OFF не меняется. Проверка: содержимое, tamper/missing
+dependency, собственный SDKless startup/shutdown и откат отдельного binary folder.
+
+## DIV-150 — B19: восстановление layout без изменения legacy registry
+
+Источник: MainFormDialog.LoadSettings (General/ShowInMainWindow, Layout/InfoGridVisible,
+FoldersHeight, DocGridHeight, InfoGridWidth, LeftPanelWidth, WindowX/Y/Width/Height,
+FullScreen), уже принятый JsonWorkspaceDisplayStore. Решение А: при отсутствии
+нового profile только читать известные HKCU keys, импортировать допустимые layout
+значения в существующий local JSON через обычный owned save. Legacy registry не
+переписывается и не очищается. Повреждённый новый JSON не подменяется registry,
+действуют существующие defaults/error. Положение нового main window сохраняется
+в DIPs, с проверкой видимости на текущем desktop; старые pixel bounds не выдаются
+за точный DPI-перенос. Старый Version1 JSON без нового optional Window читается
+без потери профилей. История документа/page/scroll и чужие window state не
+копируются как automatic reopen/auth/navigation. Проверка: missing/new/malformed,
+roundtrip, сохранение registry и независимых list styles; actual DPI выше96 — gate.
+
+## DIV-151 — B19: единая доступность существующих команд
+
+Источник: MainFormDialog command registration/update handlers, новый ArchiveShell
+и MainWindow.NativeFeatures/DiskOutput. Решение А: меню с отсутствующим consumer
+остаётся disabled; пустые верхние группы также disabled. Предусловия текущего
+selection/context для архива/print/mail/переходов отражаются общей command policy,
+не только поздним return в handler. Это не новая авторизация или изменение SQL:
+fresh rights/версии/ограничение16 архивных IDs и бизнес-проверки остаются в flows.
+Register ограничен128 командами (80 source + дополнительные настройки), owned
+ICommand один для меню/toolbar/keyboard; отсутствующий workflow не имитируется.
+Форматирование чисел получает явную культуру владельца без ambient/global culture;
+уже введённый annotation draft сохраняет захваченный numeric culture при смене
+языка, чтобы не изменить смысл числа. Проверка: None/no/single/multi-selection,
+duplicate command intent, shutdown, RU/EN/ET decimal input и собственный GUI.
+## DIV-152 — сохранность непонятного локального профиля при upgrade/rollback
+
+Источник: `JsonWorkspaceDisplayStore.ReadAsync` проверяет Version=1 и отказывает
+при повреждении/неизвестной версии; legacy ColParams хранит пользовательский
+профиль независимо от рабочей навигации. Решение агента в делегированных рамках:
+после неуспешного чтения показывать defaults и разрешать только изменения в памяти
+этого окна, отключив автоматическую запись до следующего успешного открытия.
+Закрытие/изменение размеров не заменяет неизвестный профиль defaults. Исходный
+файл не удаляется, recovery — отдельное явное действие владельца, не fallback.
+Проверка: повреждённый и future-version файл остаются byte-identical после layout,
+column edits и Dispose; здоровый/отсутствующий профиль продолжает сохраняться.
+
+## DIV-153 — global MessageSettings и независимый lifetime
+
+Источник: legacy `SettingsDALC.cs` UserSettings defaults/ReloadSettings/SetSettings,
+`SettingsMessageDialog.cs`, `SqlMessageReadStore` и `SqlMessageSendStore` текущего
+клиента. Решение агента: detached immutable global message preferences читаются
+из исходного `vwНастройки`; явное Apply обновляет только изменённые исходные поля
+исходного view, с bit/int/tinyint параметрами, без нового storage, RPC initializer,
+audit columns, транзакции или retry. NULL применяет исходный default только в
+памяти; Cancel/defaults draft не пишет. Неизвестный результат блокирует повторное
+Apply до явного reread. Активны только настройки подключённых consumers:
+ReadTimeout и GotoNext. Остальные исходные поля доступны через типизированный
+контракт; UI не обещает неподключённые действия B01–B18. Эти consumer gates
+передаются Б, не выдаются за runtime parity.
+
+Подтверждённые изменения ReadTimeout обновляют собственный MessageReadViewModel,
+отменяя только устаревшее ожидание, без отмены принятой записи, навигации или
+перезагрузки изображений. Объединение настроек в необязательный typed source port
+сохраняет прежний language constructor/composition contract; отдельный B19 partial
+подключает Menu.MessageSettings только при наличии порта, не заменяет команды Б.
+Проверка: exact read/write target/parameters/no-op/cancel, failure+reload, live timer
+invalidation и independent owner lifetime; actual SQL2008R2/ordinary rights — gate.
+
+## DIV-154 — B19: сохранение положения InfoGrid независимого окна
+
+Источник: legacy SubFormDialog.LoadSettings/LoadMessage/SetMessageState,
+General.ShowInSubWindow (0 скрыто, 1 слева, 2 снизу), ShowInSubWindowPushed;
+существующий DocumentWindow.SetMessagePositionAsync. Решение агента: optional
+поле существующего Version1 JSON хранит выбор для следующего независимого окна.
+При первом запуске без JSON допустимые исходные значения читаются из HKCU без
+записи; явно снятый pushed восстанавливается как скрытое InfoGrid. Открытые окна
+сохраняют собственное положение и не перестраиваются вслед за соседним окном.
+Выбор меняет только локальное представление и passive message reads, без read
+marks, новой SQL-логики и detach/recreation browser HWND. Смена положения имеет
+одну наблюдаемую последовательность операций; устаревший ещё не начатый выбор
+пропускается, закрытие дожидается всех принятых операций. Повреждённый/future JSON
+не переписывается. Проверка: bounded import/default/old JSON/roundtrip, portable
+independent message owners, WPF build; текущая runtime приёмка отдельно от package
+bb2640f, собранного до этой реализации.
+
+Дополнение к DIV-151 (до реализации): подписи девяти типизированных document
+column fields переводятся отдельно от SQL captions и данных. Смена языка сообщает
+PropertyChanged только для Caption существующих detached column rows, не сбрасывает
+порядок/видимость/ширину, provider sort или navigation. Numeric Binding ширины
+захватывает культуру при создании редактора и не переосмысляет незавершённый ввод.
+Главные заголовки помечаются только при совпадении известного field ID и исходной
+константы; произвольные bound/document/SQL строки остаются вне переводчика.
+
+## DIV-155 — B19: смена положения не ждёт устаревшего passive read
+
+Источник: DocumentWindow message-position choices, MessageViewModel bounded
+read queue, LatestOperation. Обнаружено при source review: последовательное
+ожидание старого read перед новой перестановкой могло задержать UI до SQL deadline.
+Решение агента до исправления: немедленно применять только положение собственной
+панели; один LatestOperation отменяет устаревший readonly load и принимает только
+текущий результат. Старый overload сохраняется, новый принимает owner-phase token;
+это не отменяет read marks/сохранения и не меняет image/page/thumbnail state.
+Все принятые reads по-прежнему наблюдаются и joined при закрытии; passive provider
+concurrency остаётся1. Проверка: cancellation-ignoring старый read, немедленное
+новое положение, отсутствие старых строк и сохранность viewport; legacy SQL targets
+не меняются, runtime latest package gate сохраняется отдельно.
+
+## DIV-156 — B19: bounded read-only перенос legacy DocGrid profiles
+
+Источник: SelectDataGrid.Init(Layout)/SetSort, Style constructor, ColParams.LoadList,
+getOption/Save, ColParam string format, FoundQueryStyle constructor. Решение агента
+до реализации: только при отсутствии нового JSON читать известные HKCU
+Layout/DocGrid/{WorkFolderStyle,SharedWorkFolderStyle,FullAccessFolderStyle,
+FoundStyle,DBDocsStyle}. FoundQuery использует исходный FoundStyle; оба новых
+локальных style IDs получают его snapshot, затем могут редактироваться независимо.
+Только явно инициализированные профили и известные document field IDs переносятся;
+new{field} имеет исходный приоритет, без удаления/записи registry. Системные поля,
+сохранённые captions и authorization/context/image identities не импортируются.
+Порядок нормализуется в девять уникальных позиций, валидные ширины/видимость
+сохраняются, ошибочные отдельные значения используют defaults. All-hidden snapshot
+восстанавливает видимость по defaults. Сортировка переводится только в существующие
+typed fields (до пяти, visible-only); неизвестная/некорректная грамматика целиком
+использует source default, никогда не передаёт registry text SQL provider.
+Размеры/count ограничены; unknown/future JSON по-прежнему не переписывается.
+Проверка: source mapping, partial/corrupt/duplicate/new-key/import isolation,
+typed sort rejection и старый/новый JSON roundtrip на собственных fixtures.
+
+Дополнение к DIV-151 (до исправления): source review выявил, что ApplyDisplayProfile
+снова присваивает RU header при изменении sort/контекста, включая суффикс приоритета.
+Новый собственный B19 partial наблюдает только HeaderProperty девяти известных
+typed columns, распознаёт каноническую подпись и суффикс [1..5], переводит metadata
+и сохраняет приоритет. Bound/unknown headers исключаются. Подписки снимаются с
+собственных columns при закрытии/Dispose presentation scope; нет навигации,
+provider reload, изменения sort или draft, нет таймера/global culture mutation.
+
+## DIV-157 — B19: сохранение ShowPagesPanel без broadcast и повторного render
+
+Источник: MainFormDialog.LoadSettings/ShowPagesPanel и SubFormDialog.Layout option
+subscription; текущие PreviewViewModel.ToggleThumbnailsCommand и image-context
+visibility gate DocumentContentSurface. Решение агента до реализации: optional
+ShowPagesPanel bool=true в существующем Version1 JSON, read-only import исходного
+Layout.ShowPagesPanel только при отсутствии JSON. Каждая view принимает default
+однократно после чтения профиля. Подтверждённое локальное toggle обновляет тот же
+bounded display owner для будущих окон; уже открытые окна остаются независимыми,
+в соответствии с заданием. Изменение только visibility, не image selection/page/
+full-frame/cache/SQL и не повторный decode; существующий gate без image context
+сохраняется. Нет новых timers/tasks/stores, подписки owned и снимаются при close.
+Проверка: old JSON/default/legacy false/roundtrip, corrupt profile preservation,
+две независимые view, no-render/no-read при init/toggle, owner shutdown и actual
+GUI toggle/reopen. Full translation/native DPI/production settings остаются gates.
+
+## DIV-158 — B19: локальные настройки отображения связей, без нового SQL workflow
+
+Источник: SettingsLinkShowDialog.Load/buttonOK, DocumentEnvironment.Settings
+HKCU Software/Kesco/DocView/Document и MenuList constructor/CreateNode/CreateTree;
+текущие DocumentLinkViewPreferences, CatalogViewModel.CreateLinkPopup и paged
+IDocumentLinkTreeReader. Решение агента до реализации: optional Links в существующем
+Version1 JSON, read-only import только трёх исходных integer keys при отсутствии
+JSON; defaults LinkMode=1, LinkSort=2, OldLinkCount=15. Некорректные значения
+используют source defaults, отрицательный legacy OldLinkCount становится0 как
+MenuList; неизвестный/повреждённый JSON не переписывается. Detached Cancel/defaults
+не сохраняют. Apply обновляет существующую bounded local save queue и default
+для будущих popups; уже открытый popup сохраняет captured immutable preferences.
+Threshold/sort передаются существующему typed reader без изменения SQL/rights/
+queries/columns/calls; source field-group и manual-order capabilities сохраняются.
+LinkMode импортируется/сохраняется, но не превращается в новое действие: исходный
+OrderBy в CreateNode не перечисляется и не меняет Nodes; соответствующий control
+read-only до отдельного semantic решения. Новый собственный MainWindow partial
+добавляет settings entry без override существующих B handlers. Проверка:
+legacy/old JSON/invalid/corrupt/future preservation, Cancel/defaults/roundtrip,
+captured old/new popup prefs и explicit caller override, actual settings GUI.
+
+## DIV-159 — B19: настройки загрузки и панели в независимых владельцах
+
+Источник: SettingsDocumentLoadDialog.LoadSettings/SaveSettings, MainFormDialog
+LoadSettings/AfterLoadCell/RealAnalyzeCurrentCell, DocControl.ShowWebPanel,
+SubFormDialog.On_ShowWeb и ShowNoteBar. Решение до реализации: optional typed
+настройки в существующем Version1 local profile, readonly import известных
+Layout/General keys при отсутствии JSON. Defaults LoadMessageFirst=false,
+ShowWebPanel=false, ShowNoteBar=false. Detached Cancel/defaults ничего не пишут.
+MessagePlacement использует существующий layout owner; предпочтения дочернего
+окна применяются только новым окнам. Порядок passive message/image read реализуется
+явным awaited контрактом с проверкой актуальности между фазами. Параллельные
+refresh notifications сохраняют прежнюю семантику. B-owned non-Work navigation
+получает контракт handoff, без конкурирующей правки reserved consumers.
+Вместо второго одновременно открытого browser в source split новое приложение
+сохраняет свою принятую variant strip: ShowWeb переключает существующий eform/image
+variant через прежний transition guard; default влияет на следующий выбор документа,
+не меняет текущий viewport при чтении профиля. Eform-only документ остаётся доступным.
+Нет новых SQL/cookie/engine/save flows. ShowNoteBar относится только к новому
+компактному TIFF annotation toolbar; скрытие не скрывает сами annotations и не
+инвалидирует fullpage/thumbnail caches. Открытые владельцы независимы, подписки
+снимаются при Unloaded/close. Проверки: old JSON, defaults/Cancel/Apply/roundtrip,
+отмена старой selection между фазами, независимость panes и отсутствие лишнего render.
+
+## DIV-160 — B19: безопасное восстановление последнего viewport
+
+Источник: MainFormDialog.RestoreScrollPositionFromOption и DocID/ImageID/Page/
+ScrollPositionX/Y. Решение до реализации: optional одиночный typed snapshot в том
+же bounded JSON; только document/image ID, image revision/size и нормализованные
+scroll offsets, page/zoom/rotation. Нет пути, документа, SQL scope или credentials.
+Snapshot никогда автоматически не открывает документ и не выбирает другую image.
+Используется только после обычной авторизации и совпадения выбранных document/image/
+revision/size; уже существующий window-local viewport приоритетнее. Другой документ,
+изменённая/revoked image и неверная page не используют сохранённое положение.
+Legacy pixel scroll не импортируется без достоверной geometry. Только отображённые
+успешные frames сохраняются, pending/stale requests не становятся preferences.
+Child windows сохраняют собственный runtime viewport, main единственный владелец
+persisted last position. Проверка: roundtrip, match/mismatch/revision/page bounds,
+нет auto-open/extra render, corrupt/future protection и owner detach.
+
+## DIV-161 — B19: оставшиеся operator preferences без новых DB targets
+
+Источник: SettingsFaxesDisplayDialog, SettingsDALC.UserSettings/SetSettings и
+Исходный vwНастройки. Решение до реализации: typed fax read/changed-field update
+только ФаксыВходящиеТолькоНеСохранённые/ФаксыОтправленныеТолькоНеСохранённые,
+source defaults true/false в памяти, без sp_Настройки/retry/дополнительных columns.
+Отсутствующий authenticated row — ошибка, uncertain write требует explicit reread.
+Контракт доступен Б для R03; consumer UI не выдаётся за подключённый до его exact
+integration. Scanner activation/PersonMessage/news/help, не имеющие законченного
+consumer в current scope, остаются явно documented dependency, а не активной
+пустой кнопкой. Проверка: SQL shape/parameters/changed fields, mapping/error,
+bounded owner cancellation и explicit native/demo separation.
+
+Дополнение до реализации: остальные исходные workflow settings также передаются
+typed port: ИскатьНесколькоДокументовПоШтрихкоду, ЛичныеСпискиРассылкиПоказыватьПервыми,
+ПоказыватьНовости, ВремяОбновленияПапокЗапросов и Принтер. Local PersonMessage=true
+и CatchScan=false читаются из исходного General только при отсутствии JSON.
+CatchScan относится к приёму barcode/launch, а не к WIA capture. Default import
+не активирует ни IPC receiver, ни устройство. FolderUpdateTime null представляет
+исходный sentinel «не присваивать», при записи null поле не включается; остальные
+изменения только original view fields. Consumer ownership B01–B18 не передаётся А.
+Отсутствующие consumers не заменяются новыми UI действиями; конкретные seams и
+test evidence фиксируются в integration-handoff.
+
+## DIV-162 — обязательные DS_* по требованиям пользователя 09.10.2026
+
+Источник: legacy Program.SetConnectionString:174–188; coordinator 5ef9d26,
+2b9c83b, DB-CONNECTIONS-LEGACY-01/SOURCE-02. Решение: независимые DS_user,
+DS_doc, DS_person, DS_buh, read-only HKCU SOFTWARE Kesco → environment процесса
+только при отсутствии имени. Invalid/access error не заменяется environment.
+Никаких default localhost/catalog/auth/TLS и производных подключений. Legacy
+server-visible query contexts/трёхчастные имена остаются; consumer routing у Б.
+Проверка: fake ports, source precedence, независимость options, safe failures,
+нет network/registry/env mutations; domain preflight тот же resolver.
+
+## DIV-163 — логирование и SQL-уведомления по LOG-SQL-NOTIFY-01
+
+Источник: прямое требование пользователя, coordinator 5bdde6c. До реализации
+фиксируется новый default: DisableAnonymization=true; RetentionDays=3 (1–3);
+SqlErrors.ShowNotifications=true. Читаемые bounded diagnostic values, без
+credentials/полных connection strings/автоматической сериализации документов.
+JSON journals date/run isolated, только маркированные owned paths; cleanup
+startup/date/size rollover, failure наблюдаем. Единый portable admission service
+monotonic/thread-safe 30s до sinks/UI; закрываемый owned WPF presenter без
+MessageBox/replay timers. Активный fingerprint не вытесняется ради нового:
+при насыщении новые ошибки suppress/count, исходный outcome не меняется.
+Б публикует classified diagnostics из executor и подключает shared composition;
+А не дублирует SQL boundary. Проверка fake time/concurrency/flags/saturation,
+оба redaction modes/secrets, date/run/retention и supervised synthetic WPF.
+
+## DIV-164 — STARTUP-SPLASH-01: explicit WPF lifecycle до включения в product
+
+Источник legacy cda8bc4 Program.LaunchApp/SplashForm/MainFormDialog_Load и новое
+прямое требование f32e6d4. До production admission фиксируется reuse точных GIF
+cabinet.Image bytes, original209×218/client336×272/Verdana17.25pt, RU/EN/ET.
+Explicit presenter вместо WinForms/DoEvents/automatic SDK SplashScreen. Await
+ContentRendered до тяжёлой async startup работы; actual main ContentRendered
+сигналирует close, no minimum duration. Не headless/helper/forwarding activation.
+Topmost=false/ShowActivated=false не перекрывают SQL-errors/чужие приложения;
+это выбранное агентом решение по делегированному DIV, не новое одобрение.
+Терминальный owner closes on ready/error/cancel/shutdown один раз, освобождает
+bitmap/subscriptions. Shared Program/IPC/MainWindow admission у Б; до его exact
+integration продукт не объявляется показывающим splash. Проверка asset hashes,
+controlled actual WPF firstpaint/ready/close/native96, idempotent cleanup/error/
+cancel/shutdown; publication USER_DEFERRED и реальные startup gates сохраняются.
+
+## DIV-165 — default SQL certificate trust и допустимый REG_EXPAND_SZ
+
+Прямое указание пользователя после реального registry smoke 09.10.2026:
+«Сертификату sql сервера доверяй по умолчанию». До изменения factory фиксируется
+TrustServerCertificate=true, когда параметр отсутствует в конкретном DS_*;
+явное false/true сохраняется, Encrypt/auth/server/catalog не меняются. Реестр
+не переписывается. Три БД стенда подтвердили SELECT1 с этим флагом; DS_buh
+недоступен по уточнению пользователя, больше не пробовать его автоматически.
+Источники: HKCU SOFTWARE Kesco содержит все4 DS_* как REG_EXPAND_SZ; прежний
+parser ошибочно отклонял эти строковые значения. Принимать REG_SZ и REG_EXPAND_SZ,
+последний читать стандартным Registry.GetValue с expansion; DWORD/binary/multi
+не становятся допустимыми, empty/invalid/access failure не получают env fallback.
+Проверка: targeted exact-key/default/explicit override и реальные изолированные
+HKCU string/expand/type regressions, затем SELECT1 трёх доступных ролей через
+production resolver/metadata executor без diagnostic source/TLS override.
+Это не запуск TestConnection/GetIP, schema checks, DB writes или новый domain deploy.
+
+## DIV-201 — External folders retain independent owned feature windows
+
+Источник: pinned legacy `cda8bc4eb27e7c72189ed40781b1d10cbebf1537`,
+FolderTree.CreateFaxRoot (834–860), ScanerNode/SystemFolderNode, ContextMode.cs.
+FaxFolderDALC читает весь разрешённый vwПапкиФаксов по направлению; относительный
+Путь разрешается по FaxPath серверов исходного sp_АрхивыИзображенийЛокальные.
+Mails объявлен в enum, но не используется никаким producer/consumer этой версии.
+
+Решение Б по делегированному выбору, до реализации R07: добавить доступные внешние
+источники в общий tree/menu, открывая отдельный принадлежащий главному окну
+навигационный каталог и существующие Fax/Incoming окна. Не подменять внешние файлы
+архивными DocumentId/WorkItemId. Каталог поддерживает ленивые страницы SQL-папок,
+подпапки SystemFolder/Scaner, назад/F5, проверку отзыва перед открытием и независимые
+выборки/закрытие. Родительский архивный контекст и dirty draft сохраняются;
+внешний выбор не закрывает и не сохраняет текущий редактор. Существующие DB
+контексты и их draft guard сохраняют исходную навигацию. Mails остаётся явно
+зарезервированным контекстом без выдуманного mailbox endpoint. Scanner без
+configured override выбирает исходный первый непустой ScanPath, без перехода
+к другому серверу после отказа ACL. Явный Denied при fax-path probing не
+маскируется подбором другой реплики.
+
+Последствия: внешние списки отображаются в принадлежащих окнах, а не в общем
+DocGrid. Их реальные Save/Mail/read/preview/recovery capabilities сохраняются.
+Оригинальный effectful discovery вызывается не более одного раза на экземпляр
+каталога: отмена/неполный ответ не допускают автоматического повторения. UNC OS
+вызовы остаются в конечном собственном helper. SQL view/path visibility не даёт
+прав на исходный файл: ACL/отзыв проверяются при каждом реальном открытии.
+Проверка: несколько разрешённых fax folders и чужие/отозванные, bounded pages,
+relative-root escape/reparse, SystemFolder/Scaner lazy navigation/back/F5,
+empty/busy/cancel/close, независимые окна и dirty parent, реальное открытие UI.
+Реальные EWS/устройства/внешние серверы остаются USER_DEFERRED; DB patterns без
+новых writes/DDL/procedures/credentials.
+
+## DIV-200 — Legacy launch: authenticated per-user/session/deployment IPC and bounded typed requests
+
+Источник: legacy Program.CheckSingleInstance/BuildArgsString и HideForm.AnalyzeArgs,
+ParseCommandeLine/ProcessXML/OpenDoc (Program.cs40–110,281–315;
+HideForm.cs260–331,782–900,902–949,1260–1469), pinned
+`cda8bc4eb27e7c72189ed40781b1d10cbebf1537`. Исходный общий single-instance
+канал передаёт строку команд; legacy XML допускает несколько команд, ID/imageID,
+page0→1, explicit newwindow, callbacks и параметры сообщения. SendDoc1683–1702
+не выполняет отправку: разбор этой команды не разрешает добавить сетевой эффект.
+
+Решение Б по делегированному выбору DIV, до реализации: сохранить типизированные
+legacy команды и отдельную UI-авторизацию, заменить общий канал на Windows named
+pipe с CurrentUserOnly и проверкой kernel-reported peer PID/SID/SessionId. Имя
+зависит от Windows SID, сеанса и корня текущей поставки: независимые стенды и
+агенты не блокируют друг друга. Это product routing, не общий stand guard;
+никаких Global/shared mutex или завершения чужих процессов.
+
+Пакет имеет bounded размер/число команд, request ID/срок и однократную очередь
+до готовности UI. DTD/external entities запрещены, неизвестная/непредставимая
+команда получает safe explicit refusal. Duplicate/expired/shutdown/queue-full
+не выполняют действие; transport uncertainty не вызывает automatic replay.
+Parser/IPC не выполняют SQL, Save, печать или отправку. Подключённые consumer
+пути повторно проверяют собственные captured contexts/rights. Неустановленный
+renderer, replication или внешний callback сохраняет конкретный отказ, а не
+успех. Не писать raw XML, пути, message/callback payload в журналы/почту.
+
+Последствия: старый неаутентифицированный Windows-message transport не принимается;
+разные SID/сеансы/поставки независимы. Повреждённые аргументы не заменяются
+молчаливыми ID/defaults. Проверка: XML/text vectors, malformed/DTD/limits,
+duplicate/delay/readiness/close/dirty-state, реальные два процесса с передачей
+typed request и peer identity, отсутствие SQL/send при decode/transport. Реальные
+external callbacks/device effects остаются отдельными gates, без новых DB writes.
+

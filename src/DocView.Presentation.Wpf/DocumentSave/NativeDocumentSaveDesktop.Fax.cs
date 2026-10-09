@@ -33,10 +33,6 @@ internal sealed partial class NativeDocumentSaveDesktop
             var chooser = new NativeSaveArchiveWindow(archives) { Owner = owner };
             await OwnedWindowRequest.ObserveAsync(chooser, chooser.ShowAsync(), ct);
             if (chooser.Selected is not { } selected) return Cancelled();
-            var typeRows = await ChoicesAsync(LookupKind.DocumentType, ct);
-            var personRows = await ChoicesAsync(LookupKind.Person, ct);
-            var storageRows = await ChoicesAsync(LookupKind.Storage, ct);
-            if (typeRows.Count == 0) throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
             Guid operation = Guid.NewGuid();
             var defaults = new DocumentSaveDialogServices(types, preferences, templates.Snapshot, similar, MessageRequired: true)
             { AcquiredFaxSource = source, CaptureFaxOperationId = operation };
@@ -44,12 +40,12 @@ internal sealed partial class NativeDocumentSaveDesktop
             var interaction = new DocumentSaveInteraction(owner.Dispatcher, () => window ?? owner, editing.Artifacts.RegisterImport);
             // Acquisition namespace authorizes the fax source; saved document reads use the actor's native Work origin.
             var model = new DocumentSaveViewModel(review, saves!, interaction, actor, selected.ArchiveId, new WorkDocumentContext(new(actor, null)),
-                DocumentSaveBackend.NativeArchive, new(new(typeRows[0].Id, "", "", null, false, ""), false, false, []),
+                DocumentSaveBackend.NativeArchive, new(new(0, "", "", null, false, ""), false, false, []),
                 defaults, logging.CreateLogger<DocumentSaveViewModel>());
             DocumentSaveRequest? request;
             try
             {
-                window = new(model, logging, typeRows, personRows, storageRows, nativeDirectories: true) { Owner = owner };
+                window = new(model, logging, [], [], [], nativeDirectories: true, directories: directories) { Owner = owner };
                 await OwnedWindowRequest.ObserveAsync(window, window.ShowAsync(), ct); request = model.CapturedRequest;
             }
             finally { if (window is not null) await window.CloseOwnedAsync(); else await model.DisposeAsync(); }

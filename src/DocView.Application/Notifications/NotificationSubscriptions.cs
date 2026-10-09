@@ -21,20 +21,20 @@ public sealed record NotificationEndpoint
     }
 }
 
-/// <summary>One legacy condition: 11 for the real operator, 14 for an authorized open document.</summary>
+/// <summary>Original condition11 employee, condition12 numeric fax folder, or condition14 document.</summary>
 public sealed record NotificationSubscription
 {
     /// <summary>Receiver-owned endpoint; callers must keep the socket bound until RemoveAsync has been attempted.</summary>
     public NotificationEndpoint Endpoint { get; }
-    /// <summary>Legacy routing condition; fax/image-replication conditions belong to later migration scenarios.</summary>
+    /// <summary>Original numeric routing condition; image-replication subscriptions remain a separate capability.</summary>
     public int Condition { get; }
-    /// <summary>Real employee ID for 11, document ID for 14; persistence rechecks authorization.</summary>
+    /// <summary>Real employee ID for11, numeric fax folder for12, document ID for14; persistence rechecks authorization.</summary>
     public int Parameter { get; }
     /// <summary>Captures a supported immutable registration request.</summary>
     public NotificationSubscription(NotificationEndpoint endpoint, int condition, int parameter)
     {
         ArgumentNullException.ThrowIfNull(endpoint);
-        if (condition is not (11 or 14)) throw new ArgumentOutOfRangeException(nameof(condition));
+        if (condition is not (11 or 12 or 14)) throw new ArgumentOutOfRangeException(nameof(condition));
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(parameter);
         Endpoint = endpoint; Condition = condition; Parameter = parameter;
     }

@@ -35,6 +35,7 @@ public sealed class SqlNotificationSubscriptionStore(ITransactionalDatabaseExecu
             SELECT @Employee=КодСотрудника FROM Инвентаризация.dbo.Сотрудники WITH(HOLDLOCK) WHERE SID=SUSER_SID();
             IF @@ROWCOUNT<>1 RETURN;
             IF @Condition=11 AND @Parameter<>@Employee RETURN;
+            IF @Condition=12 AND NOT EXISTS(SELECT 1 FROM dbo.vwПапкиФаксов WITH(HOLDLOCK) WHERE КодПапкиФаксов=@Parameter) RETURN;
             IF @Condition=14 AND NOT EXISTS(SELECT 1 FROM dbo.vwДокументы WITH(HOLDLOCK) WHERE КодДокумента=@Parameter) RETURN;
             DECLARE @Existing int;
             SELECT @Existing=КодУсловия FROM dbo.РегистрацияРассылки WITH(UPDLOCK,HOLDLOCK) WHERE IPАдрес=@Address AND Порт=@Port;

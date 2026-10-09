@@ -1,0 +1,176 @@
+using System.Buffers.Binary;
+using System.ComponentModel;
+using System.Diagnostics;
+using System.IO.Pipes;
+using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
+using System.Security.Principal;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using DocView.Application;
+using Microsoft.Extensions.Logging;
+using Microsoft.Win32.SafeHandles;
+
+namespace DocView.Infrastructure;
+
+/// <summary>Authenticated Windows launch routing, scoped to the owner SID/session/current deployment.</summary>
+/// <remarks>No shared mutex and no foreign-process cleanup. First pipe instance owns the route. Admission
+/// receipts distinguish queued work from execution. A failed/lost acknowledgment never triggers resubmission.</remarks>
+[SupportedOSPlatform("windows")]
+public sealed class WindowsLaunchIpc : IAsyncDisposable
+{
+    private const int MaximumPacketBytes = 262144;
+    private static readonly JsonSerializerOptions json = new() { MaxDepth = 64, UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow };
+    private readonly NamedPipeServerStream server;
+    private readonly CancellationTokenSource lifetime = new();
+    private readonly Func<LegacyLaunchRequest, LegacyLaunchReceipt> accept;
+    private readonly ILogger logger;
+    private readonly int session;
+    private readonly string sid;
+    private readonly Task listener;
+    private int stopping, disposed;
+
+    private WindowsLaunchIpc(NamedPipeServerStream server, Func<LegacyLaunchRequest, LegacyLaunchReceipt> accept, ILogger logger)
+    {
+        this.server = server; this.accept = accept; this.logger = logger;
+        using var process = Process.GetCurrentProcess(); session = process.SessionId;
+        using var identity = WindowsIdentity.GetCurrent(); sid = identity.User?.Value ?? throw new LegacyLaunchException("LaunchOwnerIdentityUnavailable");
+        listener = ListenAsync();
+    }
+
+    /// <summary>Creates the owned route or reports an existing/inaccessible route; it never falls back to another owner.</summary>
+    public static WindowsLaunchIpc? TryStart(string deploymentRoot, Func<LegacyLaunchRequest, LegacyLaunchReceipt> accept, ILogger logger)
+    {
+        ArgumentNullException.ThrowIfNull(accept); ArgumentNullException.ThrowIfNull(logger);
+        string route = RouteName(deploymentRoot);
+        NamedPipeServerStream? pipe = null;
+        try
+        {
+            pipe = new(route, PipeDirection.InOut, 1, PipeTransmissionMode.Byte,
+                PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly | PipeOptions.FirstPipeInstance, 16384, 16384);
+            return new(pipe, accept, logger);
+        }
+        catch (IOException) { pipe?.Dispose(); return null; }
+        catch (UnauthorizedAccessException) { pipe?.Dispose(); return null; }
+        catch { pipe?.Dispose(); throw; }
+    }
+
+    /// <summary>Stable private route; a different user/session/deployment cannot join the same invocation group.</summary>
+    public static string RouteName(string deploymentRoot)
+    {
+        using var process = Process.GetCurrentProcess(); using var identity = WindowsIdentity.GetCurrent();
+        string owner = identity.User?.Value ?? throw new LegacyLaunchException("LaunchOwnerIdentityUnavailable");
+        string root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(deploymentRoot)).ToUpperInvariant();
+        return "DocView.Launch.v1." + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(owner + "|" + process.SessionId + "|" + root)));
+    }
+
+    /// <summary>Transfers exactly once to an authenticated existing owner. Unknown never means permission to retry.</summary>
+    public static async Task<LegacyLaunchReceipt> ForwardAsync(string deploymentRoot, LegacyLaunchRequest request,
+        CancellationToken token, TimeSpan? timeout = null)
+    {
+        request.Validate(); bool sent = false;
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(timeout ?? TimeSpan.FromSeconds(10));
+        try
+        {
+            using var client = new NamedPipeClientStream(".", RouteName(deploymentRoot), PipeDirection.InOut,
+                PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly, TokenImpersonationLevel.Identification);
+            await client.ConnectAsync(deadline.Token).ConfigureAwait(false);
+            using var current = Process.GetCurrentProcess(); using var identity = WindowsIdentity.GetCurrent();
+            VerifyPeer(client.SafePipeHandle, isServer: false, current.SessionId, identity.User?.Value ?? "");
+            byte[] bytes = JsonSerializer.SerializeToUtf8Bytes(request, json);
+            if (bytes.Length > MaximumPacketBytes) throw new LegacyLaunchException("LaunchPacketLimit");
+            // From this point an interrupted write can have reached the receiver; never replay on uncertainty.
+            sent = true; await WritePacketAsync(client, bytes, deadline.Token).ConfigureAwait(false);
+            var result = JsonSerializer.Deserialize<LegacyLaunchReceipt>(await ReadPacketAsync(client, deadline.Token).ConfigureAwait(false), json);
+            if (result is null || result.RequestId != request.RequestId || !Enum.IsDefined(result.Outcome) || !SafeCode(result.IssueCode))
+                throw new LegacyLaunchException("LaunchReceiptInvalid");
+            return result;
+        }
+        catch (OperationCanceledException) when (deadline.IsCancellationRequested)
+        { return new(request.RequestId, sent ? LegacyLaunchOutcome.Unknown : LegacyLaunchOutcome.Refused, sent ? "LaunchAcknowledgmentUnknown" : "LaunchOwnerUnavailable"); }
+        catch (Exception failure) when (failure is IOException or UnauthorizedAccessException or Win32Exception or JsonException or LegacyLaunchException)
+        { return new(request.RequestId, sent ? LegacyLaunchOutcome.Unknown : LegacyLaunchOutcome.Refused, sent ? "LaunchAcknowledgmentUnknown" : "LaunchPeerRefused"); }
+    }
+
+    private async Task ListenAsync()
+    {
+        while (!lifetime.IsCancellationRequested)
+        {
+            try
+            {
+                await server.WaitForConnectionAsync(lifetime.Token).ConfigureAwait(false);
+                using var requestDeadline = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token); requestDeadline.CancelAfter(TimeSpan.FromSeconds(10));
+                VerifyPeer(server.SafePipeHandle, isServer: true, session, sid);
+                var request = JsonSerializer.Deserialize<LegacyLaunchRequest>(await ReadPacketAsync(server, requestDeadline.Token).ConfigureAwait(false), json)
+                    ?? throw new LegacyLaunchException("LaunchPacketInvalid");
+                request.Validate();
+                var receipt = accept(request);
+                await WritePacketAsync(server, JsonSerializer.SerializeToUtf8Bytes(receipt, json), requestDeadline.Token).ConfigureAwait(false);
+                // Disconnect discards unread pipe bytes. Keep this connection until the recipient has
+                // consumed its receipt and closed; the finite request deadline also bounds a stalled peer.
+                // A connection carries exactly one packet, never a second effect or implicit replay.
+                byte[] end = new byte[1];
+                if (await server.ReadAsync(end, requestDeadline.Token).ConfigureAwait(false) != 0)
+                    throw new LegacyLaunchException("LaunchExtraPacketRefused");
+                logger.LogInformation(new EventId(1060, "LaunchPacketAccepted"), "Authenticated launch packet {OperationId}: {Outcome}", request.RequestId, receipt.Outcome);
+            }
+            catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { break; }
+            catch (ObjectDisposedException) when (lifetime.IsCancellationRequested) { break; }
+            catch (Exception failure) when (failure is IOException or UnauthorizedAccessException or Win32Exception or JsonException or LegacyLaunchException or ArgumentException or OperationCanceledException)
+            { logger.LogWarning(new EventId(1063, "LaunchPacketRefused"), "Launch packet refused with {ExceptionType}; no transport replay", failure.GetType().Name); }
+            finally
+            {
+                if (!lifetime.IsCancellationRequested && server.IsConnected) server.Disconnect();
+            }
+        }
+    }
+
+    private static async Task<byte[]> ReadPacketAsync(Stream stream, CancellationToken token)
+    {
+        byte[] header = new byte[4]; await stream.ReadExactlyAsync(header, token).ConfigureAwait(false);
+        int length = BinaryPrimitives.ReadInt32LittleEndian(header);
+        if (length is < 1 or > MaximumPacketBytes) throw new LegacyLaunchException("LaunchPacketLimit");
+        byte[] body = new byte[length]; await stream.ReadExactlyAsync(body, token).ConfigureAwait(false); return body;
+    }
+    private static async Task WritePacketAsync(Stream stream, byte[] body, CancellationToken token)
+    {
+        if (body.Length is < 1 or > MaximumPacketBytes) throw new LegacyLaunchException("LaunchPacketLimit");
+        byte[] header = new byte[4]; BinaryPrimitives.WriteInt32LittleEndian(header, body.Length);
+        await stream.WriteAsync(header, token).ConfigureAwait(false); await stream.WriteAsync(body, token).ConfigureAwait(false); await stream.FlushAsync(token).ConfigureAwait(false);
+    }
+
+    private static bool SafeCode(string code) => code is { Length: > 0 and <= 100 } && code.All(char.IsAsciiLetterOrDigit);
+    private static void VerifyPeer(SafePipeHandle pipe, bool isServer, int expectedSession, string expectedSid)
+    {
+        bool found = isServer ? GetNamedPipeClientProcessId(pipe, out uint id) : GetNamedPipeServerProcessId(pipe, out id);
+        if (!found || id == 0 || !ProcessIdToSessionId(id, out uint actualSession) || actualSession != expectedSession)
+            throw new LegacyLaunchException("LaunchPeerSessionRefused");
+        // Query the kernel-reported process token, not any SID/PID supplied in the packet or pipe name.
+        using var process = OpenProcess(0x1000, false, id);
+        if (process.IsInvalid || !OpenProcessToken(process, 0x0008, out var accessToken)) throw new LegacyLaunchException("LaunchPeerIdentityUnavailable");
+        using (accessToken)
+        using (var identity = new WindowsIdentity(accessToken.DangerousGetHandle()))
+            if (identity.User?.Value != expectedSid) throw new LegacyLaunchException("LaunchPeerIdentityRefused");
+    }
+
+    /// <summary>Aborts pipe IO and joins the real owned listener; no process or external route is removed.</summary>
+    public async ValueTask DisposeAsync()
+    {
+        if (Interlocked.Exchange(ref stopping, 1) == 0) { lifetime.Cancel(); server.Dispose(); }
+        await listener.ConfigureAwait(false);
+        if (Interlocked.Exchange(ref disposed, 1) == 0) lifetime.Dispose();
+    }
+
+    [DllImport("kernel32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetNamedPipeClientProcessId(SafePipeHandle pipe, out uint processId);
+    [DllImport("kernel32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetNamedPipeServerProcessId(SafePipeHandle pipe, out uint processId);
+    [DllImport("kernel32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool ProcessIdToSessionId(uint processId, out uint sessionId);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern SafeProcessHandle OpenProcess(uint access, [MarshalAs(UnmanagedType.Bool)] bool inherit, uint processId);
+    [DllImport("advapi32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool OpenProcessToken(SafeProcessHandle process, uint access, out SafeAccessTokenHandle token);
+}

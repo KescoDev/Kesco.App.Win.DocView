@@ -14,7 +14,7 @@ public sealed record IncomingWorkerCommand(string Operation, string? Directory =
 }
 
 /// <summary>Typed response; original file metadata is private business data and never logged.</summary>
-public sealed record IncomingWorkerResponse(DeliveryIssue Issue, IncomingFilePage? Page = null, IncomingFile? File = null, Guid Key = default)
+public sealed record IncomingWorkerResponse(DeliveryIssue Issue, IncomingFilePage? Page = null, IncomingFile? File = null, Guid Key = default, IncomingDirectoryPage? Directories = null)
 {
     /// <inheritdoc />
     public override string ToString() => nameof(IncomingWorkerResponse);
@@ -37,7 +37,14 @@ public static class IncomingFileWorker
             init.Directory.StartsWith("\\\\?", StringComparison.Ordinal) || init.Directory.StartsWith("\\\\.", StringComparison.Ordinal) ||
             init.Staging is null || !Path.IsPathFullyQualified(init.Staging) || init.Staging.StartsWith("\\\\", StringComparison.Ordinal) ||
             !new DirectoryInfo(init.Staging).Name.StartsWith("docview-incoming-", StringComparison.Ordinal)) return 2;
-        await using var source = new DirectoryIncomingFileSource(init.Directory, init.Kind, init.SourceId, null, true);
+        DirectoryIncomingFileSource initialized;
+        try { initialized = new DirectoryIncomingFileSource(init.Directory, init.Kind, init.SourceId, null, true); }
+        catch (UnauthorizedAccessException)
+        {
+            await NativePrintProtocol.WriteAsync(control, new IncomingWorkerResponse(DeliveryIssue.Denied), lifetime.Token).ConfigureAwait(false);
+            return 3;
+        }
+        await using var source = initialized;
         var holds = new Dictionary<Guid, IIncomingFileRead>(); long bytesHeld = 0;
         await NativePrintProtocol.WriteAsync(control, new IncomingWorkerResponse(DeliveryIssue.None), lifetime.Token).ConfigureAwait(false);
         var watch = WatchAsync();
@@ -53,6 +60,7 @@ public static class IncomingFileWorker
                     {
                         "list" => new(DeliveryIssue.None, Page: await source.ListAsync(command.Continuation, lifetime.Token).ConfigureAwait(false)),
                         "find" => new(DeliveryIssue.None, File: await source.FindAsync(command.Name!, lifetime.Token).ConfigureAwait(false)),
+                        "folders" => new(DeliveryIssue.None, Directories: await source.ReadDirectoriesAsync(command.Continuation, lifetime.Token).ConfigureAwait(false)),
                         "open" => await OpenAsync(command.File!).ConfigureAwait(false),
                         "release" => await ReleaseAsync(command.Key).ConfigureAwait(false),
                         "watch" => new(DeliveryIssue.None),

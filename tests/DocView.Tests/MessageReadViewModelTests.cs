@@ -20,8 +20,9 @@ public sealed class MessageReadViewModelTests
         internal TaskCompletionSource Entered = new(TaskCreationOptions.RunContinuationsAsynchronously);
         internal CancellationToken Token;
         internal bool Fail;
+        internal TaskCompletionSource<MessageReadOptions>? OptionsCompletion;
         public Task<IReadOnlyList<int>> GetEmployeesAsync(CancellationToken token) => Task.FromResult<IReadOnlyList<int>>([1]);
-        public Task<MessageReadOptions> GetOptionsAsync(CancellationToken token) => Task.FromResult(new MessageReadOptions(Delay));
+        public Task<MessageReadOptions> GetOptionsAsync(CancellationToken token) => OptionsCompletion?.Task ?? Task.FromResult(new MessageReadOptions(Delay));
         public Task<MessageReadReceipt?> MarkAsync(int employee, int document, bool read, CancellationToken token)
         { Marked.Add(document); Token = token; Entered.TrySetResult(); if (Fail) throw new DocumentWorkException("private"); return Completion?.Task ?? Task.FromResult<MessageReadReceipt?>(new(employee, document, 10, 20, read)); }
         public Task<bool> ReplayAsync(MessageReadReceipt receipt, bool read, CancellationToken token) => Task.FromResult(true);
@@ -36,6 +37,18 @@ public sealed class MessageReadViewModelTests
         var close = controller.DisposeAsync().AsTask(); Assert.True(store.Token.IsCancellationRequested); Assert.False(close.IsCompleted);
         store.Completion.SetResult(new(1, 1, 10, 20, true)); await first; await close;
         Assert.Single(history.Undo); Assert.Equal(0, reconciliations); Assert.Single(store.Marked);
+    }
+    [Fact]
+    public async Task CapturedPreComposeMarkCancelsBeforeOwnerJoinAndKeepsLateConfirmedReceipt()
+    {
+        var store = new Store { Completion = new(TaskCreationOptions.RunContinuationsAsynchronously) };
+        var service = Service(store); await using var history = History(service);
+        await using var controller = new MessageReadViewModel(service, history, () => Task.CompletedTask);
+        int[] ids = [1, 2]; var accepted = controller.MarkCapturedIdsAsync(ids); ids[0] = 99;
+        await store.Entered.Task; controller.CancelPendingWrites(); Assert.True(store.Token.IsCancellationRequested);
+        Assert.False(accepted.IsCompleted); store.Completion.SetResult(new(1, 1, 10, 20, true)); await accepted;
+        Assert.Equal(new[] { 1 }, store.Marked); Assert.Single(history.Undo); Assert.False(controller.IsBusy);
+        await Assert.ThrowsAsync<ArgumentException>(() => controller.MarkCapturedIdsAsync([1, 1]));
     }
     [Fact]
     public async Task UnknownOutcomeRequiresExplicitRefreshAndSpaceNeverUnreads()
@@ -102,6 +115,29 @@ public sealed class MessageReadViewModelTests
         Assert.Equal(1, Assert.Single(model.Folders).Key.EmployeeId); Assert.Equal(1, model.SelectedFolder!.Key.EmployeeId);
         Assert.Null(model.SelectedDocument); Assert.Null(model.Details);
     }
+    [Fact]
+    public async Task Confirmed_preferences_cancel_old_wait_without_cancelling_an_accepted_write()
+    {
+        var clock = new ManualClock(); var store = new Store(); var service = Service(store); await using var history = History(service);
+        await using var controller = new MessageReadViewModel(service, history, () => Task.CompletedTask, clock);
+        await controller.InitializeAsync(); controller.ArmAutomatic(1, true); await clock.TimerCreated(1);
+        controller.ApplyPreferences(new(0)); clock.Advance(6000); Assert.Empty(store.Marked);
+        store.Completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        var writing = controller.MarkAsync([Document(2)]); await store.Entered.Task.WaitAsync(TimeSpan.FromSeconds(2));
+        controller.ApplyPreferences(new(7000)); Assert.False(store.Token.IsCancellationRequested); Assert.False(writing.IsCompleted);
+        store.Completion.SetResult(new(1, 2, 10, 20, true)); await writing;
+        Assert.Single(history.Undo); Assert.Equal(new[] { 2 }, store.Marked);
+    }
+    [Fact]
+    public async Task A_late_startup_read_cannot_overwrite_newer_confirmed_disabled_automatic_reading()
+    {
+        var clock = new ManualClock(); var store = new Store { OptionsCompletion = new(TaskCreationOptions.RunContinuationsAsynchronously) };
+        var service = Service(store); await using var history = History(service);
+        await using var controller = new MessageReadViewModel(service, history, () => Task.CompletedTask, clock);
+        var loading = controller.InitializeAsync(); controller.ApplyPreferences(new(0));
+        store.OptionsCompletion.SetResult(new(5000)); await loading; controller.ArmAutomatic(1, true);
+        Assert.Equal(0, clock.Created); Assert.Empty(store.Marked);
+    }
     /// <summary>Test-only single-shot clock; timer registrations are observable events, so tests never sleep or poll.</summary>
     private sealed class ManualClock : TimeProvider
     {
@@ -131,3 +167,4 @@ public sealed class MessageReadViewModelTests
         }
     }
 }
+

@@ -1,3 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup><ProjectReference Include="../DocView.Application/DocView.Application.csproj" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="Preferences/LegacyUiCaptions.json" /></ItemGroup>
 </Project>

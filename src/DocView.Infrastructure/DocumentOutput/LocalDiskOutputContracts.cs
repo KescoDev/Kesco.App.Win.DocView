@@ -57,6 +57,8 @@ public sealed class DiskOutputFilesystemException : Exception
     }
     /// <summary>Safe diagnostic consumed by the adapter/workflow; not a success or audit claim.</summary>
     public DiskOutputIssue Issue { get; }
+    /// <summary>Optional closed OS admission code; never a path or raw operating-system message.</summary>
+    public int NativeErrorCode { get; init; }
 }
 
 /// <summary>Opt-in deterministic filesystem fault/race seam; default production composition supplies no hook.</summary>

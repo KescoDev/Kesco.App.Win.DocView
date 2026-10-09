@@ -1,0 +1,470 @@
+{
+    "TaskId":  "A-B19-B20-DOMAIN-01",
+    "Status":  "STOPPED_BY_USER_SCOPED_HANDOFF_REQUIRED_GATES_OPEN",
+    "TaskSource":  "aa25842",
+    "CoordinatorBoundarySource":  "f32e6d4ba5b4a80dd6063bd378ab55535057a0ba",
+    "Revision":  27,
+    "PreservedCheckpoint":  "3f39d5211eb03cda5737e40520dad4e316c51feb",
+    "ProductSource":  "c71fa52c3226ba23d34d74d31a2f3e3da4d6c683",
+    "ProductTree":  "529beb3c7ee3dcb6f88c608b54e2199e9ded7dc9",
+    "BaseProduct":  "0c9df0a4fbce1d2b2d5b133edc0ca259cd100c40",
+    "AcceptedBGapAudit":  "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+    "MovingBMerged":  false,
+    "PackageForUser":  {
+                           "Directory":  "C:\\docView_migration\\publish\\DocView-win-x64-B19B20 SelfContained А 63f226b8795449f48b40a21f03d4a8fc",
+                           "Zip":  "C:\\docView_migration\\publish\\DocView-win-x64-B19B20 SelfContained А 63f226b8795449f48b40a21f03d4a8fc.zip",
+                           "ZipBytes":  456182633,
+                           "ZipSha256":  "83E7B9249343ECCC38D487B77F6F10298B5FDB64A0FAC40BD2A67BFA725D25AA",
+                           "ManifestSha256":  "AEDC3780795E75E4577F87AA429104E54D183AED38296B3CDF7191C7683FAB87",
+                           "Source":  "bb2640f37c0866705d5c43994c017967fffc3de3",
+                           "Tree":  "768d2c61c57c0a9fa950c668ce5b524f31f28fd4",
+                           "RuntimeVersion":  "10.0.12",
+                           "MainSha256":  "E0079F612AEED4C1639E7A4E073106473197829784A794D5A43572D6D332F41C",
+                           "MainBytes":  76781066,
+                           "DistributionBytes":  969972850,
+                           "PrivateSharedRuntime":  false,
+                           "IndependentMainSelfContained":  true,
+                           "WholeDistributionSelfContained":  true,
+                           "SdkVersion":  "10.0.401",
+                           "PublishEvidenceName":  "DocView-B20-self-contained-publish-9b2c031a12fb4efbb5428fcd4076366a"
+                       },
+    "CurrentPrivatePackage":  {
+                                  "Directory":  "C:\\docView_migration\\publish\\DocView-win-x64-B19B20 Private А f6f76981c4fc450085e2d6961d12d57c",
+                                  "Zip":  "C:\\docView_migration\\publish\\DocView-win-x64-B19B20 Private А f6f76981c4fc450085e2d6961d12d57c.zip",
+                                  "ZipBytes":  286685419,
+                                  "ZipSha256":  "8E3BD6553BCE5645EBFB7F52E9B60C6659E023B95F52933FF432EC96AC205B73",
+                                  "ManifestSha256":  "94AD9312AE426A25C71696D455470FC577053F54174C6C536654FEE8777A611A",
+                                  "Source":  "4fdb22f9e9bc4fa194a692bebcb20c8867ade744",
+                                  "Tree":  "2362c354ed77cc22c232045aed560decdef49cea",
+                                  "RuntimeVersion":  "10.0.12",
+                                  "MainSha256":  "929EE46CB8C31898AB200C86AE02F825B744FA10029D2FFB48DA8A5EA9D6700D",
+                                  "MainBytes":  30532055,
+                                  "DistributionBytes":  673781454,
+                                  "PrivateSharedRuntime":  true,
+                                  "IndependentMainSelfContained":  false,
+                                  "WholeDistributionSelfContained":  true,
+                                  "SdkVersion":  "10.0.401",
+                                  "PublishEvidenceName":  "DocView-B20-current-private-publish-0fd308c3505445cdbcafc6d7317929c0"
+                              },
+    "FocusedTests":  {
+                         "EvidenceName":  "DocView-B19-final-contract-tests-3b17d449acda4c39be5968db3d173a2f",
+                         "Passed":  150,
+                         "Failed":  0,
+                         "Skipped":  0,
+                         "Binding":  "Exact C# content of dbb95e5; later isolated splash interface/presenter built and GUI-tested separately",
+                         "Scope":  "Preferences, locale, selection, DS resolver, logging/privacy/email, SQL session admission. SQL stand excluded explicitly; no full suite",
+                         "EarlierLoadEvidence":  "DocView-B19-final-tests-9ecd559f25ff44469858cf37bdb8d997",
+                         "EarlierLoadResult":  "125 passed; 1 unrelated opt-in SQL stand skip retained, not counted as acceptance"
+                     },
+    "WpfBuild":  {
+                     "Success":  true,
+                     "EvidenceName":  "DocView-B19-splash-final-build-3a0d199e4c4046d8adf427f6c0fe9749",
+                     "Warnings":  0,
+                     "Errors":  0,
+                     "Scope":  "Actual WPF presentation plus SqlDiagnosticProbe",
+                     "DeploymentProbeEvidence":  "DocView-B19-final-probe-build-3e9f0330c673496eb7d10fbf2d745501"
+                 },
+    "Checks":  {
+                   "NativeDpi":  96,
+                   "SqlAndPreferencesGui":  {
+                                                "EvidenceName":  "DocView-B19-SqlUi-aae9e57e15774ab0be47d2931e9a7e22",
+                                                "Passed":  19,
+                                                "FullProductWiring":  false,
+                                                "DatabaseConnections":  false,
+                                                "DatabaseWrites":  false
+                                            },
+                   "SplashGui":  {
+                                     "EvidenceName":  "DocView-B19-SplashUi-60dd130f1e8942c1bdf6050471918b42",
+                                     "Passed":  29,
+                                     "FullProductWiring":  false,
+                                     "ActualFirstPaint":  true,
+                                     "PublishedPackage":  false,
+                                     "Screenshot":  "legacy-splash-native96.png",
+                                     "SourceAssetSha256":  "5ADAE8BE80466D576E1D05967542110B458508F488C182328BCD4A3948E2A657"
+                                 },
+                   "MainLoadGui":  {
+                                       "EvidenceName":  "DocView-B19-load-ui-29f01d06b88a4ce498b8b09100a3da66",
+                                       "CompletedAssertions":  43,
+                                       "Success":  false,
+                                       "FirstFailure":  "ASSERTION_child_does_not_adopt_main_saved_page",
+                                       "Diagnosis":  "Owned main/child UIA ambiguity suspected; main element retention changed in probe only. Bounded retries refused unavailable foreground. Product regression not disproved or asserted",
+                                       "RemainingGate":  true
+                                   },
+                   "WholeTreeProven":  true,
+                   "PipesDrained":  true,
+                   "UniqueLocalMutexReturned":  true,
+                   "ForcedCleanup":  false,
+                   "ActualSqlTested":  false,
+                   "Publication":  "Existing sealed packages retain original identities and lack new mandatory contracts; no new package built"
+               },
+    "Policies":  {
+                     "Sql2008R2Verified":  false,
+                     "OrdinaryOperatorVerified":  false,
+                     "SchemaChecks":  false,
+                     "CompleteB19":  false,
+                     "FullPageCacheDefault":  false,
+                     "ForeignCleanup":  false,
+                     "NativeSettingsWritesTested":  false,
+                     "OwnMutexReturned":  true,
+                     "CompleteB20":  false,
+                     "SharedAdmission":  false,
+                     "ProtectedUserFilePreserved":  true,
+                     "RealDomainDeployed":  false,
+                     "NewPublicationsDeferredByUser":  true
+                 },
+    "FirstErrors":  [
+                        "PS5 UTF8 without BOM caused UnexpectedToken in Russian fixture; scripts use BOM",
+                        "Tiny ordered-hashtable Bytes measurement failed; entries are PSCustomObject",
+                        "Initial filter Preferences did not select classes; corrected explicit fully-qualified classes",
+                        "Real nested Windows ZIP failed PACKAGE_MANIFEST_PATH_INVALID; canonical paths and compatible validated restore added",
+                        "First independent self-contained publication failed because ZipArchiveMode assembly was not loaded; explicit assembly load and fresh-shell regression added",
+                        "Background UIA expansion/foreground failures retained; owned SetFocus and finite activation handling used, foreign input refused",
+                        "Self-contained main has static CoreCLR, so coreclr.dll module-only probe falsely failed; pinned PE runtime descriptors verified against upstream v10.0.12 and known Microsoft host",
+                        "UIA caption TextBlock was not SelectionItem; verified own ancestors now supply real pattern",
+                        "Private 4fdb22f extended UI failed GUI_FOREGROUND_UNAVAILABLE after initial settings Cancel; bounded activation follow-up also failed; no foreign input or acceptance claim",
+                        "New synthetic regression initially referenced nonexistent DocumentMessage.MessageId; corrected to Id before 98-test success",
+                        "New caption helper initially missed Application namespace; fixed before 62-test pass",
+                        "Owned cancellation metadata initially wrapped ConvertFrom-Json array; corrected, publication owner stopped, job whole tree zero and mutex returned",
+                        "UIA selection left a combo popup open; owned collapse completes the gesture before close",
+                        "Extended probe invoked SelectionPattern.GetSelection instead of SelectionPattern.Current.GetSelection; corrected; reopened window was working, not a product failure",
+                        "Developer runtime origin field initially labeled installed runtime private; corrected before final successful run; no self-contained claim",
+                        "First current thumbnail whole-settings run failed foreground admission before settings; focused UIA case uses no settings menus or keyboard input",
+                        "Focused thumbnail WindowPattern.Close did not complete; standard WM_CLOSE to validated own PID/HWND passed actual WPF shutdown without process kill",
+                        "Automatic tool approval rejected removal of the cancelled own publication directory: blocked by policy; no detailed reason; directory retained",
+                        "New link import theory initially supplied Int32 InlineData for nullable Double arguments: 5 invocation failures/39 pass; corrected to explicit Double values before 44 then final45 passing tests; evidence DocView-B19-link-preferences-tests-07d1abb80c8240b3ab987accf18f7d09",
+                        "New link-only GUI block was initially inserted inside the skipped full-settings branch; caught in source inspection and moved before any link GUI launch",
+                        "First d6e3960 link GUI verified core defaults/Cancel/Apply/defaults/Escape and English Settings, then GUI_FOREGROUND_UNAVAILABLE before localized dialog; retained DocView-B19-link-settings-ui-9b5396f047fd40bd90b9149668d3f555. Second bounded run completed45 assertions with ordinary owned foreground; no foreign input. The scoped exact-PID UIA fallback added to the probe was not exercised by that successful run",
+                        "Load GUI: 43 assertions then child page isolation assertion; retained main UIA element to exclude child duplicate IDs; subsequent bounded GUI_FOREGROUND_UNAVAILABLE invocations retained; no foreign input",
+                        "First contract tests 58/60: Application Name detection used ContainsKey default and log cleanup removed empty active directory; fixed ShouldSerialize and current-run preservation before final150 pass",
+                        "Readability regression 143/144: classified pooled wrapper remained erased; common NullRedactorProvider and exact known bounded span formatting fixed; meaningful actual logging snapshots pass",
+                        "Controlled Load/Fax probe compile used incorrect enum/UIA IDs; corrected before19 actual GUI assertions",
+                        "Splash first GUI cad55b8e23ae407eb9883ffdd9c9aba3 passed28 checks then overstrict DispatcherShutdown reason assertion. WPF closes Window before Dispatcher shutdown; probe now verifies cleanup and accepts unsolicited Cancelled; explicit host Shutdown remains first terminal signal. Final29 pass"
+                    ],
+    "RemainingOwnWork":  [
+                             "Full main-menu/new-child viewport runtime acceptance and actual annotation toolbar proof remain open; controlled settings windows are not the full product path",
+                             "B shared consumer wiring: non-Work load order; fax/workflow/operator settings; DS role routing; SQL boundary publish/classification and outer-log removal; owned notification presenter; actual startup/forwarding splash admission",
+                             "Actual newly published package deferred by user; no relabelled old package",
+                             "Full RU/EN/ET/formatting and complete command/runtime parity require B01-B18 integration and native GUI environment"
+                         ],
+    "ExternalGates":  [
+                          "21 BGA findings remain open pending reviewed exact B implementation/evidence",
+                          "Dedicated ordinary test-domain operator, SID mapping and SQL instance with trusted TLS",
+                          "Actual SQL2008R2 10.50 provider/isolation/rights checks",
+                          "Approved SMB/archive and dedicated mutable native save/settings fixtures with rollback owner",
+                          "Web origins/cookies/engine/UDP/IPC domain integration; IE remains scoped POC",
+                          "USER_DEFERRED actual print/UDC/WIA/fax/EWS endpoints and recipients",
+                          "Native DPI150/200, high contrast, paired legacy, clean machine/coexistence",
+                          "Separate full post-B20 UI/performance audit remains required",
+                          "Actual new startup config/SQL error/timeout and second-process/helper admission; B shared startup wiring + targeted evidence required"
+                      ],
+    "PreviousFocusedTests":  {
+                                 "Binding":  "Precommit execution on C# content subsequently committed in f75e5d0; earlier sealed packages retain their own source pins",
+                                 "EvidenceName":  "DocView-B19-latest-panel-tests-053f24076bec43a899ee7f2a5dc1dbbd",
+                                 "Skipped":  0,
+                                 "Failed":  0,
+                                 "Passed":  98
+                             },
+    "PreviousWpfBuild":  {
+                             "Success":  true,
+                             "EvidenceName":  "DocView-B19-latest-panel-WPF-5ce185c9952a4ffe89e40bc48ae35f2f"
+                         },
+    "CurrentDeveloperBuild":  {
+                                  "Source":  "8d5873c63c057cb235b7d8797853acf57e36667e",
+                                  "Tree":  "ae874766735e4eaaa5df40b356f0bef347441835",
+                                  "Scope":  "WPF presentation and controlled SqlDiagnosticProbe, not a publication",
+                                  "NativeDpi":  96,
+                                  "OrdinaryDomain":  false
+                              },
+    "CancelledPublication":  {
+                                 "EvidenceName":  "DocView-B20-current-publish-aa4bc429ec0b4cb29c7a87ca8646b5a1",
+                                 "Reason":  "User clarified publication was one-time and deferred further builds",
+                                 "Success":  false,
+                                 "OwnedProcessesExited":  true,
+                                 "MutexReturned":  true,
+                                 "WholeTreeProven":  true,
+                                 "NativeExitCode":  -1,
+                                 "OwnPartialDirectory":  "C:\\docView_migration\\publish\\DocView-win-x64-B19B20 Current А 3352f18c497e482381e177559ac68fea",
+                                 "Deliverable":  false,
+                                 "CleanupRejected":  "blocked by policy; no detailed reason provided",
+                                 "PartialDirectoryRetained":  true
+                             },
+    "PriorThumbnailFocusedTests":  {
+                                       "Binding":  "Precommit execution on exact C# content committed in f50ae2d; prior 98-test result retained separately, counts are not added",
+                                       "EvidenceName":  "DocView-B19-thumbnail-tests-2a32296479a343b495b7b430f165ea87",
+                                       "Passed":  49,
+                                       "Failed":  0,
+                                       "Skipped":  0,
+                                       "Scope":  "Thumbnail preference, preview, legacy import, old/future JSON and display owner",
+                                       "EarlierProfileCaptionEvidence":  "DocView-B19-profile-caption-tests-a880acb488a64076a4a36d8dbca2fb37",
+                                       "EarlierProfileCaptionPassed":  62
+                                   },
+    "PriorThumbnailWpfBuild":  {
+                                   "Success":  true,
+                                   "EvidenceName":  "DocView-B19-thumbnail-WPF-b15cb2fc338f4f6bab439db23c1f4d05",
+                                   "Warnings":  0,
+                                   "Errors":  0
+                               },
+    "PriorThumbnailDeveloperBuild":  {
+                                         "Source":  "f50ae2dcbf0961f31c6bd6c5f5b4e274bcb6b2b5",
+                                         "Tree":  "2647fb476a1ceb50c26f5d487e8591514ffb6a15",
+                                         "MainSha256":  "072C3CF7222DA22E01EE4523D9C590BFC34595F9AB05481C75EF726B76E205A4",
+                                         "ManagedAssemblySha256":  "5F8B00F491CD49CED673E8F46C66D523B92EEB29DC2521FFCD137B28D8635B29",
+                                         "Publication":  false,
+                                         "InstalledNetRuntimeRequired":  true,
+                                         "GuiSuccess":  true,
+                                         "GuiEvidence":  "DocView-B19-thumbnail-native-close-ui-deab383587f446c4b71737e56e0ba2e0",
+                                         "GuiAssertions":  20,
+                                         "Metrics":  [
+                                                         {
+                                                             "Phase":  "main-ready",
+                                                             "WorkingSet":  153325568,
+                                                             "PeakWorkingSet":  154300416,
+                                                             "Handles":  498,
+                                                             "CpuMilliseconds":  3312.5
+                                                         },
+                                                         {
+                                                             "Phase":  "preferences-complete",
+                                                             "WorkingSet":  284356608,
+                                                             "PeakWorkingSet":  285470720,
+                                                             "Handles":  554,
+                                                             "CpuMilliseconds":  19953.125
+                                                         }
+                                                     ],
+                                         "Scope":  "Actual developer Release main; explicit demo data/rendering, no native SQL writes, native own HWND WM_CLOSE",
+                                         "PriorFullPreferencesGuiSource":  "a338468131ed3e3f4b3fac84991dbfe6fde25302",
+                                         "PriorFullPreferencesGuiEvidence":  "DocView-B19-current-built-ui-311915da15254a10a2e2736ba1eff9fe",
+                                         "PriorFullPreferencesGuiSuccess":  true
+                                     },
+    "HistoricalChecks":  {
+                             "IntegrityEvidenceName":  "DocView-B20-integrity-0a190bb10fa3485bbfaaec71fbad896f",
+                             "PackageIntegrityAssertions":  26,
+                             "CurrentExtendedGui":  "Current d6e3960 link preferences GUI45 assertions PASS; prior f50 thumbnail/placement and a338 settings/locale/columns PASS on their own pins",
+                             "PrivatePackageOnlyPreflightEvidenceName":  "DocView-DomainPreflight-c69e89f7290c40b6a799b2059aef390e",
+                             "SelfContainedHelpersEvidenceName":  "DocView-B20-helpers-7369ff3916f8444c9ea3081011fc5d50",
+                             "NativeDpi":  96,
+                             "SelfContainedGuiPassed":  true,
+                             "Scope":  "Explicit demo settings/UI, real published app/runtime; native TIFF/PDF helper; readonly local Windows SQL metadata, SQL2022 major16; own synthetic archive fixtures; no native settings writes",
+                             "RestoreEvidenceName":  "DocView-B20-domain-copy-ce672d707cfa4c128c1bff7cdc773e2d",
+                             "SelfContainedGuiEvidenceName":  "DocView-B19-published-ui-18076a4416e94fcbadb7de3fd802077b",
+                             "ActualSelfContainedRestoreAssertions":  25,
+                             "CurrentExtendedGuiEvidenceNames":  [
+                                                                     "DocView-B19-published-ui-7608aed61ce24940b95dc34f4a38b047",
+                                                                     "DocView-B19-published-ui-0154ef78793249bb94a31084f5f982db"
+                                                                 ],
+                             "CurrentNativeHelpersPassed":  true,
+                             "LatestPassiveReadFollowupRuntimeVerified":  true,
+                             "CurrentThumbnailGuiVerified":  true,
+                             "CurrentIndependentWindowPlacementGuiVerified":  true,
+                             "CurrentTypedColumnLocaleGuiVerified":  true,
+                             "CurrentLinkPreferencesGuiVerified":  true,
+                             "GuiSourcePins":  {
+                                                   "LinkPreferences":  "d6e39608cfbe79c6836d4619fef9f05e4da9e367",
+                                                   "ThumbnailAndPlacement":  "f50ae2dcbf0961f31c6bd6c5f5b4e274bcb6b2b5",
+                                                   "SortedColumnAndSettings":  "a338468131ed3e3f4b3fac84991dbfe6fde25302"
+                                               }
+                         },
+    "HistoricalFocusedTests":  {
+                                   "Binding":  "Execution on exact C# content committed in d6e3960; previous overlapping 49/62/98 results retained, not summed",
+                                   "EvidenceName":  "DocView-B19-link-preferences-final-tests-e07e11d9dd5943638382ce8f74a48e9e",
+                                   "Passed":  45,
+                                   "Failed":  0,
+                                   "Skipped":  0,
+                                   "Scope":  "Link settings import/draft/compatibility/JSON protection/captured old-new popup and caller override; existing link tree/display/thumbnail/profile regressions"
+                               },
+    "HistoricalWpfBuild":  {
+                               "Success":  true,
+                               "EvidenceName":  "DocView-B19-link-preferences-WPF-a2631d7ffe1547c6be78222c55315d8c",
+                               "Warnings":  0,
+                               "Errors":  0
+                           },
+    "AcknowledgedRequirements":  [
+                                     "DB-CONNECTIONS-LEGACY-01: 5ef9d26",
+                                     "LOG-SQL-NOTIFY-01: 5bdde6c",
+                                     "DB-CONNECTIONS-SOURCE-02: 2b9c83b",
+                                     "STARTUP-SPLASH-01: f32e6d4"
+                                 ],
+    "SourcePins":  {
+                       "LoadViewportFaxWorkflow":  "4019dd2c4fcfcdbcf5dd64f8b7ce91eb21811376",
+                       "ConnectionsLoggingSqlDiagnostics":  "dbb95e5661838ce5997f337d098c30dc24554844",
+                       "Splash":  "8d5873c63c057cb235b7d8797853acf57e36667e"
+                   },
+    "StopRequestedByUser":  true,
+    "HistoricalCurrentDeveloperBuild":  {
+                                            "Source":  "d6e39608cfbe79c6836d4619fef9f05e4da9e367",
+                                            "Tree":  "0fa635c30a7dd880f5d7a0c15448304b8b493e57",
+                                            "MainSha256":  "66C645EBFE6066140AF0E149F72F3379C9E392A22109BDC160A4C717343711A0",
+                                            "ManagedAssemblySha256":  "3DA28BA2ABDAC8A87D29FD2421DBAC7EDF08B80AB94405C3C7521845E436F601",
+                                            "Publication":  false,
+                                            "InstalledDotnetRuntimeRequired":  true,
+                                            "NativeSqlWrites":  false,
+                                            "Mode":  "Developer Release build explicit demo; installed .NET required; no publication or native SQL writes",
+                                            "GuiEvidenceName":  "DocView-B19-link-settings-owned-uia-7c6eede3bc894d229a616229b8cd3512",
+                                            "GuiSuccess":  true,
+                                            "GuiAssertions":  45,
+                                            "GuiScope":  "Owned link settings defaults/invalid count/Cancel/Apply/roundtrip/defaults Cancel/Escape/RU-EN-ET static title and names; demo data only",
+                                            "NativeDpi":  96,
+                                            "NormalMainExit":  true,
+                                            "WholeTreeProven":  true,
+                                            "PipesDrained":  true,
+                                            "OwnProcesses":  4,
+                                            "MutexReturned":  true,
+                                            "Metrics":  [
+                                                            {
+                                                                "Phase":  "main-ready",
+                                                                "WorkingSet":  160260096,
+                                                                "PeakWorkingSet":  160329728,
+                                                                "Handles":  499,
+                                                                "CpuMilliseconds":  3859.375
+                                                            },
+                                                            {
+                                                                "Phase":  "preferences-complete",
+                                                                "WorkingSet":  256622592,
+                                                                "PeakWorkingSet":  256622592,
+                                                                "Handles":  567,
+                                                                "CpuMilliseconds":  26921.875
+                                                            }
+                                                        ],
+                                            "OwnedMenuWithoutForegroundFallbackUsed":  false
+                                        },
+    "RegistryConnectionFollowup":  {
+                                       "RequestedByUser":  true,
+                                       "EvidenceName":  "DocView-RegistrySqlSmoke-d9bb6b2d31c24d979faf7a697b2e5981",
+                                       "ProductSource":  "8d5873c63c057cb235b7d8797853acf57e36667e",
+                                       "Checks":  [
+                                                      {
+                                                          "Key":  "DS_user",
+                                                          "RegistryKind":  "ExpandString",
+                                                          "FactoryCode":  "RegistryTypeInvalid",
+                                                          "Attempted":  true,
+                                                          "Success":  false,
+                                                          "Code":  "SQL_Execution",
+                                                          "Provider":  {
+                                                                           "Number":  -2146893019,
+                                                                           "Severity":  20,
+                                                                           "State":  0,
+                                                                           "HResult":  -2146232060
+                                                                       },
+                                                          "ElapsedMs":  370
+                                                      },
+                                                      {
+                                                          "Key":  "DS_doc",
+                                                          "RegistryKind":  "ExpandString",
+                                                          "FactoryCode":  "RegistryTypeInvalid",
+                                                          "Attempted":  true,
+                                                          "Success":  false,
+                                                          "Code":  "SQL_Execution",
+                                                          "Provider":  {
+                                                                           "Number":  -2146893019,
+                                                                           "Severity":  20,
+                                                                           "State":  0,
+                                                                           "HResult":  -2146232060
+                                                                       },
+                                                          "ElapsedMs":  6
+                                                      },
+                                                      {
+                                                          "Key":  "DS_person",
+                                                          "RegistryKind":  "ExpandString",
+                                                          "FactoryCode":  "RegistryTypeInvalid",
+                                                          "Attempted":  true,
+                                                          "Success":  false,
+                                                          "Code":  "SQL_Execution",
+                                                          "Provider":  {
+                                                                           "Number":  -2146893019,
+                                                                           "Severity":  20,
+                                                                           "State":  0,
+                                                                           "HResult":  -2146232060
+                                                                       },
+                                                          "ElapsedMs":  5
+                                                      },
+                                                      {
+                                                          "Key":  "DS_buh",
+                                                          "RegistryKind":  "ExpandString",
+                                                          "FactoryCode":  "RegistryTypeInvalid",
+                                                          "Attempted":  true,
+                                                          "Success":  false,
+                                                          "Code":  "SQL_Execution",
+                                                          "Provider":  {
+                                                                           "Number":  -2146893019,
+                                                                           "Severity":  20,
+                                                                           "State":  0,
+                                                                           "HResult":  -2146232060
+                                                                       },
+                                                          "ElapsedMs":  5
+                                                      }
+                                                  ],
+                                       "AnySqlSuccess":  false,
+                                       "CertificateErrorHex":  "0x80090325",
+                                       "RegistryMutation":  false,
+                                       "ProductionSourceFixApplied":  false,
+                                       "TrustOverrideApplied":  false,
+                                       "SqlWrites":  false,
+                                       "GetIPCalled":  false,
+                                       "NormalOwnedExit":  true,
+                                       "WholeTreeProven":  true,
+                                       "PipesDrained":  true,
+                                       "MutexReturned":  true
+                                   },
+    "PreviousProductBeforeRegistryFollowup":  {
+                                                  "Source":  "8d5873c63c057cb235b7d8797853acf57e36667e",
+                                                  "Tree":  "ae874766735e4eaaa5df40b356f0bef347441835"
+                                              },
+    "RegistrySqlCorrection":  {
+                                  "ExplicitlyAuthorizedByUser":  true,
+                                  "Source":  "c71fa52c3226ba23d34d74d31a2f3e3da4d6c683",
+                                  "Tree":  "529beb3c7ee3dcb6f88c608b54e2199e9ded7dc9",
+                                  "TrustServerCertificateDefault":  true,
+                                  "ExplicitFalsePreserved":  true,
+                                  "RegistryExpandStringSupported":  true,
+                                  "ActiveRegistryMutated":  false,
+                                  "CipherAndAuthChanged":  false,
+                                  "Tests":  {
+                                                "EvidenceName":  "DocView-RegistryTrust-tests-74d102ed8316480db868e23abb7fc501",
+                                                "Passed":  15,
+                                                "Failed":  0,
+                                                "Skipped":  0
+                                            },
+                                  "ProductionSmoke":  {
+                                                          "EvidenceName":  "DocView-RegistrySqlSmoke-Production-c257388ac0a046fd926567afcd266620",
+                                                          "Checks":  [
+                                                                         {
+                                                                             "Key":  "DS_user",
+                                                                             "RegistryKind":  "ExpandString",
+                                                                             "Source":  "HKCU",
+                                                                             "FactoryCode":  "OK",
+                                                                             "Attempted":  true,
+                                                                             "Success":  true,
+                                                                             "Code":  "SELECT_ONE_OK",
+                                                                             "ElapsedMs":  431
+                                                                         },
+                                                                         {
+                                                                             "Key":  "DS_doc",
+                                                                             "RegistryKind":  "ExpandString",
+                                                                             "Source":  "HKCU",
+                                                                             "FactoryCode":  "OK",
+                                                                             "Attempted":  true,
+                                                                             "Success":  true,
+                                                                             "Code":  "SELECT_ONE_OK",
+                                                                             "ElapsedMs":  5
+                                                                         },
+                                                                         {
+                                                                             "Key":  "DS_person",
+                                                                             "RegistryKind":  "ExpandString",
+                                                                             "Source":  "HKCU",
+                                                                             "FactoryCode":  "OK",
+                                                                             "Attempted":  true,
+                                                                             "Success":  true,
+                                                                             "Code":  "SELECT_ONE_OK",
+                                                                             "ElapsedMs":  4
+                                                                         }
+                                                                     ],
+                                                          "DiagnosticAdapter":  false,
+                                                          "TrustOverride":  false,
+                                                          "SqlWrites":  false,
+                                                          "GetIPCalled":  false,
+                                                          "WholeTreeProven":  true,
+                                                          "MutexReturned":  true
+                                                      },
+                                  "Accounting":  "USER_CONFIRMED_UNAVAILABLE; completed bounded previous retry SQL4060, excluded from final smoke",
+                                  "BConsumerIntegrationStillRequired":  true
+                              }
+}

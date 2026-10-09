@@ -41,6 +41,7 @@ internal sealed class ArchiveImageOutputWindow : Window, IOwnedLookupWindow
         var inputs = new StackPanel(); inputs.SetBinding(IsEnabledProperty, new Binding(nameof(model.CanEdit))); header.Children.Add(inputs);
         Field(inputs, "Папка назначения:", nameof(model.Directory)); Field(inputs, "Причина сохранения:", nameof(model.Reason)); Field(inputs, "Страницы (пусто — все):", nameof(model.Pages));
         Check(inputs, "Папка на локальном NTFS-диске, вне облачной синхронизации", nameof(model.ConfirmedLocal));
+        Check(inputs, "Разрешённая сетевая папка UNC", nameof(model.ConfirmedNetwork));
         Check(inputs, "Сохранить исходный формат каждого изображения", nameof(model.KeepFormat));
         Check(inputs, "PDF при изменении формата (иначе TIFF)", nameof(model.Pdf));
         inputs.Children.Add(new TextBlock { Text = "Если файл с таким именем существует:" });
@@ -110,7 +111,13 @@ internal sealed class ArchiveImageOutputWindow : Window, IOwnedLookupWindow
     }
     private async Task CloseCoreAsync()
     {
-        try { await model.DisposeAsync(); allowClose = true; Close(); }
+        try
+        {
+            await model.DisposeAsync(); allowClose = true;
+            // Even synchronous cleanup must leave the original cancelled OnClosing before calling Close again.
+            // WPF refuses a reentrant Close, otherwise leaving allowClose=true with an uncompleted closed receipt.
+            await Dispatcher.InvokeAsync(Close, System.Windows.Threading.DispatcherPriority.Background);
+        }
         catch (Exception error)
         {
             logger.LogWarning("Archive output close failed: {ExceptionType}", error.GetType().Name);

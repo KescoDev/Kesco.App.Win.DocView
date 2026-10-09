@@ -72,9 +72,9 @@ public sealed class ArchiveShellViewModel : INotifyPropertyChanged, IAsyncDispos
     public bool CanOpenSearch => WorkIdle && !view.CatalogDialogOpen && capabilities.Search && OwnEmployeeId.HasValue;
     /// <summary>Mailing-list manager needs its adapter but not a selected work row.</summary>
     public bool CanOpenMailingLists => WorkIdle && capabilities.Mailing;
-    /// <summary>Source sending requires an authorized work selection of at most 100 distinct documents.</summary>
-    public bool CanOpenSend => CanOpenMailingLists && capabilities.Send && archive.SelectedFolder?.CanManageWork == true &&
-        Workspace.CaptureWorkSelection().Select(x => x.DocumentId).Distinct().Count() is > 0 and <= 100;
+    /// <summary>Original database-context sending uses captured archive IDs independently of Work membership.</summary>
+    public bool CanOpenSend => CanOpenMailingLists && capabilities.Send && !Workspace.IsBusy && OwnEmployeeId.HasValue &&
+        Workspace.CaptureMessageSelection().Length is > 0 and <= 100;
     /// <summary>Work editor is scoped to the actual operator and configured write adapter.</summary>
     public bool CanOpenDocumentWork => WorkIdle && capabilities.DocumentWork && OwnEmployeeId.HasValue;
     /// <summary>One captured document card with a configured property adapter; provider still decides view/edit authority.</summary>
@@ -111,7 +111,7 @@ public sealed class ArchiveShellViewModel : INotifyPropertyChanged, IAsyncDispos
     /// <summary>Registers one finite command and its UI/navigation adapter; duplicate registration is rejected.</summary>
     public AsyncUiCommand Register(string key, Func<Task> action)
     {
-        if (commands.Count >= 64) throw new InvalidOperationException("Shell command capacity exceeded.");
+        if (commands.Count >= 128) throw new InvalidOperationException("Shell command capacity exceeded.");
         var command = new AsyncUiCommand((_, _) => action(), logger, _ => CanExecute(key), archive.ShowInteractionFailure);
         commands.Add(key, command); return command;
     }
@@ -137,6 +137,12 @@ public sealed class ArchiveShellViewModel : INotifyPropertyChanged, IAsyncDispos
         "Menu.Properties" or "Menu.LinkDocument" or "Menu.AddForm" or "Menu.ChildForm" => CanOpenDocumentProperties,
         "Menu.NewWindow" => !Workspace.IsBusy && !Workspace.IsCardBusy && !view.WorkDialogOpen && !view.CatalogDialogOpen &&
             Workspace.ReadContext is not null && Workspace.Details is not null,
+        "Menu.ArchiveImageOutput" => NativeSelectionIdle && Workspace.SelectedCount is > 0 and <= 16,
+        "Menu.Print" => NativeSelectionIdle && archive.Preview?.SelectedImage is not null,
+        "Menu.Email" => NativeSelectionIdle && Workspace.SelectedCount > 0,
+        "Menu.MailHistory" => NativeSelectionIdle && archive.Preview?.SelectedImage is not null,
+        "Menu.GotoWork" => !Workspace.IsBusy && archive.SelectedFolder is not null,
+        "Menu.GotoFound" => !Workspace.IsBusy && OwnEmployeeId is > 0,
         "Menu.NewForm" => WorkIdle && !view.CatalogDialogOpen && capabilities.DocumentProperties,
         "Archive.EditWork" or "Archive.EndWork" => CanEditWork,
         "Archive.UndoWork" => CanUseHistory && history?.CanUndo == true,
@@ -148,6 +154,8 @@ public sealed class ArchiveShellViewModel : INotifyPropertyChanged, IAsyncDispos
         "Archive.Links" => !Workspace.IsBusy && !view.CatalogDialogOpen && !view.WorkDialogOpen && Workspace.HasDocumentLinks,
         _ => true
     });
+    private bool NativeSelectionIdle => !Workspace.IsBusy && !Workspace.IsCardBusy && !view.WorkDialogOpen &&
+        !view.CatalogDialogOpen && OwnEmployeeId is > 0 && Workspace.ReadContext is not null and not SimulatorDocumentContext;
     private void Observe(INotifyPropertyChanged source) { observed.Add(source); source.PropertyChanged += ModelChanged; }
     private void ModelChanged(object? sender, PropertyChangedEventArgs args)
     {
@@ -166,3 +174,4 @@ public sealed class ArchiveShellViewModel : INotifyPropertyChanged, IAsyncDispos
         await Task.WhenAll(commands.Values.Select(x => x.DisposeAsync().AsTask()));
     }
 }
+

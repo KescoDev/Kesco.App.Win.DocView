@@ -5,7 +5,13 @@ public sealed record MessageRecipientDraft(int EmployeeId, bool Common, string P
 
 /// <summary>One normalized message for one document; recipients and body are captured before asynchronous sending.</summary>
 /// <remarks>Body is sensitive and must never be logged. Personal messages have exactly one recipient.</remarks>
-public sealed record MessageSubmission(int DocumentId, string Body, IReadOnlyList<int> RecipientIds, bool Personal);
+public sealed record MessageSubmission(int DocumentId, string Body, IReadOnlyList<int> RecipientIds, bool Personal)
+{
+    /// <summary>Optional captured real sender; zero preserves existing uncaptured source entrypoints.</summary>
+    public int ActorId { get; init; }
+    /// <inheritdoc />
+    public override string ToString() => nameof(MessageSubmission);
+}
 
 /// <summary>Committed message and queue identity, distinct from confirmation that its dispatch succeeded.</summary>
 public sealed record MessageQueuedReceipt(int MessageId, int DocumentId);

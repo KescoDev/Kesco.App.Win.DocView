@@ -109,7 +109,7 @@ public sealed partial class CatalogViewModel(CatalogBrowser browser) : INotifyPr
     { ObjectDisposedException.ThrowIf(closed, this); ArgumentOutOfRangeException.ThrowIfNegativeOrZero(documentId); return new(browser, context, documentId); }
     /// <summary>Creates one detached source link popup; its View owns queued reads and drains it on dismissal.</summary>
     public DocumentLinkPopupViewModel CreateLinkPopup(DocumentReadContext context, int documentId, DocumentLinkViewPreferences? preferences = null)
-    { ObjectDisposedException.ThrowIf(closed, this); ArgumentOutOfRangeException.ThrowIfNegativeOrZero(documentId); return new(browser, context, documentId, preferences); }
+    { ObjectDisposedException.ThrowIf(closed, this); ArgumentOutOfRangeException.ThrowIfNegativeOrZero(documentId); return new(browser, context, documentId, preferences ?? LinkDisplayPreferences); }
     /// <summary>Read-only toolbar capability; the shared workspace owns its separate cancellation slot and awaits the returned Task.</summary>
     public Task<bool> HasDirectLinksAsync(DocumentReadContext context, int documentId, CancellationToken token) => browser.HasDirectLinksAsync(context, documentId, token);
     /// <inheritdoc />

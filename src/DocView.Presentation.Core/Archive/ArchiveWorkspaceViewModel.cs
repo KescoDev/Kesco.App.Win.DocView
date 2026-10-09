@@ -76,6 +76,14 @@ public sealed partial class ArchiveWorkspaceViewModel : INotifyPropertyChanged, 
     public bool IsSearch { get; private set; }
     /// <summary>Catalog and work roots share the same legacy TreeView; collections are replaced only when identities change.</summary>
     public ObservableCollection<object> Folders { get; } = [];
+    private IReadOnlyList<ExternalNavigationNode> externalRoots = [];
+    /// <summary>Installs source links without changing current SQL context, selection or dirty draft.</summary>
+    public void ConfigureExternalNavigation(IReadOnlyList<ExternalNavigationNode> roots)
+    {
+        if (closed || externalRoots.Count != 0 || roots.Count > 4 || roots.Select(root => root.Kind).Distinct().Count() != roots.Count)
+            throw new InvalidOperationException("External navigation is already configured or invalid.");
+        externalRoots = roots.ToArray(); workRoots = null; Publish();
+    }
     /// <summary>Current bounded shared-list projection, with explicit row capabilities.</summary>
     public IReadOnlyList<ArchiveDocumentRow> Documents { get; private set; } = [];
     /// <summary>The shared View currently displays catalog data instead of work data.</summary>
@@ -100,6 +108,10 @@ public sealed partial class ArchiveWorkspaceViewModel : INotifyPropertyChanged, 
     public WorkDocument[] CaptureWorkSelection() => IsWork ? selection.Rows.Where(x => x.Work is not null).Select(x => x.Work!).ToArray() : [];
     /// <summary>Captured shared-origin IDs from all selected pages; the write service limits and reauthorizes them.</summary>
     public int[] CaptureSharedSelection() => IsShared ? selection.Rows.Select(x => x.DocumentId).ToArray() : [];
+    /// <summary>Captured source-neutral archive identities across pages, without synthesizing Work membership.</summary>
+    public int[] CaptureMessageSelection() => CapturedMessageDocumentSelection.Supports(ReadContext) ? selection.Rows.Select(row => row.DocumentId).ToArray() : [];
+    /// <summary>Includes retained rows on other pages in the original pre-compose read decision.</summary>
+    public bool HasUnreadMessageSelection => selection.Rows.Any(row => !row.IsRead);
     /// <summary>Explicitly clears all pages of selection and their document surface.</summary>
     public async Task ClearSelectionAsync() { if (!await PrepareNavigationAsync()) return; selection.Clear(); selectionError = ""; selectionRevision++; ClearSurface(); work.ClearDocumentSelection(); if (IsShared) Shared!.ClearDocumentSelection(); else if (IsSearch) Search!.ClearDocumentSelection(); else if (IsCatalog) Catalog.ClearDocumentSelection(); Publish(); }
     /// <summary>Current list operation owns its corresponding request slot.</summary>
@@ -282,6 +294,21 @@ public sealed partial class ArchiveWorkspaceViewModel : INotifyPropertyChanged, 
         if (revision == selectionRevision) AdoptCurrentDocument();
         await LoadSurfaceAsync(revision);
     }
+    /// <summary>Navigates an explicit legacy path through the existing guard and catalog authority, without a Work fallback.</summary>
+    public async Task<bool> GoToCatalogPathAsync(CatalogPath path, CancellationToken token)
+    {
+        if (closed || Catalog.IsWriting || Search?.IsWriting == true || !await PrepareNavigationAsync(token)) return false;
+        Switch(true); long revision = selectionRevision; work.DeactivateReadContext();
+        if (display is not null) Catalog.ConfigureSort(display.Profile(DocumentListStyle.Catalog).Sort);
+        if (Catalog.Preferences is null) await Catalog.RefreshAsync();
+        token.ThrowIfCancellationRequested();
+        if (closed || revision != selectionRevision || !Catalog.CanNavigate) return false;
+        await Catalog.NavigateAsync(path); Publish();
+        token.ThrowIfCancellationRequested();
+        if (closed || revision != selectionRevision || Catalog.Path != path || !Catalog.CanNavigate) return false;
+        AdoptCurrentDocument(); await LoadSurfaceAsync(revision, token); return true;
+    }
+
     /// <summary>Starts media only for the current confirmed typed metadata context; each provider rechecks access.</summary>
     private async Task LoadSurfaceAsync(long revision, CancellationToken cancellationToken = default)
     {
@@ -337,6 +364,7 @@ public sealed partial class ArchiveWorkspaceViewModel : INotifyPropertyChanged, 
             {
                 sharedRoots = Shared?.Roots; searchRoots = Search?.Roots; workRoots = work.Folders; catalogRoots = Catalog.Roots; pinnedRoots = Catalog.PinnedNodes; Folders.Clear();
                 foreach (var node in work.Folders) Folders.Add(node); if (Shared is not null) foreach (var node in Shared.Roots) Folders.Add(node); if (Search is not null) foreach (var node in Search.Roots) Folders.Add(node); foreach (var node in Catalog.PinnedNodes) Folders.Add(node); foreach (var node in Catalog.Roots) Folders.Add(node);
+                foreach (var node in externalRoots) Folders.Add(node);
             }
             if (IsShared && !ReferenceEquals(sharedPage, Shared!.Documents)) { sharedPage = Shared.Documents; Documents = Shared.Documents.Select(ArchiveDocumentRow.FromShared).ToArray(); }
             else if (IsSearch && !ReferenceEquals(searchPage, Search!.Documents)) { searchPage = Search.Documents; Documents = Search.Documents.Select(ArchiveDocumentRow.From).ToArray(); }

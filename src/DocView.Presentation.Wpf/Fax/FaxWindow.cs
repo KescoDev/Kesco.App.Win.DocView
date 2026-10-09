@@ -1,7 +1,9 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using DocView.Domain;
 using DocView.Presentation.Core;
+using DocView.Application;
 
 namespace DocView.Presentation.Wpf;
 
@@ -9,8 +11,11 @@ namespace DocView.Presentation.Wpf;
 public sealed class FaxWindow : OwnedFeatureWindow
 {
     /// <summary>Creates one folder view; mutation buttons capture its selected row before asynchronous work.</summary>
-    public FaxWindow(FaxViewModel model, Func<ValueTask>? release = null) : base(model,
-        model.Request.Direction == FaxDirection.Incoming ? "Входящие факсы" : "Исходящие факсы", "B18.Faxes", release)
+    public FaxWindow(FaxViewModel model, Func<ValueTask>? release = null, IExternalListProfileStore? profiles = null)
+        : this(model, release, new ExternalListProfileBinding(profiles, model.Request.Direction == FaxDirection.Incoming ? LegacyWorkspaceContext.FaxIn : LegacyWorkspaceContext.FaxOut)) { }
+    private FaxWindow(FaxViewModel model, Func<ValueTask>? release, ExternalListProfileBinding profile) : base(model,
+        model.Request.Direction == FaxDirection.Incoming ? "Входящие факсы" : "Исходящие факсы", "B18.Faxes",
+        async () => { await profile.DisposeAsync(); if (release is not null) await release(); })
     {
         LegacyParityVisuals.Dialog(this);
         var layout = new DockPanel { Margin = new Thickness(8) }; var commands = new WrapPanel();
@@ -31,15 +36,30 @@ public sealed class FaxWindow : OwnedFeatureWindow
         details.Children.Add(FeatureVisuals.AccessibleRow("Номер факса:", number));
         var edit = FeatureUi.Button("Изменить описание", "B18.Edit", () => model.MutateAsync(FaxMutationKind.Description));
         var spam = FeatureUi.Button("Спам / не спам", "B18.Spam", () => model.MutateAsync(FaxMutationKind.Spam, model.Selected?.Spam != true));
-        var read = FeatureUi.Button("Прочитано", "B18.Read", () => model.MutateAsync(FaxMutationKind.Read, true));
-        details.Children.Add(edit); details.Children.Add(spam); details.Children.Add(read);
+        var read = FeatureUi.Button("Прочитано", "B18.Read", () => model.SetReadSelectionAsync(true));
+        var unread = FeatureUi.Button("Не прочитано", "B18.Unread", () => model.SetReadSelectionAsync(false));
+        details.Children.Add(edit); details.Children.Add(spam); details.Children.Add(read); details.Children.Add(unread);
+        var properties = new ItemsControl();
+        System.Windows.Automation.AutomationProperties.SetAutomationId(properties, "B18.Properties");
+        var propertyTemplate = new DataTemplate(typeof(FaxPropertyDisplay));
+        var propertyRow = new FrameworkElementFactory(typeof(StackPanel));
+        propertyRow.SetValue(StackPanel.OrientationProperty, Orientation.Vertical);
+        var propertyLabel = new FrameworkElementFactory(typeof(TextBlock)); propertyLabel.SetBinding(TextBlock.TextProperty, new Binding(nameof(FaxPropertyDisplay.Label)));
+        propertyLabel.SetValue(TextBlock.FontWeightProperty, FontWeights.SemiBold); propertyRow.AppendChild(propertyLabel);
+        var propertyValue = new FrameworkElementFactory(typeof(TextBlock)); propertyValue.SetBinding(TextBlock.TextProperty, new Binding(nameof(FaxPropertyDisplay.Value)));
+        propertyValue.SetValue(TextBlock.TextWrappingProperty, TextWrapping.Wrap); propertyRow.AppendChild(propertyValue);
+        propertyTemplate.VisualTree = propertyRow; properties.ItemTemplate = propertyTemplate; details.Children.Add(properties);
         var preview = new Image { Height = 180, Margin = new Thickness(8), Stretch = System.Windows.Media.Stretch.Uniform };
         System.Windows.Automation.AutomationProperties.SetAutomationId(preview, "B18.PreviewImage"); details.Children.Add(preview);
         var detailsScroll = FeatureVisuals.Settings(details);
         DockPanel.SetDock(detailsScroll, Dock.Right); layout.Children.Add(detailsScroll);
         var list = FeatureUi.Grid("B18.Rows", ("Дата", nameof(FaxSummary.TransferEnded)), ("Отправитель", nameof(FaxSummary.Sender)),
             ("Получатель", nameof(FaxSummary.Recipient)), ("Описание", nameof(FaxSummary.Description)), ("Статус", nameof(FaxSummary.Status)), ("Сохранён", nameof(FaxSummary.Saved)));
-        list.SelectionChanged += (_, _) => model.Select(list.SelectedItem as FaxSummary);
+        list.SelectionMode = DataGridSelectionMode.Extended;
+        list.Columns[0] = new DataGridTextColumn { Header = "Дата", Binding = new Binding(nameof(FaxSummary.TransferEnded)) { Converter = new DisplayConverter() } };
+        list.Columns[4] = new DataGridTextColumn { Header = "Статус", Binding = new Binding { Converter = new DisplayConverter() } };
+        list.Columns[5] = new DataGridTextColumn { Header = "Сохранён", Binding = new Binding(nameof(FaxSummary.Saved)) { Converter = new DisplayConverter() } };
+        list.SelectionChanged += (_, _) => model.SelectMany(list.SelectedItems.Cast<FaxSummary>().ToArray());
         FeatureVisuals.Headers(list);
         layout.Children.Add(list); Content = layout;
         FaxPage? shown = null;
@@ -47,7 +67,10 @@ public sealed class FaxWindow : OwnedFeatureWindow
         void Update()
         {
             list.IsEnabled = details.IsEnabled = !model.IsBusy;
-            edit.IsEnabled = spam.IsEnabled = read.IsEnabled = model.Selected?.Direction == FaxDirection.Incoming && model.Selected.Rights.EditIncoming;
+            edit.IsEnabled = spam.IsEnabled = model.CanMutateSelected;
+            read.IsEnabled = unread.IsEnabled = model.CanSetReadSelection;
+            save.IsEnabled = model.CanSaveSelected; compose.IsEnabled = model.CanComposeSelected;
+            properties.ItemsSource = model.Properties;
             number.IsEnabled = send.IsEnabled = model.CanSubmitSend; reconcile.IsEnabled = model.CanReconcileSend;
             if (!ReferenceEquals(shownFrame, model.Preview)) { shownFrame = model.Preview; preview.Source = shownFrame is null ? null : FeaturePreviewImage.Create(shownFrame); }
             if (!ReferenceEquals(shown, model.Page))
@@ -58,6 +81,20 @@ public sealed class FaxWindow : OwnedFeatureWindow
             }
         }
         model.PropertyChanged += (_, _) => Update(); Update();
-        Loaded += async (_, _) => await model.RefreshAsync();
+        Loaded += async (_, _) =>
+        {
+            await profile.InitializeAsync(list, [nameof(FaxSummary.TransferEnded), nameof(FaxSummary.Sender), nameof(FaxSummary.Recipient),
+                nameof(FaxSummary.Description), nameof(FaxSummary.Status), nameof(FaxSummary.Saved)]);
+            await model.RefreshAsync();
+        };
+    }
+    private sealed class DisplayConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture) => value switch
+        {
+            DateTimeOffset date => FaxPropertyDisplay.Date(date), bool flag => FaxPropertyDisplay.Boolean(flag),
+            FaxSummary row => FaxPropertyDisplay.Status(row), _ => ""
+        };
+        public object ConvertBack(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture) => Binding.DoNothing;
     }
 }

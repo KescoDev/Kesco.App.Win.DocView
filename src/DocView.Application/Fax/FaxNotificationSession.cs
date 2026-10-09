@@ -1,25 +1,25 @@
 namespace DocView.Application;
 
-/// <summary>UDP12 invalidation owner; duplicate/out-of-order notification never repeats mutation/save/resend.</summary>
+/// <summary>Original UDP12 numeric-folder invalidation; no GUID is added to the wire.</summary>
 public sealed class FaxNotificationSession : IDisposable
 {
     private readonly object sync = new();
-    private readonly HashSet<Guid> seen = [];
-    private readonly Queue<Guid> order = new();
+    private readonly int folderId;
     private bool closed;
+    /// <summary>Captures one authorized folder. Invalidations convey no mutation authority.</summary>
+    public FaxNotificationSession(int folderId)
+    { ArgumentOutOfRangeException.ThrowIfNegativeOrZero(folderId); this.folderId = folderId; }
     /// <summary>Short observer schedules a bounded lazy reload on its own presentation context.</summary>
     public event Action? Invalidated;
-    /// <summary>Accepts only an already parsed UDP12 identity; raw network data and malformed IDs are ignored.</summary>
-    public void Notify(int messageType, Guid eventId)
+    /// <summary>Consumes the parsed numeric condition/folder; foreign/malformed and late packets are ignored.</summary>
+    public void Notify(int messageType, int folder)
     {
-        if (messageType != 12 || eventId == Guid.Empty) return;
         lock (sync)
         {
-            if (closed || !seen.Add(eventId)) return;
-            order.Enqueue(eventId); if (order.Count > 256) seen.Remove(order.Dequeue());
+            if (closed || messageType != 12 || folder != folderId) return;
+            try { Invalidated?.Invoke(); } catch { /* A hint never initiates a write here. */ }
         }
-        try { Invalidated?.Invoke(); } catch { /* No observer can turn a read invalidation into a repeated write here. */ }
     }
     /// <summary>Closes admission and releases observer references; no external process or transport cleanup.</summary>
-    public void Dispose() { lock (sync) { closed = true; Invalidated = null; seen.Clear(); order.Clear(); } }
+    public void Dispose() { lock (sync) { closed = true; Invalidated = null; } }
 }

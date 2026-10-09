@@ -14,8 +14,8 @@ public sealed class FaxWorkflowTests
         var mutation = new FaxMutation(Guid.NewGuid(), 7, row.Id, row.Version, FaxMutationKind.Spam, Value: true);
         Assert.Equal(DeliveryState.Accepted, (await service.MutateAsync(mutation, default)).State);
         Assert.Equal(DeliveryState.Accepted, (await service.MutateAsync(mutation, default)).State); Assert.Equal(1, source.Mutations);
-        using var notifications = new FaxNotificationSession(); int refresh = 0; notifications.Invalidated += () => refresh++;
-        var id = Guid.NewGuid(); notifications.Notify(12, id); notifications.Notify(12, id); notifications.Notify(13, Guid.NewGuid()); notifications.Notify(12, Guid.Empty);
+        using var notifications = new FaxNotificationSession(1); int refresh = 0; notifications.Invalidated += () => refresh++;
+        notifications.Notify(12, 1); notifications.Notify(12, 2); notifications.Notify(13, 1); notifications.Notify(12, 0);
         Assert.Equal(1, refresh); Assert.Equal(1, source.Mutations);
     }
     [Fact]

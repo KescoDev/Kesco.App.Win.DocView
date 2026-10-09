@@ -32,7 +32,10 @@ internal sealed partial class DocumentSaveWindow
     {
         try
         {
+            directoryLifetime.Cancel();
+            if (directoryPicker is not null) await directoryPicker.DisposeAsync();
             model.CancelCurrent(); await model.DisposeAsync(); await initialization;
+            directoryLifetime.Dispose();
             model.PropertyChanged -= ModelChanged;
             await Dispatcher.InvokeAsync(() => { allowClose = true; Close(); });
         }

@@ -26,7 +26,8 @@ public sealed partial class PreviewViewModel
     /// <summary>Normalized scroll for the current window/variant; the View captures and restores it after layout.</summary>
     public ViewportScrollPosition ScrollPosition => scroll;
     /// <summary>Captures the current image viewport without changing content, database state or another window.</summary>
-    public void CaptureScroll(ViewportScrollPosition position) { position.Validate(); scroll = position; }
+    public void CaptureScroll(ViewportScrollPosition position)
+    { position.Validate(); if (scroll == position) return; scroll = position; ViewportPositionCaptured?.Invoke(this, EventArgs.Empty); }
     // Window-local bounded state protects independent navigation in different views of the same document.
     private readonly Dictionary<(DocumentReadContext Context, int Document, DocumentContentKey Key), VariantViewport> viewports = [];
 
@@ -74,7 +75,7 @@ public sealed partial class PreviewViewModel
         }
         else InstallVariant(variant);
         if (variant.Image is null) { PageIndex = 0; Status = "Электронная форма: требуется браузерный адаптер."; return; }
-        var viewport = viewports.GetValueOrDefault((folder, documentId, key), new(0, 0, 1600, ViewportScrollPosition.Start));
+        var viewport = viewports.GetValueOrDefault((folder, documentId, key), InitialViewport(variant.Image));
         scroll = viewport.Scroll;
         int page = variant.Image.Pages > 0 ? Math.Clamp(viewport.Page, 0, variant.Image.Pages - 1) : Math.Max(0, viewport.Page);
         await LoadAsync(page, viewport.Rotation, viewport.Resolution, token, preserveScroll: true);
@@ -100,7 +101,8 @@ public sealed partial class PreviewViewModel
             await contentLoading.RunAsync(async ct => completed = await ReadContentAsync(context, id, ct), loaded =>
             {
                 adopted = true; AdoptContent(loaded); var snapshot = loaded.Snapshot;
-                contentSnapshot = snapshot; Variants = snapshot?.Variants() ?? []; next = snapshot?.Select(previous);
+                contentSnapshot = snapshot; Variants = snapshot?.Variants() ?? []; next = previous is null && preferElectronicData && snapshot?.HasElectronicData == true
+                    ? new(ContentVariantKind.ElectronicData, id) : snapshot?.Select(previous);
                 KeepOnlyCurrentCopy(next);
                 ContentStatus = snapshot is null ? "Содержимое больше недоступно в выбранном контексте." :
                     snapshot.Images.Count == 0 && !snapshot.HasElectronicData ? "Нарушение целостности: документ не содержит данных или изображений." :

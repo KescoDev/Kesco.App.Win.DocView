@@ -5,9 +5,10 @@ namespace DocView.Application;
 /// <summary>Owns employee/document subscriptions and their receivers for one application window.</summary>
 /// <remarks>
 /// One bounded event queue serializes all database lifecycle calls. Selection, valid packets and the existing
-/// client recovery check are producers; there is no second timer. At most seventeen sockets/receive tasks are owned:
+/// client recovery check are producers; there is no second timer. At most twenty-five sockets/receive tasks are owned:
 /// one real-operator registration and sixteen distinct main/child/picker source/target registrations. Same document in different
-/// view contexts shares only the notification hint, never authorization or viewport state.
+/// view contexts shares only the notification hint, never authorization or viewport state. Eight optional numeric
+/// fax-folder subscriptions use the same serialized lifecycle and original condition12 registration contract.
 /// The session checks native capability before binding/registering on a real provider; an explicit simulator can
 /// supply the same port. New-session insertion happens once; recovery uses idempotent renewal/recreation, preserving
 /// the original usage trigger only on insertion. No synchronous UI waits or automatic loops after faults.
@@ -23,6 +24,8 @@ public sealed class NotificationSubscriptionSession : IAsyncDisposable
     private readonly NotificationQueue queue;
     private Registration? employee;
     private readonly Dictionary<int,Registration> documents=[];
+    private readonly Dictionary<int,Registration> faxFolders=[];
+    private int[] additionalFaxFolders=[];
     private int[] additionalDocuments=[];
     private int selectedDocument, stopped;
     private Task? disposal;
@@ -64,6 +67,15 @@ public sealed class NotificationSubscriptionSession : IAsyncDisposable
         if(!previous.SequenceEqual(next))RequestReconciliation();
     }
 
+    /// <summary>Captures at most eight owned visible fax folders; numeric condition12 stays a folder identity.</summary>
+    public void SelectFaxFolders(IReadOnlyCollection<int> folderIds)
+    {
+        if (folderIds.Count > 8 || folderIds.Any(id => id <= 0)) throw new ArgumentException("Invalid owned fax folder set.", nameof(folderIds));
+        if (Volatile.Read(ref stopped) != 0) return;
+        var next = folderIds.Distinct().Order().ToArray(); var previous = Interlocked.Exchange(ref additionalFaxFolders, next);
+        if (!previous.SequenceEqual(next)) RequestReconciliation();
+    }
+
     private async Task ReconcileAsync(NotificationBatch _, CancellationToken lifetime)
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(lifetime);
@@ -97,13 +109,22 @@ public sealed class NotificationSubscriptionSession : IAsyncDisposable
             if(!await EnsureAsync(registration,token).ConfigureAwait(false))
             {documents.Remove(id);await CloseAsync(registration).ConfigureAwait(false);denied=true;}
         }
+        var wantedFax = Volatile.Read(ref additionalFaxFolders).ToHashSet();
+        foreach (var id in faxFolders.Keys.Where(id => !wantedFax.Contains(id) || faxFolders[id].Faulted).ToArray())
+        { var removed = faxFolders[id]; faxFolders.Remove(id); await CloseAsync(removed).ConfigureAwait(false); }
+        foreach (int id in wantedFax.Order())
+        {
+            if (!faxFolders.TryGetValue(id, out var registration)) { registration = Create(12, id); faxFolders.Add(id, registration); }
+            if (!await EnsureAsync(registration, token).ConfigureAwait(false))
+            { faxFolders.Remove(id); await CloseAsync(registration).ConfigureAwait(false); denied = true; }
+        }
         SetStatus(denied?"Some document notification access unavailable":"Notification subscriptions active",denied);
     }
 
     /// <summary>Queue/shutdown-owned cleanup retains each exclusive endpoint until its matching row removal is attempted.</summary>
     private async Task CloseDocumentsAsync()
     {
-        var owned=documents.Values.ToArray();documents.Clear();
+        var owned=documents.Values.Concat(faxFolders.Values).ToArray();documents.Clear();faxFolders.Clear();
         foreach(var registration in owned)await CloseAsync(registration).ConfigureAwait(false);
     }
 
@@ -122,11 +143,13 @@ public sealed class NotificationSubscriptionSession : IAsyncDisposable
             await registration.Receiver.RunAsync(hint =>
             {
                 // Routing is per exclusive socket, not trusted packet employee fields (substitution can mention other employees).
-                bool expected = registration.Request.Condition == 14
+                bool expected = registration.Request.Condition == 12
+                    ? hint.Kind == DatabaseNotificationKind.Fax && hint.FolderId == registration.Request.Parameter
+                    : registration.Request.Condition == 14
                     ? hint.Kind == DatabaseNotificationKind.Document && hint.DocumentId == registration.Request.Parameter
                     : hint.Kind is DatabaseNotificationKind.WorkRefresh or DatabaseNotificationKind.NewMessage
                         or DatabaseNotificationKind.ReadState or DatabaseNotificationKind.WorkPlacement or DatabaseNotificationKind.FolderStructure;
-                if (!expected || Volatile.Read(ref stopped) != 0) return;
+                if (!expected || Volatile.Read(ref stopped) != 0 || registration.Stop.IsCancellationRequested) return;
                 RequestReconciliation(); publish(hint);
             }, registration.Stop.Token).ConfigureAwait(false);
             if (!registration.Stop.IsCancellationRequested) registration.Faulted = true;

@@ -116,9 +116,6 @@ internal sealed partial class NativeDocumentSaveDesktop
         try { await OwnedWindowRequest.ObserveAsync(chooser, chooser.ShowAsync(), token); }
         finally { await chooser.CloseOwnedAsync(); }
         if (chooser.Selected is not { } archive) return null;
-        var types = await ChoicesAsync(LookupKind.DocumentType, token);
-        var people = await ChoicesAsync(LookupKind.Person, token);
-        var storages = await ChoicesAsync(LookupKind.Storage, token);
         var properties = facts.Properties;
         var draft = new DocumentPropertyDraft(properties.Values, !string.IsNullOrEmpty(properties.Values.Name),
             string.IsNullOrEmpty(properties.Values.Number), [.. properties.Persons.Where(person => person.Position == 0).Select(person => person.PersonId)]);
@@ -131,7 +128,10 @@ internal sealed partial class NativeDocumentSaveDesktop
             logging.CreateLogger<DocumentRenditionSaveViewModel>(), captureOnly: true);
         try
         {
-            window = new(model, facts, logging, types, people, nativeDirectories: true, storages: storages) { Owner = owner };
+            var rows = await directories.ResolveSelectedAsync(properties.Values.TypeId,
+                [.. properties.Persons.Select(person => person.PersonId)], token);
+            window = new(model, facts, logging, rows.Types, rows.Persons, nativeDirectories: true,
+                directories: directories) { Owner = owner };
             await OwnedWindowRequest.ObserveAsync(window, window.ShowAsync(), token);
             if (model.CapturedRequest is null) return null;
             if (!facts.HasSameRevision(await ReadAcquisitionTargetAsync(context, callback.DocumentId, callback.ActorId, token)))
