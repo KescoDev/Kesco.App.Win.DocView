@@ -3551,3 +3551,24 @@ full-frame/cache/SQL и не повторный decode; существующий
 Проверка: old JSON/default/legacy false/roundtrip, corrupt profile preservation,
 две независимые view, no-render/no-read при init/toggle, owner shutdown и actual
 GUI toggle/reopen. Full translation/native DPI/production settings остаются gates.
+
+## DIV-158 — B19: локальные настройки отображения связей, без нового SQL workflow
+
+Источник: SettingsLinkShowDialog.Load/buttonOK, DocumentEnvironment.Settings
+HKCU Software/Kesco/DocView/Document и MenuList constructor/CreateNode/CreateTree;
+текущие DocumentLinkViewPreferences, CatalogViewModel.CreateLinkPopup и paged
+IDocumentLinkTreeReader. Решение агента до реализации: optional Links в существующем
+Version1 JSON, read-only import только трёх исходных integer keys при отсутствии
+JSON; defaults LinkMode=1, LinkSort=2, OldLinkCount=15. Некорректные значения
+используют source defaults, отрицательный legacy OldLinkCount становится0 как
+MenuList; неизвестный/повреждённый JSON не переписывается. Detached Cancel/defaults
+не сохраняют. Apply обновляет существующую bounded local save queue и default
+для будущих popups; уже открытый popup сохраняет captured immutable preferences.
+Threshold/sort передаются существующему typed reader без изменения SQL/rights/
+queries/columns/calls; source field-group и manual-order capabilities сохраняются.
+LinkMode импортируется/сохраняется, но не превращается в новое действие: исходный
+OrderBy в CreateNode не перечисляется и не меняет Nodes; соответствующий control
+read-only до отдельного semantic решения. Новый собственный MainWindow partial
+добавляет settings entry без override существующих B handlers. Проверка:
+legacy/old JSON/invalid/corrupt/future preservation, Cancel/defaults/roundtrip,
+captured old/new popup prefs и explicit caller override, actual settings GUI.

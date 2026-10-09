@@ -71,7 +71,9 @@ public sealed class LegacyWorkspaceDisplayStore(string filePath) : IWorkspaceDis
             if (profile is not null) profiles.Add(profile);
         }
         token.ThrowIfCancellationRequested();
-        var result = preferences with { Profiles = Array.AsReadOnly(profiles.ToArray()) };
+        using var document = Registry.CurrentUser.OpenSubKey(@"Software\Kesco\DocView\Document", false);
+        var links = DocumentLinkDisplayPreference.Import(Number(document,"LinkMode"),Number(document,"LinkSort"),Number(document,"OldLinkCount"));
+        var result = preferences with { Profiles = Array.AsReadOnly(profiles.ToArray()), Links = links };
         result.Validate(); return result;
     }
     /// <inheritdoc />

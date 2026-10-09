@@ -10,6 +10,7 @@ param([Parameter(Mandatory)][Alias('BuildDirectory')][string]$PackageDirectory,
     [switch]$ExtendedPreferences,
     [switch]$ThumbnailPreferences,
     [switch]$IndependentWindowOnly,
+    [switch]$LinkPreferencesOnly,
     [switch]$KeyboardReopen,
     [switch]$DiagnosticUiCommands,
     [string]$AdmissionFile)
@@ -42,6 +43,7 @@ if(-not $AdmissionFile){
     if($ExtendedPreferences){$arguments+=' -ExtendedPreferences'}
     if($ThumbnailPreferences){$arguments+=' -ThumbnailPreferences'}
     if($IndependentWindowOnly){$arguments+=' -IndependentWindowOnly'}
+    if($LinkPreferencesOnly){$arguments+=' -LinkPreferencesOnly'}
     if($KeyboardReopen){$arguments+=' -KeyboardReopen'}
     if($DiagnosticUiCommands){$arguments+=' -DiagnosticUiCommands'}
     $start=[Diagnostics.ProcessStartInfo]::new((Join-Path $PSHOME 'powershell.exe'),$arguments)
@@ -229,7 +231,7 @@ try{
         Assert 'actual_installed_runtime_developer_build' ($core.Count -eq 1 -and $core[0].FileName.StartsWith($installedRuntime+'\',[StringComparison]::OrdinalIgnoreCase))
     }else{Assert 'actual_private_runtime_origin' $privateRuntime}
     Metric 'main-ready'
-    if(-not $IndependentWindowOnly){
+    if(-not $IndependentWindowOnly -and -not $LinkPreferencesOnly){
     Menu 'Menu.MessageSettings';Wait 'messages_dialog' {$null -ne (OwnWindow 'Settings.Messages.Window')}
     $dialog=OwnWindow 'Settings.Messages.Window';$delay=Find $dialog 'Settings.Messages.ReadTimeout'
     Assert 'default_5000' ((Value $delay) -eq '5000');SetValue $delay 'bad'
@@ -259,6 +261,50 @@ try{
         Escape-OwnedDialog $columns;Wait 'columns_keyboard_cancel' {$null -eq (OwnWindow 'Columns.Window')}
     }
     Language 'Eesti' 'Seaded';Language 'Русский' 'Настройки'
+    }
+    if($LinkPreferencesOnly){
+        Menu 'Menu.LinkSettings';Wait 'link_settings_open' {$null -ne (OwnWindow 'Settings.Links.Window')}
+        $dialog=OwnWindow 'Settings.Links.Window'
+        Assert 'link_default_threshold_15' ((Value (Find $dialog 'Settings.Links.Threshold')) -eq '15')
+        Assert 'link_source_mode_readonly' (-not (Find $dialog 'Settings.Links.Mode').Current.IsEnabled)
+        Select-Caption (Find $dialog 'Settings.Links.Sort') 'По порядку связи'
+        SetValue (Find $dialog 'Settings.Links.Threshold') '-1'
+        Assert 'link_invalid_count_disables_apply' (-not (Find $dialog 'Settings.Links.Apply').Current.IsEnabled)
+        SetValue (Find $dialog 'Settings.Links.Threshold') '7'
+        Invoke (Find $dialog 'Settings.Links.Cancel');Wait 'link_cancel_closed' {$null -eq (OwnWindow 'Settings.Links.Window')}
+        Menu 'Menu.LinkSettings';Wait 'link_cancel_reopen' {$null -ne (OwnWindow 'Settings.Links.Window')}
+        $dialog=OwnWindow 'Settings.Links.Window'
+        Assert 'link_cancel_preserves_15' ((Value (Find $dialog 'Settings.Links.Threshold')) -eq '15')
+        $selected=(Find $dialog 'Settings.Links.Sort').GetCurrentPattern([Windows.Automation.SelectionPattern]::Pattern).Current.GetSelection()
+        Assert 'link_cancel_preserves_sort_2' ($selected.Count -eq 1 -and $selected[0].Current.Name -eq 'По дате (по убыванию)')
+        Select-Caption (Find $dialog 'Settings.Links.Sort') 'По порядку связи'
+        SetValue (Find $dialog 'Settings.Links.Threshold') '7';Invoke (Find $dialog 'Settings.Links.Apply')
+        Wait 'link_apply_closed' {$null -eq (OwnWindow 'Settings.Links.Window')}
+        Menu 'Menu.LinkSettings';Wait 'link_confirmed_reopen' {$null -ne (OwnWindow 'Settings.Links.Window')}
+        $dialog=OwnWindow 'Settings.Links.Window'
+        Assert 'link_confirmed_threshold_7' ((Value (Find $dialog 'Settings.Links.Threshold')) -eq '7')
+        $selected=(Find $dialog 'Settings.Links.Sort').GetCurrentPattern([Windows.Automation.SelectionPattern]::Pattern).Current.GetSelection()
+        Assert 'link_confirmed_sort_0' ($selected.Count -eq 1 -and $selected[0].Current.Name -eq 'По порядку связи')
+        Invoke (Find $dialog 'Settings.Links.Defaults')
+        Assert 'link_defaults_are_detached_15' ((Value (Find $dialog 'Settings.Links.Threshold')) -eq '15')
+        Invoke (Find $dialog 'Settings.Links.Cancel');Wait 'link_defaults_cancel' {$null -eq (OwnWindow 'Settings.Links.Window')}
+        Menu 'Menu.LinkSettings';Wait 'link_keyboard_case' {$null -ne (OwnWindow 'Settings.Links.Window')}
+        $dialog=OwnWindow 'Settings.Links.Window'
+        Assert 'link_defaults_cancel_retains_7' ((Value (Find $dialog 'Settings.Links.Threshold')) -eq '7')
+        SetValue (Find $dialog 'Settings.Links.Threshold') '9';Escape-OwnedDialog $dialog
+        Wait 'link_escape_closed' {$null -eq (OwnWindow 'Settings.Links.Window')}
+        Language 'English' 'Settings'
+        Menu 'Menu.LinkSettings';Wait 'link_english_dialog' {$null -ne (OwnWindow 'Settings.Links.Window')}
+        $dialog=OwnWindow 'Settings.Links.Window'
+        Assert 'link_english_title' ($dialog.Current.Name -eq 'Link display settings')
+        Assert 'link_english_input_name' ((Find $dialog 'Settings.Links.Threshold').Current.Name -eq 'Group by type at document count:')
+        Assert 'link_escape_retains_7' ((Value (Find $dialog 'Settings.Links.Threshold')) -eq '7')
+        Invoke (Find $dialog 'Settings.Links.Cancel');Wait 'link_english_cancel' {$null -eq (OwnWindow 'Settings.Links.Window')}
+        Language 'Eesti' 'Seaded'
+        Menu 'Menu.LinkSettings';Wait 'link_estonian_dialog' {$null -ne (OwnWindow 'Settings.Links.Window')}
+        $dialog=OwnWindow 'Settings.Links.Window';Assert 'link_estonian_title' ($dialog.Current.Name -eq 'Seoste kuvamise seaded')
+        Invoke (Find $dialog 'Settings.Links.Cancel');Wait 'link_estonian_cancel' {$null -eq (OwnWindow 'Settings.Links.Window')}
+        Language 'Русский' 'Настройки'
     }
     if($ExtendedPreferences){
         if(-not $IndependentWindowOnly){Assert 'sorted_header_locale_switch_preserves_priority' ((Find $main 'Archive.Column.Title').Current.Name -eq 'Название [1]')}

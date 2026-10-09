@@ -63,6 +63,7 @@ internal sealed class DesktopLanguagePresentation : IDisposable
             ((MainWindow)window).AttachMessagePreferences(model.MessageSettings);
             ((MainWindow)window).AttachColumnCaptionPreferences();
             ((MainWindow)window).AttachThumbnailPreferences();
+            ((MainWindow)window).AttachLinkPreferences();
             if (window.Title is "Архив документов" or "Архив документов — тестовые данные") Mark(window, Window.TitleProperty);
             AdmitKnownMainMenus(window);
         }
@@ -113,6 +114,7 @@ internal sealed class DesktopLanguagePresentation : IDisposable
         var window = (Window)sender!; window.Closed -= WindowClosed; windows.Remove(window);
         if (window is MainWindow main) main.DetachColumnCaptionPreferences();
         if (window is MainWindow root) root.DetachThumbnailPreferences();
+        if (window is MainWindow linkOwner) linkOwner.DetachLinkPreferences();
         if (window is DocumentWindow document) document.DetachThumbnailPreferences();
     }
     /// <inheritdoc />
@@ -123,7 +125,7 @@ internal sealed class DesktopLanguagePresentation : IDisposable
         foreach (var window in windows)
         {
             window.Closed -= WindowClosed;
-            if (window is MainWindow main) { main.DetachColumnCaptionPreferences(); main.DetachThumbnailPreferences(); }
+            if (window is MainWindow main) { main.DetachColumnCaptionPreferences(); main.DetachThumbnailPreferences(); main.DetachLinkPreferences(); }
             if (window is DocumentWindow document) document.DetachThumbnailPreferences();
         }
         windows.Clear();

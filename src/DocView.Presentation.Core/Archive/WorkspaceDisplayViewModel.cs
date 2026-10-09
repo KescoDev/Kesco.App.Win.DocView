@@ -53,6 +53,8 @@ public sealed class WorkspaceDisplayViewModel(IWorkspaceDisplayStore? store, ILo
     { Profiles = Array.AsReadOnly(Current.Profiles.Where(x => x.Style != profile.Style).Append(profile with { Columns = Array.AsReadOnly(profile.Columns.ToArray()) }).ToArray()) });
     /// <summary>Updates explicit message/splitter layout, preserving independent list styles.</summary>
     public void SetLayout(WorkspaceLayoutPreference layout) => Update(Current with { Layout = layout });
+    /// <summary>Confirms local link defaults for future popup owners, preserving layout and list profiles.</summary>
+    public void SetLinkPreferences(DocumentLinkDisplayPreference preferences) => Update(Current with { Links = preferences });
     private void Update(WorkspaceDisplayPreferences value)
     {
         if (closed) return; value.Validate(); Current = value;

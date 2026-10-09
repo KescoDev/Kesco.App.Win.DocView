@@ -14,6 +14,17 @@ public static class UiTextCatalog
     private static readonly IReadOnlyDictionary<string, (string English, string Estonian)> Captions =
         new Dictionary<string, (string, string)>(StringComparer.Ordinal)
         {
+            ["Отображение связей"] = ("Link display settings", "Seoste kuvamise seaded"),
+            ["Отображение связей…"] = ("Link display settings…", "Seoste kuvamise seaded…"),
+            ["Порядок документов:"] = ("Document order:", "Dokumentide järjestus:"),
+            ["По порядку связи"] = ("By link order", "Seoste järjekorras"),
+            ["По дате (по возрастанию)"] = ("By date (ascending)", "Kuupäeva järgi (kasvavalt)"),
+            ["По дате (по убыванию)"] = ("By date (descending)", "Kuupäeva järgi (kahanevalt)"),
+            ["Группировать по типам при количестве:"] = ("Group by type at document count:", "Rühmita tüübi järgi dokumentide arvust:"),
+            ["Порядок типов:"] = ("Type order:", "Tüüpide järjestus:"),
+            ["Сначала связанные с эл. формой"] = ("Electronic form links first", "Elektroonilise vormi seosed esmalt"),
+            ["По алфавиту"] = ("Alphabetically", "Tähestiku järgi"),
+            ["Введите неотрицательное целое количество документов."] = ("Enter a nonnegative whole document count.", "Sisesta dokumentide mittenegatiivne täisarv."),
             ["Профиль не удалось прочитать. Изменения действуют до закрытия окна."] = ("Profile could not be read. Changes last until this window closes.", "Profiili lugemine ebaõnnestus. Muudatused kehtivad akna sulgemiseni."),
             ["Переместить столбец вверх"] = ("Move column up", "Liiguta veerg üles"),
             ["Переместить столбец вниз"] = ("Move column down", "Liiguta veerg alla"),

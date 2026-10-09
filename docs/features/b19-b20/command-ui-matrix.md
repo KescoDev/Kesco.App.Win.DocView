@@ -35,7 +35,7 @@ Task aa25842, product base0c9df0a. Exactly80 source registrations from legacy Fo
 | SaveToDB | 1090 | MainWindow / ArchiveShell / feature ports | SOURCE_MAP_REVIEW; exact runtime pending |
 | Search | 1093 | MainWindow / ArchiveShell / feature ports | SOURCE_MAP_REVIEW; exact runtime pending |
 | FindID | 1097 | MainWindow / ArchiveShell / feature ports | SOURCE_MAP_REVIEW; exact runtime pending |
-| SettingsMessages | 1101 | B19 settings inventory | B19_IMPLEMENTATION_PENDING / dependent consumer gap |
+| SettingsMessages | 1101 | MainWindow.MessageSettings / MessageSettingsViewModel / MessageSettingsWindow | GLOBAL_SETTINGS_IMPLEMENTED: original typed SQL fields; active ReadTimeout/GotoNext, other B consumers DEP-A19. Defaults/Cancel/Escape/RU-EN-ET developer and earlier published demo checks; native operator fixture remains gate |
 | SettingsFaxes | 1105 | B19 settings inventory | B19_IMPLEMENTATION_PENDING / dependent consumer gap |
 | SettingsMailingLists | 1109 | MainWindow / ArchiveShell / feature ports | SOURCE_MAP_REVIEW; exact runtime pending |
 | SettingsDocumentLoad | 1113 | B19 settings inventory | B19_IMPLEMENTATION_PENDING / dependent consumer gap |
@@ -50,7 +50,7 @@ Task aa25842, product base0c9df0a. Exactly80 source registrations from legacy Fo
 | ShowCurrentUserTiffAnnotationsOnly | 1148 | DocumentEditorViewModel / DocumentEditorSurface | EDITOR_CONTEXT_SOURCE; current image, rights, busy, page/frame required; scoped runtime pending |
 | SetStamp | 1152 | DocumentEditorViewModel / DocumentEditorSurface | EDITOR_CONTEXT_SOURCE; current image, rights, busy, page/frame required; scoped runtime pending |
 | SetDSP | 1156 | DocumentEditorViewModel / DocumentEditorSurface | EDITOR_CONTEXT_SOURCE; current image, rights, busy, page/frame required; scoped runtime pending |
-| Links | 1160 | MainWindow / ArchiveShell / feature ports | SOURCE_MAP_REVIEW; exact runtime pending |
+| Links | 1160 | Archive.Links / CatalogViewModel.CreateLinkPopup / DocumentLinkPopupViewModel / DocumentLinksWindow | Source popup controller and typed threshold/sort defaults implemented; owned detached B19 link settings entry. Captured previous popup and explicit caller override retain their settings; provider grouping/manual order checked with simulation, native popup runtime remains gate |
 | GotoCatalog | 1164 | MainWindow / ArchiveShell / feature ports | SOURCE_MAP_REVIEW; exact runtime pending |
 | GotoFind | 1168 | MainWindow / ArchiveShell / feature ports | SOURCE_MAP_REVIEW; exact runtime pending |
 | GotoWorkFolder | 1172 | MainWindow / ArchiveShell / feature ports | SOURCE_MAP_REVIEW; exact runtime pending |

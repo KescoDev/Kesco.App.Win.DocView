@@ -120,3 +120,28 @@ hidden preference, toggle/close and main exit. Earlier a338468 developer GUI pas
 settings defaults/Cancel/Escape, RU/EN/ET, sorted-title locale/priority, Columns Escape
 and independent child placement. Exact commands/private artifacts/first probe
 errors are in the adjacent audit; no native settings/write or new package claim.
+
+## B19 link display settings
+
+New own `MainWindow.LinkPreferences.cs` adds Menu.LinkSettings only when absent,
+via the existing shell command registry, and initializes typed defaults after the
+local display is ready. It does not replace any existing B handler or edit Program/
+existing MainWindow/43 paths. The presentation scope owns admission/unsubscription.
+The settings window has no I/O/worker/async-close task: Cancel/X/defaults are draft
+only; Apply uses the borrowed bounded local save owner, rejects main shutdown.
+
+Application optional `WorkspaceDisplayPreferences.Links` retains old Version1
+files and the original two-argument constructor/two-value Deconstruct. Infrastructure
+reads only LinkMode/LinkSort/OldLinkCount from the existing current-user Document
+registry folder if JSON is absent. No registry writes or native settings/SQL writes.
+Unknown/future JSON remains byte identical after window-local changes.
+
+Core adds `WorkspaceDisplayViewModel.SetLinkPreferences` and new Catalog partial
+`ConfigureLinkDisplayPreferences`. The only existing CatalogViewModel.cs edit is
+CreateLinkPopup's null-default selection: use the new captured typed defaults instead
+of constructing source defaults in every popup; explicit preferences still win.
+This file is outside revision24's43 reserved existing paths. Existing signatures
+and popup queue/lifetime are unchanged; open popups are not reloaded/cancelled.
+SQL reader, source relation mutation handlers and authorization remain untouched.
+LinkMode retains imported state but its control is disabled (DIV-158 records the
+source no-op); threshold/sort use existing source provider semantics.

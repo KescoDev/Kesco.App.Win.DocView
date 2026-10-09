@@ -12,7 +12,7 @@ public sealed class JsonWorkspaceDisplayStore(string filePath) : IWorkspaceDispl
 {
     private readonly string path = Path.GetFullPath(filePath);
     private const int MaximumBytes = 65536;
-    private sealed record Snapshot(int Version, WorkspaceLayoutPreference Layout, Profile[] Profiles);
+    private sealed record Snapshot(int Version, WorkspaceLayoutPreference Layout, Profile[] Profiles, DocumentLinkDisplayPreference? Links = null);
     private sealed record Profile(DocumentListStyle Style, DocumentSortTerm[] Sort, DocumentColumnPreference[] Columns);
 
     /// <inheritdoc />
@@ -31,7 +31,7 @@ public sealed class JsonWorkspaceDisplayStore(string filePath) : IWorkspaceDispl
             if(data.Version!=1||data.Profiles is null||data.Profiles.Any(x=>x is null||x.Sort is null||x.Columns is null))
                 throw new InvalidDataException("Unknown display profile format.");
             var result=new WorkspaceDisplayPreferences(data.Layout,Array.AsReadOnly(data.Profiles.Select(x=>
-                new DocumentListProfile(x.Style,new(x.Sort),Array.AsReadOnly(x.Columns))).ToArray()));result.Validate();return result;
+                new DocumentListProfile(x.Style,new(x.Sort),Array.AsReadOnly(x.Columns))).ToArray()),data.Links);result.Validate();return result;
         }
         catch(FileNotFoundException){token.ThrowIfCancellationRequested();return WorkspaceDisplayPreferences.Default;}
         catch(DirectoryNotFoundException){token.ThrowIfCancellationRequested();return WorkspaceDisplayPreferences.Default;}
@@ -42,7 +42,7 @@ public sealed class JsonWorkspaceDisplayStore(string filePath) : IWorkspaceDispl
     {
         preferences.Validate();using var deadline=CancellationTokenSource.CreateLinkedTokenSource(token);deadline.CancelAfter(TimeSpan.FromSeconds(5));
         byte[] bytes=JsonSerializer.SerializeToUtf8Bytes(new Snapshot(1,preferences.Layout,preferences.Profiles.Select(x=>
-            new Profile(x.Style,x.Sort.Terms.ToArray(),x.Columns.ToArray())).ToArray()));
+            new Profile(x.Style,x.Sort.Terms.ToArray(),x.Columns.ToArray())).ToArray(),preferences.Links));
         if(bytes.Length>MaximumBytes)throw new InvalidDataException("Display profile exceeds size limit.");
         string directory=Path.GetDirectoryName(path)!;Directory.CreateDirectory(directory);string temporary=Path.Combine(directory,".display-"+Guid.NewGuid().ToString("N")+".tmp");
         try

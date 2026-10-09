@@ -45,8 +45,15 @@ public sealed record WorkspaceLayoutPreference(int MessagePlacement = 0, bool Me
 public sealed record WorkspaceWindowPlacement(double Left, double Top, double Width, double Height, bool Maximized);
 
 /// <summary>Immutable local preference snapshot, separate from catalog's existing transactional DB settings.</summary>
-public sealed record WorkspaceDisplayPreferences(WorkspaceLayoutPreference Layout, IReadOnlyList<DocumentListProfile> Profiles)
+public sealed record WorkspaceDisplayPreferences(WorkspaceLayoutPreference Layout, IReadOnlyList<DocumentListProfile> Profiles,
+    DocumentLinkDisplayPreference? Links = null)
 {
+    /// <summary>Preserves the original two-argument public constructor for existing callers.</summary>
+    public WorkspaceDisplayPreferences(WorkspaceLayoutPreference Layout, IReadOnlyList<DocumentListProfile> Profiles)
+        : this(Layout, Profiles, null) { }
+    /// <summary>Preserves the original two-value positional deconstruction.</summary>
+    public void Deconstruct(out WorkspaceLayoutPreference layout, out IReadOnlyList<DocumentListProfile> profiles)
+    { layout = Layout; profiles = Profiles; }
     /// <summary>Clean source-shaped defaults for first launch and isolated demo scenarios.</summary>
     public static WorkspaceDisplayPreferences Default { get; } = new(new(), []);
 
@@ -63,6 +70,7 @@ public sealed record WorkspaceDisplayPreferences(WorkspaceLayoutPreference Layou
     /// <summary>Rejects corrupt or unbounded local data before it reaches layout or provider ordering.</summary>
     public void Validate()
     {
+        Links?.Validate();
         if(Layout is null || !double.IsFinite(Layout.LeftFraction) || Layout.LeftFraction is < .1 or > .75 ||
             Layout.MessagePlacement is < 0 or > 2 || Layout.SubWindowMessagePlacement is < 0 or > 2 || !Valid(Layout.TreeHeight,40,2000) ||
             !Valid(Layout.ListMessageHeight,24,2000) || !Valid(Layout.SideMessageWidth,80,3000) || !Valid(Layout.BottomMessageHeight,40,2000) ||
