@@ -60,6 +60,8 @@ public sealed class ElectronicFormCreationViewModel : INotifyPropertyChanged, IA
     private ElectronicFormDirection direction;
     /// <summary>Current phase; a successfully opened page is never represented as a saved form.</summary>
     public ElectronicFormCreationState State { get; private set; } = ElectronicFormCreationState.Idle;
+    /// <summary>Actual route/chooser result; an opened editor does not confirm server persistence.</summary>
+    public ElectronicFormRouteResult LastRouteResult { get; private set; } = new(ElectronicFormRouteState.Pending);
     /// <summary>Command exclusion while one page or handoff operation is active.</summary>
     public bool IsBusy => State is ElectronicFormCreationState.LoadingTypes or ElectronicFormCreationState.LoadingContracts or ElectronicFormCreationState.Preparing;
     /// <summary>Only the current viewport page; no full type directory is retained.</summary>
@@ -86,6 +88,9 @@ public sealed class ElectronicFormCreationViewModel : INotifyPropertyChanged, IA
     public AsyncUiCommand OpenNewCommand { get; }
     /// <summary>Requests sole/explicit contract selection and opens the child editor after current authorization.</summary>
     public AsyncUiCommand OpenChildCommand { get; }
+    /// <summary>Rechecks captured child route authority without recreating an unchanged owned browser.</summary>
+    public AsyncUiCommand RecheckRouteCommand { get; }
+    private ElectronicFormCreationPlan? acceptedPlan;
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -102,7 +107,8 @@ public sealed class ElectronicFormCreationViewModel : INotifyPropertyChanged, IA
         LoadContractsCommand = new((value, token) => ContractsAsync(Offset(value), token), logger, _ => !stopping && !IsBusy && childScope is not null, Failed);
         OpenNewCommand = new((_, token) => NewAsync(token), logger, _ => !stopping && !IsBusy && typeId is > 0, Failed);
         OpenChildCommand = new((_, token) => ChildAsync(token), logger, _ => !stopping && !IsBusy && childScope is not null, Failed);
-        commands = [LoadTypesCommand, LoadContractsCommand, OpenNewCommand, OpenChildCommand];
+        RecheckRouteCommand = new((_, token) => RecheckAsync(token), logger, _ => !stopping && !IsBusy && childScope is not null, Failed);
+        commands = [LoadTypesCommand, LoadContractsCommand, OpenNewCommand, OpenChildCommand, RecheckRouteCommand];
     }
     private async Task TypesAsync(int offset, CancellationToken token)
     {
@@ -111,10 +117,11 @@ public sealed class ElectronicFormCreationViewModel : INotifyPropertyChanged, IA
         {
             Types = await service.ReadTypesAsync(currentPersonId, new(offset, 100), token);
             token.ThrowIfCancellationRequested(); State = Types is null ? ElectronicFormCreationState.Denied : ElectronicFormCreationState.ChoosingType;
+            LastRouteResult = new(Types is null ? ElectronicFormRouteState.Denied : Types.Items.Count == 0 ? ElectronicFormRouteState.Unavailable : ElectronicFormRouteState.ChoiceRequired);
             Status = Types is null ? "Создание формы недоступно." : "Выберите тип и направление документа.";
         }
-        catch (DocumentContentException error) { State = ElectronicFormCreationState.Idle; Status = error.Message; }
-        catch (OperationCanceledException) when (token.IsCancellationRequested) { Types = null; State = ElectronicFormCreationState.Idle; Status = "Загрузка отменена."; }
+        catch (DocumentContentException error) { LastRouteResult = new(ElectronicFormRouteState.Unavailable); State = ElectronicFormCreationState.Idle; Status = error.Message; }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { LastRouteResult = new(ElectronicFormRouteState.Cancelled); Types = null; State = ElectronicFormCreationState.Idle; Status = "Загрузка отменена."; }
         finally { Changed(); }
     }
     private async Task ContractsAsync(int offset, CancellationToken token)
@@ -125,27 +132,28 @@ public sealed class ElectronicFormCreationViewModel : INotifyPropertyChanged, IA
         {
             Contracts = await service.ReadContractsAsync(scope.Origin, scope.DocumentId, new(offset, 100), token);
             token.ThrowIfCancellationRequested(); State = Contracts is null ? ElectronicFormCreationState.Denied : ElectronicFormCreationState.ChoosingContract;
+            LastRouteResult = new(Contracts is null ? ElectronicFormRouteState.Denied : Contracts.Items.Count == 0 ? ElectronicFormRouteState.Unavailable : ElectronicFormRouteState.ChoiceRequired);
             Status = Contracts is null ? "Исходный документ или права недоступны." : "Выберите договор обслуживания.";
         }
-        catch (DocumentContentException error) { State = ElectronicFormCreationState.Idle; Status = error.Message; }
-        catch (OperationCanceledException) when (token.IsCancellationRequested) { Contracts = null; State = ElectronicFormCreationState.Idle; Status = "Загрузка отменена."; }
+        catch (DocumentContentException error) { LastRouteResult = new(ElectronicFormRouteState.Unavailable); State = ElectronicFormCreationState.Idle; Status = error.Message; }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { LastRouteResult = new(ElectronicFormRouteState.Cancelled); Contracts = null; State = ElectronicFormCreationState.Idle; Status = "Загрузка отменена."; }
         finally { Changed(); }
     }
     private async Task NewAsync(CancellationToken token)
     {
         int chosen = typeId!.Value; var chosenDirection = direction;
-        State = ElectronicFormCreationState.Preparing; Status = "Подготовка редактора формы…"; Changed();
+        State = ElectronicFormCreationState.Preparing; LastRouteResult = new(ElectronicFormRouteState.Pending); Status = "Подготовка редактора формы…"; Changed();
         try { await InstallAsync(await service.PrepareNewAsync(chosen, currentPersonId, chosenDirection, mainWindow, origins, token), token); }
-        catch (DocumentContentException error) { State = ElectronicFormCreationState.ChoosingType; Status = error.Message; }
-        catch (OperationCanceledException) when (token.IsCancellationRequested) { State = ElectronicFormCreationState.ChoosingType; Status = "Открытие отменено."; }
+        catch (DocumentContentException error) { LastRouteResult = new(ElectronicFormRouteState.Unavailable); State = ElectronicFormCreationState.ChoosingType; Status = error.Message; }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { LastRouteResult = new(ElectronicFormRouteState.Cancelled); State = ElectronicFormCreationState.ChoosingType; Status = "Открытие отменено."; }
         finally { Changed(); }
     }
     private async Task ChildAsync(CancellationToken token)
     {
-        var scope = childScope!; int? chosen = contractId; State = ElectronicFormCreationState.Preparing; Status = "Подготовка дочерней формы…"; Changed();
+        var scope = childScope!; int? chosen = contractId; State = ElectronicFormCreationState.Preparing; LastRouteResult = new(ElectronicFormRouteState.Pending); Status = "Подготовка дочерней формы…"; Changed();
         try { await InstallAsync(await service.PrepareChildAsync(scope.Origin, scope.DocumentId, chosen, origins, token), token); }
-        catch (DocumentContentException error) { State = ElectronicFormCreationState.ChoosingContract; Status = error.Message; }
-        catch (OperationCanceledException) when (token.IsCancellationRequested) { State = ElectronicFormCreationState.Idle; Status = "Открытие отменено."; }
+        catch (DocumentContentException error) { LastRouteResult = new(ElectronicFormRouteState.Unavailable); State = ElectronicFormCreationState.ChoosingContract; Status = error.Message; }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { LastRouteResult = new(ElectronicFormRouteState.Cancelled); State = ElectronicFormCreationState.Idle; Status = "Открытие отменено."; }
         finally { Changed(); }
     }
     private async Task InstallAsync(ElectronicFormCreationPlan plan, CancellationToken token)
@@ -154,23 +162,47 @@ public sealed class ElectronicFormCreationViewModel : INotifyPropertyChanged, IA
         switch (plan.Action)
         {
             case ElectronicFormCreationAction.LaunchEditor:
-                await interaction.ShowEditorAsync(plan.Address!, token); State = ElectronicFormCreationState.EditorOpened;
+                await interaction.ShowEditorAsync(plan.Address!, token); token.ThrowIfCancellationRequested();
+                LastRouteResult = new(ElectronicFormRouteState.EditorOpened); State = ElectronicFormCreationState.EditorOpened;
+                acceptedPlan = plan;
                 Status = "Редактор открыт. Создание и сохранение выполняются в веб-форме."; break;
             case ElectronicFormCreationAction.ChooseContract:
-                Contracts = plan.Contracts; ContractOffset = 0; contractId = null; State = ElectronicFormCreationState.ChoosingContract;
+                LastRouteResult = new(ElectronicFormRouteState.ChoiceRequired); Contracts = plan.Contracts; ContractOffset = 0; contractId = null; State = ElectronicFormCreationState.ChoosingContract;
                 Status = "Найдено несколько договоров: выберите договор обслуживания."; break;
             case ElectronicFormCreationAction.NoContract:
-                Contracts = null; contractId = null; State = ElectronicFormCreationState.Idle; Status = "Доступный договор обслуживания не найден."; break;
+                LastRouteResult = new(ElectronicFormRouteState.Unavailable); Contracts = null; contractId = null; State = ElectronicFormCreationState.Idle; Status = "Доступный договор обслуживания не найден."; break;
             case ElectronicFormCreationAction.Denied:
-                Types = null; Contracts = null; typeId = contractId = null; State = ElectronicFormCreationState.Denied;
+                LastRouteResult = new(ElectronicFormRouteState.Denied); Types = null; Contracts = null; typeId = contractId = null; State = ElectronicFormCreationState.Denied;
                 await interaction.ClearAsync(token); Status = "Исходные данные или права недоступны."; break;
             case ElectronicFormCreationAction.Conflict:
-                State = ElectronicFormCreationState.Conflict; Status = "Исходные данные изменились. Обновите список и повторите выбор."; break;
+                LastRouteResult = new(ElectronicFormRouteState.Conflict); State = ElectronicFormCreationState.Conflict; Status = "Исходные данные изменились. Обновите список и повторите выбор."; break;
             default: throw new InvalidDataException("Unknown form creation handoff.");
         }
     }
+    private async Task RecheckAsync(CancellationToken token)
+    {
+        var scope = childScope!; var previous = acceptedPlan;
+        State = ElectronicFormCreationState.Preparing; LastRouteResult = new(ElectronicFormRouteState.Pending); Changed();
+        try
+        {
+            var current = await service.PrepareChildAsync(scope.Origin, scope.DocumentId, previous?.ContractId ?? contractId, origins, token);
+            token.ThrowIfCancellationRequested();
+            if (previous is not null && current.Action == ElectronicFormCreationAction.LaunchEditor)
+            {
+                if (previous.ContractId == current.ContractId && string.Equals(previous.Address?.OriginalString, current.Address?.OriginalString, StringComparison.Ordinal))
+                { State = ElectronicFormCreationState.EditorOpened; LastRouteResult = new(ElectronicFormRouteState.EditorOpened); }
+                else { State = ElectronicFormCreationState.Conflict; LastRouteResult = new(ElectronicFormRouteState.Conflict); await interaction.ClearAsync(token); }
+            }
+            else await InstallAsync(current, token);
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { LastRouteResult = new(ElectronicFormRouteState.Cancelled); State = ElectronicFormCreationState.Idle; }
+        catch (DocumentContentException error) { LastRouteResult = new(ElectronicFormRouteState.Unavailable); State = ElectronicFormCreationState.Idle; Status = error.Message; }
+        finally { Changed(); }
+    }
     private static int Offset(object? value) => value switch { null => 0, int offset when offset >= 0 => offset, _ => throw new ArgumentException("Invalid page offset.") };
-    private void Failed() { if (!stopping) { State = ElectronicFormCreationState.Idle; Status = "Не удалось подготовить форму."; Changed(); } }
+    private void Failed() { if (!stopping) { LastRouteResult = new(ElectronicFormRouteState.Failed); State = ElectronicFormCreationState.Idle; Status = "Не удалось подготовить форму."; Changed(); } }
+    /// <summary>Observes an owned browser failure after opening; no saved-child identity is fabricated.</summary>
+    public void NotifyEditorFailure() { if (!stopping) { LastRouteResult = new(ElectronicFormRouteState.Failed); State = ElectronicFormCreationState.Idle; Status = "Редактор электронной формы недоступен."; Changed(); } }
     private void Changed() { if (!stopping) { PropertyChanged?.Invoke(this, new(null)); if (commands is not null) foreach (var command in commands) command.NotifyCanExecuteChanged(); } }
     /// <summary>Cancels/joins all accepted commands before clearing the browser; owner awaits this task.</summary>
     public ValueTask DisposeAsync() => new(disposal ??= StopAsync());

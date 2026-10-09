@@ -17,7 +17,12 @@ internal sealed partial class DocumentWindow
             throw new DocumentContentException("Документ электронной формы изменился.");
         await loaded.Task.WaitAsync(token); await initial.WaitAsync(token);
         token.ThrowIfCancellationRequested();
-        if (closing || controller.Details is null) throw new DocumentContentException("Сохранённый документ недоступен.");
+        if (closing) throw new DocumentContentException("Сохранённый документ недоступен.");
+        await controller.RefreshAsync(token); token.ThrowIfCancellationRequested();
+        if (closing || controller.Details is not { } fresh) throw new DocumentContentException("Сохранённый документ недоступен.");
+        await controller.Preview.RefreshContextAsync(scope.Origin, fresh, token); token.ThrowIfCancellationRequested();
+        if (!controller.Preview.Variants.Any(value => value.Key == new DocumentContentKey(ContentVariantKind.ElectronicData, scope.DocumentId)))
+            throw new DocumentContentException("Сохранённая электронная форма недоступна.");
         await controller.Preview.SelectVariantAsync(new(ContentVariantKind.ElectronicData, scope.DocumentId), token);
         token.ThrowIfCancellationRequested();
         if (closing || controller.Preview.ContentContext != scope.Origin || controller.Preview.ContentDocumentId != scope.DocumentId ||

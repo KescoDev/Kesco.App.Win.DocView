@@ -80,9 +80,13 @@ internal sealed partial class MainWindow
             // Construction only reads capture facts. Register ownership before yielding or showing.
             var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             featureWindows.Add(key, (window, closed.Task));
-            window.Closed += (_, _) => { featureWindows.Remove(key); closed.TrySetResult(); };
+            window.Closed += (_, _) => { if (featureWindows.TryGetValue(key, out var owner) && ReferenceEquals(owner.View, window)) featureWindows.Remove(key); closed.TrySetResult(); };
             if (closing) { window.Close(); await closed.Task.WaitAsync(TimeSpan.FromMinutes(3)); }
-            else window.Show();
+            else
+            {
+                try { window.Show(); }
+                catch { window.Close(); await closed.Task.WaitAsync(TimeSpan.FromMinutes(3)); throw; }
+            }
         }
     }
     private Task OpenFeatureAsync(string key, Func<Window, Window>? factory)
