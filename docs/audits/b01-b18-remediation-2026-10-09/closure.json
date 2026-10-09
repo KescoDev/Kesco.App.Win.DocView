@@ -26,7 +26,7 @@
                                         "Consumer":  "Synthetic, no SQL/send",
                                         "ReceiptSha256":  "38964B9FDC7F7DC47FC9B7C4B9BE0AE2101FA95415BB1EF7898BDA9F8FEC6B2F"
                                     },
-                         "remainingGate":  "Native requested-page HWND proof; R02/R07/R08 consumers and narrow source callback/replicate/tray/console integration remain. Not an environment blanket.",
+                         "remainingGate":  "ComposeMessage consumer connected by 31253af; native requested-page proof, R07 file/R08 print and source callback/replicate/tray/console remain.",
                          "nextAction":  "Continue assigned portable consumer packages and actual owner proofs; retain explicit refusals until connected."
                      },
                      {
@@ -38,12 +38,20 @@
                                                   "finding":  "BGA-002",
                                                   "kind":  "SOURCE_CONFIRMED"
                                               },
-                         "status":  "PARTIAL",
-                         "implementingCommit":  null,
-                         "implementingTree":  null,
-                         "checks":  null,
-                         "remainingGate":  "Ordered remediation in progress; not classified as an environment blocker.",
-                         "nextAction":  "Implement and validate the assigned package before disposition."
+                         "status":  "FIXED_SCOPED",
+                         "implementingCommit":  "31253afc9295c4acbe166ccaec5ec66351b5f02d",
+                         "implementingTree":  "79a4b98229873cca7e84098f9757e0b23ea6473c",
+                         "checks":  {
+                                        "FocusedTests":  57,
+                                        "Failed":  0,
+                                        "Skipped":  0,
+                                        "ActualMainChildComposerAssertions":  15,
+                                        "NativeSqlDispatches":  0,
+                                        "WpfBuild":  "0 warnings/errors",
+                                        "ReceiptSha256":  "ECD260EB10E4575704E7DA044A4B925DB3F4D6784D640ED05C9D6142758F7C25"
+                                    },
+                         "remainingGate":  "Ordinary-operator SQL2008R2 and live original dispatcher acceptance remain domain checks, not inferred from synthetic desktop ports.",
+                         "nextAction":  "Include actual domain send/revoke/partial dispatch cases in exact integrated-source validation."
                      },
                      {
                          "id":  "BGA-003",

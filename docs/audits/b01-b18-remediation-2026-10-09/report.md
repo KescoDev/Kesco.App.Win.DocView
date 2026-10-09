@@ -50,6 +50,20 @@ Scanner proof uses an invocation-specific child directory of the already existin
 
 R02/R05–R09 and remaining R01 consumers continue. Common folder discovery is still BGA-013 PARTIAL.
 
+## R02/R00 captured internal-message checkpoint
+
+Code `31253afc9295c4acbe166ccaec5ec66351b5f02d`, tree `79a4b98229873cca7e84098f9757e0b23ea6473c`. BGA-002 is FIXED_SCOPED for source-neutral contracts and actual Main/child Document wiring. Legacy MainFormDialog.On_SendMessage1727–1766 admits all database grids with the100-document limit; non-Work SendMessage8465–8477 uses the actual operator. Internal Reply/ReplyAll remain inactive.
+
+CapturedMessageDocumentSelection retains ordered IDs, immutable Work/Found/Catalog/DocumentNode/Shared origin, actor and acting-for. MessageDocumentSelectionController rechecks every ID in its actual origin and compares current compose identity to captured actor before admission/load/Send. Only explicitly manageable actual Work permits removal. Main snapshots rows before async authority lookup, preserves original Work pre-compose read/history/successor, and uses captured-ID read marks for other database contexts. Shutdown cancels pending marks before joining preparation; child Document closes/drains its composer before releasing controller/action resources.
+
+SqlMessageSendStore only adds captured-actor comparison against original SID-resolved operator inside its existing transaction. Message/recipient-queue INSERT fields, triggers, separate original SqlMessageDispatcher and Work-removal pattern remain unchanged. Acting-for never becomes sender. Known pre-write denial remains editable; confirmed/uncertain sends retain receipts and prohibit resend. No new field writes/schema/procedures/grants or lookup SQL changes.
+
+R01 ComposeMessageLaunch now connects to an owned real composer, optional original OpenDocument and body/checkall/employee-ID draft. Existing CatalogBrowser.SearchEmployeeNamesAsync resolves only100-ID pages under an overall30-second deadline. Missing names refuse initialization; parser does not access SQL or send. Other documented R01 consumers remain partial.
+
+57 affected send/read/history tests passed,0 failures/skips; WPF and MessageDesktopProof build with0 warnings/errors. Actual Main Work/Catalog and child Document pass15 HWND/UI assertions: empty selection, Work removal, Catalog ordinary Send with removal disabled, correct authority origin, one synthetic confirmed send/no-repeat, child ownership and parent-close drain. This proof does not perform native SQL dispatch. Private evidence `%TEMP%\DocView-R02-da1f918a09c84c0abcbd673d5db1c164`, receipt SHA256 `ECD260EB10E4575704E7DA044A4B925DB3F4D6784D640ED05C9D6142758F7C25`, WPF assembly `76B1A745655D78A5BDB6D9F2F87B8F601547BA2875B0DF664870176E05E22D90`. Screenshot inspected; own windows0/processes exited/unique Local mutex returned.
+
+First unsuccessful proof `%TEMP%\DocView-R02-6fb589857f9545d28a1471607201a44b` retained: probe raised Click for Main's ICommand button. Corrected probe invokes/awaits actual AsyncUiCommand; no product retry/sleep. Ordinary-operator SQL2008R2/live dispatcher remains a domain gate. R05–R09 and other R01 consumers continue; this checkpoint does not finish the task.
+
 ## Preserved boundaries
 
 R04a changes no SQL text; R01 adds only the original image-to-document read against vwИзображенияДокументов (DocImageDALC original tableName/idField). No new column writes, schema, procedures, grants, registry, worker/bootstrap/configuration, shared Controls or Guard edits. Existing lookup/name/tree methods are reused; directory picking makes no write. Cache OFF/schema checks OFF. Protected `DocumentEditingHostService.cs` remains blob `abf9a00dd0f61be53ee2f8530d805368d6b83e76`. User `experiments/` remains untracked and untouched. External EWS/device/fax/renderer/native destructive gates are not implicitly closed by these checkpoints.
