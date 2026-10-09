@@ -5,6 +5,26 @@ domain. This is a preparation runbook; actual deployment requires the inputs in
 [test-domain-inputs](test-domain-inputs.md). Keep all evidence private. B20 remains
 open over mandatory business, SQL2008R2, ordinary-rights and external gates.
 
+The SQL instance is supplied through the existing `DOCVIEW_SQL_SERVER` environment
+variable, read from the launch process first, then the current-user environment.
+Without it the default is `localhost`; the document catalog is fixed as `Документы`.
+For a native domain launch (no `--demo`) from the extracted directory:
+
+```powershell
+$env:DOCVIEW_SQL_SERVER = 'test-sql.domain.example\INSTANCE'
+$env:DOCVIEW_SQL_AUTH = 'Windows'
+& .\DocView.Presentation.Wpf.exe
+```
+
+Use the intended domain operator, with existing SID mapping and database access.
+Remote SQL requires a valid trusted TLS certificate; no bypass or credentials are
+bundled. The optional accounting connection has separate existing environment
+variables `DOCVIEW_ACCOUNTING_SQL_SERVER` and `DOCVIEW_ACCOUNTING_SQL_DATABASE`.
+Approved web origins are supplied separately by `DOCVIEW_WEB_ALLOWED_ORIGINS`.
+Both publication modes include their runtime and need neither SDK nor an installed
+.NET10 runtime: `-SharedRuntime` uses one private runtime; omitting it publishes
+independent self-contained main/helpers. Keep the entire distribution together.
+
 1. Obtain the reviewed ZIP SHA256 and manifest SHA256 from the coordinator's exact
    handoff. Choose a **new** local binary directory with ordinary read/execute
    rights. Retain the previous package, original display profile and documents.

@@ -58,7 +58,7 @@ internal sealed class OperatorLanguageWindow : Window
     private void Update()
     {
         choice.IsEnabled = cancel.IsEnabled = !model.IsBusy;
-        ok.IsEnabled = !model.IsBusy && choice.SelectedValue is string;
+        ok.IsEnabled = !model.IsBusy && !model.RequiresReload && choice.SelectedValue is string;
         DesktopLanguagePresentation.SetStatic(status, TextBlock.TextProperty, model.Issue switch
         {
             "Language.MappingUnavailable" => "Язык сотрудника недоступен. Проверьте привязку Windows-пользователя.",

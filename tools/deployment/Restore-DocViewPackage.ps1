@@ -27,11 +27,13 @@ try{
     if($archive.Entries.Count -gt 10000){throw 'ZIP_ENTRY_LIMIT'}
     $size=0L;$names=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
     foreach($entry in $archive.Entries){
-        $name=$entry.FullName.TrimEnd('/')
+        # .NET Framework ZipFile can emit Windows separators; validate the canonical path before extraction.
+        $canonical=$entry.FullName.Replace('\','/')
+        $name=$canonical.TrimEnd('/')
         $null=Resolve-DocViewManifestPath $target $name
         if(-not $names.Add($name) -or $entry.Length -gt 1GB -or
             (($entry.ExternalAttributes -shr 16) -band 0xF000) -eq 0xA000 -or
-            ($entry.FullName.EndsWith('/') -and $entry.Length -ne 0)){throw 'ZIP_ENTRY_INVALID'}
+            ($canonical.EndsWith('/') -and $entry.Length -ne 0)){throw 'ZIP_ENTRY_INVALID'}
         $size+=$entry.Length;if($size -gt 2GB){throw 'ZIP_EXPANSION_LIMIT'}
     }
 }finally{$archive.Dispose()}

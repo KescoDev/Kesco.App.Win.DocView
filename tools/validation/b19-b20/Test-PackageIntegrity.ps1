@@ -23,6 +23,8 @@ try{
     $package=Join-Path $artifact 'пакет с пробелами';$null=New-Item -ItemType Directory -Path $package
     $binary=Join-Path $package 'main.bin';[IO.File]::WriteAllText($binary,'original binaries')
     $config=Join-Path $package 'appsettings.json';[IO.File]::WriteAllText($config,'{"safe":true}')
+    $helper=Join-Path $package 'Helpers';$null=New-Item -ItemType Directory -Path $helper
+    [IO.File]::WriteAllText((Join-Path $helper 'dummy.bin'),'nested helper')
     $commit=(& git -C $root rev-parse HEAD).Trim();$tree=(& git -C $root rev-parse 'HEAD^{tree}').Trim()
     $null=Write-DocViewPackageManifest $package $commit $tree
     Assert-Case 'healthy_manifest_spaces_non_ascii' (Test-DocViewPackageManifest $package).Success
@@ -60,6 +62,12 @@ try{
     $badTarget=Join-Path $artifact 'must-not-exist'
     Expect-Failure 'directory_entry_traversal_refused_before_extraction' {& (Join-Path $root 'tools/deployment/Restore-DocViewPackage.ps1') -Zip $badZip -ExpectedSha256 (Get-FileHash -LiteralPath $badZip -Algorithm SHA256).Hash -Destination $badTarget} 'PACKAGE_MANIFEST_PATH_INVALID'
     Assert-Case 'invalid_zip_creates_no_destination' (-not (Test-Path -LiteralPath $badTarget))
+    $canonicalZip=Join-Path $artifact 'canonical-nested.zip';New-DocViewPackageZip $package $canonicalZip
+    $canonicalArchive=[IO.Compression.ZipFile]::OpenRead($canonicalZip)
+    try{Assert-Case 'publisher_zip_has_canonical_nested_paths' (@($canonicalArchive.Entries | Where-Object {$_.FullName.Contains('\')}).Count -eq 0)}finally{$canonicalArchive.Dispose()}
+    $canonicalTarget=Join-Path $artifact 'canonical restore'
+    $restored=& (Join-Path $root 'tools/deployment/Restore-DocViewPackage.ps1') -Zip $canonicalZip -ExpectedSha256 (Get-FileHash -LiteralPath $canonicalZip).Hash -Destination $canonicalTarget
+    Assert-Case 'canonical_nested_zip_restores' $restored.Success
     $receipt=[pscustomobject]@{Success=$true;SourceCommit=$commit;Assertions=$checks.Count;Checks=$checks.ToArray();Writes='Owned tiny local fixtures only';SharedAdmission=$false}
     [IO.File]::WriteAllText((Join-Path $artifact 'result.json'),($receipt | ConvertTo-Json -Depth 6),[Text.UTF8Encoding]::new($false))
     [pscustomobject]@{Success=$true;Assertions=$checks.Count;ArtifactDirectory=$artifact}

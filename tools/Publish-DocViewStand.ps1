@@ -27,6 +27,7 @@ $sourceTree = (& git -C $checkout rev-parse 'HEAD^{tree}').Trim()
 if($ExpectedSourceCommit -and $sourceCommit -ne $ExpectedSourceCommit){throw 'Source commit changed.'}
 if(@(& git -C $checkout status --porcelain --untracked-files=no).Count){throw 'Release candidate requires clean tracked source.'}
 $sdkVersion = (& dotnet --version).Trim()
+if(-not $runtimeVersion){$runtimeVersion = (& dotnet --list-runtimes | ForEach-Object { if ($_ -match '^Microsoft.NETCore.App (10\.0\.\d+) ') { [version]$Matches[1] } } | Sort-Object -Descending | Select-Object -First 1).ToString()}
 $destinationPath = [IO.Path]::GetFullPath($Destination)
 $zipPath=$destinationPath.TrimEnd('\')+'.zip'
 foreach($adjacent in @($zipPath,$zipPath+'.sha256',$destinationPath.TrimEnd('\')+'.manifest.sha256')){
@@ -46,7 +47,6 @@ if ($SharedRuntime) {
     # Copy only the exact runtime used by this SDK, not SDKs/ASP.NET/other versions.
     # Apphosts search this relative directory exclusively, without global/env fallback.
     $dotnetHome = Split-Path -Parent (Get-Command dotnet -CommandType Application).Source
-    if(-not $runtimeVersion){$runtimeVersion = (& dotnet --list-runtimes | ForEach-Object { if ($_ -match '^Microsoft.NETCore.App (10\.0\.\d+) ') { [version]$Matches[1] } } | Sort-Object -Descending | Select-Object -First 1).ToString()}
     $runtimeRoot = Join-Path $destinationPath 'Runtime'
     foreach ($framework in @('Microsoft.NETCore.App', 'Microsoft.WindowsDesktop.App')) {
         $runtimeSource = Join-Path $dotnetHome ('shared\' + $framework + '\' + $runtimeVersion)
@@ -67,7 +67,7 @@ function Publish-Project([string]$RelativeProject, [string]$Output, [bool]$Singl
         '--self-contained', $contained, ('-p:SelfContained=' + $contained), '-o', $Output, '-m:1', '-v', 'minimal',
         '-p:PublishTrimmed=false', '-p:DebugType=embedded', '-p:DebugSymbols=false',
         '-p:GenerateDocumentationFile=false', '-p:DocViewSkipPublishedWorkers=true', '-p:DocViewStandPublish=true',
-        '--disable-build-servers', '-p:UseSharedCompilation=false')
+        '--disable-build-servers', '-p:UseSharedCompilation=false', ('-p:RuntimeFrameworkVersion=' + $runtimeVersion))
     if ($SingleFile) {
         $compression = if($UncompressedMain -or $SharedRuntime){'false'}else{'true'}
         $extractNative=if($SharedRuntime -and $Output -ne $destinationPath){'false'}else{'true'}
@@ -98,9 +98,9 @@ foreach ($required in @($main, (Join-Path $destinationPath 'ImagingWorker\DocVie
 foreach($relative in @('DocView.Presentation.Wpf.exe','ImagingWorker/DocView.Imaging.Worker.exe',
     'BrowserHost/DocView.Browser.Host.exe','LegacyBrowserHost/DocView.Browser.LegacyHost.exe','BrowserHost/libcef.dll',
     'BrowserHost/CefSharp.BrowserSubprocess.exe')){Assert-DocViewAmd64 (Join-Path $destinationPath $relative)}
-if($SharedRuntime){foreach($relative in @('ImagingWorker/pdfium.dll','ImagingWorker/libSkiaSharp.dll','ImagingWorker/libHarfBuzzSharp.dll')){
+foreach($relative in @('ImagingWorker/pdfium.dll','ImagingWorker/libSkiaSharp.dll','ImagingWorker/libHarfBuzzSharp.dll')){
     Assert-DocViewAmd64 (Join-Path $destinationPath $relative)
-}}
+}
 foreach($locale in @('ru','en-GB','et')){
     if(-not (Test-Path -LiteralPath (Join-Path $destinationPath ('BrowserHost/locales/'+$locale+'.pak')))){throw 'Required CEF locale absent.'}
 }
@@ -110,13 +110,16 @@ $licensesTarget=Join-Path $destinationPath 'licenses';$null=New-Item -ItemType D
 Get-ChildItem -LiteralPath (Join-Path $checkout 'licenses') -File | Copy-Item -Destination $licensesTarget
 $deploymentTarget=Join-Path $destinationPath 'deployment';$null=New-Item -ItemType Directory -Path $deploymentTarget -Force
 Get-ChildItem -LiteralPath (Join-Path $checkout 'tools/deployment') -File | Copy-Item -Destination $deploymentTarget
+foreach($document in @('test-domain-runbook.md','test-domain-inputs.md')){
+    Copy-Item -LiteralPath (Join-Path $checkout ('docs/deployment/'+$document)) -Destination $deploymentTarget
+}
 Copy-Item -LiteralPath (Join-Path $checkout 'tools/validation/post-merge/OwnedProcessScope.cs') -Destination $deploymentTarget
 Write-DocViewPackageSbom -Checkout $checkout -Destination $destinationPath -RuntimeVersion $runtimeVersion
 $files = @(Get-ChildItem -LiteralPath $destinationPath -File -Recurse)
 $receipt = [ordered]@{
     BuiltAtUtc = [DateTime]::UtcNow.ToString('o'); RuntimeIdentifier = 'win-x64'
     SourceBaselineCommit = $sourceCommit; SourceTree = $sourceTree; WorkingTreeDirty = $false; SdkVersion=$sdkVersion
-    RuntimeProvenance='Installed Microsoft .NET runtime; package hashes retained, upstream supply-chain verification not claimed'
+    RuntimeProvenance=$(if($SharedRuntime){'Installed Microsoft .NET runtime; package hashes retained, upstream verification not claimed'}else{'Pinned Microsoft runtime packs resolved by dotnet publish; NuGet content hashes and package file hashes retained, upstream verification not claimed'})
     MainExecutable = 'DocView.Presentation.Wpf.exe'; MainSelfContained = -not [bool]$SharedRuntime; MainSingleFile = $true
     HelpersSelfContained = -not [bool]$SharedRuntime; WholeDistributionSingleFile = $false
     DistributionSelfContained = $true; PrivateSharedRuntime = [bool]$SharedRuntime; RuntimeVersion = $runtimeVersion
@@ -131,6 +134,18 @@ $receipt | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $destinationPath
 DocView migration stand — Windows x64, .NET 10
 Start: DocView.Presentation.Wpf.exe
 Synthetic mode: DocView.Presentation.Wpf.exe --demo
+Native domain launch from Windows PowerShell in this folder:
+  $env:DOCVIEW_SQL_SERVER = 'test-sql.domain.example\INSTANCE'
+  $env:DOCVIEW_SQL_AUTH = 'Windows'
+  & .\DocView.Presentation.Wpf.exe
+DOCVIEW_SQL_SERVER is read from the process environment, then the current-user
+environment; absent means localhost. Catalog is Documents (Cyrillic: Документы).
+Use the intended domain operator with SID mapping and rights to Documents,
+Inventory (Инвентаризация) and Reference (Справочники). Remote SQL uses mandatory
+TLS and certificate validation; this package does not bypass certificate checks.
+Optional approved web origins: DOCVIEW_WEB_ALLOWED_ORIGINS (semicolon-separated).
+First run: deployment/test-domain-runbook.md; read-only preflight is separate
+from product startup and explicit writes. Keep the entire folder after extraction.
 Logging override: --log-directory <absolute-local-path> --log-level Debug
 Full-page cache remains OFF by default. Override: --full-page-cache true|false
 Keep ImagingWorker, BrowserHost, LegacyBrowserHost, appsettings.json and licenses beside the main EXE.
@@ -145,7 +160,7 @@ Test-DocViewPackageManifest -Directory $destinationPath | Out-Null
 $manifestHash=(Get-FileHash -LiteralPath (Join-Path $destinationPath 'package-manifest.json') -Algorithm SHA256).Hash
 [IO.File]::WriteAllText($destinationPath.TrimEnd('\')+'.manifest.sha256',$manifestHash+'  package-manifest.json'+[Environment]::NewLine)
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-[IO.Compression.ZipFile]::CreateFromDirectory($destinationPath,$zipPath,[IO.Compression.CompressionLevel]::Optimal,$false)
+New-DocViewPackageZip -Directory $destinationPath -Zip $zipPath
 $zipHash=(Get-FileHash -LiteralPath $zipPath -Algorithm SHA256).Hash
 [IO.File]::WriteAllText($zipPath+'.sha256',$zipHash+'  '+[IO.Path]::GetFileName($zipPath)+[Environment]::NewLine)
 [pscustomobject]@{ Directory = $destinationPath; Executable = $main; MainMiB = [math]::Round($receipt.MainBytes / 1MB, 1);

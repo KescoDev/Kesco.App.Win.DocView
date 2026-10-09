@@ -96,8 +96,22 @@ function Write-DocViewPackageSbom([string]$Checkout,[string]$Destination,[string
         }
     }
     if($RuntimeVersion){$components.Add([ordered]@{type='framework';name='Microsoft.NETCore.App + Microsoft.WindowsDesktop.App';version=$RuntimeVersion;
-        properties=@([ordered]@{name='docview:provenance';value='Installed Microsoft private runtime; physical files hashed by package manifest'})})}
+        properties=@([ordered]@{name='docview:provenance';value='Pinned Microsoft .NET runtime; installed private runtime or NuGet runtime packs, physical artifacts hashed by package manifest'})})}
     $sbom=[ordered]@{bomFormat='CycloneDX';specVersion='1.5';version=1;components=@($components.ToArray());
         metadata=[ordered]@{properties=@([ordered]@{name='docview:license-review';value='NuGet metadata and bundled notices retained; downstream redistribution review is required'})}}
     [IO.File]::WriteAllText((Join-Path $Destination 'sbom.cdx.json'),($sbom | ConvertTo-Json -Depth 10),[Text.UTF8Encoding]::new($false))
+}
+
+function New-DocViewPackageZip([string]$Directory,[string]$Zip) {
+    if(Test-Path -LiteralPath $Zip){throw 'ZIP_REQUIRES_NEW_FILE'}
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $root=[IO.Path]::GetFullPath($Directory).TrimEnd('\')
+    $archive=[IO.Compression.ZipFile]::Open($Zip,[IO.Compression.ZipArchiveMode]::Create)
+    try{
+        foreach($file in Get-DocViewPackageFiles $root){
+            $relative=$file.FullName.Substring($root.Length+1).Replace('\','/')
+            $null=Resolve-DocViewManifestPath $root $relative
+            $null=[IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive,$file.FullName,$relative,[IO.Compression.CompressionLevel]::Optimal)
+        }
+    }finally{$archive.Dispose()}
 }

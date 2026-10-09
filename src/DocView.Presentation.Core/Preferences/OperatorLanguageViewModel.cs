@@ -19,10 +19,14 @@ public sealed class OperatorLanguageViewModel(IOperatorLanguageStore store, ILog
     public IReadOnlyList<OperatorLanguageOption> Options { get; private set; } = [];
     /// <summary>Confirmed supported language, or null for absent/unsupported mapping.</summary>
     public string? Current { get; private set; }
+    /// <summary>Last confirmed supported UI language; unavailable backend mapping never reinterprets existing UI/input.</summary>
+    public string UiLanguage { get; private set; } = "ru";
     /// <summary>Stable safe failure code; contains no provider message or operator data.</summary>
     public string Issue { get; private set; } = "";
     /// <summary>True while one owned catalog/read/save operation is in flight.</summary>
     public bool IsBusy => busy;
+    /// <summary>Blocks another Apply after failed/unconfirmed persistence until an explicit authoritative read.</summary>
+    public bool RequiresReload { get; private set; }
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
     /// <summary>Published only after a supported read or confirmed save, on the caller's presentation context.</summary>
@@ -47,16 +51,17 @@ public sealed class OperatorLanguageViewModel(IOperatorLanguageStore store, ILog
             if (closed) return;
             Options = Array.AsReadOnly(options.Where(x => OperatorLanguage.IsSupported(x.Code)).DistinctBy(x => x.Code).ToArray());
             Current = OperatorLanguage.IsSupported(current) ? current : null;
+            RequiresReload = false;
             if (Current is null) Issue = "Language.MappingUnavailable";
-            else PublishChanged();
+            else { UiLanguage = Current; PublishChanged(); }
         }
-        catch (Exception error) { Fail(error, "Language.ReadFailed"); }
+        catch (Exception error) { RequiresReload = true; Fail(error, "Language.ReadFailed"); }
         finally { busy = false; Notify(); }
     }
     /// <summary>Confirms one detached choice. Cancel never calls this method; unchanged choices do not write.</summary>
     public Task<bool> SaveAsync(string code)
     {
-        if (closed || IsBusy || !Options.Any(x => x.Code == code) || !OperatorLanguage.IsSupported(code)) return Task.FromResult(false);
+        if (closed || IsBusy || RequiresReload || !Options.Any(x => x.Code == code) || !OperatorLanguage.IsSupported(code)) return Task.FromResult(false);
         if (code == Current) return Task.FromResult(true);
         busy = true; var saving = SaveCoreAsync(code); operation = saving; Notify(); return saving;
     }
@@ -67,12 +72,12 @@ public sealed class OperatorLanguageViewModel(IOperatorLanguageStore store, ILog
         deadline.CancelAfter(TimeSpan.FromSeconds(30)); Issue = "";
         try
         {
-            if (!await store.SaveAsync(code, deadline.Token)) { Issue = "Language.MappingUnavailable"; return false; }
+            if (!await store.SaveAsync(code, deadline.Token)) { RequiresReload = true; Issue = "Language.MappingUnavailable"; return false; }
             // Confirmed completion wins over a late cancellation. A closed owner does not publish UI state.
-            if (!closed) { Current = code; PublishChanged(); }
+            if (!closed) { Current = code; UiLanguage = code; PublishChanged(); }
             return true;
         }
-        catch (Exception error) { Fail(error, "Language.SaveOutcomeUnconfirmed"); return false; }
+        catch (Exception error) { RequiresReload = true; Fail(error, "Language.SaveOutcomeUnconfirmed"); return false; }
         finally { busy = false; Notify(); }
     }
     private void Fail(Exception error, string issue)

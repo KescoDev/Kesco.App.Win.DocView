@@ -38,8 +38,8 @@ $evidence=[IO.Path]::GetFullPath($EvidenceDirectory)
 if(-not $evidence.StartsWith([IO.Path]::GetTempPath().TrimEnd('\')+'\',[StringComparison]::OrdinalIgnoreCase) -or
     ((Test-Path -LiteralPath $evidence) -and @(Get-ChildItem -LiteralPath $evidence -Force).Count)){throw 'NEW_PRIVATE_TEMP_EVIDENCE_REQUIRED'}
 $null=New-Item -ItemType Directory -Path $evidence -Force
-$admission=Join-Path $evidence 'admitted';$input=Join-Path $evidence 'probe-input.json'
-[IO.File]::WriteAllText($input,(@{ProbeSql=[bool]$ProbeSql;ArchiveReadFiles=$ArchiveReadFiles}|ConvertTo-Json),[Text.UTF8Encoding]::new($false))
+$admission=Join-Path $evidence 'admitted';$probeInputFile=Join-Path $evidence 'probe-input.json'
+[IO.File]::WriteAllText($probeInputFile,(@{ProbeSql=[bool]$ProbeSql;ArchiveReadFiles=$ArchiveReadFiles}|ConvertTo-Json),[Text.UTF8Encoding]::new($false))
 $ownedSource=Join-Path $PSScriptRoot 'OwnedProcessScope.cs'
 if(-not (Test-Path -LiteralPath $ownedSource)){$ownedSource=Join-Path $PSScriptRoot '../validation/post-merge/OwnedProcessScope.cs'}
 if(-not ('DocViewValidation.OwnedProcessScope' -as [type])){Add-Type -Path $ownedSource}
@@ -48,7 +48,7 @@ $mutex=[Threading.Mutex]::new($false,('Local\DocView.DomainPreflight.'+[guid]::N
 $process=$null;$identity=$null;$held=$false;$admitted=$false;$success=$false;$normal=$false;$forced=$false;$result=$null
 try{
     $held=$mutex.WaitOne(0);if(-not $held){throw 'OWN_INVOCATION_MUTEX_UNAVAILABLE'}
-    $start=[Diagnostics.ProcessStartInfo]::new($probe,('"'+$admission+'" "'+$input+'"'))
+    $start=[Diagnostics.ProcessStartInfo]::new($probe,('"'+$admission+'" "'+$probeInputFile+'"'))
     $start.WorkingDirectory=$env:TEMP;$start.UseShellExecute=$false;$start.CreateNoWindow=$true
     $start.RedirectStandardOutput=$true;$start.RedirectStandardError=$true
     $process=[Diagnostics.Process]::Start($start);$null=$process.Handle

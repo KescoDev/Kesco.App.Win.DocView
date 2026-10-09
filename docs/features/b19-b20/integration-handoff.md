@@ -19,6 +19,11 @@ New A-owned MainWindow partial `MainWindow.Language.cs` contains only language
 window lifetime and model observation. New B19 extensions will not override B's
 functional methods. Other A edits (preferences, original SQL text executor port,
 annotation numeric culture, publisher/preflight) remain A scope.
+The newer language model exposes `UiLanguage` (last supported confirmed language)
+and `RequiresReload`; failed/unconfirmed persistence blocks another Apply until
+an authoritative read. An unavailable mapping never reinterprets existing numeric
+drafts. New `MainWindow.PreferenceState.cs` exposes only the read-only profile
+write status to owned settings views; corrupt/future profiles remain untouched.
 
 Outstanding checkpoint checks: strict static-caption opt-in, unknown-profile
 preservation, complete global MessageSettings, current GUI checks and actual

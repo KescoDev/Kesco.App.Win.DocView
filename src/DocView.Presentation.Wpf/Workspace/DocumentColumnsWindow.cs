@@ -21,6 +21,7 @@ internal sealed class DocumentColumnsWindow : Window
         LegacyParityVisuals.Dialog(this);
         Title = "Настройка колонок"; Width = 510; Height = 390; MinWidth = 430; MinHeight = 320; WindowStartupLocation = WindowStartupLocation.CenterOwner;
         AutomationProperties.SetAutomationId(this, "Columns.Window");
+        DesktopLanguagePresentation.Mark(this, TitleProperty);
         var root = new DockPanel { Margin = new Thickness(8) }; var footer = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
         var error = new TextBlock { Foreground = System.Windows.Media.Brushes.DarkRed, TextWrapping = TextWrapping.Wrap };
         AutomationProperties.SetAutomationId(error, "Columns.Error"); DockPanel.SetDock(footer, Dock.Bottom); root.Children.Add(footer);
@@ -31,7 +32,8 @@ internal sealed class DocumentColumnsWindow : Window
         grid.Columns.Add(new DataGridTextColumn { Header = "Колонка", Binding = new Binding(nameof(DocumentColumnDraft.Caption)), IsReadOnly = true, Width = new(1, DataGridLengthUnitType.Star) });
         grid.Columns.Add(new DataGridTextColumn { Header = "Ширина", Binding = new Binding(nameof(DocumentColumnDraft.Width)) { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged }, Width = 90 });
         var rows = new Style(typeof(DataGridRow)); rows.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, new Binding(nameof(DocumentColumnDraft.Field)) { StringFormat = "Columns.Row.{0}" })); grid.RowStyle = rows;
-        void Button(string text, string id, Action action) { var button = new Button { Content = text, Margin = new(3), Padding = new(8, 3, 8, 3) }; AutomationProperties.SetAutomationId(button, id); AutomationProperties.SetName(button, text switch { "↑" => "Переместить столбец вверх", "↓" => "Переместить столбец вниз", _ => text }); button.Click += (_, _) => action(); footer.Children.Add(button); }
+        foreach (var column in grid.Columns) DesktopLanguagePresentation.Mark(column, DataGridColumn.HeaderProperty);
+        void Button(string text, string id, Action action) { var button = new Button { Content = text, IsCancel = id == "Columns.Cancel", Margin = new(3), Padding = new(8, 3, 8, 3) }; AutomationProperties.SetAutomationId(button, id); AutomationProperties.SetName(button, text switch { "↑" => "Переместить столбец вверх", "↓" => "Переместить столбец вниз", _ => text }); DesktopLanguagePresentation.Mark(button, ContentControl.ContentProperty); DesktopLanguagePresentation.Mark(button, AutomationProperties.NameProperty); button.Click += (_, _) => action(); footer.Children.Add(button); }
         Button("↑", "Columns.Up", () => { if (grid.SelectedItem is DocumentColumnDraft row) model.Move(row, -1); });
         Button("↓", "Columns.Down", () => { if (grid.SelectedItem is DocumentColumnDraft row) model.Move(row, 1); });
         Button("По умолчанию", "Columns.Reset", model.Reset);
@@ -50,6 +52,17 @@ internal sealed class DocumentColumnsWindow : Window
             finally { saving = false; IsEnabled = true; }
         };
         Button("Отмена", "Columns.Cancel", Close); root.Children.Add(grid); Content = root;
+        Loaded += (_, _) =>
+        {
+            if (Owner is MainWindow { LocalProfileWritesEnabled: false })
+            {
+                var notice = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new(0, 0, 0, 5) };
+                AutomationProperties.SetAutomationId(notice, "Columns.PersistenceNotice");
+                DesktopLanguagePresentation.SetStatic(notice, TextBlock.TextProperty, "Профиль не удалось прочитать. Изменения действуют до закрытия окна.");
+                DockPanel.SetDock(notice, Dock.Top); root.Children.Insert(0, notice);
+            }
+        };
+        Closed += (_, _) => Owner?.Activate();
         Closing += (_, e) => { if (saving) e.Cancel = true; };
     }
     /// <summary>Owner shutdown observes the profile callback before closing this owned window.</summary>

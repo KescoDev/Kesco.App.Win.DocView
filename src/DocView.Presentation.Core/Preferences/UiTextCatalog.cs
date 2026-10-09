@@ -14,6 +14,9 @@ public static class UiTextCatalog
     private static readonly IReadOnlyDictionary<string, (string English, string Estonian)> Captions =
         new Dictionary<string, (string, string)>(StringComparer.Ordinal)
         {
+            ["Профиль не удалось прочитать. Изменения действуют до закрытия окна."] = ("Profile could not be read. Changes last until this window closes.", "Profiili lugemine ebaõnnestus. Muudatused kehtivad akna sulgemiseni."),
+            ["Переместить столбец вверх"] = ("Move column up", "Liiguta veerg üles"),
+            ["Переместить столбец вниз"] = ("Move column down", "Liiguta veerg alla"),
             ["Сообщения и подтверждения"] = ("Messages and confirmations", "Sõnumid ja kinnitused"),
             ["Задержка автопрочтения, мс (0 — отключено)"] = ("Automatic read delay, ms (0 disables)", "Automaatse lugemise viivitus, ms (0 keelab)"),
             ["Перейти к следующему документу после отправки сообщения"] = ("Go to the next document after sending a message", "Pärast sõnumi saatmist mine järgmisele dokumendile"),

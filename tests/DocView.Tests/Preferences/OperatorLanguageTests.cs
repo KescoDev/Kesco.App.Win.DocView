@@ -60,6 +60,9 @@ public sealed class OperatorLanguageTests
         Assert.False(await model.SaveAsync("en")); Assert.Equal("ru", model.Current);
         Assert.Equal(0, changes); Assert.Equal(1, store.Writes);
         Assert.Equal(throws ? "Language.SaveOutcomeUnconfirmed" : "Language.MappingUnavailable", model.Issue);
+        Assert.True(model.RequiresReload); Assert.False(await model.SaveAsync("en")); Assert.Equal(1, store.Writes);
+        store.Accepted = true; store.Throws = false; await model.ReloadAsync();
+        Assert.False(model.RequiresReload); Assert.True(await model.SaveAsync("en")); Assert.Equal(2, store.Writes);
     }
 
     [Fact]
@@ -106,6 +109,14 @@ public sealed class OperatorLanguageTests
     }
 
     private static OperatorLanguageViewModel Model(Store store) => new(store, NullLogger.Instance);
+    [Fact]
+    public async Task Unavailable_mapping_retains_last_confirmed_UI_culture_without_fallback_write()
+    {
+        var store = new Store { Current = "en" }; await using var model = Model(store); await model.ReloadAsync();
+        store.Current = "de"; await model.ReloadAsync();
+        Assert.Null(model.Current); Assert.Equal("en", model.UiLanguage); Assert.Equal(0, store.Writes);
+        Assert.Equal("Language.MappingUnavailable", model.Issue);
+    }
     [Fact]
     public async Task Presentation_observer_failure_does_not_turn_a_confirmed_write_into_a_retryable_failure()
     {

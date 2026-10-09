@@ -40,13 +40,13 @@ internal sealed class DesktopLanguagePresentation : IDisposable
     {
         var caption = new Caption(source);
         Captions.GetOrCreateValue(target)[property] = caption;
-        caption.Last = Scopes.TryGetValue(target.Dispatcher, out var scope) ? UiTextCatalog.Translate(source, scope.model.Current) : source;
+        caption.Last = Scopes.TryGetValue(target.Dispatcher, out var scope) ? UiTextCatalog.Translate(source, scope.model.UiLanguage) : source;
         target.SetCurrentValue(property, caption.Last);
     }
     /// <summary>Explicit numeric UI culture for controls constructed before Loaded; no global mutation.</summary>
     internal static System.Globalization.CultureInfo Culture(Dispatcher dispatcher) =>
-        Scopes.TryGetValue(dispatcher, out var scope) && OperatorLanguage.IsSupported(scope.model.Current)
-            ? OperatorLanguage.Culture(scope.model.Current!) : System.Globalization.CultureInfo.CurrentCulture;
+        Scopes.TryGetValue(dispatcher, out var scope)
+            ? OperatorLanguage.Culture(scope.model.UiLanguage) : System.Globalization.CultureInfo.CurrentCulture;
     internal DesktopLanguagePresentation(Dispatcher dispatcher, OperatorLanguageViewModel model)
     {
         this.dispatcher = dispatcher; this.model = model;
@@ -81,13 +81,14 @@ internal sealed class DesktopLanguagePresentation : IDisposable
                 var caption = pair.Value;
                 if (BindingOperations.IsDataBound(target, pair.Key) || !Equals(target.GetValue(pair.Key), caption.Last))
                 { entries.Remove(pair.Key); continue; }
-                string text = UiTextCatalog.Translate(caption.Source, model.Current);
+                string text = UiTextCatalog.Translate(caption.Source, model.UiLanguage);
                 bool mirrorName = pair.Key != AutomationProperties.NameProperty && AutomationProperties.GetName(target) == caption.Last;
                 target.SetCurrentValue(pair.Key, text);
                 if (mirrorName) AutomationProperties.SetName(target, text);
                 caption.Last = text;
             }
-        if (target is DataGrid || target is ItemsControl { ItemsSource: not null }) return;
+        if (target is DataGrid grid) { foreach (var column in grid.Columns) ApplyMarked(column); return; }
+        if (target is ItemsControl { ItemsSource: not null }) return;
         foreach (object child in LogicalTreeHelper.GetChildren(target))
             if (child is DependencyObject dependency) ApplyMarked(dependency);
     }
@@ -98,8 +99,7 @@ internal sealed class DesktopLanguagePresentation : IDisposable
     }
     private void Apply(Window window)
     {
-        if (!OperatorLanguage.IsSupported(model.Current)) return;
-        window.Language = XmlLanguage.GetLanguage(OperatorLanguage.Culture(model.Current!).IetfLanguageTag);
+        window.Language = XmlLanguage.GetLanguage(OperatorLanguage.Culture(model.UiLanguage).IetfLanguageTag);
         ApplyMarked(window);
     }
     private void WindowClosed(object? sender, EventArgs e)
