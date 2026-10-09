@@ -1,3 +1,9 @@
+## A-POST-MERGE-06 — подготовлено к возобновлению
+
+Пользователь остановил агентов, затем поручил объединение и исправления А. **READY_TO_RESUME**: после возобновления выполнять [новое задание](../../tasks/agent-a-post-merge-corrections-2026-10-09.md) последовательно. Product baseline 5109c92cdec23a9255cfcdff52d11a9982e2ff27; [проверка](../../audits/merge-2026-10-09-evening/coordinator-review.md). Ветка прежняя: codex/agent-a-b19-b20-domain-prep-2026-10-09, обновлена координатором fast-forward.
+
+Ты единственный исполнитель исправлений, включая нужные shared/SQL/startup файлы Б. Б остановлен. Старые назначения ниже исторические. Сначала сохранить локальные/untracked файлы и обновить свою ветку без reset/clean; protected DocumentEditingHostService.cs не трогать. Полное задание содержит проверки, ownership и ожидаемый handoff; moving refs не импортировать, publication/domain/external endpoints не запускать.
+
 ## Новое указание пользователя — STARTUP-SPLASH-01
 
 [Заставка запуска](../../features/startup-splash-requirements.md): сразу показать legacy картинку Архива cabinet.Image, скрыть после готовности главного окна. А — presenter/resources/package, Б — shared startup/IPC wiring. Показ до длительной инициализации, закрытие по событию готовности/error/cancel, не по фиксированному таймеру. SQL-уведомления доступны пользователю. Включить в текущую работу и подтвердить в следующем handoff.

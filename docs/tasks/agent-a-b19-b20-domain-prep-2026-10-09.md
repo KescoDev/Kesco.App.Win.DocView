@@ -1,3 +1,5 @@
+> **Историческое задание после merge 09.10.2026.** Текущая работа А определяется [A-POST-MERGE-06](agent-a-post-merge-corrections-2026-10-09.md); прежний отчёт и его ограничения сохраняются. Не продолжать отдельно от нового общего baseline.
+
 ## Дополнение 09.10.2026 18:09 МСК — STARTUP-SPLASH-01
 
 [Заставка «Архив документов»](../features/startup-splash-requirements.md) обязательна: исходный legacy cabinet.Image показать сразу, до тяжёлой startup/SQL работы; скрыть при actual main window ready, без искусственного интервала. Error/cancel/shutdown тоже освобождают owned splash; он не перекрывает закрываемые SQL-уведомления.

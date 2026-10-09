@@ -1,3 +1,11 @@
+# Revision 28 — единый исполнитель после merge 09.10.2026
+
+А READY_TO_RESUME: [A-POST-MERGE-06](agent-a-post-merge-corrections-2026-10-09.md). Б STOPPED_BY_USER. Product baseline 5109c92cdec23a9255cfcdff52d11a9982e2ff27, tree aa89a12832c90609378ca56a74c052a448d6790c. [Review](../audits/merge-2026-10-09-evening/coordinator-review.md).
+
+Весь scope этого задания принадлежит А: Program/MainWindow/DocumentWindow/StartupCommandLine, DB role composition/executors, logging/session/UI/startup splash, settings и точечные Application/Persistence/Infrastructure/UI изменения для BGA остатков. Старые границы «shared у Б» временно заменены этим назначением. А может править связанные tests/docs/migration rows B01–B20; fixed scoped evidence сохраняет границы. Новые DIV 166–199 после проверки свободного ID. Б код не меняет; новое распределение только отдельным поручением.
+
+Protected user file, legacy/submodules и пользовательские локальные файлы read-only. Никаких новых external effects/публикаций/доменных deploy. Нет общей блокировки стенда. Обе ветки fast-forward на общий baseline; каждый агент сохраняет свой локальный checkout, без destructive sync. Координатор агентов не запускал.
+
 # Дополнение владения — revision 27, STARTUP-SPLASH-01
 
 [Новый обязательный splash](../features/startup-splash-requirements.md): А владеет новым WPF presenter/lifecycle interface, исходным legacy asset в новых resources, captions/DPI/layout/package; Б — shared Program/MainWindow startup readiness/error/shutdown/IPC integration. Один presenter и lifecycle owner, exact typed handoff. Existing shared startup edits остаются Б; чужие текущие локальные edits не удалять.

@@ -1,3 +1,9 @@
+## STOPPED_BY_USER — после вечернего merge 09.10.2026
+
+**Работу не возобновлять.** Твой stopped checkpoint 5d115962ac465dcf778cb209b0969ec5a839ffdd включён в product merge 5109c92cdec23a9255cfcdff52d11a9982e2ff27; история и stop-report сохранены. [MERGE-VAL-06](../../audits/merge-2026-10-09-evening/coordinator-review.md). Ветка синхронизирована с общим baseline; это не новое поручение на реализацию.
+
+Исправления и оставшийся BGA backlog переданы А в [A-POST-MERGE-06](../../tasks/agent-a-post-merge-corrections-2026-10-09.md), ownership revision 28. Не конкурировать за shared files и не продолжать прежнее задание ниже. Локальные/untracked/experiments и свои evidence сохранить; чужие процессы/файлы не очищать. Ждать отдельного задания пользователя/координатора.
+
 ## Новое указание пользователя — STARTUP-SPLASH-01
 
 [Заставка запуска](../../features/startup-splash-requirements.md): сразу показать legacy картинку Архива cabinet.Image, скрыть после готовности главного окна. А — presenter/resources/package, Б — shared startup/IPC wiring. Показ до длительной инициализации, закрытие по событию готовности/error/cancel, не по фиксированному таймеру. SQL-уведомления доступны пользователю. Включить в текущую работу и подтвердить в следующем handoff.

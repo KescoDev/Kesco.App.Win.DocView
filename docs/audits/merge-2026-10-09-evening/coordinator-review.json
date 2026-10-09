@@ -1,0 +1,342 @@
+{
+  "id": "MERGE-VAL-06",
+  "status": "MERGED_SOURCE_REVIEW_CHANGES_REQUESTED",
+  "product_commit": "5109c92cdec23a9255cfcdff52d11a9982e2ff27",
+  "product_tree": "aa89a12832c90609378ca56a74c052a448d6790c",
+  "parents": [
+    "4bfef4d3d5a0f8f8bb136e915141a2c0652a7784",
+    "d5cf8710482b5416dfc022d40d8faaf78312af61",
+    "5d115962ac465dcf778cb209b0969ec5a839ffdd"
+  ],
+  "overlapping_paths": [
+    "docs/legacy-divergences.md",
+    "docs/logging.md",
+    "src/DocView.Presentation.Core/Archive/ArchiveShellViewModel.cs",
+    "src/DocView.Presentation.Core/Archive/DocumentWindowViewModel.cs",
+    "src/DocView.Presentation.Core/Messages/MessageReadViewModel.cs",
+    "src/DocView.Presentation.Wpf/DocumentWindow/DocumentWindow.cs",
+    "src/DocView.Presentation.Wpf/MainWindow/MainWindow.Layout.cs",
+    "src/DocView.Presentation.Wpf/MainWindow/MainWindow.Startup.cs",
+    "src/DocView.Presentation.Wpf/MainWindow/MainWindow.cs",
+    "src/DocView.Presentation.Wpf/Program.cs",
+    "tests/DocView.Tests/MessageReadViewModelTests.cs"
+  ],
+  "text_conflict_paths": [
+    "docs/legacy-divergences.md",
+    "docs/logging.md",
+    "src/DocView.Presentation.Wpf/Program.cs",
+    "src/DocView.Presentation.Wpf/MainWindow/MainWindow.cs",
+    "src/DocView.Presentation.Wpf/DocumentWindow/DocumentWindow.cs"
+  ],
+  "tree_integrity_verified": true,
+  "protected_blob": "abf9a00dd0f61be53ee2f8530d805368d6b83e76",
+  "coordinator_runtime": {
+    "dotnet_available": false,
+    "windows_available": false,
+    "build_run": false,
+    "tests_run": false,
+    "gui_run": false,
+    "sql_run": false
+  },
+  "findings": [
+    {
+      "id": "M09E-01",
+      "severity": "P1",
+      "kind": "SOURCE_CONFIRMED",
+      "title": "Роли DS_user и DS_person не подключены к рабочей composition",
+      "evidence": [
+        {
+          "path": "src/DocView.Presentation.Wpf/Program.cs",
+          "line": 126
+        },
+        {
+          "path": "src/DocView.Presentation.Wpf/Program.cs",
+          "line": 384
+        }
+      ],
+      "fix": "Построить source-backed карту потребителей и передать независимые executors по исходным legacy ролям. Не определять роль только по имени таблицы в трёхчастном SQL."
+    },
+    {
+      "id": "M09E-02",
+      "severity": "P1",
+      "kind": "SOURCE_CONFIRMED",
+      "title": "SQL diagnostic session и UI не подключены к настоящим SQL boundaries",
+      "evidence": [
+        {
+          "path": "src/DocView.DataAccess/SqlServer/SqlDatabaseExecutor.cs",
+          "line": 91
+        },
+        {
+          "path": "src/DocView.Presentation.Wpf/Preferences/SqlErrorNotificationPresenter.cs",
+          "line": 45
+        }
+      ],
+      "fix": "Одна session на запуск; публикация connection/execution/timeout из всех реальных executor paths, общий 30s admission до лога и UI. Не терять первые ошибки до видимости главного окна."
+    },
+    {
+      "id": "M09E-03",
+      "severity": "P2",
+      "kind": "SOURCE_CONFIRMED",
+      "title": "Legacy splash существует отдельно, но не вызывается при запуске",
+      "evidence": [
+        {
+          "path": "src/DocView.Presentation.Wpf/Program.cs",
+          "line": 126
+        },
+        {
+          "path": "src/DocView.Presentation.Wpf/Program.cs",
+          "line": 686
+        }
+      ],
+      "fix": "Подключить existing presenter до тяжёлой startup работы после admission main owner, закрывать по реальной готовности/error/cancel/shutdown."
+    },
+    {
+      "id": "M09E-04",
+      "severity": "P2",
+      "kind": "SOURCE_CONFIRMED_AND_AGENT_ACKNOWLEDGED_WIP",
+      "title": "Post-save eform handoff не подтверждает initialization и повторно использует устаревший viewer",
+      "evidence": [
+        {
+          "path": "src/DocView.Presentation.Wpf/MainWindow/MainWindow.ElectronicForms.cs",
+          "line": 15
+        },
+        {
+          "path": "src/DocView.Presentation.Wpf/DocumentWindow/DocumentWindow.Actions.cs",
+          "line": 18
+        },
+        {
+          "path": "src/DocView.Presentation.Wpf/MainWindow/MainWindow.Features.cs",
+          "line": 68
+        }
+      ],
+      "fix": "Свежие facts/catalog/authority при reuse, наблюдаемый результат initialization/ownership, корректные revoke/cancel/parent close без повторения уже committed Save."
+    },
+    {
+      "id": "M09E-05",
+      "severity": "P2",
+      "kind": "SOURCE_CONFIRMED",
+      "title": "LoadMessagesFirst обходится вне Work",
+      "evidence": [
+        {
+          "path": "src/DocView.Presentation.Core/Archive/ArchiveWorkspaceViewModel.cs",
+          "line": 202
+        },
+        {
+          "path": "src/DocView.Presentation.Core/Archive/ArchiveWorkspaceViewModel.cs",
+          "line": 317
+        }
+      ],
+      "fix": "Подключить единый RunContentSelectionAsync к non-Work selection paths с original cancellation/latest-selection semantics."
+    },
+    {
+      "id": "M09E-06",
+      "severity": "P2",
+      "kind": "REPORTED_INCOMPLETE_VALIDATION_AND_CONSUMERS",
+      "title": "B19 full-path UI и часть settings consumers не завершены",
+      "evidence": [
+        {
+          "path": "docs/audits/agent-a-b19-b20-domain-2026-10-09.md"
+        },
+        {
+          "path": "docs/features/b19-b20/settings-inventory.md"
+        }
+      ],
+      "fix": "Разделить известные неподключённые consumers и unverified UI. Исправить фактические product defects после узкого воспроизведения; не объявлять неудачу foreground/UIA доказанным product bug."
+    },
+    {
+      "id": "M09E-07",
+      "severity": "P2",
+      "kind": "SOURCE_CONFIRMED_DOCUMENTATION_DRIFT",
+      "title": "B20 acceptance matrix содержит прежние OPEN статусы всех 21 BGA",
+      "evidence": [
+        {
+          "path": "docs/features/b19-b20/acceptance-matrix.md"
+        },
+        {
+          "path": "docs/audits/b01-b18-remediation-2026-10-09/closure.json"
+        }
+      ],
+      "fix": "Согласовать текущую матрицу с 11 FIXED_SCOPED и 10 PARTIAL, сохранив исходный audit и отдельные domain/runtime gates."
+    }
+  ],
+  "b_partial": [
+    {
+      "id": "BGA-001",
+      "severity": "P1",
+      "originalEvidence": {
+        "auditCommit": "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+        "path": "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+        "finding": "BGA-001",
+        "kind": "SOURCE_CONFIRMED"
+      },
+      "status": "PARTIAL",
+      "implementingCommit": "1ad5d31b2803deedbd8bdadb3c28732246b71101",
+      "implementingTree": "29a6e62745c65b9c3c7c9cb38533acabd8cfff46",
+      "checks": {
+        "FocusedTests": 73,
+        "Failed": 0,
+        "Skipped": 0,
+        "WpfBuild": "0 warnings/errors",
+        "ActualTransportAssertions": 10,
+        "Consumer": "Synthetic, no SQL/send",
+        "ReceiptSha256": "38964B9FDC7F7DC47FC9B7C4B9BE0AE2101FA95415BB1EF7898BDA9F8FEC6B2F"
+      },
+      "remainingGate": "ComposeMessage and R07 actual file-selection consumer are connected; native requested-page proof, R08 print and source callback/replicate/tray/console remain.",
+      "nextAction": "After explicit resumption, complete assigned implementation/reproduction and focused owned GUI/fault evidence; see stop-handoff. No work continues during this user-requested stop."
+    },
+    {
+      "id": "BGA-005",
+      "severity": "P1",
+      "originalEvidence": {
+        "auditCommit": "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+        "path": "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+        "finding": "BGA-005",
+        "kind": "SOURCE_CONFIRMED"
+      },
+      "status": "PARTIAL",
+      "implementingCommit": null,
+      "implementingTree": null,
+      "checks": null,
+      "remainingGate": "Native replace/copy and previous printed-rendition replacement remain gated; original SQL matrix, adapter and fault/recovery proof unfinished. Not an environment-only blocker.",
+      "nextAction": "After explicit resumption, complete assigned implementation/reproduction and focused owned GUI/fault evidence; see stop-handoff. No work continues during this user-requested stop."
+    },
+    {
+      "id": "BGA-006",
+      "severity": "P1",
+      "originalEvidence": {
+        "auditCommit": "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+        "path": "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+        "finding": "BGA-006",
+        "kind": "SOURCE_CONFIRMED"
+      },
+      "status": "PARTIAL",
+      "implementingCommit": null,
+      "implementingTree": null,
+      "checks": null,
+      "remainingGate": "Native merge and image/document/eform delete full-facts mutation adapter, original commit matrix and recovery proof unfinished; existing gates retained.",
+      "nextAction": "After explicit resumption, complete assigned implementation/reproduction and focused owned GUI/fault evidence; see stop-handoff. No work continues during this user-requested stop."
+    },
+    {
+      "id": "BGA-007",
+      "severity": "P2",
+      "originalEvidence": {
+        "auditCommit": "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+        "path": "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+        "finding": "BGA-007",
+        "kind": "SOURCE_CONFIRMED"
+      },
+      "status": "PARTIAL",
+      "implementingCommit": null,
+      "implementingTree": null,
+      "checks": null,
+      "remainingGate": "Native remainder replacement not completed/accepted; existing synthetic stand/remainder evidence is not native parity.",
+      "nextAction": "After explicit resumption, complete assigned implementation/reproduction and focused owned GUI/fault evidence; see stop-handoff. No work continues during this user-requested stop."
+    },
+    {
+      "id": "BGA-008",
+      "severity": "P2",
+      "originalEvidence": {
+        "auditCommit": "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+        "path": "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+        "finding": "BGA-008",
+        "kind": "SOURCE_CONFIRMED"
+      },
+      "status": "PARTIAL",
+      "implementingCommit": null,
+      "implementingTree": null,
+      "checks": null,
+      "remainingGate": "Native required missing-group completion remains unfinished; no new DB workflow or fabricated completion.",
+      "nextAction": "After explicit resumption, complete assigned implementation/reproduction and focused owned GUI/fault evidence; see stop-handoff. No work continues during this user-requested stop."
+    },
+    {
+      "id": "BGA-014",
+      "severity": "P2",
+      "originalEvidence": {
+        "auditCommit": "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+        "path": "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+        "finding": "BGA-014",
+        "kind": "SOURCE_CONFIRMED"
+      },
+      "status": "PARTIAL",
+      "implementingCommit": null,
+      "implementingTree": null,
+      "checks": null,
+      "remainingGate": "Original fn_ПечатныеФормы and HTML/Report2005 branch inspected; electronic-form-only producer, typed renderer handoff, wiring and negative cases unfinished. Live renderer remains a separate gate.",
+      "nextAction": "After explicit resumption, complete assigned implementation/reproduction and focused owned GUI/fault evidence; see stop-handoff. No work continues during this user-requested stop."
+    },
+    {
+      "id": "BGA-016",
+      "severity": "P2",
+      "originalEvidence": {
+        "auditCommit": "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+        "path": "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+        "finding": "BGA-016",
+        "kind": "SOURCE_CONFIRMED"
+      },
+      "status": "PARTIAL",
+      "implementingCommit": "f17d0f21c2d930f07b58661a10eb04a07a364984",
+      "implementingTree": "760d9382a1dd85938f270b4f52e89d2f3dd0be99",
+      "checks": {
+        "Acceptance": "UNVALIDATED_WIP_BUILD_ONLY",
+        "WpfBuild": "0 warnings/errors before user stop",
+        "FocusedTestsRunForCheckpoint": false,
+        "GuiProofRunForCheckpoint": false,
+        "NativeSqlOrBrowserAcceptance": false
+      },
+      "remainingGate": "Unfinished captured-ID workflow wiring saved at user stop; build only. Fresh reused-child facts, init failure, cancellation/revoke/parent close and committed-receipt/no replay tests remain.",
+      "nextAction": "After explicit resumption, complete assigned implementation/reproduction and focused owned GUI/fault evidence; see stop-handoff. No work continues during this user-requested stop."
+    },
+    {
+      "id": "BGA-018",
+      "severity": "P2",
+      "originalEvidence": {
+        "auditCommit": "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+        "path": "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+        "finding": "BGA-018",
+        "kind": "SUSPECTED_UNVERIFIED"
+      },
+      "status": "PARTIAL",
+      "implementingCommit": null,
+      "implementingTree": null,
+      "checks": null,
+      "remainingGate": "New cold actual-worker F06 reproduction not run before user stop; historical suspected failure remains unverified, not NOT_REPRODUCED.",
+      "nextAction": "After explicit resumption, complete assigned implementation/reproduction and focused owned GUI/fault evidence; see stop-handoff. No work continues during this user-requested stop."
+    },
+    {
+      "id": "BGA-019",
+      "severity": "P2",
+      "originalEvidence": {
+        "auditCommit": "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+        "path": "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+        "finding": "BGA-019",
+        "kind": "SUSPECTED_UNVERIFIED"
+      },
+      "status": "PARTIAL",
+      "implementingCommit": null,
+      "implementingTree": null,
+      "checks": null,
+      "remainingGate": "New actual catalog-worker startup/read reproduction and root cause not completed; no readiness workaround or NOT_REPRODUCED claim.",
+      "nextAction": "After explicit resumption, complete assigned implementation/reproduction and focused owned GUI/fault evidence; see stop-handoff. No work continues during this user-requested stop."
+    },
+    {
+      "id": "BGA-020",
+      "severity": "P3",
+      "originalEvidence": {
+        "auditCommit": "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+        "path": "docs/audits/b01-b18-gap-audit-2026-10-09/findings.json",
+        "finding": "BGA-020",
+        "kind": "SUSPECTED_UNVERIFIED"
+      },
+      "status": "PARTIAL",
+      "implementingCommit": null,
+      "implementingTree": null,
+      "checks": null,
+      "remainingGate": "Actual repeated maximize/restore/native HWND/DPI proof not run before user stop; historical geometry finding remains unverified.",
+      "nextAction": "After explicit resumption, complete assigned implementation/reproduction and focused owned GUI/fault evidence; see stop-handoff. No work continues during this user-requested stop."
+    }
+  ],
+  "agent_evidence_independently_rerun": false,
+  "production_accepted": false,
+  "next_task": "A-POST-MERGE-06",
+  "next_task_path": "docs/tasks/agent-a-post-merge-corrections-2026-10-09.md"
+}

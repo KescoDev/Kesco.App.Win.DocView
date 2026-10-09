@@ -1,3 +1,11 @@
+## Текущее назначение — 09.10.2026, вечерний merge, revision 28
+
+**А: READY_TO_RESUME, A-POST-MERGE-06. Б: STOPPED_BY_USER.** Пользователь остановил обоих агентов; затем поручил merge, проверку и подготовку исправлений А. Product merge **5109c92cdec23a9255cfcdff52d11a9982e2ff27** опубликован с сохранением обеих историй. [Проверка MERGE-VAL-06](docs/audits/merge-2026-10-09-evening/coordinator-review.md): SOURCE_REVIEW_CHANGES_REQUESTED, объединённая runtime проверка ещё не выполнена.
+
+[Новое задание А](docs/tasks/agent-a-post-merge-corrections-2026-10-09.md) и ownership revision 28 выше всех исторических ACTIVE/WAIT/владельцев ниже. А после возобновления единолично исправляет DB roles/SQL diagnostics/startup splash/shared composition, post-save forms/settings и перечисленный BGA backlog. Прежний shared scope Б передан А в пределах этого задания. Б остаётся остановлен, новых изменений не начинает. Координатор агентов не запускал.
+
+Рабочие ветки сохраняются; integration и обе agent branches синхронизируются fast-forward с объединённой версией и заданиями. А пишет только в свою текущую ветку. Перед обновлением сохранить local/untracked и protected user file; при конфликте использовать отдельный worktree, без reset/clean/force. Legacy/submodules, server-visible DB patterns, cache OFF, schema/column checks OFF и USER_DEFERRED endpoints/publication сохраняются. Нет общей блокировки стенда. Старые отчёты являются evidence своих SHA, не приёмкой нового merge.
+
 ## Требование пользователя 09.10.2026 18:09 МСК — STARTUP-SPLASH-01
 
 **Сразу при старте DocView показать исходную картинку Архива из legacy; после готовности главного окна сразу скрыть/освободить.** Источник: Forms/SplashForm.resx → cabinet.Image, подпись «Архив документов». [Полный контракт](docs/features/startup-splash-requirements.md): первая отрисовка до длительной инициализации/SQL, без фиксированного sleep, cleanup при ready/error/cancel, SQL-уведомления не перекрывать.
