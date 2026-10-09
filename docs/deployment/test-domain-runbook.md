@@ -19,8 +19,10 @@ Configure using the placeholder-only example outside Git, then launch:
 ```
 
 Use the intended domain operator, with existing SID mapping and database access.
-Authentication and TLS remain those supplied in each approved DS_* value; this
-client does not change them to make another role accessible. Credentials are not
+Authentication and explicit TLS options remain those supplied in each approved DS_*.
+By direct user instruction, absent TrustServerCertificate defaults to true; an
+explicit false is respected. REG_SZ and REG_EXPAND_SZ are supported, with standard
+registry expansion and no registry rewrite. Credentials are not
 bundled. Missing DS_buh disables only the optional accounting integration.
 Approved web origins are supplied separately by `DOCVIEW_WEB_ALLOWED_ORIGINS`.
 Both publication modes include their runtime and need neither SDK nor an installed

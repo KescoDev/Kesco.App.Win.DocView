@@ -3677,3 +3677,20 @@ bitmap/subscriptions. Shared Program/IPC/MainWindow admission у Б; до его
 integration продукт не объявляется показывающим splash. Проверка asset hashes,
 controlled actual WPF firstpaint/ready/close/native96, idempotent cleanup/error/
 cancel/shutdown; publication USER_DEFERRED и реальные startup gates сохраняются.
+
+## DIV-165 — default SQL certificate trust и допустимый REG_EXPAND_SZ
+
+Прямое указание пользователя после реального registry smoke 09.10.2026:
+«Сертификату sql сервера доверяй по умолчанию». До изменения factory фиксируется
+TrustServerCertificate=true, когда параметр отсутствует в конкретном DS_*;
+явное false/true сохраняется, Encrypt/auth/server/catalog не меняются. Реестр
+не переписывается. Три БД стенда подтвердили SELECT1 с этим флагом; DS_buh
+недоступен по уточнению пользователя, больше не пробовать его автоматически.
+Источники: HKCU SOFTWARE Kesco содержит все4 DS_* как REG_EXPAND_SZ; прежний
+parser ошибочно отклонял эти строковые значения. Принимать REG_SZ и REG_EXPAND_SZ,
+последний читать стандартным Registry.GetValue с expansion; DWORD/binary/multi
+не становятся допустимыми, empty/invalid/access failure не получают env fallback.
+Проверка: targeted exact-key/default/explicit override и реальные изолированные
+HKCU string/expand/type regressions, затем SELECT1 трёх доступных ролей через
+production resolver/metadata executor без diagnostic source/TLS override.
+Это не запуск TestConnection/GetIP, schema checks, DB writes или новый domain deploy.

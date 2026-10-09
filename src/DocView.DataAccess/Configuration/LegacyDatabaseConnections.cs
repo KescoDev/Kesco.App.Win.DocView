@@ -117,19 +117,20 @@ public sealed class LegacyDatabaseConnections
             var builder = new SqlConnectionStringBuilder(value);
             if (string.IsNullOrWhiteSpace(builder.DataSource) || string.IsNullOrWhiteSpace(builder.InitialCatalog)) throw new ArgumentException();
             if (!builder.ShouldSerialize("Application Name")) builder.ApplicationName = "DocView";
+            if (!builder.ShouldSerialize("TrustServerCertificate")) builder.TrustServerCertificate = true;
             return new(role, origin, builder.ConnectionString);
         }
         catch (ArgumentException) { throw new DatabaseConfigurationException(key, "ConnectionStringInvalid"); }
     }
-    private sealed class CurrentUserSource : ILegacyDatabaseConfigurationSource
+    internal sealed class CurrentUserSource(string registryPath = @"SOFTWARE\Kesco") : ILegacyDatabaseConfigurationSource
     {
         public (bool Exists, object? Value) ReadRegistry(string key)
         {
             if (!OperatingSystem.IsWindows()) return (false, null);
-            using var root = Registry.CurrentUser.OpenSubKey(@"SOFTWARE\Kesco", writable: false);
+            using var root = Registry.CurrentUser.OpenSubKey(registryPath, writable: false);
             if (root is null || !root.GetValueNames().Contains(key, StringComparer.OrdinalIgnoreCase)) return (false, null);
-            if (root.GetValueKind(key) != RegistryValueKind.String) return (true, root.GetValueKind(key));
-            return (true, root.GetValue(key, null, RegistryValueOptions.DoNotExpandEnvironmentNames));
+            if (root.GetValueKind(key) is not (RegistryValueKind.String or RegistryValueKind.ExpandString)) return (true, root.GetValueKind(key));
+            return (true, root.GetValue(key));
         }
         public string? ReadEnvironment(string key) => System.Environment.GetEnvironmentVariable(key);
     }

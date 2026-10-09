@@ -7,6 +7,16 @@ Implementation pin and actual test/UI evidence are in the main A audit.
 
 ## Independent database configuration
 
+User follow-up09.10.2026 overrides the previous absent-certificate option policy:
+**TrustServerCertificate=true by default** when absent in a particular DS_*.
+An explicit true/false still wins; Encrypt, authentication and other independent
+options remain unchanged. DIV165 records the change before implementation.
+Windows REG_SZ and REG_EXPAND_SZ are both valid strings; standard registry reading
+expands the latter. Other registry types/empty/invalid/access failures still fail,
+without environment fallback. Current Kesco DS_* values are never rewritten.
+Three real stand connections (DS_user/doc/person) have read-only SELECT1 evidence;
+DS_buh is confirmed unavailable by the user and is not a mandatory stand success.
+
 `DocView.DataAccess.LegacyDatabaseConnections.Resolve()` reads four keys independently:
 Users→DS_user, Documents→DS_doc, Persons→DS_person, Accounting→DS_buh.
 `Resolve(role)` permits optional consumers to resolve just their required role.

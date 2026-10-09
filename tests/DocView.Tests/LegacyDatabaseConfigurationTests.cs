@@ -1,6 +1,7 @@
 ﻿using DocView.DataAccess;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Win32;
 
 namespace DocView.Tests;
 
@@ -70,9 +71,44 @@ public sealed class LegacyDatabaseConfigurationTests
             var builder = new SqlConnectionStringBuilder((string)field.GetValue(executor)!);
             Assert.Equal(role.ToString(), builder.InitialCatalog); Assert.Equal(role+".example", builder.DataSource);
             Assert.Equal("DocView", builder.ApplicationName);
+            Assert.True(builder.TrustServerCertificate);
             var wsid = typeof(SqlDatabaseExecutor).GetField("resolveLegacyWorkstation", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
             Assert.Equal(role == LegacyDatabaseRole.Documents, (bool)wsid.GetValue(executor)!);
         }
+    }
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ExplicitCertificateTrustOverridesDefaultWithoutChangingOtherOptions(bool trust)
+    {
+        var port = new Sources();
+        port.Registry["DS_doc"] = RegistryValue + ";TrustServerCertificate=" + trust;
+        var builder = new SqlConnectionStringBuilder(LegacyDatabaseConnections.Resolve(LegacyDatabaseRole.Documents,port).RequiredValue());
+        Assert.Equal(trust,builder.TrustServerCertificate);
+        Assert.Equal(new SqlConnectionStringBuilder(RegistryValue).Encrypt,builder.Encrypt);
+        Assert.True(builder.IntegratedSecurity); Assert.Equal("registry.example",builder.DataSource);
+    }
+    [Theory]
+    [InlineData(RegistryValueKind.String)]
+    [InlineData(RegistryValueKind.ExpandString)]
+    public void ActualWindowsRegistryAcceptsBothStringKindsWithStandardExpansion(RegistryValueKind kind)
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var path = @"SOFTWARE\DocView.Tests\" + Guid.NewGuid().ToString("N");
+        try
+        {
+            using (var root=Registry.CurrentUser.CreateSubKey(path))
+                root.SetValue("DS_doc","Server=fixture.example;Database=fixture;Integrated Security=true;Application Name=%SystemRoot%",kind);
+            var source=new LegacyDatabaseConnections.CurrentUserSource(path);
+            var value=LegacyDatabaseConnections.Resolve(LegacyDatabaseRole.Documents,source);
+            var builder=new SqlConnectionStringBuilder(value.RequiredValue());
+            Assert.Equal(DatabaseConfigurationSource.HKCU,value.Source);
+            Assert.Equal(kind==RegistryValueKind.String ? "%SystemRoot%" : Environment.ExpandEnvironmentVariables("%SystemRoot%"),builder.ApplicationName);
+            Assert.True(builder.TrustServerCertificate);
+            using (var root=Registry.CurrentUser.OpenSubKey(path,writable:true)!) root.SetValue("DS_doc",42,RegistryValueKind.DWord);
+            Assert.Equal("RegistryTypeInvalid",Assert.Throws<DatabaseConfigurationException>(()=>LegacyDatabaseConnections.Resolve(LegacyDatabaseRole.Documents,source)).Code);
+        }
+        finally {Registry.CurrentUser.DeleteSubKeyTree(path,throwOnMissingSubKey:false);}
     }
     private sealed class Sources : ILegacyDatabaseConfigurationSource
     {
