@@ -1,7 +1,7 @@
 # B20 acceptance matrix
 
 Pinned starting product0c9df0a/tree1a48d800; task aa25842. This is a working
-evidence matrix, not a Complete claim. Current product4fdb22f; separate user
+evidence matrix, not a Complete claim. Current productf75e5d0; private package4fdb22f; separate user
 self-contained packagebb2640f. See [checkpoint report](../../audits/agent-a-b19-b20-domain-2026-10-09.md)
 and adjacent JSON for exact trees/hashes/commands/first errors. Neither is full acceptance.
 
@@ -9,7 +9,7 @@ and adjacent JSON for exact trees/hashes/commands/first errors. Neither is full 
 |---|---|---|---|
 | B01–B18 workflows and commands | migration-progress.csv; migration-agent-plan §§1–23 | Audit accepted scoped at e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d; 21 findings, 4P1/15P2/2P3 | Revision24 assigns remediation to B; all 21 remain gates until reviewed implementing pins/evidence. This audit does not cover new A code |
 | Last merge ownership/close/render context | MERGE-VAL-05 product0c9df0a | Pinned source review +22 focused tests | Accepted scoped report aa528f26;35 native HWND96DPI, keyboard11 +20thumbnail phases; not production acceptance |
-| B19 storage/default/cancel/malformed | settings-inventory.md; original options + SettingsDALC | 66 focused tests pass, no skip/failure; current WPF build pass | bb2640f actual demo settings Cancel/defaults/roundtrip/Escape pass; 4fdb22f extended GUI foreground gate; unresolved inventory items remain visible |
+| B19 storage/default/cancel/malformed | settings-inventory.md; original options + SettingsDALC | 98 focused tests pass, no skip/failure; latest WPF build pass; passive read/layout cancellation regression | bb2640f actual demo settings Cancel/defaults/roundtrip/Escape pass; 4fdb22f extended GUI foreground gate; f75e5d0 follow-up runtime untested; unresolved inventory items remain visible |
 | Locale / SQL captions | LanguageDALC, existing SQL fallback | SID-only language update; owned model and culture/caption adapter | bb2640f actual published demo RU→EN→ET→RU pass; current typed-column/complete formatting/native SQL Apply and domain SID remain gates |
 | Unified commands and contexts | command-ui-matrix.md; ArchiveShellViewModel | Existing shared capabilities/ICommand; missing workflows disabled | No/single/multi-selection and keyboard checks scoped; complete80-command parity needs source + runtime evidence |
 | DPI/high contrast/long texts | Legacy UI composition and UIA contracts | Existing uniform visuals + passive localization | Native96 available;150/200 and paired same-scenario legacy captures unavailable unless actual desktop/context exists |

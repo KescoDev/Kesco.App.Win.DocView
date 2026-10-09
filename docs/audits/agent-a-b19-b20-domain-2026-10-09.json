@@ -5,8 +5,8 @@
     "CoordinatorBoundarySource":  "33871b18d9dc2e036feebcfd428a0509d7783dd9",
     "Revision":  24,
     "PreservedCheckpoint":  "3f39d5211eb03cda5737e40520dad4e316c51feb",
-    "ProductSource":  "4fdb22f9e9bc4fa194a692bebcb20c8867ade744",
-    "ProductTree":  "2362c354ed77cc22c232045aed560decdef49cea",
+    "ProductSource":  "f75e5d06454bbe43c6276898de1e6bcc9696643b",
+    "ProductTree":  "d7a839403f77a4f0fa9e30b06e3c091e498027fd",
     "BaseProduct":  "0c9df0a4fbce1d2b2d5b133edc0ca259cd100c40",
     "AcceptedBGapAudit":  "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
     "MovingBMerged":  false,
@@ -47,15 +47,15 @@
                                   "PublishEvidenceName":  "DocView-B20-current-private-publish-0fd308c3505445cdbcafc6d7317929c0"
                               },
     "FocusedTests":  {
-                         "Binding":  "Precommit execution on C# files committed in 4fdb22f; all subsequent changes are probe/docs only",
-                         "EvidenceName":  "DocView-B19-columns-locale-tests-98ad67721e0643e59add22b23204be84",
+                         "Binding":  "Precommit execution on C# content subsequently committed in f75e5d0; earlier sealed packages retain their own source pins",
+                         "EvidenceName":  "DocView-B19-latest-panel-tests-053f24076bec43a899ee7f2a5dc1dbbd",
                          "Skipped":  0,
                          "Failed":  0,
-                         "Passed":  66
+                         "Passed":  98
                      },
     "WpfBuild":  {
                      "Success":  true,
-                     "EvidenceName":  "DocView-B19-columns-locale-WPF-35b06a8ad0144490809552c403e292e9"
+                     "EvidenceName":  "DocView-B19-latest-panel-WPF-5ce185c9952a4ffe89e40bc48ae35f2f"
                  },
     "Checks":  {
                    "IntegrityEvidenceName":  "DocView-B20-integrity-0a190bb10fa3485bbfaaec71fbad896f",
@@ -73,7 +73,8 @@
                                                            "DocView-B19-published-ui-7608aed61ce24940b95dc34f4a38b047",
                                                            "DocView-B19-published-ui-0154ef78793249bb94a31084f5f982db"
                                                        ],
-                   "CurrentNativeHelpersPassed":  true
+                   "CurrentNativeHelpersPassed":  true,
+                   "LatestPassiveReadFollowupRuntimeVerified":  false
                },
     "Policies":  {
                      "Sql2008R2Verified":  false,
@@ -98,7 +99,8 @@
                         "Background UIA expansion/foreground failures retained; owned SetFocus and finite activation handling used, foreign input refused",
                         "Self-contained main has static CoreCLR, so coreclr.dll module-only probe falsely failed; pinned PE runtime descriptors verified against upstream v10.0.12 and known Microsoft host",
                         "UIA caption TextBlock was not SelectionItem; verified own ancestors now supply real pattern",
-                        "Private 4fdb22f extended UI failed GUI_FOREGROUND_UNAVAILABLE after initial settings Cancel; bounded activation follow-up also failed; no foreign input or acceptance claim"
+                        "Private 4fdb22f extended UI failed GUI_FOREGROUND_UNAVAILABLE after initial settings Cancel; bounded activation follow-up also failed; no foreign input or acceptance claim",
+                        "New synthetic regression initially referenced nonexistent DocumentMessage.MessageId; corrected to Id before 98-test success"
                     ],
     "RemainingOwnWork":  [
                              "Exact legacy column style/key import or explicit scoped source disposition",

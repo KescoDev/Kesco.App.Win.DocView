@@ -3,8 +3,8 @@
 Status: **IN_PROGRESS_SCOPED**, not final B19/B20 acceptance. Coordinator revision24
 `33871b18d9dc2e036feebcfd428a0509d7783dd9` integrated; pre-existing shared edits
 preserved at `3f39d5211eb03cda5737e40520dad4e316c51feb`. Current product source
-`4fdb22f9e9bc4fa194a692bebcb20c8867ade744`, tree
-`2362c354ed77cc22c232045aed560decdef49cea`. See the adjacent JSON for hashes,
+`f75e5d06454bbe43c6276898de1e6bcc9696643b`, tree
+`d7a839403f77a4f0fa9e30b06e3c091e498027fd`. See the adjacent JSON for hashes,
 artifact identities, first errors and required gates. No moving B ref was merged.
 
 ## Implemented and checked
@@ -30,9 +30,12 @@ artifact identities, first errors and required gates. No moving B ref was merged
   runbook. Product startup/TestConnection/GetIP/settings behavior is a separate
   integration phase; it is never called automatic read-only preflight.
 
-66 targeted tests passed, zero failures/skips; WPF Release build passed. Tests ran
-on the C# content subsequently committed in 4fdb22f; subsequent changes affect
-probe/docs only. Integrity regression:26 assertions, including fresh PS5 assembly
+98 targeted tests passed, zero failures/skips; WPF Release build passed. The latest
+follow-up removes a UI wait behind an obsolete passive read. Its cancellation-ignoring
+reader regression proves immediate panel geometry, latest rows and unchanged viewport.
+Tests/build ran on the C# content subsequently committed in f75e5d0. Earlier66
+tests cover4fdb22f; sealed packages are retained at their original pins. Current
+f75e5d0 follow-up has **no actual GUI acceptance yet**. Integrity regression:26 assertions, including fresh PS5 assembly
 loading and nested ZIP paths. Actual self-contained ZIP restore:25 assertions,
 including missing config/helper, malformed/unsafe/secret config, unavailable local
 SQL and missing local SMB share, readonly archive access and preserved own settings,
@@ -98,7 +101,7 @@ have separate existing environment variables documented in the runbook.
 Reproducible source commands:
 
 ```powershell
-git diff --stat 33871b1 4fdb22f
+git diff --stat 33871b1 f75e5d0
 & tools/validation/b19-b20/Invoke-ScopedCommand.ps1 -Case Publish `
   -PackageMode SelfContained -Destination '<new outside-Git folder>' `
   -ArtifactDirectory "$env:TEMP\<new invocation>" -DeadlineSeconds 900
@@ -110,7 +113,7 @@ git diff --stat 33871b1 4fdb22f
 
 ## Current-source checks and open work
 
-The separate current4fdb22f private-runtime candidate published successfully;
+The separate4fdb22f private-runtime candidate published successfully;
 native helpers and package-only preflight passed. Its first extended GUI attempt
 passed runtime origin and initial message settings checks, then Windows refused
 owned foreground after Cancel. A follow-up with bounded activation also failed
@@ -118,6 +121,10 @@ GUI_FOREGROUND_UNAVAILABLE. No foreign input was sent; own processes exited,
 job whole-tree cleanup was proved and invocation mutex returned. Current-source
 column/independent-window GUI acceptance remains open, not a proven product bug
 or an accepted gate. Self-contained bb2640f GUI success does not close this gate.
+The later f75e5d0 passive-read follow-up is separately source/test/build verified;
+neither sealed package is relabelled as containing it. The first new regression
+compile used the wrong synthetic DTO property MessageId; corrected to Id before
+the98-test success. This first error is retained rather than replacing history.
 
 Own remaining work is still visible in [inventory](../features/b19-b20/settings-inventory.md)
 and [command matrix](../features/b19-b20/command-ui-matrix.md): exact legacy column
