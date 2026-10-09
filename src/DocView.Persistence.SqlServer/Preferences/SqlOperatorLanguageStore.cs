@@ -7,14 +7,14 @@ namespace DocView.Persistence.SqlServer;
 /// <summary>Original LanguageDALC catalog/read/update, scoped exclusively by the connection's Windows SID.</summary>
 /// <remarks>SQL2008R2-compatible; no language default, audit field, client transaction or retry is introduced.
 /// SQL captions remain owned by their existing providers. Connections and dispatch uncertainty belong to DataAccess.</remarks>
-public sealed class SqlOperatorLanguageStore(ITextNonQueryDatabaseExecutor database) : IOperatorLanguageStore, IOperatorMessagePreferences, IOperatorFaxPreferences, IOperatorWorkflowPreferences
+public sealed class SqlOperatorLanguageStore(ITextNonQueryDatabaseExecutor database, ITextNonQueryDatabaseExecutor? documentPreferences = null) : IOperatorLanguageStore, IOperatorMessagePreferences, IOperatorFaxPreferences, IOperatorWorkflowPreferences
 {
     /// <inheritdoc />
-    public IWorkflowPreferenceStore WorkflowPreferences { get; } = new SqlWorkflowPreferenceStore(database);
+    public IWorkflowPreferenceStore WorkflowPreferences { get; } = new SqlWorkflowPreferenceStore(documentPreferences ?? database);
     /// <inheritdoc />
-    public IFaxPreferenceStore FaxPreferences { get; } = new SqlFaxPreferenceStore(database);
+    public IFaxPreferenceStore FaxPreferences { get; } = new SqlFaxPreferenceStore(documentPreferences ?? database);
     /// <inheritdoc />
-    public IMessagePreferenceStore MessagePreferences { get; } = new SqlMessagePreferenceStore(database);
+    public IMessagePreferenceStore MessagePreferences { get; } = new SqlMessagePreferenceStore(documentPreferences ?? database);
     /// <inheritdoc />
     public Task<IReadOnlyList<OperatorLanguageOption>> ReadOptionsAsync(CancellationToken token) =>
         database.QueryAsync<OperatorLanguageOption>("OperatorLanguage.Catalog",

@@ -93,6 +93,15 @@ public static class UiTextCatalog
             ["Изменить"] = ("Edit", "Muuda"), ["Выбрать"] = ("Select", "Vali"),
             ["Создать"] = ("Create", "Loo"), ["Печать"] = ("Print", "Prindi"),
             ["Архив документов"] = ("Document archive", "Dokumentide arhiiv"),
+            ["Персональные сообщения для одного документа"] = ("Personal messages for a single document", "Isiklikud sõnumid ühe dokumendi jaoks"),
+            ["Подтверждать завершение работы"] = ("Confirm ending work", "Kinnita töö lõpetamine"),
+            ["Прочитать сообщения при завершении работы"] = ("Read messages when ending work", "Loe sõnumeid töö lõpetamisel"),
+            ["Всегда"] = ("Always", "Alati"), ["Никогда"] = ("Never", "Mitte kunagi"), ["Спрашивать"] = ("Ask", "Küsi"),
+            ["Автоматически обновлять папки запросов"] = ("Automatically refresh query folders", "Värskenda päringukaustu automaatselt"),
+            ["Интервал обновления, минуты"] = ("Refresh interval, minutes", "Värskendusintervall minutites"),
+            ["Личные списки рассылки показывать первыми"] = ("Show personal mailing lists first", "Näita isiklikke leviloendeid esimesena"),
+            ["Дополнительно"] = ("Additional settings", "Lisaseaded"), ["Дополнительно…"] = ("Additional settings…", "Lisaseaded…"),
+            ["Отображение факсов…"] = ("Fax display…", "Fakside kuvamine…"), ["Принтер"] = ("Printer", "Printer"),
             ["Архив документов — тестовые данные"] = ("Document archive — test data", "Dokumentide arhiiv — testiandmed")
         };
 

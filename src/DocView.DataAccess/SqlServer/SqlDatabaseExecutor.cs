@@ -3,6 +3,7 @@ using System.Diagnostics;
 using Dapper;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Logging;
+using DocView.Application;
 
 namespace DocView.DataAccess;
 
@@ -22,16 +23,20 @@ public sealed partial class SqlDatabaseExecutor : ITransactionalDatabaseExecutor
     private readonly bool resolveLegacyWorkstation;
     private readonly SemaphoreSlim workstationGate = new(1, 1);
     private string? resolvedConnectionString;
+    private readonly ISqlDiagnosticPublisher? diagnostics;
+    private readonly string databaseKey;
 
     /// <summary>Creates an executor; the caller supplies configuration but never logs the connection string.</summary>
     public SqlDatabaseExecutor(string connectionString, ILogger<SqlDatabaseExecutor> logger, int commandTimeoutSeconds = 25,
-        bool resolveLegacyWorkstation = false)
+        bool resolveLegacyWorkstation = false, ISqlDiagnosticPublisher? diagnostics = null, string databaseKey = "DS_doc")
     {
         if (commandTimeoutSeconds is < 1 or > 120) throw new ArgumentOutOfRangeException(nameof(commandTimeoutSeconds));
         this.connectionString = connectionString;
         this.logger = logger;
         this.commandTimeoutSeconds = commandTimeoutSeconds;
         this.resolveLegacyWorkstation = resolveLegacyWorkstation;
+        if (databaseKey is not ("DS_doc" or "DS_user" or "DS_person" or "DS_buh")) throw new ArgumentOutOfRangeException(nameof(databaseKey));
+        this.diagnostics = diagnostics; this.databaseKey = databaseKey;
     }
 
     /// <inheritdoc />
@@ -61,11 +66,13 @@ public sealed partial class SqlDatabaseExecutor : ITransactionalDatabaseExecutor
         using var scope = logger.BeginScope(new Dictionary<string, object> { ["DatabaseOperationId"] = id, ["Query"] = operationName, ["Provider"] = "SqlServer" });
         string outcome = "Failed";
         bool committing = false;
+        bool connected = false;
         logger.LogDebug("Database operation started on thread {ThreadId}", Environment.CurrentManagedThreadId);
         try
         {
             await using var connection = new SqlConnection(await GetConnectionStringAsync(cancellationToken).ConfigureAwait(false));
             await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
+            connected = true;
             await using var transaction = write
                 ? (SqlTransaction)await connection.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken).ConfigureAwait(false) : null;
             var command = new CommandDefinition(sql, parameters, transaction, commandTimeout: commandTimeoutSeconds,
@@ -92,9 +99,7 @@ public sealed partial class SqlDatabaseExecutor : ITransactionalDatabaseExecutor
         {
             var kind = Classify(error.Number);
             outcome = kind.ToString();
-            // The common engine captures safe frames/chain, excluding SQL error messages, parameters and connection strings.
-            logger.LogError(error, "SQL operation failed: {Kind}, number {Number}, severity {Severity}, state {State}, client {ClientConnectionId}",
-                kind, error.Number, error.Class, error.State, error.ClientConnectionId);
+            PublishFailure(error, operationName, commandType, connected);
             throw new DatabaseFailureException(kind, id, committing);
         }
         finally { logger.LogInformation("Database operation ended: {Outcome}; elapsed {ElapsedMs} ms", outcome, watch.ElapsedMilliseconds); }

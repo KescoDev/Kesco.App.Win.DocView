@@ -9,7 +9,7 @@ namespace DocView.Persistence.SqlServer;
 /// preserves original sp_Настройки default/fallback/activity effects; later reloads only project current rows.
 /// No DDL, client audit/default assignments or automatic retries. DIV-034's initial read-only recommendation
 /// was superseded to restore the original server-visible pattern.</remarks>
-public sealed partial class SqlCatalogStore(ITransactionalDatabaseExecutor database, IDatabaseExecutor? accountingDatabase = null) : ICatalogReader, ILookupReader, ICatalogSettingsStore, ICatalogShareStore
+public sealed partial class SqlCatalogStore(ITransactionalDatabaseExecutor database, IDatabaseExecutor? accountingDatabase = null, IDatabaseExecutor? usersDatabase = null) : ICatalogReader, ILookupReader, ICatalogSettingsStore, ICatalogShareStore
 {
     // Protects ownership of one initial Load task; no provider/IO callbacks execute while held.
     private readonly object settingsLoadSync = new();

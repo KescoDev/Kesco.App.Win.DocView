@@ -10,12 +10,12 @@ namespace DocView.Persistence.SqlServer;
 /// navigation reads are not a transactional snapshot. Concurrent hierarchy changes surface as a reloadable validation error.
 /// Windows principal substitution/common-employee visibility remains in fn_ТекущийСотрудник and the views.
 /// </remarks>
-public sealed class SqlArchiveReader(IDatabaseExecutor database) : IArchiveReader
+public sealed class SqlArchiveReader(IDatabaseExecutor database, IDatabaseExecutor? usersDatabase = null) : IArchiveReader
 {
     /// <inheritdoc />
     public Task<ArchiveWorkspace> GetWorkspaceAsync(CancellationToken cancellationToken) => TranslateAsync(async () =>
     {
-        var employees = await database.QueryAsync<ArchiveEmployee>("Workspace.Employees", ArchiveSql.Employees, null, cancellationToken).ConfigureAwait(false);
+        var employees = await (usersDatabase ?? database).QueryAsync<ArchiveEmployee>("Workspace.Employees", ArchiveSql.Employees, null, cancellationToken).ConfigureAwait(false);
         var rows = await database.QueryAsync<FolderRow>("Workspace.Folders", ArchiveSql.Folders, null, cancellationToken).ConfigureAwait(false);
         if (rows.Count > 10000) throw new InvalidDataException("Workspace exceeds the navigation capacity.");
         var counts = await database.QueryAsync<CounterRow>("Workspace.Counters", ArchiveSql.Counters, null, cancellationToken).ConfigureAwait(false);

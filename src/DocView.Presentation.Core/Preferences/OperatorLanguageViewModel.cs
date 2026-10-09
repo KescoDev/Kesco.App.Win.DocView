@@ -20,6 +20,9 @@ public sealed class OperatorLanguageViewModel(IOperatorLanguageStore store, ILog
         ? new(fax.FaxPreferences, logger) : null;
     /// <summary>DEP-A19 typed workflow source; each B consumer owns and observes its actual requests.</summary>
     public IWorkflowPreferenceStore? WorkflowPreferences { get; } = (store as IOperatorWorkflowPreferences)?.WorkflowPreferences;
+    /// <summary>Confirmed workflow preferences and one owned explicit read/save lifetime.</summary>
+    public WorkflowSettingsViewModel? WorkflowSettings { get; } = store is IOperatorWorkflowPreferences workflow
+        ? new(workflow.WorkflowPreferences, logger) : null;
     /// <summary>Supported options supplied by the original catalog, with source captions retained.</summary>
     public IReadOnlyList<OperatorLanguageOption> Options { get; private set; } = [];
     /// <summary>Confirmed supported language, or null for absent/unsupported mapping.</summary>
@@ -105,6 +108,7 @@ public sealed class OperatorLanguageViewModel(IOperatorLanguageStore store, ILog
         if (operation is not null) await operation.ConfigureAwait(false);
         if (MessageSettings is not null) await MessageSettings.DisposeAsync().ConfigureAwait(false);
         if (FaxSettings is not null) await FaxSettings.DisposeAsync().ConfigureAwait(false);
+        if (WorkflowSettings is not null) await WorkflowSettings.DisposeAsync().ConfigureAwait(false);
         Changed = null; PropertyChanged = null; lifetime.Dispose();
     }
 }

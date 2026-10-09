@@ -26,7 +26,7 @@ public enum MailingListEditMode
 /// concurrent button repeats share its task, and the view disables conflicting inputs. No polling/timers.
 /// Provider writes never retry; unknown outcomes require explicit refresh. Closing an editor cancels/drains its
 /// active operation, while closing the manager drains the consumer. The parent window owns this controller.</remarks>
-public sealed class MailingListViewModel(MailingListService service) : INotifyPropertyChanged, IAsyncDisposable
+public sealed class MailingListViewModel(MailingListService service, bool sortByAuthor = false) : INotifyPropertyChanged, IAsyncDisposable
 {
     private readonly Channel<Job> queue = Channel.CreateBounded<Job>(new BoundedChannelOptions(1) { SingleReader = true, SingleWriter = true });
     private readonly CancellationTokenSource lifetime = new();
@@ -58,7 +58,10 @@ public sealed class MailingListViewModel(MailingListService service) : INotifyPr
     /// <summary>Indicates another employee page.</summary>
     public bool SearchHasMore { get; private set; }
     /// <summary>Current manager ordering; persisted preference belongs to B19.</summary>
-    public bool SortByAuthor { get; private set; }
+    public bool SortByAuthor { get; private set; } = sortByAuthor;
+    /// <summary>A new detached manager adopts confirmed ordering; open editors stay independent.</summary>
+    public void ConfigureInitialSort(bool value)
+    { if (consumer is not null || disposed) throw new InvalidOperationException("MailingManagerAlreadyStarted"); SortByAuthor = value; }
     /// <summary>One accepted operation owns mutable state; repeated commands share its task.</summary>
     public bool IsBusy { get; private set; }
     /// <summary>Unknown write outcome prevents another mutation until explicit successful manager refresh.</summary>

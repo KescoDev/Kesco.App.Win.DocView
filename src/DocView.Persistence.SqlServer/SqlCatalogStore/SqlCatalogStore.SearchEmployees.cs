@@ -20,7 +20,7 @@ public sealed partial class SqlCatalogStore : ISearchEmployeeReader
             _ => "1=0"
         };
         string? Prefix(int index) => index >= search.Folded.Count ? null : search.Folded[index].Replace("~", "~~").Replace("%", "~%").Replace("_", "~_").Replace("[", "~[").Replace("]", "~]") + "%";
-        var rows = await database.QueryAsync<LookupEntry>("Catalog.SearchEmployees", TypeLanguage + """
+        var rows = await (usersDatabase ?? database).QueryAsync<LookupEntry>("Catalog.SearchEmployees", TypeLanguage + """
             ;WITH Employees AS (
                 SELECT КодСотрудника AS Id,CASE WHEN @Language='ru' THEN Сотрудник ELSE Employee END AS Caption,
                     ROW_NUMBER() OVER(ORDER BY CASE WHEN @Language='ru' THEN Сотрудник ELSE Employee END,КодСотрудника) AS RowNumber
@@ -34,7 +34,7 @@ public sealed partial class SqlCatalogStore : ISearchEmployeeReader
     public Task<IReadOnlyList<LookupEntry>> ReadSearchEmployeeNamesAsync(IReadOnlyList<int> ids, CancellationToken token) => Translate(async () =>
     {
         string xml = new System.Xml.Linq.XElement("ids", ids.Select(id => new System.Xml.Linq.XElement("id", id))).ToString(System.Xml.Linq.SaveOptions.DisableFormatting);
-        return await database.QueryAsync<LookupEntry>("Catalog.SearchEmployeeNames", TypeLanguage + """
+        return await (usersDatabase ?? database).QueryAsync<LookupEntry>("Catalog.SearchEmployeeNames", TypeLanguage + """
             DECLARE @Names xml=CONVERT(xml,@Ids);
             SELECT employee.КодСотрудника AS Id,CASE WHEN @Language='ru' THEN employee.Сотрудник ELSE employee.Employee END AS Caption
                 FROM Инвентаризация.dbo.Сотрудники employee

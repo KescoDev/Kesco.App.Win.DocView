@@ -28,7 +28,7 @@ public sealed partial class SqlDatabaseExecutor
             throw new ArgumentException("Invalid original procedure parameter descriptors.", nameof(parameters));
         if (Transaction.Current is not null) throw new InvalidOperationException("Original nontransactional RPC cannot enlist in an ambient transaction.");
         token.ThrowIfCancellationRequested();
-        Guid id = Guid.NewGuid(); var watch = Stopwatch.StartNew(); bool dispatched = false;
+        Guid id = Guid.NewGuid(); var watch = Stopwatch.StartNew(); bool dispatched = false, connected = false;
         string outcome = "Failed";
         IDisposable? diagnosticScope = null;
         try
@@ -58,6 +58,7 @@ public sealed partial class SqlDatabaseExecutor
             }
             try { logger.LogDebug("Original database nonquery started on thread {ThreadId}", Environment.CurrentManagedThreadId); } catch { }
             await connection.OpenAsync(deadline.Token).ConfigureAwait(false);
+            connected = true;
             deadline.Token.ThrowIfCancellationRequested();
             dispatched = true;
             int affected = await command.ExecuteNonQueryAsync(deadline.Token).ConfigureAwait(false);
@@ -75,15 +76,7 @@ public sealed partial class SqlDatabaseExecutor
             var kind = error is OperationCanceledException && deadline.IsCancellationRequested ? DatabaseFailureKind.Timeout :
                 error is SqlException sqlError ? Classify(sqlError.Number) : DatabaseFailureKind.Execution;
             outcome = kind.ToString();
-            // Common logging redacts the exception chain; only reviewed safe error metadata is supplied here.
-            try
-            {
-                if (error is SqlException sql)
-                    logger.LogError(error, "Original database nonquery failed: {Kind}, number {Number}, severity {Severity}, state {State}, client {ClientConnectionId}",
-                        kind, sql.Number, sql.Class, sql.State, sql.ClientConnectionId);
-                else logger.LogError(error, "Original database nonquery failed: {Kind}, type {ExceptionTypeName}", kind, error.GetType().Name);
-            }
-            catch { }
+            if (!token.IsCancellationRequested) PublishFailure(error, operationName, commandType, connected, kind == DatabaseFailureKind.Timeout);
             throw new DatabaseNonQueryException(new(kind, id, dispatched), Observe(command));
         }
         finally

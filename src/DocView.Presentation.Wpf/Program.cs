@@ -11,7 +11,7 @@ using Microsoft.Extensions.Logging;
 namespace DocView.Presentation.Wpf;
 
 /// <summary>Composition root: injects the archive adapter, diagnostics and state; performs no SQL execution.</summary>
-internal static class Program
+internal static partial class Program
 {
     [STAThread]
     private static int Main(string[] args)
@@ -27,15 +27,7 @@ internal static class Program
         StartupCommandLine startup;
         try { startup = StartupCommandLine.Parse(args); }
         catch (StartupOptionException error) { Console.Error.WriteLine(error.IssueCode); return 2; }
-        var options = startup.Apply(DocViewLoggingOptions.Load(Path.Combine(AppContext.BaseDirectory, "appsettings.json")));
-        var sink = new JsonFileLoggerProvider(options);
-        using var logging = DocViewLoggingComposition.CreateFactory(sink);
-        var logger = logging.CreateLogger("DocView.ApplicationLifetime");
-        logger.LogInformation(new EventId(1000, "ApplicationStarting"), "DocView application starting; version {Version}", typeof(Program).Assembly.GetName().Version?.ToString());
-        foreach (string issue in options.Issues) logger.LogWarning(new EventId(1001, "LoggingConfigurationFallback"), "Logging defaults retained: {IssueCode}", issue);
-        RuntimeDiagnosticEvents.LoggingPolicy(logger,
-            options.Levels["Default"].ToString(), options.RetentionDays, options.FileSizeLimitBytes is not null, options.DebugConsole, sink.ConsoleAvailable);
-        RuntimeDiagnosticEvents.DiagnosticEnabled(logger, sink.ConsoleAvailable);
+        var logger = new StartupLogger<LegacyLaunchDispatcher>();
         LegacyLaunchDispatcher? launches = null; WindowsLaunchIpc? launchIpc = null; MainWindow? launchOwner = null;
         try
         {
@@ -50,7 +42,7 @@ internal static class Program
                 launches = new((command, token) => launchOwner is { } owner
                     ? owner.Dispatcher.InvokeAsync(() => owner.ExecuteLegacyLaunchAsync(command, token), System.Windows.Threading.DispatcherPriority.Normal, token).Task.Unwrap()
                     : Task.FromResult(new LegacyLaunchReceipt(Guid.Empty, LegacyLaunchOutcome.Refused, "LaunchOwnerNotReady")),
-                    logging.CreateLogger<LegacyLaunchDispatcher>());
+                    logger);
                 if (!isolatedStand)
                 {
                     launchIpc = WindowsLaunchIpc.TryStart(AppContext.BaseDirectory, launches.Submit, logger);
@@ -63,9 +55,10 @@ internal static class Program
                 }
                 _ = launches.Submit(startup.LaunchRequest!);
             }
-            return Run(startup, sink, logging, launches, window => launchOwner = window);
+            return RunInteractive(startup, launches, window => launchOwner = window, showSplash: !udcCallback,
+                factory => logger.Attach(factory.CreateLogger<LegacyLaunchDispatcher>()));
         }
-        catch (Exception error) { logger.LogCritical(new EventId(1002, "StartupFailure"), error, "DocView startup or message loop failed"); return 1; }
+        catch (Exception) { Console.Error.WriteLine("StartupFailure"); return 1; }
         finally
         {
             // MainWindow joins its queue before borrowed services. Pre-UI failures cancel an unreleased ready barrier.
@@ -73,12 +66,7 @@ internal static class Program
             try { JoinLaunchOwner(launchIpc?.DisposeAsync().AsTask()); }
             finally
             {
-                try { JoinLaunchOwner(launches?.DisposeAsync().AsTask()); }
-                finally
-                {
-                    // MainWindow normally awaits this before closing. This wait runs only outside its message loop.
-                    sink.DisposeAsync().AsTask().GetAwaiter().GetResult();
-                }
+                JoinLaunchOwner(launches?.DisposeAsync().AsTask());
             }
         }
     }
@@ -88,8 +76,9 @@ internal static class Program
         if (!drain.Wait(TimeSpan.FromSeconds(30))) throw new LegacyLaunchException("LaunchShutdownNotDrained");
         drain.GetAwaiter().GetResult();
     }
-    private static int Run(StartupCommandLine startup, JsonFileLoggerProvider sink, ILoggerFactory logging,
-        LegacyLaunchDispatcher? launches, Action<MainWindow> setLaunchOwner)
+    private static async Task<int> RunAsync(StartupCommandLine startup, JsonFileLoggerProvider sink, ILoggerFactory logging,
+        LegacyLaunchDispatcher? launches, Action<MainWindow> setLaunchOwner, System.Windows.Application application,
+        StartupSplashPresenter? splash, SqlDiagnosticSession sqlDiagnostics, CancellationToken startupToken)
     {
         string[] args = startup.RemainingArguments.ToArray();
         if (args.Contains("--demo-save", StringComparer.OrdinalIgnoreCase) || args.Contains("--demo-save-unc", StringComparer.OrdinalIgnoreCase) ||
@@ -98,11 +87,11 @@ internal static class Program
             if (args.Any(value => value.StartsWith("--sql", StringComparison.OrdinalIgnoreCase)) ||
                 args.Contains("--demo-save", StringComparer.OrdinalIgnoreCase) && args.Contains("--demo-save-unc", StringComparer.OrdinalIgnoreCase))
                 throw new ArgumentException("Standalone save entry requires one explicit non-native scope.");
-            var standApplication = new System.Windows.Application();
             var standWindow = new DocumentSaveStandWindow(args.Contains("--demo-save-unc", StringComparer.OrdinalIgnoreCase), sink, logging,
                 args.Contains("--demo-save-recovery", StringComparer.OrdinalIgnoreCase));
-            using var standExceptions = new DesktopExceptionObserver(standApplication, standWindow, logging.CreateLogger<DesktopExceptionObserver>());
-            return Math.Max(standApplication.Run(standWindow), standExceptions.ExitCode);
+            using var standExceptions = new DesktopExceptionObserver(application, standWindow, logging.CreateLogger<DesktopExceptionObserver>());
+            await ShowAndJoinAsync(application, standWindow, null);
+            return standExceptions.ExitCode;
         }
         bool substitutions = args.Contains("--demo-substitution", StringComparer.OrdinalIgnoreCase);
         bool autoReadDemo = args.Contains("--demo-auto-read", StringComparer.OrdinalIgnoreCase);
@@ -123,10 +112,11 @@ internal static class Program
             string temporaryRoot = Path.GetFullPath(Path.GetTempPath()).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
             if (!demoProfile.StartsWith(temporaryRoot, StringComparison.OrdinalIgnoreCase)) throw new ArgumentException("Display fixture must be inside TEMP.");
         }
-        var database = demo ? null : SqlStandConfiguration.CreateExecutor(logging.CreateLogger<SqlDatabaseExecutor>());
+        var roles = demo ? null : await Task.Run(() => RuntimeDatabaseRoles.Create(logging.CreateLogger<SqlDatabaseExecutor>(), sqlDiagnostics), startupToken);
+        var database = roles?.Documents;
         var simulated = demo ? new SimulatedArchiveReader() : null;
         if (autoReadDemo) simulated!.ReadDelayMilliseconds = 5000;
-        IArchiveReader reader = database is not null ? new SqlArchiveReader(database) :
+        IArchiveReader reader = database is not null ? new SqlArchiveReader(database, roles!.Users) :
             substitutions ? new SimulatedSubstitutionArchive(simulated!) : simulated!;
         var browser = new ArchiveBrowser(reader, logging.CreateLogger<ArchiveBrowser>());
         ISharedFolderStore sharedStore = database is null ? new SimulatedSharedFolderStore(simulated!) : new SqlSharedFolderStore(database, database);
@@ -134,7 +124,7 @@ internal static class Program
         using var simulatedCatalog = demo ? CatalogDemo.Create(reader) : null;
         if (simulatedCatalog is not null) simulatedCatalog.SharedSource = sharedStore;
         var sqlCatalog = database is null ? null : new SqlCatalogStore(database,
-            SqlStandConfiguration.CreateAccountingExecutor(logging.CreateLogger<SqlDatabaseExecutor>()));
+            roles!.Accounting, roles.Users);
         ICatalogReader catalogReader = sqlCatalog is not null ? sqlCatalog : simulatedCatalog!;
         var catalogBrowser = new CatalogBrowser(catalogReader, (ILookupReader)catalogReader, (ICatalogSettingsStore)catalogReader,
             (ICatalogShareStore)catalogReader, logging.CreateLogger<CatalogBrowser>());
@@ -247,12 +237,12 @@ internal static class Program
                 System.Globalization.CultureInfo.InvariantCulture, out int parsed) || parsed <= 0) throw new InvalidOperationException("Invalid archive copy destination.");
             copyDestination = parsed;
         }
-        var documentViewOptions = startup.Apply(DocumentViewRuntimeOptions.Load(Path.Combine(AppContext.BaseDirectory, "appsettings.json")));
+        var documentViewOptions = await Task.Run(() => startup.Apply(DocumentViewRuntimeOptions.Load(Path.Combine(AppContext.BaseDirectory, "appsettings.json"))), startupToken);
         foreach (string issue in documentViewOptions.Issues)
             logging.CreateLogger<DocumentViewRuntimeOptions>().LogWarning("Full-page cache configuration issue: {IssueCode}", issue);
         RuntimeDiagnosticEvents.CachePolicy(logging.CreateLogger<DocumentViewRuntimeOptions>(),
             documentViewOptions.FullPageCacheEnabled, 128L * 1024 * 1024, 8);
-        var annotationOptions = DocumentAnnotationRuntimeOptions.Load(Path.Combine(AppContext.BaseDirectory, "appsettings.json"));
+        var annotationOptions = await Task.Run(() => DocumentAnnotationRuntimeOptions.Load(Path.Combine(AppContext.BaseDirectory, "appsettings.json")), startupToken);
         foreach (string issue in annotationOptions.Issues)
             RuntimeDiagnosticEvents.AnnotationConfigurationIssue(logging.CreateLogger<DocumentAnnotationRuntimeOptions>(), issue);
         var propertyService = database is null ? null : new DocumentPropertyService(new SqlDocumentPropertyStore(database), logging.CreateLogger<DocumentPropertyService>());
@@ -380,8 +370,7 @@ internal static class Program
             preview => new DocumentContentSurface(preview, logging.CreateLogger<DocumentContentSurface>(), electronicForms, webForms.AllowedOrigins, webForms.Fallback),
             logging.CreateLogger<SourceSearchWorkflow>(), webLookup.ChooseEmployeesAsync, webLookup.ChoosePersonsAsync,
             (view, surface) => main!.RegisterDocumentPicker(view, surface));
-        var application = new System.Windows.Application();
-        var operatorLanguage = new OperatorLanguageViewModel(database is null ? new SimulatedOperatorLanguageStore() : new SqlOperatorLanguageStore(database), logging.CreateLogger<OperatorLanguageViewModel>());
+        var operatorLanguage = new OperatorLanguageViewModel(database is null ? new SimulatedOperatorLanguageStore() : new SqlOperatorLanguageStore(roles!.Users, database), logging.CreateLogger<OperatorLanguageViewModel>());
         using var languagePresentation = new DesktopLanguagePresentation(application.Dispatcher, operatorLanguage);
         DocumentLinksViewModel CreateLinks(DocumentLinkScope scope, System.Windows.Window owner)
         {
@@ -443,6 +432,12 @@ internal static class Program
                 Environment.GetEnvironmentVariable("DOCVIEW_WIA_CAPTURE_ENABLED") == "1", logging)
         };
         string? nativePrinter = Environment.GetEnvironmentVariable("DOCVIEW_NATIVE_PRINTER");
+        string ResolveNativePrinter()
+        {
+            string? preference = operatorLanguage.WorkflowSettings?.Current?.PersonPrinter;
+            string? selected = string.IsNullOrWhiteSpace(preference) ? nativePrinter : preference;
+            return !string.IsNullOrWhiteSpace(selected) ? selected : throw new DeliveryRefusalException(DeliveryIssue.Unavailable);
+        }
         string? faxInSetting = Environment.GetEnvironmentVariable("DOCVIEW_FAX_IN_FOLDER_ID");
         string? faxOutSetting = Environment.GetEnvironmentVariable("DOCVIEW_FAX_OUT_FOLDER_ID");
         int faxIn = NativeFaxFolder(faxInSetting), faxOut = NativeFaxFolder(faxOutSetting);
@@ -489,11 +484,11 @@ internal static class Program
                         logging: logging, kind: kind, profiles: externalProfiles).CreateWindow(), logging.CreateLogger<NativeExternalFolders>(), token)
             };
         }
-        async Task<(IPrintAdapter Adapter, IsolatedWindowsPrintAdapter Catalog, bool Enabled)> CreateNativePrintAdapterAsync(int actor, DocumentImageMetadata image, CancellationToken token)
+        async Task<(IPrintAdapter Adapter, IsolatedWindowsPrintAdapter Catalog, bool Enabled, string Printer)> CreateNativePrintAdapterAsync(int actor, DocumentImageMetadata image, CancellationToken token)
         {
-            if (string.IsNullOrWhiteSpace(nativePrinter)) throw new DeliveryRefusalException(DeliveryIssue.Unavailable);
+            string printer = ResolveNativePrinter();
             bool enabled = Environment.GetEnvironmentVariable("DOCVIEW_NATIVE_PRINT_ENABLED") == "1";
-            var catalog = new IsolatedWindowsPrintAdapter(new NativePrintProcess(Environment.ProcessPath!, logging.CreateLogger<NativePrintProcess>()), actor, nativePrinter, enabled);
+            var catalog = new IsolatedWindowsPrintAdapter(new NativePrintProcess(Environment.ProcessPath!, logging.CreateLogger<NativePrintProcess>()), actor, printer, enabled);
             try
             {
                 IPrintAdapter adapter = catalog;
@@ -503,19 +498,19 @@ internal static class Program
                     var captures = await NativeDocumentSaveDesktop.OpenUdcStoreAsync(actor, token);
                     adapter = new DurableUdcPrintAdapter(captures, catalog, capture =>
                         new IsolatedWindowsPrintAdapter(new NativePrintProcess(Environment.ProcessPath!, logging.CreateLogger<NativePrintProcess>()),
-                            actor, nativePrinter, enabled, capture), actor, nativePrinter, image.DocumentId, image.ImageId, Environment.ProcessPath!,
+                            actor, printer, enabled, capture), actor, printer, image.DocumentId, image.ImageId, Environment.ProcessPath!,
                         logging.CreateLogger<DurableUdcPrintAdapter>());
                 }
-                return (adapter, catalog, enabled);
+                return (adapter, catalog, enabled, printer);
             }
             catch { await catalog.DisposeAsync(); throw; }
         }
-        if (database is not null && !string.IsNullOrWhiteSpace(nativePrinter)) nativeFeatures = (nativeFeatures ?? new()) with
+        if (database is not null) nativeFeatures = (nativeFeatures ?? new()) with
         {
             NativePrint = async (owner, origin, image, token) =>
             {
                 int actor = main!.NativeFeatureActor;
-                var (adapter, catalogAdapter, enabled) = await CreateNativePrintAdapterAsync(actor, image, token);
+                var (adapter, catalogAdapter, enabled, printer) = await CreateNativePrintAdapterAsync(actor, image, token);
                 var admission = new DocumentReleaseAdmission(new SqlDocumentReleaseRightsReader(database),
                     new SqlDocumentReleaseReasonProjector(database), new SqlArchiveDownloadAuditWriter(database),
                     logging.CreateLogger<DocumentReleaseAdmission>());
@@ -526,7 +521,7 @@ internal static class Program
                         editingRuntime.Artifacts, contentReader, propertyService!, admission, origin, image,
                         new SqlPrintBusinessAudit(database), (IPrinterCatalog)adapter, actor, Environment.MachineName, enabled, token,
                         logging.CreateLogger<ArchivePrintPreparation>());
-                    var request = new PrintRequest(Guid.NewGuid(), actor, nativePrinter, 1, PrintOrientation.Auto,
+                    var request = new PrintRequest(Guid.NewGuid(), actor, printer, 1, PrintOrientation.Auto,
                         PrintScale.Fit, new(0, 0, 0, 0), true, [], preparation.Selection);
                     string journalPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                         "DocView", "NativePrint", actor.ToString(System.Globalization.CultureInfo.InvariantCulture));
@@ -585,6 +580,7 @@ internal static class Program
             capture => new MessageSendViewModel(capture, new(composeService, ReadContentDetails), composeService, sendService, mailingService, catalogBrowser.SearchEmployeeNamesAsync),
             new(composeService, ReadContentDetails), operatorLanguage);
         using var errors = new DesktopExceptionObserver(application, main, logging.CreateLogger<DesktopExceptionObserver>());
+        using var sqlNotificationsPresenter = new SqlErrorNotificationPresenter(main, sqlDiagnostics, () => operatorLanguage.UiLanguage);
         if (launches is not null)
         {
             setLaunchOwner(main);
@@ -653,14 +649,15 @@ internal static class Program
                 try
                 {
                     bool enabled;
-                    (adapter, catalog, enabled) = await CreateNativePrintAdapterAsync(baseline.Properties.ActorId, baseline.Image, token);
+                    string printer;
+                    (adapter, catalog, enabled, printer) = await CreateNativePrintAdapterAsync(baseline.Properties.ActorId, baseline.Image, token);
                     var admission = new DocumentReleaseAdmission(new SqlDocumentReleaseRightsReader(database), new SqlDocumentReleaseReasonProjector(database),
                         new SqlArchiveDownloadAuditWriter(database), logging.CreateLogger<DocumentReleaseAdmission>());
                     facts = await EditorOutputFactsOwner.OpenAsync(capture, editingRuntime.Owners, editingRuntime.Artifacts, contentReader,
                         propertyService!, admission, token, logging.CreateLogger<EditorOutputFactsOwner>());
                     preparation = new(facts, editingRuntime.Artifacts, new SqlPrintBusinessAudit(database), (IPrinterCatalog)adapter,
                         Environment.MachineName, enabled, logging.CreateLogger<EditorPrintPreparation>());
-                    var request = new PrintRequest(Guid.NewGuid(), baseline.Properties.ActorId, nativePrinter!, 1, PrintOrientation.Auto,
+                    var request = new PrintRequest(Guid.NewGuid(), baseline.Properties.ActorId, printer, 1, PrintOrientation.Auto,
                         PrintScale.Fit, new(0, 0, 0, 0), true, [], preparation.Selection);
                     string journalPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DocView", "NativePrint",
                         baseline.Properties.ActorId.ToString(System.Globalization.CultureInfo.InvariantCulture));
@@ -683,7 +680,8 @@ internal static class Program
                 }
             });
         }
-        int result = application.Run(main); return errors.ExitCode != 0 ? errors.ExitCode : main.ShutdownExitCode != 0 ? main.ShutdownExitCode : result;
+        await ShowAndJoinAsync(application, main, splash);
+        return errors.ExitCode != 0 ? errors.ExitCode : main.ShutdownExitCode;
     }
 }
 

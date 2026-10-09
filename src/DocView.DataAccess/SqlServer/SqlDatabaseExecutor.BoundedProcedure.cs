@@ -39,7 +39,7 @@ public sealed partial class SqlDatabaseExecutor
             throw new ArgumentException("Invalid original read parameters.");
         if (Transaction.Current is not null) throw new InvalidOperationException("Original read RPC cannot enlist in an ambient transaction.");
         token.ThrowIfCancellationRequested();
-        Guid id = Guid.NewGuid(); var watch = Stopwatch.StartNew(); string outcome = "Failed"; IDisposable? scope = null; bool dispatchAttempted = false;
+        Guid id = Guid.NewGuid(); var watch = Stopwatch.StartNew(); string outcome = "Failed"; IDisposable? scope = null; bool dispatchAttempted = false, connected = false;
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
         deadline.CancelAfter(TimeSpan.FromSeconds(commandTimeoutSeconds));
         var connection = new SqlConnection(); var command = connection.CreateCommand(); SqlDataReader? reader = null;
@@ -57,6 +57,7 @@ public sealed partial class SqlDatabaseExecutor
                 command.Parameters.Add(parameter);
             }
             await connection.OpenAsync(deadline.Token).ConfigureAwait(false);
+            connected = true;
             dispatchAttempted = true;
             reader = await command.ExecuteReaderAsync(CommandBehavior.SequentialAccess, deadline.Token).ConfigureAwait(false);
             var rows = new List<T>(Math.Min(maximumRows, 128)); bool mapped = false;
@@ -101,7 +102,7 @@ public sealed partial class SqlDatabaseExecutor
             var kind = deadline.IsCancellationRequested ? DatabaseFailureKind.Timeout :
                 error is SqlException sql ? Classify(sql.Number) : DatabaseFailureKind.Execution;
             outcome = kind.ToString();
-            try { logger.LogError(error, "Original bounded read failed: {Kind}, type {ExceptionType}", kind, error.GetType().Name); } catch { }
+            PublishFailure(error, operationName, CommandType.StoredProcedure, connected, kind == DatabaseFailureKind.Timeout);
             throw new DatabaseFailureException(kind, id, (catalogSettingsEffects || archiveReplicationEffects) && dispatchAttempted);
         }
         finally

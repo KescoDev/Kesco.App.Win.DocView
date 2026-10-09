@@ -199,8 +199,7 @@ public sealed partial class ArchiveWorkspaceViewModel : INotifyPropertyChanged, 
         if (rows.Count != 1 || selection.Count != 1) { if (IsShared) Shared!.ClearDocumentSelection(); else if (IsSearch) Search!.ClearDocumentSelection(); else Catalog.ClearDocumentSelection(); Publish(); return; }
         if (IsShared) await Shared!.SelectDocumentAsync(rows[0].DocumentId); else if (IsSearch) await Search!.SelectDocumentAsync(rows[0].DocumentId); else await Catalog.SelectDocumentAsync(rows[0].DocumentId);
         if (closed || revision != selectionRevision || IsWork || Details is not { } details || ReadContext is not { } context) return;
-        await Task.WhenAll(work.Messages?.SelectContextAsync(context, details.DocumentId) ?? Task.CompletedTask,
-            work.Preview?.SelectContextAsync(context, details) ?? Task.CompletedTask, LoadLinkCapabilityAsync(revision));
+        await LoadSurfaceAsync(revision);
     }
     /// <summary>Refreshes only the active context; catalog initialization remains explicit through settings.</summary>
     public async Task RefreshAsync()
@@ -314,8 +313,11 @@ public sealed partial class ArchiveWorkspaceViewModel : INotifyPropertyChanged, 
     {
         if (!closed && !cancellationToken.IsCancellationRequested && revision == selectionRevision && !IsWork && Details is { } details && ReadContext is { } context)
         {
-            await Task.WhenAll(work.Messages?.SelectContextAsync(context, details.DocumentId, cancellationToken) ?? Task.CompletedTask,
-                work.Preview?.SelectContextAsync(context, details, cancellationToken) ?? Task.CompletedTask, LoadLinkCapabilityAsync(revision, cancellationToken));
+            Task Image() => work.Preview?.SelectContextAsync(context, details, cancellationToken) ?? Task.CompletedTask;
+            Task Messages() => work.Messages?.SelectContextAsync(context, details.DocumentId, cancellationToken) ?? Task.CompletedTask;
+            bool Current() => !closed && !cancellationToken.IsCancellationRequested && revision == selectionRevision && !IsWork && ReadContext == context && Details?.DocumentId == details.DocumentId;
+            Task Content() => work.Preview is { } viewport ? viewport.RunContentSelectionAsync(Image, Messages, Current) : Messages();
+            await Task.WhenAll(Content(), LoadLinkCapabilityAsync(revision, cancellationToken));
         }
     }
     private void Switch(bool catalog, bool search = false, bool shared = false) { selectionRevision++; selection.Clear(); selectionError = ""; ClearSurface(); if (!search) Search?.Cancel(); if (!shared) Shared?.Cancel(); IsCatalog = catalog; IsSearch = search; IsShared = shared; workPage = null; catalogPage = null; searchPage = null; sharedPage = null; Publish(); }

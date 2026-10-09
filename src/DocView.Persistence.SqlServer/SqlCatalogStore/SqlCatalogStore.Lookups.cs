@@ -26,7 +26,8 @@ public sealed partial class SqlCatalogStore
             _=>throw new ArgumentOutOfRangeException(nameof(kind))
         };
         string pattern="%"+text.Replace("~","~~").Replace("%","~%").Replace("_","~_").Replace("[","~[").Replace("]","~]")+"%";
-        var rows=await database.QueryAsync<LookupEntry>("Catalog.Lookup","""
+        var executor = kind is LookupKind.Employee or LookupKind.Territory ? usersDatabase ?? database : database;
+        var rows=await executor.QueryAsync<LookupEntry>("Catalog.Lookup","""
             DECLARE @Language char(2)=(SELECT Язык FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID());
             IF @Language IS NULL RETURN;
             """+";WITH Catalog AS ("+source+"),Ordered AS (SELECT Id,Caption,ROW_NUMBER() OVER(ORDER BY Caption,Id) AS RowNumber FROM Catalog WHERE Caption LIKE @Pattern ESCAPE N'~') SELECT Id,Caption FROM Ordered WHERE RowNumber>@Offset AND RowNumber<=@EndRow ORDER BY RowNumber;",

@@ -27,6 +27,8 @@ internal sealed partial class MainWindow
                 if (closing) return;
                 await workspace.Catalog.InitializeSessionAsync();
                 if (closing) return;
+                await InitializeOperatorPreferencesAsync();
+                if (closing) return;
                 if (model.ReadMarks is { } reads) await reads.InitializeAsync();
                 if (closing) return;
                 await model.RefreshAsync();
