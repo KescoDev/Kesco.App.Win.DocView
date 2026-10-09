@@ -168,12 +168,33 @@
                                                   "finding":  "BGA-009",
                                                   "kind":  "SOURCE_CONFIRMED"
                                               },
-                         "status":  "PARTIAL",
-                         "implementingCommit":  null,
-                         "implementingTree":  null,
-                         "checks":  null,
-                         "remainingGate":  "Ordered remediation in progress; not classified as an environment blocker.",
-                         "nextAction":  "Implement and validate the assigned package before disposition."
+                         "status":  "FIXED_SCOPED",
+                         "implementingCommit":  "3b0255ea010d3ebb2f684b5243524f0b6155ae85",
+                         "implementingTree":  "61c19ceadf17fb7e8ca1a72cbcd3e989e2c74550",
+                         "checks":  {
+                                        "AffectedTests":  146,
+                                        "AdditionalRefusalCases":  2,
+                                        "Failed":  0,
+                                        "Skipped":  0,
+                                        "WpfAndProofBuilds":  "0 warnings/errors",
+                                        "SmbAssertions":  16,
+                                        "ActualDownloadHwndAssertions":  12,
+                                        "ActualOutputWorkerAssertions":  27,
+                                        "ActualWorkerPeakCommittedBytes":  [
+                                                                               83968000,
+                                                                               20246528,
+                                                                               83378176
+                                                                           ],
+                                        "WorkerJobLimitBytes":  536870912,
+                                        "SmbReceiptSha256":  "641D95D78720279E1020B59D67E6D02A61BEE299DD564D0B705D2420B5BB035A",
+                                        "PdfReceiptSha256":  "96B31E710A998D3B5575404C467569E0D6D76C1069711AFA16CC2A8634DEBC6D",
+                                        "HwndReceiptSha256":  "BFBFE208564AC09F759562DF79B5C3E0AAAA081566ED8D7A46E62E259BEA6527",
+                                        "NativeSqlWrites":  0,
+                                        "OwnExitProven":  true,
+                                        "UniqueLocalMutexReturned":  true
+                                    },
+                         "remainingGate":  "Ordinary-operator native release audit/Download-rights acceptance; unproven archive aliases refuse Replace. Lost helper identity retains Unknown. Nonidentity/non-Flate or indirect-length metadata profiles remain explicit unsupported refusal.",
+                         "nextAction":  "Run original logDownload/LogID acquisition against authorized domain archive/destination; provide any required unsupported PDF metadata fixture and extend its bounded decoder without eager buffering or mutation replay."
                      },
                      {
                          "id":  "BGA-010",
@@ -184,12 +205,33 @@
                                                   "finding":  "BGA-010",
                                                   "kind":  "SOURCE_CONFIRMED"
                                               },
-                         "status":  "PARTIAL",
-                         "implementingCommit":  null,
-                         "implementingTree":  null,
-                         "checks":  null,
-                         "remainingGate":  "Ordered remediation in progress; not classified as an environment blocker.",
-                         "nextAction":  "Implement and validate the assigned package before disposition."
+                         "status":  "FIXED_SCOPED",
+                         "implementingCommit":  "3b0255ea010d3ebb2f684b5243524f0b6155ae85",
+                         "implementingTree":  "61c19ceadf17fb7e8ca1a72cbcd3e989e2c74550",
+                         "checks":  {
+                                        "AffectedTests":  146,
+                                        "AdditionalRefusalCases":  2,
+                                        "Failed":  0,
+                                        "Skipped":  0,
+                                        "WpfAndProofBuilds":  "0 warnings/errors",
+                                        "SmbAssertions":  16,
+                                        "ActualDownloadHwndAssertions":  12,
+                                        "ActualOutputWorkerAssertions":  27,
+                                        "ActualWorkerPeakCommittedBytes":  [
+                                                                               83968000,
+                                                                               20246528,
+                                                                               83378176
+                                                                           ],
+                                        "WorkerJobLimitBytes":  536870912,
+                                        "SmbReceiptSha256":  "641D95D78720279E1020B59D67E6D02A61BEE299DD564D0B705D2420B5BB035A",
+                                        "PdfReceiptSha256":  "96B31E710A998D3B5575404C467569E0D6D76C1069711AFA16CC2A8634DEBC6D",
+                                        "HwndReceiptSha256":  "BFBFE208564AC09F759562DF79B5C3E0AAAA081566ED8D7A46E62E259BEA6527",
+                                        "NativeSqlWrites":  0,
+                                        "OwnExitProven":  true,
+                                        "UniqueLocalMutexReturned":  true
+                                    },
+                         "remainingGate":  "Ordinary-operator native release audit/Download-rights acceptance; unproven archive aliases refuse Replace. Lost helper identity retains Unknown. Nonidentity/non-Flate or indirect-length metadata profiles remain explicit unsupported refusal.",
+                         "nextAction":  "Run original logDownload/LogID acquisition against authorized domain archive/destination; provide any required unsupported PDF metadata fixture and extend its bounded decoder without eager buffering or mutation replay."
                      },
                      {
                          "id":  "BGA-011",

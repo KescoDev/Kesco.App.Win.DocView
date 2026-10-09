@@ -1,5 +1,9 @@
 # Contract gates — work in progress
 
+R05 has actual authorized SMB, real worker and Download HWND evidence; ENV-UNC is not a current blocker. Download Replace still refuses unproven archive aliases, including UNC source roots, rather than risking overwrite; CopyName is supported. Unknown reconciliation requires the original helper and provable remote identity. Helper loss retains the original receipt/cleanup debt for operator recovery, never a new Move, audit replay or path-existence guess. Domain acceptance must exercise original logDownload/LogID marking and independent Download rights under an ordinary operator with real authorized archive/destination folders. The physical proof uses explicit synthetic imports and makes no SQL claim.
+
+R05 PDF profiles verified: classic/hybrid/Flate xref, PNG predictors, compressed Info and incremental chains. Nonidentity/non-Flate metadata filters, indirect metadata stream lengths and malformed/over-budget metadata explicitly refuse before append. A required new domain profile needs its exact PDF fixture and bounded decoder/readback, not whole-document buffering. Encryption/signatures/forms remain the existing unsupported-content gates. Size/page refusal was removed by bounded incremental processing, not a larger eager-read cap.
+
 R02 contracts and real Main/child Document consumers are connected; portable/source-neutral sending is not awaiting EWS. Its ordinary-operator SQL2008R2 acceptance must exercise original internal message/queue commit plus separate SqlMessageDispatcher, with pre-write denial, partial preparation, commit-before-ack, and no resend after uncertain dispatch. Synthetic desktop tests make no SQL/external send. No new permission requests were introduced.
 
 Remaining packages are being implemented in assigned order; they are not blanket environment blockers. No final gate disposition is claimed yet. The immutable findings distinguish missing code from missing contract evidence.
