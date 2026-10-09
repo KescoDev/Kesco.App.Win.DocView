@@ -16,3 +16,11 @@ Program owns normal native resident IPC before SQL composition. Existing owner f
 
 DB source proof: legacy DocImageDALC tableName vwИзображенияДокументов, idField КодИзображенияДокумента. New SELECT TOP(2) КодДокумента reads this same view only; no server-visible mutation. BGA-001 remains PARTIAL pending source callback and subsequent R02/R07/R08 consumers/native requested-page proof.
 
+# R03 / scanner checkpoint
+
+Code `915da5652f7846333825f29e6f47e728b9e233e1`, tree `49c8fe7d7b64600adffa5953da51f9736112bae6`. FaxSummary.Facts and FaxReadBatch are additive contracts. IFaxWorkspaceStore.SetReadBatchAsync default refuses; native provider performs one original SetField UPDATE and no fallback. Current native FaxWindow has local Extended selection and a property pane; shared FeatureUi/Controls remain unchanged. FaxViewModel exposes selection-aware capabilities and retains mutation Unknown across refresh.
+
+NotificationSubscription accepts condition12; session.SelectFaxFolders owns up to8 numeric folders and rejects stopped receiver callbacks. SqlNotificationSubscriptionStore preserves original registration fields/renewal/removal; added source authorization checks only vwПапкиФаксов visibility. NativeFaxDesktop receives the existing subscriptionFactory and ISearchEmployeeReader through Program. Its new partial owns watcher/reload queue and drains them at release. No polling timer/shared lock was added. Fax/date/yes-no presentation is narrowly functional; no A-wide localization/settings edits.
+
+NativeIncomingDesktop's folder-kind parameter defaults to Scanner for existing GotoScan paths and is passed unchanged to local/UNC adapters. R07 will supply explicit SystemFolder for ordinary paths. Actual live SQL/notifications acceptance remains distinct from synthetic GUI and actual SMB metadata evidence.
+

@@ -54,12 +54,22 @@
                                                   "finding":  "BGA-003",
                                                   "kind":  "SOURCE_CONFIRMED"
                                               },
-                         "status":  "PARTIAL",
-                         "implementingCommit":  null,
-                         "implementingTree":  null,
-                         "checks":  null,
-                         "remainingGate":  "Ordered remediation in progress; not classified as an environment blocker.",
-                         "nextAction":  "Implement and validate the assigned package before disposition."
+                         "status":  "FIXED_SCOPED",
+                         "implementingCommit":  "915da5652f7846333825f29e6f47e728b9e233e1",
+                         "implementingTree":  "49c8fe7d7b64600adffa5953da51f9736112bae6",
+                         "checks":  {
+                                        "FocusedTests":  50,
+                                        "Failed":  0,
+                                        "Skipped":  0,
+                                        "ActualFaxHwndAssertions":  10,
+                                        "ActualScannerLocalSmbAssertions":  9,
+                                        "NativeSqlMutations":  0,
+                                        "ExternalSendEffects":  0,
+                                        "FaxReceiptSha256":  "53C14B0A2705C417CD57C6E106B685F21E70A3CAF161289F14C30E0594F03924",
+                                        "ScannerReceiptSha256":  "BC778B59346D46E6DF1E50FD4C4701A2EB7EFBBA96D6B6EFCC4731BAE562854E"
+                                    },
+                         "remainingGate":  "Code/source contracts and available UI/SMB checks fixed scoped. Native ordinary-operator SQL2008R2 writes/notification delivery, rendered scanner capture and external fax/mail are not accepted by these checks. BGA-013 common folder discovery remains separate.",
+                         "nextAction":  "Exact merged validation and domain native acceptance on owned authorized fixtures; continue R02/R05-R09 independently."
                      },
                      {
                          "id":  "BGA-004",
@@ -182,12 +192,22 @@
                                                   "finding":  "BGA-011",
                                                   "kind":  "SOURCE_CONFIRMED"
                                               },
-                         "status":  "PARTIAL",
-                         "implementingCommit":  null,
-                         "implementingTree":  null,
-                         "checks":  null,
-                         "remainingGate":  "Ordered remediation in progress; not classified as an environment blocker.",
-                         "nextAction":  "Implement and validate the assigned package before disposition."
+                         "status":  "FIXED_SCOPED",
+                         "implementingCommit":  "915da5652f7846333825f29e6f47e728b9e233e1",
+                         "implementingTree":  "49c8fe7d7b64600adffa5953da51f9736112bae6",
+                         "checks":  {
+                                        "FocusedTests":  50,
+                                        "Failed":  0,
+                                        "Skipped":  0,
+                                        "ActualFaxHwndAssertions":  10,
+                                        "ActualScannerLocalSmbAssertions":  9,
+                                        "NativeSqlMutations":  0,
+                                        "ExternalSendEffects":  0,
+                                        "FaxReceiptSha256":  "53C14B0A2705C417CD57C6E106B685F21E70A3CAF161289F14C30E0594F03924",
+                                        "ScannerReceiptSha256":  "BC778B59346D46E6DF1E50FD4C4701A2EB7EFBBA96D6B6EFCC4731BAE562854E"
+                                    },
+                         "remainingGate":  "Code/source contracts and available UI/SMB checks fixed scoped. Native ordinary-operator SQL2008R2 writes/notification delivery, rendered scanner capture and external fax/mail are not accepted by these checks. BGA-013 common folder discovery remains separate.",
+                         "nextAction":  "Exact merged validation and domain native acceptance on owned authorized fixtures; continue R02/R05-R09 independently."
                      },
                      {
                          "id":  "BGA-012",
@@ -198,12 +218,22 @@
                                                   "finding":  "BGA-012",
                                                   "kind":  "RUNTIME_CONFIRMED"
                                               },
-                         "status":  "PARTIAL",
-                         "implementingCommit":  null,
-                         "implementingTree":  null,
-                         "checks":  null,
-                         "remainingGate":  "Ordered remediation in progress; not classified as an environment blocker.",
-                         "nextAction":  "Implement and validate the assigned package before disposition."
+                         "status":  "FIXED_SCOPED",
+                         "implementingCommit":  "915da5652f7846333825f29e6f47e728b9e233e1",
+                         "implementingTree":  "49c8fe7d7b64600adffa5953da51f9736112bae6",
+                         "checks":  {
+                                        "FocusedTests":  50,
+                                        "Failed":  0,
+                                        "Skipped":  0,
+                                        "ActualFaxHwndAssertions":  10,
+                                        "ActualScannerLocalSmbAssertions":  9,
+                                        "NativeSqlMutations":  0,
+                                        "ExternalSendEffects":  0,
+                                        "FaxReceiptSha256":  "53C14B0A2705C417CD57C6E106B685F21E70A3CAF161289F14C30E0594F03924",
+                                        "ScannerReceiptSha256":  "BC778B59346D46E6DF1E50FD4C4701A2EB7EFBBA96D6B6EFCC4731BAE562854E"
+                                    },
+                         "remainingGate":  "Code/source contracts and available UI/SMB checks fixed scoped. Native ordinary-operator SQL2008R2 writes/notification delivery, rendered scanner capture and external fax/mail are not accepted by these checks. BGA-013 common folder discovery remains separate.",
+                         "nextAction":  "Exact merged validation and domain native acceptance on owned authorized fixtures; continue R02/R05-R09 independently."
                      },
                      {
                          "id":  "BGA-013",
@@ -246,12 +276,22 @@
                                                   "finding":  "BGA-015",
                                                   "kind":  "SOURCE_CONFIRMED"
                                               },
-                         "status":  "PARTIAL",
-                         "implementingCommit":  null,
-                         "implementingTree":  null,
-                         "checks":  null,
-                         "remainingGate":  "Ordered remediation in progress; not classified as an environment blocker.",
-                         "nextAction":  "Implement and validate the assigned package before disposition."
+                         "status":  "FIXED_SCOPED",
+                         "implementingCommit":  "915da5652f7846333825f29e6f47e728b9e233e1",
+                         "implementingTree":  "49c8fe7d7b64600adffa5953da51f9736112bae6",
+                         "checks":  {
+                                        "FocusedTests":  50,
+                                        "Failed":  0,
+                                        "Skipped":  0,
+                                        "ActualFaxHwndAssertions":  10,
+                                        "ActualScannerLocalSmbAssertions":  9,
+                                        "NativeSqlMutations":  0,
+                                        "ExternalSendEffects":  0,
+                                        "FaxReceiptSha256":  "53C14B0A2705C417CD57C6E106B685F21E70A3CAF161289F14C30E0594F03924",
+                                        "ScannerReceiptSha256":  "BC778B59346D46E6DF1E50FD4C4701A2EB7EFBBA96D6B6EFCC4731BAE562854E"
+                                    },
+                         "remainingGate":  "Code/source contracts and available UI/SMB checks fixed scoped. Native ordinary-operator SQL2008R2 writes/notification delivery, rendered scanner capture and external fax/mail are not accepted by these checks. BGA-013 common folder discovery remains separate.",
+                         "nextAction":  "Exact merged validation and domain native acceptance on owned authorized fixtures; continue R02/R05-R09 independently."
                      },
                      {
                          "id":  "BGA-016",
@@ -353,12 +393,22 @@
                                                   "finding":  "BGA-021",
                                                   "kind":  "SOURCE_CONFIRMED"
                                               },
-                         "status":  "PARTIAL",
-                         "implementingCommit":  null,
-                         "implementingTree":  null,
-                         "checks":  null,
-                         "remainingGate":  "Ordered remediation in progress; not classified as an environment blocker.",
-                         "nextAction":  "Implement and validate the assigned package before disposition."
+                         "status":  "FIXED_SCOPED",
+                         "implementingCommit":  "915da5652f7846333825f29e6f47e728b9e233e1",
+                         "implementingTree":  "49c8fe7d7b64600adffa5953da51f9736112bae6",
+                         "checks":  {
+                                        "FocusedTests":  50,
+                                        "Failed":  0,
+                                        "Skipped":  0,
+                                        "ActualFaxHwndAssertions":  10,
+                                        "ActualScannerLocalSmbAssertions":  9,
+                                        "NativeSqlMutations":  0,
+                                        "ExternalSendEffects":  0,
+                                        "FaxReceiptSha256":  "53C14B0A2705C417CD57C6E106B685F21E70A3CAF161289F14C30E0594F03924",
+                                        "ScannerReceiptSha256":  "BC778B59346D46E6DF1E50FD4C4701A2EB7EFBBA96D6B6EFCC4731BAE562854E"
+                                    },
+                         "remainingGate":  "Code/source contracts and available UI/SMB checks fixed scoped. Native ordinary-operator SQL2008R2 writes/notification delivery, rendered scanner capture and external fax/mail are not accepted by these checks. BGA-013 common folder discovery remains separate.",
+                         "nextAction":  "Exact merged validation and domain native acceptance on owned authorized fixtures; continue R02/R05-R09 independently."
                      }
                  ]
 }
