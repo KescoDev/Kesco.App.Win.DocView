@@ -104,9 +104,9 @@ public sealed class ExternalFolderCatalog(IAuthorizedFaxFolderReader folders, IE
             if (await files.CanReadAsync(configured, IncomingFolderKind.Scanner, token).ConfigureAwait(false)) return Path.GetFullPath(configured);
             throw new DeliveryRefusalException(DeliveryIssue.Unavailable);
         }
-        foreach (var server in await servers.ReadAsync(actor, token).ConfigureAwait(false))
-            if (!string.IsNullOrWhiteSpace(server.ScanPath) && Path.IsPathFullyQualified(server.ScanPath) &&
-                await files.CanReadAsync(server.ScanPath, IncomingFolderKind.Scanner, token).ConfigureAwait(false)) return Path.GetFullPath(server.ScanPath);
+        var first = (await servers.ReadAsync(actor, token).ConfigureAwait(false)).FirstOrDefault(server => !string.IsNullOrWhiteSpace(server.ScanPath));
+        if (first is not null && Path.IsPathFullyQualified(first.ScanPath) &&
+            await files.CanReadAsync(first.ScanPath, IncomingFolderKind.Scanner, token).ConfigureAwait(false)) return Path.GetFullPath(first.ScanPath);
         throw new DeliveryRefusalException(DeliveryIssue.Unavailable);
     }
 

@@ -88,6 +88,26 @@ public sealed class ExternalFolderNavigationTests
         Assert.Equal(201, database.Parameters!.GetType().GetProperty("EndRow")!.GetValue(database.Parameters));
         database.Count = 0; Assert.Null(await reader.FindAsync(7, 3, direction, true, default));
     }
+    [Fact]
+    public async Task FirstScannerRootDenialDoesNotSilentlySelectAnotherArchive()
+    {
+        var ports = new CatalogPorts { Accessible = false };
+        ports.Servers.Add(new(1, "first", "archive", Path.GetTempPath(), Path.GetTempPath()));
+        ports.Servers.Add(new(2, "second", "archive", Path.GetTempPath(), Path.GetTempPath()));
+        await Assert.ThrowsAsync<DeliveryRefusalException>(() => new ExternalFolderCatalog(ports, ports, ports).ResolveScannerAsync(7, null, default));
+        Assert.Equal(1, ports.Probes);
+    }
+    [Fact]
+    public async Task InitiatingDiscoveryCancellationWaitsForActualSqlDrainAndCannotReplay()
+    {
+        var database = new DatabasePorts { DiscoveryDrain = new(TaskCreationOptions.RunContinuationsAsynchronously) };
+        using var cancellation = new CancellationTokenSource();
+        var reader = new SqlExternalArchiveServerReader(database, database); var reading = reader.ReadAsync(7, cancellation.Token);
+        cancellation.Cancel(); await database.DrainEntered.Task;
+        Assert.False(reading.IsCompleted); database.DiscoveryDrain.TrySetResult();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => reading);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => reader.ReadAsync(7, default)); Assert.Equal(1, database.Discoveries);
+    }
 
     [Fact]
     public async Task DuplicateOrWrongDirectionFolderRowsRefuseRatherThanExposePartialAuthority()
@@ -255,6 +275,8 @@ public sealed class ExternalFolderNavigationTests
     {
         internal int Count, Discoveries; internal bool Duplicate, DiscoveryFails; internal FaxDirection Direction = FaxDirection.Incoming;
         internal string Sql = ""; internal object? Parameters;
+        internal TaskCompletionSource? DiscoveryDrain;
+        internal readonly TaskCompletionSource DrainEntered = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public Task<IReadOnlyList<T>> QueryAsync<T>(string name, string sql, object? parameters, CancellationToken token, CommandType commandType = CommandType.Text)
         {
             token.ThrowIfCancellationRequested(); Sql = sql; Parameters = parameters;
@@ -265,12 +287,18 @@ public sealed class ExternalFolderNavigationTests
         public Task<IReadOnlyList<T>> DiscoverLocalArchivesAsync<T>(int maximumRows, CancellationToken token)
         {
             Discoveries++; Assert.Equal(32, maximumRows);
+            if (DiscoveryDrain is not null) return DrainAsync<T>(token);
             if (DiscoveryFails) throw new IOException("Unknown original discovery");
             using var table = new DataTable(); table.Columns.Add("КодАрхиваИзображений", typeof(int));
             foreach (string name in new[] { "Сервер", "СетевойПуть", "СетевойПутьScan", "СетевойПутьFax" }) table.Columns.Add(name, typeof(string));
             table.Rows.Add(1, "server", "archive-root", "scan-root", "fax-root"); using var reader = table.CreateDataReader();
             var parse = reader.GetRowParser<T>(); Assert.True(reader.Read());
             return Task.FromResult<IReadOnlyList<T>>([parse(reader)]);
+        }
+        private async Task<IReadOnlyList<T>> DrainAsync<T>(CancellationToken token)
+        {
+            try { await Task.Delay(Timeout.Infinite, token); return []; }
+            finally { DrainEntered.TrySetResult(); await DiscoveryDrain!.Task; }
         }
     }
 }

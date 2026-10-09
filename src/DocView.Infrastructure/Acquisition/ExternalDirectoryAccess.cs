@@ -18,6 +18,8 @@ public sealed class ExternalDirectoryAccess(string executable) : IExternalDirect
             return true;
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
+        catch (DeliveryRefusalException error) when (error.Issue == DeliveryIssue.Denied) { throw; }
+        catch (UnauthorizedAccessException) { throw new DeliveryRefusalException(DeliveryIssue.Denied); }
         catch (Exception error) when (error is DeliveryRefusalException or IOException or UnauthorizedAccessException or ArgumentException or OperationCanceledException)
         { return false; }
     }

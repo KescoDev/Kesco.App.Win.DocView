@@ -19,7 +19,9 @@ public sealed class SqlExternalArchiveServerReader(IDatabaseExecutor database, I
         lock (gate)
         {
             if (read is not null && owner != actor) throw new DeliveryRefusalException(DeliveryIssue.Denied);
-            owner = actor; return (read ??= ReadCoreAsync(actor, token)).WaitAsync(token);
+            if (read is null) { owner = actor; return read = ReadCoreAsync(actor, token); }
+            // The initiating owner awaits cooperative SQL cancellation and resource drain, not a detached WaitAsync.
+            return read.IsCompleted ? read : read.WaitAsync(token);
         }
     }
     private async Task<IReadOnlyList<ExternalArchiveServer>> ReadCoreAsync(int actor, CancellationToken token)

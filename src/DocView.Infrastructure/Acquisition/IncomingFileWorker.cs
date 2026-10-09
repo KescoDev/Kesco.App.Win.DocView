@@ -37,7 +37,14 @@ public static class IncomingFileWorker
             init.Directory.StartsWith("\\\\?", StringComparison.Ordinal) || init.Directory.StartsWith("\\\\.", StringComparison.Ordinal) ||
             init.Staging is null || !Path.IsPathFullyQualified(init.Staging) || init.Staging.StartsWith("\\\\", StringComparison.Ordinal) ||
             !new DirectoryInfo(init.Staging).Name.StartsWith("docview-incoming-", StringComparison.Ordinal)) return 2;
-        await using var source = new DirectoryIncomingFileSource(init.Directory, init.Kind, init.SourceId, null, true);
+        DirectoryIncomingFileSource initialized;
+        try { initialized = new DirectoryIncomingFileSource(init.Directory, init.Kind, init.SourceId, null, true); }
+        catch (UnauthorizedAccessException)
+        {
+            await NativePrintProtocol.WriteAsync(control, new IncomingWorkerResponse(DeliveryIssue.Denied), lifetime.Token).ConfigureAwait(false);
+            return 3;
+        }
+        await using var source = initialized;
         var holds = new Dictionary<Guid, IIncomingFileRead>(); long bytesHeld = 0;
         await NativePrintProtocol.WriteAsync(control, new IncomingWorkerResponse(DeliveryIssue.None), lifetime.Token).ConfigureAwait(false);
         var watch = WatchAsync();
