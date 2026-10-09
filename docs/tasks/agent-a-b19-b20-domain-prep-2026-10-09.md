@@ -1,3 +1,19 @@
+## Уточнение09.10.2026 17:55 МСК — DB-CONNECTIONS-SOURCE-02
+
+[Источник строк подключения](../database-connection-requirements.md): для каждого DS_user/DS_doc/DS_person/DS_buh сначала соответствующее значение `HKEY_CURRENT_USER\SOFTWARE\Kesco`; только при отсутствии раздела/значения — одноимённая переменная окружения. Выбор per-key, registry имеет приоритет. Invalid/empty/access error не маскировать fallback, SQL connection failure не переключает источник. Только чтение, текущий пользователь; JSON/CLI/общая строка не переопределяют этот порядок.
+
+А реализует resolver/factory/preflight и source-precedence tests, Б использует единый typed contract в consumers/composition. Продолжать текущие задания, сохранить локальную работу, следующий handoff содержит acknowledgement DB-CONNECTIONS-SOURCE-02 и результаты проверок. Значения строк/секреты не публиковать.
+
+## Новое требование09.10.2026 17:43 МСК — LOG-SQL-NOTIFY-01
+
+Включить в текущее задание [новые обязательные правила логов и SQL-уведомлений](../logging-sql-notification-requirements.md). Default Logging.DisableAnonymization=true, retention<=3дня, date/run isolation; default SqlErrors.ShowNotifications=true, закрываемый UI и единый session duplicate throttle30секунд для показа/логирования. Предыдущее blanket redaction/14дней/shared log отменено этим прямым указанием пользователя; credentials не писать.
+
+А — common logging/config/retention/redaction/admission contract+UI; Б — SQL boundary classification/event publication, отсутствие повторных outerlogs и shared Program/MainWindow wiring. Не дублировать механизм и не перезаписывать concurrent/local changes. Фабрики DS_* уА, executor SQL diagnostic publication уБ. Сначала typed handoff, затем exact integration; продолжать независимые части. В следующем отчёте explicitly acknowledge LOG-SQL-NOTIFY-01 и actual defaults/tests/остатки.
+
+## Дополнение09.10.2026 17:23 МСК — DB-CONNECTIONS-LEGACY-01
+
+Применить [обязательное требование пользователя](../database-connection-requirements.md): независимая строка каждой БД; DS_user/DS_doc/DS_person/DS_buh строго как legacy. Прежнее указание сохранять новый DOCVIEW_SQL_* env contract не разрешает подменять legacy имена. А реализует конфигурационный контракт и factories/preflight, Б применяет роли к consumers/shared composition. Не затирать concurrent/local changes; exact typed handoff и targeted routing tests. В следующем отчёте — acknowledgement, changed paths, compliance и remaining issues. Это дополнение к текущему заданию, не его перезапуск.
+
 ## Уточнение координации 09.10.2026 12:21 МСК — revision24
 
 А продолжает это задание. Б теперь исправляет B01–B18 по [новому заданию](agent-b-b01-b18-remediation-2026-10-09.md) и [ownership24](development-ui-ownership.md). Прежнее разрешение А править любые shared files ограничено: новые direct edits existing Program.cs/MainWindow/*/StartupCommandLine.cs и other B43 paths не начинать; B19 extensions — собственные partials/adapters, существующие публичные contracts сохранить. Уже сделанные локальные shared edits НЕ удалять: сохранить checkpoint и docs/features/b19-b20/integration-handoff.md с exact files/members/contracts, coordinator объединит после review.

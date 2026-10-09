@@ -1,3 +1,15 @@
+## Новое указание пользователя — DB-CONNECTIONS-SOURCE-02
+
+Для каждой строки подключения: **HKCU\SOFTWARE\Kesco → при отсутствии значения одноимённая переменная окружения**. Имена legacy DS_user/DS_doc/DS_person/DS_buh. [Точные требования и проверки](../../database-connection-requirements.md). А реализует общий resolver/preflight; Б применяет результат, без собственного fallback. Изменение включить в текущую работу и подтвердить в следующем handoff; предыдущие logging/ownership требования сохраняются.
+
+## Новое обязательное указание — LOG-SQL-NOTIFY-01
+
+Прочитать [требование пользователя](../../logging-sql-notification-requirements.md) и дополнение своего задания: default отключение анонимизации включено; logs максимум3дня с date/run separation; default SQL notifications включены, пользователь может закрыть; одинаковая ошибка show/log максимум1раз за30секунд в текущем запуске. А — общий logging/session admission/UI, Б — SQL error producer/shared wiring. Защита authentication secrets сохраняется, прежний blanket redaction отменён. В следующем handoff подтвердить выполнение/remaining. Текущую работу сохранить и продолжить.
+
+## Новое обязательное указание — DB-CONNECTIONS-LEGACY-01
+
+Прочитать [требование пользователя о строках подключения](../../database-connection-requirements.md) и применить в текущем задании: каждая БД отдельная строка, имена точно DS_user/DS_doc/DS_person/DS_buh, без общего подключения/fallback. А — конфигурация/factories/template/preflight, Б — consumers/composition; взаимодействие по typed handoff, без копирования moving ref. В следующем отчёте явно подтвердить ознакомление и остатки. Текущую локальную работу сохранить.
+
 # Agent B — START HERE
 
 **ACTIVE B-B01-B18-REMEDIATE-01**. Аудит `e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d` принят scoped. Ветка прежняя: codex/agent-b-b01-b18-gap-audit-2026-10-09. Теперь разрешены product fixes/tests по [полному заданию](../../tasks/agent-b-b01-b18-remediation-2026-10-09.md), [ownership24](../../tasks/development-ui-ownership.md), [scopeJSON](../../tasks/b01-b18-remediation-scope-2026-10-09.json).
