@@ -1,9 +1,9 @@
 {
   "schema_version": 4,
   "repository": "KescoDev/Kesco.App.Win.DocView",
-  "updated_at": "2026-10-09T16:47:11.207Z",
+  "updated_at": "2026-10-09T16:55:36.840Z",
   "owner": "ChatGPT coordinator",
-  "phase": "merged_source_review_changes_requested_A_task_prepared_B_paused",
+  "phase": "MERGE_ONLY_VALIDATION_THEN_TWO_INDEPENDENT_BRANCHES",
   "integration_branch": "codex/docview-rewrite",
   "integration_source_sha": "5109c92cdec23a9255cfcdff52d11a9982e2ff27",
   "integration_source_tree": "aa89a12832c90609378ca56a74c052a448d6790c",
@@ -11,24 +11,25 @@
   "last_review_outcome": "SOURCE_REVIEW_CHANGES_REQUESTED_RUNTIME_NOT_RUN",
   "guard_priority_sha": null,
   "guard_manifest": null,
-  "agent_a_branch": "codex/agent-a-b19-b20-domain-prep-2026-10-09",
+  "agent_a_branch": "codex/docview-rewrite",
   "agent_b_branch": "codex/agent-b-b01-b18-gap-audit-2026-10-09",
   "agents": {
     "A": {
       "status": "READY_TO_RESUME",
-      "task_id": "A-POST-MERGE-06",
-      "task": "docs/tasks/agent-a-post-merge-corrections-2026-10-09.md",
-      "branch": "codex/agent-a-b19-b20-domain-prep-2026-10-09",
+      "task_id": "MERGE-ONLY-06",
+      "task": "docs/tasks/agent-a-merge-only-validation-2026-10-09.md",
+      "branch": "codex/docview-rewrite",
       "source_base": "5109c92cdec23a9255cfcdff52d11a9982e2ff27",
       "product_base": "5109c92cdec23a9255cfcdff52d11a9982e2ff27",
-      "expected_handoff": "docs/audits/post-merge-corrections-2026-10-09/agent-a-report.md",
-      "expected_receipt": "docs/audits/post-merge-corrections-2026-10-09/agent-a-report.json",
+      "expected_handoff": "docs/audits/merge-only-2026-10-09/agent-a-report.md",
+      "expected_receipt": "docs/audits/merge-only-2026-10-09/agent-a-report.json",
       "integration_executor": false,
-      "exclusive_correction_owner": true,
-      "autostart": false
+      "exclusive_correction_owner": false,
+      "autostart": false,
+      "allowed_integration_push": "MERGE_REGRESSIONS_AND_REPORT_ONLY"
     },
     "B": {
-      "status": "STOPPED_BY_USER",
+      "status": "WAIT_MERGE_ONLY",
       "task_id": "B-B01-B18-REMEDIATE-01",
       "task": "docs/tasks/agent-b-b01-b18-remediation-2026-10-09.md",
       "branch": "codex/agent-b-b01-b18-gap-audit-2026-10-09",
@@ -41,11 +42,12 @@
       "audit_source": "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
       "autostart": false,
       "stopped_head": "5d115962ac465dcf778cb209b0969ec5a839ffdd",
-      "backlog_transferred_to": "A-POST-MERGE-06"
+      "backlog_transferred_to": null,
+      "future_task": "B-NATIVE-FORMS-07"
     }
   },
   "ownership": "docs/tasks/development-ui-ownership.md",
-  "ownership_revision": 28,
+  "ownership_revision": 29,
   "merge_plan": {
     "status": "MERGED_SOURCE_REVIEW_CHANGES_REQUESTED",
     "agent_a": "d5cf8710482b5416dfc022d40d8faaf78312af61",
@@ -57,8 +59,9 @@
     "post_merge_validation": {
       "required": true,
       "owner": "A",
-      "task_id": "A-POST-MERGE-06",
-      "status": "NOT_RUN_COMBINED_RUNTIME"
+      "task_id": "MERGE-ONLY-06",
+      "status": "PENDING",
+      "scope": "CAUSAL_MERGE_REGRESSIONS_ONLY"
     }
   },
   "historical_state_commit": "438ee5392d9394294ae77020039fe8a1b55f81d8",
@@ -141,13 +144,13 @@
   "validation_policy": "Affected-only completion tests; no FullTests/benchmark. First failures retained. Native/stand/production evidence distinct.",
   "shared_stand_review_rule": "No shared lock even within one session; unique invocation mutex, own PID/starttime/SessionId/descendants and synthetic fixtures; bounded supervisor, owned cleanup only.",
   "integration_evidence_policy": "exclude_all_B_screenshots_and_embedded_bundles_and_agent_a_desktop_evidence_directory_from_final_tree_preserve_pinned_review_links",
-  "latest_user_direction": "09.10.2026 19:32 MSK: agents paused; merge their checkpoints, review combined source and prepare Agent A corrections",
+  "latest_user_direction": "09.10.2026 19:49 MSK: Agent A in docview-rewrite fixes merge-introduced errors only; after none remain split branches and give each agent a large independent task",
   "audit_ownership": {
-    "task": "A-POST-MERGE-06",
     "owner": "A",
-    "existing_product_read_only": false,
-    "protected_user_file_read_only": true,
-    "scope": "docs/tasks/agent-a-post-merge-corrections-2026-10-09.md"
+    "task": "MERGE-ONLY-06",
+    "scope": "docs/tasks/agent-a-merge-only-validation-2026-10-09.md",
+    "product_edit_scope": "PROVEN_MERGE_REGRESSION_ONLY",
+    "protected_user_file_read_only": true
   },
   "database_stand": {
     "baseline": "docs/tasks/local-master-stand-baseline-2026-10-08.md",
@@ -162,13 +165,12 @@
     "automatic_reinstall": false
   },
   "follow_up_automation": {
-    "id": "6ac40c9624f08191a4e5b20240a56125",
-    "purpose": "Review completed MERGE-VAL-04 and create two completion branches/tasks once",
+    "id": "6ac91c4945d881918972e79045990f61",
+    "purpose": "Review MERGE-ONLY-06 then create two large independent branches/tasks once",
     "cadence": "hourly",
-    "activation": "completed condition; do not create branches again",
-    "stop_after_rotation": true,
-    "status": "COMPLETED_DISABLED",
-    "is_enabled": false
+    "is_enabled": true,
+    "status": "WAITING_FOR_MERGE_ONLY_REPORT",
+    "stop_after_rotation": true
   },
   "accepted_validation_report_url": "https://github.com/KescoDev/Kesco.App.Win.DocView/blob/aa528f26b9a4281b18533149a00a54c6f2ccb1b4/docs/audits/merge-validation-2026-10-09/agent-a-merged-validation.md",
   "ui_unification": {
@@ -344,51 +346,84 @@
         "severity": "P1",
         "kind": "SOURCE_CONFIRMED",
         "status": "OPEN",
-        "owner": "A"
+        "owner": "FUTURE_PARALLEL_TASKS",
+        "merge_regression_proven": false
       },
       {
         "id": "M09E-02",
         "severity": "P1",
         "kind": "SOURCE_CONFIRMED",
         "status": "OPEN",
-        "owner": "A"
+        "owner": "FUTURE_PARALLEL_TASKS",
+        "merge_regression_proven": false
       },
       {
         "id": "M09E-03",
         "severity": "P2",
         "kind": "SOURCE_CONFIRMED",
         "status": "OPEN",
-        "owner": "A"
+        "owner": "FUTURE_PARALLEL_TASKS",
+        "merge_regression_proven": false
       },
       {
         "id": "M09E-04",
         "severity": "P2",
         "kind": "SOURCE_CONFIRMED_AND_AGENT_ACKNOWLEDGED_WIP",
         "status": "OPEN",
-        "owner": "A"
+        "owner": "FUTURE_PARALLEL_TASKS",
+        "merge_regression_proven": false
       },
       {
         "id": "M09E-05",
         "severity": "P2",
         "kind": "SOURCE_CONFIRMED",
         "status": "OPEN",
-        "owner": "A"
+        "owner": "FUTURE_PARALLEL_TASKS",
+        "merge_regression_proven": false
       },
       {
         "id": "M09E-06",
         "severity": "P2",
         "kind": "REPORTED_INCOMPLETE_VALIDATION_AND_CONSUMERS",
         "status": "OPEN",
-        "owner": "A"
+        "owner": "FUTURE_PARALLEL_TASKS",
+        "merge_regression_proven": false
       },
       {
         "id": "M09E-07",
         "severity": "P2",
         "kind": "SOURCE_CONFIRMED_DOCUMENTATION_DRIFT",
         "status": "OPEN",
-        "owner": "A"
+        "owner": "FUTURE_PARALLEL_TASKS",
+        "merge_regression_proven": false
       }
     ],
-    "runtime_rerun": false
+    "runtime_rerun": false,
+    "next_task": "MERGE-ONLY-06"
+  },
+  "future_parallel_assignment": {
+    "status": "PLANNED_NOT_ACTIVE",
+    "plan": "docs/tasks/post-merge-parallel-plan-2026-10-09.md",
+    "gate": "PASS_MERGE_ONLY_REVIEWED_AND_ZERO_REMAINING_MERGE_DEFECTS",
+    "branches_created": false,
+    "A": {
+      "branch": "codex/agent-a-runtime-settings-2026-10-09",
+      "task": "A-RUNTIME-SETTINGS-07",
+      "file": "docs/tasks/agent-a-runtime-settings-completion-2026-10-09.md"
+    },
+    "B": {
+      "branch": "codex/agent-b-native-save-forms-2026-10-09",
+      "task": "B-NATIVE-FORMS-07",
+      "file": "docs/tasks/agent-b-native-save-forms-completion-2026-10-09.md"
+    }
+  },
+  "previous_follow_up_automation": {
+    "id": "6ac40c9624f08191a4e5b20240a56125",
+    "purpose": "Review completed MERGE-VAL-04 and create two completion branches/tasks once",
+    "cadence": "hourly",
+    "activation": "completed condition; do not create branches again",
+    "stop_after_rotation": true,
+    "status": "COMPLETED_DISABLED",
+    "is_enabled": false
   }
 }

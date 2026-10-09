@@ -1,3 +1,5 @@
+> **Уточнение пользователя 09.10.2026 19:49 МСК.** Findings ниже сохраняются, но широкое назначение A-POST-MERGE-06 отменено. Это замечания к готовности продукта, не доказанные ошибки merge. Сейчас А выполняет только [MERGE-ONLY-06](../../tasks/agent-a-merge-only-validation-2026-10-09.md) в integration; затем [два независимых пакета](../../tasks/post-merge-parallel-plan-2026-10-09.md). Раздел «Следующее действие» ниже исторический.
+
 # MERGE-VAL-06 — вечерний merge и проверка исходников
 Дата поручения: 09.10.2026, 19:32 МСК. Статус: **MERGED; SOURCE_REVIEW_CHANGES_REQUESTED; COMBINED_RUNTIME_NOT_RUN**.
 

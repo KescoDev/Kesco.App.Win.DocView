@@ -54,7 +54,8 @@
           "line": 384
         }
       ],
-      "fix": "Построить source-backed карту потребителей и передать независимые executors по исходным legacy ролям. Не определять роль только по имени таблицы в трёхчастном SQL."
+      "fix": "Построить source-backed карту потребителей и передать независимые executors по исходным legacy ролям. Не определять роль только по имени таблицы в трёхчастном SQL.",
+      "merge_regression_proven": false
     },
     {
       "id": "M09E-02",
@@ -71,7 +72,8 @@
           "line": 45
         }
       ],
-      "fix": "Одна session на запуск; публикация connection/execution/timeout из всех реальных executor paths, общий 30s admission до лога и UI. Не терять первые ошибки до видимости главного окна."
+      "fix": "Одна session на запуск; публикация connection/execution/timeout из всех реальных executor paths, общий 30s admission до лога и UI. Не терять первые ошибки до видимости главного окна.",
+      "merge_regression_proven": false
     },
     {
       "id": "M09E-03",
@@ -88,7 +90,8 @@
           "line": 686
         }
       ],
-      "fix": "Подключить existing presenter до тяжёлой startup работы после admission main owner, закрывать по реальной готовности/error/cancel/shutdown."
+      "fix": "Подключить existing presenter до тяжёлой startup работы после admission main owner, закрывать по реальной готовности/error/cancel/shutdown.",
+      "merge_regression_proven": false
     },
     {
       "id": "M09E-04",
@@ -109,7 +112,8 @@
           "line": 68
         }
       ],
-      "fix": "Свежие facts/catalog/authority при reuse, наблюдаемый результат initialization/ownership, корректные revoke/cancel/parent close без повторения уже committed Save."
+      "fix": "Свежие facts/catalog/authority при reuse, наблюдаемый результат initialization/ownership, корректные revoke/cancel/parent close без повторения уже committed Save.",
+      "merge_regression_proven": false
     },
     {
       "id": "M09E-05",
@@ -126,7 +130,8 @@
           "line": 317
         }
       ],
-      "fix": "Подключить единый RunContentSelectionAsync к non-Work selection paths с original cancellation/latest-selection semantics."
+      "fix": "Подключить единый RunContentSelectionAsync к non-Work selection paths с original cancellation/latest-selection semantics.",
+      "merge_regression_proven": false
     },
     {
       "id": "M09E-06",
@@ -141,7 +146,8 @@
           "path": "docs/features/b19-b20/settings-inventory.md"
         }
       ],
-      "fix": "Разделить известные неподключённые consumers и unverified UI. Исправить фактические product defects после узкого воспроизведения; не объявлять неудачу foreground/UIA доказанным product bug."
+      "fix": "Разделить известные неподключённые consumers и unverified UI. Исправить фактические product defects после узкого воспроизведения; не объявлять неудачу foreground/UIA доказанным product bug.",
+      "merge_regression_proven": false
     },
     {
       "id": "M09E-07",
@@ -156,7 +162,8 @@
           "path": "docs/audits/b01-b18-remediation-2026-10-09/closure.json"
         }
       ],
-      "fix": "Согласовать текущую матрицу с 11 FIXED_SCOPED и 10 PARTIAL, сохранив исходный audit и отдельные domain/runtime gates."
+      "fix": "Согласовать текущую матрицу с 11 FIXED_SCOPED и 10 PARTIAL, сохранив исходный audit и отдельные domain/runtime gates.",
+      "merge_regression_proven": false
     }
   ],
   "b_partial": [
@@ -337,6 +344,8 @@
   ],
   "agent_evidence_independently_rerun": false,
   "production_accepted": false,
-  "next_task": "A-POST-MERGE-06",
-  "next_task_path": "docs/tasks/agent-a-post-merge-corrections-2026-10-09.md"
+  "next_task": "MERGE-ONLY-06",
+  "next_task_path": "docs/tasks/agent-a-merge-only-validation-2026-10-09.md",
+  "assignment_superseded_by": "MERGE-ONLY-06",
+  "future_plan": "docs/tasks/post-merge-parallel-plan-2026-10-09.md"
 }

@@ -1,3 +1,9 @@
+## MERGE-ONLY-06 — текущее поручение 09.10.2026 19:49 МСК
+
+**Работать в codex/docview-rewrite**, только [проверка и исправление ошибок merge](../../tasks/agent-a-merge-only-validation-2026-10-09.md). Прежнее широкое A-POST-MERGE-06 отменено. Это узкое разрешение обычного push в integration. Сохранить local/untracked; при необходимости отдельный worktree. Старую агентскую ветку больше не использовать для этого задания.
+
+После адресной сборки/tests/actual WPF и 0 remaining merge defects опубликовать report/json из задания и остановиться. Existing functional gaps не чинить здесь. Б ждёт. Координатор после review создаст две новые ветки и активирует большие [будущие пакеты](../../tasks/post-merge-parallel-plan-2026-10-09.md); самому их не начинать. Остальные прежние указания ниже заменены этим назначением.
+
 ## A-POST-MERGE-06 — подготовлено к возобновлению
 
 Пользователь остановил агентов, затем поручил объединение и исправления А. **READY_TO_RESUME**: после возобновления выполнять [новое задание](../../tasks/agent-a-post-merge-corrections-2026-10-09.md) последовательно. Product baseline 5109c92cdec23a9255cfcdff52d11a9982e2ff27; [проверка](../../audits/merge-2026-10-09-evening/coordinator-review.md). Ветка прежняя: codex/agent-a-b19-b20-domain-prep-2026-10-09, обновлена координатором fast-forward.

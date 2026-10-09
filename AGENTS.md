@@ -1,3 +1,11 @@
+## Приоритет пользователя 09.10.2026 19:49 МСК — revision 29, только merge corrections
+
+**Отменено широкое A-POST-MERGE-06 и его единое владение всем backlog.** Сейчас А получает [MERGE-ONLY-06](docs/tasks/agent-a-merge-only-validation-2026-10-09.md) **в codex/docview-rewrite**: проверить объединённую версию и исправить только причинно подтверждённые ошибки merge. Это узкое прямое разрешение А на обычный commit/push в integration; оно выше прежнего запрета ниже и заканчивается после merge-only handoff. Main/submodules/старые agent ветки не менять. Б WAIT_MERGE_ONLY.
+
+M09E-01–07 и 10 PARTIAL BGA — прежние gaps/validation/documentation, а не доказанные merge regressions. В integration их не реализовывать. При отсутствии/устранении merge defects и PASS_MERGE_ONLY координатор без нового согласования создаёт две новые ветки с большими непересекающимися пакетами по [плану](docs/tasks/post-merge-parallel-plan-2026-10-09.md). Пока ветки PLANNED и эти пакеты не активны.
+
+А runtime/settings, Б native save/forms — только будущее распределение. Shared файлы имеют одного владельца; handoffs additive, общие реестры через раздельные proposals. Работу не раздувать тестовыми повторами и ожиданием другой ветки. Подробные границы и критерии в заданиях. Protected user file/local/untracked, cache OFF/schema OFF, SQL patterns, USER_DEFERRED и independent own cleanup сохраняются. Предыдущие назначения ниже исторические.
+
 ## Текущее назначение — 09.10.2026, вечерний merge, revision 28
 
 **А: READY_TO_RESUME, A-POST-MERGE-06. Б: STOPPED_BY_USER.** Пользователь остановил обоих агентов; затем поручил merge, проверку и подготовку исправлений А. Product merge **5109c92cdec23a9255cfcdff52d11a9982e2ff27** опубликован с сохранением обеих историй. [Проверка MERGE-VAL-06](docs/audits/merge-2026-10-09-evening/coordinator-review.md): SOURCE_REVIEW_CHANGES_REQUESTED, объединённая runtime проверка ещё не выполнена.

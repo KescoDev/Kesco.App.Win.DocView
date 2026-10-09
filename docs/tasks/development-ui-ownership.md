@@ -1,3 +1,9 @@
+# Revision 29 — текущая работа только merge-only
+
+Пользователь 09.10.2026 19:49 МСК отменил broad A-POST-MERGE-06. **А — MERGE-ONLY-06 в codex/docview-rewrite**, Б WAIT_MERGE_ONLY. А исправляет исключительно доказанные merge regressions, с правом обычного push integration для этого scope; новые функциональные задачи и существующие gaps запрещены в integration.
+
+[Точное задание](agent-a-merge-only-validation-2026-10-09.md). После PASS_MERGE_ONLY coordinator review и две новые ветки: [план пофайлового владения](post-merge-parallel-plan-2026-10-09.md), [будущий А](agent-a-runtime-settings-completion-2026-10-09.md), [будущий Б](agent-b-native-save-forms-completion-2026-10-09.md). До создания веток будущее владение не активно. Revision 28 ниже историческая.
+
 # Revision 28 — единый исполнитель после merge 09.10.2026
 
 А READY_TO_RESUME: [A-POST-MERGE-06](agent-a-post-merge-corrections-2026-10-09.md). Б STOPPED_BY_USER. Product baseline 5109c92cdec23a9255cfcdff52d11a9982e2ff27, tree aa89a12832c90609378ca56a74c052a448d6790c. [Review](../audits/merge-2026-10-09-evening/coordinator-review.md).

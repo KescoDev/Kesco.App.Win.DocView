@@ -1,3 +1,7 @@
+## WAIT_MERGE_ONLY — 09.10.2026 19:49 МСК
+
+Б пока не работает. А проверяет только merge regressions в codex/docview-rewrite. Широкое единоличное задание А отменено. После PASS_MERGE_ONLY и review координатор создаст для тебя **новую** ветку и большой [B-NATIVE-FORMS-07](../../tasks/agent-b-native-save-forms-completion-2026-10-09.md) по [плану разделения](../../tasks/post-merge-parallel-plan-2026-10-09.md). Сейчас PLANNED, не начинать и не править старую ветку. Локальную работу/evidence сохранить.
+
 ## STOPPED_BY_USER — после вечернего merge 09.10.2026
 
 **Работу не возобновлять.** Твой stopped checkpoint 5d115962ac465dcf778cb209b0969ec5a839ffdd включён в product merge 5109c92cdec23a9255cfcdff52d11a9982e2ff27; история и stop-report сохранены. [MERGE-VAL-06](../../audits/merge-2026-10-09-evening/coordinator-review.md). Ветка синхронизирована с общим baseline; это не новое поручение на реализацию.

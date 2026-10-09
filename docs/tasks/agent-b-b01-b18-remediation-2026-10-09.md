@@ -1,3 +1,5 @@
+> **09.10.2026 19:49: WAIT_MERGE_ONLY.** Передача всего backlog А отменена. Б получит собственный native-save/forms пакет в новой ветке после проверки merge; [план](post-merge-parallel-plan-2026-10-09.md). Пока это старое задание не возобновлять.
+
 > **STOPPED_BY_USER, после merge 09.10.2026.** Не возобновлять это назначение. Remaining scope передан А в [A-POST-MERGE-06](agent-a-post-merge-corrections-2026-10-09.md). Stop/handoff Б сохранены как evidence; отдельного нового задания Б нет.
 
 ## Дополнение 09.10.2026 18:09 МСК — STARTUP-SPLASH-01
