@@ -1,0 +1,205 @@
+{
+  "revision": 24,
+  "task_id": "B-B01-B18-REMEDIATE-01",
+  "report_source": "e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d",
+  "product_base": "0c9df0a4fbce1d2b2d5b133edc0ca259cd100c40",
+  "packages": [
+    {
+      "id": "R00",
+      "findings": [
+        "BGA-002",
+        "BGA-004",
+        "BGA-013",
+        "BGA-014",
+        "BGA-015",
+        "BGA-016"
+      ],
+      "existing": [
+        "src/DocView.Presentation.Wpf/Program.cs",
+        "src/DocView.Presentation.Wpf/MainWindow/",
+        "src/DocView.Presentation.Wpf/DocumentWindow/DocumentWindow.Actions.cs",
+        "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditingRuntime.Views.cs",
+        "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.cs",
+        "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.Menus.cs",
+        "src/DocView.Presentation.Core/Archive/ArchiveShellViewModel.cs",
+        "src/DocView.Presentation.Core/Archive/ArchiveWorkspaceViewModel.cs",
+        "src/DocView.Presentation.Core/Archive/ArchiveWorkspaceViewModel.Navigation.cs"
+      ],
+      "new_files": []
+    },
+    {
+      "id": "R01",
+      "findings": [
+        "BGA-001"
+      ],
+      "existing": [
+        "src/DocView.Infrastructure/Configuration/StartupCommandLine.cs"
+      ],
+      "new_files": [
+        "src/DocView.Application/Startup/LegacyLaunchRequest.cs",
+        "src/DocView.Infrastructure/Startup/LegacyLaunchDecoder.cs",
+        "src/DocView.Infrastructure/Startup/WindowsLaunchIpc.cs"
+      ]
+    },
+    {
+      "id": "R02",
+      "findings": [
+        "BGA-002"
+      ],
+      "existing": [
+        "src/DocView.Presentation.Core/Messages/MessageSendViewModel.cs"
+      ],
+      "new_files": [
+        "src/DocView.Application/Messages/CapturedMessageDocumentSelection.cs",
+        "src/DocView.Presentation.Core/Messages/MessageDocumentSelectionController.cs"
+      ]
+    },
+    {
+      "id": "R03",
+      "findings": [
+        "BGA-003",
+        "BGA-011",
+        "BGA-012",
+        "BGA-021"
+      ],
+      "existing": [
+        "src/DocView.Domain/Fax/FaxModels.cs",
+        "src/DocView.Application/Fax/FaxNotificationSession.cs",
+        "src/DocView.Application/Notifications/NotificationSubscriptionSession.cs",
+        "src/DocView.Presentation.Core/Fax/FaxViewModel.cs",
+        "src/DocView.Presentation.Wpf/Fax/FaxWindow.cs",
+        "src/DocView.Presentation.Wpf/DocumentSave/NativeFaxDesktop.cs",
+        "src/DocView.Persistence.SqlServer/Fax/SqlFaxWorkspaceStore.cs"
+      ],
+      "new_files": [
+        "src/DocView.Presentation.Core/Fax/FaxPropertyDisplay.cs"
+      ]
+    },
+    {
+      "id": "R04",
+      "findings": [
+        "BGA-005",
+        "BGA-006",
+        "BGA-007",
+        "BGA-008",
+        "BGA-017"
+      ],
+      "existing": [
+        "src/DocView.Persistence.SqlServer/DocumentSave/SqlNativeDocumentSaveRepository.cs",
+        "src/DocView.Application/DocumentArchiveMutations/",
+        "src/DocView.Application/DocumentSave/DocumentSaveCoordinator.CompletionContinuation.cs",
+        "src/DocView.Application/DocumentSave/DocumentSaveRemainders.Replacement.cs",
+        "src/DocView.Application/DocumentSave/DocumentSaveCompletionContinuation.cs",
+        "src/DocView.Presentation.Wpf/DocumentSave/NativeDocumentSaveDesktop.cs",
+        "src/DocView.Presentation.Wpf/DocumentSave/NativeDocumentSaveDesktop.Acquisition.cs",
+        "src/DocView.Presentation.Wpf/DocumentSave/NativeDocumentSaveDesktop.Recovery.cs",
+        "src/DocView.Presentation.Wpf/DocumentSave/NativeDocumentSaveDesktop.Fax.cs",
+        "src/DocView.Presentation.Wpf/DocumentSave/NativeDocumentSaveDesktop.Udc.cs",
+        "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveWindow.cs",
+        "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveWindow.Layout.cs",
+        "src/DocView.Presentation.Wpf/DocumentSave/DocumentRenditionSaveWindow.cs",
+        "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveRemainderWindow.cs",
+        "src/DocView.Presentation.Wpf/DocumentSave/NativeSaveArchiveWindow.cs"
+      ],
+      "new_files": [
+        "src/DocView.Persistence.SqlServer/DocumentArchiveMutations/SqlNativeArchiveMutationBoundary.cs",
+        "src/DocView.Presentation.Core/DocumentSave/PagedSaveDirectoryViewModel.cs"
+      ]
+    },
+    {
+      "id": "R05",
+      "findings": [
+        "BGA-009",
+        "BGA-010"
+      ],
+      "existing": [
+        "src/DocView.Infrastructure/DocumentOutput/LocalDiskOutputPublisher.cs",
+        "src/DocView.Infrastructure/DocumentOutput/LocalDiskOutputPublisher.Publication.cs",
+        "src/DocView.Infrastructure/DocumentOutput/LocalDiskOutputContracts.cs",
+        "src/DocView.Infrastructure/DocumentOutput/ArchiveDiskReleaseFacts.cs",
+        "src/DocView.Imaging/Output/ArchiveReleaseMetadataWriter.Pdf.cs"
+      ],
+      "new_files": [
+        "src/DocView.Infrastructure/DocumentOutput/NetworkDiskOutputPublisher.cs"
+      ]
+    },
+    {
+      "id": "R06",
+      "findings": [
+        "BGA-004"
+      ],
+      "existing": [
+        "src/DocView.Application/DocumentEditingSession/DocumentEditingOutputContracts.cs",
+        "src/DocView.Presentation.Core/DocumentEditorViewModel/DocumentEditorViewModel.Output.cs"
+      ],
+      "new_files": [
+        "src/DocView.Infrastructure/DocumentOutput/EditorMailPreparation.cs",
+        "src/DocView.Infrastructure/DocumentOutput/EditorPrintPreparation.cs"
+      ]
+    },
+    {
+      "id": "R07",
+      "findings": [
+        "BGA-013",
+        "BGA-015"
+      ],
+      "existing": [
+        "src/DocView.Presentation.Wpf/DocumentSave/NativeIncomingDesktop.cs",
+        "src/DocView.Infrastructure/Acquisition/DirectoryIncomingFileSource.cs"
+      ],
+      "new_files": [
+        "src/DocView.Application/Workspace/ExternalFolderCatalog.cs",
+        "src/DocView.Persistence.SqlServer/Fax/SqlAuthorizedFaxFolderReader.cs",
+        "src/DocView.Presentation.Core/Workspace/ExternalContextProjection.cs"
+      ]
+    },
+    {
+      "id": "R08",
+      "findings": [
+        "BGA-014",
+        "BGA-016"
+      ],
+      "existing": [
+        "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveDesktopActions.cs"
+      ],
+      "new_files": [
+        "src/DocView.Application/ElectronicForms/ElectronicFormPrintPreparation.cs",
+        "src/DocView.Infrastructure/ElectronicForms/NativeElectronicFormPrintProducer.cs",
+        "src/DocView.Presentation.Core/ElectronicForms/CommittedSaveFormHandoff.cs"
+      ]
+    },
+    {
+      "id": "R09",
+      "findings": [
+        "BGA-018",
+        "BGA-019",
+        "BGA-020"
+      ],
+      "existing": [],
+      "new_files": [
+        "tools/validation/gap-remediation-diagnostics/Invoke-ColdWorkspaceProbe.ps1",
+        "tools/validation/gap-remediation-diagnostics/Invoke-NativeWindowGeometryProbe.ps1"
+      ]
+    }
+  ],
+  "additional_allowed": "New typed contracts/adapters/viewmodels/tests in corresponding R01-R08 feature groups; narrowly required existing contract consumers within B01-B18, documented per finding. No unrelated refactor.",
+  "protected": [
+    "src/DocView.Presentation.Core/DocumentEditorViewModel/DocumentEditingHostService.cs",
+    "legacy/submodules",
+    "Guard",
+    "A B19/B20 settings/localization/package/preflight/runtime configuration roots"
+  ],
+  "shared_integration_owner": "B for listed R00 paths and StartupCommandLine.cs; A-owned settings implementations stay outside them; coordinator resolves preserved prior A deltas",
+  "registry_rows": {
+    "A": [
+      "B19.01",
+      "B20.01"
+    ],
+    "B": "B01-B18 affected rows only"
+  },
+  "div_ids": {
+    "A": "DIV-148..199",
+    "B": "DIV-200..299"
+  },
+  "limitations": "No native production effects/external endpoint tests beyond existing authorized fixtures; no DB schema/server pattern changes."
+}
