@@ -1,3 +1,9 @@
+## Уточнение09.10.2026 17:55 МСК — DB-CONNECTIONS-SOURCE-02
+
+[Источник строк подключения](../database-connection-requirements.md): для каждого DS_user/DS_doc/DS_person/DS_buh сначала соответствующее значение `HKEY_CURRENT_USER\SOFTWARE\Kesco`; только при отсутствии раздела/значения — одноимённая переменная окружения. Выбор per-key, registry имеет приоритет. Invalid/empty/access error не маскировать fallback, SQL connection failure не переключает источник. Только чтение, текущий пользователь; JSON/CLI/общая строка не переопределяют этот порядок.
+
+А реализует resolver/factory/preflight и source-precedence tests, Б использует единый typed contract в consumers/composition. Продолжать текущие задания, сохранить локальную работу, следующий handoff содержит acknowledgement DB-CONNECTIONS-SOURCE-02 и результаты проверок. Значения строк/секреты не публиковать.
+
 ## Новое требование09.10.2026 17:43 МСК — LOG-SQL-NOTIFY-01
 
 Включить в текущее задание [новые обязательные правила логов и SQL-уведомлений](../logging-sql-notification-requirements.md). Default Logging.DisableAnonymization=true, retention<=3дня, date/run isolation; default SqlErrors.ShowNotifications=true, закрываемый UI и единый session duplicate throttle30секунд для показа/логирования. Предыдущее blanket redaction/14дней/shared log отменено этим прямым указанием пользователя; credentials не писать.

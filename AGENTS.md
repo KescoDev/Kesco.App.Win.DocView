@@ -1,3 +1,9 @@
+## Требование пользователя09.10.2026 17:55 МСК — DB-CONNECTIONS-SOURCE-02
+
+Строку подключения **каждой БД** получать сначала из одноимённого значения `HKEY_CURRENT_USER\SOFTWARE\Kesco`; если раздел/значение отсутствует — из переменной окружения с тем же legacy именем: DS_user/DS_doc/DS_person/DS_buh. Registry выше environment, выбор независим для каждого ключа. Нет silent fallback на другое подключение; invalid/access denied не считать отсутствием.
+
+[Полный контракт](docs/database-connection-requirements.md). А — единый registry/env resolver и preflight; Б — потребители результата, без второго resolver. Только чтение под текущим пользователем; реальные значения/credentials не публиковать. Текущие задания и ownership26 сохраняются; эту поправку применить в коде/templates/tests и подтвердить в следующем отчёте. Прежние неоднозначные runtime config rules ниже уточнены этим порядком.
+
 ## Обязательное требование пользователя09.10.2026 17:43 МСК — LOG-SQL-NOTIFY-01
 
 [Полный контракт логов/SQL-уведомлений](docs/logging-sql-notification-requirements.md) имеет приоритет над историческими privacy/retention/file-layout правилами ниже. **Logging.DisableAnonymization=true** по умолчанию — читаемые диагностические данные без анонимизации; false возвращает redaction. Защита authentication secrets сохраняется. **Retention максимум3дня**, разделение **по дате и каждому запуску**, не общий файл всех экземпляров.
