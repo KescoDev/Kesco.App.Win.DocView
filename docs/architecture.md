@@ -180,3 +180,7 @@ WorkHistory (типизированные work/message entries, общий ли�
 ## Дополнение пользователя09.10.2026 — независимые legacy подключения
 
 Обязателен [контракт подключений](database-connection-requirements.md): отдельная полная строка каждой базы, точные DS_user/DS_doc/DS_person/DS_buh, без наследования/подмены catalog/fallback и без новых имён вместо legacy. Дополнительные ключи только после source inventory. Значения/credentials не публиковать. Новая конфигурация/поставка и business consumers должны соответствовать этому контракту; прежние stand defaults не являются исключением.
+
+## Заставка запуска — требование09.10.2026
+
+[STARTUP-SPLASH-01](features/startup-splash-requirements.md): исходная картинка Архива сразу перед длительной инициализацией; убрать при готовности главного окна. WPF presenter у А, shared startup lifecycle у Б. Не переносить DoEvents/WinForms и не заменять событие готовности таймером.

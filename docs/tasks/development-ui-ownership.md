@@ -1,3 +1,9 @@
+# Дополнение владения — revision 27, STARTUP-SPLASH-01
+
+[Новый обязательный splash](../features/startup-splash-requirements.md): А владеет новым WPF presenter/lifecycle interface, исходным legacy asset в новых resources, captions/DPI/layout/package; Б — shared Program/MainWindow startup readiness/error/shutdown/IPC integration. Один presenter и lifecycle owner, exact typed handoff. Existing shared startup edits остаются Б; чужие текущие локальные edits не удалять.
+
+DB connection resolver у А, consumers у Б; logging/admission/UI у А, SQL producer/shared wiring у Б — прежние требования сохраняются. Это дополнение к заданиям, не их перезапуск; реализация требует actual GUI/package evidence.
+
 # Дополнение владения — revision26, LOG-SQL-NOTIFY-01
 
 [Обязательный новый контракт](../logging-sql-notification-requirements.md): А common logging config/redaction toggle/day-run sinks/retention/session SQL-diagnostic admission+30s throttle/portable contracts/WPF presenter; Б DataAccess executor SQL error classification/publication и shared Program/MainWindow wiring, устранение повторных outer error logs. DataAccess connection configuration/factories остаются А по revision25. Не создавать второй throttler/logger; обеспечить typed handoff. SQL producer не глотает оригинальное exception/outcome.

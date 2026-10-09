@@ -1,3 +1,9 @@
+## Дополнение 09.10.2026 18:09 МСК — STARTUP-SPLASH-01
+
+[Заставка «Архив документов»](../features/startup-splash-requirements.md) обязательна: исходный legacy cabinet.Image показать сразу, до тяжёлой startup/SQL работы; скрыть при actual main window ready, без искусственного интервала. Error/cancel/shutdown тоже освобождают owned splash; он не перекрывает закрываемые SQL-уведомления.
+
+А делает новый WPF presenter/resource/localization/DPI/package; Б подключает его в shared Program/MainWindow и IPC startup lifecycle. Single owner/typed handoff, не дублировать и не merge moving ref. Сохранить локальную работу. Следующий отчёт: acknowledgement, source/asset hashes, actual first-paint/ready/close evidence и remaining gates. Требования подключения БД/логов и основной scope продолжаются.
+
 ## Уточнение09.10.2026 17:55 МСК — DB-CONNECTIONS-SOURCE-02
 
 [Источник строк подключения](../database-connection-requirements.md): для каждого DS_user/DS_doc/DS_person/DS_buh сначала соответствующее значение `HKEY_CURRENT_USER\SOFTWARE\Kesco`; только при отсутствии раздела/значения — одноимённая переменная окружения. Выбор per-key, registry имеет приоритет. Invalid/empty/access error не маскировать fallback, SQL connection failure не переключает источник. Только чтение, текущий пользователь; JSON/CLI/общая строка не переопределяют этот порядок.
