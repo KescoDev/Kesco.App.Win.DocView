@@ -1,3 +1,7 @@
+## Новое указание пользователя — STARTUP-SPLASH-01
+
+[Заставка запуска](../../features/startup-splash-requirements.md): сразу показать legacy картинку Архива cabinet.Image, скрыть после готовности главного окна. А — presenter/resources/package, Б — shared startup/IPC wiring. Показ до длительной инициализации, закрытие по событию готовности/error/cancel, не по фиксированному таймеру. SQL-уведомления доступны пользователю. Включить в текущую работу и подтвердить в следующем handoff.
+
 ## Новое указание пользователя — DB-CONNECTIONS-SOURCE-02
 
 Для каждой строки подключения: **HKCU\SOFTWARE\Kesco → при отсутствии значения одноимённая переменная окружения**. Имена legacy DS_user/DS_doc/DS_person/DS_buh. [Точные требования и проверки](../../database-connection-requirements.md). А реализует общий resolver/preflight; Б применяет результат, без собственного fallback. Изменение включить в текущую работу и подтвердить в следующем handoff; предыдущие logging/ownership требования сохраняются.
