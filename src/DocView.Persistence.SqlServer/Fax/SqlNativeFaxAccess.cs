@@ -9,7 +9,7 @@ namespace DocView.Persistence.SqlServer;
 /// rely on existing view/RPC permissions and filesystem ACLs. Visibility is not proof that a future write will
 /// succeed. This adapter preserves that envelope; each operation still uses the original SQL/held-file path and
 /// handles actual denial. Telephony/mail resend remain disabled until their independent configured producers exist.</remarks>
-public sealed class SqlNativeFaxAccess(IDatabaseExecutor database, bool mailConfigured = false) : IFaxOperatorRights
+public sealed class SqlNativeFaxAccess(IDatabaseExecutor database, bool mailConfigured = false, ExternalFolderCatalog? folders = null) : IFaxOperatorRights
 {
     private const string Identity = """
         IF (SELECT COUNT(*) FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID())<>1 RETURN;
@@ -20,6 +20,11 @@ public sealed class SqlNativeFaxAccess(IDatabaseExecutor database, bool mailConf
     public async Task<string?> ReadFolderPathAsync(int actorId, int folderId, FaxDirection direction, CancellationToken token)
     {
         if (actorId <= 0 || folderId <= 0 || !Enum.IsDefined(direction)) throw new DeliveryRefusalException(DeliveryIssue.Invalid);
+        if (folders is not null)
+        {
+            var current = await new SqlAuthorizedFaxFolderReader(database).FindAsync(actorId, folderId, direction, true, token).ConfigureAwait(false);
+            return current is null ? null : await folders.ResolveFaxAsync(actorId, current, token).ConfigureAwait(false);
+        }
         var rows = await database.QueryAsync<string>("Fax.Folder", Identity + """
             SELECT TOP(2) Путь FROM vwПапкиФаксов WHERE КодПапкиФаксов=@FolderId AND Direction=@Direction;
             """, new { ActorId = actorId, FolderId = folderId, Direction = (int)direction }, token).ConfigureAwait(false);

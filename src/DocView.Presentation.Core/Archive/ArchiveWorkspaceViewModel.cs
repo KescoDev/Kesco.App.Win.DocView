@@ -76,6 +76,14 @@ public sealed partial class ArchiveWorkspaceViewModel : INotifyPropertyChanged, 
     public bool IsSearch { get; private set; }
     /// <summary>Catalog and work roots share the same legacy TreeView; collections are replaced only when identities change.</summary>
     public ObservableCollection<object> Folders { get; } = [];
+    private IReadOnlyList<ExternalNavigationNode> externalRoots = [];
+    /// <summary>Installs source links without changing current SQL context, selection or dirty draft.</summary>
+    public void ConfigureExternalNavigation(IReadOnlyList<ExternalNavigationNode> roots)
+    {
+        if (closed || externalRoots.Count != 0 || roots.Count > 4 || roots.Select(root => root.Kind).Distinct().Count() != roots.Count)
+            throw new InvalidOperationException("External navigation is already configured or invalid.");
+        externalRoots = roots.ToArray(); workRoots = null; Publish();
+    }
     /// <summary>Current bounded shared-list projection, with explicit row capabilities.</summary>
     public IReadOnlyList<ArchiveDocumentRow> Documents { get; private set; } = [];
     /// <summary>The shared View currently displays catalog data instead of work data.</summary>
@@ -356,6 +364,7 @@ public sealed partial class ArchiveWorkspaceViewModel : INotifyPropertyChanged, 
             {
                 sharedRoots = Shared?.Roots; searchRoots = Search?.Roots; workRoots = work.Folders; catalogRoots = Catalog.Roots; pinnedRoots = Catalog.PinnedNodes; Folders.Clear();
                 foreach (var node in work.Folders) Folders.Add(node); if (Shared is not null) foreach (var node in Shared.Roots) Folders.Add(node); if (Search is not null) foreach (var node in Search.Roots) Folders.Add(node); foreach (var node in Catalog.PinnedNodes) Folders.Add(node); foreach (var node in Catalog.Roots) Folders.Add(node);
+                foreach (var node in externalRoots) Folders.Add(node);
             }
             if (IsShared && !ReferenceEquals(sharedPage, Shared!.Documents)) { sharedPage = Shared.Documents; Documents = Shared.Documents.Select(ArchiveDocumentRow.FromShared).ToArray(); }
             else if (IsSearch && !ReferenceEquals(searchPage, Search!.Documents)) { searchPage = Search.Documents; Documents = Search.Documents.Select(ArchiveDocumentRow.From).ToArray(); }

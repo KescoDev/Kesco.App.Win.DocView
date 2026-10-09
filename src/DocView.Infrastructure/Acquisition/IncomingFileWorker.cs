@@ -14,7 +14,7 @@ public sealed record IncomingWorkerCommand(string Operation, string? Directory =
 }
 
 /// <summary>Typed response; original file metadata is private business data and never logged.</summary>
-public sealed record IncomingWorkerResponse(DeliveryIssue Issue, IncomingFilePage? Page = null, IncomingFile? File = null, Guid Key = default)
+public sealed record IncomingWorkerResponse(DeliveryIssue Issue, IncomingFilePage? Page = null, IncomingFile? File = null, Guid Key = default, IncomingDirectoryPage? Directories = null)
 {
     /// <inheritdoc />
     public override string ToString() => nameof(IncomingWorkerResponse);
@@ -53,6 +53,7 @@ public static class IncomingFileWorker
                     {
                         "list" => new(DeliveryIssue.None, Page: await source.ListAsync(command.Continuation, lifetime.Token).ConfigureAwait(false)),
                         "find" => new(DeliveryIssue.None, File: await source.FindAsync(command.Name!, lifetime.Token).ConfigureAwait(false)),
+                        "folders" => new(DeliveryIssue.None, Directories: await source.ReadDirectoriesAsync(command.Continuation, lifetime.Token).ConfigureAwait(false)),
                         "open" => await OpenAsync(command.File!).ConfigureAwait(false),
                         "release" => await ReleaseAsync(command.Key).ConfigureAwait(false),
                         "watch" => new(DeliveryIssue.None),

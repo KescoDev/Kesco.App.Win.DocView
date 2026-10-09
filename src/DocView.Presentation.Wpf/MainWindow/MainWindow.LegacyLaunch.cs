@@ -78,7 +78,13 @@ internal sealed partial class MainWindow
                 finally { await composer.CloseOwnedAsync(); }
                 return Result(LegacyLaunchOutcome.Completed, "LaunchMessageComposerClosed");
             case PrintDocumentsLaunch: return Result(LegacyLaunchOutcome.Refused, "LaunchPrintConsumerPendingR08");
-            case OpenFileLaunch: return Result(LegacyLaunchOutcome.Refused, "LaunchFileConsumerPendingR07");
+            case OpenFileLaunch request:
+                string fileKey = "IncomingFile:" + request.Path;
+                if (!featureWindows.ContainsKey(fileKey) && featureWindows.Count + featureConstructions.Count(entry => !entry.Value.IsCompleted) >= 6)
+                    return Result(LegacyLaunchOutcome.Busy, "LaunchFileWindowCapacity");
+                await OpenIncomingFileAsync(request.Path);
+                if (!featureWindows.ContainsKey(fileKey)) return Result(LegacyLaunchOutcome.Refused, "LaunchFileViewUnavailable");
+                return Result(LegacyLaunchOutcome.Completed, "LaunchFileViewOpened");
             case ConsoleLaunch: return Result(LegacyLaunchOutcome.Refused, "LaunchConsoleRequiresStartupConfiguration");
             case TrayLaunch: return Result(LegacyLaunchOutcome.Refused, "LaunchTrayConsumerUnavailable");
             case LegacySendDocsLaunch: return Result(LegacyLaunchOutcome.NoAction, "LaunchOriginalSendDocsNoOp");

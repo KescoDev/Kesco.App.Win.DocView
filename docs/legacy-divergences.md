@@ -3373,6 +3373,36 @@ sender выбирается из разрешённых, адресат ввод
 changed fax, Unknown/Accepted/restart, zero archive audit и оригинал без изменений.
 Реальная EWS и fax-folder приёмка USER_DEFERRED до рабочего тестового домена.
 
+## DIV-201 — External folders retain independent owned feature windows
+
+Источник: pinned legacy `cda8bc4eb27e7c72189ed40781b1d10cbebf1537`,
+FolderTree.CreateFaxRoot (834–860), ScanerNode/SystemFolderNode, ContextMode.cs.
+FaxFolderDALC читает весь разрешённый vwПапкиФаксов по направлению; относительный
+Путь разрешается по FaxPath серверов исходного sp_АрхивыИзображенийЛокальные.
+Mails объявлен в enum, но не используется никаким producer/consumer этой версии.
+
+Решение Б по делегированному выбору, до реализации R07: добавить доступные внешние
+источники в общий tree/menu, открывая отдельный принадлежащий главному окну
+навигационный каталог и существующие Fax/Incoming окна. Не подменять внешние файлы
+архивными DocumentId/WorkItemId. Каталог поддерживает ленивые страницы SQL-папок,
+подпапки SystemFolder/Scaner, назад/F5, проверку отзыва перед открытием и независимые
+выборки/закрытие. Родительский архивный контекст и dirty draft сохраняются;
+внешний выбор не закрывает и не сохраняет текущий редактор. Существующие DB
+контексты и их draft guard сохраняют исходную навигацию. Mails остаётся явно
+зарезервированным контекстом без выдуманного mailbox endpoint.
+
+Последствия: внешние списки отображаются в принадлежащих окнах, а не в общем
+DocGrid. Их реальные Save/Mail/read/preview/recovery capabilities сохраняются.
+Оригинальный effectful discovery вызывается не более одного раза на экземпляр
+каталога: отмена/неполный ответ не допускают автоматического повторения. UNC OS
+вызовы остаются в конечном собственном helper. SQL view/path visibility не даёт
+прав на исходный файл: ACL/отзыв проверяются при каждом реальном открытии.
+Проверка: несколько разрешённых fax folders и чужие/отозванные, bounded pages,
+relative-root escape/reparse, SystemFolder/Scaner lazy navigation/back/F5,
+empty/busy/cancel/close, независимые окна и dirty parent, реальное открытие UI.
+Реальные EWS/устройства/внешние серверы остаются USER_DEFERRED; DB patterns без
+новых writes/DDL/procedures/credentials.
+
 ## DIV-200 — Legacy launch: authenticated per-user/session/deployment IPC and bounded typed requests
 
 Источник: legacy Program.CheckSingleInstance/BuildArgsString и HideForm.AnalyzeArgs,

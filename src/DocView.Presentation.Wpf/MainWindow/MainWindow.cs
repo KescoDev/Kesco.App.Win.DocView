@@ -182,6 +182,11 @@ internal sealed partial class MainWindow : Window
         historyStatus = new TextBlock { Margin = new Thickness(8, 2, 8, 2), TextWrapping = TextWrapping.Wrap };
         AutomationProperties.SetAutomationId(historyStatus, "Archive.HistoryStatus");
         var tree = navigationTree = new TreeView { Margin = new Thickness(0), BorderBrush = Brushes.LightGray };
+        if (featureEntries?.ExternalFolders is not null) workspace.ConfigureExternalNavigation([
+            new(DocView.Application.LegacyWorkspaceContext.FaxIn, "Входящие факсы", "External.FaxIn"),
+            new(DocView.Application.LegacyWorkspaceContext.FaxOut, "Исходящие факсы", "External.FaxOut"),
+            new(DocView.Application.LegacyWorkspaceContext.Scaner, "Сканированные документы", "External.Scaner"),
+            new(DocView.Application.LegacyWorkspaceContext.SystemFolder, "Папка на диске…", "External.SystemFolder")]);
         AutomationProperties.SetAutomationId(tree, "Archive.Folders");
         tree.SetBinding(ItemsControl.ItemsSourceProperty, new Binding(nameof(workspace.Folders)));
         var treeStyle = new Style(typeof(TreeViewItem));
@@ -201,6 +206,12 @@ internal sealed partial class MainWindow : Window
             long refusal = workspace.NavigationRefusalVersion; var origin = workspace.ReadContext;
             try
             {
+                if (e.NewValue is ExternalNavigationNode external)
+                {
+                    try { await RunAsync(() => OpenExternalFoldersAsync(external.Kind)); }
+                    finally { RestoreTreeSelection(tree, e.OldValue, e.NewValue); }
+                    return;
+                }
                 if (e.NewValue is SharedFolderNode shared && !shared.IsPlaceholder) { await RunAsync(() => workspace.SelectAsync(shared)); return; }
                 if (e.NewValue is SearchNavigationNode found && !found.IsPlaceholder && (!workspace.IsSearch || !ReferenceEquals(workspace.Search?.Selected, found)))
                 { await RunAsync(() => SelectSearchNodeAsync(found)); return; }

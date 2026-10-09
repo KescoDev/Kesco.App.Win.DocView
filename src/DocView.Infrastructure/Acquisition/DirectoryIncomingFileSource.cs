@@ -20,7 +20,7 @@ namespace DocView.Infrastructure;
 /// requests bounded rescan. This adapter accepts local fixed-volume folders only: native remote FaxPath/scan
 /// shares require an independently supervised network-file adapter. One filesystem operation at a time with
 /// observed completion; no abandoned OS calls.</remarks>
-public sealed class DirectoryIncomingFileSource : IIncomingFileSource
+public sealed partial class DirectoryIncomingFileSource : IIncomingFileSource, IIncomingFolderBrowser
 {
     private readonly string directory;
     private readonly IncomingFolderKind kind;
@@ -54,7 +54,7 @@ public sealed class DirectoryIncomingFileSource : IIncomingFileSource
         if (this.stability <= TimeSpan.Zero || this.stability > TimeSpan.FromSeconds(5) || !Directory.Exists(this.directory) ||
             (File.GetAttributes(this.directory) & FileAttributes.ReparsePoint) != 0) throw new ArgumentException("An accessible incoming directory is required.");
         watcher = new FileSystemWatcher(this.directory)
-        { IncludeSubdirectories = false, NotifyFilter = NotifyFilters.FileName | NotifyFilters.LastWrite | NotifyFilters.Size, InternalBufferSize = 8192 };
+        { IncludeSubdirectories = false, NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName | NotifyFilters.LastWrite | NotifyFilters.Size, InternalBufferSize = 8192 };
         watcher.Created += Changed; watcher.Changed += Changed; watcher.Deleted += Removed; watcher.Renamed += Renamed; watcher.Error += Overflow;
         watcher.EnableRaisingEvents = true;
     }

@@ -15,4 +15,6 @@ internal sealed record FeatureEntryPoints(Func<Window, Window>? Mail = null, Fun
     Func<Window, DocView.Domain.DocumentReadContext, DocView.Domain.DocumentImageMetadata, CancellationToken, Task<Window>>? NativeMailHistory = null,
     Func<Window, DocView.Domain.DocumentReadContext, int[], DocView.Domain.DocumentImageMetadata?, CancellationToken, Task<Window>>? NativeMailSelection = null,
     Func<Window, DocView.Domain.FaxDirection, CancellationToken, Task<Window>>? NativeFax = null,
-    bool NativeFaxIncoming = false, bool NativeFaxOutgoing = false);
+    bool NativeFaxIncoming = false, bool NativeFaxOutgoing = false,
+    Func<Window, DocView.Application.LegacyWorkspaceContext, string?, CancellationToken, Task<Window>>? ExternalFolders = null,
+    Func<Window, string, CancellationToken, Task<Window>>? NativeIncomingFile = null);

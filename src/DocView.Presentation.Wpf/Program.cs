@@ -423,14 +423,15 @@ internal static class Program
                     () => new MailingListViewModel(mailingService), main!.OpenSavedNativeAsync, main!.RefreshSavedNativeAsync,
                     (_, _, token) => { token.ThrowIfCancellationRequested(); return Task.FromResult(DocumentSaveIssue.CapabilityUnavailable); })));
         string? incomingRoot = Environment.GetEnvironmentVariable("DOCVIEW_INCOMING_ROOT");
+        var externalProfiles = new JsonExternalListProfileStore(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DocView", "ExternalDisplay"));
         FeatureEntryPoints? nativeFeatures = nativeSave is not null && !string.IsNullOrWhiteSpace(incomingRoot)
-            ? new(Incoming: owner => new NativeIncomingDesktop(incomingRoot, main!.NativeFeatureActor, nativeSave, editingRuntime!.Artifacts, owner, logging: logging).CreateWindow(),
+            ? new(Incoming: owner => new NativeIncomingDesktop(incomingRoot, main!.NativeFeatureActor, nativeSave, editingRuntime!.Artifacts, owner, logging: logging, profiles: externalProfiles).CreateWindow(),
                 IncomingAdd: async (owner, origin, documentId, token) =>
                 {
                     int actor = main!.NativeFeatureActor;
                     var target = await nativeSave.CaptureAcquisitionTargetAsync(origin, documentId, actor, token);
                     token.ThrowIfCancellationRequested();
-                    return new NativeIncomingDesktop(incomingRoot, actor, nativeSave, editingRuntime!.Artifacts, owner, target, logging).CreateWindow();
+                    return new NativeIncomingDesktop(incomingRoot, actor, nativeSave, editingRuntime!.Artifacts, owner, target, logging, profiles: externalProfiles).CreateWindow();
                 }) : null;
         if (nativeSave is not null) nativeFeatures = (nativeFeatures ?? new()) with
         {
@@ -448,11 +449,42 @@ internal static class Program
             NativeFaxIncoming = faxIn > 0,
             NativeFaxOutgoing = faxOut > 0,
             NativeFax = (owner, direction, token) => NativeFaxDesktop.CreateAsync(owner, main!.NativeFeatureActor,
-                direction == FaxDirection.Incoming ? faxIn : faxOut, direction, database, nativeSave, editingRuntime!.Artifacts, logging, token, nativeFaxMail, subscriptionFactory, sqlCatalog)
+                direction == FaxDirection.Incoming ? faxIn : faxOut, direction, database, nativeSave, editingRuntime!.Artifacts, logging, token, nativeFaxMail, subscriptionFactory, sqlCatalog, profiles: externalProfiles)
         };
         static int NativeFaxFolder(string? setting) => string.IsNullOrWhiteSpace(setting) ? 0 :
             int.TryParse(setting, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int folder) && folder > 0
                 ? folder : throw new DeliveryRefusalException(DeliveryIssue.Invalid);
+        if (database is not null && nativeSave is not null)
+        {
+            var directories = new ExternalDirectoryAccess(Environment.ProcessPath!);
+            var externalFolders = new ExternalFolderCatalog(new SqlAuthorizedFaxFolderReader(database),
+                new SqlExternalArchiveServerReader(database, database), directories);
+            nativeFeatures = (nativeFeatures ?? new()) with
+            {
+                NativeIncomingFile = async (owner, path, token) =>
+                {
+                    if (!Path.IsPathFullyQualified(path)) throw new LegacyLaunchException("LaunchFilePathInvalid");
+                    string normalized = Path.GetFullPath(path);
+                    if (!ScanFileMetadata.Supports(normalized, IncomingFolderKind.SystemFolder))
+                    {
+                        if (!await directories.CanReadAsync(normalized, IncomingFolderKind.SystemFolder, token)) throw new LegacyLaunchException("LaunchFileFormatUnavailable");
+                        return await nativeFeatures!.ExternalFolders!(owner, LegacyWorkspaceContext.SystemFolder, normalized, token);
+                    }
+                    string root = Path.GetDirectoryName(normalized) ?? throw new LegacyLaunchException("LaunchFileDirectoryUnavailable");
+                    if (!await directories.CanReadAsync(root, IncomingFolderKind.SystemFolder, token)) throw new LegacyLaunchException("LaunchFileDirectoryUnavailable");
+                    await using (var source = directories.Open(root, IncomingFolderKind.SystemFolder))
+                        if (await source.FindAsync(Path.GetFileName(normalized), token) is null) throw new LegacyLaunchException("LaunchFileUnavailable");
+                    return new NativeIncomingDesktop(root, main!.NativeFeatureActor, nativeSave, editingRuntime!.Artifacts, owner,
+                        logging: logging, kind: IncomingFolderKind.SystemFolder, profiles: externalProfiles).CreateWindow(Path.GetFileName(normalized));
+                },
+                ExternalFolders = (owner, context, path, token) => NativeExternalFolders.CreateAsync(owner, main!.NativeFeatureActor,
+                    new(context, path), externalFolders, directories, incomingRoot,
+                    (parent, folder, root, cancellation) => NativeFaxDesktop.CreateAsync(parent, main!.NativeFeatureActor, folder.Id, folder.Direction,
+                        database, nativeSave, editingRuntime!.Artifacts, logging, cancellation, nativeFaxMail, subscriptionFactory, sqlCatalog, externalFolders, root, externalProfiles),
+                    (parent, root, kind) => new NativeIncomingDesktop(root, main!.NativeFeatureActor, nativeSave, editingRuntime!.Artifacts, parent,
+                        logging: logging, kind: kind, profiles: externalProfiles).CreateWindow(), logging.CreateLogger<NativeExternalFolders>(), token)
+            };
+        }
         async Task<(IPrintAdapter Adapter, IsolatedWindowsPrintAdapter Catalog, bool Enabled)> CreateNativePrintAdapterAsync(int actor, DocumentImageMetadata image, CancellationToken token)
         {
             if (string.IsNullOrWhiteSpace(nativePrinter)) throw new DeliveryRefusalException(DeliveryIssue.Unavailable);

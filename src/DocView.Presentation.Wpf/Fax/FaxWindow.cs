@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using DocView.Domain;
 using DocView.Presentation.Core;
+using DocView.Application;
 
 namespace DocView.Presentation.Wpf;
 
@@ -10,8 +11,11 @@ namespace DocView.Presentation.Wpf;
 public sealed class FaxWindow : OwnedFeatureWindow
 {
     /// <summary>Creates one folder view; mutation buttons capture its selected row before asynchronous work.</summary>
-    public FaxWindow(FaxViewModel model, Func<ValueTask>? release = null) : base(model,
-        model.Request.Direction == FaxDirection.Incoming ? "Входящие факсы" : "Исходящие факсы", "B18.Faxes", release)
+    public FaxWindow(FaxViewModel model, Func<ValueTask>? release = null, IExternalListProfileStore? profiles = null)
+        : this(model, release, new ExternalListProfileBinding(profiles, model.Request.Direction == FaxDirection.Incoming ? LegacyWorkspaceContext.FaxIn : LegacyWorkspaceContext.FaxOut)) { }
+    private FaxWindow(FaxViewModel model, Func<ValueTask>? release, ExternalListProfileBinding profile) : base(model,
+        model.Request.Direction == FaxDirection.Incoming ? "Входящие факсы" : "Исходящие факсы", "B18.Faxes",
+        async () => { await profile.DisposeAsync(); if (release is not null) await release(); })
     {
         LegacyParityVisuals.Dialog(this);
         var layout = new DockPanel { Margin = new Thickness(8) }; var commands = new WrapPanel();
@@ -77,7 +81,12 @@ public sealed class FaxWindow : OwnedFeatureWindow
             }
         }
         model.PropertyChanged += (_, _) => Update(); Update();
-        Loaded += async (_, _) => await model.RefreshAsync();
+        Loaded += async (_, _) =>
+        {
+            await profile.InitializeAsync(list, [nameof(FaxSummary.TransferEnded), nameof(FaxSummary.Sender), nameof(FaxSummary.Recipient),
+                nameof(FaxSummary.Description), nameof(FaxSummary.Status), nameof(FaxSummary.Saved)]);
+            await model.RefreshAsync();
+        };
     }
     private sealed class DisplayConverter : IValueConverter
     {

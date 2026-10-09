@@ -16,9 +16,10 @@ public static class AcquisitionFeatureFactory
     /// <summary>Transfers source/watcher and one delivery owner to this finite view; original files are never deleted here.</summary>
     public static IncomingFilesWindow Create(Window owner, IIncomingFileSource source, int actorId,
         AcquisitionMode mode, AcquisitionTarget? target, IAcquisitionSaveConsumer save,
-        IDeliveryAttemptStore journal, IIncomingPreviewRenderer? renderer = null)
+        IDeliveryAttemptStore journal, IIncomingPreviewRenderer? renderer = null, IExternalListProfileStore? profiles = null,
+        LegacyWorkspaceContext context = LegacyWorkspaceContext.SystemFolder)
     {
         var delivery = new DeliveryCoordinator(journal);
-        return new(new AcquisitionViewModel(source, new(source, save, delivery), actorId, mode, target, renderer), delivery.DisposeAsync) { Owner = owner };
+        return new(new AcquisitionViewModel(source, new(source, save, delivery), actorId, mode, target, renderer), delivery.DisposeAsync, profiles, context) { Owner = owner };
     }
 }

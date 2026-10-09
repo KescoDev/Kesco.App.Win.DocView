@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using DocView.Presentation.Core;
 using DocView.Domain;
+using DocView.Application;
 
 namespace DocView.Presentation.Wpf;
 
@@ -10,7 +11,11 @@ namespace DocView.Presentation.Wpf;
 public sealed class IncomingFilesWindow : OwnedFeatureWindow
 {
     /// <summary>Creates an exclusive incoming-folder view; opening the window does not initiate import or scanning.</summary>
-    public IncomingFilesWindow(AcquisitionViewModel model, Func<ValueTask>? release = null) : base(model, "Приём файлов", "B17.Incoming", release)
+    public IncomingFilesWindow(AcquisitionViewModel model, Func<ValueTask>? release = null,
+        IExternalListProfileStore? profiles = null, LegacyWorkspaceContext context = LegacyWorkspaceContext.SystemFolder)
+        : this(model, release, new ExternalListProfileBinding(profiles, context)) { }
+    private IncomingFilesWindow(AcquisitionViewModel model, Func<ValueTask>? release, ExternalListProfileBinding profile)
+        : base(model, "Приём файлов", "B17.Incoming", async () => { await profile.DisposeAsync(); if (release is not null) await release(); })
     {
         LegacyParityVisuals.Dialog(this);
         var layout = new DockPanel { Margin = new Thickness(8) }; var commands = new WrapPanel();
@@ -46,8 +51,14 @@ public sealed class IncomingFilesWindow : OwnedFeatureWindow
                 list.UnselectAll(); list.ItemsSource = shown?.Items;
             }
             if (!ReferenceEquals(shownFrame, model.Preview)) { shownFrame = model.Preview; preview.Source = shownFrame is null ? null : FeaturePreviewImage.Create(shownFrame); }
+            foreach (var file in model.Selected)
+                if (shown?.Items.Contains(file) == true && !list.SelectedItems.Contains(file)) list.SelectedItems.Add(file);
         }
         model.PropertyChanged += (_, _) => Update(); Update();
-        Loaded += async (_, _) => { model.StartWatching(); await model.RefreshAsync(); };
+        Loaded += async (_, _) =>
+        {
+            await profile.InitializeAsync(list, [nameof(IncomingFile.DisplayDate), nameof(IncomingFile.Description), nameof(IncomingFile.RelativeName)]);
+            model.StartWatching(); await model.RefreshAsync(); if (model.Selected.Length == 1) await model.PreviewAsync();
+        };
     }
 }

@@ -19,7 +19,7 @@ namespace DocView.Presentation.Wpf;
 /// the same window for retry; parent shutdown drains it before the borrowed native save/artifact runtime.</remarks>
 internal sealed partial class NativeFaxDesktop(Window parent, int actor, int folder, FaxDirection direction, string root,
     SqlNativeFaxAccess access, SqlFaxWorkspaceStore store, NativeDocumentSaveDesktop save,
-    ProcessEditingArtifactProvider artifacts, ILoggerFactory logging, NativeMailDesktop? mail)
+    ProcessEditingArtifactProvider artifacts, ILoggerFactory logging, NativeMailDesktop? mail, IExternalListProfileStore? profiles)
 {
     private readonly ProcessEditingArtifactProvider artifacts = artifacts;
     private readonly ILogger diagnostics = logging.CreateLogger<NativeFaxDesktop>();
@@ -34,11 +34,13 @@ internal sealed partial class NativeFaxDesktop(Window parent, int actor, int fol
     internal static async Task<Window> CreateAsync(Window parent, int actor, int folder, FaxDirection direction,
         SqlDatabaseExecutor database, NativeDocumentSaveDesktop save, ProcessEditingArtifactProvider artifacts,
         ILoggerFactory logging, CancellationToken token, NativeMailDesktop? mail = null,
-        Func<Action<DatabaseNotification>, NotificationSubscriptionSession>? subscribe = null, ISearchEmployeeReader? employeeNames = null)
+        Func<Action<DatabaseNotification>, NotificationSubscriptionSession>? subscribe = null, ISearchEmployeeReader? employeeNames = null,
+        ExternalFolderCatalog? folders = null, string? capturedRoot = null, IExternalListProfileStore? profiles = null)
     {
-        var access = new SqlNativeFaxAccess(database, mailConfigured: mail is not null);
+        var access = new SqlNativeFaxAccess(database, mailConfigured: mail is not null, folders);
         string root = await access.ReadFolderPathAsync(actor, folder, direction, token) ?? throw new DeliveryRefusalException(DeliveryIssue.Denied);
-        var desktop = new NativeFaxDesktop(parent, actor, folder, direction, root, access, new(database, access, employeeNames: employeeNames), save, artifacts, logging, mail);
+        if (capturedRoot is not null && !string.Equals(root, capturedRoot, StringComparison.OrdinalIgnoreCase)) throw new DeliveryRefusalException(DeliveryIssue.SourceChanged);
+        var desktop = new NativeFaxDesktop(parent, actor, folder, direction, root, access, new(database, access, employeeNames: employeeNames), save, artifacts, logging, mail, profiles);
         string journalRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "DocView", "NativeFax", actor.ToString(System.Globalization.CultureInfo.InvariantCulture),
             ((int)direction).ToString(System.Globalization.CultureInfo.InvariantCulture), folder.ToString(System.Globalization.CultureInfo.InvariantCulture));
@@ -64,7 +66,7 @@ internal sealed partial class NativeFaxDesktop(Window parent, int actor, int fol
         delivery = new(journal);
         var model = new FaxViewModel(new(store, locator, delivery), new(actor, folder, direction, false),
             save: SaveAsync, composeMail: mail is null ? null : ComposeMailAsync, renderer: new Preview(this));
-        window = new(model, ReleaseAsync) { Owner = parent };
+        window = new(model, ReleaseAsync, profiles) { Owner = parent };
         StartInvalidations(model, subscribe); return window;
     }
 
