@@ -453,23 +453,33 @@ internal static class Program
         static int NativeFaxFolder(string? setting) => string.IsNullOrWhiteSpace(setting) ? 0 :
             int.TryParse(setting, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int folder) && folder > 0
                 ? folder : throw new DeliveryRefusalException(DeliveryIssue.Invalid);
+        async Task<(IPrintAdapter Adapter, IsolatedWindowsPrintAdapter Catalog, bool Enabled)> CreateNativePrintAdapterAsync(int actor, DocumentImageMetadata image, CancellationToken token)
+        {
+            if (string.IsNullOrWhiteSpace(nativePrinter)) throw new DeliveryRefusalException(DeliveryIssue.Unavailable);
+            bool enabled = Environment.GetEnvironmentVariable("DOCVIEW_NATIVE_PRINT_ENABLED") == "1";
+            var catalog = new IsolatedWindowsPrintAdapter(new NativePrintProcess(Environment.ProcessPath!, logging.CreateLogger<NativePrintProcess>()), actor, nativePrinter, enabled);
+            try
+            {
+                IPrintAdapter adapter = catalog;
+                if (Environment.GetEnvironmentVariable("DOCVIEW_NATIVE_UDC_ENABLED") == "1")
+                {
+                    if (nativeSave is null) throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
+                    var captures = await NativeDocumentSaveDesktop.OpenUdcStoreAsync(actor, token);
+                    adapter = new DurableUdcPrintAdapter(captures, catalog, capture =>
+                        new IsolatedWindowsPrintAdapter(new NativePrintProcess(Environment.ProcessPath!, logging.CreateLogger<NativePrintProcess>()),
+                            actor, nativePrinter, enabled, capture), actor, nativePrinter, image.DocumentId, image.ImageId, Environment.ProcessPath!,
+                        logging.CreateLogger<DurableUdcPrintAdapter>());
+                }
+                return (adapter, catalog, enabled);
+            }
+            catch { await catalog.DisposeAsync(); throw; }
+        }
         if (database is not null && !string.IsNullOrWhiteSpace(nativePrinter)) nativeFeatures = (nativeFeatures ?? new()) with
         {
             NativePrint = async (owner, origin, image, token) =>
             {
                 int actor = main!.NativeFeatureActor;
-                bool enabled = Environment.GetEnvironmentVariable("DOCVIEW_NATIVE_PRINT_ENABLED") == "1";
-                var catalogAdapter = new IsolatedWindowsPrintAdapter(new NativePrintProcess(Environment.ProcessPath!, logging.CreateLogger<NativePrintProcess>()), actor, nativePrinter, enabled);
-                IPrintAdapter adapter = catalogAdapter;
-                if (Environment.GetEnvironmentVariable("DOCVIEW_NATIVE_UDC_ENABLED") == "1")
-                {
-                    if (nativeSave is null) throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
-                    var captures = await NativeDocumentSaveDesktop.OpenUdcStoreAsync(actor, token);
-                    adapter = new DurableUdcPrintAdapter(captures, catalogAdapter, capture =>
-                        new IsolatedWindowsPrintAdapter(new NativePrintProcess(Environment.ProcessPath!, logging.CreateLogger<NativePrintProcess>()),
-                            actor, nativePrinter, enabled, capture), actor, nativePrinter, image.DocumentId, image.ImageId, Environment.ProcessPath!,
-                        logging.CreateLogger<DurableUdcPrintAdapter>());
-                }
+                var (adapter, catalogAdapter, enabled) = await CreateNativePrintAdapterAsync(actor, image, token);
                 var admission = new DocumentReleaseAdmission(new SqlDocumentReleaseRightsReader(database),
                     new SqlDocumentReleaseReasonProjector(database), new SqlArchiveDownloadAuditWriter(database),
                     logging.CreateLogger<DocumentReleaseAdmission>());
@@ -575,6 +585,68 @@ internal static class Program
             try { await OwnedWindowRequest.ObserveAsync(window, window.ShowAsync(), token); }
             finally { await window.CloseOwnedAsync(); }
         });
+        if (database is not null)
+        {
+            async Task<EditorTransportOutputCapture> CaptureEditorOutputAsync(DocumentEditorViewModel editor, bool selected, OutputTransport transport, CancellationToken token)
+            {
+                if (editor.ArchiveKey is not { } key) throw new DeliveryRefusalException(DeliveryIssue.Unavailable);
+                var access = new DocumentEditingAccessService(propertyService!, contentReader, logging.CreateLogger<DocumentEditingAccessService>());
+                var current = await access.ReadAsync(key.Origin, key.Image, token);
+                if (current.Availability != DocumentEditingAvailability.Available || current.Access is not { } baseline)
+                    throw new DeliveryRefusalException(DeliveryIssue.SourceChanged);
+                var capture = editor.CaptureArchiveSave(baseline, selected);
+                return new(capture.Source, capture.Selection, transport);
+            }
+            var editorMail = new NativeMailDesktop(database, editingRuntime!.Artifacts, contentReader, propertyService!, logging);
+            editingRuntime.ConfigureNativeEditorMail(async (owner, editor, selected, token) =>
+            {
+                var capture = await CaptureEditorOutputAsync(editor, selected, OutputTransport.Email, token);
+                var window = await editorMail.CreateEditorComposerAsync(owner, capture, editingRuntime.Owners, token);
+                var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                window.Closed += (_, _) => closed.TrySetResult();
+                try { window.Show(); await OwnedEditorOutputWindow.ObserveAsync(window, closed.Task, token); }
+                finally { await OwnedEditorOutputWindow.CloseAsync(window, closed.Task); }
+            });
+            editingRuntime.ConfigureNativeEditorPrint(async (owner, editor, selected, token) =>
+            {
+                var capture = await CaptureEditorOutputAsync(editor, selected, OutputTransport.Print, token);
+                var baseline = capture.Source.Baseline;
+                IPrintAdapter? adapter = null; IsolatedWindowsPrintAdapter? catalog = null;
+                EditorPrintPreparation? preparation = null; EditorOutputFactsOwner? facts = null; PrintWindow? window = null;
+                var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                try
+                {
+                    bool enabled;
+                    (adapter, catalog, enabled) = await CreateNativePrintAdapterAsync(baseline.Properties.ActorId, baseline.Image, token);
+                    var admission = new DocumentReleaseAdmission(new SqlDocumentReleaseRightsReader(database), new SqlDocumentReleaseReasonProjector(database),
+                        new SqlArchiveDownloadAuditWriter(database), logging.CreateLogger<DocumentReleaseAdmission>());
+                    facts = await EditorOutputFactsOwner.OpenAsync(capture, editingRuntime.Owners, editingRuntime.Artifacts, contentReader,
+                        propertyService!, admission, token, logging.CreateLogger<EditorOutputFactsOwner>());
+                    preparation = new(facts, editingRuntime.Artifacts, new SqlPrintBusinessAudit(database), (IPrinterCatalog)adapter,
+                        Environment.MachineName, enabled, logging.CreateLogger<EditorPrintPreparation>());
+                    var request = new PrintRequest(Guid.NewGuid(), baseline.Properties.ActorId, nativePrinter!, 1, PrintOrientation.Auto,
+                        PrintScale.Fit, new(0, 0, 0, 0), true, [], preparation.Selection);
+                    string journalPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DocView", "NativePrint",
+                        baseline.Properties.ActorId.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                    await Task.Run(() => Directory.CreateDirectory(journalPath), token);
+                    var ownedPreparation = preparation;
+                    window = PrintFeatureFactory.Create(owner, request, new FileDeliveryAttemptStore(journalPath), preparation, adapter,
+                        returnToDocument: adapter is DurableUdcPrintAdapter ? (receipt, cancellation) => main!.ReturnUdcAndOpenAsync(owner, receipt.IntentId, null, cancellation) : null,
+                        releaseAdapter: async () => { await ((IAsyncDisposable)adapter).DisposeAsync(); if (!ReferenceEquals(adapter, catalog)) await catalog.DisposeAsync(); await ownedPreparation.DisposeAsync(); });
+                    window.Closed += (_, _) => closed.TrySetResult(); window.Show();
+                    await OwnedEditorOutputWindow.ObserveAsync(window, closed.Task, token);
+                }
+                finally
+                {
+                    if (window is not null) await OwnedEditorOutputWindow.CloseAsync(window, closed.Task);
+                    else
+                    {
+                        try { if (adapter is not null) await ((IAsyncDisposable)adapter).DisposeAsync(); if (catalog is not null && !ReferenceEquals(adapter, catalog)) await catalog.DisposeAsync(); }
+                        finally { if (preparation is not null) await preparation.DisposeAsync(); else if (facts is not null) await facts.DisposeAsync(); else await capture.DisposeAsync(); }
+                    }
+                }
+            });
+        }
         int result = application.Run(main); return errors.ExitCode != 0 ? errors.ExitCode : main.ShutdownExitCode != 0 ? main.ShutdownExitCode : result;
     }
 }

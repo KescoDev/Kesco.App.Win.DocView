@@ -39,7 +39,7 @@ public sealed class MailComposeWindow : OwnedFeatureWindow
         }
         DockPanel.SetDock(header, Dock.Top); layout.Children.Add(header);
         var commands = new WrapPanel();
-        commands.Children.Add(FeatureUi.Button("Отправить", "B15.Send", model.SendAsync));
+        var send = FeatureUi.Button("Отправить", "B15.Send", model.SendAsync); commands.Children.Add(send);
         commands.Children.Add(FeatureUi.Button("Проверить исход", "B15.Reconcile", model.ReconcileAsync));
         commands.Children.Add(FeatureUi.Button("Отмена", "B15.Cancel", () => { model.Cancel(); return Task.CompletedTask; }));
         commands.Children.Add(FeatureUi.Button("Закрыть", "B15.Close", () => { Close(); return Task.CompletedTask; }));
@@ -67,6 +67,6 @@ public sealed class MailComposeWindow : OwnedFeatureWindow
         formatting.Children.Add(new TextBlock { Text = "HTML письма", Margin = new Thickness(8), VerticalAlignment = VerticalAlignment.Center });
         DockPanel.SetDock(formatting, Dock.Top); layout.Children.Add(formatting);
         layout.Children.Add(body); Content = layout;
-        model.PropertyChanged += (_, _) => header.IsEnabled = files.IsEnabled = body.IsEnabled = !model.IsBusy;
+        model.PropertyChanged += (_, _) => send.IsEnabled = header.IsEnabled = files.IsEnabled = body.IsEnabled = !model.IsBusy;
     }
 }
