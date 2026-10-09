@@ -1,0 +1,4 @@
+System.TimeoutException: Owned fixture did not reach expected state.
+   at Program.WaitAsync(Func`1 ready) in C:\docView_migration\docview_2nd_agent\tools\validation\native-contracts-fax-8h\FaxProof\Program.cs:line 116
+   at Program.RunAsync(String evidence) in C:\docView_migration\docview_2nd_agent\tools\validation\native-contracts-fax-8h\FaxProof\Program.cs:line 69
+   at Program.<>c__DisplayClass3_0.<<Main>b__0>d.MoveNext() in C:\docView_migration\docview_2nd_agent\tools\validation\native-contracts-fax-8h\FaxProof\Program.cs:line 32

@@ -13,6 +13,31 @@ namespace DocView.Tests;
 public sealed class NativeArchiveMutationTests
 {
     [Fact]
+    public async Task ReopenedAbortedMutationRetainsKnownPreDispatchRefusalWithoutWrite()
+    {
+        var ports = new Ports { Refusal = DocumentSaveIssue.Denied, FailingCheck = 2 };
+        var request = ports.Request(NativeArchiveMutationKind.DocumentDelete);
+        await using (var first = ports.Service())
+            Assert.Equal(NativeArchiveMutationOutcome.Rejected, (await first.ExecuteAsync(request, default)).Outcome);
+        Assert.Equal("Aborted", ports.Entry!.Phase);
+        await using var reopened = ports.Service();
+        var recovered = await reopened.RecoverAsync(request.OperationId, default);
+        Assert.Equal(NativeArchiveMutationOutcome.Rejected, recovered!.Outcome);
+        Assert.Equal(DocumentSaveIssue.Denied, recovered.Issue);
+        Assert.Equal(NativeArchiveMutationOutcome.Rejected, (await reopened.ExecuteAsync(request, default)).Outcome);
+        Assert.Equal(0, ports.Writes);
+    }
+    [Fact]
+    public async Task WrongActorRecoveryAndDifferentRequestCannotReuseRetainedMutation()
+    {
+        var ports = new Ports { LoseResponse = true }; var request = ports.Request(NativeArchiveMutationKind.DocumentDelete);
+        await using var first = ports.Service(); await first.ExecuteAsync(request, default);
+        await using var wrong = new NativeArchiveMutationBoundary(ports, ports, 2, NullLogger<NativeArchiveMutationBoundary>.Instance);
+        await Assert.ThrowsAsync<DocumentSaveOperationException>(() => wrong.ReadRetainedRequestAsync(request.OperationId, default));
+        var mismatch = request with { Kind = NativeArchiveMutationKind.ElectronicFormDelete };
+        Assert.Equal(DocumentSaveIssue.InvalidReceipt, (await first.ExecuteAsync(mismatch, default)).Issue); Assert.Equal(1, ports.Writes);
+    }
+    [Fact]
     public async Task UnknownAndHistoricalRecoveryLogsRetainExactTargetsWithoutExceptionPayload()
     {
         var ports = new Ports { LoseResponse = true }; var request = ports.Request(NativeArchiveMutationKind.Merge);
@@ -143,7 +168,7 @@ public sealed class NativeArchiveMutationTests
             Properties = DocumentImageWorkflowTests.Facts().Properties with { HasElectronicData = true } };
         internal DocumentMergeFacts Second;
         internal NativeArchiveMutationEntry? Entry; internal NativeArchiveMutationRequest? Last;
-        internal int Writes; internal bool LoseResponse, FailConfirmation, FailPreflight; internal DocumentSaveIssue Refusal;
+        internal int Writes, Checks, FailingCheck; internal bool LoseResponse, FailConfirmation, FailPreflight; internal DocumentSaveIssue Refusal;
         internal Ports()
         { Second = First with { Properties = First.Properties with { DocumentId = 21 }, Images = [.. First.Images.Select(image => image with { DocumentId = 21, ImageId = image.ImageId + 10 })], MainImageId = 22 }; }
         internal NativeArchiveMutationRequest Request(NativeArchiveMutationKind kind) => new(Guid.NewGuid(), kind, First,
@@ -162,7 +187,8 @@ public sealed class NativeArchiveMutationTests
             return Task.FromResult(facts);
         }
         public Task<DocumentSaveIssue> CheckAsync(NativeArchiveMutationRequest request, CancellationToken token)
-        { token.ThrowIfCancellationRequested(); if (FailPreflight) throw new IOException("Controlled read failure before effects"); return Task.FromResult(Refusal); }
+        { token.ThrowIfCancellationRequested(); if (FailPreflight) throw new IOException("Controlled read failure before effects");
+            return Task.FromResult(FailingCheck > 0 && ++Checks != FailingCheck ? DocumentSaveIssue.None : Refusal); }
         public Task ExecuteAsync(NativeArchiveMutationRequest request, CancellationToken token)
         { token.ThrowIfCancellationRequested(); Last = request; Writes++; if (LoseResponse) throw new IOException("Controlled original boundary reply loss"); return Task.CompletedTask; }
         public Task<NativeArchiveMutationEntry?> ReadMutationAsync(Guid operationId, CancellationToken token)

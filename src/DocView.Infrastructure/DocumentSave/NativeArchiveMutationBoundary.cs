@@ -49,6 +49,7 @@ public sealed class NativeArchiveMutationBoundary(INativeArchiveMutationReposito
         {
             var retained = Capture(prior);
             if (ProtectedNativeMutationCapture.Fingerprint(request) != prior.Fingerprint) return Result(NativeArchiveMutationOutcome.Unknown, DocumentSaveIssue.InvalidReceipt);
+            if (prior.Phase == "Aborted") return Result(NativeArchiveMutationOutcome.Rejected, AbortIssue(retained));
             return prior.Phase == "Confirmed" ? Result(NativeArchiveMutationOutcome.ServerConfirmed, DocumentSaveIssue.None, retained.Receipt)
                 : Result(NativeArchiveMutationOutcome.Unknown, DocumentSaveIssue.ReconciliationRequired);
         }
@@ -64,7 +65,8 @@ public sealed class NativeArchiveMutationBoundary(INativeArchiveMutationReposito
         if (issue != DocumentSaveIssue.None)
         {
             using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-            await journal.WriteMutationAsync(entry with { Revision = 1, Phase = "Aborted" }, 0, observation.Token).ConfigureAwait(false);
+            await journal.WriteMutationAsync(entry with { Revision = 1, Phase = "Aborted",
+                ProtectedState = ProtectedNativeMutationCapture.Protect(capture with { AbortIssue = issue }) }, 0, observation.Token).ConfigureAwait(false);
             return Result(NativeArchiveMutationOutcome.Rejected, issue);
         }
         entry = entry with { Revision = 1, Phase = "DispatchIntent" };
@@ -102,6 +104,7 @@ public sealed class NativeArchiveMutationBoundary(INativeArchiveMutationReposito
         var entry = await journal.ReadMutationAsync(operationId, ct).ConfigureAwait(false); if (entry is null) return null;
         var capture = Capture(entry);
         Trace(capture.Request, "HistoricalRecovery:" + entry.Phase);
+        if (entry.Phase == "Aborted") return new(operationId, NativeArchiveMutationOutcome.Rejected, AbortIssue(capture));
         return new(operationId, entry.Phase == "Confirmed" ? NativeArchiveMutationOutcome.ServerConfirmed : NativeArchiveMutationOutcome.Unknown,
             entry.Phase == "Confirmed" ? DocumentSaveIssue.None : DocumentSaveIssue.ReconciliationRequired, capture.Receipt);
     }, token);
@@ -109,6 +112,8 @@ public sealed class NativeArchiveMutationBoundary(INativeArchiveMutationReposito
     {
         entry.Validate(); if (entry.ActorId != actorId) throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);
         var capture = ProtectedNativeMutationCapture.Recover<Retained>(entry.ProtectedState); capture.Request.Validate(); capture.Receipt?.Validate();
+        if (!Enum.IsDefined(capture.AbortIssue) || entry.Phase != "Aborted" && capture.AbortIssue != DocumentSaveIssue.None)
+            throw new InvalidDataException("Mismatched mutation refusal phase.");
         if (capture.Request.OperationId != entry.OperationId || capture.Request.Kind != entry.Kind || capture.Request.First.Properties.ActorId != entry.ActorId ||
             capture.Request.First.Properties.DocumentId != entry.DocumentId || ProtectedNativeMutationCapture.Fingerprint(capture.Request) != entry.Fingerprint ||
             (entry.Phase == "Confirmed") != (capture.Receipt is not null) || capture.Receipt is { } receipt &&
@@ -149,5 +154,8 @@ public sealed class NativeArchiveMutationBoundary(INativeArchiveMutationReposito
             catch (Exception error) { done.TrySetException(error); }
         }
     }
-    private sealed record Retained(NativeArchiveMutationRequest Request, NativeArchiveMutationReceipt? Receipt);
+    private static DocumentSaveIssue AbortIssue(Retained capture) => capture.AbortIssue == DocumentSaveIssue.None
+        ? DocumentSaveIssue.CapabilityUnavailable : capture.AbortIssue; // Historical captures did not retain the precise refusal reason.
+    private sealed record Retained(NativeArchiveMutationRequest Request, NativeArchiveMutationReceipt? Receipt,
+        DocumentSaveIssue AbortIssue = DocumentSaveIssue.None);
 }

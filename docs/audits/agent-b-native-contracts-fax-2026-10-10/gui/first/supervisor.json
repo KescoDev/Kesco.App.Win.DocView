@@ -1,0 +1,21 @@
+{
+    "Success":  false,
+    "SharedLock":  false,
+    "MutexReturned":  true,
+    "OwnExitProven":  true,
+    "FailureType":  "RuntimeException",
+    "Processes":  [
+                      {
+                          "Id":  6116,
+                          "StartTimeUtcTicks":  "639271810257715986",
+                          "SessionId":  3,
+                          "Exited":  true
+                      },
+                      {
+                          "Id":  6940,
+                          "StartTimeUtcTicks":  "639271810257609006",
+                          "SessionId":  3,
+                          "Exited":  true
+                      }
+                  ]
+}

@@ -1,6 +1,7 @@
 using DocView.Application;
 using DocView.Domain;
 using DocView.Infrastructure;
+using DocView.Presentation.Core;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Tests;
@@ -8,6 +9,62 @@ namespace DocView.Tests;
 /// <summary>Native delete boundaries with real encrypted capture; SQL effects are controlled repository responses.</summary>
 public sealed class NativeImageDeletionTests
 {
+    [Theory]
+    [InlineData(DocumentSaveIssue.Conflict)]
+    [InlineData(DocumentSaveIssue.Denied)]
+    public async Task ReadOnlyRecoveryAndActualViewKeepAbortedRefusalWithoutReplay(DocumentSaveIssue issue)
+    {
+        var ports = new Ports { FailingCheck = 2, Refusal = issue }; var request = ports.Request();
+        await ports.Boundary().DeleteImageOnceAsync(request, default);
+        var checks = ports.Checks;
+        await using var service = new DocumentImageDeletionService(ports.Boundary(), NullLogger<DocumentImageDeletionService>.Instance);
+        var recovered = await service.RecoverAsync(request.Original.Origin, request.OperationId, request.Original.Properties.DocumentId, request.ImageId, default);
+        Assert.Equal(DocumentImageDeletionOutcome.Rejected, recovered.Outcome); Assert.Equal(issue, recovered.Issue);
+        await using var view = new DocumentImageDeletionViewModel(service, request, new NoPrompt(), NullLogger<DocumentImageDeletionViewModel>.Instance, recovered);
+        Assert.Contains("отклонено до выполнения", view.Status); Assert.False(view.CanDelete);
+        Assert.True(view.RecoverCommand.CanExecute(null));
+        await view.RecoverCommand.ExecuteAsync(null);
+        Assert.Equal(DocumentImageDeletionOutcome.Rejected, view.Result!.Outcome);
+        ports.Entry = null;
+        await view.RecoverCommand.ExecuteAsync(null);
+        Assert.Equal(DocumentImageDeletionOutcome.Rejected, view.Result!.Outcome);
+        Assert.Contains("отклонено до выполнения", view.Status);
+        Assert.Equal(checks, ports.Checks); Assert.Equal(0, ports.Writes);
+    }
+    [Fact]
+    public async Task OutcomeRecoveryChecksEveryCapturedIdentityAndKeepsDispatchedUnknown()
+    {
+        var ports = new Ports { LoseResponse = true }; var request = ports.Request();
+        await ports.Boundary().DeleteImageOnceAsync(request, default);
+        await using var service = new DocumentImageDeletionService(ports.Boundary(), NullLogger<DocumentImageDeletionService>.Instance);
+        var origin = request.Original.Origin; int documentId = request.Original.Properties.DocumentId;
+        Assert.Equal(DocumentImageDeletionOutcome.OutcomeUnknown, (await service.RecoverAsync(origin, request.OperationId, documentId, request.ImageId, default)).Outcome);
+        Assert.Equal(DocumentSaveIssue.InvalidReceipt, (await service.RecoverAsync(origin, request.OperationId, documentId + 1, request.ImageId, default)).Issue);
+        Assert.Equal(DocumentSaveIssue.InvalidReceipt, (await service.RecoverAsync(origin, request.OperationId, documentId, request.ImageId + 1, default)).Issue);
+        Assert.Equal(DocumentSaveIssue.InvalidReceipt, (await service.RecoverAsync(origin, Guid.NewGuid(), documentId, request.ImageId, default)).Issue);
+        await using var wrong = new DocumentImageDeletionService(new NativeImageDeletionBoundary(ports, ports, 2, NullLogger<NativeImageDeletionBoundary>.Instance), NullLogger<DocumentImageDeletionService>.Instance);
+        Assert.Equal(DocumentSaveIssue.Denied, (await wrong.RecoverAsync(origin, request.OperationId, documentId, request.ImageId, default)).Issue);
+        Assert.Equal(1, ports.Writes);
+    }
+    [Fact]
+    public async Task ReopenedAbortedImageDeletionIsKnownRefusalAndDoesNotBecomeUnknown()
+    {
+        var ports = new Ports { FailingCheck = 2, Refusal = DocumentSaveIssue.Conflict }; var request = ports.Request();
+        Assert.Equal(DocumentImageDeletionOutcome.Rejected, (await ports.Boundary().DeleteImageOnceAsync(request, default)).Outcome);
+        Assert.Equal("Aborted", ports.Entry!.Phase);
+        var reopened = await ports.Boundary().DeleteImageOnceAsync(request, default);
+        Assert.Equal(DocumentImageDeletionOutcome.Rejected, reopened.Outcome);
+        Assert.Equal(DocumentSaveIssue.Conflict, reopened.Issue); Assert.Equal(0, ports.Writes);
+    }
+    [Fact]
+    public async Task WrongActorRecoveryAndDifferentImageCannotReuseRetainedDeletion()
+    {
+        var ports = new Ports { LoseResponse = true }; var request = ports.Request(); await ports.Boundary().DeleteImageOnceAsync(request, default);
+        var wrong = new NativeImageDeletionBoundary(ports, ports, 2, NullLogger<NativeImageDeletionBoundary>.Instance);
+        await Assert.ThrowsAsync<DocumentSaveOperationException>(() => wrong.ReadRetainedRequestAsync(request.OperationId, default));
+        Assert.Equal(DocumentSaveIssue.InvalidReceipt, (await ports.Boundary().DeleteImageOnceAsync(request with { ImageId = 12 }, default)).Issue);
+        Assert.Equal(1, ports.Writes);
+    }
     [Fact]
     public async Task ConfirmedExactReceiptSurvivesRestartAndNeverCallsDeleteTwice()
     {
@@ -85,6 +142,10 @@ public sealed class NativeImageDeletionTests
         finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
     }
 
+    private sealed class NoPrompt : IDocumentImageDeletionInteraction
+    {
+        public Task<bool> ConfirmAsync(DocumentImageDeletionRequest request, CancellationToken token) => throw new InvalidOperationException("Recovery must not confirm a new deletion.");
+    }
     private sealed class Ports : INativeImageDeletionRepository, INativeImageDeletionJournal
     {
         internal DocumentMergeFacts Before = DocumentImageWorkflowTests.Facts() with { Origin = new WorkDocumentContext(new(1, null)) };

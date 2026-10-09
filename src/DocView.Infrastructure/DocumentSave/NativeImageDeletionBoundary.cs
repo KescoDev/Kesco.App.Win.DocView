@@ -12,7 +12,7 @@ namespace DocView.Infrastructure;
 /// Original SQL remains final authority. A normal response is followed by independent whole-facts verification;
 /// only that exact receipt is retained. Unknown response/postconditions/storage remain fenced across restart.</remarks>
 public sealed class NativeImageDeletionBoundary(INativeImageDeletionRepository repository, INativeImageDeletionJournal journal,
-    int actorId, ILogger<NativeImageDeletionBoundary> logger) : IDocumentImageDeletionBoundary
+    int actorId, ILogger<NativeImageDeletionBoundary> logger) : IDocumentImageDeletionBoundary, IDocumentImageDeletionRecoveryOutcomeReader
 {
     private static readonly JsonSerializerOptions Json = ProtectedNativeCompletionCapture.Options();
     private readonly SemaphoreSlim gate = new(1, 1);
@@ -48,6 +48,8 @@ public sealed class NativeImageDeletionBoundary(INativeImageDeletionRepository r
                 var capture = Read(existing);
                 if (!request.Original.HasSameRevision(capture.Before) || request.ImageId != existing.ImageId)
                     return Result(DocumentImageDeletionOutcome.OutcomeUnknown, DocumentSaveIssue.InvalidReceipt);
+                if (existing.Phase == "Aborted") return Result(DocumentImageDeletionOutcome.Rejected,
+                    capture.AbortIssue == DocumentSaveIssue.None ? DocumentSaveIssue.CapabilityUnavailable : capture.AbortIssue);
                 return existing.Phase == "Confirmed" ? Result(DocumentImageDeletionOutcome.Completed, DocumentSaveIssue.None, capture.Receipt)
                     : Result(DocumentImageDeletionOutcome.OutcomeUnknown, DocumentSaveIssue.ReconciliationRequired);
             }
@@ -61,7 +63,8 @@ public sealed class NativeImageDeletionBoundary(INativeImageDeletionRepository r
             if (issue != DocumentSaveIssue.None)
             {
                 using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-                await journal.WriteImageDeletionAsync(entry with { Revision = 1, Phase = "Aborted" }, 0, stop.Token).ConfigureAwait(false);
+                await journal.WriteImageDeletionAsync(entry with { Revision = 1, Phase = "Aborted",
+                    ProtectedState = Protect(original with { AbortIssue = issue }) }, 0, stop.Token).ConfigureAwait(false);
                 return Result(DocumentImageDeletionOutcome.Rejected, issue);
             }
             entry = entry with { Revision = 1, Phase = "DispatchIntent" };
@@ -100,6 +103,25 @@ public sealed class NativeImageDeletionBoundary(INativeImageDeletionRepository r
         if (entry.ActorId != actorId || capture.Before.Origin != origin) throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);
         return entry.Phase == "Confirmed" ? capture.Receipt : null;
     }
+    /// <inheritdoc />
+    public async Task<DocumentImageDeletionResult?> ReadImageDeletionOutcomeAsync(DocumentReadContext origin, Guid operationId,
+        int documentId, int imageId, CancellationToken token)
+    {
+        var entry = await journal.ReadImageDeletionAsync(operationId, token).ConfigureAwait(false);
+        if (entry is null) return null;
+        var capture = Read(entry);
+        if (entry.ActorId != actorId || capture.Before.Origin != origin)
+            throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);
+        if (entry.OperationId != operationId || entry.DocumentId != documentId || entry.ImageId != imageId)
+            throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
+        return entry.Phase switch
+        {
+            "Confirmed" => new(operationId, Backend, DocumentImageDeletionOutcome.Completed, DocumentSaveIssue.None, capture.Receipt),
+            "Aborted" => new(operationId, Backend, DocumentImageDeletionOutcome.Rejected,
+                capture.AbortIssue == DocumentSaveIssue.None ? DocumentSaveIssue.CapabilityUnavailable : capture.AbortIssue),
+            _ => new(operationId, Backend, DocumentImageDeletionOutcome.OutcomeUnknown, DocumentSaveIssue.ReconciliationRequired)
+        };
+    }
     private static Capture Read(NativeImageDeletionEntry entry)
     {
         entry.Validate(); var encrypted = Convert.FromBase64String(entry.ProtectedState); byte[] packed = [];
@@ -112,6 +134,8 @@ public sealed class NativeImageDeletionBoundary(INativeImageDeletionRepository r
                 for (int count; (count = decoder.Read(buffer)) > 0;) { if (plain.Length + count > 128 * 1024) throw new InvalidDataException("Unbounded deletion capture"); plain.Write(buffer, 0, count); }
                 var capture = JsonSerializer.Deserialize<Capture>(plain.GetBuffer().AsSpan(0, checked((int)plain.Length)), Json) ?? throw new InvalidDataException("Missing deletion capture");
                 capture.Before.Validate(); capture.Receipt?.Validate();
+                if (!Enum.IsDefined(capture.AbortIssue) || entry.Phase != "Aborted" && capture.AbortIssue != DocumentSaveIssue.None)
+                    throw new InvalidDataException("Mismatched deletion refusal phase.");
                 if (capture.OperationId != entry.OperationId || capture.ImageId != entry.ImageId || capture.Before.Properties.ActorId != entry.ActorId ||
                     capture.Before.Properties.DocumentId != entry.DocumentId || Fingerprint(capture.Before) != entry.BeforeFingerprint ||
                     (entry.Phase == "Confirmed") != (capture.Receipt is not null) || capture.Receipt is { } receipt &&
@@ -146,5 +170,6 @@ public sealed class NativeImageDeletionBoundary(INativeImageDeletionRepository r
         var bytes = JsonSerializer.SerializeToUtf8Bytes(facts, Json);
         try { return Convert.ToHexString(SHA256.HashData(bytes)); } finally { CryptographicOperations.ZeroMemory(bytes); }
     }
-    private sealed record Capture(Guid OperationId, DocumentMergeFacts Before, int ImageId, DocumentImageDeletionReceipt? Receipt);
+    private sealed record Capture(Guid OperationId, DocumentMergeFacts Before, int ImageId, DocumentImageDeletionReceipt? Receipt,
+        DocumentSaveIssue AbortIssue = DocumentSaveIssue.None);
 }

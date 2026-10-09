@@ -19,7 +19,8 @@ namespace DocView.Presentation.Wpf;
 /// the same window for retry; parent shutdown drains it before the borrowed native save/artifact runtime.</remarks>
 internal sealed partial class NativeFaxDesktop(Window parent, int actor, int folder, FaxDirection direction, string root,
     SqlNativeFaxAccess access, SqlFaxWorkspaceStore store, NativeDocumentSaveDesktop save,
-    ProcessEditingArtifactProvider artifacts, ILoggerFactory logging, NativeMailDesktop? mail, IExternalListProfileStore? profiles)
+    ProcessEditingArtifactProvider artifacts, ILoggerFactory logging, NativeMailDesktop? mail, IExternalListProfileStore? profiles,
+    FaxRecipientService? recipients, NativeFaxDesktopSendPorts? sendPorts, string? language)
 {
     private readonly ProcessEditingArtifactProvider artifacts = artifacts;
     private readonly ILogger diagnostics = logging.CreateLogger<NativeFaxDesktop>();
@@ -36,14 +37,17 @@ internal sealed partial class NativeFaxDesktop(Window parent, int actor, int fol
         ILoggerFactory logging, CancellationToken token, NativeMailDesktop? mail = null,
         Func<Action<DatabaseNotification>, NotificationSubscriptionSession>? subscribe = null, ISearchEmployeeReader? employeeNames = null,
         ExternalFolderCatalog? folders = null, string? capturedRoot = null, IExternalListProfileStore? profiles = null,
-        IFaxPreferenceStore? preferences = null)
+        IFaxPreferenceStore? preferences = null, FaxRecipientService? recipients = null, NativeFaxDesktopSendPorts? sendPorts = null,
+        string? language = null)
     {
         var settings = await (preferences ?? new SqlFaxPreferenceStore(database)).ReadAsync(token);
         token.ThrowIfCancellationRequested();
         var access = new SqlNativeFaxAccess(database, mailConfigured: mail is not null, folders);
         string root = await access.ReadFolderPathAsync(actor, folder, direction, token) ?? throw new DeliveryRefusalException(DeliveryIssue.Denied);
         if (capturedRoot is not null && !string.Equals(root, capturedRoot, StringComparison.OrdinalIgnoreCase)) throw new DeliveryRefusalException(DeliveryIssue.SourceChanged);
-        var desktop = new NativeFaxDesktop(parent, actor, folder, direction, root, access, new(database, access, employeeNames: employeeNames), save, artifacts, logging, mail, profiles);
+        IFaxOperatorRights rights = recipients is not null && sendPorts?.IsConfigured == true
+            ? new SendRights(access, sendPorts.Rights, logging.CreateLogger<NativeFaxDesktop>()) : access;
+        var desktop = new NativeFaxDesktop(parent, actor, folder, direction, root, access, new(database, rights, employeeNames: employeeNames), save, artifacts, logging, mail, profiles, recipients, sendPorts, language);
         string journalRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "DocView", "NativeFax", actor.ToString(System.Globalization.CultureInfo.InvariantCulture),
             ((int)direction).ToString(System.Globalization.CultureInfo.InvariantCulture), folder.ToString(System.Globalization.CultureInfo.InvariantCulture));
@@ -67,11 +71,60 @@ internal sealed partial class NativeFaxDesktop(Window parent, int actor, int fol
                 : new DirectoryIncomingFileSource(root, IncomingFolderKind.SystemFolder, identity, logger: logging.CreateLogger<DirectoryIncomingFileSource>());
         });
         delivery = new(journal);
+        var send = recipients is not null && sendPorts?.IsConfigured == true
+            ? new FaxSendWorkflow(delivery, sendPorts.Preparation, sendPorts.Sender, recipients) : null;
         var model = new FaxViewModel(new(store, locator, delivery), new(actor, folder, direction,
             direction == FaxDirection.Incoming ? settings.IncomingUnsavedOnly : settings.OutgoingUnsavedOnly),
-            save: SaveAsync, composeMail: mail is null ? null : ComposeMailAsync, renderer: new Preview(this));
+            sender: send, save: SaveAsync, composeMail: mail is null ? null : ComposeMailAsync, renderer: new Preview(this), recipients: recipients,
+            chooseRecipient: recipients is null ? null : ChooseRecipientAsync);
         window = new(model, ReleaseAsync, profiles) { Owner = parent };
         StartInvalidations(model, subscribe); return window;
+    }
+
+    private sealed class SendRights(IFaxOperatorRights existing, IFaxOperatorRights telephony, ILogger logger) : IFaxOperatorRights
+    {
+        public async ValueTask<FaxRights> ReadAsync(int currentActor, int faxId, FaxDirection currentDirection, CancellationToken token)
+        {
+            var ordinary = await existing.ReadAsync(currentActor, faxId, currentDirection, token).ConfigureAwait(false);
+            // Directory and send-provider failures must not disable the original independent save/mail/property envelope.
+            if (!ordinary.Read) return ordinary;
+            try
+            {
+                var send = await telephony.ReadAsync(currentActor, faxId, currentDirection, token).ConfigureAwait(false);
+                return ordinary with { Send = send.Read && send.Send };
+            }
+            catch (OperationCanceledException) { throw; }
+            catch (Exception error) when (error is not OutOfMemoryException)
+            {
+                if (error is not DatabaseFailureException)
+                {
+                    try { logger.LogWarning(new EventId(2447, "NativeFaxSendAccess"),
+                        "Native fax send authority unavailable for {ActorId}/{FaxId}; {ExceptionType}", currentActor, faxId, error.GetType().Name); }
+                    catch { }
+                }
+                return ordinary;
+            }
+        }
+    }
+
+    private async Task<FaxRecipientSelection?> ChooseRecipientAsync(int currentActor, CancellationToken token)
+    {
+        if (currentActor != actor || recipients is null) throw new DeliveryRefusalException(DeliveryIssue.Denied);
+        using var scope = diagnostics.BeginScope(new Dictionary<string, object?> { ["RequestId"] = Guid.NewGuid(), ["ActorId"] = actor,
+            ["FolderId"] = folder, ["Direction"] = direction });
+        diagnostics.LogInformation(new EventId(2446, "NativeFaxRecipientChoice"), "Native fax recipient {Step}", "Opened");
+        try
+        {
+            var choice = await FaxRecipientWindow.ChooseAsync(window!, recipients, actor, token, language);
+            diagnostics.LogInformation(new EventId(2446, "NativeFaxRecipientChoice"), "Native fax recipient {Step} contact {ContactId}",
+                choice is null ? "Cancelled" : "Confirmed", choice?.Contact.ContactId);
+            return choice;
+        }
+        catch (Exception error)
+        {
+            diagnostics.LogWarning(new EventId(2446, "NativeFaxRecipientChoice"), error, "Native fax recipient {Step}", "Stopped");
+            throw;
+        }
     }
 
     private async Task ComposeMailAsync(FaxSummary captured, CancellationToken token)

@@ -1,0 +1,9 @@
+{
+  "Success": false,
+  "Scope": "ActualLocalStandCurrentAdminSidPersonProviderPrefixReadNoOrdinaryOperatorOrDomainAcceptance",
+  "Rows": 0,
+  "FailureType": "DatabaseFailureException",
+  "DatabaseWrites": 0,
+  "ExternalSend": 0,
+  "PhysicalPrint": 0
+}

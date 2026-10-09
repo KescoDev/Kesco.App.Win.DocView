@@ -8,7 +8,9 @@ namespace DocView.Presentation.Core;
 /// <summary>Lazy FaxIn/FaxOut owner with captured properties/spam/read intents, unsaved filter and late file retry.</summary>
 public sealed class FaxViewModel(FaxWorkspaceService service, FaxPageRequest initial, FaxSendWorkflow? sender = null,
     Func<FaxSummary, CancellationToken, Task<DocumentSaveResult>>? save = null,
-    Func<FaxSummary, CancellationToken, Task>? composeMail = null, IIncomingPreviewRenderer? renderer = null) : OwnedFeatureViewModel
+    Func<FaxSummary, CancellationToken, Task>? composeMail = null, IIncomingPreviewRenderer? renderer = null,
+    FaxRecipientService? recipients = null,
+    Func<int, CancellationToken, Task<FaxRecipientSelection?>>? chooseRecipient = null) : OwnedFeatureViewModel
 {
     private FaxSendRequest? sendCapture;
     private bool mutationUnknown;
@@ -29,7 +31,12 @@ public sealed class FaxViewModel(FaxWorkspaceService service, FaxPageRequest ini
     /// <summary>Send outcome is retained independently of folder refresh and property mutation receipts.</summary>
     public DeliveryReceipt? SendReceipt { get; private set; }
     /// <summary>Known refusal with completed cleanup reopens the draft; unknown/accepted actions never redial.</summary>
-    public bool CanSubmitSend => !IsBusy && CanSend && sendCapture is null && Selected?.Rights.Send == true;
+    public bool CanSubmitSend => !IsBusy && CanSend && sendCapture is null && SingleSelected?.Rights.Send == true &&
+        (recipients is null || DirectoryRecipient?.IsValid() == true);
+    /// <summary>Directory selection has its own availability; missing telephony does not disable read-only contact lookup.</summary>
+    public bool CanChooseRecipient => !IsBusy && sendCapture is null && recipients is not null && chooseRecipient is not null && SingleSelected?.Rights.Read == true;
+    /// <summary>Explicitly confirmed destination; native send never substitutes a free-text number.</summary>
+    public FaxRecipientSelection? DirectoryRecipient { get; private set; }
     /// <summary>Queries only the original unknown fax intent, even after refresh/reselection.</summary>
     public bool CanReconcileSend => !IsBusy && sender is not null && sendCapture is not null && SendReceipt?.State == DeliveryState.Unknown;
     /// <summary>Captured folder/filter; direction is never inferred from a send receipt.</summary>
@@ -59,7 +66,7 @@ public sealed class FaxViewModel(FaxWorkspaceService service, FaxPageRequest ini
         if (IsBusy || rows.Count > 100 || rows.Any(row => row is null || row.FolderId != Request.FolderId || row.Direction != Request.Direction ||
             !row.Rights.Read || Page is not null && !Page.Items.Contains(row)) || rows.Select(row => row.Id).Distinct().Count() != rows.Count) return;
         Selection = [.. rows]; Selected = Selection.Length == 1 ? Selection[0] : null;
-        Preview = null; Description = Selected?.Description ?? ""; Changed();
+        Preview = null; DirectoryRecipient = null; Description = Selected?.Description ?? ""; Changed();
     }
     /// <summary>Loads the captured incoming/outgoing/unsaved page and clears stale selection.</summary>
     public Task RefreshAsync()
@@ -69,7 +76,7 @@ public sealed class FaxViewModel(FaxWorkspaceService service, FaxPageRequest ini
     }
     private async Task LoadAsync(FaxPageRequest request, CancellationToken token)
     {
-        Selected = null; Selection = []; Preview = null; Page = null;
+        Selected = null; Selection = []; Preview = null; Page = null; DirectoryRecipient = null;
         var page = await service.ListAsync(request, token); token.ThrowIfCancellationRequested();
         if (Request != request) return;
         Page = page;
@@ -104,13 +111,28 @@ public sealed class FaxViewModel(FaxWorkspaceService service, FaxPageRequest ini
     public Task SendAsync()
     {
         if (!CanSubmitSend || sender is null || Selected is not { } row) return Task.CompletedTask;
-        sendCapture = new(Guid.NewGuid(), Request.ActorId, row.Id, row.Version, row.Recipient, FaxNumber, Description);
+        var recipient = DirectoryRecipient;
+        sendCapture = new(Guid.NewGuid(), Request.ActorId, row.Id, row.Version, recipient?.Contact.Name ?? row.Recipient,
+            recipient?.DialNumber ?? FaxNumber, Description) { DirectoryRecipient = recipient };
         var capture = sendCapture;
         return RunAsync(async token =>
         {
             var result = await sender.SubmitAsync(capture, token);
             if (result.State == DeliveryState.NotStarted && result.Issue != DeliveryIssue.CleanupFailed) sendCapture = null;
             ShowSend(result);
+        });
+    }
+    /// <summary>Owned chooser returns an immutable destination for the captured fax/actor; cancel has no sender effects.</summary>
+    public Task ChooseRecipientAsync()
+    {
+        if (!CanChooseRecipient || chooseRecipient is null || Selected is not { } row) return Task.CompletedTask;
+        var folder = Request; DirectoryRecipient = null;
+        return RunAsync(async token =>
+        {
+            var choice = await chooseRecipient(folder.ActorId, token);
+            token.ThrowIfCancellationRequested();
+            if (choice is null || choice.ActorId != folder.ActorId || !choice.IsValid() || Request != folder || Selected != row) return;
+            DirectoryRecipient = choice; FaxNumber = choice.DialNumber; Status = "Получатель факса подтверждён.";
         });
     }
     /// <summary>Explicit reconciliation of the original fax-server action, never another call.</summary>
