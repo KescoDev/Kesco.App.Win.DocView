@@ -95,3 +95,18 @@ and priority, leaving functional sorting/context unchanged. Bound/unknown header
 are excluded. Portable strict-recognition tests and an extended actual GUI case
 cover the discovered reset. Do not infer full B19 locale/runtime acceptance from
 the portable tests or previously sealed package pins.
+
+`PreviewViewModel.Preferences.cs` and `ThumbnailPreferenceBinding` now connect the
+original ShowPagesPanel bool without changing existing command/renderer methods.
+New own MainWindow/DocumentWindow partials borrow the current display owner;
+the A presentation scope attaches/detaches them. Main adopts the loaded snapshot
+on the first ready workspace notification, children once on Loaded. Optional
+Version1 JSON field defaults true for old files; invalid/future JSON write protection
+is preserved. No new direct edits of B's existing Program/MainWindow/43 roots.
+Captures use the existing coalescing save queue; other open windows are untouched.
+No-image suppression and full-page/thumbnail caches remain the original contracts.
+
+09.10.2026 user steering: further publication builds are deferred. The existing
+bb2640f user ZIP and 4fdb22f private-runtime package keep their exact pins. Current
+GUI validation can use ordinary Release output with explicit installed-runtime
+scope; it must not claim a new self-contained package or clean-machine acceptance.

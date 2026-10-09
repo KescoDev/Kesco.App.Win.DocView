@@ -39,9 +39,11 @@ public sealed class LegacyWorkspaceDisplayStore(string filePath) : IWorkspaceDis
         bool? messages = visible is string text && bool.TryParse(text,out bool parsed) ? parsed : null;
         object? subVisible = general?.GetValue("ShowInSubWindowPushed", null, RegistryValueOptions.DoNotExpandEnvironmentNames);
         bool? subMessages = subVisible is string subText && bool.TryParse(subText,out bool subParsed) ? subParsed : null;
+        object? pages = layout?.GetValue("ShowPagesPanel", null, RegistryValueOptions.DoNotExpandEnvironmentNames);
+        bool? showPages = pages is string pagesText && bool.TryParse(pagesText, out bool pagesParsed) ? pagesParsed : null;
         var preferences = new LegacyWorkspaceLayout(Number(general,"ShowInMainWindow"),messages,
             Number(layout,"FoldersHeight"),Number(layout,"InfoGridWidth"),
-            Number(layout,"LeftPanelWidth"),Number(layout,"WindowWidth"),Number(general,"ShowInSubWindow"),subMessages).Import();
+            Number(layout,"LeftPanelWidth"),Number(layout,"WindowWidth"),Number(general,"ShowInSubWindow"),subMessages,showPages).Import();
         using var grid = layout?.OpenSubKey("DocGrid", false);
         var profiles = new List<DocumentListProfile>();
         foreach (var style in Enum.GetValues<DocumentListStyle>())

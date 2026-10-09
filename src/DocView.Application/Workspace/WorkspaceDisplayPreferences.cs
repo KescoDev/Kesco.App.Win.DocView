@@ -39,7 +39,7 @@ public sealed record DocumentListProfile(DocumentListStyle Style, DocumentSort S
 public sealed record WorkspaceLayoutPreference(int MessagePlacement = 0, bool MessagesVisible = true,
     double LeftFraction = .25, double TreeHeight = 183, double ListMessageHeight = 48,
     double SideMessageWidth = 160, double BottomMessageHeight = 120, WorkspaceWindowPlacement? Window = null,
-    int SubWindowMessagePlacement = 0);
+    int SubWindowMessagePlacement = 0, bool ShowPagesPanel = true);
 
 /// <summary>Logical main-window restore bounds; geometry never authorizes reopening a document or context.</summary>
 public sealed record WorkspaceWindowPlacement(double Left, double Top, double Width, double Height, bool Maximized);

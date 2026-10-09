@@ -57,11 +57,12 @@ internal sealed class DesktopLanguagePresentation : IDisposable
         if (disposed || !windows.Add(window)) return;
         window.Closed += WindowClosed;
         if (window is DocumentWindow document && window.Owner is MainWindow owner)
-            document.AttachPreferences(owner.LocalDisplayPreferences);
+        { document.AttachPreferences(owner.LocalDisplayPreferences); document.AttachThumbnailPreferences(owner.LocalDisplayPreferences); }
         if (window is MainWindow)
         {
             ((MainWindow)window).AttachMessagePreferences(model.MessageSettings);
             ((MainWindow)window).AttachColumnCaptionPreferences();
+            ((MainWindow)window).AttachThumbnailPreferences();
             if (window.Title is "Архив документов" or "Архив документов — тестовые данные") Mark(window, Window.TitleProperty);
             AdmitKnownMainMenus(window);
         }
@@ -111,6 +112,8 @@ internal sealed class DesktopLanguagePresentation : IDisposable
     {
         var window = (Window)sender!; window.Closed -= WindowClosed; windows.Remove(window);
         if (window is MainWindow main) main.DetachColumnCaptionPreferences();
+        if (window is MainWindow root) root.DetachThumbnailPreferences();
+        if (window is DocumentWindow document) document.DetachThumbnailPreferences();
     }
     /// <inheritdoc />
     public void Dispose()
@@ -118,7 +121,11 @@ internal sealed class DesktopLanguagePresentation : IDisposable
         if (disposed) return;
         disposed = true; model.Changed -= LanguageChanged; Scopes.Remove(dispatcher);
         foreach (var window in windows)
-        { window.Closed -= WindowClosed; if (window is MainWindow main) main.DetachColumnCaptionPreferences(); }
+        {
+            window.Closed -= WindowClosed;
+            if (window is MainWindow main) { main.DetachColumnCaptionPreferences(); main.DetachThumbnailPreferences(); }
+            if (window is DocumentWindow document) document.DetachThumbnailPreferences();
+        }
         windows.Clear();
     }
 }

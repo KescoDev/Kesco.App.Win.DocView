@@ -3535,3 +3535,19 @@ typed columns, распознаёт каноническую подпись и �
 и сохраняет приоритет. Bound/unknown headers исключаются. Подписки снимаются с
 собственных columns при закрытии/Dispose presentation scope; нет навигации,
 provider reload, изменения sort или draft, нет таймера/global culture mutation.
+
+## DIV-157 — B19: сохранение ShowPagesPanel без broadcast и повторного render
+
+Источник: MainFormDialog.LoadSettings/ShowPagesPanel и SubFormDialog.Layout option
+subscription; текущие PreviewViewModel.ToggleThumbnailsCommand и image-context
+visibility gate DocumentContentSurface. Решение агента до реализации: optional
+ShowPagesPanel bool=true в существующем Version1 JSON, read-only import исходного
+Layout.ShowPagesPanel только при отсутствии JSON. Каждая view принимает default
+однократно после чтения профиля. Подтверждённое локальное toggle обновляет тот же
+bounded display owner для будущих окон; уже открытые окна остаются независимыми,
+в соответствии с заданием. Изменение только visibility, не image selection/page/
+full-frame/cache/SQL и не повторный decode; существующий gate без image context
+сохраняется. Нет новых timers/tasks/stores, подписки owned и снимаются при close.
+Проверка: old JSON/default/legacy false/roundtrip, corrupt profile preservation,
+две независимые view, no-render/no-read при init/toggle, owner shutdown и actual
+GUI toggle/reopen. Full translation/native DPI/production settings остаются gates.

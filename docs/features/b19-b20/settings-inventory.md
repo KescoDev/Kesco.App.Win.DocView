@@ -18,7 +18,8 @@ authorize creating a DB row or overriding an unknown operator language.
 | DocGridHeight / InfoGridHeight pixel splitter positions | MainFormDialog.LoadSettings lines5571/5580 | OS user Layout registry | Current DIP list/side/bottom dimensions persisted; unknown legacy track totals deliberately not guessed |
 | WindowX/Y/Width/Height, FullScreen last good state | MainFormDialog.LoadSettings lines5531–5552 | OS user Layout registry; physical pixels | New logical main restore bounds, visible-desktop check, minimized retains last normal/maximized state; Version1 optional field; raw old pixel bounds not exact-DPI imported |
 | DocID0, ImageID-1, Page0, ScrollPositionX/Y0, ContextMode.WorkFolder, FileName/Path empty | MainFormDialog constructor and RestoreScrollPositionFromOption | General registry; previous main-window navigation / content identity | Current per-owner page/view state; no unsafe automatic document/context reopen during upgrade; persisted parity requires captured source identity/rights lifecycle |
-| ShowPagesPanel true, ShowWebPanel current, ShowNoteBar current | MainFormDialog.LoadSettings | Layout registry; pane presentation | Current no-image thumbnail suppression accepted in product0c9df0a; per-operator pane toggle persistence still to connect |
+| ShowPagesPanel true | MainFormDialog.LoadSettings/ShowPagesPanel; SubFormDialog.Layout subscription | OS-user Layout registry; pane presentation | Optional Version1 JSON bool, original first-launch readonly import; each main/child view restores after profile load and uses the existing visibility command. New windows adopt confirmed default, open windows independent, no decode/full-frame/cache/SQL mutation; no-image gate retained. Old JSON/false/corrupt/independent-owner/lifetime checks pass; current GUI tracked separately |
+| ShowWebPanel current, ShowNoteBar current | MainFormDialog.LoadSettings; SubFormDialog own ShowWebPanel | Layout registry, own subwindow web layout; pane presentation | Existing eform/annotation surfaces; persisted preference application still to connect within consumer ownership |
 | LoadMessageFirst false; PersonMessage true | SettingsDocumentLoadDialog + MainFormDialog.LoadSettings | Layout/General registry | Current async owners independent; startup preference parity still to connect; not a new blocking ordering requirement |
 | NotifyMessage true | SettingsDALC; SettingsMessagesAndConfirmsDialog | vwНастройки.УведомлениеСообщения | Original typed read/changed-field write port supplied; consumer integration remains DEP-A19/B; unsupported control not enabled |
 | ReadTimeout int5000 ms,0 disables | Same source | vwНастройки.ВремяОтметкиПрочтения | Global detached settings editor + confirmed ApplyPreferences; obsolete wait is cancelled, accepted writes preserved, late startup read cannot overwrite newer setting |
@@ -59,6 +60,10 @@ partial profiles normalize nine unique positions and preserve valid dimensions.
 Initialized Found and SavedQuery start from the shared legacy snapshot, then their
 new confirmed edits remain independent. Present malformed/future JSON still wins
 over registry and remains untouched by the owner, as documented in DIV-152/156.
+ShowPagesPanel uses the same local snapshot/queue. Its owner binding starts no I/O
+and restores once after profile load; child toggles never change another open view.
+The regression keeps an in-flight cancellation-ignoring decode and its final frame,
+and verifies that visibility initialization does not cancel it or issue another read.
 
 Server default creation is the original sp_Настройки in product workflows, never
 the deployment preflight. No extra server-owned columns, DDL, schema checks,

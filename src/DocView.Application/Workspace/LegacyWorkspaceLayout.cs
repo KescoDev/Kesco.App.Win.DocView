@@ -3,7 +3,7 @@ namespace DocView.Application;
 /// <summary>Explicit non-sensitive legacy HKCU layout values; raw registry objects never reach presentation.</summary>
 public sealed record LegacyWorkspaceLayout(double? MessagePlacement, bool? MessagesVisible,
     double? TreeHeight, double? SideMessageWidth, double? LeftPanelWidth, double? WindowWidth,
-    double? SubWindowMessagePlacement = null, bool? SubWindowMessagesVisible = null)
+    double? SubWindowMessagePlacement = null, bool? SubWindowMessagesVisible = null, bool? ShowPagesPanel = null)
 {
     /// <summary>Imports individually valid values; pixel splitter distances without their total are deliberately excluded.</summary>
     public WorkspaceDisplayPreferences Import()
@@ -18,6 +18,7 @@ public sealed record LegacyWorkspaceLayout(double? MessagePlacement, bool? Messa
             SubWindowMessagePlacement = SubWindowMessagesVisible is not false && SubWindowMessagePlacement is { } sub && sub == Math.Truncate(sub)
                 ? (int)Valid(sub,defaults.SubWindowMessagePlacement,0,2) : defaults.SubWindowMessagePlacement,
             MessagesVisible = MessagesVisible ?? defaults.MessagesVisible,
+            ShowPagesPanel = ShowPagesPanel ?? defaults.ShowPagesPanel,
             TreeHeight = Valid(TreeHeight,defaults.TreeHeight,40,2000),
             SideMessageWidth = Valid(SideMessageWidth,defaults.SideMessageWidth,80,3000),
             LeftFraction = Valid(ratio,defaults.LeftFraction,.1,.75)
