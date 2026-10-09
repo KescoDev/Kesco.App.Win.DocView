@@ -77,6 +77,13 @@ internal sealed partial class MainWindow
                     await people.ReadAsync();
                 });
             }
+            foreach (string id in new[] { "Menu.NativeCopy", "Menu.NativeImageDelete", "Menu.NativeDocumentDelete", "Menu.NativeElectronicDelete", "Menu.NativeMerge" })
+            {
+                if (!shell.Commands.TryGetValue(id, out var command)) continue;
+                var native = new MenuItem { Header = NativeCommandCaption(id), Command = command, Icon = CommandIcons.Create(id) };
+                DesktopLanguagePresentation.SetStatic(native, HeaderedItemsControl.HeaderProperty, NativeCommandCaption(id));
+                AutomationProperties.SetAutomationId(native, "Document." + id[5..]); menu.Items.Add(native);
+            }
             var refreshItem = new MenuItem { Header = "Обновить", Icon = CommandIcons.Create("Menu.Refresh") }; refreshItem.Click += async (_, _) => await RunAsync(workspace.RefreshAsync); menu.Items.Add(refreshItem);
         };
     }

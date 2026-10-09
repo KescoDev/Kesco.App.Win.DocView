@@ -12,12 +12,13 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>B-owned imageless form factory. A supplies configured renderer support and its actual journal/printer composition through an additive port.</summary>
+/// <summary>Imageless desktop chooser borrowing the native renderer and owning its print child and preparation.</summary>
 public sealed class NativeElectronicFormPrintDesktop(IElectronicFormPrintFactsReader readProvider, IElectronicFormPrintRenderer reportRenderer,
     IEditingArtifactRenderer artifactRenderer, IPrinterCatalog printerCatalog, bool allowSubmission,
     Func<ElectronicFormPrintTemplate, bool> supportPredicate,
     Func<Window, ElectronicFormPrintFacts, ElectronicFormPrintTemplate, ElectronicFormPrintPreparation, CancellationToken, Task<Window>> printWindowFactory,
-    ILoggerFactory loggingFactory)
+    ILoggerFactory loggingFactory, Func<ValueTask>? releaseResources = null,
+    Func<ElectronicFormPrintTemplate, string?>? unavailableReason = null)
 {
     private readonly IElectronicFormPrintFactsReader reader = readProvider;
     private readonly IElectronicFormPrintRenderer producer = reportRenderer;
@@ -27,6 +28,8 @@ public sealed class NativeElectronicFormPrintDesktop(IElectronicFormPrintFactsRe
     private readonly Func<ElectronicFormPrintTemplate, bool> supported = supportPredicate;
     private readonly Func<Window, ElectronicFormPrintFacts, ElectronicFormPrintTemplate, ElectronicFormPrintPreparation, CancellationToken, Task<Window>> createPrintWindow = printWindowFactory;
     private readonly ILoggerFactory logging = loggingFactory;
+    private readonly Func<ValueTask>? releaseOwnedResources = releaseResources;
+    private readonly Func<ElectronicFormPrintTemplate, string?>? supportReason = unavailableReason;
     /// <summary>Reads the native source and constructs an owned chooser; no renderer, printer or audit runs during construction.</summary>
     public async Task<Window> CreateAsync(Window owner, DocumentReadContext origin, int documentId, int actorId, CancellationToken token)
     {
@@ -44,39 +47,62 @@ public sealed class NativeElectronicFormPrintDesktop(IElectronicFormPrintFactsRe
         private readonly ILogger log;
         private readonly TaskCompletionSource closed = new(TaskCreationOptions.RunContinuationsAsynchronously);
         private Window? child; private Task? childClosed; private ElectronicFormPrintPreparation? preparation;
+        private bool resourcesReleased;
+        private Task? preparationRelease;
         private bool allowClose; private Task? shutdown;
         internal FormPrintWindow(Window owner, ElectronicFormPrintFacts facts, NativeElectronicFormPrintDesktop desktop)
         {
             this.desktop = desktop; this.facts = facts; log = desktop.logging.CreateLogger<NativeElectronicFormPrintDesktop>();
-            model = new(facts.Templates, desktop.supported, OpenAsync); DataContext = model; Owner = owner;
+            model = new(facts.Templates, desktop.supported, OpenAsync, desktop.supportReason); DataContext = model; Owner = owner;
             Title = "Печать электронной формы"; Width = 650; Height = 320; MinWidth = 520; MinHeight = 280; ShowInTaskbar = false;
+            DesktopLanguagePresentation.Mark(this, TitleProperty);
             WindowStartupLocation = WindowStartupLocation.CenterOwner; AutomationProperties.SetAutomationId(this, "ElectronicForm.Print.Window");
             var root = new StackPanel { Margin = new Thickness(16) }; Content = root;
-            root.Children.Add(new TextBlock { Text = $"Документ {facts.Document.DocumentId}: выберите печатную форму", Margin = new Thickness(0, 0, 0, 8) });
+            var label = new TextBlock { Text = "Выберите печатную форму.", Margin = new Thickness(0, 0, 0, 8) };
+            DesktopLanguagePresentation.Mark(label, TextBlock.TextProperty); root.Children.Add(label);
+            root.Children.Add(new TextBlock { Text = "#" + facts.Document.DocumentId });
             var choice = new ComboBox { ItemsSource = model.Templates, DisplayMemberPath = nameof(ElectronicFormPrintTemplate.Name), MinHeight = 30 };
             AutomationProperties.SetAutomationId(choice, "ElectronicForm.Print.Template");
             choice.SetBinding(System.Windows.Controls.Primitives.Selector.SelectedItemProperty, new Binding(nameof(model.Selected)) { Mode = BindingMode.TwoWay }); root.Children.Add(choice);
             var status = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 12, 0, 12) };
-            status.SetBinding(TextBlock.TextProperty, new Binding(nameof(model.Status))); AutomationProperties.SetAutomationId(status, "ElectronicForm.Print.Status"); root.Children.Add(status);
+            AutomationProperties.SetAutomationId(status, "ElectronicForm.Print.Status"); root.Children.Add(status);
             var buttons = new WrapPanel(); root.Children.Add(buttons);
             var open = FeatureUi.Button("Подготовить…", "ElectronicForm.Print.Prepare", model.OpenAsync); buttons.Children.Add(open);
-            buttons.Children.Add(FeatureUi.Button("Отменить подготовку", "ElectronicForm.Print.Cancel", () => { model.Cancel(); return Task.CompletedTask; }));
+            open.IsDefault = true; DesktopLanguagePresentation.Mark(open, ContentControl.ContentProperty);
+            var cancel = FeatureUi.Button("Отменить подготовку", "ElectronicForm.Print.Cancel", () => { model.Cancel(); return Task.CompletedTask; });
+            DesktopLanguagePresentation.Mark(cancel, ContentControl.ContentProperty); buttons.Children.Add(cancel);
             var close = FeatureUi.Button("Закрыть", "ElectronicForm.Print.Close", () => { Close(); return Task.CompletedTask; }); close.IsCancel = true; buttons.Children.Add(close);
-            model.PropertyChanged += (_, _) => { open.IsEnabled = model.CanOpen; choice.IsEnabled = !model.IsBusy && child is null; };
+            DesktopLanguagePresentation.Mark(close, ContentControl.ContentProperty);
+            model.PropertyChanged += (_, _) =>
+            {
+                open.IsEnabled = model.CanOpen; cancel.IsEnabled = model.IsBusy; choice.IsEnabled = !model.IsBusy && child is null;
+                DesktopLanguagePresentation.SetStatic(status, TextBlock.TextProperty, model.Status);
+            };
             model.Selected = model.Templates.FirstOrDefault(); open.IsEnabled = model.CanOpen;
-            if (model.Templates.IsEmpty) status.Text = "Для этой электронной формы сервер не вернул печатных шаблонов.";
+            if (model.Templates.IsEmpty) DesktopLanguagePresentation.SetStatic(status, TextBlock.TextProperty, "Для этой электронной формы сервер не вернул печатных шаблонов.");
+            Loaded += (_, _) => choice.Focus();
             PreviewKeyDown += (_, args) => { if (args.Key == Key.Escape) { args.Handled = true; Close(); } };
             Closed += (_, _) => closed.TrySetResult();
         }
         private async Task OpenAsync(ElectronicFormPrintTemplate selected, CancellationToken token)
         {
+            preparationRelease = null;
             try
             {
                 preparation = await ElectronicFormPrintPreparation.OpenAsync(facts, selected, desktop.reader, desktop.producer,
                     desktop.artifacts, desktop.printers, desktop.submissionEnabled, token, log);
                 token.ThrowIfCancellationRequested(); child = await desktop.createPrintWindow(this, facts, selected, preparation, token);
                 var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously); childClosed = completion.Task;
-                child.Closed += (_, _) => completion.TrySetResult();
+                child.Closed += async (_, _) =>
+                {
+                    completion.TrySetResult();
+                    try { await ReleasePreparationAsync(); }
+                    catch (Exception error)
+                    {
+                        try { log.LogWarning("Electronic form print {DocumentId} preparation release failed: {ExceptionType}", facts.Document.DocumentId, error.GetType().Name); } catch { }
+                        DesktopLanguagePresentation.SetStatic(this, TitleProperty, "Освобождение ресурсов не завершено. Повторите закрытие.");
+                    }
+                };
                 if (child.Owner != this) throw new InvalidOperationException("Print child ownership was not registered.");
                 token.ThrowIfCancellationRequested(); child.Show();
             }
@@ -92,7 +118,17 @@ public sealed class NativeElectronicFormPrintDesktop(IElectronicFormPrintFactsRe
             {
                 child.Close(); if (childClosed is not null) await childClosed.WaitAsync(TimeSpan.FromMinutes(3)); child = null;
             }
-            if (preparation is not null) { await preparation.DisposeAsync(); preparation = null; }
+            await ReleasePreparationAsync();
+        }
+        private Task ReleasePreparationAsync()
+        {
+            if (preparationRelease is { IsCompleted: false } or { IsCompletedSuccessfully: true }) return preparationRelease;
+            return preparationRelease = DisposeAsync();
+            async Task DisposeAsync()
+            {
+                if (preparation is not { } owned) return;
+                await owned.DisposeAsync(); preparation = null;
+            }
         }
         private Task CloseOwnedAsync()
         {
@@ -100,7 +136,13 @@ public sealed class NativeElectronicFormPrintDesktop(IElectronicFormPrintFactsRe
             var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously); shutdown = done.Task; _ = DrainAsync(); return shutdown;
             async Task DrainAsync()
             {
-                try { await model.DisposeAsync(); await ReleaseAsync(); await Dispatcher.InvokeAsync(() => { allowClose = true; Close(); }); await closed.Task; done.TrySetResult(); }
+                try
+                {
+                    await model.DisposeAsync(); await ReleaseAsync();
+                    if (!resourcesReleased && desktop.releaseOwnedResources is { } release)
+                    { await release(); resourcesReleased = true; }
+                    await Dispatcher.InvokeAsync(() => { allowClose = true; Close(); }); await closed.Task; done.TrySetResult();
+                }
                 catch (Exception error) { shutdown = null; done.TrySetException(error); }
             }
         }
@@ -110,7 +152,7 @@ public sealed class NativeElectronicFormPrintDesktop(IElectronicFormPrintFactsRe
             try { await CloseOwnedAsync(); }
             catch (Exception error)
             {
-                Title = "Освобождение ресурсов не завершено. Повторите закрытие.";
+                DesktopLanguagePresentation.SetStatic(this, TitleProperty, "Освобождение ресурсов не завершено. Повторите закрытие.");
                 try { log.LogWarning("Electronic form print {DocumentId} close failed: {ExceptionType}", facts.Document.DocumentId, error.GetType().Name); } catch { }
             }
         }

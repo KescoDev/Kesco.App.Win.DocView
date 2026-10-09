@@ -143,7 +143,10 @@ internal sealed partial class MainWindow : Window
         folderViewModel = new(model, folderRenamer, folderCreator, folderDeleter, folderMover);
         shell = new(workspace, model, folderViewModel, history,
             new(searchWorkflow is not null, documentWorkFactory is not null, workBatchFactory is not null,
-                mailingFactory is not null, sendFactory is not null || contextSendFactory is not null, folderRulesFactory is not null, sharedFolderService is not null, propertiesWindowFactory is not null), logger);
+                mailingFactory is not null, sendFactory is not null || contextSendFactory is not null, folderRulesFactory is not null, sharedFolderService is not null, propertiesWindowFactory is not null,
+                NativeImageDelete: NativeImageDeleteFactory is not null, NativeArchiveMutation: NativeArchiveMutationFactory is not null,
+                NativeCopy: NativeCopyFactory is not null, ElectronicFormPrint: featureEntries?.NativeElectronicFormPrint is not null,
+                NativeRecovery: nativeSave is not null || featureEntries?.NativeImageDeleteRecovery is not null || featureEntries?.NativeArchiveMutationRecovery is not null), logger);
         Title = demo ? "Архив документов — тестовые данные" : "Архив документов";
         Width = 1032; Height = 530; MinWidth = 720; MinHeight = 430;
         LegacyParityVisuals.Dialog(this);
@@ -465,12 +468,14 @@ internal sealed partial class MainWindow : Window
     {
         foreach (var child in documentWindows.Values.ToArray()) child.SetMessageDisplayActor(closing ? null : shell.OwnEmployeeId);
         contentSurface?.InlineEditor?.SetInteractionBlocked(closing || workspace.IsPreparingNavigation ||
-            workWindow is not null || catalogDialog is not null || folderEditor is not null || history?.IsBusy == true);
+            workWindow is not null || nativeSaveBusy || NativeCommandIsOpen || catalogDialog is not null || folderEditor is not null || history?.IsBusy == true);
+        if (contentSurface is not null) contentSurface.IsEnabled = !nativeSaveBusy;
         if (navigationTree is not null) navigationTree.IsEnabled = !initializingWorkspace && !workspace.IsPreparingNavigation;
         if (documents is not null) documents.IsEnabled = !initializingWorkspace && !workspace.IsPreparingNavigation;
         ApplyDisplayProfile();
         SyncVisibleSelection();
-        shell.UpdateViewState(new(closing, workWindow is not null || nativeSaveBusy, catalogDialog is not null, searchActionBusy, Initializing: initializingWorkspace));
+        shell.UpdateViewState(new(closing, workWindow is not null || nativeSaveBusy || NativeCommandIsOpen, catalogDialog is not null, searchActionBusy,
+            Initializing: initializingWorkspace, NativeOperationOpen: NativeCommandIsOpen, NativeCopyReady: NativeCopyReady));
         UpdateMessageNoticeActor();
         notifications.SetAvailability(!closing && archiveLoaded && (RootCanReconcile || ActiveDocumentChild),
             !ActiveDocumentChild && (workspace.IsBusy || workspace.IsCardBusy));
@@ -507,7 +512,10 @@ internal sealed partial class MainWindow : Window
             mainWindow: true, signaturePanel: signaturePanelFactory?.Invoke(model.Preview, this),
             stampEntryFactory: editingResources is DocumentEditingRuntime editing ? surface => editing.CreateStampEntry(model.Preview, this, surface) : null,
             embeddedRuntime: editingResources as DocumentEditingRuntime, hostCommands: true);
-        if (contentSurface.InlineEditor is { } pane) workspace.ConfigureNavigationGuard(pane.PrepareNavigationAsync, logger);
+        if (contentSurface.InlineEditor is { } pane)
+        { workspace.ConfigureNavigationGuard(token => nativeSaveBusy ? Task.FromResult(false) : pane.PrepareNavigationAsync(token), logger); pane.PropertyChanged += ModelChanged; }
+        else if (featureEntries?.NativeCopySource is not null)
+            workspace.ConfigureNavigationGuard(token => Task.FromResult(!nativeSaveBusy), logger);
         return contentSurface;
     }
 
@@ -862,6 +870,10 @@ internal sealed partial class MainWindow : Window
             if (launches is not null) await launches.DisposeAsync();
             logger.LogDebug("Main window child workflow shutdown completed");
             // Signature panels borrow shared history; drain them before history or the preview registry closes.
+            try { await nativeCopyOperation; }
+            catch (OperationCanceledException) when (startupLifetime.IsCancellationRequested) { }
+            catch (Exception error) { logger.LogError(error, "Captured native copy did not complete before parent shutdown"); }
+            if (contentSurface?.InlineEditor is { } pane) pane.PropertyChanged -= ModelChanged;
             if (contentSurface is not null) await contentSurface.DisposeAsync();
             await shell.DisposeAsync();
             if (model.ReadMarks is { } reads) { await reads.DisposeAsync(); reads.PropertyChanged -= ModelChanged; }

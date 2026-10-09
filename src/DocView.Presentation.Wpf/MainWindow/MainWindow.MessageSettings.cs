@@ -9,6 +9,7 @@ namespace DocView.Presentation.Wpf;
 internal sealed partial class MainWindow
 {
     private MessageSettingsViewModel? messagePreferences;
+    internal MessageSettingsViewModel? ConfirmedMessagePreferences => messagePreferences;
     private MessageSettingsWindow? messageSettingsWindow;
     /// <summary>Independent DEP-A19 extension; installs only the previously unavailable global command.</summary>
     internal void AttachMessagePreferences(MessageSettingsViewModel? preferences)
@@ -43,7 +44,7 @@ internal sealed partial class MainWindow
         if (messageSettingsWindow is { } existing) { existing.Activate(); return; }
         await messagePreferences.ReloadAsync();
         if (closing) return;
-        var window = new MessageSettingsWindow(messagePreferences) { Owner = this };
+        var window = new MessageSettingsWindow(messagePreferences, signaturePanelFactory is not null) { Owner = this };
         messageSettingsWindow = window;
         window.Closed += (_, _) => { if (ReferenceEquals(messageSettingsWindow, window)) messageSettingsWindow = null; };
         window.Show();

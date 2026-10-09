@@ -70,7 +70,12 @@ internal sealed partial class MainWindow
         await Task.Yield();
         await RunAsync(async()=>
         {trayIcon?.Restore();await OpenDocumentAsync(new DocumentNodeContext(id),id,startupLifetime.Token);if(!closing)notice.Close();});
-        if(!closing)Dispatcher.BeginInvoke(DispatcherPriority.Background,new Action(ShowNextMessageNotice));
+        lock(messageNoticeGate)
+        {
+            if(!closing && !stoppingMessageNotices)
+                messageNoticeDelivery??=Dispatcher.BeginInvoke(DispatcherPriority.Background,new Action(()=>
+                {lock(messageNoticeGate)messageNoticeDelivery=null;ShowNextMessageNotice();}));
+        }
     }
     private void StopMessageNotices()
     {

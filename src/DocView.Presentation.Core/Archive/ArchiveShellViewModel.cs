@@ -6,11 +6,14 @@ namespace DocView.Presentation.Core;
 
 /// <summary>Available adapters captured by composition; capability never substitutes for provider authorization.</summary>
 public sealed record ArchiveShellCapabilities(bool Search, bool DocumentWork, bool WorkBatch, bool Mailing,
-    bool Send, bool FolderRules, bool SharedFolders, bool DocumentProperties = false);
+    bool Send, bool FolderRules, bool SharedFolders, bool DocumentProperties = false,
+    bool NativeImageDelete = false, bool NativeArchiveMutation = false, bool NativeCopy = false,
+    bool ElectronicFormPrint = false, bool NativeRecovery = false);
 
 /// <summary>Physical owned-window state reported by the UI adapter; contains no Window or framework object.</summary>
 public sealed record ArchiveShellViewState(bool Closing = false, bool WorkDialogOpen = false,
-    bool CatalogDialogOpen = false, bool SearchActionBusy = false, bool Initializing = false);
+    bool CatalogDialogOpen = false, bool SearchActionBusy = false, bool Initializing = false,
+    bool NativeOperationOpen = false, bool NativeCopyReady = false);
 
 /// <summary>MVVM shell for the shared archive: command availability, observed actions and bound interaction failure.</summary>
 /// <remarks>WPF/Avalonia composition supplies window-opening adapters as actions. Existing observable
@@ -138,7 +141,17 @@ public sealed class ArchiveShellViewModel : INotifyPropertyChanged, IAsyncDispos
         "Menu.NewWindow" => !Workspace.IsBusy && !Workspace.IsCardBusy && !view.WorkDialogOpen && !view.CatalogDialogOpen &&
             Workspace.ReadContext is not null && Workspace.Details is not null,
         "Menu.ArchiveImageOutput" => NativeSelectionIdle && Workspace.SelectedCount is > 0 and <= 16,
-        "Menu.Print" => NativeSelectionIdle && archive.Preview?.SelectedImage is not null,
+        "Menu.Print" => NativeSelectionIdle && (archive.Preview?.SelectedImage is not null ||
+            capabilities.ElectronicFormPrint && archive.Preview?.SelectedVariant?.Kind == ContentVariantKind.ElectronicData),
+        "Menu.NativeImageDelete" => NativeSelectionIdle && capabilities.NativeImageDelete && archive.Preview?.SelectedImage is not null,
+        "Menu.NativeDocumentDelete" => NativeSelectionIdle && capabilities.NativeArchiveMutation && Workspace.SelectedCount == 1 && Workspace.Details is not null,
+        "Menu.NativeElectronicDelete" => NativeSelectionIdle && capabilities.NativeArchiveMutation && Workspace.SelectedCount == 1 &&
+            Workspace.Details is not null && archive.Preview?.SelectedVariant?.Kind == ContentVariantKind.ElectronicData,
+        "Menu.NativeMerge" => NativeSelectionIdle && capabilities.NativeArchiveMutation && Workspace.SelectedCount == 2,
+        "Menu.NativeCopy" => NativeSelectionIdle && capabilities.NativeCopy && view.NativeCopyReady && Workspace.SelectedCount == 1 && Workspace.Details is not null,
+        "Menu.NativeExactRecovery" => WorkIdle && !view.CatalogDialogOpen && !view.NativeOperationOpen && capabilities.NativeRecovery && OwnEmployeeId is > 0,
+        "Menu.Save" or "Menu.NativeRecovery" => WorkIdle && !view.CatalogDialogOpen && !view.NativeOperationOpen,
+        "Menu.NativeRendition" => NativeSelectionIdle && Workspace.SelectedCount == 1 && Workspace.Details is not null,
         "Menu.Email" => NativeSelectionIdle && Workspace.SelectedCount > 0,
         "Menu.MailHistory" => NativeSelectionIdle && archive.Preview?.SelectedImage is not null,
         "Menu.GotoWork" => !Workspace.IsBusy && archive.SelectedFolder is not null,
@@ -154,7 +167,7 @@ public sealed class ArchiveShellViewModel : INotifyPropertyChanged, IAsyncDispos
         "Archive.Links" => !Workspace.IsBusy && !view.CatalogDialogOpen && !view.WorkDialogOpen && Workspace.HasDocumentLinks,
         _ => true
     });
-    private bool NativeSelectionIdle => !Workspace.IsBusy && !Workspace.IsCardBusy && !view.WorkDialogOpen &&
+    private bool NativeSelectionIdle => !Workspace.IsBusy && !Workspace.IsCardBusy && !view.WorkDialogOpen && !view.NativeOperationOpen &&
         !view.CatalogDialogOpen && OwnEmployeeId is > 0 && Workspace.ReadContext is not null and not SimulatorDocumentContext;
     private void Observe(INotifyPropertyChanged source) { observed.Add(source); source.PropertyChanged += ModelChanged; }
     private void ModelChanged(object? sender, PropertyChangedEventArgs args)
