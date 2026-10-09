@@ -1,3 +1,16 @@
+# Агент Б — START HERE, revision 31
+
+**WAIT_MERGE_ONLY_07. Прежний самостоятельный пакет завершён handoff и объединён.**
+Твой итоговый **504e35363f75c12ce795ec46d19db3c4b3dba624** включён в product merge **bd56399b5ae19471bdf5305dbc56835c324471af**, tree **1330ba39e53aeb03f045665851c1f13ae5ec00ed**. [Source review](../../audits/merge-2026-10-10/coordinator-review.md).
+
+А проверяет этот exact commit в codex/docview-rewrite по [MERGE-ONLY-07](../../tasks/agent-a-merge-only-validation-2026-10-10.md). Сейчас не продолжать native-save-forms, не исправлять shared composition и не начинать overwrite/ADR work. Сохранить local/untracked/experiments, protected files и evidence. Это ожидание назначения, не блокировка стенда.
+
+После принятого PASS координатор создаст новые ветки: А — общая интеграция, Б — отдельный исходный/серверный контракт перезаписи. Сейчас будущие пакеты не активны; старые refs остаются. Никаких reset/clean/force/rebase или push product в integration/main.
+
+---
+
+## Исторические назначения — не исполнять
+
 # Агент B — START HERE, revision 30
 
 **ACTIVE**: [полное задание](../../tasks/agent-b-native-save-forms-completion-2026-10-09.md). Рабочая ветка **codex/agent-b-native-save-forms-2026-10-09**. Старые задания закрыты/отозваны и не возобновляются.

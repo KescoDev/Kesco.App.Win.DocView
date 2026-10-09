@@ -1,3 +1,11 @@
+## Текущее назначение — revision 31, 10.10.2026: merge и только его проверка
+
+**А ACTIVE MERGE-ONLY-07 в codex/docview-rewrite; Б WAIT_MERGE_ONLY_07.** Пользователь подтвердил merge -> проверка -> новые функциональные ветки после PASS. Product merge **bd56399b5ae19471bdf5305dbc56835c324471af**, tree **1330ba39e53aeb03f045665851c1f13ae5ec00ed**; оба handoff сохранены. [Проверка](docs/tasks/agent-a-merge-only-validation-2026-10-10.md), [source review](docs/audits/merge-2026-10-10/coordinator-review.md).
+
+А разрешён обычный commit/push в integration только для причинно доказанных merge corrections, необходимых affected checks и отчёта. Это временное исключение из прежних запретов ниже; завершается с handoff MERGE-ONLY-07. Незавершённые menu/factory/settings bindings, conditional overwrite/ADR0007 и renderer/domain/package gates не исправлять в этой проверке. Б не продолжает прежний пакет. Старые ACTIVE revision30 и старые agent ветки — исторические.
+
+Сначала сохранить local/untracked/experiments и protected DocumentEditingHostService.cs; при необходимости отдельный worktree. Без reset/clean/force/rebase, main/legacy/submodules/tags не менять. Schema/column checks OFF/cache OFF, SQL patterns, independent DS registry-first, читаемые date/run logs <=3дня и SQL throttle30s, secrets protection и USER_DEFERRED сохраняются. Независимые finite own-process invocations, никаких shared stand locks/чужого cleanup. Координатор не запускал Windows; точная объединённая runtime-проверка ещё впереди.
+
 ## Текущее назначение — revision 30, независимые пакеты после PASS_MERGE_ONLY
 
 MERGE-ONLY-06 завершён и принят; право А писать merge corrections в integration окончено. Отозванное A-POST-MERGE-06 не возобновлять. Ниже все прежние ACTIVE/WAIT/PLANNED и shared ownership исторические, если противоречат этой revision.

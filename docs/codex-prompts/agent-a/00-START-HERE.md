@@ -1,3 +1,21 @@
+# Агент А — START HERE, revision 31
+
+**ACTIVE MERGE-ONLY-07. Перейти в codex/docview-rewrite.**
+[Полное задание](../../tasks/agent-a-merge-only-validation-2026-10-10.md), [source review](../../audits/merge-2026-10-10/coordinator-review.md).
+
+Проверяемый product **bd56399b5ae19471bdf5305dbc56835c324471af**, tree **1330ba39e53aeb03f045665851c1f13ae5ec00ed**. Твой итоговый **dbc8facd488751cb6fe89e33a83f72b9de535f17** и итог Б **504e35363f75c12ce795ec46d19db3c4b3dba624** уже объединены с сохранением истории. Эта старая runtime-settings ветка хранит handoff; новые product edits здесь не делать.
+
+1. Сохранить локальные/untracked/protected файлы; получить integration обычным fetch/fast-forward либо отдельным worktree. Без reset/clean/force/rebase.
+2. В integration проверить exact merged product и исправлять только причинно доказанные merge regressions. Обычный push в integration узко разрешён этим заданием.
+3. Прежние незавершённые bindings/настройки/overwrite/renderer не доделывать; один affected build, адресные tests и actual WPF, собственный cleanup.
+4. Report.md/json в docs/audits/merge-only-2026-10-10/, exact SHA/tree/binaries, first failures, 0/число merge defects. После handoff остановиться.
+
+Б ждёт. Новые функциональные ветки создаёт координатор после review PASS. Процессы агента автоматически не запускались.
+
+---
+
+## Исторические назначения — не исполнять
+
 # Агент A — START HERE, revision 30
 
 **ACTIVE**: [полное задание](../../tasks/agent-a-runtime-settings-completion-2026-10-09.md). Рабочая ветка **codex/agent-a-runtime-settings-2026-10-09**. Старые задания закрыты/отозваны и не возобновляются.

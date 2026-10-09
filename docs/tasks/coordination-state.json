@@ -1,74 +1,68 @@
 {
   "schema_version": 4,
   "repository": "KescoDev/Kesco.App.Win.DocView",
-  "updated_at": "2026-10-09T17:44:48.711Z",
+  "updated_at": "2026-10-09T21:13:32.218Z",
   "owner": "ChatGPT coordinator",
-  "phase": "PARALLEL_RUNTIME_SETTINGS_AND_NATIVE_SAVE_FORMS",
+  "phase": "MERGED_AWAITING_MERGE_ONLY_07",
   "integration_branch": "codex/docview-rewrite",
-  "integration_source_sha": "d67a844b023218a6bd9d3d7fd74603d61facc746",
-  "integration_source_tree": "03bedd15f022cb20de4cea73b64061bd11fa49fb",
-  "last_review": "docs/audits/merge-only-2026-10-09/coordinator-acceptance.md",
-  "last_review_outcome": "ACCEPTED_SCOPED_PASS_MERGE_ONLY",
+  "integration_source_sha": "bd56399b5ae19471bdf5305dbc56835c324471af",
+  "integration_source_tree": "1330ba39e53aeb03f045665851c1f13ae5ec00ed",
+  "last_review": "docs/audits/merge-2026-10-10/coordinator-review.md",
+  "last_review_outcome": "MERGED_SOURCE_RUNTIME_PENDING",
   "guard_priority_sha": null,
   "guard_manifest": null,
-  "agent_a_branch": "codex/agent-a-runtime-settings-2026-10-09",
+  "agent_a_branch": "codex/docview-rewrite",
   "agent_b_branch": "codex/agent-b-native-save-forms-2026-10-09",
   "agents": {
     "A": {
       "status": "ACTIVE",
-      "task_id": "A-RUNTIME-SETTINGS-07",
-      "task": "docs/tasks/agent-a-runtime-settings-completion-2026-10-09.md",
-      "branch": "codex/agent-a-runtime-settings-2026-10-09",
-      "source_base": "c9216346cbc3eadf10dcf9668b7d5bcf858753ff",
-      "product_base": "d67a844b023218a6bd9d3d7fd74603d61facc746",
-      "product_tree": "03bedd15f022cb20de4cea73b64061bd11fa49fb",
-      "expected_handoff": "docs/audits/agent-a-runtime-settings-2026-10-09/report.md",
-      "expected_receipt": "docs/audits/agent-a-runtime-settings-2026-10-09/report.json",
-      "integration_executor": false,
-      "allowed_integration_push": false,
+      "task_id": "MERGE-ONLY-07",
+      "task": "docs/tasks/agent-a-merge-only-validation-2026-10-10.md",
+      "branch": "codex/docview-rewrite",
+      "source_base": "bd56399b5ae19471bdf5305dbc56835c324471af",
+      "product_base": "bd56399b5ae19471bdf5305dbc56835c324471af",
+      "product_tree": "1330ba39e53aeb03f045665851c1f13ae5ec00ed",
+      "expected_handoff": "docs/audits/merge-only-2026-10-10/agent-a-report.md",
+      "expected_receipt": "docs/audits/merge-only-2026-10-10/agent-a-report.json",
+      "integration_executor": true,
+      "allowed_integration_push": true,
+      "integration_push_scope": "CAUSAL_MERGE_CORRECTIONS_AND_OWN_VALIDATION_REPORT_ONLY",
       "product_source_read_only": false,
-      "autostart": false,
-      "activation_commit": "df9597cc5af7a28b1878c64351427f3f192e911b",
-      "activation_tree": "ce913878d87ed8ece7b5021e4207f30bcd29f810"
+      "autostart": false
     },
     "B": {
-      "status": "ACTIVE",
-      "task_id": "B-NATIVE-FORMS-07",
-      "task": "docs/tasks/agent-b-native-save-forms-completion-2026-10-09.md",
+      "status": "WAIT_MERGE_ONLY_07",
+      "task_id": null,
+      "task": null,
       "branch": "codex/agent-b-native-save-forms-2026-10-09",
-      "source_base": "c9216346cbc3eadf10dcf9668b7d5bcf858753ff",
-      "product_base": "d67a844b023218a6bd9d3d7fd74603d61facc746",
-      "product_tree": "03bedd15f022cb20de4cea73b64061bd11fa49fb",
-      "expected_handoff": "docs/audits/agent-b-native-save-forms-2026-10-09/report.md",
-      "expected_receipt": "docs/audits/agent-b-native-save-forms-2026-10-09/report.json",
+      "completed_handoff": "504e35363f75c12ce795ec46d19db3c4b3dba624",
       "integration_executor": false,
       "allowed_integration_push": false,
-      "product_source_read_only": false,
-      "autostart": false,
-      "activation_commit": "df9597cc5af7a28b1878c64351427f3f192e911b",
-      "activation_tree": "ce913878d87ed8ece7b5021e4207f30bcd29f810"
+      "product_source_read_only": true,
+      "autostart": false
     }
   },
   "ownership": "docs/tasks/development-ui-ownership.md",
-  "ownership_revision": 30,
+  "ownership_revision": 31,
   "merge_plan": {
-    "status": "PASS_MERGE_ONLY_ACCEPTED",
-    "agent_a": "d5cf8710482b5416dfc022d40d8faaf78312af61",
-    "agent_b": "5d115962ac465dcf778cb209b0969ec5a839ffdd",
-    "integration_base": "4bfef4d3d5a0f8f8bb136e915141a2c0652a7784",
-    "merge_commit": "5109c92cdec23a9255cfcdff52d11a9982e2ff27",
-    "merge_tree": "aa89a12832c90609378ca56a74c052a448d6790c",
+    "status": "MERGED_RUNTIME_PENDING",
+    "agent_a": "dbc8facd488751cb6fe89e33a83f72b9de535f17",
+    "agent_b": "504e35363f75c12ce795ec46d19db3c4b3dba624",
+    "integration_base": "410b6e241a2a73076e0e2eb3d80287f08039d137",
+    "merge_commit": "bd56399b5ae19471bdf5305dbc56835c324471af",
+    "merge_tree": "1330ba39e53aeb03f045665851c1f13ae5ec00ed",
     "history_preserved": true,
+    "changed_files": 204,
+    "overlapping_files": 0,
+    "coordinator_product_edits": false,
     "post_merge_validation": {
-      "required": false,
+      "required": true,
       "owner": "A",
-      "task_id": "MERGE-ONLY-06",
-      "status": "ACCEPTED_PASS_MERGE_ONLY",
+      "task_id": "MERGE-ONLY-07",
+      "status": "PENDING",
       "scope": "CAUSAL_MERGE_REGRESSIONS_ONLY",
-      "report_commit": "c9216346cbc3eadf10dcf9668b7d5bcf858753ff",
-      "tested_source_sha": "5109c92cdec23a9255cfcdff52d11a9982e2ff27",
-      "tested_tree": "aa89a12832c90609378ca56a74c052a448d6790c",
-      "remaining_merge_defects": 0
+      "tested_source_sha": null,
+      "remaining_merge_defects": null
     }
   },
   "historical_state_commit": "438ee5392d9394294ae77020039fe8a1b55f81d8",
@@ -151,11 +145,11 @@
   "validation_policy": "Affected-only completion tests; no FullTests/benchmark. First failures retained. Native/stand/production evidence distinct.",
   "shared_stand_review_rule": "No shared lock even within one session; unique invocation mutex, own PID/starttime/SessionId/descendants and synthetic fixtures; bounded supervisor, owned cleanup only.",
   "integration_evidence_policy": "exclude_all_B_screenshots_and_embedded_bundles_and_agent_a_desktop_evidence_directory_from_final_tree_preserve_pinned_review_links",
-  "latest_user_direction": "09.10.2026 19:49 MSK: Agent A in docview-rewrite fixes merge-introduced errors only; after none remain split branches and give each agent a large independent task",
+  "latest_user_direction": "10.10.2026 00:10 MSK: Merge A/B, A validates exact combined source and fixes merge regressions only, B waits; new functional branches after accepted PASS.",
   "audit_ownership": {
-    "owner": "COORDINATOR",
-    "task": "FINAL_PARALLEL_INTEGRATION",
-    "scope": "Exact immutable handoffs and affected seams after independent packages",
+    "owner": "A",
+    "task": "MERGE-ONLY-07",
+    "scope": "Merged source compatibility and causal merge regressions only",
     "protected_user_file_read_only": true
   },
   "database_stand": {
@@ -255,7 +249,8 @@
       "A": "ACKNOWLEDGED_IN_STOP_REPORT",
       "B": "ACKNOWLEDGED_IN_STOP_REPORT"
     },
-    "status": "COMPONENTS_PRESENT_PRODUCT_INTEGRATION_OPEN"
+    "status": "A_IMPLEMENTATION_MERGED_REPORTED_SCOPED_COMBINED_VALIDATION_PENDING",
+    "report_source": "dbc8facd488751cb6fe89e33a83f72b9de535f17"
   },
   "logging_sql_notification_contract": {
     "id": "LOG-SQL-NOTIFY-01",
@@ -283,7 +278,8 @@
       "A": "ACKNOWLEDGED_IN_STOP_REPORT",
       "B": "ACKNOWLEDGED_IN_STOP_REPORT"
     },
-    "status": "COMPONENTS_PRESENT_PRODUCT_INTEGRATION_OPEN"
+    "status": "A_IMPLEMENTATION_MERGED_REPORTED_SCOPED_COMBINED_VALIDATION_PENDING",
+    "report_source": "dbc8facd488751cb6fe89e33a83f72b9de535f17"
   },
   "startup_splash_contract": {
     "id": "STARTUP-SPLASH-01",
@@ -301,7 +297,8 @@
       "A": "ACKNOWLEDGED_IN_STOP_REPORT",
       "B": "ACKNOWLEDGED_IN_STOP_REPORT"
     },
-    "status": "COMPONENTS_PRESENT_PRODUCT_INTEGRATION_OPEN"
+    "status": "A_IMPLEMENTATION_MERGED_REPORTED_SCOPED_COMBINED_VALIDATION_PENDING",
+    "report_source": "dbc8facd488751cb6fe89e33a83f72b9de535f17"
   },
   "previous_assignment_before_evening_merge": {
     "A": {
@@ -330,17 +327,23 @@
     }
   },
   "previous_merge_plan": {
-    "status": "SOURCE_MERGED_SCOPED_VALIDATION_ACCEPTED",
-    "agent_a": "0c19c6b6de5d61068dc14c960239f6754238a668",
-    "agent_b": "dbc0dbc79dc2434c1792a7b3985a2d1b1e75249a",
-    "integration_base": "6760f89b72803fbe2da5af1e35f9b6ec46ba0dd2",
+    "status": "PASS_MERGE_ONLY_ACCEPTED",
+    "agent_a": "d5cf8710482b5416dfc022d40d8faaf78312af61",
+    "agent_b": "5d115962ac465dcf778cb209b0969ec5a839ffdd",
+    "integration_base": "4bfef4d3d5a0f8f8bb136e915141a2c0652a7784",
+    "merge_commit": "5109c92cdec23a9255cfcdff52d11a9982e2ff27",
+    "merge_tree": "aa89a12832c90609378ca56a74c052a448d6790c",
+    "history_preserved": true,
     "post_merge_validation": {
-      "required": true,
+      "required": false,
       "owner": "A",
-      "task_id": "MERGE-VAL-05",
-      "status": "ACCEPTED_SCOPED",
-      "report_commit": "aa528f26b9a4281b18533149a00a54c6f2ccb1b4",
-      "source": "0c9df0a4fbce1d2b2d5b133edc0ca259cd100c40"
+      "task_id": "MERGE-ONLY-06",
+      "status": "ACCEPTED_PASS_MERGE_ONLY",
+      "scope": "CAUSAL_MERGE_REGRESSIONS_ONLY",
+      "report_commit": "c9216346cbc3eadf10dcf9668b7d5bcf858753ff",
+      "tested_source_sha": "5109c92cdec23a9255cfcdff52d11a9982e2ff27",
+      "tested_tree": "aa89a12832c90609378ca56a74c052a448d6790c",
+      "remaining_merge_defects": 0
     }
   },
   "post_merge_review": {
@@ -408,21 +411,15 @@
     "next_task": "A-RUNTIME-SETTINGS-07_AND_B-NATIVE-FORMS-07"
   },
   "future_parallel_assignment": {
-    "status": "ACTIVATED",
-    "plan": "docs/tasks/post-merge-parallel-plan-2026-10-09.md",
+    "status": "PENDING_MERGE_ONLY_07_REVIEW",
+    "branches_created": false,
     "gate": "PASS_MERGE_ONLY_REVIEWED_AND_ZERO_REMAINING_MERGE_DEFECTS",
-    "branches_created": true,
     "A": {
-      "branch": "codex/agent-a-runtime-settings-2026-10-09",
-      "task": "A-RUNTIME-SETTINGS-07",
-      "file": "docs/tasks/agent-a-runtime-settings-completion-2026-10-09.md"
+      "scope": "Shared integration of finished native commands/print/preferences"
     },
     "B": {
-      "branch": "codex/agent-b-native-save-forms-2026-10-09",
-      "task": "B-NATIVE-FORMS-07",
-      "file": "docs/tasks/agent-b-native-save-forms-completion-2026-10-09.md"
-    },
-    "activation_commit": "df9597cc5af7a28b1878c64351427f3f192e911b"
+      "scope": "Source/server contract review for conditional overwrite BGA005/007; preserve ADR until explicit decision"
+    }
   },
   "previous_follow_up_automation": {
     "id": "6ac40c9624f08191a4e5b20240a56125",
@@ -512,5 +509,45 @@
         ]
       }
     ]
+  },
+  "previous_parallel_assignment": {
+    "status": "ACTIVATED",
+    "plan": "docs/tasks/post-merge-parallel-plan-2026-10-09.md",
+    "gate": "PASS_MERGE_ONLY_REVIEWED_AND_ZERO_REMAINING_MERGE_DEFECTS",
+    "branches_created": true,
+    "A": {
+      "branch": "codex/agent-a-runtime-settings-2026-10-09",
+      "task": "A-RUNTIME-SETTINGS-07",
+      "file": "docs/tasks/agent-a-runtime-settings-completion-2026-10-09.md"
+    },
+    "B": {
+      "branch": "codex/agent-b-native-save-forms-2026-10-09",
+      "task": "B-NATIVE-FORMS-07",
+      "file": "docs/tasks/agent-b-native-save-forms-completion-2026-10-09.md"
+    },
+    "activation_commit": "df9597cc5af7a28b1878c64351427f3f192e911b"
+  },
+  "previous_parallel_completion": {
+    "A": {
+      "report_head": "dbc8facd488751cb6fe89e33a83f72b9de535f17",
+      "product": "fb320672637bb44211845433a948ff0989b4e42f",
+      "status": "MERGED_SCOPED_HANDOFF"
+    },
+    "B": {
+      "report_head": "504e35363f75c12ce795ec46d19db3c4b3dba624",
+      "product": "1ebf65f184f31bc1d8ebb5042e13c8bd3b9ff127",
+      "status": "MERGED_SCOPED_HANDOFF_WITH_GATES"
+    }
+  },
+  "current_transition": {
+    "id": "DOCVIEW-MERGE-ONLY-07-2026-10-10",
+    "status": "MERGED_VALIDATION_ASSIGNED",
+    "merge_commit": "bd56399b5ae19471bdf5305dbc56835c324471af",
+    "merge_tree": "1330ba39e53aeb03f045665851c1f13ae5ec00ed",
+    "agent_reports": {
+      "A": "dbc8facd488751cb6fe89e33a83f72b9de535f17",
+      "B": "504e35363f75c12ce795ec46d19db3c4b3dba624"
+    },
+    "new_functional_branches_created": false
   }
 }

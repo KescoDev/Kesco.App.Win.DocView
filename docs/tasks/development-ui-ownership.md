@@ -1,3 +1,11 @@
+# Revision 31 — MERGE-ONLY-07
+
+10.10.2026 пользователь разрешил merge и последующую проверку А. Product bd56399b5ae19471bdf5305dbc56835c324471af, tree 1330ba39e53aeb03f045665851c1f13ae5ec00ed. А в codex/docview-rewrite владеет **только причинно доказанными merge corrections** в затронутых файлах и своими checks/report. Это не передача всего backlog. Б WAIT_MERGE_ONLY_07, прежнее параллельное владение revision30 временно не активно.
+
+Задание: [MERGE-ONLY-07](agent-a-merge-only-validation-2026-10-10.md). Product/legacy/protected запреты, finite own cleanup и USER_DEFERRED сохраняются. После PASS/review координатор выдаст новые области и ветки; shared native bindings и conditional overwrite не реализуются сейчас.
+
+---
+
 # Revision 30 — два активных независимых пакета
 
 MERGE-ONLY-06 принят: [приёмка](../audits/merge-only-2026-10-09/coordinator-acceptance.md). А ACTIVE A-RUNTIME-SETTINGS-07 в codex/agent-a-runtime-settings-2026-10-09; Б ACTIVE B-NATIVE-FORMS-07 в codex/agent-b-native-save-forms-2026-10-09. **Полная таблица исключительного владения в [parallel-plan](post-merge-parallel-plan-2026-10-09.md) теперь активна.** Все прежние широкие/shared/WAIT/PLANNED назначения ниже исторические. Protected/legacy/submodule read-only; общие реестры и DIV через отдельные proposals координатору; independently buildable additive contracts, no moving refs.
