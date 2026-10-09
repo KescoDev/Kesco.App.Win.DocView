@@ -8,7 +8,7 @@ No SQL writes or source-file modifications. Artifacts stay outside Git.
 #>
 [CmdletBinding()]
 param([switch]$Stress, [string]$ArtifactDirectory=(Join-Path ([IO.Path]::GetTempPath()) ('docview-preview-ui-'+[guid]::NewGuid().ToString('N'))),
-      [string]$Executable=(Join-Path $PSScriptRoot '..\src\DocView.Presentation.Wpf\bin\Debug\net10.0-windows\DocView.Presentation.Wpf.exe'))
+      [string]$Executable=(Join-Path $PSScriptRoot '..\src\DocView.Presentation.Wpf\bin\Debug\net10.0-windows\DocView.exe'))
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
 $connection=New-Object System.Data.SqlClient.SqlConnection 'Server=localhost;Database=Документы;Integrated Security=true;Connect Timeout=5'

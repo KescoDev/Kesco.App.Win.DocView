@@ -132,7 +132,7 @@ function Menu([string]$group,[string]$id){
     $item.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
 }
 try{
-    $exe=[IO.Path]::GetFullPath((Join-Path $tools '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.Presentation.Wpf.exe'))
+    $exe=[IO.Path]::GetFullPath((Join-Path $tools '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.exe'))
     $start=[Diagnostics.ProcessStartInfo]::new($exe,'--demo');$start.UseShellExecute=$false
     $start.EnvironmentVariables['DOCVIEW_ENVIRONMENT']='Development'
     $start.EnvironmentVariables['DOCVIEW_LOG_DIRECTORY']=Join-Path $artifact 'logs'

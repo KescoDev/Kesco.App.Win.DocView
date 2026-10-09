@@ -9,7 +9,7 @@ if(-not $ScenarioWorker){& "$PSScriptRoot\Invoke-DocViewUiScenario.ps1" -ScriptP
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
 . "$PSScriptRoot\Write-DocViewUiScenarioState.ps1"
 $null=New-Item -ItemType Directory -Path $ArtifactDirectory -Force
-$exe=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.Presentation.Wpf.exe'))
+$exe=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.exe'))
 $info=[Diagnostics.ProcessStartInfo]::new($exe,'--demo');$info.UseShellExecute=$false
 $info.EnvironmentVariables['DOCVIEW_LOG_DIRECTORY']=Join-Path $ArtifactDirectory 'logs'
 $info.EnvironmentVariables['DOCVIEW_ENVIRONMENT']='Development'

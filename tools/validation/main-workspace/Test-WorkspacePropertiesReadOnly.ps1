@@ -49,7 +49,7 @@ THEN 1 ELSE 0 END AS Allowed
  if($fixture.Rows.Count -ne 1){throw 'Existing document fixture unavailable'};$row='Document.'+[int]$fixture.Rows[0].WorkId
  $snapshotSql='SELECT * FROM dbo.Документы WHERE КодДокумента=125'
  $before=Query $snapshotSql
- $exe=[IO.Path]::GetFullPath((Join-Path $tools '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.Presentation.Wpf.exe'))
+ $exe=[IO.Path]::GetFullPath((Join-Path $tools '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.exe'))
  $start=[Diagnostics.ProcessStartInfo]::new($exe);$start.UseShellExecute=$false
  $start.EnvironmentVariables['DOCVIEW_SQL_AUTH']='Windows';$start.EnvironmentVariables['DOCVIEW_SQL_SERVER']='localhost';$start.EnvironmentVariables['DOCVIEW_ENVIRONMENT']='Development';$start.EnvironmentVariables['DOCVIEW_LOG_DIRECTORY']=Join-Path $ArtifactDirectory 'logs'
  $start.EnvironmentVariables.Remove('DOCVIEW_WEB_FORM_FALLBACK');$start.EnvironmentVariables.Remove('DOCVIEW_WEB_ALLOWED_ORIGINS')

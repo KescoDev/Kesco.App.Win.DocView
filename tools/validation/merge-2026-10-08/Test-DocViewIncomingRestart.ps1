@@ -31,7 +31,7 @@ function Window([string]$id){
 function Find([string]$id){[Windows.Automation.AutomationElement]::FromHandle([IntPtr]$script:handle).FindFirst([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,$id))}
 function Act([string]$action,[string]$id){Step "$action $id";$null=& "$tools\Invoke-DocViewUi.ps1" -Action $action -ProcessId $script:process.Id -WindowHandle $script:handle -AutomationId $id -TimeoutSeconds 8}
 function Start-App([bool]$loseReply){
-    $info=[Diagnostics.ProcessStartInfo]::new((Join-Path (Get-Location) 'src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.Presentation.Wpf.exe'))
+    $info=[Diagnostics.ProcessStartInfo]::new((Join-Path (Get-Location) 'src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.exe'))
     $info.Arguments='--demo';$info.UseShellExecute=$false
     $info.EnvironmentVariables['DOCVIEW_ENVIRONMENT']='Development';$info.EnvironmentVariables['DOCVIEW_LOG_DIRECTORY']=Join-Path $ArtifactDirectory 'logs'
     $info.EnvironmentVariables['DOCVIEW_FULL_PAGE_CACHE_ENABLED']='false'

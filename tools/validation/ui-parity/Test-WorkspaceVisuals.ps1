@@ -43,7 +43,7 @@ public static class BWorkspaceNative {
 '@
 $null=New-Item -ItemType Directory -Path $ArtifactDirectory -Force
 $profile=Join-Path $ArtifactDirectory 'display.json'
-$exe=Join-Path $tools '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.Presentation.Wpf.exe'
+$exe=Join-Path $tools '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.exe'
 $script:process=$null;$script:handle=0;$script:root=$null;$script:version=0
 $geometry=[Collections.Generic.List[object]]::new();$checks=[Collections.Generic.List[string]]::new();$exits=[Collections.Generic.List[int]]::new()
 $source=git -C (Join-Path $tools '..') rev-parse HEAD

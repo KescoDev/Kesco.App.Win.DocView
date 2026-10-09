@@ -87,7 +87,7 @@ Publish-Project 'src\DocView.Imaging.Worker\DocView.Imaging.Worker.csproj' (Join
 Publish-Project 'src\DocView.Browser.Host\DocView.Browser.Host.csproj' (Join-Path $destinationPath 'BrowserHost') ([bool]$SharedRuntime)
 Publish-Project 'src\DocView.Browser.LegacyHost\DocView.Browser.LegacyHost.csproj' (Join-Path $destinationPath 'LegacyBrowserHost') ([bool]$SharedRuntime)
 Publish-Project 'tools\DocView.DeploymentProbe\DocView.DeploymentProbe.csproj' (Join-Path $destinationPath 'DeploymentProbe') ([bool]$SharedRuntime)
-$main = Join-Path $destinationPath 'DocView.Presentation.Wpf.exe'
+$main = Join-Path $destinationPath 'DocView.exe'
 foreach ($required in @($main, (Join-Path $destinationPath 'ImagingWorker\DocView.Imaging.Worker.exe'),
     (Join-Path $destinationPath 'BrowserHost\DocView.Browser.Host.exe'), (Join-Path $destinationPath 'LegacyBrowserHost\DocView.Browser.LegacyHost.exe'),
     $(if($SharedRuntime){Join-Path $destinationPath ('Runtime\shared\Microsoft.NETCore.App\' + $runtimeVersion + '\coreclr.dll')}else{Join-Path $destinationPath 'ImagingWorker\coreclr.dll'}),
@@ -95,7 +95,7 @@ foreach ($required in @($main, (Join-Path $destinationPath 'ImagingWorker\DocVie
     if (-not (Test-Path -LiteralPath $required -PathType Leaf)) { throw 'Required self-contained artifact is absent.' }
 }
 . (Join-Path $PSScriptRoot 'deployment/PackageIntegrity.ps1')
-foreach($relative in @('DocView.Presentation.Wpf.exe','ImagingWorker/DocView.Imaging.Worker.exe',
+foreach($relative in @('DocView.exe','ImagingWorker/DocView.Imaging.Worker.exe',
     'BrowserHost/DocView.Browser.Host.exe','LegacyBrowserHost/DocView.Browser.LegacyHost.exe','BrowserHost/libcef.dll',
     'BrowserHost/CefSharp.BrowserSubprocess.exe')){Assert-DocViewAmd64 (Join-Path $destinationPath $relative)}
 foreach($relative in @('ImagingWorker/pdfium.dll','ImagingWorker/libSkiaSharp.dll','ImagingWorker/libHarfBuzzSharp.dll')){
@@ -121,7 +121,7 @@ $receipt = [ordered]@{
     BuiltAtUtc = [DateTime]::UtcNow.ToString('o'); RuntimeIdentifier = 'win-x64'
     SourceBaselineCommit = $sourceCommit; SourceTree = $sourceTree; WorkingTreeDirty = $false; SdkVersion=$sdkVersion
     RuntimeProvenance=$(if($SharedRuntime){'Installed Microsoft .NET runtime; package hashes retained, upstream verification not claimed'}else{'Pinned Microsoft runtime packs resolved by dotnet publish; NuGet content hashes and package file hashes retained, upstream verification not claimed'})
-    MainExecutable = 'DocView.Presentation.Wpf.exe'; MainSelfContained = -not [bool]$SharedRuntime; MainSingleFile = $true
+    MainExecutable = 'DocView.exe'; MainSelfContained = -not [bool]$SharedRuntime; MainSingleFile = $true
     HelpersSelfContained = -not [bool]$SharedRuntime; WholeDistributionSingleFile = $false
     DistributionSelfContained = $true; PrivateSharedRuntime = [bool]$SharedRuntime; RuntimeVersion = $runtimeVersion
     ImagingWorkerSingleFile = [bool]$SharedRuntime; BrowserHostSingleFile = [bool]$SharedRuntime
@@ -133,13 +133,13 @@ $receipt = [ordered]@{
 $receipt | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $destinationPath 'publish-receipt.json') -Encoding UTF8
 [IO.File]::WriteAllText((Join-Path $destinationPath 'README.txt'), @'
 DocView migration stand — Windows x64, .NET 10
-Start: DocView.Presentation.Wpf.exe
-Synthetic mode: DocView.Presentation.Wpf.exe --demo
+Start: DocView.exe
+Synthetic mode: DocView.exe --demo
 Native domain launch from Windows PowerShell in this folder:
   # Configure DS_user, DS_doc, DS_person, optional DS_buh independently.
   # Each exact key: HKCU SOFTWARE Kesco; only if absent, same process environment variable.
   # See deployment/test-domain-config.example.ps1 (placeholders only).
-  & .\DocView.Presentation.Wpf.exe
+  & .\DocView.exe
 No default server/catalog/authentication and no cross-role connection fallback.
 Preflight reports key/source only. Auth/TLS/provider options remain independent.
 Use the intended ordinary domain operator and verify actual legacy cross-database rights.

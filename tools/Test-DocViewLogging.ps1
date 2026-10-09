@@ -33,7 +33,7 @@ public static class DocViewDiagnosticConsoleGui {
 '@
 . "$PSScriptRoot\Write-DocViewUiScenarioState.ps1"
 $null=New-Item -ItemType Directory -Path $ArtifactDirectory -Force
-$exe=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.Presentation.Wpf.exe'))
+$exe=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.exe'))
 $logRoot=Join-Path $ArtifactDirectory 'logs'
 $info=[Diagnostics.ProcessStartInfo]::new($exe,('--demo --full-page-cache false --log-directory "'+$logRoot+'" --log-level Information --debug-console'));$info.UseShellExecute=$false
 $info.EnvironmentVariables['DOCVIEW_LOG_DIRECTORY']=Join-Path $ArtifactDirectory 'unused-env-logs'

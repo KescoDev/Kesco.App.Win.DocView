@@ -34,7 +34,7 @@ Legacy/submodules/схема БД не меняются; schema/column checks н
 [Решение и ограничения](adr/0010-private-application-runtime.md).
 
 ```text
-DocView.Presentation.Wpf.exe          # single-file
+DocView.exe          # single-file
 appsettings.json
 ImagingWorker/DocView.Imaging.Worker.exe  # single-file в shared режиме
 BrowserHost/DocView.Browser.Host.exe  # single-file host + физические CEF зависимости
@@ -58,7 +58,7 @@ Native/domain database configuration: independent DS_user/DS_doc/DS_person/DS_bu
 ## Проверка
 
 ```powershell
-$exe = 'C:\docView_migration\publish\DocView-win-x64-<timestamp>\DocView.Presentation.Wpf.exe'
+$exe = 'C:\docView_migration\publish\DocView-win-x64-<timestamp>\DocView.exe'
 & tools/Test-DocViewNativeContent.ps1 -Executable $exe
 & tools/Test-DocViewContent.ps1 -Executable $exe
 ```

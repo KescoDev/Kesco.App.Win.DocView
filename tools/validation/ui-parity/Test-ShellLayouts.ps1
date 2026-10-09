@@ -39,10 +39,10 @@ public static class ShellParityNative {
 . "$tools\Write-DocViewUiScenarioState.ps1"
 $null=New-Item -ItemType Directory -Path $ArtifactDirectory -Force
 $profile=Join-Path $ArtifactDirectory 'display.json'
-$exe=[IO.Path]::GetFullPath((Join-Path $tools '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.Presentation.Wpf.exe'))
+$exe=[IO.Path]::GetFullPath((Join-Path $tools '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.exe'))
 if($ExecutablePath){
  $candidate=[IO.Path]::GetFullPath($ExecutablePath);$checkout=[IO.Path]::GetFullPath((Join-Path $tools '..')).TrimEnd('\')+'\'
- if(-not $candidate.StartsWith($checkout,[StringComparison]::OrdinalIgnoreCase) -or [IO.Path]::GetFileName($candidate) -ne 'DocView.Presentation.Wpf.exe'){throw 'Reference executable must remain inside this checkout'}
+ if(-not $candidate.StartsWith($checkout,[StringComparison]::OrdinalIgnoreCase) -or [IO.Path]::GetFileName($candidate) -ne 'DocView.exe'){throw 'Reference executable must remain inside this checkout'}
  $exe=$candidate
 }
 $script:process=$null;$script:handle=0;$script:root=$null;$script:version=0

@@ -24,7 +24,7 @@ public static class AssignedLayoutDpi {
 . "$tools\Write-DocViewUiScenarioState.ps1"
 . "$tools\validation\combined\Resolve-ScenarioCommand.ps1"
 $repository=[IO.Path]::GetFullPath((Join-Path $tools '..'))
-$exe=Join-Path $repository 'src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.Presentation.Wpf.exe'
+$exe=Join-Path $repository 'src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.exe'
 $start=[Diagnostics.ProcessStartInfo]::new($exe,'--demo');$start.UseShellExecute=$false
 $process=[Diagnostics.Process]::Start($start);$null=$process.Handle
 $null=New-Item -ItemType Directory -Path $ArtifactDirectory -Force

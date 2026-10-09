@@ -23,7 +23,7 @@ public static class WorkspaceMeasureNative {
 '@
 $null=New-Item -ItemType Directory -Path $ArtifactDirectory -Force
 $profile=Join-Path $ArtifactDirectory 'display.json'
-$exe=[IO.Path]::GetFullPath((Join-Path $tools '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.Presentation.Wpf.exe'))
+$exe=[IO.Path]::GetFullPath((Join-Path $tools '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.exe'))
 $process=$null; $handle=0; $version=0; $snapshots=[Collections.Generic.List[object]]::new()
 function Step([string]$name){$script:version++; Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'state.json') ([pscustomobject]@{Version=$version;LastAction=$name;ExpectedState=$name;WindowHandle=$handle});Write-Host $name}
 function Find([string]$id){$root.FindFirst([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,$id))}

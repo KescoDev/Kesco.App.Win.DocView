@@ -16,13 +16,13 @@ param(
     [string]$Executable
 )
 $ErrorActionPreference='Stop'
-$expectedExe=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.Presentation.Wpf.exe'))
+$expectedExe=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.exe'))
 if($Executable){
     $candidateExe=[IO.Path]::GetFullPath($Executable)
     $candidateFolder=Get-Item -LiteralPath ([IO.Path]::GetDirectoryName($candidateExe))
     $publishRoot=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\publish'))
     if($candidateFolder.Parent.FullName -ne $publishRoot -or $candidateFolder.Name -notlike 'DocView-win-x64-*' -or
-       [IO.Path]::GetFileName($candidateExe) -ne 'DocView.Presentation.Wpf.exe' -or
+       [IO.Path]::GetFileName($candidateExe) -ne 'DocView.exe' -or
        ($candidateFolder.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
        ((Get-Item -LiteralPath $publishRoot).Attributes -band [IO.FileAttributes]::ReparsePoint)) {throw 'Executable is outside the dedicated stand publication scope.'}
     $receiptFile=Join-Path $candidateFolder.FullName 'publish-receipt.json'
@@ -30,7 +30,7 @@ if($Executable){
     $receipt=Get-Content -LiteralPath $receiptFile -Raw -Encoding UTF8 | ConvertFrom-Json
     $runtimeSupplied=$receipt.MainSelfContained -or ($receipt.PrivateSharedRuntime -and (Test-Path -LiteralPath (Join-Path $candidateFolder.FullName 'Runtime\docview-private-runtime.json') -PathType Leaf))
     if($receipt.RuntimeIdentifier -ne 'win-x64' -or -not $runtimeSupplied -or -not $receipt.MainSingleFile -or
-       $receipt.MainExecutable -ne 'DocView.Presentation.Wpf.exe' -or $receipt.MainBytes -ne (Get-Item -LiteralPath $candidateExe).Length){throw 'Publication receipt does not match the executable.'}
+       $receipt.MainExecutable -ne 'DocView.exe' -or $receipt.MainBytes -ne (Get-Item -LiteralPath $candidateExe).Length){throw 'Publication receipt does not match the executable.'}
     $expectedExe=$candidateExe
 }
 $scenarioPath=[IO.Path]::GetFullPath($ScriptPath)

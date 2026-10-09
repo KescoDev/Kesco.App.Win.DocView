@@ -128,7 +128,7 @@ function CloseRoot{
     foreach($child in $children){if(-not $child.WaitForExit(5000) -or $child.ExitCode -ne 0){throw 'Owned decoder did not exit normally'}}
 }
 try{
-    $exe=[IO.Path]::GetFullPath((Join-Path $tools '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.Presentation.Wpf.exe'))
+    $exe=[IO.Path]::GetFullPath((Join-Path $tools '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.exe'))
     $profile=Join-Path $ArtifactDirectory 'display-profile.json'
     $start=[Diagnostics.ProcessStartInfo]::new($exe);$start.UseShellExecute=$false
     $start.EnvironmentVariables['DOCVIEW_ENVIRONMENT']='Development';$start.EnvironmentVariables['DOCVIEW_LOG_DIRECTORY']=Join-Path $ArtifactDirectory 'logs'

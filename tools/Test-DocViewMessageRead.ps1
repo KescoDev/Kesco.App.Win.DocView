@@ -9,7 +9,7 @@ Automatic mode uses the legacy five-second delay; unit tests cover timing with a
 param([switch]$Automatic,[switch]$NativeKeys,[string]$ArtifactDirectory=(Join-Path $env:TEMP ('docview-message-read-ui-'+[guid]::NewGuid().ToString('N'))))
 . "$PSScriptRoot\validation\combined\Resolve-ScenarioCommand.ps1"
 $ErrorActionPreference='Stop';Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
-$exe=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.Presentation.Wpf.exe'))
+$exe=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.exe'))
 $arguments=if($Automatic){'--demo-auto-read'}else{'--demo-substitution'}
 $info=[Diagnostics.ProcessStartInfo]::new($exe,$arguments);$info.UseShellExecute=$false
 $process=[Diagnostics.Process]::Start($info);$checks=[Collections.Generic.List[string]]::new()

@@ -8,7 +8,7 @@ No real messages/SQL writes. Screenshots and action report stay outside Git.
 [CmdletBinding()]
 param([string]$ArtifactDirectory=(Join-Path $env:TEMP ('docview-send-ui-'+[guid]::NewGuid().ToString('N'))),[switch]$MissingRecipient)
 $ErrorActionPreference='Stop';Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
-$exe=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.Presentation.Wpf.exe'))
+$exe=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.exe'))
 $arguments=if($MissingRecipient){'--demo --demo-missing-recipient'}else{'--demo'}
 $info=[Diagnostics.ProcessStartInfo]::new($exe,$arguments);$info.UseShellExecute=$false
 $process=[Diagnostics.Process]::Start($info);$checks=[Collections.Generic.List[string]]::new()

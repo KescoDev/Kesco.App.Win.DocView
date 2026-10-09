@@ -9,7 +9,7 @@ window-scoped screenshots. No production data or database writes. Artifacts rema
 param([switch]$SqlStand, [switch]$SqlNotifications, [ValidateSet('Debug','Release')][string]$Configuration='Debug', [string]$ArtifactDirectory = (Join-Path ([IO.Path]::GetTempPath()) ('docview-archive-ui-' + [guid]::NewGuid().ToString('N'))))
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
-$executable = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\src\DocView.Presentation.Wpf\bin\$Configuration\net10.0-windows\DocView.Presentation.Wpf.exe"))
+$executable = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\src\DocView.Presentation.Wpf\bin\$Configuration\net10.0-windows\DocView.exe"))
 $start = [Diagnostics.ProcessStartInfo]::new($executable)
 $start.UseShellExecute = $false
 $logDirectory=Join-Path $ArtifactDirectory 'logs'

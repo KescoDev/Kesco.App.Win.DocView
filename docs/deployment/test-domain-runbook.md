@@ -15,7 +15,7 @@ Configure using the placeholder-only example outside Git, then launch:
 
 ```powershell
 . '<private reviewed configuration>\test-domain-config.ps1'
-& .\DocView.Presentation.Wpf.exe
+& .\DocView.exe
 ```
 
 Use the intended domain operator, with existing SID mapping and database access.
@@ -77,7 +77,7 @@ Current Release/source checks are not a new deployment or clean-machine check.
    deadline is 25s plus finite pipe/cleanup deadlines; `invocation-release.json`
    must show returned mutex and zero owned descendants. Success is not SQL2008R2,
    product workstation-contract or ordinary-rights acceptance.
-5. Launch `DocView.Presentation.Wpf.exe` with the same approved process environment
+5. Launch `DocView.exe` with the same approved process environment
    and private `--log-directory`, from an unrelated cwd. Keep Runtime, helpers,
    CEF assets/locales, settings and licenses together. Product startup is a separate
    integration phase: its original TestConnection/settings behavior can have server

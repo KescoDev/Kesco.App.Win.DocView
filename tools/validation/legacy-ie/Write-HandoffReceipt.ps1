@@ -68,7 +68,7 @@ $files=@(foreach($path in $sourceFiles){
         GitBlob=(git -C $repository rev-parse ('HEAD:'+$path))}
 })
 $binaryPaths=@(
-    'src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Presentation.Wpf.exe',
+    'src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.exe',
     'src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Presentation.Wpf.dll',
     'src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Infrastructure.dll',
     'src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Browser.Contracts.dll',

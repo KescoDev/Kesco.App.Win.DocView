@@ -68,7 +68,7 @@ try{
  if(-not $process.WaitForExit(10000) -or $process.ExitCode -ne 0){throw 'Probe failed to exit normally'}
  $result=Get-Content -LiteralPath (Join-Path $ArtifactDirectory 'probe-result.json') -Raw -Encoding UTF8 | ConvertFrom-Json
  if(-not $result.Success){throw 'Probe assertions failed'}
- $files=@('DocView.Presentation.Wpf.exe','DocView.Presentation.Wpf.dll','DocView.Presentation.Core.dll','DocView.Application.dll','DocView.Simulation.dll')
+ $files=@('DocView.exe','DocView.Presentation.Wpf.dll','DocView.Presentation.Core.dll','DocView.Application.dll','DocView.Simulation.dll')
  $fingerprints=foreach($file in $files){[pscustomobject]@{File=$file;Sha256=(Get-FileHash -LiteralPath (Join-Path $appFolder $file) -Algorithm SHA256).Hash}}
  Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'result.json') ([pscustomobject]@{
   Success=$true;SourceSha=(& git -C $repository rev-parse HEAD);TrackedSourceClean=(-not (& git -C $repository status --porcelain --untracked-files=no));

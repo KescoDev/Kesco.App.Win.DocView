@@ -45,7 +45,7 @@ try{
         }
         if($fixtures['DV-TEST-119'].Pages -ne 200 -or $fixtures['DV-TEST-119'].Bytes -lt 100000000){throw 'Expected compressed 100 MB/200 pages'}
     }finally{$connection.Dispose()}
-    $exe=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.Presentation.Wpf.exe'))
+    $exe=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.exe'))
     if($env:DOCVIEW_TEST_EXECUTABLE){$exe=$env:DOCVIEW_TEST_EXECUTABLE}
     $info=[Diagnostics.ProcessStartInfo]::new($exe);$info.UseShellExecute=$false;$info.EnvironmentVariables['DOCVIEW_SQL_AUTH']='Windows';$info.EnvironmentVariables['DOCVIEW_SQL_SERVER']='localhost';$info.EnvironmentVariables['DOCVIEW_ENVIRONMENT']='Development';$info.EnvironmentVariables['DOCVIEW_LOG_DIRECTORY']=Join-Path $ArtifactDirectory 'logs';$info.EnvironmentVariables['DOCVIEW_LOG_LEVEL']='Debug'
     $cacheEnabled=$env:DOCVIEW_FULL_PAGE_CACHE_ENABLED -eq 'true'

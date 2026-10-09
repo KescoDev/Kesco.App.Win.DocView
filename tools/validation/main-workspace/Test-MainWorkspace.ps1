@@ -28,7 +28,7 @@ public static class MainWorkspaceNative {
 '@
 $null=New-Item -ItemType Directory -Path $ArtifactDirectory -Force
 $profile=Join-Path $ArtifactDirectory 'display.json'
-$exe=[IO.Path]::GetFullPath((Join-Path $tools '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.Presentation.Wpf.exe'))
+$exe=[IO.Path]::GetFullPath((Join-Path $tools '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.exe'))
 $script:process=$null;$script:handle=0;$script:version=0
 $checks=[Collections.Generic.List[string]]::new();$geometry=[Collections.Generic.List[object]]::new();$exits=[Collections.Generic.List[int]]::new()
 function Step([string]$name){$script:version++;Write-Host $name;Write-DocViewScenarioJson (Join-Path $ArtifactDirectory 'state.json') ([pscustomobject]@{Version=$version;LastAction=$name;ExpectedState=$name;WindowHandle=$handle})}

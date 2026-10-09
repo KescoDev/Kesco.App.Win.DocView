@@ -10,7 +10,7 @@ param([string]$ArtifactDirectory=(Join-Path $env:TEMP ('docview-notifications-ui
 . "$PSScriptRoot\validation\combined\Resolve-ScenarioCommand.ps1"
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
-$exe=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.Presentation.Wpf.exe'))
+$exe=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.exe'))
 $info=[Diagnostics.ProcessStartInfo]::new($exe,'--demo-notifications');$info.UseShellExecute=$false
 $process=[Diagnostics.Process]::Start($info)
 function Wait-For([scriptblock]$Condition,[string]$Failure){

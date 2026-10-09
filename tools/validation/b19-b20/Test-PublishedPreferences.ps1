@@ -20,12 +20,13 @@ if($IndependentWindowOnly -and -not $ExtendedPreferences){throw 'INDEPENDENT_CAS
 $checkout=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))
 $artifact=[IO.Path]::GetFullPath($ArtifactDirectory)
 $package=[IO.Path]::GetFullPath($PackageDirectory)
+$mainFileName=if(Test-Path -LiteralPath (Join-Path $package 'DocView.exe')){'DocView.exe'}else{'DocView.Presentation.Wpf.exe'}
 if(-not $artifact.StartsWith([IO.Path]::GetTempPath().TrimEnd('\')+'\',[StringComparison]::OrdinalIgnoreCase)){throw 'PRIVATE_TEMP_REQUIRED'}
 . (Join-Path $checkout 'tools/Write-DocViewUiScenarioState.ps1')
 if(-not $AdmissionFile){
     if($DevelopmentBuild){
         if(-not $ExpectedMainSha256 -or -not $ExpectedManagedAssemblySha256 -or
-            (Get-FileHash -LiteralPath (Join-Path $package 'DocView.Presentation.Wpf.exe')).Hash -ne $ExpectedMainSha256 -or
+            (Get-FileHash -LiteralPath (Join-Path $package $mainFileName)).Hash -ne $ExpectedMainSha256 -or
             (Get-FileHash -LiteralPath (Join-Path $package 'DocView.Presentation.Wpf.dll')).Hash -ne $ExpectedManagedAssemblySha256){throw 'BUILD_TRUST_MISMATCH'}
     }else{
         if(-not $ExpectedManifestSha256){throw 'PACKAGE_TRUST_REQUIRED'}
@@ -205,11 +206,11 @@ function Language([string]$Caption,[string]$ExpectedMenu){
 }
 try{
     if($DevelopmentBuild){
-        Assert 'actual_pinned_developer_main_image' ((Get-FileHash -LiteralPath (Join-Path $package 'DocView.Presentation.Wpf.exe')).Hash -eq $ExpectedMainSha256)
+        Assert 'actual_pinned_developer_main_image' ((Get-FileHash -LiteralPath (Join-Path $package $mainFileName)).Hash -eq $ExpectedMainSha256)
         Assert 'actual_pinned_developer_managed_image' ((Get-FileHash -LiteralPath (Join-Path $package 'DocView.Presentation.Wpf.dll')).Hash -eq $ExpectedManagedAssemblySha256)
     }
     $profile=Join-Path $artifact 'display.json';$log=Join-Path $artifact 'logs'
-    $start=[Diagnostics.ProcessStartInfo]::new((Join-Path $package 'DocView.Presentation.Wpf.exe'),('--demo --full-page-cache false --demo-display-profile "'+$profile+'" --log-directory "'+$log+'"'))
+    $start=[Diagnostics.ProcessStartInfo]::new((Join-Path $package $mainFileName),('--demo --full-page-cache false --demo-display-profile "'+$profile+'" --log-directory "'+$log+'"'))
     if($DiagnosticUiCommands){$start.Arguments+=' --log-level Debug'}
     $start.UseShellExecute=$false;$start.WorkingDirectory=$artifact
     if(-not $DevelopmentBuild){
@@ -235,7 +236,7 @@ try{
     $privateRuntime=-not $DevelopmentBuild -and $core.Count -eq 1 -and $core[0].FileName.StartsWith($runtimeDirectory+'\',[StringComparison]::OrdinalIgnoreCase)
     if(-not $receipt.PrivateSharedRuntime -and $receipt.MainSelfContained -and $receipt.MainSingleFile -and $core.Count -eq 0){
         . (Join-Path $PSScriptRoot 'SingleFileRuntime.ps1')
-        $mainImage=Join-Path $package 'DocView.Presentation.Wpf.exe'
+        $mainImage=Join-Path $package $mainFileName
         $privateRuntime=$process.MainModule.FileName -eq $mainImage -and
             (Get-FileHash -LiteralPath $mainImage).Hash -eq $receipt.MainSha256 -and
             [DocViewB20.SingleFileImage]::HasCoreClr($mainImage)

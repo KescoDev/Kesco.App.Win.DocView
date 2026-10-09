@@ -3,10 +3,34 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
+    <!-- The user-facing apphost name is independent of the managed WPF assembly/resource identity. -->
+    <DocViewMainExecutableName>DocView.exe</DocViewMainExecutableName>
     <!-- Isolated stand builds keep manually opened archive windows usable during migration. -->
     <OutputPath Condition="'$(DocViewStandOutputPath)' != ''">$(DocViewStandOutputPath)</OutputPath>
     <AppendTargetFrameworkToOutputPath Condition="'$(DocViewStandOutputPath)' != ''">false</AppendTargetFrameworkToOutputPath>
   </PropertyGroup>
+  <Target Name="NameDocViewBuildAppHost" AfterTargets="_ComputeNETCoreBuildOutputFiles" Condition="'$(UseAppHost)' == 'true'">
+    <ItemGroup>
+      <None Update="$(AppHostIntermediatePath)" Link="$(DocViewMainExecutableName)" TargetPath="$(DocViewMainExecutableName)" />
+    </ItemGroup>
+  </Target>
+  <Target Name="NameDocViewPublishAppHost" AfterTargets="ComputeFilesToPublish" BeforeTargets="_ComputeFilesToBundle" Condition="'$(UseAppHost)' == 'true'">
+    <ItemGroup>
+      <ResolvedFileToPublish Update="@(ResolvedFileToPublish)" Condition="'%(ResolvedFileToPublish.RelativePath)' == '$(AssemblyName)$(_NativeExecutableExtension)'">
+        <RelativePath>$(DocViewMainExecutableName)</RelativePath>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
+  <Target Name="NameDocViewSingleFileBundle" AfterTargets="PrepareForBundle" Condition="'$(PublishSingleFile)' == 'true'">
+    <PropertyGroup>
+      <PublishedSingleFileName>$(DocViewMainExecutableName)</PublishedSingleFileName>
+      <PublishedSingleFilePath>$(PublishDir)$(DocViewMainExecutableName)</PublishedSingleFilePath>
+      <AppHostFile>$(DocViewMainExecutableName)</AppHostFile>
+    </PropertyGroup>
+  </Target>
+  <Target Name="RunNamedDocViewAppHost" AfterTargets="ComputeRunArguments" Condition="'$(UseAppHost)' == 'true' and '$(RunCommand)' == '$(TargetDir)$(AssemblyName)$(_NativeExecutableExtension)'">
+    <PropertyGroup><RunCommand>$(TargetDir)$(DocViewMainExecutableName)</RunCommand></PropertyGroup>
+  </Target>
   <ItemGroup>
     <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="../../licenses/Serilog-Apache-2.0.txt" Link="licenses/Serilog-Apache-2.0.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />

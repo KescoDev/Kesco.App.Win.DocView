@@ -87,7 +87,7 @@ function CloseReview{
 try{
     $fixture='C:\docView_migration\TestArchive\v1\0000\00000001.pdf';$originalHash=(Get-FileHash -LiteralPath $fixture).Hash
     $scope=[Guid]::NewGuid().ToString('N')
-    $info=[Diagnostics.ProcessStartInfo]::new([IO.Path]::GetFullPath((Join-Path $tools '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.Presentation.Wpf.exe')))
+    $info=[Diagnostics.ProcessStartInfo]::new([IO.Path]::GetFullPath((Join-Path $tools '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.exe')))
     $info.Arguments='--demo-save';$info.UseShellExecute=$false
     $info.EnvironmentVariables['DOCVIEW_ENVIRONMENT']='Development';$info.EnvironmentVariables['DOCVIEW_LOG_DIRECTORY']=Join-Path $ArtifactDirectory 'logs'
     $info.EnvironmentVariables['DOCVIEW_FULL_PAGE_CACHE_ENABLED']='false';$info.EnvironmentVariables['DOCVIEW_SAVE_SUBSET_SCOPE']=$scope

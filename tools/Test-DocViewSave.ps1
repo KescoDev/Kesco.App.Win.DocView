@@ -46,7 +46,7 @@ function Picker{
 try{
     $fixture='C:\docView_migration\TestArchive\v1\0000\00000001.pdf'
     $hash=(Get-FileHash -LiteralPath $fixture -Algorithm SHA256).Hash
-    $exe=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.Presentation.Wpf.exe'))
+    $exe=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.exe'))
     $info=[Diagnostics.ProcessStartInfo]::new($exe);$info.Arguments=if($Unc){'--demo-save-unc'}else{'--demo-save'};$info.UseShellExecute=$false
     $info.EnvironmentVariables['DOCVIEW_ENVIRONMENT']='Development';$info.EnvironmentVariables['DOCVIEW_LOG_DIRECTORY']=Join-Path $ArtifactDirectory 'logs';$info.EnvironmentVariables['DOCVIEW_FULL_PAGE_CACHE_ENABLED']='false'
     $process=[Diagnostics.Process]::Start($info);$null=$process.Handle

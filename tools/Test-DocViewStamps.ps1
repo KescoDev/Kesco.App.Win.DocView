@@ -185,7 +185,7 @@ try {
     $baseline=Import-Clixml -LiteralPath ($ArtifactDirectory+'-stand-baseline.xml');$entry='Preview.DSP'
     if($baseline.StampId -gt 0){$entry='Preview.Stamp'}
     if((Rows).Rows.Count -ne 0){throw 'Document acquired a signature before GUI start'}
-    $exe=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.Presentation.Wpf.exe'))
+    $exe=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.exe'))
     $info=[Diagnostics.ProcessStartInfo]::new($exe);$info.UseShellExecute=$false
     $info.EnvironmentVariables['DOCVIEW_SQL_AUTH']='Windows';$info.EnvironmentVariables['DOCVIEW_SQL_SERVER']='localhost';$info.EnvironmentVariables['DOCVIEW_ENVIRONMENT']='Development'
     $info.EnvironmentVariables['DOCVIEW_FULL_PAGE_CACHE_ENABLED']='false';$info.EnvironmentVariables['DOCVIEW_LOG_DIRECTORY']=Join-Path $ArtifactDirectory 'logs';$info.EnvironmentVariables['DOCVIEW_LOG_LEVEL']='Debug'

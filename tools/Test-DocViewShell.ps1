@@ -11,7 +11,7 @@ param(
     [ValidateSet('Debug','Release')][string]$Configuration='Debug'
 )
 $ErrorActionPreference = 'Stop'
-$executable = Join-Path $PSScriptRoot "..\src\DocView.Presentation.Wpf\bin\$Configuration\net10.0-windows\DocView.Presentation.Wpf.exe"
+$executable = Join-Path $PSScriptRoot "..\src\DocView.Presentation.Wpf\bin\$Configuration\net10.0-windows\DocView.exe"
 if (-not (Test-Path -LiteralPath $executable)) { throw 'Build the solution first.' }
 $startInfo = [Diagnostics.ProcessStartInfo]::new([IO.Path]::GetFullPath($executable))
 $startInfo.UseShellExecute = $false

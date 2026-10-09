@@ -13,7 +13,7 @@ Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
 . "$PSScriptRoot\Write-DocViewUiScenarioState.ps1"
 . "$PSScriptRoot\Test-DocViewPublishedRuntime.ps1"
 $null=New-Item -ItemType Directory -Path $ArtifactDirectory -Force
-$exe=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.Presentation.Wpf.exe'))
+$exe=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.exe'))
 if($env:DOCVIEW_TEST_EXECUTABLE){$exe=$env:DOCVIEW_TEST_EXECUTABLE}
 $script:process=$null;$script:root=$null;$script:handle=0;$script:version=0;$fixture=$null;$fixtureOutput=$null;$fixtureError=$null
 $checks=[Collections.Generic.List[string]]::new();$children=[Collections.Generic.List[Diagnostics.Process]]::new()

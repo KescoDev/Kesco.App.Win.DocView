@@ -11,7 +11,7 @@ param([string]$ArtifactDirectory=(Join-Path $env:TEMP ('docview-delete-ui-'+[gui
 . "$PSScriptRoot\validation\combined\Resolve-ScenarioCommand.ps1"
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
-$exe=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.Presentation.Wpf.exe'))
+$exe=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.exe'))
 $info=[Diagnostics.ProcessStartInfo]::new($exe,'--demo'); $info.UseShellExecute=$false
 $process=[Diagnostics.Process]::Start($info)
 $checks=[Collections.Generic.List[string]]::new()

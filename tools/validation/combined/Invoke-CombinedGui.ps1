@@ -14,7 +14,7 @@ $evidence=[IO.Path]::GetFullPath($ArtifactDirectory)
 $temporary=[IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd('\')+'\'
 if(-not $evidence.StartsWith($temporary,[StringComparison]::OrdinalIgnoreCase)){throw 'Evidence must remain in private TEMP.'}
 $null=New-Item -ItemType Directory -Path $evidence -Force
-$release=Join-Path $repository 'src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.Presentation.Wpf.exe'
+$release=Join-Path $repository 'src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.exe'
 $cases=[Collections.Generic.List[object]]::new()
 function Case([string]$Name,[string]$Script,[hashtable]$Parameters=@{},[int]$Deadline=600,[bool]$RequireSuccess=$true){
     $cases.Add([pscustomobject]@{Name=$Name;Script=$Script;Parameters=$Parameters;Deadline=$Deadline;RequireSuccess=$RequireSuccess})

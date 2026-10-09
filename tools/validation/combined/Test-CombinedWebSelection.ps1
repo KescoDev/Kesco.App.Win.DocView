@@ -111,7 +111,7 @@ try{
     $fixtureInfo.Arguments='-NoProfile -File "'+$PSCommandPath+'" -Fixture -Transport '+$Transport+' -Port '+$port+' -ArtifactDirectory "'+$ArtifactDirectory+'"'
     $fixtureProcess=[Diagnostics.Process]::Start($fixtureInfo)
     Wait {Test-Path -LiteralPath (Join-Path $ArtifactDirectory 'fixture-ready')} 'owned synthetic web fixture listening'
-    $exe=[IO.Path]::GetFullPath((Join-Path $tools '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.Presentation.Wpf.exe'))
+    $exe=[IO.Path]::GetFullPath((Join-Path $tools '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.exe'))
     $info=[Diagnostics.ProcessStartInfo]::new($exe,'--demo');$info.UseShellExecute=$false
     $info.EnvironmentVariables['DOCVIEW_WEB_ALLOWED_ORIGINS']=$origin
     $info.EnvironmentVariables['DOCVIEW_WEB_EMPLOYEE_SELECTOR']=$origin+'/selector'

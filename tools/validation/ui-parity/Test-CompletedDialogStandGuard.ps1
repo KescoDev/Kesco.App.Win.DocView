@@ -75,8 +75,8 @@ try {
     Case 'unrelated-runtime-never-conflicts' {
         $session = [Diagnostics.Process]::GetCurrentProcess().SessionId
         function Get-CimInstance { param($ClassName, $Property, $OperationTimeoutSec, $ErrorAction)
-            [pscustomobject]@{ ProcessId=16003; ParentProcessId=0; SessionId=($session+1); Name='DocView.Presentation.Wpf.exe'; CommandLine=''; CreationDate=[DateTime]::UtcNow }
-            [pscustomobject]@{ ProcessId=16004; ParentProcessId=0; SessionId=$session; Name='DocView.Presentation.Wpf.exe'; CommandLine=''; CreationDate=[DateTime]::UtcNow }
+            [pscustomobject]@{ ProcessId=16003; ParentProcessId=0; SessionId=($session+1); Name='DocView.exe'; CommandLine=''; CreationDate=[DateTime]::UtcNow }
+            [pscustomobject]@{ ProcessId=16004; ParentProcessId=0; SessionId=$session; Name='DocView.exe'; CommandLine=''; CreationDate=[DateTime]::UtcNow }
         }
         $snapshot = Get-CompletedDialogStandSnapshot
         Check (@($snapshot.Rows).Count -eq 1 -and $snapshot.Rows[0].Id -eq 16004) 'SESSION_RUNTIME_FILTER_FAILED'

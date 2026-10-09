@@ -26,7 +26,7 @@
 ```powershell
 dotnet build '.\Архив документов.sln'
 dotnet test '.\tests\DocView.Tests\DocView.Tests.csproj'
-.\src\DocView.Presentation.Wpf\bin\Debug\net10.0-windows\DocView.Presentation.Wpf.exe --demo
+.\src\DocView.Presentation.Wpf\bin\Debug\net10.0-windows\DocView.exe --demo
 .\tools\Invoke-DocViewUi.ps1 -Action self-test
 .\tools\Test-DocViewArchive.ps1
 ```
@@ -83,7 +83,7 @@ GUI: `tools/Test-DocViewSave.ps1` (`-Unc`, `-Fax`); подробные acceptanc
 
 ```powershell
 dotnet publish src/DocView.Presentation.Wpf -c Release --self-contained false -o bin/preview-release
-.\tools\Test-DocViewPreview.ps1 -Executable .\bin\preview-release\DocView.Presentation.Wpf.exe
+.\tools\Test-DocViewPreview.ps1 -Executable .\bin\preview-release\DocView.exe
 ```
 
 Доступны [отправка сообщений и списки рассылки](docs/features/message-send.md).

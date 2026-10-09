@@ -9,7 +9,7 @@ redo, menu/button availability and clearing. No SQL. Artifacts remain outside Gi
 param([string]$ArtifactDirectory=(Join-Path $env:TEMP ('docview-substitution-ui-'+[guid]::NewGuid().ToString('N'))),[switch]$NativeKeys)
 . "$PSScriptRoot\validation\combined\Resolve-ScenarioCommand.ps1"
 $ErrorActionPreference='Stop';Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
-$exe=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.Presentation.Wpf.exe'))
+$exe=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.exe'))
 $info=[Diagnostics.ProcessStartInfo]::new($exe,'--demo-substitution');$info.UseShellExecute=$false
 $process=[Diagnostics.Process]::Start($info);$checks=[Collections.Generic.List[string]]::new()
 function Wait-For([scriptblock]$Condition,[string]$Failure){

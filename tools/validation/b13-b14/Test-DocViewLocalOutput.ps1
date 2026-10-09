@@ -50,7 +50,7 @@ try{
     $incomingFile=Join-Path $incoming 'incoming.pdf';Copy-Item -LiteralPath $fixture -Destination $incomingFile
     $target=Join-Path $ArtifactDirectory 'target';$null=New-Item -ItemType Directory -Path $target
     $occupied=Join-Path $target '00000001.Pdf';[IO.File]::WriteAllText($occupied,'foreign fixture');$occupiedHash=(Get-FileHash -LiteralPath $occupied).Hash
-    $info=[Diagnostics.ProcessStartInfo]::new([IO.Path]::GetFullPath((Join-Path $tools '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.Presentation.Wpf.exe')))
+    $info=[Diagnostics.ProcessStartInfo]::new([IO.Path]::GetFullPath((Join-Path $tools '..\src\DocView.Presentation.Wpf\bin\Release\net10.0-windows\DocView.exe')))
     $info.Arguments='--demo';$info.UseShellExecute=$false
     $info.EnvironmentVariables['DOCVIEW_ENVIRONMENT']='Development';$info.EnvironmentVariables['DOCVIEW_LOG_DIRECTORY']=Join-Path $ArtifactDirectory 'logs'
     $info.EnvironmentVariables['DOCVIEW_FULL_PAGE_CACHE_ENABLED']='false'
