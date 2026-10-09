@@ -376,6 +376,9 @@ try{
                 try{$saved=Get-Content -LiteralPath $profile -Raw -Encoding UTF8 | ConvertFrom-Json;return $saved.LastViewport.Page -eq 1}catch{return $false}
             }
             $checks.Add('main_last_viewport_persisted')
+            # Owned WPF child windows can appear under their owner's UIA tree with identical preview IDs.
+            # Retain the main element before opening the child; do not resolve the duplicate ID again.
+            $loadMainPage=Find $main 'Preview.PageNumber'
         }
         if($ThumbnailPreferences){
             Wait 'main_image_toolbar_ready' {(Find $main 'Preview.ShowThumbnails').Current.IsEnabled}
@@ -386,7 +389,7 @@ try{
         $child=OwnWindow 'Document.Window';$placement=Find $child 'Document.MessagePlacement'
         if($LoadPreferencesOnly){
             Wait 'new_child_own_first_page' {(Value (Find $child 'Preview.PageNumber')) -eq '1'}
-            Assert 'child_does_not_adopt_main_saved_page' ((Value (Find $main 'Preview.PageNumber')) -eq '2')
+            Assert 'child_does_not_adopt_main_saved_page' ((Value $loadMainPage) -eq '2')
             $selected=$placement.GetCurrentPattern([Windows.Automation.SelectionPattern]::Pattern).Current.GetSelection()
             Assert 'load_child_default_applied' ($selected.Count -eq 1 -and $selected[0].Current.Name -eq 'Сообщения снизу')
         }
