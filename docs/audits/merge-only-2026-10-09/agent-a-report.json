@@ -48,14 +48,16 @@
                                           "Failed":  0,
                                           "Skipped":  0,
                                           "Evidence":  "DocView-MergeOnly06-tests-5d2beab6adfb41c49b7017085b082be6",
-                                          "FullSuite":  false
+                                          "FullSuite":  false,
+                                          "Filter":  "(FullyQualifiedName~ArchiveInteractionTests|FullyQualifiedName~ArchiveShellTests|FullyQualifiedName~CapturedMessageSelectionTests|FullyQualifiedName~MessageReadViewModelTests|FullyQualifiedName~MessageSettingsTests|FullyQualifiedName~MessageSendViewModelTests|FullyQualifiedName~WorkspaceCompositionTests|FullyQualifiedName~DocumentLoadPreferenceTests)\u0026FullyQualifiedName!~SqlStand"
                                       },
                    "additional_shell_tests":  {
                                                   "Passed":  3,
                                                   "Failed":  0,
                                                   "Skipped":  0,
                                                   "OverlapWith84":  false,
-                                                  "Evidence":  "DocView-MergeOnly06-shell-tests-dadd118041a1489bb2c8a9ba43915213"
+                                                  "Evidence":  "DocView-MergeOnly06-shell-tests-dadd118041a1489bb2c8a9ba43915213",
+                                                  "Filter":  "FullyQualifiedName~StartupAdmissionRejectsActionsAndRestoresOwnerOnlyCapabilitiesAfterCompletion|FullyQualifiedName~NewWindowCommandRequiresCurrentCardAndRejectsDialogAndClearedSelection|FullyQualifiedName~ShellPolicyUpdatesOnPortableStateAndKeepsSubstitutionCreationOwnerOnly"
                                               },
                    "actual_wpf_smoke":  {
                                             "Passed":  25,

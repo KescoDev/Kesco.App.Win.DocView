@@ -101,9 +101,19 @@ BGA plus ordinary domain/SQL2008R2/SMB/native save/external endpoints/native DPI
 post-B20 UI-performance gates remain open. No repeated SQL/DS_buh probe, native write,
 schema/column check, new publication or domain deployment. Cache default remains OFF.
 
+Exact original focused filters (the nonexistent ArchiveShellTests term is retained
+for faithful reproduction; the separate three methods supply shell coverage):
+
+```powershell
+$filter='(FullyQualifiedName~ArchiveInteractionTests|FullyQualifiedName~ArchiveShellTests|FullyQualifiedName~CapturedMessageSelectionTests|FullyQualifiedName~MessageReadViewModelTests|FullyQualifiedName~MessageSettingsTests|FullyQualifiedName~MessageSendViewModelTests|FullyQualifiedName~WorkspaceCompositionTests|FullyQualifiedName~DocumentLoadPreferenceTests)&FullyQualifiedName!~SqlStand'
+$shellFilter='FullyQualifiedName~StartupAdmissionRejectsActionsAndRestoresOwnerOnlyCapabilitiesAfterCompletion|FullyQualifiedName~NewWindowCommandRequiresCurrentCardAndRejectsDialogAndClearedSelection|FullyQualifiedName~ShellPolicyUpdatesOnPortableStateAndKeepsSubstitutionCreationOwnerOnly'
+$artifact=Join-Path $env:TEMP ('DocView-MergeOnly06-review-'+[guid]::NewGuid().ToString('N'))
+& ./tools/validation/b19-b20/Invoke-ScopedCommand.ps1 -Case Tests -Filter $filter -ArtifactDirectory $artifact -DeadlineSeconds 300
+```
+
+For the three shell methods use shellFilter with a separate fresh ArtifactDirectory.
 Reproduce from the final source: build WPF with the existing finite
-tools/validation/b19-b20/Invoke-ScopedCommand.ps1; run the documented focused filters
-in the JSON/receipts; build the new proof via
+tools/validation/b19-b20/Invoke-ScopedCommand.ps1; build the new proof via
 tools/validation/merge-only-2026-10-09/Invoke-MergeOnlyProof.ps1 -Case Build with a
 new private TEMP ArtifactDirectory. Then Case Smoke or HostName with the built proof's
 ExpectedProofSha256. The proof builds without rebuilding project references; establish
