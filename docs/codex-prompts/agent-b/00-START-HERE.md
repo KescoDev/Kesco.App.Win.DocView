@@ -1,3 +1,7 @@
+## Новое обязательное указание — DB-CONNECTIONS-LEGACY-01
+
+Прочитать [требование пользователя о строках подключения](../../database-connection-requirements.md) и применить в текущем задании: каждая БД отдельная строка, имена точно DS_user/DS_doc/DS_person/DS_buh, без общего подключения/fallback. А — конфигурация/factories/template/preflight, Б — consumers/composition; взаимодействие по typed handoff, без копирования moving ref. В следующем отчёте явно подтвердить ознакомление и остатки. Текущую локальную работу сохранить.
+
 # Agent B — START HERE
 
 **ACTIVE B-B01-B18-REMEDIATE-01**. Аудит `e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d` принят scoped. Ветка прежняя: codex/agent-b-b01-b18-gap-audit-2026-10-09. Теперь разрешены product fixes/tests по [полному заданию](../../tasks/agent-b-b01-b18-remediation-2026-10-09.md), [ownership24](../../tasks/development-ui-ownership.md), [scopeJSON](../../tasks/b01-b18-remediation-scope-2026-10-09.json).

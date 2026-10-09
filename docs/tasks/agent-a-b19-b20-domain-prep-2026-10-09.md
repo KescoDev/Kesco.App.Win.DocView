@@ -1,3 +1,7 @@
+## Дополнение09.10.2026 17:23 МСК — DB-CONNECTIONS-LEGACY-01
+
+Применить [обязательное требование пользователя](../database-connection-requirements.md): независимая строка каждой БД; DS_user/DS_doc/DS_person/DS_buh строго как legacy. Прежнее указание сохранять новый DOCVIEW_SQL_* env contract не разрешает подменять legacy имена. А реализует конфигурационный контракт и factories/preflight, Б применяет роли к consumers/shared composition. Не затирать concurrent/local changes; exact typed handoff и targeted routing tests. В следующем отчёте — acknowledgement, changed paths, compliance и remaining issues. Это дополнение к текущему заданию, не его перезапуск.
+
 ## Уточнение координации 09.10.2026 12:21 МСК — revision24
 
 А продолжает это задание. Б теперь исправляет B01–B18 по [новому заданию](agent-b-b01-b18-remediation-2026-10-09.md) и [ownership24](development-ui-ownership.md). Прежнее разрешение А править любые shared files ограничено: новые direct edits existing Program.cs/MainWindow/*/StartupCommandLine.cs и other B43 paths не начинать; B19 extensions — собственные partials/adapters, существующие публичные contracts сохранить. Уже сделанные локальные shared edits НЕ удалять: сохранить checkpoint и docs/features/b19-b20/integration-handoff.md с exact files/members/contracts, coordinator объединит после review.
