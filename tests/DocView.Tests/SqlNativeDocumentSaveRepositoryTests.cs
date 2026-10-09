@@ -12,6 +12,31 @@ namespace DocView.Tests;
 public sealed class SqlNativeDocumentSaveRepositoryTests
 {
     [Theory]
+    [InlineData(11)]
+    [InlineData(41)]
+    public async Task CapturedEditorCopyUsesNewRenditionMatrixForSameOrDifferentDocument(int destination)
+    {
+        var ports = new Ports(); var repository = new SqlNativeDocumentSaveRepository(ports, ports, ports, Environment.MachineName);
+        var origin = new WorkDocumentContext(new(1));
+        var properties = new SqlDocumentPropertyStore(ports); var content = new SqlDocumentContentReader(ports, Environment.MachineName);
+        var source = new EditingDocumentSaveSource(Guid.NewGuid(), 2, new(origin, (await content.ReadAsync(origin, 11, default))!.Images[0],
+            (await properties.ReadAsync(origin, 11, default))!));
+        var request = Request() with { DestinationOrigin = origin, DestinationBaseline = await properties.ReadAsync(origin, destination, default),
+            Source = source, Intent = Request().Intent with { Mode = DocumentSaveMode.CopyImage, DocumentId = destination } };
+        var stage = Stage(); Assert.Equal(DocumentSaveIssue.None, (await repository.CheckAsync(request, default)).Issue);
+        await repository.DispatchAsync(request, stage, Basename(stage), default);
+        Assert.Equal(1, ports.Dispatches); Assert.Equal("sp_ИзображенияДокументов_InsUpd", ports.Procedure);
+        Assert.Equal(destination, ports.Parameters.Single(p => p.Name == "@КодДокумента").Value);
+        Assert.Equal(DBNull.Value, ports.Parameters.Single(p => p.Name == "@КодИзображенияДокумента").Value);
+        Assert.DoesNotContain(ports.Parameters, p => p.Name is "@SourceImageID" or "@Изменено" or "@Сохранил");
+        ports.ChangedSource = true;
+        Assert.Equal(DocumentSaveIssue.Conflict, (await repository.CheckAsync(request, default)).Issue);
+        Assert.True((await repository.DispatchAsync(request, stage, Basename(stage), default)).ProvenNoEffects); Assert.Equal(1, ports.Dispatches);
+        ports.ChangedSource = false; ports.RevokedSource = true;
+        Assert.Equal(DocumentSaveIssue.Denied, (await repository.CheckAsync(request, default)).Issue);
+        Assert.True((await repository.DispatchAsync(request, stage, Basename(stage), default)).ProvenNoEffects); Assert.Equal(1, ports.Dispatches);
+    }
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public async Task OriginalInsertIsCalledOnceAndFailedActualOutputsRemainUnknown(bool lateFault)
@@ -113,12 +138,33 @@ public sealed class SqlNativeDocumentSaveRepositoryTests
 
     private sealed class Ports : INonTransactionalDatabaseExecutor, INonQueryDatabaseExecutor, IOriginalArchiveDiscoveryExecutor
     {
-        internal bool Local = true, LateFault, DiscoveryFailure, FaxAssociated, FaxRenamed;
+        internal bool Local = true, LateFault, DiscoveryFailure, FaxAssociated, FaxRenamed, ChangedSource, RevokedSource;
         internal string? InvalidOutputs, Procedure;
         internal int Dispatches, Discoveries;
         internal ImmutableArray<DatabaseProcedureParameter> Parameters;
         public Task<IReadOnlyList<T>> QueryAsync<T>(string operationName, string sql, object? parameters, CancellationToken cancellationToken, CommandType commandType = CommandType.Text)
         {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (operationName is "Properties.Read" or "Content.Catalog")
+            {
+                var id = JsonSerializer.SerializeToElement(parameters).GetProperty("DocumentId").GetInt32();
+                if (id == 11 && RevokedSource) return Task.FromResult<IReadOnlyList<T>>([]);
+                var time = new DateTime(2026, 10, 9, 0, 0, 0);
+                object projection = operationName == "Properties.Read" ? new
+                {
+                    Outcome = 1, DocumentId = id, ActorId = 1, TypeId = 1, Name = "fixture", Number = "", Description = "",
+                    PersistedDate = DateTime.Today, Protected = false, SavedBy = 1, SavedAt = time, ModifiedBy = 1, ModifiedAt = time,
+                    HasElectronicData = false, HasCustomName = true, AllowedFields = (int)DocumentPropertyFields.All,
+                    PersonsXml = "<Persons />", SignaturesXml = "<Signatures />"
+                } : (object)new
+                {
+                    DocumentId = id, MainImageId = 12, HasElectronicData = false, ImageId = 12, SavedAt = time, SavedBy = 1,
+                    ModifiedAt = id == 11 && ChangedSource ? time.AddSeconds(1) : time, ModifiedBy = 1, OriginalStorageId = 0,
+                    StorageModifiedAt = time, StorageModifiedBy = 1, Format = "PDF", Pages = 2, Bytes = 100L, PrintedFormId = (int?)null,
+                    PrintedFormName = "", Rotation = 0
+                };
+                return Task.FromResult<IReadOnlyList<T>>([JsonSerializer.Deserialize<T>(JsonSerializer.Serialize(projection))!]);
+            }
             if (operationName == "Save.Fax.Recipient") return Task.FromResult<IReadOnlyList<T>>([]);
             object row = operationName switch
             {

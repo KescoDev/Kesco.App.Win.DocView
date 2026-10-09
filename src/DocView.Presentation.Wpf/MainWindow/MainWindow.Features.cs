@@ -42,6 +42,14 @@ internal sealed partial class MainWindow
             return Task.CompletedTask;
         return OpenCapturedFeatureAsync("Print", token => factory(this, origin, image, token));
     }
+    /// <summary>Captures the selected native image before any await; common menu binding is handed to its owner.</summary>
+    internal Task OpenNativeImageDeleteAsync()
+    {
+        if (closing || nativeSave is null || model.Preview?.ContentContext is not { } origin || model.Preview.SelectedImage is not { } image)
+            throw new DocView.Application.DocumentSaveOperationException(DocView.Domain.DocumentSaveIssue.CapabilityUnavailable);
+        return OpenCapturedFeatureAsync("ImageDelete:" + image.ImageId,
+            token => nativeSave.CreateImageDeletionWindowAsync(this, origin, image, token));
+    }
     private Task OpenNativeMailAsync(bool history)
     {
         if (!history && featureEntries?.NativeMailSelection is { } selectedFactory)

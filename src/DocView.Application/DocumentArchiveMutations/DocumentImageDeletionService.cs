@@ -5,8 +5,9 @@ using Microsoft.Extensions.Logging;
 namespace DocView.Application;
 
 /// <summary>Provider-owned exact deletion and durable recovery; no caller-supplied SQL/file cleanup is accepted.</summary>
-/// <remarks>Boundary atomically rechecks current facts and records its operation proof, has finite bounded
-/// concurrency, and never repeats a mutation on recovery. Native implementation must preserve the original
+/// <remarks>Boundary rechecks current facts and records its operation proof, has finite bounded
+/// concurrency, and never repeats a mutation on recovery. Native preflight/local reservations are not
+/// cross-client CAS: the original procedure remains final authority. Native implementation preserves the original
 /// image-delete procedure/parameters and server-owned audit/transaction effects. Stand implementation is
 /// explicit and never claims SQL or physical deletion parity.</remarks>
 public interface IDocumentImageDeletionBoundary
@@ -33,7 +34,7 @@ public sealed class DocumentImageDeletionService : IAsyncDisposable
     private readonly IDocumentImageDeletionBoundary boundary;
     private readonly ILogger logger;
     private readonly DocumentEditingOwnerRegistry? editingOwners;
-    // Bounds demand without parallel mutations; the provider's CAS remains authority across processes.
+    // Bounds local demand without promising exclusion against independent legacy clients.
     private readonly SemaphoreSlim gate = new(1, 1);
     private int waiting;
     // Publishes accepted drain observations before cancellation callbacks; prevents new work after shutdown begins.

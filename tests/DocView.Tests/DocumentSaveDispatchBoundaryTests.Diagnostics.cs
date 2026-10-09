@@ -14,7 +14,7 @@ public sealed partial class DocumentSaveDispatchBoundaryTests
     public async Task PostCommitFinalizationFailureRetainsConfirmedPrefixAndSafeCauseWithoutTreatingTheSaveAsRolledBack(bool expected)
     {
         using var directory = new LoggingTests.TemporaryLogs();
-        await using var sink = new JsonFileLoggerProvider(directory.Path);
+        await using var sink = new JsonFileLoggerProvider(new DocViewLoggingOptions { Directory = directory.Path, DisableAnonymization = false });
         using var factory = new LoggerFactory([sink]);
         var request = Request() with { Fax = new(101, true) };
         var time = new DateTime(2026, 10, 8, 0, 0, 0, DateTimeKind.Utc);
@@ -67,7 +67,7 @@ public sealed partial class DocumentSaveDispatchBoundaryTests
     public async Task SaveAndRecoveryShareOriginalCorrelationWithNestedProvidersWithoutAnotherDispatch()
     {
         using var directory = new LoggingTests.TemporaryLogs();
-        await using var sink = new JsonFileLoggerProvider(directory.Path);
+        await using var sink = new JsonFileLoggerProvider(new DocViewLoggingOptions { Directory = directory.Path, DisableAnonymization = false });
         using var factory = new LoggerFactory([sink]);
         var provider = factory.CreateLogger("Fake.NativeProvider");
         var ports = new Ports { Observe = step => provider.LogInformation(new EventId(3980), "Native test boundary {Step}", step) };

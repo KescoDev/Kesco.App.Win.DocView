@@ -21,8 +21,8 @@ internal sealed partial class NativeDocumentSaveDesktop
     }
 
     /// <summary>Opens original actor/backend journal records without archive discovery or automatic business writes.</summary>
-    /// <remarks>Explicit recovery never submits content again. Native required-group continuation remains disabled
-    /// without durable original requisites/link/fax capture; scalar IDs never reconstruct that missing authority.</remarks>
+    /// <remarks>Explicit recovery never submits content again. New protected captures permit original missing-group
+    /// completion after fresh review. Historical records without that capture and uncertain open attempts stay gated.</remarks>
     internal Task<bool> ShowRecoveryAsync(Window owner, CancellationToken token)
     {
         owner.Dispatcher.VerifyAccess(); token.ThrowIfCancellationRequested();

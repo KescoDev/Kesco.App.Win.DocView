@@ -15,8 +15,9 @@ namespace DocView.Infrastructure;
 /// at most32 waiting calls bound process demand; coordinator normally supplies one producer. Ten-second
 /// admission/operation cancellation propagates to the process/job, whose transport observes finite teardown.
 /// Conditional full-record hashes close the cross-process read/write race; phase semantics stay Application-owned.
-/// Unknown/unfinished files survive restart. Journal contains no user property values or replayable request.</remarks>
-public sealed class ProcessDocumentSaveJournal : IDocumentSaveJournal
+/// Unknown/unfinished files survive restart. Native recovery metadata is current-user encrypted; it grants
+/// only explicit missing-group continuation, never content dispatch replay.</remarks>
+public sealed partial class ProcessDocumentSaveJournal : IDocumentSaveJournal, INativeImageDeletionJournal
 {
     private static readonly JsonSerializerOptions Json = new()
     {
@@ -67,7 +68,8 @@ public sealed class ProcessDocumentSaveJournal : IDocumentSaveJournal
     public Task<ImmutableArray<DocumentSaveJournalEntry>> ReadPendingAsync(int maximum, CancellationToken token) => RunAsync(async ct =>
     {
         var reply = await transport.JournalAsync(new(root, "Pending", Guid.Empty, Maximum: maximum), ct).ConfigureAwait(false);
-        var records = reply.Records!.Select(record => Parse(record.Record, record.OperationId)).ToImmutableArray();
+        var records = reply.Records!.Where(record => !IsImageDeletion(record.Record, record.OperationId))
+            .Select(record => Parse(record.Record, record.OperationId)).ToImmutableArray();
         if (records.Select(entry => entry.OperationId).Distinct().Count() != records.Length)
             throw new InvalidDataException("Repeated pending operation identity.");
         return records.Where(entry => entry.CleanupPending || entry.Phase is not (DocumentSavePhase.Completed or DocumentSavePhase.Aborted)).ToImmutableArray();

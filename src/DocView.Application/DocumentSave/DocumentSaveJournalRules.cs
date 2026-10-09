@@ -20,7 +20,10 @@ public static class DocumentSaveJournalRules
         bool staged = entry.Phase is DocumentSavePhase.Staged || MayHaveDispatched(entry);
         bool returned = entry.Phase is DocumentSavePhase.ServerReturned or DocumentSavePhase.ContentConfirmed or
             DocumentSavePhase.Finalized or DocumentSavePhase.Completed;
-        if (!DocumentSaveAcquisitionCorrelation.Valid(entry.AcquisitionFingerprint) || !DocumentSaveAcquisitionCorrelation.ValidEnvelope(entry.AcquisitionRecoveryEnvelope) ||
+        if (!DocumentSaveAcquisitionCorrelation.ValidEnvelope(entry.CompletionRecoveryEnvelope) || entry.CompletionAttemptId == Guid.Empty ||
+            entry.CompletionAttemptClosed && entry.CompletionAttemptId is null || entry.CompletionAttemptId is not null && entry.CompletionRecoveryEnvelope is null ||
+            entry.CompletionAttemptId is not null && entry.Phase is not (DocumentSavePhase.ContentConfirmed or DocumentSavePhase.Finalized or DocumentSavePhase.Completed) ||
+            !DocumentSaveAcquisitionCorrelation.Valid(entry.AcquisitionFingerprint) || !DocumentSaveAcquisitionCorrelation.ValidEnvelope(entry.AcquisitionRecoveryEnvelope) ||
             entry.AcquisitionRecoveryEnvelope is not null && entry.AcquisitionFingerprint is null || entry.OperationId == Guid.Empty || entry.Revision < 0 || entry.ActorId <= 0 || entry.ArchiveId <= 0 ||
             !Enum.IsDefined(entry.Mode) || !Enum.IsDefined(entry.Phase) || !Enum.IsDefined(entry.Backend) || entry.ExpectedImage is null ||
             entry.TargetDocumentId is <= 0 || entry.TargetImageId is <= 0 ||
@@ -87,7 +90,7 @@ public static class DocumentSaveJournalRules
             (DocumentSavePhase.ServerReturned, DocumentSavePhase.ContentConfirmed) => true,
             (DocumentSavePhase.ContentConfirmed, DocumentSavePhase.Finalized) => true,
             (DocumentSavePhase.ContentConfirmed, DocumentSavePhase.ContentConfirmed) =>
-                next.Completed != before.Completed,
+                next.Completed != before.Completed || before.CompletionAttemptId != next.CompletionAttemptId || before.CompletionAttemptClosed != next.CompletionAttemptClosed,
             (DocumentSavePhase.Finalized, DocumentSavePhase.Completed) => true,
             (DocumentSavePhase.Completed, DocumentSavePhase.Completed) or (DocumentSavePhase.Aborted, DocumentSavePhase.Aborted) =>
                 before.CleanupPending && !next.CleanupPending,
@@ -95,6 +98,7 @@ public static class DocumentSaveJournalRules
         };
         if (!allowed || before.OperationId != next.OperationId || next.Revision != checked(before.Revision + 1) ||
             before.AcquisitionFingerprint != next.AcquisitionFingerprint || before.AcquisitionRecoveryEnvelope != next.AcquisitionRecoveryEnvelope ||
+            before.CompletionRecoveryEnvelope != next.CompletionRecoveryEnvelope || !ValidCompletionFence(before, next) ||
             before.CleanupPending != next.CleanupPending && !(before.CleanupPending && !next.CleanupPending &&
                 before.Phase == next.Phase && next.Phase is DocumentSavePhase.Completed or DocumentSavePhase.Aborted) ||
             before.ActorId != next.ActorId || before.Backend != next.Backend || before.Mode != next.Mode || before.ExpectedImage != next.ExpectedImage ||
@@ -105,5 +109,13 @@ public static class DocumentSaveJournalRules
             before.StageToken is not null && before.StageToken != next.StageToken ||
             before.Identities is not null && before.Identities != next.Identities)
             throw new InvalidDataException("Invalid conditional journal transition.");
+    }
+    private static bool ValidCompletionFence(DocumentSaveJournalEntry before, DocumentSaveJournalEntry next)
+    {
+        if (before.CompletionAttemptId == next.CompletionAttemptId)
+            return !before.CompletionAttemptClosed || next.CompletionAttemptClosed;
+        return next.Phase == DocumentSavePhase.ContentConfirmed && before.Phase == DocumentSavePhase.ContentConfirmed &&
+            next.CompletionAttemptId is not null && !next.CompletionAttemptClosed &&
+            (before.CompletionAttemptId is null || before.CompletionAttemptClosed) && before.Completed != before.Required && next.Completed == before.Completed;
     }
 }

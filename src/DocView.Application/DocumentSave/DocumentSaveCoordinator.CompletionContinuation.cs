@@ -45,6 +45,11 @@ public sealed partial class DocumentSaveCoordinator
         catch (DocumentSaveOperationException failure) { issue = failure.Issue; }
         catch (OperationCanceledException) { issue = DocumentSaveIssue.Cancelled; }
         catch (Exception error) { DiagnosticFailure(entry.OperationId, entry.Phase, error); issue = DocumentSaveIssue.DependencyFailed; }
+        if (finalization is IDocumentSaveCompletionRetention)
+        {
+            using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            entry = await RefreshCompletionFenceAsync(entry, observation.Token).ConfigureAwait(false);
+        }
         if (observedCompleted is { } completed)
         {
             if ((completed & ~entry.Required) != 0 || (entry.Completed & ~completed) != 0)
@@ -81,5 +86,16 @@ public sealed partial class DocumentSaveCoordinator
             review.Content.Properties.ActorId != entry.ActorId || !DocumentSaveJournalRules.MayHaveDispatched(entry) ||
             !DocumentSaveJournalRules.ConfirmsContent(entry, review.Content))
             throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
+    }
+    private async Task<DocumentSaveJournalEntry> RefreshCompletionFenceAsync(DocumentSaveJournalEntry entry, CancellationToken token)
+    {
+        var current = await journal.ReadAsync(entry.OperationId, token).ConfigureAwait(false)
+            ?? throw new DocumentSaveOperationException(DocumentSaveIssue.JournalUnavailable);
+        DocumentSaveJournalRules.Validate(current);
+        if (current.Revision < entry.Revision || (entry.Completed & ~current.Completed) != 0 || current with
+            { Revision = entry.Revision, Completed = entry.Completed, CompletionAttemptId = entry.CompletionAttemptId,
+                CompletionAttemptClosed = entry.CompletionAttemptClosed } != entry)
+            throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
+        return current;
     }
 }

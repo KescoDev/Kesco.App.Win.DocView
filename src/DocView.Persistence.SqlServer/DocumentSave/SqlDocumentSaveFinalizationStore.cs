@@ -20,7 +20,6 @@ public sealed class SqlDocumentSaveFinalizationStore(INonTransactionalDatabaseEx
         DocumentSaveIdentities identities, DocumentPropertySnapshot expected, CancellationToken token)
     {
         Validate(request, identities, expected);
-        if (request.Intent.Mode == DocumentSaveMode.CopyImage) return new(DocumentSaveIssue.CapabilityUnavailable);
         var scope = SavedScope(request, identities);
         var current = await ReadCurrentAsync(scope, identities.DocumentId, token).ConfigureAwait(false);
         var issue = Check(current, expected);

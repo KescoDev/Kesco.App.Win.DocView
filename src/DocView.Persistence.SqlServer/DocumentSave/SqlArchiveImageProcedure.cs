@@ -44,7 +44,8 @@ internal static partial class SqlArchiveImageProcedure
             parameters.Add(new("@КодИзображенияДокумента", SqlDbType.Int, intent.ImageId!.Value, ParameterDirection.InputOutput));
             return parameters.ToImmutable();
         }
-        if (intent.Mode is not (DocumentSaveMode.NewDocument or DocumentSaveMode.NewImage or DocumentSaveMode.PrintedForm))
+        if (intent.Mode is not (DocumentSaveMode.NewDocument or DocumentSaveMode.NewImage or DocumentSaveMode.PrintedForm or DocumentSaveMode.CopyImage) ||
+            intent.Mode == DocumentSaveMode.CopyImage && request.Source is not EditingDocumentSaveSource)
             throw new ArgumentException("This save route has no proven original insert matrix.");
         var values = intent.Properties.Values;
         parameters.Add(new("@КодДокумента", SqlDbType.Int, intent.DocumentId is { } documentId ? documentId : DBNull.Value,
