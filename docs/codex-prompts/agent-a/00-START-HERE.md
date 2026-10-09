@@ -1,3 +1,7 @@
+## Новое обязательное указание — DB-CONNECTIONS-LEGACY-01
+
+Прочитать [требование пользователя о строках подключения](../../database-connection-requirements.md) и применить в текущем задании: каждая БД отдельная строка, имена точно DS_user/DS_doc/DS_person/DS_buh, без общего подключения/fallback. А — конфигурация/factories/template/preflight, Б — consumers/composition; взаимодействие по typed handoff, без копирования moving ref. В следующем отчёте явно подтвердить ознакомление и остатки. Текущую локальную работу сохранить.
+
 # Agent A — START HERE
 
 **ACTIVE A-B19-B20-DOMAIN-01**, прежняя ветка codex/agent-a-b19-b20-domain-prep-2026-10-09. Продолжать работу, не начинать её заново.

@@ -1,3 +1,7 @@
+## Дополнение09.10.2026 17:23 МСК — DB-CONNECTIONS-LEGACY-01
+
+Применить [обязательное требование пользователя](../database-connection-requirements.md): независимая строка каждой БД; DS_user/DS_doc/DS_person/DS_buh строго как legacy. Прежнее указание сохранять новый DOCVIEW_SQL_* env contract не разрешает подменять legacy имена. А реализует конфигурационный контракт и factories/preflight, Б применяет роли к consumers/shared composition. Не затирать concurrent/local changes; exact typed handoff и targeted routing tests. В следующем отчёте — acknowledgement, changed paths, compliance и remaining issues. Это дополнение к текущему заданию, не его перезапуск.
+
 # B-B01-B18-REMEDIATE-01 — исправление подтверждённых остатков B01–B18
 
 **Б ACTIVE.** Ветка прежняя: `codex/agent-b-b01-b18-gap-audit-2026-10-09`. Пользователь09.10.2026 12:21 МСК поручил проверить отчёт и поставить исправления. Предыдущий read-only audit завершён и принят scoped. Это **разрешение реализации** всего доступного remediation пакета; не останавливаться на подготовке нового плана или после первого исправления.
