@@ -9,7 +9,7 @@ internal sealed partial class DocumentWindow
     private readonly ComboBox messagePlacement;
     private WorkspaceDisplayViewModel? preferences;
     private Task placementChanges = Task.CompletedTask;
-    private int placementRevision;
+    private readonly LatestOperation placementUpdates = new();
     private bool restoringPreference;
 
     /// <summary>Restores only this new window's presentation; no existing window subscriptions or navigation.</summary>
@@ -24,22 +24,12 @@ internal sealed partial class DocumentWindow
     private Task ChangeMessagePlacementAsync(int position)
     {
         if (closing || position is < 0 or > 2) return Task.CompletedTask;
-        int revision = ++placementRevision;
-        var previous = placementChanges;
-        return placementChanges = ChangePlacementCoreAsync(previous, position, revision, !restoringPreference);
-    }
-    private async Task ChangePlacementCoreAsync(Task previous, int position, int revision, bool persist)
-    {
-        await Task.Yield(); // Install task ownership before synchronous message/display callbacks.
-        await previous;
-        if (closing || revision != placementRevision) return;
-        try
-        {
-            await controller.SetMessagePositionAsync(position);
-            if (!closing && persist && revision == placementRevision && preferences is { } owner)
-                owner.SetLayout(owner.Current.Layout with { SubWindowMessagePlacement = position });
-        }
-        catch (Exception error) { logger.LogWarning("Document layout operation failed ({ExceptionType})", error.GetType().Name); }
+        bool persist = !restoringPreference;
+        controller.RequestMessagePosition(position);
+        return placementChanges = placementUpdates.RunAsync(async token =>
+        { await controller.SetMessagePositionAsync(position,token); return position; },
+            latest => { if(!closing && persist && preferences is { } owner) owner.SetLayout(owner.Current.Layout with {SubWindowMessagePlacement=latest}); },
+            error => logger.LogWarning("Document layout operation failed ({ExceptionType})",error.GetType().Name),_=>{});
     }
     private async Task InitializeWithPreferencesAsync()
     {

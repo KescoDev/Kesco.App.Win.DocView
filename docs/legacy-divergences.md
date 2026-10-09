@@ -3493,3 +3493,17 @@ PropertyChanged только для Caption существующих detached co
 захватывает культуру при создании редактора и не переосмысляет незавершённый ввод.
 Главные заголовки помечаются только при совпадении известного field ID и исходной
 константы; произвольные bound/document/SQL строки остаются вне переводчика.
+
+## DIV-155 — B19: смена положения не ждёт устаревшего passive read
+
+Источник: DocumentWindow message-position choices, MessageViewModel bounded
+read queue, LatestOperation. Обнаружено при source review: последовательное
+ожидание старого read перед новой перестановкой могло задержать UI до SQL deadline.
+Решение агента до исправления: немедленно применять только положение собственной
+панели; один LatestOperation отменяет устаревший readonly load и принимает только
+текущий результат. Старый overload сохраняется, новый принимает owner-phase token;
+это не отменяет read marks/сохранения и не меняет image/page/thumbnail state.
+Все принятые reads по-прежнему наблюдаются и joined при закрытии; passive provider
+concurrency остаётся1. Проверка: cancellation-ignoring старый read, немедленное
+новое положение, отсутствие старых строк и сохранность viewport; legacy SQL targets
+не меняются, runtime latest package gate сохраняется отдельно.

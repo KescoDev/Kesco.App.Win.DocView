@@ -58,7 +58,8 @@ by string equality alone. This handoff does not claim complete B19/B20 acceptanc
 ## B19 independent-window follow-up
 
 `DocumentWindow.Preferences.cs` restores the optional local subwindow placement,
-serializes owned passive message changes and drains them on close. The existing
+applies geometry immediately, cancels obsolete owned passive reads through one
+LatestOperation and drains them on close. The existing
 `DocumentWindow.cs` (not B's reserved `DocumentWindow.Actions.cs`) connects those
 owned operations; actions/callbacks are untouched. New MainWindow preference
 partial lends only the existing display owner. Existing open windows do not follow
@@ -69,3 +70,10 @@ Typed column metadata has in-place RU/EN/ET caption notifications. Width binding
 captures the draft culture; source-known main headers are marked through the new
 A partial, without edits of B's existing MainWindow files. Source/product changes
 after the user's self-contained RC are separate: that sealed RC remains bb2640f.
+
+Both old one-argument message-position/visibility APIs are preserved. The new
+owner-phase overloads carry only a passive-read cancellation token. Source review
+found and removed a UI wait behind an old provider read; the regression uses a
+cancellation-ignoring reader, proves immediate layout/latest rows and unchanged
+viewport.98 focused tests and latest WPF build pass; latest follow-up is not in
+either already-sealed package and still needs actual GUI acceptance.

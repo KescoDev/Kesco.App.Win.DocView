@@ -124,6 +124,7 @@ internal sealed partial class DocumentWindow : Window
     private async void OnClosing(object? sender, CancelEventArgs args)
     {
         if (allowClose) return; args.Cancel = true; if (closing) return; closing = true; IsEnabled = false;
+        placementUpdates.Cancel();
         var failures = new List<Exception>();
         try
         {
@@ -133,6 +134,7 @@ internal sealed partial class DocumentWindow : Window
             try { await surface.DisposeAsync(); } catch (Exception error) { failures.Add(error); }
             try { await controller.DisposeAsync(); } catch (Exception error) { failures.Add(error); }
             try { await placementChanges; } catch (Exception error) { failures.Add(error); }
+            try { await placementUpdates.DisposeAsync(); } catch (Exception error) { failures.Add(error); }
             try { messagePane?.Dispose(); } catch (Exception error) { failures.Add(error); }
             try { await initial; } catch (Exception error) { failures.Add(error); }
         }
