@@ -35,8 +35,11 @@ internal sealed partial class NativeFaxDesktop(Window parent, int actor, int fol
         SqlDatabaseExecutor database, NativeDocumentSaveDesktop save, ProcessEditingArtifactProvider artifacts,
         ILoggerFactory logging, CancellationToken token, NativeMailDesktop? mail = null,
         Func<Action<DatabaseNotification>, NotificationSubscriptionSession>? subscribe = null, ISearchEmployeeReader? employeeNames = null,
-        ExternalFolderCatalog? folders = null, string? capturedRoot = null, IExternalListProfileStore? profiles = null)
+        ExternalFolderCatalog? folders = null, string? capturedRoot = null, IExternalListProfileStore? profiles = null,
+        IFaxPreferenceStore? preferences = null)
     {
+        var settings = await (preferences ?? new SqlFaxPreferenceStore(database)).ReadAsync(token);
+        token.ThrowIfCancellationRequested();
         var access = new SqlNativeFaxAccess(database, mailConfigured: mail is not null, folders);
         string root = await access.ReadFolderPathAsync(actor, folder, direction, token) ?? throw new DeliveryRefusalException(DeliveryIssue.Denied);
         if (capturedRoot is not null && !string.Equals(root, capturedRoot, StringComparison.OrdinalIgnoreCase)) throw new DeliveryRefusalException(DeliveryIssue.SourceChanged);
@@ -45,11 +48,11 @@ internal sealed partial class NativeFaxDesktop(Window parent, int actor, int fol
             "DocView", "NativeFax", actor.ToString(System.Globalization.CultureInfo.InvariantCulture),
             ((int)direction).ToString(System.Globalization.CultureInfo.InvariantCulture), folder.ToString(System.Globalization.CultureInfo.InvariantCulture));
         await Task.Run(() => { token.ThrowIfCancellationRequested(); Directory.CreateDirectory(journalRoot); }, token);
-        try { return desktop.CreateWindow(new FileDeliveryAttemptStore(journalRoot), subscribe); }
+        try { return desktop.CreateWindow(new FileDeliveryAttemptStore(journalRoot), subscribe, settings); }
         catch { await desktop.ReleaseAsync(); throw; }
     }
 
-    private Window CreateWindow(IDeliveryAttemptStore journal, Func<Action<DatabaseNotification>, NotificationSubscriptionSession>? subscribe)
+    private Window CreateWindow(IDeliveryAttemptStore journal, Func<Action<DatabaseNotification>, NotificationSubscriptionSession>? subscribe, FaxPreferences settings)
     {
         parent.Dispatcher.VerifyAccess();
         locator = new(async (currentActor, currentFolder, token) =>
@@ -64,7 +67,8 @@ internal sealed partial class NativeFaxDesktop(Window parent, int actor, int fol
                 : new DirectoryIncomingFileSource(root, IncomingFolderKind.SystemFolder, identity, logger: logging.CreateLogger<DirectoryIncomingFileSource>());
         });
         delivery = new(journal);
-        var model = new FaxViewModel(new(store, locator, delivery), new(actor, folder, direction, false),
+        var model = new FaxViewModel(new(store, locator, delivery), new(actor, folder, direction,
+            direction == FaxDirection.Incoming ? settings.IncomingUnsavedOnly : settings.OutgoingUnsavedOnly),
             save: SaveAsync, composeMail: mail is null ? null : ComposeMailAsync, renderer: new Preview(this));
         window = new(model, ReleaseAsync, profiles) { Owner = parent };
         StartInvalidations(model, subscribe); return window;

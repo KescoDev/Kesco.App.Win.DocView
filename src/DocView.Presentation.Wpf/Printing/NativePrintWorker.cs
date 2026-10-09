@@ -50,6 +50,7 @@ public static class NativePrintWorker
 
     private static NativePrintResponse Execute(NativePrintCommand command)
     {
+        if (command.Operation == "eform-report") return ElectronicFormPrintWorker.Execute(command);
         if (command.Operation.StartsWith("wia-", StringComparison.Ordinal)) return WiaScannerOperations.Execute(command);
         if (command.Operation == "udc-profile")
         {

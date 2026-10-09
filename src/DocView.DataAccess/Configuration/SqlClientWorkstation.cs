@@ -18,7 +18,7 @@ internal static class SqlClientWorkstation
     internal readonly record struct TcpRow(TcpState State, IPEndPoint Local, IPEndPoint Remote);
     internal readonly record struct Result(bool Connected, string? IpAddress);
 
-    internal static async Task<Result> TestConnectionAsync(string connectionString, CancellationToken token)
+    internal static async Task<Result> TestConnectionAsync(string connectionString, CancellationToken token, Action<Exception>? failure = null)
     {
         string? address = null;
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
@@ -44,6 +44,7 @@ internal static class SqlClientWorkstation
             or ArgumentException or InvalidOperationException or OperationCanceledException)
         {
             token.ThrowIfCancellationRequested();
+            try { failure?.Invoke(error); } catch { }
             return new(false, address);
         }
     }

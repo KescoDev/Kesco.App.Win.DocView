@@ -72,9 +72,23 @@ public sealed class SqlNativeDocumentSaveRepository(INonTransactionalDatabaseExe
             request.Source.CapturedAcquisition()?.Capture.Facts.Origin is SimulatorDocumentContext ||
             request.Source is PreparedRemainderDocumentSaveSource)
             return Refuse(DocumentSaveIssue.Denied);
-        // ADR0007: separate client reads do not establish original-procedure CAS across legacy writers.
-        if (request.Intent.Mode is DocumentSaveMode.ReplaceImage or DocumentSaveMode.CopyImage)
+        if (request.Source.CapturedEditingBaseline() is { } source)
+        {
+            // Prepared graph authority cannot outlive its original source/document revision.
+            var before = await properties.ReadAsync(source.Origin, source.Image.DocumentId, token).ConfigureAwait(false);
+            var images = await content.ReadAsync(source.Origin, source.Image.DocumentId, token).ConfigureAwait(false);
+            var after = await properties.ReadAsync(source.Origin, source.Image.DocumentId, token).ConfigureAwait(false);
+            if (before is null || after is null || images is null || after.ActorId != request.ActorId)
+                return Refuse(DocumentSaveIssue.Denied);
+            if (!before.HasSameRevision(after) || !after.HasSameRevision(source.Properties) ||
+                images.Images.SingleOrDefault(image => image.ImageId == source.Image.ImageId) != source.Image)
+                return Refuse(DocumentSaveIssue.Conflict);
+        }
+        if (request.Intent.Mode == DocumentSaveMode.CopyImage && request.Source is not EditingDocumentSaveSource)
             return Refuse(DocumentSaveIssue.CapabilityUnavailable);
+        // ADR0007: original file-update has no expected revision argument; client reads do not establish CAS.
+        // Native copy is a distinct new-rendition insert, never an in-place replacement or replication request.
+        if (request.Intent.Mode == DocumentSaveMode.ReplaceImage) return Refuse(DocumentSaveIssue.CapabilityUnavailable);
         if (request.Source.CapturedAcquisition() is { } acquisition)
         {
             // Same original row/default query as capture: association can change during the review or codec work.

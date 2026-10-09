@@ -1,0 +1,124 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="4e84e39a-c626-4287-bac5-c2fbb5500572" name="admin@AIMACHINE 2026-10-09 23:44:16" runUser="AIMACHINE\admin" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-10-09T23:44:16.5814983+03:00" queuing="2026-10-09T23:44:16.5814991+03:00" start="2026-10-09T23:44:14.5948103+03:00" finish="2026-10-09T23:44:18.6309430+03:00" />
+  <TestSettings name="default" id="7eb86974-8f71-4e27-8ba2-0043332f2196">
+    <Deployment runDeploymentRoot="admin_AIMACHINE_2026-10-09_23_44_16" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="30270d55-62ae-4224-98dc-b59b29875d04" testId="f7ee165a-019f-5f42-4b7f-2b32e025d246" testName="DocView.Tests.SqlNativeArchiveMutationTests.MergePreservesSourceFirstSurvivorPropertiesAndPersonOrder(survivor: 11)" computerName="AIMACHINE" duration="00:00:00.0200343" startTime="2026-10-09T23:44:16.4673830+03:00" endTime="2026-10-09T23:44:16.4743639+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="30270d55-62ae-4224-98dc-b59b29875d04" />
+    <UnitTestResult executionId="44aa5adc-5b76-447b-a94e-70182b2fcc68" testId="bd808471-1ab7-7d78-bb49-089313f6eb3c" testName="DocView.Tests.NativeArchiveMutationTests.LostResponseOrStorageFailureKeepsIntentAndNeverRepeatsPartialMutation(loseResponse: False)" computerName="AIMACHINE" duration="00:00:00.0177729" startTime="2026-10-09T23:44:16.6150653+03:00" endTime="2026-10-09T23:44:16.6324003+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="44aa5adc-5b76-447b-a94e-70182b2fcc68" />
+    <UnitTestResult executionId="75ec4fe5-08d3-41b8-b688-756e78fecc18" testId="5e9da435-9597-a178-2cb9-57daead4e609" testName="DocView.Tests.NativeArchiveMutationTests.NormalResponseAndExactPostconditionsRetainHistoricalReceiptWithoutReplay(kind: Merge)" computerName="AIMACHINE" duration="00:00:00.0177283" startTime="2026-10-09T23:44:18.2673792+03:00" endTime="2026-10-09T23:44:18.2849870+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="75ec4fe5-08d3-41b8-b688-756e78fecc18" />
+    <UnitTestResult executionId="06d2b5b5-08a0-4c30-b5f8-e62efbac88eb" testId="a877d85e-84f2-f4d1-967f-2904058656ff" testName="DocView.Tests.NativeArchiveMutationTests.LostResponseOrStorageFailureKeepsIntentAndNeverRepeatsPartialMutation(loseResponse: True)" computerName="AIMACHINE" duration="00:00:00.2150349" startTime="2026-10-09T23:44:16.3930785+03:00" endTime="2026-10-09T23:44:16.6144815+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="06d2b5b5-08a0-4c30-b5f8-e62efbac88eb" />
+    <UnitTestResult executionId="5d3c9190-c28a-4c9a-b892-5533ec1d09d7" testId="ef00aa37-d5b2-a5f8-0c4d-4e6e5cdd9f8d" testName="DocView.Tests.NativeArchiveMutationTests.FreshPrewriteGuardRefusesWithoutMutationOrDispatchIntent(issue: Denied)" computerName="AIMACHINE" duration="00:00:00.0028390" startTime="2026-10-09T23:44:18.2505005+03:00" endTime="2026-10-09T23:44:18.2532708+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="5d3c9190-c28a-4c9a-b892-5533ec1d09d7" />
+    <UnitTestResult executionId="36087301-7771-40d1-b5c5-74a472bf43b1" testId="e64d796a-4920-e369-6b85-3e23e5a9edd1" testName="DocView.Tests.SqlNativeArchiveMutationTests.MergePreservesSourceFirstSurvivorPropertiesAndPersonOrder(survivor: 21)" computerName="AIMACHINE" duration="00:00:00.0003886" startTime="2026-10-09T23:44:16.4754181+03:00" endTime="2026-10-09T23:44:16.4754807+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="36087301-7771-40d1-b5c5-74a472bf43b1" />
+    <UnitTestResult executionId="b60e5110-153b-496f-b7ec-f8d2f0ad80cc" testId="90385c47-87d0-8a11-ee66-4b9706ecb283" testName="DocView.Tests.NativeArchiveMutationTests.FreshPrewriteGuardRefusesWithoutMutationOrDispatchIntent(issue: Conflict)" computerName="AIMACHINE" duration="00:00:00.0004013" startTime="2026-10-09T23:44:18.2535032+03:00" endTime="2026-10-09T23:44:18.2537177+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b60e5110-153b-496f-b7ec-f8d2f0ad80cc" />
+    <UnitTestResult executionId="10a8f346-09e6-458f-ab47-854a37e645d3" testId="447ba5d8-2b75-9e9d-a066-f946231b5f2d" testName="DocView.Tests.NativeArchiveMutationTests.RestartRestoresOriginalUnknownTargetsIntoRecoveryOnlyView" computerName="AIMACHINE" duration="00:00:00.0128888" startTime="2026-10-09T23:44:18.5446807+03:00" endTime="2026-10-09T23:44:18.5558874+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="10a8f346-09e6-458f-ab47-854a37e645d3" />
+    <UnitTestResult executionId="ce24c2eb-4c6c-4d15-bec2-ee9ec68f6457" testId="d53948fa-52b8-3296-a40e-9bc05e948134" testName="DocView.Tests.SqlNativeArchiveMutationTests.ElectronicDataDeletesTheOriginalViewWithoutImageCascadesOrAuditWrites" computerName="AIMACHINE" duration="00:00:00.0502482" startTime="2026-10-09T23:44:16.3948007+03:00" endTime="2026-10-09T23:44:16.4536967+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ce24c2eb-4c6c-4d15-bec2-ee9ec68f6457" />
+    <UnitTestResult executionId="4126fad7-f730-45c5-bba3-98f532914915" testId="ff8b94fa-cd25-c206-453d-ac87a3c1de7d" testName="DocView.Tests.SqlNativeArchiveMutationTests.WholeDocumentUsesOnlyOriginalMasterIdsAndExplicitExecuteBit" computerName="AIMACHINE" duration="00:00:00.0046309" startTime="2026-10-09T23:44:16.4757076+03:00" endTime="2026-10-09T23:44:16.4794554+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="4126fad7-f730-45c5-bba3-98f532914915" />
+    <UnitTestResult executionId="82ac3ef5-e732-4d83-8783-3b5c50c25b74" testId="a2536404-0622-13f2-250d-3a9e00f3c434" testName="DocView.Tests.NativeArchiveMutationTests.NormalResponseAndExactPostconditionsRetainHistoricalReceiptWithoutReplay(kind: DocumentDelete)" computerName="AIMACHINE" duration="00:00:00.0111108" startTime="2026-10-09T23:44:18.2853166+03:00" endTime="2026-10-09T23:44:18.2962893+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="82ac3ef5-e732-4d83-8783-3b5c50c25b74" />
+    <UnitTestResult executionId="0ed2b11c-d202-464f-b0c6-fcef3bf1628f" testId="ee109ce5-9ae1-b546-d96a-e05c4f54bcfb" testName="DocView.Tests.NativeArchiveMutationTests.NormalResponseAndExactPostconditionsRetainHistoricalReceiptWithoutReplay(kind: ElectronicFormDelete)" computerName="AIMACHINE" duration="00:00:00.0132128" startTime="2026-10-09T23:44:18.2539093+03:00" endTime="2026-10-09T23:44:18.2671248+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="0ed2b11c-d202-464f-b0c6-fcef3bf1628f" />
+    <UnitTestResult executionId="d2a7849a-b636-4c69-9bb1-6014c948079a" testId="a49ca0e6-4837-6f37-6789-15eb970cd18b" testName="DocView.Tests.NativeArchiveMutationTests.ElectronicFormWithoutImagesRequiresDistinctWholeDocumentConfirmation" computerName="AIMACHINE" duration="00:00:00.0240840" startTime="2026-10-09T23:44:18.5189058+03:00" endTime="2026-10-09T23:44:18.5428489+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d2a7849a-b636-4c69-9bb1-6014c948079a" />
+    <UnitTestResult executionId="071b3fe7-9947-4e98-9576-3c11e794990b" testId="7bea3484-6206-43cc-a4a4-5241515e55a1" testName="DocView.Tests.NativeArchiveMutationTests.KnownNewReadFailureBeforeFenceIsRejectedWithoutMutation" computerName="AIMACHINE" duration="00:00:00.0007668" startTime="2026-10-09T23:44:18.2495490+03:00" endTime="2026-10-09T23:44:18.2503131+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="071b3fe7-9947-4e98-9576-3c11e794990b" />
+    <UnitTestResult executionId="b068639c-a2e6-4737-bed5-b68499d42a3b" testId="6f4d053c-78a6-7cd3-f56a-7dcc5e2b4e7c" testName="DocView.Tests.NativeArchiveMutationTests.ActualJournalWorkerRetainsMixedMutationIntentAfterShutdownAndReopen" computerName="AIMACHINE" duration="00:00:01.6125090" startTime="2026-10-09T23:44:16.6326347+03:00" endTime="2026-10-09T23:44:18.2481255+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b068639c-a2e6-4737-bed5-b68499d42a3b" />
+    <UnitTestResult executionId="8568f5c5-ea90-4255-85ec-658696383467" testId="dead80b0-4776-9314-4742-be59315017c6" testName="DocView.Tests.NativeArchiveMutationTests.UnknownAndHistoricalRecoveryLogsRetainExactTargetsWithoutExceptionPayload" computerName="AIMACHINE" duration="00:00:00.2217279" startTime="2026-10-09T23:44:18.2966010+03:00" endTime="2026-10-09T23:44:18.5185947+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="8568f5c5-ea90-4255-85ec-658696383467" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="DocView.Tests.NativeArchiveMutationTests.FreshPrewriteGuardRefusesWithoutMutationOrDispatchIntent(issue: Denied)" storage="c:\docview_migration\docview_2nd_agent\tests\docview.tests\bin\debug\net10.0\docview.tests.dll" id="ef00aa37-d5b2-a5f8-0c4d-4e6e5cdd9f8d">
+      <Execution id="5d3c9190-c28a-4c9a-b892-5533ec1d09d7" />
+      <TestMethod codeBase="C:\docView_migration\docview_2nd_agent\tests\DocView.Tests\bin\Debug\net10.0\DocView.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="DocView.Tests.NativeArchiveMutationTests" name="FreshPrewriteGuardRefusesWithoutMutationOrDispatchIntent" />
+    </UnitTest>
+    <UnitTest name="DocView.Tests.NativeArchiveMutationTests.UnknownAndHistoricalRecoveryLogsRetainExactTargetsWithoutExceptionPayload" storage="c:\docview_migration\docview_2nd_agent\tests\docview.tests\bin\debug\net10.0\docview.tests.dll" id="dead80b0-4776-9314-4742-be59315017c6">
+      <Execution id="8568f5c5-ea90-4255-85ec-658696383467" />
+      <TestMethod codeBase="C:\docView_migration\docview_2nd_agent\tests\DocView.Tests\bin\Debug\net10.0\DocView.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="DocView.Tests.NativeArchiveMutationTests" name="UnknownAndHistoricalRecoveryLogsRetainExactTargetsWithoutExceptionPayload" />
+    </UnitTest>
+    <UnitTest name="DocView.Tests.NativeArchiveMutationTests.FreshPrewriteGuardRefusesWithoutMutationOrDispatchIntent(issue: Conflict)" storage="c:\docview_migration\docview_2nd_agent\tests\docview.tests\bin\debug\net10.0\docview.tests.dll" id="90385c47-87d0-8a11-ee66-4b9706ecb283">
+      <Execution id="b60e5110-153b-496f-b7ec-f8d2f0ad80cc" />
+      <TestMethod codeBase="C:\docView_migration\docview_2nd_agent\tests\DocView.Tests\bin\Debug\net10.0\DocView.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="DocView.Tests.NativeArchiveMutationTests" name="FreshPrewriteGuardRefusesWithoutMutationOrDispatchIntent" />
+    </UnitTest>
+    <UnitTest name="DocView.Tests.NativeArchiveMutationTests.LostResponseOrStorageFailureKeepsIntentAndNeverRepeatsPartialMutation(loseResponse: True)" storage="c:\docview_migration\docview_2nd_agent\tests\docview.tests\bin\debug\net10.0\docview.tests.dll" id="a877d85e-84f2-f4d1-967f-2904058656ff">
+      <Execution id="06d2b5b5-08a0-4c30-b5f8-e62efbac88eb" />
+      <TestMethod codeBase="C:\docView_migration\docview_2nd_agent\tests\DocView.Tests\bin\Debug\net10.0\DocView.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="DocView.Tests.NativeArchiveMutationTests" name="LostResponseOrStorageFailureKeepsIntentAndNeverRepeatsPartialMutation" />
+    </UnitTest>
+    <UnitTest name="DocView.Tests.NativeArchiveMutationTests.ElectronicFormWithoutImagesRequiresDistinctWholeDocumentConfirmation" storage="c:\docview_migration\docview_2nd_agent\tests\docview.tests\bin\debug\net10.0\docview.tests.dll" id="a49ca0e6-4837-6f37-6789-15eb970cd18b">
+      <Execution id="d2a7849a-b636-4c69-9bb1-6014c948079a" />
+      <TestMethod codeBase="C:\docView_migration\docview_2nd_agent\tests\DocView.Tests\bin\Debug\net10.0\DocView.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="DocView.Tests.NativeArchiveMutationTests" name="ElectronicFormWithoutImagesRequiresDistinctWholeDocumentConfirmation" />
+    </UnitTest>
+    <UnitTest name="DocView.Tests.NativeArchiveMutationTests.NormalResponseAndExactPostconditionsRetainHistoricalReceiptWithoutReplay(kind: Merge)" storage="c:\docview_migration\docview_2nd_agent\tests\docview.tests\bin\debug\net10.0\docview.tests.dll" id="5e9da435-9597-a178-2cb9-57daead4e609">
+      <Execution id="75ec4fe5-08d3-41b8-b688-756e78fecc18" />
+      <TestMethod codeBase="C:\docView_migration\docview_2nd_agent\tests\DocView.Tests\bin\Debug\net10.0\DocView.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="DocView.Tests.NativeArchiveMutationTests" name="NormalResponseAndExactPostconditionsRetainHistoricalReceiptWithoutReplay" />
+    </UnitTest>
+    <UnitTest name="DocView.Tests.NativeArchiveMutationTests.ActualJournalWorkerRetainsMixedMutationIntentAfterShutdownAndReopen" storage="c:\docview_migration\docview_2nd_agent\tests\docview.tests\bin\debug\net10.0\docview.tests.dll" id="6f4d053c-78a6-7cd3-f56a-7dcc5e2b4e7c">
+      <Execution id="b068639c-a2e6-4737-bed5-b68499d42a3b" />
+      <TestMethod codeBase="C:\docView_migration\docview_2nd_agent\tests\DocView.Tests\bin\Debug\net10.0\DocView.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="DocView.Tests.NativeArchiveMutationTests" name="ActualJournalWorkerRetainsMixedMutationIntentAfterShutdownAndReopen" />
+    </UnitTest>
+    <UnitTest name="DocView.Tests.NativeArchiveMutationTests.KnownNewReadFailureBeforeFenceIsRejectedWithoutMutation" storage="c:\docview_migration\docview_2nd_agent\tests\docview.tests\bin\debug\net10.0\docview.tests.dll" id="7bea3484-6206-43cc-a4a4-5241515e55a1">
+      <Execution id="071b3fe7-9947-4e98-9576-3c11e794990b" />
+      <TestMethod codeBase="C:\docView_migration\docview_2nd_agent\tests\DocView.Tests\bin\Debug\net10.0\DocView.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="DocView.Tests.NativeArchiveMutationTests" name="KnownNewReadFailureBeforeFenceIsRejectedWithoutMutation" />
+    </UnitTest>
+    <UnitTest name="DocView.Tests.SqlNativeArchiveMutationTests.ElectronicDataDeletesTheOriginalViewWithoutImageCascadesOrAuditWrites" storage="c:\docview_migration\docview_2nd_agent\tests\docview.tests\bin\debug\net10.0\docview.tests.dll" id="d53948fa-52b8-3296-a40e-9bc05e948134">
+      <Execution id="ce24c2eb-4c6c-4d15-bec2-ee9ec68f6457" />
+      <TestMethod codeBase="C:\docView_migration\docview_2nd_agent\tests\DocView.Tests\bin\Debug\net10.0\DocView.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="DocView.Tests.SqlNativeArchiveMutationTests" name="ElectronicDataDeletesTheOriginalViewWithoutImageCascadesOrAuditWrites" />
+    </UnitTest>
+    <UnitTest name="DocView.Tests.NativeArchiveMutationTests.NormalResponseAndExactPostconditionsRetainHistoricalReceiptWithoutReplay(kind: DocumentDelete)" storage="c:\docview_migration\docview_2nd_agent\tests\docview.tests\bin\debug\net10.0\docview.tests.dll" id="a2536404-0622-13f2-250d-3a9e00f3c434">
+      <Execution id="82ac3ef5-e732-4d83-8783-3b5c50c25b74" />
+      <TestMethod codeBase="C:\docView_migration\docview_2nd_agent\tests\DocView.Tests\bin\Debug\net10.0\DocView.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="DocView.Tests.NativeArchiveMutationTests" name="NormalResponseAndExactPostconditionsRetainHistoricalReceiptWithoutReplay" />
+    </UnitTest>
+    <UnitTest name="DocView.Tests.NativeArchiveMutationTests.LostResponseOrStorageFailureKeepsIntentAndNeverRepeatsPartialMutation(loseResponse: False)" storage="c:\docview_migration\docview_2nd_agent\tests\docview.tests\bin\debug\net10.0\docview.tests.dll" id="bd808471-1ab7-7d78-bb49-089313f6eb3c">
+      <Execution id="44aa5adc-5b76-447b-a94e-70182b2fcc68" />
+      <TestMethod codeBase="C:\docView_migration\docview_2nd_agent\tests\DocView.Tests\bin\Debug\net10.0\DocView.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="DocView.Tests.NativeArchiveMutationTests" name="LostResponseOrStorageFailureKeepsIntentAndNeverRepeatsPartialMutation" />
+    </UnitTest>
+    <UnitTest name="DocView.Tests.SqlNativeArchiveMutationTests.MergePreservesSourceFirstSurvivorPropertiesAndPersonOrder(survivor: 21)" storage="c:\docview_migration\docview_2nd_agent\tests\docview.tests\bin\debug\net10.0\docview.tests.dll" id="e64d796a-4920-e369-6b85-3e23e5a9edd1">
+      <Execution id="36087301-7771-40d1-b5c5-74a472bf43b1" />
+      <TestMethod codeBase="C:\docView_migration\docview_2nd_agent\tests\DocView.Tests\bin\Debug\net10.0\DocView.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="DocView.Tests.SqlNativeArchiveMutationTests" name="MergePreservesSourceFirstSurvivorPropertiesAndPersonOrder" />
+    </UnitTest>
+    <UnitTest name="DocView.Tests.SqlNativeArchiveMutationTests.MergePreservesSourceFirstSurvivorPropertiesAndPersonOrder(survivor: 11)" storage="c:\docview_migration\docview_2nd_agent\tests\docview.tests\bin\debug\net10.0\docview.tests.dll" id="f7ee165a-019f-5f42-4b7f-2b32e025d246">
+      <Execution id="30270d55-62ae-4224-98dc-b59b29875d04" />
+      <TestMethod codeBase="C:\docView_migration\docview_2nd_agent\tests\DocView.Tests\bin\Debug\net10.0\DocView.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="DocView.Tests.SqlNativeArchiveMutationTests" name="MergePreservesSourceFirstSurvivorPropertiesAndPersonOrder" />
+    </UnitTest>
+    <UnitTest name="DocView.Tests.NativeArchiveMutationTests.RestartRestoresOriginalUnknownTargetsIntoRecoveryOnlyView" storage="c:\docview_migration\docview_2nd_agent\tests\docview.tests\bin\debug\net10.0\docview.tests.dll" id="447ba5d8-2b75-9e9d-a066-f946231b5f2d">
+      <Execution id="10a8f346-09e6-458f-ab47-854a37e645d3" />
+      <TestMethod codeBase="C:\docView_migration\docview_2nd_agent\tests\DocView.Tests\bin\Debug\net10.0\DocView.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="DocView.Tests.NativeArchiveMutationTests" name="RestartRestoresOriginalUnknownTargetsIntoRecoveryOnlyView" />
+    </UnitTest>
+    <UnitTest name="DocView.Tests.NativeArchiveMutationTests.NormalResponseAndExactPostconditionsRetainHistoricalReceiptWithoutReplay(kind: ElectronicFormDelete)" storage="c:\docview_migration\docview_2nd_agent\tests\docview.tests\bin\debug\net10.0\docview.tests.dll" id="ee109ce5-9ae1-b546-d96a-e05c4f54bcfb">
+      <Execution id="0ed2b11c-d202-464f-b0c6-fcef3bf1628f" />
+      <TestMethod codeBase="C:\docView_migration\docview_2nd_agent\tests\DocView.Tests\bin\Debug\net10.0\DocView.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="DocView.Tests.NativeArchiveMutationTests" name="NormalResponseAndExactPostconditionsRetainHistoricalReceiptWithoutReplay" />
+    </UnitTest>
+    <UnitTest name="DocView.Tests.SqlNativeArchiveMutationTests.WholeDocumentUsesOnlyOriginalMasterIdsAndExplicitExecuteBit" storage="c:\docview_migration\docview_2nd_agent\tests\docview.tests\bin\debug\net10.0\docview.tests.dll" id="ff8b94fa-cd25-c206-453d-ac87a3c1de7d">
+      <Execution id="4126fad7-f730-45c5-bba3-98f532914915" />
+      <TestMethod codeBase="C:\docView_migration\docview_2nd_agent\tests\DocView.Tests\bin\Debug\net10.0\DocView.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="DocView.Tests.SqlNativeArchiveMutationTests" name="WholeDocumentUsesOnlyOriginalMasterIdsAndExplicitExecuteBit" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="f7ee165a-019f-5f42-4b7f-2b32e025d246" executionId="30270d55-62ae-4224-98dc-b59b29875d04" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="bd808471-1ab7-7d78-bb49-089313f6eb3c" executionId="44aa5adc-5b76-447b-a94e-70182b2fcc68" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="5e9da435-9597-a178-2cb9-57daead4e609" executionId="75ec4fe5-08d3-41b8-b688-756e78fecc18" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="a877d85e-84f2-f4d1-967f-2904058656ff" executionId="06d2b5b5-08a0-4c30-b5f8-e62efbac88eb" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="ef00aa37-d5b2-a5f8-0c4d-4e6e5cdd9f8d" executionId="5d3c9190-c28a-4c9a-b892-5533ec1d09d7" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="e64d796a-4920-e369-6b85-3e23e5a9edd1" executionId="36087301-7771-40d1-b5c5-74a472bf43b1" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="90385c47-87d0-8a11-ee66-4b9706ecb283" executionId="b60e5110-153b-496f-b7ec-f8d2f0ad80cc" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="447ba5d8-2b75-9e9d-a066-f946231b5f2d" executionId="10a8f346-09e6-458f-ab47-854a37e645d3" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="d53948fa-52b8-3296-a40e-9bc05e948134" executionId="ce24c2eb-4c6c-4d15-bec2-ee9ec68f6457" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="ff8b94fa-cd25-c206-453d-ac87a3c1de7d" executionId="4126fad7-f730-45c5-bba3-98f532914915" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="a2536404-0622-13f2-250d-3a9e00f3c434" executionId="82ac3ef5-e732-4d83-8783-3b5c50c25b74" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="ee109ce5-9ae1-b546-d96a-e05c4f54bcfb" executionId="0ed2b11c-d202-464f-b0c6-fcef3bf1628f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="a49ca0e6-4837-6f37-6789-15eb970cd18b" executionId="d2a7849a-b636-4c69-9bb1-6014c948079a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="7bea3484-6206-43cc-a4a4-5241515e55a1" executionId="071b3fe7-9947-4e98-9576-3c11e794990b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="6f4d053c-78a6-7cd3-f56a-7dcc5e2b4e7c" executionId="b068639c-a2e6-4737-bed5-b68499d42a3b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="dead80b0-4776-9314-4742-be59315017c6" executionId="8568f5c5-ea90-4255-85ec-658696383467" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Список результатов" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="Все загруженные результаты" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="16" executed="16" passed="16" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.12)&#xD;
+[xUnit.net 00:00:00.73]   Discovering: DocView.Tests&#xD;
+[xUnit.net 00:00:01.24]   Discovered:  DocView.Tests&#xD;
+[xUnit.net 00:00:01.29]   Starting:    DocView.Tests&#xD;
+[xUnit.net 00:00:03.48]   Finished:    DocView.Tests&#xD;
+</StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>

@@ -21,7 +21,7 @@ public sealed class NativePrintProcess(string executable, ILogger<NativePrintPro
         string step = command.Operation switch
         {
             "list" or "surface" or "submit" or "status" or "cancel" or "udc-profile" or "udc-status" or
-            "wia-list" or "wia-capture" or "wia-scan" or "wia-items" or "render" or "render-xps" or "udc-find" => command.Operation,
+            "wia-list" or "wia-capture" or "wia-scan" or "wia-items" or "render" or "render-xps" or "udc-find" or "eform-report" => command.Operation,
             _ => "Unknown"
         };
         using var operation = command.Intent != Guid.Empty ? DiagnosticOperationScope.Begin(diagnostics, command.Intent) : null;

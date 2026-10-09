@@ -92,8 +92,10 @@ public sealed class DatabaseNonQueryResult(Guid operationId, int affectedRows, I
 /// <remarks>No driver message, connection string, SQL or inner exception escapes the execution boundary.
 /// DispatchAttempted is conservative: it is set before entering ExecuteNonQueryAsync, not a confirmed commit.</remarks>
 public sealed class DatabaseNonQueryException(DatabaseFailureException failure, ImmutableArray<DatabaseParameterObservation> outputs) :
-    Exception("Original database nonquery did not complete.")
+    Exception("Original database nonquery did not complete."), DocView.Application.ISqlDiagnosticFailure
 {
+    /// <inheritdoc />
+    public bool SqlDiagnosticPublished=>Failure.SqlDiagnosticPublished;
     /// <summary>Safe category/correlation and possible effects, as for other DataAccess failures.</summary>
     public DatabaseFailureException Failure { get; } = failure;
     /// <summary>Observed outputs; absent or unchanged values never become invented returned identities.</summary>

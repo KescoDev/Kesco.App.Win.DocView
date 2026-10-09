@@ -2,6 +2,7 @@ using System.Windows;
 using DocView.Application;
 using DocView.Domain;
 using DocView.Presentation.Core;
+using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
@@ -13,20 +14,61 @@ internal sealed partial class MainWindow
     private ElectronicFormDirection previousFormDirection;
     /// <summary>Registers an independently owned form for captured committed IDs without borrowing the main draft or preview.</summary>
     internal async Task<DocumentSaveIssue> OpenSavedFormNativeAsync(DocumentSaveIdentities identities, bool slave, CancellationToken token)
+        => (await OpenSavedFormHandoffAsync(identities, slave, token)).Route.SaveIssue;
+
+    /// <summary>Observes actual initialization and keeps optional form ownership separate from a committed Save receipt.</summary>
+    internal async Task<CommittedSaveFormResult> OpenSavedFormHandoffAsync(DocumentSaveIdentities identities, bool slave, CancellationToken token)
     {
         Dispatcher.VerifyAccess(); token.ThrowIfCancellationRequested();
         var handoff = new CommittedSaveFormHandoff(identities, slave);
-        if (!CanRunSaveFollowUps || formWorkflowFactory is null) return DocumentSaveIssue.CapabilityUnavailable;
+        if (!CanRunSaveFollowUps || formWorkflowFactory is null) return new(handoff, false, new(ElectronicFormRouteState.Unavailable));
         string key = $"SavedForm:{handoff.Scope.DocumentId}:{slave}";
         var request = new ElectronicFormEntryRequest(slave ? ElectronicFormEntryKind.Child : ElectronicFormEntryKind.Existing,
             handoff.Scope, null, null, null, ElectronicFormDirection.None, IsMainWindow: false);
-        await OpenCapturedFeatureAsync(key, constructionToken =>
+        ElectronicFormWorkflowWindow? window = featureWindows.TryGetValue(key, out var existing) ? existing.View as ElectronicFormWorkflowWindow : null;
+        bool registered = window is not null;
+        ElectronicFormRouteResult route;
+        try
         {
-            token.ThrowIfCancellationRequested(); constructionToken.ThrowIfCancellationRequested();
-            return Task.FromResult<Window>(formWorkflowFactory(request, this));
-        });
-        return featureWindows.TryGetValue(key, out var owned) && owned.View.IsVisible
-            ? DocumentSaveIssue.None : DocumentSaveIssue.CapabilityUnavailable;
+            await OpenCapturedFeatureAsync(key, constructionToken =>
+            {
+                token.ThrowIfCancellationRequested(); constructionToken.ThrowIfCancellationRequested();
+                window = formWorkflowFactory(request, this);
+                window.RouteFailed += Failed;
+                window.Closed += (_, _) => window.RouteFailed -= Failed;
+                return Task.FromResult<Window>(window);
+            });
+            if (window is null && featureWindows.TryGetValue(key, out var owned)) window = owned.View as ElectronicFormWorkflowWindow;
+            if (window is null) return new(handoff, false, new(ElectronicFormRouteState.Unavailable));
+            registered = true;
+            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token, startupLifetime.Token);
+            deadline.CancelAfter(TimeSpan.FromSeconds(90));
+            route = await window.WaitForInitialRouteAsync(deadline.Token);
+            if (existing.View is ElectronicFormWorkflowWindow && route.Accepted)
+                route = await window.RecheckRouteAsync(deadline.Token);
+        }
+        catch (OperationCanceledException) { route = new(token.IsCancellationRequested || startupLifetime.IsCancellationRequested
+            ? ElectronicFormRouteState.Cancelled : ElectronicFormRouteState.TimedOut); }
+        catch (DocumentContentException) { route = new(ElectronicFormRouteState.Unavailable); }
+        catch (Exception error)
+        {
+            route = new(ElectronicFormRouteState.Failed);
+            logger.LogWarning("Committed form handoff failed for {DocumentId}/{Child}: {ExceptionType}", identities.DocumentId, slave, error.GetType().Name);
+        }
+        if (!route.Accepted && window is not null) await window.CloseOwnedAsync();
+        logger.LogInformation("Committed form handoff ended for {DocumentId}/{Child}: {RouteOutcome}; owned={Owned}; persisted={Persisted}",
+            identities.DocumentId, slave, route.State, registered, route.PersistedFormConfirmed);
+        return new(handoff, registered, route);
+
+        void Failed(ElectronicFormRouteResult failure)
+        {
+            logger.LogWarning("Committed form route stopped for {DocumentId}/{Child}: {RouteOutcome}; save retained", identities.DocumentId, slave, failure.State);
+            if (!closing)
+            {
+                nativeSaveFeedback.Text = "Документ сохранён в архиве, но редактор электронной формы недоступен. Повторять сохранение не требуется.";
+                nativeSaveFeedback.Visibility = Visibility.Visible;
+            }
+        }
     }
 
     /// <summary>Existing electronic data is selected in its own captured document window; current main selection is never replaced.</summary>

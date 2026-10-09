@@ -37,10 +37,54 @@ internal sealed partial class MainWindow
     }
     private Task OpenNativePrintAsync()
     {
+        if (!closing && model.Preview?.SelectedVariant?.Kind == DocView.Domain.ContentVariantKind.ElectronicData &&
+            model.Preview.ContentContext is { } formOrigin && workspace.Details is { } formDocument)
+        {
+            if (featureEntries?.NativeElectronicFormPrint is not { } formFactory)
+                throw new DocView.Application.DocumentSaveOperationException(DocView.Domain.DocumentSaveIssue.CapabilityUnavailable);
+            return OpenCapturedFeatureAsync("ElectronicFormPrint:" + formDocument.DocumentId,
+                token => formFactory(this, formOrigin, formDocument.DocumentId, token));
+        }
         if (featureEntries?.NativePrint is not { } factory) return OpenFeatureAsync("Print", featureEntries?.Print);
         if (closing || model.Preview?.ContentContext is not { } origin || model.Preview.SelectedImage is not { } image)
             return Task.CompletedTask;
         return OpenCapturedFeatureAsync("Print", token => factory(this, origin, image, token));
+    }
+    /// <summary>Captures the selected native image before any await; common menu binding is handed to its owner.</summary>
+    internal Task OpenNativeImageDeleteAsync()
+    {
+        if (closing || nativeSave is null || model.Preview?.ContentContext is not { } origin || model.Preview.SelectedImage is not { } image)
+            throw new DocView.Application.DocumentSaveOperationException(DocView.Domain.DocumentSaveIssue.CapabilityUnavailable);
+        return OpenCapturedFeatureAsync("ImageDelete:" + image.ImageId,
+            token => nativeSave.CreateImageDeletionWindowAsync(this, origin, image, token));
+    }
+    /// <summary>Captures exact selected native document IDs for the additive shared-menu handoff.</summary>
+    internal Task OpenNativeArchiveMutationAsync(DocView.Presentation.Core.DocumentArchiveReviewKind kind)
+    {
+        if (closing || nativeSave is null || workspace.ReadContext is not { } origin || workspace.Details is not { } current)
+            throw new DocView.Application.DocumentSaveOperationException(DocView.Domain.DocumentSaveIssue.CapabilityUnavailable);
+        int[] selected = documents.SelectedItems.Cast<DocView.Presentation.Core.ArchiveDocumentRow>().Select(row => row.DocumentId).Distinct().ToArray();
+        if (selected.Length != (kind == DocView.Presentation.Core.DocumentArchiveReviewKind.Merge ? 2 : 1) || !selected.Contains(current.DocumentId))
+            throw new DocView.Application.DocumentSaveOperationException(DocView.Domain.DocumentSaveIssue.ReviewRequired);
+        int? second = kind == DocView.Presentation.Core.DocumentArchiveReviewKind.Merge ? selected.Single(id => id != current.DocumentId) : null;
+        return OpenCapturedFeatureAsync("ArchiveMutation:" + current.DocumentId,
+            token => nativeSave.CreateArchiveMutationWindowAsync(this, kind, origin, current.DocumentId, second, token));
+    }
+    /// <summary>Recovery menu/log handoff uses an exact retained operation, never the current main selection.</summary>
+    internal Task OpenNativeArchiveMutationRecoveryAsync(Guid operationId)
+    {
+        if (closing || nativeSave is null || operationId == Guid.Empty)
+            throw new DocView.Application.DocumentSaveOperationException(DocView.Domain.DocumentSaveIssue.CapabilityUnavailable);
+        return OpenCapturedFeatureAsync("NativeMutationRecovery:" + operationId.ToString("N"),
+            token => nativeSave.CreateArchiveMutationRecoveryWindowAsync(this, operationId, token));
+    }
+    /// <summary>Exact historical image-delete recovery, independent of current main image/document selection.</summary>
+    internal Task OpenNativeImageDeleteRecoveryAsync(Guid operationId)
+    {
+        if (closing || nativeSave is null || operationId == Guid.Empty)
+            throw new DocView.Application.DocumentSaveOperationException(DocView.Domain.DocumentSaveIssue.CapabilityUnavailable);
+        return OpenCapturedFeatureAsync("NativeImageDeletionRecovery:" + operationId.ToString("N"),
+            token => nativeSave.CreateImageDeletionRecoveryWindowAsync(this, operationId, token));
     }
     private Task OpenNativeMailAsync(bool history)
     {
@@ -80,9 +124,13 @@ internal sealed partial class MainWindow
             // Construction only reads capture facts. Register ownership before yielding or showing.
             var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             featureWindows.Add(key, (window, closed.Task));
-            window.Closed += (_, _) => { featureWindows.Remove(key); closed.TrySetResult(); };
+            window.Closed += (_, _) => { if (featureWindows.TryGetValue(key, out var owner) && ReferenceEquals(owner.View, window)) featureWindows.Remove(key); closed.TrySetResult(); };
             if (closing) { window.Close(); await closed.Task.WaitAsync(TimeSpan.FromMinutes(3)); }
-            else window.Show();
+            else
+            {
+                try { window.Show(); }
+                catch { window.Close(); await closed.Task.WaitAsync(TimeSpan.FromMinutes(3)); throw; }
+            }
         }
     }
     private Task OpenFeatureAsync(string key, Func<Window, Window>? factory)

@@ -49,6 +49,8 @@ public abstract record LegacyLaunchCommand
                 ValidateIds(value.EmployeeIds, allowEmpty: true); return;
             case CheckSimilarLaunch value:
                 if (value.TypeId <= 0 || value.DocumentId < 0 || value.Number is null || value.Number.Length > 1000 || value.Callback is null) break;
+                if (value.PersonSearchMode > 2) break;
+                if (!value.PersonIds.IsDefault) ValidateIds(value.PersonIds,allowEmpty:true);
                 value.Callback.Validate(); return;
             case PrintDocumentsLaunch value: ValidateIds(value.DocumentIds); return;
             case LegacySendDocsLaunch value:
@@ -82,7 +84,12 @@ public sealed record SearchLaunch(string CriteriaXml, LaunchCallback? Callback =
 /// <summary>Prefills an owned internal message composer; never sends directly from command parsing.</summary>
 public sealed record ComposeMessageLaunch(int DocumentId, string Message, ImmutableArray<int> EmployeeIds, bool OpenDocument = false, bool CheckAll = false) : LegacyLaunchCommand;
 /// <summary>Original Similar read criteria and response owner, with no optional network callback invented.</summary>
-public sealed record CheckSimilarLaunch(int TypeId, string Number, DateOnly? Date, int DocumentId, LaunchCallback Callback) : LegacyLaunchCommand;
+public sealed record CheckSimilarLaunch(int TypeId, string Number, DateOnly? Date, int DocumentId, LaunchCallback Callback,
+    ImmutableArray<int> PersonIds = default, byte PersonSearchMode = 0, bool ReturnElectronicForm = false) : LegacyLaunchCommand
+{
+    /// <summary>Old callers and transported missing fields retain the original empty person list.</summary>
+    public ImmutableArray<int> PersonIds { get; init; } = PersonIds.IsDefault ? [] : PersonIds;
+}
 /// <summary>Source diagnostic console switch; this does not permit raw argument logging.</summary>
 public sealed record ConsoleLaunch(bool Enabled) : LegacyLaunchCommand;
 /// <summary>Captured identities for the original print preparation/confirmation workflow.</summary>

@@ -1,0 +1,47 @@
+[
+    {
+        "Path":  "src/DocView.Presentation.Wpf/bin/Debug/net10.0-windows/DocView.Presentation.Wpf.dll",
+        "Sha256":  "D8DC9B2961E39E40E4C5B9372D046638250657910EBC49BF79803FC9CAD872B6",
+        "Bytes":  1824768
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/bin/Debug/net10.0/DocView.Infrastructure.dll",
+        "Sha256":  "91844DC6D07153559A89E66BF0B33A73E9B6A4C0CCCCBA492A3203052C9CF53F",
+        "Bytes":  1632768
+    },
+    {
+        "Path":  "src/DocView.Application/bin/Debug/net10.0/DocView.Application.dll",
+        "Sha256":  "99DEBDF7C62083B8BC60CB4A579A41B7E10AB2677BA6D3BC270A297FC1BD58D6",
+        "Bytes":  1595392
+    },
+    {
+        "Path":  "src/DocView.Persistence.SqlServer/bin/Debug/net10.0/DocView.Persistence.SqlServer.dll",
+        "Sha256":  "BB4321293E56BC1FA50F9B3C8D597FB5CCD0F508C39D8B358F48AF3BD1E462C8",
+        "Bytes":  1197056
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/bin/Debug/net10.0/DocView.Presentation.Core.dll",
+        "Sha256":  "87644CDC5152B6CD85B45B4DC112A6D3F03A3C43C8E5DB253950C8E82F032EBC",
+        "Bytes":  1703424
+    },
+    {
+        "Path":  "src/DocView.Imaging.Worker/bin/Debug/net10.0/win-x64/DocView.Imaging.Worker.exe",
+        "Sha256":  "989D4A60D9648397617BFBD59E2B8D2EC965C3ED687C21E2931FA4F19F22AF48",
+        "Bytes":  162816
+    },
+    {
+        "Path":  "tools/validation/native-save-forms-completion/EFormProof/bin/Debug/net10.0-windows/DocView.EForm.Proof.dll",
+        "Sha256":  "7AC5E9E1EB03AEBE55571E1C9E579DA5ED5B03CA756C76EE3A74B7C2664C92E6",
+        "Bytes":  35328
+    },
+    {
+        "Path":  "tools/validation/native-save-forms-completion/PostSaveProof/bin/Debug/net10.0-windows/DocView.PostSave.Proof.dll",
+        "Sha256":  "056E8429F84AB47EC88930F3440E795FE1A26CDA1121A621A5F54DD677287E2D",
+        "Bytes":  70144
+    },
+    {
+        "Path":  "tests/DocView.Tests/bin/Debug/net10.0/DocView.Tests.dll",
+        "Sha256":  "5C83FD081A6B3D5DA237EB0DC318D82589FA2B67F6366ED04DA9C98DE2BE8C48",
+        "Bytes":  6720000
+    }
+]

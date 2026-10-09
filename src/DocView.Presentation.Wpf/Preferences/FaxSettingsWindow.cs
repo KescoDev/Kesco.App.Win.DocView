@@ -10,6 +10,7 @@ namespace DocView.Presentation.Wpf;
 /// <summary>DEP-A19 source fax draft; B admits this view only after connecting the actual fax filter consumers.</summary>
 internal sealed class FaxSettingsWindow : Window
 {
+    internal async Task CloseOwnedAsync() { if (saving is not null) await saving; Close(); }
     private readonly FaxSettingsViewModel model;
     private readonly CheckBox incoming, outgoing;
     private readonly Button apply, cancel, defaults;

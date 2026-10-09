@@ -36,7 +36,8 @@ internal sealed partial class MainWindow
             startupLifetime.Token.ThrowIfCancellationRequested();
             if (closing || workWindow is not null || workspace.ReadContext != origin || OwnEmployeeId != actor) return;
             var operation = contextSendFactory!(capture);
-            var window = new MessageSendWindow(operation, mailingFactory!) { Owner = this };
+            operation.ConfigurePersonalMessages(display.Current.Layout.PersonMessage);
+            var window = new MessageSendWindow(operation, CreateConfiguredMailingList) { Owner = this };
             workViewModel = operation; workWindow = window;
             window.Closed += async (_, _) =>
             {
@@ -72,7 +73,8 @@ internal sealed partial class MainWindow
         token.ThrowIfCancellationRequested();
         if (closing || OwnEmployeeId != actor) throw new LegacyLaunchException("LaunchMessageActorChanged");
         var operation = contextSendFactory(capture);
+        operation.ConfigurePersonalMessages(display.Current.Layout.PersonMessage);
         if (launch is not null) operation.ConfigureLaunchDraft(launch);
-        return new(operation, mailingFactory) { Owner = owner };
+        return new(operation, CreateConfiguredMailingList) { Owner = owner };
     }
 }

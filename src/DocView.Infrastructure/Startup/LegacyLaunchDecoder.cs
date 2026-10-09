@@ -131,15 +131,18 @@ public static class LegacyLaunchDecoder
     }
     private static LegacyLaunchCommand Similar(XElement element)
     {
-        Attributes(element, "type", "number", "date", "id", "wndHandle", "control", "callbackKey", "callbackUrl");
+        Attributes(element, "type", "number", "date", "id", "wndHandle", "control", "callbackKey", "callbackUrl", "personids", "usepersonids", "return");
         DateOnly? date = null;
         if (element.Attribute("date") is { } attribute)
         {
             if (!DateOnly.TryParseExact(attribute.Value, "dd.MM.yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out var value)) throw Bad("LaunchDateInvalid");
             date = value;
         }
+        int mode=Number(element,"usepersonids")??0;
+        if(mode is <0 or >2)throw Bad("LaunchSimilarityModeInvalid");
         return new CheckSimilarLaunch(Number(element, "type") ?? 0, element.Attribute("number")?.Value ?? "", date,
-            Number(element, "id") ?? 0, Callback(element) ?? throw Bad("LaunchCallbackMissing"));
+            Number(element, "id") ?? 0, Callback(element) ?? throw Bad("LaunchCallbackMissing"),
+            Ids(element,"personids",allowEmpty:true),(byte)mode,Bool(element,"return",false));
     }
     private static LegacyLaunchCommand Console(XElement element)
     { Attributes(element, "stop"); return new ConsoleLaunch(element.Attribute("stop") is null); }

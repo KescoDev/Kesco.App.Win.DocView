@@ -37,16 +37,21 @@ public sealed class ElectronicFormEditorViewModel : INotifyPropertyChanged, IAsy
     private readonly ILogger logger;
     private Task? disposal;
     private bool stopping, busy;
+    private Uri? acceptedAddress;
     /// <summary>Safe operation status; addresses and form contents never become diagnostics.</summary>
     public string Status { get; private set; } = "";
     /// <summary>An allowed external editor has opened; this alone is not evidence of stored electronic data.</summary>
     public bool EditorOpened { get; private set; }
     /// <summary>Only a fresh authorized database read can confirm persisted data.</summary>
     public bool PersistedFormObserved { get; private set; }
+    /// <summary>Actual completed route, never inferred from window visibility.</summary>
+    public ElectronicFormRouteResult LastRouteResult { get; private set; } = new(ElectronicFormRouteState.Pending);
     /// <summary>Selects an existing form or launches the configured server editor; never inserts placeholder form data.</summary>
     public AsyncUiCommand OpenCommand { get; }
     /// <summary>Explicit response to save/notification input: re-read the fixed document and refresh real content if data exists.</summary>
     public AsyncUiCommand ObserveSavedCommand { get; }
+    /// <summary>Rechecks an already owned route without replacing an unchanged browser or repeating Save.</summary>
+    public AsyncUiCommand RecheckRouteCommand { get; }
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -61,11 +66,13 @@ public sealed class ElectronicFormEditorViewModel : INotifyPropertyChanged, IAsy
         this.origins = new HashSet<string>(origins, StringComparer.Ordinal); this.logger = logger;
         OpenCommand = new((_, token) => OpenAsync(token), logger, _ => !stopping && !busy, Failed);
         ObserveSavedCommand = new((_, token) => ObserveAsync(token), logger, _ => !stopping && !busy, Failed);
-        commands = [OpenCommand, ObserveSavedCommand];
+        RecheckRouteCommand = new((_, token) => RecheckAsync(token), logger, _ => !stopping && !busy, Failed);
+        commands = [OpenCommand, ObserveSavedCommand, RecheckRouteCommand];
     }
     private async Task OpenAsync(CancellationToken token)
     {
-        busy = true; Status = "Получение электронной формы…"; Changed();
+        busy = true; LastRouteResult = new(ElectronicFormRouteState.Pending); PersistedFormObserved = false;
+        Status = "Получение электронной формы…"; Changed();
         try
         {
             var plan = await service.PrepareAsync(context, documentId, mainWindow, showWebPanel, subscription, fallback, origins, token);
@@ -73,18 +80,47 @@ public sealed class ElectronicFormEditorViewModel : INotifyPropertyChanged, IAsy
             switch (plan.Action)
             {
                 case ElectronicFormEditorAction.SelectExisting:
-                    PersistedFormObserved = true; await interaction.SelectExistingAsync(documentId, token); Status = "Электронная форма открыта."; break;
+                    await interaction.SelectExistingAsync(documentId, token); token.ThrowIfCancellationRequested();
+                    PersistedFormObserved = true; LastRouteResult = new(ElectronicFormRouteState.SelectedPersisted); Status = "Электронная форма открыта."; break;
                 case ElectronicFormEditorAction.LaunchEditor:
                     PersistedFormObserved = false; await interaction.ShowEditorAsync(plan.Address!, token); EditorOpened = true;
+                    token.ThrowIfCancellationRequested(); LastRouteResult = new(ElectronicFormRouteState.EditorOpened);
+                    acceptedAddress = plan.Address;
                     Status = "Редактор электронной формы открыт. Сохранение выполняется в форме."; break;
-                case ElectronicFormEditorAction.Conflict: Status = "Документ изменился. Обновите данные перед открытием формы."; break;
+                case ElectronicFormEditorAction.Conflict: LastRouteResult = new(ElectronicFormRouteState.Conflict); Status = "Документ изменился. Обновите данные перед открытием формы."; break;
                 case ElectronicFormEditorAction.Denied:
-                    PersistedFormObserved = EditorOpened = false; await interaction.ClearAsync(token); Status = "Документ или права недоступны."; break;
+                    PersistedFormObserved = EditorOpened = false; LastRouteResult = new(ElectronicFormRouteState.Denied);
+                    await interaction.ClearAsync(token); Status = "Документ или права недоступны."; break;
                 default: throw new InvalidDataException("Unknown electronic editor action.");
             }
         }
-        catch (OperationCanceledException) when (token.IsCancellationRequested) { Status = "Открытие формы отменено."; }
-        catch (DocumentContentException error) { Status = error.Message; }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { LastRouteResult = new(ElectronicFormRouteState.Cancelled); Status = "Открытие формы отменено."; }
+        catch (DocumentContentException error) { LastRouteResult = new(ElectronicFormRouteState.Unavailable); Status = error.Message; }
+        finally { busy = false; Changed(); }
+    }
+    private async Task RecheckAsync(CancellationToken token)
+    {
+        busy = true; LastRouteResult = new(ElectronicFormRouteState.Pending); Changed();
+        try
+        {
+            var plan = await service.PrepareAsync(context, documentId, mainWindow, showWebPanel, subscription, fallback, origins, token);
+            token.ThrowIfCancellationRequested();
+            if (plan.Action == ElectronicFormEditorAction.SelectExisting)
+            {
+                await interaction.SelectExistingAsync(documentId, token); token.ThrowIfCancellationRequested();
+                PersistedFormObserved = true; LastRouteResult = new(ElectronicFormRouteState.SelectedPersisted);
+            }
+            else if (plan.Action == ElectronicFormEditorAction.LaunchEditor && EditorOpened && acceptedAddress is not null &&
+                string.Equals(plan.Address?.OriginalString, acceptedAddress.OriginalString, StringComparison.Ordinal))
+                LastRouteResult = new(ElectronicFormRouteState.EditorOpened);
+            else
+            {
+                LastRouteResult = new(plan.Action == ElectronicFormEditorAction.Denied ? ElectronicFormRouteState.Denied : ElectronicFormRouteState.Conflict);
+                EditorOpened = false; await interaction.ClearAsync(token);
+            }
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { LastRouteResult = new(ElectronicFormRouteState.Cancelled); }
+        catch (DocumentContentException error) { LastRouteResult = new(ElectronicFormRouteState.Unavailable); Status = error.Message; }
         finally { busy = false; Changed(); }
     }
     private async Task ObserveAsync(CancellationToken token)
@@ -102,7 +138,9 @@ public sealed class ElectronicFormEditorViewModel : INotifyPropertyChanged, IAsy
         catch (DocumentContentException error) { Status = error.Message; }
         finally { busy = false; Changed(); }
     }
-    private void Failed() { if (!stopping) { busy = false; Status = "Не удалось завершить открытие или обновление формы."; Changed(); } }
+    private void Failed() { if (!stopping) { busy = false; LastRouteResult = new(ElectronicFormRouteState.Failed); Status = "Не удалось завершить открытие или обновление формы."; Changed(); } }
+    /// <summary>Owned display reports a late native failure; opening remains distinct from server persistence.</summary>
+    public void NotifyEditorFailure() { if (!stopping) { EditorOpened = false; LastRouteResult = new(ElectronicFormRouteState.Failed); Status = "Редактор электронной формы недоступен."; Changed(); } }
     private void Changed() { if (!stopping) { PropertyChanged?.Invoke(this, new(null)); if (commands is not null) foreach (var command in commands) command.NotifyCanExecuteChanged(); } }
     /// <summary>Cancels/joins commands, then clears the borrowed browser adapter with a finite shutdown deadline.</summary>
     public ValueTask DisposeAsync() => new(disposal ??= StopAsync());

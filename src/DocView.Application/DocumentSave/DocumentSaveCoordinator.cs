@@ -203,6 +203,8 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
             var check = admitted.Check(request);
             entry = entry with { Backend = admitted.Backend };
             if (check != DocumentSaveIssue.None) return FromEntry(entry, check, DocumentSaveOutcome.Rejected);
+            if (admitted.Backend == DocumentSaveBackend.NativeArchive && finalization is IDocumentSaveCompletionRetention retention)
+                entry = entry with { CompletionRecoveryEnvelope = await retention.RetainCompletionAsync(request, token).ConfigureAwait(false) };
             entry = entry with { CleanupPending = true };
             DocumentSaveJournalRules.Validate(entry);
             await journal.WriteAsync(entry, null, token).ConfigureAwait(false); owned = true;
@@ -242,6 +244,11 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
             try { completed = await finalization.CompleteAsync(request, probe!, token).ConfigureAwait(false); }
             catch (DocumentSaveFinalizationException partial)
             { completed = partial.Completed; finalizationIssue = partial.Issue; }
+            if (finalization is IDocumentSaveCompletionRetention)
+            {
+                using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+                entry = await RefreshCompletionFenceAsync(entry, observation.Token).ConfigureAwait(false);
+            }
             if ((completed & ~entry.Required) != 0 || (completed & entry.Completed) != entry.Completed)
                 throw new InvalidDataException("Finalization returned inconsistent completed steps.");
             if (completed != entry.Required || finalizationIssue != DocumentSaveIssue.None)

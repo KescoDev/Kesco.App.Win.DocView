@@ -133,7 +133,7 @@ internal sealed partial class MainWindow : Window
             subscriptions?.RequestReconciliation();
             await (await Dispatcher.InvokeAsync(() => ReconcileDocumentViewsAsync(batch, token)));
         }, notificationLogger ?? Microsoft.Extensions.Logging.Abstractions.NullLogger<NotificationQueue>.Instance);
-        subscriptions = subscriptionFactory?.Invoke(hint => notifications.Publish(hint));
+        subscriptions = subscriptionFactory?.Invoke(hint => PublishDatabaseNotification(hint));
         documentFileObserverFactory = imageFileObserverFactory; imageFiles = imageFileObserverFactory?.Invoke(hint => notifications.Publish(hint));
         if (editingResources is DocumentEditingRuntime editorRuntime)
         {
@@ -471,6 +471,7 @@ internal sealed partial class MainWindow : Window
         ApplyDisplayProfile();
         SyncVisibleSelection();
         shell.UpdateViewState(new(closing, workWindow is not null || nativeSaveBusy, catalogDialog is not null, searchActionBusy, Initializing: initializingWorkspace));
+        UpdateMessageNoticeActor();
         notifications.SetAvailability(!closing && archiveLoaded && (RootCanReconcile || ActiveDocumentChild),
             !ActiveDocumentChild && (workspace.IsBusy || workspace.IsCardBusy));
         if (deferredRootRefresh && RootCanReconcile && !workspace.IsBusy && !workspace.IsCardBusy)
@@ -655,7 +656,8 @@ internal sealed partial class MainWindow : Window
         var source = model.SelectedFolder!.Key;
         var context = await interactions.PrepareCapturedSendAsync(source, CapturedDocuments());
         if (closing || workWindow is not null || !workspace.IsWork || model.SelectedFolder?.Key != context.Source) return;
-        var operation = sendFactory!(context.Source, context.Documents.ToArray()); workViewModel = operation; workWindow = new MessageSendWindow(operation, mailingFactory!) { Owner = this };
+        var operation = sendFactory!(context.Source, context.Documents.ToArray()); operation.ConfigurePersonalMessages(display.Current.Layout.PersonMessage);
+        workViewModel = operation; workWindow = new MessageSendWindow(operation, CreateConfiguredMailingList) { Owner = this };
         workWindow.Closed += async (_, _) =>
         {
             await operation.DisposeAsync(); workWindow = null; workViewModel = null;
@@ -671,7 +673,7 @@ internal sealed partial class MainWindow : Window
     private Task OpenMailingListsAsync()
     {
         if (!CanOpenMailingLists) return Task.CompletedTask;
-        var operation = mailingFactory!(); workViewModel = operation; workWindow = new MailingListWindow(operation) { Owner = this };
+        var operation = CreateConfiguredMailingList(); workViewModel = operation; workWindow = new MailingListWindow(operation) { Owner = this };
         workWindow.Closed += async (_, _) => { await operation.DisposeAsync(); workWindow = null; workViewModel = null; UpdateState(); };
         workWindow.Show(); UpdateState(); return Task.CompletedTask;
     }
@@ -684,12 +686,32 @@ internal sealed partial class MainWindow : Window
     private Task MarkMessagesAsync(bool readOnly) => shell.MarkSelectedAsync(readOnly);
 
     /// <summary>Opens the queued batch controller with immutable document identities and reconciles the owner after any attempted write.</summary>
-    private async Task OpenWorkBatchAsync(bool ending)
+    private Task batchPreparationTask = Task.CompletedTask;
+    private Task OpenWorkBatchAsync(bool ending) => batchPreparationTask = OpenWorkBatchCoreAsync(ending);
+    private async Task OpenWorkBatchCoreAsync(bool ending)
     {
         if (!shell.CanEditWork || !await workspace.PrepareNavigationAsync() || !shell.CanEditWork) return;
         var ids = CapturedDocumentIds();
+        bool unread = CapturedDocuments().Any(row => !row.IsRead);
         var operation = workBatchFactory!(model.SelectedFolder!.Key, ids, ending); workViewModel = operation;
-        workWindow = new WorkBatchWindow(operation, logger) { Owner = this };
+        if (ending && messagePreferences?.Current is { DeleteConfirm: false } settings && (settings.ReadOnEndWork != 2 || !unread))
+        {
+            try
+            {
+                operation.ReadMessages = settings.ReadOnEndWork == 0;
+                await operation.LoadAsync();
+                if (!closing) await operation.ApplyAsync();
+            }
+            finally
+            {
+                await operation.DisposeAsync();
+                if (ReferenceEquals(workViewModel, operation)) workViewModel = null;
+                if (!closing && operation.RequiresOwnerRefresh) await RunAsync(workspace.RefreshAsync);
+                UpdateState();
+            }
+            return;
+        }
+        workWindow = new WorkBatchWindow(operation, logger, messagePreferences?.Current?.ReadOnEndWork ?? 2) { Owner = this };
         workWindow.Closed += async (_, _) =>
         {
             await operation.DisposeAsync(); workWindow = null; workViewModel = null;
@@ -801,12 +823,15 @@ internal sealed partial class MainWindow : Window
         }
         launches?.BeginShutdown();
         shell.UpdateViewState(new(Closing: true)); startupLifetime.Cancel(); workspace.Cancel();
+        StopSavedQueryRefresh();
+        StopMessageNotices();
         model.ReadMarks?.CancelPendingWrites();
         var shutdownWatch = System.Diagnostics.Stopwatch.StartNew();
         logger.LogInformation(new EventId(1010, "ApplicationShutdownStarted"), "Main window shutdown started");
         try
         {
             try { await messagePreparationTask; } catch (OperationCanceledException) { }
+            try { await batchPreparationTask; } catch (OperationCanceledException) { }
             notifications.SetEnabled(false);
             if (imageFiles is not null) await imageFiles.DisposeAsync();
             if (subscriptions is not null) await subscriptions.DisposeAsync();
@@ -832,6 +857,8 @@ internal sealed partial class MainWindow : Window
             if (workWindow is MessageSendWindow composer) await composer.CloseOwnedAsync();
             else if (workWindow is IOwnedLookupWindow ownedSearch) await ownedSearch.CloseOwnedAsync();
             else if (workViewModel is { } work) { await work.DisposeAsync(); workWindow?.Close(); }
+            await barcodeOperation;
+            await messageNoticeOperation;
             if (launches is not null) await launches.DisposeAsync();
             logger.LogDebug("Main window child workflow shutdown completed");
             // Signature panels borrow shared history; drain them before history or the preview registry closes.
@@ -844,6 +871,8 @@ internal sealed partial class MainWindow : Window
             if (columnsWindow is { } columns) await columns.CloseOwnedAsync();
             if (languageWindow is { } languageDialog) await languageDialog.CloseOwnedAsync();
             if (language is not null) await language.DisposeAsync();
+            await CloseOperatorPreferencesAsync();
+            await savedQueryRefreshTask;
             await display.DisposeAsync();
             await workspace.DisposeAsync(); workspace.PropertyChanged -= ModelChanged;
             await model.DisposeAsync(); model.PropertyChanged -= ModelChanged;
@@ -872,7 +901,7 @@ internal sealed partial class MainWindow : Window
     /// <summary>Owns the optional stand receive task; transport failure leaves periodic authoritative reads available.</summary>
     private async Task ReceiveNotificationsAsync()
     {
-        try { await notificationSource!.RunAsync(hint => notifications.Publish(hint), default); }
+        try { await notificationSource!.RunAsync(hint => PublishDatabaseNotification(hint), default); }
         catch (Exception error) { logger.LogWarning("Notification transport failed ({ErrorType}); control reconciliation remains enabled", error.GetType().Name); }
     }
 }

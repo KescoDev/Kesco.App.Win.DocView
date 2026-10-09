@@ -1,0 +1,24 @@
+{
+  "Success": true,
+  "Scope": "ActualOwnedStaNamedPipeJobReport2005AdapterGdiEmfTiffImagingWorkerControlledSqlAndSoapNoPhysicalPrinting",
+  "Checks": [
+    "ActualImagingWorkerPresent",
+    "ActualMultiFrameTiffInspectedByExistingImagingWorker",
+    "OriginalReportPageOrderAndFrameGeometry",
+    "ActualByteDigestAndRealSourceBinding",
+    "ActualOwnedNativePageRender",
+    "OwnedImmutableArtifactDisposed",
+    "OwnedWorkerRefuses_bad-bytes",
+    "OwnedWorkerRefuses_bad-soap",
+    "OwnedWorkerRefuses_empty",
+    "OwnedWorkerRefuses_exit",
+    "ActualWaitCancellationDrainsOwnedChildWithoutPrinterAccess",
+    "RevokedSourceRefusesBeforeOwnedWorker",
+    "ExactOwnedProviderScope",
+    "ExistingArtifactOwnerRemovedEveryOwnedFile",
+    "OwnedWorkspaceEmpty"
+  ],
+  "FailureType": null,
+  "OwnArtifactsDisposed": true,
+  "WpfSha256": "D8DC9B2961E39E40E4C5B9372D046638250657910EBC49BF79803FC9CAD872B6"
+}

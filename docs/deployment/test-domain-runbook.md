@@ -32,8 +32,9 @@ independent self-contained main/helpers. Keep the entire distribution together.
 The previous bb2640f/4fdb22f packages are sealed historical artifacts and predate
 DB-CONNECTIONS-SOURCE-02/LOG-SQL-NOTIFY-01. They are not relabelled as compliant.
 Further publication is USER_DEFERRED. Obtain a newly reviewed exact integrated
-package before using this updated domain runbook: B's role routing/executor
-diagnostic publication and shared notification composition must be integrated.
+package before using this updated domain runbook. A-RUNTIME-SETTINGS-07 implements
+role routing/executor diagnostic publication and shared notification composition;
+the coordinator must review and integrate its exact handoff with B's native work.
 Current Release/source checks are not a new deployment or clean-machine check.
 
 1. Obtain the reviewed ZIP SHA256 and manifest SHA256 from the coordinator's exact
@@ -70,8 +71,11 @@ Current Release/source checks are not a new deployment or clean-machine check.
 
    Omitting SQL/archive flags checks package/config/runtime only (`PACKAGE_ONLY_OK`).
    Current preflight reports key/source only and resolves DS_* through the same
-   read-only resolver. Metadata uses DS_doc's supplied auth and unchanged legacy
-   cross-database SELECT/HAS_DBACCESS, **not** product
+   read-only resolver. Required startup roles are DS_user/DS_doc. Documents metadata
+   uses DS_doc; operator SID mapping is read through DS_user. Configured DS_person
+   gets an independent optional SELECT1 check; its result never implies native fax
+   recipient acceptance. DS_buh provenance is reported but it is never connected.
+   There is no alias/cross-role fallback. These metadata reads do **not** invoke product
    TestConnection/GetIP, sp_Настройки, replication/read markers or any native save.
    Archives are opened FileAccess.Read without content logging. Identity-owned job
    deadline is 25s plus finite pipe/cleanup deadlines; `invocation-release.json`

@@ -1,0 +1,81 @@
+{
+  "Success": false,
+  "Scope": "ActualMainFormsMutationAndPrintChooserWindowsNativeBrowserJobPrivateStdioChildHwndControlledReadSqlMutationJournalPortsAndSyntheticLoadedPageNoHtmlRendererOrDatabaseWrites",
+  "Checks": [
+    "ActualMainHwnd",
+    "LoadedOwnedRouteIsNotPersistedSave",
+    "ActualJobPrivateStdioAndEmbeddedChildHwnd",
+    "RepeatedRequestReauthorizesWithoutLosingUnsavedBrowser",
+    "ChangedRouteRefusesAndDrainsOwnHelper",
+    "MissingUrlCannotBecomeVisibleSuccess",
+    "ConstructionFailureBeforeOwnership",
+    "RevokedAuthorityRefusesBeforeHostStart",
+    "CancellationJoinsActualWindowInitialization",
+    "SecondOwnedHelperAccepted",
+    "LateHelperExitObservedWithCommittedSaveRetained",
+    "CapturedOptionalRoutePreservesMainSelectionAndDoesNotReplaySave",
+    "NewCapturedViewerSelectsActualElectronicVariant",
+    "ReusedViewerRefreshesDeletedFormCatalog",
+    "ReusedViewerRefreshesNewlyPersistedForm",
+    "ReusedViewerReauthorizationClearsStaleDetailsAndVariant",
+    "ActualMutationHwnd_Merge",
+    "ActualCapturedMutationCommand_Merge",
+    "ActualMutationOneShotConfirmedUi_Merge",
+    "ActualMutationRecoveryNoReplay_Merge",
+    "ActualMutationHwnd_DocumentDelete",
+    "ActualCapturedMutationCommand_DocumentDelete",
+    "ActualMutationOneShotConfirmedUi_DocumentDelete",
+    "ActualMutationRecoveryNoReplay_DocumentDelete",
+    "ActualMutationHwnd_ElectronicFormDelete",
+    "ActualCapturedMutationCommand_ElectronicFormDelete",
+    "ActualMutationOneShotConfirmedUi_ElectronicFormDelete",
+    "ActualSecondWholeDocumentConfirmation",
+    "ActualMutationRecoveryNoReplay_ElectronicFormDelete",
+    "ActualUnknownUiRecoveryOnlyNoEnabledRepeat",
+    "ActualUnknownUiNeverReplays",
+    "ActualImagePromptDefaultsToNo",
+    "ActualImagePromptCancelNeverApproves",
+    "ActualImagelessTemplateChooserHasPreciseUnsupportedGate"
+  ],
+  "FailureType": "TaskCanceledException",
+  "ForbiddenWrites": 0,
+  "RemainingOwnWindows": 0,
+  "Helpers": [
+    {
+      "Pid": 1584,
+      "Birth": "2026-10-09T20:18:05.6374129Z",
+      "Session": 3,
+      "Shows": 1,
+      "ExitProven": true
+    },
+    {
+      "Pid": 0,
+      "Birth": "0001-01-01T00:00:00",
+      "Session": 0,
+      "Shows": 0,
+      "ExitProven": true
+    },
+    {
+      "Pid": 0,
+      "Birth": "0001-01-01T00:00:00",
+      "Session": 0,
+      "Shows": 0,
+      "ExitProven": true
+    },
+    {
+      "Pid": 0,
+      "Birth": "0001-01-01T00:00:00",
+      "Session": 0,
+      "Shows": 0,
+      "ExitProven": true
+    },
+    {
+      "Pid": 5076,
+      "Birth": "2026-10-09T20:18:06.1057774Z",
+      "Session": 3,
+      "Shows": 1,
+      "ExitProven": true
+    }
+  ],
+  "WpfSha256": "5B8F9737F8AA5047186105FA5CE85BA2DA68300781EAD3B3D0624CBB48874092"
+}

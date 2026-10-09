@@ -9,7 +9,8 @@ namespace DocView.Infrastructure;
 public sealed record NativePrintCommand(string Operation, string Printer = "", Guid Intent = default, int Actor = 0,
     PrintOrientation Orientation = PrintOrientation.Portrait, short Copies = 1, PrintScale Scale = PrintScale.Fit,
     PrintMargins? Margins = null, PrintSurface? Surface = null, string? Directory = null, int Pages = 0, int JobId = 0,
-    PrintSurface? LandscapeSurface = null, ScannerCapture? Scanner = null, string? UdcJobName = null)
+    PrintSurface? LandscapeSurface = null, ScannerCapture? Scanner = null, string? UdcJobName = null,
+    ElectronicFormReportCommand? ElectronicForm = null)
 {
     /// <inheritdoc />
     public override string ToString() => nameof(NativePrintCommand);
@@ -20,7 +21,7 @@ public sealed record NativePrintResponse(DeliveryIssue Issue, string[]? Printers
     int JobId = 0, bool Observed = false, bool CancelRequested = false, UdcProfileSnapshot? UdcProfile = null,
     NativePrintFailureStage FailureStage = NativePrintFailureStage.None, int FailureHResult = 0,
     ScannerDevice[]? Scanners = null, ScannerItem[]? ScannerItems = null, ScannerTransferFile[]? ScannedFiles = null,
-    bool JobCompleted = false);
+    bool JobCompleted = false, ElectronicFormRenderReceipt? ElectronicForm = null);
 
 /// <summary>Bounded worker diagnostic stages; no driver text, paths or document data.</summary>
 public enum NativePrintFailureStage
@@ -34,7 +35,21 @@ public enum NativePrintFailureStage
     /// <summary>Page serialization failed.</summary>
     RenderWrite,
     /// <summary>The writer did not request exactly one ticket per captured page.</summary>
-    RenderTicketCount
+    RenderTicketCount,
+    /// <summary>Captured eform command/scope admission failed before any printer access.</summary>
+    ElectronicFormAdmission,
+    /// <summary>Original Report2005 load/session failed.</summary>
+    ReportLoad,
+    /// <summary>Original id/DT parameter setup failed.</summary>
+    ReportParameters,
+    /// <summary>Original per-page IMAGE/EMF render failed.</summary>
+    ReportPage,
+    /// <summary>Original per-page execution/page-settings read failed.</summary>
+    ReportInfo,
+    /// <summary>Bounded native EMF decoding failed.</summary>
+    ElectronicFormRaster,
+    /// <summary>Owned TIFF output/receipt failed.</summary>
+    ElectronicFormOutput
 }
 
 /// <summary>Length-prefixed bounded JSON framing shared with the isolated helper; no stdout protocol or content logs.</summary>

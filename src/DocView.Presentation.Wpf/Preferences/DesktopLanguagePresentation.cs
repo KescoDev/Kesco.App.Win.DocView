@@ -83,6 +83,7 @@ internal sealed class DesktopLanguagePresentation : IDisposable
             ((MainWindow)window).AttachThumbnailPreferences();
             ((MainWindow)window).AttachLinkPreferences();
             ((MainWindow)window).AttachLoadPreferences();
+            ((MainWindow)window).AttachWorkflowPreferences();
             if (window.Title is "Архив документов" or "Архив документов — тестовые данные") Mark(window, Window.TitleProperty);
             AdmitKnownMainMenus(window);
         }

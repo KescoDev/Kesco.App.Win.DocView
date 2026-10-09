@@ -215,6 +215,15 @@ public sealed record DocumentSaveJournalEntry(Guid OperationId, long Revision, i
     /// <summary>Immutable protected original acquisition, independently validated by the configured Infrastructure owner.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string? AcquisitionRecoveryEnvelope { get; init; }
+    /// <summary>Bounded current-user protected original completion metadata; never a plaintext replayable request.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? CompletionRecoveryEnvelope { get; init; }
+    /// <summary>Durable native required-group attempt; an open fence forbids retry after uncertainty.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Guid? CompletionAttemptId { get; init; }
+    /// <summary>The attempt ended with known confirmed groups or a proven prewrite refusal.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool CompletionAttemptClosed { get; init; }
     /// <summary>Original resource release remains discoverable even after business completion or proven abort.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool CleanupPending { get; init; }

@@ -1,0 +1,57 @@
+{
+  "Success": false,
+  "Scope": "ActualMainFormWindowNativeBrowserJobPrivateStdioChildHwndControlledReadPortsAndSyntheticLoadedPageNoHtmlRendererOrSqlWrites",
+  "Checks": [
+    "ActualMainHwnd",
+    "LoadedOwnedRouteIsNotPersistedSave",
+    "ActualJobPrivateStdioAndEmbeddedChildHwnd",
+    "RepeatedRequestReauthorizesWithoutLosingUnsavedBrowser",
+    "ChangedRouteRefusesAndDrainsOwnHelper",
+    "MissingUrlCannotBecomeVisibleSuccess",
+    "ConstructionFailureBeforeOwnership",
+    "RevokedAuthorityRefusesBeforeHostStart",
+    "CancellationJoinsActualWindowInitialization",
+    "SecondOwnedHelperAccepted"
+  ],
+  "FailureType": "TaskCanceledException",
+  "ForbiddenWrites": 0,
+  "RemainingOwnWindows": 0,
+  "Helpers": [
+    {
+      "Pid": 11932,
+      "Birth": "2026-10-09T18:24:57.7739528Z",
+      "Session": 3,
+      "Shows": 1,
+      "ExitProven": true
+    },
+    {
+      "Pid": 0,
+      "Birth": "0001-01-01T00:00:00",
+      "Session": 0,
+      "Shows": 0,
+      "ExitProven": true
+    },
+    {
+      "Pid": 0,
+      "Birth": "0001-01-01T00:00:00",
+      "Session": 0,
+      "Shows": 0,
+      "ExitProven": true
+    },
+    {
+      "Pid": 0,
+      "Birth": "0001-01-01T00:00:00",
+      "Session": 0,
+      "Shows": 0,
+      "ExitProven": true
+    },
+    {
+      "Pid": 15040,
+      "Birth": "2026-10-09T18:24:58.1909481Z",
+      "Session": 3,
+      "Shows": 1,
+      "ExitProven": true
+    }
+  ],
+  "WpfSha256": "CC3BBA6F2134240C836BCE64B2FCDEA7F18DFA338FE725C3C4DDE4FEA2880251"
+}

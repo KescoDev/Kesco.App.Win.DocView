@@ -24,7 +24,7 @@ public sealed class SqlErrorNotificationPresenter : IDisposable
     public SqlErrorNotificationPresenter(Window owner, ISqlDiagnosticNotifications source, Func<string>? locale = null)
     {
         owner.Dispatcher.VerifyAccess(); this.owner = owner; this.source = source; this.locale = locale ?? (() => "RU");
-        source.Notification += Receive; owner.Closed += OwnerClosed;
+        source.Notification += Receive; owner.Closed += OwnerClosed; owner.IsVisibleChanged += OwnerVisibilityChanged;
     }
     private void Receive(AdmittedSqlDiagnostic value)
     {
@@ -42,13 +42,13 @@ public sealed class SqlErrorNotificationPresenter : IDisposable
         lock (gate)
         {
             delivery = null;
-            if (disposed || !owner.IsVisible) { pending.Clear(); return; }
+            if (disposed || !owner.IsVisible) return;
             while (pending.TryDequeue(out var value)) Show(value);
         }
     }
     private void Show(AdmittedSqlDiagnostic value)
     {
-        string language = locale(); var item = value.Diagnostic;
+        string language = locale().ToUpperInvariant(); var item = value.Diagnostic;
         string heading = (language, item.Kind) switch
         {
             ("EN", SqlDiagnosticKind.Connection) => "Could not connect to the database",
@@ -80,13 +80,19 @@ public sealed class SqlErrorNotificationPresenter : IDisposable
         AutomationProperties.SetName(message, message.Text);
     }
     private void OwnerClosed(object? sender, EventArgs args) => Dispose();
+    private void OwnerVisibilityChanged(object sender, DependencyPropertyChangedEventArgs args)
+    {
+        lock (gate)
+            if (!disposed && owner.IsVisible && pending.Count != 0)
+                delivery ??= owner.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(Deliver));
+    }
     /// <summary>Owner Dispatcher cancels pending operations and closes only the owned notification.</summary>
     public void Dispose()
     {
         owner.Dispatcher.VerifyAccess();
         lock (gate)
         {
-            if (disposed) return; disposed = true; source.Notification -= Receive; owner.Closed -= OwnerClosed;
+            if (disposed) return; disposed = true; source.Notification -= Receive; owner.Closed -= OwnerClosed; owner.IsVisibleChanged -= OwnerVisibilityChanged;
             delivery?.Abort(); delivery = null; pending.Clear(); notification?.Close(); notification = null; message = null;
         }
     }

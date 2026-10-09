@@ -16,6 +16,9 @@ internal sealed class MessageSettingsWindow : Window
     private readonly CultureInfo draftCulture;
     private readonly TextBox delay;
     private readonly CheckBox next;
+    private readonly CheckBox deleteConfirm;
+    private readonly CheckBox notify;
+    private readonly ComboBox readOnEnd;
     private readonly TextBlock status;
     private readonly Button ok, cancel, defaults;
     private Task? saving;
@@ -23,7 +26,7 @@ internal sealed class MessageSettingsWindow : Window
     {
         this.model = model; draftCulture = DesktopLanguagePresentation.Culture(Dispatcher);
         LegacyParityVisuals.Dialog(this);
-        Title = "Сообщения и подтверждения"; Width = 560; Height = 350; MinWidth = 470; MinHeight = 310;
+        Title = "Сообщения и подтверждения"; Width = 560; Height = 465; MinWidth = 470; MinHeight = 430;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         AutomationProperties.SetAutomationId(this, "Settings.Messages.Window");
         DesktopLanguagePresentation.Mark(this, TitleProperty);
@@ -52,13 +55,20 @@ internal sealed class MessageSettingsWindow : Window
         next = new CheckBox { Content = "Перейти к следующему документу после отправки сообщения", IsChecked = model.Current?.GotoNext, Margin = new(0, 8, 0, 8) };
         AutomationProperties.SetAutomationId(next, "Settings.Messages.GotoNext");
         DesktopLanguagePresentation.Mark(next, ContentControl.ContentProperty); body.Children.Add(next);
-        var unavailable = new TextBlock { Text = "Другие параметры пока недоступны.", TextWrapping = TextWrapping.Wrap };
-        AutomationProperties.SetAutomationId(unavailable, "Settings.Messages.RemainingConsumers");
-        DesktopLanguagePresentation.Mark(unavailable, TextBlock.TextProperty); body.Children.Add(unavailable);
-        defaults.Click += (_, _) => { delay.Text = "5000"; next.IsChecked = true; Update(); };
+        notify=new CheckBox{Content="Показывать уведомления о новых сообщениях",IsChecked=model.Current?.NotifyMessage??true,Margin=new Thickness(0,8,0,8)};
+        AutomationProperties.SetAutomationId(notify,"Settings.Messages.Notify");DesktopLanguagePresentation.Mark(notify,ContentControl.ContentProperty);body.Children.Add(notify);
+        deleteConfirm = new CheckBox { Content = "Подтверждать завершение работы", IsChecked = model.Current?.DeleteConfirm ?? true, Margin = new(0,8,0,8) };
+        AutomationProperties.SetAutomationId(deleteConfirm, "Settings.Messages.DeleteConfirm"); DesktopLanguagePresentation.Mark(deleteConfirm, ContentControl.ContentProperty); body.Children.Add(deleteConfirm);
+        readOnEnd = new ComboBox { SelectedIndex = model.Current?.ReadOnEndWork ?? 2 };
+        AutomationProperties.SetAutomationId(readOnEnd, "Settings.Messages.ReadOnEndWork"); AutomationProperties.SetName(readOnEnd, "Прочитать сообщения при завершении работы"); DesktopLanguagePresentation.Mark(readOnEnd, AutomationProperties.NameProperty);
+        foreach (string caption in new[] { "Всегда", "Никогда", "Спрашивать" })
+        { var item = new ComboBoxItem { Content = caption }; DesktopLanguagePresentation.Mark(item, ContentControl.ContentProperty); readOnEnd.Items.Add(item); }
+        readOnEnd.SelectedIndex = model.Current?.ReadOnEndWork ?? 2; body.Children.Add(readOnEnd);
+        defaults.Click += (_, _) => { delay.Text = "5000"; next.IsChecked = deleteConfirm.IsChecked = notify.IsChecked = true; readOnEnd.SelectedIndex = 2; Update(); };
         cancel.Click += (_, _) => Close();
         ok.Click += async (_, _) => { saving = SaveAsync(); await saving; };
         delay.TextChanged += (_, _) => Update(); next.Checked += (_, _) => Update(); next.Unchecked += (_, _) => Update();
+        readOnEnd.SelectionChanged += (_, _) => Update();
         model.PropertyChanged += Changed;
         Loaded += (_, _) => { Update(); delay.Focus(); delay.SelectAll(); };
         Closing += (_, e) => { if (saving is { IsCompleted: false }) e.Cancel = true; };
@@ -69,8 +79,8 @@ internal sealed class MessageSettingsWindow : Window
     private void Update()
     {
         bool ready = !model.IsBusy && !model.RequiresReload && model.Current is not null;
-        delay.IsEnabled = next.IsEnabled = defaults.IsEnabled = ready; cancel.IsEnabled = !model.IsBusy;
-        ok.IsEnabled = ready && ValidDelay(out _) && next.IsChecked is not null;
+        delay.IsEnabled = next.IsEnabled = deleteConfirm.IsEnabled = notify.IsEnabled = readOnEnd.IsEnabled = defaults.IsEnabled = ready; cancel.IsEnabled = !model.IsBusy;
+        ok.IsEnabled = ready && ValidDelay(out _) && next.IsChecked is not null && readOnEnd.SelectedIndex is >= 0 and <= 2;
         string text = model.Issue switch
         {
             "Preferences.ReadFailed" or "Preferences.MappingUnavailable" => "Настройки оператора недоступны. Закройте и откройте окно для повторного чтения.",
@@ -81,8 +91,9 @@ internal sealed class MessageSettingsWindow : Window
     }
     private async Task SaveAsync()
     {
-        if (model.Current is not { } current || !ValidDelay(out int milliseconds) || next.IsChecked is not bool goNext) return;
-        if (await model.SaveAsync(current with { ReadTimeout = milliseconds, GotoNext = goNext }))
+        if (model.Current is not { } current || !ValidDelay(out int milliseconds) || next.IsChecked is not bool goNext || readOnEnd.SelectedIndex is < 0 or > 2) return;
+        if (await model.SaveAsync(current with { ReadTimeout = milliseconds, GotoNext = goNext, NotifyMessage=notify.IsChecked==true, DeleteConfirm = deleteConfirm.IsChecked == true, ReadOnEndWork = (byte)readOnEnd.SelectedIndex }))
         { saving = null; Close(); }
     }
+    internal async Task CloseOwnedAsync() { if (saving is not null) await saving; Close(); }
 }

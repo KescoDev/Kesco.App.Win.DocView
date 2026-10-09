@@ -32,7 +32,9 @@ internal sealed class DocumentArchiveReviewWindow : Window, IOwnedLookupWindow
         var status = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 8) };
         status.SetBinding(TextBlock.TextProperty, new Binding(nameof(model.Status))); Id(status, "Status"); bottom.Children.Add(status);
         var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right }; bottom.Children.Add(actions);
-        var confirm = new Button { Content = "Проверить действие", Command = model.ConfirmCommand, Padding = new Thickness(12, 5, 12, 5), Margin = new Thickness(4) };
+        var confirm = new Button { Content = model.HasNativeBoundary ? model.Kind == DocumentArchiveReviewKind.Merge ? "Объединить" : "Удалить" : "Проверить действие", Command = model.ConfirmCommand, Padding = new Thickness(12, 5, 12, 5), Margin = new Thickness(4) };
+        var recover = new Button { Content = "Проверить исход…", Command = model.RecoverCommand, Padding = new Thickness(12, 5, 12, 5), Margin = new Thickness(4),
+            Visibility = model.HasNativeBoundary ? Visibility.Visible : Visibility.Collapsed }; Id(recover, "Recover"); actions.Children.Add(recover);
         var cancel = new Button { Content = "Закрыть", IsDefault = true, Padding = new Thickness(12, 5, 12, 5), Margin = new Thickness(4) };
         Id(confirm, "Confirm"); Id(cancel, "Cancel"); cancel.Click += (_, _) => Close(); actions.Children.Add(confirm); actions.Children.Add(cancel);
         var body = new StackPanel(); root.Children.Add(new ScrollViewer { Content = body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
@@ -76,7 +78,8 @@ internal sealed class DocumentArchiveReviewWindow : Window, IOwnedLookupWindow
             $"Изображения: {string.Join(", ", f.Images.Select(i => $"{i.ImageId} ({i.Pages} стр.)"))}\n" +
             $"Лица: {f.Properties.Persons.Length}; подписи: {f.Properties.Signatures.Length}; электронная форма: {(f.Properties.HasElectronicData ? "есть" : "нет")}")) +
             (model.MergeChoice is { } merge ? $"\n\nСохранится документ {merge.Candidate.SurvivingDocumentId}; выбран для удаления {merge.Candidate.RemovedDocumentId}." : "") +
-            "\n\nСвязи, принадлежности, сообщения, финансовые данные и электронная форма: состав переноса неизвестен. Действие недоступно.";
+            (model.HasNativeBoundary ? "\n\nСвязи, принадлежности, сообщения и финансовые данные обрабатываются исходной серверной процедурой. Полный состав переноса не представлен этим списком." :
+                "\n\nСвязи, принадлежности, сообщения, финансовые данные и электронная форма: состав переноса неизвестен. Действие недоступно.");
     }
     private static void Id(DependencyObject value, string suffix) => AutomationProperties.SetAutomationId(value, "Save.ArchiveReview." + suffix);
     internal Task ShowAsync() { Show(); return closed.Task; }

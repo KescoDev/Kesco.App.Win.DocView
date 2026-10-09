@@ -1,0 +1,58 @@
+# B-NATIVE-FORMS-07 — final independent package handoff
+
+Available independent implementation, own UI, focused regressions and controlled actual worker proofs are finished. **SCOPED_HANDOFF_WITH_GATES**; no real-domain or production acceptance claim. BGA-005/BGA-007 retain the exact accepted conditional-overwrite contract gate, rather than claiming all findings closed.
+
+Branch: `codex/agent-b-native-save-forms-2026-10-09`. Final product **1ebf65f184f31bc1d8ebb5042e13c8bd3b9ff127**, tree **3b624dd63c9b9abec8a93a1c72ec9b1f877724ba**. Earlier product commits: **b681d33** (typed post-save), **4426b1d** (native copy, fenced image deletion, missing groups). Report is published by a subsequent documentation-only commit; product source has not changed after final validation.
+
+Accepted product baseline: d67a844b023218a6bd9d3d7fd74603d61facc746, tree 03bedd15f022cb20de4cea73b64061bd11fa49fb. B activation/docs baseline: 410b6e241a2a73076e0e2eb3d80287f08039d137. Legacy source cda8bc4eb27e7c72189ed40781b1d10cbebf1537, read-only CP1251. No moving A ref was imported.
+
+## Findings, implementation and checks
+
+| Finding | Disposition | Implementation / proof |
+|---|---|---|
+| BGA-016 / M09E-04 | FIXED_SCOPED | b681d33 + final WPF proof. Typed initialization/route/ownership vs persisted Save; fresh captured child refresh; new/reused viewer, deleted/new form, revoked authority, changed/missing URL, cancel, parent close, late owned helper exit. Optional failure neither rolls back nor repeats Save |
+| BGA-005 | PARTIAL_WITH_EXACT_CONTRACT_GATE | 4426b1d. Native copy creates a distinct rendition with original RPC existing-document/NULL-image matrix; full captured source/target, exact finished graph and retained draft. Same/different-document, stale/revoked source and before-dispatch refusal tests. In-place/printed-previous replacement remains gated as below |
+| BGA-006 | FIXED_SCOPED | 4426b1d + 1ebf65f. Original image/document/eform deletion and master merge; server-owned triggers/cascades; original first-survivor property/person order vs first-removed branch. Fresh full facts, signed/printed/history restrictions, own editor reservations, distinct whole-document warning, normal response/receipt vs partial Unknown, DPAPI journal and mixed-kind reopen; exact-ID historical recovery-only windows |
+| BGA-007 | PARTIAL_WITH_EXACT_CONTRACT_GATE | Finished selected/remainder order/crop/rotation/annotations and first Save/source retention preserved. Affected subset/editor/acquisition consumers checked. Native overwrite of source remainder retains the same ADR0007 gate; no stand or new-rendition substitution |
+| BGA-008 | FIXED_SCOPED | 4426b1d + 1ebf65f. Original captured native mandatory groups, bounded encrypted metadata in existing journal, fresh approval, independently confirmed prefixes and durable attempt fence. Main coordinator/restart tests forbid repeated content preparation/dispatch and optional actions. Historical records without original capture and uncertain open fences remain read-only |
+| BGA-014 | FIXED_SCOPED_WITH_EXPLICIT_RENDERER_GATE | 1ebf65f. Original five-field fn_ПечатныеФормы catalog, actual eform modification/document authority, portable HTML URL/orientation contract, Report2005 id/DT/ru-ru/IMAGE/EMF/300-DPI/GetExecutionInfo2 sequence. Actual owned worker rasterizes native EMF to TIFF, existing Imaging.Worker inspects/imports/renders bytes. Print independent of Email; no fake SelectedImage/server version/language or image LogPrint. Owned chooser, strict source/media/receipt checks and negative handling supplied; approved HTML/live renderer/physical device gates remain |
+
+Source matrix: [source-matrix.md](../../features/native-save-forms-completion/source-matrix.md). Acceptance mapping: [acceptance-matrix.md](../../features/native-save-forms-completion/acceptance-matrix.md). Exact method/constructor/menu/owner/cancel/drain contracts: [integration-handoff.md](../../features/native-save-forms-completion/integration-handoff.md).
+
+## Validation on final source
+
+WPF and both proof projects built with zero errors/warnings, .NET SDK 10.0.401 / runtime 10.0.12, sequential `--no-restore --disable-build-servers -m:1 -nr:false -p:UseSharedCompilation=false -p:DocViewSkipPublishedWorkers=true`. Proof builds compile the actual WPF product and worker entry point. No full suite, schema checks or old full UNC/PDF/font/layer matrices were run.
+
+**181 distinct focused test cases have a latest Passed observation, zero unresolved failures/skips.** This is a union of addressed runs, not an assertion that the first 180-case run was green: first run 179 passed/1 failed; explicit-redaction correction 2 passed; final native mutation/log/recovery run 16 passed (15 repeated and 1 additional case). `latest-test-observations.json` links every latest observation to raw XML. Initial failure is preserved. Covered roots include native save repository/copy, completion/coordinator, deletion/merge, committed forms, electronic print, archive review, acquisition, fax, UDC, subset, editor ownership and recovery. Two pre-existing CA1416 warnings remain in A-owned LegacyDatabaseConfigurationTests.cs:92–93.
+
+**Actual WPF proof: 39 checks**, `native-ui-final.json`: real main/mutation/deletion/chooser windows and UI commands, synthetic helper Loaded route, private stdio/job/embedded child HWND, controlled SQL/journal ports, before/after ownership failure, historical recovery without current source, default-No prompts, no repeated dispatch, chooser cancellation/close and parent cleanup. ForbiddenWrites=0, RemainingOwnWindows=0. Synthetic Loaded is not an HTML renderer or persisted SQL save.
+
+**Actual Report2005 worker/import proof: 15 checks**, `eform-worker-final.json`: real finite STA child, current-user named pipe/job, injected controlled SOAP with original action/session/parameters/page sequence, real Win32 EMF/GDI rasterization and multi-frame TIFF, actual Imaging.Worker byte/page/DPI inspection and native render. Wrong bytes/SOAP/empty result/child exit/cancel/revoked source refuse and drain. No real report endpoint or printer/spool/UDC/SQL write was contacted. Controlled print-preparation ports separately verify authority changes, registration/artifact mismatch, borrow cleanup and actual-media mismatch refusal.
+
+Final WPF DLL SHA256 **D8DC9B2961E39E40E4C5B9372D046638250657910EBC49BF79803FC9CAD872B6**, identical in both actual proof receipts. [binary-hashes.json](binary-hashes.json) records WPF/Application/Infrastructure/Persistence/Core/Imaging.Worker/proof/test binaries and sizes; source/tree are pinned above.
+
+## First failures and dispositions
+
+- B1 late native-helper exit was initially invisible in route state. B-owned lifetime observer fixed it without modifying shared browser transport; final late-exit proof passes (original b1-first-native-exit-failure.json retained).
+- B3 SQL descriptor assertion accidentally treated a read predicate mentioning Изменено as an audit assignment. Narrowed assignment check; original SQL product pattern unchanged (b3-first-sql-contract-failure.xml).
+- B5 first supervisor invocation passed two arguments to a one-argument proof harness; corrected harness admission. Next proof wrongly required the artifact provider to delete its documented empty instance directory. Proof now validates/removes only its exact empty owned provider scope; production owner untouched. Original supervisors/failure JSON retained. The earlier own root and its one verified empty GUID child were deleted non-recursively after exact-path/no-reparse/empty-inventory checks.
+- B6 first image-confirmation fixture omitted the captured image; original admission correctly refused. Fixed fixture. Next run exposed a product closing bug: synchronous cleanup reentered OnClosing and left the unsupported chooser open. Final close is scheduled on Dispatcher after drain; final actual HWND/close/cancel proof passes. First failed close receipt/supervisor retained.
+- B7 UDC redaction assertion assumed old default anonymization. The test now explicitly sets DisableAnonymization=false; readable project default and common secrets handling stay unchanged. First 179/1 run and corrected 2/0 run retained.
+
+Native mutation logs now carry operation ID, phase/outcome, kind, exact first/second/survivor/removed document IDs, actor, issue, exception type and HResult. Historical recovery records the retained phase. Exception payload/document descriptions/endpoints/authentication material are not added to these events. Focused actual logger test verifies identities and uncertainty without replay or raw exception payload. Common logging/email/SQL notification infrastructure remains with A.
+
+## Cleanup and preserved state
+
+Both final supervisors prove OwnExitProven=true, MutexReturned=true, SharedLock=false and every recorded PID/starttime/session descendant Exited=true. Windows=0 and owned rendered artifacts disposed. Unique invocation Local mutex, finite finally cleanup; no other agent/process/file was stopped or removed. **STAND_RELEASED** applies only to these own invocations. No active build/test/proof session remains.
+
+Protected DocumentEditingHostService.cs blob remains **abf9a00dd0f61be53ee2f8530d805368d6b83e76**. Existing untracked experiments preserved. A-owned Program/shared MainWindow/DocumentWindow/common settings/DataAccess were not changed; no new common logger/resolver/journal/store. Cache OFF/schema-column checks OFF; no DDL/grants/master install, extra audit/default/version SQL writes, outer transaction, branch force/reset/clean/rebase, main/integration/submodule/tag change or publication.
+
+## Remaining gates / coordinator handoff
+
+1. **Conditional in-place overwrite**, BGA-005/007: accepted ADR0007 requires protection through metadata COMMIT and physical replacement, including legacy writers. Original InsUpd has no expected-revision/digest parameter. A client recheck, own reservation, Local mutex or simulator CAS cannot supply it. Specific refusal remains before writes. This is a contract gate, not merely unavailable live tests; [exact proposal](../../proposals/agent-b-native/gate-conditional-overwrite.md) records source and closure criteria. Printed previous-rendition replacement needs the corresponding protected inventory/receipt contract too.
+2. **Shared A composition**, specific menu/CanExecute/factory bindings only: exact additive handoff supplied. B-owned existing entries are implemented; common files were left with their owner. Do not claim integrated main-menu acceptance before coordinator applies/reviews those bindings.
+3. **HTML print-template renderer / live Report2005**: portable original contract and controlled actual Report2005 worker complete. Approved HTML renderer/orientation probe, trusted configured ReportingServiceURL/origins and real source server are external gates; no IE POC or guessed endpoint fallback.
+4. **Domain/ordinary SQL operator/SQL2008R2/master/TITAN/COM/cross-DB** positive acceptance and complete external transfer inventory remain external. Read-only source-definition hashes in the source matrix establish source observations, not live domain acceptance.
+5. **Physical printer/media/UDC/EWS/fax/scanner and new RC publication** remain USER_DEFERRED. Existing device/shared IPC PrintDoc no-op not activated. Real custom paper/margins must match actual driver surface; unsupported media is refused before submission.
+
+Own [progress proposal](../../proposals/agent-b-native/progress-proposal.md) and DIV202–205 proposals are ready for coordinator registry review. No intermediate dependency wait remains; available independent work is exhausted and exact source package is ready for integration review.

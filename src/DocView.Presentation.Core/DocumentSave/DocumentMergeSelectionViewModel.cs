@@ -74,6 +74,16 @@ public sealed class DocumentMergeSelectionViewModel : INotifyPropertyChanged, IA
     /// <summary>Captures an explicit raw description choice without concatenation, trimming or truncation.</summary>
     public void ChooseDescription(string value)
     { ArgumentNullException.ThrowIfNull(value); if (!CanEdit) return; description = value; Refresh(); }
+    /// <summary>Restores a bound historical choice for recovery display, without prompting or granting mutation authority.</summary>
+    public void RestoreHistoricalSelection(DocumentMergePlan plan)
+    {
+        if (!CanEdit) throw new InvalidOperationException("Merge choice already submitted.");
+        var original = DocumentMergeRules.Review(first, second, plan.RemovedDocumentId, plan.Description);
+        if (original.Issue != DocumentArchiveMutationIssue.None || original.SurvivingDocumentId != plan.SurvivingDocumentId ||
+            original.RemovedDocumentId != plan.RemovedDocumentId || original.Description != plan.Description || !original.Warnings.SequenceEqual(plan.Warnings))
+            throw new ArgumentException("Historical merge choice does not match captures.");
+        Candidate = plan; Selection = new(first, second, plan); Status = "Сохранён исходный выбор. Доступна только проверка исхода."; Changed();
+    }
     /// <summary>Requests cooperative cancellation; owner still observes prompt/command closure.</summary>
     public void CancelCurrent() => active?.Cancel();
 

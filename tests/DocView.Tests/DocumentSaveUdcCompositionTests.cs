@@ -98,7 +98,8 @@ public sealed class DocumentSaveUdcCompositionTests
     {
         await using var scope = new Scope(); await scope.InitializeAsync();
         using var logs = new LoggingTests.TemporaryLogs();
-        await using var sink = new JsonFileLoggerProvider(new DocViewLoggingOptions { Directory = logs.Path });
+        // This case verifies explicit redaction; the current default deliberately preserves readable diagnostics.
+        await using var sink = new JsonFileLoggerProvider(new DocViewLoggingOptions { Directory = logs.Path, DisableAnonymization = false });
         using var logging = DocViewLoggingComposition.CreateFactory(sink);
         var capture = scope.Callback(0);
         using var original = new FileStream(scope.Input, FileMode.Open, FileAccess.Read, FileShare.Read);

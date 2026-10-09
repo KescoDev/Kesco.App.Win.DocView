@@ -1,4 +1,6 @@
 using System.Windows.Controls;
+using System.Diagnostics;
+using System.Runtime.InteropServices;
 using DocView.Browser.Wpf;
 using DocView.Browser.Contracts;
 using DocView.Presentation.Core;
@@ -17,24 +19,76 @@ internal sealed class ElectronicFormDisplay(ContentControl surface, string execu
 {
     private readonly BrowserCompatibilityConfiguration? routing = compatibility ?? ElectronicFormBrowserComposition.Configuration;
     private NativeBrowserView? current;
+    private CancellationTokenSource? exitLifetime;
+    private Task? exitObservation;
     public event Action<ElectronicFormDisplayState>? StateChanged;
     public async Task ShowAsync(Uri address, CancellationToken token)
     {
         surface.Dispatcher.VerifyAccess(); token.ThrowIfCancellationRequested();
         await ClearAsync(token); token.ThrowIfCancellationRequested();
         var browser = new NativeBrowserView(routing?.SelectExecutable(address, executable) ?? executable, logger); current = browser; browser.StateChanged += Changed; surface.Content = browser;
-        try { await browser.ShowAsync(address, origins, null, token); }
+        try
+        {
+            await browser.ShowAsync(address, origins, null, token);
+            token.ThrowIfCancellationRequested();
+            exitLifetime = new(); exitObservation = ObserveExitAsync(browser, exitLifetime.Token);
+        }
         catch { await ClearAsync(CancellationToken.None); throw; }
     }
     public async Task ClearAsync(CancellationToken token)
     {
         surface.Dispatcher.VerifyAccess();
         // Shutdown observes owned native resources even if the superseding navigation token is already canceled.
-        var browser = current; current = null;
+        var browser = current;
         if (browser is null) return;
+        exitLifetime?.Cancel();
+        if (exitObservation is { } observation) await observation;
+        exitObservation = null; exitLifetime?.Dispose(); exitLifetime = null;
         browser.StateChanged -= Changed;
-        try { await browser.DisposeAsync(); } finally { if (ReferenceEquals(surface.Content, browser)) surface.Content = null; }
+        await browser.DisposeAsync();
+        if (ReferenceEquals(current, browser)) current = null;
+        if (ReferenceEquals(surface.Content, browser)) surface.Content = null;
     }
+    // The shared transport aborts its event queue on unexpected EOF. Observe the attached native owner
+    // independently so an already accepted form still reports a late exit. This never terminates a PID.
+    private async Task ObserveExitAsync(NativeBrowserView browser, CancellationToken token)
+    {
+        var ids = new HashSet<int>();
+        EnumChildWindows(browser.Handle, (handle, _) =>
+        {
+            GetWindowThreadProcessId(handle, out uint id);
+            if (id != 0 && id != Environment.ProcessId) ids.Add(checked((int)id));
+            return true;
+        }, IntPtr.Zero);
+        if (ids.Count != 1) { Report(); return; }
+        try
+        {
+            using var native = Process.GetProcessById(ids.Single());
+            // Pin this actual lifetime before awaiting; PID reuse cannot turn the observation into a new process.
+            _ = native.Handle;
+            using var owner = Process.GetCurrentProcess();
+            if (native.SessionId != owner.SessionId) { Report(); return; }
+            await native.WaitForExitAsync(token);
+            if (!token.IsCancellationRequested) Report();
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        catch (Exception error)
+        {
+            if (!token.IsCancellationRequested)
+            {
+                logger.LogWarning("Electronic form native exit observation failed: {ExceptionType}", error.GetType().Name);
+                Report();
+            }
+        }
+        void Report()
+        {
+            if (!token.IsCancellationRequested && ReferenceEquals(current, browser))
+                StateChanged?.Invoke(ElectronicFormDisplayState.Failed);
+        }
+    }
+    private delegate bool EnumCallback(IntPtr handle, IntPtr parameter);
+    [DllImport("user32.dll")] private static extern bool EnumChildWindows(IntPtr handle, EnumCallback callback, IntPtr parameter);
+    [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr handle, out uint processId);
     private void Changed(object? sender, BrowserNotice notice)
     {
         if (!ReferenceEquals(sender, current)) return;

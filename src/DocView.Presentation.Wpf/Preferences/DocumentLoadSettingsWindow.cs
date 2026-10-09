@@ -12,7 +12,7 @@ internal sealed class DocumentLoadSettingsWindow : Window
     internal DocumentLoadSettingsWindow(WorkspaceLayoutPreference value, bool canPersist, Action<DocumentLoadSettingsDraft> confirm)
     {
         var draft = new DocumentLoadSettingsDraft(value);
-        LegacyParityVisuals.Dialog(this); Title = "Загрузка документов"; Width = 570; Height = 385; MinWidth = 500; MinHeight = 350;
+        LegacyParityVisuals.Dialog(this); Title = "Загрузка документов"; Width = 570; Height = 470; MinWidth = 500; MinHeight = 440;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         AutomationProperties.SetAutomationId(this, "Settings.Load.Window"); DesktopLanguagePresentation.Mark(this, TitleProperty);
         var root = new DockPanel { Margin = new(10) }; Content = root;
@@ -49,17 +49,20 @@ internal sealed class DocumentLoadSettingsWindow : Window
         var first = Check("MessagesFirst", "Сначала загружать сообщения");
         var web = Check("Web", "Предпочитать электронную форму при выборе документа");
         var notes = Check("Notes", "Показывать панель заметок TIFF");
+        var personMessage = Check("PersonMessage", "Персональные сообщения для одного документа");
+        var barcode = Check("Barcode", "Принимать штрихкод в главном окне");
         if (!canPersist)
         { var warning = new TextBlock { Text = "Профиль не удалось прочитать. Изменения действуют до закрытия окна.", TextWrapping = TextWrapping.Wrap, Margin = new(0, 8, 0, 0) };
             DesktopLanguagePresentation.Mark(warning, TextBlock.TextProperty); body.Children.Add(warning); }
         void ShowDraft() { main.SelectedIndex = draft.MainPlacement; child.SelectedIndex = draft.ChildPlacement;
-            first.IsChecked = draft.MessagesFirst; web.IsChecked = draft.Web; notes.IsChecked = draft.Notes; }
+            first.IsChecked = draft.MessagesFirst; web.IsChecked = draft.Web; notes.IsChecked = draft.Notes; personMessage.IsChecked = draft.PersonMessage; barcode.IsChecked = draft.CatchBarcode; }
         defaults.Click += (_, _) => { draft.Defaults(); ShowDraft(); };
         apply.Click += (_, _) =>
         {
             if (main.SelectedIndex is < 0 or > 2 || child.SelectedIndex is < 0 or > 2) return;
             draft.MainPlacement = main.SelectedIndex; draft.ChildPlacement = child.SelectedIndex;
-            draft.MessagesFirst = first.IsChecked == true; draft.Web = web.IsChecked == true; draft.Notes = notes.IsChecked == true;
+            draft.MessagesFirst = first.IsChecked == true; draft.Web = web.IsChecked == true; draft.Notes = notes.IsChecked == true; draft.PersonMessage = personMessage.IsChecked == true;
+            draft.CatchBarcode = barcode.IsChecked == true;
             confirm(draft); Close();
         };
         ShowDraft(); Loaded += (_, _) => main.Focus(); Closed += (_, _) => Owner?.Activate();

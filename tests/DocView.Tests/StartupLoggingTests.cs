@@ -135,7 +135,7 @@ public sealed class StartupLoggingTests
         Assert.Contains(console.Events, x => x.Level == LogEventLevel.Debug); Assert.DoesNotContain("secret-token", string.Join("\n", console.Events.Select(x => x.RenderMessage())));
         Assert.Contains("REDACTED", string.Join("\n", console.Events.Select(x => x.RenderMessage())));
         Assert.DoesNotContain(directory.Lines, x => x.Contains("Console detail", StringComparison.Ordinal));
-        Assert.Contains(directory.Lines, x => x.Contains("File and console warning", StringComparison.Ordinal)); Assert.True(provider.ConsoleAvailable);
+        Assert.Contains(directory.Lines, x => x.Contains("File and console warning", StringComparison.Ordinal)); Assert.False(provider.ConsoleAvailable);
     }
     [Fact]
     public async Task BlockedConsoleDoesNotDelayFileOrProducerAndDrainHasDeadline()

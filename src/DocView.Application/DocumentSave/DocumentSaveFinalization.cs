@@ -76,8 +76,6 @@ public sealed class DocumentSaveFinalization(IDocumentSaveFinalizationStore stor
             throw new DocumentSaveFinalizationException(DocumentSaveRequiredSteps.None, DocumentSaveIssue.InvalidReceipt);
         var completed = content.Completed;
         if (completed == request.Required) return completed;
-        if (request.Intent.Mode == DocumentSaveMode.CopyImage)
-            throw new DocumentSaveFinalizationException(completed, DocumentSaveIssue.CapabilityUnavailable);
         if (request.Links.Any(link => link.FieldId is not null))
             throw new DocumentSaveFinalizationException(completed, DocumentSaveIssue.CapabilityUnavailable);
         if (request.Links.GroupBy(link => (link.Target.DocumentId, link.Direction)).Any(group => group.Count() != 1))

@@ -21,7 +21,7 @@ internal sealed class ElectronicFormWorkflowWindow : Window, IOwnedLookupWindow,
 {
     private readonly ElectronicFormEditorViewModel? editor;
     private readonly ElectronicFormCreationViewModel? creation;
-    private readonly ElectronicFormDisplay browser;
+    private readonly IElectronicFormDisplay browser;
     private readonly Func<int, CancellationToken, Task> selectExisting;
     private readonly Func<int, CancellationToken, Task> refresh;
     private readonly bool child;
@@ -31,14 +31,38 @@ internal sealed class ElectronicFormWorkflowWindow : Window, IOwnedLookupWindow,
     private readonly TextBlock status;
     private readonly ILogger logger;
     private readonly TaskCompletionSource completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly TaskCompletionSource<ElectronicFormRouteResult> initialized = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private TaskCompletionSource<ElectronicFormDisplayState>? browserLoaded;
+    private ElectronicFormRouteResult? lateFailure;
+    private Task? closeAttempt;
     private Task initial = Task.CompletedTask;
     private bool closing, allowClose, rendering;
     internal int? SelectedTypeId => creation?.SelectedTypeId;
     internal ElectronicFormDirection Direction => creation?.Direction ?? ElectronicFormDirection.None;
+    /// <summary>Late native route failure is observable by the committed-save owner; it never revokes the save.</summary>
+    internal event Action<ElectronicFormRouteResult>? RouteFailed;
+    /// <summary>Joins actual initialization/route acceptance, including a persisted-form selection that closes this window.</summary>
+    internal async Task<ElectronicFormRouteResult> WaitForInitialRouteAsync(CancellationToken token)
+    {
+        var result = await initialized.Task.WaitAsync(token);
+        return lateFailure ?? result;
+    }
+    /// <summary>Repeated optional requests reauthorize the captured route and preserve an unchanged browser's unsaved fields.</summary>
+    internal async Task<ElectronicFormRouteResult> RecheckRouteAsync(CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (closing) return lateFailure ?? new(ElectronicFormRouteState.Cancelled);
+        var command = editor?.RecheckRouteCommand ?? creation?.RecheckRouteCommand;
+        if (command is null || !command.CanExecute(null)) return new(ElectronicFormRouteState.Pending);
+        var task = command.ExecuteAsync();
+        await task.WaitAsync(token); token.ThrowIfCancellationRequested();
+        return lateFailure ?? editor?.LastRouteResult ?? creation?.LastRouteResult ?? new(ElectronicFormRouteState.Failed);
+    }
     internal ElectronicFormWorkflowWindow(IReadOnlySet<string> origins, ILogger logger, bool child,
         Func<IElectronicFormEditorInteraction, ElectronicFormEditorViewModel>? editorFactory,
         Func<IElectronicFormCreationInteraction, ElectronicFormCreationViewModel>? creationFactory,
-        Func<int, CancellationToken, Task> selectExisting, Func<int, CancellationToken, Task> refresh)
+        Func<int, CancellationToken, Task> selectExisting, Func<int, CancellationToken, Task> refresh,
+        Func<ContentControl, IElectronicFormDisplay>? displayFactory = null)
     {
         this.logger = logger; this.child = child; this.selectExisting = selectExisting; this.refresh = refresh;
         Title = editorFactory is not null ? "Электронная форма документа" : child ? "Дочерняя электронная форма" : "Новый документ по электронной форме";
@@ -56,7 +80,8 @@ internal sealed class ElectronicFormWorkflowWindow : Window, IOwnedLookupWindow,
         previous = new Button { Content = "Назад", Width = 80, Height = 25, Margin = new Thickness(0, 4, 5, 4) }; next = new Button { Content = "Далее", Width = 80, Height = 25, Margin = new Thickness(0, 4, 5, 4) };
         AutomationProperties.SetAutomationId(previous, "EForm.Previous"); AutomationProperties.SetAutomationId(next, "EForm.Next"); pages.Children.Add(previous); pages.Children.Add(next);
         var web = new ContentControl(); AutomationProperties.SetAutomationId(web, "EForm.Browser"); root.Children.Add(web);
-        browser = new(web, Path.Combine(AppContext.BaseDirectory, "BrowserHost", "DocView.Browser.Host.exe"), origins, logger);
+        browser = displayFactory?.Invoke(web) ?? new ElectronicFormDisplay(web, Path.Combine(AppContext.BaseDirectory, "BrowserHost", "DocView.Browser.Host.exe"), origins, logger);
+        browser.StateChanged += DisplayChanged;
         editor = editorFactory?.Invoke(this); creation = creationFactory?.Invoke(this); DataContext = (object?)editor ?? creation;
         if (creation is not null && !child)
         {
@@ -81,9 +106,37 @@ internal sealed class ElectronicFormWorkflowWindow : Window, IOwnedLookupWindow,
         else if (creation is not null)
         { Action("Открыть форму", "EForm.Open", child ? creation.OpenChildCommand : creation.OpenNewCommand); Action("Обновить список", "EForm.Reload", child ? creation.LoadContractsCommand : creation.LoadTypesCommand); creation.PropertyChanged += Changed; }
         var close = new Button { Content = "Закрыть", Width = 95, Height = 27, Margin = new Thickness(4), IsCancel = true }; AutomationProperties.SetAutomationId(close, "EForm.Close"); close.Click += (_, _) => Close(); actions.Children.Add(close);
-        Loaded += async (_, _) => { if (!closing) { initial = InitializeAsync(); await initial; } }; Closed += (_, _) => completion.TrySetResult(); Update();
+        Loaded += async (_, _) => { if (!closing) { initial = InitializeRouteAsync(); await initial; } };
+        Closed += (_, _) => { initialized.TrySetResult(lateFailure ?? new(ElectronicFormRouteState.Cancelled)); completion.TrySetResult(); }; Update();
     }
     private Task InitializeAsync() => editor is not null ? editor.OpenCommand.ExecuteAsync() : child ? creation!.OpenChildCommand.ExecuteAsync() : creation!.LoadTypesCommand.ExecuteAsync();
+    private async Task InitializeRouteAsync()
+    {
+        ElectronicFormRouteResult result;
+        try
+        {
+            await InitializeAsync(); result = lateFailure ?? editor?.LastRouteResult ?? creation?.LastRouteResult ?? new(ElectronicFormRouteState.Failed);
+            if (result.State == ElectronicFormRouteState.Pending) result = new(ElectronicFormRouteState.Failed);
+        }
+        catch (OperationCanceledException) { result = new(ElectronicFormRouteState.Cancelled); }
+        catch (Exception error)
+        {
+            result = new(ElectronicFormRouteState.Failed);
+            logger.LogWarning("Electronic form initialization failed: {ExceptionType}", error.GetType().Name);
+        }
+        initialized.TrySetResult(result);
+        logger.LogInformation("Electronic form initialization ended: {RouteOutcome}; persisted={Persisted}", result.State, result.PersistedFormConfirmed);
+    }
+    private void DisplayChanged(ElectronicFormDisplayState state)
+    {
+        if (closing) return;
+        if (state == ElectronicFormDisplayState.Loaded) { browserLoaded?.TrySetResult(state); return; }
+        if (state is not (ElectronicFormDisplayState.Blocked or ElectronicFormDisplayState.Failed)) return;
+        lateFailure = new(ElectronicFormRouteState.Failed);
+        browserLoaded?.TrySetResult(state);
+        editor?.NotifyEditorFailure(); creation?.NotifyEditorFailure(); RouteFailed?.Invoke(lateFailure);
+        if (initialized.Task.IsCompleted) Close();
+    }
     private Task PageAsync(int delta)
     {
         if (closing || creation is null) return Task.CompletedTask;
@@ -111,7 +164,18 @@ internal sealed class ElectronicFormWorkflowWindow : Window, IOwnedLookupWindow,
     }
     /// <inheritdoc />
     public async Task ShowEditorAsync(Uri address, CancellationToken token)
-    { token.ThrowIfCancellationRequested(); selection.Visibility = Visibility.Collapsed; Width = Math.Max(Width, 1000); Height = Math.Max(Height, 700); await browser.ShowAsync(address, token); }
+    {
+        token.ThrowIfCancellationRequested(); lateFailure = null; browserLoaded = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        selection.Visibility = Visibility.Collapsed; Width = Math.Max(Width, 1000); Height = Math.Max(Height, 700);
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(70));
+        try
+        {
+            await browser.ShowAsync(address, deadline.Token);
+            if (await browserLoaded.Task.WaitAsync(deadline.Token) != ElectronicFormDisplayState.Loaded)
+                throw new DocumentContentException("Редактор электронной формы недоступен.");
+        }
+        catch { await browser.ClearAsync(CancellationToken.None); throw; }
+    }
     /// <inheritdoc />
     public Task SelectExistingAsync(int documentId, CancellationToken token) => selectExisting(documentId, token);
     /// <inheritdoc />
@@ -121,12 +185,32 @@ internal sealed class ElectronicFormWorkflowWindow : Window, IOwnedLookupWindow,
     /// <summary>Completes after actual closure and command/browser draining.</summary>
     internal Task ShowOwnedAsync() { Show(); return completion.Task; }
     /// <inheritdoc />
-    public async Task CloseOwnedAsync() { if (!closing) Close(); await completion.Task; }
+    public async Task CloseOwnedAsync()
+    {
+        if (!closing && !allowClose) Close();
+        if (closeAttempt is { } drain) await drain;
+        await completion.Task.WaitAsync(TimeSpan.FromMinutes(3));
+    }
     protected override async void OnClosing(CancelEventArgs args)
     {
-        base.OnClosing(args); if (allowClose) return; args.Cancel = true; if (closing) return; closing = true; IsEnabled = false;
-        try { if (editor is not null) await editor.DisposeAsync(); if (creation is not null) await creation.DisposeAsync(); await initial; await browser.ClearAsync(CancellationToken.None); }
-        catch (Exception error) { logger.LogWarning("Electronic workflow window drain failed: {ExceptionType}", error.GetType().Name); }
-        finally { if (editor is not null) editor.PropertyChanged -= Changed; if (creation is not null) creation.PropertyChanged -= Changed; await Dispatcher.InvokeAsync(() => { allowClose = true; Close(); }); }
+        base.OnClosing(args); if (allowClose) return; args.Cancel = true; if (closing) return;
+        closing = true; IsEnabled = false;
+        initialized.TrySetResult(lateFailure ?? (editor?.LastRouteResult is { State: ElectronicFormRouteState.SelectedPersisted } persisted
+            ? persisted : new(ElectronicFormRouteState.Cancelled)));
+        closeAttempt = DrainAndCloseAsync();
+        try { await closeAttempt; }
+        catch (Exception error)
+        {
+            logger.LogWarning("Electronic workflow window drain failed; owned window retained: {ExceptionType}", error.GetType().Name);
+            closing = false; IsEnabled = true;
+        }
+    }
+    private async Task DrainAndCloseAsync()
+    {
+        if (editor is not null) await editor.DisposeAsync(); if (creation is not null) await creation.DisposeAsync();
+        await initial; await browser.ClearAsync(CancellationToken.None);
+        if (editor is not null) editor.PropertyChanged -= Changed; if (creation is not null) creation.PropertyChanged -= Changed;
+        browser.StateChanged -= DisplayChanged;
+        await Dispatcher.InvokeAsync(() => { allowClose = true; Close(); });
     }
 }

@@ -109,7 +109,7 @@ public sealed class StartupSplashPresenter : IStartupSplashLifecycle
     private void WindowClosed(object? sender, EventArgs args)
     {
         if (sender is Window closed) { closed.Closed -= WindowClosed; closed.ContentRendered -= ContentRendered; }
-        ClosedCount++; if (!terminal) { terminal = true; Completion = StartupSplashCompletion.Cancelled; dispatcher.ShutdownStarted -= DispatcherShutdown; firstPaint.TrySetCanceled(); }
+        ClosedCount++; if (!terminal) { terminal = true; Completion = StartupSplashCompletion.Cancelled; dispatcher.ShutdownStarted -= DispatcherShutdown; firstPaint.TrySetCanceled(); Observe("SplashCancelled"); }
         Release(); Observe("SplashClosed");
     }
     private void Release() { if (cabinet is not null) cabinet.Source = null; if (window is not null) window.Content = null; cabinet = null; caption = null; window = null; }

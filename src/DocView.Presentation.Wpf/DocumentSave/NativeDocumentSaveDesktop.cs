@@ -31,6 +31,11 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
     private ProcessDocumentSaveJournal? journal;
     private ProcessDocumentSaveArtifactStore? durable;
     private NativeFaxSourceRegistry? faxSources;
+    private DocumentImageDeletionService? imageDeletion;
+    private NativeImageDeletionBoundary? nativeImageDeletion;
+    private NativeArchiveMutationBoundary? archiveMutations;
+    private readonly HashSet<DocumentImageDeletionWindow> deletionWindows = [];
+    private readonly HashSet<DocumentArchiveReviewWindow> mutationWindows = [];
     private int actorId;
     private CancellationTokenSource? entryCancellation;
     private Task? entry;
@@ -44,18 +49,30 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
         if (disposed || queueStopped) throw new ObjectDisposedException(nameof(NativeDocumentSaveDesktop));
         if (entry is { IsCompleted: false }) throw new DocumentSaveOperationException(DocumentSaveIssue.Busy);
         entryCancellation?.Dispose(); entryCancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
-        entry = ShowOwnedAsync(owner, origin, entryCancellation.Token, existingDocument, editor, selectedOnly);
+        entry = ShowOwnedAsync(owner, origin, entryCancellation.Token, existingDocument, editor, selectedOnly, false);
         return entry;
     }
 
+    /// <summary>Copies the captured finished editor graph into a distinct rendition of the captured target.</summary>
+    /// <remarks>Never calls archive replication, updates the source image or checkpoints/discards its draft.</remarks>
+    internal Task ShowCopyAsync(Window owner, DocumentReadContext targetOrigin, int targetDocumentId,
+        DocumentEditorViewModel editor, CancellationToken token, bool selectedOnly = false)
+    {
+        owner.Dispatcher.VerifyAccess(); token.ThrowIfCancellationRequested(); ArgumentOutOfRangeException.ThrowIfNegativeOrZero(targetDocumentId);
+        ObjectDisposedException.ThrowIf(disposed || queueStopped, this);
+        if (entry is { IsCompleted: false }) throw new DocumentSaveOperationException(DocumentSaveIssue.Busy);
+        entryCancellation?.Dispose(); entryCancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
+        entry = ShowOwnedAsync(owner, targetOrigin, entryCancellation.Token, targetDocumentId, editor, selectedOnly, true); return entry;
+    }
+
     private async Task ShowOwnedAsync(Window owner, DocumentReadContext? origin, CancellationToken token, int? existingDocument,
-        DocumentEditorViewModel? editor, bool selectedOnly)
+        DocumentEditorViewModel? editor, bool selectedOnly, bool copy)
     {
         int currentActor = await ReadActorAsync(token);
         EditorArchiveSaveIntent? editingSource = null;
         if (editor is not null)
         {
-            if (existingDocument is not null || editor.ArchiveKey is not { } key)
+            if (existingDocument is not null && !copy || editor.ArchiveKey is not { } key)
                 throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
             var access = new DocumentEditingAccessService(new(new SqlDocumentPropertyStore(database), logging.CreateLogger<DocumentPropertyService>()),
                 new SqlDocumentContentReader(database, Environment.MachineName), logging.CreateLogger<DocumentEditingAccessService>());
@@ -63,7 +80,8 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
             if (current.Access is not { } baseline || current.Availability != DocumentEditingAvailability.Available)
                 throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);
             editingSource = editor.CaptureArchiveSave(baseline, selectedOnly);
-            origin = baseline.Origin;
+            if (copy) editingSource = editingSource with { Selection = editingSource.Selection with { RetainPageRemainder = false } };
+            else origin = baseline.Origin;
         }
         IReadOnlyList<NativeDocumentSaveArchive> archives;
         using (var discovery = CancellationTokenSource.CreateLinkedTokenSource(token))
@@ -79,7 +97,7 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
         if (context is SimulatorDocumentContext) throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);
         if (existingDocument is { } documentId)
         {
-            await ShowRenditionAsync(owner, context, documentId, selected.ArchiveId, token); return;
+            await ShowRenditionAsync(owner, context, documentId, selected.ArchiveId, token, editingSource); return;
         }
         DocumentSaveWindow? window = null;
         var interaction = new DocumentSaveInteraction(owner.Dispatcher, () => window ?? owner, editing.Artifacts.RegisterImport);
@@ -104,19 +122,27 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
         actorId = currentActor;
         string worker = Path.Combine(AppContext.BaseDirectory, "ImagingWorker", "DocView.Imaging.Worker.exe");
         journal = new(worker, logging.CreateLogger<ProcessDocumentSaveJournal>());
+        nativeImageDeletion = new(new SqlNativeImageDeletionRepository(database, database, Environment.MachineName),
+            journal, currentActor, logging.CreateLogger<NativeImageDeletionBoundary>());
+        imageDeletion = new(nativeImageDeletion, logging.CreateLogger<DocumentImageDeletionService>(), editing.Owners);
+        archiveMutations = new(new SqlNativeArchiveMutationRepository(database, database, Environment.MachineName), journal,
+            currentActor, logging.CreateLogger<NativeArchiveMutationBoundary>(), editing.Owners);
         durable = new(editing.Artifacts, worker, logging.CreateLogger<ProcessDocumentSaveArtifactStore>());
         var staging = new NativeDocumentSaveStaging(repository, durable, journal, worker, currentActor, logging.CreateLogger<NativeDocumentSaveStaging>());
         boundary = new NativeDocumentSaveBoundary(repository, staging, currentActor);
         faxSources = new(editing.Artifacts, new SqlDocumentFaxSaveFactsReader(database), currentActor, logging.CreateLogger<NativeFaxSourceRegistry>());
         preparation = new(editing.Artifacts, editing.Artifacts, logging.CreateLogger<DocumentSavePreparation>(), editing.Owners, faxSources: faxSources);
-        var finalization = new DocumentSaveFinalization(new SqlDocumentSaveFinalizationStore(database, database), logging.CreateLogger<DocumentSaveFinalization>());
+        var originalFinalization = new DocumentSaveFinalization(new SqlDocumentSaveFinalizationStore(database, database), logging.CreateLogger<DocumentSaveFinalization>());
+        var finalization = new NativeDocumentSaveCompletion(originalFinalization, journal, boundary, new ProtectedNativeCompletionCapture(),
+            new DocumentPropertyService(new SqlDocumentPropertyStore(database), logging.CreateLogger<DocumentPropertyService>()), review,
+            logging.CreateLogger<NativeDocumentSaveCompletion>());
         var followups = new DocumentSaveFollowUps(templates, preferences, actions(currentActor), logging.CreateLogger<DocumentSaveFollowUps>());
         saves = new(boundary, preparation, staging, journal, boundary, finalization, followups, logging.CreateLogger<DocumentSaveCoordinator>());
     }
 
     /// <summary>Captures an existing native target and imports a distinct new image; replacement remains a separate capability.</summary>
     private async Task ShowRenditionAsync(Window owner, DocumentReadContext context, int documentId, int archiveId,
-        CancellationToken token)
+        CancellationToken token, EditorArchiveSaveIntent? copy = null)
     {
         var propertyReader = new SqlDocumentPropertyStore(database);
         var contentReader = new SqlDocumentContentReader(database, Environment.MachineName);
@@ -132,7 +158,7 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
             target = new(context, after, [.. content.Images], content.MainImageId); target.Validate();
         }
         var picker = new DocumentSaveInteraction(owner.Dispatcher, () => owner, editing.Artifacts.RegisterImport);
-        var picked = await picker.PickSourceAsync(token); if (picked is null) return;
+        var picked = copy is null ? await picker.PickSourceAsync(token) : null; if (copy is null && picked is null) return;
         DocumentRenditionSaveWindow? window = null;
         DocumentRenditionSaveViewModel? model = null;
         try
@@ -140,12 +166,14 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
             var properties = target.Properties;
             var input = new DocumentPropertyDraft(properties.Values, !string.IsNullOrEmpty(properties.Values.Name),
                 string.IsNullOrEmpty(properties.Values.Number), [.. properties.Persons.Where(person => person.Position == 0).Select(person => person.PersonId)]);
-            var request = new DocumentSaveRequest(Guid.NewGuid(), actorId, context, properties, new LocalDocumentSaveSource(picked.Registration.Selection),
-                new(DocumentSaveMode.NewImage, archiveId, documentId, null, null, target.MainImageId is null, null, input),
-                new(picked.SuggestedFormat, [], []), [], null, []);
+            var source = copy is null ? (DocumentSaveSource)new LocalDocumentSaveSource(picked!.Registration.Selection) : copy.Source;
+            var selection = copy?.Selection ?? new(picked!.SuggestedFormat, [], []);
+            var request = new DocumentSaveRequest(Guid.NewGuid(), actorId, context, properties, source,
+                new(copy is null ? DocumentSaveMode.NewImage : DocumentSaveMode.CopyImage, archiveId, documentId, null, null, target.MainImageId is null, null, input),
+                selection, [], null, []);
             var interaction = new DocumentSaveInteraction(owner.Dispatcher, () => window ?? owner, editing.Artifacts.RegisterImport);
             model = new(request, DocumentSaveBackend.NativeArchive, boundary!, saves!, interaction,
-                logging.CreateLogger<DocumentRenditionSaveViewModel>(), picked.Registration);
+                logging.CreateLogger<DocumentRenditionSaveViewModel>(), picked?.Registration);
             var rows = await directories.ResolveSelectedAsync(target.Properties.Values.TypeId,
                 [.. target.Properties.Persons.Select(person => person.PersonId)], token);
             window = new(model, target, logging, rows.Types, rows.Persons, nativeDirectories: true,
@@ -154,13 +182,15 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
         }
         finally
         {
-            if (window is not null) await window.CloseOwnedAsync(); else if (model is not null) await model.DisposeAsync(); else picked.Registration.Dispose();
+            if (window is not null) await window.CloseOwnedAsync(); else if (model is not null) await model.DisposeAsync(); else picked?.Registration.Dispose();
         }
     }
 
     /// <summary>Cancels and observes the actual entry/owned windows; cancellation itself does not revoke committed effects.</summary>
     internal async Task CloseWindowsAsync()
     {
+        foreach (var view in deletionWindows.ToArray()) await view.CloseOwnedAsync();
+        foreach (var view in mutationWindows.ToArray()) await view.CloseOwnedAsync();
         if (entryCancellation is not null) await entryCancellation.CancelAsync();
         if (entry is not { } pending) return;
         try { await pending; }
@@ -177,6 +207,8 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
     {
         if (disposed) return;
         await CloseWindowsAsync();
+        if (imageDeletion is not null) await imageDeletion.DisposeAsync();
+        if (archiveMutations is not null) await archiveMutations.DisposeAsync();
         if (saves is not null && !queueStopped) { await saves.DisposeAsync(); queueStopped = true; }
         await ReleaseUdcAsync();
         if (preparation is not null) await preparation.TransferNativeForShutdownAsync(journal!, durable!, CancellationToken.None);

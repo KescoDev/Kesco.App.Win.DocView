@@ -35,6 +35,10 @@ public sealed class MessageSendViewModel : INotifyPropertyChanged, IAsyncDisposa
     private readonly MessageDocumentSelectionController? selectionAuthority;
     private readonly Func<IReadOnlyList<int>, CancellationToken, Task<IReadOnlyList<LookupEntry>>>? launchEmployees;
     private ComposeMessageLaunch? launchDraft;
+    private bool personalMessagesEnabled = true;
+    /// <summary>Captures the operator's local single-document preference before opening the draft.</summary>
+    public void ConfigurePersonalMessages(bool enabled)
+    { if (consumer is not null || disposed) throw new InvalidOperationException("MessageDraftAlreadyStarted"); personalMessagesEnabled = enabled; }
     private readonly MessageComposeService compose; private readonly MessageSendService sender; private readonly MailingListService mailing;
     private readonly Channel<Func<CancellationToken, Task>> queue = Channel.CreateBounded<Func<CancellationToken, Task>>(new BoundedChannelOptions(1) { SingleReader = true, SingleWriter = true });
     private readonly CancellationTokenSource lifetime = new(); private Task? consumer, disposal; private Task active = Task.CompletedTask;
@@ -68,7 +72,7 @@ public sealed class MessageSendViewModel : INotifyPropertyChanged, IAsyncDisposa
     /// <summary>Real current operator, independent of a substituted work-folder owner.</summary>
     public int CurrentEmployeeId { get; private set; }
     /// <summary>Legacy permits personal messages only for one selected document.</summary>
-    public bool CanUsePersonal => documents.Length == 1;
+    public bool CanUsePersonal => documents.Length == 1 && personalMessagesEnabled;
     /// <summary>Captured current-operator preference, used by the archive after confirmed Send without removal.</summary>
     public bool GoToNext { get; private set; } = true;
     /// <summary>One accepted command owns state and UI inputs.</summary>
