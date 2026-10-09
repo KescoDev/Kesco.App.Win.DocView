@@ -15,6 +15,14 @@ R00 integration is immediate: Program passes its existing `CatalogBrowser` to `N
 DB-pattern proof: no persistence source changes. Type selection uses existing `ITypeLookupReader`; name reads call bounded `ReadTypeNamesAsync`, selected person names call `ISearchPersonDirectory.ReadSearchPersonNamesAsync`, storage uses existing original `IStorageLookupReader` hierarchy/selected-route operations. The old empty-filter full catalog loop is deleted. No save transaction/target/column/procedure mutation is altered, and no picker grants authority. Native save/recovery contracts retain their original guards.
 
 Protected user blob remains `abf9a00dd0f61be53ee2f8530d805368d6b83e76`; experiments are untouched. Runtime proof is an actual WPF HWND with synthetic read/default ports; it never invokes native Save. Real ordinary-operator/domain route acceptance remains separately identified.
+# R06 checkpoint / functional consumers
+
+Code `f515c9712ae251bf8f705cab3bd146c615f5ceab`, tree `9d1f82c07f27a1c99ea9436ea85ca11a96008ae2`. New Application EditorTransportOutputCapture/revision subscription, Infrastructure EditorOutputFactsOwner/EditorMailPreparation/EditorPrintPreparation. No existing ArchiveMailPreparation/ArchivePrintPreparation or R05 publisher is changed. Program shares original native print adapter composition and connects current-editor producers immediately; new NativeMailDesktop.Editor uses original configuration/EWS/journals. Runtime Views/Embedded and DocumentEditorWindow/Surface add optional delegates, preserving existing constructor callers. New child lifecycle helper allows normal human interaction and finite cancellation close. MailComposeWindow narrowly disables its existing Send button while busy; layout/shared Controls are unchanged.
+
+A settings integration must retain these functional optional editor callbacks and B Program composition when applying B19 configuration, rather than overwriting them. Existing EWS/Print/UDC environment contracts remain; no new fabricated renderer/driver/endpoint. EWS/physical device runs stay USER_DEFERRED. Source origin/image/revision/actor are captured once and fresh independent transport rights repeat. SQL providers and lookup query text are unchanged; original ImageID is used for existing audits only, not byte acquisition. No new schema/columns/procedures/grants/server workflow. DB-stamped source editing refusal remains the existing contract; positive editable output proof uses an unstamped synthetic source with real native annotation fidelity.
+
+70 focused tests and 34 actual HWND/physical-readback assertions; final evidence `%TEMP%\DocView-R06-Editor-434bbea9b35f48a5b777f8c89f37e5a5`. Protected host blob `abf9a00dd0f61be53ee2f8530d805368d6b83e76` is unchanged. Common guard/bootstrap/config/package files are untouched. Overall remediation remains IN_PROGRESS.
+
 # R01 checkpoint
 
 Code `1ad5d31b2803deedbd8bdadb3c28732246b71101`, tree `29a6e62745c65b9c3c7c9cb38533acabd8cfff46`.

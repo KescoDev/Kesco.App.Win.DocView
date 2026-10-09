@@ -88,12 +88,21 @@
                                                   "finding":  "BGA-004",
                                                   "kind":  "SOURCE_CONFIRMED"
                                               },
-                         "status":  "PARTIAL",
-                         "implementingCommit":  null,
-                         "implementingTree":  null,
-                         "checks":  null,
-                         "remainingGate":  "Ordered remediation in progress; not classified as an environment blocker.",
-                         "nextAction":  "Implement and validate the assigned package before disposition."
+                         "status":  "FIXED_SCOPED",
+                         "implementingCommit":  "f515c9712ae251bf8f705cab3bd146c615f5ceab",
+                         "implementingTree":  "9d1f82c07f27a1c99ea9436ea85ca11a96008ae2",
+                         "checks":  {
+                                        "FocusedTests":  70,
+                                        "Failed":  0,
+                                        "Skipped":  0,
+                                        "ActualHwndAndWorkerAssertions":  34,
+                                        "ReceiptSha256":  "BF383DC392F7F3F1363D20CF731D38512D7DD61018DA1BF535F79BDC09DD4A2E",
+                                        "Evidence":  "%TEMP%\\DocView-R06-Editor-434bbea9b35f48a5b777f8c89f37e5a5",
+                                        "BusinessEffects":  "Explicit fake audit and transport; zero SQL/EWS/printer writes",
+                                        "WpfBuild":  "0 warnings/errors"
+                                    },
+                         "remainingGate":  "Actual ordinary-operator SQL audit/EWS/printer/UDC acceptance remains USER_DEFERRED. Existing signed/DB-stamped edit refusal retained; positive DB-stamp appearance in the separate read-only archive output path not claimed.",
+                         "nextAction":  "Run configured native Mail/Print under approved domain operator and inspect sent/printed bytes, original audit IDs/rights and owned close; continue remaining R07/R08/R04b/R09 packages independently."
                      },
                      {
                          "id":  "BGA-005",
