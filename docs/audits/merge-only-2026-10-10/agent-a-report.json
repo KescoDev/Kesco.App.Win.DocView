@@ -1,0 +1,1308 @@
+{
+    "task_id":  "MERGE-ONLY-07",
+    "status":  "PASS_MERGE_ONLY",
+    "complete":  true,
+    "completion_scope":  "Mandatory affected build/tests/actual WPF checks; no overall product/native/domain/B20 acceptance",
+    "completed_at_utc":  "2026-10-09T21:38:54.3348837Z",
+    "branch":  "codex/docview-rewrite",
+    "checkout":  "C:/docView_migration/docView",
+    "session_id":  2,
+    "tested_source_sha":  "9698ca11dff2456ad5b19c7dfb11184d03372322",
+    "tested_source_tree":  "791be16217a5d59bd57d9920dd79ed6544244cf6",
+    "merged_product_sha":  "bd56399b5ae19471bdf5305dbc56835c324471af",
+    "merged_product_tree":  "1330ba39e53aeb03f045665851c1f13ae5ec00ed",
+    "final_product_sha":  "bd56399b5ae19471bdf5305dbc56835c324471af",
+    "final_product_tree":  "1330ba39e53aeb03f045665851c1f13ae5ec00ed",
+    "source_equivalence":  "Only coordinator documents differ between baseline and built HEAD; own new validation wrapper is an explicit overlay, no product source changes",
+    "merge_parents":  [
+                          "410b6e241a2a73076e0e2eb3d80287f08039d137",
+                          "dbc8facd488751cb6fe89e33a83f72b9de535f17",
+                          "504e35363f75c12ce795ec46d19db3c4b3dba624"
+                      ],
+    "product_changes_since_baseline":  [
+
+                                       ],
+    "merge_defects":  [
+
+                      ],
+    "remaining_merge_defects":  0,
+    "checks":  [
+                   {
+                       "case":  "initial-worktree-build",
+                       "result":  "PASS",
+                       "source":  [
+                                      "tools/validation/b19-b20/Invoke-ScopedCommand.ps1"
+                                  ],
+                       "scope":  "Managed build/focused tests or actual DocView explicit demo UI; no native domain acceptance",
+                       "evidence_directory_name":  "DocView-Merge07-build-647394f597f744fc82109496a8af306d",
+                       "receipt_checks":  [
+                                              null
+                                          ],
+                       "receipt_scope":  null,
+                       "native_dpi":  null,
+                       "database_writes":  null,
+                       "harness":  {
+                                       "Success":  true,
+                                       "NativeExitCode":  0,
+                                       "NormalExit":  true,
+                                       "ForcedCleanup":  false,
+                                       "DeadlineSeconds":  300,
+                                       "WholeTreeProven":  true,
+                                       "RetainedSubsetProven":  true,
+                                       "PipesDrained":  true,
+                                       "ObservedOwnProcesses":  24,
+                                       "FailureType":  null
+                                   },
+                       "invocation_release":  {
+                                                  "MutexReturned":  true,
+                                                  "Success":  true,
+                                                  "SharedAdmission":  false
+                                              },
+                       "owned_exit_proven":  true,
+                       "receipt_hashes":  [
+                                              {
+                                                  "sha256":  "380CE3EE3FF53EACACD56141145AC10FD838A9F58E8ADC7413DD0F52AD7C0009",
+                                                  "file":  "harness-result.json"
+                                              },
+                                              {
+                                                  "sha256":  "9D023A6E5F05881623FE7A666AB6C9FD999C4AE1F746AEB455BBFC51CEEC81B6",
+                                                  "file":  "invocation-release.json"
+                                              },
+                                              {
+                                                  "sha256":  "9913A8B777CAC9C4A47855BE2CC8A11F69F6893119C2E8B1F47490CE9956D2CC",
+                                                  "file":  "owned-exit-observations.json"
+                                              },
+                                              {
+                                                  "sha256":  "45689E874834C7BA6A93E268F64F88D6F556173558C1B8C34CBAA109BDA61D6C",
+                                                  "file":  "launcher.stdout.txt"
+                                              },
+                                              {
+                                                  "sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+                                                  "file":  "launcher.stderr.txt"
+                                              }
+                                          ],
+                       "binary":  {
+                                      "combined_wpf":  {
+                                                           "sha256":  "123701512A943DC010B9DE240817287C2CDAC702E712D2C3A1DF7310A82D6A7A",
+                                                           "path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Presentation.Wpf.dll"
+                                                       },
+                                      "manifest_reference":  "binary_hashes"
+                                  }
+                   },
+                   {
+                       "case":  "primary-build",
+                       "result":  "PASS",
+                       "source":  [
+                                      "tools/validation/b19-b20/Invoke-ScopedCommand.ps1"
+                                  ],
+                       "scope":  "Managed build/focused tests or actual DocView explicit demo UI; no native domain acceptance",
+                       "evidence_directory_name":  "DocView-Merge07-primary-build-252ae8dffc97481caec18ff4b2be6b97",
+                       "receipt_checks":  [
+                                              null
+                                          ],
+                       "receipt_scope":  null,
+                       "native_dpi":  null,
+                       "database_writes":  null,
+                       "harness":  {
+                                       "Success":  true,
+                                       "NativeExitCode":  0,
+                                       "NormalExit":  true,
+                                       "ForcedCleanup":  false,
+                                       "DeadlineSeconds":  300,
+                                       "WholeTreeProven":  true,
+                                       "RetainedSubsetProven":  true,
+                                       "PipesDrained":  true,
+                                       "ObservedOwnProcesses":  24,
+                                       "FailureType":  null
+                                   },
+                       "invocation_release":  {
+                                                  "MutexReturned":  true,
+                                                  "Success":  true,
+                                                  "SharedAdmission":  false
+                                              },
+                       "owned_exit_proven":  true,
+                       "receipt_hashes":  [
+                                              {
+                                                  "sha256":  "380CE3EE3FF53EACACD56141145AC10FD838A9F58E8ADC7413DD0F52AD7C0009",
+                                                  "file":  "harness-result.json"
+                                              },
+                                              {
+                                                  "sha256":  "9D023A6E5F05881623FE7A666AB6C9FD999C4AE1F746AEB455BBFC51CEEC81B6",
+                                                  "file":  "invocation-release.json"
+                                              },
+                                              {
+                                                  "sha256":  "C3B92CCC1700C94E2B809C970505F255A0113A3892B85242CB873A52B036F2DE",
+                                                  "file":  "owned-exit-observations.json"
+                                              },
+                                              {
+                                                  "sha256":  "09FCCB1BE303C27EC2C14FF4A14D00AC84DC63B44DBBA2F681DC32E4CDB1B82B",
+                                                  "file":  "launcher.stdout.txt"
+                                              },
+                                              {
+                                                  "sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+                                                  "file":  "launcher.stderr.txt"
+                                              }
+                                          ],
+                       "binary":  {
+                                      "combined_wpf":  {
+                                                           "sha256":  "123701512A943DC010B9DE240817287C2CDAC702E712D2C3A1DF7310A82D6A7A",
+                                                           "path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Presentation.Wpf.dll"
+                                                       },
+                                      "manifest_reference":  "binary_hashes"
+                                  }
+                   },
+                   {
+                       "case":  "seam-tests",
+                       "result":  "PASS",
+                       "source":  [
+                                      "tools/validation/b19-b20/Invoke-ScopedCommand.ps1"
+                                  ],
+                       "scope":  "Managed build/focused tests or actual DocView explicit demo UI; no native domain acceptance",
+                       "evidence_directory_name":  "DocView-Merge07-seam-tests-171f55be210740d19a72eaa3ccf8c8dd",
+                       "receipt_checks":  [
+                                              null
+                                          ],
+                       "receipt_scope":  null,
+                       "native_dpi":  null,
+                       "database_writes":  null,
+                       "harness":  {
+                                       "Success":  true,
+                                       "NativeExitCode":  0,
+                                       "NormalExit":  true,
+                                       "ForcedCleanup":  false,
+                                       "DeadlineSeconds":  300,
+                                       "WholeTreeProven":  true,
+                                       "RetainedSubsetProven":  true,
+                                       "PipesDrained":  true,
+                                       "ObservedOwnProcesses":  17,
+                                       "FailureType":  null
+                                   },
+                       "invocation_release":  {
+                                                  "MutexReturned":  true,
+                                                  "Success":  true,
+                                                  "SharedAdmission":  false
+                                              },
+                       "owned_exit_proven":  true,
+                       "receipt_hashes":  [
+                                              {
+                                                  "sha256":  "FCFCA6DBB726304095BD6CAD8BE8B3E405EF787E61B3E8778DAB0A0434336056",
+                                                  "file":  "harness-result.json"
+                                              },
+                                              {
+                                                  "sha256":  "9D023A6E5F05881623FE7A666AB6C9FD999C4AE1F746AEB455BBFC51CEEC81B6",
+                                                  "file":  "invocation-release.json"
+                                              },
+                                              {
+                                                  "sha256":  "B183718238D4CDE937F5961485B2EEDF387DC9F7C75E7DE50D143A40BB7CB388",
+                                                  "file":  "owned-exit-observations.json"
+                                              },
+                                              {
+                                                  "sha256":  "C1064230CFFFADEE09854FB4EB6831CB0EF23597208452F9C37D99760329456F",
+                                                  "file":  "launcher.stdout.txt"
+                                              },
+                                              {
+                                                  "sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+                                                  "file":  "launcher.stderr.txt"
+                                              }
+                                          ],
+                       "binary":  {
+                                      "combined_wpf":  {
+                                                           "sha256":  "123701512A943DC010B9DE240817287C2CDAC702E712D2C3A1DF7310A82D6A7A",
+                                                           "path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Presentation.Wpf.dll"
+                                                       },
+                                      "manifest_reference":  "binary_hashes"
+                                  }
+                   },
+                   {
+                       "case":  "proof-build",
+                       "result":  "PASS",
+                       "source":  [
+                                      "tools/validation/merge-only-2026-10-10/Invoke-Merge07Proof.ps1"
+                                  ],
+                       "scope":  "Managed build/focused tests or actual DocView explicit demo UI; no native domain acceptance",
+                       "evidence_directory_name":  "DocView-Merge07-proof-build-0731495a3de84e83b3bc6c48503e79aa",
+                       "receipt_checks":  [
+                                              null
+                                          ],
+                       "receipt_scope":  null,
+                       "native_dpi":  null,
+                       "database_writes":  null,
+                       "harness":  {
+                                       "Success":  true,
+                                       "NativeExitCode":  0,
+                                       "NormalExit":  true,
+                                       "ForcedCleanup":  false,
+                                       "DeadlineSeconds":  300,
+                                       "WholeTreeProven":  true,
+                                       "RetainedSubsetProven":  true,
+                                       "PipesDrained":  true,
+                                       "ObservedOwnProcesses":  7,
+                                       "FailureType":  null
+                                   },
+                       "invocation_release":  {
+                                                  "Success":  true,
+                                                  "MutexReturned":  true,
+                                                  "SharedAdmission":  false
+                                              },
+                       "owned_exit_proven":  true,
+                       "receipt_hashes":  [
+                                              {
+                                                  "sha256":  "7CCCBF10ABF62CD4DFB95D68037835A4643C339E97509E8C14C19F37FFB6A631",
+                                                  "file":  "harness-result.json"
+                                              },
+                                              {
+                                                  "sha256":  "A350BC56E44071291A32AED8F94966E71A6BD131B061A7CCCE3EAC1569871AD0",
+                                                  "file":  "invocation-release.json"
+                                              },
+                                              {
+                                                  "sha256":  "0A81D578ED710C645D89A85377D54A487E0DC741ED16BDAA292AC3F41F82A53D",
+                                                  "file":  "owned-exit-observations.json"
+                                              },
+                                              {
+                                                  "sha256":  "4B422ACC4BF01AF3EFD5D6BE38DE14183599D1793C96C60257DD1395994FF90F",
+                                                  "file":  "launcher.stdout.txt"
+                                              },
+                                              {
+                                                  "sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+                                                  "file":  "launcher.stderr.txt"
+                                              }
+                                          ],
+                       "binary":  {
+                                      "combined_wpf":  {
+                                                           "sha256":  "123701512A943DC010B9DE240817287C2CDAC702E712D2C3A1DF7310A82D6A7A",
+                                                           "path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Presentation.Wpf.dll"
+                                                       },
+                                      "manifest_reference":  "binary_hashes"
+                                  }
+                   },
+                   {
+                       "case":  "ActualEntry",
+                       "result":  "PASS",
+                       "source":  [
+                                      "tools/validation/runtime-settings-completion/Proof/Program.cs"
+                                  ],
+                       "scope":  "Managed build/focused tests or actual DocView explicit demo UI; no native domain acceptance",
+                       "evidence_directory_name":  "DocView-Merge07-ActualEntry-bc3244c79d194effa01d6c5db4f5b4ee",
+                       "receipt_checks":  [
+                                              "PinnedActualDocViewExe",
+                                              "ActualMainOwnedHwnd",
+                                              "ActualMainControls",
+                                              "SettingsMenuExpanded",
+                                              "WorkflowMenuInvoked",
+                                              "ActualWorkflowDetachedDefaultsCancel",
+                                              "ActualFaxSettingsEntry",
+                                              "ActualLocale.Settings",
+                                              "ActualLocale.Seaded",
+                                              "ActualLocale.Настройки",
+                                              "ActualMainPage2ChildPage1DistinctOwnedHwnd",
+                                              "ActualChildThumbnailsAndInfoGridIndependent",
+                                              "ActualMainNavigationSurvivesChildDrain",
+                                              "ActualMaximizeRestore",
+                                              "ActualMainNormalExit",
+                                              "ActualSplashFirstPaintBeforeConfiguration",
+                                              "ActualSplashClosedAfterMainReady",
+                                              "ManagedBinaryStable"
+                                          ],
+                       "receipt_scope":  null,
+                       "native_dpi":  96,
+                       "database_writes":  false,
+                       "harness":  {
+                                       "Success":  true,
+                                       "NativeExitCode":  0,
+                                       "NormalExit":  true,
+                                       "ForcedCleanup":  false,
+                                       "DeadlineSeconds":  120,
+                                       "WholeTreeProven":  true,
+                                       "RetainedSubsetProven":  true,
+                                       "PipesDrained":  true,
+                                       "ObservedOwnProcesses":  2,
+                                       "FailureType":  null
+                                   },
+                       "invocation_release":  {
+                                                  "Success":  true,
+                                                  "MutexReturned":  true,
+                                                  "SharedAdmission":  false
+                                              },
+                       "owned_exit_proven":  true,
+                       "receipt_hashes":  [
+                                              {
+                                                  "sha256":  "9F6CBCB4D67C773CC3F8D7AADE7E041E433442F551F0852CA69DB6A51786F1B2",
+                                                  "file":  "harness-result.json"
+                                              },
+                                              {
+                                                  "sha256":  "A350BC56E44071291A32AED8F94966E71A6BD131B061A7CCCE3EAC1569871AD0",
+                                                  "file":  "invocation-release.json"
+                                              },
+                                              {
+                                                  "sha256":  "BB7C784EC02A9D17E2B2D5F7957924644EDC65D2C6F24BC4D5D0DEA7BA18F4DF",
+                                                  "file":  "owned-exit-observations.json"
+                                              },
+                                              {
+                                                  "sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+                                                  "file":  "launcher.stdout.txt"
+                                              },
+                                              {
+                                                  "sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+                                                  "file":  "launcher.stderr.txt"
+                                              },
+                                              {
+                                                  "sha256":  "9E57733F00B67BF0A0A620ACB5F2F43336ED07E4BC5EA4986F23AA66D1BB9526",
+                                                  "file":  "actual-entry.json"
+                                              }
+                                          ],
+                       "loaded_wpf_sha256":  "123701512A943DC010B9DE240817287C2CDAC702E712D2C3A1DF7310A82D6A7A",
+                       "binary":  {
+                                      "combined_wpf":  {
+                                                           "sha256":  "123701512A943DC010B9DE240817287C2CDAC702E712D2C3A1DF7310A82D6A7A",
+                                                           "path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Presentation.Wpf.dll"
+                                                       },
+                                      "manifest_reference":  "binary_hashes"
+                                  }
+                   },
+                   {
+                       "case":  "NativeForms",
+                       "result":  "PASS",
+                       "source":  [
+                                      "tools/validation/native-save-forms-completion/PostSaveProof/Program.cs",
+                                      "tools/validation/native-save-forms-completion/PostSaveProof/NativeFormsUiProof.cs"
+                                  ],
+                       "scope":  "Actual compiled WPF windows; controlled reader/journal/browser factory; native private stdio/job/HWND; no SQL mutations",
+                       "evidence_directory_name":  "DocView-Merge07-NativeForms-8d039087d7974123b51aa1ad6f8e25ad",
+                       "receipt_checks":  [
+                                              "ActualMainHwnd",
+                                              "LoadedOwnedRouteIsNotPersistedSave",
+                                              "ActualJobPrivateStdioAndEmbeddedChildHwnd",
+                                              "RepeatedRequestReauthorizesWithoutLosingUnsavedBrowser",
+                                              "ChangedRouteRefusesAndDrainsOwnHelper",
+                                              "MissingUrlCannotBecomeVisibleSuccess",
+                                              "ConstructionFailureBeforeOwnership",
+                                              "RevokedAuthorityRefusesBeforeHostStart",
+                                              "CancellationJoinsActualWindowInitialization",
+                                              "SecondOwnedHelperAccepted",
+                                              "LateHelperExitObservedWithCommittedSaveRetained",
+                                              "CapturedOptionalRoutePreservesMainSelectionAndDoesNotReplaySave",
+                                              "NewCapturedViewerSelectsActualElectronicVariant",
+                                              "ReusedViewerRefreshesDeletedFormCatalog",
+                                              "ReusedViewerRefreshesNewlyPersistedForm",
+                                              "ReusedViewerReauthorizationClearsStaleDetailsAndVariant",
+                                              "ActualMutationHwnd_Merge",
+                                              "ActualCapturedMutationCommand_Merge",
+                                              "ActualMutationOneShotConfirmedUi_Merge",
+                                              "ActualMutationRecoveryNoReplay_Merge",
+                                              "ActualMutationHwnd_DocumentDelete",
+                                              "ActualCapturedMutationCommand_DocumentDelete",
+                                              "ActualMutationOneShotConfirmedUi_DocumentDelete",
+                                              "ActualMutationRecoveryNoReplay_DocumentDelete",
+                                              "ActualMutationHwnd_ElectronicFormDelete",
+                                              "ActualCapturedMutationCommand_ElectronicFormDelete",
+                                              "ActualMutationOneShotConfirmedUi_ElectronicFormDelete",
+                                              "ActualSecondWholeDocumentConfirmation",
+                                              "ActualMutationRecoveryNoReplay_ElectronicFormDelete",
+                                              "ActualUnknownUiRecoveryOnlyNoEnabledRepeat",
+                                              "ActualUnknownUiNeverReplays",
+                                              "ActualHistoricalMutationWindowRestoredWithoutCurrentSource",
+                                              "ActualImagePromptDefaultsToNo",
+                                              "ActualImagePromptCancelNeverApproves",
+                                              "ActualHistoricalImageDeletionWindowIsRecoveryOnly",
+                                              "ActualHistoricalImageDeletionNeverRepeats",
+                                              "ActualImagelessTemplateChooserHasPreciseUnsupportedGate",
+                                              "ActualImagelessChooserCloseCancelsAndJoinsOwnedRendering",
+                                              "ParentCloseCancelsAndDrainsOwnedForm"
+                                          ],
+                       "receipt_scope":  "ActualMainFormsMutationAndPrintChooserWindowsNativeBrowserJobPrivateStdioChildHwndControlledReadSqlMutationJournalPortsAndSyntheticLoadedPageNoHtmlRendererOrDatabaseWrites",
+                       "native_dpi":  null,
+                       "database_writes":  null,
+                       "harness":  {
+                                       "Success":  true,
+                                       "NativeExitCode":  0,
+                                       "NormalExit":  true,
+                                       "ForcedCleanup":  false,
+                                       "DeadlineSeconds":  120,
+                                       "WholeTreeProven":  true,
+                                       "RetainedSubsetProven":  true,
+                                       "PipesDrained":  true,
+                                       "ObservedOwnProcesses":  6,
+                                       "FailureType":  null
+                                   },
+                       "invocation_release":  {
+                                                  "Success":  true,
+                                                  "MutexReturned":  true,
+                                                  "SharedAdmission":  false
+                                              },
+                       "owned_exit_proven":  true,
+                       "receipt_hashes":  [
+                                              {
+                                                  "sha256":  "EA1C84F0C31031ECCA087BD9255B47DDF9DC527161AED6497C412134363D17BE",
+                                                  "file":  "harness-result.json"
+                                              },
+                                              {
+                                                  "sha256":  "A350BC56E44071291A32AED8F94966E71A6BD131B061A7CCCE3EAC1569871AD0",
+                                                  "file":  "invocation-release.json"
+                                              },
+                                              {
+                                                  "sha256":  "F97601AAD1A77C8498AFD70A9D7DECECB71646D238AFE9C679075B30134F0DC2",
+                                                  "file":  "owned-exit-observations.json"
+                                              },
+                                              {
+                                                  "sha256":  "49D7631F7E410674BEC30F1083C47FCC891A3F7F23BFBEA1786A1B8D1C4B99CE",
+                                                  "file":  "launcher.stdout.txt"
+                                              },
+                                              {
+                                                  "sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+                                                  "file":  "launcher.stderr.txt"
+                                              },
+                                              {
+                                                  "sha256":  "9372CFA4052D6128DB1964484A2BE104A0895FC4402158E4F51C2B84C2085291",
+                                                  "file":  "post-save.json"
+                                              }
+                                          ],
+                       "loaded_wpf_sha256":  "123701512A943DC010B9DE240817287C2CDAC702E712D2C3A1DF7310A82D6A7A",
+                       "remaining_own_windows":  0,
+                       "forbidden_writes":  0,
+                       "owned_helpers":  [
+                                             {
+                                                 "Pid":  17056,
+                                                 "Birth":  "2026-10-09T21:30:57.048908Z",
+                                                 "Session":  2,
+                                                 "Shows":  1,
+                                                 "ExitProven":  true
+                                             },
+                                             {
+                                                 "Pid":  0,
+                                                 "Birth":  "0001-01-01T00:00:00",
+                                                 "Session":  0,
+                                                 "Shows":  0,
+                                                 "ExitProven":  true
+                                             },
+                                             {
+                                                 "Pid":  0,
+                                                 "Birth":  "0001-01-01T00:00:00",
+                                                 "Session":  0,
+                                                 "Shows":  0,
+                                                 "ExitProven":  true
+                                             },
+                                             {
+                                                 "Pid":  0,
+                                                 "Birth":  "0001-01-01T00:00:00",
+                                                 "Session":  0,
+                                                 "Shows":  0,
+                                                 "ExitProven":  true
+                                             },
+                                             {
+                                                 "Pid":  18932,
+                                                 "Birth":  "2026-10-09T21:30:57.5181319Z",
+                                                 "Session":  2,
+                                                 "Shows":  1,
+                                                 "ExitProven":  true
+                                             },
+                                             {
+                                                 "Pid":  0,
+                                                 "Birth":  "0001-01-01T00:00:00",
+                                                 "Session":  0,
+                                                 "Shows":  0,
+                                                 "ExitProven":  true
+                                             }
+                                         ],
+                       "binary":  {
+                                      "combined_wpf":  {
+                                                           "sha256":  "123701512A943DC010B9DE240817287C2CDAC702E712D2C3A1DF7310A82D6A7A",
+                                                           "path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Presentation.Wpf.dll"
+                                                       },
+                                      "manifest_reference":  "binary_hashes"
+                                  }
+                   },
+                   {
+                       "case":  "NativeSql",
+                       "result":  "PASS",
+                       "source":  [
+                                      "tools/validation/runtime-settings-completion/Proof/Producer.cs",
+                                      "src/DocView.DataAccess/SqlServer/SqlDatabaseExecutor.Diagnostics.cs"
+                                  ],
+                       "scope":  "Actual SqlClient read-only metadata and controlled faults; compiled diagnostics/logger; controlled WPF owner; no accounting/workstation writes",
+                       "evidence_directory_name":  "DocView-Merge07-NativeSql-248212ab43c84df3be556531bd623d10",
+                       "receipt_checks":  [
+                                              "DS_doc.ReadOnlySelectOne",
+                                              "DS_user.ReadOnlySelectOne",
+                                              "DS_person.ReadOnlySelectOne",
+                                              "RealProducerHiddenPendingRetained",
+                                              "PendingResumedLowercaseLocale",
+                                              "DismissDoesNotReset29SecondAdmission",
+                                              "RealProducer30SecondReadmitted",
+                                              "IndependentSourceRolesAdmitted",
+                                              "RealSqlCommandTimeout",
+                                              "VoluntaryCancellationNotDiagnosed",
+                                              "CloseStopsPendingResume",
+                                              "DisabledUIStillLogsActualProducer",
+                                              "SingleLoggingPipelineDrained",
+                                              "DisabledDiagnosticPersisted"
+                                          ],
+                       "receipt_scope":  null,
+                       "native_dpi":  null,
+                       "database_writes":  false,
+                       "harness":  {
+                                       "Success":  true,
+                                       "NativeExitCode":  0,
+                                       "NormalExit":  true,
+                                       "ForcedCleanup":  false,
+                                       "DeadlineSeconds":  120,
+                                       "WholeTreeProven":  true,
+                                       "RetainedSubsetProven":  true,
+                                       "PipesDrained":  true,
+                                       "ObservedOwnProcesses":  1,
+                                       "FailureType":  null
+                                   },
+                       "invocation_release":  {
+                                                  "Success":  true,
+                                                  "MutexReturned":  true,
+                                                  "SharedAdmission":  false
+                                              },
+                       "owned_exit_proven":  true,
+                       "receipt_hashes":  [
+                                              {
+                                                  "sha256":  "B6B9CDEE27165B5618204120D50F6EFE9730FB2E6E82CAFF7F01707E56820212",
+                                                  "file":  "harness-result.json"
+                                              },
+                                              {
+                                                  "sha256":  "A350BC56E44071291A32AED8F94966E71A6BD131B061A7CCCE3EAC1569871AD0",
+                                                  "file":  "invocation-release.json"
+                                              },
+                                              {
+                                                  "sha256":  "910955A679EBD0E678D940242EC9D0A17ACEDB04C5BDEB4C91E9152B43968B2D",
+                                                  "file":  "owned-exit-observations.json"
+                                              },
+                                              {
+                                                  "sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+                                                  "file":  "launcher.stdout.txt"
+                                              },
+                                              {
+                                                  "sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+                                                  "file":  "launcher.stderr.txt"
+                                              },
+                                              {
+                                                  "sha256":  "85CBE6A78BF8570F57852DAF67529B26F19AC06001E4C49C240E1E22F6FB1A69",
+                                                  "file":  "producer.json"
+                                              }
+                                          ],
+                       "diagnostic_admissions":  6,
+                       "workstation_discovery":  false,
+                       "binary":  {
+                                      "combined_wpf":  {
+                                                           "sha256":  "123701512A943DC010B9DE240817287C2CDAC702E712D2C3A1DF7310A82D6A7A",
+                                                           "path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Presentation.Wpf.dll"
+                                                       },
+                                      "manifest_reference":  "binary_hashes"
+                                  }
+                   },
+                   {
+                       "case":  "ActualCancel",
+                       "result":  "PASS",
+                       "source":  [
+                                      "tools/validation/runtime-settings-completion/Proof/ActualRuntimeEdges.cs"
+                                  ],
+                       "scope":  "Actual DocView splash HWND cancellation; no artificial delay",
+                       "evidence_directory_name":  "DocView-Merge07-ActualCancel-e11d3669c7c84c8e89f5da6e27139ce1",
+                       "receipt_checks":  [
+                                              null
+                                          ],
+                       "receipt_scope":  null,
+                       "native_dpi":  null,
+                       "database_writes":  false,
+                       "harness":  {
+                                       "Success":  true,
+                                       "NativeExitCode":  0,
+                                       "NormalExit":  true,
+                                       "ForcedCleanup":  false,
+                                       "DeadlineSeconds":  120,
+                                       "WholeTreeProven":  true,
+                                       "RetainedSubsetProven":  true,
+                                       "PipesDrained":  true,
+                                       "ObservedOwnProcesses":  2,
+                                       "FailureType":  null
+                                   },
+                       "invocation_release":  {
+                                                  "Success":  true,
+                                                  "MutexReturned":  true,
+                                                  "SharedAdmission":  false
+                                              },
+                       "owned_exit_proven":  true,
+                       "receipt_hashes":  [
+                                              {
+                                                  "sha256":  "9F6CBCB4D67C773CC3F8D7AADE7E041E433442F551F0852CA69DB6A51786F1B2",
+                                                  "file":  "harness-result.json"
+                                              },
+                                              {
+                                                  "sha256":  "A350BC56E44071291A32AED8F94966E71A6BD131B061A7CCCE3EAC1569871AD0",
+                                                  "file":  "invocation-release.json"
+                                              },
+                                              {
+                                                  "sha256":  "63AB3802A8F85E902CCED8B11214C8BD4B2D6CACE855F569FD51EF0EE8F0534A",
+                                                  "file":  "owned-exit-observations.json"
+                                              },
+                                              {
+                                                  "sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+                                                  "file":  "launcher.stdout.txt"
+                                              },
+                                              {
+                                                  "sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+                                                  "file":  "launcher.stderr.txt"
+                                              },
+                                              {
+                                                  "sha256":  "5912677DC18FB1F4A1C010886CC4E8527B22888CEF481DE1BEEB1CFF9C6C3CD9",
+                                                  "file":  "actual-cancel.json"
+                                              }
+                                          ],
+                       "actual_splash_close_requested":  true,
+                       "binary":  {
+                                      "combined_wpf":  {
+                                                           "sha256":  "123701512A943DC010B9DE240817287C2CDAC702E712D2C3A1DF7310A82D6A7A",
+                                                           "path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Presentation.Wpf.dll"
+                                                       },
+                                      "manifest_reference":  "binary_hashes"
+                                  }
+                   },
+                   {
+                       "case":  "ActualError",
+                       "result":  "PASS",
+                       "source":  [
+                                      "tools/validation/runtime-settings-completion/Proof/Program.cs"
+                                  ],
+                       "scope":  "Actual DocView controlled invalid configuration; fatal window exit1",
+                       "evidence_directory_name":  "DocView-Merge07-ActualError-4a0460bba2474e28b4591b9317040c22",
+                       "receipt_checks":  [
+                                              "PinnedActualDocViewExe",
+                                              "ActualFatalWindowClosableAndExitOne"
+                                          ],
+                       "receipt_scope":  null,
+                       "native_dpi":  null,
+                       "database_writes":  false,
+                       "harness":  {
+                                       "Success":  true,
+                                       "NativeExitCode":  0,
+                                       "NormalExit":  true,
+                                       "ForcedCleanup":  false,
+                                       "DeadlineSeconds":  120,
+                                       "WholeTreeProven":  true,
+                                       "RetainedSubsetProven":  true,
+                                       "PipesDrained":  true,
+                                       "ObservedOwnProcesses":  2,
+                                       "FailureType":  null
+                                   },
+                       "invocation_release":  {
+                                                  "Success":  true,
+                                                  "MutexReturned":  true,
+                                                  "SharedAdmission":  false
+                                              },
+                       "owned_exit_proven":  true,
+                       "receipt_hashes":  [
+                                              {
+                                                  "sha256":  "9F6CBCB4D67C773CC3F8D7AADE7E041E433442F551F0852CA69DB6A51786F1B2",
+                                                  "file":  "harness-result.json"
+                                              },
+                                              {
+                                                  "sha256":  "A350BC56E44071291A32AED8F94966E71A6BD131B061A7CCCE3EAC1569871AD0",
+                                                  "file":  "invocation-release.json"
+                                              },
+                                              {
+                                                  "sha256":  "51C09F6C215604B417EE4AF4D71CCB67E60E902CDC8CC044C84672CA3F7E622E",
+                                                  "file":  "owned-exit-observations.json"
+                                              },
+                                              {
+                                                  "sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+                                                  "file":  "launcher.stdout.txt"
+                                              },
+                                              {
+                                                  "sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+                                                  "file":  "launcher.stderr.txt"
+                                              },
+                                              {
+                                                  "sha256":  "ED5FCCD06A8FDCE454F2DD963352F6EAD2D41E1C7A251E43B0C5F5E096BA2880",
+                                                  "file":  "actual-entry.json"
+                                              }
+                                          ],
+                       "loaded_wpf_sha256":  "123701512A943DC010B9DE240817287C2CDAC702E712D2C3A1DF7310A82D6A7A",
+                       "binary":  {
+                                      "combined_wpf":  {
+                                                           "sha256":  "123701512A943DC010B9DE240817287C2CDAC702E712D2C3A1DF7310A82D6A7A",
+                                                           "path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Presentation.Wpf.dll"
+                                                       },
+                                      "manifest_reference":  "binary_hashes"
+                                  }
+                   },
+                   {
+                       "case":  "ActualLegacy",
+                       "result":  "PASS",
+                       "source":  [
+                                      "tools/validation/runtime-settings-completion/Proof/Program.cs"
+                                  ],
+                       "scope":  "Managed build/focused tests or actual DocView explicit demo UI; no native domain acceptance",
+                       "evidence_directory_name":  "DocView-Merge07-ActualLegacy-51075a25848f4405aa4b55c6a31cd601",
+                       "receipt_checks":  [
+                                              "PinnedActualDocViewExe",
+                                              "ActualMainOwnedHwnd",
+                                              "ActualMainControls",
+                                              "ActualConsoleOnTrayRestoreConsoleOffSourcePrintNoOp"
+                                          ],
+                       "receipt_scope":  null,
+                       "native_dpi":  null,
+                       "database_writes":  false,
+                       "harness":  {
+                                       "Success":  true,
+                                       "NativeExitCode":  0,
+                                       "NormalExit":  true,
+                                       "ForcedCleanup":  false,
+                                       "DeadlineSeconds":  120,
+                                       "WholeTreeProven":  true,
+                                       "RetainedSubsetProven":  true,
+                                       "PipesDrained":  true,
+                                       "ObservedOwnProcesses":  3,
+                                       "FailureType":  null
+                                   },
+                       "invocation_release":  {
+                                                  "Success":  true,
+                                                  "MutexReturned":  true,
+                                                  "SharedAdmission":  false
+                                              },
+                       "owned_exit_proven":  true,
+                       "receipt_hashes":  [
+                                              {
+                                                  "sha256":  "EAA17B381DACE557B8F8AD77DCDFF1E346A51DD7ABA44B52377A7C99217ABFE0",
+                                                  "file":  "harness-result.json"
+                                              },
+                                              {
+                                                  "sha256":  "A350BC56E44071291A32AED8F94966E71A6BD131B061A7CCCE3EAC1569871AD0",
+                                                  "file":  "invocation-release.json"
+                                              },
+                                              {
+                                                  "sha256":  "26694EAC5E7029B5262CB03D165421315DBF639B120D5731EE132A0BD617961C",
+                                                  "file":  "owned-exit-observations.json"
+                                              },
+                                              {
+                                                  "sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+                                                  "file":  "launcher.stdout.txt"
+                                              },
+                                              {
+                                                  "sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+                                                  "file":  "launcher.stderr.txt"
+                                              },
+                                              {
+                                                  "sha256":  "2749738A5D1F138D6A1DD83BE54B6F46DDA8C1778B17D66854B02FFD772EC6B4",
+                                                  "file":  "actual-entry.json"
+                                              }
+                                          ],
+                       "loaded_wpf_sha256":  "123701512A943DC010B9DE240817287C2CDAC702E712D2C3A1DF7310A82D6A7A",
+                       "binary":  {
+                                      "combined_wpf":  {
+                                                           "sha256":  "123701512A943DC010B9DE240817287C2CDAC702E712D2C3A1DF7310A82D6A7A",
+                                                           "path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Presentation.Wpf.dll"
+                                                       },
+                                      "manifest_reference":  "binary_hashes"
+                                  }
+                   },
+                   {
+                       "case":  "print-build",
+                       "result":  "PASS",
+                       "source":  [
+                                      "tools/validation/merge-only-2026-10-10/Invoke-Merge07Proof.ps1"
+                                  ],
+                       "scope":  "Managed build/focused tests or actual DocView explicit demo UI; no native domain acceptance",
+                       "evidence_directory_name":  "DocView-Merge07-print-build-e7ebe073c87d49fdb19e518daf5bda7c",
+                       "receipt_checks":  [
+                                              null
+                                          ],
+                       "receipt_scope":  null,
+                       "native_dpi":  null,
+                       "database_writes":  null,
+                       "harness":  {
+                                       "Success":  true,
+                                       "NativeExitCode":  0,
+                                       "NormalExit":  true,
+                                       "ForcedCleanup":  false,
+                                       "DeadlineSeconds":  300,
+                                       "WholeTreeProven":  true,
+                                       "RetainedSubsetProven":  true,
+                                       "PipesDrained":  true,
+                                       "ObservedOwnProcesses":  13,
+                                       "FailureType":  null
+                                   },
+                       "invocation_release":  {
+                                                  "Success":  true,
+                                                  "MutexReturned":  true,
+                                                  "SharedAdmission":  false
+                                              },
+                       "owned_exit_proven":  true,
+                       "receipt_hashes":  [
+                                              {
+                                                  "sha256":  "5700CD6892C51EAFFD08EBEDFD97BA22D2340048A6EE1D3019B5B1E119CDDC8D",
+                                                  "file":  "harness-result.json"
+                                              },
+                                              {
+                                                  "sha256":  "A350BC56E44071291A32AED8F94966E71A6BD131B061A7CCCE3EAC1569871AD0",
+                                                  "file":  "invocation-release.json"
+                                              },
+                                              {
+                                                  "sha256":  "24C3FA623B4F716A8EC4FAA91FAFE24755F0E08F0575FC3508EA9291B3CC7923",
+                                                  "file":  "owned-exit-observations.json"
+                                              },
+                                              {
+                                                  "sha256":  "2741AD936BD47EC985889CBECB9B97B01D9B47CAE803685D4EBFE55BFBE1C4A0",
+                                                  "file":  "launcher.stdout.txt"
+                                              },
+                                              {
+                                                  "sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+                                                  "file":  "launcher.stderr.txt"
+                                              }
+                                          ],
+                       "binary":  {
+                                      "combined_wpf":  {
+                                                           "sha256":  "123701512A943DC010B9DE240817287C2CDAC702E712D2C3A1DF7310A82D6A7A",
+                                                           "path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Presentation.Wpf.dll"
+                                                       },
+                                      "manifest_reference":  "binary_hashes"
+                                  }
+                   },
+                   {
+                       "case":  "ActualForward",
+                       "result":  "PASS",
+                       "source":  [
+                                      "tools/validation/runtime-settings-completion/Proof/ActualRuntimeEdges.cs"
+                                  ],
+                       "scope":  "Actual DocView entry and controlled authenticated resident queue; private byte copy; no config/splash/SQL",
+                       "evidence_directory_name":  "DocView-Merge07-ActualForward-1e72e12c70c24d339f6752ba4179fc9e",
+                       "receipt_checks":  [
+                                              "ActualDocViewForwardBeforeConfigSplashSqlAndReady",
+                                              "AuthenticatedOwnWindowsPeerRequestedImagePagePreserved",
+                                              "OwnListenerQueueAndForwardProcessDrained"
+                                          ],
+                       "receipt_scope":  null,
+                       "native_dpi":  null,
+                       "database_writes":  false,
+                       "harness":  {
+                                       "Success":  true,
+                                       "NativeExitCode":  0,
+                                       "NormalExit":  true,
+                                       "ForcedCleanup":  false,
+                                       "DeadlineSeconds":  120,
+                                       "WholeTreeProven":  true,
+                                       "RetainedSubsetProven":  true,
+                                       "PipesDrained":  true,
+                                       "ObservedOwnProcesses":  2,
+                                       "FailureType":  null
+                                   },
+                       "invocation_release":  {
+                                                  "Success":  true,
+                                                  "MutexReturned":  true,
+                                                  "SharedAdmission":  false
+                                              },
+                       "owned_exit_proven":  true,
+                       "receipt_hashes":  [
+                                              {
+                                                  "sha256":  "9F6CBCB4D67C773CC3F8D7AADE7E041E433442F551F0852CA69DB6A51786F1B2",
+                                                  "file":  "harness-result.json"
+                                              },
+                                              {
+                                                  "sha256":  "A350BC56E44071291A32AED8F94966E71A6BD131B061A7CCCE3EAC1569871AD0",
+                                                  "file":  "invocation-release.json"
+                                              },
+                                              {
+                                                  "sha256":  "CD043B629894FCD9F93EDD29FDCCEDE43A2687E956720B600C0FAF2EA1FEA439",
+                                                  "file":  "owned-exit-observations.json"
+                                              },
+                                              {
+                                                  "sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+                                                  "file":  "launcher.stdout.txt"
+                                              },
+                                              {
+                                                  "sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+                                                  "file":  "launcher.stderr.txt"
+                                              },
+                                              {
+                                                  "sha256":  "C5D26D858EF74A40DF7A87202B340DE0135FA4DEC6B5574E6298AC30A0DCFCD5",
+                                                  "file":  "actual-forward.json"
+                                              }
+                                          ],
+                       "binary":  {
+                                      "combined_wpf":  {
+                                                           "sha256":  "123701512A943DC010B9DE240817287C2CDAC702E712D2C3A1DF7310A82D6A7A",
+                                                           "path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Presentation.Wpf.dll"
+                                                       },
+                                      "manifest_reference":  "binary_hashes"
+                                  }
+                   },
+                   {
+                       "case":  "PrintWorker",
+                       "result":  "PASS",
+                       "source":  [
+                                      "tools/validation/native-save-forms-completion/EFormProof/Program.cs",
+                                      "src/DocView.Infrastructure/Printing/NativePrintProtocol.cs"
+                                  ],
+                       "scope":  "Actual compiled native protocol/Report2005 adapter/EMF/TIFF/imaging worker; controlled SOAP/SQL; no physical printer",
+                       "evidence_directory_name":  "DocView-Merge07-PrintWorker-ecda674d34904de4833a6d9097b97327",
+                       "receipt_checks":  [
+                                              "ActualImagingWorkerPresent",
+                                              "ActualMultiFrameTiffInspectedByExistingImagingWorker",
+                                              "OriginalReportPageOrderAndFrameGeometry",
+                                              "ActualByteDigestAndRealSourceBinding",
+                                              "ActualOwnedNativePageRender",
+                                              "OwnedImmutableArtifactDisposed",
+                                              "OwnedWorkerRefuses_bad-bytes",
+                                              "OwnedWorkerRefuses_bad-soap",
+                                              "OwnedWorkerRefuses_empty",
+                                              "OwnedWorkerRefuses_exit",
+                                              "ActualWaitCancellationDrainsOwnedChildWithoutPrinterAccess",
+                                              "RevokedSourceRefusesBeforeOwnedWorker",
+                                              "ExactOwnedProviderScope",
+                                              "ExistingArtifactOwnerRemovedEveryOwnedFile",
+                                              "OwnedWorkspaceEmpty"
+                                          ],
+                       "receipt_scope":  "ActualOwnedStaNamedPipeJobReport2005AdapterGdiEmfTiffImagingWorkerControlledSqlAndSoapNoPhysicalPrinting",
+                       "native_dpi":  null,
+                       "database_writes":  null,
+                       "harness":  {
+                                       "Success":  true,
+                                       "NativeExitCode":  0,
+                                       "NormalExit":  true,
+                                       "ForcedCleanup":  false,
+                                       "DeadlineSeconds":  120,
+                                       "WholeTreeProven":  true,
+                                       "RetainedSubsetProven":  true,
+                                       "PipesDrained":  true,
+                                       "ObservedOwnProcesses":  20,
+                                       "FailureType":  null
+                                   },
+                       "invocation_release":  {
+                                                  "Success":  true,
+                                                  "MutexReturned":  true,
+                                                  "SharedAdmission":  false
+                                              },
+                       "owned_exit_proven":  true,
+                       "receipt_hashes":  [
+                                              {
+                                                  "sha256":  "6F29D05C12024CB4B2D27E9243B24C0C4E55DECB5DB0818AEC36B246BC26AE42",
+                                                  "file":  "harness-result.json"
+                                              },
+                                              {
+                                                  "sha256":  "A350BC56E44071291A32AED8F94966E71A6BD131B061A7CCCE3EAC1569871AD0",
+                                                  "file":  "invocation-release.json"
+                                              },
+                                              {
+                                                  "sha256":  "4CAED56544F90457EE6CC8F3FA17334FF57C17E45C32CF729328AB9BDE3EDB49",
+                                                  "file":  "owned-exit-observations.json"
+                                              },
+                                              {
+                                                  "sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+                                                  "file":  "launcher.stdout.txt"
+                                              },
+                                              {
+                                                  "sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+                                                  "file":  "launcher.stderr.txt"
+                                              },
+                                              {
+                                                  "sha256":  "FD8AB4BF515E9AF4561E2445A3B3B386F4DF50694C488768E8E6C26855507141",
+                                                  "file":  "eform.json"
+                                              }
+                                          ],
+                       "loaded_wpf_sha256":  "123701512A943DC010B9DE240817287C2CDAC702E712D2C3A1DF7310A82D6A7A",
+                       "binary":  {
+                                      "combined_wpf":  {
+                                                           "sha256":  "123701512A943DC010B9DE240817287C2CDAC702E712D2C3A1DF7310A82D6A7A",
+                                                           "path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Presentation.Wpf.dll"
+                                                       },
+                                      "manifest_reference":  "binary_hashes"
+                                  }
+                   },
+                   {
+                       "case":  "ActualReadiness",
+                       "result":  "PASS",
+                       "source":  [
+                                      "tools/validation/runtime-settings-completion/Proof/ActualRuntimeEdges.cs"
+                                  ],
+                       "scope":  "Managed build/focused tests or actual DocView explicit demo UI; no native domain acceptance",
+                       "evidence_directory_name":  "DocView-Merge07-ActualReadiness-1631ef2dc8934c82b20fb45dad05849c",
+                       "receipt_checks":  [
+                                              "ReadOnlyFullAccessOwnerTransitionThenActualGrantDialogReadClose",
+                                              "ActualCatalogReadinessAfterSharedOwnerTransitions",
+                                              "AvailableNativeDpiCatalogGridContained",
+                                              "OwnedMainNormalDrain"
+                                          ],
+                       "receipt_scope":  null,
+                       "native_dpi":  96,
+                       "database_writes":  false,
+                       "harness":  {
+                                       "Success":  true,
+                                       "NativeExitCode":  0,
+                                       "NormalExit":  true,
+                                       "ForcedCleanup":  false,
+                                       "DeadlineSeconds":  120,
+                                       "WholeTreeProven":  true,
+                                       "RetainedSubsetProven":  true,
+                                       "PipesDrained":  true,
+                                       "ObservedOwnProcesses":  2,
+                                       "FailureType":  null
+                                   },
+                       "invocation_release":  {
+                                                  "Success":  true,
+                                                  "MutexReturned":  true,
+                                                  "SharedAdmission":  false
+                                              },
+                       "owned_exit_proven":  true,
+                       "receipt_hashes":  [
+                                              {
+                                                  "sha256":  "9F6CBCB4D67C773CC3F8D7AADE7E041E433442F551F0852CA69DB6A51786F1B2",
+                                                  "file":  "harness-result.json"
+                                              },
+                                              {
+                                                  "sha256":  "A350BC56E44071291A32AED8F94966E71A6BD131B061A7CCCE3EAC1569871AD0",
+                                                  "file":  "invocation-release.json"
+                                              },
+                                              {
+                                                  "sha256":  "A06EAB077A973E8FD3FC2B582E71689D514A2238DDFB08335B6849C11D6D2319",
+                                                  "file":  "owned-exit-observations.json"
+                                              },
+                                              {
+                                                  "sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+                                                  "file":  "launcher.stdout.txt"
+                                              },
+                                              {
+                                                  "sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+                                                  "file":  "launcher.stderr.txt"
+                                              },
+                                              {
+                                                  "sha256":  "FC58E22FFE0F6433B6D2AE3D5E4E0CAA637F50BACA0DE0C6D80BA332021A0A84",
+                                                  "file":  "actual-readiness.json"
+                                              }
+                                          ],
+                       "binary":  {
+                                      "combined_wpf":  {
+                                                           "sha256":  "123701512A943DC010B9DE240817287C2CDAC702E712D2C3A1DF7310A82D6A7A",
+                                                           "path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Presentation.Wpf.dll"
+                                                       },
+                                      "manifest_reference":  "binary_hashes"
+                                  }
+                   }
+               ],
+    "binary_hashes":  [
+                          {
+                              "sha256":  "C9A5D7B3E974EC4007DB06B7E15BA2544C8A48B7D393A0EC24B960EC189887FE",
+                              "path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.exe"
+                          },
+                          {
+                              "sha256":  "123701512A943DC010B9DE240817287C2CDAC702E712D2C3A1DF7310A82D6A7A",
+                              "path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Presentation.Wpf.dll"
+                          },
+                          {
+                              "sha256":  "9D6C93B70F5C2558CE918CB25054CE8A5F379193A4AD2CBEFEC7BBA473FEC324",
+                              "path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.DataAccess.dll"
+                          },
+                          {
+                              "sha256":  "E5D9664DF629C4B4C6BFE19F0A54437ED980F32F37E5C7EC9C954D307D080C95",
+                              "path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Infrastructure.dll"
+                          },
+                          {
+                              "sha256":  "A2D7FCFEE9BA15A231E566E2DC195789261E9C883406187841694DF2FAAA663A",
+                              "path":  "tools/validation/runtime-settings-completion/Proof/bin/Release/net10.0-windows/DocView.RuntimeSettings.Proof.exe"
+                          },
+                          {
+                              "sha256":  "D88B05AEFC2A986CC8815291AE9571148569659BB29D73EDF5F38113EFF3787A",
+                              "path":  "tools/validation/native-save-forms-completion/PostSaveProof/bin/Release/net10.0-windows/DocView.PostSave.Proof.exe"
+                          },
+                          {
+                              "sha256":  "497728A5D395CA008C08ED93B5048A29517CAC6FDC2CCAC48C58E742895BA34C",
+                              "path":  "tools/validation/native-save-forms-completion/EFormProof/bin/Release/net10.0-windows/DocView.EForm.Proof.exe"
+                          },
+                          {
+                              "sha256":  "294F8F2412415AFCB89BFCF453F2424DB72E4E0895D75DEE09C660F6650FAD83",
+                              "path":  "src/DocView.Imaging.Worker/bin/Debug/net10.0/win-x64/DocView.Imaging.Worker.exe"
+                          },
+                          {
+                              "sha256":  "7FB64D5675C070A7B55483467F61A6E7BC8F22632E989899A38F9E153814BF01",
+                              "path":  "src/DocView.Imaging.Worker/bin/Debug/net10.0/win-x64/DocView.Imaging.Worker.dll"
+                          }
+                      ],
+    "source_manifest":  [
+                            {
+                                "sha256":  "A083461BD2B9F8EF6EC9313376A36E0FC008BC2C13755AE3B0700C825B8B077D",
+                                "path":  "src/DocView.Presentation.Wpf/Program.cs"
+                            },
+                            {
+                                "sha256":  "8CF6766539666C97B392AC94E50DE3C6A677532F431823074A424F13B7169FD3",
+                                "path":  "src/DocView.DataAccess/Configuration/RuntimeDatabaseRoles.cs"
+                            },
+                            {
+                                "sha256":  "36358B4DBB9385C783AA5C16EDDC6ABD89A762F4CB3E0144250626F6A68320A4",
+                                "path":  "src/DocView.DataAccess/Contracts/DatabaseFailure.cs"
+                            },
+                            {
+                                "sha256":  "22C8D3BCEF5F9B324DC0FE2132839D35702E4DBFA90252CB97053D1401868310",
+                                "path":  "src/DocView.DataAccess/SqlServer/SqlDatabaseExecutor.Diagnostics.cs"
+                            },
+                            {
+                                "sha256":  "55AF98FCE5D9953CB9B8D6947CB55B94A676D24153C2E4AD7FD4D839648FBB5F",
+                                "path":  "src/DocView.Infrastructure/Logging/JsonFileLoggerProvider.cs"
+                            },
+                            {
+                                "sha256":  "D1A6C503A2FB5894720EC97EE59AA0DA05AE83E261E13EF27166E7311563768C",
+                                "path":  "src/DocView.Infrastructure/DocumentSave/NativeArchiveMutationBoundary.cs"
+                            },
+                            {
+                                "sha256":  "19832D05579C766AC800404939A9519591901175FBA9148AE2FA4739431D9117",
+                                "path":  "src/DocView.Infrastructure/Printing/NativePrintProtocol.cs"
+                            },
+                            {
+                                "sha256":  "E356A585B9729B4B63E1B8F148B9A6C53662C65C3DAB4DBEC56B0A28EB26433C",
+                                "path":  "tools/validation/merge-only-2026-10-10/Invoke-Merge07Proof.ps1"
+                            }
+                        ],
+    "tests":  {
+                  "passed":  80,
+                  "trx_sha256":  "BF106EBA8D43777EF89789C2C68595B6298E52808242DDC7189B7565EA34D54D",
+                  "full_suite":  false,
+                  "failed":  0,
+                  "skipped":  0,
+                  "names":  [
+                                "DocView.Tests.RuntimeSettings.SqlProducerDiagnosticTests.RealBoundaryPublishesKeyAndConnectionPhaseWithoutChangingFailureOutcome(path: \"Discovery\", key: \"DS_doc\")",
+                                "DocView.Tests.NativeImageDeletionTests.AdmissionOrRevocationBeforeDispatchHasNoSqlEffect(issue: Denied, failingCheck: 1)",
+                                "DocView.Tests.RuntimeSettings.WorkspaceLoadOrderTests.ActualWorkspaceOrdersPhasesAndCancelledSelectionNeverStartsItsSecondPhase(source: \"Shared\", messagesFirst: True, cancel: False)",
+                                "DocView.Tests.NativeCompletionTests.OwnedCoordinatorObservesNativeFenceUpdatesAndNeverRedispatchesContent(loseGroupReply: False)",
+                                "DocView.Tests.RuntimeSettings.SqlProducerDiagnosticTests.RealBoundaryPublishesKeyAndConnectionPhaseWithoutChangingFailureOutcome(path: \"Catalog\", key: \"DS_doc\")",
+                                "DocView.Tests.CommittedFormRouteTests.ActualPersistedSelectionIsDistinctFromNewEditorNavigation",
+                                "DocView.Tests.CommittedFormRouteTests.ReusedEditorRereadsRevokedOrChangedRouteBeforeAccepting(revoke: True)",
+                                "DocView.Tests.DocumentLoadPreferenceTests.Superseded_selection_does_not_start_second_old_phase(first: False)",
+                                "DocView.Tests.RuntimeSettings.WorkflowSettingsOwnershipTests.ShutdownCancelsButJoinsObservedConfirmedSaveWithoutPublishingClosedSnapshot",
+                                "DocView.Tests.RuntimeSettings.LegacyLaunchChoiceTests.RevokedMembershipDoesNotReturnIdentity",
+                                "DocView.Tests.CommittedFormRouteTests.ChildRecheckPreservesUnchangedBrowserButRejectsRevokedCapturedContract(revoke: False)",
+                                "DocView.Tests.RuntimeSettings.LegacyLaunchChoiceTests.InvalidSimilarityModeRefusesBeforeIO(mode: \"3\")",
+                                "DocView.Tests.DocumentLoadPreferenceTests.Owned_load_order_is_sequential_and_observes_both_phases(first: True)",
+                                "DocView.Tests.CommittedFormRouteTests.OwnedEditorAcceptanceDoesNotConfirmServerPersistenceAndRecheckDoesNotReplaceIt",
+                                "DocView.Tests.DocumentLoadPreferenceTests.Owned_load_order_is_sequential_and_observes_both_phases(first: False)",
+                                "DocView.Tests.RuntimeSettings.SqlProducerDiagnosticTests.RealBoundaryPublishesKeyAndConnectionPhaseWithoutChangingFailureOutcome(path: \"Text\", key: \"DS_doc\")",
+                                "DocView.Tests.RuntimeSettings.LegacyLaunchChoiceTests.InvalidSimilarityModeRefusesBeforeIO(mode: \"-1\")",
+                                "DocView.Tests.RuntimeSettings.LegacyLaunchChoiceTests.ElectronicFormAndOffPageSelectionsCannotReturnPositiveIdentity",
+                                "DocView.Tests.NativeArchiveMutationTests.RestartRestoresOriginalUnknownTargetsIntoRecoveryOnlyView",
+                                "DocView.Tests.CommittedFormRouteTests.SelectionFailureCannotPublishPersistedRouteOrSuccessfulOptionalReceipt",
+                                "DocView.Tests.RuntimeSettings.WorkspaceLoadOrderTests.ActualWorkspaceOrdersPhasesAndCancelledSelectionNeverStartsItsSecondPhase(source: \"Work\", messagesFirst: False, cancel: True)",
+                                "DocView.Tests.RuntimeSettings.WorkspaceLoadOrderTests.ActualWorkspaceOrdersPhasesAndCancelledSelectionNeverStartsItsSecondPhase(source: \"Work\", messagesFirst: True, cancel: False)",
+                                "DocView.Tests.RuntimeSettings.WorkspaceLoadOrderTests.ActualWorkspaceOrdersPhasesAndCancelledSelectionNeverStartsItsSecondPhase(source: \"Work\", messagesFirst: False, cancel: False)",
+                                "DocView.Tests.Printing.NativePrintAdmissionTests.DefaultGateAndForeignActorDoNotStartWorkerOrReadSource",
+                                "DocView.Tests.CommittedFormRouteTests.MissingConfiguredUrlRefusesBeforeDisplayAndDoesNotImplySaveFailure",
+                                "DocView.Tests.RuntimeSettings.SqlProducerDiagnosticTests.RealBoundaryPublishesKeyAndConnectionPhaseWithoutChangingFailureOutcome(path: \"Write\", key: \"DS_doc\")",
+                                "DocView.Tests.CommittedFormRouteTests.ReusedEditorRereadsRevokedOrChangedRouteBeforeAccepting(revoke: False)",
+                                "DocView.Tests.RuntimeSettings.WorkspaceLoadOrderTests.ActualWorkspaceOrdersPhasesAndCancelledSelectionNeverStartsItsSecondPhase(source: \"Work\", messagesFirst: True, cancel: True)",
+                                "DocView.Tests.RuntimeSettings.LegacyLaunchChoiceTests.NoncooperativeOldPageCannotReplaceNewPage",
+                                "DocView.Tests.Printing.NativePrintAdmissionTests.WorkerLaunchRejectsRemoteDeviceAndRelativePathsBeforeOperatingSystemLaunch(executable: \"\\\\\\\\?\\\\C:\\\\worker.exe\")",
+                                "DocView.Tests.RuntimeSettings.WorkspaceLoadOrderTests.ActualWorkspaceOrdersPhasesAndCancelledSelectionNeverStartsItsSecondPhase(source: \"Catalog\", messagesFirst: False, cancel: False)",
+                                "DocView.Tests.RuntimeSettings.WorkspaceLoadOrderTests.ActualWorkspaceOrdersPhasesAndCancelledSelectionNeverStartsItsSecondPhase(source: \"Shared\", messagesFirst: False, cancel: True)",
+                                "DocView.Tests.RuntimeSettings.WorkflowSettingsOwnershipTests.UnconfirmedSaveBlocksRetryUntilExplicitReadAndNoOpDoesNotWrite",
+                                "DocView.Tests.CommittedFormRouteTests.ChildRecheckPreservesUnchangedBrowserButRejectsRevokedCapturedContract(revoke: True)",
+                                "DocView.Tests.NativeImageDeletionTests.LostResponseOrInvalidPostconditionRetainsIntentAndCannotReplay(lostResponse: False)",
+                                "DocView.Tests.RuntimeSettings.WorkspaceLoadOrderTests.ActualWorkspaceOrdersPhasesAndCancelledSelectionNeverStartsItsSecondPhase(source: \"DocumentNode\", messagesFirst: False, cancel: False)",
+                                "DocView.Tests.RuntimeSettings.SqlProducerDiagnosticTests.RealBoundaryPublishesKeyAndConnectionPhaseWithoutChangingFailureOutcome(path: \"NonAtomic\", key: \"DS_person\")",
+                                "DocView.Tests.RuntimeSettings.WorkspaceLoadOrderTests.ActualWorkspaceOrdersPhasesAndCancelledSelectionNeverStartsItsSecondPhase(source: \"Found\", messagesFirst: True, cancel: False)",
+                                "DocView.Tests.RuntimeSettings.SqlProducerDiagnosticTests.AlreadyCancelledActualBoundariesNeverConnectOrPublish",
+                                "DocView.Tests.RuntimeSettings.SqlProducerDiagnosticTests.RealBoundaryPublishesKeyAndConnectionPhaseWithoutChangingFailureOutcome(path: \"Bounded\", key: \"DS_user\")",
+                                "DocView.Tests.NativeArchiveMutationTests.LostResponseOrStorageFailureKeepsIntentAndNeverRepeatsPartialMutation(loseResponse: True)",
+                                "DocView.Tests.NativeImageDeletionTests.JournalFailureAfterActualDeleteIsUnknownAndRetainedIntentFencesRestart",
+                                "DocView.Tests.NativeArchiveMutationTests.LostResponseOrStorageFailureKeepsIntentAndNeverRepeatsPartialMutation(loseResponse: False)",
+                                "DocView.Tests.RuntimeSettings.WorkspaceLoadOrderTests.ActualWorkspaceOrdersPhasesAndCancelledSelectionNeverStartsItsSecondPhase(source: \"Found\", messagesFirst: False, cancel: False)",
+                                "DocView.Tests.NativeArchiveMutationTests.KnownNewReadFailureBeforeFenceIsRejectedWithoutMutation",
+                                "DocView.Tests.RuntimeSettings.RuntimeDatabaseRolesTests.InvalidOptionalRoleIsRefusedAtItsConsumerWithoutDocumentFallbackOrEnvironmentRead",
+                                "DocView.Tests.RuntimeSettings.SqlProducerDiagnosticTests.ActualProviderFailureIsLoggedOnceEvenWhenOuterLayerLogsItsClosedFailureAgain",
+                                "DocView.Tests.RuntimeSettings.LegacyLaunchChoiceTests.SimilarSourceFieldsSurviveParserAndWireRoundtripIncludingOldEmptyPersonList",
+                                "DocView.Tests.RuntimeSettings.SharedSourceSelectionTests.InactiveSharedRefreshRetainsReadSnapshotWithoutReactivatingTreeOrStealingWorkContext",
+                                "DocView.Tests.RuntimeSettings.WorkspaceLoadOrderTests.ActualWorkspaceOrdersPhasesAndCancelledSelectionNeverStartsItsSecondPhase(source: \"Catalog\", messagesFirst: False, cancel: True)",
+                                "DocView.Tests.NativeCompletionTests.OwnedCoordinatorObservesNativeFenceUpdatesAndNeverRedispatchesContent(loseGroupReply: True)",
+                                "DocView.Tests.RuntimeSettings.WorkspaceLoadOrderTests.ActualWorkspaceOrdersPhasesAndCancelledSelectionNeverStartsItsSecondPhase(source: \"Catalog\", messagesFirst: True, cancel: True)",
+                                "DocView.Tests.Printing.NativePrintAdmissionTests.WorkerLaunchRejectsRemoteDeviceAndRelativePathsBeforeOperatingSystemLaunch(executable: \"\\\\\\\\example.invalid\\\\share\\\\worker.exe\")",
+                                "DocView.Tests.NativeArchiveMutationTests.UnknownAndHistoricalRecoveryLogsRetainExactTargetsWithoutExceptionPayload",
+                                "DocView.Tests.Printing.NativePrintAdmissionTests.WorkerLaunchRejectsRemoteDeviceAndRelativePathsBeforeOperatingSystemLaunch(executable: \"relative.exe\")",
+                                "DocView.Tests.Printing.NativePrintAdmissionTests.MissingWorkerBeforeSubmitIsKnownNotStartedAndDoesNotRenderAnySource",
+                                "DocView.Tests.RuntimeSettings.WorkspaceLoadOrderTests.ActualWorkspaceOrdersPhasesAndCancelledSelectionNeverStartsItsSecondPhase(source: \"Found\", messagesFirst: True, cancel: True)",
+                                "DocView.Tests.RuntimeSettings.RuntimeDatabaseRolesTests.RequiredRolesResolveIndependentlyAndUnavailableOptionalRolesDoNotBlockComposition",
+                                "DocView.Tests.RuntimeSettings.SqlProducerDiagnosticTests.RealBoundaryPublishesKeyAndConnectionPhaseWithoutChangingFailureOutcome(path: \"Query\", key: \"DS_user\")",
+                                "DocView.Tests.RuntimeSettings.WorkspaceLoadOrderTests.ActualWorkspaceOrdersPhasesAndCancelledSelectionNeverStartsItsSecondPhase(source: \"Catalog\", messagesFirst: True, cancel: False)",
+                                "DocView.Tests.RuntimeSettings.LegacyLaunchChoiceTests.LaunchUsesExactOriginalSimilarRPCWithoutPropertyEditorOrigin(mode: TypeDefault, condition: -1)",
+                                "DocView.Tests.RuntimeSettings.LegacyLaunchChoiceTests.LaunchUsesExactOriginalSimilarRPCWithoutPropertyEditorOrigin(mode: PersonsAndDate, condition: 0)",
+                                "DocView.Tests.RuntimeSettings.WorkspaceLoadOrderTests.ActualWorkspaceOrdersPhasesAndCancelledSelectionNeverStartsItsSecondPhase(source: \"DocumentNode\", messagesFirst: True, cancel: False)",
+                                "DocView.Tests.RuntimeSettings.LegacyLaunchChoiceTests.NewPageInvalidatesAlreadyPendingPositiveAcceptance",
+                                "DocView.Tests.RuntimeSettings.LegacyLaunchChoiceTests.InvalidSimilarityModeRefusesBeforeIO(mode: \"bad\")",
+                                "DocView.Tests.CommittedFormRouteTests.ChildWithoutEligibleContractCannotBecomeAnAcceptedChooserOrEditor",
+                                "DocView.Tests.RuntimeSettings.WorkspaceLoadOrderTests.ActualWorkspaceOrdersPhasesAndCancelledSelectionNeverStartsItsSecondPhase(source: \"Found\", messagesFirst: False, cancel: True)",
+                                "DocView.Tests.RuntimeSettings.SqlProducerDiagnosticTests.RealBoundaryPublishesKeyAndConnectionPhaseWithoutChangingFailureOutcome(path: \"Procedure\", key: \"DS_buh\")",
+                                "DocView.Tests.CommittedFormRouteTests.CloseCancelsAndJoinsAnActiveDisplayBeforeAnyAcceptedRoute",
+                                "DocView.Tests.RuntimeSettings.WorkspaceLoadOrderTests.ActualWorkspaceOrdersPhasesAndCancelledSelectionNeverStartsItsSecondPhase(source: \"Shared\", messagesFirst: True, cancel: True)",
+                                "DocView.Tests.NativeCompletionTests.LostGroupResponseKeepsDurableFenceAndRestartCannotRepeatIt",
+                                "DocView.Tests.NativeImageDeletionTests.AdmissionOrRevocationBeforeDispatchHasNoSqlEffect(issue: Conflict, failingCheck: 2)",
+                                "DocView.Tests.DocumentLoadPreferenceTests.Superseded_selection_does_not_start_second_old_phase(first: True)",
+                                "DocView.Tests.NativeCompletionTests.ExplicitContinuationUsesOriginalMissingGroupsWithoutAnotherContentDispatch",
+                                "DocView.Tests.RuntimeSettings.LegacyLaunchChoiceTests.LaunchUsesExactOriginalSimilarRPCWithoutPropertyEditorOrigin(mode: Date, condition: 1)",
+                                "DocView.Tests.CommittedFormRouteTests.LateFailureIsObservedAfterAcceptanceWithoutInventingPersistedData",
+                                "DocView.Tests.NativeImageDeletionTests.LostResponseOrInvalidPostconditionRetainsIntentAndCannotReplay(lostResponse: True)",
+                                "DocView.Tests.RuntimeSettings.WorkspaceLoadOrderTests.ActualWorkspaceOrdersPhasesAndCancelledSelectionNeverStartsItsSecondPhase(source: \"DocumentNode\", messagesFirst: True, cancel: True)",
+                                "DocView.Tests.RuntimeSettings.WorkspaceLoadOrderTests.ActualWorkspaceOrdersPhasesAndCancelledSelectionNeverStartsItsSecondPhase(source: \"DocumentNode\", messagesFirst: False, cancel: True)",
+                                "DocView.Tests.RuntimeSettings.WorkspaceLoadOrderTests.ActualWorkspaceOrdersPhasesAndCancelledSelectionNeverStartsItsSecondPhase(source: \"Shared\", messagesFirst: False, cancel: False)"
+                            ]
+              },
+    "warnings":  [
+                     {
+                         "classification":  "PRE_EXISTING",
+                         "reason":  "Previously reported deferred Dispatcher callback; not modified",
+                         "code":  "CS4014",
+                         "source":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.MessageNotifications.cs:73"
+                     },
+                     {
+                         "classification":  "PRE_EXISTING",
+                         "code":  "PLATFORM_WARNINGS",
+                         "reason":  "Existing targeted test project platform annotations; raw output retained"
+                     }
+                 ],
+    "first_failures":  [
+
+                       ],
+    "parent_reproductions":  [
+
+                             ],
+    "regression_tests_added":  [
+
+                               ],
+    "pre_existing_findings":  [
+                                  "Native mutation/copy/recovery/imageless print menu and factory bindings absent before merge",
+                                  "MessageOnEndSign/signature consumer absent",
+                                  "Native fax-recipient editor/DS_person consumer absent",
+                                  "BGA005/007 conditional overwrite and ADR0007 server contract gate",
+                                  "HTML renderer gate",
+                                  "Historical BGA018/019/020 not closed as FIXED"
+                              ],
+    "owned_cleanup":  {
+                          "shared_admission":  false,
+                          "forced_cleanup":  false,
+                          "protected_untracked_file_read":  false,
+                          "all_normal_exit":  true,
+                          "invocations":  14,
+                          "protected_untracked_file_preserved":  true,
+                          "all_mutex_returned":  true,
+                          "foreign_cleanup":  false,
+                          "all_whole_tree_proven":  true,
+                          "live_retained_pid_birth_matches":  [
+
+                                                              ],
+                          "all_pipes_drained":  true
+                      },
+    "external_gates":  [
+                           "Ordinary operator/test domain/SQL2008R2",
+                           "Real Report2005/news/callback origins",
+                           "Printer/fax/mail/UDC/scanner devices and accounts",
+                           "Native DPI150/200/high contrast",
+                           "USER_DEFERRED RC publication",
+                           "Separate full post-B20 UI/performance audit"
+                       ],
+    "invariants":  {
+                       "legacy_changed":  false,
+                       "native_sql_probe_writes":  false,
+                       "cache_default":  "OFF",
+                       "product_corrections":  false,
+                       "ddl_grants_reinstall":  false,
+                       "accounting_contacted":  false,
+                       "schema_checks":  "OFF",
+                       "publish":  false
+                   },
+    "handoff":  "Await coordinator review; future A-DESKTOP-INTEGRATION-08/B-NATIVE-CONTRACTS-FAX-08 not activated"
+}
