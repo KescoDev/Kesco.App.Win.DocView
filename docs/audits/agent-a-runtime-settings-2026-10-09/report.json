@@ -1,0 +1,1609 @@
+{
+    "Task":  "A-RUNTIME-SETTINGS-07",
+    "Status":  "COMPLETE_AVAILABLE_SCOPE_EXTERNAL_AND_INTEGRATION_GATES_REMAIN",
+    "Branch":  "codex/agent-a-runtime-settings-2026-10-09",
+    "AcceptedProduct":  "d67a844b023218a6bd9d3d7fd74603d61facc746",
+    "ActivationMarker":  "410b6e241a2a73076e0e2eb3d80287f08039d137",
+    "TestedProduct":  "fb320672637bb44211845433a948ff0989b4e42f",
+    "TestedTree":  "f9453b425ee0647de72bfbb9672156369b252b8c",
+    "ImplementationCommits":  [
+                                  "e7cbac5",
+                                  "fb320672637bb44211845433a948ff0989b4e42f"
+                              ],
+    "FullSuiteRun":  false,
+    "NewPublication":  false,
+    "DatabaseBusinessWrites":  false,
+    "AccountingConnected":  false,
+    "NativeDpi":  [
+                      96
+                  ],
+    "UniqueFocusedPassed":  299,
+    "Tests":  [
+                  {
+                      "PrivateEvidenceName":  "DocView-Runtime07-final-complete-scope-afe95bd4289341efb050d7c0ce43a218",
+                      "Executed":  179,
+                      "Passed":  179,
+                      "Failed":  0,
+                      "Skipped":  0,
+                      "TrxSha256":  "846E7E1DD7A882E704324FCE7E27C3295F92DA4313A0F24863D0DB232D5D13A3",
+                      "Classes":  [
+                                      "DocView.Tests.ComplianceLoggingTests",
+                                      "DocView.Tests.LegacyDatabaseConfigurationTests",
+                                      "DocView.Tests.LegacyLaunchDecoderTests",
+                                      "DocView.Tests.LegacyLaunchDispatcherTests",
+                                      "DocView.Tests.LoggingPolicy2026Tests",
+                                      "DocView.Tests.MainWorkspaceCompletionTests",
+                                      "DocView.Tests.RuntimeSettings.BarcodeKeySequenceTests",
+                                      "DocView.Tests.RuntimeSettings.ConsoleSwitchTests",
+                                      "DocView.Tests.RuntimeSettings.LegacyLaunchChoiceTests",
+                                      "DocView.Tests.RuntimeSettings.OperatorRoleRoutingTests",
+                                      "DocView.Tests.RuntimeSettings.RuntimeDatabaseRolesTests",
+                                      "DocView.Tests.RuntimeSettings.SearchThresholdImportTests",
+                                      "DocView.Tests.RuntimeSettings.SharedSourceSelectionTests",
+                                      "DocView.Tests.RuntimeSettings.SqlProducerDiagnosticTests",
+                                      "DocView.Tests.RuntimeSettings.WorkflowSettingsOwnershipTests",
+                                      "DocView.Tests.RuntimeSettings.WorkspaceLoadOrderTests",
+                                      "DocView.Tests.SharedFolderCoordinationTests",
+                                      "DocView.Tests.SharedFolderTests",
+                                      "DocView.Tests.SqlDiagnosticSessionTests",
+                                      "DocView.Tests.StartupLoggingTests"
+                                  ],
+                      "OwnedCleanup":  {
+                                           "Success":  true,
+                                           "NativeExitCode":  0,
+                                           "NormalExit":  true,
+                                           "ForcedCleanup":  false,
+                                           "DeadlineSeconds":  300,
+                                           "WholeTreeProven":  true,
+                                           "RetainedSubsetProven":  true,
+                                           "PipesDrained":  true,
+                                           "ObservedOwnProcesses":  7,
+                                           "FailureType":  null
+                                       },
+                      "InvocationRelease":  {
+                                                "MutexReturned":  true,
+                                                "Success":  true,
+                                                "SharedAdmission":  false
+                                            }
+                  },
+                  {
+                      "PrivateEvidenceName":  "DocView-Runtime07-final-preference-coverage-200cf64db9534f669b594b489388dbf3",
+                      "Executed":  120,
+                      "Passed":  120,
+                      "Failed":  0,
+                      "Skipped":  0,
+                      "TrxSha256":  "E5798897442F1AE78CB1FF998715DA52A7322420F0E4EDB2A15142155CEE794D",
+                      "Classes":  [
+                                      "DocView.Tests.DocumentColumnCaptionTests",
+                                      "DocView.Tests.DocumentLinkPreferenceTests",
+                                      "DocView.Tests.DocumentLoadPreferenceTests",
+                                      "DocView.Tests.FaxPreferenceTests",
+                                      "DocView.Tests.LegacyDocumentProfileTests",
+                                      "DocView.Tests.LegacyWorkspaceLayoutTests",
+                                      "DocView.Tests.MessageSettingsTests",
+                                      "DocView.Tests.OperatorLanguageTests",
+                                      "DocView.Tests.OriginalNonQueryLifetimeTests",
+                                      "DocView.Tests.ProfileUpgradeTests",
+                                      "DocView.Tests.ThumbnailPreferenceTests",
+                                      "DocView.Tests.WorkflowPreferenceTests"
+                                  ],
+                      "OwnedCleanup":  {
+                                           "Success":  true,
+                                           "NativeExitCode":  0,
+                                           "NormalExit":  true,
+                                           "ForcedCleanup":  false,
+                                           "DeadlineSeconds":  300,
+                                           "WholeTreeProven":  true,
+                                           "RetainedSubsetProven":  true,
+                                           "PipesDrained":  true,
+                                           "ObservedOwnProcesses":  5,
+                                           "FailureType":  null
+                                       },
+                      "InvocationRelease":  {
+                                                "MutexReturned":  true,
+                                                "Success":  true,
+                                                "SharedAdmission":  false
+                                            }
+                  }
+              ],
+    "Checks":  [
+                   {
+                       "Case":  "ExactBuild",
+                       "PrivateEvidenceName":  "DocView-Runtime07-exact-product-build-6bbb8aef7c1f403683bc69974d04dbf4",
+                       "ExactCommittedBuild":  true,
+                       "PriorSourceBoundary":  null,
+                       "Result":  null,
+                       "OwnedCleanup":  {
+                                            "Success":  true,
+                                            "NativeExitCode":  0,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  300,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  32,
+                                            "FailureType":  null
+                                        },
+                       "InvocationRelease":  {
+                                                 "Success":  true,
+                                                 "MutexReturned":  true,
+                                                 "SharedAdmission":  false
+                                             }
+                   },
+                   {
+                       "Case":  "ActualEntry",
+                       "PrivateEvidenceName":  "DocView-Runtime07-ActualEntry-exact-fb32067-e42a7e6e805343b8aeb158ae38b9e8a1",
+                       "ExactCommittedBuild":  true,
+                       "PriorSourceBoundary":  null,
+                       "Result":  {
+                                      "Success":  true,
+                                      "Checks":  [
+                                                     "PinnedActualDocViewExe",
+                                                     "ActualMainOwnedHwnd",
+                                                     "ActualMainControls",
+                                                     "SettingsMenuExpanded",
+                                                     "WorkflowMenuInvoked",
+                                                     "ActualWorkflowDetachedDefaultsCancel",
+                                                     "ActualFaxSettingsEntry",
+                                                     "ActualLocale.Settings",
+                                                     "ActualLocale.Seaded",
+                                                     "ActualLocale.Настройки",
+                                                     "ActualMainPage2ChildPage1DistinctOwnedHwnd",
+                                                     "ActualChildThumbnailsAndInfoGridIndependent",
+                                                     "ActualMainNavigationSurvivesChildDrain",
+                                                     "ActualMaximizeRestore",
+                                                     "ActualMainNormalExit",
+                                                     "ActualSplashFirstPaintBeforeConfiguration",
+                                                     "ActualSplashClosedAfterMainReady",
+                                                     "ManagedBinaryStable"
+                                                 ],
+                                      "NativeDpi":  96,
+                                      "AssemblySha256":  "A902D847103EEAAA6578977BDB5B116C8A9E13A6BBF27D304F5DAF99110CB14C",
+                                      "Stages":  [
+                                                     {
+                                                         "Stage":  "SplashShown",
+                                                         "Tick":  378748216830
+                                                     },
+                                                     {
+                                                         "Stage":  "SplashFirstPaint",
+                                                         "Tick":  378748248868
+                                                     },
+                                                     {
+                                                         "Stage":  "ConfigurationStarting",
+                                                         "Tick":  378748274387
+                                                     },
+                                                     {
+                                                         "Stage":  "ConfigurationLoaded",
+                                                         "Tick":  378750435993
+                                                     },
+                                                     {
+                                                         "Stage":  "SplashClosed",
+                                                         "Tick":  378766403469
+                                                     }
+                                                 ],
+                                      "DatabaseWrites":  false,
+                                      "NewPublication":  false
+                                  },
+                       "OwnedCleanup":  {
+                                            "Success":  true,
+                                            "NativeExitCode":  0,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  120,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  2,
+                                            "FailureType":  null
+                                        },
+                       "InvocationRelease":  {
+                                                 "Success":  true,
+                                                 "MutexReturned":  true,
+                                                 "SharedAdmission":  false
+                                             }
+                   },
+                   {
+                       "Case":  "ActualReadiness",
+                       "PrivateEvidenceName":  "DocView-Runtime07-ActualReadiness-exact-fb32067-dfe42f659d614514a76a54fbc2e8684e",
+                       "ExactCommittedBuild":  true,
+                       "PriorSourceBoundary":  null,
+                       "Result":  {
+                                      "Success":  true,
+                                      "Failure":  null,
+                                      "Step":  "Invoke:Catalog.Goto",
+                                      "Checks":  [
+                                                     "ReadOnlyFullAccessOwnerTransitionThenActualGrantDialogReadClose",
+                                                     "ActualCatalogReadinessAfterSharedOwnerTransitions",
+                                                     "AvailableNativeDpiCatalogGridContained",
+                                                     "OwnedMainNormalDrain"
+                                                 ],
+                                      "NativeDpi":  96,
+                                      "ExplicitDemo":  true,
+                                      "DatabaseWrites":  false,
+                                      "OriginalNativeFailureReproduced":  false
+                                  },
+                       "OwnedCleanup":  {
+                                            "Success":  true,
+                                            "NativeExitCode":  0,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  120,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  3,
+                                            "FailureType":  null
+                                        },
+                       "InvocationRelease":  {
+                                                 "Success":  true,
+                                                 "MutexReturned":  true,
+                                                 "SharedAdmission":  false
+                                             }
+                   },
+                   {
+                       "Case":  "ActualError",
+                       "PrivateEvidenceName":  "DocView-Runtime07-ActualError-exact-fb32067-79fa5ce957f34aadb3f0f1309289e2d1",
+                       "ExactCommittedBuild":  true,
+                       "PriorSourceBoundary":  null,
+                       "Result":  {
+                                      "Success":  true,
+                                      "Checks":  [
+                                                     "PinnedActualDocViewExe",
+                                                     "ActualFatalWindowClosableAndExitOne"
+                                                 ],
+                                      "AssemblySha256":  "A902D847103EEAAA6578977BDB5B116C8A9E13A6BBF27D304F5DAF99110CB14C",
+                                      "ActualFatalStartup":  true,
+                                      "DatabaseWrites":  false,
+                                      "NewPublication":  false
+                                  },
+                       "OwnedCleanup":  {
+                                            "Success":  true,
+                                            "NativeExitCode":  0,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  120,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  2,
+                                            "FailureType":  null
+                                        },
+                       "InvocationRelease":  {
+                                                 "Success":  true,
+                                                 "MutexReturned":  true,
+                                                 "SharedAdmission":  false
+                                             }
+                   },
+                   {
+                       "Case":  "StartupJoin",
+                       "PrivateEvidenceName":  "DocView-Runtime07-StartupJoin-exact-fb32067-c7cc9306267343468c5d6434ffb74c4a",
+                       "ExactCommittedBuild":  true,
+                       "PriorSourceBoundary":  null,
+                       "Result":  {
+                                      "Success":  true,
+                                      "Failure":  null,
+                                      "Checks":  [
+                                                     "CancelDuringActualContentRenderedDrainsOnce",
+                                                     "CancelledBeforeShowDrainsOnce"
+                                                 ],
+                                      "ActualCompiledBootstrap":  true,
+                                      "SyntheticWindowFixture":  true,
+                                      "DatabaseWrites":  false
+                                  },
+                       "OwnedCleanup":  {
+                                            "Success":  true,
+                                            "NativeExitCode":  0,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  120,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  1,
+                                            "FailureType":  null
+                                        },
+                       "InvocationRelease":  {
+                                                 "Success":  true,
+                                                 "MutexReturned":  true,
+                                                 "SharedAdmission":  false
+                                             }
+                   },
+                   {
+                       "Case":  "ActualCancel",
+                       "PrivateEvidenceName":  "DocView-Runtime07-ActualCancel-fixed-c010e76f94834c3cbc6fd0773c43b056",
+                       "ExactCommittedBuild":  false,
+                       "PriorSourceBoundary":  "Relevant finalized source before exact commit rebuild; original binary receipt retained, not final binary acceptance",
+                       "Result":  {
+                                      "Success":  true,
+                                      "Failure":  null,
+                                      "ActualSplashCloseRequested":  true,
+                                      "DatabaseWrites":  false,
+                                      "ArtificialStartupDelay":  false
+                                  },
+                       "OwnedCleanup":  {
+                                            "Success":  true,
+                                            "NativeExitCode":  0,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  120,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  3,
+                                            "FailureType":  null
+                                        },
+                       "InvocationRelease":  {
+                                                 "Success":  true,
+                                                 "MutexReturned":  true,
+                                                 "SharedAdmission":  false
+                                             }
+                   },
+                   {
+                       "Case":  "ActualForward",
+                       "PrivateEvidenceName":  "DocView-Runtime07-ActualForward-final-6a9f470477df49d789ccec5638d616ee",
+                       "ExactCommittedBuild":  false,
+                       "PriorSourceBoundary":  "Relevant finalized source before exact commit rebuild; original binary receipt retained, not final binary acceptance",
+                       "Result":  {
+                                      "Success":  true,
+                                      "Failure":  null,
+                                      "Checks":  [
+                                                     "ActualDocViewForwardBeforeConfigSplashSqlAndReady",
+                                                     "AuthenticatedOwnWindowsPeerRequestedImagePagePreserved",
+                                                     "OwnListenerQueueAndForwardProcessDrained"
+                                                 ],
+                                      "ActualDocViewEntry":  true,
+                                      "ResidentConsumer":  "Controlled owned queue",
+                                      "DatabaseWrites":  false,
+                                      "NewPublication":  false
+                                  },
+                       "OwnedCleanup":  {
+                                            "Success":  true,
+                                            "NativeExitCode":  0,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  120,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  3,
+                                            "FailureType":  null
+                                        },
+                       "InvocationRelease":  {
+                                                 "Success":  true,
+                                                 "MutexReturned":  true,
+                                                 "SharedAdmission":  false
+                                             }
+                   },
+                   {
+                       "Case":  "ActualCallback",
+                       "PrivateEvidenceName":  "DocView-Runtime07-actualcallback-r6-e5c62c80a1194b48b933dc48272e2dc9",
+                       "ExactCommittedBuild":  false,
+                       "PriorSourceBoundary":  "Relevant finalized source before exact commit rebuild; original binary receipt retained, not final binary acceptance",
+                       "Result":  {
+                                      "Success":  true,
+                                      "Failure":  null,
+                                      "Checks":  [
+                                                     "ActualEntrySourceFoundSearchChoiceAndNumericReply1001",
+                                                     "CallbackWindowDrainLeavesMainResponsive",
+                                                     "ActualCallbackOwnerNormalExit"
+                                                 ],
+                                      "AssemblySha256":  "02541F3827C0B56143A8A42279747D3ABA0CFBBE1F28B9EE20B40039F5D6680F",
+                                      "ActualDocViewEntry":  true,
+                                      "ExplicitDemo":  true,
+                                      "LiveDatabaseWrites":  false,
+                                      "NetworkRequests":  false
+                                  },
+                       "OwnedCleanup":  {
+                                            "Success":  true,
+                                            "NativeExitCode":  0,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  120,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  4,
+                                            "FailureType":  null
+                                        },
+                       "InvocationRelease":  {
+                                                 "Success":  true,
+                                                 "MutexReturned":  true,
+                                                 "SharedAdmission":  false
+                                             }
+                   },
+                   {
+                       "Case":  "ActualLegacy",
+                       "PrivateEvidenceName":  "DocView-Runtime07-ActualLegacy-r7-ccc6383b80e94483a875f7575c2bfd74",
+                       "ExactCommittedBuild":  false,
+                       "PriorSourceBoundary":  "Relevant finalized source before exact commit rebuild; original binary receipt retained, not final binary acceptance",
+                       "Result":  {
+                                      "Success":  true,
+                                      "Checks":  [
+                                                     "PinnedActualDocViewExe",
+                                                     "ActualMainOwnedHwnd",
+                                                     "ActualMainControls",
+                                                     "ActualConsoleOnTrayRestoreConsoleOffSourcePrintNoOp"
+                                                 ],
+                                      "AssemblySha256":  "02541F3827C0B56143A8A42279747D3ABA0CFBBE1F28B9EE20B40039F5D6680F",
+                                      "DatabaseWrites":  false,
+                                      "NewPublication":  false
+                                  },
+                       "OwnedCleanup":  {
+                                            "Success":  true,
+                                            "NativeExitCode":  0,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  120,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  3,
+                                            "FailureType":  null
+                                        },
+                       "InvocationRelease":  {
+                                                 "Success":  true,
+                                                 "MutexReturned":  true,
+                                                 "SharedAdmission":  false
+                                             }
+                   },
+                   {
+                       "Case":  "ActualNotifications",
+                       "PrivateEvidenceName":  "DocView-Runtime07-ActualNotifications-r7-34775a56d8314e4d9b6a60ba83e94d2c",
+                       "ExactCommittedBuild":  false,
+                       "PriorSourceBoundary":  "Relevant finalized source before exact commit rebuild; original binary receipt retained, not final binary acceptance",
+                       "Result":  {
+                                      "Success":  true,
+                                      "Failure":  null,
+                                      "Checks":  [
+                                                     "ActualOwnedUDPNewMessageNoticeDismissible",
+                                                     "ConfirmedNotifyOffSecondPacketReceivedAndOwnerDrained"
+                                                 ],
+                                      "NoticeOpenedEvents":  1,
+                                      "ActualDocViewEntry":  true,
+                                      "ExplicitDemo":  true,
+                                      "LiveDatabaseWrites":  false
+                                  },
+                       "OwnedCleanup":  {
+                                            "Success":  true,
+                                            "NativeExitCode":  0,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  120,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  3,
+                                            "FailureType":  null
+                                        },
+                       "InvocationRelease":  {
+                                                 "Success":  true,
+                                                 "MutexReturned":  true,
+                                                 "SharedAdmission":  false
+                                             }
+                   },
+                   {
+                       "Case":  "NativeSql",
+                       "PrivateEvidenceName":  "DocView-Runtime07-NativeSql-final-76cf89e494304afaacf7fc4383a67f3c",
+                       "ExactCommittedBuild":  false,
+                       "PriorSourceBoundary":  "Relevant finalized source before exact commit rebuild; original binary receipt retained, not final binary acceptance",
+                       "Result":  {
+                                      "Success":  true,
+                                      "Failure":  null,
+                                      "Checks":  [
+                                                     "DS_doc.ReadOnlySelectOne",
+                                                     "DS_user.ReadOnlySelectOne",
+                                                     "DS_person.ReadOnlySelectOne",
+                                                     "RealProducerHiddenPendingRetained",
+                                                     "PendingResumedLowercaseLocale",
+                                                     "DismissDoesNotReset29SecondAdmission",
+                                                     "RealProducer30SecondReadmitted",
+                                                     "IndependentSourceRolesAdmitted",
+                                                     "RealSqlCommandTimeout",
+                                                     "VoluntaryCancellationNotDiagnosed",
+                                                     "CloseStopsPendingResume",
+                                                     "DisabledUIStillLogsActualProducer",
+                                                     "SingleLoggingPipelineDrained",
+                                                     "DisabledDiagnosticPersisted"
+                                                 ],
+                                      "Admitted":  6,
+                                      "NativeMetadataProbe":  true,
+                                      "DatabaseWrites":  false,
+                                      "WorkstationDiscovery":  false,
+                                      "Diagnostics":  [
+                                                          {
+                                                              "DatabaseKey":  "DS_doc",
+                                                              "Kind":  1,
+                                                              "Operation":  "Runtime07.ControlledRead",
+                                                              "Suppressed":  0
+                                                          },
+                                                          {
+                                                              "DatabaseKey":  "DS_doc",
+                                                              "Kind":  1,
+                                                              "Operation":  "Runtime07.ControlledRead",
+                                                              "Suppressed":  1
+                                                          },
+                                                          {
+                                                              "DatabaseKey":  "DS_person",
+                                                              "Kind":  1,
+                                                              "Operation":  "Runtime07.ControlledRead",
+                                                              "Suppressed":  0
+                                                          },
+                                                          {
+                                                              "DatabaseKey":  "DS_user",
+                                                              "Kind":  1,
+                                                              "Operation":  "Runtime07.ControlledRead",
+                                                              "Suppressed":  0
+                                                          },
+                                                          {
+                                                              "DatabaseKey":  "DS_doc",
+                                                              "Kind":  2,
+                                                              "Operation":  "Runtime07.ControlledTimeout",
+                                                              "Suppressed":  0
+                                                          },
+                                                          {
+                                                              "DatabaseKey":  "DS_doc",
+                                                              "Kind":  1,
+                                                              "Operation":  "Runtime07.ControlledRead",
+                                                              "Suppressed":  0
+                                                          }
+                                                      ]
+                                  },
+                       "OwnedCleanup":  {
+                                            "Success":  true,
+                                            "NativeExitCode":  0,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  120,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  1,
+                                            "FailureType":  null
+                                        },
+                       "InvocationRelease":  {
+                                                 "Success":  true,
+                                                 "MutexReturned":  true,
+                                                 "SharedAdmission":  false
+                                             }
+                   },
+                   {
+                       "Case":  "ConnectionProducer",
+                       "PrivateEvidenceName":  "DocView-Runtime07-producer-final-1151332ec1bb46b68d68e125689a1530",
+                       "ExactCommittedBuild":  false,
+                       "PriorSourceBoundary":  "Relevant finalized source before exact commit rebuild; original binary receipt retained, not final binary acceptance",
+                       "Result":  {
+                                      "Success":  true,
+                                      "Failure":  null,
+                                      "Checks":  [
+                                                     "RealProducerHiddenPendingRetained",
+                                                     "PendingResumedLowercaseLocale",
+                                                     "DistinctConnectionCausesStaySeparate",
+                                                     "ConnectionPhaseOwnedNotificationStillResponsive",
+                                                     "IndependentSourceRolesAdmitted",
+                                                     "CloseStopsPendingResume",
+                                                     "DisabledUIStillLogsActualProducer",
+                                                     "SingleLoggingPipelineDrained",
+                                                     "DisabledDiagnosticPersisted"
+                                                 ],
+                                      "Admitted":  6,
+                                      "NativeMetadataProbe":  false,
+                                      "DatabaseWrites":  false,
+                                      "WorkstationDiscovery":  false,
+                                      "Diagnostics":  [
+                                                          {
+                                                              "DatabaseKey":  "DS_doc",
+                                                              "Kind":  0,
+                                                              "Operation":  "Runtime07.ControlledRead",
+                                                              "Suppressed":  0
+                                                          },
+                                                          {
+                                                              "DatabaseKey":  "DS_doc",
+                                                              "Kind":  0,
+                                                              "Operation":  "Runtime07.ControlledRead",
+                                                              "Suppressed":  0
+                                                          },
+                                                          {
+                                                              "DatabaseKey":  "DS_doc",
+                                                              "Kind":  0,
+                                                              "Operation":  "Runtime07.ControlledRead",
+                                                              "Suppressed":  0
+                                                          },
+                                                          {
+                                                              "DatabaseKey":  "DS_user",
+                                                              "Kind":  0,
+                                                              "Operation":  "Runtime07.ControlledRead",
+                                                              "Suppressed":  0
+                                                          },
+                                                          {
+                                                              "DatabaseKey":  "DS_person",
+                                                              "Kind":  0,
+                                                              "Operation":  "Runtime07.ControlledRead",
+                                                              "Suppressed":  0
+                                                          },
+                                                          {
+                                                              "DatabaseKey":  "DS_doc",
+                                                              "Kind":  0,
+                                                              "Operation":  "Runtime07.ControlledRead",
+                                                              "Suppressed":  0
+                                                          }
+                                                      ]
+                                  },
+                       "OwnedCleanup":  {
+                                            "Success":  true,
+                                            "NativeExitCode":  0,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  120,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  1,
+                                            "FailureType":  null
+                                        },
+                       "InvocationRelease":  {
+                                                 "Success":  true,
+                                                 "MutexReturned":  true,
+                                                 "SharedAdmission":  false
+                                             }
+                   },
+                   {
+                       "Case":  "CallbackTransport",
+                       "PrivateEvidenceName":  "DocView-Runtime07-callback-67c2336d7dbc4f8ea1419e6bdf2446c5",
+                       "ExactCommittedBuild":  false,
+                       "PriorSourceBoundary":  "Relevant finalized source before exact commit rebuild; original binary receipt retained, not final binary acceptance",
+                       "Result":  {
+                                      "Success":  true,
+                                      "Failure":  null,
+                                      "Checks":  [
+                                                     "CapturedOwnedPeerSameSidSessionAndBirth",
+                                                     "ActualTwoProcessUTF8CopyDataKind1024",
+                                                     "ClosedPeerBirthCaptureRefused",
+                                                     "UnconfiguredNetworkRefusedBeforeAnyRequest"
+                                                 ],
+                                      "NetworkRequests":  false,
+                                      "DatabaseWrites":  false
+                                  },
+                       "OwnedCleanup":  {
+                                            "Success":  true,
+                                            "NativeExitCode":  0,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  120,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  3,
+                                            "FailureType":  null
+                                        },
+                       "InvocationRelease":  {
+                                                 "Success":  true,
+                                                 "MutexReturned":  true,
+                                                 "SharedAdmission":  false
+                                             }
+                   },
+                   {
+                       "Case":  "ColdWorker",
+                       "PrivateEvidenceName":  "DocView-Runtime07-coldworker-r6-6aa6eb525c0845999058a2e3865672de",
+                       "ExactCommittedBuild":  false,
+                       "PriorSourceBoundary":  "Relevant finalized source before exact commit rebuild; original binary receipt retained, not final binary acceptance",
+                       "Result":  {
+                                      "Success":  true,
+                                      "Failure":  null,
+                                      "Checks":  [
+                                                     "ActualColdWorkerFirstPage",
+                                                     "ActualWorkerReadinessNextPage",
+                                                     "OwnedRendererDisposeJoined"
+                                                 ],
+                                      "Timings":  [
+                                                      {
+                                                          "Phase":  "ColdFirstPage",
+                                                          "Milliseconds":  1792
+                                                      },
+                                                      {
+                                                          "Phase":  "SameWorkerNextPage",
+                                                          "Milliseconds":  5
+                                                      }
+                                                  ],
+                                      "WorkerSha256":  "802233E79F1F625729FAE24BAD9F069AAA6E02FD18164B865C8CE625B7E75E7B",
+                                      "BackendOverride":  false,
+                                      "DeadlineWidened":  false,
+                                      "DatabaseWrites":  false,
+                                      "HistoricalFailureStatus":  "NOT_REPRODUCED_WITHIN_THIS_CONTROLLED_SCOPE"
+                                  },
+                       "OwnedCleanup":  {
+                                            "Success":  true,
+                                            "NativeExitCode":  0,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  120,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  4,
+                                            "FailureType":  null
+                                        },
+                       "InvocationRelease":  {
+                                                 "Success":  true,
+                                                 "MutexReturned":  true,
+                                                 "SharedAdmission":  false
+                                             }
+                   },
+                   {
+                       "Case":  "RolePreflight",
+                       "PrivateEvidenceName":  "DocView-Runtime07-readonly-role-preflight-b339e9840b344a23a0c50af9a367bd7b",
+                       "ExactCommittedBuild":  false,
+                       "PriorSourceBoundary":  "Relevant finalized source before exact commit rebuild; original binary receipt retained, not final binary acceptance",
+                       "Result":  {
+                                      "Success":  true,
+                                      "Code":  "READONLY_METADATA_OK",
+                                      "SqlProbed":  true,
+                                      "Archives":  [
+
+                                                   ],
+                                      "SqlMajorVersion":  16,
+                                      "Sql2008R2Verified":  false,
+                                      "OrdinaryOperatorVerified":  false,
+                                      "DatabaseSources":  [
+                                                              {
+                                                                  "Key":  "DS_user",
+                                                                  "Source":  "HKCU",
+                                                                  "Configured":  true,
+                                                                  "Error":  null
+                                                              },
+                                                              {
+                                                                  "Key":  "DS_doc",
+                                                                  "Source":  "HKCU",
+                                                                  "Configured":  true,
+                                                                  "Error":  null
+                                                              },
+                                                              {
+                                                                  "Key":  "DS_person",
+                                                                  "Source":  "HKCU",
+                                                                  "Configured":  true,
+                                                                  "Error":  null
+                                                              },
+                                                              {
+                                                                  "Key":  "DS_buh",
+                                                                  "Source":  "HKCU",
+                                                                  "Configured":  true,
+                                                                  "Error":  null
+                                                              }
+                                                          ],
+                                      "RequiredDatabaseKeysPresent":  true,
+                                      "OperatorMappings":  1,
+                                      "PersonsReadable":  true,
+                                      "PersonsRequiredForStartup":  false,
+                                      "AccountingConnected":  false,
+                                      "ProviderVersion":  "6.0.0.0",
+                                      "Writes":  false,
+                                      "WorkstationContractVerified":  false,
+                                      "ProductAcceptance":  false
+                                  },
+                       "OwnedCleanup":  {
+                                            "Success":  true,
+                                            "NativeExitCode":  0,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  25,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  1,
+                                            "FailureType":  null
+                                        },
+                       "InvocationRelease":  {
+                                                 "Success":  true,
+                                                 "MutexReturned":  true,
+                                                 "SharedAdmission":  false,
+                                                 "ProbeSha256":  "AC7E2AC7EBC51485B85CA60B80AAE47A27EC162B4247726B298CA1B0B6799EB7"
+                                             }
+                   }
+               ],
+    "Binaries":  [
+                     {
+                         "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.exe",
+                         "Sha256":  "DCB165D4CE34F7B539A3A1BFA762C73E165E888FCDD5D97A9C8AA84B295191B9"
+                     },
+                     {
+                         "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Presentation.Wpf.dll",
+                         "Sha256":  "A902D847103EEAAA6578977BDB5B116C8A9E13A6BBF27D304F5DAF99110CB14C"
+                     },
+                     {
+                         "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.DataAccess.dll",
+                         "Sha256":  "471D5EFB0F70D22180677927E805EAF86085678547219CE10700B4D5007ABE42"
+                     },
+                     {
+                         "Path":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Infrastructure.dll",
+                         "Sha256":  "3F8EBB8987BBCFCE0D1934E1062CE58D88247029AAD4148FB77E8F47C7A50521"
+                     },
+                     {
+                         "Path":  "tools/validation/runtime-settings-completion/Proof/bin/Release/net10.0-windows/DocView.RuntimeSettings.Proof.exe",
+                         "Sha256":  "ECD7C73693C910C6187626AD961677E1F5B74E5D5BC5419F4634129D76B5B2B7"
+                     },
+                     {
+                         "Path":  "tools/validation/runtime-settings-completion/Proof/bin/Release/net10.0-windows/DocView.RuntimeSettings.Proof.dll",
+                         "Sha256":  "210EDA4E701F790CA6C3432E5BD97931CF029F48F3B4538C34E0621B4081BA08"
+                     },
+                     {
+                         "Path":  "tools/DocView.DeploymentProbe/bin/Release/net10.0/win-x64/DocView.DeploymentProbe.exe",
+                         "Sha256":  "AC7E2AC7EBC51485B85CA60B80AAE47A27EC162B4247726B298CA1B0B6799EB7"
+                     }
+                 ],
+    "SourceManifest":  [
+                           {
+                               "Path":  "src/DocView.Application/Logging/SqlDiagnostics.cs",
+                               "GitBlob":  "434fce2c267c2262eb9c85340b3b6a4f8e76bdb4",
+                               "WorkingFileSha256":  "0B2C8BF439D98D7CD3795D1B1D03FCEB5683BDD7A27C101E3D2BC0D3882DF23F"
+                           },
+                           {
+                               "Path":  "src/DocView.Application/Preferences/IStartupNewsReader.cs",
+                               "GitBlob":  "d3c43e9f9522a24ba5f90a9dfa1cf41268a179f6",
+                               "WorkingFileSha256":  "417E577AD96F8F162297A94EBA9AC65DB68C4A4EC1266A1C9D48C5B759D104F1"
+                           },
+                           {
+                               "Path":  "src/DocView.Application/Startup/ILegacySimilarLaunchReader.cs",
+                               "GitBlob":  "12a7896fbb6eab2711d9eecbdcd264be46d573e9",
+                               "WorkingFileSha256":  "2F5673672FCA808B0C1C68B2262DCF913EA8EE96B825FB566EBD9EA9481D1C0D"
+                           },
+                           {
+                               "Path":  "src/DocView.Application/Startup/LegacyLaunchChoices.cs",
+                               "GitBlob":  "261cbf3a7b8aceb794e6c7fe222ae28cbb007b61",
+                               "WorkingFileSha256":  "083BC95874A4B9BA0FB1406A97B495984F2941FC8850E8CE44FC047F3AC2630C"
+                           },
+                           {
+                               "Path":  "src/DocView.Application/Startup/LegacyLaunchRequest.cs",
+                               "GitBlob":  "4306c05ee3c70e88c0797e1ced940e9cc3107473",
+                               "WorkingFileSha256":  "D8A269AF0E34E55F83AE437B64276BFFA923463BC2038CE1B6977145DC302956"
+                           },
+                           {
+                               "Path":  "src/DocView.Application/Workspace/LegacyWorkspaceLayout.cs",
+                               "GitBlob":  "6ec265ea77c557550a2e3296de408ae044baef01",
+                               "WorkingFileSha256":  "437A66FAEFE53CACFF9B14D294F2C57D46140BAC10DB8BE7282244FAAFC8C48A"
+                           },
+                           {
+                               "Path":  "src/DocView.Application/Workspace/WorkspaceDisplayPreferences.cs",
+                               "GitBlob":  "4d061a0cf9a6470b4bb6c19b39d1d57beb24697c",
+                               "WorkingFileSha256":  "6C9D2447A9CC94251F5F3F1DC4130B7B31E00A7713C7B92760464439BC1828EB"
+                           },
+                           {
+                               "Path":  "src/DocView.DataAccess/Configuration/LegacyDatabaseConnections.cs",
+                               "GitBlob":  "0a278b6680f00dbe08c1d51b276dfed478383a9b",
+                               "WorkingFileSha256":  "9A2873F7B97EDF8206DF4938B5D60F18E662B245775270FEC42C42E592863166"
+                           },
+                           {
+                               "Path":  "src/DocView.DataAccess/Configuration/RuntimeDatabaseRoles.cs",
+                               "GitBlob":  "3dc553e40e567f4cff2e91940fafc43e77f35764",
+                               "WorkingFileSha256":  "8718665E32D4293770AA299E3DF2468DB8CE5CA89B70AD48068AE4658659710C"
+                           },
+                           {
+                               "Path":  "src/DocView.DataAccess/Configuration/SqlClientWorkstation.cs",
+                               "GitBlob":  "e4338f0b61a20b5385c55aaedf06fd108e301f8d",
+                               "WorkingFileSha256":  "04EEC92D7C5FC33D1BC210E97398CE23344279C43BCEEBBD29EDAD1E737E3656"
+                           },
+                           {
+                               "Path":  "src/DocView.DataAccess/Contracts/DatabaseFailure.cs",
+                               "GitBlob":  "a598718f0d34f19669a6823958f77ac0694937ec",
+                               "WorkingFileSha256":  "36358B4DBB9385C783AA5C16EDDC6ABD89A762F4CB3E0144250626F6A68320A4"
+                           },
+                           {
+                               "Path":  "src/DocView.DataAccess/Contracts/INonQueryDatabaseExecutor.cs",
+                               "GitBlob":  "b4b2a79f95ae960ece3e434aa0f667b400ea0ee5",
+                               "WorkingFileSha256":  "07486EE624CFB40D10184312EA77C2F0C5364C942DBFA0790B77CB280E6876F1"
+                           },
+                           {
+                               "Path":  "src/DocView.DataAccess/DocView.DataAccess.csproj",
+                               "GitBlob":  "010f05a99b2707e29885e0b7619764f07d6ce99e",
+                               "WorkingFileSha256":  "01DB70E942C2C54BE585A2AC18728C376F5463F190260952CC73D7FE1DEF626C"
+                           },
+                           {
+                               "Path":  "src/DocView.DataAccess/SqlServer/SqlDatabaseExecutor.BoundedProcedure.cs",
+                               "GitBlob":  "45ddd053a46f40fb05481ca614d0b26cd950165b",
+                               "WorkingFileSha256":  "E386B2522741F794CBFFB9BB48E8EF2E81804135A5FBB0120B6036183F61020D"
+                           },
+                           {
+                               "Path":  "src/DocView.DataAccess/SqlServer/SqlDatabaseExecutor.Diagnostics.cs",
+                               "GitBlob":  "e883ebff71d8dc9d4c18fed7c1e0e41c26962837",
+                               "WorkingFileSha256":  "CFF1FB81DAF49CF46C0BB2388F24B56FD53172A1471EC4FA763F46AC3F45D348"
+                           },
+                           {
+                               "Path":  "src/DocView.DataAccess/SqlServer/SqlDatabaseExecutor.NonQuery.cs",
+                               "GitBlob":  "68bd22a9ca18f8b214b821e21ae3dc0e4d5c59c3",
+                               "WorkingFileSha256":  "A68BF912901C696F49763473AA56B7EA9A9CB8C77E15F0432D8AEBEF4638F3A6"
+                           },
+                           {
+                               "Path":  "src/DocView.DataAccess/SqlServer/SqlDatabaseExecutor.Workstation.cs",
+                               "GitBlob":  "577126e560f00da5d09a13267152e0a4228a0afd",
+                               "WorkingFileSha256":  "5CF0132805CBA06D0A961C8C4BFBA9BF3FBE00AE6A00A86DDEAA65ADF0361645"
+                           },
+                           {
+                               "Path":  "src/DocView.DataAccess/SqlServer/SqlDatabaseExecutor.cs",
+                               "GitBlob":  "f1994463b67f7253aec8b1ab9956557c11e5ad3a",
+                               "WorkingFileSha256":  "30E5DE81EBE8EC8D4505B2C05C727F9DE8CA6B6563B59CB72081838D49C9696E"
+                           },
+                           {
+                               "Path":  "src/DocView.Infrastructure/Logging/JsonFileLoggerProvider.cs",
+                               "GitBlob":  "318c3367cc668e49274ec25d45ed75ae23d972c6",
+                               "WorkingFileSha256":  "55AF98FCE5D9953CB9B8D6947CB55B94A676D24153C2E4AD7FD4D839648FBB5F"
+                           },
+                           {
+                               "Path":  "src/DocView.Infrastructure/Logging/SwitchableDiagnosticConsoleSink.cs",
+                               "GitBlob":  "326b857cdb62552844862539b65a2e65cd5f75a9",
+                               "WorkingFileSha256":  "E62CD4F667E8C14CB7AF980D07C56CFC68ABCC184B653B2766387C39491A83F3"
+                           },
+                           {
+                               "Path":  "src/DocView.Infrastructure/Preferences/LegacyWorkspaceDisplayStore.cs",
+                               "GitBlob":  "35ec32f72105329fed90bb28a5af2c4d0d7d88c6",
+                               "WorkingFileSha256":  "4A2FB817A777B232DDB600EA64F134D2CC05C450FF72CB056BE5AE0C534B7EE8"
+                           },
+                           {
+                               "Path":  "src/DocView.Infrastructure/Startup/LegacyCallbackReply.cs",
+                               "GitBlob":  "a8335b3486e6cf13e20b71e5a14c1f38deda4172",
+                               "WorkingFileSha256":  "B9DCB26F5B7DE13BCBE028E4487CE64584775979A2D16EAE76CB1E50B7640C41"
+                           },
+                           {
+                               "Path":  "src/DocView.Infrastructure/Startup/LegacyLaunchDecoder.cs",
+                               "GitBlob":  "53b0cc9c5aad908a536d46df1f6b72f5411a3833",
+                               "WorkingFileSha256":  "F54041F534C547BCA00A9E1471B137FB79DFE82A253CD1F740E23A5D33CFE46F"
+                           },
+                           {
+                               "Path":  "src/DocView.Persistence.SqlServer/Archive/SqlArchiveReader.cs",
+                               "GitBlob":  "027ca37df02d97cc39c840ccbebae5a4d6b47688",
+                               "WorkingFileSha256":  "C907866A59656023BD231BFDD175DB9A8BBCDF8701AB2AF3FE621F365B0947E2"
+                           },
+                           {
+                               "Path":  "src/DocView.Persistence.SqlServer/Preferences/SqlLegacySimilarLaunchReader.cs",
+                               "GitBlob":  "d9dec04ec054567807c97f4bfedf9dab10d6c8f3",
+                               "WorkingFileSha256":  "C62FD3206B0A712F0C98668C0273C50B7AE05CBA8900062A8EC9461722C7FD64"
+                           },
+                           {
+                               "Path":  "src/DocView.Persistence.SqlServer/Preferences/SqlOperatorLanguageStore.cs",
+                               "GitBlob":  "e3620bed90d48ea3eaa3f1a44f869e0c43138299",
+                               "WorkingFileSha256":  "5DF3C2BB1055364F3EE90B01F580C9BE648911629B4BD37FACEB5C84B50DA6F6"
+                           },
+                           {
+                               "Path":  "src/DocView.Persistence.SqlServer/Preferences/SqlStartupNewsReader.cs",
+                               "GitBlob":  "43d37abecbe29406ba64a7123dec5684f5ded0ea",
+                               "WorkingFileSha256":  "D32F338AD5DA8F890704C43C43D5D82C1F1C4FFE2981E8561B0EED2EC44A7512"
+                           },
+                           {
+                               "Path":  "src/DocView.Persistence.SqlServer/SqlCatalogStore/SqlCatalogStore.Lookups.cs",
+                               "GitBlob":  "97aee6d588a3fe188ceba3d7d71390f285457bb2",
+                               "WorkingFileSha256":  "47EA934F4AE2F2F8740C1B080FFFC0A5F791BF2CF533DCD2E998506DACDE1146"
+                           },
+                           {
+                               "Path":  "src/DocView.Persistence.SqlServer/SqlCatalogStore/SqlCatalogStore.SearchEmployees.cs",
+                               "GitBlob":  "62d6940dc9497d2127f814648cd4940ed7ba5b06",
+                               "WorkingFileSha256":  "69D0831FC1C21B527467D6B775750B38CD9F142165C578BD9A38A4A8785EA02D"
+                           },
+                           {
+                               "Path":  "src/DocView.Persistence.SqlServer/SqlCatalogStore/SqlCatalogStore.cs",
+                               "GitBlob":  "42b6bdeed4d7b3e006e37cd75b736c3edf8b225d",
+                               "WorkingFileSha256":  "8F85FC9F0D8ECF0ED6B4A761D0611AA3D4D52738C2699DA69B0DF25688611B75"
+                           },
+                           {
+                               "Path":  "src/DocView.Presentation.Core/Archive/ArchiveWorkspaceViewModel.cs",
+                               "GitBlob":  "286ac46b0b09d1c917ef4373d2ba70121599ec54",
+                               "WorkingFileSha256":  "CBDBCECD6D696CAB2CA7E3A4AFDD5919ACA8AEB4AFCD8B2F78AA5F6136C3444B"
+                           },
+                           {
+                               "Path":  "src/DocView.Presentation.Core/Folders/SharedFoldersViewModel.cs",
+                               "GitBlob":  "62d70077f82eddb8f5eee13ff4b2647262ffec6f",
+                               "WorkingFileSha256":  "BCC5094E769BE059A1833A52968EA697A09CFB800F9AD68EF884087BDF6DD8D2"
+                           },
+                           {
+                               "Path":  "src/DocView.Presentation.Core/Messages/MailingListViewModel.cs",
+                               "GitBlob":  "b1e47ddb189041f4c3af89ed88fa1cb9a8d92bbd",
+                               "WorkingFileSha256":  "6A4D63D98873F1A52ED9FA2A5CB839282D1B97C0F1E9A47E5C0678014D4EECCF"
+                           },
+                           {
+                               "Path":  "src/DocView.Presentation.Core/Messages/MessageSendViewModel.cs",
+                               "GitBlob":  "81d72123dd6b11a654bd22f95e72709d44876e20",
+                               "WorkingFileSha256":  "5A302014AFF34870266B837D726983660001754F18D3FE85247538C75AFEB9ED"
+                           },
+                           {
+                               "Path":  "src/DocView.Presentation.Core/Preferences/BarcodeKeySequence.cs",
+                               "GitBlob":  "06574e3a83bd4aa3584cef690b6910b0bc01a368",
+                               "WorkingFileSha256":  "75A0335622972EC09618DB4CBE8B14F9A69551AAE8BD272135EDD22344FB6F3C"
+                           },
+                           {
+                               "Path":  "src/DocView.Presentation.Core/Preferences/DocumentLoadSettingsDraft.cs",
+                               "GitBlob":  "a00114b31a93f4a05860cde127a9d2da87489a3d",
+                               "WorkingFileSha256":  "82C92EAB1E86B41D7D972BB25C81DC5FC91588392809366D1365D3A595E01774"
+                           },
+                           {
+                               "Path":  "src/DocView.Presentation.Core/Preferences/LegacyLaunchChoiceViewModel.cs",
+                               "GitBlob":  "963d986acf5541eb438fd185e410f3590231b6aa",
+                               "WorkingFileSha256":  "4E3348394279A730C343DA2757D5642264EDDA4C429F86AD60914DE9DF16A1E9"
+                           },
+                           {
+                               "Path":  "src/DocView.Presentation.Core/Preferences/OperatorLanguageViewModel.cs",
+                               "GitBlob":  "fc6a4e5071d330c9da5d2070bb4300b9e24bbdd5",
+                               "WorkingFileSha256":  "6CFF6549071FBBCBC36B145254350FE9C13B52091672DAFC1AA6DDBCE586A0F6"
+                           },
+                           {
+                               "Path":  "src/DocView.Presentation.Core/Preferences/UiTextCatalog.cs",
+                               "GitBlob":  "9d46b15728ff440281f43ef1410b4ac844f8beba",
+                               "WorkingFileSha256":  "E72F9917A972C05C2039C14BACA7F6633A37983C95B39BEBBFD9798B619B5C4B"
+                           },
+                           {
+                               "Path":  "src/DocView.Presentation.Core/Preferences/WorkflowSettingsViewModel.cs",
+                               "GitBlob":  "2afb979c6723f89bd377b41b0e69d2e1c9ca148e",
+                               "WorkingFileSha256":  "282150482E1C9BB360487AEEB7D2D08457EB6DCBA2EFB46048B8F94AC86F9B86"
+                           },
+                           {
+                               "Path":  "src/DocView.Presentation.Wpf/DocumentSave/NativeFaxDesktop.cs",
+                               "GitBlob":  "1858ede538eaeecc31f7150d86fc58b628f9581c",
+                               "WorkingFileSha256":  "D70CEE7E09B03B5A51C335AF3EF76F79B0A8B95CF059460F96C1505F0BD13900"
+                           },
+                           {
+                               "Path":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.Barcode.cs",
+                               "GitBlob":  "95f711235350da77d2bfb65eab40fb525dfee245",
+                               "WorkingFileSha256":  "835D4D235BC3F4F4462397DD08DA552D9BE3019FE61CE261D6432C56385CCBF1"
+                           },
+                           {
+                               "Path":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.LegacyCallbacks.cs",
+                               "GitBlob":  "47f905cb57966687d24eed23cd421124796a944d",
+                               "WorkingFileSha256":  "5ED6D09A6D66354D7092D2E40A3DCDCDC7DCFBA6FB5AE48436D5CF40A3721BA1"
+                           },
+                           {
+                               "Path":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.LegacyLaunch.cs",
+                               "GitBlob":  "3df3e77f84d905b948c325ed4d3cd749e438ea4c",
+                               "WorkingFileSha256":  "B91E4955B53FC19CB4A92C9B8F018C3D6EED7D7A66F21F0A6EFC6AB2B55D52A6"
+                           },
+                           {
+                               "Path":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.LoadPreferences.cs",
+                               "GitBlob":  "5da71e367a5f7bdefc875846e9785c132558c888",
+                               "WorkingFileSha256":  "CE2F2A2F5FD4506B58502979703F206B189E65D5418C209E2BF46E54C037DD7E"
+                           },
+                           {
+                               "Path":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.MessageNotifications.cs",
+                               "GitBlob":  "c7fc8c75ed7bead151dc759fa6d3843f92b22cd6",
+                               "WorkingFileSha256":  "14FA0FDF200D7A83A3D990C58CFCA90A86BB60565AB95EC8C94A7D8D98050F76"
+                           },
+                           {
+                               "Path":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.MessageSettings.cs",
+                               "GitBlob":  "6f35502cfba42c79702141cd9d1adc6d9c20ec67",
+                               "WorkingFileSha256":  "44BBC6335580D85B96CEA99973E76CF768632FAE5858964C542A6331436AC53C"
+                           },
+                           {
+                               "Path":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.Messages.cs",
+                               "GitBlob":  "7111710b85e7c3cdef513ba82a1a5651b2b7ef2e",
+                               "WorkingFileSha256":  "5E9D40BCA3335F561F44276B7C3DD30E1ED2EA97243024724C445AFA77235E91"
+                           },
+                           {
+                               "Path":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.Startup.cs",
+                               "GitBlob":  "5ac36eea64bee0ee8c260f22199984991f149610",
+                               "WorkingFileSha256":  "70381FBCC8A94E6F3BDCDD3A1F29CBE28168D340C1AFD0F6DFEF3F2407D0CA8C"
+                           },
+                           {
+                               "Path":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.WorkflowSettings.cs",
+                               "GitBlob":  "4819bdc80cf8281b701c264b2902a0e65e4f592b",
+                               "WorkingFileSha256":  "9C4F72733323D0EF11053CC41B08A2EA024C27B076DD1F128004DEFCAD89AE9D"
+                           },
+                           {
+                               "Path":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.cs",
+                               "GitBlob":  "a3444f57e8368719a746e39a05f5e6d9ad65750c",
+                               "WorkingFileSha256":  "392CF20E5EAACD132F546872CA0DFDD1CD6ADDEC4EE45F2D89E173CE50201AC0"
+                           },
+                           {
+                               "Path":  "src/DocView.Presentation.Wpf/Preferences/DesktopLanguagePresentation.cs",
+                               "GitBlob":  "5a39a6a1b48bf7a337822e7e9d75f4d7aa9b182c",
+                               "WorkingFileSha256":  "CAD899932A0B7C99F1FEFF5DF8A3BB90EE8A1CA3ACAF40E5628BECDCF7E342BC"
+                           },
+                           {
+                               "Path":  "src/DocView.Presentation.Wpf/Preferences/DocumentLoadSettingsWindow.cs",
+                               "GitBlob":  "7a6b21003afe56bccb758cc0497c4afe1c445056",
+                               "WorkingFileSha256":  "CEC73EC0F1696868350C26B403EBC5474EF0DCFF40ADECB797D78849A1CE3B8C"
+                           },
+                           {
+                               "Path":  "src/DocView.Presentation.Wpf/Preferences/FaxSettingsWindow.cs",
+                               "GitBlob":  "39e660680c7b0ef85d86d37b423a251b164c327f",
+                               "WorkingFileSha256":  "5BA841C484A04EF678FA854E49095E53276256DAEDFB054983987DEF0B42B7C1"
+                           },
+                           {
+                               "Path":  "src/DocView.Presentation.Wpf/Preferences/LegacyLaunchChoiceWindow.cs",
+                               "GitBlob":  "d1220cb04457c49e796593411a424cf5f36503ef",
+                               "WorkingFileSha256":  "3FE0CF4CE1B56E1A7D4E38CF2D8CAC876FAA8AC911C0E0FB31D9B1D2025F605B"
+                           },
+                           {
+                               "Path":  "src/DocView.Presentation.Wpf/Preferences/MessageSettingsWindow.cs",
+                               "GitBlob":  "3fdd1822829a1933a538887596713cf67b2a92f7",
+                               "WorkingFileSha256":  "A85F81605F6A89A546CEDC0E5A39DF231C01C044E3AEB86245BF81C561AE9AD9"
+                           },
+                           {
+                               "Path":  "src/DocView.Presentation.Wpf/Preferences/SqlErrorNotificationPresenter.cs",
+                               "GitBlob":  "9e7d42dbc3bf60f4842b5f2427d25a0826f05710",
+                               "WorkingFileSha256":  "864A6E3DBE60B284B0B8E7710EC34CBB3EA4FEAA2ECE60085C76449E6A580E18"
+                           },
+                           {
+                               "Path":  "src/DocView.Presentation.Wpf/Preferences/StartupNewsWindow.cs",
+                               "GitBlob":  "bbf7de3156b72dc69a68e7dbe7203063a395c16f",
+                               "WorkingFileSha256":  "15102A65AA88DC252028D5D6A439CE6E8AF3D987970CDD403D86DE207886D41F"
+                           },
+                           {
+                               "Path":  "src/DocView.Presentation.Wpf/Preferences/StartupSplashPresenter.cs",
+                               "GitBlob":  "4b21cc03f71a77c5e53f48865e0f067110af209d",
+                               "WorkingFileSha256":  "B26894847E27BCB11CC52B77C43BB0BDBF87A82541C253287A979458183EB5C0"
+                           },
+                           {
+                               "Path":  "src/DocView.Presentation.Wpf/Preferences/WorkflowSettingsWindow.cs",
+                               "GitBlob":  "33ae7bece1b6b4f696a04654bc2e9bf883ad1016",
+                               "WorkingFileSha256":  "C6C2C9223CB8C548BCE9972A093A4991C15C369AD20112CC0D821F603CBD2FDD"
+                           },
+                           {
+                               "Path":  "src/DocView.Presentation.Wpf/Program.Startup.cs",
+                               "GitBlob":  "36801d9119e18417053fc748c35d994372d0b54d",
+                               "WorkingFileSha256":  "4414E9DE90E2870F18BCBEAEDA6953821C47CC68585F707B760E1E6363A4B8DB"
+                           },
+                           {
+                               "Path":  "src/DocView.Presentation.Wpf/Program.cs",
+                               "GitBlob":  "662f235d2ef6f23df6bae025ee216f249f9fe14b",
+                               "WorkingFileSha256":  "A083461BD2B9F8EF6EC9313376A36E0FC008BC2C13755AE3B0700C825B8B077D"
+                           },
+                           {
+                               "Path":  "src/DocView.Presentation.Wpf/Startup/OwnedTrayIcon.cs",
+                               "GitBlob":  "aebbeca6ed4a4335fd98e176f4d0864b4f68ad08",
+                               "WorkingFileSha256":  "9A80B39D57F64A520A31447B262841F9875E6621C6AD8A879D1238956434A8A5"
+                           },
+                           {
+                               "Path":  "src/DocView.Presentation.Wpf/Work/WorkBatchWindow.cs",
+                               "GitBlob":  "8d47a8d7ba706776a2c303af0d1811fca43e04b2",
+                               "WorkingFileSha256":  "13017B0812E23BF585D270C08844ECDD1A76022CC1E0265F0E81E0440F8A009F"
+                           },
+                           {
+                               "Path":  "tests/DocView.Tests/RuntimeSettings/BarcodeKeySequenceTests.cs",
+                               "GitBlob":  "c5084941f482f82d305000be30d5028805d97ca5",
+                               "WorkingFileSha256":  "73143E4D1449AB9DC56E8F6559FC3E69CBCC32F9D7A3E79FD9CCEB22FC22DB85"
+                           },
+                           {
+                               "Path":  "tests/DocView.Tests/RuntimeSettings/ConsoleSwitchTests.cs",
+                               "GitBlob":  "49a7c1ccc789606d3a35e861f12d7a8eae6d4443",
+                               "WorkingFileSha256":  "D349FD4999E3E09BB373D3A807070F30E9CFCD5C86B2FB661F2BC10ECA2E097D"
+                           },
+                           {
+                               "Path":  "tests/DocView.Tests/RuntimeSettings/LegacyLaunchChoiceTests.cs",
+                               "GitBlob":  "bd0a958867ff960f7575ba1697d9ab4fd2cb8820",
+                               "WorkingFileSha256":  "5F615839514AAE3C6E81EC51350399FA571BF9EB53FBE11475E36EC3BAD7ECE0"
+                           },
+                           {
+                               "Path":  "tests/DocView.Tests/RuntimeSettings/OperatorRoleRoutingTests.cs",
+                               "GitBlob":  "b4f08cbd979c09186075710ffe1daf14bec9fb04",
+                               "WorkingFileSha256":  "521166DA035CA8865221359C4ED485116F88DDE3E91B7C2239755457567226ED"
+                           },
+                           {
+                               "Path":  "tests/DocView.Tests/RuntimeSettings/RuntimeDatabaseRolesTests.cs",
+                               "GitBlob":  "cd920592b6995506b502257df61058ac34866437",
+                               "WorkingFileSha256":  "1F10349DD0C708B2CFFA321BA9681033A6E7029707C7DA90DB3F86252C150F9D"
+                           },
+                           {
+                               "Path":  "tests/DocView.Tests/RuntimeSettings/SearchThresholdImportTests.cs",
+                               "GitBlob":  "5079244d55f8cb06ae3e60431afcfa7cb3e27de4",
+                               "WorkingFileSha256":  "A5B955E21260FBF5E6190DB08EF2DC836C6E3C0E3E1976A60DC230A579625999"
+                           },
+                           {
+                               "Path":  "tests/DocView.Tests/RuntimeSettings/SharedSourceSelectionTests.cs",
+                               "GitBlob":  "285173e85bcd32d81f8fcd4a2fc96cdee4e5220d",
+                               "WorkingFileSha256":  "A297B28FC1E639821F8DB2B8FC4F412CAF48427BD533E11B525D71FB088EDB03"
+                           },
+                           {
+                               "Path":  "tests/DocView.Tests/RuntimeSettings/SqlProducerDiagnosticTests.cs",
+                               "GitBlob":  "9992311aa715ff2e4b0fcc6ef111daf339d248f9",
+                               "WorkingFileSha256":  "687D2B705B309AE4A4A918607CC0330B94A13BED4792DE5565AD309ACC6338E1"
+                           },
+                           {
+                               "Path":  "tests/DocView.Tests/RuntimeSettings/WorkflowSettingsOwnershipTests.cs",
+                               "GitBlob":  "55c7134d69bbe9a351c09e22505e1e0892fb9899",
+                               "WorkingFileSha256":  "D99743E1C0AAC8BCDCA8BBD13AF2D4575641B806E248F57404E6E282BB4D46B7"
+                           },
+                           {
+                               "Path":  "tests/DocView.Tests/RuntimeSettings/WorkspaceLoadOrderTests.cs",
+                               "GitBlob":  "3d3ec1f476aea5a947a8ad197ef597b44b1ebf2d",
+                               "WorkingFileSha256":  "32AF836DCF60D0B38B1ECDC665DE4B786B8C4ACBC7B8C387A91FC6F1780B3D62"
+                           },
+                           {
+                               "Path":  "tests/DocView.Tests/StartupLoggingTests.cs",
+                               "GitBlob":  "a6f2a197b6a2722d15f06faef39d64f2f89d53a6",
+                               "WorkingFileSha256":  "C974B987531B5BD12FF544FCE7E190F2E26E41C7AD41011F446D8E70311B6296"
+                           },
+                           {
+                               "Path":  "tools/DocView.DeploymentProbe/Program.cs",
+                               "GitBlob":  "9d8dbbf8bafd5ad123b77808987f2c43caca5704",
+                               "WorkingFileSha256":  "49E53E6ECACAC402E86245255C8363022DD2C278B6547B535F214BCB5DCAFB14"
+                           },
+                           {
+                               "Path":  "tools/Invoke-DocViewUiScenario.ps1",
+                               "GitBlob":  "db18691f2fe8016df7db993ae38c5ae0f91d4d6a",
+                               "WorkingFileSha256":  "0EFAFA0E1D55CA07BA69A14D5B96B0621EA2704E8CADD0D95D16FF0C9AF41BBD"
+                           },
+                           {
+                               "Path":  "tools/validation/merge-only-2026-10-09/Invoke-MergeOnlyProof.ps1",
+                               "GitBlob":  "c0c0503c76fbf1c758326ec749674a813a2f612d",
+                               "WorkingFileSha256":  "DB901AB4012E109E787D66DC63782C355428006658158D88B90CC2E7CCE356F7"
+                           },
+                           {
+                               "Path":  "tools/validation/merge-only-2026-10-09/Probe/DocView.MergeOnly.Proof.csproj",
+                               "GitBlob":  "c9a9213dd0c0f2b6d668da7ccd6cb324edd63009",
+                               "WorkingFileSha256":  "2DE85EE4D3A0444484242A631F0892FBFE35B7D713073689398B7BCAB90C8F0A"
+                           },
+                           {
+                               "Path":  "tools/validation/merge-only-2026-10-09/Probe/HostName.cs",
+                               "GitBlob":  "5d68edd29067ea3d723bc9ed2bc9548b54326817",
+                               "WorkingFileSha256":  "9264C7FF58F26722492720EA3E97F74A6A6A8101CE65A383360340FB6E4DE96E"
+                           },
+                           {
+                               "Path":  "tools/validation/merge-only-2026-10-09/Probe/Program.cs",
+                               "GitBlob":  "e474a66c05c1591334650a57a126087fa75061ef",
+                               "WorkingFileSha256":  "9E1A9B18FF9ABA7417136E44220358595E4CDE3E9090D743C4CC7D98D901AF7A"
+                           },
+                           {
+                               "Path":  "tools/validation/runtime-settings-completion/Invoke-RolePreflight.ps1",
+                               "GitBlob":  "8cff696e020545a9760123fab34d18757ff77a97",
+                               "WorkingFileSha256":  "010E0AA245D70DB6D7FD236B7D4D8E4E0039452BA973FFB5FDF7CA61492AB5A7"
+                           },
+                           {
+                               "Path":  "tools/validation/runtime-settings-completion/Invoke-RuntimeSettingsProof.ps1",
+                               "GitBlob":  "b59d16dd7bca2ac324482916468c36effa75bc5c",
+                               "WorkingFileSha256":  "949E8952F63488E6A8496621915D4FBEC43EFE7043688D38E85ACAA1CB28D54F"
+                           },
+                           {
+                               "Path":  "tools/validation/runtime-settings-completion/Proof/ActualCallback.cs",
+                               "GitBlob":  "4421082f67d7fc8be241e93d7024fbfded96ca59",
+                               "WorkingFileSha256":  "091A0DA609195A554A5AF5F963AA82E5D27A54A85D00E8299761A5E3A3A8CD80"
+                           },
+                           {
+                               "Path":  "tools/validation/runtime-settings-completion/Proof/ActualNotifications.cs",
+                               "GitBlob":  "479a0dd8a63812b1aa074a76c450bd479b666e74",
+                               "WorkingFileSha256":  "CFA7EB335B701D2216EC910B7F4A1B6B62B43158C5A48C0A3CA92B8515B50BF7"
+                           },
+                           {
+                               "Path":  "tools/validation/runtime-settings-completion/Proof/ActualRuntimeEdges.cs",
+                               "GitBlob":  "60f087176d6e1c0d5ece512dd278e8a27d62d7ad",
+                               "WorkingFileSha256":  "55C708EE2478800FFA4C2ED3D6A832619BE83E550E1A45ED4E6DE4AB8E5B4882"
+                           },
+                           {
+                               "Path":  "tools/validation/runtime-settings-completion/Proof/Callback.cs",
+                               "GitBlob":  "e64f8c226c9fd0881a6259fa661347896cdf274e",
+                               "WorkingFileSha256":  "1093A3D495AEB5CBB5B141CE78B5E187E397AF925BA8C758FB5B9CFDEAFC02EA"
+                           },
+                           {
+                               "Path":  "tools/validation/runtime-settings-completion/Proof/ColdWorker.cs",
+                               "GitBlob":  "6cc3a9c234865dddf8149402f012f42783e32341",
+                               "WorkingFileSha256":  "8E93B27D6181446C952C1EC4F08451AEC9569B2935C3FD3596A575E1C0AF446A"
+                           },
+                           {
+                               "Path":  "tools/validation/runtime-settings-completion/Proof/DocView.RuntimeSettings.Proof.csproj",
+                               "GitBlob":  "3401aa667ad5b247456231e9e6acc245f2ed2fb8",
+                               "WorkingFileSha256":  "3982842058002E13EA614D41E047982BAF40F890EE45E2E42B84810879F0F5B8"
+                           },
+                           {
+                               "Path":  "tools/validation/runtime-settings-completion/Proof/Producer.cs",
+                               "GitBlob":  "8dc80f43beb923d007cbe4c6d64563c47c25e65f",
+                               "WorkingFileSha256":  "37DEF3DC037A7D6B1D3E76F74B93C5426021B0C9AAFC33E092EE73CFF25CF16F"
+                           },
+                           {
+                               "Path":  "tools/validation/runtime-settings-completion/Proof/Program.cs",
+                               "GitBlob":  "a9443e6e304b0e0299b92341d139381af699858e",
+                               "WorkingFileSha256":  "AC21A484A9651DF6AFDD3E7D437EE0E847AAD6F8C514EF14B773B954FB38A921"
+                           }
+                       ],
+    "OriginalBga018019020":  "NOT_REPRODUCED_WITHIN_CONTROLLED_SCOPE_NOT_CLOSED",
+    "BIntegration":  "Exact immutable native/forms review and MessageOnEndSign/fax-recipient seam handoff",
+    "ExternalGates":  [
+                          "Real test domain and ordinary operator",
+                          "SQL2008R2",
+                          "Approved native browser/HTTP callback/news origins",
+                          "Printer/fax/mail/UDC/scanner devices/accounts",
+                          "Native DPI150/200 and high-contrast profiles",
+                          "USER_DEFERRED new RC publication",
+                          "Separate full post-B20 audit"
+                      ],
+    "SharedStandLeaseHeld":  false,
+    "ForeignCleanup":  false,
+    "ProtectedUserFileTouched":  false,
+    "CommonRegistryDocsEdited":  false,
+    "SourceBuildWarning":  "CS4014 guarded deferred notice Dispatcher callback; no errors",
+    "FirstFailuresReference":  "report.md#first-failures-and-disposition",
+    "FirstFailures":  [
+                          {
+                              "PrivateEvidenceName":  "DocView-Runtime07-entry-6e38ff13e2b24f0c9c99837919706742",
+                              "Disposition":  "UIA popup disappeared; bounded owned ID locator and close fixed, final exact GUI passes",
+                              "Harness":  {
+                                              "Success":  false,
+                                              "NativeExitCode":  null,
+                                              "NormalExit":  false,
+                                              "ForcedCleanup":  true,
+                                              "DeadlineSeconds":  120,
+                                              "WholeTreeProven":  true,
+                                              "RetainedSubsetProven":  true,
+                                              "PipesDrained":  true,
+                                              "ObservedOwnProcesses":  2,
+                                              "FailureType":  "RuntimeException"
+                                          },
+                              "InvocationRelease":  {
+                                                        "Success":  false,
+                                                        "MutexReturned":  true,
+                                                        "SharedAdmission":  false
+                                                    }
+                          },
+                          {
+                              "PrivateEvidenceName":  "DocView-Runtime07-callback-tests2-8e50f20f57c44476ba04be8fc1baadcc",
+                              "Disposition":  "Artificial latest-operation fixture release ordering deadlock; fixture fixed, product LatestOperation unchanged",
+                              "Harness":  {
+                                              "Success":  false,
+                                              "NativeExitCode":  null,
+                                              "NormalExit":  false,
+                                              "ForcedCleanup":  true,
+                                              "DeadlineSeconds":  300,
+                                              "WholeTreeProven":  true,
+                                              "RetainedSubsetProven":  true,
+                                              "PipesDrained":  true,
+                                              "ObservedOwnProcesses":  7,
+                                              "FailureType":  "RuntimeException"
+                                          },
+                              "InvocationRelease":  {
+                                                        "MutexReturned":  true,
+                                                        "Success":  false,
+                                                        "SharedAdmission":  false
+                                                    }
+                          },
+                          {
+                              "PrivateEvidenceName":  "DocView-Runtime07-actualentry-final-e1653bc8f2d541b38c407cd4f4e59611",
+                              "Disposition":  "Combo caption peer locator/expanded popup close; proof corrected without product culture change",
+                              "Harness":  {
+                                              "Success":  false,
+                                              "NativeExitCode":  null,
+                                              "NormalExit":  false,
+                                              "ForcedCleanup":  true,
+                                              "DeadlineSeconds":  120,
+                                              "WholeTreeProven":  true,
+                                              "RetainedSubsetProven":  true,
+                                              "PipesDrained":  true,
+                                              "ObservedOwnProcesses":  2,
+                                              "FailureType":  "RuntimeException"
+                                          },
+                              "InvocationRelease":  {
+                                                        "Success":  false,
+                                                        "MutexReturned":  true,
+                                                        "SharedAdmission":  false
+                                                    }
+                          },
+                          {
+                              "PrivateEvidenceName":  "DocView-Runtime07-actualentry-corrected-d166f6aeeaac44788abd145639ed8f39",
+                              "Disposition":  "SelectionItemPattern belongs to bounded owned ancestor, not TextBlock; corrected proof",
+                              "Harness":  {
+                                              "Success":  false,
+                                              "NativeExitCode":  null,
+                                              "NormalExit":  false,
+                                              "ForcedCleanup":  true,
+                                              "DeadlineSeconds":  120,
+                                              "WholeTreeProven":  true,
+                                              "RetainedSubsetProven":  true,
+                                              "PipesDrained":  true,
+                                              "ObservedOwnProcesses":  3,
+                                              "FailureType":  "RuntimeException"
+                                          },
+                              "InvocationRelease":  {
+                                                        "Success":  false,
+                                                        "MutexReturned":  true,
+                                                        "SharedAdmission":  false
+                                                    }
+                          },
+                          {
+                              "PrivateEvidenceName":  "DocView-Runtime07-actualentry-r6-efb7f96fe7e94c6882aecce10f4e5ff5",
+                              "Disposition":  "WorkItem locator Document.1 differs from archival code1001; corrected proof, exact final PASS",
+                              "Harness":  {
+                                              "Success":  false,
+                                              "NativeExitCode":  1,
+                                              "NormalExit":  true,
+                                              "ForcedCleanup":  false,
+                                              "DeadlineSeconds":  120,
+                                              "WholeTreeProven":  true,
+                                              "RetainedSubsetProven":  true,
+                                              "PipesDrained":  true,
+                                              "ObservedOwnProcesses":  3,
+                                              "FailureType":  null
+                                          },
+                              "InvocationRelease":  {
+                                                        "Success":  false,
+                                                        "MutexReturned":  true,
+                                                        "SharedAdmission":  false
+                                                    }
+                          },
+                          {
+                              "PrivateEvidenceName":  "DocView-Runtime07-producer-f1df199713e04c67a881a322bd93321b",
+                              "Disposition":  "Incorrect proof dedup assumption for distinct socket10053/10054 causes; retained distinct fingerprints, stable real SQL0/29/30 passes",
+                              "Harness":  {
+                                              "Success":  false,
+                                              "NativeExitCode":  1,
+                                              "NormalExit":  true,
+                                              "ForcedCleanup":  false,
+                                              "DeadlineSeconds":  120,
+                                              "WholeTreeProven":  true,
+                                              "RetainedSubsetProven":  true,
+                                              "PipesDrained":  true,
+                                              "ObservedOwnProcesses":  1,
+                                              "FailureType":  null
+                                          },
+                              "InvocationRelease":  {
+                                                        "Success":  false,
+                                                        "MutexReturned":  true,
+                                                        "SharedAdmission":  false
+                                                    }
+                          },
+                          {
+                              "PrivateEvidenceName":  "DocView-Runtime07-coldworker-final-258ed240b416497d9e8881a4c1185573",
+                              "Disposition":  "Wrong fixture archive root; source decoder unchanged",
+                              "Harness":  {
+                                              "Success":  false,
+                                              "NativeExitCode":  1,
+                                              "NormalExit":  true,
+                                              "ForcedCleanup":  false,
+                                              "DeadlineSeconds":  120,
+                                              "WholeTreeProven":  true,
+                                              "RetainedSubsetProven":  true,
+                                              "PipesDrained":  true,
+                                              "ObservedOwnProcesses":  1,
+                                              "FailureType":  null
+                                          },
+                              "InvocationRelease":  {
+                                                        "Success":  false,
+                                                        "MutexReturned":  true,
+                                                        "SharedAdmission":  false
+                                                    }
+                          },
+                          {
+                              "PrivateEvidenceName":  "DocView-Runtime07-coldworker-corrected-0e67273d374b4e4fa69c594c875aa5ff",
+                              "Disposition":  "Fixture used unsupported TIFF alias; corrected original TIF wire and archive layout, cold worker PASS",
+                              "Harness":  {
+                                              "Success":  false,
+                                              "NativeExitCode":  1,
+                                              "NormalExit":  true,
+                                              "ForcedCleanup":  false,
+                                              "DeadlineSeconds":  120,
+                                              "WholeTreeProven":  true,
+                                              "RetainedSubsetProven":  true,
+                                              "PipesDrained":  true,
+                                              "ObservedOwnProcesses":  1,
+                                              "FailureType":  null
+                                          },
+                              "InvocationRelease":  {
+                                                        "Success":  false,
+                                                        "MutexReturned":  true,
+                                                        "SharedAdmission":  false
+                                                    }
+                          },
+                          {
+                              "PrivateEvidenceName":  "DocView-Runtime07-actuallegacy-r6-9cbca585a43243e28e37f4e3a541a240",
+                              "Disposition":  "Proof live log sharing IOException; shared-read stream fixed, actual legacy PASS",
+                              "Harness":  {
+                                              "Success":  false,
+                                              "NativeExitCode":  1,
+                                              "NormalExit":  true,
+                                              "ForcedCleanup":  false,
+                                              "DeadlineSeconds":  120,
+                                              "WholeTreeProven":  true,
+                                              "RetainedSubsetProven":  true,
+                                              "PipesDrained":  true,
+                                              "ObservedOwnProcesses":  3,
+                                              "FailureType":  null
+                                          },
+                              "InvocationRelease":  {
+                                                        "Success":  false,
+                                                        "MutexReturned":  true,
+                                                        "SharedAdmission":  false
+                                                    }
+                          },
+                          {
+                              "PrivateEvidenceName":  "DocView-Runtime07-actualnotifications-r6-cc9c8037b71447809cb25e9a173e2214",
+                              "Disposition":  "Stale owned main menu after notice popup; root reacquired, actual notification PASS",
+                              "Harness":  {
+                                              "Success":  false,
+                                              "NativeExitCode":  1,
+                                              "NormalExit":  true,
+                                              "ForcedCleanup":  false,
+                                              "DeadlineSeconds":  120,
+                                              "WholeTreeProven":  true,
+                                              "RetainedSubsetProven":  true,
+                                              "PipesDrained":  true,
+                                              "ObservedOwnProcesses":  2,
+                                              "FailureType":  null
+                                          },
+                              "InvocationRelease":  {
+                                                        "Success":  false,
+                                                        "MutexReturned":  true,
+                                                        "SharedAdmission":  false
+                                                    }
+                          },
+                          {
+                              "PrivateEvidenceName":  "DocView-Runtime07-ActualReadiness-edges-9671cae3f74e4be7a7c5494da4d9ec31",
+                              "Disposition":  "SharedAccess target passed; appended Catalog setup omitted current work document selection",
+                              "Harness":  {
+                                              "Success":  false,
+                                              "NativeExitCode":  1,
+                                              "NormalExit":  true,
+                                              "ForcedCleanup":  false,
+                                              "DeadlineSeconds":  120,
+                                              "WholeTreeProven":  true,
+                                              "RetainedSubsetProven":  true,
+                                              "PipesDrained":  true,
+                                              "ObservedOwnProcesses":  2,
+                                              "FailureType":  null
+                                          },
+                              "InvocationRelease":  {
+                                                        "Success":  false,
+                                                        "MutexReturned":  true,
+                                                        "SharedAdmission":  false
+                                                    }
+                          },
+                          {
+                              "PrivateEvidenceName":  "DocView-Runtime07-ActualReadiness-final-8c954c93758d402cada12e9f541b7d54",
+                              "Disposition":  "Work read cancelled as inactive shared refresh restores visual selection; active visual flag correction plus source/exact GUI regression PASS",
+                              "Harness":  {
+                                              "Success":  false,
+                                              "NativeExitCode":  1,
+                                              "NormalExit":  true,
+                                              "ForcedCleanup":  false,
+                                              "DeadlineSeconds":  120,
+                                              "WholeTreeProven":  true,
+                                              "RetainedSubsetProven":  true,
+                                              "PipesDrained":  true,
+                                              "ObservedOwnProcesses":  2,
+                                              "FailureType":  null
+                                          },
+                              "InvocationRelease":  {
+                                                        "Success":  false,
+                                                        "MutexReturned":  true,
+                                                        "SharedAdmission":  false
+                                                    }
+                          },
+                          {
+                              "PrivateEvidenceName":  "DocView-Runtime07-ActualCancel-final-996580356c524a2597f4de9b9ace10ca",
+                              "Disposition":  "Posted UIA splash close reached main; original winning reason uninstrumented. Added cancellation-aware join, native HWND capture and deterministic compiled late-cancel proof PASS",
+                              "Harness":  {
+                                              "Success":  false,
+                                              "NativeExitCode":  1,
+                                              "NormalExit":  true,
+                                              "ForcedCleanup":  false,
+                                              "DeadlineSeconds":  120,
+                                              "WholeTreeProven":  true,
+                                              "RetainedSubsetProven":  true,
+                                              "PipesDrained":  true,
+                                              "ObservedOwnProcesses":  3,
+                                              "FailureType":  null
+                                          },
+                              "InvocationRelease":  {
+                                                        "Success":  false,
+                                                        "MutexReturned":  true,
+                                                        "SharedAdmission":  false
+                                                    }
+                          },
+                          {
+                              "PrivateEvidenceName":  "DocView-Runtime07-workspace-complete2-f899760e6e394a2582ec102655fd7d3d",
+                              "Disposition":  "DocumentNode fixture omitted links; explicit linked rows supplied,20 final current/cancel workspace cases PASS",
+                              "Harness":  {
+                                              "Success":  false,
+                                              "NativeExitCode":  1,
+                                              "NormalExit":  true,
+                                              "ForcedCleanup":  false,
+                                              "DeadlineSeconds":  300,
+                                              "WholeTreeProven":  true,
+                                              "RetainedSubsetProven":  true,
+                                              "PipesDrained":  true,
+                                              "ObservedOwnProcesses":  7,
+                                              "FailureType":  null
+                                          },
+                              "InvocationRelease":  {
+                                                        "MutexReturned":  true,
+                                                        "Success":  false,
+                                                        "SharedAdmission":  false
+                                                    }
+                          }
+                      ],
+    "FinalRetainedOwnedProcessAudit":  {
+                                           "LiveOwnProcesses":  0,
+                                           "ForeignProcessesInspected":  false,
+                                           "ForeignProcessesTerminated":  false,
+                                           "SamePidBirthIdentityOnly":  true
+                                       }
+}
