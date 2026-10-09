@@ -3435,3 +3435,36 @@ ICommand один для меню/toolbar/keyboard; отсутствующий w
 уже введённый annotation draft сохраняет захваченный numeric culture при смене
 языка, чтобы не изменить смысл числа. Проверка: None/no/single/multi-selection,
 duplicate command intent, shutdown, RU/EN/ET decimal input и собственный GUI.
+## DIV-152 — сохранность непонятного локального профиля при upgrade/rollback
+
+Источник: `JsonWorkspaceDisplayStore.ReadAsync` проверяет Version=1 и отказывает
+при повреждении/неизвестной версии; legacy ColParams хранит пользовательский
+профиль независимо от рабочей навигации. Решение агента в делегированных рамках:
+после неуспешного чтения показывать defaults и разрешать только изменения в памяти
+этого окна, отключив автоматическую запись до следующего успешного открытия.
+Закрытие/изменение размеров не заменяет неизвестный профиль defaults. Исходный
+файл не удаляется, recovery — отдельное явное действие владельца, не fallback.
+Проверка: повреждённый и future-version файл остаются byte-identical после layout,
+column edits и Dispose; здоровый/отсутствующий профиль продолжает сохраняться.
+
+## DIV-153 — global MessageSettings и независимый lifetime
+
+Источник: legacy `SettingsDALC.cs` UserSettings defaults/ReloadSettings/SetSettings,
+`SettingsMessageDialog.cs`, `SqlMessageReadStore` и `SqlMessageSendStore` текущего
+клиента. Решение агента: detached immutable global message preferences читаются
+из исходного `vwНастройки`; явное Apply обновляет только изменённые исходные поля
+исходного view, с bit/int/tinyint параметрами, без нового storage, RPC initializer,
+audit columns, транзакции или retry. NULL применяет исходный default только в
+памяти; Cancel/defaults draft не пишет. Неизвестный результат блокирует повторное
+Apply до явного reread. Активны только настройки подключённых consumers:
+ReadTimeout и GotoNext. Остальные исходные поля доступны через типизированный
+контракт; UI не обещает неподключённые действия B01–B18. Эти consumer gates
+передаются Б, не выдаются за runtime parity.
+
+Подтверждённые изменения ReadTimeout обновляют собственный MessageReadViewModel,
+отменяя только устаревшее ожидание, без отмены принятой записи, навигации или
+перезагрузки изображений. Объединение настроек в необязательный typed source port
+сохраняет прежний language constructor/composition contract; отдельный B19 partial
+подключает Menu.MessageSettings только при наличии порта, не заменяет команды Б.
+Проверка: exact read/write target/parameters/no-op/cancel, failure+reload, live timer
+invalidation и independent owner lifetime; actual SQL2008R2/ordinary rights — gate.

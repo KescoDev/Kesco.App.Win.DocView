@@ -1,4 +1,4 @@
-#requires -Version 5.1
+﻿#requires -Version 5.1
 <#
 .SYNOPSIS
 Runs one bounded B19/B20 build, targeted test or publication in an invocation-owned job.

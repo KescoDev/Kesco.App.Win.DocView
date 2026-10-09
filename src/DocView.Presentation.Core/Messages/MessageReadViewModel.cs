@@ -10,7 +10,7 @@ namespace DocView.Presentation.Core;
 /// A separate latest-selection queue owns at most one cancellable deadline wait and one pending selection.
 /// This wait implements legacy ReadTimeout, never periodic polling. Each task/resource has an owning consumer;
 /// shutdown cancels waiting/I/O and drains both queues. Confirmed writes enter history before later cancellable work.</remarks>
-public sealed class MessageReadViewModel(MessageReadService service, WorkHistoryViewModel history,
+public sealed partial class MessageReadViewModel(MessageReadService service, WorkHistoryViewModel history,
     Func<Task> reconcile, TimeProvider? timeProvider = null) : INotifyPropertyChanged, IAsyncDisposable
 {
     private readonly Channel<WriteJob> writes = Channel.CreateBounded<WriteJob>(new BoundedChannelOptions(1) { SingleReader = true, SingleWriter = true });
@@ -36,7 +36,8 @@ public sealed class MessageReadViewModel(MessageReadService service, WorkHistory
     /// <summary>Owns settings loading for this window lifetime; no fallback writes or hidden default on provider failure.</summary>
     private async Task InitializeCoreAsync()
     {
-        try { options = await service.LoadOptionsAsync(lifetime.Token); }
+        long revision = optionsRevision;
+        try { var loaded = await service.LoadOptionsAsync(lifetime.Token); if (!disposed && revision == optionsRevision) options = loaded; }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
         catch (Exception) { Status = "Не удалось загрузить настройку автопрочтения. Доступна ручная отметка."; Changed(); }
     }

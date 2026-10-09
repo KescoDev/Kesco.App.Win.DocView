@@ -12,6 +12,9 @@ public sealed class OperatorLanguageViewModel(IOperatorLanguageStore store, ILog
     private readonly CancellationTokenSource lifetime = new();
     private Task? operation, disposal;
     private bool closed, busy;
+    /// <summary>Optional same-boundary global preferences; owned/disposed with this operator scope.</summary>
+    public MessageSettingsViewModel? MessageSettings { get; } = store is IOperatorMessagePreferences source
+        ? new(source.MessagePreferences, logger) : null;
     /// <summary>Supported options supplied by the original catalog, with source captions retained.</summary>
     public IReadOnlyList<OperatorLanguageOption> Options { get; private set; } = [];
     /// <summary>Confirmed supported language, or null for absent/unsupported mapping.</summary>
@@ -45,7 +48,7 @@ public sealed class OperatorLanguageViewModel(IOperatorLanguageStore store, ILog
             Options = Array.AsReadOnly(options.Where(x => OperatorLanguage.IsSupported(x.Code)).DistinctBy(x => x.Code).ToArray());
             Current = OperatorLanguage.IsSupported(current) ? current : null;
             if (Current is null) Issue = "Language.MappingUnavailable";
-            else Changed?.Invoke(this, EventArgs.Empty);
+            else PublishChanged();
         }
         catch (Exception error) { Fail(error, "Language.ReadFailed"); }
         finally { busy = false; Notify(); }
@@ -66,7 +69,7 @@ public sealed class OperatorLanguageViewModel(IOperatorLanguageStore store, ILog
         {
             if (!await store.SaveAsync(code, deadline.Token)) { Issue = "Language.MappingUnavailable"; return false; }
             // Confirmed completion wins over a late cancellation. A closed owner does not publish UI state.
-            if (!closed) { Current = code; Changed?.Invoke(this, EventArgs.Empty); }
+            if (!closed) { Current = code; PublishChanged(); }
             return true;
         }
         catch (Exception error) { Fail(error, "Language.SaveOutcomeUnconfirmed"); return false; }
@@ -78,12 +81,19 @@ public sealed class OperatorLanguageViewModel(IOperatorLanguageStore store, ILog
         if (error is not OperationCanceledException) logger.LogWarning("Operator language operation failed ({ExceptionType})", error.GetType().Name);
     }
     private void Notify() => PropertyChanged?.Invoke(this, new(null));
+    private void PublishChanged()
+    {
+        foreach (EventHandler observer in Changed?.GetInvocationList() ?? [])
+            try { observer(this, EventArgs.Empty); }
+            catch (Exception error) { logger.LogWarning("Language presentation observer failed ({ExceptionType})", error.GetType().Name); }
+    }
     /// <summary>Cancels only this owner's read/save and joins it before releasing subscriptions.</summary>
     public ValueTask DisposeAsync() => new(disposal ??= DisposeCoreAsync());
     private async Task DisposeCoreAsync()
     {
         closed = true; lifetime.Cancel();
         if (operation is not null) await operation.ConfigureAwait(false);
+        if (MessageSettings is not null) await MessageSettings.DisposeAsync().ConfigureAwait(false);
         Changed = null; PropertyChanged = null; lifetime.Dispose();
     }
 }

@@ -1,5 +1,23 @@
 # Тестовая публикация DocView — Windows x64
 
+## B19/B20 — scoped Release candidate и доменный preflight
+
+`Publish-DocViewStand.ps1` требует clean tracked source и допускает
+`-ExpectedSourceCommit <exact SHA>` / `-RuntimeVersion <installed 10.0.patch>`.
+Новый каталог, manifest каждого физического файла, adjacent manifest SHA256,
+ZIP+SHA256, source/tree/SDK/runtime receipt и CycloneDX SBOM дают проверяемый
+комплект. Это не закрывает production/ordinary-rights/SQL2008R2 acceptance.
+Один private runtime обслуживает main/imaging/Chromium/opt-in LegacyHost и
+read-only DeploymentProbe; imaging native libraries остаются физическими.
+Старые комплекты не перезаписываются; secret-safe defaults/cache OFF сохраняются.
+
+Windows PowerShell5.1 инструменты копируются в package/deployment.
+[Runbook](deployment/test-domain-runbook.md) содержит restore, trusted hashes,
+read-only preflight и последующие отдельные product/integration фазы.
+[Входы домена](deployment/test-domain-inputs.md) отмечают REQUIRED/UNVERIFIED,
+не подставляют production или админскую учётную запись. Installer/schema hooks,
+GetIP/TestConnection, sp_Настройки и отправка в preflight не вызываются.
+
 Текущая публикация не заменяет полную приёмку B20 и не означает production parity.
 Legacy/submodules/схема БД не меняются; schema/column checks не включаются в publish.
 

@@ -3,8 +3,10 @@ using DocView.Application;
 namespace DocView.Simulation;
 
 /// <summary>Explicit demo-only language state; never participates in native persistence or fallback.</summary>
-public sealed class SimulatedOperatorLanguageStore : IOperatorLanguageStore
+public sealed class SimulatedOperatorLanguageStore : IOperatorLanguageStore, IOperatorMessagePreferences
 {
+    /// <inheritdoc />
+    public IMessagePreferenceStore MessagePreferences { get; } = new SimulatedMessagePreferenceStore();
     private string current = "ru";
     /// <inheritdoc />
     public Task<IReadOnlyList<OperatorLanguageOption>> ReadOptionsAsync(CancellationToken token)

@@ -18,6 +18,8 @@ public sealed class WorkspaceDisplayViewModel(IWorkspaceDisplayStore? store, ILo
     private Task? initialization, disposal;
     private CancellationTokenSource? loading;
     private bool closed;
+    /// <summary>False after an unreadable/future profile; window-local edits must not overwrite unknown stored state.</summary>
+    public bool CanPersist { get; private set; } = store is null;
     private readonly Dictionary<DocumentListStyle, DocumentListProfile> defaults = [];
     /// <summary>Current validated immutable local snapshot, independent of catalog DB settings.</summary>
     public WorkspaceDisplayPreferences Current { get; private set; } = WorkspaceDisplayPreferences.Default;
@@ -31,7 +33,7 @@ public sealed class WorkspaceDisplayViewModel(IWorkspaceDisplayStore? store, ILo
         try
         {
             if (store is not null)
-                try { var value = await store.ReadAsync(cancellation.Token); cancellation.Token.ThrowIfCancellationRequested(); value.Validate(); if (!closed) Current = value; }
+                try { var value = await store.ReadAsync(cancellation.Token); cancellation.Token.ThrowIfCancellationRequested(); value.Validate(); if (!closed) { Current = value; CanPersist = true; } }
                 catch (OperationCanceledException) when (!cancellation.IsCancellationRequested)
                 { logger.LogWarning("Display preferences read deadline expired; defaults retained"); }
                 catch (Exception error) when (error is not OperationCanceledException) { logger.LogWarning("Display preferences unavailable ({ErrorType}); defaults retained", error.GetType().Name); }
@@ -54,7 +56,7 @@ public sealed class WorkspaceDisplayViewModel(IWorkspaceDisplayStore? store, ILo
     private void Update(WorkspaceDisplayPreferences value)
     {
         if (closed) return; value.Validate(); Current = value;
-        if (store is not null && !queue.Writer.TryWrite(value)) throw new InvalidOperationException("Display queue closed.");
+        if (store is not null && CanPersist && !queue.Writer.TryWrite(value)) throw new InvalidOperationException("Display queue closed.");
     }
     private async Task ConsumeAsync()
     {

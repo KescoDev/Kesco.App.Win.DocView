@@ -1,6 +1,7 @@
 # A B19/B20 — preserved integration checkpoint, revision24
 
 Coordinator boundary commit: `33871b18d9dc2e036feebcfd428a0509d7783dd9`.
+Preserved development checkpoint: `3f39d5211eb03cda5737e40520dad4e316c51feb`.
 Product base: `0c9df0a4fbce1d2b2d5b133edc0ca259cd100c40`. All deltas below
 were already local before revision24; they are retained, not reverted or reapplied
 over B's moving ref. This is a development checkpoint, not final acceptance.
@@ -27,3 +28,24 @@ No protected user file, other checkout, legacy source or shared Guard was change
 
 Coordinator should integrate reviewed exact A commits, never a moving A/B ref.
 Final A report will identify validated product commit/tree and package hashes.
+
+## Independent additions after the boundary update
+
+`MainWindow.MessageSettings.cs` is a new DEP-A19 partial, not an edit of B's
+existing methods. Existing native/demo language sources optionally implement
+`IOperatorMessagePreferences`; `OperatorLanguageViewModel.MessageSettings` owns
+their message model. The already installed dispatcher presentation scope attaches
+the settings command on MainWindow Loaded only if its command is absent.
+No new direct Program/MainWindow existing-file edits are needed. The language
+owner cancels/joins message I/O on shutdown. The new child owns its draft and
+subscriptions, restores focus on close. `MessageReadViewModel.ApplyPreferences`
+invalidates obsolete waiting and protects against a late startup read; accepted
+marks/history are preserved.
+
+Connected controls: ReadTimeout and GotoNext. Typed original fields available
+to B consumers: NotifyMessage, DeleteConfirm, MessageOnEndSign and ReadOnEndWork.
+B can observe confirmed settings through `MessageSettingsViewModel.Changed` and
+immutable `Current`, preserving owner lifetime; no SQL in views or invented actions.
+Current A command predicates still need reviewed B context integration. Static
+captions now require explicit opt-in; unmarked SQL/user text is never translated
+by string equality alone. This handoff does not claim complete B19/B20 acceptance.

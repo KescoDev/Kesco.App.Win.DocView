@@ -1,4 +1,4 @@
-#requires -Version 5.1
+﻿#requires -Version 5.1
 <#
 .SYNOPSIS
 Verifies a trusted package and optionally reads SQL metadata/archive access under the current operator.

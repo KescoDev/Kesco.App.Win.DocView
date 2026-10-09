@@ -40,6 +40,11 @@ internal sealed class OperatorLanguageWindow : Window
         AutomationProperties.SetAutomationId(choice, "Settings.Language.Choice");
         AutomationProperties.SetName(choice, "Язык интерфейса");
         var label = new Label { Content = "Язык интерфейса", Target = choice, Padding = new(0, 0, 0, 5) };
+        DesktopLanguagePresentation.Mark(this, TitleProperty);
+        DesktopLanguagePresentation.Mark(ok, ContentControl.ContentProperty);
+        DesktopLanguagePresentation.Mark(cancel, ContentControl.ContentProperty);
+        DesktopLanguagePresentation.Mark(label, ContentControl.ContentProperty);
+        DesktopLanguagePresentation.Mark(choice, AutomationProperties.NameProperty);
         body.Children.Add(label); body.Children.Add(choice); root.Children.Add(body); Content = root;
         cancel.Click += (_, _) => Close();
         ok.Click += async (_, _) => { saving = SaveAsync(); await saving; };
@@ -54,12 +59,12 @@ internal sealed class OperatorLanguageWindow : Window
     {
         choice.IsEnabled = cancel.IsEnabled = !model.IsBusy;
         ok.IsEnabled = !model.IsBusy && choice.SelectedValue is string;
-        status.Text = model.Issue switch
+        DesktopLanguagePresentation.SetStatic(status, TextBlock.TextProperty, model.Issue switch
         {
             "Language.MappingUnavailable" => "Язык сотрудника недоступен. Проверьте привязку Windows-пользователя.",
             "Language.SaveOutcomeUnconfirmed" => "Сохранение не подтверждено. Закройте и откройте настройки для повторного чтения.",
             "Language.ReadFailed" => "Не удалось прочитать настройки языка.", _ => ""
-        };
+        });
     }
     private async Task SaveAsync()
     {

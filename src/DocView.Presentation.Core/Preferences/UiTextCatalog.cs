@@ -14,6 +14,15 @@ public static class UiTextCatalog
     private static readonly IReadOnlyDictionary<string, (string English, string Estonian)> Captions =
         new Dictionary<string, (string, string)>(StringComparer.Ordinal)
         {
+            ["Сообщения и подтверждения"] = ("Messages and confirmations", "Sõnumid ja kinnitused"),
+            ["Задержка автопрочтения, мс (0 — отключено)"] = ("Automatic read delay, ms (0 disables)", "Automaatse lugemise viivitus, ms (0 keelab)"),
+            ["Перейти к следующему документу после отправки сообщения"] = ("Go to the next document after sending a message", "Pärast sõnumi saatmist mine järgmisele dokumendile"),
+            ["Другие параметры пока недоступны."] = ("Other options are currently unavailable.", "Muud valikud pole praegu saadaval."),
+            ["Введите целое число миллисекунд."] = ("Enter a whole number of milliseconds.", "Sisesta millisekundite täisarv."),
+            ["Настройки оператора недоступны. Закройте и откройте окно для повторного чтения."] = ("Operator settings unavailable. Close and reopen to reread.", "Operaatori seaded pole saadaval. Uuesti lugemiseks sulge ja ava aken."),
+            ["Сохранение не подтверждено. Закройте и откройте окно для повторного чтения."] = ("Save outcome unconfirmed. Close and reopen to reread.", "Salvestamine pole kinnitatud. Uuesti lugemiseks sulge ja ava aken."),
+            ["Язык сотрудника недоступен. Проверьте привязку Windows-пользователя."] = ("Employee language unavailable. Check the Windows user mapping.", "Töötaja keel pole saadaval. Kontrolli Windowsi kasutaja seost."),
+            ["Не удалось прочитать настройки языка."] = ("Could not read language settings.", "Keele seadete lugemine ebaõnnestus."),
             ["Документ"] = ("Document", "Dokument"), ["Вид"] = ("View", "Vaade"),
             ["Заметки"] = ("Annotations", "Märkused"), ["Настройки"] = ("Settings", "Seaded"),
             ["Перейти…"] = ("Go to…", "Mine…"), ["Отправить…"] = ("Send…", "Saada…"),

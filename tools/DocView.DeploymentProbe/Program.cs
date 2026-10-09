@@ -11,7 +11,7 @@ try
 {
     while (!File.Exists(args[0])) await Task.Delay(20, lifetime.Token);
     var input = JsonSerializer.Deserialize<ProbeInput>(await File.ReadAllTextAsync(args[1], lifetime.Token)) ?? throw new InvalidDataException();
-    if (input.ArchiveReadFiles.Length > 8 || input.ArchiveReadFiles.Any(path => !Path.IsPathFullyQualified(path))) throw new InvalidDataException();
+    if (input.ArchiveReadFiles is null || input.ArchiveReadFiles.Length > 8 || input.ArchiveReadFiles.Any(path => !Path.IsPathFullyQualified(path))) throw new InvalidDataException();
     string? auth = Environment.GetEnvironmentVariable("DOCVIEW_SQL_AUTH") ?? Environment.GetEnvironmentVariable("DOCVIEW_SQL_AUTH", EnvironmentVariableTarget.User);
     if (input.ProbeSql && auth is not null && !auth.Equals("Windows", StringComparison.OrdinalIgnoreCase))
     {
@@ -51,7 +51,7 @@ try
         }
     }
     lifetime.Token.ThrowIfCancellationRequested();
-    Write(new { Success = success, Code = success ? "READONLY_METADATA_OK" :
+    Write(new { Success = success, Code = success ? input.ProbeSql ? "READONLY_METADATA_OK" : input.ArchiveReadFiles.Length > 0 ? "READONLY_ARCHIVE_OK" : "PACKAGE_ONLY_OK" :
         result is not null && (result.DocumentCatalog != 1 || result.OperatorMappings != 1 || result.InventoryAccess != 1 || result.ReferenceAccess != 1)
         ? "OPERATOR_OR_DATABASE_MAPPING_MISSING" : "ARCHIVE_ACCESS_FAILED",
         SqlProbed = input.ProbeSql, Archives = archive, SqlMajorVersion = major, Sql2008R2Verified = false, OrdinaryOperatorVerified = false,

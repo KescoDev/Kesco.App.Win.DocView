@@ -1,4 +1,4 @@
-#requires -Version 5.1
+﻿#requires -Version 5.1
 <#
 .SYNOPSIS
 Extracts one fingerprinted package into a new binary folder, then verifies its manifest.
@@ -27,9 +27,11 @@ try{
     if($archive.Entries.Count -gt 10000){throw 'ZIP_ENTRY_LIMIT'}
     $size=0L;$names=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
     foreach($entry in $archive.Entries){
-        if($entry.FullName.EndsWith('/')){continue}
-        $null=Resolve-DocViewManifestPath $target $entry.FullName
-        if(-not $names.Add($entry.FullName) -or $entry.Length -gt 1GB){throw 'ZIP_ENTRY_INVALID'}
+        $name=$entry.FullName.TrimEnd('/')
+        $null=Resolve-DocViewManifestPath $target $name
+        if(-not $names.Add($name) -or $entry.Length -gt 1GB -or
+            (($entry.ExternalAttributes -shr 16) -band 0xF000) -eq 0xA000 -or
+            ($entry.FullName.EndsWith('/') -and $entry.Length -ne 0)){throw 'ZIP_ENTRY_INVALID'}
         $size+=$entry.Length;if($size -gt 2GB){throw 'ZIP_EXPANSION_LIMIT'}
     }
 }finally{$archive.Dispose()}

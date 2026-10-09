@@ -7,8 +7,10 @@ namespace DocView.Persistence.SqlServer;
 /// <summary>Original LanguageDALC catalog/read/update, scoped exclusively by the connection's Windows SID.</summary>
 /// <remarks>SQL2008R2-compatible; no language default, audit field, client transaction or retry is introduced.
 /// SQL captions remain owned by their existing providers. Connections and dispatch uncertainty belong to DataAccess.</remarks>
-public sealed class SqlOperatorLanguageStore(ITextNonQueryDatabaseExecutor database) : IOperatorLanguageStore
+public sealed class SqlOperatorLanguageStore(ITextNonQueryDatabaseExecutor database) : IOperatorLanguageStore, IOperatorMessagePreferences
 {
+    /// <inheritdoc />
+    public IMessagePreferenceStore MessagePreferences { get; } = new SqlMessagePreferenceStore(database);
     /// <inheritdoc />
     public Task<IReadOnlyList<OperatorLanguageOption>> ReadOptionsAsync(CancellationToken token) =>
         database.QueryAsync<OperatorLanguageOption>("OperatorLanguage.Catalog",
@@ -27,6 +29,7 @@ public sealed class SqlOperatorLanguageStore(ITextNonQueryDatabaseExecutor datab
         var result = await database.ExecuteTextAsync("OperatorLanguage.Change",
             "UPDATE Инвентаризация.dbo.Сотрудники SET Язык = @Lang WHERE SID = SUSER_SID()",
             [new("@Lang", SqlDbType.Char, code)], token).ConfigureAwait(false);
+        if (result.AffectedRows < 0) throw new InvalidOperationException("Language update cardinality unconfirmed.");
         return result.AffectedRows > 0;
     }
 }

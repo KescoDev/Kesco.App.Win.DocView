@@ -6,7 +6,7 @@ are added in the A handoff after the implementation and available runtime checks
 
 | Mandatory area | Source / contract | Implementation / tests | Runtime evidence and gate |
 |---|---|---|---|
-| B01–B18 workflows and commands | migration-progress.csv; migration-agent-plan §§1–23 | Existing consumer/ports, per-feature tests and DIV | B independent audit pending exact published SHA; do not infer coverage from moving HEAD |
+| B01–B18 workflows and commands | migration-progress.csv; migration-agent-plan §§1–23 | Audit accepted scoped at e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d; 21 findings, 4P1/15P2/2P3 | Revision24 assigns remediation to B; all 21 remain gates until reviewed implementing pins/evidence. This audit does not cover new A code |
 | Last merge ownership/close/render context | MERGE-VAL-05 product0c9df0a | Pinned source review +22 focused tests | Accepted scoped report aa528f26;35 native HWND96DPI, keyboard11 +20thumbnail phases; not production acceptance |
 | B19 storage/default/cancel/malformed | settings-inventory.md; original options + SettingsDALC | WorkspaceDisplay tests, catalog boundary tests, language/legacy layout tests | Available targeted runtime pending current exact source; unresolved inventory items remain visible |
 | Locale / SQL captions | LanguageDALC, existing SQL fallback | SID-only language update; owned model and culture/caption adapter | RU/EN/ET native GUI, formatting/edit input coverage pending; real domain SID gate |
@@ -23,3 +23,31 @@ are added in the A handoff after the implementation and available runtime checks
 
 B20 remains InProgress until mandatory dependencies and external gates are
 closed with exact evidence or scope is explicitly changed by the user.
+
+## Pinned B remediation gates
+
+Source: e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d findings.json; original product0c9df0a. Current A code was not audited there. Historical/suspected failures remain diagnoses, not newly reproduced defects.
+
+| ID | Priority | Finding | Evidence kind at base | Current acceptance gate |
+| --- | --- | --- | --- | --- |
+| BGA-001 | P1 | Legacy launch/IPC dispatch is absent | SOURCE_CONFIRMED | OPEN: B exact implementation pin + scoped evidence or specific remaining gate |
+| BGA-002 | P2 | Internal message send is limited to Work; Document child lacks the entry | SOURCE_CONFIRMED | OPEN: B exact implementation pin + scoped evidence or specific remaining gate |
+| BGA-003 | P2 | Fax UDP/file invalidation has no native desktop consumer | SOURCE_CONFIRMED | OPEN: B exact implementation pin + scoped evidence or specific remaining gate |
+| BGA-004 | P2 | Current editor Mail and crop/subset Print are not composed | SOURCE_CONFIRMED | OPEN: B exact implementation pin + scoped evidence or specific remaining gate |
+| BGA-005 | P1 | Native replace/copy and previous printed rendition replacement remain gated | SOURCE_CONFIRMED | OPEN: B exact implementation pin + scoped evidence or specific remaining gate |
+| BGA-006 | P1 | Native merge and image/document/eform delete lack full-facts mutation adapter | SOURCE_CONFIRMED | OPEN: B exact implementation pin + scoped evidence or specific remaining gate |
+| BGA-007 | P2 | Selected native Save does not implement remainder replacement | SOURCE_CONFIRMED | OPEN: B exact implementation pin + scoped evidence or specific remaining gate |
+| BGA-008 | P2 | Native missing-group completion is not implemented | SOURCE_CONFIRMED | OPEN: B exact implementation pin + scoped evidence or specific remaining gate |
+| BGA-009 | P2 | UNC Download publishing is unavailable | SOURCE_CONFIRMED | OPEN: B exact implementation pin + scoped evidence or specific remaining gate |
+| BGA-010 | P2 | PDF archive release-mark output remains bounded to 64 MiB/1024 pages | SOURCE_CONFIRMED | OPEN: B exact implementation pin + scoped evidence or specific remaining gate |
+| BGA-011 | P2 | Fax properties are incomplete and raw status/date/bool are displayed | SOURCE_CONFIRMED | OPEN: B exact implementation pin + scoped evidence or specific remaining gate |
+| BGA-012 | P3 | Fax Save/Mail stay enabled on empty/no-selection state | RUNTIME_CONFIRMED | OPEN: B exact implementation pin + scoped evidence or specific remaining gate |
+| BGA-013 | P2 | Mails/Fax/SystemFolder/Scaner are not common workspace contexts | SOURCE_CONFIRMED | OPEN: B exact implementation pin + scoped evidence or specific remaining gate |
+| BGA-014 | P2 | Native PrintDoc/eform-only print preparation is absent | SOURCE_CONFIRMED | OPEN: B exact implementation pin + scoped evidence or specific remaining gate |
+| BGA-015 | P2 | Native scan-file folder uses SystemFolder metadata/format semantics | SOURCE_CONFIRMED | OPEN: B exact implementation pin + scoped evidence or specific remaining gate |
+| BGA-016 | P2 | Native post-save OpenForm/SlaveForm callback is a fixed refusal | SOURCE_CONFIRMED | OPEN: B exact implementation pin + scoped evidence or specific remaining gate |
+| BGA-017 | P1 | Native Save materializes entire directories and refuses above 1024 choices | SOURCE_CONFIRMED | OPEN: B exact implementation pin + scoped evidence or specific remaining gate |
+| BGA-018 | P2 | BUI-F06 remains an unresolved intermittent readiness failure | SUSPECTED_UNVERIFIED | OPEN: B exact implementation pin + scoped evidence or specific remaining gate |
+| BGA-019 | P2 | catalog-worker-startup-read-flakiness remains unrooted | SUSPECTED_UNVERIFIED | OPEN: B exact implementation pin + scoped evidence or specific remaining gate |
+| BGA-020 | P3 | BUI-S04 repeated maximize/restore remains unverified | SUSPECTED_UNVERIFIED | OPEN: B exact implementation pin + scoped evidence or specific remaining gate |
+| BGA-021 | P2 | Fax read/unread toggle and batch read mutation are absent from the desktop | SOURCE_CONFIRMED | OPEN: B exact implementation pin + scoped evidence or specific remaining gate |

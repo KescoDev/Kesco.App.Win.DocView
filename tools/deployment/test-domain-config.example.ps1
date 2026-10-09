@@ -1,4 +1,4 @@
-# Configuration example; edit REQUIRED values before dot-sourcing in the operator's launch shell.
+﻿# Configuration example; edit REQUIRED values before dot-sourcing in the operator's launch shell.
 # Process environment only. No password, connection string, registry, endpoint or schema installation.
 $testSqlServer='<REQUIRED:test SQL DNS host or instance>'
 $testOrigins='<REQUIRED:allowed HTTPS origins separated by semicolon>'

@@ -1,4 +1,4 @@
-#requires -Version 5.1
+﻿#requires -Version 5.1
 <# Read-only package inventory and integrity primitives. No process, network, registry or database writes. #>
 function Get-DocViewPackageFiles([string]$Directory) {
     $root=[IO.Path]::GetFullPath($Directory).TrimEnd('\')
@@ -27,7 +27,8 @@ function Assert-DocViewAmd64([string]$Path) {
 }
 function Resolve-DocViewManifestPath([string]$Root,[string]$Relative) {
     if([string]::IsNullOrWhiteSpace($Relative) -or $Relative.Length -gt 1024 -or $Relative -match '(^/|\\|:|\x00)' -or
-        @($Relative.Split('/') | Where-Object {$_ -in @('','.','..') -or $_ -match '[ .]$'}).Count){throw 'PACKAGE_MANIFEST_PATH_INVALID'}
+        @($Relative.Split('/') | Where-Object {$_ -in @('','.','..') -or $_ -match '[ .]$|[<>"|?*\x00-\x1f]' -or
+            $_ -match '^(?i:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)'}).Count){throw 'PACKAGE_MANIFEST_PATH_INVALID'}
     $path=[IO.Path]::GetFullPath((Join-Path $Root $Relative))
     if(-not $path.StartsWith($Root.TrimEnd('\')+'\',[StringComparison]::OrdinalIgnoreCase)){throw 'PACKAGE_MANIFEST_PATH_INVALID'}
     return $path
@@ -35,7 +36,7 @@ function Resolve-DocViewManifestPath([string]$Root,[string]$Relative) {
 function Write-DocViewPackageManifest([string]$Directory,[string]$SourceCommit,[string]$SourceTree) {
     $root=[IO.Path]::GetFullPath($Directory).TrimEnd('\')
     $files=@(Get-DocViewPackageFiles $root | Where-Object FullName -ne (Join-Path $root 'package-manifest.json') | ForEach-Object {
-        [ordered]@{Path=$_.FullName.Substring($root.Length+1).Replace('\','/');Bytes=$_.Length;Sha256=(Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash}
+        [pscustomobject][ordered]@{Path=$_.FullName.Substring($root.Length+1).Replace('\','/');Bytes=$_.Length;Sha256=(Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash}
     })
     $manifest=[ordered]@{Contract='DOCVIEW-PACKAGE-v1';SourceCommit=$SourceCommit;SourceTree=$SourceTree;
         DistributionBytes=[long](($files | Measure-Object Bytes -Sum).Sum);Files=$files}

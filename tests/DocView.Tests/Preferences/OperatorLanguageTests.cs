@@ -106,6 +106,14 @@ public sealed class OperatorLanguageTests
     }
 
     private static OperatorLanguageViewModel Model(Store store) => new(store, NullLogger.Instance);
+    [Fact]
+    public async Task Presentation_observer_failure_does_not_turn_a_confirmed_write_into_a_retryable_failure()
+    {
+        var store = new Store(); await using var model = Model(store); await model.ReloadAsync();
+        model.Changed += (_, _) => throw new InvalidOperationException("private view details");
+        Assert.True(await model.SaveAsync("et")); Assert.Equal("et", model.Current); Assert.Empty(model.Issue);
+        Assert.Equal(1, store.Writes);
+    }
     private sealed class Store : IOperatorLanguageStore
     {
         public string Current = "ru";
