@@ -1,20 +1,23 @@
-# Текущее владение — revision23
+# Текущее владение — revision24
 
-09.10.2026 10:46 МСК. MERGE-VAL-05 принят scoped; два новых независимых пакета по поручению пользователя.
+09.10.2026 12:21 МСК. А продолжает **A-B19-B20-DOMAIN-01**; Б audit завершён и принят scoped, теперь **B-B01-B18-REMEDIATE-01** в прежней новой B ветке. [Review](../audits/b01-b18-gap-review-2026-10-09.md), [исправления Б](agent-b-b01-b18-remediation-2026-10-09.md), [точные43existing paths/roots по пакетам](b01-b18-remediation-scope-2026-10-09.json).
 
 | Область | А | Б |
 | --- | --- | --- |
-| Задание | [B19–B20 и подготовка домена](agent-a-b19-b20-domain-prep-2026-10-09.md) | [Аудит B01–B18](agent-b-b01-b18-gap-audit-2026-10-09.md) |
-| Ветка | `codex/agent-a-b19-b20-domain-prep-2026-10-09` | `codex/agent-b-b01-b18-gap-audit-2026-10-09` |
-| Product source | B19/settings/localization/commands и B20 packaging/preflight, необходимые общие wiring; семантика B01–B18 сохраняется | Read-only exact исходной базы |
-| Registry/DIV/feature docs | B19/B20 и связанные решения; прочие статусы не повышать | Только предложения в своём audit root |
-| Отчёты/helpers | docs/features/b19-b20/, docs/deployment/, docs/audits/agent-a-b19-b20-domain-2026-10-09.md/.json; собственные B19/B20/deployment проверки | docs/audits/b01-b18-gap-audit-2026-10-09/, новые tools/validation/b01-b18-gap-audit/ |
-| Интеграция/tasks/state | Координатор | Координатор |
+| Product | B19 settings/localization/keyboard/global preferences, B20 package/preflight/runtime config | R00–R08 B01–B18 функциональные исправления и UI, R09 причина+узкий fix |
+| Existing Program/MainWindow/StartupCommandLine и R00 paths | Не начинать новые прямые edits; B19 новые partials/adapters/contract handoff; ранее сделанные edits сохранить и передать exact checkpoint | Единственный владелец новых functional integration edits B01–B18; A settings semantics сохранить |
+| Other R01–R08 existing paths | Read-only для новых правок; свои уже сделанные изменения не удалять | По scopeJSON, plus narrowly required corresponding consumers/tests |
+| B19/packaging/shared Controls/Guard | А в пределах прежнего задания, Guard ограничения неизменны | Read-only; не править для обхода своих failures |
+| CSV/DIV | Только B19/B20 rows, новые DIV148..199 | Только affected B01–B18 rows, новые DIV200..299 |
+| Audit/feature docs | Свои B19/B20/deployment roots | Свои remediation/features B01–B18, прежний audit immutable |
+| Tasks/state/AGENTS/integration | Координатор | Координатор |
 
-А не пишет в audit/helper roots Б. Б не меняет existing source/tests/helpers/Guard/config/registry/DIV, не внедряет product fixes. Найденный Б B19 gap передаётся как evidence/recommendation; А не ждёт полного B отчёта для независимой реализации. Для финального B20 signoff все обязательные B01–B18 gaps должны быть учтены, предварительный snapshot не равен окончательной приёмке.
+Не merge moving ref другого агента. Если А уже имеет изменения в зарезервированных Б existing files, сохранить их обычным локальным commit/checkpoint и дать exact files/контракты в docs/features/b19-b20/integration-handoff.md; не удалять, не stash чужие файлы, не переписывать свою работу. Координатор объединит осмысленные изменения по exact pins. Продолжать независимые пакеты без ожидания общего освобождения. Новые B19 partial файлы не должны переопределять/дублировать functional methods Б.
 
-Общая исходная база `b27bde2863f30f850e3ac9930f627838bae7d699`; продукт `0c9df0a4fbce1d2b2d5b133edc0ca259cd100c40`. Оба новых branch от одинакового coordinator rotation commit. Не merge чужой moving ref; объединение — координатор после handoff/review. Старые ветки сохранить, новые задания получить в отдельном worktree без затирания пользовательских файлов.
+DEP-A19: глобальный Menu.MessageSettings/локализация/параметры остаются А. B20 final acceptance обязана учитывать21 findings Б; предварительная поставка допустима с честными gates. Current A source не был предметом B аудита. Existing protected DocumentEditingHostService.cs никому не передаётся.
 
-Нет общей блокировки стенда ни между сеансами, ни внутри одного. Только уникальные invocation/owned PID+starttime+SessionId/descendants/fixtures, finite supervisor и cleanup своих процессов. Cache OFF, schema checks OFF, неизменность DB server-visible patterns. Подготовка домена не включает неизвестные production endpoints/account/driver/firewall/DB изменения. Latest USER_DEFERRED gates сохраняются.
+Registry/DIV — единственные намеренно совместные документы с разными строками/ID ranges; не reformat всего файла. До behavior divergence запись canonical DIV обязательна, делегированное решение не равно новому одобрению пользователя; DB server-visible patterns неизменны. Tasks/state общие только координатор.
 
-Эта revision заменяет прежние ownership21/22, A validation-only и B WAIT. Старые отчёты/инструкции — история.
+Обе ветки сохраняются: codex/agent-a-b19-b20-domain-prep-2026-10-09 и codex/agent-b-b01-b18-gap-audit-2026-10-09. Б теперь разрешены implementation/tests/обычный push в свою ветку; старый audit-only запрет отменён только в пределах этого задания.
+
+Cache OFF, schema checks OFF, no shared stand lock, уникальный invocation/owned cleanup. USER_DEFERRED endpoints/real domain effects, ordinary operator/SQL2008R2 и native destructive gates не закрываются автоматически. Пользовательские файлы, legacy/submodules и production данные сохраняются.

@@ -1,3 +1,9 @@
+## Уточнение координации 09.10.2026 12:21 МСК — revision24
+
+А продолжает это задание. Б теперь исправляет B01–B18 по [новому заданию](agent-b-b01-b18-remediation-2026-10-09.md) и [ownership24](development-ui-ownership.md). Прежнее разрешение А править любые shared files ограничено: новые direct edits existing Program.cs/MainWindow/*/StartupCommandLine.cs и other B43 paths не начинать; B19 extensions — собственные partials/adapters, существующие публичные contracts сохранить. Уже сделанные локальные shared edits НЕ удалять: сохранить checkpoint и docs/features/b19-b20/integration-handoff.md с exact files/members/contracts, coordinator объединит после review.
+
+Глобальные MessageSettings/locale/settings implementation и B20 package/preflight/runtime config остаются А; соответствующий DEP-A19 принят. BGA-013 context projection и feature-specific B01–B18 UI не выполнять повторно. Принятый аудит Б содержит21 gap, включая4P1: B20 не объявлять complete поверх них; текущий package проверять scoped и указать target source. [Pinned report](https://github.com/KescoDev/Kesco.App.Win.DocView/blob/e3bfce70ab8c48a91ce42d3784cf5acfb919ba3d/docs/audits/b01-b18-gap-audit-2026-10-09/report.md) относится к исходной базе, не к вашей текущей локальной реализации. А CSV только B19/B20, новые DIV148..199. Если уже выбран другой новый DIV-ID, сохранить факт и сообщить collision, чужие решения не переписывать. Не ждать Б для независимой реализации/упаковки.
+
 # A-B19-B20-DOMAIN-01 — B19–B20 и подготовка запуска в реальном тестовом домене
 
 **А ACTIVE**, ветка `codex/agent-a-b19-b20-domain-prep-2026-10-09`. Поручение пользователя 09.10.2026 10:46 МСК. MERGE-VAL-05 принят как SUCCESS_SCOPED; это разрешает следующий пакет, но не закрывает общую миграцию.
