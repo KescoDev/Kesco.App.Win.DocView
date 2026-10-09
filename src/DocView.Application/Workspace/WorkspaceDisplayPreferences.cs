@@ -51,6 +51,8 @@ public sealed record WorkspaceLayoutPreference(int MessagePlacement = 0, bool Me
     public bool PersonMessage { get; init; } = true;
     /// <summary>Original General.CatchScan barcode/launch opt-in, never automatic physical scanner activation.</summary>
     public bool CatchBarcode { get; init; }
+    /// <summary>Original General.MaxSearchResults callback refinement threshold; pagination remains independently bounded.</summary>
+    public int MaximumSearchResults { get; init; } = 500;
 }
 
 /// <summary>Logical main-window restore bounds; geometry never authorizes reopening a document or context.</summary>
@@ -87,7 +89,7 @@ public sealed record WorkspaceDisplayPreferences(WorkspaceLayoutPreference Layou
         LastViewport?.Validate();
         Links?.Validate();
         if(Layout is null || !double.IsFinite(Layout.LeftFraction) || Layout.LeftFraction is < .1 or > .75 ||
-            Layout.MessagePlacement is < 0 or > 2 || Layout.SubWindowMessagePlacement is < 0 or > 2 || !Valid(Layout.TreeHeight,40,2000) ||
+            Layout.MessagePlacement is < 0 or > 2 || Layout.SubWindowMessagePlacement is < 0 or > 2 || Layout.MaximumSearchResults<1 || !Valid(Layout.TreeHeight,40,2000) ||
             !Valid(Layout.ListMessageHeight,24,2000) || !Valid(Layout.SideMessageWidth,80,3000) || !Valid(Layout.BottomMessageHeight,40,2000) ||
             Layout.Window is { } window && (!Valid(window.Left,-100000,100000) || !Valid(window.Top,-100000,100000) ||
                 !Valid(window.Width,720,16000) || !Valid(window.Height,430,16000)) ||

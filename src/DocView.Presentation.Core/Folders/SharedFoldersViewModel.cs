@@ -38,7 +38,7 @@ public sealed class SharedFolderNode : INotifyPropertyChanged
 public sealed class SharedFoldersViewModel(SharedFolderService service) : INotifyPropertyChanged, IAsyncDisposable
 {
     private readonly LatestOperation navigation = new(), card = new();
-    private bool closed; private long revision;
+    private bool closed, selectionActive; private long revision;
     /// <summary>Presentation-only root exists without eagerly reading the shared tree.</summary>
     public SharedFolderNode Root { get; } = CreateRoot();
     private static SharedFolderNode CreateRoot() { var root = new SharedFolderNode(); root.Children.Add(new(placeholder: true)); return root; }
@@ -79,6 +79,7 @@ public sealed class SharedFoldersViewModel(SharedFolderService service) : INotif
     public Task SelectAsync(SharedFolderNode node)
     {
         if (closed || node.IsPlaceholder || !Flatten().Contains(node)) return Task.CompletedTask;
+        selectionActive = true;
         foreach (var item in Flatten()) item.IsSelected = ReferenceEquals(item, node);
         Selected = node.Folder; Offset = 0; ClearCard(); Documents = []; HasMore = false; Error = ""; revision++;
         if (node.Folder is null) { Changed(); return ExpandAsync(); }
@@ -118,7 +119,12 @@ public sealed class SharedFoldersViewModel(SharedFolderService service) : INotif
     /// <summary>Clears media prerequisites when multiple rows/source changes invalidate single-card selection.</summary>
     public void ClearDocumentSelection() { revision++; ClearCard(); Changed(); }
     /// <summary>Invalidates old reads when switching to Work/Catalog/Search.</summary>
-    public void Cancel() { revision++; navigation.Cancel(); ClearCard(); Changed(); }
+    public void Cancel()
+    {
+        revision++; navigation.Cancel(); selectionActive = false;
+        foreach (var node in Flatten()) node.IsSelected = false;
+        ClearCard(); Changed();
+    }
     private void ClearCard() { card.Cancel(); Details = null; }
     private void ApplyPage(DocumentPage? page) { Documents = page?.Items ?? []; HasMore = page?.HasMore ?? false; Status = page is null ? "Выберите общую папку." : Documents.Count == 0 ? "В папке нет доступных документов." : $"Документы {Offset + 1}–{Offset + Documents.Count}"; Changed(); }
     private void Failure(Exception error) { Documents = []; Details = null; HasMore = false; Error = "Не удалось загрузить общий доступ. Обновите данные."; Changed(); }
@@ -128,7 +134,7 @@ public sealed class SharedFoldersViewModel(SharedFolderService service) : INotif
         foreach (var row in rows.OrderBy(x => x.Key.OwnerId).ThenBy(x => x.SortOrder))
         {
             var node = nodes[row.Key]; if (previous.TryGetValue(node.AutomationId, out var expanded)) node.IsExpanded = expanded;
-            node.IsSelected = row.Key == Selected?.Key; if (row.ParentId is { } parent) nodes[new(row.Key.OwnerId, parent)].Children.Add(node); else Root.Children.Add(node);
+            node.IsSelected = selectionActive && row.Key == Selected?.Key; if (row.ParentId is { } parent) nodes[new(row.Key.OwnerId, parent)].Children.Add(node); else Root.Children.Add(node);
         }
     }
     private IEnumerable<SharedFolderNode> Flatten() { var pending = new Stack<SharedFolderNode>(); pending.Push(Root); while (pending.TryPop(out var node)) { yield return node; foreach (var child in node.Children.Reverse()) pending.Push(child); } }

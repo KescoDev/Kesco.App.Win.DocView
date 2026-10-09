@@ -99,8 +99,8 @@ public sealed partial class SqlDatabaseExecutor : ITransactionalDatabaseExecutor
         {
             var kind = Classify(error.Number);
             outcome = kind.ToString();
-            PublishFailure(error, operationName, commandType, connected);
-            throw new DatabaseFailureException(kind, id, committing);
+            bool reported=PublishFailure(error, operationName, commandType, connected);
+            throw new DatabaseFailureException(kind, id, committing){SqlDiagnosticPublished=reported};
         }
         finally { logger.LogInformation("Database operation ended: {Outcome}; elapsed {ElapsedMs} ms", outcome, watch.ElapsedMilliseconds); }
     }

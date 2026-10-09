@@ -36,6 +36,7 @@ internal sealed partial class MainWindow
                 await workspace.Catalog.LoadPinnedAsync();
                 if (closing) return;
                 archiveLoaded = true;
+                ShowStartupNews();
                 if (webSelections is not null) await webSelections.StartAsync();
                 if (closing) return;
                 subscriptions?.RequestReconciliation();

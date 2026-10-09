@@ -115,13 +115,21 @@ internal static partial class Program
         }
     }
 
-    private static async Task ShowAndJoinAsync(System.Windows.Application application, Window main, StartupSplashPresenter? splash)
+    private static async Task ShowAndJoinAsync(System.Windows.Application application, Window main, StartupSplashPresenter? splash, CancellationToken startupToken = default)
     {
         var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         Task? readiness = null;
         main.Closed += Closed;
         main.ContentRendered += Ready;
         application.MainWindow = main;
+        // A splash close may race the final synchronous window construction. Keep
+        // owning/draining that window even after startup has reached the Show join.
+        // Cancellation is marshalled to its Dispatcher; no window/service is abandoned.
+        using var cancellation = startupToken.Register(() =>
+        {
+            if (!application.Dispatcher.HasShutdownStarted)
+                _ = application.Dispatcher.BeginInvoke(DispatcherPriority.Normal, new Action(main.Close));
+        });
         try
         {
             main.Show();
@@ -133,7 +141,7 @@ internal static partial class Program
         void Ready(object? sender, EventArgs args)
         {
             main.ContentRendered -= Ready;
-            readiness = splash?.CompleteAsync(StartupSplashCompletion.MainReady) ?? Task.CompletedTask;
+            readiness = splash?.CompleteAsync(startupToken.IsCancellationRequested ? StartupSplashCompletion.Cancelled : StartupSplashCompletion.MainReady) ?? Task.CompletedTask;
         }
     }
 

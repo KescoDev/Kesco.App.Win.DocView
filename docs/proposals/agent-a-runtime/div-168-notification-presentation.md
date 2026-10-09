@@ -1,0 +1,7 @@
+# DIV-168 proposal — bounded owned new-message notices
+
+Source: MainFormDialog.GotMessage case4 at 6534–6577, UserSettings.NotifyMessage. Legacy creates MessageForm Yes/No on a positive document hint, reads DocProperties/employee display and asks whether to open the document. The UDP identity is a hint, not an authorization grant.
+
+Decision recorded before implementation: use an owned WPF notice with explicit Open/Close, one visible window and at most32 distinct queued document identities. Reuse the existing authenticated/authorized document-opening consumer when Open is chosen; do not disclose a title/employee caption directly from the UDP payload, perform new table reads or mark a message read merely by displaying the notice. No MessageBox, timer, automatic replay, foreign HWND activation or send action. Static captions follow RU/EN/ET. Disabling NotifyMessage or closing the main owner drops pending notices; source notification reconciliation remains independent.
+
+Consequences: the notice initially shows a numeric ID and a generic caption rather than an eagerly read DocDisplay title/sender. This reduces unsolicited queries and keeps untrusted payloads outside document presentation. Original business write/read-mark workflows remain in their existing owners. B-owned signature-end message consumer is not changed here; MessageOnEndSign remains an explicit handoff. User delegated DIV decisions; no separate confirmation is claimed.

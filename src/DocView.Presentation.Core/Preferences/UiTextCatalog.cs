@@ -14,6 +14,12 @@ public static class UiTextCatalog
     private static readonly IReadOnlyDictionary<string, (string English, string Estonian)> Captions =
         new Dictionary<string, (string, string)>(StringComparer.Ordinal)
         {
+            ["Выбор документа"] = ("Document selection", "Dokumendi valimine"),
+            ["По лицам и дате"] = ("By persons and date", "Isikute ja kuupäeva järgi"),
+            ["По дате"] = ("By date", "Kuupäeva järgi"),
+            ["По типу"] = ("By type", "Tüübi järgi"),
+            ["Не удалось прочитать документы. Повторите загрузку."] = ("Could not read documents. Reload explicitly.", "Dokumentide lugemine ebaõnnestus. Laadi uuesti."),
+            ["Не удалось подтвердить выбор документа."] = ("Could not confirm the selected document.", "Valitud dokumendi kinnitamine ebaõnnestus."),
             ["Загрузка документов"] = ("Document loading", "Dokumentide laadimine"),
             ["Отображение факсов"] = ("Fax display settings", "Fakside kuvamise seaded"),
             ["Входящие: только несохранённые факсы"] = ("Incoming: unsaved faxes only", "Sissetulevad: ainult salvestamata faksid"),
@@ -94,6 +100,14 @@ public static class UiTextCatalog
             ["Создать"] = ("Create", "Loo"), ["Печать"] = ("Print", "Prindi"),
             ["Архив документов"] = ("Document archive", "Dokumentide arhiiv"),
             ["Персональные сообщения для одного документа"] = ("Personal messages for a single document", "Isiklikud sõnumid ühe dokumendi jaoks"),
+            ["Принимать штрихкод в главном окне"] = ("Accept barcodes in the main window", "Võta vöötkood vastu peaaknas"),
+            ["Открывать поиск по штрихкоду"] = ("Open search for a barcode", "Ava vöötkoodi otsing"),
+            ["Показывать изменения при запуске"] = ("Show changes at startup", "Näita käivitamisel muudatusi"),
+            ["Что нового"] = ("What's new", "Mis on uut"),
+            ["Новое сообщение"] = ("New message", "Uus sõnum"),
+            ["Получено сообщение. Открыть документ?"] = ("A message was received. Open the document?", "Saabus sõnum. Kas avada dokument?"),
+            ["Показывать уведомления о новых сообщениях"] = ("Show new message notifications", "Näita uute sõnumite teateid"),
+            ["Страница изменений недоступна в текущем окружении."] = ("The changes page is unavailable in this environment.", "Muudatuste leht pole selles keskkonnas saadaval."),
             ["Подтверждать завершение работы"] = ("Confirm ending work", "Kinnita töö lõpetamine"),
             ["Прочитать сообщения при завершении работы"] = ("Read messages when ending work", "Loe sõnumeid töö lõpetamisel"),
             ["Всегда"] = ("Always", "Alati"), ["Никогда"] = ("Never", "Mitte kunagi"), ["Спрашивать"] = ("Ask", "Küsi"),

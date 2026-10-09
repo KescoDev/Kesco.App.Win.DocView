@@ -14,7 +14,7 @@ internal sealed class WorkflowSettingsWindow : Window
     internal async Task CloseOwnedAsync() { if (saving is not null) await saving; Close(); }
     private readonly WorkflowSettingsViewModel model;
     private readonly CultureInfo culture;
-    private readonly CheckBox refresh, personal;
+    private readonly CheckBox refresh, personal, barcode, news;
     private readonly TextBox minutes, printer;
     private readonly TextBlock status;
     private readonly Button apply, defaults, cancel;
@@ -22,7 +22,7 @@ internal sealed class WorkflowSettingsWindow : Window
     internal WorkflowSettingsWindow(WorkflowSettingsViewModel model)
     {
         this.model = model; culture = DesktopLanguagePresentation.Culture(Dispatcher);
-        LegacyParityVisuals.Dialog(this); Title = "Дополнительно"; Width = 540; Height = 385; MinWidth = 450; MinHeight = 330;
+        LegacyParityVisuals.Dialog(this); Title = "Дополнительно"; Width = 540; Height = 480; MinWidth = 450; MinHeight = 450;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         AutomationProperties.SetAutomationId(this, "Settings.Workflow.Window"); DesktopLanguagePresentation.Mark(this, TitleProperty);
         var root = new DockPanel { Margin = new Thickness(12) }; Content = root;
@@ -54,11 +54,14 @@ internal sealed class WorkflowSettingsWindow : Window
         refresh = Check("Автоматически обновлять папки запросов", "RefreshEnabled");
         minutes = Field("Интервал обновления, минуты", "RefreshMinutes");
         personal = Check("Личные списки рассылки показывать первыми", "PersonalListsFirst");
+        barcode = Check("Открывать поиск по штрихкоду", "BarcodeSearch");
+        news=Check("Показывать изменения при запуске", "ShowNews");
         printer = Field("Принтер", "Printer");
         Restore(model.Current ?? new());
-        defaults.Click += (_, _) => { refresh.IsChecked = false; minutes.Text = 15.ToString(culture); personal.IsChecked = true; printer.Text = ""; Update(); };
+        defaults.Click += (_, _) => { refresh.IsChecked = news.IsChecked = false; minutes.Text = 15.ToString(culture); personal.IsChecked = barcode.IsChecked = true; printer.Text = ""; Update(); };
         cancel.Click += (_, _) => Close(); apply.Click += async (_, _) => { saving = SaveAsync(); await saving; };
         refresh.Checked += (_, _) => Update(); refresh.Unchecked += (_, _) => Update(); minutes.TextChanged += (_, _) => Update();
+        printer.TextChanged += (_, _) => Update();
         model.PropertyChanged += Changed; Loaded += (_, _) => Update();
         Closing += (_, e) => { if (saving is { IsCompleted: false }) e.Cancel = true; };
         Closed += (_, _) => model.PropertyChanged -= Changed;
@@ -67,23 +70,24 @@ internal sealed class WorkflowSettingsWindow : Window
     {
         refresh.IsChecked = value.FolderRefreshMinutes > 0;
         minutes.Text = (value.FolderRefreshMinutes is > 0 ? value.FolderRefreshMinutes.Value : 15).ToString(culture);
-        personal.IsChecked = value.PersonalMailingListsFirst; printer.Text = value.PersonPrinter;
+        personal.IsChecked = value.PersonalMailingListsFirst; barcode.IsChecked = value.BarcodeMultipleDocuments; printer.Text = value.PersonPrinter;
+        news.IsChecked=value.ShowNews;
     }
     private void Changed(object? sender, PropertyChangedEventArgs args) => Update();
     private bool ValidMinutes(out byte value) => byte.TryParse(minutes.Text, NumberStyles.Integer, culture, out value) && value > 0;
     private void Update()
     {
         bool ready = model.Current is not null && !model.IsBusy && !model.RequiresReload;
-        refresh.IsEnabled = personal.IsEnabled = printer.IsEnabled = defaults.IsEnabled = ready;
+        refresh.IsEnabled = personal.IsEnabled = barcode.IsEnabled = news.IsEnabled = printer.IsEnabled = defaults.IsEnabled = ready;
         minutes.IsEnabled = ready && refresh.IsChecked == true; cancel.IsEnabled = !model.IsBusy;
-        apply.IsEnabled = ready && (refresh.IsChecked != true || ValidMinutes(out _));
+        apply.IsEnabled = ready && (refresh.IsChecked != true || ValidMinutes(out _)) && !printer.Text.Any(char.IsControl);
         DesktopLanguagePresentation.SetStatic(status, TextBlock.TextProperty, model.RequiresReload ? "Настройки оператора недоступны. Закройте и откройте окно для повторного чтения." : "");
     }
     private async Task SaveAsync()
     {
-        if (model.Current is not { } current || refresh.IsChecked == true && !ValidMinutes(out _)) return;
+        if (model.Current is not { } current || refresh.IsChecked == true && !ValidMinutes(out _) || printer.Text.Any(char.IsControl)) return;
         byte? cadence = refresh.IsChecked == true ? byte.Parse(minutes.Text, culture) : current.FolderRefreshMinutes is > 0 ? (byte)0 : current.FolderRefreshMinutes;
-        if (await model.SaveAsync(current with { FolderRefreshMinutes = cadence, PersonalMailingListsFirst = personal.IsChecked == true, PersonPrinter = printer.Text }))
+        if (await model.SaveAsync(current with { FolderRefreshMinutes = cadence, PersonalMailingListsFirst = personal.IsChecked == true, BarcodeMultipleDocuments = barcode.IsChecked == true, ShowNews=news.IsChecked==true, PersonPrinter = printer.Text }))
         { saving = null; Close(); }
     }
 }

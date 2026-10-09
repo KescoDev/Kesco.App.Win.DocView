@@ -1,0 +1,7 @@
+# DIV-167 proposal — barcode capture stays with the active DocView main HWND
+
+Before implementing changed capture admission: legacy MainFormDialog.cs KeyboardLLHookProc 8086–8190 installs a global WH_KEYBOARD_LL hook, takes physical period/digit/Enter key-up events with a restarted 50ms inactivity deadline and excludes several editing dialogs. General.CatchScan is the explicit opt-in; UserSettings.GotoDocument chooses the detached XML search editor (true) or the existing exact-ID Found search (false).
+
+Recommended delegated DIV decision: preserve that opt-in, physical-key sequence, 50ms monotonic inactivity deadline and search/store paths, but capture only routed key-up events of the active owned main window, excluding editable controls and all modal/owned workflow admissions. No global hook, foreign process key interception or scanner activation. A complete bounded positive Int32 ID is required. Switching focus/deactivation/settings/shutdown resets the draft; unfinished/overflow/expired input performs no search.
+
+Consequence: a scanner aimed at another application or a DocView edit/child dialog will not launch an archive search. It must target the main navigation/grid. The user delegated DIV decisions; this is an agent decision for coordinator consolidation, not a claim of separate user confirmation. Checks: deterministic deadline/overflow/reset tests, actual owned main key/UI settings invocation, no external keyboard input or business writes in GUI proofs.

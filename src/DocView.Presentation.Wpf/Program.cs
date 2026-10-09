@@ -90,7 +90,7 @@ internal static partial class Program
             var standWindow = new DocumentSaveStandWindow(args.Contains("--demo-save-unc", StringComparer.OrdinalIgnoreCase), sink, logging,
                 args.Contains("--demo-save-recovery", StringComparer.OrdinalIgnoreCase));
             using var standExceptions = new DesktopExceptionObserver(application, standWindow, logging.CreateLogger<DesktopExceptionObserver>());
-            await ShowAndJoinAsync(application, standWindow, null);
+            await ShowAndJoinAsync(application, standWindow, null, startupToken);
             return standExceptions.ExitCode;
         }
         bool substitutions = args.Contains("--demo-substitution", StringComparer.OrdinalIgnoreCase);
@@ -412,8 +412,10 @@ internal static partial class Program
         var nativeSave = database is null ? null : new NativeDocumentSaveDesktop(database, sqlCatalog!, catalogBrowser,
             editingRuntime!, logging, actor => new DocumentSaveNativeActions(actor, work, propertyService!,
                 new DocumentSaveDesktopActions(main!, () => main!.CanRunSaveFollowUps,
-                    (source, ids) => new MessageSendViewModel(source, ids, composeService, sendService, mailingService),
-                    () => new MailingListViewModel(mailingService), main!.OpenSavedNativeAsync, main!.RefreshSavedNativeAsync,
+                    (source, ids) =>
+                    {var composer=new MessageSendViewModel(source,ids,composeService,sendService,mailingService);
+                        composer.ConfigurePersonalMessages(main!.LocalDisplayPreferences.Current.Layout.PersonMessage);return composer;},
+                    () => main!.CreateConfiguredMailingList(), main!.OpenSavedNativeAsync, main!.RefreshSavedNativeAsync,
                     main!.OpenSavedFormNativeAsync)));
         string? incomingRoot = Environment.GetEnvironmentVariable("DOCVIEW_INCOMING_ROOT");
         var externalProfiles = new JsonExternalListProfileStore(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DocView", "ExternalDisplay"));
@@ -585,6 +587,8 @@ internal static partial class Program
         {
             setLaunchOwner(main);
             main.ConfigureLegacyLaunch(launches, database is null ? null : new(new SqlLegacyLaunchTargetReader(database), ReadContentDetails));
+            main.ConfigureLegacyCallbacks(searchBrowser,database is null?null:new SqlLegacySimilarLaunchReader(database),
+                LegacyCallbackReply.ParseOrigins(Environment.GetEnvironmentVariable("DOCVIEW_LAUNCH_CALLBACK_ALLOWED_ORIGINS")??""));
         }
         if (args.Length == 1 && Path.GetExtension(args[0]).Equals(".tif", StringComparison.OrdinalIgnoreCase) &&
             UdcPendingJob.TryReadIntent(Path.GetFileName(args[0]), out _))
@@ -680,7 +684,10 @@ internal static partial class Program
                 }
             });
         }
-        await ShowAndJoinAsync(application, main, splash);
+        main.ConfigureConsoleLaunch(sink.SetConsoleEnabledAsync);
+        main.ConfigureStartupNews(database is null?null:new SqlStartupNewsReader(database),webForms.AllowedOrigins,
+            startup.LaunchRequest?.Commands.Any(x=>x is TrayLaunch)==true);
+        await ShowAndJoinAsync(application, main, splash, startupToken);
         return errors.ExitCode != 0 ? errors.ExitCode : main.ShutdownExitCode;
     }
 }

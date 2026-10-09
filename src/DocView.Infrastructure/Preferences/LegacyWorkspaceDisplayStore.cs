@@ -47,7 +47,8 @@ public sealed class LegacyWorkspaceDisplayStore(string filePath) : IWorkspaceDis
             Number(layout,"FoldersHeight"),Number(layout,"InfoGridWidth"),
             Number(layout,"LeftPanelWidth"),Number(layout,"WindowWidth"),Number(general,"ShowInSubWindow"),subMessages,showPages)
             { LoadMessagesFirst = Boolean(layout,"LoadMessageFirst"), ShowWebPanel = Boolean(layout,"ShowWebPanel"), ShowNoteBar = Boolean(layout,"ShowNoteBar"),
-                PersonMessage = Boolean(general,"PersonMessage"), CatchBarcode = Boolean(general,"CatchScan") }.Import();
+                PersonMessage = Boolean(general,"PersonMessage"), CatchBarcode = Boolean(general,"CatchScan"),
+                MaximumSearchResults = Number(general,"MaxSearchResults") is >0 and <=int.MaxValue and {} maximum ? (int)maximum : null }.Import();
         using var grid = layout?.OpenSubKey("DocGrid", false);
         var profiles = new List<DocumentListProfile>();
         foreach (var style in Enum.GetValues<DocumentListStyle>())

@@ -23,6 +23,7 @@ internal sealed partial class MainWindow
         }
         if (model.Preview is { } preview) loadPreferences = new(preview, display, true, () => !closing);
         workspace.PropertyChanged += InitializeLoadPreferences; InitializeLoadPreferences(this, new(null));
+        AttachBarcodeInput();
     }
     private void InitializeLoadPreferences(object? sender, PropertyChangedEventArgs args)
     {
@@ -42,10 +43,12 @@ internal sealed partial class MainWindow
     {
         if (closing) return;
         display.SetLayout(draft.Build(display.Current.Layout)); messagePlacement = display.Current.Layout.MessagePlacement;
+        barcodeInput.Reset();
         ApplyMessagePlacement(); loadPreferences?.Apply(); contentSurface?.ApplyLoadPreferences();
     }
     internal void DetachLoadPreferences()
     {
+        DetachBarcodeInput();
         workspace.PropertyChanged -= InitializeLoadPreferences; loadPreferences?.Dispose(); loadPreferences = null;
         contentSurface?.DetachLoadPreferences();
         if (loadPreferencesEntry?.Parent is MenuItem menu) menu.Items.Remove(loadPreferencesEntry);

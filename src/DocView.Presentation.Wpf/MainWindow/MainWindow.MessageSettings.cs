@@ -32,7 +32,10 @@ internal sealed partial class MainWindow
     private void MessagePreferencesChanged(object? sender, EventArgs e)
     {
         if (!closing && messagePreferences?.Current is { } preferences)
+        {
             model.ReadMarks?.ApplyPreferences(new MessageReadOptions(preferences.ReadTimeout));
+            UpdateMessageNoticePolicy(preferences.NotifyMessage);
+        }
     }
     private async Task OpenMessageSettingsAsync()
     {

@@ -1,0 +1,9 @@
+# DIV-169 proposal — owned legacy callback presentation
+
+Source: HideForm.Search/SearchTest/AnswerSendMessage, SelectDocDialog and SendAnswerMessageClass.SendData in the read-only legacy tree. Search retains the ordinary explicit Found search workflow, then a selected authorized ID or zero. CheckSimilar retains sp_ПохожиеДокументы, original mode/person/date/type parameters and result values ID/0/-1/-2. PrintDocuments is an active source no-op; replicate force is assigned but never read by active source.
+
+Decision before implementation: use asynchronous owned WPF choice windows, 100-row virtualization, existing bounded original procedure mapper and final membership reread. Do not reproduce local description-edit prompts that are absent from the numeric callback. Refuse a foreign-user/session or replaced HWND and an unconfigured network origin before opening UI. Keep numeric UTF8 WM_COPYDATA kind1024 and the original HTTP form/default credentials; avoid legacy foreign-window activation. Each callback gets one finite transport attempt, no retry after Unknown. Existing IPC deployment/SID/session admission is retained.
+
+Search uses General.MaxSearchResults imported read-only into the local display profile, source default500 when absent/invalid; this threshold never widens100-row pagination. Similar mode controls preserve usepersonids visibility, initial PersonsAndDate, ReturnEform and New=-2 (no creation). No save/eform/signature business files are changed.
+
+Consequences/checks: owned cancellation joins before closing; stale/revoked selection cannot answer positively. Endpoint refusal, decoder roundtrip, late-page/final-choice cancellation and own HWND reply are targeted regression cases. Network production endpoint validation remains USER_DEFERRED; no invented server is contacted.

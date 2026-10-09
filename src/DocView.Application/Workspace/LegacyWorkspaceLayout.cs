@@ -15,6 +15,8 @@ public sealed record LegacyWorkspaceLayout(double? MessagePlacement, bool? Messa
     public bool? PersonMessage { get; init; }
     /// <summary>Known original CatchScan barcode option; importing it starts no receiver.</summary>
     public bool? CatchBarcode { get; init; }
+    /// <summary>Original General.MaxSearchResults; invalid values preserve the source default 500.</summary>
+    public int? MaximumSearchResults { get; init; }
     /// <summary>Imports individually valid values; pixel splitter distances without their total are deliberately excluded.</summary>
     public WorkspaceDisplayPreferences Import()
     {
@@ -34,6 +36,7 @@ public sealed record LegacyWorkspaceLayout(double? MessagePlacement, bool? Messa
             ShowNoteBar = ShowNoteBar ?? defaults.ShowNoteBar,
             PersonMessage = PersonMessage ?? defaults.PersonMessage,
             CatchBarcode = CatchBarcode ?? defaults.CatchBarcode,
+            MaximumSearchResults = MaximumSearchResults is >0 ? MaximumSearchResults.Value : defaults.MaximumSearchResults,
             TreeHeight = Valid(TreeHeight,defaults.TreeHeight,40,2000),
             SideMessageWidth = Valid(SideMessageWidth,defaults.SideMessageWidth,80,3000),
             LeftFraction = Valid(ratio,defaults.LeftFraction,.1,.75)

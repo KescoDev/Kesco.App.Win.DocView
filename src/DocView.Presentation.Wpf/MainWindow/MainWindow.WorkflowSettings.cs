@@ -17,7 +17,19 @@ internal sealed partial class MainWindow
     private Task savedQueryRefreshTask = Task.CompletedTask;
     private int? savedQueryRefreshId;
     private byte? savedQueryRefreshMinutes;
-    private MailingListViewModel CreateConfiguredMailingList()
+    private IStartupNewsReader? newsReader;
+    private IReadOnlySet<string> newsOrigins=new HashSet<string>();
+    private StartupNewsWindow? startupNews;
+    private bool newsConsidered,initialTray;
+    internal void ConfigureStartupNews(IStartupNewsReader? reader,IReadOnlySet<string> origins,bool startInTray)
+    {newsReader=reader;newsOrigins=origins;initialTray=startInTray;}
+    private void ShowStartupNews()
+    {
+        if(closing || newsConsidered || initialTray || language?.WorkflowSettings?.Current?.ShowNews!=true)return;
+        newsConsidered=true;startupNews=new(newsReader,newsOrigins,logger){Owner=this};
+        startupNews.Closed+=(_,_)=>startupNews=null;startupNews.Show();
+    }
+    internal MailingListViewModel CreateConfiguredMailingList()
     {
         var model = mailingFactory!(); model.ConfigureInitialSort(language?.WorkflowSettings?.Current?.PersonalMailingListsFirst ?? true); return model;
     }
@@ -90,6 +102,7 @@ internal sealed partial class MainWindow
     }
     private async Task CloseOperatorPreferencesAsync()
     {
+        if(startupNews is {} news)await news.CloseOwnedAsync();
         if (messageSettingsWindow is { } messages) await messages.CloseOwnedAsync();
         if (faxSettingsWindow is { } fax) await fax.CloseOwnedAsync();
         if (workflowSettingsWindow is { } workflow) await workflow.CloseOwnedAsync();

@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using DocView.Application;
 using Serilog;
 using Serilog.Core;
 using Serilog.Events;
@@ -22,6 +23,7 @@ public sealed class JsonFileLoggerProvider : ILoggerProvider, ISupportExternalSc
     private readonly SerilogLoggerProvider bridge;
     private readonly CollectorHealth health = new();
     private readonly CollectorHealth consoleHealth = new();
+    private readonly SwitchableDiagnosticConsoleSink console;
     private readonly ProductionErrorEmailQueue? mail;
     private IExternalScopeProvider scopes = new LoggerExternalScopeProvider();
     // Publishes one shutdown task; disk cleanup occurs outside the lock on its owned background task.
@@ -42,7 +44,9 @@ public sealed class JsonFileLoggerProvider : ILoggerProvider, ISupportExternalSc
     /// <summary>Console initialization/output failures; never disable or delay file logging.</summary>
     public long ConsoleWriteFailureCount => consoleHealth.Failures;
     /// <summary>Whether the explicit console sink opened successfully.</summary>
-    public bool ConsoleAvailable { get; }
+    public bool ConsoleAvailable => console.Enabled;
+    /// <summary>Source Console launch changes only the existing sanitized console destination; disk policy is retained.</summary>
+    public Task<bool> SetConsoleEnabledAsync(bool enabled) => Task.Run(() => Volatile.Read(ref stopped) == 0 && console.SetEnabled(enabled));
     /// <summary>Observed sink failure count, without raw error messages.</summary>
     public long WriteFailureCount => health.Failures;
     /// <summary>Safe last failure type/code, excluding paths, event text and credentials.</summary>
@@ -75,18 +79,11 @@ public sealed class JsonFileLoggerProvider : ILoggerProvider, ISupportExternalSc
                     else if (fileReady) file.Sink(new DailyDirectoryFileSink(options, new UtcJsonFormatter(), health.Record));
                 }, health),
                 bufferSize: options.QueueCapacity, blockWhenFull: false, monitor: health));
-        if (options.DebugConsole)
-        {
-            try
-            {
-                var console = testConsoleSink ?? DiagnosticConsoleSink.Open(); ConsoleAvailable = true;
-                configuration.WriteTo.Logger(filtered => filtered.Filter.ByIncludingOnly(value => value.Level >= LogEventLevel.Debug)
-                    .WriteTo.Async(s => s.Fallible(target => target.Sink(console), consoleHealth),
-                    bufferSize: options.QueueCapacity, blockWhenFull: false, monitor: consoleHealth));
-            }
-            catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception or PlatformNotSupportedException)
-            { consoleHealth.Record(error.GetType().Name); }
-        }
+        console = new(consoleHealth.Record,testConsoleSink);
+        if(options.DebugConsole) _ = console.SetEnabled(true);
+        configuration.WriteTo.Logger(filtered => filtered.Filter.ByIncludingOnly(value => ConsoleAvailable && value.Level >= LogEventLevel.Debug)
+            .WriteTo.Async(s => s.Fallible(target => target.Sink(console), consoleHealth),
+            bufferSize: options.QueueCapacity, blockWhenFull: false, monitor: consoleHealth));
         engine = configuration.CreateLogger();
         bridge = new(engine, dispose: false);
         if (transport is not null || options.ErrorMail is not null)
@@ -151,12 +148,26 @@ public sealed class JsonFileLoggerProvider : ILoggerProvider, ISupportExternalSc
         public void Log<TState>(LogLevel level, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
         {
             if (!IsEnabled(level)) { if (Volatile.Read(ref owner.stopped) != 0 && !duringDrain) Interlocked.Increment(ref owner.rejected); return; }
+            if(level>=LogLevel.Error && AlreadyDiagnosed(exception))return;
             try
             {
                 var safe = SafeLogState.Create(state, owner.scopes, exception, owner.options.DisableAnonymization); target.Log(level, eventId, safe, null, (value, _) => value.ToString());
                 if (!duringDrain && minimum != LogLevel.None && level >= minimum) owner.mail?.Publish(category, level, eventId, safe, exception, owner.ApplicationInstanceId);
             }
             catch { Interlocked.Increment(ref owner.rejected); }
+        }
+        private static bool AlreadyDiagnosed(Exception? error)
+        {
+            if(error is null)return false;
+            var pending=new Queue<Exception>();pending.Enqueue(error);
+            for(int depth=0;pending.Count>0 && depth<32;depth++)
+            {
+                var current=pending.Dequeue();if(current is ISqlDiagnosticFailure{SqlDiagnosticPublished:true})continue;
+                if(current is AggregateException aggregate){foreach(var inner in aggregate.InnerExceptions.Take(32-pending.Count))pending.Enqueue(inner);}
+                else if(current.InnerException is {} inner)pending.Enqueue(inner);
+                else return false;
+            }
+            return pending.Count==0;
         }
     }
     /// <summary>Normalizes standard Serilog JSON timestamps to UTC without another disk pipeline.</summary>

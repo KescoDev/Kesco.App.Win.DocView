@@ -3,6 +3,8 @@ using System.Net.Sockets;
 using DocView.Application;
 using DocView.DataAccess;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Logging;
+using DocView.Infrastructure;
 
 namespace DocView.Tests.RuntimeSettings;
 
@@ -50,6 +52,24 @@ public sealed class SqlProducerDiagnosticTests
         Assert.NotEmpty(records[0].Diagnostic.Reason);
         if (failure is DatabaseFailureException database) Assert.False(database.CommitOutcomeUnknown);
         if (failure is DatabaseNonQueryException nonquery) Assert.False(nonquery.Failure.CommitOutcomeUnknown);
+        Assert.True(Assert.IsAssignableFrom<ISqlDiagnosticFailure>(failure).SqlDiagnosticPublished);
+    }
+    [Fact]
+    public async Task ActualProviderFailureIsLoggedOnceEvenWhenOuterLayerLogsItsClosedFailureAgain()
+    {
+        await using var endpoint=new RejectingEndpoint();using var directory=new LoggingTests.TemporaryLogs();
+        var options=new DocViewLoggingOptions{Directory=directory.Path};await using var logs=new JsonFileLoggerProvider(options);
+        using var factory=DocViewLoggingComposition.CreateFactory(logs);using var session=SqlDiagnosticLogging.CreateSession(factory.CreateLogger("Controlled.Sql"),options);
+        var executor=new SqlDatabaseExecutor(endpoint.ConnectionString,factory.CreateLogger<SqlDatabaseExecutor>(),diagnostics:session);
+        var failure=await Assert.ThrowsAsync<DatabaseFailureException>(()=>executor.QueryAsync<int>("Controlled.Read","SELECT 1",null,default));
+        factory.CreateLogger("Controlled.Outer").LogError(new InvalidOperationException("outer wrapper",failure),"Outer SQL duplicate");
+        factory.CreateLogger("Controlled.Outer").LogError(new InvalidOperationException("ordinary"),"Ordinary non SQL error retained");
+        factory.CreateLogger("Controlled.Outer").LogError(new AggregateException(failure,new InvalidOperationException("ordinary mixed")),"Mixed ordinary error retained");
+        await logs.DisposeAsync();
+        var lines=Directory.GetFiles(directory.Path,"*.jsonl",SearchOption.AllDirectories).SelectMany(File.ReadLines).ToArray();
+        Assert.Single(lines.Where(x=>x.Contains("SqlDiagnostic")));Assert.DoesNotContain(lines,x=>x.Contains("Outer SQL duplicate"));
+        Assert.Single(lines.Where(x=>x.Contains("Ordinary non SQL error retained")));
+        Assert.Single(lines.Where(x=>x.Contains("Mixed ordinary error retained")));
     }
     [Fact]
     public async Task AlreadyCancelledActualBoundariesNeverConnectOrPublish()

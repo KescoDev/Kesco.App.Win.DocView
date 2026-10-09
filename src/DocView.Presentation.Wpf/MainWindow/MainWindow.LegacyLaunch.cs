@@ -10,6 +10,9 @@ internal sealed partial class MainWindow
 {
     private LegacyLaunchDispatcher? launches;
     private LegacyLaunchTargetService? launchTargets;
+    private Func<bool,Task<bool>>? consoleSwitch;
+    private OwnedTrayIcon? trayIcon;
+    internal void ConfigureConsoleLaunch(Func<bool,Task<bool>> change) => consoleSwitch=change;
 
     /// <summary>Composition installs one owned queue; commands execute only after actual workspace initialization.</summary>
     internal void ConfigureLegacyLaunch(LegacyLaunchDispatcher dispatcher, LegacyLaunchTargetService? targets)
@@ -25,6 +28,8 @@ internal sealed partial class MainWindow
         if (closing) return Result(LegacyLaunchOutcome.ShuttingDown, "LaunchWindowClosing");
         if (command is ActivateLaunch)
         {
+            trayIcon?.Restore();
+            initialTray=false;ShowStartupNews();
             if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
             Show(); Activate(); return Result(LegacyLaunchOutcome.Completed, "LaunchActivated");
         }
@@ -38,7 +43,9 @@ internal sealed partial class MainWindow
         {
             case OpenDocumentLaunch request:
                 if (launchTargets is null) return Result(LegacyLaunchOutcome.Refused, "LaunchNativeTargetAdapterUnavailable");
-                if (request.Replicate) return Result(LegacyLaunchOutcome.Refused, "LaunchReplicationContractUnavailable");
+                // Source HideForm.OpenDocWithCheckedIdAndImageId parses force and assigns
+                // returnForce for main navigation, but the active legacy tree never reads it.
+                // Do not invent a replication write/request for this historical no-op flag.
                 var target = await launchTargets.ResolveAsync(request, token);
                 token.ThrowIfCancellationRequested(); if (closing) return Result(LegacyLaunchOutcome.ShuttingDown, "LaunchWindowClosing");
                 if (request.NewWindow)
@@ -60,8 +67,8 @@ internal sealed partial class MainWindow
             case SearchLaunch request when request.Callback is null:
                 if (!CanOpenSearch) return Result(LegacyLaunchOutcome.Busy, "LaunchSearchBusy");
                 await OpenSourceSearchAsync(request.CriteriaXml, remember: true); return Result(LegacyLaunchOutcome.Completed, "LaunchSearchClosed");
-            case SearchLaunch: return Result(LegacyLaunchOutcome.Refused, "LaunchSearchCallbackContractUnavailable");
-            case CheckSimilarLaunch: return Result(LegacyLaunchOutcome.Refused, "LaunchSimilarCallbackContractUnavailable");
+            case SearchLaunch request: return await ExecuteSearchCallbackAsync(request,token);
+            case CheckSimilarLaunch request: return await ExecuteSimilarCallbackAsync(request,token);
             case ComposeMessageLaunch request:
                 if (workWindow is not null || messageSelectionPreparing) return Result(LegacyLaunchOutcome.Busy, "LaunchMessageBusy");
                 if (request.OpenDocument)
@@ -77,7 +84,7 @@ internal sealed partial class MainWindow
                 try { composer.Show(); UpdateState(); await OwnedWindowRequest.ObserveAsync(composer, composerClosed.Task, token); }
                 finally { await composer.CloseOwnedAsync(); }
                 return Result(LegacyLaunchOutcome.Completed, "LaunchMessageComposerClosed");
-            case PrintDocumentsLaunch: return Result(LegacyLaunchOutcome.Refused, "LaunchPrintConsumerPendingR08");
+            case PrintDocumentsLaunch: return Result(LegacyLaunchOutcome.NoAction, "LaunchOriginalPrintDocsNoOp");
             case OpenFileLaunch request:
                 string fileKey = "IncomingFile:" + request.Path;
                 if (!featureWindows.ContainsKey(fileKey) && featureWindows.Count + featureConstructions.Count(entry => !entry.Value.IsCompleted) >= 6)
@@ -85,8 +92,10 @@ internal sealed partial class MainWindow
                 await OpenIncomingFileAsync(request.Path);
                 if (!featureWindows.ContainsKey(fileKey)) return Result(LegacyLaunchOutcome.Refused, "LaunchFileViewUnavailable");
                 return Result(LegacyLaunchOutcome.Completed, "LaunchFileViewOpened");
-            case ConsoleLaunch: return Result(LegacyLaunchOutcome.Refused, "LaunchConsoleRequiresStartupConfiguration");
-            case TrayLaunch: return Result(LegacyLaunchOutcome.Refused, "LaunchTrayConsumerUnavailable");
+            case ConsoleLaunch request:
+                return Result(consoleSwitch is not null && await consoleSwitch(request.Enabled) ? LegacyLaunchOutcome.Completed : LegacyLaunchOutcome.Refused,"LaunchConsoleSwitch");
+            case TrayLaunch:
+                trayIcon ??= new(this);trayIcon.Hide();return Result(LegacyLaunchOutcome.Completed,"LaunchTrayHidden");
             case LegacySendDocsLaunch: return Result(LegacyLaunchOutcome.NoAction, "LaunchOriginalSendDocsNoOp");
             default: return Result(LegacyLaunchOutcome.Refused, "LaunchConsumerUnavailable");
         }

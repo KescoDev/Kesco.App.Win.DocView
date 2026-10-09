@@ -133,7 +133,7 @@ internal sealed partial class MainWindow : Window
             subscriptions?.RequestReconciliation();
             await (await Dispatcher.InvokeAsync(() => ReconcileDocumentViewsAsync(batch, token)));
         }, notificationLogger ?? Microsoft.Extensions.Logging.Abstractions.NullLogger<NotificationQueue>.Instance);
-        subscriptions = subscriptionFactory?.Invoke(hint => notifications.Publish(hint));
+        subscriptions = subscriptionFactory?.Invoke(hint => PublishDatabaseNotification(hint));
         documentFileObserverFactory = imageFileObserverFactory; imageFiles = imageFileObserverFactory?.Invoke(hint => notifications.Publish(hint));
         if (editingResources is DocumentEditingRuntime editorRuntime)
         {
@@ -471,6 +471,7 @@ internal sealed partial class MainWindow : Window
         ApplyDisplayProfile();
         SyncVisibleSelection();
         shell.UpdateViewState(new(closing, workWindow is not null || nativeSaveBusy, catalogDialog is not null, searchActionBusy, Initializing: initializingWorkspace));
+        UpdateMessageNoticeActor();
         notifications.SetAvailability(!closing && archiveLoaded && (RootCanReconcile || ActiveDocumentChild),
             !ActiveDocumentChild && (workspace.IsBusy || workspace.IsCardBusy));
         if (deferredRootRefresh && RootCanReconcile && !workspace.IsBusy && !workspace.IsCardBusy)
@@ -823,6 +824,7 @@ internal sealed partial class MainWindow : Window
         launches?.BeginShutdown();
         shell.UpdateViewState(new(Closing: true)); startupLifetime.Cancel(); workspace.Cancel();
         StopSavedQueryRefresh();
+        StopMessageNotices();
         model.ReadMarks?.CancelPendingWrites();
         var shutdownWatch = System.Diagnostics.Stopwatch.StartNew();
         logger.LogInformation(new EventId(1010, "ApplicationShutdownStarted"), "Main window shutdown started");
@@ -855,6 +857,8 @@ internal sealed partial class MainWindow : Window
             if (workWindow is MessageSendWindow composer) await composer.CloseOwnedAsync();
             else if (workWindow is IOwnedLookupWindow ownedSearch) await ownedSearch.CloseOwnedAsync();
             else if (workViewModel is { } work) { await work.DisposeAsync(); workWindow?.Close(); }
+            await barcodeOperation;
+            await messageNoticeOperation;
             if (launches is not null) await launches.DisposeAsync();
             logger.LogDebug("Main window child workflow shutdown completed");
             // Signature panels borrow shared history; drain them before history or the preview registry closes.
@@ -897,7 +901,7 @@ internal sealed partial class MainWindow : Window
     /// <summary>Owns the optional stand receive task; transport failure leaves periodic authoritative reads available.</summary>
     private async Task ReceiveNotificationsAsync()
     {
-        try { await notificationSource!.RunAsync(hint => notifications.Publish(hint), default); }
+        try { await notificationSource!.RunAsync(hint => PublishDatabaseNotification(hint), default); }
         catch (Exception error) { logger.LogWarning("Notification transport failed ({ErrorType}); control reconciliation remains enabled", error.GetType().Name); }
     }
 }

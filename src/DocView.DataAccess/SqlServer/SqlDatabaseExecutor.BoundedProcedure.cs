@@ -102,8 +102,8 @@ public sealed partial class SqlDatabaseExecutor
             var kind = deadline.IsCancellationRequested ? DatabaseFailureKind.Timeout :
                 error is SqlException sql ? Classify(sql.Number) : DatabaseFailureKind.Execution;
             outcome = kind.ToString();
-            PublishFailure(error, operationName, CommandType.StoredProcedure, connected, kind == DatabaseFailureKind.Timeout);
-            throw new DatabaseFailureException(kind, id, (catalogSettingsEffects || archiveReplicationEffects) && dispatchAttempted);
+            bool reported=PublishFailure(error, operationName, CommandType.StoredProcedure, connected, kind == DatabaseFailureKind.Timeout);
+            throw new DatabaseFailureException(kind, id, (catalogSettingsEffects || archiveReplicationEffects) && dispatchAttempted){SqlDiagnosticPublished=reported};
         }
         finally
         {

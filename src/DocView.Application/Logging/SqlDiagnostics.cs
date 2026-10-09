@@ -34,6 +34,12 @@ public interface ISqlDiagnosticPublisher
     /// <summary>True when admitted, false when suppressed/stopped; never retries a database operation.</summary>
     bool Publish(SqlDiagnostic diagnostic);
 }
+/// <summary>Closed provider failure already owned by run SQL admission, including a suppressed duplicate.</summary>
+public interface ISqlDiagnosticFailure
+{
+    /// <summary>Outer error logging must not bypass SQL admission; original exception/outcome remains unchanged.</summary>
+    bool SqlDiagnosticPublished { get; }
+}
 /// <summary>Owned UI subscription; disabled notifications still admit logs.</summary>
 public interface ISqlDiagnosticNotifications
 {

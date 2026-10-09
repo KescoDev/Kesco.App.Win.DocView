@@ -1,3 +1,5 @@
+using DocView.Application;
+
 namespace DocView.DataAccess;
 
 /// <summary>Database failure categories understood by provider adapters without inspecting driver exceptions.</summary>
@@ -14,7 +16,7 @@ public enum DatabaseFailureKind
 }
 
 /// <summary>Sanitized execution failure; raw SQL errors are not exposed as UI messages or an empty successful result.</summary>
-public sealed class DatabaseFailureException : Exception
+public sealed class DatabaseFailureException : Exception, ISqlDiagnosticFailure
 {
     /// <summary>Safe failure classification for the persistence adapter.</summary>
     public DatabaseFailureKind Kind { get; }
@@ -22,6 +24,8 @@ public sealed class DatabaseFailureException : Exception
     public Guid OperationId { get; }
     /// <summary>A commit or nontransactional write was attempted; callers must reconcile server state before considering a retry.</summary>
     public bool CommitOutcomeUnknown { get; }
+    /// <inheritdoc />
+    public bool SqlDiagnosticPublished { get; internal set; }
 
     /// <summary>Records a safe category and correlation ID after the executor has processed the original database fault.</summary>
     public DatabaseFailureException(DatabaseFailureKind kind, Guid operationId, bool commitOutcomeUnknown = false)

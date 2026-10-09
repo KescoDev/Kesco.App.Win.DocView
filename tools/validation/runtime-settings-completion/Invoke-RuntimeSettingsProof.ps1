@@ -1,6 +1,6 @@
 #requires -Version 5.1
 [CmdletBinding()]
-param([Parameter(Mandatory)][ValidateSet('Build','ActualEntry')][string]$Case,
+param([Parameter(Mandatory)][ValidateSet('Build','ActualEntry','ActualError','ActualLegacy','ActualCallback','ActualNotifications','ActualReadiness','ActualCancel','ActualForward','StartupJoin','Producer','NativeSql','Callback','ColdWorker')][string]$Case,
       [Parameter(Mandatory)][string]$ArtifactDirectory,
       [ValidatePattern('^[A-Fa-f0-9]{64}$')][string]$ExpectedProofSha256,
       [string]$AdmissionFile)
@@ -12,7 +12,7 @@ if($AdmissionFile){
     $wait=[Diagnostics.Stopwatch]::StartNew()
     while(-not [IO.File]::Exists($AdmissionFile)){if($wait.Elapsed.TotalSeconds -gt 30){exit 2};Start-Sleep -Milliseconds 20}
     Set-Location -LiteralPath $root
-    & dotnet build (Join-Path $PSScriptRoot 'Proof/DocView.RuntimeSettings.Proof.csproj') -c Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -v:minimal
+    & dotnet build (Join-Path $PSScriptRoot 'Proof/DocView.RuntimeSettings.Proof.csproj') -c Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -p:DocViewSkipPublishedWorkers=true -v:minimal
     exit $LASTEXITCODE
 }
 if(Test-Path -LiteralPath $artifact){throw 'NEW_PRIVATE_TEMP_REQUIRED'}
@@ -30,6 +30,7 @@ if($Case -eq 'Build'){
     if(-not $ExpectedProofSha256 -or (Get-FileHash -LiteralPath $exe).Hash -ne $ExpectedProofSha256){throw 'PROOF_TRUST_MISMATCH'}
     $main=Join-Path $root 'src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.exe'
     $arguments='"'+$admission+'" "'+$artifact+'" "'+$main+'" '+(Get-FileHash -LiteralPath $main).Hash
+    if($Case -ne 'ActualEntry'){$arguments+=' '+$Case}
     $deadline=120
 }
 $start=[Diagnostics.ProcessStartInfo]::new($exe,$arguments)

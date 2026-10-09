@@ -17,13 +17,15 @@ public sealed class DocumentLoadSettingsDraft(WorkspaceLayoutPreference original
     public bool Notes { get; set; } = original.ShowNoteBar;
     /// <summary>Single-document personal composer default, captured when a new composer opens.</summary>
     public bool PersonMessage { get; set; } = original.PersonMessage;
+    /// <summary>Explicit owned-main barcode input opt-in; never enables a scanner or global hook.</summary>
+    public bool CatchBarcode { get; set; } = original.CatchBarcode;
     /// <summary>Source defaults affect this draft only.</summary>
-    public void Defaults() { MainPlacement = ChildPlacement = 0; MessagesFirst = Web = Notes = false; PersonMessage = true; }
+    public void Defaults() { MainPlacement = ChildPlacement = 0; MessagesFirst = Web = Notes = CatchBarcode = false; PersonMessage = true; }
     /// <summary>Merges into the latest snapshot so concurrent splitter/thumbnail changes are preserved.</summary>
     public WorkspaceLayoutPreference Build(WorkspaceLayoutPreference latest)
     {
         if (MainPlacement is < 0 or > 2 || ChildPlacement is < 0 or > 2) throw new InvalidDataException("Invalid message placement.");
         return latest with { MessagePlacement = MainPlacement, SubWindowMessagePlacement = ChildPlacement,
-            LoadMessagesFirst = MessagesFirst, ShowWebPanel = Web, ShowNoteBar = Notes, PersonMessage = PersonMessage };
+            LoadMessagesFirst = MessagesFirst, ShowWebPanel = Web, ShowNoteBar = Notes, PersonMessage = PersonMessage, CatchBarcode = CatchBarcode };
     }
 }

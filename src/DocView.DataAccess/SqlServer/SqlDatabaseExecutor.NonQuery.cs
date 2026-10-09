@@ -76,8 +76,9 @@ public sealed partial class SqlDatabaseExecutor
             var kind = error is OperationCanceledException && deadline.IsCancellationRequested ? DatabaseFailureKind.Timeout :
                 error is SqlException sqlError ? Classify(sqlError.Number) : DatabaseFailureKind.Execution;
             outcome = kind.ToString();
-            if (!token.IsCancellationRequested) PublishFailure(error, operationName, commandType, connected, kind == DatabaseFailureKind.Timeout);
-            throw new DatabaseNonQueryException(new(kind, id, dispatched), Observe(command));
+            bool reported=!token.IsCancellationRequested && PublishFailure(error, operationName, commandType, connected, kind == DatabaseFailureKind.Timeout);
+            var failure=new DatabaseFailureException(kind,id,dispatched){SqlDiagnosticPublished=reported};
+            throw new DatabaseNonQueryException(failure, Observe(command));
         }
         finally
         {
