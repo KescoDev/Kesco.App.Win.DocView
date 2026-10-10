@@ -27,7 +27,7 @@ Product: **98855b6f785cc7320e4622f2f8b477110114d053**, tree
 
 Сохранение Back следует прямому требованию задания не ухудшать существующие точные
 ключи; глобальное изменение других окон ради факсового Previous не выполнялось.
-Проверено отсутствие дубликатов всех206 точных ключей primary Captions.
+Проверено отсутствие дубликатов всех 206 точных ключей primary Captions.
 
 ## Проверки
 
@@ -74,4 +74,3 @@ USER_DEFERRED/decision gates. Полная production/B20 приёмка не з
 
 Protected/local/untracked/experiments, legacy/submodules, shared AGENTS/state/CSV/DIV,
 SQL patterns, independent registry-first DS, cache OFF/schema OFF сохранены.
-
