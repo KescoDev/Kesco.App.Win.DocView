@@ -152,7 +152,7 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
     { public string AutomationId => "Found.Summary." + Option.Index; }
     private Button Action(string caption, string id, Func<Task> action)
     {
-        var button = new Button { Content = caption, Height = 23 };
+        var button = new Button { Content = caption, Height = 23 }; DesktopLanguagePresentation.Mark(button, System.Windows.Controls.Button.ContentProperty);
         AutomationProperties.SetAutomationId(button, id);
         button.Click += async (_, _) => { if (!closing && !childOpen) await action(); };
         return button;

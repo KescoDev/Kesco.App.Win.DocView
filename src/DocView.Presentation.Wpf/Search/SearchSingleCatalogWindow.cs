@@ -56,7 +56,7 @@ internal sealed class SearchSingleCatalogWindow : Window, IOwnedLookupWindow
         var refresh = DialogCaptions.Static(new MenuItem { Header = "Обновить" }, System.Windows.Controls.HeaderedItemsControl.HeaderProperty); menu.Items.Add(refresh);
         refresh.Click += async (_, _) => { if (!closing && !controller.IsBusy) await controller.SearchAsync(""); };
         void AddPage(string caption, int direction)
-        { var item = new MenuItem { Header = caption }; menu.Items.Add(item); item.Click += async (_, _) => await PageAsync(direction); }
+        { var item = new MenuItem { Header = caption }; DesktopLanguagePresentation.Mark(item, MenuItem.HeaderProperty); menu.Items.Add(item); item.Click += async (_, _) => await PageAsync(direction); }
         list.PreviewKeyDown += async (_, args) =>
         {
             if (args.Key is not (Key.PageUp or Key.PageDown)) return;

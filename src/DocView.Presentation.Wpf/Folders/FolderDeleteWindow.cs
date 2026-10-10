@@ -36,7 +36,7 @@ internal sealed class FolderDeleteWindow : Window
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
         Button Button(string caption, string id)
         {
-            var button = new Button { Content = caption, Width = 75, Height = 23, Margin = new Thickness(5, 0, 0, 0) };
+            var button = new Button { Content = caption, Width = 75, Height = 23, Margin = new Thickness(5, 0, 0, 0) }; DesktopLanguagePresentation.Mark(button, System.Windows.Controls.Button.ContentProperty);
             AutomationProperties.SetAutomationId(button, id); buttons.Children.Add(button); return button;
         }
         confirm = Button("Да", "FolderDelete.Confirm");

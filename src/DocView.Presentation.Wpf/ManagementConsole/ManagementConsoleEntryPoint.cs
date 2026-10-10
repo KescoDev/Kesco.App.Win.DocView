@@ -17,6 +17,7 @@ public sealed class ManagementConsoleEntryPoint(string logDirectory, IManagement
     private ResidentSnapshot? resident;
     private long after, gap;
     private int screen, selection, scroll;
+    private int connectionSelection;
     private long? selectedSequence;
     private bool online, exit;
     private bool providerBacklog;
@@ -167,8 +168,17 @@ public sealed class ManagementConsoleEntryPoint(string logDirectory, IManagement
             else if (key.Key == ConsoleKey.Enter && view.Rows().Reverse().Skip(scroll).FirstOrDefault() is { } item)
             { WriteDetail(item.Message); foreach (var field in item.Properties) WriteDetail(field.Key + ": " + field.Value); if (ManagementView.Field(item, "TechnicalTruncation") == "True") WriteDetail("TECHNICALLY TRUNCATED: bounded producer capture; omitted suffix was not captured."); foreach (var related in view.Related(item.OperationId)) WriteDetail("RELATED " + FormatRow(related)); Write("Любая клавиша — назад"); await ReadKeyAsync(token); }
         }
-        else if (screen == 4 && key.KeyChar is >= '1' and <= '4')
-            await EditConnectionAsync(new[] { "DS_user", "DS_doc", "DS_person", "DS_buh" }[key.KeyChar - '1'], token);
+        else if (screen == 4)
+        {
+            if (key.Key == ConsoleKey.UpArrow) connectionSelection = (connectionSelection + 3) % 4;
+            else if (key.Key == ConsoleKey.DownArrow) connectionSelection = (connectionSelection + 1) % 4;
+            else if (key.Key == ConsoleKey.Enter || key.KeyChar is >= '1' and <= '4')
+            {
+                if (key.Key != ConsoleKey.Enter) connectionSelection = key.KeyChar - '1';
+                await EditConnectionAsync(new[] { "DS_user", "DS_doc", "DS_person", "DS_buh" }[connectionSelection], token);
+            }
+            notice = "Выбрано: " + new[] { "DS_user", "DS_doc", "DS_person", "DS_buh" }[connectionSelection];
+        }
     }
     private void SelectRow(int direction)
     {

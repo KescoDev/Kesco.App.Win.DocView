@@ -51,7 +51,7 @@ internal sealed class FolderRuleApplyWindow : Window, IOwnedLookupWindow
     public Task CloseOwnedAsync() { if (!closing) Close(); return completion.Task; }
     private Button Button(string caption, string id, Func<Task> action)
     {
-        var button = new Button { Content = caption, Padding = new Thickness(5, 2, 5, 2), MinHeight = 23, Margin = new Thickness(4, 0, 0, 3) }; AutomationProperties.SetAutomationId(button, id);
+        var button = new Button { Content = caption, Padding = new Thickness(5, 2, 5, 2), MinHeight = 23, Margin = new Thickness(4, 0, 0, 3) }; DesktopLanguagePresentation.Mark(button, System.Windows.Controls.Button.ContentProperty); AutomationProperties.SetAutomationId(button, id);
         button.Click += async (_, _) => { if (!closing && !controller.IsBusy) { active = action(); await active; } }; return button;
     }
     private void Changed(object? sender, PropertyChangedEventArgs args) => Render();

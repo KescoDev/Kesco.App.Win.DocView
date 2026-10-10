@@ -13,10 +13,13 @@ internal sealed class CollectorRecoverySink(ILogEventSink target, Func<(long Dro
         var before = counters();
         if (before.Dropped != recordedDropped || before.Failures != recordedFailures)
         {
-            target.Emit(new(value.Timestamp, LogEventLevel.Warning, null,
+            var marker = new LogEvent(value.Timestamp, LogEventLevel.Warning, null,
                 new MessageTemplateParser().Parse("Collector journal is incomplete: dropped {DroppedCount}, write failures {WriteFailureCount}."),
                 [new("DroppedCount", new ScalarValue(before.Dropped)), new("WriteFailureCount", new ScalarValue(before.Failures)),
-                    new("EventId", new ScalarValue("CollectorGap"))]));
+                    new("EventId", new ScalarValue("CollectorGap")), new("SourceContext", new ScalarValue("DocView.LogCollector"))]);
+            foreach (string name in new[] { "Application", "ApplicationInstanceId", "ProcessId" })
+                if (value.Properties.TryGetValue(name, out var metadata)) marker.AddPropertyIfAbsent(new(name, metadata));
+            target.Emit(marker);
             var after = counters();
             if (after.Failures == before.Failures) { recordedDropped = before.Dropped; recordedFailures = before.Failures; }
         }

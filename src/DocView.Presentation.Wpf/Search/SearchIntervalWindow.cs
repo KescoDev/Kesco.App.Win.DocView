@@ -42,6 +42,7 @@ internal sealed class SearchIntervalWindow : Window, IOwnedLookupWindow
         {
             var mode = modes[i];
             var radio = new RadioButton { Content = captions[i], GroupName = "Interval", IsChecked = draft.Mode == mode };
+            DesktopLanguagePresentation.Mark(radio, RadioButton.ContentProperty);
             Put(body, radio, 8, y[i], 152, 24, "Found.Interval.Mode." + mode);
             radio.Checked += (_, _) => { draft.Mode = mode; UpdateFields(); };
         }

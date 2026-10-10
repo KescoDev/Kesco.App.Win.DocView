@@ -61,7 +61,7 @@ internal sealed class SharedFolderAccessWindow : Window, IOwnedLookupWindow
         var access = full.IsChecked == true ? SharedFolderAccess.FullAccess : SharedFolderAccess.ReadOnly;
         active = RunAsync(() => controller.SetAccessAsync(selected, access)); await active;
     }
-    private Button Button(string text, string id, Func<Task> action) { var button = new Button { Content = text, Padding = new Thickness(4, 2, 4, 2), MinHeight = 23, Margin = new Thickness(3, 0, 0, 3) }; AutomationProperties.SetAutomationId(button, id); button.Click += async (_, _) => { if (!closing && !choosing && !controller.IsBusy) { active = RunAsync(action); await active; } }; return button; }
+    private Button Button(string text, string id, Func<Task> action) { var button = new Button { Content = text, Padding = new Thickness(4, 2, 4, 2), MinHeight = 23, Margin = new Thickness(3, 0, 0, 3) }; DesktopLanguagePresentation.Mark(button, System.Windows.Controls.Button.ContentProperty); AutomationProperties.SetAutomationId(button, id); button.Click += async (_, _) => { if (!closing && !choosing && !controller.IsBusy) { active = RunAsync(action); await active; } }; return button; }
     private async Task AddAsync()
     {
         choosing = true; Render(); child = new LookupWindow(lookup("")) { Owner = this };

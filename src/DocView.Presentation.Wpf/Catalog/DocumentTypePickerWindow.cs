@@ -70,17 +70,17 @@ internal sealed class DocumentTypePickerWindow : Window, IOwnedLookupWindow
     }
     private GroupBox Group(string caption, ListBox list, DocumentTypeLookupSection section)
     {
-        var group = new GroupBox { Header = caption, Padding = new Thickness(2) }; var content = new DockPanel(); group.Content = content;
+        var group = new GroupBox { Header = caption, Padding = new Thickness(2) }; DesktopLanguagePresentation.Mark(group, GroupBox.HeaderProperty); var content = new DockPanel(); group.Content = content;
         var panel = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right }; DockPanel.SetDock(panel, Dock.Bottom); content.Children.Add(panel);
         var previous = PageButton("◀", -1, section); var next = PageButton("▶", 1, section); panel.Children.Add(previous); panel.Children.Add(next); paging.Add(section, (panel, previous, next)); content.Children.Add(list); return group;
     }
     private Button PageButton(string caption, int direction, DocumentTypeLookupSection section)
     {
-        var button = new Button { Content = caption, Height = 16, MinWidth = 24, FontSize = 9 }; AutomationProperties.SetAutomationId(button, "Lookup.TypePicker." + section + (direction < 0 ? ".Previous" : ".Next"));
+        var button = new Button { Content = caption, Height = 16, MinWidth = 24, FontSize = 9 }; DesktopLanguagePresentation.Mark(button, System.Windows.Controls.Button.ContentProperty); AutomationProperties.SetAutomationId(button, "Lookup.TypePicker." + section + (direction < 0 ? ".Previous" : ".Next"));
         button.Click += async (_, _) => { if (!closing) { if (section == DocumentTypeLookupSection.All) await controller.PageAsync(direction); else await controller.RelatedPageAsync(section, direction); } }; return button;
     }
     private Button Action(string caption, string id, Func<Task> run)
-    { var button = new Button { Content = caption, Width = 75, Height = 23 }; AutomationProperties.SetAutomationId(button, id); button.Click += async (_, _) => { if (!closing) await run(); }; return button; }
+    { var button = new Button { Content = caption, Width = 75, Height = 23 }; DesktopLanguagePresentation.Mark(button, System.Windows.Controls.Button.ContentProperty); AutomationProperties.SetAutomationId(button, id); button.Click += async (_, _) => { if (!closing) await run(); }; return button; }
     private void Changed(object? sender, PropertyChangedEventArgs args) => Update();
     private void Update()
     {

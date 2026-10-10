@@ -76,13 +76,13 @@ internal sealed class LookupWindow : Window, IOwnedLookupWindow
     internal Task CloseOwnedAsync() { if (!closing) Close(); return shutdown.Completion; }
     Task IOwnedLookupWindow.CloseOwnedAsync() => CloseOwnedAsync();
     private Button Button(string caption, string id, Func<Task> action)
-    { var button = new Button { Content = caption, Padding = new Thickness(8, 4, 8, 4), Margin = new Thickness(0, 0, 5, 0) }; AutomationProperties.SetAutomationId(button, id); button.Click += async (_, _) => { if (!closing) await action(); }; return button; }
+    { var button = new Button { Content = caption, Padding = new Thickness(8, 4, 8, 4), Margin = new Thickness(0, 0, 5, 0) }; DesktopLanguagePresentation.Mark(button, System.Windows.Controls.Button.ContentProperty); AutomationProperties.SetAutomationId(button, id); button.Click += async (_, _) => { if (!closing) await action(); }; return button; }
     private void Choose() { if (!closing && !controller.IsBusy && available.SelectedItem is LookupEntry item) controller.Add(item); }
     private void BuildFlags()
     {
         flags.Children.Clear(); if (controller.Format != LookupValueFormat.Types || selected.SelectedItem is not LookupSelection item) return;
         foreach (var (caption, property, id) in new[] { ("С подтипами", nameof(item.Descendants), "Lookup.Descendants"), ("С похожими типами", nameof(item.Similar), "Lookup.Similar") })
-        { var check = new CheckBox { Content = caption, DataContext = item, Margin = new Thickness(0, 4, 0, 4) }; check.SetBinding(System.Windows.Controls.Primitives.ToggleButton.IsCheckedProperty, new Binding(property) { Mode = BindingMode.TwoWay }); AutomationProperties.SetAutomationId(check, id); flags.Children.Add(check); }
+        { var check = new CheckBox { Content = caption, DataContext = item, Margin = new Thickness(0, 4, 0, 4) }; DesktopLanguagePresentation.Mark(check, CheckBox.ContentProperty); check.SetBinding(System.Windows.Controls.Primitives.ToggleButton.IsCheckedProperty, new Binding(property) { Mode = BindingMode.TwoWay }); AutomationProperties.SetAutomationId(check, id); flags.Children.Add(check); }
     }
     private void Changed(object? sender, PropertyChangedEventArgs e) => Update();
     private void Update()

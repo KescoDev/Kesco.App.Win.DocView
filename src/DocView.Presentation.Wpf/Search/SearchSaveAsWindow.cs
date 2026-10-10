@@ -52,7 +52,7 @@ internal sealed class SearchSaveAsWindow : Window, IOwnedLookupWindow
             if (busy || closing) { args.Handled = true; return; }
             var menu = names.ContextMenu; menu.Items.Clear();
             void Page(string caption, int offset)
-            { var item = new MenuItem { Header = caption }; item.Click += async (_, _) => await RunAsync(() => controller.RefreshSavedAsync(offset)); menu.Items.Add(item); }
+            { var item = new MenuItem { Header = caption }; DesktopLanguagePresentation.Mark(item, MenuItem.HeaderProperty); item.Click += async (_, _) => await RunAsync(() => controller.RefreshSavedAsync(offset)); menu.Items.Add(item); }
             Page("Обновить", controller.SavedOffset);
             if (controller.SavedOffset > 0) Page("Предыдущие запросы", Math.Max(0, controller.SavedOffset - 100));
             if (controller.SavedHasMore) Page("Следующие запросы", checked(controller.SavedOffset + 100));

@@ -58,7 +58,7 @@ internal sealed class FolderRuleEditorWindow : Window, IOwnedLookupWindow
         var modes = new StackPanel { Margin = new Thickness(0, 0, 0, 8) }; top.Children.Add(modes);
         foreach (var (caption, mode) in new[] { ("При получении сообщения", FolderRuleMode.Received), ("При отправке сообщения", FolderRuleMode.Sent) })
         {
-            var radio = new RadioButton { Content = caption, GroupName = "Direction", IsChecked = draft.Mode == mode, Margin = new Thickness(0, 0, 0, 4) };
+            var radio = new RadioButton { Content = caption, GroupName = "Direction", IsChecked = draft.Mode == mode, Margin = new Thickness(0, 0, 0, 4) }; DesktopLanguagePresentation.Mark(radio, RadioButton.ContentProperty);
             AutomationProperties.SetAutomationId(radio, "FolderRule.Mode." + mode);
             radio.Checked += (_, _) => { if (!closing && !controller.IsBusy && !choosing) { try { draft.SetMode(mode); BuildConditions(); } catch (ArgumentException error) { status.Text = error.Message; } } };
             modes.Children.Add(radio);
@@ -79,7 +79,7 @@ internal sealed class FolderRuleEditorWindow : Window, IOwnedLookupWindow
     public Task CloseOwnedAsync() { if (!closing) Close(); return completion.Task; }
     private Button Button(string caption, string id, Func<Task> action)
     {
-        var button = new Button { Content = caption, Padding = new Thickness(5, 2, 5, 2), MinWidth = 24, MinHeight = 23, Margin = new Thickness(4, 0, 0, 0) };
+        var button = new Button { Content = caption, Padding = new Thickness(5, 2, 5, 2), MinWidth = 24, MinHeight = 23, Margin = new Thickness(4, 0, 0, 0) }; DesktopLanguagePresentation.Mark(button, System.Windows.Controls.Button.ContentProperty);
         AutomationProperties.SetAutomationId(button, id);
         button.Click += async (_, _) => { if (!closing && !choosing && !controller.IsBusy) { active = RunAsync(action); await active; } }; return button;
     }
@@ -124,7 +124,7 @@ internal sealed class FolderRuleEditorWindow : Window, IOwnedLookupWindow
                 var flags = new WrapPanel { Margin = new Thickness(24, 0, 0, 6) };
                 foreach (var (caption, flag) in new[] { ("С подтипами", FolderRuleTypeExpansion.Descendants), ("С синонимами", FolderRuleTypeExpansion.Synonyms) })
                 {
-                    var check = new CheckBox { Content = caption, IsChecked = draft.TypeExpansion.HasFlag(flag), Margin = new Thickness(0, 0, 16, 0) };
+                    var check = new CheckBox { Content = caption, IsChecked = draft.TypeExpansion.HasFlag(flag), Margin = new Thickness(0, 0, 16, 0) }; DesktopLanguagePresentation.Mark(check, CheckBox.ContentProperty);
                     AutomationProperties.SetAutomationId(check, "FolderRule.Type." + flag);
                     check.Checked += (_, _) => draft.TypeExpansion |= flag; check.Unchecked += (_, _) => draft.TypeExpansion &= ~flag; flags.Children.Add(check);
                 }
