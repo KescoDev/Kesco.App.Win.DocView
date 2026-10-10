@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param([Parameter(Mandatory)][ValidateSet('Build','BuildSharedUi','Worker','Sql','Console','SharedWeb','SharedForms')][string]$Case,
     [Parameter(Mandatory)][string]$ArtifactDirectory,
-    [string]$ExpectedProofSha256,[string]$ExpectedWorkerSha256,[string]$AdmissionFile)
+    [string]$ExpectedProofSha256,[string]$ExpectedWorkerSha256,[string]$WorkerExecutable,[string]$AdmissionFile)
 $ErrorActionPreference='Stop'
 $root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))
 $artifact=[IO.Path]::GetFullPath($ArtifactDirectory)
@@ -30,7 +30,7 @@ if($AdmissionFile){
         exit $LASTEXITCODE
     }
     $exe=Join-Path $PSScriptRoot 'Proof/bin/Release/net10.0-windows/DocView.Console02.Proof.exe'
-    $worker=Join-Path $root 'src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/ImagingWorker/DocView.Imaging.Worker.exe'
+    $worker=if($WorkerExecutable){[IO.Path]::GetFullPath($WorkerExecutable)}else{Join-Path $root 'src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/ImagingWorker/DocView.Imaging.Worker.exe'}
     if(-not $ExpectedProofSha256 -or (Get-FileHash $exe).Hash -ne $ExpectedProofSha256 -or -not $ExpectedWorkerSha256 -or (Get-FileHash $worker).Hash -ne $ExpectedWorkerSha256){throw 'EXACT_BINARY_PIN_REQUIRED'}
     & $exe $Case $artifact $worker $ExpectedWorkerSha256
     exit $LASTEXITCODE
@@ -44,6 +44,7 @@ foreach($value in @($PSCommandPath,$artifact,$admission)){if($value.Contains('"'
 $arguments='-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "'+$PSCommandPath+'" -Case '+$Case+' -ArtifactDirectory "'+$artifact+'" -AdmissionFile "'+$admission+'"'
 if($ExpectedProofSha256){$arguments+=' -ExpectedProofSha256 '+$ExpectedProofSha256}
 if($ExpectedWorkerSha256){$arguments+=' -ExpectedWorkerSha256 '+$ExpectedWorkerSha256}
+if($WorkerExecutable){if($WorkerExecutable.Contains('"')){throw 'LITERAL_WORKER_PATH_REQUIRED'};$arguments+=' -WorkerExecutable "'+$WorkerExecutable+'"'}
 $start=[Diagnostics.ProcessStartInfo]::new((Join-Path $PSHOME 'powershell.exe'),$arguments)
 $start.UseShellExecute=$false;$start.CreateNoWindow=$true;$start.WorkingDirectory=$artifact
 $start.RedirectStandardOutput=$true;$start.RedirectStandardError=$true
