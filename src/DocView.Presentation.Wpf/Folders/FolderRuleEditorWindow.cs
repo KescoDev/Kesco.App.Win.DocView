@@ -47,11 +47,11 @@ internal sealed class FolderRuleEditorWindow : Window, IOwnedLookupWindow
         }
         Grid.SetRowSpan(heading, 4); panel.Children.Add(heading);
         var top = new StackPanel(); heading.Children.Add(top);
-        top.Children.Add(new TextBlock { Text = "Документ помещается в папку, если:", Margin = new Thickness(0, 0, 0, 4) });
+        top.Children.Add(DialogCaptions.Static(new TextBlock { Text = "Документ помещается в папку, если:", Margin = new Thickness(0, 0, 0, 4) }, TextBlock.TextProperty));
         var nameSection = new StackPanel();
         // Keep the original logical keyboard traversal (name, direction, actions, conditions), independently of visual rows.
         Grid.SetRow(nameSection, 3); heading.Children.Insert(0, nameSection);
-        nameSection.Children.Add(new TextBlock { Text = "Название правила:" });
+        nameSection.Children.Add(DialogCaptions.Static(new TextBlock { Text = "Название правила:" }, TextBlock.TextProperty));
         var name = new TextBox { Text = draft.Name, MaxLength = 300, Margin = new Thickness(0, 4, 0, 8) };
         AutomationProperties.SetAutomationId(name, "FolderRule.Name"); name.TextChanged += (_, _) => draft.Name = name.Text; nameSection.Children.Add(name);
         AutomationProperties.SetName(name, "Название правила");

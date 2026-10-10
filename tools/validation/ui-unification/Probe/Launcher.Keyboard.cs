@@ -56,6 +56,18 @@ internal static partial class Launcher
     {
         window.Activate(); SetForegroundWindow(new WindowInteropHelper(window).Handle);
         await Task.Delay(60);
+        if (GetForegroundWindow() != new WindowInteropHelper(window).Handle)
+        {
+            var ownedHandle = new WindowInteropHelper(window).Handle;
+            GetWindowThreadProcessId(ownedHandle, out uint ownedPid);
+            if (ownedPid != Environment.ProcessId) throw new InvalidOperationException("UIA foreground identity mismatch.");
+            try
+            {
+                await Task.Run(() => System.Windows.Automation.AutomationElement.FromHandle(ownedHandle).SetFocus()).WaitAsync(TimeSpan.FromSeconds(1));
+                await Task.Delay(60);
+            }
+            catch (Exception error) when (error is InvalidOperationException or System.Windows.Automation.ElementNotAvailableException or TimeoutException) { }
+        }
         if (GetForegroundWindow() != new WindowInteropHelper(window).Handle && window.WindowStyle != WindowStyle.None && window.IsEnabled)
         {
             // Same owned-window minimize/restore fallback as the established UIA driver.
@@ -146,15 +158,32 @@ internal static partial class Launcher
                 multiline.SetCurrentValue(TextBox.TextProperty, before);
                 if (!stayed) throw new InvalidOperationException("Multiline Enter failed.");
             }
+            var date = controls.OfType<DatePicker>().FirstOrDefault(x => x.IsEnabled);
+            if (date is not null && window.GetType().Name == "DocumentSaveWindow")
+            {
+                date.Focus(); date.IsDropDownOpen = true;
+                await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+                bool opened = date.IsDropDownOpen; await KeyAsync(window, 0x1B);
+                bool dismissed = opened && !date.IsDropDownOpen && window.IsVisible && date.IsKeyboardFocusWithin;
+                interactions.Add(new { Key = "Escape", Context = "DatePicker calendar (owned programmatic open)", Passed = dismissed });
+                if (!dismissed) throw new InvalidOperationException("Calendar Escape dismissed its dialog or failed to restore focus.");
+            }
             var combo = controls.OfType<ComboBox>().FirstOrDefault(x => x.IsEnabled);
             if (combo is not null)
             {
                 combo.Focus(); await KeyAsync(window, 0x73); // F4 opens the real native-backed popup.
                 bool opened = combo.IsDropDownOpen;
                 await KeyAsync(window, 0x1B);
-                bool dismissed = opened && !combo.IsDropDownOpen && window.IsVisible;
+                bool dismissed = opened && !combo.IsDropDownOpen && window.IsVisible && combo.IsKeyboardFocusWithin;
                 interactions.Add(new { Key = "F4/Escape", Context = "Combo popup", Passed = dismissed });
                 if (!dismissed) throw new InvalidOperationException("Combo Escape dismissed its dialog or failed to close popup.");
+                if (window.GetType().Name is "DocumentSaveWindow" or "DocumentRenditionSaveWindow" or "EditorAnnotationWindow" or "EditorAnnotationGroupsWindow" or "FormPrintWindow")
+                {
+                    await KeyAsync(window, 0x1B);
+                    for (int attempt = 0; window.IsVisible && attempt < 100; attempt++) await Task.Delay(20);
+                    interactions.Add(new { Key = "Escape (second)", Context = "Dialog cancel", Passed = !window.IsVisible });
+                    if (window.IsVisible) throw new InvalidOperationException("Second Escape failed to close the dialog.");
+                }
             }
             if (window.GetType().Name is "SearchChoiceWindow" or "CatalogPreferencesWindow" or "SearchTextWindow")
             {

@@ -47,7 +47,7 @@ internal sealed class SearchEmployeesWindow : Window, IOwnedLookupWindow
             string suffix = second ? "Second" : "First";
             var list = new ListBox { DisplayMemberPath = nameof(SearchEmployeeDraftRow.Caption), ItemsSource = second ? draft.Second : draft.First };
             Put(list, 8, y, listWidth, listHeight, "Found.Employees." + suffix); selectedLists.Add(list); TypeSelectionWindow.Virtualize(list); CompletedDialogVisuals.RowCaptions(list, nameof(SearchEmployeeDraftRow.Caption));
-            var delete = new Button { Content = "Удалить", IsEnabled = false }; Put(delete, deleteX, deleteY, deleteWidth, 24, "Found.Employees.Delete" + suffix);
+            var delete = DialogCaptions.Static(new Button { Content = "Удалить", IsEnabled = false }, ContentControl.ContentProperty); Put(delete, deleteX, deleteY, deleteWidth, 24, "Found.Employees.Delete" + suffix);
             list.SelectionChanged += (_, _) => delete.IsEnabled = list.SelectedItem is SearchEmployeeDraftRow;
             delete.Click += (_, _) => { if (list.SelectedItem is SearchEmployeeDraftRow row) draft.Remove(row, second); };
             list.ItemContainerGenerator.StatusChanged += async (_, _) => { if (list.ItemContainerGenerator.Status == GeneratorStatus.ContainersGenerated) await ResolveNamesAsync(); };
@@ -106,13 +106,13 @@ internal sealed class SearchEmployeesWindow : Window, IOwnedLookupWindow
         else
         {
             AddList(false, 52, 376, 82, 402, 44, 72); AddInput(false, 8, 466);
-            var any = new RadioButton { Content = "Или", GroupName = "Mode", IsChecked = !draft.Every }; Put(any, 402, 84, 48, 24, "Found.Employees.Any");
-            var every = new RadioButton { Content = "И", GroupName = "Mode", IsChecked = draft.Every }; Put(every, 402, 108, 48, 24, "Found.Employees.Every");
+            var any = DialogCaptions.Static(new RadioButton { Content = "Или", GroupName = "Mode", IsChecked = !draft.Every }, ContentControl.ContentProperty); Put(any, 402, 84, 48, 24, "Found.Employees.Any");
+            var every = DialogCaptions.Static(new RadioButton { Content = "И", GroupName = "Mode", IsChecked = draft.Every }, ContentControl.ContentProperty); Put(every, 402, 108, 48, 24, "Found.Employees.Every");
             any.Checked += (_, _) => draft.Every = false; every.Checked += (_, _) => draft.Every = true;
         }
         Put(status, 8, height - 47, width - 16, 14, "Found.Employees.Status");
         Put(ok, width - 160, height - 32, 75, 23, "Found.Employees.OK");
-        var cancel = new Button { Content = "Отмена", IsCancel = true }; Put(cancel, width - 80, height - 32, 75, 23, "Found.Employees.Cancel");
+        var cancel = DialogCaptions.Static(new Button { Content = "Отмена", IsCancel = true }, ContentControl.ContentProperty); Put(cancel, width - 80, height - 32, 75, 23, "Found.Employees.Cancel");
         ok.Click += (_, _) => { if (ok.IsEnabled) { result = draft.Attributes(); Close(); } };
         cancel.Click += (_, _) => Close(); draft.Changed += DraftChanged;
         Loaded += async (_, _) => await ResolveNamesAsync(); Closed += (_, _) => completion.TrySetResult(result); Update();

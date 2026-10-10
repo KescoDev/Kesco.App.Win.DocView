@@ -26,7 +26,7 @@ internal sealed class MessageSendWindow : Window, IOwnedLookupWindow
     {
         LegacyParityVisuals.Dialog(this);
         this.controller = controller; this.mailingFactory = mailingFactory;
-        Title = "Отправить сообщение"; Width = 1020; Height = 690; MinWidth = 760; MinHeight = 540; ShowInTaskbar = false; WindowStartupLocation = WindowStartupLocation.CenterOwner;
+        Title = "Отправить сообщение";         DesktopLanguagePresentation.Mark(this, Window.TitleProperty); Width = 1020; Height = 690; MinWidth = 760; MinHeight = 540; ShowInTaskbar = false; WindowStartupLocation = WindowStartupLocation.CenterOwner;
         AutomationProperties.SetAutomationId(this, "Send.Window");
         // The lower commands/status stay visible while the bounded recipient grid scrolls independently.
         var layout = new DockPanel { Margin = new Thickness(12) };
@@ -35,7 +35,7 @@ internal sealed class MessageSendWindow : Window, IOwnedLookupWindow
         var commands = new WrapPanel(); send = Button("Отправить (F7)", "Send.Send", () => SendAsync(false)); sendRemove = Button("Отправить и удалить из работы", "Send.SendRemove", () => SendAsync(true));
         commands.Children.Add(send); commands.Children.Add(sendRemove); commands.Children.Add(Button("Закрыть", "Send.Close", () => { Close(); return Task.CompletedTask; }));
         DockPanel.SetDock(commands, Dock.Bottom); layout.Children.Add(commands);
-        var commonPanel = new StackPanel(); commonPanel.Children.Add(new TextBlock { Text = "Общее сообщение выбранным адресатам", Margin = new Thickness(0, 0, 0, 6) });
+        var commonPanel = new StackPanel(); commonPanel.Children.Add(DialogCaptions.Static(new TextBlock { Text = "Общее сообщение выбранным адресатам", Margin = new Thickness(0, 0, 0, 6) }, TextBlock.TextProperty));
         common = new TextBox { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, MaxLength = 1000, Height = 115 };
         common.Text = controller.CommonText;
         AutomationProperties.SetAutomationId(common, "Send.Common"); common.TextChanged += (_, _) => controller.CommonText = common.Text; commonPanel.Children.Add(common);
@@ -44,7 +44,7 @@ internal sealed class MessageSendWindow : Window, IOwnedLookupWindow
         // Recipient intent stays on the left; explicit directory/list pickers on the right never preload all employees.
         var body = new Grid { Margin = new Thickness(0, 10, 0, 0) }; body.ColumnDefinitions.Add(new() { Width = new GridLength(2, GridUnitType.Star) }); body.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
         var left = new DockPanel { Margin = new Thickness(0, 0, 10, 0) }; Grid.SetColumn(left, 0); body.Children.Add(left);
-        var selection = new WrapPanel(); checkAll = new CheckBox { Content = "Выбрать всех, кроме себя", Margin = new Thickness(4) }; AutomationProperties.SetAutomationId(checkAll, "Send.CheckAll"); checkAll.Click += (_, _) => controller.CheckAll(checkAll.IsChecked == true); selection.Children.Add(checkAll);
+        var selection = new WrapPanel(); checkAll = DialogCaptions.Static(new CheckBox { Content = "Выбрать всех, кроме себя", Margin = new Thickness(4) }, ContentControl.ContentProperty); AutomationProperties.SetAutomationId(checkAll, "Send.CheckAll"); checkAll.Click += (_, _) => controller.CheckAll(checkAll.IsChecked == true); selection.Children.Add(checkAll);
         remove = Button("Убрать выбранного", "Send.RemoveRecipient", RemoveSelectedAsync); selection.Children.Add(remove);
         createList = Button("Создать список…", "Send.CreateList", CreateListAsync); selection.Children.Add(createList); DockPanel.SetDock(selection, Dock.Top); left.Children.Add(selection);
         recipients = new DataGrid { AutoGenerateColumns = false, CanUserAddRows = false, CanUserDeleteRows = false, SelectionMode = DataGridSelectionMode.Single, EnableRowVirtualization = true, ItemsSource = controller.Recipients };
@@ -53,25 +53,25 @@ internal sealed class MessageSendWindow : Window, IOwnedLookupWindow
         check.SetBinding(AutomationProperties.AutomationIdProperty, new Binding(nameof(MessageRecipientRow.Id)) { StringFormat = "Send.CommonRecipient.{0}" });
         check.SetValue(AutomationProperties.NameProperty, "Использовать общее сообщение для адресата");
         recipients.Columns.Add(new DataGridTemplateColumn { Header = "Общее", CellTemplate = new DataTemplate { VisualTree = check }, Width = 60 });
-        recipients.Columns.Add(new DataGridTextColumn { Header = "Адресат", Binding = new Binding(nameof(MessageRecipientRow.Name)), IsReadOnly = true, Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
+        recipients.Columns.Add(DialogCaptions.Static(new DataGridTextColumn { Header = "Адресат", Binding = new Binding(nameof(MessageRecipientRow.Name)), IsReadOnly = true, Width = new DataGridLength(1, DataGridLengthUnitType.Star) }, System.Windows.Controls.DataGridColumn.HeaderProperty));
         if (controller.CanUsePersonal)
         {
             var style = new Style(typeof(TextBox)); style.Setters.Add(new Setter(TextBox.MaxLengthProperty, 1000));
             style.Setters.Add(new Setter(TextBox.AcceptsReturnProperty, true)); style.Setters.Add(new Setter(TextBox.TextWrappingProperty, TextWrapping.Wrap));
             style.Setters.Add(new Setter(TextBox.MaxHeightProperty, 120d)); style.Setters.Add(new Setter(TextBox.VerticalScrollBarVisibilityProperty, ScrollBarVisibility.Auto));
-            recipients.Columns.Add(new DataGridTextColumn { Header = "Персональное сообщение", Binding = new Binding(nameof(MessageRecipientRow.PersonalText)) { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged }, EditingElementStyle = style, Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
+            recipients.Columns.Add(DialogCaptions.Static(new DataGridTextColumn { Header = "Персональное сообщение", Binding = new Binding(nameof(MessageRecipientRow.PersonalText)) { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged }, EditingElementStyle = style, Width = new DataGridLength(1, DataGridLengthUnitType.Star) }, System.Windows.Controls.DataGridColumn.HeaderProperty));
         }
         var rows = new Style(typeof(DataGridRow)); rows.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, new Binding(nameof(MessageRecipientRow.Id)) { StringFormat = "Send.Recipient.{0}" })); recipients.RowStyle = rows;
         recipients.SelectionChanged += (_, _) => Update(); left.Children.Add(recipients);
         var right = new Grid(); right.RowDefinitions.Add(new() { Height = new GridLength(1, GridUnitType.Star) }); right.RowDefinitions.Add(new() { Height = new GridLength(1, GridUnitType.Star) }); Grid.SetColumn(right, 1); body.Children.Add(right);
-        var picker = new DockPanel(); picker.Children.Add(DockTop(new TextBlock { Text = "Сотрудники" }));
+        var picker = new DockPanel(); picker.Children.Add(DockTop(DialogCaptions.Static(new TextBlock { Text = "Сотрудники" }, TextBlock.TextProperty)));
         search = new TextBox { MaxLength = 200, Margin = new Thickness(0, 5, 0, 5) }; AutomationProperties.SetAutomationId(search, "Send.Search"); picker.Children.Add(DockTop(search));
         AutomationProperties.SetName(search, "Поиск сотрудника");
         find = Button("Найти", "Send.Find", () => controller.SearchAsync(search.Text)); picker.Children.Add(DockTop(find));
         var ep = new WrapPanel(); searchPrevious = Button("Назад", "Send.EmployeePrevious", () => controller.SearchAsync(controller.SearchText, Math.Max(0, controller.SearchOffset - 100))); searchNext = Button("Далее", "Send.EmployeeNext", () => controller.SearchAsync(controller.SearchText, controller.SearchOffset + 100));
         add = Button("Добавить", "Send.AddEmployee", AddSelectedEmployeeAsync); ep.Children.Add(searchPrevious); ep.Children.Add(searchNext); ep.Children.Add(add); DockPanel.SetDock(ep, Dock.Bottom); picker.Children.Add(ep);
         employees = List("Send.Employees", nameof(MessageEmployee.Name), nameof(MessageEmployee.Id), "Send.Employee.{0}"); picker.Children.Add(employees); right.Children.Add(picker);
-        var listPicker = new DockPanel { Margin = new Thickness(0, 10, 0, 0) }; Grid.SetRow(listPicker, 1); right.Children.Add(listPicker); listPicker.Children.Add(DockTop(new TextBlock { Text = "Списки рассылки" }));
+        var listPicker = new DockPanel { Margin = new Thickness(0, 10, 0, 0) }; Grid.SetRow(listPicker, 1); right.Children.Add(listPicker); listPicker.Children.Add(DockTop(DialogCaptions.Static(new TextBlock { Text = "Списки рассылки" }, TextBlock.TextProperty)));
         var lp = new WrapPanel(); listPrevious = Button("Назад", "Send.ListPrevious", () => controller.ListsAsync(Math.Max(0, controller.ListOffset - 100))); listNext = Button("Далее", "Send.ListNext", () => controller.ListsAsync(controller.ListOffset + 100));
         addList = Button("Добавить список", "Send.AddList", AddSelectedListAsync);
         lp.Children.Add(listPrevious); lp.Children.Add(listNext); lp.Children.Add(addList); DockPanel.SetDock(lp, Dock.Bottom); listPicker.Children.Add(lp);

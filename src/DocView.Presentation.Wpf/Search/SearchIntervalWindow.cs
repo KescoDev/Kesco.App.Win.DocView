@@ -50,8 +50,8 @@ internal sealed class SearchIntervalWindow : Window, IOwnedLookupWindow
         Value(draft.AtLeast, value => draft.AtLeast = value, SearchIntervalMode.AtLeast, 184, y[2], () => draft.AtLeastToday);
         Value(draft.Minimum, value => draft.Minimum = value, SearchIntervalMode.Range, 184, y[3], () => false, "Minimum");
         Value(draft.Maximum, value => draft.Maximum = value, SearchIntervalMode.Range, 184, y[3] + (draft.IsDate ? 24 : 26), () => false, "Maximum");
-        Put(body, new TextBlock { Text = "От:" }, 151, y[3] + 2, 33, 20, "Found.Interval.FromLabel");
-        Put(body, new TextBlock { Text = "До:" }, 160, y[3] + (draft.IsDate ? 24 : 29), 24, 20, "Found.Interval.ToLabel");
+        Put(body, DialogCaptions.Static(new TextBlock { Text = "От:" }, TextBlock.TextProperty), 151, y[3] + 2, 33, 20, "Found.Interval.FromLabel");
+        Put(body, DialogCaptions.Static(new TextBlock { Text = "До:" }, TextBlock.TextProperty), 160, y[3] + (draft.IsDate ? 24 : 29), 24, 20, "Found.Interval.ToLabel");
         if (draft.IsDate)
         {
             Today(SearchIntervalMode.Equal, 38, draft.EqualToday, value => draft.EqualToday = value);
@@ -59,7 +59,7 @@ internal sealed class SearchIntervalWindow : Window, IOwnedLookupWindow
             Today(SearchIntervalMode.AtLeast, 126, draft.AtLeastToday, value => draft.AtLeastToday = value);
             if (draft.AllowsMissing)
             {
-                var absent = new RadioButton { Content = "не указана", GroupName = "Interval", IsChecked = draft.Mode == SearchIntervalMode.Missing };
+                var absent = DialogCaptions.Static(new RadioButton { Content = "не указана", GroupName = "Interval", IsChecked = draft.Mode == SearchIntervalMode.Missing }, ContentControl.ContentProperty);
                 Put(body, absent, 8, 193, 120, 17, "Found.Interval.Mode.Missing");
                 absent.Checked += (_, _) => { draft.Mode = SearchIntervalMode.Missing; UpdateFields(); };
             }
@@ -70,7 +70,7 @@ internal sealed class SearchIntervalWindow : Window, IOwnedLookupWindow
         var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Width = 168 };
         footer.Children.Add(actions);
         var ok = new Button { Content = "OK", IsDefault = true, Width = 75, Height = 23, Margin = new Thickness(8, 0, 0, 0) };
-        var cancel = new Button { Content = "Отмена", IsCancel = true, Width = 75, Height = 23, Margin = new Thickness(5, 0, 0, 0) };
+        var cancel = DialogCaptions.Static(new Button { Content = "Отмена", IsCancel = true, Width = 75, Height = 23, Margin = new Thickness(5, 0, 0, 0) }, ContentControl.ContentProperty);
         AutomationProperties.SetAutomationId(ok, "Found.Interval.OK"); AutomationProperties.SetAutomationId(cancel, "Found.Interval.Cancel");
         actions.Children.Add(ok); actions.Children.Add(cancel);
         ok.Click += (_, _) =>
@@ -114,7 +114,7 @@ internal sealed class SearchIntervalWindow : Window, IOwnedLookupWindow
         }
         void Today(SearchIntervalMode mode, int top, bool initial, Action<bool> set)
         {
-            var checkbox = new CheckBox { Content = "Сегодня", IsChecked = initial };
+            var checkbox = DialogCaptions.Static(new CheckBox { Content = "Сегодня", IsChecked = initial }, ContentControl.ContentProperty);
             Put(body, checkbox, 184, top, 100, 17, "Found.Interval.Today." + mode);
             checkbox.Checked += (_, _) => { set(true); UpdateFields(); };
             checkbox.Unchecked += (_, _) => { set(false); UpdateFields(); };

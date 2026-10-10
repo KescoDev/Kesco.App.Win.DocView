@@ -19,7 +19,7 @@ internal sealed class SimilarDocumentsWindow : Window, IOwnedLookupWindow
     private readonly Button leave, merge, previous, next;
     internal SimilarDocumentsWindow(SimilarDocumentsViewModel viewModel)
     {
-        this.viewModel = viewModel; DataContext = viewModel; Title = "Похожие документы"; Width = 650; Height = 390;
+        this.viewModel = viewModel; DataContext = viewModel; Title = "Похожие документы"; DesktopLanguagePresentation.Mark(this, Window.TitleProperty); Width = 650; Height = 390;
         MinWidth = 620; MinHeight = 340; WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false;
         LegacyParityVisuals.Dialog(this);
         AutomationProperties.SetAutomationId(this, "Properties.Similar.Window");
@@ -28,7 +28,7 @@ internal sealed class SimilarDocumentsWindow : Window, IOwnedLookupWindow
         introduction.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
         introduction.ColumnDefinitions.Add(new() { Width = new GridLength(200) });
         DockPanel.SetDock(introduction, Dock.Top); panel.Children.Add(introduction);
-        var message = new TextBlock { Text = "Найдены похожие документы. Оставьте текущий документ или выберите документ для объединения.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) };
+        var message = DialogCaptions.Static(new TextBlock { Text = "Найдены похожие документы. Оставьте текущий документ или выберите документ для объединения.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) }, TextBlock.TextProperty);
         introduction.Children.Add(message);
         var filters = new StackPanel { Margin = new Thickness(8, 0, 0, 0) }; Grid.SetColumn(filters, 1); introduction.Children.Add(filters);
         Button Mode(string text, string id, SimilarDocumentMode mode)
@@ -50,7 +50,7 @@ internal sealed class SimilarDocumentsWindow : Window, IOwnedLookupWindow
         AutomationProperties.SetAutomationId(grid, "Properties.Similar.Documents"); TypeSelectionWindow.Virtualize(grid);
         void Column(string caption, string property, double width) => grid.Columns.Add(new DataGridTextColumn { Header = caption, Binding = new Binding(property), Width = width });
         Column("Документ", nameof(SimilarDocument.Name), 160); Column("Тип", nameof(SimilarDocument.TypeName), 120); Column("Номер", nameof(SimilarDocument.Number), 100); Column("Дата", nameof(SimilarDocument.Date), 95);
-        grid.Columns.Add(new DataGridTextColumn { Header = "Описание", Binding = new Binding(nameof(SimilarDocument.Description)), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
+        grid.Columns.Add(DialogCaptions.Static(new DataGridTextColumn { Header = "Описание", Binding = new Binding(nameof(SimilarDocument.Description)), Width = new DataGridLength(1, DataGridLengthUnitType.Star) }, System.Windows.Controls.DataGridColumn.HeaderProperty));
         grid.SetBinding(ItemsControl.ItemsSourceProperty, new Binding("Page.Items")); grid.SelectionChanged += (_, _) => viewModel.Select((grid.SelectedItem as SimilarDocument)?.DocumentId); panel.Children.Add(grid);
         viewModel.PropertyChanged += Changed; viewModel.LoadCommand.PropertyChanged += Changed;
         Closed += (_, _) => { viewModel.PropertyChanged -= Changed; viewModel.LoadCommand.PropertyChanged -= Changed; completion.TrySetResult(result); }; Update();

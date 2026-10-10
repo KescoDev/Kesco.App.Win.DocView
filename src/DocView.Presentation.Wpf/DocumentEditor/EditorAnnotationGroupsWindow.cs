@@ -23,19 +23,22 @@ internal sealed class EditorAnnotationGroupsWindow : Window, IOwnedLookupWindow
     {
         LegacyParityVisuals.Dialog(this);
         this.model = model; DataContext = model; Title = "Отображение заметок"; Width = 420; Height = 470; MinWidth = 320; MinHeight = 330;
+        DesktopLanguagePresentation.Mark(this, TitleProperty);
         WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false; AutomationProperties.SetAutomationId(this, "Editor.Groups.Window");
         var root = new DockPanel { Margin = new Thickness(12) }; Content = root;
         var mode = new ComboBox
         {
-            DisplayMemberPath = "Value",
-            SelectedValuePath = "Key",
-            Margin = new Thickness(0, 0, 0, 8),
-            ItemsSource = new Dictionary<EditingAnnotationViewMode, string>
-            { [EditingAnnotationViewMode.All] = "Все заметки", [EditingAnnotationViewMode.CurrentGroup] = "Заметки текущего автора", [EditingAnnotationViewMode.SelectedGroups] = "Выбранные группы", [EditingAnnotationViewMode.Hidden] = "Скрыть заметки" }
+            DisplayMemberPath = "Content",
+            SelectedValuePath = "Tag",
+            Margin = new Thickness(0, 0, 0, 8)
         };
+        foreach (var pair in new Dictionary<EditingAnnotationViewMode, string>
+            { [EditingAnnotationViewMode.All] = "Все заметки", [EditingAnnotationViewMode.CurrentGroup] = "Заметки текущего автора", [EditingAnnotationViewMode.SelectedGroups] = "Выбранные группы", [EditingAnnotationViewMode.Hidden] = "Скрыть заметки" })
+        { var item = new ComboBoxItem { Tag = pair.Key, Content = pair.Value }; DesktopLanguagePresentation.Mark(item, ContentControl.ContentProperty); mode.Items.Add(item); }
         mode.SetBinding(ComboBox.SelectedValueProperty, new Binding(nameof(model.Mode)) { Mode = BindingMode.TwoWay });
-        AutomationProperties.SetAutomationId(mode, "Editor.Groups.Mode"); DockPanel.SetDock(mode, Dock.Top); root.Children.Add(mode);
-        var hint = new TextBlock { Text = "Группы заметок всего документа", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 6) };
+        AutomationProperties.SetAutomationId(mode, "Editor.Groups.Mode"); DialogCaptions.Name(mode, "Отображение заметок"); DockPanel.SetDock(mode, Dock.Top); root.Children.Add(mode);
+        var hint = DialogCaptions.Static(new TextBlock { Text = "Группы заметок всего документа", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 6) }, TextBlock.TextProperty);
+        DesktopLanguagePresentation.Mark(hint, TextBlock.TextProperty);
         DockPanel.SetDock(hint, Dock.Top); root.Children.Add(hint);
         var footer = new StackPanel(); DockPanel.SetDock(footer, Dock.Bottom); root.Children.Add(footer);
         var status = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 6) };
@@ -50,12 +53,13 @@ internal sealed class EditorAnnotationGroupsWindow : Window, IOwnedLookupWindow
         AutomationProperties.SetAutomationId(cancel, "Editor.Groups.Cancel"); cancel.Click += (_, _) => Close(); buttons.Children.Add(cancel);
         var groups = new ListBox { BorderThickness = new Thickness(1), HorizontalContentAlignment = HorizontalAlignment.Stretch };
         groups.SetBinding(ItemsControl.ItemsSourceProperty, new Binding(nameof(model.Groups))); AutomationProperties.SetAutomationId(groups, "Editor.Groups.List");
+        DialogCaptions.Associate(groups, hint, "Группы заметок всего документа");
         VirtualizingPanel.SetIsVirtualizing(groups, true); VirtualizingPanel.SetVirtualizationMode(groups, VirtualizationMode.Recycling); VirtualizingPanel.SetCacheLength(groups, new VirtualizationCacheLength(0));
         var checkbox = new FrameworkElementFactory(typeof(CheckBox)); checkbox.SetBinding(ContentControl.ContentProperty, new Binding(nameof(EditorAnnotationGroupChoice.Group)));
         checkbox.SetBinding(CheckBox.IsCheckedProperty, new Binding(nameof(EditorAnnotationGroupChoice.Selected)) { Mode = BindingMode.TwoWay });
         groups.ItemTemplate = new DataTemplate { VisualTree = checkbox }; root.Children.Add(groups);
         Loaded += async (_, _) => { if (!closing) await model.LoadCommand.ExecuteAsync(); };
-        PreviewKeyDown += (_, args) => { if (args.Key == Key.Escape) { args.Handled = true; Close(); } };
+        PreviewKeyDown += (_, args) => { if (args.Key == Key.Escape) { args.Handled = true; if (!DialogEscape.ClosePopup(this)) Close(); } };
         Closed += (_, _) => completion.TrySetResult();
     }
     internal Task PickAsync() { Show(); return completion.Task; }

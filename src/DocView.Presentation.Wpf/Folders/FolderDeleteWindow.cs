@@ -19,7 +19,7 @@ internal sealed class FolderDeleteWindow : Window
     internal FolderDeleteWindow(FolderDeleteViewModel controller)
     {
         this.controller = controller;
-        Title = "Удалить папку"; Width = 530; SizeToContent = SizeToContent.Height; ResizeMode = ResizeMode.NoResize;
+        Title = "Удалить папку";         DesktopLanguagePresentation.Mark(this, Window.TitleProperty); Width = 530; SizeToContent = SizeToContent.Height; ResizeMode = ResizeMode.NoResize;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false;
         LegacyParityVisuals.Dialog(this);
         AutomationProperties.SetAutomationId(this, "FolderDelete.Window");

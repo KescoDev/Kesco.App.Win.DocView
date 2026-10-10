@@ -53,7 +53,7 @@ internal sealed class DocumentLoadSettingsWindow : Window
         var barcode = Check("Barcode", "Принимать штрихкод в главном окне");
         if (!canPersist)
         {
-            var warning = new TextBlock { Text = "Профиль не удалось прочитать. Изменения действуют до закрытия окна.", TextWrapping = TextWrapping.Wrap, Margin = new(0, 8, 0, 0) };
+            var warning = DialogCaptions.Static(new TextBlock { Text = "Профиль не удалось прочитать. Изменения действуют до закрытия окна.", TextWrapping = TextWrapping.Wrap, Margin = new(0, 8, 0, 0) }, TextBlock.TextProperty);
             DesktopLanguagePresentation.Mark(warning, TextBlock.TextProperty); body.Children.Add(warning);
         }
         void ShowDraft()

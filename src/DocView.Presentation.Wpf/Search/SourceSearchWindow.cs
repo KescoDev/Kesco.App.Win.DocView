@@ -48,7 +48,7 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
         Func<Window, FoundSearchViewModel, Task<bool>> save, bool reviewOnly = false, bool savedEdit = false)
     {
         this.controller = controller; this.initialXml = initialXml; this.edit = edit; this.save = save; this.reviewOnly = reviewOnly; this.savedEdit = savedEdit;
-        Title = "Поиск документа"; Width = 576; Height = 485; MinWidth = 528; MinHeight = 456;
+        Title = "Поиск документа";         DesktopLanguagePresentation.Mark(this, Window.TitleProperty); Width = 576; Height = 485; MinWidth = 528; MinHeight = 456;
         FontFamily = new FontFamily("Microsoft Sans Serif"); FontSize = 11;
         LegacyDialogFrame.HideResizeButtons(this);
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -115,8 +115,8 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
         summary.AddHandler(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, new RoutedEventHandler(async (_, args) =>
         { if (args.OriginalSource is Button { DataContext: SummaryRow row }) await EditAsync(row.Option); }));
         var modes = new Canvas(); Grid.SetRow(modes, 4); root.Children.Add(modes);
-        inFound = new CheckBox { Content = "Искать в найденном", Width = 140, Height = 24 };
-        addFound = new CheckBox { Content = "Добавить к найденному", Width = 160, Height = 24 };
+        inFound = DialogCaptions.Static(new CheckBox { Content = "Искать в найденном", Width = 140, Height = 24 }, ContentControl.ContentProperty);
+        addFound = DialogCaptions.Static(new CheckBox { Content = "Добавить к найденному", Width = 160, Height = 24 }, ContentControl.ContentProperty);
         Canvas.SetLeft(inFound, 8); Canvas.SetLeft(addFound, 176); modes.Children.Add(inFound); modes.Children.Add(addFound);
         if (reviewOnly || savedEdit) modes.Visibility = Visibility.Collapsed;
         AutomationProperties.SetAutomationId(inFound, "Found.InFound"); AutomationProperties.SetAutomationId(addFound, "Found.AddFound");

@@ -23,7 +23,7 @@ public sealed class MailHistoryWindow : OwnedFeatureWindow
         commands.Children.Add(FeatureVisuals.Button("Закрыть", "B15.HistoryClose", () => { Close(); return Task.CompletedTask; }));
         DockPanel.SetDock(commands, Dock.Top); layout.Children.Add(commands);
         var status = FeatureUi.Status("B15.HistoryStatus"); DockPanel.SetDock(status, Dock.Bottom); layout.Children.Add(status);
-        var rows = FeatureUi.Grid("B15.Conversations", ("Тема", nameof(MailConversation.Subject)), ("Дата", nameof(MailConversation.SentAt)));
+        var rows = FeatureVisuals.SourceGrid("B15.Conversations", ("Тема", nameof(MailConversation.Subject)), ("Дата", nameof(MailConversation.SentAt)));
         var message = new TextBox
         {
             IsReadOnly = true,
@@ -38,7 +38,7 @@ public sealed class MailHistoryWindow : OwnedFeatureWindow
         content.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         content.RowDefinitions.Add(new RowDefinition { Height = new GridLength(2, GridUnitType.Star) });
         Grid.SetRow(message, 2); content.Children.Add(message);
-        var attachments = FeatureUi.Grid("B15.HistoryAttachments", ("Вложение", nameof(MailMessageAttachment.Name)), ("Размер", nameof(MailMessageAttachment.Length)));
+        var attachments = FeatureVisuals.SourceGrid("B15.HistoryAttachments", ("Вложение", nameof(MailMessageAttachment.Name)), ("Размер", nameof(MailMessageAttachment.Length)));
         Grid.SetRow(attachments, 1); content.Children.Add(attachments);
         commands.Children.Add(FeatureVisuals.Button("Сохранить вложение", "B15.HistorySaveAttachment", async () =>
         {

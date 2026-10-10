@@ -26,24 +26,24 @@ internal sealed class SearchSaveAsWindow : Window, IOwnedLookupWindow
     internal SearchSaveAsWindow(FoundSearchViewModel controller)
     {
         this.controller = controller;
-        Title = "Сохранить как запрос ..."; SizeToContent = SizeToContent.WidthAndHeight; ResizeMode = ResizeMode.NoResize;
+        Title = "Сохранить как запрос ...";         DesktopLanguagePresentation.Mark(this, Window.TitleProperty); SizeToContent = SizeToContent.WidthAndHeight; ResizeMode = ResizeMode.NoResize;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; FontFamily = new FontFamily("Microsoft Sans Serif"); FontSize = 11;
         AutomationProperties.SetAutomationId(this, "Found.SaveAs.Window");
         var panel = new Canvas { Width = 224, Height = 237, Background = SystemColors.ControlBrush }; Content = panel;
         void Place(FrameworkElement item, int x, int y, int width, int height, string id)
         { item.Width = width; item.Height = height; Canvas.SetLeft(item, x); Canvas.SetTop(item, y); AutomationProperties.SetAutomationId(item, id); panel.Children.Add(item); }
-        Place(new TextBlock { Text = "Сохраненные запросы:" }, 0, 8, 224, 16, "Found.SaveAs.SavedLabel");
+        Place(DialogCaptions.Static(new TextBlock { Text = "Сохраненные запросы:" }, TextBlock.TextProperty), 0, 8, 224, 16, "Found.SaveAs.SavedLabel");
         names = new ListBox { DisplayMemberPath = nameof(SavedQuerySummary.Name) }; TypeSelectionWindow.Virtualize(names);
         Place(names, 0, 24, 224, 114, "Found.SaveAs.Names");
         var rowStyle = new Style(typeof(ListBoxItem)); rowStyle.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty,
             new Binding(nameof(SavedQuerySummary.Id)) { StringFormat = "Found.SaveAs.Query.{0}" })); CompletedDialogVisuals.FullCaption(rowStyle, nameof(SavedQuerySummary.Name)); names.ItemContainerStyle = rowStyle;
-        Place(new TextBlock { Text = "Сохраняемый запрос:" }, 0, 140, 224, 16, "Found.SaveAs.NameLabel");
+        Place(DialogCaptions.Static(new TextBlock { Text = "Сохраняемый запрос:" }, TextBlock.TextProperty), 0, 140, 224, 16, "Found.SaveAs.NameLabel");
         name = new TextBox { MaxLength = 300, Text = controller.OpenedQuery?.Name ?? "" }; Place(name, 0, 156, 224, 20, "Found.SaveAs.Name");
         AutomationProperties.SetName(name, "Сохраняемый запрос");
         status = new TextBlock { Foreground = Brushes.Firebrick, TextTrimming = TextTrimming.CharacterEllipsis, TextWrapping = TextWrapping.Wrap };
         Place(status, 0, 178, 224, 26, "Found.SaveAs.Status");
-        apply = new Button { Content = "Сохранить", IsDefault = true }; Place(apply, 64, 208, 75, 23, "Found.SaveAs.Save");
-        var cancel = new Button { Content = "Отмена", IsCancel = true }; Place(cancel, 144, 208, 75, 23, "Found.SaveAs.Cancel");
+        apply = DialogCaptions.Static(new Button { Content = "Сохранить", IsDefault = true }, ContentControl.ContentProperty); Place(apply, 64, 208, 75, 23, "Found.SaveAs.Save");
+        var cancel = DialogCaptions.Static(new Button { Content = "Отмена", IsCancel = true }, ContentControl.ContentProperty); Place(cancel, 144, 208, 75, 23, "Found.SaveAs.Cancel");
         names.SelectionChanged += (_, _) => { if (!busy && names.SelectedItem is SavedQuerySummary query) name.Text = query.Name; };
         name.TextChanged += (_, _) => { controller.InvalidateSavedConfirmation(); Update(); };
         names.ContextMenu = new ContextMenu { FontFamily = FontFamily, FontSize = FontSize };

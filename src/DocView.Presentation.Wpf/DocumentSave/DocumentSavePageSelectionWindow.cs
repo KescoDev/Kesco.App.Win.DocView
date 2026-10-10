@@ -19,19 +19,18 @@ internal sealed class DocumentSavePageSelectionWindow : Window, IOwnedLookupWind
 
     internal DocumentSavePageSelectionWindow(DocumentSavePageSelectionViewModel model, EditingOutputFormat format)
     {
-        DataContext = model; Title = "Сохранение части документа";
-        LegacyParityVisuals.Dialog(this);
+        DataContext = model; Title = "Сохранение части документа"; DesktopLanguagePresentation.Mark(this, Window.TitleProperty);         LegacyParityVisuals.Dialog(this);
         Width = 540; SizeToContent = SizeToContent.Height; ResizeMode = ResizeMode.NoResize;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; Background = SystemColors.ControlBrush;
         AutomationProperties.SetAutomationId(this, "Save.Part.Window");
         var root = new StackPanel { Margin = new Thickness(12) }; Content = root;
         var range = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 5, 0, 8) };
-        var numeric = new RadioButton { Content = "Диапазон страниц:", GroupName = "Pages", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) };
-        var multiple = new RadioButton { Content = "Произвольные страницы:", GroupName = "Pages", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) };
+        var numeric = DialogCaptions.Static(new RadioButton { Content = "Диапазон страниц:", GroupName = "Pages", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) }, ContentControl.ContentProperty);
+        var multiple = DialogCaptions.Static(new RadioButton { Content = "Произвольные страницы:", GroupName = "Pages", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) }, ContentControl.ContentProperty);
         AutomationProperties.SetAutomationId(numeric, "Save.Part.Range"); AutomationProperties.SetAutomationId(multiple, "Save.Part.Multiple");
         var first = Entry(model.From, "From", 60); var last = Entry(model.To, "To", 60);
-        range.Children.Add(numeric); range.Children.Add(new TextBlock { Text = "с", VerticalAlignment = VerticalAlignment.Center }); range.Children.Add(first);
-        range.Children.Add(new TextBlock { Text = "по", VerticalAlignment = VerticalAlignment.Center }); range.Children.Add(last); root.Children.Add(range);
+        range.Children.Add(numeric); range.Children.Add(DialogCaptions.Static(new TextBlock { Text = "с", VerticalAlignment = VerticalAlignment.Center }, TextBlock.TextProperty)); range.Children.Add(first);
+        range.Children.Add(DialogCaptions.Static(new TextBlock { Text = "по", VerticalAlignment = VerticalAlignment.Center }, TextBlock.TextProperty)); range.Children.Add(last); root.Children.Add(range);
         var free = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 8) }; free.Children.Add(multiple);
         var text = Entry(model.MultipleText, "Pages", 235); free.Children.Add(text); root.Children.Add(free);
         var status = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) };

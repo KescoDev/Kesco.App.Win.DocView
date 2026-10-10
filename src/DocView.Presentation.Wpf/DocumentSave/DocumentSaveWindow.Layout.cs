@@ -7,10 +7,10 @@ namespace DocView.Presentation.Wpf;
 
 internal sealed partial class DocumentSaveWindow
 {
-    private readonly CheckBox protection = new() { Content = "Давать права на документ только при его пересылке" };
-    private readonly CheckBox work = new() { Content = "Добавить в работу" }, open = new() { Content = "Открыть в новом окне" };
-    private readonly CheckBox message = new() { Content = "Отправить сообщение" }, template = new() { Content = "Использовать в качестве шаблона" };
-    private readonly CheckBox goTo = new() { Content = "Перейти к документу после сохранения" }, original = new() { Content = "Есть оригинал" };
+    private readonly CheckBox protection = DialogCaptions.Static(new CheckBox(){ Content = "Давать права на документ только при его пересылке" }, ContentControl.ContentProperty);
+    private readonly CheckBox work = DialogCaptions.Static(new CheckBox(){ Content = "Добавить в работу" }, ContentControl.ContentProperty), open = DialogCaptions.Static(new CheckBox(){ Content = "Открыть в новом окне" }, ContentControl.ContentProperty);
+    private readonly CheckBox message = DialogCaptions.Static(new CheckBox(){ Content = "Отправить сообщение" }, ContentControl.ContentProperty), template = DialogCaptions.Static(new CheckBox(){ Content = "Использовать в качестве шаблона" }, ContentControl.ContentProperty);
+    private readonly CheckBox goTo = DialogCaptions.Static(new CheckBox(){ Content = "Перейти к документу после сохранения" }, ContentControl.ContentProperty), original = DialogCaptions.Static(new CheckBox(){ Content = "Есть оригинал" }, ContentControl.ContentProperty);
     private readonly RadioButton tiff = new() { Content = "TIF", GroupName = "SaveFormat" }, pdf = new() { Content = "PDF", GroupName = "SaveFormat" };
     private ComboBox storage = null!;
 
@@ -21,9 +21,9 @@ internal sealed partial class DocumentSaveWindow
         var typeLine = new DockPanel(); DockPanel.SetDock(back, Dock.Right); typeLine.Children.Add(back); typeLine.Children.Add(DirectoryField(type, chooseType));
         fields.Children.Add(Line("Тип:", typeLine)); fields.Children.Add(customName);
         fields.Children.Add(Line("", name)); fields.Children.Add(Line("Номер:", number)); fields.Children.Add(Line("", noNumber)); fields.Children.Add(Line("Дата:", date));
-        left.Children.Add(new GroupBox { Header = "Документ", Content = fields, MinHeight = 197 });
+        left.Children.Add(DialogCaptions.Static(new GroupBox { Header = "Документ", Content = fields, MinHeight = 197 }, System.Windows.Controls.HeaderedContentControl.HeaderProperty));
         var personPanel = new DockPanel(); DockPanel.SetDock(choosePersons, Dock.Bottom); personPanel.Children.Add(choosePersons); personPanel.Children.Add(people);
-        left.Children.Add(new GroupBox { Header = "Лица", Content = personPanel, Margin = new Thickness(0, 3, 0, 0) });
+        left.Children.Add(DialogCaptions.Static(new GroupBox { Header = "Лица", Content = personPanel, Margin = new Thickness(0, 3, 0, 0) }, System.Windows.Controls.HeaderedContentControl.HeaderProperty));
         Id(type, "Type"); Id(name, "Name"); Id(number, "Number"); Id(date, "Date"); Id(customName, "CustomName"); Id(noNumber, "NoNumber"); Id(back, "Back");
         back.Click += (_, _) => model.ReturnToRequisites();
     }
@@ -32,7 +32,7 @@ internal sealed partial class DocumentSaveWindow
     private void BuildArchiveOptions(StackPanel left, StackPanel right, IReadOnlyList<LookupEntry> storages)
     {
         description.MinHeight = 62; description.VerticalScrollBarVisibility = ScrollBarVisibility.Auto; Id(description, "Description");
-        right.Children.Add(new GroupBox { Header = "Описание", Content = description });
+        right.Children.Add(DialogCaptions.Static(new GroupBox { Header = "Описание", Content = description }, System.Windows.Controls.HeaderedContentControl.HeaderProperty));
         var image = new StackPanel { Margin = new Thickness(6) };
         Id(received, "ReceivedAt"); image.Children.Add(received); image.Children.Add(original);
         storage = Choices(storages); Id(storage, "OriginalStorage"); image.Children.Add(Line("Хранилище:", DirectoryField(storage, chooseStorage)));
@@ -40,13 +40,13 @@ internal sealed partial class DocumentSaveWindow
         pick.Command = model.PickSourceCommand; DockPanel.SetDock(pick, Dock.Right); source.Children.Add(pick);
         var formats = new StackPanel { Orientation = Orientation.Horizontal }; tiff.Margin = new Thickness(0, 4, 12, 0); pdf.Margin = new Thickness(0, 4, 0, 0);
         formats.Children.Add(tiff); formats.Children.Add(pdf); source.Children.Add(formats); image.Children.Add(source);
-        right.Children.Add(new GroupBox { Header = "Изображение", Content = image, Margin = new Thickness(0, 3, 0, 0) });
+        right.Children.Add(DialogCaptions.Static(new GroupBox { Header = "Изображение", Content = image, Margin = new Thickness(0, 3, 0, 0) }, System.Windows.Controls.HeaderedContentControl.HeaderProperty));
         // Link target selection needs an explicitly composed current-target interaction; an empty click cannot grant it.
         var links = new ListBox { IsEnabled = false, MinHeight = 95 }; Virtualize(links); Id(links, "Links");
-        right.Children.Add(new GroupBox { Header = "Связи", Content = links, Margin = new Thickness(0, 3, 0, 0) });
+        right.Children.Add(DialogCaptions.Static(new GroupBox { Header = "Связи", Content = links, Margin = new Thickness(0, 3, 0, 0) }, System.Windows.Controls.HeaderedContentControl.HeaderProperty));
         foreach (var check in new[] { protection, work, open, message, template, goTo }) { check.Margin = new Thickness(5, 3, 0, 0); options.Children.Add(check); }
         left.Children.Add(options);
-        var main = new CheckBox { Content = "Сделать основным", IsChecked = true, IsEnabled = false, Margin = new Thickness(5, 3, 0, 0) };
+        var main = DialogCaptions.Static(new CheckBox { Content = "Сделать основным", IsChecked = true, IsEnabled = false, Margin = new Thickness(5, 3, 0, 0) }, ContentControl.ContentProperty);
         options.Children.Insert(0, main); Id(main, "Main");
         Id(protection, "Protection"); Id(work, "Work"); Id(open, "Open"); Id(message, "Message"); Id(template, "Template"); Id(goTo, "Navigate");
         Id(original, "Original"); Id(pick, "PickSource"); Id(tiff, "Tiff"); Id(pdf, "Pdf");
@@ -69,7 +69,9 @@ internal sealed partial class DocumentSaveWindow
     {
         var line = new Grid { Margin = new Thickness(0, 3, 0, 3) };
         line.ColumnDefinitions.Add(new() { Width = new GridLength(70) }); line.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
-        line.Children.Add(new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center }); Grid.SetColumn(value, 1); line.Children.Add(value); return line;
+        var caption = DialogCaptions.Text(label); caption.VerticalAlignment = VerticalAlignment.Center;
+        line.Children.Add(caption); if (label.Length > 0) DialogCaptions.Associate(value, caption, label);
+        Grid.SetColumn(value, 1); line.Children.Add(value); return line;
     }
 
     /// <summary>Projects immutable portable state; guarded writes prevent bindings/selection refresh from inventing new input.</summary>

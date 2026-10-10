@@ -81,14 +81,14 @@ internal sealed class DocumentPropertiesWindow : Window, IOwnedLookupWindow
             Margin = new Thickness(0, 0, 0, 4)
         };
         AutomationProperties.SetAutomationId(people, "Properties.Persons.List"); TypeSelectionWindow.Virtualize(people);
-        people.Columns.Add(new DataGridTextColumn { Header = "Лицо", Binding = new Binding(nameof(DocumentPropertyPersonDisplay.Caption)) { TargetNullValue = "Недоступное лицо" }, Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
-        people.Columns.Add(new DataGridTextColumn { Header = "Роль", Binding = new Binding(nameof(DocumentPropertyPersonDisplay.Position)) { Converter = new PersonRole() }, Width = 62 });
-        people.Columns.Add(new DataGridTextColumn { Header = "На дату", Binding = new Binding(nameof(DocumentPropertyPersonDisplay.ValidAtDate)) { Converter = new PersonValidity() }, Width = 76 });
+        people.Columns.Add(DialogCaptions.Static(new DataGridTextColumn { Header = "Лицо", Binding = new Binding(nameof(DocumentPropertyPersonDisplay.Caption)) { TargetNullValue = "Недоступное лицо" }, Width = new DataGridLength(1, DataGridLengthUnitType.Star) }, System.Windows.Controls.DataGridColumn.HeaderProperty));
+        people.Columns.Add(DialogCaptions.Static(new DataGridTextColumn { Header = "Роль", Binding = new Binding(nameof(DocumentPropertyPersonDisplay.Position)) { Converter = new PersonRole() }, Width = 62 }, System.Windows.Controls.DataGridColumn.HeaderProperty));
+        people.Columns.Add(DialogCaptions.Static(new DataGridTextColumn { Header = "На дату", Binding = new Binding(nameof(DocumentPropertyPersonDisplay.ValidAtDate)) { Converter = new PersonValidity() }, Width = 76 }, System.Windows.Controls.DataGridColumn.HeaderProperty));
         people.SetBinding(ItemsControl.ItemsSourceProperty, new Binding("Persons.Page.Items")); personPanel.Children.Add(people);
         var personGroup = Group("Лица", personPanel, new Thickness(0)); Grid.SetColumn(personGroup, 1); Grid.SetRow(personGroup, 1); top.Children.Add(personGroup);
 
         var rights = new DockPanel(); var rightsButton = Action("Права", "Properties.Rights.Open", nameof(viewModel.ShowRightsCommand), 90); DockPanel.SetDock(rightsButton, Dock.Right); rights.Children.Add(rightsButton);
-        rights.Children.Add(new TextBlock { Text = "Нажмите кнопку справа, чтобы посмотреть сотрудников, имеющих права на документ", TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) });
+        rights.Children.Add(DialogCaptions.Static(new TextBlock { Text = "Нажмите кнопку справа, чтобы посмотреть сотрудников, имеющих права на документ", TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) }, TextBlock.TextProperty));
         var rightsGroup = Group("Имеют права", rights, new Thickness(0, 7, 0, 3)); Grid.SetRow(rightsGroup, 1); layout.Children.Add(rightsGroup);
         var protection = Check("Давать права на документ только при его пересылке", nameof(viewModel.Protected), nameof(viewModel.CanEditProtection), "Properties.Protected");
         protection.Margin = new Thickness(2, 4, 0, 5); Grid.SetRow(protection, 2); layout.Children.Add(protection);
@@ -102,7 +102,7 @@ internal sealed class DocumentPropertiesWindow : Window, IOwnedLookupWindow
         actions.Children.Add(Action("Обновить", "Properties.Reload", nameof(viewModel.LoadCommand), 85));
         actions.Children.Add(Action("Изменить", "Properties.Edit", nameof(viewModel.EditCommand), 85));
         actions.Children.Add(Action("Подтверждаю", "Properties.Save", nameof(viewModel.SaveCommand), 100));
-        var close = new Button { Content = "Отмена", Width = 85, Height = 26, Margin = new Thickness(5, 0, 0, 0), IsCancel = true }; AutomationProperties.SetAutomationId(close, "Properties.Close"); close.Click += (_, _) => Close(); actions.Children.Add(close);
+        var close = DialogCaptions.Static(new Button { Content = "Отмена", Width = 85, Height = 26, Margin = new Thickness(5, 0, 0, 0), IsCancel = true }, ContentControl.ContentProperty); AutomationProperties.SetAutomationId(close, "Properties.Close"); close.Click += (_, _) => Close(); actions.Children.Add(close);
         viewModel.PropertyChanged += Changed; viewModel.Persons.PropertyChanged += PersonsChanged;
         Loaded += (_, _) => initial = InitializeAsync(); IsVisibleChanged += (_, _) => { if (IsVisible) QueuePeople(0); };
         Closed += (_, _) => completion.TrySetResult(new(viewModel.NeedsRefresh, viewModel.PendingMerge));

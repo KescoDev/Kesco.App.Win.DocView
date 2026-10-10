@@ -40,7 +40,7 @@ internal sealed class OperatorLanguageWindow : Window
         choice = new() { ItemsSource = model.Options, DisplayMemberPath = "Caption", SelectedValuePath = "Code", SelectedValue = model.Current };
         AutomationProperties.SetAutomationId(choice, "Settings.Language.Choice");
         AutomationProperties.SetName(choice, "Язык интерфейса");
-        var label = new Label { Content = "Язык интерфейса", Target = choice, Padding = new(0, 0, 0, 5) };
+        var label = DialogCaptions.Static(new Label { Content = "Язык интерфейса", Target = choice, Padding = new(0, 0, 0, 5) }, ContentControl.ContentProperty);
         DesktopLanguagePresentation.Mark(this, TitleProperty);
         DesktopLanguagePresentation.Mark(ok, ContentControl.ContentProperty);
         DesktopLanguagePresentation.Mark(cancel, ContentControl.ContentProperty);

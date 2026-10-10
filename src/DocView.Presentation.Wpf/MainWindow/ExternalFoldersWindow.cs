@@ -23,7 +23,7 @@ internal sealed class ExternalFoldersWindow : OwnedFeatureWindow
         commands.Children.Add(FeatureVisuals.Button("Закрыть", "External.Close", () => { Close(); return Task.CompletedTask; }));
         DockPanel.SetDock(commands, Dock.Top); layout.Children.Add(commands);
         var status = FeatureUi.Status("External.Status"); DockPanel.SetDock(status, Dock.Bottom); layout.Children.Add(status);
-        var list = FeatureUi.Grid("External.Folders", ("Папка", nameof(ExternalContextEntry.Caption)));
+        var list = FeatureVisuals.SourceGrid("External.Folders", ("Папка", nameof(ExternalContextEntry.Caption)));
         list.SelectionMode = DataGridSelectionMode.Single;
         list.SelectionChanged += (_, _) => { if (!model.IsBusy) model.Selected = list.SelectedItem as ExternalContextEntry; };
         list.MouseDoubleClick += async (_, _) => { if (model.CanNavigate) await model.NavigateAsync(); else if (model.CanOpen) await model.OpenAsync(); };

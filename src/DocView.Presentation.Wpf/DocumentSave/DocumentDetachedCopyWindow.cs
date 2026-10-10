@@ -28,7 +28,7 @@ internal sealed class DocumentDetachedCopyWindow : Window, IOwnedLookupWindow
     {
         this.model = model; logger = logging.CreateLogger<DocumentDetachedCopyWindow>(); DataContext = model;
         LegacyParityVisuals.Dialog(this);
-        Title = "Копия документа"; Width = 1100; Height = 780; MinWidth = 650; MinHeight = 450;
+        Title = "Копия документа";         DesktopLanguagePresentation.Mark(this, Window.TitleProperty); Width = 1100; Height = 780; MinWidth = 650; MinHeight = 450;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; Background = SystemColors.ControlBrush;
         AutomationProperties.SetAutomationId(this, "Save.Copy.Window");
         var root = new DockPanel(); Content = root; DockPanel.SetDock(status, Dock.Bottom); root.Children.Add(status);

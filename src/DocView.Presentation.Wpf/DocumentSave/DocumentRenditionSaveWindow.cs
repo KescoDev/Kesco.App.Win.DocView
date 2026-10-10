@@ -21,14 +21,14 @@ internal sealed class DocumentRenditionSaveWindow : Window, IOwnedLookupWindow
     private readonly bool hasMain;
     private readonly TaskCompletionSource closed = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly Button accept = new() { Content = "OK", MinWidth = 87 };
-    private readonly Button recovery = new() { Content = "Проверить…", MinWidth = 87 };
-    private readonly CheckBox main = new() { Content = "Сделать основным", Margin = new Thickness(5, 6, 0, 0) };
+    private readonly Button recovery = DialogCaptions.Static(new Button(){ Content = "Проверить…", MinWidth = 87 }, ContentControl.ContentProperty);
+    private readonly CheckBox main = DialogCaptions.Static(new CheckBox(){ Content = "Сделать основным", Margin = new Thickness(5, 6, 0, 0) }, ContentControl.ContentProperty);
     private readonly ComboBox storage = new() { MinWidth = 150, SelectedValuePath = "Tag" };
     private readonly TextBlock status = new() { TextWrapping = TextWrapping.Wrap, MaxWidth = 360 };
     private bool closing, allowClose, rendering;
     private Task? shutdown;
     private readonly OwnedSaveDirectoryPicker? directoryPicker;
-    private readonly Button chooseStorage = new() { Content = "Выбрать…" };
+    private readonly Button chooseStorage = DialogCaptions.Static(new Button(){ Content = "Выбрать…" }, ContentControl.ContentProperty);
 
     internal DocumentRenditionSaveWindow(DocumentRenditionSaveViewModel model, DocumentMergeFacts target,
         ILoggerFactory logging, IReadOnlyList<LookupEntry> types, IReadOnlyList<LookupEntry> persons, bool nativeDirectories = false,
@@ -77,7 +77,7 @@ internal sealed class DocumentRenditionSaveWindow : Window, IOwnedLookupWindow
         fields.Children.Add(ReadonlyLine("Тип:", types.SingleOrDefault(value => value.Id == values.TypeId)?.Caption ?? values.TypeId.ToString()));
         fields.Children.Add(ReadonlyLine("Название:", values.Name)); fields.Children.Add(ReadonlyLine("Номер:", values.Number));
         fields.Children.Add(ReadonlyLine("Дата:", values.Date?.ToString("dd.MM.yyyy") ?? ""));
-        left.Children.Add(new GroupBox { Header = "Документ", Content = fields, MinHeight = 197 });
+        left.Children.Add(DialogCaptions.Static(new GroupBox { Header = "Документ", Content = fields, MinHeight = 197 }, System.Windows.Controls.HeaderedContentControl.HeaderProperty));
         var people = new ListBox
         {
             MaxHeight = 105,
@@ -86,7 +86,7 @@ internal sealed class DocumentRenditionSaveWindow : Window, IOwnedLookupWindow
         };
         VirtualizingPanel.SetIsVirtualizing(people, true); VirtualizingPanel.SetVirtualizationMode(people, VirtualizationMode.Recycling);
         ScrollViewer.SetCanContentScroll(people, true); Id(people, "Persons");
-        left.Children.Add(new GroupBox { Header = "Лица", Content = people, Margin = new Thickness(0, 3, 0, 0) }); left.Children.Add(main);
+        left.Children.Add(DialogCaptions.Static(new GroupBox { Header = "Лица", Content = people, Margin = new Thickness(0, 3, 0, 0) }, System.Windows.Controls.HeaderedContentControl.HeaderProperty)); left.Children.Add(main);
         var description = new TextBox
         {
             Text = values.Description,
@@ -96,7 +96,7 @@ internal sealed class DocumentRenditionSaveWindow : Window, IOwnedLookupWindow
             TextWrapping = TextWrapping.Wrap,
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto
         };
-        right.Children.Add(new GroupBox { Header = "Описание", Content = description });
+        right.Children.Add(DialogCaptions.Static(new GroupBox { Header = "Описание", Content = description }, System.Windows.Controls.HeaderedContentControl.HeaderProperty));
         var image = new StackPanel { Margin = new Thickness(6) };
         image.Children.Add(new TextBlock { Text = $"Формат: {(model.Captured.Selection.Format == EditingOutputFormat.Pdf ? "PDF" : "TIF")}" });
         var form = model.Captured.Intent.PrintedFormId;
@@ -107,10 +107,10 @@ internal sealed class DocumentRenditionSaveWindow : Window, IOwnedLookupWindow
             ? $"Первое изображение печатной формы {form}" : $"Печатная форма {form}: замена всех изображений ({matching})",
             TextWrapping = TextWrapping.Wrap
         });
-        right.Children.Add(new GroupBox { Header = "Изображение", Content = image, Margin = new Thickness(0, 3, 0, 0) });
+        right.Children.Add(DialogCaptions.Static(new GroupBox { Header = "Изображение", Content = image, Margin = new Thickness(0, 3, 0, 0) }, System.Windows.Controls.HeaderedContentControl.HeaderProperty));
         if (!replacement && (storages is { Count: > 0 } || directoryPicker is not null))
         {
-            storage.Items.Add(new ComboBoxItem { Content = "Без оригинала", Tag = null });
+            storage.Items.Add(DialogCaptions.Static(new ComboBoxItem { Content = "Без оригинала", Tag = null }, ContentControl.ContentProperty));
             foreach (var item in storages ?? []) storage.Items.Add(new ComboBoxItem { Content = item.Caption, Tag = item.Id == 0 ? null : item.Id });
             storage.SelectedIndex = 0; Id(storage, "OriginalStorage");
             storage.SelectionChanged += (_, _) => { if (!rendering) model.OriginalStorageId = storage.SelectedValue as int?; };
@@ -125,20 +125,20 @@ internal sealed class DocumentRenditionSaveWindow : Window, IOwnedLookupWindow
                 rendering = true;
                 try
                 {
-                    storage.Items.Clear(); storage.Items.Add(new ComboBoxItem { Content = "Без оригинала", Tag = null });
+                    storage.Items.Clear(); storage.Items.Add(DialogCaptions.Static(new ComboBoxItem { Content = "Без оригинала", Tag = null }, ContentControl.ContentProperty));
                     storage.Items.Add(new ComboBoxItem { Content = selected.Caption, Tag = selected.Id }); storage.SelectedValue = selected.Id;
                 }
                 finally { rendering = false; }
                 model.OriginalStorageId = selected.Id;
             };
-            right.Children.Add(new GroupBox { Header = "Хранилище оригинала", Content = storagePanel, Margin = new Thickness(0, 3, 0, 0) });
+            right.Children.Add(DialogCaptions.Static(new GroupBox { Header = "Хранилище оригинала", Content = storagePanel, Margin = new Thickness(0, 3, 0, 0) }, System.Windows.Controls.HeaderedContentControl.HeaderProperty));
         }
-        right.Children.Add(new GroupBox { Header = "Связи", Content = new TextBlock { Text = "Связи документа сохраняются.", Margin = new Thickness(6) }, MinHeight = 95, Margin = new Thickness(0, 3, 0, 0) });
+        right.Children.Add(DialogCaptions.Static(new GroupBox { Header = "Связи", Content = DialogCaptions.Static(new TextBlock { Text = "Связи документа сохраняются.", Margin = new Thickness(6) }, TextBlock.TextProperty), MinHeight = 95, Margin = new Thickness(0, 3, 0, 0) }, System.Windows.Controls.HeaderedContentControl.HeaderProperty));
         main.Checked += (_, _) => { if (!rendering) model.MakeMain = true; };
         main.Unchecked += (_, _) => { if (!rendering) model.MakeMain = false; };
         model.PropertyChanged += ModelChanged;
         Closed += (_, _) => closed.TrySetResult();
-        PreviewKeyDown += (_, args) => { if (args.Key == Key.Escape) { args.Handled = true; Close(); } };
+        PreviewKeyDown += (_, args) => { if (args.Key == Key.Escape) { args.Handled = true; if (!DialogEscape.ClosePopup(this)) Close(); } };
         Render();
     }
 
@@ -146,8 +146,9 @@ internal sealed class DocumentRenditionSaveWindow : Window, IOwnedLookupWindow
     private static FrameworkElement ReadonlyLine(string caption, string text)
     {
         var line = new DockPanel { Margin = new Thickness(0, 3, 0, 3) };
-        var label = new TextBlock { Text = caption, Width = 78, VerticalAlignment = VerticalAlignment.Center }; DockPanel.SetDock(label, Dock.Left);
-        line.Children.Add(label); line.Children.Add(new TextBox { Text = text, IsReadOnly = true }); return line;
+        var label = DialogCaptions.Text(caption); label.MinWidth = 78; label.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(label, Dock.Left);
+        var input = new TextBox { Text = text, IsReadOnly = true }; DialogCaptions.Associate(input, label, caption);
+        line.Children.Add(label); line.Children.Add(input); return line;
     }
     private void ModelChanged(object? sender, PropertyChangedEventArgs args) => Render();
     private void Render()

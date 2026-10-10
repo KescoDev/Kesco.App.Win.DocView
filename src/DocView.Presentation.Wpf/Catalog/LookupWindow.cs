@@ -49,12 +49,12 @@ internal sealed class LookupWindow : Window, IOwnedLookupWindow
         available = new DataGrid { AutoGenerateColumns = false, IsReadOnly = true, SelectionMode = DataGridSelectionMode.Single, EnableRowVirtualization = true, EnableColumnVirtualization = true };
         ScrollViewer.SetCanContentScroll(available, true); VirtualizingPanel.SetVirtualizationMode(available, VirtualizationMode.Recycling); VirtualizingPanel.SetCacheLength(available, new VirtualizationCacheLength(0));
         AutomationProperties.SetAutomationId(available, "Lookup.Available");
-        available.Columns.Add(new DataGridTextColumn { Header = "Код", Binding = new Binding(nameof(LookupEntry.Id)), Width = DataGridLength.Auto });
-        available.Columns.Add(new DataGridTextColumn { Header = "Название", Binding = new Binding(nameof(LookupEntry.Caption)), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
+        available.Columns.Add(DialogCaptions.Static(new DataGridTextColumn { Header = "Код", Binding = new Binding(nameof(LookupEntry.Id)), Width = DataGridLength.Auto }, System.Windows.Controls.DataGridColumn.HeaderProperty));
+        available.Columns.Add(DialogCaptions.Static(new DataGridTextColumn { Header = "Название", Binding = new Binding(nameof(LookupEntry.Caption)), Width = new DataGridLength(1, DataGridLengthUnitType.Star) }, System.Windows.Controls.DataGridColumn.HeaderProperty));
         var style = new Style(typeof(DataGridRow)); style.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, new Binding(nameof(LookupEntry.Id)) { StringFormat = "Lookup.Item.{0}" })); available.RowStyle = style;
         available.SelectionChanged += (_, _) => Update(); available.MouseDoubleClick += (_, _) => Choose(); split.Children.Add(available);
         var draft = new DockPanel { Margin = new Thickness(8, 0, 0, 0) }; Grid.SetColumn(draft, 1); split.Children.Add(draft);
-        draft.Children.Add(new TextBlock { Text = "Выбранные значения", FontWeight = FontWeights.SemiBold }); DockPanel.SetDock(draft.Children[^1], Dock.Top);
+        draft.Children.Add(DialogCaptions.Static(new TextBlock { Text = "Выбранные значения", FontWeight = FontWeights.SemiBold }, TextBlock.TextProperty)); DockPanel.SetDock(draft.Children[^1], Dock.Top);
         var draftActions = new WrapPanel { Margin = new Thickness(0, 6, 0, 6) }; DockPanel.SetDock(draftActions, Dock.Bottom); draft.Children.Add(draftActions);
         selected = new ListBox { ItemsSource = controller.Selected, DisplayMemberPath = nameof(LookupSelection.Caption) }; AutomationProperties.SetAutomationId(selected, "Lookup.Selected");
         choose = Button("Выбрать", "Lookup.Choose", () => { Choose(); return Task.CompletedTask; }); remove = Button("Убрать", "Lookup.Remove", () => { if (selected.SelectedItem is LookupSelection item) controller.Remove(item); return Task.CompletedTask; });

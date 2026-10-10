@@ -42,6 +42,7 @@ internal static partial class Launcher
                 else if (mode == "shell") await ShellCases();
                 else if (mode == "extras") await ExtraCases();
                 else if (mode == "web") await WebCase();
+                else if (mode == "forms") await FormCases();
                 else if (mode == "content") await ContentCase();
                 else await PriorityCases();
             }

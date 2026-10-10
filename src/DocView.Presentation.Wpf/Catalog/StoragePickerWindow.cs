@@ -26,8 +26,7 @@ internal sealed class StoragePickerWindow : Window, IOwnedLookupWindow
 
     internal StoragePickerWindow(StoragePickerViewModel controller, int? initialId)
     {
-        this.controller = controller; Title = "Выбор хранилища";
-        SizeToContent = SizeToContent.WidthAndHeight; ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false;
+        this.controller = controller; Title = "Выбор хранилища"; DesktopLanguagePresentation.Mark(this, Window.TitleProperty);         SizeToContent = SizeToContent.WidthAndHeight; ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; FontFamily = new FontFamily("Microsoft Sans Serif"); FontSize = 11;
         AutomationProperties.SetAutomationId(this, "Found.StoragePicker.Window");
         var panel = new Canvas { Width = 292, Height = 273, Background = SystemColors.ControlBrush }; Content = panel;
@@ -37,7 +36,7 @@ internal sealed class StoragePickerWindow : Window, IOwnedLookupWindow
         AutomationProperties.SetName(tree, "Хранилища");
         Put(status, 2, 209, 288, 28, "Found.StoragePicker.Status");
         Put(ok, 120, 243, 75, 23, "Found.StoragePicker.OK");
-        var cancel = new Button { Content = "Отмена", IsCancel = true }; Put(cancel, 205, 243, 75, 23, "Found.StoragePicker.Cancel");
+        var cancel = DialogCaptions.Static(new Button { Content = "Отмена", IsCancel = true }, ContentControl.ContentProperty); Put(cancel, 205, 243, 75, 23, "Found.StoragePicker.Cancel");
         var template = new HierarchicalDataTemplate(typeof(StoragePickerNode)) { ItemsSource = new Binding(nameof(StoragePickerNode.Children)) };
         var caption = new FrameworkElementFactory(typeof(TextBlock)); caption.SetBinding(TextBlock.TextProperty, new Binding(nameof(StoragePickerNode.Caption))); template.VisualTree = caption;
         tree.ItemTemplate = template;

@@ -36,9 +36,9 @@ public sealed class PrintWindow : OwnedFeatureWindow
         settings.Children.Add(FeatureVisuals.AccessibleRow("Сверху, мм:", FeatureUi.Input(nameof(model.TopMargin), "B16.TopMargin")));
         settings.Children.Add(FeatureVisuals.AccessibleRow("Справа, мм:", FeatureUi.Input(nameof(model.RightMargin), "B16.RightMargin")));
         settings.Children.Add(FeatureVisuals.AccessibleRow("Снизу, мм:", FeatureUi.Input(nameof(model.BottomMargin), "B16.BottomMargin")));
-        var annotations = new CheckBox { Content = "Печатать аннотации", Margin = new Thickness(8) };
+        var annotations = DialogCaptions.Static(new CheckBox { Content = "Печатать аннотации", Margin = new Thickness(8) }, ContentControl.ContentProperty);
         annotations.SetBinding(CheckBox.IsCheckedProperty, new Binding(nameof(model.ShowAnnotations)) { Mode = BindingMode.TwoWay }); settings.Children.Add(annotations);
-        settings.Children.Add(new TextBlock { Text = "Порядок страниц, фрагмент и группы: из выбранного документа", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(8) });
+        settings.Children.Add(DialogCaptions.Static(new TextBlock { Text = "Порядок страниц, фрагмент и группы: из выбранного документа", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(8) }, TextBlock.TextProperty));
         layout.Children.Add(FeatureVisuals.Settings(settings));
         var commands = new WrapPanel();
         var page = model.Draft.Selection.Items.Where(x => x.IsSelected).SelectMany(x => x.Editing?.Pages ?? []).FirstOrDefault(x => x.IsIncluded);

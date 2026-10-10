@@ -26,7 +26,7 @@ internal sealed class DocumentStampChoiceWindow : Window, IOwnedLookupWindow
     {
         LegacyParityVisuals.Dialog(this);
         this.model = model; this.logger = logger; DataContext = model;
-        Title = "Выбор штампа"; Width = 490; Height = 410; MinWidth = 459; MinHeight = 316;
+        Title = "Выбор штампа";         DesktopLanguagePresentation.Mark(this, Window.TitleProperty); Width = 490; Height = 410; MinWidth = 459; MinHeight = 316;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false;
         AutomationProperties.SetAutomationId(this, "Stamp.Choice.Window");
         var root = new Grid { Margin = new Thickness(12) }; Content = root;
@@ -52,11 +52,11 @@ internal sealed class DocumentStampChoiceWindow : Window, IOwnedLookupWindow
         var approvals = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 8, 0) };
         approvals.SetBinding(TextBlock.TextProperty, new Binding(nameof(model.RequiredSignatures))); Grid.SetRow(approvals, 2); left.Children.Add(approvals);
         var right = new StackPanel { Margin = new Thickness(8, 0, 0, 0) }; Grid.SetColumn(right, 1); root.Children.Add(right);
-        var select = new Button { Content = "Установить", MinHeight = 25, Margin = new Thickness(0, 0, 0, 6), Command = model.AcceptCommand, IsDefault = true };
+        var select = DialogCaptions.Static(new Button { Content = "Установить", MinHeight = 25, Margin = new Thickness(0, 0, 0, 6), Command = model.AcceptCommand, IsDefault = true }, ContentControl.ContentProperty);
         AutomationProperties.SetAutomationId(select, "Stamp.Choice.OK"); right.Children.Add(select);
-        var cancel = new Button { Content = "Отмена", MinHeight = 25, Margin = new Thickness(0, 0, 0, 6) }; cancel.Click += (_, _) => Close();
+        var cancel = DialogCaptions.Static(new Button { Content = "Отмена", MinHeight = 25, Margin = new Thickness(0, 0, 0, 6) }, ContentControl.ContentProperty); cancel.Click += (_, _) => Close();
         AutomationProperties.SetAutomationId(cancel, "Stamp.Choice.Cancel"); right.Children.Add(cancel);
-        var reload = new Button { Content = "Обновить", MinHeight = 25, Command = model.LoadCommand }; AutomationProperties.SetAutomationId(reload, "Stamp.Choice.Reload"); right.Children.Add(reload);
+        var reload = DialogCaptions.Static(new Button { Content = "Обновить", MinHeight = 25, Command = model.LoadCommand }, ContentControl.ContentProperty); AutomationProperties.SetAutomationId(reload, "Stamp.Choice.Reload"); right.Children.Add(reload);
         var status = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) };
         status.SetBinding(TextBlock.TextProperty, new Binding(nameof(model.Status))); right.Children.Add(status);
         Loaded += async (_, _) => { if (!closing) await model.LoadCommand.ExecuteAsync(); };

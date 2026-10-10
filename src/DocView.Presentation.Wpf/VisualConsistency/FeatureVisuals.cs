@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using System.Globalization;
 using DocView.Domain;
+using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
@@ -13,12 +14,21 @@ internal static class FeatureVisuals
     /// <summary>Retains the existing feature action handler while applying the source dialog action size.</summary>
     internal static Button Button(string caption, string id, Func<Task> action) =>
         LegacyParityVisuals.ActionButton(FeatureUi.Button(caption, id, action));
+    /// <summary>Explicit source-caption grid; provider-generated headings must use the original factory.</summary>
+    internal static DataGrid SourceGrid(string id, params (string Caption, string Property)[] columns)
+    {
+        var grid = FeatureUi.Grid(id, columns);
+        foreach (var column in grid.Columns) DesktopLanguagePresentation.Mark(column, DataGridColumn.HeaderProperty);
+        return grid;
+    }
     /// <summary>Associates the existing visible field caption with its input for UI Automation without changing layout or bindings.</summary>
     internal static FrameworkElement AccessibleRow(string label, FrameworkElement input)
     {
         var row = (DockPanel)FeatureUi.Row(label, input);
         AutomationProperties.SetLabeledBy(input, (TextBlock)row.Children[0]);
         AutomationProperties.SetName(input, label.TrimEnd(':'));
+        DesktopLanguagePresentation.Mark((TextBlock)row.Children[0], TextBlock.TextProperty);
+        DesktopLanguagePresentation.Mark(input, AutomationProperties.NameProperty);
         return row;
     }
     /// <summary>Keeps long explanatory text bounded and reachable by keyboard instead of relying on a tooltip.</summary>
@@ -48,7 +58,9 @@ internal static class FeatureVisuals
 
     private sealed class PrintCaption : IValueConverter
     {
-        public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => value switch
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            object caption = value switch
         {
             PrintOrientation.Auto => "Автоматическая",
             PrintOrientation.Portrait => "Книжная",
@@ -56,7 +68,9 @@ internal static class FeatureVisuals
             PrintScale.Original => "Исходный размер",
             PrintScale.Fit => "Вписать в страницу",
             _ => DependencyProperty.UnsetValue
-        };
+            };
+            return caption is string source ? UiTextCatalog.Translate(source, culture.TwoLetterISOLanguageName) : caption;
+        }
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
     }
 

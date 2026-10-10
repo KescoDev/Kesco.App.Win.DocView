@@ -24,7 +24,7 @@ internal sealed class MailingListWindow : Window
     internal MailingListWindow(MailingListViewModel controller)
     {
         LegacyParityVisuals.Dialog(this);
-        this.controller = controller; Title = "Списки рассылки"; Width = 900; Height = 590; MinWidth = 650; MinHeight = 440;
+        this.controller = controller; Title = "Списки рассылки"; DesktopLanguagePresentation.Mark(this, Window.TitleProperty); Width = 900; Height = 590; MinWidth = 650; MinHeight = 440;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false; AutomationProperties.SetAutomationId(this, "Mailing.Window");
         var layout = new DockPanel { Margin = new Thickness(12) };
         var commands = new WrapPanel { Margin = new Thickness(0, 0, 0, 8) };
@@ -34,7 +34,7 @@ internal sealed class MailingListWindow : Window
         delete = MailingUi.Button("Удалить…", "Mailing.Delete", () => OpenAsync(MailingListEditMode.Delete));
         refresh = MailingUi.Button("Обновить", "Mailing.Refresh", () => controller.RefreshAsync());
         foreach (var button in new[] { create, edit, share, delete, refresh }) commands.Children.Add(button);
-        sort = new CheckBox { Content = "По автору", Margin = new Thickness(8), VerticalAlignment = VerticalAlignment.Center };
+        sort = DialogCaptions.Static(new CheckBox { Content = "По автору", Margin = new Thickness(8), VerticalAlignment = VerticalAlignment.Center }, ContentControl.ContentProperty);
         AutomationProperties.SetAutomationId(sort, "Mailing.SortAuthor"); sort.Click += async (_, _) => await controller.RefreshAsync(0, sort.IsChecked == true); commands.Children.Add(sort);
         DockPanel.SetDock(commands, Dock.Top); layout.Children.Add(commands);
         status = new TextBlock { Margin = new Thickness(0, 8, 0, 8), TextWrapping = TextWrapping.Wrap }; AutomationProperties.SetAutomationId(status, "Mailing.Status");
@@ -48,9 +48,9 @@ internal sealed class MailingListWindow : Window
         AutomationProperties.SetAutomationId(details, "Mailing.Details"); DockPanel.SetDock(details, Dock.Bottom); layout.Children.Add(details);
         lists = new DataGrid { AutoGenerateColumns = false, IsReadOnly = true, CanUserAddRows = false, CanUserDeleteRows = false, SelectionMode = DataGridSelectionMode.Single, EnableRowVirtualization = true };
         AutomationProperties.SetAutomationId(lists, "Mailing.Lists");
-        lists.Columns.Add(new DataGridTextColumn { Header = "Список рассылки", Binding = new Binding(nameof(MailingListSummary.Name)), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
-        lists.Columns.Add(new DataGridTextColumn { Header = "Автор", Binding = new Binding(nameof(MailingListSummary.Author)), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
-        lists.Columns.Add(new DataGridCheckBoxColumn { Header = "Общий", Binding = new Binding(nameof(MailingListSummary.HasShares)), Width = 65 });
+        lists.Columns.Add(DialogCaptions.Static(new DataGridTextColumn { Header = "Список рассылки", Binding = new Binding(nameof(MailingListSummary.Name)), Width = new DataGridLength(1, DataGridLengthUnitType.Star) }, System.Windows.Controls.DataGridColumn.HeaderProperty));
+        lists.Columns.Add(DialogCaptions.Static(new DataGridTextColumn { Header = "Автор", Binding = new Binding(nameof(MailingListSummary.Author)), Width = new DataGridLength(1, DataGridLengthUnitType.Star) }, System.Windows.Controls.DataGridColumn.HeaderProperty));
+        lists.Columns.Add(DialogCaptions.Static(new DataGridCheckBoxColumn { Header = "Общий", Binding = new Binding(nameof(MailingListSummary.HasShares)), Width = 65 }, System.Windows.Controls.DataGridColumn.HeaderProperty));
         var rowStyle = new Style(typeof(DataGridRow)); rowStyle.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, new Binding(nameof(MailingListSummary.Id)) { StringFormat = "Mailing.Row.{0}" })); lists.RowStyle = rowStyle;
         lists.SelectionChanged += async (_, _) => { if (!closing && !controller.IsBusy && lists.SelectedItem is MailingListSummary item) await controller.SelectAsync(item.Id); };
         layout.Children.Add(lists); Content = layout;
@@ -129,7 +129,7 @@ internal sealed class MailingListEditorWindow : Window
             if (name is not null) AutomationProperties.SetName(name, "Название списка рассылки");
             DockPanel.SetDock(heading, Dock.Top); layout.Children.Add(heading);
             removal = new StackPanel { Orientation = Orientation.Horizontal, Visibility = Visibility.Collapsed, Margin = new Thickness(0, 8, 0, 8) };
-            removal.Children.Add(new TextBlock { Text = "Удалить выбранных сотрудников?", VerticalAlignment = VerticalAlignment.Center });
+            removal.Children.Add(DialogCaptions.Static(new TextBlock { Text = "Удалить выбранных сотрудников?", VerticalAlignment = VerticalAlignment.Center }, TextBlock.TextProperty));
             removal.Children.Add(MailingUi.Button("Да", "Mailing.RemoveConfirm", () => { controller.RemoveEmployees(pendingRemoval, true); removal.Visibility = Visibility.Collapsed; pendingRemoval = []; return Task.CompletedTask; }));
             removal.Children.Add(MailingUi.Button("Нет", "Mailing.RemoveDecline", () => { removal.Visibility = Visibility.Collapsed; pendingRemoval = []; return Task.CompletedTask; }));
             DockPanel.SetDock(removal, Dock.Bottom); layout.Children.Add(removal);

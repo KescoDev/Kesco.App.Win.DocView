@@ -54,8 +54,8 @@ internal sealed class FolderRulesWindow : Window, IOwnedLookupWindow
         rules.CanUserAddRows = false; rules.CanUserDeleteRows = false; rules.CanUserSortColumns = false;
         VirtualizingPanel.SetVirtualizationMode(rules, VirtualizationMode.Recycling); VirtualizingPanel.SetCacheLength(rules, new VirtualizationCacheLength(0));
         ScrollViewer.SetCanContentScroll(rules, true); AutomationProperties.SetAutomationId(rules, "FolderRules.List");
-        rules.Columns.Add(new DataGridTextColumn { Header = "Правило", Binding = new Binding("Definition.Name"), ElementStyle = CompletedDialogVisuals.CaptionCell("Definition.Name"), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
-        rules.Columns.Add(new DataGridTextColumn { Header = "Режим", Binding = new Binding("Definition.Mode") { Converter = new ModeCaption() }, Width = 110 });
+        rules.Columns.Add(DialogCaptions.Static(new DataGridTextColumn { Header = "Правило", Binding = new Binding("Definition.Name"), ElementStyle = CompletedDialogVisuals.CaptionCell("Definition.Name"), Width = new DataGridLength(1, DataGridLengthUnitType.Star) }, System.Windows.Controls.DataGridColumn.HeaderProperty));
+        rules.Columns.Add(DialogCaptions.Static(new DataGridTextColumn { Header = "Режим", Binding = new Binding("Definition.Mode") { Converter = new ModeCaption() }, Width = 110 }, System.Windows.Controls.DataGridColumn.HeaderProperty));
         var style = new Style(typeof(DataGridRow)); style.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty,
             new Binding(nameof(FolderRuleSnapshot.Id)) { StringFormat = "FolderRule.Item.{0}" })); rules.RowStyle = style;
         style.Setters.Add(new Setter(AutomationProperties.NameProperty, new Binding("Definition.Name")));

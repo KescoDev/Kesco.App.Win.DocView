@@ -1,0 +1,108 @@
+{
+    "src/DocView.Infrastructure/Logging/DailyDirectoryFileSink.cs":  {
+                                                                         "Reason":  "B-MANAGEMENT-CONSOLE-01: full file admission, raw-before-redaction capture and explicit collector recovery",
+                                                                         "Removed":  [
+
+                                                                                     ],
+                                                                         "Added":  [
+                                                                                       "lambda:code =\u003e { repair = true ; failure ( code ) ; }"
+                                                                                   ]
+                                                                     },
+    "src/DocView.Infrastructure/Logging/DocViewLoggingComposition.cs":  {
+                                                                            "Reason":  "B-MANAGEMENT-CONSOLE-01: full file admission, raw-before-redaction capture and explicit collector recovery",
+                                                                            "Removed":  [
+                                                                                            "lambda:builder =\u003e { if ( sink . DisableAnonymization ) builder . Services . AddSingleton \u003c IRedactorProvider \u003e ( NullRedactorProvider . Instance ) ; else { builder . Services . AddRedaction ( redaction =\u003e { redaction . SetRedactor \u003c ErasingRedactor \u003e ( DocViewLogClassifications . Confidential , DocViewLogClassifications . Personal ) ; redaction . SetFallbackRedactor \u003c ErasingRedactor \u003e ( ) ; } ) ; } builder . EnableRedaction ( redaction =\u003e redaction . ApplyDiscriminator = false ) ; builder . SetMinimumLevel ( LogLevel . Trace ) . AddProvider ( sink ) ; }",
+                                                                                            "lambda:redaction =\u003e { redaction . SetRedactor \u003c ErasingRedactor \u003e ( DocViewLogClassifications . Confidential , DocViewLogClassifications . Personal ) ; redaction . SetFallbackRedactor \u003c ErasingRedactor \u003e ( ) ; }"
+                                                                                        ],
+                                                                            "Added":  [
+                                                                                          "lambda:builder =\u003e { builder . Services . AddSingleton \u003c IRedactorProvider \u003e ( NullRedactorProvider . Instance ) ; builder . EnableRedaction ( redaction =\u003e redaction . ApplyDiscriminator = false ) ; builder . SetMinimumLevel ( LogLevel . Trace ) . AddProvider ( sink ) ; }"
+                                                                                      ]
+                                                                        },
+    "src/DocView.Infrastructure/Logging/JsonFileLoggerProvider.cs":  {
+                                                                         "Reason":  "B-MANAGEMENT-CONSOLE-01: full file admission, raw-before-redaction capture and explicit collector recovery",
+                                                                         "Removed":  [
+                                                                                         "lambda:file =\u003e { if ( testSink is not null ) file . Sink ( testSink ) ; else if ( fileReady ) file . Sink ( new DailyDirectoryFileSink ( options , new UtcJsonFormatter ( ) , health . Record ) ) ; }",
+                                                                                         "lambda:filtered =\u003e filtered . Filter . ByIncludingOnly ( FileAllows ) . WriteTo . Async ( s =\u003e s . Fallible ( file =\u003e { if ( testSink is not null ) file . Sink ( testSink ) ; else if ( fileReady ) file . Sink ( new DailyDirectoryFileSink ( options , new UtcJsonFormatter ( ) , health . Record ) ) ; } , health ) , bufferSize : options . QueueCapacity , blockWhenFull : false , monitor : health )",
+                                                                                         "lambda:filtered =\u003e filtered . Filter . ByIncludingOnly ( value =\u003e ConsoleAvailable \u0026\u0026 value . Level \u003e= LogEventLevel . Debug ) . WriteTo . Async ( s =\u003e s . Fallible ( target =\u003e target . Sink ( console ) , consoleHealth ) , bufferSize : options . QueueCapacity , blockWhenFull : false , monitor : consoleHealth )",
+                                                                                         "lambda:s =\u003e s . Fallible ( file =\u003e { if ( testSink is not null ) file . Sink ( testSink ) ; else if ( fileReady ) file . Sink ( new DailyDirectoryFileSink ( options , new UtcJsonFormatter ( ) , health . Record ) ) ; } , health )"
+                                                                                     ],
+                                                                         "Added":  [
+                                                                                       "lambda:( ) =\u003e ( health . Dropped , health . Failures )",
+                                                                                       "lambda:file =\u003e { var target = testSink ?? new DailyDirectoryFileSink ( options , new UtcJsonFormatter ( ) , health . Record ) ; file . Sink ( new CollectorRecoverySink ( target , ( ) =\u003e ( health . Dropped , health . Failures ) ) ) ; }",
+                                                                                       "lambda:filtered =\u003e filtered . Filter . ByIncludingOnly ( FileAllows ) . WriteTo . Async ( s =\u003e s . Fallible ( file =\u003e { var target = testSink ?? new DailyDirectoryFileSink ( options , new UtcJsonFormatter ( ) , health . Record ) ; file . Sink ( new CollectorRecoverySink ( target , ( ) =\u003e ( health . Dropped , health . Failures ) ) ) ; } , health ) , bufferSize : options . QueueCapacity , blockWhenFull : false , monitor : health )",
+                                                                                       "lambda:filtered =\u003e filtered . Filter . ByIncludingOnly ( value =\u003e ConsoleAvailable \u0026\u0026 value . Level \u003e= LogEventLevel . Debug ) . WriteTo . Async ( s =\u003e s . Fallible ( target =\u003e target . Sink ( console ) , consoleHealth ) , bufferSize : options . ConsoleQueueCapacity , blockWhenFull : false , monitor : consoleHealth )",
+                                                                                       "lambda:s =\u003e s . Fallible ( file =\u003e { var target = testSink ?? new DailyDirectoryFileSink ( options , new UtcJsonFormatter ( ) , health . Record ) ; file . Sink ( new CollectorRecoverySink ( target , ( ) =\u003e ( health . Dropped , health . Failures ) ) ) ; } , health )"
+                                                                                   ]
+                                                                     },
+    "src/DocView.Presentation.Wpf/DocumentEditor/EditorAnnotationGroupsWindow.cs":  {
+                                                                                        "Reason":  "H02: own popup Escape before original dialog close",
+                                                                                        "Removed":  [
+                                                                                                        "event:PreviewKeyDown += ( _ , args ) =\u003e { if ( args . Key == Key . Escape ) { args . Handled = true ; Close ( ) ; } }",
+                                                                                                        "lambda:( _ , args ) =\u003e { if ( args . Key == Key . Escape ) { args . Handled = true ; Close ( ) ; } }"
+                                                                                                    ],
+                                                                                        "Added":  [
+                                                                                                      "event:PreviewKeyDown += ( _ , args ) =\u003e { if ( args . Key == Key . Escape ) { args . Handled = true ; if ( ! DialogEscape . ClosePopup ( this ) ) Close ( ) ; } }",
+                                                                                                      "lambda:( _ , args ) =\u003e { if ( args . Key == Key . Escape ) { args . Handled = true ; if ( ! DialogEscape . ClosePopup ( this ) ) Close ( ) ; } }"
+                                                                                                  ]
+                                                                                    },
+    "src/DocView.Presentation.Wpf/DocumentEditor/EditorAnnotationWindow.cs":  {
+                                                                                  "Reason":  "H02: own popup Escape before original dialog close",
+                                                                                  "Removed":  [
+                                                                                                  "event:PreviewKeyDown += ( _ , args ) =\u003e { if ( args . Key == Key . Escape ) { args . Handled = true ; Close ( ) ; } }",
+                                                                                                  "lambda:( _ , args ) =\u003e { if ( args . Key == Key . Escape ) { args . Handled = true ; Close ( ) ; } }"
+                                                                                              ],
+                                                                                  "Added":  [
+                                                                                                "event:PreviewKeyDown += ( _ , args ) =\u003e { if ( args . Key == Key . Escape ) { args . Handled = true ; if ( ! DialogEscape . ClosePopup ( this ) ) Close ( ) ; } }",
+                                                                                                "lambda:( _ , args ) =\u003e { if ( args . Key == Key . Escape ) { args . Handled = true ; if ( ! DialogEscape . ClosePopup ( this ) ) Close ( ) ; } }"
+                                                                                            ]
+                                                                              },
+    "src/DocView.Presentation.Wpf/DocumentSave/DocumentRenditionSaveWindow.cs":  {
+                                                                                     "Reason":  "H02: own popup Escape before original dialog close",
+                                                                                     "Removed":  [
+                                                                                                     "event:PreviewKeyDown += ( _ , args ) =\u003e { if ( args . Key == Key . Escape ) { args . Handled = true ; Close ( ) ; } }",
+                                                                                                     "lambda:( _ , args ) =\u003e { if ( args . Key == Key . Escape ) { args . Handled = true ; Close ( ) ; } }"
+                                                                                                 ],
+                                                                                     "Added":  [
+                                                                                                   "event:PreviewKeyDown += ( _ , args ) =\u003e { if ( args . Key == Key . Escape ) { args . Handled = true ; if ( ! DialogEscape . ClosePopup ( this ) ) Close ( ) ; } }",
+                                                                                                   "lambda:( _ , args ) =\u003e { if ( args . Key == Key . Escape ) { args . Handled = true ; if ( ! DialogEscape . ClosePopup ( this ) ) Close ( ) ; } }"
+                                                                                               ]
+                                                                                 },
+    "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveWindow.cs":  {
+                                                                            "Reason":  "H02: own popup Escape before original dialog close",
+                                                                            "Removed":  [
+                                                                                            "event:PreviewKeyDown += ( _ , args ) =\u003e { if ( args . Key == Key . Escape ) { args . Handled = true ; Close ( ) ; } }",
+                                                                                            "lambda:( _ , args ) =\u003e { if ( args . Key == Key . Escape ) { args . Handled = true ; Close ( ) ; } }"
+                                                                                        ],
+                                                                            "Added":  [
+                                                                                          "event:PreviewKeyDown += ( _ , args ) =\u003e { if ( args . Key == Key . Escape ) { args . Handled = true ; if ( ! DialogEscape . ClosePopup ( this ) ) Close ( ) ; } }",
+                                                                                          "lambda:( _ , args ) =\u003e { if ( args . Key == Key . Escape ) { args . Handled = true ; if ( ! DialogEscape . ClosePopup ( this ) ) Close ( ) ; } }"
+                                                                                      ]
+                                                                        },
+    "src/DocView.Presentation.Wpf/ElectronicForms/NativeElectronicFormPrintDesktop.cs":  {
+                                                                                             "Reason":  "H02: own popup Escape before original dialog close",
+                                                                                             "Removed":  [
+                                                                                                             "event:PreviewKeyDown += ( _ , args ) =\u003e { if ( args . Key == Key . Escape ) { args . Handled = true ; Close ( ) ; } }",
+                                                                                                             "lambda:( _ , args ) =\u003e { if ( args . Key == Key . Escape ) { args . Handled = true ; Close ( ) ; } }"
+                                                                                                         ],
+                                                                                             "Added":  [
+                                                                                                           "event:PreviewKeyDown += ( _ , args ) =\u003e { if ( args . Key == Key . Escape ) { args . Handled = true ; if ( ! DialogEscape . ClosePopup ( this ) ) Close ( ) ; } }",
+                                                                                                           "lambda:( _ , args ) =\u003e { if ( args . Key == Key . Escape ) { args . Handled = true ; if ( ! DialogEscape . ClosePopup ( this ) ) Close ( ) ; } }"
+                                                                                                       ]
+                                                                                         },
+    "src/DocView.Presentation.Wpf/WebSelection/WebSelectionWindow.cs":  {
+                                                                            "Reason":  "H03: exactly-once queued close, owned owner-close subscription and observed completion",
+                                                                            "Removed":  [
+                                                                                            "event:Closed += ( _ , _ ) =\u003e completion . TrySetResult ( )",
+                                                                                            "lambda:( _ , _ ) =\u003e completion . TrySetResult ( )"
+                                                                                        ],
+                                                                            "Added":  [
+                                                                                          "constructor:WebSelectionWindow( WebSelectionSession session , WebSelectionEndpoint endpoint , ILogger logger , Func \u003c string , ValueTask \u003e ? beforeClose )",
+                                                                                          "event:Closed += ( _ , _ ) =\u003e { if ( subscribedOwner is { } owner ) { owner . Closing -= OwnerClosing ; subscribedOwner = null ; } if ( cleanupFailure is null ) completion . TrySetResult ( ) ; else { completion . TrySetException ( cleanupFailure ) ; _ = completion . Task . Exception ; } }",
+                                                                                          "event:Loaded += ( _ , _ ) =\u003e { if ( subscribedOwner is null \u0026\u0026 Owner is { } owner ) { subscribedOwner = owner ; owner . Closing += OwnerClosing ; } }",
+                                                                                          "event:owner . Closing += OwnerClosing",
+                                                                                          "lambda:( ) =\u003e { if ( owner . IsVisible ) owner . Close ( ) ; }",
+                                                                                          "lambda:( _ , _ ) =\u003e { if ( subscribedOwner is null \u0026\u0026 Owner is { } owner ) { subscribedOwner = owner ; owner . Closing += OwnerClosing ; } }",
+                                                                                          "lambda:( _ , _ ) =\u003e { if ( subscribedOwner is { } owner ) { owner . Closing -= OwnerClosing ; subscribedOwner = null ; } if ( cleanupFailure is null ) completion . TrySetResult ( ) ; else { completion . TrySetException ( cleanupFailure ) ; _ = completion . Task . Exception ; } }"
+                                                                                      ]
+                                                                        }
+}

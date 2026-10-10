@@ -17,7 +17,7 @@ internal sealed class EditorOutputOptionsWindow : Window
     internal EditorOutputOptionsWindow(EditorOutputOptionsDialogViewModel model)
     {
         LegacyParityVisuals.Dialog(this);
-        Title = "Применить параметры"; Width = 360; SizeToContent = SizeToContent.Height; ResizeMode = ResizeMode.NoResize;
+        Title = "Применить параметры";         DesktopLanguagePresentation.Mark(this, Window.TitleProperty); Width = 360; SizeToContent = SizeToContent.Height; ResizeMode = ResizeMode.NoResize;
         ShowInTaskbar = false; WindowStartupLocation = WindowStartupLocation.CenterOwner; DataContext = model;
         AutomationProperties.SetAutomationId(this, "Editor.Apply.Window");
         var panel = new StackPanel { Margin = new Thickness(12) }; Content = panel;

@@ -25,7 +25,7 @@ internal sealed class ArchiveImageOutputWindow : Window, IOwnedLookupWindow
     {
         this.model = model; this.logger = logger; DataContext = model;
         LegacyParityVisuals.Dialog(this);
-        Title = "Сохранение изображений из архива"; Width = 850; Height = 600; MinWidth = 650; MinHeight = 450;
+        Title = "Сохранение изображений из архива";         DesktopLanguagePresentation.Mark(this, Window.TitleProperty); Width = 850; Height = 600; MinWidth = 650; MinHeight = 450;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         AutomationProperties.SetAutomationId(this, "ArchiveOutput.Window");
         var root = new DockPanel { Margin = new Thickness(12) }; Content = root;
@@ -38,14 +38,14 @@ internal sealed class ArchiveImageOutputWindow : Window, IOwnedLookupWindow
         var close = LegacyParityVisuals.ActionButton(new Button { Content = "Закрыть", MinWidth = 85, Margin = new Thickness(4) }); close.Click += (_, _) => Close(); actions.Children.Add(close);
         AutomationProperties.SetAutomationId(close, "ArchiveOutput.Close");
         var header = new StackPanel(); DockPanel.SetDock(header, Dock.Top); root.Children.Add(header);
-        header.Children.Add(new TextBlock { Text = "Выберите изображения. Для одного изображения можно задать порядок страниц: 3,1,2.", TextWrapping = TextWrapping.Wrap });
+        header.Children.Add(DialogCaptions.Static(new TextBlock { Text = "Выберите изображения. Для одного изображения можно задать порядок страниц: 3,1,2.", TextWrapping = TextWrapping.Wrap }, TextBlock.TextProperty));
         var inputs = new StackPanel(); inputs.SetBinding(IsEnabledProperty, new Binding(nameof(model.CanEdit))); header.Children.Add(inputs);
         Field(inputs, "Папка назначения:", nameof(model.Directory)); Field(inputs, "Причина сохранения:", nameof(model.Reason)); Field(inputs, "Страницы (пусто — все):", nameof(model.Pages));
         Check(inputs, "Папка на локальном NTFS-диске, вне облачной синхронизации", nameof(model.ConfirmedLocal));
         Check(inputs, "Разрешённая сетевая папка UNC", nameof(model.ConfirmedNetwork));
         Check(inputs, "Сохранить исходный формат каждого изображения", nameof(model.KeepFormat));
         Check(inputs, "PDF при изменении формата (иначе TIFF)", nameof(model.Pdf));
-        inputs.Children.Add(new TextBlock { Text = "Если файл с таким именем существует:" });
+        inputs.Children.Add(DialogCaptions.Static(new TextBlock { Text = "Если файл с таким именем существует:" }, TextBlock.TextProperty));
         var collisions = new ComboBox
         {
             ItemsSource = new[]
@@ -70,9 +70,9 @@ internal sealed class ArchiveImageOutputWindow : Window, IOwnedLookupWindow
             EnableColumnVirtualization = true
         };
         grid.SetBinding(ItemsControl.ItemsSourceProperty, new Binding(nameof(model.Items))); grid.SetBinding(IsEnabledProperty, new Binding(nameof(model.CanEdit)));
-        grid.Columns.Add(new DataGridCheckBoxColumn { Header = "Выбор", Binding = Edit(nameof(ArchiveDiskOutputRow.Selected)) });
-        grid.Columns.Add(new DataGridTextColumn { Header = "Изображение", Binding = new Binding(nameof(ArchiveDiskOutputRow.Caption)), IsReadOnly = true, Width = new(1, DataGridLengthUnitType.Star) });
-        grid.Columns.Add(new DataGridTextColumn { Header = "Имя без расширения (пусто — автоматически)", Binding = Edit(nameof(ArchiveDiskOutputRow.RequestedName)), Width = new(240) });
+        grid.Columns.Add(DialogCaptions.Static(new DataGridCheckBoxColumn { Header = "Выбор", Binding = Edit(nameof(ArchiveDiskOutputRow.Selected)) }, System.Windows.Controls.DataGridColumn.HeaderProperty));
+        grid.Columns.Add(DialogCaptions.Static(new DataGridTextColumn { Header = "Изображение", Binding = new Binding(nameof(ArchiveDiskOutputRow.Caption)), IsReadOnly = true, Width = new(1, DataGridLengthUnitType.Star) }, System.Windows.Controls.DataGridColumn.HeaderProperty));
+        grid.Columns.Add(DialogCaptions.Static(new DataGridTextColumn { Header = "Имя без расширения (пусто — автоматически)", Binding = Edit(nameof(ArchiveDiskOutputRow.RequestedName)), Width = new(240) }, System.Windows.Controls.DataGridColumn.HeaderProperty));
         AutomationProperties.SetAutomationId(grid, "ArchiveOutput.Items"); root.Children.Add(grid);
         Closed += (_, _) => closed.TrySetResult();
         Loaded += async (_, _) => await model.Load.ExecuteAsync();
@@ -88,12 +88,14 @@ internal sealed class ArchiveImageOutputWindow : Window, IOwnedLookupWindow
     }
     private static void Field(Panel panel, string caption, string property)
     {
-        panel.Children.Add(new TextBlock { Text = caption }); var input = new TextBox { MaxLength = 2048, Margin = new Thickness(0, 0, 0, 5) };
+        var label = DialogCaptions.Text(caption); panel.Children.Add(label); var input = new TextBox { MaxLength = 2048, Margin = new Thickness(0, 0, 0, 5) };
+        DialogCaptions.Associate(input, label, caption);
         input.SetBinding(TextBox.TextProperty, Edit(property)); AutomationProperties.SetAutomationId(input, "ArchiveOutput." + property); panel.Children.Add(input);
     }
     private static void Check(Panel panel, string caption, string property)
     {
         var input = new CheckBox { Content = caption, Margin = new Thickness(0, 3, 0, 3) }; input.SetBinding(CheckBox.IsCheckedProperty, Edit(property));
+        DesktopLanguagePresentation.Mark(input, ContentControl.ContentProperty);
         AutomationProperties.SetAutomationId(input, "ArchiveOutput." + property); panel.Children.Add(input);
     }
     /// <inheritdoc />

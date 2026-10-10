@@ -33,7 +33,7 @@ internal sealed class FolderNameWindow : Window
         AutomationProperties.SetAutomationId(this, prefix + ".Window");
         LegacyParityVisuals.Dialog(this);
         var layout = new StackPanel { Width = 266, Margin = new Thickness(8) };
-        layout.Children.Add(new TextBlock { Text = "Название папки", Margin = new Thickness(0, 3, 0, 8) });
+        layout.Children.Add(DialogCaptions.Static(new TextBlock { Text = "Название папки", Margin = new Thickness(0, 3, 0, 8) }, TextBlock.TextProperty));
         input = new TextBox { MaxLength = 32767, Height = 20 };
         input.SetBinding(TextBox.TextProperty, new Binding(nameof(model.Name)) { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged });
         input.SetBinding(IsEnabledProperty, new Binding(nameof(model.IsInputEnabled)));
@@ -47,7 +47,7 @@ internal sealed class FolderNameWindow : Window
         save = new Button { Content = create ? "Создать" : "Сохранить", IsDefault = true, Width = 75, Height = 23, Margin = new Thickness(0, 0, 5, 0) };
         AutomationProperties.SetAutomationId(save, prefix + ".Save");
         save.Command = model.SaveCommand;
-        var cancel = new Button { Content = "Отмена", IsCancel = true, Width = 75, Height = 23 };
+        var cancel = DialogCaptions.Static(new Button { Content = "Отмена", IsCancel = true, Width = 75, Height = 23 }, ContentControl.ContentProperty);
         AutomationProperties.SetAutomationId(cancel, prefix + ".Cancel"); cancel.Click += (_, _) => Close();
         buttons.Children.Add(save); buttons.Children.Add(cancel); layout.Children.Add(buttons); Content = layout;
         model.PropertyChanged += ModelChanged;

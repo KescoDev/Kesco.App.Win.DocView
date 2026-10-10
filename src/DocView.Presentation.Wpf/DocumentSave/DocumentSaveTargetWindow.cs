@@ -25,8 +25,7 @@ internal sealed class DocumentSaveTargetWindow : Window, IOwnedLookupWindow
 
     internal DocumentSaveTargetWindow(DocumentSaveTargetViewModel model, ILoggerFactory logging)
     {
-        this.model = model; logger = logging.CreateLogger<DocumentSaveTargetWindow>(); DataContext = model; Title = "Выбор документа и изображения";
-        Width = 760; Height = 570; MinWidth = 540; MinHeight = 400;
+        this.model = model; logger = logging.CreateLogger<DocumentSaveTargetWindow>(); DataContext = model; Title = "Выбор документа и изображения"; DesktopLanguagePresentation.Mark(this, Window.TitleProperty);         Width = 760; Height = 570; MinWidth = 540; MinHeight = 400;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false;
         Background = SystemColors.ControlBrush; Id(this, "Window");
         var root = new DockPanel { Margin = new Thickness(8) }; Content = root;
@@ -50,11 +49,11 @@ internal sealed class DocumentSaveTargetWindow : Window, IOwnedLookupWindow
         Column(documents, "Код", "DocumentId", 65); Column(documents, "Название", "Values.Name", 240);
         Column(documents, "Номер", "Values.Number", 140); Column(documents, "Дата", "Values.Date", 105);
         documents.SelectionChanged += async (_, _) => await model.ReadDocumentCommand.ExecuteAsync();
-        body.Children.Add(new GroupBox { Header = "Документы", Content = documents, Margin = new Thickness(0, 0, 0, 5) });
+        body.Children.Add(DialogCaptions.Static(new GroupBox { Header = "Документы", Content = documents, Margin = new Thickness(0, 0, 0, 5) }, System.Windows.Controls.HeaderedContentControl.HeaderProperty));
         var images = Rows("Images", nameof(model.Images), nameof(model.SelectedImage));
         Column(images, "Изображение", "ImageId", 110); Column(images, "Формат", "Format", 85);
         Column(images, "Страниц", "Pages", 85); Column(images, "Печатная форма", "PrintedFormName", 220);
-        var imageGroup = new GroupBox { Header = "Изображения", Content = images }; Grid.SetRow(imageGroup, 1); body.Children.Add(imageGroup);
+        var imageGroup = DialogCaptions.Static(new GroupBox { Header = "Изображения", Content = images }, System.Windows.Controls.HeaderedContentControl.HeaderProperty); Grid.SetRow(imageGroup, 1); body.Children.Add(imageGroup);
         Loaded += async (_, _) => await model.LoadCommand.ExecuteAsync();
         PreviewKeyDown += (_, args) => { if (args.Key == Key.Escape) { args.Handled = true; Close(); } };
         Closed += (_, _) => { model.AcceptCommand.PropertyChanged -= Accepted; closed.TrySetResult(); };

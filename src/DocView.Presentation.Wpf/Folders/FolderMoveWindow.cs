@@ -24,7 +24,7 @@ internal sealed class FolderMoveWindow : Window
     internal FolderMoveWindow(FolderMoveViewModel controller)
     {
         this.controller = controller;
-        Title = "Переместить папку"; Width = 600; Height = 470; MinWidth = 460; MinHeight = 340;
+        Title = "Переместить папку";         DesktopLanguagePresentation.Mark(this, Window.TitleProperty); Width = 600; Height = 470; MinWidth = 460; MinHeight = 340;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false;
         LegacyParityVisuals.Dialog(this);
         AutomationProperties.SetAutomationId(this, "FolderMove.Window");
@@ -33,15 +33,15 @@ internal sealed class FolderMoveWindow : Window
         CompletedDialogVisuals.BoundedText(caption); AutomationProperties.SetAutomationId(caption, "FolderMove.Source"); DockPanel.SetDock(caption, Dock.Top); layout.Children.Add(caption);
         var footer = new StackPanel(); DockPanel.SetDock(footer, Dock.Bottom); layout.Children.Add(footer);
         var modes = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 6) };
-        var into = new RadioButton { Content = "В выбранную папку", IsChecked = true, Margin = new Thickness(0, 0, 20, 0) };
-        before = new RadioButton { Content = "Перед выбранной папкой" };
+        var into = DialogCaptions.Static(new RadioButton { Content = "В выбранную папку", IsChecked = true, Margin = new Thickness(0, 0, 20, 0) }, ContentControl.ContentProperty);
+        before = DialogCaptions.Static(new RadioButton { Content = "Перед выбранной папкой" }, ContentControl.ContentProperty);
         AutomationProperties.SetAutomationId(into, "FolderMove.Into"); AutomationProperties.SetAutomationId(before, "FolderMove.Before");
         modes.Children.Add(into); modes.Children.Add(before); footer.Children.Add(modes);
         status = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.DarkRed, Margin = new Thickness(0, 0, 0, 8) };
         CompletedDialogVisuals.BoundedText(status); AutomationProperties.SetAutomationId(status, "FolderMove.Status"); footer.Children.Add(status);
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
-        confirm = new Button { Content = "Переместить", IsDefault = true, MinWidth = 96, Height = 23, Padding = new Thickness(5, 1, 5, 1), IsEnabled = false };
-        var cancel = new Button { Content = "Отмена", IsCancel = true, MinWidth = 75, Height = 23, Padding = new Thickness(5, 1, 5, 1), Margin = new Thickness(8, 0, 0, 0) };
+        confirm = DialogCaptions.Static(new Button { Content = "Переместить", IsDefault = true, MinWidth = 96, Height = 23, Padding = new Thickness(5, 1, 5, 1), IsEnabled = false }, ContentControl.ContentProperty);
+        var cancel = DialogCaptions.Static(new Button { Content = "Отмена", IsCancel = true, MinWidth = 75, Height = 23, Padding = new Thickness(5, 1, 5, 1), Margin = new Thickness(8, 0, 0, 0) }, ContentControl.ContentProperty);
         AutomationProperties.SetAutomationId(confirm, "FolderMove.Confirm"); AutomationProperties.SetAutomationId(cancel, "FolderMove.Cancel");
         buttons.Children.Add(confirm); buttons.Children.Add(cancel); footer.Children.Add(buttons);
         targets = new ListBox { ItemsSource = controller.Destinations, DisplayMemberPath = nameof(FolderDestination.Caption) };

@@ -22,7 +22,7 @@ internal sealed class SearchQueryNameWindow : Window, IOwnedLookupWindow
     internal int? SavedQueryId { get; private set; }
     internal SearchQueryNameWindow(FoundSearchViewModel controller)
     {
-        this.controller = controller; Title = "Имя запроса"; ResizeMode = ResizeMode.NoResize; SizeToContent = SizeToContent.WidthAndHeight;
+        this.controller = controller; Title = "Имя запроса"; DesktopLanguagePresentation.Mark(this, Window.TitleProperty); ResizeMode = ResizeMode.NoResize; SizeToContent = SizeToContent.WidthAndHeight;
         ShowInTaskbar = false; WindowStartupLocation = WindowStartupLocation.CenterOwner; FontFamily = new FontFamily("Microsoft Sans Serif"); FontSize = 11;
         AutomationProperties.SetAutomationId(this, "Found.QueryName.Window");
         var panel = new Canvas { Width = 282, Height = 95, Background = SystemColors.ControlBrush }; Content = panel;
@@ -32,7 +32,7 @@ internal sealed class SearchQueryNameWindow : Window, IOwnedLookupWindow
         name = new() { Text = controller.OpenedQuery?.Name ?? "", MaxLength = 110000 }; Put(name, 8, 32, 264, 20, "Found.QueryName.Text");
         AutomationProperties.SetName(name, "Имя запроса");
         ok = new() { Content = "OK", IsDefault = true }; Put(ok, 120, 64, 75, 23, "Found.QueryName.OK");
-        var cancel = new Button { Content = "Отмена", IsCancel = true }; Put(cancel, 200, 64, 75, 23, "Found.QueryName.Cancel");
+        var cancel = DialogCaptions.Static(new Button { Content = "Отмена", IsCancel = true }, ContentControl.ContentProperty); Put(cancel, 200, 64, 75, 23, "Found.QueryName.Cancel");
         name.TextChanged += (_, _) => controller.InvalidateSavedConfirmation(); ok.Click += async (_, _) => await SaveAsync(); cancel.Click += (_, _) => Close();
         controller.PropertyChanged += Changed; Loaded += (_, _) => { name.Focus(); name.SelectAll(); }; Closed += (_, _) => completion.TrySetResult(); Update();
     }

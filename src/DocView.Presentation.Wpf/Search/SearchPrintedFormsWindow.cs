@@ -35,13 +35,13 @@ internal sealed class SearchPrintedFormsWindow : Window, IOwnedLookupWindow
         { item.Width = width; item.Height = height; Canvas.SetLeft(item, x); Canvas.SetTop(item, y); AutomationProperties.SetAutomationId(item, id); panel.Children.Add(item); }
         CompletedDialogVisuals.RowCaptions(list, nameof(Row.Caption)); Put(list, 8, 8, 305, 108, "Found.PrintForms.Items");
         VirtualizingPanel.SetIsVirtualizing(list, true); VirtualizingPanel.SetVirtualizationMode(list, VirtualizationMode.Recycling); ScrollViewer.SetCanContentScroll(list, true);
-        var select = new Button { Content = "Выбрать" }; Put(select, 322, 8, 75, 23, "Found.PrintForms.Select");
-        var delete = new Button { Content = "Удалить" }; Put(delete, 322, 37, 75, 23, "Found.PrintForms.Delete");
-        var any = new RadioButton { Content = "Или", GroupName = "Mode", IsChecked = !draft.Every }; Put(any, 322, 66, 48, 21, "Found.PrintForms.Any");
-        var every = new RadioButton { Content = "И", GroupName = "Mode", IsChecked = draft.Every }; Put(every, 322, 90, 48, 21, "Found.PrintForms.Every");
+        var select = DialogCaptions.Static(new Button { Content = "Выбрать" }, ContentControl.ContentProperty); Put(select, 322, 8, 75, 23, "Found.PrintForms.Select");
+        var delete = DialogCaptions.Static(new Button { Content = "Удалить" }, ContentControl.ContentProperty); Put(delete, 322, 37, 75, 23, "Found.PrintForms.Delete");
+        var any = DialogCaptions.Static(new RadioButton { Content = "Или", GroupName = "Mode", IsChecked = !draft.Every }, ContentControl.ContentProperty); Put(any, 322, 66, 48, 21, "Found.PrintForms.Any");
+        var every = DialogCaptions.Static(new RadioButton { Content = "И", GroupName = "Mode", IsChecked = draft.Every }, ContentControl.ContentProperty); Put(every, 322, 90, 48, 21, "Found.PrintForms.Every");
         Put(status, 8, 118, 386, 14, "Found.PrintForms.Status");
         var ok = new Button { Content = "OK", IsDefault = true }; Put(ok, 242, 134, 75, 23, "Found.PrintForms.OK");
-        var cancel = new Button { Content = "Отмена", IsCancel = true }; Put(cancel, 322, 134, 75, 23, "Found.PrintForms.Cancel");
+        var cancel = DialogCaptions.Static(new Button { Content = "Отмена", IsCancel = true }, ContentControl.ContentProperty); Put(cancel, 322, 134, 75, 23, "Found.PrintForms.Cancel");
         void Render() { list.ItemsSource = draft.Items.Select((name, index) => new Row(index, name.Length == 0 ? "(пустое исходное имя)" : name)).ToArray(); delete.IsEnabled = list.SelectedItems.Count > 0; }
         void Select()
         {

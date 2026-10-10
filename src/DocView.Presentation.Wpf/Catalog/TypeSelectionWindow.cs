@@ -33,7 +33,7 @@ internal sealed class TypeSelectionWindow : Window, IOwnedLookupWindow
     private string? result;
     internal TypeSelectionWindow(LookupViewModel controller)
     {
-        this.controller = controller; Title = "Тип документа"; Width = 426; Height = 190; MinWidth = 426; MinHeight = 190;
+        this.controller = controller; Title = "Тип документа"; DesktopLanguagePresentation.Mark(this, Window.TitleProperty); Width = 426; Height = 190; MinWidth = 426; MinHeight = 190;
         FontFamily = new FontFamily("Microsoft Sans Serif"); FontSize = 11; Background = SystemColors.ControlBrush; ShowInTaskbar = false; WindowStartupLocation = WindowStartupLocation.CenterOwner; LegacyDialogFrame.HideResizeButtons(this);
         AutomationProperties.SetAutomationId(this, "Lookup.Types.Window");
         var layout = new Grid(); layout.RowDefinitions.Add(new() { Height = new GridLength(1, GridUnitType.Star) }); layout.RowDefinitions.Add(new() { Height = GridLength.Auto }); Content = layout;

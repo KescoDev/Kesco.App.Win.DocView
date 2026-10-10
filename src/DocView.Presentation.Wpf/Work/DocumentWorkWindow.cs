@@ -34,13 +34,13 @@ internal sealed class DocumentWorkWindow : Window, IOwnedLookupWindow
         this.controller = controller; this.logger = logger ?? NullLogger<DocumentWorkViewModel>.Instance; DataContext = controller;
         shutdown = new(CleanupAsync, action => Dispatcher.BeginInvoke(action), Close);
         Closed += (_, _) => shutdown.NotifyClosed();
-        Title = "Документ в работе"; Width = 650; Height = 590; MinWidth = 500; MinHeight = 430;
+        Title = "Документ в работе";         DesktopLanguagePresentation.Mark(this, Window.TitleProperty); Width = 650; Height = 590; MinWidth = 500; MinHeight = 430;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false;
         AutomationProperties.SetAutomationId(this, "DocumentWork.Window");
         var layout = new DockPanel { Margin = new Thickness(16) };
         var lookup = new DockPanel { Margin = new Thickness(0, 0, 0, 10) };
         load = Button("Найти / обновить", "Load"); DockPanel.SetDock(load, Dock.Right); lookup.Children.Add(load);
-        lookup.Children.Add(new TextBlock { Text = "Код документа: ", VerticalAlignment = VerticalAlignment.Center });
+        lookup.Children.Add(DialogCaptions.Static(new TextBlock { Text = "Код документа: ", VerticalAlignment = VerticalAlignment.Center }, TextBlock.TextProperty));
         code = new TextBox { Text = documentId?.ToString(CultureInfo.InvariantCulture) ?? "", Padding = new Thickness(4), MaxLength = 10 };
         AutomationProperties.SetAutomationId(code, "DocumentWork.Code"); lookup.Children.Add(code);
         AutomationProperties.SetName(code, "Код документа");
@@ -55,9 +55,9 @@ internal sealed class DocumentWorkWindow : Window, IOwnedLookupWindow
         buttons.Children.Add(create); buttons.Children.Add(add); buttons.Children.Add(close); footer.Children.Add(buttons);
         var body = new Grid(); body.RowDefinitions.Add(new() { Height = GridLength.Auto }); body.RowDefinitions.Add(new() { Height = new GridLength(1, GridUnitType.Star) });
         body.RowDefinitions.Add(new() { Height = GridLength.Auto }); body.RowDefinitions.Add(new() { Height = new GridLength(2, GridUnitType.Star) });
-        body.Children.Add(new TextBlock { Text = "Текущие расположения", Margin = new Thickness(0, 0, 0, 4) });
+        body.Children.Add(DialogCaptions.Static(new TextBlock { Text = "Текущие расположения", Margin = new Thickness(0, 0, 0, 4) }, TextBlock.TextProperty));
         locations = new ListBox(); AutomationProperties.SetAutomationId(locations, "DocumentWork.Locations"); Grid.SetRow(locations, 1); body.Children.Add(locations);
-        var label = new TextBlock { Text = "Папка для добавления", Margin = new Thickness(0, 10, 0, 4) }; Grid.SetRow(label, 2); body.Children.Add(label);
+        var label = DialogCaptions.Static(new TextBlock { Text = "Папка для добавления", Margin = new Thickness(0, 10, 0, 4) }, TextBlock.TextProperty); Grid.SetRow(label, 2); body.Children.Add(label);
         targets = new ListBox { DisplayMemberPath = nameof(FolderDestination.Caption) }; AutomationProperties.SetAutomationId(targets, "DocumentWork.Targets");
         var style = new Style(typeof(ListBoxItem)); style.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, new Binding(nameof(FolderDestination.AutomationId))));
         targets.ItemContainerStyle = style; Grid.SetRow(targets, 3); body.Children.Add(targets);

@@ -19,7 +19,68 @@ internal static partial class Launcher
         listener.Start();
         var endpoint = listener.Register(session, new Uri("https://synthetic.invalid/"));
         await Case("web-selector-unstarted-browser", "WebSelectionWindow", session, endpoint, NullLogger.Instance);
-
+        var results = new List<object>();
+        foreach (string variant in new[] { "synchronous", "delayed-browser", "delayed-startup", "delayed-endpoint", "dispose-error", "owner-close-pending", "repeat-close", "cancel-late-callback" })
+        {
+            await using var ownedSession = broker.Create(new(LookupKind.Person, true, 0, null, null));
+            var ownedEndpoint = listener.Register(ownedSession, new Uri("https://synthetic.invalid/"));
+            var stages = new List<string>();
+            var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            Func<string, ValueTask> before = async stage =>
+            {
+                stages.Add(stage);
+                if (variant == "delayed-" + stage || variant == "owner-close-pending" && stage == "browser") await release.Task;
+                if (variant == "dispose-error" && stage == "browser") throw new IOException("Synthetic cleanup failure.");
+            };
+            var type = typeof(DocView.Presentation.Wpf.MailComposeWindow).Assembly.GetType("DocView.Presentation.Wpf.WebSelectionWindow", true)!;
+            var window = (System.Windows.Window)Activator.CreateInstance(type, BindingFlags.Instance | BindingFlags.NonPublic,
+                null, [ownedSession, ownedEndpoint, NullLogger.Instance, before], null)!;
+            var owner = new System.Windows.Window { Width = 220, Height = 100, Title = "Owned lifecycle fixture" };
+            owner.Show(); window.Owner = owner; window.Show();
+            bool closed = false; window.Closed += (_, _) => closed = true;
+            if (variant == "cancel-late-callback") ownedSession.Cancel();
+            var dispose = ((IAsyncDisposable)window).DisposeAsync().AsTask();
+            if (variant.StartsWith("delayed-", StringComparison.Ordinal) || variant == "owner-close-pending")
+            {
+                await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+                if (closed || dispose.IsCompleted) throw new InvalidOperationException("Early completion before owned drain.");
+                if (variant == "owner-close-pending") owner.Close(); else window.Close();
+                release.TrySetResult();
+            }
+            if (variant == "repeat-close") { window.Close(); window.Close(); }
+            string outcome = "success";
+            try { await dispose.WaitAsync(TimeSpan.FromSeconds(5)); }
+            catch (AggregateException) when (variant == "dispose-error") { outcome = "expected-cleanup-error"; }
+            if (!closed || window.IsVisible || stages.Count != 3 || stages.Distinct().Count() != 3)
+                throw new InvalidOperationException("Close lifecycle or exactly-once drain failed.");
+            await ((IAsyncDisposable)window).DisposeAsync().AsTask().ContinueWith(task => _ = task.Exception);
+            if (variant == "cancel-late-callback")
+            {
+                var late = await ownedSession.SubmitAsync(LookupKind.Person, [1], default);
+                if (late.State != WebSelectionState.Cancelled || late.ErrorCode != "session-ended") throw new InvalidDataException("Late callback was not rejected.");
+            }
+            if (owner.IsVisible) owner.Close(); results.Add(new { Variant = variant, Outcome = outcome, Closed = closed, Stages = stages.ToArray() });
+        }
+        // Actual browser ShowAsync failure before worker/navigation: disallowed origin, no external request.
+        await using (var failedSession = broker.Create(new(LookupKind.Person, true, 0, null, null)))
+        {
+            var failedEndpoint = listener.Register(failedSession, new Uri("https://synthetic.invalid/"));
+            var owner = new System.Windows.Window { Width = 220, Height = 100, Title = "Owned failed-start fixture" }; owner.Show();
+            var type = typeof(DocView.Presentation.Wpf.MailComposeWindow).Assembly.GetType("DocView.Presentation.Wpf.WebSelectionWindow", true)!;
+            bool failed = false;
+            try
+            {
+                var opening = (Task<IAsyncDisposable>)type.GetMethod("OpenAsync", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null,
+                    [owner, failedSession, failedEndpoint, new Uri("https://synthetic.invalid/"), (IReadOnlySet<string>)new HashSet<string>(),
+                        new DocView.Browser.Contracts.BrowserLookupIntent("person", true, ""), NullLogger.Instance, CancellationToken.None])!;
+                await opening.WaitAsync(TimeSpan.FromSeconds(5));
+            }
+            catch (Exception error) when (error is DocView.Infrastructure.BrowserProcessException or AggregateException) { failed = true; }
+            if (!failed || System.Windows.Application.Current.Windows.Cast<System.Windows.Window>().Any(x => x.GetType() == type)
+                || failedSession.State != WebSelectionState.Cancelled) throw new InvalidDataException("Failed startup did not close/cancel actual selector.");
+            owner.Close(); results.Add(new { Variant = "browser-startup-blocked-origin", Outcome = "expected-startup-error", Closed = true, Stages = new[] { "actual-browser", "actual-startup", "actual-endpoint" } });
+        }
+        File.WriteAllText(Path.Combine(directory, "web-close-matrix.json"), System.Text.Json.JsonSerializer.Serialize(results));
     }
     private static async Task ExtraCases()
     {

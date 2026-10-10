@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('priority','features','editor','save','shell','extras','web','content','search','people','catalog','folders','metadata','panes','dialogs')][string]$Mode = 'priority',
+    [ValidateSet('priority','features','editor','save','shell','extras','web','content','forms','search','people','catalog','folders','metadata','panes','dialogs')][string]$Mode = 'priority',
     [ValidateSet('before','after')][string]$Phase = 'after',
     [ValidateSet(96,120,144,192)][int]$ExpectedDpi = 96,
     [ValidateSet('ru','en','et')][string]$Language = 'ru'
