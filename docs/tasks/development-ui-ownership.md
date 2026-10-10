@@ -1,3 +1,13 @@
+# Текущий порядок revision39 — компонентный merge выполнен
+
+Продуктовый merge **4a4c73ca3ee0bc929a8a8fc46246e0438dde7207** опубликован в codex/docview-rewrite по последнему поручению пользователя. Это объединённая рабочая база; combined Windows build/runtime и полная интеграция консоли ещё требуют проверки.
+
+А: **A-CONSOLE-INTEGRATION-02**, новая ветка **codex/agent-a-console-integration-2026-10-10**, [задание](agent-a-console-integration-02-2026-10-10.md). А — единственный исполнитель причинно необходимых startup/SQL/operation/shared-UI интеграционных изменений, включая узкие исправления переданных Б console/logging APIs. Б: **WAIT_A_CONSOLE_INTEGRATION_02**, без параллельных правок. Старые ACTIVE/merge hold/ownership38 назначения ниже исторические; revision39 имеет приоритет только для текущего задания.
+
+Public **--console = обычный GUI + наблюдающая консоль**. Только private observer route работает без GUI. SingleInstance и focus/restore обязательны. Факсы остаются на паузе. Остальные product/data/protected-file границы и действующая console-output policy сохраняются. Внешние агенты не запущены этой публикацией; integration/main для агентов read-only, ordinary push только назначенной рабочей ветки.
+
+---
+
 # Действующее дополнение revision38 — console/logging и SingleInstance
 
 [Точный manifest38](non-fax-completion-r2-ownership-2026-10-10.json) и [задание Б](agent-b-management-console-2026-10-10.md), [дополнение А](agent-a-single-instance-console-integration-2026-10-10.md) обязательны. R2 продолжается, merge held.

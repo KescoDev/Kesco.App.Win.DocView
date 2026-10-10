@@ -1,3 +1,13 @@
+# Текущий порядок revision39 — компонентный merge выполнен
+
+Продуктовый merge **4a4c73ca3ee0bc929a8a8fc46246e0438dde7207** опубликован в codex/docview-rewrite по последнему поручению пользователя. Это объединённая рабочая база; combined Windows build/runtime и полная интеграция консоли ещё требуют проверки.
+
+А: **A-CONSOLE-INTEGRATION-02**, новая ветка **codex/agent-a-console-integration-2026-10-10**, [задание](docs/tasks/agent-a-console-integration-02-2026-10-10.md). А — единственный исполнитель причинно необходимых startup/SQL/operation/shared-UI интеграционных изменений, включая узкие исправления переданных Б console/logging APIs. Б: **WAIT_A_CONSOLE_INTEGRATION_02**, без параллельных правок. Старые ACTIVE/merge hold/ownership38 назначения ниже исторические; revision39 имеет приоритет только для текущего задания.
+
+Public **--console = обычный GUI + наблюдающая консоль**. Только private observer route работает без GUI. SingleInstance и focus/restore обязательны. Факсы остаются на паузе. Остальные product/data/protected-file границы и действующая console-output policy сохраняются. Внешние агенты не запущены этой публикацией; integration/main для агентов read-only, ordinary push только назначенной рабочей ветки.
+
+---
+
 > Область CONSOLE-RAW-01: текущий этап тестирования/отладки приложения, обычная запускаемая пользователем консоль --console, без отдельной тестовой консоли/профиля. Все данные в ней без маскирования. Это не утверждение постоянного снятия защиты в будущем production release; file/export/email policy прежняя. Формулировки ниже применяются в этой границе.
 
 ## Приоритет пользователя 10.10.2026 15:08 МСК — CONSOLE-RAW-01

@@ -13,3 +13,8 @@ Review performed: immutable reports and source pins; exact tree union/provenance
 Coordinator environment has no dotnet/Windows GUI; no combined build/runtime result is claimed. A must build the actual combined product and complete --console entrypoint/host/SQL/open-page-save hooks in an isolated follow-up branch, then check true GUI+console behavior and affected merge regressions. Unavailable native-modal/session/DPI/domain/device evidence stays explicit.
 
 R2-CONSOLE-STARTUP-CONTRACT resolved by user: ordinary GUI plus separate observing console. R2-CONSOLE-ENTRY and R2-CONSOLE-PRODUCERS remain open. Fax/ADR0007/external gates unchanged. This merge supplies the complete typed B implementation to A; it does not assert completed console or production acceptance.
+
+
+## Published result and next assignment
+
+Merge commit: 4a4c73ca3ee0bc929a8a8fc46246e0438dde7207; tree: 5ae4f73cf2b2199fc3822f87361c7a7f97b5eaa1. Integration ref publication succeeded. New A assignment: [A-CONSOLE-INTEGRATION-02](../../tasks/agent-a-console-integration-02-2026-10-10.md), branch codex/agent-a-console-integration-2026-10-10. B waits. Coordinator did not execute combined Windows build/runtime; source-provenance verification is not runtime acceptance.
