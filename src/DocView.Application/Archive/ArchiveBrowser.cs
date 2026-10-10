@@ -49,8 +49,8 @@ public sealed class ArchiveBrowser(IArchiveReader reader, ILogger<ArchiveBrowser
     {
         using var timer = new CancellationTokenSource(deadline);
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timer.Token);
-        using var scope = logger.BeginScope(new Dictionary<string, object> { ["OperationId"] = Guid.NewGuid(), ["Operation"] = operation, ["Provider"] = reader.GetType().Name });
         using var measurement = new ManagementOperationSpan(management, operation, "ArchiveRead");
+        using var scope = logger.BeginScope(new Dictionary<string, object> { ["OperationId"] = ManagementOperationSpan.CurrentId!.Value, ["Operation"] = operation, ["Provider"] = reader.GetType().Name });
         var watch = Stopwatch.StartNew();
         string outcome = "Failed";
         logger.LogInformation("Operation started on thread {ThreadId}", Environment.CurrentManagedThreadId);

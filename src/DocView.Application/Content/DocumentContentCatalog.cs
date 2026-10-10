@@ -194,8 +194,8 @@ public sealed class DocumentContentCatalog(IDocumentContentReader reader, IArchi
     {
         token.ThrowIfCancellationRequested(); using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
-        using var scope = logger.BeginScope(new Dictionary<string, object> { ["OperationId"] = Guid.NewGuid(), ["Operation"] = operation });
         using var measured = new ManagementOperationSpan(management, operation, "ContentPipeline");
+        using var scope = logger.BeginScope(new Dictionary<string, object> { ["OperationId"] = ManagementOperationSpan.CurrentId!.Value, ["Operation"] = operation });
         var elapsed = Stopwatch.StartNew(); var outcome = "Failed"; logger.LogInformation("Content operation started");
         try { var result = await action(linked.Token).ConfigureAwait(false); linked.Token.ThrowIfCancellationRequested(); outcome = "Completed"; return result; }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { outcome = "Cancelled"; throw; }
