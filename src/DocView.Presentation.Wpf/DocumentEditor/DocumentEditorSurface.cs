@@ -47,15 +47,17 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
     private double requestedScrollX, requestedScrollY;
 
     private readonly Func<DocumentEditorViewModel, EditorArchiveCopyCapture, DocView.Domain.DocumentSaveSelection, CancellationToken, Task>? nativeSelectionSave;
+    private readonly Func<DocumentEditorViewModel, EditorArchiveCopyCapture, EditorCropIntent, CancellationToken, Task>? nativeStampMaintenance;
     internal DocumentEditorSurface(DocumentEditorViewModel editor, ILoggerFactory logging, Func<string, IEditingImportRegistration>? registerImport = null,
         Func<DocumentEditorViewModel, EditorAnnotationGroupsViewModel>? createGroups = null, IPhysicalDisplayReader? physicalDisplay = null,
         Func<DocumentEditorViewModel, bool, CancellationToken, Task>? nativeSaveAs = null,
         Func<DocumentEditorViewModel, bool, CancellationToken, Task>? nativeDownload = null,
         Func<DocumentEditorViewModel, bool, CancellationToken, Task>? nativeMail = null,
         Func<DocumentEditorViewModel, bool, CancellationToken, Task>? nativePrint = null,
-        Func<DocumentEditorViewModel, EditorArchiveCopyCapture, DocView.Domain.DocumentSaveSelection, CancellationToken, Task>? nativeSelectionSave = null)
+        Func<DocumentEditorViewModel, EditorArchiveCopyCapture, DocView.Domain.DocumentSaveSelection, CancellationToken, Task>? nativeSelectionSave = null,
+        Func<DocumentEditorViewModel, EditorArchiveCopyCapture, EditorCropIntent, CancellationToken, Task>? nativeStampMaintenance = null)
     {
-        this.nativeSelectionSave = nativeSelectionSave;
+        this.nativeSelectionSave = nativeSelectionSave; this.nativeStampMaintenance = nativeStampMaintenance;
         this.editor = editor; this.registerImport = registerImport; this.createGroups = createGroups; logger = logging.CreateLogger<DocumentEditorSurface>(); DataContext = editor; Background = SystemColors.ControlBrush;
         AutomationProperties.SetAutomationId(this, "Editor.Surface");
         page = new(editor); thumbnails = new(editor);

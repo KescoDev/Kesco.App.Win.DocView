@@ -30,6 +30,8 @@ internal static class Program
         if (args is ["--annotation-groups-once-stdio"]) return AnnotationGroupHost.Run();
         if (args is ["--render-annotations-v1-stdio"]) return AnnotationRenderHost.Run();
         if (args is ["--stamp-bitmap-v1-stdio"]) return StampBitmapHost.Run();
+        if (args is ["--stamp-bmp-v1-stdio"]) return StampBmpHost.Run();
+        if (args is ["--domain-administrator-v1-stdio"]) return DomainAdministratorHost.Run();
         if (args is ["--stamp-compose-v1-stdio"]) return StampCompositionHost.Run();
         bool oneShot = args is ["--render-once-stdio"] or ["--render-color-v2-stdio"];
         if (!oneShot && args is not ["--stdio"]) return 2;

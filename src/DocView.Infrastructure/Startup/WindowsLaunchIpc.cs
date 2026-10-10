@@ -102,6 +102,7 @@ public sealed class WindowsLaunchIpc : IAsyncDisposable
     {
         while (!lifetime.IsCancellationRequested)
         {
+            bool resetFailed = false;
             try
             {
                 await server.WaitForConnectionAsync(lifetime.Token).ConfigureAwait(false);
@@ -126,8 +127,22 @@ public sealed class WindowsLaunchIpc : IAsyncDisposable
             { logger.LogWarning(new EventId(1063, "LaunchPacketRefused"), "Launch packet refused with {ExceptionType}; no transport replay", failure.GetType().Name); }
             finally
             {
-                if (!lifetime.IsCancellationRequested && server.IsConnected) server.Disconnect();
+                // A peer can close after timing out while this process is suspended. A failed read/write
+                // changes the managed stream to Broken, where IsConnected is false but Disconnect is
+                // still required and supported. Keep the original first-instance kernel handle/election.
+                if (!lifetime.IsCancellationRequested)
+                {
+                    try { server.Disconnect(); }
+                    catch (ObjectDisposedException) when (lifetime.IsCancellationRequested) { }
+                    catch (Exception failure) when (failure is IOException or InvalidOperationException)
+                    {
+                        resetFailed = true;
+                        try { logger.LogWarning(new EventId(1063, "LaunchPacketRefused"), "Launch listener reset failed with {ExceptionType}; owner retained, no transport replay", failure.GetType().Name); } catch { }
+                    }
+                }
             }
+            // Do not spin/log on an unrecoverable handle, or reopen it and permit a second primary.
+            if (resetFailed) return;
         }
     }
 

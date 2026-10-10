@@ -172,6 +172,7 @@ public sealed record EditingRequestResult(EditingRequestOutcome Outcome, Documen
     /// <summary>Internal B13 result; the preparation receiver already owns this lease, which never enters view broadcasts.</summary>
     internal IEditingArtifactLease? SavePrepared { get; init; }
     internal IEditingArtifactLease? DownloadPrepared { get; init; }
+    internal byte[]? StampCrop { get; init; }
     /// <summary>Closed internal preparation failure, never a raw provider message or changed SQL error contract.</summary>
     internal DocumentSaveIssue? SaveIssue { get; init; }
 }

@@ -111,7 +111,8 @@ internal sealed partial class DocumentEditingRuntime
                 nativeDownload is null ? null : (editor, selected, ct) => nativeDownload(window ?? applicationOwner!, editor, selected, ct),
                 nativeEditorMail is null ? null : (editor, selected, ct) => nativeEditorMail(window ?? applicationOwner!, editor, selected, ct),
                 nativeEditorPrint is null ? null : (editor, selected, ct) => nativeEditorPrint(window ?? applicationOwner!, editor, selected, ct),
-                nativeSelectionSave is null ? null : (editor, capture, selection, ct) => nativeSelectionSave(window ?? applicationOwner!, editor, capture, selection, ct))
+                nativeSelectionSave is null ? null : (editor, capture, selection, ct) => nativeSelectionSave(window ?? applicationOwner!, editor, capture, selection, ct),
+                stampMaintenance is null ? null : (editor, capture, crop, ct) => OpenStampMaintenanceAsync(window ?? applicationOwner!, editor, capture, crop, ct))
             { Owner = applicationOwner };
             windows.Add(key, window);
             window.Closed += (_, _) => { windows.Remove(key); ViewsChanged?.Invoke(this, EventArgs.Empty); };

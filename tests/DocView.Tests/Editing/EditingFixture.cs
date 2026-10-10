@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace DocView.Tests;
 
 /// <summary>Deterministic B12 ports with real Application authorization/queue and observable borrowed-resource lifetimes.</summary>
-internal sealed class EditingFixture : IEditingArtifactProvider, IEditingArtifactRenderer, IEditingArtifactOutputPreparer,
+internal sealed partial class EditingFixture : IEditingArtifactProvider, IEditingArtifactRenderer, IEditingArtifactOutputPreparer,
     IEditingArtifactAnnotationReader, IEditingAnnotationAuthorReader
 {
     internal readonly DocumentPropertyServiceTests.Store Properties = new();
@@ -63,6 +63,7 @@ internal sealed class EditingFixture : IEditingArtifactProvider, IEditingArtifac
         RenderCalls++; Assert.False(((Lease)source).Disposed);
         if (BeforeRender is not null) await BeforeRender(token); token.ThrowIfCancellationRequested();
         if (AfterRender is not null) await AfterRender();
+        if (StampGrid) return new(source.NativePages.Length, maxWidth, maxHeight, new byte[checked(maxWidth * maxHeight * 4)], 0);
         return new(source.NativePages.Length, 1, 1, [11, 22, 33, 255], 0);
     }
     public Task<EditingAnnotationInspection> ReadAnnotationsAsync(IEditingArtifactLease source, EditingPage page, CancellationToken token)

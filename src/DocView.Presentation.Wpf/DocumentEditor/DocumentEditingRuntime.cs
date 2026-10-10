@@ -50,6 +50,8 @@ internal sealed partial class DocumentEditingRuntime : IAsyncDisposable
             Path.Combine(AppContext.BaseDirectory, "ImagingWorker", "DocView.Imaging.Worker.exe"), locations,
             logging.CreateLogger<ProcessEditingArtifactProvider>(), sourceCodePage);
         var access = new DocumentEditingAccessService(properties, content, logging.CreateLogger<DocumentEditingAccessService>());
+        stampMaintenanceAccess = access;
+        if (database is IOriginalStampSqlExecutor original && database is IDatabaseExecutor reads) stampMaintenance = new SqlDocumentStampMaintenanceStore(original, reads);
         var factory = new DocumentEditingSessionFactory(access, artifacts, artifacts, artifacts, authors,
             logging.CreateLogger<DocumentEditingSessionFactory>(), logging.CreateLogger<DocumentEditingSession>(), fullPageCacheOptions: cacheOptions);
         Owners = new(factory, logging.CreateLogger<DocumentEditingOwnerRegistry>());
@@ -73,6 +75,7 @@ internal sealed partial class DocumentEditingRuntime : IAsyncDisposable
 
     private async Task DrainAsync()
     {
+        await CloseStampMaintenanceAsync().ConfigureAwait(false);
         if (host is not null) await host.DisposeAsync().ConfigureAwait(false);
         await Owners.DisposeAsync().ConfigureAwait(false);
         await artifacts.DisposeAsync().ConfigureAwait(false);

@@ -23,7 +23,7 @@ internal static partial class Program
     private static DocumentReadContext? scannerOrigin;
     private static int scannerDocument, scannerFactories, scannerReleases, scannerLists, scannerCaptures, helpFactories;
 
-    private static async Task RunCommandsAsync()
+    private static async Task RunCommandsAsync(bool modal = false)
     {
         var reader = new SimulatedArchiveReader();
         using var catalogStore = CatalogDemo.Create(reader);
@@ -34,7 +34,7 @@ internal static partial class Program
         var type = Views.GetType("DocView.Presentation.Wpf.MainWindow", true)!;
         var entryType = Views.GetType("DocView.Presentation.Wpf.FeatureEntryPoints", true)!;
         var entryConstructor = entryType.GetConstructors().Single();
-        var methods = new Dictionary<string, string> { ["ScannerAdd"] = nameof(ScannerCommandWindowAsync), ["NativeHelp"] = nameof(HelpCommandWindowAsync) };
+        var methods = new Dictionary<string, string> { ["ScannerAdd"] = nameof(ScannerCommandWindowAsync), ["NativeHelp"] = nameof(HelpCommandWindowAsync), ["ExternalFolders"] = nameof(NoExternalFolderFactory) };
         var entries = entryConstructor.Invoke(entryConstructor.GetParameters().Select(parameter => methods.TryGetValue(parameter.Name!, out var method)
             ? Delegate.CreateDelegate(parameter.ParameterType, typeof(Program).GetMethod(method, BindingFlags.NonPublic | BindingFlags.Static)!) : parameter.DefaultValue).ToArray());
         var values = new Dictionary<string, object?>
@@ -91,6 +91,8 @@ internal static partial class Program
             var help = System.Windows.Application.Current.Windows.Cast<Window>().Single(window => window != main);
             CheckCommand(help.Owner == main && help.IsVisible, "ActualOwnedReadOnlyBrowserViewUnavailableSource");
             help.Close(); await CommandReadyAsync(() => !help.IsVisible);
+
+            if (modal) await RunOwnedModalActivationAsync(main);
             var key = new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(main), Environment.TickCount, Key.F1)
             { RoutedEvent = Keyboard.PreviewKeyDownEvent };
             main.RaiseEvent(key);
@@ -111,7 +113,10 @@ internal static partial class Program
         finally
         {
             scannerRelease?.TrySetResult();
-            main.Close(); await CommandReadyAsync(() => !main.IsVisible);
+            main.Close();
+            // Cleanup must not replace the original proof failure.
+            try { await CommandReadyAsync(() => !main.IsVisible); }
+            catch (OperationCanceledException) { }
         }
     }
 
@@ -156,6 +161,8 @@ internal static partial class Program
         var window = (Window)Activator.CreateInstance(type, Internal, null, [new NoHelpAddress(), new HashSet<string>(), NullLogger.Instance], null)!;
         window.Owner = owner; return Task.FromResult(window);
     }
+    private static Task<Window> NoExternalFolderFactory(Window owner, LegacyWorkspaceContext context, string? path, CancellationToken token) =>
+        throw new InvalidOperationException("Folder selection must be cancelled; no external folder operation authorized.");
     private static async Task CommandReadyAsync(Func<bool> ready)
     {
         using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(15));

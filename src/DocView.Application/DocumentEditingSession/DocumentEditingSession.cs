@@ -201,6 +201,12 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
                 return new(EditingRequestOutcome.Unavailable, Capture(), AvailabilityMessage());
             }
             bool applied;
+            if (pending.Request is ReadEditingStampCrop stampCrop)
+            {
+                var bmp = await ReadStampCropAsync(stampCrop, pending.Token).ConfigureAwait(false);
+                outcome = "CapturedStampCrop";
+                return new(EditingRequestOutcome.Unchanged, Capture()) { StampCrop = bmp };
+            }
             if (pending.Request is PrepareEditingDownload download)
             {
                 var output = await PrepareDownloadOutputAsync(download.Owner, pending.Token).ConfigureAwait(false);

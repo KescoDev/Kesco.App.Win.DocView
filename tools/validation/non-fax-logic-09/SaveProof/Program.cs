@@ -29,11 +29,14 @@ internal static partial class Program
             try
             {
                 if (args.Length == 2 && args[1] == "commands") await RunCommandsAsync();
-                else if (args.Length == 2 && args[1] == "editor-ui") await RunEditorUiAsync();
+                else if (args.Length == 2 && args[1] == "modal") await RunCommandsAsync(modal: true);
+                else if (args.Length == 2 && args[1] == "editor-ui") { await RunEditorUiAsync(); await RunImagelessWindowAsync(); }
                 else foreach (var name in new[] { "StaleDuringAccess", "StaleDuringActor", "SelectionDuringAccess", "UnchangedAll", "UnchangedSubset", "CancelRead", "ChangeAfterCapture" })
                     await RunCaseAsync(name, args.Length == 2 && args[1] == "copy");
                 if (args.Length == 1)
-                    foreach (var name in new[] { "Fragment", "StaleFragment", "RetainedSubsetRefused" }) await RunCaseAsync(name, false);
+                    // Native retention is covered by the real worker/journal tests, not the former
+                    // unconditional CapabilityUnavailable assertion from before R2 implemented it.
+                    foreach (var name in new[] { "Fragment", "StaleFragment" }) await RunCaseAsync(name, false);
                 exit = 0;
             }
             catch (Exception error) { failure = error.ToString(); Console.Error.WriteLine(error); }
@@ -150,11 +153,9 @@ internal static partial class Program
         try
         {
             bool selected = name == "UnchangedSubset" || name == "SelectionDuringAccess";
-            bool remainderRefusal = name == "RetainedSubsetRefused";
-            bool fragment = name is "Fragment" or "StaleFragment" || remainderRefusal;
+            bool fragment = name is "Fragment" or "StaleFragment";
             var expected = fragment ? editor.CaptureArchiveCopy(false) : null;
-            var chosen = new DocumentSaveSelection(editor.State!.Graph.Format, [first], [], Fragment: remainderRefusal ? null : new(0, 0, 1, 1))
-            { RetainPageRemainder = remainderRefusal };
+            var chosen = new DocumentSaveSelection(editor.State!.Graph.Format, [first], [], Fragment: new(0, 0, 1, 1));
             Task InvokeEntry(string method, object?[] arguments)
             {
                 try { return (Task)desktopType.GetMethod(method, Internal)!.Invoke(desktop, arguments)!; }
@@ -185,8 +186,7 @@ internal static partial class Program
             bool refused = racing || name is "SelectionDuringAccess" or "StaleFragment";
             bool cancelled = name == "CancelRead";
             bool consumerRefusal = name == "ChangeAfterCapture";
-            bool correct = remainderRefusal ? observed is DocumentSaveOperationException { Issue: DocumentSaveIssue.CapabilityUnavailable } && actorReads == 0 && captures == 0 && preparations == 0 && writes == 0
-                : refused ? observed is DocumentSaveOperationException { Issue: DocumentSaveIssue.Conflict } && captures == 0 && preparations == 0 && writes == 0
+            bool correct = refused ? observed is DocumentSaveOperationException { Issue: DocumentSaveIssue.Conflict } && captures == 0 && preparations == 0 && writes == 0
                 : cancelled ? observed is OperationCanceledException && captures == 0 && preparations == 0 && writes == 0
                 : consumerRefusal ? observed is DocumentSaveOperationException { Issue: DocumentSaveIssue.Conflict } && captures == 1 && preparations == 1 && writes == 0
                 : observed is null && captures == 1 && preparations == 1 && writes == 1 && capturedRevision == revision &&
