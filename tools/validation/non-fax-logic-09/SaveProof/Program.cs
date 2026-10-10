@@ -32,7 +32,7 @@ internal static partial class Program
                 else foreach (var name in new[] { "StaleDuringAccess", "StaleDuringActor", "SelectionDuringAccess", "UnchangedAll", "UnchangedSubset", "CancelRead", "ChangeAfterCapture" })
                     await RunCaseAsync(name, args.Length == 2 && args[1] == "copy");
                 if (args.Length == 1)
-                    foreach (var name in new[] { "Fragment", "StaleFragment" }) await RunCaseAsync(name, false);
+                    foreach (var name in new[] { "Fragment", "StaleFragment", "RetainedSubsetRefused" }) await RunCaseAsync(name, false);
                 exit = 0;
             }
             catch (Exception error) { failure = error.ToString(); Console.Error.WriteLine(error); }
@@ -101,7 +101,7 @@ internal static partial class Program
         bool heldRead = racing || name is "SelectionDuringAccess" or "CancelRead" or "StaleFragment";
         var properties = new FreshProperties(current, name != "StaleDuringActor" && heldRead ? readEntered : null, readRelease);
         var access = new DocumentEditingAccessService(new(properties, NullLogger<DocumentPropertyService>.Instance), content, NullLogger<DocumentEditingAccessService>.Instance);
-        int captures = 0, preparations = 0, writes = 0, pages = 0; long? capturedRevision = null; ImmutableArray<Guid> capturedPages = [];
+        int captures = 0, preparations = 0, writes = 0, pages = 0, actorReads = 0; long? capturedRevision = null; ImmutableArray<Guid> capturedPages = [];
         var preparation = new DocumentSavePreparation((IEditingArtifactProvider)data, (IEditingArtifactOutputPreparer)data, NullLogger<DocumentSavePreparation>.Instance, registry);
         var targetOrigin = new WorkDocumentContext(new(1)); var target = current with { DocumentId = 41 };
         async Task ConsumeAsync(EditorArchiveSaveIntent intent, CancellationToken token)
@@ -127,6 +127,7 @@ internal static partial class Program
         }
         async Task<int> ActorAsync(CancellationToken token)
         {
+            actorReads++;
             if (name == "StaleDuringActor") { readEntered.TrySetResult(); await readRelease.Task.WaitAsync(token); }
             token.ThrowIfCancellationRequested(); return 1;
         }
@@ -147,14 +148,20 @@ internal static partial class Program
         try
         {
             bool selected = name == "UnchangedSubset" || name == "SelectionDuringAccess";
-            bool fragment = name is "Fragment" or "StaleFragment";
+            bool remainderRefusal = name == "RetainedSubsetRefused";
+            bool fragment = name is "Fragment" or "StaleFragment" || remainderRefusal;
             var expected = fragment ? editor.CaptureArchiveCopy(false) : null;
-            var chosen = new DocumentSaveSelection(editor.State!.Graph.Format, [first], [], Fragment: new(0, 0, 1, 1));
-            var show = fragment ? (Task)desktopType.GetMethod("ShowSelectionAsync", Internal)!.Invoke(desktop,
-                [owner, editor, expected, chosen, cancellation.Token])! :
-                (Task)desktopType.GetMethod(copy ? "ShowCopyAsync" : "ShowNewAsync", Internal)!.Invoke(desktop,
+            var chosen = new DocumentSaveSelection(editor.State!.Graph.Format, [first], [], Fragment: remainderRefusal ? null : new(0, 0, 1, 1))
+            { RetainPageRemainder = remainderRefusal };
+            Task InvokeEntry(string method, object?[] arguments)
+            {
+                try { return (Task)desktopType.GetMethod(method, Internal)!.Invoke(desktop, arguments)!; }
+                catch (TargetInvocationException error) { return Task.FromException(error.InnerException ?? error); }
+            }
+            var show = fragment ? InvokeEntry("ShowSelectionAsync", [owner, editor, expected, chosen, cancellation.Token]) :
+                InvokeEntry(copy ? "ShowCopyAsync" : "ShowNewAsync",
                 copy ? [owner, targetOrigin, 41, editor, cancellation.Token, selected]
-                    : [owner, origin, cancellation.Token, null, editor, selected])!;
+                    : [owner, origin, cancellation.Token, null, editor, selected]);
             if (heldRead)
             {
                 await readEntered.Task.WaitAsync(TimeSpan.FromSeconds(5));
@@ -176,7 +183,8 @@ internal static partial class Program
             bool refused = racing || name is "SelectionDuringAccess" or "StaleFragment";
             bool cancelled = name == "CancelRead";
             bool consumerRefusal = name == "ChangeAfterCapture";
-            bool correct = refused ? observed is DocumentSaveOperationException { Issue: DocumentSaveIssue.Conflict } && captures == 0 && preparations == 0 && writes == 0
+            bool correct = remainderRefusal ? observed is DocumentSaveOperationException { Issue: DocumentSaveIssue.CapabilityUnavailable } && actorReads == 0 && captures == 0 && preparations == 0 && writes == 0
+                : refused ? observed is DocumentSaveOperationException { Issue: DocumentSaveIssue.Conflict } && captures == 0 && preparations == 0 && writes == 0
                 : cancelled ? observed is OperationCanceledException && captures == 0 && preparations == 0 && writes == 0
                 : consumerRefusal ? observed is DocumentSaveOperationException { Issue: DocumentSaveIssue.Conflict } && captures == 1 && preparations == 1 && writes == 0
                 : observed is null && captures == 1 && preparations == 1 && writes == 1 && capturedRevision == revision &&
@@ -195,6 +203,7 @@ internal static partial class Program
                 Preparations = preparations,
                 ControlledArchiveWrites = writes,
                 ArtifactPages = pages,
+                ActorReads = actorReads,
                 Issue = issue,
                 AlreadyRunningSharedAction = racing,
                 DraftRetained = draft,

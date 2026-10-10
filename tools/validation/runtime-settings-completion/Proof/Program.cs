@@ -159,7 +159,19 @@ internal static partial class Program
             }
         }
     }
-    private static AutomationElement? Find(AutomationElement root,string id) => root.FindFirst(TreeScope.Descendants,new PropertyCondition(AutomationElement.AutomationIdProperty,id));
+    private static AutomationElement? Find(AutomationElement root,string id)
+    {
+        var condition=new PropertyCondition(AutomationElement.AutomationIdProperty,id);
+        var direct=root.FindFirst(TreeScope.Descendants,condition);
+        if(direct is not null||!id.StartsWith("Menu.",StringComparison.Ordinal))return direct;
+        // WPF menu popups may be separate UIA roots. Search only this actual owner's PID;
+        // no foreign window, terminal or sibling process can supply the requested command.
+        int pid=root.Current.ProcessId;
+        var owned=new PropertyCondition(AutomationElement.ProcessIdProperty,pid);
+        foreach(AutomationElement window in AutomationElement.RootElement.FindAll(TreeScope.Children,owned))
+            if(window.FindFirst(TreeScope.Subtree,new AndCondition(condition,owned)) is {} popupItem)return popupItem;
+        return null;
+    }
     private static string Value(AutomationElement element)=>((ValuePattern)element.GetCurrentPattern(ValuePattern.Pattern)).Current.Value;
     private static IReadOnlyList<string> ReadSharedLines(string path)
     {

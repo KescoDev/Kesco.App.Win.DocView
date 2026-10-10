@@ -69,14 +69,16 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
         entry = ShowOwnedAsync(owner, targetOrigin, entryCancellation.Token, targetDocumentId, editor, true, source); return entry;
     }
 
-    /// <summary>Native fragment/SavePart entry, bound to metadata captured before the owned page chooser or authority awaits.</summary>
-    /// <remarks>Retained remainder uses the existing artifact contract. This does not authorize source replacement.</remarks>
+    /// <summary>Native fragment entry bound to metadata captured before authority awaits.</summary>
+    /// <remarks>SavePart's retained remainder requires a distinct native owner/review contract that is currently
+    /// stand-only. Refuse it before any authority/discovery rather than dropping it or authorizing replacement.</remarks>
     internal Task ShowSelectionAsync(Window owner, DocumentEditorViewModel editor, EditorArchiveCopyCapture expected,
         DocumentSaveSelection chosen, CancellationToken token)
     {
         owner.Dispatcher.VerifyAccess(); token.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(expected); ArgumentNullException.ThrowIfNull(chosen);
         ObjectDisposedException.ThrowIf(disposed || queueStopped, this);
+        if (chosen.RetainPageRemainder) throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
         if (entry is { IsCompleted: false }) throw new DocumentSaveOperationException(DocumentSaveIssue.Busy);
         entryCancellation?.Dispose(); entryCancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
         entry = ShowOwnedAsync(owner, expected.Key.Origin, entryCancellation.Token, null, editor, false, expected, chosen);
