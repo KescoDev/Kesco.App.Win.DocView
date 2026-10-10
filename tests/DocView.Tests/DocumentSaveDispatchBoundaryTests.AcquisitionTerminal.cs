@@ -36,7 +36,9 @@ public sealed partial class DocumentSaveDispatchBoundaryTests
         await using var restarted = new DeliveryCoordinator(store);
         ports.FailRelease = false;
         var cleaned = await restarted.ReconcileVerifiedAsync(capture.IntentId, fingerprint, token => consumer.ReconcileWithEvidenceAsync(capture, token), default, consumer.RecoveryAuthority);
-        Assert.Equal(DeliveryState.NotStarted, cleaned.State); Assert.Equal(DeliveryIssue.Cancelled, cleaned.Issue);
+        // This fixture rejects the second admission. Recovery retains that denial;
+        // clearing the cleanup obligation does not turn it into caller cancellation.
+        Assert.Equal(DeliveryState.NotStarted, cleaned.State); Assert.Equal(DeliveryIssue.Denied, cleaned.Issue);
         Assert.Equal(8, ports.Releases); Assert.Equal(0, ports.Dispatches); Assert.Equal(1, ports.Preparations);
         Assert.Equal(cleaned, await restarted.SendAsync(capture.IntentId, fingerprint, _ => throw new InvalidOperationException(), (_, _) => throw new InvalidOperationException(), default));
     }
