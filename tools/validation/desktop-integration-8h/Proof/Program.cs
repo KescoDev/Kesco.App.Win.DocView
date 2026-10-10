@@ -84,7 +84,8 @@ internal static class Program
                     Checks = checks, FailureType = failure, MutationWrites = mutations.Sum(port => port.Writes), PhysicalSubmissions = submissions,
                     FormRenders = formRenders, CatalogReleases = catalogReleases, PrintAdapterReleases = printAdapterReleases,
                     Copies = copies, ImageDeletes = imageDeletes,
-                    RemainingOwnWindows = app.Windows.Count, WpfSha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(Views.Location)))
+                    RemainingOwnWindows = app.Windows.Count, WpfSha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(Views.Location))),
+                    CoreSha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(typeof(DocumentEditorViewModel).Assembly.Location)))
                 }, new JsonSerializerOptions { WriteIndented = true })); app.Shutdown(result);
             }
         };

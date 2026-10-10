@@ -19,7 +19,7 @@ using DocView.Presentation.Wpf;
 using DocView.Simulation;
 using Microsoft.Extensions.Logging.Abstractions;
 
-internal static class Program
+internal static partial class Program
 {
     private static readonly List<string> checks = [];
     private static readonly Database database = new();
@@ -44,7 +44,8 @@ internal static class Program
                     Success = exit == 0, Scope = "ActualRecipientAndFaxHwndExistingFactoryDeliveryWorkflowSqlRecordingProviderSyntheticContactsControlledSenderAndPrivateJournalNoExternalDispatch",
                     Checks = checks, Failure = failure, SqlReadCalls = database.Reads, ControlledEffects = effects,
                     ExternalSend = 0, DatabaseWrites = 0, PhysicalPrint = 0, RemainingOwnWindows = app.Windows.Count,
-                    WpfSha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(typeof(FaxWindow).Assembly.Location)))
+                    WpfSha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(typeof(FaxWindow).Assembly.Location))),
+                    CoreSha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(typeof(FaxViewModel).Assembly.Location)))
                 }, new JsonSerializerOptions { WriteIndented = true }));
                 app.Shutdown(exit);
             }
@@ -104,6 +105,8 @@ internal static class Program
         Check(new WindowInteropHelper(window).Handle != 0 && model.CanChooseRecipient, "ActualFaxHwndAndRecipientCapability");
         Click(window, "B18.Recipient.Choose");
         var chooser = await ChooserAsync(); Check(new WindowInteropHelper(chooser).Handle != 0 && chooser.Owner == window, "ActualOwnedRecipientHwnd");
+        CheckChooserLiterals(chooser, "English", "Fax recipient", "Search", "Back", "Next", "Confirm number", "Cancel",
+            "Person", "Fax number", "Note", "Enter a name or number (at least two characters).");
         Check(!Find<Button>(chooser, "B18.Recipient.Confirm").IsEnabled, "HighlightOrEmptySearchCannotConfirm");
         Click(chooser, "B18.Recipient.Cancel"); await WaitAsync(() => !model.IsBusy);
         Check(model.DirectoryRecipient is null && endpoint.Effects == 0 && sender.Request is null, "ChoiceCancellationHasZeroSendEffects");
@@ -116,7 +119,8 @@ internal static class Program
         var choices = Find<DataGrid>(chooser, "B18.Recipient.Rows"); await WaitAsync(() => choices.Items.Count == 1);
         Check(database.Reads > 0 && database.Sql.All(sql => sql.Contains("dbo.vwКонтактыЛица") && !sql.Contains("UPDATE")), "ActualSqlProviderUsesPersonDirectoryReadContract");
         choices.SelectedItem = choices.Items[0];
-        Check(Find<Button>(chooser, "B18.Recipient.Confirm").Content?.ToString() == UiTextCatalog.Translate("Подтвердить номер", "en"), "UsesExistingEnglishCatalogAndExplicitMissingKeyFallback");
+        Check(Find<Button>(chooser, "B18.Recipient.Confirm").Content?.ToString() == "Confirm number", "ActualEnglishConfirmMatchesLiteral");
+        Check(Find<TextBlock>(chooser, "B18.Recipient.Status").Text == "Select a contact and confirm its number.", "ActualEnglishSearchStatusMatchesLiteral");
         Click(chooser, "B18.Recipient.Confirm"); await WaitAsync(() => !model.IsBusy && model.DirectoryRecipient is not null);
         Check(model.CanSubmitSend && model.FaxNumber == "+3725550123", "ExplicitDirectoryCaptureEnablesConfiguredSendOnly");
         Click(window, "B18.Send"); await WaitAsync(() => !model.IsBusy && model.SendReceipt is not null);
@@ -128,7 +132,12 @@ internal static class Program
         effects = endpoint.Effects;
 
         var vm = new FaxRecipientViewModel(recipients, 7, "et"); var estonian = new FaxRecipientWindow(vm, "et") { Owner = owner }; estonian.Show();
-        Check(estonian.Title == UiTextCatalog.Translate("Получатель факса", "et"), "UsesExistingEstonianCatalogAndExplicitMissingKeyFallback"); estonian.Close(); await estonian.Completion;
+        CheckChooserLiterals(estonian, "Estonian", "Faksi saaja", "Otsi", "Tagasi", "Edasi", "Kinnita number", "Tühista",
+            "Isik", "Faksi number", "Märkus", "Sisesta nimi või number (vähemalt kaks märki).");
+        Find<TextBox>(estonian, "B18.Recipient.Prefix").Text = "Си"; Click(estonian, "B18.Recipient.Search");
+        await WaitAsync(() => Find<DataGrid>(estonian, "B18.Recipient.Rows").Items.Count == 1);
+        Check(Find<TextBlock>(estonian, "B18.Recipient.Status").Text == "Vali kontakt ja kinnita number.", "ActualEstonianSearchStatusMatchesLiteral");
+        estonian.Close(); await estonian.Completion;
 
         var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var release = new TaskCompletionSource<FaxRecipientPage>(TaskCreationOptions.RunContinuationsAsynchronously);

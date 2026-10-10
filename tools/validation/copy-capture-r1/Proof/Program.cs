@@ -41,7 +41,8 @@ internal static class Program
                 {
                     Success = exit == 0, Scope = "ActualProductionShowCopyAndShowOwnedCaptureWithRealSharedEditorPublicationAndSoleConsumerPreparationControlledFreshReadsSyntheticOutputAndArchiveWriter",
                     Cases = cases, Failure = failure, RealSqlWrites = 0, PhysicalOutput = 0, RemainingOwnWindows = app.Windows.Count,
-                    WpfSha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(Views.Location)))
+                    WpfSha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(Views.Location))),
+                    CoreSha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(typeof(DocumentEditorViewModel).Assembly.Location)))
                 }, new JsonSerializerOptions { WriteIndented = true }));
                 app.Shutdown(exit);
             }
