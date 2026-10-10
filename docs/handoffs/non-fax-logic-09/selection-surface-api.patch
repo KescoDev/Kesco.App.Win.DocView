@@ -1,0 +1,22 @@
+diff --git a/src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.cs b/src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.cs
+index 464b37bf..041fd9ce 100644
+--- a/src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.cs
++++ b/src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.cs
+@@ -46,13 +46,16 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
+     private Guid? scrollPage;
+     private double requestedScrollX, requestedScrollY;
+ 
++    private readonly Func<DocumentEditorViewModel, EditorArchiveCopyCapture, DocView.Domain.DocumentSaveSelection, CancellationToken, Task>? nativeSelectionSave;
+     internal DocumentEditorSurface(DocumentEditorViewModel editor, ILoggerFactory logging, Func<string, IEditingImportRegistration>? registerImport = null,
+         Func<DocumentEditorViewModel, EditorAnnotationGroupsViewModel>? createGroups = null, IPhysicalDisplayReader? physicalDisplay = null,
+         Func<DocumentEditorViewModel, bool, CancellationToken, Task>? nativeSaveAs = null,
+         Func<DocumentEditorViewModel, bool, CancellationToken, Task>? nativeDownload = null,
+         Func<DocumentEditorViewModel, bool, CancellationToken, Task>? nativeMail = null,
+-        Func<DocumentEditorViewModel, bool, CancellationToken, Task>? nativePrint = null)
++        Func<DocumentEditorViewModel, bool, CancellationToken, Task>? nativePrint = null,
++        Func<DocumentEditorViewModel, EditorArchiveCopyCapture, DocView.Domain.DocumentSaveSelection, CancellationToken, Task>? nativeSelectionSave = null)
+     {
++        this.nativeSelectionSave = nativeSelectionSave;
+         this.editor = editor; this.registerImport = registerImport; this.createGroups = createGroups; logger = logging.CreateLogger<DocumentEditorSurface>(); DataContext = editor; Background = SystemColors.ControlBrush;
+         AutomationProperties.SetAutomationId(this, "Editor.Surface");
+         page = new(editor); thumbnails = new(editor);
