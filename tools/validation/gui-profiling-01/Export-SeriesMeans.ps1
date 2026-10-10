@@ -1,6 +1,7 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param([Parameter(Mandatory=$true)][string]$SeriesDirectory)
 $ErrorActionPreference='Stop'
+$expectedRuns=3;$seriesPath=Join-Path $SeriesDirectory 'series.json';if(Test-Path $seriesPath){$expectedRuns=[int](Get-Content $seriesPath -Raw -Encoding UTF8|ConvertFrom-Json).Runs}
 [Threading.Thread]::CurrentThread.CurrentCulture=[Globalization.CultureInfo]::InvariantCulture
 $runs=Get-Content (Join-Path $SeriesDirectory 'runs.json') -Raw -Encoding UTF8|ConvertFrom-Json
 $steps=New-Object 'Collections.Generic.List[object]'
@@ -14,8 +15,8 @@ $steps|Export-Csv (Join-Path $SeriesDirectory 'steps.csv') -NoTypeInformation -E
 $means=@()
 foreach($group in $steps|Group-Object Action,Document,Occurrence){
     $items=@($group.Group|Sort-Object Iteration)
-    $five=$items.Count -eq 5 -and @($items.Iteration|Sort-Object -Unique).Count -eq 5
-    $success=$five -and @($items|Where-Object Outcome -ne PASS).Count -eq 0
-    $means+=[pscustomobject]@{Action=$items[0].Action;Document=$items[0].Document;Occurrence=$items[0].Occurrence;Run1=($items|Where-Object Iteration -eq 1).Milliseconds;Run2=($items|Where-Object Iteration -eq 2).Milliseconds;Run3=($items|Where-Object Iteration -eq 3).Milliseconds;Run4=($items|Where-Object Iteration -eq 4).Milliseconds;Run5=($items|Where-Object Iteration -eq 5).Milliseconds;MeanMilliseconds=$(if($success){($items|Measure-Object Milliseconds -Average).Average}else{$null});ObservedMeanMilliseconds=$(if($five){($items|Measure-Object Milliseconds -Average).Average}else{$null});Comparable5of5=$success;Outcomes=($items.Outcome-join ';')}
+    $three=$expectedRuns -ge 3 -and $items.Count -eq $expectedRuns -and @($items.Iteration|Sort-Object -Unique).Count -eq $expectedRuns
+    $success=$three -and @($items|Where-Object Outcome -ne PASS).Count -eq 0
+    $means+=[pscustomobject]@{Action=$items[0].Action;Document=$items[0].Document;Occurrence=$items[0].Occurrence;Run1=($items|Where-Object Iteration -eq 1).Milliseconds;Run2=($items|Where-Object Iteration -eq 2).Milliseconds;Run3=($items|Where-Object Iteration -eq 3).Milliseconds;MeanMilliseconds=$(if($success){($items|Measure-Object Milliseconds -Average).Average}else{$null});ObservedMeanMilliseconds=$(if($three){($items|Measure-Object Milliseconds -Average).Average}else{$null});ComparableAllRuns=$success;Outcomes=($items.Outcome-join ';')}
 }
 $means|Sort-Object {[double]$_.ObservedMeanMilliseconds} -Descending|Export-Csv (Join-Path $SeriesDirectory 'averages.csv') -NoTypeInformation -Encoding UTF8

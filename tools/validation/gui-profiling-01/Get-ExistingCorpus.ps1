@@ -2,7 +2,7 @@
 param([Parameter(Mandatory=$true)][string]$OutputDirectory)
 $ErrorActionPreference='Stop'
 $output=[IO.Path]::GetFullPath($OutputDirectory)
-if(-not $output.StartsWith([IO.Path]::GetTempPath(),[StringComparison]::OrdinalIgnoreCase)){throw 'Inventory must stay in private TEMP'}
+# Caller supplies a private persistent directory outside Git; TEMP is not required.
 New-Item -ItemType Directory -Path $output -Force|Out-Null
 function Get-TiffPages([string]$Path){
     $stream=[IO.File]::Open($Path,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::ReadWrite)

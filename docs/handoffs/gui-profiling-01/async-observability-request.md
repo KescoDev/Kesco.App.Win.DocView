@@ -1,6 +1,6 @@
-# Additive observability request to coordinator / product owner A
+﻿# Additive observability request to coordinator / product owner A
 
-B keeps product source read-only. User focus is application/UI asynchronous orchestration, separately from PDFium/Core/LibTiff/image-library internals. Output is text, five original observations and arithmetic means. Real-domain runnable automation must use actual SQL and SMB configuration without stand ID assumptions.
+B keeps product source read-only. User focus is application/UI asynchronous orchestration, separately from PDFium/Core/LibTiff/image-library internals. Output is text, three original observations and arithmetic means. Real-domain runnable automation must use actual SQL and SMB configuration without stand ID assumptions.
 
 Existing Event3100 operation spans and Event3101 SQL observations are sufficient for the first external baseline, but **not exhaustive method profiling**. B adds external message-pump response probes; these do not establish exact Dispatcher CPU or network RTT. Do not introduce duplicate business execution, artificial delay, hidden retries, fallback or a second logger to fill gaps.
 

@@ -1,0 +1,5 @@
+﻿# User protocol amendment: three repetitions
+
+User explicitly reduced five repetitions to three on 2026-10-11. This instruction supersedes the coordinator task's historical five-repeat requirement for the current baseline and subsequent proposed resize checks. Means are (t1+t2+t3)/3. A successful completion mean requires all three successful outcomes; observed-attempt means retain failures separately. Missing observations never become zero; a pilot or only two observations produces no baseline mean.
+
+Product/corpus/route pins, cache OFF, no OS cache reset, independent owned cleanup, real-domain deferral and separate later Native comparison remain in force. Evidence is stored outside TEMP in the explicit persistent EvidenceDirectory. Original five-run evidence removed by the user's TEMP cleanup is historical and excluded from the new report.

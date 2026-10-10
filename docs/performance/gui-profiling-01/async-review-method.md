@@ -1,4 +1,4 @@
-# Async/UI audit method and authoritative references
+﻿# Async/UI audit method and authoritative references
 
 The deliverable is a text report, not a chart. Five identical complete scenario runs; arithmetic mean `(t1+t2+t3+t4+t5)/5`. All raw times and outcomes remain available. No successful mean from fewer than five comparable successful observations. Main focus: application/UI orchestration outside image-library internals. Codec/worker boundaries stay visible separately.
 
@@ -37,3 +37,5 @@ External action elapsed, SQL client time, file boundary time, worker roundtrip a
 External WM_NULL response probes run every 100ms with a 250ms deadline against the owned main window. They measure message-pump response including scheduling/probe overhead, not actual pixel paint or input handling, and can miss shorter stalls. Correlate with action Stopwatch ticks and inspect source before attributing a UI block. Raw logs are private; exported data allowlists timing/correlation fields only.
 
 Every final report must end with the agent's assessment of suspiciously long UI operations and this request: **Coordinator, analyze the correctness of the implementation of each flagged operation, including dependencies, cancellation, queue lifetime and Dispatcher work, before assigning optimizations.** Distinguish measured defects from source-review hypotheses.
+
+PreviewViewModel.RotateAsync reloads the current page through LoadAsync with a new quarter-turn and clears Frame before awaiting the pipeline. Zoom likewise changes requested resolution and reloads. The rotate-restore route measures four quarter-turns together, not one rotation. Review repeated decode/metadata publication and cancellation before optimizing; preserve fresh authorization/revision checks and cache OFF.

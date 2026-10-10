@@ -1,6 +1,7 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param([Parameter(Mandatory=$true)][string]$SeriesDirectory)
 $ErrorActionPreference='Stop'
+$expectedRuns=3;$seriesPath=Join-Path $SeriesDirectory 'series.json';if(Test-Path $seriesPath){$expectedRuns=[int](Get-Content $seriesPath -Raw -Encoding UTF8|ConvertFrom-Json).Runs}
 [Threading.Thread]::CurrentThread.CurrentCulture=[Globalization.CultureInfo]::InvariantCulture
 $runs=Get-Content (Join-Path $SeriesDirectory 'runs.json') -Raw -Encoding UTF8|ConvertFrom-Json
 $rows=@()
@@ -46,7 +47,7 @@ foreach($run in $runs){
 $rows|Export-Csv (Join-Path $SeriesDirectory 'editor-library-share.csv') -NoTypeInformation -Encoding UTF8
 $means=@()
 foreach($group in $rows|Group-Object Action,Document){
-    $items=@($group.Group);$complete=$items.Count -eq 5 -and @($items.Iteration|Sort-Object -Unique).Count -eq 5 -and @($items|Where-Object { !$_.Measured -or $_.Outcome -ne 'PASS' }).Count -eq 0
-    $means+=[pscustomobject]@{Action=$items[0].Action;Document=$items[0].Document;Comparable5of5=$complete;MeanWallMilliseconds=$(if($complete){($items|Measure-Object WallMilliseconds -Average).Average}else{$null});MeanLibraryActivityMilliseconds=$(if($complete){($items|Measure-Object LibraryActivityMilliseconds -Average).Average}else{$null});MeanLibraryActivityPercent=$(if($complete){($items|Measure-Object LibraryActivityPercent -Average).Average}else{$null});MeanRemainingWallMilliseconds=$(if($complete){($items|Measure-Object RemainingWallMilliseconds -Average).Average}else{$null});Interpretation='Remaining time includes application/WPF/SQL/SMB/IPC/queue/observer work; not WPF CPU'}
+    $items=@($group.Group);$complete=$expectedRuns -ge 3 -and $items.Count -eq $expectedRuns -and @($items.Iteration|Sort-Object -Unique).Count -eq $expectedRuns -and @($items|Where-Object { !$_.Measured -or $_.Outcome -ne 'PASS' }).Count -eq 0
+    $means+=[pscustomobject]@{Action=$items[0].Action;Document=$items[0].Document;ComparableAllRuns=$complete;MeanWallMilliseconds=$(if($complete){($items|Measure-Object WallMilliseconds -Average).Average}else{$null});MeanLibraryActivityMilliseconds=$(if($complete){($items|Measure-Object LibraryActivityMilliseconds -Average).Average}else{$null});MeanLibraryActivityPercent=$(if($complete){($items|Measure-Object LibraryActivityPercent -Average).Average}else{$null});MeanRemainingWallMilliseconds=$(if($complete){($items|Measure-Object RemainingWallMilliseconds -Average).Average}else{$null});Interpretation='Remaining time includes application/WPF/SQL/SMB/IPC/queue/observer work; not WPF CPU'}
 }
 $means|Export-Csv (Join-Path $SeriesDirectory 'editor-library-share-means.csv') -NoTypeInformation -Encoding UTF8
