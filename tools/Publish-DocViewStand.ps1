@@ -30,7 +30,7 @@ $sdkVersion = (& dotnet --version).Trim()
 if(-not $runtimeVersion){$runtimeVersion = (& dotnet --list-runtimes | ForEach-Object { if ($_ -match '^Microsoft.NETCore.App (10\.0\.\d+) ') { [version]$Matches[1] } } | Sort-Object -Descending | Select-Object -First 1).ToString()}
 $destinationPath = [IO.Path]::GetFullPath($Destination)
 $zipPath=$destinationPath.TrimEnd('\')+'.zip'
-foreach($adjacent in @($zipPath,$zipPath+'.sha256',$destinationPath.TrimEnd('\')+'.manifest.sha256')){
+foreach($adjacent in @($zipPath,($zipPath+'.sha256'),($destinationPath.TrimEnd('\')+'.manifest.sha256'))){
     if(Test-Path -LiteralPath $adjacent){throw 'Adjacent publication artifact already exists.'}
 }
 if ($destinationPath.StartsWith($checkout.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase)) {
