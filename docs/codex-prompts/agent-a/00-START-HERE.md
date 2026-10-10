@@ -1,3 +1,13 @@
+# Агент A — revision34
+
+**ACTIVE MERGE-ONLY-08. Перейти в codex/docview-rewrite.** [Полное задание](../../tasks/agent-a-merge-only-08-validation-2026-10-10.md). Ordinary push только causal merge corrections/validation/report. Старую функциональную ветку не продолжать.
+Product merge **b35ed189fd7991d36eb6283d4ec27cf24937a6b3**, tree **69eea89de73665b3d4cbab7b4b806f5146832060**.
+[Приёмка](../../audits/merge-08-2026-10-10/coordinator-review.md). Сохранить local/untracked/protected, без reset/clean/force. C08-I1 не делать в merge-проверке. Процессы автоматически не запускались.
+
+---
+
+## История — не исполнять прежние ACTIVE
+
 # Агент A — revision33, точечное исправление после review08
 
 **ACTIVE A-DESKTOP-08-R1**, та же ветка **codex/agent-a-desktop-integration-2026-10-10**.

@@ -1,3 +1,9 @@
+# Текущий режим revision34 — MERGE-ONLY-08
+
+А временно владеет только причинными merge corrections в codex/docview-rewrite и необходимыми validation changes; Б WAIT. Это не передача А всего функционального backlog. C08-I1 отдельно после PASS. [Задание](agent-a-merge-only-08-validation-2026-10-10.md). Прежние parallel ownership assignments ниже исторические на время проверки.
+
+---
+
 # Revision32 — ACTIVE, 10.10.2026
 
 MERGE-ONLY-07 принят. Действует [исключительное владение двух независимых пакетов](parallel-completion-8h-plan-2026-10-10.md). А codex/agent-a-desktop-integration-2026-10-10; Б codex/agent-b-native-contracts-fax-2026-10-10.8часов основного scope + резерв. Program/MainWindow/DocumentWindow/signatures/shared print UI уА; native save/mutations/renderer/fax уБ. Только свои новые ветки; права integration corrections окончены. Исторические PREPARED/WAIT/revision31 ниже не действуют.

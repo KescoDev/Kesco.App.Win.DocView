@@ -1,3 +1,16 @@
+## Текущее назначение — revision34, MERGE-ONLY-08
+
+**А ACTIVE MERGE-ONLY-08 в codex/docview-rewrite; Б WAIT_MERGE_ONLY_08.** [Задание](docs/tasks/agent-a-merge-only-08-validation-2026-10-10.md), [приёмка/merge](docs/audits/merge-08-2026-10-10/coordinator-review.md).
+Product merge **b35ed189fd7991d36eb6283d4ec27cf24937a6b3**, tree **69eea89de73665b3d4cbab7b4b806f5146832060**. C08-R1/C08-I2 закрыты scoped, оба пакета объединены. Runtime merged acceptance ещё впереди.
+
+А разрешены ordinary commit/push integration только для causal merge corrections, необходимых affected checks и собственного отчёта. Право заканчивается с handoff. C08-I1 main fax wiring и иной функциональный backlog не реализовывать в этой проверке. Б прежние задачи не продолжает. Старые ACTIVE08/R1 ниже исторические.
+
+Сохранить local/untracked/protected/experiments; безопасный switch, worktree только при необходимости, no force/reset/clean/rebase. Main/legacy/submodules/tags/protected host read-only. Cache OFF/schema OFF, original SQL patterns, independent DS registry-first, common diagnostics, finite own process supervision и USER_DEFERRED прежние. Windows-прогоны координатор не запускал; процессы агентов автоматически не стартовали.
+
+---
+
+## История — при конфликте действует revision34 выше
+
 ## Текущее назначение — review revision33, исправления пакета08
 
 [Проверка](docs/audits/parallel-08-review-2026-10-10/coordinator-review.md): один C08-R1/P1 блокирует merge. Слияние08 НЕ выполнено; прежний принятый product bd56399 не менялся.
