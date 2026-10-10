@@ -1,3 +1,23 @@
+## Текущее назначение — revision37: закончить свои ветки, merge остановлен
+
+**MERGE-ONLY-09 ОТМЕНЁН по указанию пользователя 10.10.2026 14:12 МСК.** Временное разрешение А на integration push отозвано. Б не WAIT.
+- **А ACTIVE A-NONFAX-COMPLETE-R2**, только **codex/agent-a-logic-completion-2026-10-10**: [новое задание](docs/tasks/agent-a-non-fax-completion-r2-2026-10-10.md).
+- **Б ACTIVE B-UI-COMPLETE-R2**, только **codex/agent-b-legacy-ui-polish-2026-10-10**: [новое задание](docs/tasks/agent-b-ui-completion-r2-2026-10-10.md).
+
+[Общий план](docs/tasks/non-fax-completion-r2-plan-2026-10-10.md) и [ownership37](docs/tasks/non-fax-completion-r2-ownership-2026-10-10.json) обязательны. Закончить прежние code/UI остатки и review findings в собственных ветках. А теперь сам подключает7готовых menu/selection patches и исправляет editor-main Escape/demo seam; Б сам исправляет H02 в своих dialogs, H03 web close и H01 print chooser.
+
+Переданы отБ кА пять файлов: MainWindow.Layout; DocumentEditorSurface.cs/.Menus; DocumentEditorWindow; DocumentSaveStandWindow. NativeElectronicFormPrintDesktop.cs передан отА кБ целиком. Их исходные blobs одинаковы в обеих ветках. Один физический файл — один владелец; нельзя снова оставлять завершённый scope только в unapplied patches.
+
+**Факсы не трогать, если не мешают non-fax работе.** При доказанном blocker только А делает минимальную изоляцию/guard/dependency fix с reproducer, без fax development/recipient wiring/send/UI/targeted suite. C08-I1 отложен.
+
+Уже опубликованный460b4ac остаётся в истории, но frozen/unaccepted и не является базой этих задач. Integration product не менять, новый merge/merge-проверку не выполнять. Main не затронут. Если начал прежнюю проверку — закончить только owned cleanup, сохранить работу/diagnostics и безопасно вернуться в свою ветку. Не reset/clean/force/rebase/cherry-pick всего integration/merge moving sibling.
+
+Protected/local/untracked/experiments сохранить; legacy/submodules/tags/main read-only. SQL patterns/cache/schemaOFF, independent DS registry-first/no DS_buh, common diagnostics, finite own-process/no shared lock и прежние ADR0007/HTML/domain/device/publication границы действуют. Процессы автоматически не запускались. Старые ACTIVE/WAIT/merge-only/ownership35–36 ниже исторические.
+
+---
+
+## История — при конфликте действует revision37 выше
+
 ## Текущее назначение — revision36, MERGE-ONLY-09
 
 **А ACTIVE MERGE-ONLY-09 в codex/docview-rewrite; Б WAIT_MERGE_ONLY_09.**

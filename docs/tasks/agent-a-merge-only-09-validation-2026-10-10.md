@@ -1,3 +1,11 @@
+# ОТМЕНЕНО — 10.10.2026 14:12 МСК, revision37
+
+MERGE-ONLY-09 НЕ ВЫПОЛНЯТЬ. Разрешение А на integration push отозвано. Оба агента продолжают свои ветки по [новому плану](non-fax-completion-r2-plan-2026-10-10.md), [А](agent-a-non-fax-completion-r2-2026-10-10.md) и [Б](agent-b-ui-completion-r2-2026-10-10.md). Уже начатый own invocation безопасно завершить/отменить и drain, diagnostics сохранить. Никакого нового merge. Факсы только как доказанный non-fax blocker по новому плану.
+
+---
+
+## Историческое отменённое задание
+
 # MERGE-ONLY-09 — агент А: проверить объединение логики и UI
 
 **ACTIVE, revision36.** Рабочая ветка **codex/docview-rewrite**. Б **WAIT_MERGE_ONLY_09**; прежние функциональные задачи09 завершены handoff, не продолжать их в этой проверке.
