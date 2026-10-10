@@ -1,9 +1,8 @@
-# Агент А — revision35
+# Агент А — MERGE-ONLY-09, revision36
 
-Текущее назначение **A-LOGIC-COMPLETION-09**, только ветка **codex/agent-a-logic-completion-2026-10-10**. Задание опубликовано; процесс автоматически не запускался.
+**ACTIVE, работать в codex/docview-rewrite.** Прежняя A-LOGIC-COMPLETION-09 завершена handoff. Product merge **460b4ac12fec98a6f0fc8cff0b7ee1e1ec4c323d**, tree **3e392fcabbaba434f08eb3dc5f3e79bfb41d4f02**.
 
-1. Прочитать корневой AGENTS.md revision35, [общий план](../../tasks/non-fax-logic-ui-plan-2026-10-10.md) и [exact ownership](../../tasks/non-fax-logic-ui-ownership-2026-10-10.json).
-2. Сохранить local/untracked/protected/experiments. Fetch remote refs, безопасно перейти на origin/codex/agent-a-logic-completion-2026-10-10; при необходимости отдельный worktree, без reset/clean/force/rebase. Не переносить незакоммиченные файлы другой задачи вслепую.
-3. Выполнить [полное задание](../../tasks/agent-a-logic-completion-2026-10-10.md) до исчерпания доступного scope без ожидания другого агента. Вся non-fax business/native/backend/composition логика теперь у тебя; визуальные файлы Б read-only.
-4. Факсы полностью отложены по указанию пользователя: никакого C08-I1 wiring/fax UI/localization/targeted tests. Старые ACTIVE/fax планы не возобновлять.
-5. Обычные commit/push только своей новой ветки. Integration/main/другая ветка запрещены. MERGE-ONLY-08 закончено. Отчёт/JSON и exact product SHA/tree по заданию, без самостоятельного merge.
+1. Сохранить local/untracked/protected/experiments; fetch и безопасный переход на origin/codex/docview-rewrite, worktree при необходимости. Без reset/clean/force/rebase.
+2. Прочитать AGENTS.md revision36 и [полное задание](../../tasks/agent-a-merge-only-09-validation-2026-10-10.md), [review](../../audits/merge-09-2026-10-10/coordinator-review.md).
+3. Общая affected build/tests/views, только causal merge corrections. Unapplied handoff patches и старые H02/H03/функциональный backlog не продолжать. Факсы полностью paused.
+4. Временно ordinary commit/push integration только в указанном scope. Main/legacy/submodules/tags/protected host read-only. Отчёт docs/audits/merge-only-09-2026-10-10/agent-a-report.md и .json, затем остановка для review. Б WAIT. Процессы автоматически не запускались.
