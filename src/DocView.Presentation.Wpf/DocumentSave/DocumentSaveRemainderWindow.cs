@@ -36,6 +36,9 @@ internal sealed class DocumentSaveRemainderWindow : Window, IOwnedLookupWindow
         save = new() { Content = "Сохранить остаток в исходном документе", GroupName = "Remainder", Margin = new Thickness(0, 4, 0, 8) };
         discard = new() { Content = "Не изменять исходный документ", GroupName = "Remainder", Margin = new Thickness(0, 4, 0, 8) };
         copy = new() { Content = "Открыть остаток в отдельном окне", Margin = new Thickness(24, 0, 0, 12) };
+        DesktopLanguagePresentation.Mark(save, ContentControl.ContentProperty);
+        DesktopLanguagePresentation.Mark(discard, ContentControl.ContentProperty);
+        DesktopLanguagePresentation.Mark(copy, ContentControl.ContentProperty);
         AutomationProperties.SetAutomationId(save, "Save.Remainder.Save"); AutomationProperties.SetAutomationId(discard, "Save.Remainder.Discard"); AutomationProperties.SetAutomationId(copy, "Save.Remainder.Copy");
         root.Children.Add(save); root.Children.Add(discard); root.Children.Add(copy);
         status = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 12) };
@@ -69,7 +72,7 @@ internal sealed class DocumentSaveRemainderWindow : Window, IOwnedLookupWindow
             copy.IsChecked = model.OpenCopy;
             recover.Visibility = model.SecondSubmitted && !model.Resolved ? Visibility.Visible : Visibility.Collapsed;
             completeSecond.Visibility = model.SecondSubmitted && !model.Resolved && model.SecondResult is { IsComplete: false } ? Visibility.Visible : Visibility.Collapsed;
-            cancel.Content = model.Resolved ? "Закрыть" : "Отмена";
+            DesktopLanguagePresentation.SetStatic(cancel, ContentControl.ContentProperty, model.Resolved ? "Закрыть" : "Отмена");
         }
         finally { changing = false; }
     }

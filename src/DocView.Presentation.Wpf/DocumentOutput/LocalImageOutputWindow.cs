@@ -75,15 +75,21 @@ internal sealed class LocalImageOutputWindow : Window
         Choice<EditingAnnotationOutput>("Заметки", nameof(LocalImageOutputRow.Annotations));
         root.Children.Add(grid);
         Closed += (_, _) => closed.TrySetResult();
-        void Choice<T>(string title, string property) where T : struct, Enum => grid.Columns.Add(new DataGridComboBoxColumn
+        void Choice<T>(string title, string property) where T : struct, Enum
         {
+            var choiceStyle = new Style(typeof(ComboBox));
+            choiceStyle.Setters.Add(new Setter(ItemsControl.ItemTemplateProperty, DialogCaptions.StaticChoiceTemplate("Value")));
+            grid.Columns.Add(DialogCaptions.Static(new DataGridComboBoxColumn
+            {
             Header = title,
             ItemsSource = Enum.GetValues<T>().Select(value => new KeyValuePair<T, string>(value, Caption(value.ToString()))),
             SelectedValuePath = "Key",
-            DisplayMemberPath = "Value",
+            ElementStyle = choiceStyle,
+            EditingElementStyle = choiceStyle,
             SelectedValueBinding = Edit(property),
             Width = 105
-        });
+            }, DataGridColumn.HeaderProperty));
+        }
     }
     private static string Caption(string value) => value switch
     {

@@ -24,13 +24,15 @@ internal static class DialogCaptions
     { Name(input, source); return input; }
     /// <summary>Use only for closed, source-owned string choices; selected values remain unchanged.</summary>
     internal static ComboBox StaticChoices(ComboBox input, string sourceProperty = ".")
+    { input.ItemTemplate = StaticChoiceTemplate(sourceProperty); return input; }
+    internal static DataTemplate StaticChoiceTemplate(string sourceProperty)
     {
         var text = new FrameworkElementFactory(typeof(TextBlock));
         var binding = new MultiBinding { Converter = new ChoiceCaption() };
         binding.Bindings.Add(new Binding(sourceProperty));
         binding.Bindings.Add(new Binding(nameof(Window.Language)) { RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(Window), 1) });
         text.SetBinding(TextBlock.TextProperty, binding);
-        input.ItemTemplate = new DataTemplate { VisualTree = text }; return input;
+        return new DataTemplate { VisualTree = text };
     }
     private sealed class ChoiceCaption : IMultiValueConverter
     {
