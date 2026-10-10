@@ -39,10 +39,10 @@ public sealed class MailComposeWindow : OwnedFeatureWindow
         }
         DockPanel.SetDock(header, Dock.Top); layout.Children.Add(header);
         var commands = new WrapPanel();
-        var send = FeatureUi.Button("Отправить", "B15.Send", model.SendAsync); commands.Children.Add(send);
-        commands.Children.Add(FeatureUi.Button("Проверить исход", "B15.Reconcile", model.ReconcileAsync));
-        commands.Children.Add(FeatureUi.Button("Отмена", "B15.Cancel", () => { model.Cancel(); return Task.CompletedTask; }));
-        commands.Children.Add(FeatureUi.Button("Закрыть", "B15.Close", () => { Close(); return Task.CompletedTask; }));
+        var send = FeatureVisuals.Button("Отправить", "B15.Send", model.SendAsync); commands.Children.Add(send);
+        commands.Children.Add(FeatureVisuals.Button("Проверить исход", "B15.Reconcile", model.ReconcileAsync));
+        commands.Children.Add(FeatureVisuals.Button("Отмена", "B15.Cancel", () => { model.Cancel(); return Task.CompletedTask; }));
+        commands.Children.Add(FeatureVisuals.Button("Закрыть", "B15.Close", () => { Close(); return Task.CompletedTask; }));
         DockPanel.SetDock(commands, Dock.Bottom); layout.Children.Add(commands);
         var status = FeatureUi.Status("B15.Status"); DockPanel.SetDock(status, Dock.Bottom); layout.Children.Add(status);
         var files = FeatureUi.Grid("B15.Attachments", ("Вложение", "Name.RawDisplayName"), ("Формат", "Name.OriginalExtension"));
@@ -56,7 +56,7 @@ public sealed class MailComposeWindow : OwnedFeatureWindow
         foreach (var format in new[] { ("Жирный", "b"), ("Курсив", "i"), ("Подчёркнутый", "u") })
         {
             var tag = format.Item2;
-            formatting.Children.Add(FeatureUi.Button(format.Item1, "B15.Format." + tag, () =>
+            formatting.Children.Add(FeatureVisuals.Button(format.Item1, "B15.Format." + tag, () =>
             {
                 if (model.IsBusy || body.Text.Length + tag.Length * 2 + 5 > 2 * 1024 * 1024) return Task.CompletedTask;
                 body.SelectedText = "<" + tag + ">" + body.SelectedText + "</" + tag + ">";

@@ -22,6 +22,7 @@ internal sealed class DocumentImageDeletionWindow : Window, IOwnedLookupWindow
     internal DocumentImageDeletionWindow(DocumentImageDeletionViewModel model, ILoggerFactory logging, bool recovery)
     {
         this.model = model; logger = logging.CreateLogger<DocumentImageDeletionWindow>(); DataContext = model;
+        LegacyParityVisuals.Dialog(this);
         Title = recovery ? "Проверка удаления изображения" : "Удаление изображения";
         Width = 490; SizeToContent = SizeToContent.Height; ResizeMode = ResizeMode.NoResize;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false; Background = SystemColors.ControlBrush;
@@ -32,9 +33,9 @@ internal sealed class DocumentImageDeletionWindow : Window, IOwnedLookupWindow
         var status = new TextBlock { TextWrapping = TextWrapping.Wrap, MinHeight = 45 };
         status.SetBinding(TextBlock.TextProperty, new Binding(nameof(model.Status))); AutomationProperties.SetAutomationId(status, "Save.ImageDeletion.Status"); root.Children.Add(status);
         var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 8, 0, 0) }; root.Children.Add(actions);
-        var remove = new Button { Content = "Удалить", Command = model.DeleteCommand, Visibility = recovery ? Visibility.Collapsed : Visibility.Visible };
-        var probe = new Button { Content = "Проверить…", Command = model.RecoverCommand };
-        var cancel = new Button { Content = "Закрыть", IsDefault = true }; cancel.Click += (_, _) => Close();
+        var remove = LegacyParityVisuals.ActionButton(new Button { Content = "Удалить", Command = model.DeleteCommand, Visibility = recovery ? Visibility.Collapsed : Visibility.Visible });
+        var probe = LegacyParityVisuals.ActionButton(new Button { Content = "Проверить…", Command = model.RecoverCommand });
+        var cancel = LegacyParityVisuals.ActionButton(new Button { Content = "Закрыть", IsDefault = true }); cancel.Click += (_, _) => Close();
         foreach (var entry in new[] { (remove, "Delete"), (probe, "Recover"), (cancel, "Cancel") })
         { entry.Item1.MinWidth = 85; entry.Item1.Padding = new Thickness(8, 4, 8, 4); entry.Item1.Margin = new Thickness(4, 0, 0, 0); AutomationProperties.SetAutomationId(entry.Item1, "Save.ImageDeletion." + entry.Item2); actions.Children.Add(entry.Item1); }
         Loaded += async (_, _) => { if (recovery) await model.RecoverCommand.ExecuteAsync(); };

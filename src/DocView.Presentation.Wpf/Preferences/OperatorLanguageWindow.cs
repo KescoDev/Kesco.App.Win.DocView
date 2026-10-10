@@ -29,6 +29,7 @@ internal sealed class OperatorLanguageWindow : Window
         DockPanel.SetDock(footer, Dock.Bottom); root.Children.Add(footer);
         ok = new() { Content = "OK", IsDefault = true, MinWidth = 75, Margin = new(3) };
         cancel = new() { Content = "Отмена", IsCancel = true, MinWidth = 75, Margin = new(3) };
+        LegacyParityVisuals.ActionButton(ok); LegacyParityVisuals.ActionButton(cancel);
         AutomationProperties.SetAutomationId(ok, "Settings.Language.Apply");
         AutomationProperties.SetAutomationId(cancel, "Settings.Language.Cancel");
         footer.Children.Add(ok); footer.Children.Add(cancel);
@@ -63,7 +64,8 @@ internal sealed class OperatorLanguageWindow : Window
         {
             "Language.MappingUnavailable" => "Язык сотрудника недоступен. Проверьте привязку Windows-пользователя.",
             "Language.SaveOutcomeUnconfirmed" => "Сохранение не подтверждено. Закройте и откройте настройки для повторного чтения.",
-            "Language.ReadFailed" => "Не удалось прочитать настройки языка.", _ => ""
+            "Language.ReadFailed" => "Не удалось прочитать настройки языка.",
+            _ => ""
         });
     }
     private async Task SaveAsync()

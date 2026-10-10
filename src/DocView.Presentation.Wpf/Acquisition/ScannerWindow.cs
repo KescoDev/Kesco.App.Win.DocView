@@ -29,8 +29,8 @@ public sealed class ScannerWindow : OwnedFeatureWindow
             return choice;
         }
         panel.Children.Add(FeatureVisuals.AccessibleRow("Сканер", Choice(nameof(model.Devices), nameof(model.Device), "B17.ScannerDevice")));
-        panel.Children.Add(FeatureUi.Button("Обновить", "B17.ScannerRefresh", model.RefreshAsync));
-        panel.Children.Add(FeatureUi.Button("Параметры", "B17.ScannerItems", model.ReadItemsAsync));
+        panel.Children.Add(FeatureVisuals.Button("Обновить", "B17.ScannerRefresh", model.RefreshAsync));
+        panel.Children.Add(FeatureVisuals.Button("Параметры", "B17.ScannerItems", model.ReadItemsAsync));
         panel.Children.Add(FeatureVisuals.AccessibleRow("Источник", Choice(nameof(model.Items), nameof(model.Item), "B17.ScannerItem")));
         var feed = new ComboBox
         {
@@ -52,9 +52,9 @@ public sealed class ScannerWindow : OwnedFeatureWindow
         panel.Children.Add(FeatureVisuals.AccessibleRow("DPI по X", FeatureUi.Input(nameof(model.DpiX), "B17.ScannerDpiX")));
         panel.Children.Add(FeatureVisuals.AccessibleRow("DPI по Y", FeatureUi.Input(nameof(model.DpiY), "B17.ScannerDpiY")));
         var commands = new WrapPanel();
-        commands.Children.Add(FeatureUi.Button("Сканировать", "B17.ScannerStart", model.ScanAsync));
-        commands.Children.Add(FeatureUi.Button("Отменить", "B17.ScannerCancel", () => { model.Cancel(); return Task.CompletedTask; }));
-        commands.Children.Add(FeatureUi.Button("Закрыть", "B17.ScannerClose", () => { Close(); return Task.CompletedTask; }));
+        commands.Children.Add(FeatureVisuals.Button("Сканировать", "B17.ScannerStart", model.ScanAsync));
+        commands.Children.Add(FeatureVisuals.Button("Отменить", "B17.ScannerCancel", () => { model.Cancel(); return Task.CompletedTask; }));
+        commands.Children.Add(FeatureVisuals.Button("Закрыть", "B17.ScannerClose", () => { Close(); return Task.CompletedTask; }));
         Grid.SetRow(commands, 2); layout.Children.Add(commands);
         var status = FeatureUi.Status("B17.ScannerStatus");
         Grid.SetRow(status, 1); layout.Children.Add(status);

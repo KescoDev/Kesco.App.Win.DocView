@@ -31,11 +31,12 @@ internal sealed class WebSelectionWindow : Window, IAsyncDisposable
     private WebSelectionWindow(WebSelectionSession session, WebSelectionEndpoint endpoint, ILogger logger)
     {
         this.session = session; this.endpoint = endpoint; this.logger = logger;
+        LegacyParityVisuals.Dialog(this);
         Title = session.Context.Kind == Domain.LookupKind.Employee ? "Выбор сотрудников" : "Выбор лиц";
         Width = 820; Height = 620; MinWidth = 480; MinHeight = 320; WindowStartupLocation = WindowStartupLocation.CenterOwner;
         AutomationProperties.SetAutomationId(this, "WebSelection.Window"); AutomationProperties.SetAutomationId(status, "WebSelection.Status");
         var root = new DockPanel(); var footer = new DockPanel(); DockPanel.SetDock(footer, Dock.Bottom); root.Children.Add(footer);
-        var cancel = new Button { Content = "Отмена", Width = 90, Margin = new Thickness(6), IsCancel = true };
+        var cancel = LegacyParityVisuals.ActionButton(new Button { Content = "Отмена", Width = 90, Margin = new Thickness(6), IsCancel = true });
         AutomationProperties.SetAutomationId(cancel, "WebSelection.Cancel"); DockPanel.SetDock(cancel, Dock.Right); footer.Children.Add(cancel); footer.Children.Add(status);
         cancel.Click += (_, _) => Close(); status.Text = "Загрузка страницы выбора…";
         browser = new(Path.Combine(AppContext.BaseDirectory, "BrowserHost", "DocView.Browser.Host.exe"), logger);

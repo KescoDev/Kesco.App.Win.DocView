@@ -27,7 +27,7 @@ public sealed class PrintWindow : OwnedFeatureWindow
         printerChoices.SetBinding(System.Windows.Controls.Primitives.Selector.SelectedItemProperty,
             new Binding(nameof(model.Printer)) { Mode = BindingMode.TwoWay });
         settings.Children.Add(printerChoices);
-        var listPrinters = FeatureUi.Button("Обновить принтеры", "B16.ListPrinters", model.LoadPrintersAsync);
+        var listPrinters = FeatureVisuals.Button("Обновить принтеры", "B16.ListPrinters", model.LoadPrintersAsync);
         settings.Children.Add(listPrinters);
         settings.Children.Add(FeatureVisuals.AccessibleRow("Копии:", FeatureUi.Input(nameof(model.Copies), "B16.Copies")));
         settings.Children.Add(FeatureVisuals.AccessibleRow("Масштаб:", FeatureVisuals.PrintChoice(FeatureUi.Choice<PrintScale>(nameof(model.Scale), "B16.Scale"))));
@@ -42,14 +42,14 @@ public sealed class PrintWindow : OwnedFeatureWindow
         layout.Children.Add(FeatureVisuals.Settings(settings));
         var commands = new WrapPanel();
         var page = model.Draft.Selection.Items.Where(x => x.IsSelected).SelectMany(x => x.Editing?.Pages ?? []).FirstOrDefault(x => x.IsIncluded);
-        commands.Children.Add(FeatureUi.Button("Предпросмотр", "B16.Preview", () => page is null ? Task.CompletedTask : model.PreviewAsync(page.Id)));
-        var submit = FeatureUi.Button("Печать", "B16.Submit", model.SubmitAsync); commands.Children.Add(submit);
-        var reconcile = FeatureUi.Button("Проверить исход", "B16.Reconcile", model.ReconcileAsync); commands.Children.Add(reconcile);
-        var reprint = FeatureUi.Button("Повторная печать", "B16.Reprint", () => { model.BeginReprint(); return Task.CompletedTask; }); commands.Children.Add(reprint);
-        var cancelJob = FeatureUi.Button("Отменить задание", "B16.CancelJob", model.CancelJobAsync); commands.Children.Add(cancelJob);
-        var cleanup = FeatureUi.Button("Освободить ресурсы", "B16.Cleanup", model.RetryCleanupAsync); commands.Children.Add(cleanup);
-        var returnButton = FeatureUi.Button("Возврат в документ", "B16.Return", model.ReturnAsync); returnButton.IsEnabled = model.CanReturn; commands.Children.Add(returnButton);
-        commands.Children.Add(FeatureUi.Button("Закрыть", "B16.Close", () => { Close(); return Task.CompletedTask; }));
+        commands.Children.Add(FeatureVisuals.Button("Предпросмотр", "B16.Preview", () => page is null ? Task.CompletedTask : model.PreviewAsync(page.Id)));
+        var submit = FeatureVisuals.Button("Печать", "B16.Submit", model.SubmitAsync); commands.Children.Add(submit);
+        var reconcile = FeatureVisuals.Button("Проверить исход", "B16.Reconcile", model.ReconcileAsync); commands.Children.Add(reconcile);
+        var reprint = FeatureVisuals.Button("Повторная печать", "B16.Reprint", () => { model.BeginReprint(); return Task.CompletedTask; }); commands.Children.Add(reprint);
+        var cancelJob = FeatureVisuals.Button("Отменить задание", "B16.CancelJob", model.CancelJobAsync); commands.Children.Add(cancelJob);
+        var cleanup = FeatureVisuals.Button("Освободить ресурсы", "B16.Cleanup", model.RetryCleanupAsync); commands.Children.Add(cleanup);
+        var returnButton = FeatureVisuals.Button("Возврат в документ", "B16.Return", model.ReturnAsync); returnButton.IsEnabled = model.CanReturn; commands.Children.Add(returnButton);
+        commands.Children.Add(FeatureVisuals.Button("Закрыть", "B16.Close", () => { Close(); return Task.CompletedTask; }));
         Grid.SetRow(commands, 2); Grid.SetColumnSpan(commands, 2); layout.Children.Add(commands);
         var status = FeatureUi.Status("B16.Status"); Grid.SetRow(status, 1); Grid.SetColumnSpan(status, 2); layout.Children.Add(status);
         var preview = new Image { Margin = new Thickness(12), Stretch = System.Windows.Media.Stretch.Uniform };

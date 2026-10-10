@@ -19,14 +19,14 @@ public sealed class IncomingFilesWindow : OwnedFeatureWindow
     {
         LegacyParityVisuals.Dialog(this);
         var layout = new DockPanel { Margin = new Thickness(8) }; var commands = new WrapPanel();
-        commands.Children.Add(FeatureUi.Button("Обновить", "B17.Refresh", () => model.RefreshAsync()));
-        commands.Children.Add(FeatureUi.Button("Далее", "B17.Next", () => model.Page?.Continuation is { } next ? model.RefreshAsync(next) : Task.CompletedTask));
-        commands.Children.Add(FeatureUi.Button("Предпросмотр", "B17.Preview", model.PreviewAsync));
-        var import = FeatureUi.Button("Сохранить выбранные", "B17.Import", model.ImportAsync); commands.Children.Add(import);
-        var reconcile = FeatureUi.Button("Проверить приём", "B17.Reconcile", model.ReconcileImportAsync); commands.Children.Add(reconcile);
-        var begin = FeatureUi.Button("Новый приём", "B17.NewImport", () => { model.BeginNewImport(); return Task.CompletedTask; }); commands.Children.Add(begin);
-        commands.Children.Add(FeatureUi.Button("Отмена", "B17.Cancel", () => { model.Cancel(); return Task.CompletedTask; }));
-        commands.Children.Add(FeatureUi.Button("Закрыть", "B17.Close", () => { Close(); return Task.CompletedTask; }));
+        commands.Children.Add(FeatureVisuals.Button("Обновить", "B17.Refresh", () => model.RefreshAsync()));
+        commands.Children.Add(FeatureVisuals.Button("Далее", "B17.Next", () => model.Page?.Continuation is { } next ? model.RefreshAsync(next) : Task.CompletedTask));
+        commands.Children.Add(FeatureVisuals.Button("Предпросмотр", "B17.Preview", model.PreviewAsync));
+        var import = FeatureVisuals.Button("Сохранить выбранные", "B17.Import", model.ImportAsync); commands.Children.Add(import);
+        var reconcile = FeatureVisuals.Button("Проверить приём", "B17.Reconcile", model.ReconcileImportAsync); commands.Children.Add(reconcile);
+        var begin = FeatureVisuals.Button("Новый приём", "B17.NewImport", () => { model.BeginNewImport(); return Task.CompletedTask; }); commands.Children.Add(begin);
+        commands.Children.Add(FeatureVisuals.Button("Отмена", "B17.Cancel", () => { model.Cancel(); return Task.CompletedTask; }));
+        commands.Children.Add(FeatureVisuals.Button("Закрыть", "B17.Close", () => { Close(); return Task.CompletedTask; }));
         DockPanel.SetDock(commands, Dock.Top); layout.Children.Add(commands);
         var status = FeatureUi.Status("B17.Status"); DockPanel.SetDock(status, Dock.Bottom); layout.Children.Add(status);
         var preview = new Image { Width = 280, Margin = new Thickness(8), Stretch = System.Windows.Media.Stretch.Uniform };

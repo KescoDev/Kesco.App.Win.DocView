@@ -57,6 +57,7 @@ internal sealed partial class FoundSearchWindow : Window
         shutdown = new(CleanupAsync, action => Dispatcher.BeginInvoke(action), Close);
         this.documentWorkFactory = documentWorkFactory;
         this.lookupFactory = lookupFactory;
+        LegacyParityVisuals.Dialog(this);
         Title = "Поиск — Найденные"; Width = 900; Height = 760; MinWidth = 700; MinHeight = 600;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         AutomationProperties.SetAutomationId(this, "Found.Window");
@@ -216,7 +217,7 @@ internal sealed partial class FoundSearchWindow : Window
     }
     private Button Button(string caption, string id, Func<Task> action)
     {
-        var button = new Button { Content = caption, Padding = new Thickness(8, 4, 8, 4), Margin = new Thickness(0, 0, 6, 0) };
+        var button = LegacyParityVisuals.ActionButton(new Button { Content = caption, Padding = new Thickness(8, 4, 8, 4), Margin = new Thickness(0, 0, 6, 0) });
         AutomationProperties.SetAutomationId(button, "Found." + id);
         button.Click += async (_, _) =>
         {

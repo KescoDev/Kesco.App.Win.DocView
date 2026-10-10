@@ -24,6 +24,7 @@ internal sealed class ArchiveImageOutputWindow : Window, IOwnedLookupWindow
     internal ArchiveImageOutputWindow(ArchiveImageDiskOutputViewModel model, ILogger logger)
     {
         this.model = model; this.logger = logger; DataContext = model;
+        LegacyParityVisuals.Dialog(this);
         Title = "Сохранение изображений из архива"; Width = 850; Height = 600; MinWidth = 650; MinHeight = 450;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         AutomationProperties.SetAutomationId(this, "ArchiveOutput.Window");
@@ -34,7 +35,7 @@ internal sealed class ArchiveImageOutputWindow : Window, IOwnedLookupWindow
         var receipts = new ListBox { MaxHeight = 100 }; receipts.SetBinding(ItemsControl.ItemsSourceProperty, new Binding(nameof(model.Receipts))); footer.Children.Add(receipts);
         var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right }; footer.Children.Add(actions);
         Add(actions, "Связанные", nameof(model.Related)); Add(actions, "Сохранить", nameof(model.Save)); Add(actions, "Отменить операцию", nameof(model.Cancel)); Add(actions, "Освободить ресурсы", nameof(model.Recover));
-        var close = new Button { Content = "Закрыть", MinWidth = 85, Margin = new Thickness(4) }; close.Click += (_, _) => Close(); actions.Children.Add(close);
+        var close = LegacyParityVisuals.ActionButton(new Button { Content = "Закрыть", MinWidth = 85, Margin = new Thickness(4) }); close.Click += (_, _) => Close(); actions.Children.Add(close);
         AutomationProperties.SetAutomationId(close, "ArchiveOutput.Close");
         var header = new StackPanel(); DockPanel.SetDock(header, Dock.Top); root.Children.Add(header);
         header.Children.Add(new TextBlock { Text = "Выберите изображения. Для одного изображения можно задать порядок страниц: 3,1,2.", TextWrapping = TextWrapping.Wrap });
@@ -82,7 +83,7 @@ internal sealed class ArchiveImageOutputWindow : Window, IOwnedLookupWindow
     private sealed record CollisionChoice(DiskOutputCollisionIntent Value, string Caption);
     private static void Add(Panel panel, string caption, string command)
     {
-        var button = new Button { Content = caption, Margin = new Thickness(4), Padding = new Thickness(7, 4, 7, 4) };
+        var button = LegacyParityVisuals.ActionButton(new Button { Content = caption, Margin = new Thickness(4), Padding = new Thickness(7, 4, 7, 4) });
         button.SetBinding(Button.CommandProperty, new Binding(command)); AutomationProperties.SetAutomationId(button, "ArchiveOutput." + command); panel.Children.Add(button);
     }
     private static void Field(Panel panel, string caption, string property)

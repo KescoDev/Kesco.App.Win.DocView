@@ -20,7 +20,7 @@ internal sealed class DocumentLoadSettingsWindow : Window
         DockPanel.SetDock(footer, Dock.Bottom); root.Children.Add(footer);
         Button Action(string caption, string id)
         {
-            var button = new Button { Content = caption, MinWidth = 80, Margin = new(3) };
+            var button = LegacyParityVisuals.ActionButton(new Button { Content = caption, MinWidth = 80, Margin = new(3) });
             AutomationProperties.SetAutomationId(button, "Settings.Load." + id); DesktopLanguagePresentation.Mark(button, ContentControl.ContentProperty);
             footer.Children.Add(button); return button;
         }
@@ -52,10 +52,15 @@ internal sealed class DocumentLoadSettingsWindow : Window
         var personMessage = Check("PersonMessage", "Персональные сообщения для одного документа");
         var barcode = Check("Barcode", "Принимать штрихкод в главном окне");
         if (!canPersist)
-        { var warning = new TextBlock { Text = "Профиль не удалось прочитать. Изменения действуют до закрытия окна.", TextWrapping = TextWrapping.Wrap, Margin = new(0, 8, 0, 0) };
-            DesktopLanguagePresentation.Mark(warning, TextBlock.TextProperty); body.Children.Add(warning); }
-        void ShowDraft() { main.SelectedIndex = draft.MainPlacement; child.SelectedIndex = draft.ChildPlacement;
-            first.IsChecked = draft.MessagesFirst; web.IsChecked = draft.Web; notes.IsChecked = draft.Notes; personMessage.IsChecked = draft.PersonMessage; barcode.IsChecked = draft.CatchBarcode; }
+        {
+            var warning = new TextBlock { Text = "Профиль не удалось прочитать. Изменения действуют до закрытия окна.", TextWrapping = TextWrapping.Wrap, Margin = new(0, 8, 0, 0) };
+            DesktopLanguagePresentation.Mark(warning, TextBlock.TextProperty); body.Children.Add(warning);
+        }
+        void ShowDraft()
+        {
+            main.SelectedIndex = draft.MainPlacement; child.SelectedIndex = draft.ChildPlacement;
+            first.IsChecked = draft.MessagesFirst; web.IsChecked = draft.Web; notes.IsChecked = draft.Notes; personMessage.IsChecked = draft.PersonMessage; barcode.IsChecked = draft.CatchBarcode;
+        }
         defaults.Click += (_, _) => { draft.Defaults(); ShowDraft(); };
         apply.Click += (_, _) =>
         {

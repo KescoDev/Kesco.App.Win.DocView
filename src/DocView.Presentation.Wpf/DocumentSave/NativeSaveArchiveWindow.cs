@@ -16,6 +16,7 @@ internal sealed class NativeSaveArchiveWindow : Window, IOwnedLookupWindow
     {
         if (choices.Count is < 1 or > 32 || choices.Select(x => x.ArchiveId).Distinct().Count() != choices.Count)
             throw new ArgumentException("Invalid archive choices.");
+        LegacyParityVisuals.Dialog(this);
         Title = "Выберите архив сохранения"; Width = 380; SizeToContent = SizeToContent.Height;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false; ResizeMode = ResizeMode.NoResize;
         AutomationProperties.SetAutomationId(this, "Save.Native.Archive.Window");
@@ -29,8 +30,8 @@ internal sealed class NativeSaveArchiveWindow : Window, IOwnedLookupWindow
         };
         AutomationProperties.SetAutomationId(archives, "Save.Native.Archive.Selection"); body.Children.Add(archives);
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right }; body.Children.Add(buttons);
-        var accept = new Button { Content = "ОК", MinWidth = 85, IsDefault = true };
-        var cancel = new Button { Content = "Отмена", MinWidth = 85, Margin = new Thickness(8, 0, 0, 0) };
+        var accept = LegacyParityVisuals.ActionButton(new Button { Content = "ОК", MinWidth = 85, IsDefault = true });
+        var cancel = LegacyParityVisuals.ActionButton(new Button { Content = "Отмена", MinWidth = 85, Margin = new Thickness(8, 0, 0, 0) });
         AutomationProperties.SetAutomationId(accept, "Save.Native.Archive.Accept");
         accept.Click += (_, _) => { Selected = (archives.SelectedItem as Choice)?.Archive; Close(); };
         cancel.Click += (_, _) => Close(); buttons.Children.Add(accept); buttons.Children.Add(cancel);
