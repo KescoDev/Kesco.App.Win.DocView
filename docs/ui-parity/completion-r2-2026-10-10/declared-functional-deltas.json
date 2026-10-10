@@ -1,4 +1,4 @@
-{
+﻿{
     "src/DocView.Infrastructure/Logging/DailyDirectoryFileSink.cs":  {
                                                                          "Reason":  "B-MANAGEMENT-CONSOLE-01: full file admission, raw-before-redaction capture and explicit collector recovery",
                                                                          "Removed":  [
@@ -134,5 +134,15 @@
                                                                                      "Added":  [
                                                                                                    "lambda:i =\u003e $\" { i . ImageId }  ( { i . Pages } ) \""
                                                                                                ]
-                                                                                 }
+                                                                                 },
+    "src/DocView.Presentation.Wpf/Search/SourceSearchWindow.cs":  {
+                                                                      "Removed":  [
+
+                                                                                  ],
+                                                                      "Added":  [
+                                                                                    "binding:checkbox . SetBinding ( AutomationProperties . NameProperty , new Binding ( nameof ( ConditionRow . Caption ) ) )",
+                                                                                    "binding:link . SetBinding ( AutomationProperties . NameProperty , new Binding ( nameof ( SummaryRow . Caption ) ) )"
+                                                                                ],
+                                                                      "Reason":  "Accessible names follow existing row captions; selection, edit callbacks and business bindings unchanged."
+                                                                  }
 }

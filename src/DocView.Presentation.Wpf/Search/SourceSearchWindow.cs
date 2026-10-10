@@ -78,6 +78,7 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
         TypeSelectionWindow.Virtualize(options); CompletedDialogVisuals.WrapRows(options); AutomationProperties.SetAutomationId(options, "Found.Options"); Grid.SetRow(options, 1); root.Children.Add(options);
         var checkbox = new FrameworkElementFactory(typeof(CheckBox));
         checkbox.SetBinding(ContentControl.ContentProperty, new Binding(nameof(ConditionRow.Caption)));
+        checkbox.SetBinding(AutomationProperties.NameProperty, new Binding(nameof(ConditionRow.Caption)));
         checkbox.SetValue(ContentControl.ContentTemplateProperty, LegacyParityVisuals.WrappedCaption());
         checkbox.SetBinding(System.Windows.Controls.Primitives.ToggleButton.IsCheckedProperty, new Binding(nameof(ConditionRow.Selected)) { Mode = BindingMode.OneWay });
         checkbox.SetBinding(IsEnabledProperty, new Binding(nameof(ConditionRow.Editable)));
@@ -106,6 +107,7 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
         TypeSelectionWindow.Virtualize(summary); CompletedDialogVisuals.WrapRows(summary); AutomationProperties.SetAutomationId(summary, "Found.Summary"); description.Children.Add(summary);
         var link = new FrameworkElementFactory(typeof(Button));
         link.SetBinding(ContentControl.ContentProperty, new Binding(nameof(SummaryRow.Caption)));
+        link.SetBinding(AutomationProperties.NameProperty, new Binding(nameof(SummaryRow.Caption)));
         link.SetValue(ContentControl.ContentTemplateProperty, LegacyParityVisuals.WrappedCaption());
         link.SetBinding(AutomationProperties.AutomationIdProperty, new Binding(nameof(SummaryRow.AutomationId)));
         link.SetBinding(IsEnabledProperty, new Binding(nameof(SummaryRow.Editable)));
