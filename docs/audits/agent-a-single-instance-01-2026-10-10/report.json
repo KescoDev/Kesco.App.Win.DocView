@@ -1,0 +1,246 @@
+{
+    "Task":  "A-SINGLE-INSTANCE-01",
+    "Status":  "IMPLEMENTED_SCOPED_RUNTIME_CONSOLE_INTEGRATION_AND_MODAL_SESSION_GATES_REMAIN",
+    "ProductCommit":  "2db528fc2567569ba001357480039e985e9ee52e",
+    "ProductTree":  "e63e7478d41b91f7a5ae670f7357bfedad551322",
+    "Requirements":  "docs/features/single-instance-requirements.md",
+    "Identity":  "Current Windows SID + SessionId + stable Kesco.DocView product",
+    "DeploymentRootExcluded":  true,
+    "ExplicitSyntheticNamespace":  true,
+    "ActualSingleInstance":  {
+                                 "Success":  true,
+                                 "Failure":  null,
+                                 "Checks":  [
+                                                "OwnedPrimaryReadyAndForeground",
+                                                "VisibleSecondaryForwardsWithoutAnotherMain",
+                                                "MinimizedPrimaryRestoredAndActuallyForeground",
+                                                "TrayPrimaryRestoredThroughAuthenticatedSecondary",
+                                                "DifferentCopiedExeRootForwardsToStableSidSessionProductOwner",
+                                                "UnresponsiveOwnedPrimaryRefusesSecondaryWithoutDuplicateUiOrRetry",
+                                                "ResumedOwnedPrimaryRetainsOneUsableRoute",
+                                                "PrimaryListenerAndQueueNormalDrain",
+                                                "ReleasedRouteCanRestartWithSameIdentity",
+                                                "SimultaneousActualStartsElectOnePrimaryAndQueueBeforeReadiness",
+                                                "OwnPrimaryCrashReleasesKernelRouteAndAllowsRestart"
+                                            ],
+                                 "ActualDocViewEntry":  true,
+                                 "ExplicitSyntheticInvocation":  "5aa49fa559504a1ea66f6100f68431a5",
+                                 "LiveDatabaseWrites":  false,
+                                 "NotRun":  [
+                                                "Modal",
+                                                "ActualOtherSidSessionRequiresSeparateIdentitySession",
+                                                "ConsoleRequiresPinnedBContract"
+                                            ]
+                             },
+    "ActualForward":  {
+                          "Success":  true,
+                          "Failure":  null,
+                          "Checks":  [
+                                         "ActualDocViewForwardBeforeConfigSplashSqlAndReady",
+                                         "AuthenticatedOwnWindowsPeerRequestedImagePagePreserved",
+                                         "OwnListenerQueueAndForwardProcessDrained"
+                                     ],
+                          "ActualDocViewEntry":  true,
+                          "ResidentConsumer":  "Controlled owned queue",
+                          "DatabaseWrites":  false,
+                          "NewPublication":  false
+                      },
+    "RelevantRuns":  [
+                         {
+                             "Artifact":  "DocView-A-R2-ExactActualSingleInstance-3c25ff274b7e449a9e5f068418d8d54a",
+                             "Harness":  {
+                                             "Success":  true,
+                                             "NativeExitCode":  0,
+                                             "NormalExit":  true,
+                                             "ForcedCleanup":  false,
+                                             "DeadlineSeconds":  120,
+                                             "WholeTreeProven":  true,
+                                             "RetainedSubsetProven":  true,
+                                             "PipesDrained":  true,
+                                             "ObservedOwnProcesses":  14,
+                                             "FailureType":  null
+                                         },
+                             "Release":  {
+                                             "Success":  true,
+                                             "MutexReturned":  true,
+                                             "SharedAdmission":  false
+                                         },
+                             "Manifests":  [
+                                               {
+                                                   "Name":  "harness-result.json",
+                                                   "Sha256":  "0919DDCF6B0A8741CDC4147D6DBD45E682287B12C8C9648CA8DBCD5D2416AFDC"
+                                               },
+                                               {
+                                                   "Name":  "invocation-release.json",
+                                                   "Sha256":  "A350BC56E44071291A32AED8F94966E71A6BD131B061A7CCCE3EAC1569871AD0"
+                                               },
+                                               {
+                                                   "Name":  "owned-exit-observations.json",
+                                                   "Sha256":  "7C11E3826EED85BE3CDE28081092F76FD82D572341F76610934E784623A5D736"
+                                               },
+                                               {
+                                                   "Name":  "owned-runtime-identities.json",
+                                                   "Sha256":  "9DFBB6F348655F7D9128ECC418F4A85F8E1EA31E8E79C9221EE3B1BAF02B0C59"
+                                               },
+                                               {
+                                                   "Name":  "actual-single-instance.json",
+                                                   "Sha256":  "265427C387A1D64A3D33C775196CD6272CE70F407F54DCF9D6B1D0AE12435D54"
+                                               }
+                                           ],
+                             "ActualEntry":  {
+                                                 "Success":  true,
+                                                 "Failure":  null,
+                                                 "Checks":  [
+                                                                "OwnedPrimaryReadyAndForeground",
+                                                                "VisibleSecondaryForwardsWithoutAnotherMain",
+                                                                "MinimizedPrimaryRestoredAndActuallyForeground",
+                                                                "TrayPrimaryRestoredThroughAuthenticatedSecondary",
+                                                                "DifferentCopiedExeRootForwardsToStableSidSessionProductOwner",
+                                                                "UnresponsiveOwnedPrimaryRefusesSecondaryWithoutDuplicateUiOrRetry",
+                                                                "ResumedOwnedPrimaryRetainsOneUsableRoute",
+                                                                "PrimaryListenerAndQueueNormalDrain",
+                                                                "ReleasedRouteCanRestartWithSameIdentity",
+                                                                "SimultaneousActualStartsElectOnePrimaryAndQueueBeforeReadiness",
+                                                                "OwnPrimaryCrashReleasesKernelRouteAndAllowsRestart"
+                                                            ],
+                                                 "ActualDocViewEntry":  true,
+                                                 "ExplicitSyntheticInvocation":  "5aa49fa559504a1ea66f6100f68431a5",
+                                                 "LiveDatabaseWrites":  false,
+                                                 "NotRun":  [
+                                                                "Modal",
+                                                                "ActualOtherSidSessionRequiresSeparateIdentitySession",
+                                                                "ConsoleRequiresPinnedBContract"
+                                                            ]
+                                             }
+                         },
+                         {
+                             "Artifact":  "DocView-A-R2-ExactActualForward-ba16c98c03e94395bf6e458cc54c74a5",
+                             "Harness":  {
+                                             "Success":  true,
+                                             "NativeExitCode":  0,
+                                             "NormalExit":  true,
+                                             "ForcedCleanup":  false,
+                                             "DeadlineSeconds":  120,
+                                             "WholeTreeProven":  true,
+                                             "RetainedSubsetProven":  true,
+                                             "PipesDrained":  true,
+                                             "ObservedOwnProcesses":  3,
+                                             "FailureType":  null
+                                         },
+                             "Release":  {
+                                             "Success":  true,
+                                             "MutexReturned":  true,
+                                             "SharedAdmission":  false
+                                         },
+                             "Manifests":  [
+                                               {
+                                                   "Name":  "harness-result.json",
+                                                   "Sha256":  "EAA17B381DACE557B8F8AD77DCDFF1E346A51DD7ABA44B52377A7C99217ABFE0"
+                                               },
+                                               {
+                                                   "Name":  "invocation-release.json",
+                                                   "Sha256":  "A350BC56E44071291A32AED8F94966E71A6BD131B061A7CCCE3EAC1569871AD0"
+                                               },
+                                               {
+                                                   "Name":  "owned-exit-observations.json",
+                                                   "Sha256":  "B3F4F3562F6C167F39D0578A0CFB8A1F9F3E40C6F349E5641F8DDC1D97CA209D"
+                                               },
+                                               {
+                                                   "Name":  "owned-runtime-identities.json",
+                                                   "Sha256":  "AF8B3C436391B8B560B0952AC5201DBF876D07993C261FEBB4A68921DA0E23F6"
+                                               },
+                                               {
+                                                   "Name":  "actual-forward.json",
+                                                   "Sha256":  "C5D26D858EF74A40DF7A87202B340DE0135FA4DEC6B5574E6298AC30A0DCFCD5"
+                                               }
+                                           ],
+                             "ActualForward":  {
+                                                   "Success":  true,
+                                                   "Failure":  null,
+                                                   "Checks":  [
+                                                                  "ActualDocViewForwardBeforeConfigSplashSqlAndReady",
+                                                                  "AuthenticatedOwnWindowsPeerRequestedImagePagePreserved",
+                                                                  "OwnListenerQueueAndForwardProcessDrained"
+                                                              ],
+                                                   "ActualDocViewEntry":  true,
+                                                   "ResidentConsumer":  "Controlled owned queue",
+                                                   "DatabaseWrites":  false,
+                                                   "NewPublication":  false
+                                               }
+                         }
+                     ],
+    "NativeModalImplementation":  {
+                                      "Commit":  "2db528fc2567569ba001357480039e985e9ee52e",
+                                      "Scope":  "Native HWND disabled owner and bounded own PID/owner chain/visible-enabled popup",
+                                      "ActualForegroundAcceptance":  "NOT_RUN_FOCUS_PRECONDITION",
+                                      "FailurePrecedesActivationAssertion":  true
+                                  },
+    "LegacyAnchors":  [
+                          "Kesco.App.Win.DocView/Program.cs::Main",
+                          "Forms/MainFormDialog.cs open/search/UDC ownership",
+                          "WindowsLaunchIpc peer authentication and original bounded queue"
+                      ],
+    "ConsoleMatrix":  [
+                          {
+                              "Area":  "Early --console parse/help/forward isolation",
+                              "Status":  "INTEGRATION_PENDING_B_TYPED_CONTRACT"
+                          },
+                          {
+                              "Area":  "One owned host/transport/heartbeat/drain",
+                              "Status":  "INTEGRATION_PENDING_B_TYPED_CONTRACT"
+                          },
+                          {
+                              "Area":  "Document/page/save correlated execution hooks",
+                              "Status":  "INTEGRATION_PENDING_B_TYPED_CONTRACT"
+                          },
+                          {
+                              "Area":  "Original DataAccess all execution records/raw SQL and params",
+                              "Status":  "INTEGRATION_PENDING_B_TYPED_CONTRACT"
+                          },
+                          {
+                              "Area":  "Configuration adapter/explicit HKCU save/full file levels",
+                              "Status":  "INTEGRATION_PENDING_B_TYPED_CONTRACT"
+                          },
+                          {
+                              "Area":  "Actual same-exe console parallel entry/exit/version",
+                              "Status":  "NOT_RUN_UNASSEMBLED_B_TYPED_HOST"
+                          }
+                      ],
+    "Remaining":  [
+                      {
+                          "Gate":  "B_CONSOLE_TYPED_CONTRACT",
+                          "Owner":  "B + coordinator pinned transfer",
+                          "Detail":  "No reflected ABI or console stub"
+                      },
+                      {
+                          "Gate":  "B_PRESENTATION_HANDOFF",
+                          "Owner":  "B",
+                          "Detail":  "New caption translations and B-owned electronic form/print selection-output integration"
+                      },
+                      {
+                          "Gate":  "ADR0007_SOURCE_REPLACEMENT",
+                          "Owner":  "Coordinator decision",
+                          "Detail":  "Retention implemented, final replacement disabled"
+                      },
+                      {
+                          "Gate":  "ACTUAL_NATIVE_ACCEPTANCE",
+                          "Owner":  "Authorized domain/device/archive fixture",
+                          "Detail":  "AD administrator and disposable stamp SQL; scanner and live NewImage; main DB inline pane/popup variants"
+                      },
+                      {
+                          "Gate":  "ACTUAL_MODAL_AND_OTHER_SID_SESSION",
+                          "Owner":  "Actual foreground-capable UI context and second identity/session",
+                          "Detail":  "Current controlled main cannot acquire foreground; runtime modal activation not reached"
+                      },
+                      {
+                          "Gate":  "INHERITED_STAGE_FIXTURES",
+                          "Owner":  "Per-row legacy acceptance",
+                          "Detail":  "Full stages, USER_DEFERRED endpoints, DPI/fidelity/decisions remain; fax paused"
+                      }
+                  ],
+    "CallbackFullRuntime":  "NOT_RERUN_PERMITTED_CALLBACK_FIXTURE_REQUIRED",
+    "RawConsolePolicy":  "CONSOLE-RAW-01 ordinary console; file/export/email/Git protection unchanged",
+    "NoReflectionAbiOrStub":  true,
+    "ProtectedUserFilePreserved":  true,
+    "R2Report":  "docs/audits/agent-a-non-fax-completion-r2-2026-10-10/report.json"
+}
