@@ -1,0 +1,273 @@
+using System.IO;
+using System.Text;
+using System.Text.Json;
+using DocView.Application;
+using DocView.Infrastructure;
+using DocView.Presentation.Core;
+
+namespace DocView.Presentation.Wpf;
+
+/// <summary>Auxiliary terminal mode. Construction creates no WPF window, SQL connection or business runtime.</summary>
+public sealed class ManagementConsoleEntryPoint(string logDirectory, IManagementConnectionEditor connections,
+    string? isolatedTestNamespace = null, Action<string>? interactionObserver = null) : IManagementConsoleEntryPoint
+{
+    private readonly ManagementView view = new();
+    private readonly OperationStatistics statistics = new();
+    private readonly ManagementDiagnosticClient client = new(isolatedTestNamespace);
+    private ResidentSnapshot? resident;
+    private long after, gap;
+    private int screen, selection, scroll;
+    private bool online, exit;
+    private bool providerBacklog;
+    private string? drawnMenu;
+    private string notice = "";
+    private DateTimeOffset nextRefresh;
+    private static readonly string[] Menu = ["Состояние", "Логи", "Операции Torch", "Подключения к БД", "Настройки отображения", "Сохранить отчёт", "Выход"];
+    private static readonly string[] Presets = ["Кратко", "Обычно", "Подробно", "Всё", "Только SQL-команды"];
+    private string SettingsPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Kesco", "DocView", "console.json");
+    /// <inheritdoc />
+    public async Task<int> RunAsync(CancellationToken token = default)
+    {
+        using var terminal = new ManagementTerminalSession();
+        using var owned = CancellationTokenSource.CreateLinkedTokenSource(token);
+        ConsoleCancelEventHandler cancel = (_, args) => { args.Cancel = true; owned.Cancel(); };
+        Console.CancelKeyPress += cancel;
+        try
+        {
+            Console.OutputEncoding = Encoding.UTF8; LoadSettings();
+            await RefreshAsync(owned.Token);
+            if (Console.IsInputRedirected || Console.IsOutputRedirected)
+            { WriteStatus(); Write("Неинтерактивный режим: конечный безопасный snapshot; SQL не выполняется."); return 0; }
+            while (!exit && !owned.IsCancellationRequested)
+            {
+                if (DateTimeOffset.UtcNow >= nextRefresh) await RefreshAsync(owned.Token);
+                Draw();
+                while (!Console.KeyAvailable && !owned.IsCancellationRequested && DateTimeOffset.UtcNow < nextRefresh)
+                    await Task.Delay(50, owned.Token);
+                if (owned.IsCancellationRequested) break;
+                if (!Console.KeyAvailable) continue;
+                await HandleAsync(Console.ReadKey(intercept: true), owned.Token);
+            }
+            SaveSettings(); return 0;
+        }
+        catch (OperationCanceledException) when (owned.IsCancellationRequested) { return 0; }
+        catch (IOException) { return 2; }
+        finally { Console.CancelKeyPress -= cancel; }
+    }
+    private async Task RefreshAsync(CancellationToken token)
+    {
+        try
+        {
+            var response = await client.ReadAsync(after, token); resident = response.Snapshot; online = true; gap += response.Gap;
+            view.Add(response.Events); if (response.Events.Length > 0) after = response.Events[^1].Sequence;
+            providerBacklog = response.Latest > after;
+            foreach (var item in response.Events.Where(x => x.EventId == 3100))
+                if (Guid.TryParse(ManagementView.Field(item, "OperationId"), out var id) &&
+                    Enum.TryParse<OperationOutcome>(ManagementView.Field(item, "Outcome"), out var outcome) &&
+                    double.TryParse(ManagementView.Field(item, "ElapsedMs"), System.Globalization.NumberStyles.Float,
+                        System.Globalization.CultureInfo.InvariantCulture, out double ms))
+                    statistics.Add(new(id, null, item.Operation, ManagementView.Field(item, "Stage"), outcome, TimeSpan.FromMilliseconds(ms)));
+        }
+        catch (Exception error) when (error is IOException or OperationCanceledException or UnauthorizedAccessException or JsonException)
+        { if (token.IsCancellationRequested) throw; online = false; providerBacklog = false; notice = "Основной экземпляр недоступен: офлайн. Его операции не отменены."; }
+        // Drain a backlog promptly in bounded pages; idle sampling remains once per second.
+        nextRefresh = DateTimeOffset.UtcNow.AddMilliseconds(online && resident is not null && providerBacklog ? 50 : 1000);
+    }
+    private void Draw()
+    {
+        if (screen == 0)
+        {
+            string signature = $"{selection}|{online}|{view.Preset}|{notice}|{view.Paused}|{SafeHeight()}";
+            if (drawnMenu == signature) return;
+            drawnMenu = signature;
+        }
+        else drawnMenu = null;
+        try { Console.Clear(); } catch (IOException) { }
+        Write($"DocView — обслуживание | {(online ? "подключён" : "офлайн")} | {Presets[(int)view.Preset]}{(view.Paused ? " | ПАУЗА ЭКРАНА" : "")}");
+        Write(notice);
+        if (screen == 0)
+        { for (int i = 0; i < Menu.Length; i++) Write($"{(i == selection ? ">" : " ")} {(i == 6 ? 0 : i + 1)}. {Menu[i]}"); Write("↑↓ Enter / цифры; Esc — запрос выхода."); return; }
+        Write("Esc — назад; F1..F5 — пресет; P — пауза; / — поиск; R — сброс; L — к последним.");
+        if (screen == 1) WriteStatus();
+        else if (screen == 2)
+        {
+            var rows = view.Rows(); int height = Math.Max(3, SafeHeight() - 9);
+            int start = Math.Max(0, rows.Length - height - scroll);
+            foreach (var item in rows.Skip(start).Take(height)) Write(FormatRow(item));
+            Write($"Собрано {view.Count}, показано {rows.Length}, скрыто/свёрнуто {view.Count - rows.Length}; observer gap {gap}, retired {view.Retired}. Поиск: {view.Search}; DS: {view.DatabaseKey}");
+            Write("Enter — раскрыть последнее событие; S — сохранённые журналы; E — ошибки; A — выполняющиеся; D — DS; T — порог мс.");
+        }
+        else if (screen == 3)
+        {
+            foreach (var item in resident?.ActiveOperations ?? []) Write($"{item.OperationId} {item.Operation}: {item.Stage}, {item.Elapsed.TotalMilliseconds:F0} мс (последний измеренный этап)");
+            foreach (var row in statistics.Read()) Write($"{row.Operation}: n={row.Count}, mean={row.MeanMs:F1}, max={row.MaxMs:F1}, p95={row.P95Ms:F1} мс");
+            Write("R сбрасывает только статистику этого наблюдателя. Неизмеренные стадии отсутствуют, не нулевые.");
+        }
+        else if (screen == 4) Write("1 DS_user; 2 DS_doc; 3 DS_person; 4 DS_buh. Enter/цифра — явный редактор выбранного ключа.");
+        else if (screen == 5) Write("F1 Кратко; F2 Обычно; F3 Подробно; F4 Всё; F5 Только SQL-команды. Файл всегда Trace..Critical.");
+    }
+    private void WriteStatus()
+    {
+        Write($"Связь: {(online ? "online" : "offline")}");
+        if (resident is not { } value) { Write("Resident metrics unavailable; SQL не проверялся."); return; }
+        Write($"Версия {value.Version}; PID {value.ProcessId}; start {value.StartTime:O}; uptime {value.Uptime}");
+        Write($"Память {value.WorkingSetBytes / 1048576} МБ; CPU (накоплено) {value.CpuTime}; UI heartbeat age {value.UiHeartbeatAge?.ToString() ?? "не измерен"}");
+        Write($"Workers {value.Workers?.ToString() ?? "не измерено"}; queue {value.QueuedWork?.ToString() ?? "не измерено"}; channel response {value.CapturedAt:O}");
+        Write($"Collector: file dropped={value.Collector.FileDropped}, failures={value.Collector.WriteFailures}, observer retired={value.Collector.ObserverDropped}, drain timeout={value.Collector.ShutdownTimedOut}");
+        if (value.Collector.FileDropped != 0 || value.Collector.WriteFailures != 0 || value.Collector.ShutdownTimedOut) Write("DEGRADED: журнал нельзя считать полным.");
+    }
+    private async Task HandleAsync(ConsoleKeyInfo key, CancellationToken token)
+    {
+        // Optional bounded fixture observer contains navigation keys only, never draft/search input.
+        try { interactionObserver?.Invoke($"Screen={screen};Key={key.Key};Preset={view.Preset}"); } catch { }
+        if (key.Key >= ConsoleKey.F1 && key.Key <= ConsoleKey.F5) { view.Preset = (ManagementPreset)(key.Key - ConsoleKey.F1); SaveSettings(); return; }
+        if (key.Key == ConsoleKey.Escape)
+        { if (screen != 0) { screen = 0; return; } Write("Выйти только из консоли? Y/N"); exit = (await ReadKeyAsync(token)).Key == ConsoleKey.Y; return; }
+        if (screen == 0)
+        {
+            if (key.Key == ConsoleKey.UpArrow) selection = (selection + 6) % 7;
+            else if (key.Key == ConsoleKey.DownArrow) selection = (selection + 1) % 7;
+            else if (key.Key == ConsoleKey.Enter || key.KeyChar is >= '0' and <= '6')
+            {
+                int choice = key.Key == ConsoleKey.Enter ? (selection == 6 ? 0 : selection + 1) : key.KeyChar - '0';
+                if (choice == 0) { Write("Выйти только из консоли? Y/N"); exit = (await ReadKeyAsync(token)).Key == ConsoleKey.Y; }
+                else if (choice == 6) await ExportAsync(token); else screen = choice;
+            }
+            return;
+        }
+        if (key.Key == ConsoleKey.P) view.TogglePause();
+        else if (key.Key == ConsoleKey.R) { if (screen == 3) statistics.Reset(); else view.ResetFilters(); }
+        else if (key.KeyChar == '/') { view.Search = await PromptAsync("Поиск (plain text):", false, token); SaveSettings(); }
+        else if (screen == 2)
+        {
+            if (key.Key == ConsoleKey.UpArrow) scroll = Math.Min(4096, scroll + 1);
+            else if (key.Key == ConsoleKey.DownArrow) scroll = Math.Max(0, scroll - 1);
+            else if (key.Key == ConsoleKey.L) scroll = 0;
+            else if (key.Key == ConsoleKey.E) view.ErrorsOnly = !view.ErrorsOnly;
+            else if (key.Key == ConsoleKey.A) view.ActiveOnly = !view.ActiveOnly;
+            else if (key.Key == ConsoleKey.D) view.DatabaseKey = await PromptAsync("DS_* (пусто — все):", false, token);
+            else if (key.Key == ConsoleKey.T) view.MinimumDuration = double.TryParse(await PromptAsync("Длительность больше, мс:", false, token), out var ms) && ms >= 0 ? ms : null;
+            else if (key.Key == ConsoleKey.S) { view.Add(ReadSaved()); notice = "Сохранённые безопасные события загружены (bounded readback)."; }
+            else if (key.Key == ConsoleKey.Enter && view.Rows().LastOrDefault() is { } item)
+            { WriteDetail(item.Message); foreach (var field in item.Properties) WriteDetail(field.Key + ": " + field.Value); Write("Любая клавиша — назад"); await ReadKeyAsync(token); }
+        }
+        else if (screen == 4 && key.KeyChar is >= '1' and <= '4')
+            await EditConnectionAsync(new[] { "DS_user", "DS_doc", "DS_person", "DS_buh" }[key.KeyChar - '1'], token);
+    }
+    private async Task EditConnectionAsync(string key, CancellationToken token)
+    {
+        IConnectionDraft draft;
+        try { draft = connections.Open(key); }
+        catch { notice = "Источник недоступен; значение не прочитано и не изменено."; return; }
+        while (true)
+        {
+            Write($"{key}: источник {draft.Summary.Source}; сервер {draft.Summary.Server}; БД {draft.Summary.Database}; auth {draft.Summary.Authentication}; issue {draft.Summary.Issue}");
+            foreach (var item in draft.DisplayFields) Write(item.Key + "=" + item.Value);
+            Write("F — поле; C — полная строка (скрытая); T — явный test; S — validate/diff/save; Esc — назад.");
+            var action = await ReadKeyAsync(token);
+            if (action.Key == ConsoleKey.Escape)
+            {
+                if (!draft.Changed) return;
+                Write("Черновик: S сохранить / D отбросить / любая другая остаться"); action = await ReadKeyAsync(token);
+                if (action.Key == ConsoleKey.D) return;
+                if (action.Key != ConsoleKey.S) continue;
+            }
+            if (action.Key == ConsoleKey.F)
+            { var name = await PromptAsync("Поле:", false, token); Write(draft.SetField(name, await PromptAsync("Значение (скрыто):", true, token)).Code); }
+            else if (action.Key == ConsoleKey.C) Write(draft.SetConnectionString(await PromptAsync("Строка подключения (скрыта):", true, token)).Code);
+            else if (action.Key == ConsoleKey.T) Write((await draft.TestAsync(token)).Code);
+            else if (action.Key == ConsoleKey.S)
+            {
+                var valid = draft.Validate(); Write(valid.Code); if (!valid.Success) continue;
+                foreach (var difference in draft.Differences) Write(difference);
+                Write($"Изменён только {key}; HKCU SOFTWARE\\Kesco — общий scope Kesco. Environment не меняется. Применение после перезапуска. Подтвердить Save? Y/N");
+                if ((await ReadKeyAsync(token)).Key == ConsoleKey.Y) Write(draft.Save().Code);
+            }
+        }
+    }
+    private async Task ExportAsync(CancellationToken token)
+    {
+        string path = await PromptAsync("Путь JSON отчёта:", false, token);
+        if (string.IsNullOrWhiteSpace(path)) return;
+        try { await File.WriteAllTextAsync(path, JsonSerializer.Serialize(new { resident, Events = view.Rows().Select(ManagementSafeExport.Protect), gap,
+            Statistics = statistics.Read().Select(x => new { x.Operation, x.Count, x.MeanMs, x.MaxMs, x.P95Ms }) }, new JsonSerializerOptions { WriteIndented = true }), token); notice = "Безопасный snapshot сохранён."; }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException) { notice = "Не удалось сохранить отчёт."; }
+    }
+    private IEnumerable<ManagementEvent> ReadSaved()
+    {
+        if (!Directory.Exists(logDirectory)) yield break;
+        int count = 0;
+        foreach (var file in Directory.EnumerateFiles(logDirectory, "docview*.jsonl", SearchOption.AllDirectories).OrderDescending().Take(24))
+        {
+            using var reader = new StreamReader(new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete));
+            string? line;
+            while (count < 4096 && (line = reader.ReadLine()) is not null)
+            {
+                if (line.Length > 65536) continue;
+                ManagementEvent? item = null;
+                try
+                {
+                    using var json = JsonDocument.Parse(line); var root = json.RootElement;
+                    var fields = root.GetProperty("Properties").EnumerateObject().ToDictionary(x => x.Name, x => x.Value.ToString());
+                    int id = 0;
+                    if (root.GetProperty("Properties").TryGetProperty("EventId", out var eventId) && eventId.TryGetProperty("Id", out var number)) id = number.GetInt32();
+                    item = new(++count, root.GetProperty("Timestamp").GetDateTimeOffset(), root.GetProperty("Level").GetString() ?? "", id,
+                        fields.GetValueOrDefault("SourceContext", ""), fields.GetValueOrDefault("Operation", ""),
+                        Guid.TryParse(fields.GetValueOrDefault("OperationId"), out var operation) ? operation : null,
+                        root.GetProperty("MessageTemplate").GetString() ?? "", fields);
+                }
+                catch (Exception error) when (error is JsonException or InvalidOperationException or KeyNotFoundException or FormatException) { }
+                if (item is not null) yield return ManagementSafeExport.Protect(item);
+            }
+        }
+    }
+    private async Task<ConsoleKeyInfo> ReadKeyAsync(CancellationToken token)
+    { while (!Console.KeyAvailable) await Task.Delay(50, token); return Console.ReadKey(true); }
+    private async Task<string> PromptAsync(string caption, bool secret, CancellationToken token)
+    {
+        Write(caption); var text = new StringBuilder();
+        while (true)
+        {
+            var key = await ReadKeyAsync(token);
+            if (key.Key == ConsoleKey.Enter) { Console.WriteLine(); return text.ToString(); }
+            if (key.Key == ConsoleKey.Escape) { Console.WriteLine(); return ""; }
+            if (key.Key == ConsoleKey.Backspace && text.Length > 0) { text.Length--; Console.Write("\b \b"); }
+            else if (!char.IsControl(key.KeyChar) && text.Length < 16384) { text.Append(key.KeyChar); Console.Write(secret ? '*' : key.KeyChar); }
+        }
+    }
+    private static int SafeHeight() { try { return Console.WindowHeight; } catch { return 25; } }
+    private static string FormatRow(ManagementEvent item)
+    {
+        if (ManagementView.IsSql(item)) return $"{item.Timestamp:HH:mm:ss.fff} {ManagementView.Field(item, "DatabaseKey")} {ManagementView.Field(item, "Outcome")} {ManagementView.Field(item, "ElapsedMs")} ms {ManagementView.Field(item, "SafeCommand")}";
+        if (item.EventId == 3100) return $"{item.Timestamp:HH:mm:ss.fff} {item.Operation}: {ManagementView.Field(item, "Stage")} {ManagementView.Field(item, "Outcome")} {ManagementView.Field(item, "ElapsedMs")} ms";
+        return $"{item.Timestamp:HH:mm:ss.fff} {item.Level} {item.Message}";
+    }
+    private static void WriteDetail(string source)
+    {
+        string safe = DiagnosticText.Protect(source);
+        int width; try { width = Math.Max(20, Console.WindowWidth - 1); } catch { width = 80; }
+        for (int offset = 0; offset < safe.Length; offset += width) Console.WriteLine(safe.Substring(offset, Math.Min(width, safe.Length - offset)));
+    }
+    private static void Write(string text)
+    {
+        text = DiagnosticText.Protect(text); // Removes ANSI/control bytes before terminal rendering.
+        int width; try { width = Console.IsOutputRedirected ? 240 : Math.Max(20, Console.WindowWidth - 1); } catch { width = 80; }
+        Console.WriteLine(text.Length > width ? text[..Math.Max(1, width - 1)] + "…" : text);
+    }
+    private void LoadSettings()
+    {
+        try
+        {
+            if (!File.Exists(SettingsPath) || new FileInfo(SettingsPath).Length > 4096) return;
+            var value = JsonSerializer.Deserialize<DisplaySettings>(File.ReadAllText(SettingsPath));
+            if (value is not null && Enum.IsDefined(value.Preset)) { view.Preset = value.Preset; view.Search = value.Search[..Math.Min(256, value.Search.Length)]; }
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException) { notice = "Настройки консоли не загружены."; }
+    }
+    private void SaveSettings()
+    {
+        try { Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!); File.WriteAllText(SettingsPath, JsonSerializer.Serialize(new DisplaySettings(view.Preset, view.Search))); }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { notice = "Настройки консоли не сохранены."; }
+    }
+    private sealed record DisplaySettings(ManagementPreset Preset, string Search);
+}

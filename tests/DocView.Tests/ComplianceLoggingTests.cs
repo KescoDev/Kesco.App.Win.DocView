@@ -27,7 +27,7 @@ public sealed partial class ComplianceLoggingTests
         string html = Assert.Single(mail.Reports).ToHtml();
         Assert.DoesNotContain("secret-", disk, StringComparison.Ordinal); Assert.DoesNotContain("secret-", terminal, StringComparison.Ordinal); Assert.DoesNotContain("secret-", html, StringComparison.Ordinal);
         Assert.Contains("42", disk, StringComparison.Ordinal); Assert.Contains("Debug private", terminal, StringComparison.Ordinal);
-        Assert.DoesNotContain("Debug private", disk, StringComparison.Ordinal);
+        Assert.Contains("Debug private", disk, StringComparison.Ordinal);
     }
     [Fact]
     public async Task UnknownFieldsAreDeniedRegardlessOfNameTypeOrScopeAndSafeIdentifiersRemain()

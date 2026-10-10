@@ -117,7 +117,7 @@ public sealed class LoggingTests
         sink.CreateLogger("Microsoft.Special.Feature").LogError("Override error remains");
         Assert.False(log.IsEnabled(LogLevel.None)); await sink.DisposeAsync();
         Assert.Equal(6, directory.Lines.Count(x => x.Contains("level-{Level}", StringComparison.Ordinal)));
-        Assert.DoesNotContain(directory.Lines, x => x.Contains("must disappear", StringComparison.Ordinal));
+        Assert.Equal(2, directory.Lines.Count(x => x.Contains("must disappear", StringComparison.Ordinal)));
         Assert.Contains(directory.Lines, x => x.Contains("Override error remains", StringComparison.Ordinal));
     }
     [Fact]

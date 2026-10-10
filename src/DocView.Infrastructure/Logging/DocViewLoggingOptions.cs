@@ -27,6 +27,8 @@ public sealed record DocViewLoggingOptions
     public bool DebugConsole { get; init; }
     /// <summary>Pending event capacity; overflow drops/counts events rather than blocking producers.</summary>
     public int QueueCapacity { get; init; } = 1024;
+    /// <summary>Independent optional terminal queue; never consumes the file queue capacity.</summary>
+    public int ConsoleQueueCapacity { get; init; } = 1024;
     /// <summary>Maximum awaited off-UI drain time; remaining drain errors stay observed after timeout.</summary>
     public int ShutdownTimeoutSeconds { get; init; } = 5;
     /// <summary>Safe issue codes, excluding paths, values and parser messages.</summary>
@@ -65,6 +67,7 @@ public sealed record DocViewLoggingOptions
                         RetentionDays = settings.RetentionDays,
                         DisableAnonymization = settings.DisableAnonymization,
                         QueueCapacity = settings.QueueCapacity,
+                        ConsoleQueueCapacity = settings.ConsoleQueueCapacity,
                         ShutdownTimeoutSeconds = settings.ShutdownTimeoutSeconds
                     };
                     options.Validate();
@@ -122,7 +125,7 @@ public sealed record DocViewLoggingOptions
     {
         ValidateDirectory(Directory);
         if (Levels is null || FileSizeLimitBytes is < 4096 or > 128 * 1024 * 1024 || RetainedFileCount is < 1 or > 64 || RetentionDays is < 1 or > 3 ||
-           QueueCapacity is < 1 or > 8192 || ShutdownTimeoutSeconds is < 1 or > 10 || Levels.Count is < 1 or > 32 ||
+           QueueCapacity is < 1 or > 8192 || ConsoleQueueCapacity is < 1 or > 8192 || ShutdownTimeoutSeconds is < 1 or > 10 || Levels.Count is < 1 or > 32 ||
            Levels.Any(x => x.Key.Length is < 1 or > 160 || !Enum.IsDefined(x.Value))) throw new ArgumentException("Invalid bounded logging policy.");
     }
     internal static void ValidateDirectory(string directory)
@@ -153,6 +156,7 @@ public sealed record DocViewLoggingOptions
         public int RetentionDays { get; init; } = 3;
         public bool DisableAnonymization { get; init; } = true;
         public int QueueCapacity { get; init; } = 1024;
+        public int ConsoleQueueCapacity { get; init; } = 1024;
         public int ShutdownTimeoutSeconds { get; init; } = 5;
         public ErrorMailSettings? ErrorMail { get; init; }
     }

@@ -33,3 +33,32 @@ DS Save operates locally through an explicit current-user adapter, optimistic co
 not through the resident protocol. No hot reload, environment writes or automatic probes.
 
 Actual delivered exe acceptance stays INTEGRATION_PENDING until A wires and tests these APIs.
+
+## Concrete composition (B independent implementation)
+
+```csharp
+// Early auxiliary branch, before App/WPF/SQL/resident election:
+var console = new ManagementConsoleEntryPoint(logDirectory,
+    new ManagementConnectionEditor(new CurrentUserManagementConnectionWriter()));
+return await console.RunAsync(shutdownToken);
+
+// Elected resident, borrowing its existing common sink/factory:
+await using var diagnosticHost = new ManagementDiagnosticHost(logSink,
+    loggingFactory.CreateLogger("DocView.Management"));
+await diagnosticHost.StartAsync(shutdownToken);
+// Pass IManagementDiagnostics to A-owned producer hooks, without console-dependent decisions.
+```
+
+Types: entrypoint in `DocView.Presentation.Wpf`, host/client in `DocView.Infrastructure`,
+editor/writer in `DocView.DataAccess`. No csproj dependency changes required.
+Production leaves isolatedTestNamespace null. Only controlled harnesses pass an explicit unique namespace.
+The optional interactionObserver is fixture-only, bounded navigation metadata; normal composition leaves it null.
+It is never called from secret/search input prompts.
+
+The common provider now admits every Trace..Critical event to file, regardless of `Levels`.
+Old level overrides remain parsed and available for human display/email policy; do not present them as file filters.
+SQL error cooldown is notification-only. Existing outer-catch duplicate markers remain honored.
+`IConnectionDraft.Differences` provides masked review before selected-key explicit Save; no automatic connection test.
+
+Independent actual pipe and file tests passed. The primary exe dispatch/single-instance/business hooks
+remain A's work and have not been tested in this B branch. No production acceptance claim.

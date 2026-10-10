@@ -21,7 +21,7 @@ public sealed class SqlDiagnosticSessionTests
         time.Seconds=29; Assert.False(session.Publish(Failure()));
         time.Seconds=30; Assert.True(session.Publish(Failure()));
         time.Seconds=31; Assert.False(session.Publish(Failure()));
-        time.Seconds=100; Assert.Equal(2,shows); Assert.Equal(2,logs.Count); Assert.Equal(2,logs[1].Suppressed);
+        time.Seconds=100; Assert.Equal(2,shows); Assert.Equal(5,logs.Count); Assert.All(logs, item => Assert.Equal(0,item.Suppressed));
         using var restarted = new SqlDiagnosticSession(logs.Add,DiagnosticText.Protect,clock:time);
         Assert.True(restarted.Publish(Failure()));
     }
@@ -32,9 +32,9 @@ public sealed class SqlDiagnosticSessionTests
         using var session = new SqlDiagnosticSession(logs.Add,DiagnosticText.Protect);
         session.Notification += _ => Interlocked.Increment(ref shows);
         await Task.WhenAll(Enumerable.Range(0,100).Select(_ => Task.Run(() => session.Publish(Failure()))));
-        Assert.Single(logs); Assert.Equal(1,shows);
+        Assert.Equal(100,logs.Count); Assert.Equal(1,shows);
         Assert.True(session.Publish(Failure("DS_person"))); Assert.True(session.Publish(Failure(reason:"Permission denied.")));
-        Assert.True(session.Publish(Failure() with { Kind=SqlDiagnosticKind.Connection })); Assert.Equal(4,logs.Count);
+        Assert.True(session.Publish(Failure() with { Kind=SqlDiagnosticKind.Connection })); Assert.Equal(103,logs.Count);
     }
     [Fact]
     public void SaturationNeverEvictsAnActiveFingerprintToBypassCooldown()
@@ -43,8 +43,8 @@ public sealed class SqlDiagnosticSessionTests
         using var session = new SqlDiagnosticSession(logs.Add,DiagnosticText.Protect,clock:clock,capacity:2);
         Assert.True(session.Publish(Failure())); Assert.True(session.Publish(Failure("DS_person")));
         Assert.False(session.Publish(Failure("DS_user"))); Assert.False(session.Publish(Failure()));
-        Assert.Equal(1,session.SaturatedCount); Assert.Equal(2,logs.Count);
-        clock.Seconds=30; Assert.True(session.Publish(Failure("DS_user"))); Assert.Equal(3,logs.Count);
+        Assert.Equal(1,session.SaturatedCount); Assert.Equal(4,logs.Count);
+        clock.Seconds=30; Assert.True(session.Publish(Failure("DS_user"))); Assert.Equal(5,logs.Count);
     }
     [Theory]
     [InlineData(true,true)] [InlineData(true,false)] [InlineData(false,true)] [InlineData(false,false)]
@@ -68,7 +68,7 @@ public sealed class SqlDiagnosticSessionTests
         session.Notification += _ => throw new InvalidOperationException();
         Assert.True(session.Publish(Failure(reason:"  Synthetic   failure  ")));
         Assert.False(session.Publish(Failure(reason:"Synthetic failure")));
-        Assert.Equal(2,session.DeliveryFailureCount);
+        Assert.Equal(3,session.DeliveryFailureCount);
         session.Dispose(); Assert.False(session.Publish(Failure(reason:"another")));
     }
     private sealed class Clock : TimeProvider

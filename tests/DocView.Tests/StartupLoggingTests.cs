@@ -130,18 +130,18 @@ public sealed class StartupLoggingTests
             DebugConsole = true,
             Levels = new Dictionary<string, LogLevel> { { "Default", LogLevel.Warning } }
         }, null, testConsoleSink: console);
-        var log = provider.CreateLogger("Launch"); Assert.True(log.IsEnabled(LogLevel.Debug)); Assert.False(log.IsEnabled(LogLevel.Trace));
+        var log = provider.CreateLogger("Launch"); Assert.True(log.IsEnabled(LogLevel.Debug)); Assert.True(log.IsEnabled(LogLevel.Trace));
         log.LogDebug("Console detail {Token}", "secret-token"); log.LogWarning("File and console warning"); await provider.DisposeAsync();
         Assert.Contains(console.Events, x => x.Level == LogEventLevel.Debug); Assert.DoesNotContain("secret-token", string.Join("\n", console.Events.Select(x => x.RenderMessage())));
         Assert.Contains("REDACTED", string.Join("\n", console.Events.Select(x => x.RenderMessage())));
-        Assert.DoesNotContain(directory.Lines, x => x.Contains("Console detail", StringComparison.Ordinal));
+        Assert.Contains(directory.Lines, x => x.Contains("Console detail", StringComparison.Ordinal));
         Assert.Contains(directory.Lines, x => x.Contains("File and console warning", StringComparison.Ordinal)); Assert.False(provider.ConsoleAvailable);
     }
     [Fact]
     public async Task BlockedConsoleDoesNotDelayFileOrProducerAndDrainHasDeadline()
     {
         using var directory = new LoggingTests.TemporaryLogs(); using var console = new BlockedConsole();
-        await using var provider = new JsonFileLoggerProvider(new() { Directory = directory.Path, DebugConsole = true, QueueCapacity = 2, ShutdownTimeoutSeconds = 1 }, null, testConsoleSink: console);
+        await using var provider = new JsonFileLoggerProvider(new() { Directory = directory.Path, DebugConsole = true, QueueCapacity = 256, ConsoleQueueCapacity = 2, ShutdownTimeoutSeconds = 1 }, null, testConsoleSink: console);
         var log = provider.CreateLogger("Launch");
         try
         {

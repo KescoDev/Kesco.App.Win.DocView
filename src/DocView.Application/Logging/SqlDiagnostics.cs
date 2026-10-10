@@ -92,6 +92,9 @@ public sealed class SqlDiagnosticSession : ISqlDiagnosticPublisher, ISqlDiagnost
         lock (gate)
         {
             if (closed) return false;
+            // File records every actual publication. Only the human notification uses cooldown.
+            try { log(new(readable ? safe : safe with { Reason = "[REDACTED]" }, 0, fingerprint)); }
+            catch { deliveryFailures++; }
             long now = time.GetTimestamp(), suppressed = 0;
             if (entries.TryGetValue(fingerprint, out var entry))
             {
@@ -108,7 +111,6 @@ public sealed class SqlDiagnosticSession : ISqlDiagnosticPublisher, ISqlDiagnost
                 entries.Add(fingerprint, new(now));
             }
             var admitted = new AdmittedSqlDiagnostic(readable ? safe : safe with { Reason = "[REDACTED]" }, suppressed, fingerprint);
-            try { log(admitted); } catch { deliveryFailures++; }
             if (showNotifications && Notification is { } notify)
                 foreach (Action<AdmittedSqlDiagnostic> handler in notify.GetInvocationList())
                     try { handler(admitted); } catch { deliveryFailures++; }

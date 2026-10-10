@@ -33,6 +33,8 @@ public sealed class JsonFileLoggerProvider : ILoggerProvider, ISupportExternalSc
     private long rejected;
     /// <summary>Non-secret correlation distinguishing this run in the common collection.</summary>
     public Guid ApplicationInstanceId { get; }
+    /// <summary>Independent bounded safe observer stream; retiring its history never drops file events.</summary>
+    public DiagnosticEventBuffer Diagnostics { get; } = new();
     /// <summary>Common factory and final compatibility boundary use the same immutable redaction mode.</summary>
     public bool DisableAnonymization => options.DisableAnonymization;
     /// <summary>First part in the startup day's directory; size rolls create further docview_nnn.jsonl parts.</summary>
@@ -71,19 +73,20 @@ public sealed class JsonFileLoggerProvider : ILoggerProvider, ISupportExternalSc
         FilePath = DailyDirectoryFileSink.FirstPath(options, DateOnly.FromDateTime(DateTime.Now));
         bool fileReady = testSink is not null || PrepareFile();
         var configuration = new LoggerConfiguration().MinimumLevel.Verbose()
+            .WriteTo.Sink(Diagnostics)
             .Enrich.WithProperty("Application", "DocView").Enrich.WithProperty("ApplicationInstanceId", ApplicationInstanceId)
             .Enrich.WithProperty("ProcessId", Environment.ProcessId)
             .WriteTo.Logger(filtered => filtered.Filter.ByIncludingOnly(FileAllows).WriteTo.Async(s => s.Fallible(file =>
                 {
-                    if (testSink is not null) file.Sink(testSink);
-                    else if (fileReady) file.Sink(new DailyDirectoryFileSink(options, new UtcJsonFormatter(), health.Record));
+                    var target = testSink ?? new DailyDirectoryFileSink(options, new UtcJsonFormatter(), health.Record);
+                    file.Sink(new CollectorRecoverySink(target, () => (health.Dropped, health.Failures)));
                 }, health),
                 bufferSize: options.QueueCapacity, blockWhenFull: false, monitor: health));
         console = new(consoleHealth.Record,testConsoleSink);
         if(options.DebugConsole) _ = console.SetEnabled(true);
         configuration.WriteTo.Logger(filtered => filtered.Filter.ByIncludingOnly(value => ConsoleAvailable && value.Level >= LogEventLevel.Debug)
             .WriteTo.Async(s => s.Fallible(target => target.Sink(console), consoleHealth),
-            bufferSize: options.QueueCapacity, blockWhenFull: false, monitor: consoleHealth));
+            bufferSize: options.ConsoleQueueCapacity, blockWhenFull: false, monitor: consoleHealth));
         engine = configuration.CreateLogger();
         bridge = new(engine, dispose: false);
         if (transport is not null || options.ErrorMail is not null)
@@ -95,8 +98,7 @@ public sealed class JsonFileLoggerProvider : ILoggerProvider, ISupportExternalSc
     /// <summary>File-category policy runs before its queue; enabling Debug console must not widen disk collection.</summary>
     private bool FileAllows(LogEvent value)
     {
-        string category = value.Properties.TryGetValue("SourceContext", out var context) && context is ScalarValue { Value: string text } ? text : "";
-        var minimum = options.MinimumFor(category); return minimum != LogLevel.None && (LogLevel)(int)value.Level >= minimum;
+        return true; // Trace..Critical file admission is independent of all human display settings.
     }
     /// <summary>Checks the startup destination before WPF; an unavailable collector must not prevent application startup.</summary>
     private bool PrepareFile()
@@ -143,8 +145,7 @@ public sealed class JsonFileLoggerProvider : ILoggerProvider, ISupportExternalSc
     private sealed class Sink(JsonFileLoggerProvider owner, Microsoft.Extensions.Logging.ILogger target, LogLevel minimum, string category, bool duringDrain = false) : Microsoft.Extensions.Logging.ILogger
     {
         public IDisposable? BeginScope<TState>(TState state) where TState : notnull => owner.scopes.Push(state);
-        public bool IsEnabled(LogLevel level) => (duringDrain || Volatile.Read(ref owner.stopped) == 0) && level != LogLevel.None &&
-            (minimum != LogLevel.None && level >= minimum || owner.ConsoleAvailable && level >= LogLevel.Debug);
+        public bool IsEnabled(LogLevel level) => (duringDrain || Volatile.Read(ref owner.stopped) == 0) && level != LogLevel.None;
         public void Log<TState>(LogLevel level, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
         {
             if (!IsEnabled(level)) { if (Volatile.Read(ref owner.stopped) != 0 && !duringDrain) Interlocked.Increment(ref owner.rejected); return; }
