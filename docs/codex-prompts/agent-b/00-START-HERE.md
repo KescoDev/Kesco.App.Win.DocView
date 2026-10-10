@@ -1,3 +1,9 @@
+# Текущее уточнение40.1
+
+Существующие документы стенда, включая119 и другие → один большой GUI-маршрут →5полных прогонов → среднее арифметическое. Сначала Managed; затем по5на каждом backend одного product commit. Новый benchmark corpus не создавать. [Задание](../../tasks/agent-b-gui-profiling-01-2026-10-10.md).
+
+---
+
 # Агент Б — revision40
 
 Рабочая ветка **codex/agent-b-gui-profiling-2026-10-10**. Общая reviewed база d47d9563775bd1ecc4d1447292a8837ec40fb067 плюс coordinator docs revision40.

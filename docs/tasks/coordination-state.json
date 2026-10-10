@@ -1,7 +1,7 @@
 {
   "schema_version": 4,
   "repository": "KescoDev/Kesco.App.Win.DocView",
-  "updated_at": "2026-10-10T19:19:18Z",
+  "updated_at": "2026-10-10T19:27:40Z",
   "owner": "ChatGPT coordinator",
   "phase": "PARALLEL_NATIVE_TIFF_AND_GUI_PROFILING_REV40",
   "integration_branch": "codex/docview-rewrite",
@@ -37,7 +37,8 @@
       "autostart": false,
       "process_started": false,
       "product_source_read_only": true,
-      "expected_handoff": "docs/audits/agent-b-gui-profiling-01-2026-10-10/report.md"
+      "expected_handoff": "docs/audits/agent-b-gui-profiling-01-2026-10-10/report.md",
+      "assignment_revision": "40.1"
     }
   },
   "ownership": "docs/tasks/tiff-profiling-ownership-2026-10-10.json",
@@ -127,10 +128,10 @@
   "production_b14_activation": false,
   "browser_change_approved": true,
   "browser_change_scope": "IE_POC_default_Chromium_Legacy_navigation_blocked_no_production_acceptance",
-  "validation_policy": "Revision40 explicitly authorizes targeted TIFF contract/parity checks and bounded GUI profiling/benchmark/soak. Not automatic full repository suite/build-time benchmark; no schema checks.",
+  "validation_policy": "A targeted TIFF correctness; B one existing-document GUI route with five full repetitions and arithmetic mean, per backend for same-source comparison. No required new corpus/30 repeats/p95/soak; finite owned supervision and schema checks OFF retained.",
   "shared_stand_review_rule": "No shared lock even within one session; unique invocation mutex, own PID/starttime/SessionId/descendants and synthetic fixtures; bounded supervisor, owned cleanup only.",
   "integration_evidence_policy": "exclude_all_B_screenshots_and_embedded_bundles_and_agent_a_desktop_evidence_directory_from_final_tree_preserve_pinned_review_links",
-  "latest_user_direction": "2026-10-10 22:13 MSK: review finished A; if good create separate branches; A alternative C libtiff selectable at build time, B mega GUI profiling scenario with measurements; propose implementation options. 22:19 MSK: document119 is synthetic on the test stand.",
+  "latest_user_direction": "2026-10-10 22:13 MSK: review finished A; if good create separate branches; A alternative C libtiff selectable at build time, B mega GUI profiling scenario with measurements; propose implementation options. 22:19 MSK: document119 is synthetic on the test stand. 22:27 MSK: B must compose one large GUI route from existing stand documents only, execute five complete runs and report arithmetic means.",
   "audit_ownership": {
     "owner": "COORDINATOR",
     "task": "REVIEW_REV40_HANDOFFS",
@@ -712,7 +713,8 @@
       "autostart": false,
       "process_started": false,
       "product_source_read_only": true,
-      "expected_handoff": "docs/audits/agent-b-gui-profiling-01-2026-10-10/report.md"
+      "expected_handoff": "docs/audits/agent-b-gui-profiling-01-2026-10-10/report.md",
+      "assignment_revision": "40.1"
     },
     "ownership": "docs/tasks/tiff-profiling-ownership-2026-10-10.json",
     "contract": "docs/contracts/tiff-backend-benchmark-v1.md"
@@ -1262,5 +1264,17 @@
     "profiling_owner": "B",
     "contract": "docs/contracts/tiff-backend-benchmark-v1.md",
     "performance_winner": null
+  },
+  "gui_profiling": {
+    "assignment_revision": "40.1",
+    "existing_stand_documents_only": true,
+    "include_119_and_others": true,
+    "create_benchmark_corpus": false,
+    "complete_runs_per_backend": 5,
+    "summary": "arithmetic_mean_per_step_and_whole_route",
+    "preserve_all_five_results": true,
+    "failed_runs_not_zero_or_silently_dropped": true,
+    "native_comparison_same_source": true,
+    "coordinator_windows_runs": false
   }
 }

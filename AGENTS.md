@@ -1,3 +1,9 @@
+# Уточнение revision40.1 — пять прогонов существующих документов
+
+Пользователь10.10.2026 22:27 МСК упростил задачу Б: один большой GUI-сценарий из уже имеющихся документов стенда (119 и другие), **5 полных прогонов и среднее арифметическое по действиям/маршруту**. Новый нагрузочный корпус, обязательные30повторов/p95/CI/soak не требуются. Для Managed/Native — одинаковый маршрут,5прогонов каждого, пакеты от одного source. [Актуальное задание Б](docs/tasks/agent-b-gui-profiling-01-2026-10-10.md) заменяет прежний profiling scope. TIFF implementation/correctness задача А и default Managed не меняются. Windows-прогоны выполняет Б; coordinator их не запускал.
+
+---
+
 # Текущий порядок revision40 — Native TIFF и GUI profiling
 
 A-CONSOLE-INTEGRATION-02 принят scoped: [review](docs/audits/console-integration-02-review-2026-10-10/coordinator-review.md), handoff d47d9563775bd1ecc4d1447292a8837ec40fb067. Координатор не повторял Windows runtime; external gates и152 existing warnings сохранены.

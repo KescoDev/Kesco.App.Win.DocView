@@ -1,3 +1,9 @@
+# Уточнение GUI comparison revision40.1
+
+Пользователь10.10.2026 22:27 МСК: использовать уже имеющиеся документы стенда, один большой GUI-маршрут,5полных повторов и арифметическое среднее. Не создавать новый benchmark corpus и не требовать30повторов/percentiles/soak. Сначала существующий Managed baseline; затем5на Managed и5на Native одного product commit. Сохранить все5исходных времен/результатов; failed/timeout не подменять0 и не исключать незаметно. Идентичность пакетов, correctness и source preservation прежние. Codec unit/regression fixtures А не запрещены этим упрощением GUI workload.
+
+---
+
 # TIFF-BACKEND-BENCHMARK-v1
 
 Revision40. Common source d47d9563775bd1ecc4d1447292a8837ec40fb067.
