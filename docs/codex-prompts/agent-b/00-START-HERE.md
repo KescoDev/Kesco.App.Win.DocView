@@ -1,7 +1,9 @@
-# Агент Б — WAIT_MERGE_ONLY_09, revision36
+# Агент Б — ACTIVE revision37
 
-Твой handoff **f24dbdb71aebec4563441ee7f72b962b7a86a8da** объединён с А в **460b4ac12fec98a6f0fc8cff0b7ee1e1ec4c323d**. Прежняя B-LEGACY-UI-POLISH-09 закончена, product не менять. А проверяет merge в codex/docview-rewrite.
+**B-UI-COMPLETE-R2**, только **codex/agent-b-legacy-ui-polish-2026-10-10**. MERGE-ONLY-09 отменён, integration push запрещён; Б больше не WAIT. Уже опубликованный merge не импортировать и не использовать базой.
 
-[Review и незакрытый backlog](../../audits/merge-09-2026-10-10/coordinator-review.md). Изменения приняты scoped, полная UI/production acceptance не заявлена. H01/H02/H03/H04/H05 сохранены; свои и A handoff patches не применять, новый пакет не начинать.
-
-Факсы полностью отложены, включая UI/tests/C08-I1. Сохранить local/untracked/protected/experiments. Не писать integration/main/другие ветки, не force/reset/clean/rebase. Ждать следующего задания после merge-проверки А. Процессы автоматически не запускались.
+1. Прочитать AGENTS.md revision37, [общий план](../../tasks/non-fax-completion-r2-plan-2026-10-10.md), [ownership37](../../tasks/non-fax-completion-r2-ownership-2026-10-10.json).
+2. Сохранить local/untracked/protected/experiments; безопасно вернуться/остаться в своей указанной ветке, fetch ordinary updates, worktree при необходимости. No reset/clean/force/rebase/moving imports. Если начата прежняя merge validation — только собственный finite cancel/drain, diagnostics сохранить.
+3. Выполнить [новое полное задание](../../tasks/agent-b-ui-completion-r2-2026-10-10.md) до конца доступного scope. Теперь сам исправляешь H03 web close, H02 своих диалогов и H01 print chooser; закончить style/localization/accessibility/evidence gaps.
+4. Факсы не трогать; минимальный fix только для доказанного non-fax blocker делает А по общему плану.
+5. Обычные commits/push своей ветки; R2 report.md/json, exact product SHA/tree/actual checks/остатки. Затем остановка для review; никаких merge/merge-only/new refs. Main/legacy/submodules/tags/protected host не менять. Процессы автоматически не запускались.

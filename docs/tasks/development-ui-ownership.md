@@ -1,3 +1,12 @@
+# Действующее владение revision37 — закончить separate branches
+
+MERGE-ONLY-09 отменён; integration write отозвано. Оба ACTIVE в своих прежних ветках. [Полный план](non-fax-completion-r2-plan-2026-10-10.md), [exact ownership37](non-fax-completion-r2-ownership-2026-10-10.json).
+А — completion logic+реальный menu/selection wiring,5переданных UI files/editor-main Escape/demo-root. Б —143visual files+H02/H03 behavioral dialog fixes+переданный NativeElectronicFormPrintDesktop. Один physical file — один owner. Fax только минимальный доказанный non-fax blocker, ownerА.
+
+Все прежние merge-only и несовместимое ownership ниже отменены/исторические.
+
+---
+
 # Текущий режим revision36 — MERGE-ONLY-09
 
 А временно владеет causal merge corrections и необходимыми checks/report в codex/docview-rewrite. Б WAIT, product read-only. [Задание](agent-a-merge-only-09-validation-2026-10-10.md), [review](../audits/merge-09-2026-10-10/coordinator-review.md).
