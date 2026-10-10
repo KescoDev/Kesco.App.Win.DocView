@@ -1,0 +1,918 @@
+{
+  "task": "MERGE-ONLY-08",
+  "status": "PASS_MERGE_ONLY",
+  "remaining_merge_defects": 0,
+  "branch": "codex/docview-rewrite",
+  "productCommit": "b35ed189fd7991d36eb6283d4ec27cf24937a6b3",
+  "productTree": "69eea89de73665b3d4cbab7b4b806f5146832060",
+  "assignmentCheckout": "6505902f8a7124a29799269b671d3a89629f96a2",
+  "assignmentTree": "4a6256b58a1c7cc4b47414c97a62b1e02dd9e902",
+  "testedCheckout": "0a3210c08d22e1ce8d04d0ccb4454762a85426ce",
+  "testedCheckoutTree": "d570018d41a6a6a3554dd9f16c0b804bb4644118",
+  "sourceUnchangedFromProduct": true,
+  "productCorrections": [],
+  "validationChanges": [
+    "three existing proofs record loaded Core SHA256 beside WPF SHA256",
+    "actual EN/ET chooser title/buttons/accessibility/columns/status use literal expected strings",
+    "finite unique Local/job wrapper pins proof executable and WPF/Core copies; folder-only focused format"
+  ],
+  "exactMergedHeads": {
+    "a": "6dce2218e3ffb3bafc84a93977d5291aadd19d9e",
+    "b": "b4df95ca883a3beb29ac62d4fa9b9401445566ef"
+  },
+  "checks": {
+    "releaseWpf": {
+      "warnings": 0,
+      "errors": 0
+    },
+    "proofBuilds": {
+      "copy": {
+        "warnings": 0,
+        "errors": 0
+      },
+      "desktop": {
+        "warnings": 0,
+        "errors": 0
+      },
+      "fax": {
+        "warnings": 0,
+        "errors": 0
+      },
+      "imagingWorkerDebug": {
+        "warnings": 0,
+        "errors": 0
+      }
+    },
+    "testFilter": "FullyQualifiedName~FaxCaptionImportTests|FullyQualifiedName~OperatorLanguageTests|FullyQualifiedName~EditorArchiveCopyCaptureTests|FullyQualifiedName~DesktopCaptureRejectsOldRevisionWholeGraphAndKeepsCapturedStableIds|FullyQualifiedName~CapturedEditorCopyUsesNewRenditionMatrixForSameOrDifferentDocument|FullyQualifiedName~ReopenedAbortedMutationRetainsKnownPreDispatchRefusalWithoutWrite|FullyQualifiedName~ReopenedAbortedImageDeletionIsKnownRefusalAndDoesNotBecomeUnknown|FullyQualifiedName~ReadOnlyRecoveryAndActualViewKeepAbortedRefusalWithoutReplay",
+    "tests": {
+      "notExecuted": 0,
+      "executed": 43,
+      "timeout": 0,
+      "disconnected": 0,
+      "aborted": 0,
+      "completed": 0,
+      "pending": 0,
+      "passedButRunAborted": 0,
+      "inconclusive": 0,
+      "warning": 0,
+      "inProgress": 0,
+      "error": 0,
+      "passed": 43,
+      "failed": 0,
+      "notRunnable": 0,
+      "total": 43,
+      "unique": 43,
+      "captionLanguage": 34,
+      "copyCapture": 5,
+      "abortedRecovery": 4
+    },
+    "testCompilationWarnings": {
+      "CA1416": 2,
+      "xUnit2031": 3
+    },
+    "copyScenarios": 7,
+    "desktopAssertions": 74,
+    "desktopUniqueCheckNames": 68,
+    "faxAssertions": 36,
+    "faxUniqueCheckNames": 36,
+    "loadedWpfCoreMatchCommonBuild": true,
+    "testCoreMatchesCommonBuild": true,
+    "focusedFormatAndVerify": true,
+    "fullSuiteRun": false,
+    "previousReserveRun": false
+  },
+  "commands": [
+    "tools/validation/b19-b20/Invoke-ScopedCommand.ps1 -Case Build -ArtifactDirectory <new private TEMP> -DeadlineSeconds 300",
+    "tools/validation/b19-b20/Invoke-ScopedCommand.ps1 -Case Tests -ArtifactDirectory <new private TEMP> -Filter <testFilter> -DeadlineSeconds 300",
+    "tools/validation/merge-only-08/Invoke-Merge08Proof.ps1 -Case Format -ArtifactDirectory <new private TEMP>",
+    "tools/validation/merge-only-08/Invoke-Merge08Proof.ps1 -Case BuildProofs -ArtifactDirectory <new private TEMP>",
+    "tools/validation/merge-only-08/Invoke-Merge08Proof.ps1 -Case Copy|Desktop|Fax -ArtifactDirectory <new private TEMP> -ExpectedProofSha256 <built apphost SHA> -ExpectedWpfSha256 <common WPF SHA> -ExpectedCoreSha256 <common Core SHA>",
+    "git diff --exit-code b35ed189 HEAD -- src tests; git diff --check"
+  ],
+  "firstFailures": [
+    {
+      "classification": "HARNESS",
+      "invocation": "DocView-Merge08-format-0a5640042a6644acb0cb18c2355252c9",
+      "reason": "WPF project workspace dotnet format exceeded finite 180s deadline after successful restore",
+      "forcedOwnedCleanup": true,
+      "wholeTreeProven": true,
+      "mutexReturned": true,
+      "correction": "Use dotnet format whitespace <folder> --folder --include Program.Literals.cs; verify folder-only; final format normal exit",
+      "affectedRetry": "DocView-Merge08-format-final-7183b9618a284b34b7ee3aaa860e1fa5"
+    },
+    {
+      "classification": "REPORT_ORCHESTRATION",
+      "reason": "Read-only PowerShell metadata exporter had an extra closing parenthesis (ParserError); corrected before export; no build/runtime/source effects"
+    }
+  ],
+  "evidence": {
+    "testedAt": "2026-10-10T07:46:28.7092714Z",
+    "binaries": [
+      {
+        "sha256": "11926FB2C15253E9E39FDE05AF14D807ECA27995D9F943C141EA1CFCE1D55EA2",
+        "path": "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Presentation.Wpf.dll"
+      },
+      {
+        "sha256": "01BAB4069279711628EB9D2D507F82D80C992F41498CFB0E6E4E19B7A54F0D16",
+        "path": "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.exe"
+      },
+      {
+        "sha256": "8FDFEEAFBA4443B42081E61C10021A007819BBC21786AC9BB75DFA26671AD450",
+        "path": "src/DocView.Presentation.Core/bin/Release/net10.0/DocView.Presentation.Core.dll"
+      },
+      {
+        "sha256": "8FDFEEAFBA4443B42081E61C10021A007819BBC21786AC9BB75DFA26671AD450",
+        "path": "tests/DocView.Tests/bin/Release/net10.0/DocView.Presentation.Core.dll"
+      },
+      {
+        "sha256": "D6376892DBD0A91FC9B786B83C7C8B706CDA32280185D2932CDFA6C5F715D11B",
+        "path": "tests/DocView.Tests/bin/Release/net10.0/DocView.Tests.dll"
+      },
+      {
+        "sha256": "8677544A7BAC709C273C3C7002494E60972E1B2E10D2EB0DE819917DE606DFC1",
+        "path": "tools/validation/copy-capture-r1/Proof/bin/Release/net10.0-windows/DocView.CopyCapture.Proof.exe"
+      },
+      {
+        "sha256": "D78AA0A3FF175E6392E6B2DFCC908F4273A33AC0A06E3DB4D7F81AA91FA2378C",
+        "path": "tools/validation/copy-capture-r1/Proof/bin/Release/net10.0-windows/DocView.CopyCapture.Proof.dll"
+      },
+      {
+        "sha256": "48A97CE9C9E67B0B46231CB923DF6D9F457988AC1D3CCC4E4066CD04651D4A4E",
+        "path": "tools/validation/desktop-integration-8h/Proof/bin/Release/net10.0-windows/DocView.DesktopIntegration.Proof.exe"
+      },
+      {
+        "sha256": "9C450E806E8D797C17691CD0EEE92490A6E8B935532FECDF1A32EA8EA10720A8",
+        "path": "tools/validation/desktop-integration-8h/Proof/bin/Release/net10.0-windows/DocView.DesktopIntegration.Proof.dll"
+      },
+      {
+        "sha256": "CB2CF7AE4194A119631BF5888B7B22ADD55BDB9C5764F3A637B660AA836C34DB",
+        "path": "tools/validation/native-contracts-fax-8h/FaxProof/bin/Release/net10.0-windows/DocView.FaxRecipient.Proof.exe"
+      },
+      {
+        "sha256": "ED34D84F22E09F738C3E2E258FB9DB6EF5B52C23B013718439847833D8578BA6",
+        "path": "tools/validation/native-contracts-fax-8h/FaxProof/bin/Release/net10.0-windows/DocView.FaxRecipient.Proof.dll"
+      },
+      {
+        "sha256": "C6260208BFCA30F1BAAD944B80506DFD2AC146A210DB16F2A9AC08F1A03C773A",
+        "path": "src/DocView.Imaging.Worker/bin/Debug/net10.0/win-x64/DocView.Imaging.Worker.exe"
+      },
+      {
+        "sha256": "CD774C236B0004728EA089BED69FDF668E7F9DD210F9A1A0FBD097641AD7F1AF",
+        "path": "src/DocView.Imaging.Worker/bin/Debug/net10.0/win-x64/DocView.Imaging.Worker.dll"
+      }
+    ],
+    "runs": [
+      {
+        "evidence": [
+          {
+            "sha256": "380CE3EE3FF53EACACD56141145AC10FD838A9F58E8ADC7413DD0F52AD7C0009",
+            "name": "harness-result.json"
+          },
+          {
+            "sha256": "9D023A6E5F05881623FE7A666AB6C9FD999C4AE1F746AEB455BBFC51CEEC81B6",
+            "name": "invocation-release.json"
+          },
+          {
+            "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+            "name": "launcher.stderr.txt"
+          },
+          {
+            "sha256": "96A659FB118365907557B8B45D966544A824C5361C012D90D74E98568BA1E68E",
+            "name": "launcher.stdout.txt"
+          },
+          {
+            "sha256": "C7C6B9E0C8BA37460B1FEBBA83098A75C51A5F7337B4139ECEFA9F5FEB38D2ED",
+            "name": "owned-exit-observations.json"
+          },
+          {
+            "sha256": "DC0C220B254629BFA43D52CFB51187B0ACB4CAFD00382245E0BC188BC31A4E8B",
+            "name": "owned-runtime-identities.json"
+          }
+        ],
+        "name": "DocView-Merge08-wpf-b5e8e681426b4fbf9e8b793150f8ecdc",
+        "release": {
+          "MutexReturned": true,
+          "Success": true,
+          "SharedAdmission": false
+        },
+        "receipt": {
+          "Success": true,
+          "NativeExitCode": 0,
+          "NormalExit": true,
+          "ForcedCleanup": false,
+          "DeadlineSeconds": 300,
+          "WholeTreeProven": true,
+          "RetainedSubsetProven": true,
+          "PipesDrained": true,
+          "ObservedOwnProcesses": 24,
+          "FailureType": null
+        }
+      },
+      {
+        "evidence": [
+          {
+            "sha256": "FCFCA6DBB726304095BD6CAD8BE8B3E405EF787E61B3E8778DAB0A0434336056",
+            "name": "harness-result.json"
+          },
+          {
+            "sha256": "9D023A6E5F05881623FE7A666AB6C9FD999C4AE1F746AEB455BBFC51CEEC81B6",
+            "name": "invocation-release.json"
+          },
+          {
+            "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+            "name": "launcher.stderr.txt"
+          },
+          {
+            "sha256": "D407D552E6FB26329CBBC4DD59B44C91832533A20756D8488BE824793A50D347",
+            "name": "launcher.stdout.txt"
+          },
+          {
+            "sha256": "4B2FA3109250CFD016C614E03A69C1002AF8570ED717FE501EAA457F44059523",
+            "name": "owned-exit-observations.json"
+          },
+          {
+            "sha256": "B2E1E1757BC3A4C649C291F52EF3BEF7E3C3F63D52E6DCB6636E073277F590D2",
+            "name": "owned-runtime-identities.json"
+          },
+          {
+            "sha256": "32DF26BC76532680537FBE71498BC5C3CB31A6D5DB04520CCAFB97B551672A26",
+            "name": "targeted.trx"
+          }
+        ],
+        "name": "DocView-Merge08-tests-d2646b5e9a7f43b68a769279d8acbefa",
+        "release": {
+          "MutexReturned": true,
+          "Success": true,
+          "SharedAdmission": false
+        },
+        "receipt": {
+          "Success": true,
+          "NativeExitCode": 0,
+          "NormalExit": true,
+          "ForcedCleanup": false,
+          "DeadlineSeconds": 300,
+          "WholeTreeProven": true,
+          "RetainedSubsetProven": true,
+          "PipesDrained": true,
+          "ObservedOwnProcesses": 17,
+          "FailureType": null
+        }
+      },
+      {
+        "evidence": [
+          {
+            "sha256": "4204E8E12F5E9304432ADD4801113AF317455DEB9384E6278F1427475F0E4D07",
+            "name": "harness-result.json"
+          },
+          {
+            "sha256": "2A33CBE7EFC3934BA136D332760CEE29C1FE27BC912E88DCF07DB5569FB39463",
+            "name": "invocation-release.json"
+          },
+          {
+            "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+            "name": "launcher.stderr.txt"
+          },
+          {
+            "sha256": "ECC00DA47D2B5BD1427EB5F0BFE8818042F25E6C200EB602E0E9ED4A6C16294F",
+            "name": "launcher.stdout.txt"
+          },
+          {
+            "sha256": "3AE4C4C782F2A90D17F7D10A2E4C4B1D30D5E86BBEAF14751EE7C40827562947",
+            "name": "owned-exit-observations.json"
+          },
+          {
+            "sha256": "B76AD268BB619616DF6438E5F8DCEE0C1D28F6AD9D4B4DF0858A33B9695865CC",
+            "name": "owned-runtime-identities.json"
+          }
+        ],
+        "name": "DocView-Merge08-format-0a5640042a6644acb0cb18c2355252c9",
+        "release": {
+          "Success": false,
+          "MutexReturned": true,
+          "SharedAdmission": false
+        },
+        "receipt": {
+          "Success": false,
+          "NativeExitCode": null,
+          "NormalExit": false,
+          "ForcedCleanup": true,
+          "DeadlineSeconds": 180,
+          "WholeTreeProven": true,
+          "RetainedSubsetProven": true,
+          "PipesDrained": true,
+          "ObservedOwnProcesses": 22,
+          "FailureType": "RuntimeException"
+        }
+      },
+      {
+        "evidence": [
+          {
+            "sha256": "7D6D690485F4E16B03EE4E2D70ACCD5F6E74126D92EA709BA42E7E6171831872",
+            "name": "harness-result.json"
+          },
+          {
+            "sha256": "A350BC56E44071291A32AED8F94966E71A6BD131B061A7CCCE3EAC1569871AD0",
+            "name": "invocation-release.json"
+          },
+          {
+            "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+            "name": "launcher.stderr.txt"
+          },
+          {
+            "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+            "name": "launcher.stdout.txt"
+          },
+          {
+            "sha256": "4C07AF48F0A74D0C1DCA5E843D4E03C0A5BD11BB0AC5DCAD621B45542C87C5B9",
+            "name": "owned-exit-observations.json"
+          },
+          {
+            "sha256": "DB8C179DCFDF89076D274A157A00D896BE6ADCA7A8FDAA00E3E8813198E571BA",
+            "name": "owned-runtime-identities.json"
+          }
+        ],
+        "name": "DocView-Merge08-format-final-7183b9618a284b34b7ee3aaa860e1fa5",
+        "release": {
+          "Success": true,
+          "MutexReturned": true,
+          "SharedAdmission": false
+        },
+        "receipt": {
+          "Success": true,
+          "NativeExitCode": 0,
+          "NormalExit": true,
+          "ForcedCleanup": false,
+          "DeadlineSeconds": 180,
+          "WholeTreeProven": true,
+          "RetainedSubsetProven": true,
+          "PipesDrained": true,
+          "ObservedOwnProcesses": 5,
+          "FailureType": null
+        }
+      },
+      {
+        "evidence": [
+          {
+            "sha256": "E8F05DA6F7550CC327049D7753B5D474F07E14E14EFFB9DB2ECDAE1DA0E27AA3",
+            "name": "harness-result.json"
+          },
+          {
+            "sha256": "A350BC56E44071291A32AED8F94966E71A6BD131B061A7CCCE3EAC1569871AD0",
+            "name": "invocation-release.json"
+          },
+          {
+            "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+            "name": "launcher.stderr.txt"
+          },
+          {
+            "sha256": "3F825ECC87D9680CDE96F9287D0EFD9C8515D1AEC4AFF7965C5D3A1AB20DAB2D",
+            "name": "launcher.stdout.txt"
+          },
+          {
+            "sha256": "7149E6CE82CB3AA20157A7B143B6690889104ABAB9AE469CCDD85CD73CF95B5D",
+            "name": "owned-exit-observations.json"
+          },
+          {
+            "sha256": "24266CE6D171CB6E401759DDDDFA55C6513724172D172F146D9085AF65184C2C",
+            "name": "owned-runtime-identities.json"
+          }
+        ],
+        "name": "DocView-Merge08-proof-build-0d949701fb0e44eba77f4fbcaf0a571f",
+        "release": {
+          "Success": true,
+          "MutexReturned": true,
+          "SharedAdmission": false
+        },
+        "receipt": {
+          "Success": true,
+          "NativeExitCode": 0,
+          "NormalExit": true,
+          "ForcedCleanup": false,
+          "DeadlineSeconds": 300,
+          "WholeTreeProven": true,
+          "RetainedSubsetProven": true,
+          "PipesDrained": true,
+          "ObservedOwnProcesses": 19,
+          "FailureType": null
+        }
+      },
+      {
+        "evidence": [
+          {
+            "sha256": "CACB8A7247891A733B1EED5703E1700006E62C7554E026B28341233BE19BDBA0",
+            "name": "copy-capture.json"
+          },
+          {
+            "sha256": "B15908FE3569119CE9E71E6D30F73DC8B2528274B3919229AAA5448AC898E760",
+            "name": "harness-result.json"
+          },
+          {
+            "sha256": "A350BC56E44071291A32AED8F94966E71A6BD131B061A7CCCE3EAC1569871AD0",
+            "name": "invocation-release.json"
+          },
+          {
+            "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+            "name": "launcher.stderr.txt"
+          },
+          {
+            "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+            "name": "launcher.stdout.txt"
+          },
+          {
+            "sha256": "244B52749AE93FC3606225EA838A8C9BFC78728C4C1485D351477A9153EF1E69",
+            "name": "owned-exit-observations.json"
+          },
+          {
+            "sha256": "884A682AAA0358E59479A0A947D93E96DE0A379588863808E9510E485434BE1E",
+            "name": "owned-runtime-identities.json"
+          }
+        ],
+        "name": "DocView-Merge08-copy-f79c4a1f573e4b64a7928a7fda9e5731",
+        "release": {
+          "Success": true,
+          "MutexReturned": true,
+          "SharedAdmission": false
+        },
+        "receipt": {
+          "Success": true,
+          "NativeExitCode": 0,
+          "NormalExit": true,
+          "ForcedCleanup": false,
+          "DeadlineSeconds": 180,
+          "WholeTreeProven": true,
+          "RetainedSubsetProven": true,
+          "PipesDrained": true,
+          "ObservedOwnProcesses": 2,
+          "FailureType": null
+        }
+      },
+      {
+        "evidence": [
+          {
+            "sha256": "2E4959AF8D9A83DE582393544D9E7BFAC0DB54BA446BA72BAC476A6FC47D83B3",
+            "name": "desktop.json"
+          },
+          {
+            "sha256": "71A93DA61BBEAB2978BB72F44DDF16CFA5E89DD53DABBA9AD589EC7EAD257E70",
+            "name": "harness-result.json"
+          },
+          {
+            "sha256": "A350BC56E44071291A32AED8F94966E71A6BD131B061A7CCCE3EAC1569871AD0",
+            "name": "invocation-release.json"
+          },
+          {
+            "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+            "name": "launcher.stderr.txt"
+          },
+          {
+            "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+            "name": "launcher.stdout.txt"
+          },
+          {
+            "sha256": "E537D4385E793CD8586F3A7E3C94EE439C49BFD0A5DC884FACE93640A39F7DE3",
+            "name": "owned-exit-observations.json"
+          },
+          {
+            "sha256": "94C3E51AAC81380455B2C361DD45E60E298AF2B9624AB1560A1B76F3D2577A56",
+            "name": "owned-runtime-identities.json"
+          },
+          {
+            "sha256": "0B47F6C028EFD666E8A130B0FEB6C88A37D0F11B6C822DDF15837C00D0221951",
+            "name": "progress.json"
+          }
+        ],
+        "name": "DocView-Merge08-desktop-06d13b51bb364cf586ebf5d92433df45",
+        "release": {
+          "Success": true,
+          "MutexReturned": true,
+          "SharedAdmission": false
+        },
+        "receipt": {
+          "Success": true,
+          "NativeExitCode": 0,
+          "NormalExit": true,
+          "ForcedCleanup": false,
+          "DeadlineSeconds": 180,
+          "WholeTreeProven": true,
+          "RetainedSubsetProven": true,
+          "PipesDrained": true,
+          "ObservedOwnProcesses": 10,
+          "FailureType": null
+        }
+      },
+      {
+        "evidence": [
+          {
+            "sha256": "5C4E6FA12F22D1FF7FBC1E9A80266FF59F292ED63F31E86B0F44DBEE876F9187",
+            "name": "fax-recipient.json"
+          },
+          {
+            "sha256": "B15908FE3569119CE9E71E6D30F73DC8B2528274B3919229AAA5448AC898E760",
+            "name": "harness-result.json"
+          },
+          {
+            "sha256": "A350BC56E44071291A32AED8F94966E71A6BD131B061A7CCCE3EAC1569871AD0",
+            "name": "invocation-release.json"
+          },
+          {
+            "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+            "name": "launcher.stderr.txt"
+          },
+          {
+            "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+            "name": "launcher.stdout.txt"
+          },
+          {
+            "sha256": "7C3220BDA87190D59DCEC1745400CF003F1AAC9B8C806B1FEA208B147B965899",
+            "name": "owned-exit-observations.json"
+          },
+          {
+            "sha256": "CFCB17C914D74FF2F1719FDC7A659A74A295CD5E3E970BE7475C07CDC344A429",
+            "name": "owned-runtime-identities.json"
+          }
+        ],
+        "name": "DocView-Merge08-fax-9421451089704eeaa3e4e52d4b81c5a7",
+        "release": {
+          "Success": true,
+          "MutexReturned": true,
+          "SharedAdmission": false
+        },
+        "receipt": {
+          "Success": true,
+          "NativeExitCode": 0,
+          "NormalExit": true,
+          "ForcedCleanup": false,
+          "DeadlineSeconds": 180,
+          "WholeTreeProven": true,
+          "RetainedSubsetProven": true,
+          "PipesDrained": true,
+          "ObservedOwnProcesses": 2,
+          "FailureType": null
+        }
+      }
+    ],
+    "testNames": [
+      "DocView.Tests.OperatorLanguageTests.Unknown_backend_language_is_not_overwritten_with_default",
+      "DocView.Tests.OperatorLanguageTests.Formatting_is_explicit_and_does_not_change_wire_culture(code: \"et\", culture: \"et-EE\", date: \"31.12.2026\")",
+      "DocView.Tests.NativeImageDeletionTests.ReadOnlyRecoveryAndActualViewKeepAbortedRefusalWithoutReplay(issue: Denied)",
+      "DocView.Tests.EditorArchiveCopyCaptureTests.CopySnapshotCannotTransferToAnotherViewOrRecaptureLaterSelection(selectedOnly: False)",
+      "DocView.Tests.FaxCaptionImportTests.Captions_match_reviewed_literals_in_all_three_languages(source: \"Контакт подтверждён.\", english: \"Contact confirmed.\", estonian: \"Kontakt kinnitatud.\")",
+      "DocView.Tests.OperatorLanguageTests.Native_update_preserves_original_field_SID_and_char_without_wrapper_or_transaction",
+      "DocView.Tests.FaxCaptionImportTests.Captions_match_reviewed_literals_in_all_three_languages(source: \"Лицо\", english: \"Person\", estonian: \"Isik\")",
+      "DocView.Tests.FaxCaptionImportTests.Captions_match_reviewed_literals_in_all_three_languages(source: \"Получатель факса подтверждён.\", english: \"Fax recipient confirmed.\", estonian: \"Faksi saaja kinnitatud.\")",
+      "DocView.Tests.EditorArchiveCopyCaptureTests.CopySnapshotCannotTransferToAnotherViewOrRecaptureLaterSelection(selectedOnly: True)",
+      "DocView.Tests.FaxCaptionImportTests.Captions_match_reviewed_literals_in_all_three_languages(source: \"Контакты недоступны. Проверьте DS_person и права о\"···, english: \"Contacts unavailable. Check DS_person and operator\"···, estonian: \"Kontaktid pole saadaval. Kontrolli DS_person ja op\"···)",
+      "DocView.Tests.OperatorLanguageTests.Ui_resource_fallback_does_not_translate_arbitrary_document_values",
+      "DocView.Tests.FaxCaptionImportTests.Captions_match_reviewed_literals_in_all_three_languages(source: \"Отмена\", english: \"Cancel\", estonian: \"Tühista\")",
+      "DocView.Tests.DocumentSaveSubsetDesktopTests.DesktopCaptureRejectsOldRevisionWholeGraphAndKeepsCapturedStableIds",
+      "DocView.Tests.FaxCaptionImportTests.Captions_match_reviewed_literals_in_all_three_languages(source: \"Удаление отклонено до выполнения. Для нового дейст\"···, english: \"Deletion refused before execution. Refresh the dat\"···, estonian: \"Kustutamisest keelduti enne käivitamist. Enne uut \"···)",
+      "DocView.Tests.OperatorLanguageTests.Presentation_observer_failure_does_not_turn_a_confirmed_write_into_a_retryable_failure",
+      "DocView.Tests.NativeImageDeletionTests.ReadOnlyRecoveryAndActualViewKeepAbortedRefusalWithoutReplay(issue: Conflict)",
+      "DocView.Tests.FaxCaptionImportTests.Captions_match_reviewed_literals_in_all_three_languages(source: \"Номер факса\", english: \"Fax number\", estonian: \"Faksi number\")",
+      "DocView.Tests.OperatorLanguageTests.Detached_choice_cancel_and_unchanged_language_never_write",
+      "DocView.Tests.OperatorLanguageTests.Failed_or_unconfirmed_write_retains_authoritative_language_without_retry(throws: True)",
+      "DocView.Tests.OperatorLanguageTests.Close_cancels_and_joins_only_its_own_operation",
+      "DocView.Tests.OperatorLanguageTests.Changed_is_published_after_confirmed_write",
+      "DocView.Tests.FaxCaptionImportTests.Captions_match_reviewed_literals_in_all_three_languages(source: \"Назад\", english: \"Back\", estonian: \"Tagasi\")",
+      "DocView.Tests.FaxCaptionImportTests.Captions_match_reviewed_literals_in_all_three_languages(source: \"Получатель факса\", english: \"Fax recipient\", estonian: \"Faksi saaja\")",
+      "DocView.Tests.SqlNativeDocumentSaveRepositoryTests.CapturedEditorCopyUsesNewRenditionMatrixForSameOrDifferentDocument(destination: 11)",
+      "DocView.Tests.FaxCaptionImportTests.Captions_match_reviewed_literals_in_all_three_languages(source: \"Контакты не найдены.\", english: \"No contacts found.\", estonian: \"Kontakte ei leitud.\")",
+      "DocView.Tests.FaxCaptionImportTests.Captions_match_reviewed_literals_in_all_three_languages(source: \"Контакт изменился или недоступен. Повторите поиск.\", english: \"Contact changed or is unavailable. Search again.\", estonian: \"Kontakt muutus või pole saadaval. Otsi uuesti.\")",
+      "DocView.Tests.OperatorLanguageTests.Unavailable_mapping_retains_last_confirmed_UI_culture_without_fallback_write",
+      "DocView.Tests.OperatorLanguageTests.Formatting_is_explicit_and_does_not_change_wire_culture(code: \"en\", culture: \"en-GB\", date: \"31/12/2026\")",
+      "DocView.Tests.FaxCaptionImportTests.Captions_match_reviewed_literals_in_all_three_languages(source: \"Выберите контакт и подтвердите номер.\", english: \"Select a contact and confirm its number.\", estonian: \"Vali kontakt ja kinnita number.\")",
+      "DocView.Tests.NativeImageDeletionTests.ReopenedAbortedImageDeletionIsKnownRefusalAndDoesNotBecomeUnknown",
+      "DocView.Tests.FaxCaptionImportTests.Captions_match_reviewed_literals_in_all_three_languages(source: \"Примечание\", english: \"Note\", estonian: \"Märkus\")",
+      "DocView.Tests.OperatorLanguageTests.Failed_or_unconfirmed_write_retains_authoritative_language_without_retry(throws: False)",
+      "DocView.Tests.FaxCaptionImportTests.Captions_match_reviewed_literals_in_all_three_languages(source: \"Получатель факса…\", english: \"Fax recipient…\", estonian: \"Faksi saaja…\")",
+      "DocView.Tests.FaxCaptionImportTests.Captions_match_reviewed_literals_in_all_three_languages(source: \"Введите имя или номер (от двух символов).\", english: \"Enter a name or number (at least two characters).\", estonian: \"Sisesta nimi või number (vähemalt kaks märki).\")",
+      "DocView.Tests.FaxCaptionImportTests.Captions_match_reviewed_literals_in_all_three_languages(source: \"Загрузка контактов…\", english: \"Loading contacts…\", estonian: \"Kontaktide laadimine…\")",
+      "DocView.Tests.OperatorLanguageTests.Column_locale_switch_keeps_detached_numeric_edits_visibility_order_and_field_identity",
+      "DocView.Tests.SqlNativeDocumentSaveRepositoryTests.CapturedEditorCopyUsesNewRenditionMatrixForSameOrDifferentDocument(destination: 41)",
+      "DocView.Tests.FaxCaptionImportTests.Captions_match_reviewed_literals_in_all_three_languages(source: \"Подтвердить номер\", english: \"Confirm number\", estonian: \"Kinnita number\")",
+      "DocView.Tests.OperatorLanguageTests.Formatting_is_explicit_and_does_not_change_wire_culture(code: \"ru\", culture: \"ru-RU\", date: \"31.12.2026\")",
+      "DocView.Tests.NativeArchiveMutationTests.ReopenedAbortedMutationRetainsKnownPreDispatchRefusalWithoutWrite",
+      "DocView.Tests.FaxCaptionImportTests.Captions_match_reviewed_literals_in_all_three_languages(source: \"Проверка выбранного контакта…\", english: \"Checking the selected contact…\", estonian: \"Valitud kontakti kontrollimine…\")",
+      "DocView.Tests.FaxCaptionImportTests.Captions_match_reviewed_literals_in_all_three_languages(source: \"Поиск\", english: \"Search\", estonian: \"Otsi\")",
+      "DocView.Tests.FaxCaptionImportTests.Captions_match_reviewed_literals_in_all_three_languages(source: \"Далее\", english: \"Next\", estonian: \"Edasi\")"
+    ],
+    "runtime": {
+      "copy": {
+        "Success": true,
+        "Scope": "ActualProductionShowCopyAndShowOwnedCaptureWithRealSharedEditorPublicationAndSoleConsumerPreparationControlledFreshReadsSyntheticOutputAndArchiveWriter",
+        "Cases": [
+          {
+            "Name": "StaleDuringAccess",
+            "Correct": true,
+            "OriginalRevision": 0,
+            "PublishedRevision": 1,
+            "CapturedRevision": null,
+            "Captures": 0,
+            "Preparations": 0,
+            "ControlledArchiveWrites": 0,
+            "ArtifactPages": 0,
+            "Issue": "Conflict",
+            "AlreadyRunningSharedAction": true,
+            "DraftRetained": true,
+            "DestinationId": 41
+          },
+          {
+            "Name": "StaleDuringActor",
+            "Correct": true,
+            "OriginalRevision": 0,
+            "PublishedRevision": 1,
+            "CapturedRevision": null,
+            "Captures": 0,
+            "Preparations": 0,
+            "ControlledArchiveWrites": 0,
+            "ArtifactPages": 0,
+            "Issue": "Conflict",
+            "AlreadyRunningSharedAction": true,
+            "DraftRetained": true,
+            "DestinationId": 41
+          },
+          {
+            "Name": "SelectionDuringAccess",
+            "Correct": true,
+            "OriginalRevision": 1,
+            "PublishedRevision": 1,
+            "CapturedRevision": null,
+            "Captures": 0,
+            "Preparations": 0,
+            "ControlledArchiveWrites": 0,
+            "ArtifactPages": 0,
+            "Issue": "Conflict",
+            "AlreadyRunningSharedAction": false,
+            "DraftRetained": true,
+            "DestinationId": 41
+          },
+          {
+            "Name": "UnchangedAll",
+            "Correct": true,
+            "OriginalRevision": 1,
+            "PublishedRevision": 1,
+            "CapturedRevision": 1,
+            "Captures": 1,
+            "Preparations": 1,
+            "ControlledArchiveWrites": 1,
+            "ArtifactPages": 2,
+            "Issue": null,
+            "AlreadyRunningSharedAction": false,
+            "DraftRetained": true,
+            "DestinationId": 41
+          },
+          {
+            "Name": "UnchangedSubset",
+            "Correct": true,
+            "OriginalRevision": 1,
+            "PublishedRevision": 1,
+            "CapturedRevision": 1,
+            "Captures": 1,
+            "Preparations": 1,
+            "ControlledArchiveWrites": 1,
+            "ArtifactPages": 1,
+            "Issue": null,
+            "AlreadyRunningSharedAction": false,
+            "DraftRetained": true,
+            "DestinationId": 41
+          },
+          {
+            "Name": "CancelRead",
+            "Correct": true,
+            "OriginalRevision": 1,
+            "PublishedRevision": 1,
+            "CapturedRevision": null,
+            "Captures": 0,
+            "Preparations": 0,
+            "ControlledArchiveWrites": 0,
+            "ArtifactPages": 0,
+            "Issue": "TaskCanceledException",
+            "AlreadyRunningSharedAction": false,
+            "DraftRetained": true,
+            "DestinationId": 41
+          },
+          {
+            "Name": "ChangeAfterCapture",
+            "Correct": true,
+            "OriginalRevision": 1,
+            "PublishedRevision": 2,
+            "CapturedRevision": 1,
+            "Captures": 1,
+            "Preparations": 1,
+            "ControlledArchiveWrites": 0,
+            "ArtifactPages": 0,
+            "Issue": "Conflict",
+            "AlreadyRunningSharedAction": false,
+            "DraftRetained": true,
+            "DestinationId": 41
+          }
+        ],
+        "Failure": null,
+        "RealSqlWrites": 0,
+        "PhysicalOutput": 0,
+        "RemainingOwnWindows": 0,
+        "WpfSha256": "11926FB2C15253E9E39FDE05AF14D807ECA27995D9F943C141EA1CFCE1D55EA2",
+        "CoreSha256": "8FDFEEAFBA4443B42081E61C10021A007819BBC21786AC9BB75DFA26671AD450"
+      },
+      "desktop": {
+        "Success": true,
+        "Scope": "ActualMainMenuOwnedWpfWindowsControlledMutationJournalAndSoapActualReportWorkerAndTiffImagingNoDatabaseOrPhysicalDeviceWrites",
+        "Checks": [
+          "ActualMainHwnd",
+          "ControlledWorkspaceRows",
+          "ActualMenuBorrowsShell_Menu.NativeDocumentDelete",
+          "ActualMenuBorrowsShell_Menu.NativeMerge",
+          "PendingNativeAdmissionRejectsDuplicateAndConflict",
+          "SelectionSwitchCannotRedirectCapturedDelete",
+          "ActualMenuDeleteConfirmedOnce",
+          "MutationClosePreservesUnrelatedSelection",
+          "ActualMenuBorrowsShell_Menu.NativeMerge",
+          "ExactlyTwoRowsEnableActualMerge",
+          "MergeCapturesActualFirstSecondOrder",
+          "ActualMenuMergeOneDispatch",
+          "RevokedFactoryHasVisibleRefusalAndNoWrite",
+          "ActualMenuUnknownIsNotSuccess",
+          "UnknownShowsExactRecoveryGuid",
+          "ActualMenuBorrowsShell_Menu.NativeExactRecovery",
+          "ActualRecoveryRejectsInvalidGuid",
+          "ActualRecoveryUsesHistoricalGuidWithoutResend",
+          "RecoveryDoesNotBorrowCurrentSelectionAuthority",
+          "ActualMenuBorrowsShell_Menu.NativeExactRecovery",
+          "ActualRecoveryNamedRefusalNoReplay_ForeignActor",
+          "ActualMenuBorrowsShell_Menu.NativeExactRecovery",
+          "ActualRecoveryNamedRefusalNoReplay_MissingRecord",
+          "ActualMenuBorrowsShell_Menu.Print",
+          "ActualMenuImagePrintRegression",
+          "ActualMenuBorrowsShell_Menu.NativeCopy",
+          "ActualCopyMenuRequiresExactOwnedEditor",
+          "CopyFreezesOtherOwnedSharedDraftInputBeforeAwait",
+          "CopyNavigationGuardPreservesCapturedDirtySource",
+          "ActualCopyMenuCapturesExplicitDestinationAndSelectedPagesPreservingDirtyDraft",
+          "CopyRestoresOwnedPeerInputAfterCapturedDispatch",
+          "ActualCopyCancelHasNoDispatch",
+          "ActualMenuBorrowsShell_Menu.NativeImageDelete",
+          "ActualImageDeleteMenuOneDispatchUnknownNoRetry",
+          "ActualNativeMenuLiveLocale_en",
+          "ActualNativeMenuLiveLocale_et",
+          "ActualNativeMenuLiveLocale_ru",
+          "ActualMenuBorrowsShell_Menu.Print",
+          "ImagelessElectronicFormEnablesActualPrintMenuWithoutEmail",
+          "ActualMenuBorrowsShell_Menu.Print",
+          "ActualMenuChooserReportWorkerOwnedPrintChild",
+          "ActualPreparedRenditionNoFakeArchiveImageOrEmail",
+          "ActualReportTiffNativePreviewPixels",
+          "ChooserNeverRendersTwice",
+          "PrintChildClosedReleasesPreparationBeforeChooser",
+          "ChooserCatalogSingleReleaseNoPhysicalSubmission",
+          "ActualMenuBorrowsShell_Menu.Print",
+          "ActualHtmlChooserUnavailableWithoutWorkerOrPrinterAttempt",
+          "UnsupportedChooserAlsoReleasesOwnedCatalogOnce",
+          "ActualMenuBorrowsShell_Menu.NativeElectronicDelete",
+          "ActualElectronicDeleteMenuSecondWholeDocumentConfirmation",
+          "ActualConfirmedSignatureSourceDefaultNoWrite",
+          "ConfirmedSignerDefaultDoesNotAddSqlRead",
+          "ActualSignerChooserEnglishCaption_False",
+          "ActualSignerChooserDefaultCancel_False",
+          "ActualSubstituteChooserExplicitPreferenceBeforeIntent_False",
+          "ActualSignerChooserEnglishCaption_True",
+          "ActualSignerChooserDefaultCancel_True",
+          "ActualSubstituteChooserExplicitPreferenceBeforeIntent_True",
+          "ActualSignerCancelDoesNotPersistOrProduceIntent",
+          "ActualMessageSettingsCancelPreservesSignaturePreference",
+          "UntouchedSettingsFlagReflectsConfirmedChooserChange",
+          "UntouchedSettingsDraftCannotOverwriteConfirmedChooserChange",
+          "UnconfirmedSqlPreferenceHasBarrierAndCommonDiagnosticMarker",
+          "UnconfirmedPreferenceCannotRetryBeforeExplicitReread",
+          "OpeningSignerCannotAutomaticallyRereadUnknownPreference",
+          "CancelledChooserDoesNotAbandonOwnedSettingWrite",
+          "OwnedPreferenceWriteObservedAfterCallerCancellation",
+          "ActualNoticeOpenCreatesCapturedOwnedDocumentChild",
+          "NoticeAfterOpenUsesDeferredObservedDelivery",
+          "ParentCloseCancelsConstructionWithoutOrphan",
+          "ParentCloseAbortsOnlyOwnedDeferredNoticeDelivery",
+          "OwnedArtifactDirectoryEmpty",
+          "OwnedArtifactRootEmpty"
+        ],
+        "FailureType": null,
+        "MutationWrites": 4,
+        "PhysicalSubmissions": 0,
+        "FormRenders": 1,
+        "CatalogReleases": 2,
+        "PrintAdapterReleases": 1,
+        "Copies": 1,
+        "ImageDeletes": 1,
+        "RemainingOwnWindows": 0,
+        "WpfSha256": "11926FB2C15253E9E39FDE05AF14D807ECA27995D9F943C141EA1CFCE1D55EA2",
+        "CoreSha256": "8FDFEEAFBA4443B42081E61C10021A007819BBC21786AC9BB75DFA26671AD450"
+      },
+      "fax": {
+        "Success": true,
+        "Scope": "ActualRecipientAndFaxHwndExistingFactoryDeliveryWorkflowSqlRecordingProviderSyntheticContactsControlledSenderAndPrivateJournalNoExternalDispatch",
+        "Checks": [
+          "NativeDesktopAdditivePortsKeepBaselineDefaults",
+          "NativeSendAuthorityDoesNotReplaceSaveMailProperties",
+          "MissingNativeSendDependencyDoesNotDisableOtherCapabilities",
+          "ActualFaxHwndAndRecipientCapability",
+          "ActualOwnedRecipientHwnd",
+          "EnglishTitleLiteral",
+          "EnglishSearchLiteral",
+          "EnglishInputAccessibleNameLiteral",
+          "EnglishPreviousLiteral",
+          "EnglishNextLiteral",
+          "EnglishConfirmLiteral",
+          "EnglishCancelLiteral",
+          "EnglishColumnHeadersLiteral",
+          "EnglishInitialStatusLiteral",
+          "HighlightOrEmptySearchCannotConfirm",
+          "ChoiceCancellationHasZeroSendEffects",
+          "ActualRoutedEnterSearchAndDefaultConfirmationEscapeCancel",
+          "ActualSqlProviderUsesPersonDirectoryReadContract",
+          "ActualEnglishConfirmMatchesLiteral",
+          "ActualEnglishSearchStatusMatchesLiteral",
+          "ExplicitDirectoryCaptureEnablesConfiguredSendOnly",
+          "UnknownResponseRetainsFenceAndReleasesSource",
+          "ControlledSenderReceivesExactContactActorFaxAndDialCapture",
+          "RepeatedSendCannotRedial",
+          "EstonianTitleLiteral",
+          "EstonianSearchLiteral",
+          "EstonianInputAccessibleNameLiteral",
+          "EstonianPreviousLiteral",
+          "EstonianNextLiteral",
+          "EstonianConfirmLiteral",
+          "EstonianCancelLiteral",
+          "EstonianColumnHeadersLiteral",
+          "EstonianInitialStatusLiteral",
+          "ActualEstonianSearchStatusMatchesLiteral",
+          "ActualCloseWaitsForCancellationIgnoringRead",
+          "LateReadCannotPublishAfterOwnedClose"
+        ],
+        "Failure": null,
+        "SqlReadCalls": 5,
+        "ControlledEffects": 1,
+        "ExternalSend": 0,
+        "DatabaseWrites": 0,
+        "PhysicalPrint": 0,
+        "RemainingOwnWindows": 0,
+        "WpfSha256": "11926FB2C15253E9E39FDE05AF14D807ECA27995D9F943C141EA1CFCE1D55EA2",
+        "CoreSha256": "8FDFEEAFBA4443B42081E61C10021A007819BBC21786AC9BB75DFA26671AD450"
+      }
+    },
+    "counts": {
+      "notExecuted": 0,
+      "executed": 43,
+      "timeout": 0,
+      "disconnected": 0,
+      "aborted": 0,
+      "completed": 0,
+      "pending": 0,
+      "passedButRunAborted": 0,
+      "inconclusive": 0,
+      "warning": 0,
+      "inProgress": 0,
+      "error": 0,
+      "passed": 43,
+      "failed": 0,
+      "notRunnable": 0,
+      "total": 43
+    }
+  },
+  "ownedCleanup": {
+    "invocations": 8,
+    "finalSuccessfulInvocations": 7,
+    "failedInitialFormatInvocations": 1,
+    "allWholeTreesProven": true,
+    "allPipesDrained": true,
+    "allMutexesReturned": true,
+    "sharedStandLocks": 0,
+    "foreignCleanup": 0,
+    "finalRuntimeOwnWindows": 0,
+    "finalRuntimeForcedCleanup": false
+  },
+  "scope": {
+    "controlledOnly": true,
+    "liveSqlMutations": 0,
+    "liveSqlConnections": 0,
+    "externalFaxMailDispatch": 0,
+    "physicalPrintUdc": 0,
+    "dsBuhConnections": 0,
+    "domainRun": false,
+    "publication": false,
+    "workerReinstall": false,
+    "newPackage": false,
+    "mainFaxWiringChanged": false,
+    "protectedLocalUntrackedPreserved": true,
+    "legacySubmodulesPreserved": true,
+    "cacheDefaultOff": true,
+    "schemaChecksOff": true,
+    "independentDsOriginalSqlDiagnosticsPreserved": true
+  },
+  "remainingGates": [
+    "C08-I1 main Program fax recipient/language wiring is OPEN_PLANNED_FUNCTIONAL_INTEGRATION, separate task after coordinator review; own factory proof is not main route acceptance",
+    "Confirmed RDP client-name seam required before optional DS_user dial resolver; no SQL wsid/server-hostname substitution",
+    "Native dialing/sendPorts remain disabled; actual source/authority/master.sp_SendFax job correlation/status/cancel requires separate approved contract",
+    "ADR0007 ordinary/printed previous/remainder DECISION_REQUIRED",
+    "HTML renderer requires separate decision",
+    "Real report/device/fax/EWS endpoints, ordinary domain operator, SQL2008R2, new publication remain USER_DEFERRED/separate gates",
+    "Full production/B20 and post-B20 UI/performance acceptance not claimed"
+  ]
+}
