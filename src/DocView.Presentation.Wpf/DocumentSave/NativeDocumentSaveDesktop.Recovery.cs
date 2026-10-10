@@ -17,7 +17,9 @@ internal sealed partial class NativeDocumentSaveDesktop
         int current = (await authors.ReadCurrentAnnotationAuthorAsync(deadline.Token))?.EmployeeId ??
             throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);
         if (actorId != 0 && actorId != current) throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);
-        EnsureRuntime(current); return current;
+        EnsureRuntime(current);
+        await remainders!.RestoreAsync(deadline.Token);
+        return current;
     }
 
     /// <summary>Opens original actor/backend journal records without archive discovery or automatic business writes.</summary>
@@ -35,6 +37,15 @@ internal sealed partial class NativeDocumentSaveDesktop
     private async Task<bool> ShowRecoveryOwnedAsync(Window owner, CancellationToken token)
     {
         int current = await ReadActorAsync(token);
+        foreach (var id in remainders!.PendingOperationIds)
+        {
+            var retainedFirst = await journal!.ReadAsync(id, token);
+            if (retainedFirst is { Phase: DocumentSavePhase.Completed or DocumentSavePhase.Aborted })
+            {
+                var aborted = retainedFirst.Phase == DocumentSavePhase.Aborted ? await saves!.RecoverAsync(id, token) : null;
+                await ShowRemainderAsync(owner, id, token, aborted);
+            }
+        }
         var pending = await journal!.ReadPendingAsync(256, token);
         var own = pending.Where(item => item.ActorId == current && item.Backend == DocumentSaveBackend.NativeArchive).ToArray();
         if (own.Length == 0) return false;

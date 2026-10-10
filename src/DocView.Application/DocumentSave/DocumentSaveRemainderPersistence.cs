@@ -3,28 +3,32 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Immutable stand remainder recovery capture; it cannot reconstruct or replay the original user save.</summary>
+/// <summary>Immutable remainder recovery capture; it cannot reconstruct or replay the original user save.</summary>
 /// <remarks>First contains only the scalar expected coordinator shape and selected artifact; Source holds
-/// the private original baseline needed for review. A technical adapter flattens the simulator origin under
-/// the actual catalog/actor binding. No UI draft, link/fax mutation request, path, pixels or SQL contract.</remarks>
+/// the private original baseline needed for review. Technical adapters bind the actual native actor or
+/// simulator catalog. No UI draft, link/fax mutation request, path, pixels or SQL contract.</remarks>
 public sealed record DocumentSaveRemainderPersistenceCapture(Guid RetentionOperationId,
     DocumentSaveJournalEntry First, EditingDocumentSaveSource Source, DocumentSaveArtifact Remainder)
 {
-    /// <summary>Validates finite stand-only source/first/companion shape before any durable file or mapping is created.</summary>
+    /// <summary>Validates finite source/first/companion shape and matching backend before any durable file or mapping is created.</summary>
     public void Validate()
     {
         ArgumentNullException.ThrowIfNull(First); ArgumentNullException.ThrowIfNull(Source); ArgumentNullException.ThrowIfNull(Remainder);
         DocumentSaveJournalRules.Validate(First); Remainder.Validate();
-        if (RetentionOperationId == Guid.Empty || RetentionOperationId == First.OperationId || First.Backend != DocumentSaveBackend.SimulatorArchive ||
+        if (RetentionOperationId == Guid.Empty || RetentionOperationId == First.OperationId ||
+            First.Backend is not (DocumentSaveBackend.SimulatorArchive or DocumentSaveBackend.NativeArchive) ||
             First.Phase != DocumentSavePhase.Prepared || First.Artifact is null || First.StageToken is not null || First.Identities is not null ||
             First.Completed != DocumentSaveRequiredSteps.None || First.Mode is not (DocumentSaveMode.NewDocument or DocumentSaveMode.NewImage or DocumentSaveMode.PrintedForm) ||
             First.Artifact.Token == Remainder.Token || Source.DraftId == Guid.Empty || Source.GraphRevision < 0 ||
-            Source.Baseline is not { Origin: SimulatorDocumentContext context, Image: not null, Properties: not null } baseline ||
-            context.ActorId != First.ActorId || baseline.Properties.ActorId != First.ActorId || baseline.Image.ImageId <= 0 ||
+            Source.Baseline is not { Image: not null, Properties: not null } baseline ||
+            (First.Backend == DocumentSaveBackend.SimulatorArchive
+                ? baseline.Origin is not SimulatorDocumentContext context || context.ActorId != First.ActorId
+                : baseline.Origin is SimulatorDocumentContext) ||
+            baseline.Origin is null || baseline.Properties.ActorId != First.ActorId || baseline.Image.ImageId <= 0 ||
             baseline.Image.DocumentId <= 0 || baseline.Image.DocumentId != baseline.Properties.DocumentId ||
             baseline.Image.Pages is <= 0 or > DocumentEditingState.MaximumPages || baseline.Image.Bytes <= 0 || baseline.Image.Format is not ("PDF" or "TIF") ||
             First.Artifact.Format != Remainder.Format || (long)First.Artifact.Pages + Remainder.Pages > DocumentEditingState.MaximumPages)
-            throw new ArgumentException("Invalid durable stand remainder capture.");
+            throw new ArgumentException("Invalid durable remainder capture.");
     }
     /// <summary>Excludes source metadata and private file fingerprints from accidental diagnostics.</summary>
     public override string ToString() => nameof(DocumentSaveRemainderPersistenceCapture);
@@ -88,7 +92,7 @@ public sealed record DocumentSaveRemainderPersistenceRecord(DocumentSaveRemainde
     public override string ToString() => nameof(DocumentSaveRemainderPersistenceRecord);
 }
 
-/// <summary>Stand-only private companion mapping/file adapter; no native/local overwrite, source cleanup or SQL schema change.</summary>
+/// <summary>Private companion mapping/file adapter; no native/local overwrite, source cleanup or SQL schema change.</summary>
 /// <remarks>The Application decision owner calls these asynchronous APIs under its bounded queue/deadline.
 /// Implementation owns isolated worker tasks, namespace/actor/ACL checks and conditional durable mapping.
 /// Retain records intent before copy, then independently verifies before Sealed. Failures retain evidence;

@@ -66,6 +66,13 @@ internal static partial class Program
                 choice.EditingPages.SequenceEqual(new[] { intent.Page }) && !choice.RetainPageRemainder,
                 "RegisteredFragmentMenuCapturesExactRevisionPageAndRectangle");
             context.IsOpen = false;
+            await Part("Save.Part.Cancel");
+            CheckCommand(captures == 1 && window.IsVisible && !editor.IsDirty,
+                "RegisteredSavePartCancelClosesChooserWithoutCaptureOrMutation");
+            await Part("Save.Part.Accept");
+            CheckCommand(captures == 2 && choice!.RetainPageRemainder && choice.Fragment is null &&
+                choice.EditingPages.Length == 1 && captured!.Revision == editor.State!.Graph.Revision && !editor.IsDirty,
+                "RegisteredSavePartCapturesStablePagesAndNativeRemainderIntent");
             var combo = Tree(surface).OfType<ComboBox>().First();
             combo.IsDropDownOpen = true;
             await window.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
@@ -91,6 +98,22 @@ internal static partial class Program
                 ((IInvokeProvider)peer.GetPattern(PatternInterface.Invoke)!).Invoke();
                 await window.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
                 await command.ExecutionTask;
+            }
+            async Task Part(string buttonId)
+            {
+                context.IsOpen = true;
+                await window.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+                var invocation = Invoke("Editor.Menu.SavePart");
+                await CommandReadyAsync(() => Application.Current.Windows.OfType<Window>().Any(value =>
+                    value.IsVisible && AutomationProperties.GetAutomationId(value) == "Save.Part.Window"));
+                var chooser = Application.Current.Windows.OfType<Window>().Single(value =>
+                    value.IsVisible && AutomationProperties.GetAutomationId(value) == "Save.Part.Window");
+                var button = Tree(chooser).OfType<Button>().Single(value => AutomationProperties.GetAutomationId(value) == buttonId);
+                var peer = new ButtonAutomationPeer(button);
+                ((IInvokeProvider)peer.GetPattern(PatternInterface.Invoke)!).Invoke();
+                await invocation;
+                CheckCommand(!chooser.IsVisible, "RegisteredSavePartChooserDrained:" + buttonId);
+                context.IsOpen = false;
             }
             void Escape(UIElement target) => target.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(window),
                 Environment.TickCount, Key.Escape) { RoutedEvent = Keyboard.PreviewKeyDownEvent });

@@ -30,6 +30,7 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
     private DocumentSavePreparation? preparation;
     private ProcessDocumentSaveJournal? journal;
     private ProcessDocumentSaveArtifactStore? durable;
+    private DocumentSaveRemainders? remainders;
     private NativeFaxSourceRegistry? faxSources;
     private DocumentImageDeletionService? imageDeletion;
     private NativeImageDeletionBoundary? nativeImageDeletion;
@@ -70,15 +71,14 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
     }
 
     /// <summary>Native fragment entry bound to metadata captured before authority awaits.</summary>
-    /// <remarks>SavePart's retained remainder requires a distinct native owner/review contract that is currently
-    /// stand-only. Refuse it before any authority/discovery rather than dropping it or authorizing replacement.</remarks>
+    /// <remarks>SavePart retains its companion independently in the existing private journal; retention
+    /// grants no source replacement authority. Fresh access and exact captured graph still gate encoding.</remarks>
     internal Task ShowSelectionAsync(Window owner, DocumentEditorViewModel editor, EditorArchiveCopyCapture expected,
         DocumentSaveSelection chosen, CancellationToken token)
     {
         owner.Dispatcher.VerifyAccess(); token.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(expected); ArgumentNullException.ThrowIfNull(chosen);
         ObjectDisposedException.ThrowIf(disposed || queueStopped, this);
-        if (chosen.RetainPageRemainder) throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
         if (entry is { IsCompleted: false }) throw new DocumentSaveOperationException(DocumentSaveIssue.Busy);
         entryCancellation?.Dispose(); entryCancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
         entry = ShowOwnedAsync(owner, expected.Key.Origin, entryCancellation.Token, null, editor, false, expected, chosen);
@@ -138,6 +138,11 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
         {
             window = new(model, logging, [], [], [], nativeDirectories: true, directories: directories) { Owner = owner };
             await OwnedWindowRequest.ObserveAsync(window, window.ShowAsync(), token);
+            if (chosen?.RetainPageRemainder == true && model.Result is { } result &&
+                (result.IsComplete || result.Phase == DocumentSavePhase.Aborted) &&
+                remainders!.PendingOperationIds.Contains(result.OperationId))
+                await ShowRemainderAsync(owner, result.OperationId, token,
+                    result.Phase == DocumentSavePhase.Aborted ? result : null);
         }
         finally
         {
@@ -157,10 +162,13 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
         archiveMutations = new(new SqlNativeArchiveMutationRepository(database, database, Environment.MachineName), journal,
             currentActor, logging.CreateLogger<NativeArchiveMutationBoundary>(), editing.Owners);
         durable = new(editing.Artifacts, worker, logging.CreateLogger<ProcessDocumentSaveArtifactStore>());
+        remainders = new(journal, logging.CreateLogger<DocumentSaveRemainders>(), editing.Artifacts, editing.Artifacts,
+            new NativeDocumentSaveRemainderPersistence(journal, durable, currentActor));
         var staging = new NativeDocumentSaveStaging(repository, durable, journal, worker, currentActor, logging.CreateLogger<NativeDocumentSaveStaging>());
         boundary = new NativeDocumentSaveBoundary(repository, staging, currentActor);
         faxSources = new(editing.Artifacts, new SqlDocumentFaxSaveFactsReader(database), currentActor, logging.CreateLogger<NativeFaxSourceRegistry>());
-        preparation = new(editing.Artifacts, editing.Artifacts, logging.CreateLogger<DocumentSavePreparation>(), editing.Owners, faxSources: faxSources);
+        preparation = new(editing.Artifacts, editing.Artifacts, logging.CreateLogger<DocumentSavePreparation>(), editing.Owners,
+            remainders: remainders, faxSources: faxSources);
         var originalFinalization = new DocumentSaveFinalization(new SqlDocumentSaveFinalizationStore(database, database), logging.CreateLogger<DocumentSaveFinalization>());
         var finalization = new NativeDocumentSaveCompletion(originalFinalization, journal, boundary, new ProtectedNativeCompletionCapture(),
             new DocumentPropertyService(new SqlDocumentPropertyStore(database), logging.CreateLogger<DocumentPropertyService>()), review,
@@ -237,11 +245,17 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
     {
         if (disposed) return;
         await CloseWindowsAsync();
+        await CloseRemainderWindowsAsync();
         if (imageDeletion is not null) await imageDeletion.DisposeAsync();
         if (archiveMutations is not null) await archiveMutations.DisposeAsync();
         if (saves is not null && !queueStopped) { await saves.DisposeAsync(); queueStopped = true; }
         await ReleaseUdcAsync();
         if (preparation is not null) await preparation.TransferNativeForShutdownAsync(journal!, durable!, CancellationToken.None);
+        if (remainders is not null)
+        {
+            await remainders.TransferForShutdownAsync(CancellationToken.None);
+            await remainders.DisposeAsync();
+        }
         if (faxSources is not null) await faxSources.DisposeAsync();
         entryCancellation?.Dispose(); disposed = true;
     }

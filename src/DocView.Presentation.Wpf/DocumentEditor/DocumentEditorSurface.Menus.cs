@@ -59,7 +59,7 @@ internal sealed partial class DocumentEditorSurface
         void ViewAction(string caption, string id, Func<CancellationToken, Task> action, Func<bool> enabled)
         {
             var item = new MenuItem { Header = caption, Command = Local(action, () => Current() && enabled()) };
-            if (id is "Editor.Menu.ZoomSelection" or "Editor.Menu.SaveFragment")
+            if (id is "Editor.Menu.ZoomSelection" or "Editor.Menu.SaveFragment" or "Editor.Menu.SavePart")
                 DesktopLanguagePresentation.Mark(item, HeaderedItemsControl.HeaderProperty);
             AutomationProperties.SetAutomationId(item, id); menu.Items.Add(item);
         }
@@ -76,6 +76,18 @@ internal sealed partial class DocumentEditorSurface
             var choice = new DocumentSaveSelection(editor.State!.Graph.Format, [captured.Page], [], Fragment: captured.SourceBounds);
             await nativeSelectionSave(editor, expected, choice, token);
         }, () => editor.CanEdit && fragment is not null);
+        if (nativeSelectionSave is not null) ViewAction("Сохранить часть…", "Editor.Menu.SavePart", async token =>
+        {
+            var expected = editor.CaptureArchiveCopy(false);
+            var graph = editor.State!.Graph;
+            var chooser = new DocumentSavePageSelectionViewModel(graph, editor.ActivePage!.Id,
+                graph.Pages.Where(value => value.IsIncluded && editor.SelectedPages.Contains(value.Id)).Select(value => value.Id).ToImmutableArray());
+            var window = new DocumentSavePageSelectionWindow(chooser, graph.Format);
+            await ShowChildAsync(window, window.ChooseAsync, token);
+            token.ThrowIfCancellationRequested();
+            if (window.Selection is { } choice)
+                await nativeSelectionSave(editor, expected, choice, token);
+        }, () => editor.CanEdit && editor.ActivePage is not null && editor.Pages.Count(value => value.IsIncluded) > 1);
         ViewAction("Обновить отображение", "Editor.Menu.Refresh", RetryViewportAsync, () => !editor.IsClosed);
         menu.Items.Add(new Separator());
         Action(menu, "Подготовить файл", "Editor.Prepare", editor.PrepareOutputCommand);
