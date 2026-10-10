@@ -55,7 +55,16 @@ internal static partial class Program
             nint ownedHwnd=(nint)root.Current.NativeWindowHandle;
             GetWindowThreadProcessId(ownedHwnd,out uint ownerPid);
             if(ownerPid!=(uint)main.Id)throw new InvalidOperationException("ForegroundOwnerIdentityMismatch");
-            if(!SetForegroundWindow(ownedHwnd))throw new InvalidOperationException("OwnedForegroundUnavailable");
+            currentStep="Activate:OwnedMain";
+            // UIA asks the actual provider to focus its own window before the external
+            // caller requests foreground. A failed native call alone is not proof
+            // that the window is inactive: verify the actual foreground HWND.
+            bool focusRequested=false;string? focusFailure=null;
+            try{root.SetFocus();focusRequested=true;}
+            catch(Exception error) when(error is InvalidOperationException or ElementNotAvailableException){focusFailure=error.GetType().Name;}
+            bool nativeActivation=GetForegroundWindow()==ownedHwnd||SetForegroundWindow(ownedHwnd);
+            observations.Add(new{Step=currentStep,FocusRequested=focusRequested,FocusFailure=focusFailure,NativeActivation=nativeActivation,ForegroundMatchesOwner=GetForegroundWindow()==ownedHwnd});
+            if(!nativeActivation&&GetForegroundWindow()!=ownedHwnd)throw new InvalidOperationException("OwnedForegroundUnavailable");
             await Wait(()=>GetForegroundWindow()==ownedHwnd,token);
             Expand(root,"Menu.Settings");
             Observe("BeforeSharedAccess");await Click(root,"Menu.SharedAccess",token);
