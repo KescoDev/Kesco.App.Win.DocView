@@ -124,7 +124,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
         Add("Миниатюры", "Preview.ShowThumbnails", preview.ToggleThumbnailsCommand);
         Add("Первая страница", "Preview.First", preview.FirstCommand);
         Add("Предыдущая страница", "Preview.Previous", preview.PreviousCommand);
-        AutomationProperties.SetAutomationId(number, "Preview.PageNumber"); AutomationProperties.SetName(number, "Номер страницы"); toolbar.Children.Add(number);
+        AutomationProperties.SetAutomationId(number, "Preview.PageNumber"); DialogCaptions.Name(number, "Номер страницы"); toolbar.Children.Add(number);
         number.SetBinding(ComboBox.TextProperty, new Binding(nameof(preview.PageNumber)) { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged });
         number.SetBinding(IsEnabledProperty, new Binding(nameof(preview.IsImageReady)));
         VirtualizingPanel.SetIsVirtualizing(number, true); VirtualizingPanel.SetVirtualizationMode(number, VirtualizationMode.Recycling);
@@ -152,7 +152,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
         {
             requestCopy = new() { Content = "Копия", Height = 23, Padding = new Thickness(4, 1, 4, 1), Margin = new Thickness(6, 0, 0, 0), BorderThickness = new Thickness(0), Background = Brushes.Transparent, ToolTip = "Запросить копию" };
             AutomationProperties.SetAutomationId(requestCopy, "Preview.RequestCopy"); toolbar.Children.Add(requestCopy);
-            AutomationProperties.SetName(requestCopy, "Запросить копию");
+            DialogCaptions.Name(requestCopy, "Запросить копию");
             requestCopy.Command = preview.RequestCopyCommand;
         }
         if (!hostCommands) { SetDock(toolbar, Dock.Top); Children.Add(toolbar); }

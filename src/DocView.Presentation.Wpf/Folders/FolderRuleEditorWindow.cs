@@ -54,7 +54,7 @@ internal sealed class FolderRuleEditorWindow : Window, IOwnedLookupWindow
         nameSection.Children.Add(DialogCaptions.Static(new TextBlock { Text = "Название правила:" }, TextBlock.TextProperty));
         var name = new TextBox { Text = draft.Name, MaxLength = 300, Margin = new Thickness(0, 4, 0, 8) };
         AutomationProperties.SetAutomationId(name, "FolderRule.Name"); name.TextChanged += (_, _) => draft.Name = name.Text; nameSection.Children.Add(name);
-        AutomationProperties.SetName(name, "Название правила");
+        DialogCaptions.Name(name, "Название правила");
         var modes = new StackPanel { Margin = new Thickness(0, 0, 0, 8) }; top.Children.Add(modes);
         foreach (var (caption, mode) in new[] { ("При получении сообщения", FolderRuleMode.Received), ("При отправке сообщения", FolderRuleMode.Sent) })
         {

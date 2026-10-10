@@ -22,7 +22,7 @@ public sealed class PrintWindow : OwnedFeatureWindow
         settings.Children.Add(FeatureVisuals.AccessibleRow("Принтер:", FeatureUi.Input(nameof(model.Printer), "B16.Printer")));
         var printerChoices = new ComboBox { Margin = new Thickness(8), MinWidth = 160 };
         System.Windows.Automation.AutomationProperties.SetAutomationId(printerChoices, "B16.PrinterChoices");
-        System.Windows.Automation.AutomationProperties.SetName(printerChoices, "Доступные принтеры");
+        DialogCaptions.Name(printerChoices, "Доступные принтеры");
         printerChoices.SetBinding(ItemsControl.ItemsSourceProperty, new Binding(nameof(model.PrinterChoices)));
         printerChoices.SetBinding(System.Windows.Controls.Primitives.Selector.SelectedItemProperty,
             new Binding(nameof(model.Printer)) { Mode = BindingMode.TwoWay });

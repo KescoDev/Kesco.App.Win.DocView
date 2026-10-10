@@ -74,7 +74,7 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
         };
         header.Children.Add(scroll);
         AutomationProperties.SetAutomationId(scroll, "Found.DocumentPicker.Summary");
-        AutomationProperties.SetName(scroll, "Условия поиска");
+        DialogCaptions.Name(scroll, "Условия поиска");
         var edit = DialogCaptions.Static(new Button { Content = "Изменить", Width = 75, Height = 23, Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Top }, ContentControl.ContentProperty);
         Grid.SetColumn(edit, 1); header.Children.Add(edit);
         AutomationProperties.SetAutomationId(edit, "Found.DocumentPicker.Edit"); edit.Click += (_, _) => { Retry = true; Close(); };
@@ -135,7 +135,7 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
         }; DialogCaptions.Name(peopleSplitter, "Изменить размер панелей"); Grid.SetRow(peopleSplitter, 1); left.Children.Add(peopleSplitter);
         links = new TreeView { Background = SystemColors.ControlLightBrush, BorderThickness = new Thickness(0) };
         AutomationProperties.SetAutomationId(links, "Found.DocumentPicker.Links"); var linkGroup = DialogCaptions.Static(new GroupBox { Header = "Связи", Content = links }, System.Windows.Controls.HeaderedContentControl.HeaderProperty);
-        AutomationProperties.SetName(links, "Связи документа");
+        DialogCaptions.Name(links, "Связи документа");
         Grid.SetRow(linkGroup, 2); left.Children.Add(linkGroup); ConfigureLinks();
         var vertical = new GridSplitter
         {

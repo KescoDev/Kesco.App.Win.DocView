@@ -37,7 +37,7 @@ internal sealed class SearchLinkedDocumentWindow : Window, IOwnedLookupWindow
         void Put(FrameworkElement control, int x, int y, int width, int height, string id)
         { control.Width = width; control.Height = height; Canvas.SetLeft(control, x); Canvas.SetTop(control, y); AutomationProperties.SetAutomationId(control, id); panel.Children.Add(control); }
         Put(input, 0, 6, 212, 20, "Found.Linked.Text"); input.Text = controller.Caption;
-        AutomationProperties.SetName(input, "Связанный документ");
+        DialogCaptions.Name(input, "Связанный документ");
         var select = DialogCaptions.Static(new Button { Content = "Выбрать" }, ContentControl.ContentProperty); Put(select, 220, 5, 72, 23, "Found.Linked.Choose");
         var bases = DialogCaptions.Static(new CheckBox { Content = "основания", IsChecked = controller.Draft.Bases }, ContentControl.ContentProperty);
         var results = DialogCaptions.Static(new CheckBox { Content = "вытекающие", IsChecked = controller.Draft.Results }, ContentControl.ContentProperty);

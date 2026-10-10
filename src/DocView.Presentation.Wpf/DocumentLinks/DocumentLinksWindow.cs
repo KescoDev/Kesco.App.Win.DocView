@@ -58,7 +58,7 @@ internal sealed class DocumentLinksWindow : Window
         DockPanel.SetDock(status, Dock.Bottom); panel.Children.Add(status);
         tree = new TreeView { BorderThickness = new Thickness(0), Background = SystemColors.ControlLightBrush, ContextMenu = menu };
         AutomationProperties.SetAutomationId(tree, "Links.Tree"); panel.Children.Add(tree);
-        AutomationProperties.SetName(tree, "Связи документа");
+        DialogCaptions.Name(tree, "Связи документа");
         var style = new Style(typeof(TreeViewItem));
         style.Setters.Add(new Setter(HeaderedItemsControl.HeaderProperty, new Binding(nameof(DocumentLinkPopupNode.Caption))));
         // The standard TreeViewItem measures its header Auto column with infinite width.

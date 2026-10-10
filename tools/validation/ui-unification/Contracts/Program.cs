@@ -90,6 +90,10 @@ sealed class VisualWrapperNormalizer : CSharpSyntaxRewriter
             node = node.WithExpression(SyntaxFactory.ParseExpression("FeatureUi.Button"));
         if (node.Expression.ToString() == "FeatureVisuals.SourceGrid")
             node = node.WithExpression(SyntaxFactory.ParseExpression("FeatureUi.Grid"));
+        // Closed literal accessible-name wrapper adds localization only; preserve every argument.
+        if (node.Expression.ToString() == "DialogCaptions.Name" && node.ArgumentList.Arguments.Count == 2 &&
+            node.ArgumentList.Arguments[1].Expression.IsKind(SyntaxKind.StringLiteralExpression))
+            node = node.WithExpression(SyntaxFactory.ParseExpression("AutomationProperties.SetName"));
         return base.VisitInvocationExpression(node);
     }
 }

@@ -126,7 +126,7 @@ internal sealed class MailingListEditorWindow : Window
             var heading = new StackPanel { Margin = new Thickness(0, 0, 0, 10) };
             heading.Children.Add(new TextBlock { Text = sharing ? $"Список «{controller.Name}» — кому доступен" : "Название списка рассылки" });
             if (!sharing) { name = new TextBox { Text = controller.Name, MaxLength = 100, Margin = new Thickness(0, 5, 0, 0) }; AutomationProperties.SetAutomationId(name, "Mailing.Name"); name.TextChanged += (_, _) => controller.Name = name.Text; heading.Children.Add(name); }
-            if (name is not null) AutomationProperties.SetName(name, "Название списка рассылки");
+            if (name is not null) DialogCaptions.Name(name, "Название списка рассылки");
             DockPanel.SetDock(heading, Dock.Top); layout.Children.Add(heading);
             removal = new StackPanel { Orientation = Orientation.Horizontal, Visibility = Visibility.Collapsed, Margin = new Thickness(0, 8, 0, 8) };
             removal.Children.Add(DialogCaptions.Static(new TextBlock { Text = "Удалить выбранных сотрудников?", VerticalAlignment = VerticalAlignment.Center }, TextBlock.TextProperty));
@@ -141,7 +141,7 @@ internal sealed class MailingListEditorWindow : Window
             var right = new DockPanel { Margin = new Thickness(8, 0, 0, 0) }; Grid.SetColumn(right, 1); body.Children.Add(right);
             var searchArea = new DockPanel { Margin = new Thickness(0, 0, 0, 6) };
             search = MailingUi.Button("Найти", "Mailing.Search", () => controller.SearchAsync(query!.Text)); DockPanel.SetDock(search, Dock.Right); searchArea.Children.Add(search);
-            query = new TextBox { MaxLength = 200, VerticalContentAlignment = VerticalAlignment.Center }; AutomationProperties.SetAutomationId(query, "Mailing.Query"); AutomationProperties.SetName(query, "Имя или логин сотрудника");
+            query = new TextBox { MaxLength = 200, VerticalContentAlignment = VerticalAlignment.Center }; AutomationProperties.SetAutomationId(query, "Mailing.Query"); DialogCaptions.Name(query, "Имя или логин сотрудника");
             query.KeyDown += async (_, e) => { if (e.Key == System.Windows.Input.Key.Enter && !controller.IsBusy) { e.Handled = true; await controller.SearchAsync(query.Text); } }; searchArea.Children.Add(query); DockPanel.SetDock(searchArea, Dock.Top); right.Children.Add(searchArea);
             var paging = new WrapPanel(); previous = MailingUi.Button("Назад", "Mailing.SearchPrevious", () => controller.SearchAsync(controller.SearchText, Math.Max(0, controller.SearchOffset - 100)));
             next = MailingUi.Button("Далее", "Mailing.SearchNext", () => controller.SearchAsync(controller.SearchText, controller.SearchOffset + 100));

@@ -51,7 +51,7 @@ public sealed class MailComposeWindow : OwnedFeatureWindow
         files.SelectionChanged += (_, _) => model.SelectAttachments(files.SelectedItems.Cast<OutputSelectionItem>().Select(x => x.CapturedFacts.ItemId));
         DockPanel.SetDock(files, Dock.Bottom); layout.Children.Add(files);
         var body = FeatureUi.Input(nameof(model.HtmlBody), "B15.Body", multiline: true);
-        AutomationProperties.SetName(body, "HTML письма");
+        DialogCaptions.Name(body, "HTML письма");
         var formatting = new WrapPanel();
         foreach (var format in new[] { ("Жирный", "b"), ("Курсив", "i"), ("Подчёркнутый", "u") })
         {

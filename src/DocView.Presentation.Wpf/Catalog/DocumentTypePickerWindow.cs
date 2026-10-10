@@ -32,7 +32,7 @@ internal sealed class DocumentTypePickerWindow : Window, IOwnedLookupWindow
         var layout = new Grid { Width = 538, Height = 471 }; layout.RowDefinitions.Add(new() { Height = new GridLength(40) }); layout.RowDefinitions.Add(new() { Height = new GridLength(1, GridUnitType.Star) }); layout.RowDefinitions.Add(new() { Height = GridLength.Auto }); Content = layout;
         var filterPanel = new Grid(); layout.Children.Add(filterPanel); filterPanel.Children.Add(DialogCaptions.Static(new TextBlock { Text = "Фильтр:", Margin = new Thickness(8, 10, 0, 0), VerticalAlignment = VerticalAlignment.Top }, TextBlock.TextProperty));
         filter = new TextBox { Height = 20, Width = 184, MaxLength = 300, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(64, 8, 0, 0) }; AutomationProperties.SetAutomationId(filter, "Lookup.TypePicker.Filter"); filterPanel.Children.Add(filter);
-        AutomationProperties.SetName(filter, "Фильтр типов документов");
+        DialogCaptions.Name(filter, "Фильтр типов документов");
         filter.TextChanged += async (_, _) => { if (!changing && !closing) await controller.SearchAsync(filter.Text); };
         var middle = new Grid(); Grid.SetRow(middle, 1); layout.Children.Add(middle); middle.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) }); middle.ColumnDefinitions.Add(new() { Width = new GridLength(3) }); middle.ColumnDefinitions.Add(new() { Width = new GridLength(288) });
         types = List("Lookup.TypePicker.Types", "Lookup.TypePicker.Type", DocumentTypeLookupSection.All); middle.Children.Add(Group("Типы документов", types, DocumentTypeLookupSection.All));

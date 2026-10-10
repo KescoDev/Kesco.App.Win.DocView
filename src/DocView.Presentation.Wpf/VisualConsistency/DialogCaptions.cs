@@ -18,19 +18,16 @@ internal static class DialogCaptions
         var text = new TextBlock { Text = source, TextWrapping = TextWrapping.Wrap };
         DesktopLanguagePresentation.Mark(text, TextBlock.TextProperty); return text;
     }
-    internal static void Name(UIElement input, string source)
-    {
-        AutomationProperties.SetName(input, source);
-        DesktopLanguagePresentation.Mark(input, AutomationProperties.NameProperty);
-    }
+    internal static void Name(DependencyObject input, string source)
+        => DesktopLanguagePresentation.SetStatic(input, AutomationProperties.NameProperty, source);
     internal static T Named<T>(T input, string source) where T : UIElement
     { Name(input, source); return input; }
     /// <summary>Use only for closed, source-owned string choices; selected values remain unchanged.</summary>
-    internal static ComboBox StaticChoices(ComboBox input)
+    internal static ComboBox StaticChoices(ComboBox input, string sourceProperty = ".")
     {
         var text = new FrameworkElementFactory(typeof(TextBlock));
         var binding = new MultiBinding { Converter = new ChoiceCaption() };
-        binding.Bindings.Add(new Binding("."));
+        binding.Bindings.Add(new Binding(sourceProperty));
         binding.Bindings.Add(new Binding(nameof(Window.Language)) { RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(Window), 1) });
         text.SetBinding(TextBlock.TextProperty, binding);
         input.ItemTemplate = new DataTemplate { VisualTree = text }; return input;

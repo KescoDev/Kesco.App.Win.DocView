@@ -39,7 +39,7 @@ internal sealed class SearchSaveAsWindow : Window, IOwnedLookupWindow
             new Binding(nameof(SavedQuerySummary.Id)) { StringFormat = "Found.SaveAs.Query.{0}" })); CompletedDialogVisuals.FullCaption(rowStyle, nameof(SavedQuerySummary.Name)); names.ItemContainerStyle = rowStyle;
         Place(DialogCaptions.Static(new TextBlock { Text = "Сохраняемый запрос:" }, TextBlock.TextProperty), 0, 140, 224, 16, "Found.SaveAs.NameLabel");
         name = new TextBox { MaxLength = 300, Text = controller.OpenedQuery?.Name ?? "" }; Place(name, 0, 156, 224, 20, "Found.SaveAs.Name");
-        AutomationProperties.SetName(name, "Сохраняемый запрос");
+        DialogCaptions.Name(name, "Сохраняемый запрос");
         status = new TextBlock { Foreground = Brushes.Firebrick, TextTrimming = TextTrimming.CharacterEllipsis, TextWrapping = TextWrapping.Wrap };
         Place(status, 0, 178, 224, 26, "Found.SaveAs.Status");
         apply = DialogCaptions.Static(new Button { Content = "Сохранить", IsDefault = true }, ContentControl.ContentProperty); Place(apply, 64, 208, 75, 23, "Found.SaveAs.Save");

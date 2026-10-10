@@ -32,7 +32,7 @@ public sealed class MailHistoryWindow : OwnedFeatureWindow
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto
         };
         System.Windows.Automation.AutomationProperties.SetAutomationId(message, "B15.HistoryBody");
-        System.Windows.Automation.AutomationProperties.SetName(message, "Содержимое письма");
+        DialogCaptions.Name(message, "Содержимое письма");
         var content = new Grid();
         content.RowDefinitions.Add(new RowDefinition { Height = new GridLength(2, GridUnitType.Star) });
         content.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });

@@ -55,9 +55,9 @@ internal sealed class ArchiveImageOutputWindow : Window, IOwnedLookupWindow
                 new CollisionChoice(DiskOutputCollisionIntent.Skip, "Пропустить этот файл"),
                 new CollisionChoice(DiskOutputCollisionIntent.Cancel, "Остановить сохранение остальных файлов")
             },
-            DisplayMemberPath = nameof(CollisionChoice.Caption),
             SelectedValuePath = nameof(CollisionChoice.Value)
         };
+        DialogCaptions.StaticChoices(collisions, nameof(CollisionChoice.Caption));
         collisions.SetBinding(ComboBox.SelectedValueProperty, Edit(nameof(model.Collision)));
         AutomationProperties.SetAutomationId(collisions, "ArchiveOutput.Collision"); DialogCaptions.Name(collisions, "Действие при совпадении имени файла"); inputs.Children.Add(collisions);
         var grid = new DataGrid

@@ -33,7 +33,7 @@ internal sealed class StoragePickerWindow : Window, IOwnedLookupWindow
         void Put(FrameworkElement item, int x, int y, int w, int h, string id)
         { item.Width = w; item.Height = h; Canvas.SetLeft(item, x); Canvas.SetTop(item, y); AutomationProperties.SetAutomationId(item, id); panel.Children.Add(item); }
         Put(tree, 0, 0, 292, 207, "Found.StoragePicker.Tree");
-        AutomationProperties.SetName(tree, "Хранилища");
+        DialogCaptions.Name(tree, "Хранилища");
         Put(status, 2, 209, 288, 28, "Found.StoragePicker.Status");
         Put(ok, 120, 243, 75, 23, "Found.StoragePicker.OK");
         var cancel = DialogCaptions.Static(new Button { Content = "Отмена", IsCancel = true }, ContentControl.ContentProperty); Put(cancel, 205, 243, 75, 23, "Found.StoragePicker.Cancel");

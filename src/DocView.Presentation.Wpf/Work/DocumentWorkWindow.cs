@@ -43,7 +43,7 @@ internal sealed class DocumentWorkWindow : Window, IOwnedLookupWindow
         lookup.Children.Add(DialogCaptions.Static(new TextBlock { Text = "Код документа: ", VerticalAlignment = VerticalAlignment.Center }, TextBlock.TextProperty));
         code = new TextBox { Text = documentId?.ToString(CultureInfo.InvariantCulture) ?? "", Padding = new Thickness(4), MaxLength = 10 };
         AutomationProperties.SetAutomationId(code, "DocumentWork.Code"); lookup.Children.Add(code);
-        AutomationProperties.SetName(code, "Код документа");
+        DialogCaptions.Name(code, "Код документа");
         DockPanel.SetDock(lookup, Dock.Top); layout.Children.Add(lookup);
         title = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12) };
         AutomationProperties.SetAutomationId(title, "DocumentWork.Title"); DockPanel.SetDock(title, Dock.Top); layout.Children.Add(title);

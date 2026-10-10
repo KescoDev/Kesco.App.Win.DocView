@@ -34,8 +34,8 @@ internal sealed class DocumentRightsWindow : Window, IOwnedLookupWindow
         previous.SetBinding(Button.CommandParameterProperty, new Binding(nameof(viewModel.Offset)) { Converter = new Offset(-100) }); AutomationProperties.SetAutomationId(previous, "Properties.Rights.Previous"); actions.Children.Add(previous);
         var next = new Button { Content = "→", Width = 28, Height = 26, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(32, 0, 0, 0) }; next.SetBinding(Button.CommandProperty, new Binding(nameof(viewModel.LoadCommand)));
         next.SetBinding(Button.CommandParameterProperty, new Binding(nameof(viewModel.Offset)) { Converter = new Offset(100) }); next.SetBinding(IsEnabledProperty, new Binding("Page.HasMore")); AutomationProperties.SetAutomationId(next, "Properties.Rights.Next"); actions.Children.Add(next);
-        AutomationProperties.SetName(previous, "Предыдущая страница сотрудников с правами");
-        AutomationProperties.SetName(next, "Следующая страница сотрудников с правами");
+        DialogCaptions.Name(previous, "Предыдущая страница сотрудников с правами");
+        DialogCaptions.Name(next, "Следующая страница сотрудников с правами");
         var close = new Button { Content = "OK", Width = 85, Height = 26, IsDefault = true, IsCancel = true }; Grid.SetColumn(close, 1); AutomationProperties.SetAutomationId(close, "Properties.Rights.Close"); close.Click += (_, _) => Close(); actions.Children.Add(close);
         var status = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0) }; status.SetBinding(TextBlock.TextProperty, new Binding(nameof(viewModel.Status))); DockPanel.SetDock(status, Dock.Bottom); panel.Children.Add(status);
         var grid = new DataGrid { IsReadOnly = true, AutoGenerateColumns = false, CanUserAddRows = false, CanUserDeleteRows = false, CanUserSortColumns = false, EnableRowVirtualization = true, EnableColumnVirtualization = true, HeadersVisibility = DataGridHeadersVisibility.Column };

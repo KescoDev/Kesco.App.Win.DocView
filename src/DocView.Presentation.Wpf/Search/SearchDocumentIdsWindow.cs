@@ -25,7 +25,7 @@ internal sealed class SearchDocumentIdsWindow : Window, IOwnedLookupWindow
         { control.Width = width; control.Height = height; Canvas.SetLeft(control, x); Canvas.SetTop(control, y); AutomationProperties.SetAutomationId(control, id); panel.Children.Add(control); }
         Put(DialogCaptions.Static(new TextBlock { Text = "Код документа:" }, TextBlock.TextProperty), 8, 8, 88, 16, "Found.DocumentIds.Label");
         var input = new TextBox { MaxLength = 32 }; Put(input, 96, 5, 88, 20, "Found.DocumentIds.Input");
-        AutomationProperties.SetName(input, "Код документа");
+        DialogCaptions.Name(input, "Код документа");
         var columns = new GridView(); columns.Columns.Add(new GridViewColumn
         {
             Header = "Номер",
