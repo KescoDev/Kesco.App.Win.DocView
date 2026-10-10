@@ -42,11 +42,14 @@ public sealed class ManagementDiagnostics(JsonFileLoggerProvider provider, ILogg
             !Name.IsMatch(command.Operation) || command.CommandType is not ("Text" or "StoredProcedure")) return;
         string text = SafeSql(command);
         logger.LogInformation(new EventId(3101, "SqlCommandObservation"),
-            "SQL {DatabaseKey} {Operation} {CommandId} {OperationId}, {CommandType}: {SafeCommand}; {Outcome}, client {ElapsedMs} ms, rows {RowCount}, metadata {TypeMetadata}, error {DiagnosticReason}",
+            "SQL {DatabaseKey} {Operation} {CommandId} {OperationId}, {CommandType}: {SafeCommand}; {Outcome}, client {ElapsedMs} ms, rows {RowCount}, metadata {TypeMetadata}, error {DiagnosticReason}; parameters {ParameterValues}",
             command.DatabaseKey, command.Operation, command.CommandId, command.OperationId, command.CommandType,
-            text, command.Outcome, command.ClientDuration?.TotalMilliseconds, command.AffectedRows,
+            new ConsoleDiagnosticValue(command.RawCommandText ?? command.SafeCommandText ?? "[NOT_INSTRUMENTED]", text), command.Outcome, command.ClientDuration?.TotalMilliseconds, command.AffectedRows,
             string.Join(", ", command.ParameterTypes.Take(64).Where(x => Name.IsMatch(x.Key.TrimStart('@')) && Name.IsMatch(x.Value))
-                .Select(x => x.Key + ":" + x.Value)), DiagnosticText.Protect(command.SafeError));
+                .Select(x => x.Key + ":" + x.Value)), new ConsoleDiagnosticValue(command.RawError ?? command.SafeError ?? "", DiagnosticText.Protect(command.SafeError)),
+                new ConsoleDiagnosticValue(command.ParameterValues is { } values ? string.Join("; ", values.Take(64).Select(x => x.Key
+                    + (command.ParameterDirections is { } directions && directions.TryGetValue(x.Key, out string? direction) ? " (" + direction + ")" : "")
+                    + "=" + x.Value)) : "[NOT_INSTRUMENTED]", "[REDACTED]"));
     }
     private static string SafeSql(SqlCommandObservation command)
     {
@@ -64,7 +67,7 @@ public sealed class ManagementDiagnostics(JsonFileLoggerProvider provider, ILogg
             typeof(ManagementDiagnostics).Assembly.GetName().Version?.ToString() ?? "unknown", clock.GetUtcNow(),
             clock.GetUtcNow() - process.StartTime.ToUniversalTime(), process.WorkingSet64, process.TotalProcessorTime,
             heartbeat is { } stamp ? clock.GetElapsedTime(stamp) : null, workers, queued,
-            new(provider.DroppedCount - provider.ConsoleDroppedCount, provider.WriteFailureCount, provider.Diagnostics.Retired,
-                provider.ShutdownTimedOut, provider.LastWriteError), active.Values.Select(item => item with { Elapsed = item.Elapsed + clock.GetElapsedTime(observedAt[item.OperationId]) }).ToArray());
+            new(provider.DroppedCount - provider.ConsoleDroppedCount, provider.WriteFailureCount, provider.RawDiagnostics.Retired,
+                provider.ShutdownTimedOut, provider.LastWriteError), active.Values.Take(32).Select(item => item with { Elapsed = item.Elapsed + clock.GetElapsedTime(observedAt[item.OperationId]) }).ToArray(), active.Count, active.Count > 32);
     }
 }

@@ -35,6 +35,8 @@ public sealed class JsonFileLoggerProvider : ILoggerProvider, ISupportExternalSc
     public Guid ApplicationInstanceId { get; }
     /// <summary>Independent bounded safe observer stream; retiring its history never drops file events.</summary>
     public DiagnosticEventBuffer Diagnostics { get; } = new();
+    /// <summary>Authorized current-debugging console stream; raw data remains in bounded memory only.</summary>
+    public DiagnosticEventBuffer RawDiagnostics { get; } = new(1024);
     /// <summary>Common factory and final compatibility boundary use the same immutable redaction mode.</summary>
     public bool DisableAnonymization => options.DisableAnonymization;
     /// <summary>First part in the startup day's directory; size rolls create further docview_nnn.jsonl parts.</summary>
@@ -152,7 +154,9 @@ public sealed class JsonFileLoggerProvider : ILoggerProvider, ISupportExternalSc
             if(level>=LogLevel.Error && AlreadyDiagnosed(exception))return;
             try
             {
-                var safe = SafeLogState.Create(state, owner.scopes, exception, owner.options.DisableAnonymization); target.Log(level, eventId, safe, null, (value, _) => value.ToString());
+                var safe = SafeLogState.Create(state, owner.scopes, exception, owner.options.DisableAnonymization);
+                if (!duringDrain) owner.RawDiagnostics.PublishRaw(category, level, eventId, state, exception, formatter, owner.scopes, safe);
+                target.Log(level, eventId, safe, null, (value, _) => value.ToString());
                 if (!duringDrain && minimum != LogLevel.None && level >= minimum) owner.mail?.Publish(category, level, eventId, safe, exception, owner.ApplicationInstanceId);
             }
             catch { Interlocked.Increment(ref owner.rejected); }

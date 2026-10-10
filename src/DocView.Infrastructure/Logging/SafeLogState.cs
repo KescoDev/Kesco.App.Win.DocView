@@ -76,6 +76,8 @@ internal sealed class SafeLogState : IReadOnlyList<KeyValuePair<string, object?>
     }
     private static object? Value(string key, object? value, bool readable)
     {
+        // Materialize only the protected projection before applying the ordinary closed file policy.
+        if (value is ConsoleDiagnosticValue projection) value = projection.Protected;
         string name = key.TrimStart('@', '$').Replace("_", "").Replace("-", "");
         string[] secrets = ["password", "passwd", "pwd", "passphrase", "secret", "token", "cookie", "authorization", "connectionstring", "credential", "apikey", "saskey", "privatekey", "capability"];
         string[] payload = ["body", "content", "pixels", "xml", "parameter", "messagetext", "querytext"];

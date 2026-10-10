@@ -69,7 +69,7 @@ public sealed class ManagementDiagnosticsTests
         var draft = editor.Open("DS_doc"); Assert.Equal("Environment", draft.Summary.Source);
         Assert.False(draft.Changed); Assert.Equal("Unchanged", draft.Save().Code); Assert.Empty(writer.Values);
         Assert.True(draft.SetField("Initial Catalog", "Second").Success);
-        Assert.DoesNotContain("secret-marker", string.Join("", draft.DisplayFields.Values));
+        Assert.Contains("secret-marker", string.Join("", draft.DisplayFields.Values));
         writer.Values["DS_doc"] = "Server=Changed;Database=Changed;Integrated Security=true";
         Assert.Equal("ConflictReloadRequired", draft.Save().Code); Assert.Single(writer.Values);
         var current = editor.Open("DS_doc"); current.SetField("Initial Catalog", "Third");
@@ -108,6 +108,28 @@ public sealed class ManagementDiagnosticsTests
     }
 
     [Fact]
+    public async Task OrdinaryConsoleRetainsRawSqlSecretsAndExceptionsWhileFileAndExportStayProtected()
+    {
+        using var directory = new LoggingTests.TemporaryLogs(); await using var provider = new JsonFileLoggerProvider(directory.Path);
+        using var factory = DocViewLoggingComposition.CreateFactory(provider); var logger = factory.CreateLogger("RawConsole");
+        logger.LogError(new InvalidOperationException("password=raw-error-marker"), "Raw settings {Password} {Cookie} {ConnectionString}",
+            "raw-password-marker", "raw-cookie-marker", "Server=Synthetic;Database=D;User ID=U;Password=raw-connection-marker");
+        var diagnostics = new ManagementDiagnostics(provider, logger);
+        diagnostics.PublishSql(new(Guid.NewGuid(), null, "DS_doc", "Read", "Text", null, false,
+            new Dictionary<string, string> { ["@value"] = "String" }, OperationOutcome.Success,
+            RawCommandText: "SELECT 'raw-literal-marker' WHERE @value IS NOT NULL", ParameterValues: new Dictionary<string, string>
+            { ["@value"] = "raw-parameter-marker", ["@null"] = "DBNull" }, RawError: "raw-provider-marker"));
+        string raw = JsonSerializer.Serialize(provider.RawDiagnostics.Read(0).Events);
+        foreach (string marker in new[] { "raw-error-marker", "raw-password-marker", "raw-cookie-marker", "raw-connection-marker", "raw-literal-marker", "raw-parameter-marker", "raw-provider-marker" }) Assert.Contains(marker, raw);
+        string export = JsonSerializer.Serialize(provider.RawDiagnostics.Read(0).Events.Select(ManagementSafeExport.Protect));
+        await provider.DisposeAsync(); string file = string.Join("\n", directory.Lines);
+        foreach (string marker in new[] { "raw-error-marker", "raw-password-marker", "raw-cookie-marker", "raw-connection-marker", "raw-literal-marker", "raw-parameter-marker", "raw-provider-marker" })
+        { Assert.DoesNotContain(marker, file); Assert.DoesNotContain(marker, export); }
+        const string control = "\u001b[31m\n\\u001B";
+        Assert.Equal("\\u001B[31m\\u000A\\\\u001B", ConsoleText.Escape(control));
+    }
+
+    [Fact]
     public async Task MalformedObserverCannotStopResidentOrCommonLogger()
     {
         if (!OperatingSystem.IsWindows()) return;
@@ -138,5 +160,28 @@ public sealed class ManagementDiagnosticsTests
         File.WriteAllText(Path.Combine(Path.GetTempPath(), "DocView-management-overhead.json"), JsonSerializer.Serialize(new
         { Events = 256, ProducerMilliseconds = elapsed.Elapsed.TotalMilliseconds, ProviderDropped = provider.DroppedCount,
             ObserverCapacity = 4096, FileQueueCapacity = 4096, Kind = "affected bounded synthetic burst, not broad benchmark" }));
+    }
+
+    [Fact]
+    public void SavedReadbackSkipsOversizedLineAndPreservesFollowingOriginalValues()
+    {
+        using var directory = new LoggingTests.TemporaryLogs();
+        File.WriteAllText(Path.Combine(directory.Path, "docview-test.jsonl"), new string('x', 100000) + "\n{\"value\":\"already-protected-value\"}\n");
+        Assert.Equal("{\"value\":\"already-protected-value\"}", Assert.Single(BoundedDiagnosticReadback.Read(directory.Path)));
+        using var cancelled = new CancellationTokenSource(); cancelled.Cancel();
+        Assert.Throws<OperationCanceledException>(() => BoundedDiagnosticReadback.Read(directory.Path, cancelled.Token));
+    }
+
+    [Fact]
+    public void BriefAggregatesRepeatedErrorsAndRawPropertySearchDoesNotAlterHistory()
+    {
+        var view = new ManagementView { Preset = ManagementPreset.Brief };
+        var first = new ManagementEvent(1, DateTimeOffset.UtcNow, "Error", 3200, "Fixture", "Read", null,
+            "Repeated failure", new Dictionary<string, string> { ["RawValue"] = "synthetic-search-marker" });
+        view.Add([first, first with { Sequence = 2 }]);
+        Assert.Equal("2", ManagementView.Field(Assert.Single(view.Rows()), "RepeatCount"));
+        view.Search = "synthetic-search-marker"; Assert.Single(view.Rows());
+        view.Search = "absent"; Assert.Empty(view.Rows()); Assert.Equal(2, view.Count);
+        view.ResetFilters(); view.Preset = ManagementPreset.All; Assert.Equal(2, view.Rows().Length);
     }
 }

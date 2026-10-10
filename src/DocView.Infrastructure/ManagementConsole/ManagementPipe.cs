@@ -116,7 +116,7 @@ public sealed class ManagementDiagnosticHost : IManagementHost
                 if (peerSid != own.User?.Value) throw new UnauthorizedAccessException("Peer SID mismatch.");
                 var request = await ManagementFrames.ReadAsync<ManagementRequest>(pipe, deadline.Token);
                 if (request.Version != ManagementProtocol.Version || request.AfterSequence < 0) throw new InvalidDataException("Protocol mismatch.");
-                var page = provider.Diagnostics.Read(request.AfterSequence, 4);
+                var page = provider.RawDiagnostics.Read(request.AfterSequence, 1);
                 await ManagementFrames.WriteAsync(pipe, new ManagementResponse(ManagementProtocol.Version, Snapshot(), page.Events, page.Latest, page.Gap), deadline.Token);
             }
             catch (Exception error) when (error is IOException or OperationCanceledException or UnauthorizedAccessException or JsonException or ArgumentException or InvalidOperationException) { }

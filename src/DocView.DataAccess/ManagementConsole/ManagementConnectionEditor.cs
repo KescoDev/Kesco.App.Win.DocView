@@ -51,11 +51,9 @@ public sealed class ManagementConnectionEditor(IManagementConnectionWriter sourc
                     .Where(key => !Equals(before[key], builder[key])).Select(key => key + ": " + Mask(key, before[key]) + " → " + Mask(key, builder[key])).ToArray();
             }
         }
-        private static string Mask(string key, object value) => key.Contains("Password", StringComparison.OrdinalIgnoreCase)
-            || key.Contains("User ID", StringComparison.OrdinalIgnoreCase) ? "[MASKED]" : Convert.ToString(value) ?? "";
+        private static string Mask(string key, object value) => Convert.ToString(value) ?? "";
         public IReadOnlyDictionary<string, string> DisplayFields => builder.Keys.Cast<string>()
-            .Where(builder.ShouldSerialize).ToDictionary(x => x, x => x.Contains("Password", StringComparison.OrdinalIgnoreCase)
-                || x.Contains("User ID", StringComparison.OrdinalIgnoreCase) ? "[MASKED]" : Convert.ToString(builder[x]) ?? "");
+            .Where(builder.ShouldSerialize).ToDictionary(x => x, x => Convert.ToString(builder[x]) ?? "");
         public ConnectionEditResult SetField(string name, string value)
         {
             try { var copy = new SqlConnectionStringBuilder(builder.ConnectionString); copy[name] = value; builder = copy; return new(true, "DraftChanged"); }

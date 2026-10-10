@@ -93,12 +93,13 @@ public sealed class ManagementConsoleEntryPoint(string logDirectory, IManagement
         {
             var rows = view.Rows(); int height = Math.Max(3, SafeHeight() - 9);
             int start = Math.Max(0, rows.Length - height - scroll);
-            foreach (var item in rows.Skip(start).Take(height)) Write(FormatRow(item));
+            foreach (var item in rows.Skip(start).Take(height)) Write((item == rows.Reverse().Skip(scroll).FirstOrDefault() ? "> " : "  ") + FormatRow(item));
             Write($"Собрано {view.Count}, показано {rows.Length}, скрыто/свёрнуто {view.Count - rows.Length}; observer gap {gap}, retired {view.Retired}. Поиск: {view.Search}; DS: {view.DatabaseKey}");
-            Write("Enter — раскрыть последнее событие; S — сохранённые журналы; E — ошибки; A — выполняющиеся; D — DS; T — порог мс.");
+            Write("Enter — раскрыть выбранное событие; S — сохранённые журналы; E — ошибки; A — выполняющиеся; D — DS; T — порог мс.");
         }
         else if (screen == 3)
         {
+            if (resident?.ActiveOperationsTruncated == true) Write($"Active operations: {resident.ActiveOperationCount}; first {resident.ActiveOperations.Count} displayed (bounded snapshot).");
             foreach (var item in resident?.ActiveOperations ?? []) Write($"{item.OperationId} {item.Operation}: {item.Stage}, {item.Elapsed.TotalMilliseconds:F0} мс (последний измеренный этап)");
             foreach (var row in statistics.Read()) Write($"{row.Operation}: n={row.Count}, mean={row.MeanMs:F1}, max={row.MaxMs:F1}, p95={row.P95Ms:F1} мс");
             Write("R сбрасывает только статистику этого наблюдателя. Неизмеренные стадии отсутствуют, не нулевые.");
@@ -147,9 +148,9 @@ public sealed class ManagementConsoleEntryPoint(string logDirectory, IManagement
             else if (key.Key == ConsoleKey.A) view.ActiveOnly = !view.ActiveOnly;
             else if (key.Key == ConsoleKey.D) view.DatabaseKey = await PromptAsync("DS_* (пусто — все):", false, token);
             else if (key.Key == ConsoleKey.T) view.MinimumDuration = double.TryParse(await PromptAsync("Длительность больше, мс:", false, token), out var ms) && ms >= 0 ? ms : null;
-            else if (key.Key == ConsoleKey.S) { view.Add(ReadSaved()); notice = "Сохранённые безопасные события загружены (bounded readback)."; }
-            else if (key.Key == ConsoleKey.Enter && view.Rows().LastOrDefault() is { } item)
-            { WriteDetail(item.Message); foreach (var field in item.Properties) WriteDetail(field.Key + ": " + field.Value); Write("Любая клавиша — назад"); await ReadKeyAsync(token); }
+            else if (key.Key == ConsoleKey.S) { view.Add(ReadSaved(token)); notice = "Сохранённые безопасные события загружены (bounded readback)."; }
+            else if (key.Key == ConsoleKey.Enter && view.Rows().Reverse().Skip(scroll).FirstOrDefault() is { } item)
+            { WriteDetail(item.Message); foreach (var field in item.Properties) WriteDetail(field.Key + ": " + field.Value); if (ManagementView.Field(item, "TechnicalTruncation") == "True") WriteDetail("TECHNICALLY TRUNCATED: bounded producer capture; omitted suffix was not captured."); Write("Любая клавиша — назад"); await ReadKeyAsync(token); }
         }
         else if (screen == 4 && key.KeyChar is >= '1' and <= '4')
             await EditConnectionAsync(new[] { "DS_user", "DS_doc", "DS_person", "DS_buh" }[key.KeyChar - '1'], token);
@@ -163,7 +164,7 @@ public sealed class ManagementConsoleEntryPoint(string logDirectory, IManagement
         {
             Write($"{key}: источник {draft.Summary.Source}; сервер {draft.Summary.Server}; БД {draft.Summary.Database}; auth {draft.Summary.Authentication}; issue {draft.Summary.Issue}");
             foreach (var item in draft.DisplayFields) Write(item.Key + "=" + item.Value);
-            Write("F — поле; C — полная строка (скрытая); T — явный test; S — validate/diff/save; Esc — назад.");
+            Write("F — поле; C — полная строка; T — явный test; S — validate/diff/save; Esc — назад.");
             var action = await ReadKeyAsync(token);
             if (action.Key == ConsoleKey.Escape)
             {
@@ -173,8 +174,8 @@ public sealed class ManagementConsoleEntryPoint(string logDirectory, IManagement
                 if (action.Key != ConsoleKey.S) continue;
             }
             if (action.Key == ConsoleKey.F)
-            { var name = await PromptAsync("Поле:", false, token); Write(draft.SetField(name, await PromptAsync("Значение (скрыто):", true, token)).Code); }
-            else if (action.Key == ConsoleKey.C) Write(draft.SetConnectionString(await PromptAsync("Строка подключения (скрыта):", true, token)).Code);
+            { var name = await PromptAsync("Поле:", false, token); Write(draft.SetField(name, await PromptAsync("Значение:", false, token)).Code); }
+            else if (action.Key == ConsoleKey.C) Write(draft.SetConnectionString(await PromptAsync("Строка подключения:", false, token)).Code);
             else if (action.Key == ConsoleKey.T) Write((await draft.TestAsync(token)).Code);
             else if (action.Key == ConsoleKey.S)
             {
@@ -193,17 +194,13 @@ public sealed class ManagementConsoleEntryPoint(string logDirectory, IManagement
             Statistics = statistics.Read().Select(x => new { x.Operation, x.Count, x.MeanMs, x.MaxMs, x.P95Ms }) }, new JsonSerializerOptions { WriteIndented = true }), token); notice = "Безопасный snapshot сохранён."; }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException) { notice = "Не удалось сохранить отчёт."; }
     }
-    private IEnumerable<ManagementEvent> ReadSaved()
+    private IEnumerable<ManagementEvent> ReadSaved(CancellationToken token)
     {
         if (!Directory.Exists(logDirectory)) yield break;
         int count = 0;
-        foreach (var file in Directory.EnumerateFiles(logDirectory, "docview*.jsonl", SearchOption.AllDirectories).OrderDescending().Take(24))
+        foreach (var line in BoundedDiagnosticReadback.Read(logDirectory, token))
         {
-            using var reader = new StreamReader(new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete));
-            string? line;
-            while (count < 4096 && (line = reader.ReadLine()) is not null)
-            {
-                if (line.Length > 65536) continue;
+            if (count >= 4096) yield break;
                 ManagementEvent? item = null;
                 try
                 {
@@ -217,8 +214,7 @@ public sealed class ManagementConsoleEntryPoint(string logDirectory, IManagement
                         root.GetProperty("MessageTemplate").GetString() ?? "", fields);
                 }
                 catch (Exception error) when (error is JsonException or InvalidOperationException or KeyNotFoundException or FormatException) { }
-                if (item is not null) yield return ManagementSafeExport.Protect(item);
-            }
+                if (item is not null) yield return item;
         }
     }
     private async Task<ConsoleKeyInfo> ReadKeyAsync(CancellationToken token)
@@ -232,7 +228,7 @@ public sealed class ManagementConsoleEntryPoint(string logDirectory, IManagement
             if (key.Key == ConsoleKey.Enter) { Console.WriteLine(); return text.ToString(); }
             if (key.Key == ConsoleKey.Escape) { Console.WriteLine(); return ""; }
             if (key.Key == ConsoleKey.Backspace && text.Length > 0) { text.Length--; Console.Write("\b \b"); }
-            else if (!char.IsControl(key.KeyChar) && text.Length < 16384) { text.Append(key.KeyChar); Console.Write(secret ? '*' : key.KeyChar); }
+            else if (!char.IsControl(key.KeyChar) && text.Length < 16384) { text.Append(key.KeyChar); Console.Write(secret ? "*" : ConsoleText.Escape(key.KeyChar.ToString())); }
         }
     }
     private static int SafeHeight() { try { return Console.WindowHeight; } catch { return 25; } }
@@ -240,17 +236,17 @@ public sealed class ManagementConsoleEntryPoint(string logDirectory, IManagement
     {
         if (ManagementView.IsSql(item)) return $"{item.Timestamp:HH:mm:ss.fff} {ManagementView.Field(item, "DatabaseKey")} {ManagementView.Field(item, "Outcome")} {ManagementView.Field(item, "ElapsedMs")} ms {ManagementView.Field(item, "SafeCommand")}";
         if (item.EventId == 3100) return $"{item.Timestamp:HH:mm:ss.fff} {item.Operation}: {ManagementView.Field(item, "Stage")} {ManagementView.Field(item, "Outcome")} {ManagementView.Field(item, "ElapsedMs")} ms";
-        return $"{item.Timestamp:HH:mm:ss.fff} {item.Level} {item.Message}";
+        return $"{item.Timestamp:HH:mm:ss.fff} {item.Level} {item.Message} {(ManagementView.Field(item, "RepeatCount") is { Length: > 0 } repeats ? "[x" + repeats + "]" : "")}";
     }
     private static void WriteDetail(string source)
     {
-        string safe = DiagnosticText.Protect(source);
+        string safe = ConsoleText.Escape(source);
         int width; try { width = Math.Max(20, Console.WindowWidth - 1); } catch { width = 80; }
         for (int offset = 0; offset < safe.Length; offset += width) Console.WriteLine(safe.Substring(offset, Math.Min(width, safe.Length - offset)));
     }
     private static void Write(string text)
     {
-        text = DiagnosticText.Protect(text); // Removes ANSI/control bytes before terminal rendering.
+        text = ConsoleText.Escape(text); // Removes ANSI/control bytes before terminal rendering.
         int width; try { width = Console.IsOutputRedirected ? 240 : Math.Max(20, Console.WindowWidth - 1); } catch { width = 80; }
         Console.WriteLine(text.Length > width ? text[..Math.Max(1, width - 1)] + "…" : text);
     }
@@ -260,14 +256,23 @@ public sealed class ManagementConsoleEntryPoint(string logDirectory, IManagement
         {
             if (!File.Exists(SettingsPath) || new FileInfo(SettingsPath).Length > 4096) return;
             var value = JsonSerializer.Deserialize<DisplaySettings>(File.ReadAllText(SettingsPath));
-            if (value is not null && Enum.IsDefined(value.Preset)) { view.Preset = value.Preset; view.Search = value.Search[..Math.Min(256, value.Search.Length)]; }
+            if (value is not null && Enum.IsDefined(value.Preset))
+            {
+                view.Preset = value.Preset;
+                view.ErrorsOnly = value.ErrorsOnly; view.ActiveOnly = value.ActiveOnly;
+                view.DatabaseKey = value.DatabaseKey is "DS_user" or "DS_doc" or "DS_person" or "DS_buh" ? value.DatabaseKey : "";
+                view.MinimumDuration = value.MinimumDuration is >= 0 and < double.PositiveInfinity ? value.MinimumDuration : null;
+            }
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException) { notice = "Настройки консоли не загружены."; }
     }
     private void SaveSettings()
     {
-        try { Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!); File.WriteAllText(SettingsPath, JsonSerializer.Serialize(new DisplaySettings(view.Preset, view.Search))); }
+        // Free-form search, component and draft values may contain raw secrets. Persist only bounded structured choices.
+        try { Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!); File.WriteAllText(SettingsPath, JsonSerializer.Serialize(new DisplaySettings(view.Preset, view.ErrorsOnly, view.ActiveOnly,
+            view.DatabaseKey is "DS_user" or "DS_doc" or "DS_person" or "DS_buh" ? view.DatabaseKey : "", view.MinimumDuration))); }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException) { notice = "Настройки консоли не сохранены."; }
     }
-    private sealed record DisplaySettings(ManagementPreset Preset, string Search);
+    private sealed record DisplaySettings(ManagementPreset Preset, bool ErrorsOnly = false, bool ActiveOnly = false,
+        string DatabaseKey = "", double? MinimumDuration = null);
 }

@@ -30,6 +30,50 @@ public sealed class DiagnosticEventBuffer(int capacity = 4096) : ILogEventSink
             while (events.Count > Math.Clamp(capacity, 16, 16384)) { events.Dequeue(); Retired++; }
         }
     }
+    /// <summary>Live console projection before common file redaction, bounded on the producer thread.</summary>
+    public void PublishRaw<TState>(string category, Microsoft.Extensions.Logging.LogLevel level,
+        Microsoft.Extensions.Logging.EventId eventId, TState state, Exception? error, Func<TState, Exception?, string> formatter,
+        Microsoft.Extensions.Logging.IExternalScopeProvider scopes, IReadOnlyList<KeyValuePair<string, object?>> protectedState)
+    {
+        var fields = new Dictionary<string, string>(); int remaining = 12000; bool truncated = false;
+        string Bound(string text)
+        { int take = Math.Min(remaining, Math.Min(8192, text.Length)); if (take < text.Length) truncated = true; remaining -= take; return text[..take]; }
+        string Raw(object? value)
+        {
+            if (value is null) return "null";
+            if (value is ConsoleDiagnosticValue projected) return Bound(projected.Raw);
+            if (value is string text) return Bound(text);
+            if (value is ISpanFormattable deferred && value.GetType().FullName == "Microsoft.Extensions.Logging.JustInTimeRedactor")
+            { Span<char> buffer = stackalloc char[8192]; return deferred.TryFormat(buffer, out int written, default, CultureInfo.InvariantCulture) ? Bound(buffer[..written].ToString()) : "[TECHNICAL_VALUE_LIMIT]"; }
+            if (value is bool or byte or sbyte or short or ushort or int or uint or long or ulong or float or double or decimal or Guid or TimeSpan or DateTime or DateTimeOffset or Enum)
+                return Bound(Convert.ToString(value, CultureInfo.InvariantCulture) ?? "");
+            return "[OBJECT_NOT_INSTRUMENTED:" + value.GetType().Name + "]";
+        }
+        void Add(object? value)
+        {
+            if (value is not IEnumerable<KeyValuePair<string, object?>> pairs) return;
+            foreach (var pair in pairs.Take(64)) { if (fields.Count >= 48) { truncated = true; break; } fields[pair.Key[..Math.Min(80, pair.Key.Length)]] = Raw(pair.Value); }
+        }
+        scopes.ForEachScope((scope, _) => Add(scope), 0); Add(state);
+        if (error is not null) { fields["ExceptionMessage"] = Bound(error.Message); fields["ExceptionDetail"] = Bound(error.ToString()); }
+        string message;
+        try { message = Bound(formatter(state, error)); } catch { message = "[FORMAT_ERROR]"; }
+        fields["TechnicalTruncation"] = truncated.ToString();
+        lock (gate)
+        {
+            var now = DateTimeOffset.UtcNow; long idSequence = ++sequence;
+            string levelName = level switch
+            { Microsoft.Extensions.Logging.LogLevel.Trace => "Verbose", Microsoft.Extensions.Logging.LogLevel.Critical => "Fatal", _ => level.ToString() },
+            operation = fields.GetValueOrDefault("Operation", "");
+            Guid? operationId = Guid.TryParse(fields.GetValueOrDefault("OperationId"), out var id) ? id : null;
+            var protectedFields = protectedState.ToDictionary(x => DiagnosticText.Protect(x.Key), x => Convert.ToString(x.Value, CultureInfo.InvariantCulture) ?? "");
+            string protectedMessage = protectedState.ToString() ?? "";
+            var projection = new ManagementEvent(idSequence, now, levelName, eventId.Id, category, operation, operationId,
+                protectedMessage[..Math.Min(1024, protectedMessage.Length)], protectedFields);
+            events.Enqueue(new(idSequence, now, levelName, eventId.Id, category, operation, operationId, message, fields, projection));
+            while (events.Count > Math.Clamp(capacity, 16, 16384)) { events.Dequeue(); Retired++; }
+        }
+    }
     /// <summary>Detached bounded page, also reporting a sequence gap to slow observers.</summary>
     public (ManagementEvent[] Events, long Latest, long Gap) Read(long after, int limit = 256)
     {

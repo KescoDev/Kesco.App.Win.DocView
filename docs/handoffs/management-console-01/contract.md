@@ -6,7 +6,7 @@ The pinned commit containing this document is the handoff pin; no sibling merge 
 
 A owns early `--console` dispatch in the existing executable, CLI validation, single-instance election,
 resident startup/shutdown, UI heartbeat and existing SQL/open/page/save producer hooks.
-B supplies console, authenticated diagnostic host, safe event pipeline and explicit DS editor.
+B supplies console, authenticated diagnostic host, separate raw/protected projections and explicit DS editor.
 The concrete Windows composition will be additive in B's Infrastructure/ManagementConsole root.
 
 Dispatch `IManagementConsoleEntryPoint.RunAsync` before WPF/splash/SQL or ordinary forwarding.
@@ -15,8 +15,16 @@ never cancel resident operations. `--debug-console` remains the old optional out
 
 Producers borrow `IManagementDiagnostics`. Use unique CommandId for every SQL execution,
 same ID for Active and terminal events. SafeCommandText is the actual source-controlled parameterized
-template or exact procedure name; dynamic text is handled by B's secret protection before any sink.
-ParameterTypes is names/types only. Never pass parameter values, connection strings, raw results or documents.
+template or exact procedure name. CONSOLE-RAW-01 supersedes the original safe-only console contract.
+Pass the actual command text through optional RawCommandText, actual parameter values through
+ParameterValues (including explicit null/DBNull and output values when already available), and the
+original provider error through RawError. ParameterTypes retains names/types metadata. Producers
+must not perform extra reads to obtain values. Raw values go only to bounded live memory, the
+authenticated pipe and the ordinary terminal; no reveal/test/unsafe flag is required.
+Dynamic SQL without a reviewed safe template remains unavailable in the protected file projection.
+The terminal reversibly escapes controls; technical truncation is identified explicitly.
+Never serialize the raw observation into file/email/export. ManagementSafeExport.Protect uses the
+ProtectedProjection retained by the common logger. File/email policy and secret protection remain intact.
 ClientDuration measures the explicitly defined executor boundary; it is not server execution time.
 Rows are nullable and only published when already known, without extra reads.
 
@@ -58,7 +66,9 @@ It is never called from secret/search input prompts.
 The common provider now admits every Trace..Critical event to file, regardless of `Levels`.
 Old level overrides remain parsed and available for human display/email policy; do not present them as file filters.
 SQL error cooldown is notification-only. Existing outer-catch duplicate markers remain honored.
-`IConnectionDraft.Differences` provides masked review before selected-key explicit Save; no automatic connection test.
+`IConnectionDraft.DisplayFields` and `Differences` expose original values in the ordinary terminal,
+including credentials, before selected-key explicit Save; no automatic connection test. These draft
+values must not be logged, exported or cached. Search text also remains in observer memory only.
 
 Independent actual pipe and file tests passed. The primary exe dispatch/single-instance/business hooks
 remain A's work and have not been tested in this B branch. No production acceptance claim.

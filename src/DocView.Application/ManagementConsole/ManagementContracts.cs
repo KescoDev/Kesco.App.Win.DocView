@@ -11,16 +11,18 @@ public static class ManagementProtocol
 public enum ManagementPreset { Brief, Normal, Detailed, All, SqlOnly }
 public enum OperationOutcome { Active, Success, Error, Cancelled, Timeout }
 
-/// <summary>Source controlled names and detached safe values only. Never pass documents or provider objects.</summary>
+/// <summary>Detached live-console values plus a protected projection for file/export. Never pass provider objects.</summary>
 public sealed record ManagementEvent(long Sequence, DateTimeOffset Timestamp, string Level, int EventId,
     string Component, string Operation, Guid? OperationId, string Message,
-    IReadOnlyDictionary<string, string> Properties);
+    IReadOnlyDictionary<string, string> Properties, ManagementEvent? ProtectedProjection = null);
 
-/// <summary>Client-side measured command. Parameter metadata must contain names/types only, never values.</summary>
+/// <summary>Client-side measured command. Raw fields are live-console only; safe template and type metadata serve file/export.</summary>
 public sealed record SqlCommandObservation(Guid CommandId, Guid? OperationId, string DatabaseKey,
     string Operation, string CommandType, string? SafeCommandText, bool SourceControlledText,
     IReadOnlyDictionary<string, string> ParameterTypes, OperationOutcome Outcome,
-    TimeSpan? ClientDuration = null, long? AffectedRows = null, string? SafeError = null);
+    TimeSpan? ClientDuration = null, long? AffectedRows = null, string? SafeError = null,
+    string? RawCommandText = null, IReadOnlyDictionary<string, string>? ParameterValues = null,
+    string? RawError = null, IReadOnlyDictionary<string, string>? ParameterDirections = null);
 
 public sealed record OperationObservation(Guid OperationId, Guid? ParentId, string Operation, string Stage,
     OperationOutcome Outcome, TimeSpan Elapsed, long? Bytes = null, int? Pages = null);
@@ -31,7 +33,8 @@ public sealed record CollectorSnapshot(long FileDropped, long WriteFailures, lon
 public sealed record ResidentSnapshot(int ProtocolVersion, int ProcessId, DateTimeOffset StartTime,
     string Version, DateTimeOffset CapturedAt, TimeSpan Uptime, long WorkingSetBytes,
     TimeSpan CpuTime, TimeSpan? UiHeartbeatAge, int? Workers, int? QueuedWork,
-    CollectorSnapshot Collector, IReadOnlyList<OperationObservation> ActiveOperations);
+    CollectorSnapshot Collector, IReadOnlyList<OperationObservation> ActiveOperations,
+    int? ActiveOperationCount = null, bool ActiveOperationsTruncated = false);
 
 /// <summary>Borrowed producer. Diagnostic publication never blocks or reruns business work.</summary>
 public interface IManagementDiagnostics

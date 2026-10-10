@@ -49,13 +49,21 @@ public sealed class ManagementView
             ManagementPreset.Detailed => x.Level != "Verbose",
             _ => true
         });
-        return rows.Where(x => (!ErrorsOnly || IsError(x) || Field(x, "Outcome") is "Error" or "Timeout")
+        rows = rows.Where(x => (!ErrorsOnly || IsError(x) || Field(x, "Outcome") is "Error" or "Timeout")
             && (!ActiveOnly || Field(x, "Outcome") == "Active")
             && (DatabaseKey.Length == 0 || Field(x, "DatabaseKey") == DatabaseKey)
             && (Component.Length == 0 || x.Component.Contains(Component, StringComparison.OrdinalIgnoreCase))
-            && (Search.Length == 0 || (x.Message + " " + x.Operation).Contains(Search[..Math.Min(256, Search.Length)], StringComparison.OrdinalIgnoreCase))
+            && (Search.Length == 0 || (x.Message + " " + x.Operation + " " + string.Join(" ", x.Properties.Values)).Contains(Search[..Math.Min(256, Search.Length)], StringComparison.OrdinalIgnoreCase))
             && (MinimumDuration is null || double.TryParse(Field(x, "ElapsedMs"), System.Globalization.NumberStyles.Float,
-                System.Globalization.CultureInfo.InvariantCulture, out double ms) && ms >= MinimumDuration)).ToArray();
+                System.Globalization.CultureInfo.InvariantCulture, out double ms) && ms >= MinimumDuration));
+        if (Preset == ManagementPreset.Brief)
+            rows = rows.GroupBy(x => (x.Component, x.EventId, x.Level, x.Operation, x.Message)).Select(group =>
+            {
+                var latest = group.Last(); var fields = new Dictionary<string, string>(latest.Properties)
+                    { ["RepeatCount"] = group.Count().ToString(System.Globalization.CultureInfo.InvariantCulture) };
+                return latest with { Properties = fields };
+            }).OrderBy(x => x.Sequence);
+        return rows.ToArray();
     }
     /// <summary>Source metadata determines SQL membership, never localized text parsing.</summary>
     public static bool IsSql(ManagementEvent item) => item.EventId == 3101 && Field(item, "CommandId").Length > 0;
