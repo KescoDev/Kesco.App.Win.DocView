@@ -1,0 +1,256 @@
+{
+  "task": "A-DESKTOP-08-R1",
+  "status": "C08-I2_CLOSED_SCOPED_C08-I1_PLANNED_AWAITING_REVIEW",
+  "branch": "codex/agent-a-desktop-integration-2026-10-10",
+  "assignmentCommit": "14d39a7edd469b14d9926da37ebcd392bd94ca3f",
+  "productCommit": "98855b6f785cc7320e4622f2f8b477110114d053",
+  "productTree": "d3dc81209b59adccb8e738786b331e153b6af799",
+  "previousProduct": "3ad7ba0b04369a6c948814b2b443cabecfc2754e",
+  "previousReport": "ac1acd247854fa75be8f740339f79db654916c59",
+  "pinnedBInput": "ec2b2b692b17eb6874eb5147fa9c0d4bbd3a5376",
+  "inputFile": "docs/tasks/inputs/fax-recipient-captions-from-b-08.json",
+  "catalog": {
+    "inputKeys": 20,
+    "newKeys": 17,
+    "reusedKeys": [
+      "Назад",
+      "Отмена",
+      "Лицо"
+    ],
+    "conflicts": [
+      {
+        "key": "Назад",
+        "language": "en",
+        "input": "Previous",
+        "retained": "Back",
+        "reason": "Preserve existing exact shared translation as instructed"
+      }
+    ],
+    "duplicateExactCaptionKeys": 0,
+    "totalExactCaptionKeys": 206,
+    "pinnedInputSemanticallyIdentical": true
+  },
+  "checks": {
+    "format": "dotnet format whitespace and verify, include FaxCaptionImportTests.cs only; git diff --check",
+    "build": "Release WPF, skip published workers, build servers/shared compilation disabled",
+    "buildWarnings": 0,
+    "buildErrors": 0,
+    "testFilter": "FullyQualifiedName~FaxCaptionImportTests|FullyQualifiedName~OperatorLanguageTests",
+    "notExecuted": 0,
+    "executed": 34,
+    "timeout": 0,
+    "disconnected": 0,
+    "aborted": 0,
+    "completed": 0,
+    "pending": 0,
+    "passedButRunAborted": 0,
+    "inconclusive": 0,
+    "warning": 0,
+    "inProgress": 0,
+    "error": 0,
+    "passed": 34,
+    "failed": 0,
+    "notRunnable": 0,
+    "total": 34,
+    "uniqueTests": 34,
+    "newCaptionTests": 20,
+    "literalCaptionAssertions": 60,
+    "existingLanguageTests": 14,
+    "testCompilationWarnings": {
+      "CA1416": 2,
+      "xUnit2031": 3
+    },
+    "actualNewBWindowsTested": false,
+    "fullSuiteRun": false
+  },
+  "evidence": {
+    "newCaptionTests": 20,
+    "wpfSha256": "CEDA9D253374A22071DBA9F1838F391DE071B443DC355503174D5404FC9E141D",
+    "runs": [
+      {
+        "evidence": [
+          {
+            "sha256": "A1A7A9E6D5AFED417FEE60DD3635404BD3EC41292B6AF4AA3A3DA3BF785BBF92",
+            "name": "harness-result.json"
+          },
+          {
+            "sha256": "A1E7EC5405DABF3A81A40AC10BBED6739664783522B7CF69B34685544F97ECF9",
+            "name": "invocation-release.json"
+          },
+          {
+            "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+            "name": "launcher.stderr.txt"
+          },
+          {
+            "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+            "name": "launcher.stdout.txt"
+          },
+          {
+            "sha256": "65F0F7101DB324C82D4F9BA664B53E52B4C1A6537A53B234AA5E2242DA0E90FB",
+            "name": "owned-exit-observations.json"
+          },
+          {
+            "sha256": "440CCF9DAF02E42F1FF1531C40586B48E5C8DB383A8CE6486A2A0416737F344E",
+            "name": "owned-runtime-identities.json"
+          }
+        ],
+        "name": "DocView-A08R1-format-529ed24c92c443278419b3a631ccaf55",
+        "release": {
+          "MutexReturned": true,
+          "SharedAdmission": false
+        },
+        "receipt": {
+          "Success": true,
+          "NativeExitCode": 0,
+          "NormalExit": true,
+          "ForcedCleanup": false,
+          "DeadlineSeconds": 180,
+          "WholeTreeProven": true,
+          "RetainedSubsetProven": true,
+          "PipesDrained": true,
+          "ObservedOwnProcesses": 9,
+          "FailureType": null
+        }
+      },
+      {
+        "evidence": [
+          {
+            "sha256": "380CE3EE3FF53EACACD56141145AC10FD838A9F58E8ADC7413DD0F52AD7C0009",
+            "name": "harness-result.json"
+          },
+          {
+            "sha256": "9D023A6E5F05881623FE7A666AB6C9FD999C4AE1F746AEB455BBFC51CEEC81B6",
+            "name": "invocation-release.json"
+          },
+          {
+            "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+            "name": "launcher.stderr.txt"
+          },
+          {
+            "sha256": "2A184759BABBEED99A3856366DDF2A87CB88F741343CB91A2EC3465B3F0F0763",
+            "name": "launcher.stdout.txt"
+          },
+          {
+            "sha256": "A5428C10BC27D3D1013A1779F4C5BE7108A7A2CBA6470DAEFC893B5B34E6BF87",
+            "name": "owned-exit-observations.json"
+          },
+          {
+            "sha256": "F53589808440C571B1B867EE59F1E0C1A02057D766091BDDA0E9BFF223C9088E",
+            "name": "owned-runtime-identities.json"
+          }
+        ],
+        "name": "DocView-A08R1-build-cb5b7ac87a8d4eb8b4998003198ab1b3",
+        "release": {
+          "MutexReturned": true,
+          "Success": true,
+          "SharedAdmission": false
+        },
+        "receipt": {
+          "Success": true,
+          "NativeExitCode": 0,
+          "NormalExit": true,
+          "ForcedCleanup": false,
+          "DeadlineSeconds": 300,
+          "WholeTreeProven": true,
+          "RetainedSubsetProven": true,
+          "PipesDrained": true,
+          "ObservedOwnProcesses": 24,
+          "FailureType": null
+        }
+      },
+      {
+        "evidence": [
+          {
+            "sha256": "FCFCA6DBB726304095BD6CAD8BE8B3E405EF787E61B3E8778DAB0A0434336056",
+            "name": "harness-result.json"
+          },
+          {
+            "sha256": "9D023A6E5F05881623FE7A666AB6C9FD999C4AE1F746AEB455BBFC51CEEC81B6",
+            "name": "invocation-release.json"
+          },
+          {
+            "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+            "name": "launcher.stderr.txt"
+          },
+          {
+            "sha256": "D2464A7939F81316566C913128D83234353F19BC2D86036CF088BC8D7074B1B3",
+            "name": "launcher.stdout.txt"
+          },
+          {
+            "sha256": "427AAA5106DAE9781F1774755532EBBE2FDA06958A1E610F78A793A89659DD7B",
+            "name": "owned-exit-observations.json"
+          },
+          {
+            "sha256": "F343B35224C06F6D14B5863A476343CC1C0ED02CCD5333E3B1836610969FE70D",
+            "name": "owned-runtime-identities.json"
+          },
+          {
+            "sha256": "77701BAEC197FD17175BAD071261E752CEA17A8C5DC8B4A5AE1A80CE50DC94D3",
+            "name": "targeted.trx"
+          }
+        ],
+        "name": "DocView-A08R1-tests-8d28f2fc41624d269349a7d18e6c7d04",
+        "release": {
+          "MutexReturned": true,
+          "Success": true,
+          "SharedAdmission": false
+        },
+        "receipt": {
+          "Success": true,
+          "NativeExitCode": 0,
+          "NormalExit": true,
+          "ForcedCleanup": false,
+          "DeadlineSeconds": 300,
+          "WholeTreeProven": true,
+          "RetainedSubsetProven": true,
+          "PipesDrained": true,
+          "ObservedOwnProcesses": 17,
+          "FailureType": null
+        }
+      }
+    ],
+    "inputSha256": "91B4E33BC960F0448DDC97131DC22F7E3027C7333A21F42A497953C74EA755D5",
+    "uniqueTests": 34,
+    "coreSha256": "003C606DA6C9992C804AA8D9FAFD8EBAC9DE4BB9215EA1116B4062C2A20D0B9B",
+    "counts": {
+      "notExecuted": 0,
+      "executed": 34,
+      "timeout": 0,
+      "disconnected": 0,
+      "aborted": 0,
+      "completed": 0,
+      "pending": 0,
+      "passedButRunAborted": 0,
+      "inconclusive": 0,
+      "warning": 0,
+      "inProgress": 0,
+      "error": 0,
+      "passed": 34,
+      "failed": 0,
+      "notRunnable": 0,
+      "total": 34
+    }
+  },
+  "plan": "docs/handoffs/agent-a-desktop-integration/fax-recipient-wiring-plan.md",
+  "remainingGates": [
+    "C08-R1 copy capture backend correction by B; A UI protection unchanged",
+    "C08-I1 native fax recipient Program wiring only after exact merge and narrow validation, separate functional task",
+    "Actual new B fax/recipient windows RU/EN/ET runtime validation after merge",
+    "Confirmed RDP client-name identity required for optional DS_user dial resolver; do not substitute SQL wsid/server hostname",
+    "ADR0007 ordinary/printed previous/remainder DECISION_REQUIRED",
+    "HTML renderer decision; real report/device/fax/EWS endpoints, domain operator, SQL2008R2, new publication USER_DEFERRED/separate gates",
+    "Scoped coordinator review and merged product validation; no full production/B20 acceptance"
+  ],
+  "preserved": {
+    "programAndBOwnedSources": true,
+    "protectedLocalUntracked": true,
+    "legacySubmodules": true,
+    "cacheDefaultOff": true,
+    "schemaChecksOff": true,
+    "sqlPatterns": true,
+    "independentDs": true,
+    "noDsBuhConnection": true,
+    "noExternalSendOrSqlWrite": true,
+    "noSharedStandLock": true
+  }
+}
