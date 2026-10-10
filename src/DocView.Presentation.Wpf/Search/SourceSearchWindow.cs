@@ -48,7 +48,7 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
         Func<Window, FoundSearchViewModel, Task<bool>> save, bool reviewOnly = false, bool savedEdit = false)
     {
         this.controller = controller; this.initialXml = initialXml; this.edit = edit; this.save = save; this.reviewOnly = reviewOnly; this.savedEdit = savedEdit;
-        Title = "Поиск документа"; Width = 576; Height = 485; MinWidth = 528; MinHeight = 456;
+        Title = "Поиск документа";         DesktopLanguagePresentation.Mark(this, Window.TitleProperty); Width = 576; Height = 485; MinWidth = 528; MinHeight = 456;
         FontFamily = new FontFamily("Microsoft Sans Serif"); FontSize = 11;
         LegacyDialogFrame.HideResizeButtons(this);
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -78,6 +78,7 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
         TypeSelectionWindow.Virtualize(options); CompletedDialogVisuals.WrapRows(options); AutomationProperties.SetAutomationId(options, "Found.Options"); Grid.SetRow(options, 1); root.Children.Add(options);
         var checkbox = new FrameworkElementFactory(typeof(CheckBox));
         checkbox.SetBinding(ContentControl.ContentProperty, new Binding(nameof(ConditionRow.Caption)));
+        checkbox.SetBinding(AutomationProperties.NameProperty, new Binding(nameof(ConditionRow.Caption)));
         checkbox.SetValue(ContentControl.ContentTemplateProperty, LegacyParityVisuals.WrappedCaption());
         checkbox.SetBinding(System.Windows.Controls.Primitives.ToggleButton.IsCheckedProperty, new Binding(nameof(ConditionRow.Selected)) { Mode = BindingMode.OneWay });
         checkbox.SetBinding(IsEnabledProperty, new Binding(nameof(ConditionRow.Editable)));
@@ -99,13 +100,14 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
         options.AddHandler(System.Windows.Controls.Primitives.ToggleButton.UncheckedEvent, conditionChanged);
         var splitter = new GridSplitter { Height = 3, HorizontalAlignment = HorizontalAlignment.Stretch, ResizeDirection = GridResizeDirection.Rows, ResizeBehavior = GridResizeBehavior.PreviousAndNext };
         AutomationProperties.SetAutomationId(splitter, "Found.SummarySplitter"); Grid.SetRow(splitter, 2); root.Children.Add(splitter);
-        AutomationProperties.SetName(splitter, "Размер списка условий поиска");
+        DialogCaptions.Name(splitter, "Размер списка условий поиска");
         var description = new DockPanel { Background = SystemColors.WindowBrush }; Grid.SetRow(description, 3); root.Children.Add(description);
         CompletedDialogVisuals.BoundedText(status); AutomationProperties.SetAutomationId(status, "Found.Status"); DockPanel.SetDock(status, Dock.Bottom); description.Children.Add(status);
         summary = new ListBox { Background = SystemColors.WindowBrush, BorderThickness = new Thickness(0) };
         TypeSelectionWindow.Virtualize(summary); CompletedDialogVisuals.WrapRows(summary); AutomationProperties.SetAutomationId(summary, "Found.Summary"); description.Children.Add(summary);
         var link = new FrameworkElementFactory(typeof(Button));
         link.SetBinding(ContentControl.ContentProperty, new Binding(nameof(SummaryRow.Caption)));
+        link.SetBinding(AutomationProperties.NameProperty, new Binding(nameof(SummaryRow.Caption)));
         link.SetValue(ContentControl.ContentTemplateProperty, LegacyParityVisuals.WrappedCaption());
         link.SetBinding(AutomationProperties.AutomationIdProperty, new Binding(nameof(SummaryRow.AutomationId)));
         link.SetBinding(IsEnabledProperty, new Binding(nameof(SummaryRow.Editable)));
@@ -115,8 +117,8 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
         summary.AddHandler(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, new RoutedEventHandler(async (_, args) =>
         { if (args.OriginalSource is Button { DataContext: SummaryRow row }) await EditAsync(row.Option); }));
         var modes = new Canvas(); Grid.SetRow(modes, 4); root.Children.Add(modes);
-        inFound = new CheckBox { Content = "Искать в найденном", Width = 140, Height = 24 };
-        addFound = new CheckBox { Content = "Добавить к найденному", Width = 160, Height = 24 };
+        inFound = DialogCaptions.Static(new CheckBox { Content = "Искать в найденном", Width = 140, Height = 24 }, ContentControl.ContentProperty);
+        addFound = DialogCaptions.Static(new CheckBox { Content = "Добавить к найденному", Width = 160, Height = 24 }, ContentControl.ContentProperty);
         Canvas.SetLeft(inFound, 8); Canvas.SetLeft(addFound, 176); modes.Children.Add(inFound); modes.Children.Add(addFound);
         if (reviewOnly || savedEdit) modes.Visibility = Visibility.Collapsed;
         AutomationProperties.SetAutomationId(inFound, "Found.InFound"); AutomationProperties.SetAutomationId(addFound, "Found.AddFound");
@@ -152,7 +154,7 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
     { public string AutomationId => "Found.Summary." + Option.Index; }
     private Button Action(string caption, string id, Func<Task> action)
     {
-        var button = new Button { Content = caption, Height = 23 };
+        var button = new Button { Content = caption, Height = 23 }; DesktopLanguagePresentation.Mark(button, System.Windows.Controls.Button.ContentProperty);
         AutomationProperties.SetAutomationId(button, id);
         button.Click += async (_, _) => { if (!closing && !childOpen) await action(); };
         return button;

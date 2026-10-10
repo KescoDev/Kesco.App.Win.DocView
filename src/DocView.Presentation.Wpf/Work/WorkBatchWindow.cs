@@ -32,7 +32,7 @@ internal sealed class WorkBatchWindow : Window
         var footer = new StackPanel(); DockPanel.SetDock(footer, Dock.Bottom); layout.Children.Add(footer);
         status = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 10) };
         AutomationProperties.SetAutomationId(status, "WorkBatch.Status"); footer.Children.Add(status);
-        read = new CheckBox { Content = "Прочитать сообщения по выбранным документам", Margin = new Thickness(0, 0, 0, 10), Visibility = controller.EndWork ? Visibility.Visible : Visibility.Collapsed };
+        read = DialogCaptions.Static(new CheckBox { Content = "Прочитать сообщения по выбранным документам", Margin = new Thickness(0, 0, 0, 10), Visibility = controller.EndWork ? Visibility.Visible : Visibility.Collapsed }, ContentControl.ContentProperty);
         AutomationProperties.SetAutomationId(read, "WorkBatch.ReadMessages");
         controller.ReadMessages = readOnEndWork == 0;
         read.SetBinding(CheckBox.IsCheckedProperty, new Binding(nameof(WorkBatchViewModel.ReadMessages)) { Source = controller, Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged });

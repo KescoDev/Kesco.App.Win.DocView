@@ -34,7 +34,7 @@ internal sealed class DocumentLinksWindow : Window
     internal DocumentLinksWindow(DocumentLinkPopupViewModel controller, FrameworkElement anchor, Func<int, Task>? openDocument = null,
         Func<Window, DocumentLinksViewModel>? editorFactory = null, Action<int>? publish = null, bool startCreate = false)
     {
-        this.controller = controller; this.openDocument = openDocument; Title = "Связи документа"; Width = 296; Height = 200; FontSize = 11;
+        this.controller = controller; this.openDocument = openDocument; Title = "Связи документа"; DesktopLanguagePresentation.Mark(this, Window.TitleProperty); Width = 296; Height = 200; FontSize = 11;
         LegacyParityVisuals.Dialog(this);
         this.publish = publish; editor = editorFactory?.Invoke(this);
         WindowStyle = WindowStyle.None; ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false; WindowStartupLocation = WindowStartupLocation.Manual;
@@ -44,12 +44,12 @@ internal sealed class DocumentLinksWindow : Window
         point = transform.Transform(point); var area = SystemParameters.WorkArea;
         Left = Math.Max(area.Left, Math.Min(point.X, area.Right - Width)); Top = point.Y + 3 + Height <= area.Bottom ? point.Y + 3 : Math.Max(area.Top, point.Y - anchor.ActualHeight - Height);
         var panel = new DockPanel(); Content = new Border { BorderBrush = SystemColors.ControlDarkBrush, BorderThickness = new Thickness(1), Child = panel };
-        add = new Button { Content = "Показать в каталоге", Height = 23, Margin = new Thickness(0) };
+        add = DialogCaptions.Static(new Button { Content = "Показать в каталоге", Height = 23, Margin = new Thickness(0) }, ContentControl.ContentProperty);
         AutomationProperties.SetAutomationId(add, "Pinned.Add"); DockPanel.SetDock(add, Dock.Bottom); panel.Children.Add(add);
         add.Click += (_, _) => { if (controller.Initialized && !controller.IsBusy) { result = true; Close(); } };
         if (editor is not null)
         {
-            create = new Button { Content = "Создать связь…", Height = 23 }; AutomationProperties.SetAutomationId(create, "Links.Create");
+            create = DialogCaptions.Static(new Button { Content = "Создать связь…", Height = 23 }, ContentControl.ContentProperty); AutomationProperties.SetAutomationId(create, "Links.Create");
             // View owns the workflow task as well as the command: deactivation by its chooser must not close the popup.
             create.Click += async (_, _) => await RunMutationAsync(() => editor.CreateCommand.ExecuteAsync());
             DockPanel.SetDock(create, Dock.Bottom); panel.Children.Add(create); editor.PropertyChanged += Changed; editor.CreateCommand.CanExecuteChanged += CommandAvailability;
@@ -58,7 +58,7 @@ internal sealed class DocumentLinksWindow : Window
         DockPanel.SetDock(status, Dock.Bottom); panel.Children.Add(status);
         tree = new TreeView { BorderThickness = new Thickness(0), Background = SystemColors.ControlLightBrush, ContextMenu = menu };
         AutomationProperties.SetAutomationId(tree, "Links.Tree"); panel.Children.Add(tree);
-        AutomationProperties.SetName(tree, "Связи документа");
+        DialogCaptions.Name(tree, "Связи документа");
         var style = new Style(typeof(TreeViewItem));
         style.Setters.Add(new Setter(HeaderedItemsControl.HeaderProperty, new Binding(nameof(DocumentLinkPopupNode.Caption))));
         // The standard TreeViewItem measures its header Auto column with infinite width.

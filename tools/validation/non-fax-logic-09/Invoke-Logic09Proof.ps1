@@ -8,7 +8,7 @@ copies against the reviewed common build. No publication, live SQL/device call o
 shared admission. The owned process job drains before its unique Local mutex release.
 #>
 [CmdletBinding()]
-param([Parameter(Mandatory)][ValidateSet('BuildProofs','Save','Copy','Commands','Format')][string]$Case,
+param([Parameter(Mandatory)][ValidateSet('BuildProduct','BuildProofs','Save','Copy','Commands','Modal','EditorUI','Format')][string]$Case,
     [Parameter(Mandatory)][string]$ArtifactDirectory,
     [ValidatePattern('^[A-Fa-f0-9]{64}$')][string]$ExpectedProofSha256,
     [ValidatePattern('^[A-Fa-f0-9]{64}$')][string]$ExpectedWpfSha256,
@@ -54,6 +54,11 @@ if($AdmissionFile){
         & dotnet format whitespace $root --folder --include $files --verify-no-changes --verbosity quiet
         exit $LASTEXITCODE
     }
+    if($Case -eq 'BuildProduct'){
+        # Ordinary build, including the current isolated worker assets. No publish/install/SQL action.
+        & dotnet build src/DocView.Presentation.Wpf/DocView.Presentation.Wpf.csproj -c Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -p:DocViewSkipPublishedWorkers=false -v:minimal
+        exit $LASTEXITCODE
+    }
     if($Case -eq 'BuildProofs'){
         & dotnet build tools/validation/non-fax-logic-09/SaveProof/DocView.NonFaxSave.Proof.csproj -c Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -p:DocViewSkipPublishedWorkers=true -v:minimal
         exit $LASTEXITCODE
@@ -67,6 +72,8 @@ if($AdmissionFile){
     }
     if($Case -eq 'Copy'){ & $exe $artifact copy }
     elseif($Case -eq 'Commands'){ & $exe $artifact commands }
+    elseif($Case -eq 'Modal'){ & $exe $artifact modal }
+    elseif($Case -eq 'EditorUI'){ & $exe $artifact editor-ui }
     else{ & $exe $artifact }
     exit $LASTEXITCODE
 }
@@ -87,7 +94,7 @@ $mutex=[Threading.Mutex]::new($false,('Local\DocView.NonFax09.'+[guid]::NewGuid(
 $held=$false;$success=$false
 try{
     $held=$mutex.WaitOne(0);if(-not $held){throw 'OWN_MUTEX_UNAVAILABLE'}
-    $deadline=if($Case -eq 'BuildProofs'){300}else{180}
+    $deadline=if($Case -in @('BuildProofs','BuildProduct')){300}else{180}
     $result=Invoke-DocViewOwnedProcess -StartInfo $start -ArtifactDirectory $artifact -AdmissionFile $admission -DeadlineSeconds $deadline
     $success=$result.Success;$result
 }finally{

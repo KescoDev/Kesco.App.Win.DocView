@@ -29,7 +29,7 @@ internal sealed class SearchLinkedDocumentWindow : Window, IOwnedLookupWindow
         Func<Window, string, CancellationToken, Task<DocumentDetails?>> choose)
     {
         this.choose = choose; controller = new(option, browser, employeeId);
-        Title = "Документы связанные с документом"; ShowInTaskbar = false; ResizeMode = ResizeMode.NoResize;
+        Title = "Документы связанные с документом";         DesktopLanguagePresentation.Mark(this, Window.TitleProperty); ShowInTaskbar = false; ResizeMode = ResizeMode.NoResize;
         SizeToContent = SizeToContent.WidthAndHeight; WindowStartupLocation = WindowStartupLocation.CenterOwner;
         FontFamily = new FontFamily("Microsoft Sans Serif"); FontSize = 11;
         AutomationProperties.SetAutomationId(this, "Found.Linked.Window");
@@ -37,16 +37,16 @@ internal sealed class SearchLinkedDocumentWindow : Window, IOwnedLookupWindow
         void Put(FrameworkElement control, int x, int y, int width, int height, string id)
         { control.Width = width; control.Height = height; Canvas.SetLeft(control, x); Canvas.SetTop(control, y); AutomationProperties.SetAutomationId(control, id); panel.Children.Add(control); }
         Put(input, 0, 6, 212, 20, "Found.Linked.Text"); input.Text = controller.Caption;
-        AutomationProperties.SetName(input, "Связанный документ");
-        var select = new Button { Content = "Выбрать" }; Put(select, 220, 5, 72, 23, "Found.Linked.Choose");
-        var bases = new CheckBox { Content = "основания", IsChecked = controller.Draft.Bases };
-        var results = new CheckBox { Content = "вытекающие", IsChecked = controller.Draft.Results };
+        DialogCaptions.Name(input, "Связанный документ");
+        var select = DialogCaptions.Static(new Button { Content = "Выбрать" }, ContentControl.ContentProperty); Put(select, 220, 5, 72, 23, "Found.Linked.Choose");
+        var bases = DialogCaptions.Static(new CheckBox { Content = "основания", IsChecked = controller.Draft.Bases }, ContentControl.ContentProperty);
+        var results = DialogCaptions.Static(new CheckBox { Content = "вытекающие", IsChecked = controller.Draft.Results }, ContentControl.ContentProperty);
         Put(bases, 8, 32, 96, 24, "Found.Linked.Bases"); Put(results, 8, 72, 104, 24, "Found.Linked.Results");
         Put(basesDepth, 104, 32, 128, 32, "Found.Linked.BasesDepth"); Put(resultsDepth, 104, 72, 128, 32, "Found.Linked.ResultsDepth");
         void Depth(StackPanel group, bool all, string id, Action<bool> set)
         {
-            var direct = new RadioButton { Content = "непосредственные", Height = 16, GroupName = id, IsChecked = !all };
-            var every = new RadioButton { Content = "все", Height = 16, GroupName = id, IsChecked = all };
+            var direct = DialogCaptions.Static(new RadioButton { Content = "непосредственные", Height = 16, GroupName = id, IsChecked = !all }, ContentControl.ContentProperty);
+            var every = DialogCaptions.Static(new RadioButton { Content = "все", Height = 16, GroupName = id, IsChecked = all }, ContentControl.ContentProperty);
             AutomationProperties.SetAutomationId(direct, id + ".Direct"); AutomationProperties.SetAutomationId(every, id + ".All");
             direct.Checked += (_, _) => set(false); every.Checked += (_, _) => set(true); group.Children.Add(direct); group.Children.Add(every);
         }
@@ -59,7 +59,7 @@ internal sealed class SearchLinkedDocumentWindow : Window, IOwnedLookupWindow
         results.Checked += resultsChanged; results.Unchecked += resultsChanged;
         Put(status, 8, 104, 276, 15, "Found.Linked.Status");
         var ok = new Button { Content = "OK" }; Put(ok, 132, 119, 75, 23, "Found.Linked.OK");
-        var cancel = new Button { Content = "Отмена", IsCancel = true }; Put(cancel, 212, 119, 75, 23, "Found.Linked.Cancel");
+        var cancel = DialogCaptions.Static(new Button { Content = "Отмена", IsCancel = true }, ContentControl.ContentProperty); Put(cancel, 212, 119, 75, 23, "Found.Linked.Cancel");
         input.TextChanged += (_, _) => { if (!settingText) controller.CancelName(); };
         input.KeyDown += (_, args) => { if (args.Key == Key.Enter) { args.Handled = true; BeginChoose(); } };
         select.Click += (_, _) => BeginChoose();

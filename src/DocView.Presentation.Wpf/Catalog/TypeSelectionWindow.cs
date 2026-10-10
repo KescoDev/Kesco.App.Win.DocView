@@ -33,7 +33,7 @@ internal sealed class TypeSelectionWindow : Window, IOwnedLookupWindow
     private string? result;
     internal TypeSelectionWindow(LookupViewModel controller)
     {
-        this.controller = controller; Title = "Тип документа"; Width = 426; Height = 190; MinWidth = 426; MinHeight = 190;
+        this.controller = controller; Title = "Тип документа"; DesktopLanguagePresentation.Mark(this, Window.TitleProperty); Width = 426; Height = 190; MinWidth = 426; MinHeight = 190;
         FontFamily = new FontFamily("Microsoft Sans Serif"); FontSize = 11; Background = SystemColors.ControlBrush; ShowInTaskbar = false; WindowStartupLocation = WindowStartupLocation.CenterOwner; LegacyDialogFrame.HideResizeButtons(this);
         AutomationProperties.SetAutomationId(this, "Lookup.Types.Window");
         var layout = new Grid(); layout.RowDefinitions.Add(new() { Height = new GridLength(1, GridUnitType.Star) }); layout.RowDefinitions.Add(new() { Height = GridLength.Auto }); Content = layout;
@@ -59,7 +59,7 @@ internal sealed class TypeSelectionWindow : Window, IOwnedLookupWindow
     /// <summary>Shows the owned detached selected-type editor and awaits actual close.</summary>
     internal Task<string?> PickAsync() { Show(); return completion.Task; }
     private Button Action(string caption, string id, Func<Task> run)
-    { var button = new Button { Content = caption, Width = 75, Height = 23 }; AutomationProperties.SetAutomationId(button, id); button.Click += async (_, _) => { if (!closing) await run(); }; return button; }
+    { var button = new Button { Content = caption, Width = 75, Height = 23 }; DesktopLanguagePresentation.Mark(button, System.Windows.Controls.Button.ContentProperty); AutomationProperties.SetAutomationId(button, id); button.Click += async (_, _) => { if (!closing) await run(); }; return button; }
     private async Task ShowPickerAsync()
     {
         if (closing || child is not null) return; var picker = new DocumentTypePickerWindow(controller.CreateTypePicker()) { Owner = this }; child = picker; Hide(); Update();

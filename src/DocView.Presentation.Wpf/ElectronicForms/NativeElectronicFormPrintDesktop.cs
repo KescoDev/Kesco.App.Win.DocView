@@ -52,26 +52,27 @@ public sealed class NativeElectronicFormPrintDesktop(IElectronicFormPrintFactsRe
         private bool allowClose; private Task? shutdown;
         internal FormPrintWindow(Window owner, ElectronicFormPrintFacts facts, NativeElectronicFormPrintDesktop desktop)
         {
-            this.desktop = desktop; this.facts = facts; log = desktop.logging.CreateLogger<NativeElectronicFormPrintDesktop>();
+            LegacyParityVisuals.Dialog(this); this.desktop = desktop; this.facts = facts; log = desktop.logging.CreateLogger<NativeElectronicFormPrintDesktop>();
             model = new(facts.Templates, desktop.supported, OpenAsync, desktop.supportReason); DataContext = model; Owner = owner;
             Title = "Печать электронной формы"; Width = 650; Height = 320; MinWidth = 520; MinHeight = 280; ShowInTaskbar = false;
             DesktopLanguagePresentation.Mark(this, TitleProperty);
             WindowStartupLocation = WindowStartupLocation.CenterOwner; AutomationProperties.SetAutomationId(this, "ElectronicForm.Print.Window");
             var root = new StackPanel { Margin = new Thickness(16) }; Content = root;
-            var label = new TextBlock { Text = "Выберите печатную форму.", Margin = new Thickness(0, 0, 0, 8) };
+            var label = DialogCaptions.Static(new TextBlock { Text = "Выберите печатную форму.", Margin = new Thickness(0, 0, 0, 8) }, TextBlock.TextProperty);
             DesktopLanguagePresentation.Mark(label, TextBlock.TextProperty); root.Children.Add(label);
             root.Children.Add(new TextBlock { Text = "#" + facts.Document.DocumentId });
             var choice = new ComboBox { ItemsSource = model.Templates, DisplayMemberPath = nameof(ElectronicFormPrintTemplate.Name), MinHeight = 30 };
             AutomationProperties.SetAutomationId(choice, "ElectronicForm.Print.Template");
+            DialogCaptions.Associate(choice, label, "Выберите печатную форму.");
             choice.SetBinding(System.Windows.Controls.Primitives.Selector.SelectedItemProperty, new Binding(nameof(model.Selected)) { Mode = BindingMode.TwoWay }); root.Children.Add(choice);
             var status = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 12, 0, 12) };
             AutomationProperties.SetAutomationId(status, "ElectronicForm.Print.Status"); root.Children.Add(status);
             var buttons = new WrapPanel(); root.Children.Add(buttons);
-            var open = FeatureUi.Button("Подготовить…", "ElectronicForm.Print.Prepare", model.OpenAsync); buttons.Children.Add(open);
+            var open = FeatureVisuals.Button("Подготовить…", "ElectronicForm.Print.Prepare", model.OpenAsync); buttons.Children.Add(open);
             open.IsDefault = true; DesktopLanguagePresentation.Mark(open, ContentControl.ContentProperty);
-            var cancel = FeatureUi.Button("Отменить подготовку", "ElectronicForm.Print.Cancel", () => { model.Cancel(); return Task.CompletedTask; });
+            var cancel = FeatureVisuals.Button("Отменить подготовку", "ElectronicForm.Print.Cancel", () => { model.Cancel(); return Task.CompletedTask; });
             DesktopLanguagePresentation.Mark(cancel, ContentControl.ContentProperty); buttons.Children.Add(cancel);
-            var close = FeatureUi.Button("Закрыть", "ElectronicForm.Print.Close", () => { Close(); return Task.CompletedTask; }); close.IsCancel = true; buttons.Children.Add(close);
+            var close = FeatureVisuals.Button("Закрыть", "ElectronicForm.Print.Close", () => { Close(); return Task.CompletedTask; }); close.IsCancel = true; buttons.Children.Add(close);
             DesktopLanguagePresentation.Mark(close, ContentControl.ContentProperty);
             model.PropertyChanged += (_, _) =>
             {
@@ -81,7 +82,7 @@ public sealed class NativeElectronicFormPrintDesktop(IElectronicFormPrintFactsRe
             model.Selected = model.Templates.FirstOrDefault(); open.IsEnabled = model.CanOpen;
             if (model.Templates.IsEmpty) DesktopLanguagePresentation.SetStatic(status, TextBlock.TextProperty, "Для этой электронной формы сервер не вернул печатных шаблонов.");
             Loaded += (_, _) => choice.Focus();
-            PreviewKeyDown += (_, args) => { if (args.Key == Key.Escape) { args.Handled = true; Close(); } };
+            PreviewKeyDown += (_, args) => { if (args.Key == Key.Escape) { args.Handled = true; if (!DialogEscape.ClosePopup(this)) Close(); } };
             Closed += (_, _) => closed.TrySetResult();
         }
         private async Task OpenAsync(ElectronicFormPrintTemplate selected, CancellationToken token)

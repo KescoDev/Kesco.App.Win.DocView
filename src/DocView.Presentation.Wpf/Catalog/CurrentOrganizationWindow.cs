@@ -23,12 +23,12 @@ internal sealed class CurrentOrganizationWindow : Window
     private bool changing, closing, allowClose;
     internal CurrentOrganizationWindow(LookupViewModel controller)
     {
-        this.controller = controller; Title = "Выбор архива"; SizeToContent = SizeToContent.WidthAndHeight; ResizeMode = ResizeMode.NoResize;
+        this.controller = controller; Title = "Выбор архива"; DesktopLanguagePresentation.Mark(this, Window.TitleProperty); SizeToContent = SizeToContent.WidthAndHeight; ResizeMode = ResizeMode.NoResize;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false; FontSize = 11;
         LegacyParityVisuals.Dialog(this);
         AutomationProperties.SetAutomationId(this, "Catalog.Organization.Window"); var canvas = new Canvas { Width = 178, Height = 72 }; Content = canvas;
         organizations = new ComboBox { Width = 160, Height = 21, MaxDropDownHeight = 200, DisplayMemberPath = nameof(Choice.Caption) };
-        AutomationProperties.SetName(organizations, "Архив");
+        DialogCaptions.Name(organizations, "Архив");
         // UI Automation must announce the visible archive name, not the internal Choice record representation.
         var choiceStyle = new Style(typeof(ComboBoxItem)); choiceStyle.Setters.Add(new Setter(MaxWidthProperty, 320d));
         choiceStyle.Setters.Add(new Setter(AutomationProperties.NameProperty, new Binding(nameof(Choice.Caption))));
@@ -37,7 +37,7 @@ internal sealed class CurrentOrganizationWindow : Window
         Canvas.SetLeft(organizations, 8); Canvas.SetTop(organizations, 8); AutomationProperties.SetAutomationId(organizations, "Catalog.Organization.Choices"); canvas.Children.Add(organizations);
         VirtualizingPanel.SetIsVirtualizing(organizations, true); VirtualizingPanel.SetVirtualizationMode(organizations, VirtualizationMode.Recycling);
         apply = new Button { Content = "OK", Width = 56, Height = 23, IsDefault = true }; Canvas.SetLeft(apply, 46); Canvas.SetTop(apply, 37); AutomationProperties.SetAutomationId(apply, "Catalog.Organization.Apply"); canvas.Children.Add(apply);
-        var cancel = new Button { Content = "Отмена", Width = 56, Height = 23, IsCancel = true }; Canvas.SetLeft(cancel, 112); Canvas.SetTop(cancel, 37); AutomationProperties.SetAutomationId(cancel, "Catalog.Organization.Cancel"); canvas.Children.Add(cancel);
+        var cancel = DialogCaptions.Static(new Button { Content = "Отмена", Width = 56, Height = 23, IsCancel = true }, ContentControl.ContentProperty); Canvas.SetLeft(cancel, 112); Canvas.SetTop(cancel, 37); AutomationProperties.SetAutomationId(cancel, "Catalog.Organization.Cancel"); canvas.Children.Add(cancel);
         cancel.Click += (_, _) => Close(); apply.Click += (_, _) => { if (controller.Selected.SingleOrDefault()?.Id is { } id) { result = id; Close(); } };
         organizations.SelectionChanged += async (_, _) =>
         {

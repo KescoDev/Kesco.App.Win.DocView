@@ -1,0 +1,665 @@
+﻿[
+    {
+        "Mode":  "editor",
+        "Language":  "ru",
+        "Success":  true,
+        "ActualExit":  true,
+        "MutexReturned":  true,
+        "Output":  "C:\\Users\\admin\\AppData\\Local\\Temp\\DocView-Polish09-after-editor-41e947342be74262a63d4de036eb8be8",
+        "KeyboardFailures":  [
+                                 {
+                                     "value":  [
+                                                   {
+                                                       "View":  "DocumentEditorWindow",
+                                                       "Scenario":  "editor-main",
+                                                       "Status":  "FAILED",
+                                                       "Message":  "Combo Escape dismissed its dialog or failed to close popup.",
+                                                       "Closed":  false
+                                                   }
+                                               ],
+                                     "Count":  1
+                                 }
+                             ],
+        "InteractionFailures":  [
+
+                                ]
+    },
+    {
+        "Mode":  "forms",
+        "Language":  "ru",
+        "Success":  true,
+        "ActualExit":  true,
+        "MutexReturned":  true,
+        "Output":  "C:\\Users\\admin\\AppData\\Local\\Temp\\DocView-Polish09-after-forms-6b5cd2b70ba24e9fa8e92535cb05a6e9",
+        "KeyboardFailures":  [
+
+                             ],
+        "InteractionFailures":  [
+
+                                ]
+    },
+    {
+        "Mode":  "web",
+        "Language":  "ru",
+        "Success":  true,
+        "ActualExit":  true,
+        "MutexReturned":  true,
+        "Output":  "C:\\Users\\admin\\AppData\\Local\\Temp\\DocView-Polish09-after-web-f4775d9a7bd440dbacd1f2309af9f171",
+        "KeyboardFailures":  [
+
+                             ],
+        "InteractionFailures":  [
+
+                                ]
+    },
+    {
+        "Mode":  "people",
+        "Language":  "ru",
+        "Success":  true,
+        "ActualExit":  true,
+        "MutexReturned":  true,
+        "Output":  "C:\\Users\\admin\\AppData\\Local\\Temp\\DocView-Polish09-after-people-d03049cbb3ce4522af12d11bf07a0eb5",
+        "KeyboardFailures":  [
+
+                             ],
+        "InteractionFailures":  [
+
+                                ]
+    },
+    {
+        "Mode":  "catalog",
+        "Language":  "ru",
+        "Success":  true,
+        "ActualExit":  true,
+        "MutexReturned":  true,
+        "Output":  "C:\\Users\\admin\\AppData\\Local\\Temp\\DocView-Polish09-after-catalog-0c1b62e4560641bc921f802c77bc5d1a",
+        "KeyboardFailures":  [
+
+                             ],
+        "InteractionFailures":  [
+
+                                ]
+    },
+    {
+        "Mode":  "metadata",
+        "Language":  "ru",
+        "Success":  true,
+        "ActualExit":  true,
+        "MutexReturned":  true,
+        "Output":  "C:\\Users\\admin\\AppData\\Local\\Temp\\DocView-Polish09-after-metadata-fd8c49d3f9414de6ad1da2fce5d97f48",
+        "KeyboardFailures":  [
+
+                             ],
+        "InteractionFailures":  [
+
+                                ]
+    },
+    {
+        "Mode":  "panes",
+        "Language":  "ru",
+        "Success":  true,
+        "ActualExit":  true,
+        "MutexReturned":  true,
+        "Output":  "C:\\Users\\admin\\AppData\\Local\\Temp\\DocView-Polish09-after-panes-2d9dc46631dc4564a8eda21886005710",
+        "KeyboardFailures":  [
+
+                             ],
+        "InteractionFailures":  [
+
+                                ]
+    },
+    {
+        "Mode":  "dialogs",
+        "Language":  "ru",
+        "Success":  true,
+        "ActualExit":  true,
+        "MutexReturned":  true,
+        "Output":  "C:\\Users\\admin\\AppData\\Local\\Temp\\DocView-Polish09-after-dialogs-0fe218c71d134a50b1ce149a79c21b16",
+        "KeyboardFailures":  [
+
+                             ],
+        "InteractionFailures":  [
+
+                                ]
+    },
+    {
+        "Mode":  "content",
+        "Language":  "ru",
+        "Success":  true,
+        "ActualExit":  true,
+        "MutexReturned":  true,
+        "Output":  "C:\\Users\\admin\\AppData\\Local\\Temp\\DocView-Polish09-after-content-4702b5fbca84484c94ed5027a566b94e",
+        "KeyboardFailures":  [
+
+                             ],
+        "InteractionFailures":  [
+
+                                ]
+    },
+    {
+        "Mode":  "editor",
+        "Language":  "en",
+        "Success":  true,
+        "ActualExit":  true,
+        "MutexReturned":  true,
+        "Output":  "C:\\Users\\admin\\AppData\\Local\\Temp\\DocView-Polish09-after-editor-36b1431fdbe94072b106ce9e23454110",
+        "KeyboardFailures":  [
+                                 {
+                                     "value":  [
+                                                   {
+                                                       "View":  "DocumentEditorWindow",
+                                                       "Scenario":  "editor-main",
+                                                       "Status":  "FAILED",
+                                                       "Message":  "Combo Escape dismissed its dialog or failed to close popup.",
+                                                       "Closed":  false
+                                                   }
+                                               ],
+                                     "Count":  1
+                                 }
+                             ],
+        "InteractionFailures":  [
+
+                                ]
+    },
+    {
+        "Mode":  "forms",
+        "Language":  "en",
+        "Success":  true,
+        "ActualExit":  true,
+        "MutexReturned":  true,
+        "Output":  "C:\\Users\\admin\\AppData\\Local\\Temp\\DocView-Polish09-after-forms-8ead4d825e69444eb98759391f01e709",
+        "KeyboardFailures":  [
+
+                             ],
+        "InteractionFailures":  [
+
+                                ]
+    },
+    {
+        "Mode":  "web",
+        "Language":  "en",
+        "Success":  true,
+        "ActualExit":  true,
+        "MutexReturned":  true,
+        "Output":  "C:\\Users\\admin\\AppData\\Local\\Temp\\DocView-Polish09-after-web-a2cd6d1ca8c54326b6f9edb8b5c02607",
+        "KeyboardFailures":  [
+
+                             ],
+        "InteractionFailures":  [
+
+                                ]
+    },
+    {
+        "Mode":  "people",
+        "Language":  "en",
+        "Success":  true,
+        "ActualExit":  true,
+        "MutexReturned":  true,
+        "Output":  "C:\\Users\\admin\\AppData\\Local\\Temp\\DocView-Polish09-after-people-13555d8c5ae74b16940173031ad1b02c",
+        "KeyboardFailures":  [
+
+                             ],
+        "InteractionFailures":  [
+
+                                ]
+    },
+    {
+        "Mode":  "catalog",
+        "Language":  "en",
+        "Success":  true,
+        "ActualExit":  true,
+        "MutexReturned":  true,
+        "Output":  "C:\\Users\\admin\\AppData\\Local\\Temp\\DocView-Polish09-after-catalog-8c48f5d944d847d997b9947ea19b7831",
+        "KeyboardFailures":  [
+
+                             ],
+        "InteractionFailures":  [
+
+                                ]
+    },
+    {
+        "Mode":  "metadata",
+        "Language":  "en",
+        "Success":  true,
+        "ActualExit":  true,
+        "MutexReturned":  true,
+        "Output":  "C:\\Users\\admin\\AppData\\Local\\Temp\\DocView-Polish09-after-metadata-552c347c40b7434a9eb126b79787adca",
+        "KeyboardFailures":  [
+
+                             ],
+        "InteractionFailures":  [
+
+                                ]
+    },
+    {
+        "Mode":  "panes",
+        "Language":  "en",
+        "Success":  true,
+        "ActualExit":  true,
+        "MutexReturned":  true,
+        "Output":  "C:\\Users\\admin\\AppData\\Local\\Temp\\DocView-Polish09-after-panes-fd19fadd73224403b9208024c12812a4",
+        "KeyboardFailures":  [
+
+                             ],
+        "InteractionFailures":  [
+
+                                ]
+    },
+    {
+        "Mode":  "dialogs",
+        "Language":  "en",
+        "Success":  true,
+        "ActualExit":  true,
+        "MutexReturned":  true,
+        "Output":  "C:\\Users\\admin\\AppData\\Local\\Temp\\DocView-Polish09-after-dialogs-1e3dc6ac5c1040a1a663f3ca0607be52",
+        "KeyboardFailures":  [
+
+                             ],
+        "InteractionFailures":  [
+
+                                ]
+    },
+    {
+        "Mode":  "content",
+        "Language":  "en",
+        "Success":  true,
+        "ActualExit":  true,
+        "MutexReturned":  true,
+        "Output":  "C:\\Users\\admin\\AppData\\Local\\Temp\\DocView-Polish09-after-content-267e703d1c854029ad9348d8c9346b5a",
+        "KeyboardFailures":  [
+
+                             ],
+        "InteractionFailures":  [
+
+                                ]
+    },
+    {
+        "Mode":  "editor",
+        "Language":  "et",
+        "Success":  true,
+        "ActualExit":  true,
+        "MutexReturned":  true,
+        "Output":  "C:\\Users\\admin\\AppData\\Local\\Temp\\DocView-Polish09-after-editor-54a3d1971287479080562fb238c657b3",
+        "KeyboardFailures":  [
+                                 {
+                                     "value":  [
+                                                   {
+                                                       "View":  "DocumentEditorWindow",
+                                                       "Scenario":  "editor-main",
+                                                       "Status":  "FAILED",
+                                                       "Message":  "Combo Escape dismissed its dialog or failed to close popup.",
+                                                       "Closed":  false
+                                                   }
+                                               ],
+                                     "Count":  1
+                                 }
+                             ],
+        "InteractionFailures":  [
+
+                                ]
+    },
+    {
+        "Mode":  "forms",
+        "Language":  "et",
+        "Success":  true,
+        "ActualExit":  true,
+        "MutexReturned":  true,
+        "Output":  "C:\\Users\\admin\\AppData\\Local\\Temp\\DocView-Polish09-after-forms-2ea6bdc99c964ce0a00fe2cd137927c4",
+        "KeyboardFailures":  [
+
+                             ],
+        "InteractionFailures":  [
+
+                                ]
+    },
+    {
+        "Mode":  "web",
+        "Language":  "et",
+        "Success":  true,
+        "ActualExit":  true,
+        "MutexReturned":  true,
+        "Output":  "C:\\Users\\admin\\AppData\\Local\\Temp\\DocView-Polish09-after-web-1d755f7caea64a7c8b7aa8c7e51243f6",
+        "KeyboardFailures":  [
+
+                             ],
+        "InteractionFailures":  [
+
+                                ]
+    },
+    {
+        "Mode":  "people",
+        "Language":  "et",
+        "Success":  true,
+        "ActualExit":  true,
+        "MutexReturned":  true,
+        "Output":  "C:\\Users\\admin\\AppData\\Local\\Temp\\DocView-Polish09-after-people-223e4ab5aed84c939a4709ec710a9fdf",
+        "KeyboardFailures":  [
+
+                             ],
+        "InteractionFailures":  [
+
+                                ]
+    },
+    {
+        "Mode":  "catalog",
+        "Language":  "et",
+        "Success":  true,
+        "ActualExit":  true,
+        "MutexReturned":  true,
+        "Output":  "C:\\Users\\admin\\AppData\\Local\\Temp\\DocView-Polish09-after-catalog-e1667696a930487284d7d82da3ce7ded",
+        "KeyboardFailures":  [
+
+                             ],
+        "InteractionFailures":  [
+
+                                ]
+    },
+    {
+        "Mode":  "metadata",
+        "Language":  "et",
+        "Success":  true,
+        "ActualExit":  true,
+        "MutexReturned":  true,
+        "Output":  "C:\\Users\\admin\\AppData\\Local\\Temp\\DocView-Polish09-after-metadata-a3f5155f17274bbe8bebffd8a3c311c7",
+        "KeyboardFailures":  [
+
+                             ],
+        "InteractionFailures":  [
+
+                                ]
+    },
+    {
+        "Mode":  "panes",
+        "Language":  "et",
+        "Success":  true,
+        "ActualExit":  true,
+        "MutexReturned":  true,
+        "Output":  "C:\\Users\\admin\\AppData\\Local\\Temp\\DocView-Polish09-after-panes-c3ea6284aa09448bb73bfa94ec151166",
+        "KeyboardFailures":  [
+
+                             ],
+        "InteractionFailures":  [
+
+                                ]
+    },
+    {
+        "Mode":  "dialogs",
+        "Language":  "et",
+        "Success":  true,
+        "ActualExit":  true,
+        "MutexReturned":  true,
+        "Output":  "C:\\Users\\admin\\AppData\\Local\\Temp\\DocView-Polish09-after-dialogs-d8777b2ba6664a1dbd10d1e9ae2a12b2",
+        "KeyboardFailures":  [
+
+                             ],
+        "InteractionFailures":  [
+
+                                ]
+    },
+    {
+        "Mode":  "content",
+        "Language":  "et",
+        "Success":  true,
+        "ActualExit":  true,
+        "MutexReturned":  true,
+        "Output":  "C:\\Users\\admin\\AppData\\Local\\Temp\\DocView-Polish09-after-content-09b33bb1558247bb926355f38e0681c6",
+        "KeyboardFailures":  [
+
+                             ],
+        "InteractionFailures":  [
+
+                                ]
+    },
+    {
+        "Mode":  "search",
+        "Language":  "ru",
+        "Success":  true,
+        "ActualExit":  true,
+        "MutexReturned":  true,
+        "Output":  "C:\\Users\\admin\\AppData\\Local\\Temp\\DocView-Polish09-after-search-5791bf738a304e8e99e5076fe0dc919a",
+        "KeyboardFailures":  [
+
+                             ],
+        "InteractionFailures":  [
+
+                                ]
+    },
+    {
+        "Mode":  "extras",
+        "Language":  "ru",
+        "Success":  true,
+        "ActualExit":  true,
+        "MutexReturned":  true,
+        "Output":  "C:\\Users\\admin\\AppData\\Local\\Temp\\DocView-Polish09-after-extras-34e67bd969624e4a825b719106564c70",
+        "KeyboardFailures":  [
+
+                             ],
+        "InteractionFailures":  [
+
+                                ]
+    },
+    {
+        "Mode":  "features",
+        "Language":  "ru",
+        "Success":  true,
+        "ActualExit":  true,
+        "MutexReturned":  true,
+        "Output":  "C:\\Users\\admin\\AppData\\Local\\Temp\\DocView-Polish09-after-features-2dc0d6fad3414975995ffd06649556e0",
+        "KeyboardFailures":  [
+
+                             ],
+        "InteractionFailures":  [
+
+                                ]
+    },
+    {
+        "Mode":  "search",
+        "Language":  "en",
+        "Success":  true,
+        "ActualExit":  true,
+        "MutexReturned":  true,
+        "Output":  "C:\\Users\\admin\\AppData\\Local\\Temp\\DocView-Polish09-after-search-b6259921d76049d2b838552582f20e82",
+        "KeyboardFailures":  [
+
+                             ],
+        "InteractionFailures":  [
+
+                                ]
+    },
+    {
+        "Mode":  "extras",
+        "Language":  "en",
+        "Success":  true,
+        "ActualExit":  true,
+        "MutexReturned":  true,
+        "Output":  "C:\\Users\\admin\\AppData\\Local\\Temp\\DocView-Polish09-after-extras-5908990f2aea4bb6af7560d4d00f75b5",
+        "KeyboardFailures":  [
+
+                             ],
+        "InteractionFailures":  [
+
+                                ]
+    },
+    {
+        "Mode":  "features",
+        "Language":  "en",
+        "Success":  true,
+        "ActualExit":  true,
+        "MutexReturned":  true,
+        "Output":  "C:\\Users\\admin\\AppData\\Local\\Temp\\DocView-Polish09-after-features-9d9fe5aefd4f4ba6bbc8fa3c1a09b4db",
+        "KeyboardFailures":  [
+
+                             ],
+        "InteractionFailures":  [
+
+                                ]
+    },
+    {
+        "Mode":  "search",
+        "Language":  "et",
+        "Success":  true,
+        "ActualExit":  true,
+        "MutexReturned":  true,
+        "Output":  "C:\\Users\\admin\\AppData\\Local\\Temp\\DocView-Polish09-after-search-c1d39008412f4f06ae7f06795fb8024e",
+        "KeyboardFailures":  [
+
+                             ],
+        "InteractionFailures":  [
+
+                                ]
+    },
+    {
+        "Mode":  "extras",
+        "Language":  "et",
+        "Success":  true,
+        "ActualExit":  true,
+        "MutexReturned":  true,
+        "Output":  "C:\\Users\\admin\\AppData\\Local\\Temp\\DocView-Polish09-after-extras-6a29d75864a64178b82872b6b38472cf",
+        "KeyboardFailures":  [
+
+                             ],
+        "InteractionFailures":  [
+
+                                ]
+    },
+    {
+        "Mode":  "features",
+        "Language":  "et",
+        "Success":  true,
+        "ActualExit":  true,
+        "MutexReturned":  true,
+        "Output":  "C:\\Users\\admin\\AppData\\Local\\Temp\\DocView-Polish09-after-features-67447baa45da49139cab4d9a1eba1d9a",
+        "KeyboardFailures":  [
+
+                             ],
+        "InteractionFailures":  [
+
+                                ]
+    },
+    {
+        "Mode":  "save",
+        "Language":  "ru",
+        "Success":  true,
+        "ActualExit":  true,
+        "MutexReturned":  true,
+        "Output":  "C:\\Users\\admin\\AppData\\Local\\Temp\\DocView-Polish09-after-save-f1c42dc947ae47629cd2d32513eb096b",
+        "KeyboardFailures":  [
+
+                             ],
+        "InteractionFailures":  [
+
+                                ]
+    },
+    {
+        "Mode":  "save",
+        "Language":  "en",
+        "Success":  true,
+        "ActualExit":  true,
+        "MutexReturned":  true,
+        "Output":  "C:\\Users\\admin\\AppData\\Local\\Temp\\DocView-Polish09-after-save-37ea901a3fbc40298a837e264b7aaeac",
+        "KeyboardFailures":  [
+
+                             ],
+        "InteractionFailures":  [
+
+                                ]
+    },
+    {
+        "Mode":  "save",
+        "Language":  "et",
+        "Success":  true,
+        "ActualExit":  true,
+        "MutexReturned":  true,
+        "Output":  "C:\\Users\\admin\\AppData\\Local\\Temp\\DocView-Polish09-after-save-c7e9b11565ef4216b1cdc3c920dbac9e",
+        "KeyboardFailures":  [
+
+                             ],
+        "InteractionFailures":  [
+
+                                ]
+    },
+    {
+        "Mode":  "folders",
+        "Language":  "ru",
+        "Success":  true,
+        "ActualExit":  true,
+        "MutexReturned":  true,
+        "Output":  "C:\\Users\\admin\\AppData\\Local\\Temp\\DocView-Polish09-after-folders-07efed40d7904760a35cbe161b273812",
+        "KeyboardFailures":  [
+
+                             ],
+        "InteractionFailures":  [
+
+                                ]
+    },
+    {
+        "Mode":  "folders",
+        "Language":  "en",
+        "Success":  true,
+        "ActualExit":  true,
+        "MutexReturned":  true,
+        "Output":  "C:\\Users\\admin\\AppData\\Local\\Temp\\DocView-Polish09-after-folders-f52172e2b8da4f75a28dc463b275ee19",
+        "KeyboardFailures":  [
+
+                             ],
+        "InteractionFailures":  [
+
+                                ]
+    },
+    {
+        "Mode":  "folders",
+        "Language":  "et",
+        "Success":  true,
+        "ActualExit":  true,
+        "MutexReturned":  true,
+        "Output":  "C:\\Users\\admin\\AppData\\Local\\Temp\\DocView-Polish09-after-folders-6df8d2af55bc449787b8479146ef708a",
+        "KeyboardFailures":  [
+
+                             ],
+        "InteractionFailures":  [
+
+                                ]
+    },
+    {
+        "Mode":  "priority",
+        "Language":  "ru",
+        "Success":  true,
+        "ActualExit":  true,
+        "MutexReturned":  true,
+        "Output":  "C:\\Users\\admin\\AppData\\Local\\Temp\\DocView-Polish09-after-priority-80bbe74f29e8463f908b684cf5eddfb0",
+        "KeyboardFailures":  [
+
+                             ],
+        "InteractionFailures":  [
+
+                                ]
+    },
+    {
+        "Mode":  "priority",
+        "Language":  "en",
+        "Success":  true,
+        "ActualExit":  true,
+        "MutexReturned":  true,
+        "Output":  "C:\\Users\\admin\\AppData\\Local\\Temp\\DocView-Polish09-after-priority-894dccdd4ca8440ebddac52f0e6a73b4",
+        "KeyboardFailures":  [
+
+                             ],
+        "InteractionFailures":  [
+
+                                ]
+    },
+    {
+        "Mode":  "priority",
+        "Language":  "et",
+        "Success":  true,
+        "ActualExit":  true,
+        "MutexReturned":  true,
+        "Output":  "C:\\Users\\admin\\AppData\\Local\\Temp\\DocView-Polish09-after-priority-1ef7263c15f6463daa9c4fc77154687d",
+        "KeyboardFailures":  [
+
+                             ],
+        "InteractionFailures":  [
+
+                                ]
+    }
+]

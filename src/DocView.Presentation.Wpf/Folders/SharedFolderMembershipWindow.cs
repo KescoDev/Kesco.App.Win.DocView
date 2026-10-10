@@ -33,7 +33,7 @@ internal sealed class SharedFolderMembershipWindow : Window, IOwnedLookupWindow
         var buttons = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right }; DockPanel.SetDock(buttons, Dock.Bottom); body.Children.Add(buttons);
         apply = new() { Content = present == true ? "Добавить в папку" : "Удалить из папки", Command = model.ApplyCommand, Padding = new Thickness(8, 4, 8, 4), Margin = new Thickness(4, 0, 0, 0) };
         AutomationProperties.SetAutomationId(apply, "SharedMembership.Apply"); apply.Visibility = present is null ? Visibility.Collapsed : Visibility.Visible; buttons.Children.Add(apply);
-        var refresh = new Button { Content = "Обновить", Command = model.RefreshCommand, Padding = new Thickness(8, 4, 8, 4), Margin = new Thickness(4, 0, 0, 0) };
+        var refresh = DialogCaptions.Static(new Button { Content = "Обновить", Command = model.RefreshCommand, Padding = new Thickness(8, 4, 8, 4), Margin = new Thickness(4, 0, 0, 0) }, ContentControl.ContentProperty);
         AutomationProperties.SetAutomationId(refresh, "SharedMembership.Refresh"); buttons.Children.Add(refresh); buttons.Children.Add(Button("Закрыть", "SharedMembership.Close", () => { Close(); return Task.CompletedTask; }));
         var content = new StackPanel(); body.Children.Add(content); AutomationProperties.SetAutomationId(details, "SharedProperties.Details"); content.Children.Add(details);
         if (present is not null)

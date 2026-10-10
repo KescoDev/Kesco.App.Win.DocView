@@ -20,7 +20,7 @@ internal sealed class DocumentPropertyAuditWindow : Window
         WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false;
         AutomationProperties.SetAutomationId(this, "Properties.Audit.Window");
         var layout = new DockPanel { Margin = new Thickness(12) }; Content = layout;
-        var close = new Button { Content = "Закрыть", Width = 85, Height = 26, IsCancel = true, HorizontalAlignment = HorizontalAlignment.Right };
+        var close = DialogCaptions.Static(new Button { Content = "Закрыть", Width = 85, Height = 26, IsCancel = true, HorizontalAlignment = HorizontalAlignment.Right }, ContentControl.ContentProperty);
         AutomationProperties.SetAutomationId(close, "Properties.Audit.Close"); close.Click += (_, _) => Close();
         DockPanel.SetDock(close, Dock.Bottom); layout.Children.Add(close);
         var fields = new StackPanel(); layout.Children.Add(new ScrollViewer { Content = fields, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });

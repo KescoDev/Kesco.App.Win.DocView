@@ -18,7 +18,7 @@ internal sealed class DocumentSaveCompletionConfirmationWindow : Window, IOwnedL
     internal DocumentSaveCompletionConfirmationWindow(DocumentSaveCompletionReview review)
     {
         LegacyParityVisuals.Dialog(this);
-        Title = "Завершение сохранения"; Width = 520; Height = 420; MinWidth = 440; MinHeight = 360;
+        Title = "Завершение сохранения";         DesktopLanguagePresentation.Mark(this, Window.TitleProperty); Width = 520; Height = 420; MinWidth = 440; MinHeight = 360;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; Background = SystemColors.ControlBrush;
         AutomationProperties.SetAutomationId(this, "Save.Completion.Window");
         var root = new DockPanel { Margin = new Thickness(16) }; Content = root;
@@ -31,13 +31,13 @@ internal sealed class DocumentSaveCompletionConfirmationWindow : Window, IOwnedL
         buttons.Children.Add(cancel); buttons.Children.Add(accept);
         var body = new StackPanel(); DockPanel.SetDock(body, Dock.Top); root.Children.Add(body);
         body.Children.Add(new TextBlock { Text = $"{DocumentSaveCompletionViewModel.ModeCaption(review.Mode)}\nДокумент: {review.Content.Identities.DocumentId}; изображение: {review.Content.Identities.ImageId}", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12) });
-        body.Children.Add(new TextBlock { Text = "Будут выполнены только оставшиеся действия:", Margin = new Thickness(0, 0, 0, 8) });
+        body.Children.Add(DialogCaptions.Static(new TextBlock { Text = "Будут выполнены только оставшиеся действия:", Margin = new Thickness(0, 0, 0, 8) }, TextBlock.TextProperty));
         var groups = new ListBox { ItemsSource = DocumentSaveCompletionViewModel.GroupCaptions(review.Missing, 0), Height = 70 };
         VirtualizingPanel.SetIsVirtualizing(groups, true); VirtualizingPanel.SetVirtualizationMode(groups, VirtualizationMode.Recycling);
         AutomationProperties.SetAutomationId(groups, "Save.Completion.Groups"); body.Children.Add(groups);
         if (!review.RequiredConfirmations.IsEmpty)
         {
-            var warning = new TextBlock { Text = "Страна лиц отличается от страны документа. Продолжить с этим предупреждением?", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 8) };
+            var warning = DialogCaptions.Static(new TextBlock { Text = "Страна лиц отличается от страны документа. Продолжить с этим предупреждением?", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 8) }, TextBlock.TextProperty);
             DockPanel.SetDock(warning, Dock.Bottom); root.Children.Add(warning);
         }
         var details = new ListBox { ItemsSource = DocumentSaveCompletionViewModel.CompletionDetails(review), Margin = new Thickness(0, 8, 0, 8) };

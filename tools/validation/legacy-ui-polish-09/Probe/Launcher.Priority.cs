@@ -12,6 +12,16 @@ namespace DocView.UiUnification.Probe;
 
 internal static partial class Launcher
 {
+    private static async Task<IDisposable> CreateLanguageScopeAsync(System.Windows.Application app)
+    {
+        var store = new SimulatedOperatorLanguageStore();
+        await store.SaveAsync(language, default);
+        var model = Own(new OperatorLanguageViewModel(store, NullLogger<OperatorLanguageViewModel>.Instance));
+        await model.ReloadAsync();
+        var type = typeof(DocView.Presentation.Wpf.MailComposeWindow).Assembly.GetType("DocView.Presentation.Wpf.DesktopLanguagePresentation", true)!;
+        return (IDisposable)Activator.CreateInstance(type, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic,
+            null, [app.Dispatcher, model], null)!;
+    }
     // The same real constructors as production, with explicit synthetic read ports.
     // No constructor or private state is replaced; actions that write are never invoked.
     private static int Extended(string mode)
@@ -42,6 +52,7 @@ internal static partial class Launcher
                 else if (mode == "shell") await ShellCases();
                 else if (mode == "extras") await ExtraCases();
                 else if (mode == "web") await WebCase();
+                else if (mode == "forms") await FormCases();
                 else if (mode == "content") await ContentCase();
                 else await PriorityCases();
             }

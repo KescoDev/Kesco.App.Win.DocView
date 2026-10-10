@@ -30,7 +30,9 @@ internal sealed class DocumentEditorWindow : Window, IOwnedLookupWindow
         Func<DocumentEditorViewModel, bool, CancellationToken, Task>? nativeSaveAs = null,
         Func<DocumentEditorViewModel, bool, CancellationToken, Task>? nativeDownload = null,
         Func<DocumentEditorViewModel, bool, CancellationToken, Task>? nativeMail = null,
-        Func<DocumentEditorViewModel, bool, CancellationToken, Task>? nativePrint = null)
+        Func<DocumentEditorViewModel, bool, CancellationToken, Task>? nativePrint = null,
+        Func<DocumentEditorViewModel, EditorArchiveCopyCapture, DocView.Domain.DocumentSaveSelection, CancellationToken, Task>? nativeSelectionSave = null,
+        Func<DocumentEditorViewModel, EditorArchiveCopyCapture, EditorCropIntent, CancellationToken, Task>? nativeStampMaintenance = null)
     {
         ViewModel = model; this.files = files; logger = logging.CreateLogger<DocumentEditorWindow>();
         if (files is not null && model.ArchiveKey is null)
@@ -38,7 +40,7 @@ internal sealed class DocumentEditorWindow : Window, IOwnedLookupWindow
         Title = "Редактор изображения"; Width = 1200; Height = 800; MinWidth = 700; MinHeight = 500;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; AutomationProperties.SetAutomationId(this, "Editor.Window");
         var root = new DockPanel(); DockPanel.SetDock(error, Dock.Bottom); root.Children.Add(error);
-        surface = new(model, logging, registerImport, createGroups, physicalDisplay, nativeSaveAs, nativeDownload, nativeMail, nativePrint); root.Children.Add(surface); Content = root;
+        surface = new(model, logging, registerImport, createGroups, physicalDisplay, nativeSaveAs, nativeDownload, nativeMail, nativePrint, nativeSelectionSave, nativeStampMaintenance); root.Children.Add(surface); Content = root;
         if (model.ArchiveKey is { } archive) files?.Select(archive.Origin, archive.Image);
     }
     /// <summary>Used by runtime shutdown after the host reviewed all owners; refusal completes with an explicit error.</summary>

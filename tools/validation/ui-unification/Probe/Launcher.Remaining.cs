@@ -46,6 +46,9 @@ internal static partial class Launcher
         };
         _ = app.Dispatcher.InvokeAsync(async () =>
         {
+#if DOCVIEW_POLISH_LANGUAGE
+            using var languageScope = await CreateLanguageScopeAsync(app);
+#endif
             Exception? failure = null;
             try
             {

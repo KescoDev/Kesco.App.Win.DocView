@@ -19,6 +19,8 @@ public sealed record StartupCommandLine
     public LogLevel? LogLevel { get; private init; }
     /// <summary>Requests the optional Debug console; does not change the file threshold.</summary>
     public bool DebugConsole { get; private init; }
+    /// <summary>Explicit private invocation identity, accepted only with an exact synthetic stand mode.</summary>
+    public Guid? SyntheticInvocation { get; private init; }
     /// <summary>Typed private launch input; parser construction performs no IO or application action.</summary>
     public LegacyLaunchRequest? LaunchRequest { get; private init; }
     /// <summary>Parses space-separated or equals-form values, rejecting duplicate recognized options.</summary>
@@ -32,7 +34,7 @@ public sealed record StartupCommandLine
             string argument = arguments[index]; int separator = argument.IndexOf('='); string name = separator < 0 ? argument : argument[..separator];
             if (name is not null && !name.Equals("--full-page-cache", StringComparison.OrdinalIgnoreCase) &&
                 !name.Equals("--log-directory", StringComparison.OrdinalIgnoreCase) && !name.Equals("--log-level", StringComparison.OrdinalIgnoreCase) &&
-                !name.Equals("--debug-console", StringComparison.OrdinalIgnoreCase))
+                !name.Equals("--debug-console", StringComparison.OrdinalIgnoreCase) && !name.Equals("--synthetic-invocation", StringComparison.OrdinalIgnoreCase))
             {
                 remaining.Add(argument);
                 // This existing stand option consumes a path; do not mistake its value for a new launch flag.
@@ -49,7 +51,13 @@ public sealed record StartupCommandLine
             if (separator >= 0) value = argument[(separator + 1)..];
             else if (index + 1 < arguments.Count && !arguments[index + 1].StartsWith("--", StringComparison.Ordinal)) value = arguments[++index];
             else throw new StartupOptionException("LaunchOptionValueMissing");
-            if (name.Equals("--full-page-cache", StringComparison.OrdinalIgnoreCase))
+            if (name.Equals("--synthetic-invocation", StringComparison.OrdinalIgnoreCase))
+            {
+                if (!Guid.TryParseExact(value, "N", out var invocation) || invocation == Guid.Empty)
+                    throw new StartupOptionException("SyntheticInvocationInvalid");
+                result = result with { SyntheticInvocation = invocation };
+            }
+            else if (name.Equals("--full-page-cache", StringComparison.OrdinalIgnoreCase))
             {
                 if (!bool.TryParse(value, out bool enabled)) throw new StartupOptionException("FullPageCacheOptionInvalid");
                 result = result with { FullPageCacheEnabled = enabled };
@@ -65,6 +73,9 @@ public sealed record StartupCommandLine
                 catch (ArgumentException) { throw new StartupOptionException("LogDirectoryOptionInvalid"); }
             }
         }
+        if (result.SyntheticInvocation is not null && !remaining.Any(value => value is "--demo" or "--demo-save" or
+            "--demo-save-unc" or "--demo-save-recovery" or "--demo-substitution" or "--demo-auto-read" or
+            "--demo-notifications" or "--demo-content-missing")) throw new StartupOptionException("SyntheticModeRequired");
         LegacyLaunchRequest launch;
         try { launch = LegacyLaunchDecoder.DecodeArguments(remaining); }
         catch (LegacyLaunchException failure) { throw new StartupOptionException(failure.IssueCode); }

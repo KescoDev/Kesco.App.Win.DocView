@@ -24,7 +24,7 @@ internal sealed class LocalImageOutputWindow : Window
     {
         this.model = model; this.logger = logger; DataContext = model;
         LegacyParityVisuals.Dialog(this);
-        Title = "Сохранение изображений с диска"; Width = 1050; Height = 670; MinWidth = 800; MinHeight = 520;
+        Title = "Сохранение изображений с диска";         DesktopLanguagePresentation.Mark(this, Window.TitleProperty); Width = 1050; Height = 670; MinWidth = 800; MinHeight = 520;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         AutomationProperties.SetAutomationId(this, "DiskOutput.Window");
         var root = new DockPanel { Margin = new Thickness(10) }; Content = root;
@@ -43,12 +43,12 @@ internal sealed class LocalImageOutputWindow : Window
         var close = LegacyParityVisuals.ActionButton(new Button { Content = "Закрыть", MinWidth = 85, Margin = new Thickness(3), Padding = new Thickness(6) });
         AutomationProperties.SetAutomationId(close, "DiskOutput.Close"); close.Click += (_, _) => Close(); actions.Children.Add(close);
         var header = new StackPanel(); DockPanel.SetDock(header, Dock.Top); root.Children.Add(header);
-        header.Children.Add(new TextBlock { Text = "Выберите файлы и порядок. Страницы задаются включительным диапазоном. Совпавшие имена получают суффикс копии.", TextWrapping = TextWrapping.Wrap });
+        header.Children.Add(DialogCaptions.Static(new TextBlock { Text = "Выберите файлы и порядок. Страницы задаются включительным диапазоном. Совпавшие имена получают суффикс копии.", TextWrapping = TextWrapping.Wrap }, TextBlock.TextProperty));
         var tools = new StackPanel { Orientation = Orientation.Horizontal }; header.Children.Add(tools);
         Button(tools, "Добавить изображение…", nameof(model.Add)); Button(tools, "Выше", nameof(model.MoveUp)); Button(tools, "Ниже", nameof(model.MoveDown));
         var inputs = new StackPanel(); inputs.SetBinding(IsEnabledProperty, new Binding(nameof(model.CanEdit))); header.Children.Add(inputs);
         Field(inputs, "Причина сохранения:", nameof(model.Reason)); Field(inputs, "Существующая папка назначения:", nameof(model.Destination));
-        var confirmation = new CheckBox { Content = "Папка на локальном NTFS-диске, вне облачной синхронизации", Margin = new Thickness(0, 4, 0, 8) };
+        var confirmation = DialogCaptions.Static(new CheckBox { Content = "Папка на локальном NTFS-диске, вне облачной синхронизации", Margin = new Thickness(0, 4, 0, 8) }, ContentControl.ContentProperty);
         confirmation.SetBinding(CheckBox.IsCheckedProperty, new Binding(nameof(model.ConfirmedUnsyncedLocal)) { Mode = BindingMode.TwoWay });
         AutomationProperties.SetAutomationId(confirmation, "DiskOutput.ConfirmedUnsyncedLocal"); inputs.Children.Add(confirmation);
         var grid = new DataGrid
@@ -64,26 +64,32 @@ internal sealed class LocalImageOutputWindow : Window
         grid.SetBinding(ItemsControl.ItemsSourceProperty, new Binding(nameof(model.Items)));
         grid.SetBinding(DataGrid.SelectedItemProperty, new Binding(nameof(model.SelectedRow)) { Mode = BindingMode.TwoWay });
         grid.SetBinding(IsEnabledProperty, new Binding(nameof(model.CanEdit))); AutomationProperties.SetAutomationId(grid, "DiskOutput.Items");
-        grid.Columns.Add(new DataGridCheckBoxColumn { Header = "Выбор", Binding = Edit(nameof(LocalImageOutputRow.Selected)) });
-        grid.Columns.Add(new DataGridTextColumn { Header = "Источник", Binding = new Binding(nameof(LocalImageOutputRow.DisplayName)), IsReadOnly = true, Width = new(1, DataGridLengthUnitType.Star) });
-        grid.Columns.Add(new DataGridTextColumn { Header = "Имя результата", Binding = Edit(nameof(LocalImageOutputRow.Name)), Width = 165 });
-        grid.Columns.Add(new DataGridTextColumn { Header = "С", Binding = Edit(nameof(LocalImageOutputRow.FirstPage)), Width = 45 });
-        grid.Columns.Add(new DataGridTextColumn { Header = "По", Binding = Edit(nameof(LocalImageOutputRow.LastPage)), Width = 45 });
-        grid.Columns.Add(new DataGridTextColumn { Header = "Всего", Binding = new Binding(nameof(LocalImageOutputRow.PageCount)), IsReadOnly = true, Width = 50 });
+        grid.Columns.Add(DialogCaptions.Static(new DataGridCheckBoxColumn { Header = "Выбор", Binding = Edit(nameof(LocalImageOutputRow.Selected)) }, System.Windows.Controls.DataGridColumn.HeaderProperty));
+        grid.Columns.Add(DialogCaptions.Static(new DataGridTextColumn { Header = "Источник", Binding = new Binding(nameof(LocalImageOutputRow.DisplayName)), IsReadOnly = true, Width = new(1, DataGridLengthUnitType.Star) }, System.Windows.Controls.DataGridColumn.HeaderProperty));
+        grid.Columns.Add(DialogCaptions.Static(new DataGridTextColumn { Header = "Имя результата", Binding = Edit(nameof(LocalImageOutputRow.Name)), Width = 165 }, System.Windows.Controls.DataGridColumn.HeaderProperty));
+        grid.Columns.Add(DialogCaptions.Static(new DataGridTextColumn { Header = "С", Binding = Edit(nameof(LocalImageOutputRow.FirstPage)), Width = 45 }, System.Windows.Controls.DataGridColumn.HeaderProperty));
+        grid.Columns.Add(DialogCaptions.Static(new DataGridTextColumn { Header = "По", Binding = Edit(nameof(LocalImageOutputRow.LastPage)), Width = 45 }, System.Windows.Controls.DataGridColumn.HeaderProperty));
+        grid.Columns.Add(DialogCaptions.Static(new DataGridTextColumn { Header = "Всего", Binding = new Binding(nameof(LocalImageOutputRow.PageCount)), IsReadOnly = true, Width = 50 }, System.Windows.Controls.DataGridColumn.HeaderProperty));
         Choice<EditingOutputFormat>("Формат", nameof(LocalImageOutputRow.Format));
         Choice<EditingColorMode>("Цвет", nameof(LocalImageOutputRow.Color));
         Choice<EditingAnnotationOutput>("Заметки", nameof(LocalImageOutputRow.Annotations));
         root.Children.Add(grid);
         Closed += (_, _) => closed.TrySetResult();
-        void Choice<T>(string title, string property) where T : struct, Enum => grid.Columns.Add(new DataGridComboBoxColumn
+        void Choice<T>(string title, string property) where T : struct, Enum
         {
+            var choiceStyle = new Style(typeof(ComboBox));
+            choiceStyle.Setters.Add(new Setter(ItemsControl.ItemTemplateProperty, DialogCaptions.StaticChoiceTemplate("Value")));
+            grid.Columns.Add(DialogCaptions.Static(new DataGridComboBoxColumn
+            {
             Header = title,
             ItemsSource = Enum.GetValues<T>().Select(value => new KeyValuePair<T, string>(value, Caption(value.ToString()))),
             SelectedValuePath = "Key",
-            DisplayMemberPath = "Value",
+            ElementStyle = choiceStyle,
+            EditingElementStyle = choiceStyle,
             SelectedValueBinding = Edit(property),
             Width = 105
-        });
+            }, DataGridColumn.HeaderProperty));
+        }
     }
     private static string Caption(string value) => value switch
     {
@@ -107,8 +113,9 @@ internal sealed class LocalImageOutputWindow : Window
     }
     private static void Field(Panel panel, string title, string property)
     {
-        panel.Children.Add(new TextBlock { Text = title, Margin = new Thickness(0, 4, 0, 2) });
+        var label = DialogCaptions.Text(title); label.Margin = new Thickness(0, 4, 0, 2); panel.Children.Add(label);
         var text = new TextBox { MaxLength = 2048 }; text.SetBinding(TextBox.TextProperty, Edit(property));
+        DialogCaptions.Associate(text, label, title);
         AutomationProperties.SetAutomationId(text, "DiskOutput." + property); panel.Children.Add(text);
     }
     internal async Task CloseOwnedAsync()
@@ -134,7 +141,7 @@ internal sealed class LocalImageOutputWindow : Window
         catch (Exception error)
         {
             logger.LogWarning("Local output close failed: {ExceptionType}", error.GetType().Name);
-            closeStatus.Text = "Ресурсы ещё удерживаются. Повторите закрытие для освобождения.";
+            DesktopLanguagePresentation.SetStatic(closeStatus, TextBlock.TextProperty, "Ресурсы ещё удерживаются. Повторите закрытие для освобождения.");
         }
         finally { if (!allowClose) { closing = false; IsEnabled = true; } }
     }

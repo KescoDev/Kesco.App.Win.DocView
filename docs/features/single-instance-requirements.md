@@ -1,3 +1,7 @@
+## Уточнение 10.10.2026 19:20 МСК
+
+[CONSOLE-GUI-LAUNCH-01](management-console-launch.md): public --console сохраняет normal GUI startup/election/activation и открывает дополнительную консоль. Только private --management-console-observer не участвует в primary election и не запускает GUI/SQL. Второго основного экземпляра нет, выход консоли не закрывает primary. Это уточняет пункт6 ниже.
+
 # DOCVIEW-SINGLE-INSTANCE-01 — один основной экземпляр в сеансе пользователя
 
 Обязательное требование пользователя 10.10.2026 14:46 МСК, revision38. Действует для обоих агентов; реализация startup/activation принадлежит А. Б обязан учитывать это в консоли и своих GUI-сценариях.

@@ -152,6 +152,8 @@ public sealed class ArchiveShellViewModel : INotifyPropertyChanged, IAsyncDispos
         "Menu.NativeExactRecovery" => WorkIdle && !view.CatalogDialogOpen && !view.NativeOperationOpen && capabilities.NativeRecovery && OwnEmployeeId is > 0,
         "Menu.Save" or "Menu.NativeRecovery" => WorkIdle && !view.CatalogDialogOpen && !view.NativeOperationOpen,
         "Menu.NativeRendition" => NativeSelectionIdle && Workspace.SelectedCount == 1 && Workspace.Details is not null,
+        "Menu.ScannerAdd" => NativeSelectionIdle && Workspace.SelectedCount == 1 && Workspace.Details is not null,
+        "Menu.ResetColumns" => WorkIdle && !Workspace.IsBusy && !Workspace.IsCardBusy && !view.CatalogDialogOpen,
         "Menu.Email" => NativeSelectionIdle && Workspace.SelectedCount > 0,
         "Menu.MailHistory" => NativeSelectionIdle && archive.Preview?.SelectedImage is not null,
         "Menu.GotoWork" => !Workspace.IsBusy && archive.SelectedFolder is not null,

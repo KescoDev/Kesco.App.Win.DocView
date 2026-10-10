@@ -101,7 +101,7 @@ internal static class CommandIcons
         var style = new Style(typeof(Image)); var disabled = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
         disabled.Setters.Add(new Setter(UIElement.OpacityProperty, .4)); style.Triggers.Add(disabled); image.Style = style;
         RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.NearestNeighbor);
-        AutomationProperties.SetAutomationId(image, "Icon." + action); AutomationProperties.SetName(image, "Иконка команды"); return image;
+        AutomationProperties.SetAutomationId(image, "Icon." + action); DialogCaptions.Name(image, "Иконка команды"); return image;
     }
     /// <summary>Creates the missing new-window outline directly in WPF without borrowing the unrelated Properties image.</summary>
     /// <remarks>This small original vector drawing has no third-party artwork or serialized legacy resource dependency.
@@ -114,7 +114,7 @@ internal static class CommandIcons
         drawing.Children.Add(new GeometryDrawing(null, pen, new LineGeometry(new Point(5, 8), new Point(15, 8))));
         var source = new DrawingImage(drawing); source.Freeze();
         var image = new Image { Source = source, Width = 16, Height = 16, Focusable = false, IsHitTestVisible = false };
-        AutomationProperties.SetAutomationId(image, "Icon.Toolbar.NewWindow"); AutomationProperties.SetName(image, "Иконка нового окна");
+        AutomationProperties.SetAutomationId(image, "Icon.Toolbar.NewWindow"); DialogCaptions.Name(image, "Иконка нового окна");
         return image;
     }
     /// <summary>Keeps a readable caption for ordinary buttons and accessible names when a toolbar displays only the icon.</summary>

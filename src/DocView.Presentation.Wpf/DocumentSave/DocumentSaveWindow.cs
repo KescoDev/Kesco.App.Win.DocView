@@ -25,13 +25,13 @@ internal sealed partial class DocumentSaveWindow : Window, IOwnedLookupWindow
     private readonly ComboBox type;
     private readonly TextBox name = new(), number = new(), description = new() { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap };
     private readonly DatePicker date = new();
-    private readonly CheckBox customName = new() { Content = "Документ имеет название, отличное от типа" };
-    private readonly CheckBox noNumber = new() { Content = "у документа нет номера" };
+    private readonly CheckBox customName = DialogCaptions.Static(new CheckBox(){ Content = "Документ имеет название, отличное от типа" }, ContentControl.ContentProperty);
+    private readonly CheckBox noNumber = DialogCaptions.Static(new CheckBox(){ Content = "у документа нет номера" }, ContentControl.ContentProperty);
     private readonly ListBox people;
     private readonly StackPanel right = new(), options = new();
     private readonly TextBlock status = new() { TextWrapping = TextWrapping.Wrap }, received = new();
-    private readonly Button accept = new() { Content = "ОК", MinWidth = 87 }, back = new() { Content = "Изменить" };
-    private readonly Button recovery = new() { Content = "Проверить результат" }, pick = new() { Content = "Выбрать файл…" };
+    private readonly Button accept = DialogCaptions.Static(new Button(){ Content = "ОК", MinWidth = 87 }, ContentControl.ContentProperty), back = DialogCaptions.Static(new Button(){ Content = "Изменить" }, ContentControl.ContentProperty);
+    private readonly Button recovery = DialogCaptions.Static(new Button(){ Content = "Проверить результат" }, ContentControl.ContentProperty), pick = DialogCaptions.Static(new Button(){ Content = "Выбрать файл…" }, ContentControl.ContentProperty);
     private bool changing, closing, allowClose;
     private Task initialization = Task.CompletedTask;
     private Task? shutdown;
@@ -39,7 +39,7 @@ internal sealed partial class DocumentSaveWindow : Window, IOwnedLookupWindow
     private readonly PagedSaveDirectoryViewModel? directories;
     private readonly OwnedSaveDirectoryPicker? directoryPicker;
     private readonly CancellationTokenSource directoryLifetime = new();
-    private readonly Button chooseType = new() { Content = "…", MinWidth = 24 }, choosePersons = new() { Content = "Выбрать…" }, chooseStorage = new() { Content = "…", MinWidth = 24 };
+    private readonly Button chooseType = new() { Content = "…", MinWidth = 24 }, choosePersons = DialogCaptions.Static(new Button(){ Content = "Выбрать…" }, ContentControl.ContentProperty), chooseStorage = new() { Content = "…", MinWidth = 24 };
 
     /// <summary>Constructs visual sections only; directory display does not authorize writes or open selected files.</summary>
     internal DocumentSaveWindow(DocumentSaveViewModel model, ILoggerFactory logging,
@@ -51,14 +51,14 @@ internal sealed partial class DocumentSaveWindow : Window, IOwnedLookupWindow
         if (directories is not null && !nativeDirectories) throw new ArgumentException("Native picker requires native directories.");
         this.directories = directories; directoryPicker = directories is null ? null : new(this, directories, logger);
         if (model.IsSimulator == nativeDirectories) throw new ArgumentException("Directory provenance differs from save backend.", nameof(model));
-        Title = "Сохранение документа в архив"; ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false;
+        Title = "Сохранение документа в архив";         DesktopLanguagePresentation.Mark(this, Window.TitleProperty); ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; Width = 358; SizeToContent = SizeToContent.Height;
         LegacyParityVisuals.Dialog(this); AutomationProperties.SetAutomationId(this, "Save.New.Window");
         var root = new DockPanel { Margin = new Thickness(6) }; Content = root;
         var footer = new DockPanel { Margin = new Thickness(0, 6, 0, 0) }; DockPanel.SetDock(footer, Dock.Bottom); root.Children.Add(footer);
         var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom };
         DockPanel.SetDock(actions, Dock.Right); footer.Children.Add(actions);
-        var cancel = new Button { Content = "Отмена", MinWidth = 87 }; cancel.Click += (_, _) => Close();
+        var cancel = DialogCaptions.Static(new Button { Content = "Отмена", MinWidth = 87 }, ContentControl.ContentProperty); cancel.Click += (_, _) => Close();
         foreach (var button in new[] { recovery, accept, cancel }) { LegacyParityVisuals.ActionButton(button); button.Margin = new Thickness(5, 0, 0, 0); actions.Children.Add(button); }
         accept.Click += async (_, _) =>
         {
@@ -80,7 +80,7 @@ internal sealed partial class DocumentSaveWindow : Window, IOwnedLookupWindow
         WireInput(); model.PropertyChanged += ModelChanged;
         WireDirectories();
         Closed += (_, _) => closed.TrySetResult();
-        PreviewKeyDown += (_, args) => { if (args.Key == Key.Escape) { args.Handled = true; Close(); } };
+        PreviewKeyDown += (_, args) => { if (args.Key == Key.Escape) { args.Handled = true; if (!DialogEscape.ClosePopup(this)) Close(); } };
         Render();
     }
 
@@ -98,7 +98,14 @@ internal sealed partial class DocumentSaveWindow : Window, IOwnedLookupWindow
             throw new ArgumentException("Invalid directory choices.");
     }
 
-    private static void Id(DependencyObject value, string id) => AutomationProperties.SetAutomationId(value, "Save.New." + id);
+    private static void Id(DependencyObject value, string id)
+    {
+        AutomationProperties.SetAutomationId(value, "Save.New." + id);
+        string? caption = id switch
+        { "Type" => "Тип документа", "Name" => "Название документа", "Number" => "Номер документа", "Date" => "Дата", "Description" => "Описание",
+            "OriginalStorage" => "Хранилище оригинала", "ChooseType" => "Выбрать тип документа", "ChooseStorage" => "Выбор хранилища", "Persons" => "Выбор лиц", _ => null };
+        if (caption is not null && value is UIElement input) DialogCaptions.Name(input, caption);
+    }
     /// <summary>Uses recycled item containers; supplying display choices performs no rendering/file or current permission read.</summary>
     private static void Virtualize(ItemsControl items)
     {

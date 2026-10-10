@@ -23,9 +23,9 @@ internal sealed partial class NativeDocumentSaveDesktop
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromMinutes(1));
         var target = await ReadAcquisitionTargetAsync(origin, documentId, actor, deadline.Token);
-        if (target.MainImageId is not { } image || !target.Properties.Signatures.IsEmpty)
+        if (!target.Properties.Signatures.IsEmpty)
             throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);
-        return new(new(documentId, image, Guid.NewGuid(), false), target);
+        return new(new(documentId, target.MainImageId, Guid.NewGuid(), false), target);
     }
 
     private async Task<DocumentMergeFacts> ReadAcquisitionTargetAsync(DocumentReadContext origin, int documentId, int actor, CancellationToken token)
@@ -98,7 +98,7 @@ internal sealed partial class NativeDocumentSaveDesktop
             var input = new DocumentPropertyDraft(properties.Values, !string.IsNullOrEmpty(properties.Values.Name),
                 string.IsNullOrEmpty(properties.Values.Number), [.. properties.Persons.Where(person => person.Position == 0).Select(person => person.PersonId)]);
             var request = new DocumentSaveRequest(capture.IntentId, capture.ActorId, facts.Origin, properties, held,
-                new(DocumentSaveMode.NewImage, selected.ArchiveId, properties.DocumentId, null, null, false, null, input),
+                new(DocumentSaveMode.NewImage, selected.ArchiveId, properties.DocumentId, null, null, facts.MainImageId is null, null, input),
                 new(capture.Files.All(file => NativeSourceFormat.FromPath(file.RelativeName) == "TIF") ? EditingOutputFormat.Tiff : EditingOutputFormat.Pdf, [], []), [], null, []);
             DocumentRenditionSaveWindow? rendition = null;
             var renditionInteraction = new DocumentSaveInteraction(owner.Dispatcher, () => rendition ?? owner, editing.Artifacts.RegisterImport);

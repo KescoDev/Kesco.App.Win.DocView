@@ -19,8 +19,8 @@ internal sealed class PrintedFormPickerWindow : Window, IOwnedLookupWindow
     private readonly ListBox types = new() { DisplayMemberPath = nameof(LookupEntry.Caption) };
     private readonly ListBox forms = new() { DisplayMemberPath = nameof(LookupEntry.Caption), SelectionMode = SelectionMode.Extended };
     private readonly TextBox filter = new() { MaxLength = 4000 };
-    private readonly CheckBox inTypes = new() { Content = "в типах документов", IsChecked = true };
-    private readonly CheckBox inForms = new() { Content = "в печатных формах", IsChecked = true };
+    private readonly CheckBox inTypes = DialogCaptions.Static(new CheckBox(){ Content = "в типах документов", IsChecked = true }, ContentControl.ContentProperty);
+    private readonly CheckBox inForms = DialogCaptions.Static(new CheckBox(){ Content = "в печатных формах", IsChecked = true }, ContentControl.ContentProperty);
     private readonly Button ok = new() { Content = "OK", IsDefault = true, Width = 75, Height = 23 };
     private readonly TextBlock status = new() { TextTrimming = TextTrimming.CharacterEllipsis, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 2, 8, 2) };
     private readonly TaskCompletionSource<IReadOnlyList<string>?> completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -30,8 +30,7 @@ internal sealed class PrintedFormPickerWindow : Window, IOwnedLookupWindow
 
     internal PrintedFormPickerWindow(PrintedFormPickerViewModel controller)
     {
-        this.controller = controller; Title = "Выбор печатной формы";
-        Width = 423; Height = 481; MinWidth = 256; MinHeight = 279;
+        this.controller = controller; Title = "Выбор печатной формы"; DesktopLanguagePresentation.Mark(this, Window.TitleProperty);         Width = 423; Height = 481; MinWidth = 256; MinHeight = 279;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false;
         FontFamily = new FontFamily("Microsoft Sans Serif"); FontSize = 11; LegacyDialogFrame.HideResizeButtons(this);
         AutomationProperties.SetAutomationId(this, "Found.PrintPicker.Window");
@@ -39,12 +38,12 @@ internal sealed class PrintedFormPickerWindow : Window, IOwnedLookupWindow
         var top = new Grid { Margin = new Thickness(12, 6, 12, 2) }; DockPanel.SetDock(top, Dock.Top); root.Children.Add(top);
         top.RowDefinitions.Add(new() { Height = new GridLength(20) }); top.RowDefinitions.Add(new() { Height = GridLength.Auto });
         top.ColumnDefinitions.Add(new() { Width = new GridLength(51) }); top.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
-        var label = new TextBlock { Text = "Фильтр:", VerticalAlignment = VerticalAlignment.Center };
+        var label = DialogCaptions.Static(new TextBlock { Text = "Фильтр:", VerticalAlignment = VerticalAlignment.Center }, TextBlock.TextProperty);
         AutomationProperties.SetAutomationId(label, "Found.PrintPicker.Label"); top.Children.Add(label);
         filter.Width = 128; filter.HorizontalAlignment = HorizontalAlignment.Left; Grid.SetColumn(filter, 1);
         AutomationProperties.SetAutomationId(filter, "Found.PrintPicker.Filter"); top.Children.Add(filter);
         AutomationProperties.SetLabeledBy(filter, label);
-        AutomationProperties.SetName(filter, "Фильтр печатных форм и типов документов");
+        DialogCaptions.Name(filter, "Фильтр печатных форм и типов документов");
         var scopes = new WrapPanel { Margin = new Thickness(0, 2, 0, 0) }; Grid.SetRow(scopes, 1); Grid.SetColumn(scopes, 1); top.Children.Add(scopes);
         inTypes.Margin = new Thickness(0, 0, 8, 2); inForms.Margin = new Thickness(0, 0, 0, 2);
         AutomationProperties.SetAutomationId(inTypes, "Found.PrintPicker.InTypes"); AutomationProperties.SetAutomationId(inForms, "Found.PrintPicker.InForms");
@@ -54,15 +53,15 @@ internal sealed class PrintedFormPickerWindow : Window, IOwnedLookupWindow
         footer.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) }); footer.ColumnDefinitions.Add(new() { Width = new GridLength(164) });
         Grid.SetColumnSpan(status, 2); footer.Children.Add(status); var actions = new Canvas(); Grid.SetColumn(actions, 1); Grid.SetRow(actions, 1); footer.Children.Add(actions);
         Canvas.SetTop(ok, 6); actions.Children.Add(ok); AutomationProperties.SetAutomationId(ok, "Found.PrintPicker.OK");
-        var cancel = new Button { Content = "Отмена", IsCancel = true, Width = 75, Height = 23 }; Canvas.SetLeft(cancel, 85); Canvas.SetTop(cancel, 6); actions.Children.Add(cancel);
+        var cancel = DialogCaptions.Static(new Button { Content = "Отмена", IsCancel = true, Width = 75, Height = 23 }, ContentControl.ContentProperty); Canvas.SetLeft(cancel, 85); Canvas.SetTop(cancel, 6); actions.Children.Add(cancel);
         AutomationProperties.SetAutomationId(cancel, "Found.PrintPicker.Cancel");
         var body = new Grid(); root.Children.Add(body);
         body.ColumnDefinitions.Add(new() { Width = new GridLength(194, GridUnitType.Star), MinWidth = 70 });
         body.ColumnDefinitions.Add(new() { Width = new GridLength(4) });
         body.ColumnDefinitions.Add(new() { Width = new GridLength(209, GridUnitType.Star), MinWidth = 70 });
-        var typeGroup = new GroupBox { Header = "Типы документов", Content = types, Padding = new Thickness(0) }; body.Children.Add(typeGroup);
-        var splitter = new GridSplitter { Width = 4, HorizontalAlignment = HorizontalAlignment.Stretch }; Grid.SetColumn(splitter, 1); body.Children.Add(splitter);
-        var formGroup = new GroupBox { Header = "Печатные формы", Content = forms, Padding = new Thickness(0) }; Grid.SetColumn(formGroup, 2); body.Children.Add(formGroup);
+        var typeGroup = DialogCaptions.Static(new GroupBox { Header = "Типы документов", Content = types, Padding = new Thickness(0) }, System.Windows.Controls.HeaderedContentControl.HeaderProperty); body.Children.Add(typeGroup);
+        var splitter = new GridSplitter { Width = 4, HorizontalAlignment = HorizontalAlignment.Stretch }; DialogCaptions.Name(splitter, "Изменить размер панелей"); Grid.SetColumn(splitter, 1); body.Children.Add(splitter);
+        var formGroup = DialogCaptions.Static(new GroupBox { Header = "Печатные формы", Content = forms, Padding = new Thickness(0) }, System.Windows.Controls.HeaderedContentControl.HeaderProperty); Grid.SetColumn(formGroup, 2); body.Children.Add(formGroup);
         ConfigureList(types, true); ConfigureList(forms, false);
         filter.TextChanged += async (_, _) => { if (IsLoaded && !closing) await FilterAsync(); };
         RoutedEventHandler scopeChanged = async (_, _) => { if (IsLoaded && !closing) await FilterAsync(); };

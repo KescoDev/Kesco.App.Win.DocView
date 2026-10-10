@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Reflection;
+using System.IO;
 using System.Windows;
 using DocView.Application;
 using DocView.Domain;
@@ -62,6 +63,18 @@ internal static partial class Launcher
         var second=facts with { Properties=facts.Properties with { DocumentId=21 },Images=[facts.Images[0] with {DocumentId=21,ImageId=22}],MainImageId=22 };
         var merge=Own(new DocumentArchiveReviewViewModel(DocumentArchiveReviewKind.Merge,facts,second,Refuse<IDocumentSaveTargetCatalog>(),Refuse<IDocumentArchiveReviewInteraction>(),NullLoggerFactory.Instance));
         await Case("archive-merge", "DocumentArchiveReviewWindow",merge,NullLoggerFactory.Instance);
+        var nativeFacts = facts with { Origin = new WorkDocumentContext(new(1)) };
+        var nativeFixture = new UnknownArchiveFixture(nativeFacts);
+        var unknownReview = Own(new DocumentArchiveReviewViewModel(DocumentArchiveReviewKind.DocumentDelete,
+            nativeFacts, null, null, nativeFixture, NullLoggerFactory.Instance, nativeFixture));
+        await unknownReview.ConfirmCommand.ExecuteAsync();
+        if (unknownReview.Outcome != DocumentArchiveReviewOutcome.OutcomeUnknown || nativeFixture.Dispatches != 1 ||
+            unknownReview.ConfirmCommand.CanExecute(null) || !unknownReview.RecoverCommand.CanExecute(null))
+            throw new InvalidDataException("Unknown archive recovery fixture failed.");
+        await Case("archive-native-unknown-long", "DocumentArchiveReviewWindow", unknownReview, NullLoggerFactory.Instance);
+        System.IO.File.WriteAllText(System.IO.Path.Combine(directory, "archive-unknown-receipt.json"),
+            System.Text.Json.JsonSerializer.Serialize(new { NativeAuthorityShape = true, PhysicalSql = false, nativeFixture.Dispatches,
+                ConfirmEnabled = unknownReview.ConfirmCommand.CanExecute(null), Outcome = unknownReview.Outcome?.ToString() }));
         var target=Own(new DocumentSaveTargetViewModel(Refuse<IDocumentSaveTargetCatalog>(),(SimulatorDocumentContext)facts.Origin,NullLogger<DocumentSaveTargetViewModel>.Instance));
         await Case("target-unavailable","DocumentSaveTargetWindow",target,NullLoggerFactory.Instance);
         var remainders=Own(new DocumentSaveRemainders(Refuse<IDocumentSaveJournal>(),NullLogger<DocumentSaveRemainders>.Instance));
@@ -97,6 +110,18 @@ internal static partial class Launcher
     {
         public Task<DocumentSavePickedSource?> PickSourceAsync(CancellationToken token)=>throw new InvalidOperationException("No file selection in visual proof.");
         public Task<bool> ConfirmAsync(ImmutableArray<DocumentPropertyIssue> warnings,CancellationToken token)=>Task.FromResult(true);
+    }
+    private sealed class UnknownArchiveFixture(DocumentMergeFacts facts) : INativeArchiveMutationWorkflow, IDocumentArchiveReviewInteraction
+    {
+        internal int Dispatches;
+        public Task<NativeArchiveMutationRequest?> ReadRetainedRequestAsync(Guid operationId, CancellationToken token) => Task.FromResult<NativeArchiveMutationRequest?>(null);
+        public Task<DocumentMergeFacts?> ReadAsync(DocumentReadContext origin, int documentId, CancellationToken token) => Task.FromResult<DocumentMergeFacts?>(facts);
+        public Task<NativeArchiveMutationResult> ExecuteAsync(NativeArchiveMutationRequest request, CancellationToken token)
+        { Dispatches++; return Task.FromResult(new NativeArchiveMutationResult(request.OperationId, NativeArchiveMutationOutcome.Unknown, DocumentSaveIssue.DependencyFailed)); }
+        public Task<NativeArchiveMutationResult?> RecoverAsync(Guid operationId, CancellationToken token)
+            => Task.FromResult<NativeArchiveMutationResult?>(new(operationId, NativeArchiveMutationOutcome.Unknown, DocumentSaveIssue.DependencyFailed));
+        public Task<bool> ConfirmAsync(ImmutableArray<DocumentMergeWarning> warnings, CancellationToken token) => Task.FromResult(true);
+        public Task<bool> ConfirmDeletionAsync(DocumentArchiveReviewKind kind, DocumentMergeFacts target, CancellationToken token) => Task.FromResult(true);
     }
     public class RefusingVisualPort : DispatchProxy
     {

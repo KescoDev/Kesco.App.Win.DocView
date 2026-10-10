@@ -49,7 +49,7 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
         this.controller = controller; this.surface = surface; this.openDocument = openDocument;
         this.logger = logger ?? NullLogger.Instance;
         shutdown = new(CleanupAsync, action => Dispatcher.BeginInvoke(action), Close);
-        Title = "Выбор документа"; Width = 616; Height = 588; MinWidth = 606; MinHeight = 574;
+        Title = "Выбор документа";         DesktopLanguagePresentation.Mark(this, Window.TitleProperty); Width = 616; Height = 588; MinWidth = 606; MinHeight = 574;
         FontFamily = new FontFamily("Microsoft Sans Serif"); FontSize = 11; ShowInTaskbar = false;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; AutomationProperties.SetAutomationId(this, "Found.DocumentPicker.Window");
         var root = new Grid { Background = SystemColors.ControlBrush }; Content = root;
@@ -74,11 +74,11 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
         };
         header.Children.Add(scroll);
         AutomationProperties.SetAutomationId(scroll, "Found.DocumentPicker.Summary");
-        AutomationProperties.SetName(scroll, "Условия поиска");
-        var edit = new Button { Content = "Изменить", Width = 75, Height = 23, Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Top };
+        DialogCaptions.Name(scroll, "Условия поиска");
+        var edit = DialogCaptions.Static(new Button { Content = "Изменить", Width = 75, Height = 23, Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Top }, ContentControl.ContentProperty);
         Grid.SetColumn(edit, 1); header.Children.Add(edit);
         AutomationProperties.SetAutomationId(edit, "Found.DocumentPicker.Edit"); edit.Click += (_, _) => { Retry = true; Close(); };
-        open = new Button { Content = "Открыть в новом окне", Width = 155, Height = 23, Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Top };
+        open = DialogCaptions.Static(new Button { Content = "Открыть в новом окне", Width = 155, Height = 23, Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Top }, ContentControl.ContentProperty);
         Grid.SetColumn(open, 2); header.Children.Add(open);
         AutomationProperties.SetAutomationId(open, "Found.DocumentPicker.Open");
         open.ToolTip = openDocument is null ? "Отдельное окно документа относится к этапу B10." : null;
@@ -110,7 +110,7 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
         AutomationProperties.SetAutomationId(documents, "Found.DocumentPicker.Documents");
         var rowStyle = new Style(typeof(DataGridRow)); rowStyle.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty,
             new Binding(nameof(FoundDocument.DocumentId)) { StringFormat = "Found.DocumentPicker.Document.{0}" })); documents.RowStyle = rowStyle;
-        var documentGroup = new GroupBox { Header = "Документы", Content = documents }; Grid.SetRow(documentGroup, 1); root.Children.Add(documentGroup);
+        var documentGroup = DialogCaptions.Static(new GroupBox { Header = "Документы", Content = documents }, System.Windows.Controls.HeaderedContentControl.HeaderProperty); Grid.SetRow(documentGroup, 1); root.Children.Add(documentGroup);
         var horizontal = new GridSplitter
         {
             Height = 1,
@@ -118,24 +118,24 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
             ResizeDirection = GridResizeDirection.Rows,
             ResizeBehavior = GridResizeBehavior.PreviousAndNext
         };
-        Grid.SetRow(horizontal, 2); root.Children.Add(horizontal);
+        DialogCaptions.Name(horizontal, "Изменить размер панелей"); Grid.SetRow(horizontal, 2); root.Children.Add(horizontal);
         var lower = new Grid(); lower.ColumnDefinitions.Add(new() { Width = new GridLength(296), MinWidth = 100 });
         lower.ColumnDefinitions.Add(new() { Width = new GridLength(3) }); lower.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star), MinWidth = 100 });
         Grid.SetRow(lower, 3); root.Children.Add(lower);
         var left = new Grid(); left.RowDefinitions.Add(new() { Height = new GridLength(152), MinHeight = 35 });
         left.RowDefinitions.Add(new() { Height = new GridLength(1) }); left.RowDefinitions.Add(new() { Height = new GridLength(1, GridUnitType.Star), MinHeight = 35 }); lower.Children.Add(left);
         people = new ListBox { DisplayMemberPath = nameof(LookupEntry.Caption), Margin = new Thickness(1, 0, 1, 1) }; TypeSelectionWindow.Virtualize(people);
-        AutomationProperties.SetAutomationId(people, "Found.DocumentPicker.People"); left.Children.Add(new GroupBox { Header = "Лица", Content = people });
+        AutomationProperties.SetAutomationId(people, "Found.DocumentPicker.People"); left.Children.Add(DialogCaptions.Static(new GroupBox { Header = "Лица", Content = people }, System.Windows.Controls.HeaderedContentControl.HeaderProperty));
         var peopleSplitter = new GridSplitter
         {
             Height = 1,
             HorizontalAlignment = HorizontalAlignment.Stretch,
             ResizeDirection = GridResizeDirection.Rows,
             ResizeBehavior = GridResizeBehavior.PreviousAndNext
-        }; Grid.SetRow(peopleSplitter, 1); left.Children.Add(peopleSplitter);
+        }; DialogCaptions.Name(peopleSplitter, "Изменить размер панелей"); Grid.SetRow(peopleSplitter, 1); left.Children.Add(peopleSplitter);
         links = new TreeView { Background = SystemColors.ControlLightBrush, BorderThickness = new Thickness(0) };
-        AutomationProperties.SetAutomationId(links, "Found.DocumentPicker.Links"); var linkGroup = new GroupBox { Header = "Связи", Content = links };
-        AutomationProperties.SetName(links, "Связи документа");
+        AutomationProperties.SetAutomationId(links, "Found.DocumentPicker.Links"); var linkGroup = DialogCaptions.Static(new GroupBox { Header = "Связи", Content = links }, System.Windows.Controls.HeaderedContentControl.HeaderProperty);
+        DialogCaptions.Name(links, "Связи документа");
         Grid.SetRow(linkGroup, 2); left.Children.Add(linkGroup); ConfigureLinks();
         var vertical = new GridSplitter
         {
@@ -143,7 +143,7 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
             HorizontalAlignment = HorizontalAlignment.Stretch,
             ResizeDirection = GridResizeDirection.Columns,
             ResizeBehavior = GridResizeBehavior.PreviousAndNext
-        }; Grid.SetColumn(vertical, 1); lower.Children.Add(vertical);
+        }; DialogCaptions.Name(vertical, "Изменить размер панелей"); Grid.SetColumn(vertical, 1); lower.Children.Add(vertical);
         var viewer = new DockPanel(); Grid.SetColumn(viewer, 2); lower.Children.Add(viewer);
         DockPanel.SetDock(previewCaption, Dock.Top); viewer.Children.Add(previewCaption);
         // The read-only nested picker borrows the same viewer composition as main/standalone windows.
@@ -153,16 +153,16 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
             contentSurface = contentFactory?.Invoke(previewModel) ?? new DocumentContentSurface(previewModel, this.logger);
             viewer.Children.Add(contentSurface);
         }
-        else viewer.Children.Add(new TextBlock { Text = "Просмотр изображения недоступен на этом стенде.", TextWrapping = TextWrapping.Wrap });
+        else viewer.Children.Add(DialogCaptions.Static(new TextBlock { Text = "Просмотр изображения недоступен на этом стенде.", TextWrapping = TextWrapping.Wrap }, TextBlock.TextProperty));
         var footer = new Grid(); Grid.SetRow(footer, 4); root.Children.Add(footer);
         status.Margin = new Thickness(8, 5, 260, 0); status.VerticalAlignment = VerticalAlignment.Top; footer.Children.Add(status);
         AutomationProperties.SetAutomationId(status, "Found.DocumentPicker.Status");
-        refresh = new Button { Content = "Обновить", Width = 75, Height = 23, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 13, 178, 0) };
+        refresh = DialogCaptions.Static(new Button { Content = "Обновить", Width = 75, Height = 23, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 13, 178, 0) }, ContentControl.ContentProperty);
         AutomationProperties.SetAutomationId(refresh, "Found.DocumentPicker.Refresh"); footer.Children.Add(refresh);
         refresh.Click += async (_, _) => { if (!closing && !controller.IsBusy && !controller.IsAccepting) await ChangePageAsync(controller.Offset); };
         var actions = new Canvas { Width = 170, HorizontalAlignment = HorizontalAlignment.Right }; footer.Children.Add(actions);
         ok = new Button { Content = "OK", Width = 75, Height = 23, IsDefault = true }; Canvas.SetTop(ok, 13); actions.Children.Add(ok);
-        var cancel = new Button { Content = "Отмена", Width = 75, Height = 23, IsCancel = true }; Canvas.SetLeft(cancel, 85); Canvas.SetTop(cancel, 13); actions.Children.Add(cancel);
+        var cancel = DialogCaptions.Static(new Button { Content = "Отмена", Width = 75, Height = 23, IsCancel = true }, ContentControl.ContentProperty); Canvas.SetLeft(cancel, 85); Canvas.SetTop(cancel, 13); actions.Children.Add(cancel);
         AutomationProperties.SetAutomationId(ok, "Found.DocumentPicker.OK"); AutomationProperties.SetAutomationId(cancel, "Found.DocumentPicker.Cancel");
         ok.Click += async (_, _) => await AcceptAsync(); cancel.Click += (_, _) => Close();
         documents.SelectionChanged += async (_, _) => { if (!closing && !rendering) await SelectAsync((documents.SelectedItem as FoundDocument)?.DocumentId); };

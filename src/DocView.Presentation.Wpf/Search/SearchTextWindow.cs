@@ -32,15 +32,15 @@ internal sealed class SearchTextWindow : Window, IOwnedLookupWindow
         AutomationProperties.SetName(input, draft.IsFreeText ? "Строка поиска документа" : Title);
         if (draft.IsFreeText)
         {
-            Put(new TextBlock { Text = "Поиск документа по типу, номеру и дате. Слова с буквами описывают тип, цифры — часть номера. Даты: дд.ММ.гггг или гггг-ММ-дд.", TextWrapping = TextWrapping.Wrap },
+            Put(DialogCaptions.Static(new TextBlock { Text = "Поиск документа по типу, номеру и дате. Слова с буквами описывают тип, цифры — часть номера. Даты: дд.ММ.гггг или гггг-ММ-дд.", TextWrapping = TextWrapping.Wrap }, TextBlock.TextProperty),
                 8, 8, 288, 56, "Found.Text.Help");
-            Put(new TextBlock { Text = "Например, договор № 5534/2 от 22.02.2026 можно искать строкой: дог 553 22.02.2026", TextWrapping = TextWrapping.Wrap },
+            Put(DialogCaptions.Static(new TextBlock { Text = "Например, договор № 5534/2 от 22.02.2026 можно искать строкой: дог 553 22.02.2026", TextWrapping = TextWrapping.Wrap }, TextBlock.TextProperty),
                 8, 96, 296, 40, "Found.Text.Example");
         }
         else
         {
-            var prefix = new RadioButton { Content = "начинается с", GroupName = "Position", IsChecked = draft.Position == DocumentTextPosition.Prefix };
-            var contains = new RadioButton { Content = "содержит", GroupName = "Position", IsChecked = draft.Position == DocumentTextPosition.Contains };
+            var prefix = DialogCaptions.Static(new RadioButton { Content = "начинается с", GroupName = "Position", IsChecked = draft.Position == DocumentTextPosition.Prefix }, ContentControl.ContentProperty);
+            var contains = DialogCaptions.Static(new RadioButton { Content = "содержит", GroupName = "Position", IsChecked = draft.Position == DocumentTextPosition.Contains }, ContentControl.ContentProperty);
             Put(prefix, 24, 48, 100, 24, "Found.Text.Prefix"); Put(contains, 128, 48, 100, 24, "Found.Text.Contains");
             prefix.Checked += (_, _) => draft.Position = DocumentTextPosition.Prefix;
             contains.Checked += (_, _) => draft.Position = DocumentTextPosition.Contains;
@@ -48,7 +48,7 @@ internal sealed class SearchTextWindow : Window, IOwnedLookupWindow
         var error = new TextBlock { Foreground = Brushes.Firebrick, FontSize = 9, TextWrapping = TextWrapping.Wrap };
         Put(error, 4, height - 38, width - 172, 36, "Found.Text.Error");
         var ok = new Button { Content = "OK", IsDefault = true }; Put(ok, width - 160, height - 32, 75, 23, "Found.Text.OK");
-        var cancel = new Button { Content = "Отмена", IsCancel = true }; Put(cancel, width - 80, height - 32, 75, 23, "Found.Text.Cancel");
+        var cancel = DialogCaptions.Static(new Button { Content = "Отмена", IsCancel = true }, ContentControl.ContentProperty); Put(cancel, width - 80, height - 32, 75, 23, "Found.Text.Cancel");
         ok.Click += (_, _) =>
         {
             try { draft.Value = input.Text; result = draft.Attributes(); Close(); }

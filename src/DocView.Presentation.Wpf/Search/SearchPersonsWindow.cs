@@ -24,8 +24,8 @@ internal sealed class SearchPersonsWindow : Window, IOwnedLookupWindow
     private readonly TextBox input = new() { MaxLength = 4000 };
     private readonly ListBox list = new() { DisplayMemberPath = nameof(SearchPersonDraftRow.Caption), SelectionMode = SelectionMode.Extended };
     private readonly ListBox hints = new() { DisplayMemberPath = nameof(LookupEntry.Caption), MaxHeight = 200, MinWidth = 176 };
-    private readonly Button find = new() { Content = "Поиск…" }, all = new() { Content = "Найти все" }, delete = new() { Content = "Удалить" }, ok = new() { Content = "OK" };
-    private readonly RadioButton any = new() { Content = "ИЛИ", GroupName = "Mode" }, every = new() { Content = "И", GroupName = "Mode" };
+    private readonly Button find = DialogCaptions.Static(new Button(){ Content = "Поиск…" }, ContentControl.ContentProperty), all = DialogCaptions.Static(new Button(){ Content = "Найти все" }, ContentControl.ContentProperty), delete = DialogCaptions.Static(new Button(){ Content = "Удалить" }, ContentControl.ContentProperty), ok = new() { Content = "OK" };
+    private readonly RadioButton any = DialogCaptions.Static(new RadioButton(){ Content = "ИЛИ", GroupName = "Mode" }, ContentControl.ContentProperty), every = DialogCaptions.Static(new RadioButton(){ Content = "И", GroupName = "Mode" }, ContentControl.ContentProperty);
     private readonly TextBlock status = new() { TextTrimming = TextTrimming.CharacterEllipsis };
     private readonly Popup popup;
     private readonly CancellationTokenSource lifetime = new();
@@ -47,11 +47,11 @@ internal sealed class SearchPersonsWindow : Window, IOwnedLookupWindow
         void Put(FrameworkElement item, int x, int y, int width, int height, string id)
         { item.Width = width; item.Height = height; Canvas.SetLeft(item, x); Canvas.SetTop(item, y); AutomationProperties.SetAutomationId(item, id); panel.Children.Add(item); }
         Put(input, 8, 10, 176, 22, "Found.Persons.Input"); Put(list, 8, 34, 176, 250, "Found.Persons.Items");
-        AutomationProperties.SetName(input, "Лицо-контрагент");
+        DialogCaptions.Name(input, "Лицо-контрагент");
         Put(find, 189, 8, 80, 23, "Found.Persons.Find"); Put(all, 189, 39, 80, 23, "Found.Persons.FindAll"); Put(delete, 189, 72, 80, 23, "Found.Persons.Delete");
         Put(any, 208, 104, 48, 16, "Found.Persons.Any"); Put(every, 208, 128, 48, 16, "Found.Persons.Every");
         Put(status, 8, 288, 266, 14, "Found.Persons.Status"); Put(ok, 122, 304, 75, 23, "Found.Persons.OK");
-        var cancel = new Button { Content = "Отмена", IsCancel = true }; Put(cancel, 202, 304, 75, 23, "Found.Persons.Cancel");
+        var cancel = DialogCaptions.Static(new Button { Content = "Отмена", IsCancel = true }, ContentControl.ContentProperty); Put(cancel, 202, 304, 75, 23, "Found.Persons.Cancel");
         list.ItemsSource = controller.Items; TypeSelectionWindow.Virtualize(list); TypeSelectionWindow.Virtualize(hints); CompletedDialogVisuals.RowCaptions(list, nameof(SearchPersonDraftRow.Caption)); CompletedDialogVisuals.RowCaptions(hints, nameof(LookupEntry.Caption));
         popup = new()
         {
@@ -68,7 +68,7 @@ internal sealed class SearchPersonsWindow : Window, IOwnedLookupWindow
         hints.PreviewKeyDown += async (_, args) => { if (args.Key == Key.Enter) { args.Handled = true; await ChooseHintAsync(); } };
         hints.MouseDoubleClick += async (_, _) => await ChooseHintAsync();
         list.SelectionChanged += (_, _) => Update(); delete.Click += (_, _) => controller.Remove(list.SelectedItems.Cast<SearchPersonDraftRow>());
-        var menu = new ContextMenu { FontFamily = FontFamily, FontSize = FontSize }; var copy = new MenuItem { Header = "Копировать имя" }; menu.Items.Add(copy); list.ContextMenu = menu;
+        var menu = new ContextMenu { FontFamily = FontFamily, FontSize = FontSize }; var copy = DialogCaptions.Static(new MenuItem { Header = "Копировать имя" }, System.Windows.Controls.HeaderedItemsControl.HeaderProperty); menu.Items.Add(copy); list.ContextMenu = menu;
         menu.Opened += (_, _) => copy.IsEnabled = list.SelectedItems.Count == 1; copy.Click += (_, _) => CopyName();
         list.PreviewKeyDown += (_, args) => { if (args.Key == Key.C && Keyboard.Modifiers == ModifierKeys.Control) { args.Handled = true; CopyName(); } };
         list.MouseDoubleClick += (_, args) =>

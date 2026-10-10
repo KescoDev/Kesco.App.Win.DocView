@@ -63,7 +63,8 @@ public sealed partial class DocumentSaveRemainders
 
     /// <summary>Persists the independently owned sealed remainder before preparation can acknowledge selected output to the first coordinator.</summary>
     /// <remarks>Called from DocumentSavePreparation after source reauthorization. Capture precedes the adapter call
-    /// so lost copy/mapping responses retain exact identity. This optional capability is stand-only; native remains volatile/gated.</remarks>
+    /// so lost copy/mapping responses retain exact identity. The optional adapter binds the actual backend/actor;
+    /// retaining a native companion never grants source replacement authority.</remarks>
     internal Task PersistPreparedAsync(Guid operationId, CancellationToken token) => RunAsync(operationId, "PersistRemainder", async ct =>
     {
         if (persistence is null) return true;
@@ -73,8 +74,6 @@ public sealed partial class DocumentSaveRemainders
         {
             if (slot.Lease is null || slot.Selected is null || slot.Remainder is null || !slot.WorkingVerified)
                 throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
-            if (slot.Source.Baseline.Origin is not SimulatorDocumentContext)
-                throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
             slot.DurableCapture ??= new(Guid.NewGuid(), slot.ExpectedFirst, slot.Source, slot.Remainder);
             capture = slot.DurableCapture; capture.Validate();
             slot.DurableState ??= DocumentSaveRemainderPersistenceState.Intent;

@@ -1,0 +1,1458 @@
+{
+    "SchemaVersion":  1,
+    "Task":  "A-NONFAX-COMPLETE-R2",
+    "OwnershipRevision":  38,
+    "Status":  "INDEPENDENT_IMPLEMENTATION_COMPLETE_SCOPED_VALIDATION_EXTERNAL_AND_INTEGRATION_GATES_REMAIN",
+    "Branch":  "codex/agent-a-logic-completion-2026-10-10",
+    "ProductCommit":  "2db528fc2567569ba001357480039e985e9ee52e",
+    "ProductTree":  "e63e7478d41b91f7a5ae670f7357bfedad551322",
+    "ChangedPathsSinceCheckpoint":  [
+                                        "src/DocView.Application/DocumentEditingSession/DocumentEditingContracts.cs",
+                                        "src/DocView.Application/DocumentEditingSession/DocumentEditingOwnerRegistry.StampCrop.cs",
+                                        "src/DocView.Application/DocumentEditingSession/DocumentEditingSession.StampCrop.cs",
+                                        "src/DocView.Application/DocumentEditingSession/DocumentEditingSession.cs",
+                                        "src/DocView.Application/Signatures/DocumentStampMaintenance.cs",
+                                        "src/DocView.DataAccess/Contracts/IOriginalStampSqlExecutor.cs",
+                                        "src/DocView.DataAccess/SqlServer/SqlDatabaseExecutor.StampCatalog.cs",
+                                        "src/DocView.Imaging.Contracts/Rendering/StampBmpProtocol.cs",
+                                        "src/DocView.Imaging.Worker/Program.cs",
+                                        "src/DocView.Imaging.Worker/Rendering/DomainAdministratorHost.cs",
+                                        "src/DocView.Imaging.Worker/Rendering/StampBmpHost.cs",
+                                        "src/DocView.Infrastructure/EditingWorkerTransport/EditingWorkerTransport.StampMaintenance.cs",
+                                        "src/DocView.Infrastructure/ProcessEditingArtifactProvider/ProcessEditingArtifactProvider.StampMaintenance.cs",
+                                        "src/DocView.Infrastructure/Startup/WindowsLaunchIpc.cs",
+                                        "src/DocView.Persistence.SqlServer/Signatures/SqlDocumentStampMaintenanceStore.cs",
+                                        "src/DocView.Presentation.Core/DocumentStampMaintenanceViewModel.cs",
+                                        "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditingRuntime.Embedded.cs",
+                                        "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditingRuntime.StampMaintenance.cs",
+                                        "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditingRuntime.Views.cs",
+                                        "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditingRuntime.cs",
+                                        "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.Menus.cs",
+                                        "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.cs",
+                                        "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorWindow.cs",
+                                        "src/DocView.Presentation.Wpf/DocumentEditor/DocumentStampMaintenanceWindow.cs",
+                                        "src/DocView.Presentation.Wpf/MainWindow/MainWindow.LaunchActivation.cs",
+                                        "tests/DocView.Tests/DocumentStampMaintenanceTests.cs",
+                                        "tests/DocView.Tests/Editing/EditingFixture.StampCrop.cs",
+                                        "tests/DocView.Tests/Editing/EditingFixture.cs",
+                                        "tests/DocView.Tests/Editing/EditingNativeWorkerTests.StampCrop.cs",
+                                        "tests/DocView.Tests/Editing/StampCropCaptureTests.cs",
+                                        "tests/DocView.Tests/StampCatalogSqlContractTests.cs",
+                                        "tools/validation/non-fax-logic-09/Invoke-Logic09Proof.ps1",
+                                        "tools/validation/non-fax-logic-09/SaveProof/Commands.cs",
+                                        "tools/validation/non-fax-logic-09/SaveProof/EditorUi.cs",
+                                        "tools/validation/non-fax-logic-09/SaveProof/ImagelessUi.cs",
+                                        "tools/validation/non-fax-logic-09/SaveProof/ModalActivation.cs",
+                                        "tools/validation/non-fax-logic-09/SaveProof/Program.cs",
+                                        "tools/validation/runtime-settings-completion/Proof/ActualSingleInstance.cs"
+                                    ],
+    "WholeTaskCommits":  [
+                             "e880ff495d6b32f05a05afe184cb400b634cede0",
+                             "0bd3184a9696dfdc09b4020d5c7922990b1f94a6",
+                             "890d749a8e37a0531cdb9f8cc0b06d701930110f",
+                             "d376958c48d5208859e1d4357da1e7a840c7a641",
+                             "fbaa2919ba9ffa84ef4a670b46eaa7b8c903712a",
+                             "2db528fc2567569ba001357480039e985e9ee52e"
+                         ],
+    "UnitTests":  {
+                      "Total":  54,
+                      "Passed":  54,
+                      "Failed":  0,
+                      "Skipped":  0,
+                      "Filter":  "DocumentStampMaintenanceTests|StampCropCaptureTests|StampCatalogSqlContractTests|AdministrativePdfCropBmpUsesOriginalGrid|EditorOutputCaptureTests|ImagelessDocumentKeepsCapturedTarget|InvalidOrSignedTargetsRefuse|ScannerLifetimeTests|LaunchRouteIdentityTests"
+                  },
+    "Ledger":  {
+                   "Rows":  187,
+                   "IndependentImplementationOpen":  0,
+                   "Counts":  [
+                                  {
+                                      "Status":  "IMPLEMENTED_SCOPED",
+                                      "Count":  127
+                                  },
+                                  {
+                                      "Status":  "DECISION_REQUIRED",
+                                      "Count":  11
+                                  },
+                                  {
+                                      "Status":  "EXTERNAL_ACCEPTANCE_PENDING",
+                                      "Count":  33
+                                  },
+                                  {
+                                      "Status":  "USER_DEFERRED_FAX",
+                                      "Count":  11
+                                  },
+                                  {
+                                      "Status":  "INTEGRATION_PENDING",
+                                      "Count":  2
+                                  },
+                                  {
+                                      "Status":  "NOT_REPRODUCED",
+                                      "Count":  3
+                                  }
+                              ],
+                   "InheritedAcceptanceIsNotRerun":  true
+               },
+    "Runs":  [
+                 {
+                     "Artifact":  "DocView-A-R2-ExactProductBuild-052cd7f530ee45e7afb46332f8fff684",
+                     "Harness":  {
+                                     "Success":  true,
+                                     "NativeExitCode":  0,
+                                     "NormalExit":  true,
+                                     "ForcedCleanup":  false,
+                                     "DeadlineSeconds":  300,
+                                     "WholeTreeProven":  true,
+                                     "RetainedSubsetProven":  true,
+                                     "PipesDrained":  true,
+                                     "ObservedOwnProcesses":  34,
+                                     "FailureType":  null
+                                 },
+                     "Release":  {
+                                     "Success":  true,
+                                     "MutexReturned":  true,
+                                     "SharedAdmission":  false
+                                 },
+                     "Manifests":  [
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Sha256":  "6E9D3AD7A45312C648DFBAFFDBDB053E2B444679D57E82E009DB3A2C130684F0"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Sha256":  "A350BC56E44071291A32AED8F94966E71A6BD131B061A7CCCE3EAC1569871AD0"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Sha256":  "61EB7EA63A54FB99EC5F16031DC757BB8CE8EE1B088D2DD35D5809B46FDEEC05"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Sha256":  "999788176649685C0899A204CF9146AA721726F249B49BE71836403566DF970B"
+                                       }
+                                   ]
+                 },
+                 {
+                     "Artifact":  "DocView-A-R2-ExactProofBuild-3075fbeb26ea47ccb4b4edd96c598869",
+                     "Harness":  {
+                                     "Success":  true,
+                                     "NativeExitCode":  0,
+                                     "NormalExit":  true,
+                                     "ForcedCleanup":  false,
+                                     "DeadlineSeconds":  300,
+                                     "WholeTreeProven":  true,
+                                     "RetainedSubsetProven":  true,
+                                     "PipesDrained":  true,
+                                     "ObservedOwnProcesses":  11,
+                                     "FailureType":  null
+                                 },
+                     "Release":  {
+                                     "Success":  true,
+                                     "MutexReturned":  true,
+                                     "SharedAdmission":  false
+                                 },
+                     "Manifests":  [
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Sha256":  "145BE3CE0BDA4A3087EE4BD149D7861CCA9471412211EC9250C963248FF39EEF"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Sha256":  "A350BC56E44071291A32AED8F94966E71A6BD131B061A7CCCE3EAC1569871AD0"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Sha256":  "998BAB48828678C4145D47FEB63B950FEE58846F8B3E8CA5205D2E087799AA58"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Sha256":  "BA3AF150F24506E7395B3D84F1ED697152096D5DD9B5F3E1E70D39EE3B08EE62"
+                                       }
+                                   ]
+                 },
+                 {
+                     "Artifact":  "DocView-A-R2-ExactCommands-9d3fb641603740f0b9211a25776a52f5",
+                     "Harness":  {
+                                     "Success":  true,
+                                     "NativeExitCode":  0,
+                                     "NormalExit":  true,
+                                     "ForcedCleanup":  false,
+                                     "DeadlineSeconds":  180,
+                                     "WholeTreeProven":  true,
+                                     "RetainedSubsetProven":  true,
+                                     "PipesDrained":  true,
+                                     "ObservedOwnProcesses":  3,
+                                     "FailureType":  null
+                                 },
+                     "Release":  {
+                                     "Success":  true,
+                                     "MutexReturned":  true,
+                                     "SharedAdmission":  false
+                                 },
+                     "Manifests":  [
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Sha256":  "CFF6A2A7442BF665CE9F3D8A1126792F580CAFB336E0133BDD6772F89E53F1C9"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Sha256":  "A350BC56E44071291A32AED8F94966E71A6BD131B061A7CCCE3EAC1569871AD0"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Sha256":  "42B67A93F662E8C54A3F8BF3052CE78CB55FCF577A8646C9371BA3827FBAF57B"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Sha256":  "8B79843699E6776E8EF5F3E03BE6AFBD496DF2F0D07E83AFC570855B3DA11D61"
+                                       },
+                                       {
+                                           "Name":  "editor-save-capture.json",
+                                           "Sha256":  "F819D3AC338263278AE154D2590D7EC4BD2FAFCF6AC11FA96B57D24EA44D8A6D"
+                                       }
+                                   ],
+                     "GUI":  {
+                                 "Success":  true,
+                                 "Entry":  "ActualMainWindowScannerAddAndHelpControlledPorts",
+                                 "Scope":  "ActualRegisteredMainMenuAutomationInvokeScannerHelpResetControlledFactoriesNoBrowserAddressOrDeviceActivation",
+                                 "Cases":  [
+                                               {
+                                                   "Name":  "ActualMainHwnd",
+                                                   "Passed":  true
+                                               },
+                                               {
+                                                   "Name":  "ControlledRows",
+                                                   "Passed":  true
+                                               },
+                                               {
+                                                   "Name":  "RegisteredMenuAutomationInvoke:Menu.ResetColumns",
+                                                   "Passed":  true
+                                               },
+                                               {
+                                                   "Name":  "ActualResetCommandClearsMultipleNonFaxProfiles",
+                                                   "Passed":  true
+                                               },
+                                               {
+                                                   "Name":  "DuplicateScannerAdmissionBorrowsOwnedTask",
+                                                   "Passed":  true
+                                               },
+                                               {
+                                                   "Name":  "RegisteredMenuAutomationInvoke:Menu.ScannerAdd",
+                                                   "Passed":  true
+                                               },
+                                               {
+                                                   "Name":  "ScannerTargetCapturedBeforeFactoryAwait",
+                                                   "Passed":  true
+                                               },
+                                               {
+                                                   "Name":  "ActualOwnedScannerView",
+                                                   "Passed":  true
+                                               },
+                                               {
+                                                   "Name":  "ScannerCloseReleasesAdapterWithoutDeviceCapture",
+                                                   "Passed":  true
+                                               },
+                                               {
+                                                   "Name":  "ScannerCloseKeepsIndependentShellSelection",
+                                                   "Passed":  true
+                                               },
+                                               {
+                                                   "Name":  "RegisteredMenuAutomationInvoke:Menu.LegacyHelp",
+                                                   "Passed":  true
+                                               },
+                                               {
+                                                   "Name":  "ExplicitHelpSingleOwnedViewWithoutShowNewsPreference",
+                                                   "Passed":  true
+                                               },
+                                               {
+                                                   "Name":  "ActualOwnedReadOnlyBrowserViewUnavailableSource",
+                                                   "Passed":  true
+                                               },
+                                               {
+                                                   "Name":  "ActualMainF1OpensOwnedHelp",
+                                                   "Passed":  true
+                                               },
+                                               {
+                                                   "Name":  "ParentCloseCancelsPendingFactoryAndJoinsAllOwnedWindows",
+                                                   "Passed":  true
+                                               },
+                                               {
+                                                   "Name":  "NormalMainResourceDrain",
+                                                   "Passed":  true
+                                               }
+                                           ],
+                                 "Failure":  null,
+                                 "RealSqlWrites":  0,
+                                 "PhysicalOutput":  0,
+                                 "RemainingOwnWindows":  0,
+                                 "WpfSha256":  "C6B68BF6D57C33FE65D766C608B9D33A06C4D4B0B6E189A9E6336711C11EC0EE",
+                                 "CoreSha256":  "B7AC90FC717D211686E022ADA4ED7D000F37052B5D63F81E8B6A3DE7AAB2C6E7",
+                                 "ApplicationSha256":  "576C8EA15857E383757CD8BBA70E6E13FEAA435F67ED3352F354A375455E8D5C"
+                             }
+                 },
+                 {
+                     "Artifact":  "DocView-A-R2-ExactEditorUI-99fa74d78f944e4fb478afc6999f9f89",
+                     "Harness":  {
+                                     "Success":  true,
+                                     "NativeExitCode":  0,
+                                     "NormalExit":  true,
+                                     "ForcedCleanup":  false,
+                                     "DeadlineSeconds":  180,
+                                     "WholeTreeProven":  true,
+                                     "RetainedSubsetProven":  true,
+                                     "PipesDrained":  true,
+                                     "ObservedOwnProcesses":  3,
+                                     "FailureType":  null
+                                 },
+                     "Release":  {
+                                     "Success":  true,
+                                     "MutexReturned":  true,
+                                     "SharedAdmission":  false
+                                 },
+                     "Manifests":  [
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Sha256":  "CFF6A2A7442BF665CE9F3D8A1126792F580CAFB336E0133BDD6772F89E53F1C9"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Sha256":  "A350BC56E44071291A32AED8F94966E71A6BD131B061A7CCCE3EAC1569871AD0"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Sha256":  "1DE749E29833B255AC66DE48F1D35B6A0DC7A8C1D4F58E3FE629BF36964EADE8"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Sha256":  "5AF48102106AA5B9B92E47FF97C05D8CF27EBEE91694F4B24ED48C0C558D5814"
+                                       },
+                                       {
+                                           "Name":  "editor-save-capture.json",
+                                           "Sha256":  "F8C9945CB208E031EA56FF99B2B90297228355D273A691AA6F53365C1BB5210C"
+                                       }
+                                   ],
+                     "GUI":  {
+                                 "Success":  true,
+                                 "Entry":  "ActualEditorWindowMenusAndEscape",
+                                 "Scope":  "ActualRegisteredEditorMenuAndPopupRoutingControlledSelectionDelegate",
+                                 "Cases":  [
+                                               {
+                                                   "Name":  "RegisteredZoomSelectionChangesViewOnly",
+                                                   "Passed":  true
+                                               },
+                                               {
+                                                   "Name":  "RegisteredFragmentMenuCapturesExactRevisionPageAndRectangle",
+                                                   "Passed":  true
+                                               },
+                                               {
+                                                   "Name":  "OwnedStampDialogDrained:Cancel",
+                                                   "Passed":  true
+                                               },
+                                               {
+                                                   "Name":  "RegisteredStampCancelIssuesNoWrite",
+                                                   "Passed":  true
+                                               },
+                                               {
+                                                   "Name":  "OwnedStampDialogDrained:Accept",
+                                                   "Passed":  true
+                                               },
+                                               {
+                                                   "Name":  "RegisteredStampMenuOwnedDialogUsesOriginalWriteBoundaries",
+                                                   "Passed":  true
+                                               },
+                                               {
+                                                   "Name":  "RegisteredSavePartChooserDrained:Save.Part.Cancel",
+                                                   "Passed":  true
+                                               },
+                                               {
+                                                   "Name":  "RegisteredSavePartCancelClosesChooserWithoutCaptureOrMutation",
+                                                   "Passed":  true
+                                               },
+                                               {
+                                                   "Name":  "RegisteredSavePartChooserDrained:Save.Part.Accept",
+                                                   "Passed":  true
+                                               },
+                                               {
+                                                   "Name":  "RegisteredSavePartCapturesStablePagesAndNativeRemainderIntent",
+                                                   "Passed":  true
+                                               },
+                                               {
+                                                   "Name":  "EditorEscapeClosesOwnComboBeforeSelectionOrDraft",
+                                                   "Passed":  true
+                                               },
+                                               {
+                                                   "Name":  "SecondEditorEscapeRetainsOriginalGestureCancelSemantics",
+                                                   "Passed":  true
+                                               },
+                                               {
+                                                   "Name":  "OwnedStampDialogDrained:Cancel",
+                                                   "Passed":  true
+                                               },
+                                               {
+                                                   "Name":  "ActualEmbeddedSurfaceRegisteredStampCancelPreservesSharedDraft",
+                                                   "Passed":  true
+                                               },
+                                               {
+                                                   "Name":  "ActualEmbeddedSurfaceRegisteredFragmentCapturesSamePublishedDraft",
+                                                   "Passed":  true
+                                               },
+                                               {
+                                                   "Name":  "ActualEmbeddedSurfaceOwnPopupEscapePreservesSharedDraft",
+                                                   "Passed":  true
+                                               },
+                                               {
+                                                   "Name":  "EmbeddedVisualDrainLeavesBorrowedChildEditorAlive",
+                                                   "Passed":  true
+                                               },
+                                               {
+                                                   "Name":  "ActualIncomingWindowRegisteredImportRetainsImagelessTarget:False",
+                                                   "Passed":  true
+                                               },
+                                               {
+                                                   "Name":  "ActualIncomingWindowRecordsAcceptedOrUnknownAfterConsumerFence:False",
+                                                   "Passed":  true
+                                               },
+                                               {
+                                                   "Name":  "ActualIncomingImportPreservesOriginalTiff:False",
+                                                   "Passed":  true
+                                               },
+                                               {
+                                                   "Name":  "ActualIncomingWindowDrainsBeforeOwnFixtureCleanup:False",
+                                                   "Passed":  true
+                                               },
+                                               {
+                                                   "Name":  "ActualIncomingWindowRegisteredImportRetainsImagelessTarget:True",
+                                                   "Passed":  true
+                                               },
+                                               {
+                                                   "Name":  "ActualIncomingWindowRecordsAcceptedOrUnknownAfterConsumerFence:True",
+                                                   "Passed":  true
+                                               },
+                                               {
+                                                   "Name":  "ActualIncomingImportPreservesOriginalTiff:True",
+                                                   "Passed":  true
+                                               },
+                                               {
+                                                   "Name":  "ActualIncomingWindowDrainsBeforeOwnFixtureCleanup:True",
+                                                   "Passed":  true
+                                               }
+                                           ],
+                                 "Failure":  null,
+                                 "RealSqlWrites":  0,
+                                 "PhysicalOutput":  0,
+                                 "RemainingOwnWindows":  0,
+                                 "WpfSha256":  "C6B68BF6D57C33FE65D766C608B9D33A06C4D4B0B6E189A9E6336711C11EC0EE",
+                                 "CoreSha256":  "B7AC90FC717D211686E022ADA4ED7D000F37052B5D63F81E8B6A3DE7AAB2C6E7",
+                                 "ApplicationSha256":  "576C8EA15857E383757CD8BBA70E6E13FEAA435F67ED3352F354A375455E8D5C"
+                             }
+                 },
+                 {
+                     "Artifact":  "DocView-A-R2-ExactSave-fab52971ae80497080bff7077096bff0",
+                     "Harness":  {
+                                     "Success":  true,
+                                     "NativeExitCode":  0,
+                                     "NormalExit":  true,
+                                     "ForcedCleanup":  false,
+                                     "DeadlineSeconds":  180,
+                                     "WholeTreeProven":  true,
+                                     "RetainedSubsetProven":  true,
+                                     "PipesDrained":  true,
+                                     "ObservedOwnProcesses":  3,
+                                     "FailureType":  null
+                                 },
+                     "Release":  {
+                                     "Success":  true,
+                                     "MutexReturned":  true,
+                                     "SharedAdmission":  false
+                                 },
+                     "Manifests":  [
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Sha256":  "CFF6A2A7442BF665CE9F3D8A1126792F580CAFB336E0133BDD6772F89E53F1C9"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Sha256":  "A350BC56E44071291A32AED8F94966E71A6BD131B061A7CCCE3EAC1569871AD0"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Sha256":  "C2645A2F3D7AF61857C2AC544353D7829BBA6CEC7B29EF15D1C857E1F37CA151"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Sha256":  "A4E22C6E2ADA37BFA174ADB6C6210B77F3102142B4B7E6915FD90FC2F291BD03"
+                                       },
+                                       {
+                                           "Name":  "editor-save-capture.json",
+                                           "Sha256":  "71DE8074A585DF456C61027D7197C6D14A5088E5D79218C5CDB02D17B22ED9C7"
+                                       }
+                                   ],
+                     "GUI":  {
+                                 "Success":  true,
+                                 "Entry":  "ShowNewAsync",
+                                 "Scope":  "ActualProductionEditorEntryAndShowOwnedCaptureWithRealSharedEditorPublicationAndSoleConsumerPreparationControlledFreshReadsSyntheticOutputAndArchiveWriter",
+                                 "Cases":  [
+                                               {
+                                                   "Name":  "StaleDuringAccess",
+                                                   "Correct":  true,
+                                                   "OriginalRevision":  0,
+                                                   "PublishedRevision":  1,
+                                                   "CapturedRevision":  null,
+                                                   "Captures":  0,
+                                                   "Preparations":  0,
+                                                   "ControlledArchiveWrites":  0,
+                                                   "ArtifactPages":  0,
+                                                   "ActorReads":  1,
+                                                   "Issue":  "Conflict",
+                                                   "AlreadyRunningSharedAction":  true,
+                                                   "DraftRetained":  true,
+                                                   "Mode":  "NewDocument",
+                                                   "DestinationId":  null
+                                               },
+                                               {
+                                                   "Name":  "StaleDuringActor",
+                                                   "Correct":  true,
+                                                   "OriginalRevision":  0,
+                                                   "PublishedRevision":  1,
+                                                   "CapturedRevision":  null,
+                                                   "Captures":  0,
+                                                   "Preparations":  0,
+                                                   "ControlledArchiveWrites":  0,
+                                                   "ArtifactPages":  0,
+                                                   "ActorReads":  1,
+                                                   "Issue":  "Conflict",
+                                                   "AlreadyRunningSharedAction":  true,
+                                                   "DraftRetained":  true,
+                                                   "Mode":  "NewDocument",
+                                                   "DestinationId":  null
+                                               },
+                                               {
+                                                   "Name":  "SelectionDuringAccess",
+                                                   "Correct":  true,
+                                                   "OriginalRevision":  1,
+                                                   "PublishedRevision":  1,
+                                                   "CapturedRevision":  null,
+                                                   "Captures":  0,
+                                                   "Preparations":  0,
+                                                   "ControlledArchiveWrites":  0,
+                                                   "ArtifactPages":  0,
+                                                   "ActorReads":  1,
+                                                   "Issue":  "Conflict",
+                                                   "AlreadyRunningSharedAction":  false,
+                                                   "DraftRetained":  true,
+                                                   "Mode":  "NewDocument",
+                                                   "DestinationId":  null
+                                               },
+                                               {
+                                                   "Name":  "UnchangedAll",
+                                                   "Correct":  true,
+                                                   "OriginalRevision":  1,
+                                                   "PublishedRevision":  1,
+                                                   "CapturedRevision":  1,
+                                                   "Captures":  1,
+                                                   "Preparations":  1,
+                                                   "ControlledArchiveWrites":  1,
+                                                   "ArtifactPages":  2,
+                                                   "ActorReads":  1,
+                                                   "Issue":  null,
+                                                   "AlreadyRunningSharedAction":  false,
+                                                   "DraftRetained":  true,
+                                                   "Mode":  "NewDocument",
+                                                   "DestinationId":  null
+                                               },
+                                               {
+                                                   "Name":  "UnchangedSubset",
+                                                   "Correct":  true,
+                                                   "OriginalRevision":  1,
+                                                   "PublishedRevision":  1,
+                                                   "CapturedRevision":  1,
+                                                   "Captures":  1,
+                                                   "Preparations":  1,
+                                                   "ControlledArchiveWrites":  1,
+                                                   "ArtifactPages":  1,
+                                                   "ActorReads":  1,
+                                                   "Issue":  null,
+                                                   "AlreadyRunningSharedAction":  false,
+                                                   "DraftRetained":  true,
+                                                   "Mode":  "NewDocument",
+                                                   "DestinationId":  null
+                                               },
+                                               {
+                                                   "Name":  "CancelRead",
+                                                   "Correct":  true,
+                                                   "OriginalRevision":  1,
+                                                   "PublishedRevision":  1,
+                                                   "CapturedRevision":  null,
+                                                   "Captures":  0,
+                                                   "Preparations":  0,
+                                                   "ControlledArchiveWrites":  0,
+                                                   "ArtifactPages":  0,
+                                                   "ActorReads":  1,
+                                                   "Issue":  "TaskCanceledException",
+                                                   "AlreadyRunningSharedAction":  false,
+                                                   "DraftRetained":  true,
+                                                   "Mode":  "NewDocument",
+                                                   "DestinationId":  null
+                                               },
+                                               {
+                                                   "Name":  "ChangeAfterCapture",
+                                                   "Correct":  true,
+                                                   "OriginalRevision":  1,
+                                                   "PublishedRevision":  2,
+                                                   "CapturedRevision":  1,
+                                                   "Captures":  1,
+                                                   "Preparations":  1,
+                                                   "ControlledArchiveWrites":  0,
+                                                   "ArtifactPages":  0,
+                                                   "ActorReads":  1,
+                                                   "Issue":  "Conflict",
+                                                   "AlreadyRunningSharedAction":  false,
+                                                   "DraftRetained":  true,
+                                                   "Mode":  "NewDocument",
+                                                   "DestinationId":  null
+                                               },
+                                               {
+                                                   "Name":  "Fragment",
+                                                   "Correct":  true,
+                                                   "OriginalRevision":  1,
+                                                   "PublishedRevision":  1,
+                                                   "CapturedRevision":  1,
+                                                   "Captures":  1,
+                                                   "Preparations":  1,
+                                                   "ControlledArchiveWrites":  1,
+                                                   "ArtifactPages":  1,
+                                                   "ActorReads":  1,
+                                                   "Issue":  null,
+                                                   "AlreadyRunningSharedAction":  false,
+                                                   "DraftRetained":  true,
+                                                   "Mode":  "NewDocument",
+                                                   "DestinationId":  null
+                                               },
+                                               {
+                                                   "Name":  "StaleFragment",
+                                                   "Correct":  true,
+                                                   "OriginalRevision":  1,
+                                                   "PublishedRevision":  2,
+                                                   "CapturedRevision":  null,
+                                                   "Captures":  0,
+                                                   "Preparations":  0,
+                                                   "ControlledArchiveWrites":  0,
+                                                   "ArtifactPages":  0,
+                                                   "ActorReads":  1,
+                                                   "Issue":  "Conflict",
+                                                   "AlreadyRunningSharedAction":  false,
+                                                   "DraftRetained":  true,
+                                                   "Mode":  "NewDocument",
+                                                   "DestinationId":  null
+                                               }
+                                           ],
+                                 "Failure":  null,
+                                 "RealSqlWrites":  0,
+                                 "PhysicalOutput":  0,
+                                 "RemainingOwnWindows":  0,
+                                 "WpfSha256":  "C6B68BF6D57C33FE65D766C608B9D33A06C4D4B0B6E189A9E6336711C11EC0EE",
+                                 "CoreSha256":  "B7AC90FC717D211686E022ADA4ED7D000F37052B5D63F81E8B6A3DE7AAB2C6E7",
+                                 "ApplicationSha256":  "576C8EA15857E383757CD8BBA70E6E13FEAA435F67ED3352F354A375455E8D5C"
+                             }
+                 },
+                 {
+                     "Artifact":  "DocView-A-R2-ExactCopy-ba9c69bef1ad4bb9b943e514719a4c55",
+                     "Harness":  {
+                                     "Success":  true,
+                                     "NativeExitCode":  0,
+                                     "NormalExit":  true,
+                                     "ForcedCleanup":  false,
+                                     "DeadlineSeconds":  180,
+                                     "WholeTreeProven":  true,
+                                     "RetainedSubsetProven":  true,
+                                     "PipesDrained":  true,
+                                     "ObservedOwnProcesses":  3,
+                                     "FailureType":  null
+                                 },
+                     "Release":  {
+                                     "Success":  true,
+                                     "MutexReturned":  true,
+                                     "SharedAdmission":  false
+                                 },
+                     "Manifests":  [
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Sha256":  "CFF6A2A7442BF665CE9F3D8A1126792F580CAFB336E0133BDD6772F89E53F1C9"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Sha256":  "A350BC56E44071291A32AED8F94966E71A6BD131B061A7CCCE3EAC1569871AD0"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Sha256":  "630C139F8F80492044E71B936E7D5AC6091E3AC1C9F00653CA23B69253249AFD"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Sha256":  "CDBBB1BA4B2CE19C2091DE73B20635A808B53C311C50472365EF5EA283E54A1A"
+                                       },
+                                       {
+                                           "Name":  "editor-save-capture.json",
+                                           "Sha256":  "1EB554C83C0A5EC897FE3A1FF3CB89AEA192A2086D7F42C22D7A8E2FFA3AF9CC"
+                                       }
+                                   ],
+                     "GUI":  {
+                                 "Success":  true,
+                                 "Entry":  "ShowCopyAsync",
+                                 "Scope":  "ActualProductionEditorEntryAndShowOwnedCaptureWithRealSharedEditorPublicationAndSoleConsumerPreparationControlledFreshReadsSyntheticOutputAndArchiveWriter",
+                                 "Cases":  [
+                                               {
+                                                   "Name":  "StaleDuringAccess",
+                                                   "Correct":  true,
+                                                   "OriginalRevision":  0,
+                                                   "PublishedRevision":  1,
+                                                   "CapturedRevision":  null,
+                                                   "Captures":  0,
+                                                   "Preparations":  0,
+                                                   "ControlledArchiveWrites":  0,
+                                                   "ArtifactPages":  0,
+                                                   "ActorReads":  1,
+                                                   "Issue":  "Conflict",
+                                                   "AlreadyRunningSharedAction":  true,
+                                                   "DraftRetained":  true,
+                                                   "Mode":  "CopyImage",
+                                                   "DestinationId":  41
+                                               },
+                                               {
+                                                   "Name":  "StaleDuringActor",
+                                                   "Correct":  true,
+                                                   "OriginalRevision":  0,
+                                                   "PublishedRevision":  1,
+                                                   "CapturedRevision":  null,
+                                                   "Captures":  0,
+                                                   "Preparations":  0,
+                                                   "ControlledArchiveWrites":  0,
+                                                   "ArtifactPages":  0,
+                                                   "ActorReads":  1,
+                                                   "Issue":  "Conflict",
+                                                   "AlreadyRunningSharedAction":  true,
+                                                   "DraftRetained":  true,
+                                                   "Mode":  "CopyImage",
+                                                   "DestinationId":  41
+                                               },
+                                               {
+                                                   "Name":  "SelectionDuringAccess",
+                                                   "Correct":  true,
+                                                   "OriginalRevision":  1,
+                                                   "PublishedRevision":  1,
+                                                   "CapturedRevision":  null,
+                                                   "Captures":  0,
+                                                   "Preparations":  0,
+                                                   "ControlledArchiveWrites":  0,
+                                                   "ArtifactPages":  0,
+                                                   "ActorReads":  1,
+                                                   "Issue":  "Conflict",
+                                                   "AlreadyRunningSharedAction":  false,
+                                                   "DraftRetained":  true,
+                                                   "Mode":  "CopyImage",
+                                                   "DestinationId":  41
+                                               },
+                                               {
+                                                   "Name":  "UnchangedAll",
+                                                   "Correct":  true,
+                                                   "OriginalRevision":  1,
+                                                   "PublishedRevision":  1,
+                                                   "CapturedRevision":  1,
+                                                   "Captures":  1,
+                                                   "Preparations":  1,
+                                                   "ControlledArchiveWrites":  1,
+                                                   "ArtifactPages":  2,
+                                                   "ActorReads":  1,
+                                                   "Issue":  null,
+                                                   "AlreadyRunningSharedAction":  false,
+                                                   "DraftRetained":  true,
+                                                   "Mode":  "CopyImage",
+                                                   "DestinationId":  41
+                                               },
+                                               {
+                                                   "Name":  "UnchangedSubset",
+                                                   "Correct":  true,
+                                                   "OriginalRevision":  1,
+                                                   "PublishedRevision":  1,
+                                                   "CapturedRevision":  1,
+                                                   "Captures":  1,
+                                                   "Preparations":  1,
+                                                   "ControlledArchiveWrites":  1,
+                                                   "ArtifactPages":  1,
+                                                   "ActorReads":  1,
+                                                   "Issue":  null,
+                                                   "AlreadyRunningSharedAction":  false,
+                                                   "DraftRetained":  true,
+                                                   "Mode":  "CopyImage",
+                                                   "DestinationId":  41
+                                               },
+                                               {
+                                                   "Name":  "CancelRead",
+                                                   "Correct":  true,
+                                                   "OriginalRevision":  1,
+                                                   "PublishedRevision":  1,
+                                                   "CapturedRevision":  null,
+                                                   "Captures":  0,
+                                                   "Preparations":  0,
+                                                   "ControlledArchiveWrites":  0,
+                                                   "ArtifactPages":  0,
+                                                   "ActorReads":  1,
+                                                   "Issue":  "TaskCanceledException",
+                                                   "AlreadyRunningSharedAction":  false,
+                                                   "DraftRetained":  true,
+                                                   "Mode":  "CopyImage",
+                                                   "DestinationId":  41
+                                               },
+                                               {
+                                                   "Name":  "ChangeAfterCapture",
+                                                   "Correct":  true,
+                                                   "OriginalRevision":  1,
+                                                   "PublishedRevision":  2,
+                                                   "CapturedRevision":  1,
+                                                   "Captures":  1,
+                                                   "Preparations":  1,
+                                                   "ControlledArchiveWrites":  0,
+                                                   "ArtifactPages":  0,
+                                                   "ActorReads":  1,
+                                                   "Issue":  "Conflict",
+                                                   "AlreadyRunningSharedAction":  false,
+                                                   "DraftRetained":  true,
+                                                   "Mode":  "CopyImage",
+                                                   "DestinationId":  41
+                                               }
+                                           ],
+                                 "Failure":  null,
+                                 "RealSqlWrites":  0,
+                                 "PhysicalOutput":  0,
+                                 "RemainingOwnWindows":  0,
+                                 "WpfSha256":  "C6B68BF6D57C33FE65D766C608B9D33A06C4D4B0B6E189A9E6336711C11EC0EE",
+                                 "CoreSha256":  "B7AC90FC717D211686E022ADA4ED7D000F37052B5D63F81E8B6A3DE7AAB2C6E7",
+                                 "ApplicationSha256":  "576C8EA15857E383757CD8BBA70E6E13FEAA435F67ED3352F354A375455E8D5C"
+                             }
+                 },
+                 {
+                     "Artifact":  "DocView-A-R2-ExactRuntimeBuild-f6765806ac1f4cf9bced79ae59baffaf",
+                     "Harness":  {
+                                     "Success":  true,
+                                     "NativeExitCode":  0,
+                                     "NormalExit":  true,
+                                     "ForcedCleanup":  false,
+                                     "DeadlineSeconds":  300,
+                                     "WholeTreeProven":  true,
+                                     "RetainedSubsetProven":  true,
+                                     "PipesDrained":  true,
+                                     "ObservedOwnProcesses":  5,
+                                     "FailureType":  null
+                                 },
+                     "Release":  {
+                                     "Success":  true,
+                                     "MutexReturned":  true,
+                                     "SharedAdmission":  false
+                                 },
+                     "Manifests":  [
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Sha256":  "1579C7D90411E2ED3B457378AFEC5F37BD3D508A0CBD093E116C84874350F75C"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Sha256":  "A350BC56E44071291A32AED8F94966E71A6BD131B061A7CCCE3EAC1569871AD0"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Sha256":  "095DA06B4A318A9964CC7BA5091B62D4A31075A273074474DB94EB1965F1255F"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Sha256":  "EE0683776DDF3E305C6922BC87954A78AC72565592E6B2970DF102C8F76405A8"
+                                       }
+                                   ]
+                 },
+                 {
+                     "Artifact":  "DocView-A-R2-ExactActualSingleInstance-3c25ff274b7e449a9e5f068418d8d54a",
+                     "Harness":  {
+                                     "Success":  true,
+                                     "NativeExitCode":  0,
+                                     "NormalExit":  true,
+                                     "ForcedCleanup":  false,
+                                     "DeadlineSeconds":  120,
+                                     "WholeTreeProven":  true,
+                                     "RetainedSubsetProven":  true,
+                                     "PipesDrained":  true,
+                                     "ObservedOwnProcesses":  14,
+                                     "FailureType":  null
+                                 },
+                     "Release":  {
+                                     "Success":  true,
+                                     "MutexReturned":  true,
+                                     "SharedAdmission":  false
+                                 },
+                     "Manifests":  [
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Sha256":  "0919DDCF6B0A8741CDC4147D6DBD45E682287B12C8C9648CA8DBCD5D2416AFDC"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Sha256":  "A350BC56E44071291A32AED8F94966E71A6BD131B061A7CCCE3EAC1569871AD0"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Sha256":  "7C11E3826EED85BE3CDE28081092F76FD82D572341F76610934E784623A5D736"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Sha256":  "9DFBB6F348655F7D9128ECC418F4A85F8E1EA31E8E79C9221EE3B1BAF02B0C59"
+                                       },
+                                       {
+                                           "Name":  "actual-single-instance.json",
+                                           "Sha256":  "265427C387A1D64A3D33C775196CD6272CE70F407F54DCF9D6B1D0AE12435D54"
+                                       }
+                                   ],
+                     "ActualEntry":  {
+                                         "Success":  true,
+                                         "Failure":  null,
+                                         "Checks":  [
+                                                        "OwnedPrimaryReadyAndForeground",
+                                                        "VisibleSecondaryForwardsWithoutAnotherMain",
+                                                        "MinimizedPrimaryRestoredAndActuallyForeground",
+                                                        "TrayPrimaryRestoredThroughAuthenticatedSecondary",
+                                                        "DifferentCopiedExeRootForwardsToStableSidSessionProductOwner",
+                                                        "UnresponsiveOwnedPrimaryRefusesSecondaryWithoutDuplicateUiOrRetry",
+                                                        "ResumedOwnedPrimaryRetainsOneUsableRoute",
+                                                        "PrimaryListenerAndQueueNormalDrain",
+                                                        "ReleasedRouteCanRestartWithSameIdentity",
+                                                        "SimultaneousActualStartsElectOnePrimaryAndQueueBeforeReadiness",
+                                                        "OwnPrimaryCrashReleasesKernelRouteAndAllowsRestart"
+                                                    ],
+                                         "ActualDocViewEntry":  true,
+                                         "ExplicitSyntheticInvocation":  "5aa49fa559504a1ea66f6100f68431a5",
+                                         "LiveDatabaseWrites":  false,
+                                         "NotRun":  [
+                                                        "Modal",
+                                                        "ActualOtherSidSessionRequiresSeparateIdentitySession",
+                                                        "ConsoleRequiresPinnedBContract"
+                                                    ]
+                                     }
+                 },
+                 {
+                     "Artifact":  "DocView-A-R2-ExactActualForward-ba16c98c03e94395bf6e458cc54c74a5",
+                     "Harness":  {
+                                     "Success":  true,
+                                     "NativeExitCode":  0,
+                                     "NormalExit":  true,
+                                     "ForcedCleanup":  false,
+                                     "DeadlineSeconds":  120,
+                                     "WholeTreeProven":  true,
+                                     "RetainedSubsetProven":  true,
+                                     "PipesDrained":  true,
+                                     "ObservedOwnProcesses":  3,
+                                     "FailureType":  null
+                                 },
+                     "Release":  {
+                                     "Success":  true,
+                                     "MutexReturned":  true,
+                                     "SharedAdmission":  false
+                                 },
+                     "Manifests":  [
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Sha256":  "EAA17B381DACE557B8F8AD77DCDFF1E346A51DD7ABA44B52377A7C99217ABFE0"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Sha256":  "A350BC56E44071291A32AED8F94966E71A6BD131B061A7CCCE3EAC1569871AD0"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Sha256":  "B3F4F3562F6C167F39D0578A0CFB8A1F9F3E40C6F349E5641F8DDC1D97CA209D"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Sha256":  "AF8B3C436391B8B560B0952AC5201DBF876D07993C261FEBB4A68921DA0E23F6"
+                                       },
+                                       {
+                                           "Name":  "actual-forward.json",
+                                           "Sha256":  "C5D26D858EF74A40DF7A87202B340DE0135FA4DEC6B5574E6298AC30A0DCFCD5"
+                                       }
+                                   ],
+                     "ActualForward":  {
+                                           "Success":  true,
+                                           "Failure":  null,
+                                           "Checks":  [
+                                                          "ActualDocViewForwardBeforeConfigSplashSqlAndReady",
+                                                          "AuthenticatedOwnWindowsPeerRequestedImagePagePreserved",
+                                                          "OwnListenerQueueAndForwardProcessDrained"
+                                                      ],
+                                           "ActualDocViewEntry":  true,
+                                           "ResidentConsumer":  "Controlled owned queue",
+                                           "DatabaseWrites":  false,
+                                           "NewPublication":  false
+                                       }
+                 },
+                 {
+                     "Artifact":  "DocView-A-R2-ExactNonFaxStandRoot-de2b20d7fcde4bcfbbf5d6f8485353b6",
+                     "Harness":  {
+                                     "Success":  true,
+                                     "NativeExitCode":  0,
+                                     "NormalExit":  true,
+                                     "ForcedCleanup":  false,
+                                     "DeadlineSeconds":  120,
+                                     "WholeTreeProven":  true,
+                                     "RetainedSubsetProven":  true,
+                                     "PipesDrained":  true,
+                                     "ObservedOwnProcesses":  2,
+                                     "FailureType":  null
+                                 },
+                     "Release":  {
+                                     "Success":  true,
+                                     "MutexReturned":  true,
+                                     "SharedAdmission":  false
+                                 },
+                     "Manifests":  [
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Sha256":  "9F6CBCB4D67C773CC3F8D7AADE7E041E433442F551F0852CA69DB6A51786F1B2"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Sha256":  "A350BC56E44071291A32AED8F94966E71A6BD131B061A7CCCE3EAC1569871AD0"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Sha256":  "AC923A573E9CC2FF121BE36753DAEB9698B197F19224B59B42BC8493AB3C317A"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Sha256":  "EB7DBF5308B7E2538764E2C71035A248C9420A7908F85BD04BFEDB3669CE0395"
+                                       },
+                                       {
+                                           "Name":  "non-fax-stand-root.json",
+                                           "Sha256":  "4B2997740C6F1D71E2ED1E69AD7C6F67B109C3B388BDC7D3B6C596C734EF207B"
+                                       }
+                                   ],
+                     "Root":  {
+                                  "Success":  true,
+                                  "Failure":  null,
+                                  "Captures":  [
+                                                   {
+                                                       "Size":  "normal",
+                                                       "Width":  2576,
+                                                       "Height":  1408,
+                                                       "NativeDpi":  96,
+                                                       "Image":  "non-fax-stand-normal.png",
+                                                       "ImageSha256":  "246775D6A93B26F11188C33347308B406D3BFDC053FDA32C48B05218F3EB6964",
+                                                       "Actions":  [
+                                                                       {
+                                                                           "Id":  "Save.Stand.New",
+                                                                           "Caption":  "Сохранить документ…",
+                                                                           "IsEnabled":  false
+                                                                       },
+                                                                       {
+                                                                           "Id":  "Save.Stand.Initialize",
+                                                                           "Caption":  "Подключить стенд",
+                                                                           "IsEnabled":  true
+                                                                       },
+                                                                       {
+                                                                           "Id":  "Save.Stand.Recovery",
+                                                                           "Caption":  "Проверить сохранение…",
+                                                                           "IsEnabled":  false
+                                                                       },
+                                                                       {
+                                                                           "Id":  "Save.Stand.Reopen",
+                                                                           "Caption":  "Переоткрыть стенд",
+                                                                           "IsEnabled":  false
+                                                                       },
+                                                                       {
+                                                                           "Id":  "Save.Stand.OpenSaved",
+                                                                           "Caption":  "Открыть сохранённое…",
+                                                                           "IsEnabled":  false
+                                                                       },
+                                                                       {
+                                                                           "Id":  "Save.Stand.SavePart",
+                                                                           "Caption":  "Сохранить часть…",
+                                                                           "IsEnabled":  false
+                                                                       },
+                                                                       {
+                                                                           "Id":  "Save.Stand.Remainder",
+                                                                           "Caption":  "Остаток…",
+                                                                           "IsEnabled":  false
+                                                                       },
+                                                                       {
+                                                                           "Id":  "Save.Stand.Rendition",
+                                                                           "Caption":  "Добавить изображение…",
+                                                                           "IsEnabled":  false
+                                                                       },
+                                                                       {
+                                                                           "Id":  "Save.Stand.PrintedForm",
+                                                                           "Caption":  "Печатная форма…",
+                                                                           "IsEnabled":  false
+                                                                       },
+                                                                       {
+                                                                           "Id":  "Save.Stand.ChooseTarget",
+                                                                           "Caption":  "Выбрать изображение…",
+                                                                           "IsEnabled":  false
+                                                                       },
+                                                                       {
+                                                                           "Id":  "Save.Stand.OpenTarget",
+                                                                           "Caption":  "Открыть выбранное…",
+                                                                           "IsEnabled":  false
+                                                                       },
+                                                                       {
+                                                                           "Id":  "Save.Stand.SaveAll",
+                                                                           "Caption":  "Сохранить всё как документ…",
+                                                                           "IsEnabled":  false
+                                                                       },
+                                                                       {
+                                                                           "Id":  "Save.Stand.ReplaceImage",
+                                                                           "Caption":  "Сохранить изменения…",
+                                                                           "IsEnabled":  false
+                                                                       },
+                                                                       {
+                                                                           "Id":  "Save.Stand.DeleteImage",
+                                                                           "Caption":  "Удалить изображение…",
+                                                                           "IsEnabled":  false
+                                                                       },
+                                                                       {
+                                                                           "Id":  "Save.Stand.DeletionRecovery",
+                                                                           "Caption":  "Проверить удаление…",
+                                                                           "IsEnabled":  false
+                                                                       },
+                                                                       {
+                                                                           "Id":  "Save.Stand.Merge",
+                                                                           "Caption":  "Объединить документы…",
+                                                                           "IsEnabled":  false
+                                                                       },
+                                                                       {
+                                                                           "Id":  "Save.Stand.DeleteDocument",
+                                                                           "Caption":  "Удалить документ…",
+                                                                           "IsEnabled":  false
+                                                                       },
+                                                                       {
+                                                                           "Id":  "Save.Stand.DeleteElectronicForm",
+                                                                           "Caption":  "Удалить электронную форму…",
+                                                                           "IsEnabled":  false
+                                                                       }
+                                                                   ]
+                                                   },
+                                                   {
+                                                       "Size":  "minimum",
+                                                       "Width":  750,
+                                                       "Height":  450,
+                                                       "NativeDpi":  96,
+                                                       "Image":  "non-fax-stand-minimum.png",
+                                                       "ImageSha256":  "AC2E4512A1ADF7EFB6CA3479998A789D6A37059174707892835AF0B7E1AB3B44",
+                                                       "Actions":  [
+                                                                       {
+                                                                           "Id":  "Save.Stand.New",
+                                                                           "Caption":  "Сохранить документ…",
+                                                                           "IsEnabled":  false
+                                                                       },
+                                                                       {
+                                                                           "Id":  "Save.Stand.Initialize",
+                                                                           "Caption":  "Подключить стенд",
+                                                                           "IsEnabled":  true
+                                                                       },
+                                                                       {
+                                                                           "Id":  "Save.Stand.Recovery",
+                                                                           "Caption":  "Проверить сохранение…",
+                                                                           "IsEnabled":  false
+                                                                       },
+                                                                       {
+                                                                           "Id":  "Save.Stand.Reopen",
+                                                                           "Caption":  "Переоткрыть стенд",
+                                                                           "IsEnabled":  false
+                                                                       },
+                                                                       {
+                                                                           "Id":  "Save.Stand.OpenSaved",
+                                                                           "Caption":  "Открыть сохранённое…",
+                                                                           "IsEnabled":  false
+                                                                       },
+                                                                       {
+                                                                           "Id":  "Save.Stand.SavePart",
+                                                                           "Caption":  "Сохранить часть…",
+                                                                           "IsEnabled":  false
+                                                                       },
+                                                                       {
+                                                                           "Id":  "Save.Stand.Remainder",
+                                                                           "Caption":  "Остаток…",
+                                                                           "IsEnabled":  false
+                                                                       },
+                                                                       {
+                                                                           "Id":  "Save.Stand.Rendition",
+                                                                           "Caption":  "Добавить изображение…",
+                                                                           "IsEnabled":  false
+                                                                       },
+                                                                       {
+                                                                           "Id":  "Save.Stand.PrintedForm",
+                                                                           "Caption":  "Печатная форма…",
+                                                                           "IsEnabled":  false
+                                                                       },
+                                                                       {
+                                                                           "Id":  "Save.Stand.ChooseTarget",
+                                                                           "Caption":  "Выбрать изображение…",
+                                                                           "IsEnabled":  false
+                                                                       },
+                                                                       {
+                                                                           "Id":  "Save.Stand.OpenTarget",
+                                                                           "Caption":  "Открыть выбранное…",
+                                                                           "IsEnabled":  false
+                                                                       },
+                                                                       {
+                                                                           "Id":  "Save.Stand.SaveAll",
+                                                                           "Caption":  "Сохранить всё как документ…",
+                                                                           "IsEnabled":  false
+                                                                       },
+                                                                       {
+                                                                           "Id":  "Save.Stand.ReplaceImage",
+                                                                           "Caption":  "Сохранить изменения…",
+                                                                           "IsEnabled":  false
+                                                                       },
+                                                                       {
+                                                                           "Id":  "Save.Stand.DeleteImage",
+                                                                           "Caption":  "Удалить изображение…",
+                                                                           "IsEnabled":  false
+                                                                       },
+                                                                       {
+                                                                           "Id":  "Save.Stand.DeletionRecovery",
+                                                                           "Caption":  "Проверить удаление…",
+                                                                           "IsEnabled":  false
+                                                                       },
+                                                                       {
+                                                                           "Id":  "Save.Stand.Merge",
+                                                                           "Caption":  "Объединить документы…",
+                                                                           "IsEnabled":  false
+                                                                       },
+                                                                       {
+                                                                           "Id":  "Save.Stand.DeleteDocument",
+                                                                           "Caption":  "Удалить документ…",
+                                                                           "IsEnabled":  false
+                                                                       },
+                                                                       {
+                                                                           "Id":  "Save.Stand.DeleteElectronicForm",
+                                                                           "Caption":  "Удалить электронную форму…",
+                                                                           "IsEnabled":  false
+                                                                       }
+                                                                   ]
+                                                   }
+                                               ],
+                                  "InitializeCalls":  0,
+                                  "FaxCalls":  0,
+                                  "WriteCalls":  0,
+                                  "ShutdownReviews":  1,
+                                  "Disposals":  1,
+                                  "ActualCompiledRoot":  true,
+                                  "RecordingFixture":  true,
+                                  "SharedSaveGuiConstructed":  false,
+                                  "LoadedAssemblies":  [
+                                                           {
+                                                               "Name":  "DocView.RuntimeSettings.Proof",
+                                                               "Sha256":  "973CB8BE2FBF33A98741FE5FFC2A0DC0917AC18BA88779595DA89227E299993D"
+                                                           },
+                                                           {
+                                                               "Name":  "DocView.Presentation.Core",
+                                                               "Sha256":  "B7AC90FC717D211686E022ADA4ED7D000F37052B5D63F81E8B6A3DE7AAB2C6E7"
+                                                           },
+                                                           {
+                                                               "Name":  "DocView.Domain",
+                                                               "Sha256":  "B03BD05385495380B002ED9AC8614B026B8003CCC090E7DE6460F45BA37E730E"
+                                                           },
+                                                           {
+                                                               "Name":  "DocView.Infrastructure",
+                                                               "Sha256":  "97A4FE6BE567618F0B8A6EF48917A1B0D3103AB78A3C0285C53694F5F60156CD"
+                                                           },
+                                                           {
+                                                               "Name":  "DocView.Presentation.Wpf",
+                                                               "Sha256":  "C6B68BF6D57C33FE65D766C608B9D33A06C4D4B0B6E189A9E6336711C11EC0EE"
+                                                           },
+                                                           {
+                                                               "Name":  "DocView.Application",
+                                                               "Sha256":  "576C8EA15857E383757CD8BBA70E6E13FEAA435F67ED3352F354A375455E8D5C"
+                                                           }
+                                                       ]
+                              }
+                 },
+                 {
+                     "Artifact":  "DocView-A-R2-ExactTests-0462a0bd512649dbab39da5882404531",
+                     "Harness":  {
+                                     "Success":  true,
+                                     "NativeExitCode":  0,
+                                     "NormalExit":  true,
+                                     "ForcedCleanup":  false,
+                                     "DeadlineSeconds":  300,
+                                     "WholeTreeProven":  true,
+                                     "RetainedSubsetProven":  true,
+                                     "PipesDrained":  true,
+                                     "ObservedOwnProcesses":  48,
+                                     "FailureType":  null
+                                 },
+                     "Release":  {
+                                     "MutexReturned":  true,
+                                     "Success":  true,
+                                     "SharedAdmission":  false
+                                 },
+                     "Manifests":  [
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Sha256":  "880854BDEFDB861DA15D8B505ED647024804399ADAC03D6EA529034EBB4D9F08"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Sha256":  "9D023A6E5F05881623FE7A666AB6C9FD999C4AE1F746AEB455BBFC51CEEC81B6"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Sha256":  "7206D20402458A71790E22D54568CE2274630512F42B8FBE8F6C2128E80CB276"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Sha256":  "50E3F6A85E7D87F85E5F7FB1F0E31CE5E7A63C69F26E6CD58F0F3DE40CE7F1EB"
+                                       },
+                                       {
+                                           "Name":  "targeted.trx",
+                                           "Sha256":  "BD3C4F1BC24FE9EB7498A77F272F814E4388409B0FB8C156B0797825A323F7D4"
+                                       }
+                                   ],
+                     "Tests":  {
+                                   "Total":  54,
+                                   "Passed":  54,
+                                   "Skipped":  0
+                               }
+                 },
+                 {
+                     "Artifact":  "DocView-A-R2-ExactRemainderTests-37e11c8df9f14afbbc09540383635c17",
+                     "Harness":  {
+                                     "Success":  true,
+                                     "NativeExitCode":  0,
+                                     "NormalExit":  true,
+                                     "ForcedCleanup":  false,
+                                     "DeadlineSeconds":  300,
+                                     "WholeTreeProven":  true,
+                                     "RetainedSubsetProven":  true,
+                                     "PipesDrained":  true,
+                                     "ObservedOwnProcesses":  98,
+                                     "FailureType":  null
+                                 },
+                     "Release":  {
+                                     "MutexReturned":  true,
+                                     "Success":  true,
+                                     "SharedAdmission":  false
+                                 },
+                     "Manifests":  [
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Sha256":  "19F25B60E657ADD3863995B3084DCE939DA13613778585CF5F6DA92441B3CA11"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Sha256":  "9D023A6E5F05881623FE7A666AB6C9FD999C4AE1F746AEB455BBFC51CEEC81B6"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Sha256":  "8399470F1C57CA9B998E52EEE34F79EF2B2226A8344713BA63550F4333160C69"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Sha256":  "AE8AADF790B496C4DFFC2567C8D29D1946E5E47E8E8D194E9F5D4E76E34A2E32"
+                                       },
+                                       {
+                                           "Name":  "targeted.trx",
+                                           "Sha256":  "07730708D4AD64839C8602A4F03D00E55B488C26A93C4EAB9067A1D890B4E1BD"
+                                       }
+                                   ],
+                     "Tests":  {
+                                   "Total":  18,
+                                   "Passed":  18,
+                                   "Skipped":  0
+                               },
+                     "Filter":  "FullyQualifiedName~DocView.Tests.DocumentSaveSubsetDesktopTests.NativeDurableCaptureRejectsForeignAuthorityOrChangedFirstFence|FullyQualifiedName~DocView.Tests.DocumentSaveSubsetDesktopTests.NativeWorkerJournalPreservesFailedCopyIntentAcrossRestartWithoutReplayingOrPollutingSaveInventory|FullyQualifiedName~DocView.Tests.DocumentSaveSubsetDesktopTests.ShutdownHandoffRequiresExactSealedStageAndRetainsOwnershipUntilVerified|FullyQualifiedName~DocView.Tests.DocumentSaveSubsetDesktopTests.DesktopCaptureRejectsOldRevisionWholeGraphAndKeepsCapturedStableIds|FullyQualifiedName~DocView.Tests.DocumentSaveSubsetDesktopTests.FullCaptureShutdownNeedsExactIndependentlySealedStageBeforeReleasingItsOnlyOutput|FullyQualifiedName~DocView.Tests.DocumentSaveSubsetDesktopTests.StandShutdownHandoffNeverAdoptsNativePreparation|FullyQualifiedName~DocView.Tests.DocumentSaveSubsetDesktopTests.NativeSubsetPersistsCompanionBeforeAcknowledgingSelectedOutputAndTransfersOnlySelectedLease|FullyQualifiedName~DocView.Tests.DocumentSaveOwnershipTests.StartupRestorationReadsNamespaceWithoutInventingAnOperationOrDispatch|FullyQualifiedName~DocView.Tests.DocumentSaveOwnershipTests.CloseCancelsAndJoinsActiveCommandBeforeDisposingPlatformOwner|FullyQualifiedName~DocView.Tests.DocumentSaveOwnershipTests.RefusedDraftCloseKeepsOwnerAliveAndAllowsExplicitRetry"
+                 }
+             ],
+    "InheritedNativeRemainderEvidence":  {
+                                             "Reference":  "progress-02.json",
+                                             "Artifact":  "DocView-A-R2-NativeTests-f7b952e19ea24bf7b51de540e17d044f",
+                                             "Passed":  18,
+                                             "Skipped":  0,
+                                             "Rerun":  false
+                                         },
+    "FirstFailures":  [
+                          {
+                              "Artifact":  "DocView-A-R2-ExpandedRouteUI-917168e013364afb9944966695988974",
+                              "Disposition":  "PRODUCT_FIXED_BROKEN_PIPE_DISCONNECT",
+                              "Replay":  false
+                          },
+                          {
+                              "Artifact":  "DocView-A-R2-FinalSave-06d43bfc021349c2ab431e670ec8e777",
+                              "Disposition":  "OBSOLETE_CAPABILITY_REFUSAL_REMOVED_REAL_JOURNAL_RETENTION_TESTS_PRESERVED"
+                          },
+                          {
+                              "Artifact":  "DocView-A-R2-FinalModal-ff2c7d534ae84196b51cfd75fe8fac95",
+                              "Disposition":  "NOT_RUN_FOCUS_PRECONDITION_BEFORE_NATIVE_MODAL_AND_IPC_ASSERTION",
+                              "ActualArtifactDiscoveryPattern":  "DocView-A-R2-FinalModal-*"
+                          }
+                      ],
+    "Remaining":  [
+                      {
+                          "Gate":  "B_CONSOLE_TYPED_CONTRACT",
+                          "Owner":  "B + coordinator pinned transfer",
+                          "Detail":  "No reflected ABI or console stub"
+                      },
+                      {
+                          "Gate":  "B_PRESENTATION_HANDOFF",
+                          "Owner":  "B",
+                          "Detail":  "New caption translations and B-owned electronic form/print selection-output integration"
+                      },
+                      {
+                          "Gate":  "ADR0007_SOURCE_REPLACEMENT",
+                          "Owner":  "Coordinator decision",
+                          "Detail":  "Retention implemented, final replacement disabled"
+                      },
+                      {
+                          "Gate":  "ACTUAL_NATIVE_ACCEPTANCE",
+                          "Owner":  "Authorized domain/device/archive fixture",
+                          "Detail":  "AD administrator and disposable stamp SQL; scanner and live NewImage; main DB inline pane/popup variants"
+                      },
+                      {
+                          "Gate":  "ACTUAL_MODAL_AND_OTHER_SID_SESSION",
+                          "Owner":  "Actual foreground-capable UI context and second identity/session",
+                          "Detail":  "Current controlled main cannot acquire foreground; runtime modal activation not reached"
+                      },
+                      {
+                          "Gate":  "INHERITED_STAGE_FIXTURES",
+                          "Owner":  "Per-row legacy acceptance",
+                          "Detail":  "Full stages, USER_DEFERRED endpoints, DPI/fidelity/decisions remain; fax paused"
+                      }
+                  ],
+    "Safeguards":  {
+                       "LiveSqlWrites":  0,
+                       "PhysicalScannerCalls":  0,
+                       "PhysicalPrintCalls":  0,
+                       "ForeignCleanup":  false,
+                       "SharedStandAdmission":  false,
+                       "ProtectedUserFilePreserved":  true,
+                       "CancelledUntrackedMergeDirectoryPreserved":  true,
+                       "FullSuite":  false,
+                       "Benchmark":  false,
+                       "Publication":  false,
+                       "MovingSiblingMerge":  false,
+                       "CacheDefault":  "OFF",
+                       "SchemaChecks":  "OFF",
+                       "CanonicalCoordinatorFilesModified":  false
+                   },
+    "Handoff":  "docs/handoffs/non-fax-logic-09/r2-caption-and-view-contracts.md",
+    "CanonicalProposal":  "docs/features/non-fax-completion-r2/coordinator-update-proposal.md",
+    "FinalTestTotal":  72,
+    "NativeRemainderTests":  {
+                                 "Passed":  18,
+                                 "Skipped":  0,
+                                 "Rerun":  true,
+                                 "Artifact":  "DocView-A-R2-ExactRemainderTests-37e11c8df9f14afbbc09540383635c17"
+                             },
+    "SourceRevisionBuild":  "Common final build after all source/validation commits; final SourceRevisionId included in assembly metadata. Older build hashes not claimed as final.",
+    "NativeModalImplementation":  {
+                                      "Commit":  "2db528fc2567569ba001357480039e985e9ee52e",
+                                      "Scope":  "Native HWND disabled owner and bounded own PID/owner chain/visible-enabled popup",
+                                      "ActualForegroundAcceptance":  "NOT_RUN_FOCUS_PRECONDITION",
+                                      "FailurePrecedesActivationAssertion":  true
+                                  },
+    "SingleInstanceReport":  "docs/audits/agent-a-single-instance-01-2026-10-10/report.md"
+}

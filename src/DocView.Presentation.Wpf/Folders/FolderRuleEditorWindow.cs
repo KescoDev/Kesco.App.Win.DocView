@@ -47,18 +47,18 @@ internal sealed class FolderRuleEditorWindow : Window, IOwnedLookupWindow
         }
         Grid.SetRowSpan(heading, 4); panel.Children.Add(heading);
         var top = new StackPanel(); heading.Children.Add(top);
-        top.Children.Add(new TextBlock { Text = "Документ помещается в папку, если:", Margin = new Thickness(0, 0, 0, 4) });
+        top.Children.Add(DialogCaptions.Static(new TextBlock { Text = "Документ помещается в папку, если:", Margin = new Thickness(0, 0, 0, 4) }, TextBlock.TextProperty));
         var nameSection = new StackPanel();
         // Keep the original logical keyboard traversal (name, direction, actions, conditions), independently of visual rows.
         Grid.SetRow(nameSection, 3); heading.Children.Insert(0, nameSection);
-        nameSection.Children.Add(new TextBlock { Text = "Название правила:" });
+        nameSection.Children.Add(DialogCaptions.Static(new TextBlock { Text = "Название правила:" }, TextBlock.TextProperty));
         var name = new TextBox { Text = draft.Name, MaxLength = 300, Margin = new Thickness(0, 4, 0, 8) };
         AutomationProperties.SetAutomationId(name, "FolderRule.Name"); name.TextChanged += (_, _) => draft.Name = name.Text; nameSection.Children.Add(name);
-        AutomationProperties.SetName(name, "Название правила");
+        DialogCaptions.Name(name, "Название правила");
         var modes = new StackPanel { Margin = new Thickness(0, 0, 0, 8) }; top.Children.Add(modes);
         foreach (var (caption, mode) in new[] { ("При получении сообщения", FolderRuleMode.Received), ("При отправке сообщения", FolderRuleMode.Sent) })
         {
-            var radio = new RadioButton { Content = caption, GroupName = "Direction", IsChecked = draft.Mode == mode, Margin = new Thickness(0, 0, 0, 4) };
+            var radio = new RadioButton { Content = caption, GroupName = "Direction", IsChecked = draft.Mode == mode, Margin = new Thickness(0, 0, 0, 4) }; DesktopLanguagePresentation.Mark(radio, RadioButton.ContentProperty);
             AutomationProperties.SetAutomationId(radio, "FolderRule.Mode." + mode);
             radio.Checked += (_, _) => { if (!closing && !controller.IsBusy && !choosing) { try { draft.SetMode(mode); BuildConditions(); } catch (ArgumentException error) { status.Text = error.Message; } } };
             modes.Children.Add(radio);
@@ -79,7 +79,7 @@ internal sealed class FolderRuleEditorWindow : Window, IOwnedLookupWindow
     public Task CloseOwnedAsync() { if (!closing) Close(); return completion.Task; }
     private Button Button(string caption, string id, Func<Task> action)
     {
-        var button = new Button { Content = caption, Padding = new Thickness(5, 2, 5, 2), MinWidth = 24, MinHeight = 23, Margin = new Thickness(4, 0, 0, 0) };
+        var button = new Button { Content = caption, Padding = new Thickness(5, 2, 5, 2), MinWidth = 24, MinHeight = 23, Margin = new Thickness(4, 0, 0, 0) }; DesktopLanguagePresentation.Mark(button, System.Windows.Controls.Button.ContentProperty);
         AutomationProperties.SetAutomationId(button, id);
         button.Click += async (_, _) => { if (!closing && !choosing && !controller.IsBusy) { active = RunAsync(action); await active; } }; return button;
     }
@@ -124,7 +124,7 @@ internal sealed class FolderRuleEditorWindow : Window, IOwnedLookupWindow
                 var flags = new WrapPanel { Margin = new Thickness(24, 0, 0, 6) };
                 foreach (var (caption, flag) in new[] { ("С подтипами", FolderRuleTypeExpansion.Descendants), ("С синонимами", FolderRuleTypeExpansion.Synonyms) })
                 {
-                    var check = new CheckBox { Content = caption, IsChecked = draft.TypeExpansion.HasFlag(flag), Margin = new Thickness(0, 0, 16, 0) };
+                    var check = new CheckBox { Content = caption, IsChecked = draft.TypeExpansion.HasFlag(flag), Margin = new Thickness(0, 0, 16, 0) }; DesktopLanguagePresentation.Mark(check, CheckBox.ContentProperty);
                     AutomationProperties.SetAutomationId(check, "FolderRule.Type." + flag);
                     check.Checked += (_, _) => draft.TypeExpansion |= flag; check.Unchecked += (_, _) => draft.TypeExpansion &= ~flag; flags.Children.Add(check);
                 }

@@ -1,0 +1,1 @@
+{"RuntimeProofSuccess":true,"Scenario":"web-selector-unstarted-browser","FailureType":null,"InnerType":null,"FailureMethods":[],"Cases":[{"Scenario":"web-selector-unstarted-browser","View":"WebSelectionWindow","NativeEscape":true,"EscapeClosed":true,"CloseRoute":"NativeEscape","EnterClosed":null,"OwnerFocusReturned":null,"ActualClosed":true}],"Sql":false,"ExternalEffects":false}

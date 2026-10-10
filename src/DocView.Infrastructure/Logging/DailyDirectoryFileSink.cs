@@ -18,6 +18,7 @@ internal sealed class DailyDirectoryFileSink : ILogEventSink, IDisposable
     private Logger? current;
     private DateOnly? currentDay;
     private long estimatedBytes;
+    private bool repair;
     internal DailyDirectoryFileSink(DocViewLoggingOptions options, ITextFormatter formatter, Action<string> failure, TimeProvider? clock = null)
     { options.Validate(); this.options = options; this.formatter = formatter; this.failure = failure; time = clock ?? TimeProvider.System; CleanExpired(); }
     internal static string FirstPath(DocViewLoggingOptions options, DateOnly day)
@@ -45,14 +46,14 @@ internal sealed class DailyDirectoryFileSink : ILogEventSink, IDisposable
         var day = DateOnly.FromDateTime(value.Timestamp.LocalDateTime);
         var oldest = DateOnly.FromDateTime(time.GetLocalNow().DateTime).AddDays(1 - options.RetentionDays);
         if (day < oldest || value.Timestamp < time.GetUtcNow().AddHours(-72)) { failure("LogExpiredQueuedEvent"); return; }
-        if (currentDay != day)
+        if (currentDay != day || repair)
         {
             string directory = PrepareDay(options, day);
             var next = new LoggerConfiguration().MinimumLevel.Verbose().WriteTo.Fallible(file => file.File(formatter, Path.Combine(directory, "docview.jsonl"),
                 rollingInterval: RollingInterval.Infinite, fileSizeLimitBytes: options.FileSizeLimitBytes,
                 rollOnFileSizeLimit: options.FileSizeLimitBytes is not null, retainedFileCountLimit: options.RetainedFileCount,
-                shared: false, buffered: false), new FileFailure(failure)).CreateLogger();
-            current?.Dispose(); current = next; currentDay = day; estimatedBytes = 0; CleanExpired();
+                shared: false, buffered: false), new FileFailure(code => { repair = true; failure(code); })).CreateLogger();
+            current?.Dispose(); current = next; currentDay = day; repair = false; estimatedBytes = 0; CleanExpired();
         }
         current!.Write(value);
         estimatedBytes += 65536; // Conservative bounded scan trigger; never delays a producer (single async consumer).

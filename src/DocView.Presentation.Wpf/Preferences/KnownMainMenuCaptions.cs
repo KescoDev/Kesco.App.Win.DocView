@@ -17,6 +17,7 @@ internal static class KnownMainMenuCaptions
             ["Menu.LocalImageOutput"] = "Сохранить изображения с диска…",
             ["Menu.ArchiveImageOutput"] = "Сохранить выбранные изображения из архива…",
             ["Menu.NativeRendition"] = "Добавить изображение к текущему документу…",
+            ["Menu.ScannerAdd"] = "Сканировать в текущий документ…",
             ["Menu.NativeRecovery"] = "Проверить незавершённые сохранения…",
             ["Menu.NativeCopy"] = "Копировать в новое изображение…",
             ["Menu.NativeImageDelete"] = "Удалить текущее изображение…",
@@ -51,6 +52,7 @@ internal static class KnownMainMenuCaptions
             ["Menu.SharedAccess"] = "Общий доступ к рабочей папке…",
             ["Menu.SharedProperties"] = "Свойства общей папки…",
             ["Menu.Columns"] = "Настройка колонок…",
+            ["Menu.ResetColumns"] = "Сбросить колонки…",
             ["Menu.Goto"] = "Перейти…",
             ["Menu.GotoWork"] = "в рабочую папку",
             ["Menu.GotoFound"] = "к найденным документам",
@@ -72,6 +74,7 @@ internal static class KnownMainMenuCaptions
             ["Menu.DiskFolder"] = "Подключить папку на диске…",
             ["Menu.IncomingAdd"] = "Добавить файлы из папки в текущий документ…",
             ["Menu.Help"] = "?",
+            ["Menu.LegacyHelp"] = "Справка…",
             ["Notifications.Simulate"] = "Тестовый стенд: внешнее изменение",
         };
 }

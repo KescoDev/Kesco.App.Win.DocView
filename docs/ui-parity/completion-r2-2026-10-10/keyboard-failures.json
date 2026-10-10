@@ -1,0 +1,26 @@
+﻿[
+    {
+        "Language":  "ru",
+        "Mode":  "editor",
+        "View":  "DocumentEditorWindow",
+        "Scenario":  "editor-main",
+        "Message":  "Combo Escape dismissed its dialog or failed to close popup.",
+        "Ownership":  "A"
+    },
+    {
+        "Language":  "en",
+        "Mode":  "editor",
+        "View":  "DocumentEditorWindow",
+        "Scenario":  "editor-main",
+        "Message":  "Combo Escape dismissed its dialog or failed to close popup.",
+        "Ownership":  "A"
+    },
+    {
+        "Language":  "et",
+        "Mode":  "editor",
+        "View":  "DocumentEditorWindow",
+        "Scenario":  "editor-main",
+        "Message":  "Combo Escape dismissed its dialog or failed to close popup.",
+        "Ownership":  "A"
+    }
+]

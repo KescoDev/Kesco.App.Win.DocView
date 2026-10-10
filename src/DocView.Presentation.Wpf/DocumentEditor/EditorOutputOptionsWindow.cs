@@ -17,7 +17,7 @@ internal sealed class EditorOutputOptionsWindow : Window
     internal EditorOutputOptionsWindow(EditorOutputOptionsDialogViewModel model)
     {
         LegacyParityVisuals.Dialog(this);
-        Title = "Применить параметры"; Width = 360; SizeToContent = SizeToContent.Height; ResizeMode = ResizeMode.NoResize;
+        Title = "Применить параметры";         DesktopLanguagePresentation.Mark(this, Window.TitleProperty); Width = 360; SizeToContent = SizeToContent.Height; ResizeMode = ResizeMode.NoResize;
         ShowInTaskbar = false; WindowStartupLocation = WindowStartupLocation.CenterOwner; DataContext = model;
         AutomationProperties.SetAutomationId(this, "Editor.Apply.Window");
         var panel = new StackPanel { Margin = new Thickness(12) }; Content = panel;
@@ -37,6 +37,7 @@ internal sealed class EditorOutputOptionsWindow : Window
         void Add(string caption, string property)
         {
             var check = new CheckBox { Content = caption, Margin = new Thickness(0, 3, 0, 3) };
+            DesktopLanguagePresentation.Mark(check, ContentControl.ContentProperty);
             check.SetBinding(CheckBox.IsCheckedProperty, new Binding(property) { Mode = BindingMode.TwoWay });
             AutomationProperties.SetAutomationId(check, "Editor.Apply." + property); panel.Children.Add(check);
         }

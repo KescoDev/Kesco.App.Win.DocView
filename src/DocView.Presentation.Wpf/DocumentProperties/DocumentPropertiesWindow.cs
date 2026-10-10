@@ -56,15 +56,15 @@ internal sealed class DocumentPropertiesWindow : Window, IOwnedLookupWindow
         var requisites = Group("Документ", requisiteScroll, new Thickness(0, 0, 7, 0)); Grid.SetRowSpan(requisites, 2); top.Children.Add(requisites);
         var description = new TextBox { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MaxLength = 500, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         BindInput(description, nameof(viewModel.Description), nameof(viewModel.CanEditDescription), "Properties.Description");
-        AutomationProperties.SetName(description, "Описание документа");
+        DialogCaptions.Name(description, "Описание документа");
         var descriptionGroup = Group("Описание", description, new Thickness(0, 0, 0, 5)); Grid.SetColumn(descriptionGroup, 1); top.Children.Add(descriptionGroup);
         var personPanel = new DockPanel();
         var personActions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
         DockPanel.SetDock(personActions, Dock.Bottom); personPanel.Children.Add(personActions);
         peoplePrevious = new Button { Content = "←", Width = 28, Height = 23 }; AutomationProperties.SetAutomationId(peoplePrevious, "Properties.Persons.Previous"); personActions.Children.Add(peoplePrevious);
         peopleNext = new Button { Content = "→", Width = 28, Height = 23, Margin = new Thickness(3, 0, 6, 0) }; AutomationProperties.SetAutomationId(peopleNext, "Properties.Persons.Next"); personActions.Children.Add(peopleNext);
-        AutomationProperties.SetName(peoplePrevious, "Предыдущая страница лиц документа");
-        AutomationProperties.SetName(peopleNext, "Следующая страница лиц документа");
+        DialogCaptions.Name(peoplePrevious, "Предыдущая страница лиц документа");
+        DialogCaptions.Name(peopleNext, "Следующая страница лиц документа");
         personActions.Children.Add(Action("Выбрать…", "Properties.Persons.Choose", nameof(viewModel.ChoosePersonsCommand), 85));
         peoplePrevious.Click += (_, _) => QueuePeople(Math.Max(0, personOffset - 100), true); peopleNext.Click += (_, _) => QueuePeople(checked(personOffset + 100), true);
         personStatus = new TextBlock { TextWrapping = TextWrapping.Wrap }; DockPanel.SetDock(personStatus, Dock.Bottom); personPanel.Children.Add(personStatus);
@@ -81,14 +81,14 @@ internal sealed class DocumentPropertiesWindow : Window, IOwnedLookupWindow
             Margin = new Thickness(0, 0, 0, 4)
         };
         AutomationProperties.SetAutomationId(people, "Properties.Persons.List"); TypeSelectionWindow.Virtualize(people);
-        people.Columns.Add(new DataGridTextColumn { Header = "Лицо", Binding = new Binding(nameof(DocumentPropertyPersonDisplay.Caption)) { TargetNullValue = "Недоступное лицо" }, Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
-        people.Columns.Add(new DataGridTextColumn { Header = "Роль", Binding = new Binding(nameof(DocumentPropertyPersonDisplay.Position)) { Converter = new PersonRole() }, Width = 62 });
-        people.Columns.Add(new DataGridTextColumn { Header = "На дату", Binding = new Binding(nameof(DocumentPropertyPersonDisplay.ValidAtDate)) { Converter = new PersonValidity() }, Width = 76 });
+        people.Columns.Add(DialogCaptions.Static(new DataGridTextColumn { Header = "Лицо", Binding = new Binding(nameof(DocumentPropertyPersonDisplay.Caption)) { TargetNullValue = "Недоступное лицо" }, Width = new DataGridLength(1, DataGridLengthUnitType.Star) }, System.Windows.Controls.DataGridColumn.HeaderProperty));
+        people.Columns.Add(DialogCaptions.Static(new DataGridTextColumn { Header = "Роль", Binding = new Binding(nameof(DocumentPropertyPersonDisplay.Position)) { Converter = new PersonRole() }, Width = 62 }, System.Windows.Controls.DataGridColumn.HeaderProperty));
+        people.Columns.Add(DialogCaptions.Static(new DataGridTextColumn { Header = "На дату", Binding = new Binding(nameof(DocumentPropertyPersonDisplay.ValidAtDate)) { Converter = new PersonValidity() }, Width = 76 }, System.Windows.Controls.DataGridColumn.HeaderProperty));
         people.SetBinding(ItemsControl.ItemsSourceProperty, new Binding("Persons.Page.Items")); personPanel.Children.Add(people);
         var personGroup = Group("Лица", personPanel, new Thickness(0)); Grid.SetColumn(personGroup, 1); Grid.SetRow(personGroup, 1); top.Children.Add(personGroup);
 
         var rights = new DockPanel(); var rightsButton = Action("Права", "Properties.Rights.Open", nameof(viewModel.ShowRightsCommand), 90); DockPanel.SetDock(rightsButton, Dock.Right); rights.Children.Add(rightsButton);
-        rights.Children.Add(new TextBlock { Text = "Нажмите кнопку справа, чтобы посмотреть сотрудников, имеющих права на документ", TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) });
+        rights.Children.Add(DialogCaptions.Static(new TextBlock { Text = "Нажмите кнопку справа, чтобы посмотреть сотрудников, имеющих права на документ", TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) }, TextBlock.TextProperty));
         var rightsGroup = Group("Имеют права", rights, new Thickness(0, 7, 0, 3)); Grid.SetRow(rightsGroup, 1); layout.Children.Add(rightsGroup);
         var protection = Check("Давать права на документ только при его пересылке", nameof(viewModel.Protected), nameof(viewModel.CanEditProtection), "Properties.Protected");
         protection.Margin = new Thickness(2, 4, 0, 5); Grid.SetRow(protection, 2); layout.Children.Add(protection);
@@ -102,7 +102,7 @@ internal sealed class DocumentPropertiesWindow : Window, IOwnedLookupWindow
         actions.Children.Add(Action("Обновить", "Properties.Reload", nameof(viewModel.LoadCommand), 85));
         actions.Children.Add(Action("Изменить", "Properties.Edit", nameof(viewModel.EditCommand), 85));
         actions.Children.Add(Action("Подтверждаю", "Properties.Save", nameof(viewModel.SaveCommand), 100));
-        var close = new Button { Content = "Отмена", Width = 85, Height = 26, Margin = new Thickness(5, 0, 0, 0), IsCancel = true }; AutomationProperties.SetAutomationId(close, "Properties.Close"); close.Click += (_, _) => Close(); actions.Children.Add(close);
+        var close = DialogCaptions.Static(new Button { Content = "Отмена", Width = 85, Height = 26, Margin = new Thickness(5, 0, 0, 0), IsCancel = true }, ContentControl.ContentProperty); AutomationProperties.SetAutomationId(close, "Properties.Close"); close.Click += (_, _) => Close(); actions.Children.Add(close);
         viewModel.PropertyChanged += Changed; viewModel.Persons.PropertyChanged += PersonsChanged;
         Loaded += (_, _) => initial = InitializeAsync(); IsVisibleChanged += (_, _) => { if (IsVisible) QueuePeople(0); };
         Closed += (_, _) => completion.TrySetResult(new(viewModel.NeedsRefresh, viewModel.PendingMerge));
@@ -117,13 +117,13 @@ internal sealed class DocumentPropertiesWindow : Window, IOwnedLookupWindow
         Label("Тип:", 0); var type = new DockPanel { Margin = new Thickness(0, 0, 0, 5) }; var choose = Action("…", "Properties.Type.Choose", nameof(viewModel.ChooseTypeCommand), 28); DockPanel.SetDock(choose, Dock.Right); type.Children.Add(choose);
         // TextBox.Text defaults to TwoWay even for a readonly visual; this display label has no public setter.
         var typeName = new TextBox { IsReadOnly = true, TextWrapping = TextWrapping.Wrap, MinHeight = 30, MaxHeight = 48, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }; typeName.SetBinding(TextBox.TextProperty, new Binding(nameof(viewModel.TypeCaption)) { Mode = BindingMode.OneWay }); AutomationProperties.SetAutomationId(typeName, "Properties.Type"); type.Children.Add(typeName); Input(type, 0);
-        AutomationProperties.SetName(typeName, "Тип документа");
-        AutomationProperties.SetName(choose, "Выбрать тип документа");
+        DialogCaptions.Name(typeName, "Тип документа");
+        DialogCaptions.Name(choose, "Выбрать тип документа");
         Input(Check("Документ имеет название, отличное от типа", nameof(viewModel.UseCustomName), nameof(viewModel.CanChooseCustomName), "Properties.UseCustomName"), 1, true);
         var name = new TextBox { TextWrapping = TextWrapping.Wrap, AcceptsReturn = true, MinHeight = 34, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, MaxLength = 100, Margin = new Thickness(0, 4, 0, 4) }; BindInput(name, nameof(viewModel.Name), nameof(viewModel.CanEditName), "Properties.Name"); Input(name, 2);
-        AutomationProperties.SetName(name, "Название документа");
+        DialogCaptions.Name(name, "Название документа");
         Label("Номер:", 3); var number = new TextBox { MaxLength = 50, Margin = new Thickness(0, 2, 0, 3) }; BindInput(number, nameof(viewModel.Number), nameof(viewModel.CanEditNumber), "Properties.Number"); Input(number, 3);
-        AutomationProperties.SetName(number, "Номер документа");
+        DialogCaptions.Name(number, "Номер документа");
         Input(Check("у документа нет номера", nameof(viewModel.NoNumber), nameof(viewModel.CanChooseNoNumber), "Properties.NoNumber"), 4);
         Label("Дата д-та:", 5); var date = new DatePicker { Margin = new Thickness(0, 5, 0, 0), SelectedDateFormat = DatePickerFormat.Short };
         date.SetBinding(DatePicker.SelectedDateProperty, new Binding(nameof(viewModel.Date)) { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged, Converter = new BusinessDate() });

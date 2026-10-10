@@ -158,7 +158,7 @@ public sealed class DocumentSavePreparation(IEditingArtifactProvider artifacts, 
         foreach (var entry in retained)
         {
             var request = entry.Request;
-            if (!entry.Execution.IsCompleted || request.Selection.RetainPageRemainder)
+            if (!entry.Execution.IsCompleted || request.Selection.RetainPageRemainder && remainders is null)
                 throw new DocumentSaveOperationException(DocumentSaveIssue.Busy);
             var observed = await journal.ReadAsync(request.OperationId, deadline.Token).ConfigureAwait(false) ??
                 throw new DocumentSaveOperationException(DocumentSaveIssue.ReconciliationRequired);

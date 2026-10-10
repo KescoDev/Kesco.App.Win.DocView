@@ -32,10 +32,9 @@ internal static partial class Program
         try
         {
             var remaining = startup.RemainingArguments;
-            bool isolatedStand = remaining.Any(value => value.StartsWith("--demo", StringComparison.OrdinalIgnoreCase));
             bool udcCallback = remaining.Count == 1 && Path.GetExtension(remaining[0]).Equals(".tif", StringComparison.OrdinalIgnoreCase) &&
                 UdcPendingJob.TryReadIntent(Path.GetFileName(remaining[0]), out _);
-            // Explicit demo invocations and the existing owned UDC callback remain independent of resident routing.
+            // Only explicit synthetic invocation identities isolate stands from resident routing.
             // The UDC durable capture/duplicate barrier retains sole ownership of its callback.
             if (!udcCallback)
             {
@@ -43,16 +42,14 @@ internal static partial class Program
                     ? owner.Dispatcher.InvokeAsync(() => owner.ExecuteLegacyLaunchAsync(command, token), System.Windows.Threading.DispatcherPriority.Normal, token).Task.Unwrap()
                     : Task.FromResult(new LegacyLaunchReceipt(Guid.Empty, LegacyLaunchOutcome.Refused, "LaunchOwnerNotReady")),
                     logger);
-                if (!isolatedStand)
-                {
-                    launchIpc = WindowsLaunchIpc.TryStart(AppContext.BaseDirectory, launches.Submit, logger);
+                    launchIpc = WindowsLaunchIpc.TryStart(AppContext.BaseDirectory, launches.Submit, logger, startup.SyntheticInvocation);
                     if (launchIpc is null)
                     {
-                        var receipt = WindowsLaunchIpc.ForwardAsync(AppContext.BaseDirectory, startup.LaunchRequest!, CancellationToken.None).GetAwaiter().GetResult();
+                        var receipt = WindowsLaunchIpc.ForwardAsync(AppContext.BaseDirectory, startup.LaunchRequest!, CancellationToken.None,
+                            syntheticInvocation: startup.SyntheticInvocation).GetAwaiter().GetResult();
                         logger.LogInformation(new EventId(1064, "LaunchForwarded"), "Launch forwarded: {Outcome}; {IssueCode}", receipt.Outcome, receipt.IssueCode);
                         return receipt.Outcome is LegacyLaunchOutcome.Queued or LegacyLaunchOutcome.Completed or LegacyLaunchOutcome.NoAction or LegacyLaunchOutcome.Duplicate ? 0 : 3;
                     }
-                }
                 _ = launches.Submit(startup.LaunchRequest!);
             }
             return RunInteractive(startup, launches, window => launchOwner = window, showSplash: !udcCallback,

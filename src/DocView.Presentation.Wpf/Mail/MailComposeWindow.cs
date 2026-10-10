@@ -33,7 +33,7 @@ public sealed class MailComposeWindow : OwnedFeatureWindow
             });
             if (response.Forward && !response.OriginalAttachments.IsEmpty)
             {
-                var inherited = FeatureUi.Grid("B15.ForwardAttachments", ("Вложения исходного письма", nameof(MailMessageAttachment.Name)));
+                var inherited = FeatureVisuals.SourceGrid("B15.ForwardAttachments", ("Вложения исходного письма", nameof(MailMessageAttachment.Name)));
                 inherited.Height = 90; inherited.ItemsSource = response.OriginalAttachments; header.Children.Add(inherited);
             }
         }
@@ -45,13 +45,13 @@ public sealed class MailComposeWindow : OwnedFeatureWindow
         commands.Children.Add(FeatureVisuals.Button("Закрыть", "B15.Close", () => { Close(); return Task.CompletedTask; }));
         DockPanel.SetDock(commands, Dock.Bottom); layout.Children.Add(commands);
         var status = FeatureUi.Status("B15.Status"); DockPanel.SetDock(status, Dock.Bottom); layout.Children.Add(status);
-        var files = FeatureUi.Grid("B15.Attachments", ("Вложение", "Name.RawDisplayName"), ("Формат", "Name.OriginalExtension"));
+        var files = FeatureVisuals.SourceGrid("B15.Attachments", ("Вложение", "Name.RawDisplayName"), ("Формат", "Name.OriginalExtension"));
         files.Height = 140; files.SelectionMode = DataGridSelectionMode.Extended; files.ItemsSource = model.Attachments.Items.ToArray();
         foreach (var item in model.Attachments.Items.Where(x => x.IsSelected)) files.SelectedItems.Add(item);
         files.SelectionChanged += (_, _) => model.SelectAttachments(files.SelectedItems.Cast<OutputSelectionItem>().Select(x => x.CapturedFacts.ItemId));
         DockPanel.SetDock(files, Dock.Bottom); layout.Children.Add(files);
         var body = FeatureUi.Input(nameof(model.HtmlBody), "B15.Body", multiline: true);
-        AutomationProperties.SetName(body, "HTML письма");
+        DialogCaptions.Name(body, "HTML письма");
         var formatting = new WrapPanel();
         foreach (var format in new[] { ("Жирный", "b"), ("Курсив", "i"), ("Подчёркнутый", "u") })
         {
@@ -64,7 +64,7 @@ public sealed class MailComposeWindow : OwnedFeatureWindow
                 return Task.CompletedTask;
             }));
         }
-        formatting.Children.Add(new TextBlock { Text = "HTML письма", Margin = new Thickness(8), VerticalAlignment = VerticalAlignment.Center });
+        formatting.Children.Add(DialogCaptions.Static(new TextBlock { Text = "HTML письма", Margin = new Thickness(8), VerticalAlignment = VerticalAlignment.Center }, TextBlock.TextProperty));
         DockPanel.SetDock(formatting, Dock.Top); layout.Children.Add(formatting);
         layout.Children.Add(body); Content = layout;
         model.PropertyChanged += (_, _) => send.IsEnabled = header.IsEnabled = files.IsEnabled = body.IsEnabled = !model.IsBusy;

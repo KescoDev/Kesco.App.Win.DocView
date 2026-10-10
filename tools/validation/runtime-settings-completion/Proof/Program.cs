@@ -20,6 +20,8 @@ internal static partial class Program
         if(args.Length==5 && args[4]=="ColdWorker")return ColdWorkerAsync(args).GetAwaiter().GetResult();
         if(args.Length==5 && args[4]=="ActualReadiness")return ActualReadinessAsync(args).GetAwaiter().GetResult();
         if(args.Length==5 && args[4]=="ActualNonFaxWindows")return ActualNonFaxWindowsAsync(args).GetAwaiter().GetResult();
+        if(args.Length==5 && args[4]=="ActualSingleInstance")return ActualSingleInstanceAsync(args).GetAwaiter().GetResult();
+        if(args.Length==5 && args[4]=="NonFaxStandRoot")return NonFaxStandRoot(args);
         if(args.Length==5 && args[4]=="ActualCancel")return ActualCancelAsync(args).GetAwaiter().GetResult();
         if(args.Length==5 && args[4]=="ActualForward")return ActualForwardAsync(args).GetAwaiter().GetResult();
         if(args.Length==5 && args[4]=="StartupJoin")return StartupJoin(args);

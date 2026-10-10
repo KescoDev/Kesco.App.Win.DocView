@@ -32,7 +32,7 @@ public sealed class IncomingFilesWindow : OwnedFeatureWindow
         var preview = new Image { Width = 280, Margin = new Thickness(8), Stretch = System.Windows.Media.Stretch.Uniform };
         System.Windows.Automation.AutomationProperties.SetAutomationId(preview, "B17.PreviewImage");
         DockPanel.SetDock(preview, Dock.Right); layout.Children.Add(preview);
-        var list = FeatureUi.Grid("B17.Files", ("Дата сканирования / создания", nameof(IncomingFile.DisplayDate)),
+        var list = FeatureVisuals.SourceGrid("B17.Files", ("Дата сканирования / создания", nameof(IncomingFile.DisplayDate)),
             ("Описание", nameof(IncomingFile.Description)), ("Файл", nameof(IncomingFile.RelativeName)));
         list.SelectionMode = DataGridSelectionMode.Extended;
         FeatureVisuals.Headers(list);

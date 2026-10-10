@@ -48,7 +48,7 @@ internal static partial class Program
         try
         {
             PinEntry(args);var start=new ProcessStartInfo(args[2]){UseShellExecute=false,CreateNoWindow=true,WorkingDirectory=args[1]};
-            foreach(string value in new[]{"--demo","--demo-substitution","--full-page-cache","false","--demo-display-profile",Path.Combine(args[1],"profile.json"),"--log-directory",Path.Combine(args[1],"Logs")})start.ArgumentList.Add(value);
+            foreach(string value in new[]{"--demo","--synthetic-invocation",Guid.NewGuid().ToString("N"),"--demo-substitution","--full-page-cache","false","--demo-display-profile",Path.Combine(args[1],"profile.json"),"--log-directory",Path.Combine(args[1],"Logs")})start.ArgumentList.Add(value);
             main=Process.Start(start)!;var root=await WaitWindow(main,"DocView.MainWindow",token);dpi=GetDpiForWindow((nint)root.Current.NativeWindowHandle);
             await Ready();Expand(root,"SharedFolder.Root");await Wait(()=>Find(root,"SharedFolder.3.301") is not null,token);
             await Select("SharedFolder.3.301");Expand(root,"SharedFolder.3.301");await Select("SharedFolder.3.302");await Select("Folder.1.11");
@@ -107,7 +107,7 @@ internal static partial class Program
         try
         {
             PinEntry(args);var start=new ProcessStartInfo(args[2]){UseShellExecute=false,CreateNoWindow=true,WorkingDirectory=args[1]};
-            foreach(string value in new[]{"--demo","--log-directory",Path.Combine(args[1],"Logs")})start.ArgumentList.Add(value);
+            foreach(string value in new[]{"--demo","--synthetic-invocation",Guid.NewGuid().ToString("N"),"--log-directory",Path.Combine(args[1],"Logs")})start.ArgumentList.Add(value);
             main=Process.Start(start)!;
             while(!main.HasExited)
             {
@@ -144,8 +144,10 @@ internal static partial class Program
             string exe=Path.Combine(deployment,"DocView.exe");if(Hash(exe)!=args[3])throw new InvalidOperationException("ForwardCopyPinMismatch");
             OpenDocumentLaunch? received=null;int executions=0;
             await using var dispatcher=new LegacyLaunchDispatcher((command,ct)=>{ct.ThrowIfCancellationRequested();received=command as OpenDocumentLaunch;Interlocked.Increment(ref executions);return Task.FromResult(new LegacyLaunchReceipt(Guid.Empty,LegacyLaunchOutcome.Completed,"OwnedForwardConsumer"));},NullLogger<LegacyLaunchDispatcher>.Instance);
-            await using var owner=WindowsLaunchIpc.TryStart(deployment,dispatcher.Submit,NullLogger.Instance)??throw new InvalidOperationException("OwnPrivateForwardRouteUnavailable");
+            var invocation=Guid.NewGuid();
+            await using var owner=WindowsLaunchIpc.TryStart(deployment,dispatcher.Submit,NullLogger.Instance,invocation)??throw new InvalidOperationException("OwnPrivateForwardRouteUnavailable");
             var start=new ProcessStartInfo(exe){UseShellExecute=false,CreateNoWindow=true,WorkingDirectory=args[1]};start.ArgumentList.Add("<opendoc imageid='121' page='3'/>");
+            start.ArgumentList.Add("--demo");start.ArgumentList.Add("--synthetic-invocation");start.ArgumentList.Add(invocation.ToString("N"));
             main=Process.Start(start)!;bool visible=false;
             while(!main.HasExited){visible|=OwnWindows(main.Id).Count!=0;await Task.Delay(5,token);}
             if(main.ExitCode!=0||visible||executions!=0)throw new InvalidOperationException("ForwardEntryStartedUiOrBypassedReadiness");checks.Add("ActualDocViewForwardBeforeConfigSplashSqlAndReady");

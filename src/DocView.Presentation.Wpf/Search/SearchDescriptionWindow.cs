@@ -18,23 +18,23 @@ internal sealed class SearchDescriptionWindow : Window, IOwnedLookupWindow
     internal SearchDescriptionWindow(SearchEditorOption option)
     {
         var draft = new SearchDescriptionListDraft(option);
-        Title = "Описание"; SizeToContent = SizeToContent.WidthAndHeight; ResizeMode = ResizeMode.NoResize;
+        Title = "Описание";         DesktopLanguagePresentation.Mark(this, Window.TitleProperty); SizeToContent = SizeToContent.WidthAndHeight; ResizeMode = ResizeMode.NoResize;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; FontFamily = new FontFamily("Microsoft Sans Serif"); FontSize = 11;
         AutomationProperties.SetAutomationId(this, "Found.Description.Window");
         var panel = new Canvas { Width = 298, Height = 192, Background = SystemColors.ControlBrush }; Content = panel;
         void Put(FrameworkElement item, int x, int y, int width, int height, string id)
         { item.Width = width; item.Height = height; Canvas.SetLeft(item, x); Canvas.SetTop(item, y); AutomationProperties.SetAutomationId(item, id); panel.Children.Add(item); }
-        Put(new TextBlock { Text = "Текст содержит:" }, 8, 8, 184, 16, "Found.Description.Label");
+        Put(DialogCaptions.Static(new TextBlock { Text = "Текст содержит:" }, TextBlock.TextProperty), 8, 8, 184, 16, "Found.Description.Label");
         var input = new TextBox { MaxLength = 4000 }; Put(input, 8, 24, 200, 20, "Found.Description.Input");
-        AutomationProperties.SetName(input, "Текст содержит");
-        var add = new Button { Content = "Добавить" }; Put(add, 216, 24, 72, 24, "Found.Description.Add");
+        DialogCaptions.Name(input, "Текст содержит");
+        var add = DialogCaptions.Static(new Button { Content = "Добавить" }, ContentControl.ContentProperty); Put(add, 216, 24, 72, 24, "Found.Description.Add");
         var list = new ListBox { SelectionMode = SelectionMode.Single }; TypeSelectionWindow.Virtualize(list); CompletedDialogVisuals.RowCaptions(list, "."); Put(list, 8, 60, 192, 82, "Found.Description.List");
-        var remove = new Button { Content = "Удалить" }; Put(remove, 218, 52, 72, 24, "Found.Description.Delete");
-        var any = new RadioButton { Content = "ИЛИ", GroupName = "Terms", IsChecked = !draft.Every }; Put(any, 218, 92, 72, 24, "Found.Description.Or");
-        var every = new RadioButton { Content = "И", GroupName = "Terms", IsChecked = draft.Every }; Put(every, 218, 116, 72, 24, "Found.Description.And");
+        var remove = DialogCaptions.Static(new Button { Content = "Удалить" }, ContentControl.ContentProperty); Put(remove, 218, 52, 72, 24, "Found.Description.Delete");
+        var any = DialogCaptions.Static(new RadioButton { Content = "ИЛИ", GroupName = "Terms", IsChecked = !draft.Every }, ContentControl.ContentProperty); Put(any, 218, 92, 72, 24, "Found.Description.Or");
+        var every = DialogCaptions.Static(new RadioButton { Content = "И", GroupName = "Terms", IsChecked = draft.Every }, ContentControl.ContentProperty); Put(every, 218, 116, 72, 24, "Found.Description.And");
         var error = new TextBlock { Foreground = Brushes.Firebrick, TextWrapping = TextWrapping.Wrap, FontSize = 9 }; Put(error, 8, 154, 120, 36, "Found.Description.Error");
         var ok = new Button { Content = "OK", IsDefault = true }; Put(ok, 138, 160, 75, 23, "Found.Description.OK");
-        var cancel = new Button { Content = "Отмена", IsCancel = true }; Put(cancel, 218, 160, 75, 23, "Found.Description.Cancel");
+        var cancel = DialogCaptions.Static(new Button { Content = "Отмена", IsCancel = true }, ContentControl.ContentProperty); Put(cancel, 218, 160, 75, 23, "Found.Description.Cancel");
         bool synchronizing = false;
         void Publish()
         {

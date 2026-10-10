@@ -26,7 +26,7 @@ internal sealed class SearchChoiceWindow : Window, IOwnedLookupWindow
         var footer = new Grid { Height = 40 }; DockPanel.SetDock(footer, Dock.Bottom); panel.Children.Add(footer);
         var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Width = 168 }; footer.Children.Add(actions);
         var ok = new Button { Content = "OK", IsDefault = true, Width = 75, Height = 23, Margin = new Thickness(8, 0, 0, 0) };
-        var cancel = new Button { Content = "Отмена", IsCancel = true, Width = 75, Height = 23, Margin = new Thickness(5, 0, 0, 0) };
+        var cancel = DialogCaptions.Static(new Button { Content = "Отмена", IsCancel = true, Width = 75, Height = 23, Margin = new Thickness(5, 0, 0, 0) }, ContentControl.ContentProperty);
         AutomationProperties.SetAutomationId(ok, "Found.Choice.OK"); AutomationProperties.SetAutomationId(cancel, "Found.Choice.Cancel");
         actions.Children.Add(ok); actions.Children.Add(cancel);
         var choices = new StackPanel { Margin = new Thickness(10, 3, 10, 6) }; panel.Children.Add(choices);

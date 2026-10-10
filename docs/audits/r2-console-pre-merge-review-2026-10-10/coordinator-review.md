@@ -1,3 +1,7 @@
+## Superseding user direction 10.10.2026 19:21 MSK
+
+After confirming B's GUI-plus-console startup, the user requested merge. Coordinator is combining the independently reported packages as the working base for completing console integration. R2-CONSOLE-ENTRY / R2-CONSOLE-PRODUCERS remain implementation work, not a claim of assembled console readiness. The original hold below records the earlier completed-package gate, now superseded for this intermediate merge only. Final executable verification remains required.
+
 # R2 / console pre-merge gate — CHANGES_REQUIRED
 
 User direction 10.10.2026 18:59 MSK: review both handoffs and merge only if good.
@@ -21,8 +25,8 @@ A file-tree merge of current heads would retain A Program without console compos
 ### R2-CONSOLE-PRODUCERS — P1, A
 A's single-instance report explicitly leaves diagnostic host lifetime, SQL execution start/end with original parameters, document/page/save measurements and assembled console proof pending the B typed contract. Current A SqlDatabaseExecutor.cs has existing logger and SQL failure publisher, not IManagementDiagnostics/SqlCommandObservation production wiring. B contract/host exist separately. The combined feature cannot be accepted as complete merely by adding B component files.
 
-### R2-CONSOLE-STARTUP-CONTRACT — decision/integration gate
-The coordinator assignment in this conversation specifies --console as an auxiliary entry that can inspect offline settings/logs without starting WPF/SQL. B's current contract and ManagementConsoleLaunch explicitly specify normal full WPF startup plus separate observer for public --console, and cite a user correction. The authority/source of that correction is not established in this review; do not label it unauthorized or silently choose either behavior. Reconcile the current user-intended public startup contract before A wiring. The private observer ABI alone does not resolve that semantic discrepancy.
+### R2-CONSOLE-STARTUP-CONTRACT — RESOLVED_BY_USER_2026_10_10_1920_MSK
+User explicitly confirmed at 19:20 MSK that B implemented the intended launch semantics: public --console starts ordinary DocView GUI plus a separate observing console. The previous coordinator offline-only interpretation is withdrawn. See docs/features/management-console-launch.md (CONSOLE-GUI-LAUNCH-01). This is no longer a blocker. Missing assembled entrypoint/producer wiring remains unchanged.
 
 ## Evidence retained, not overclaimed
 
@@ -33,7 +37,7 @@ B reports 101 affected tests and actual component TUI/resize; 132 native UI inte
 No real database/device/domain tests were performed by coordinator. Remaining ADR0007, external acceptance and fax pause are preserved. No work changed in main, protected user files, product sources or other agents' local checkouts.
 
 ## Required next work before completed-package merge
-1. Reconcile public --console startup behavior, retaining user's latest console-output direction without rewriting it in this review.
+1. RESOLVED: use the user-confirmed B GUI-plus-console startup contract; preserve the existing console-output direction.
 2. Make B's exact typed handoff available for a narrow coordinated integration by A; preserve one-file/one-owner and do not import moving branches.
 3. Implement public entrypoint, resident host/shutdown/heartbeat and actual SQL/open/page/save producer wiring.
 4. Check actual executable console and resident coexistence/exit, SQL execution visibility and operation measurements; retain exact source/binary pins. Distinguish modal/session/environment gates.

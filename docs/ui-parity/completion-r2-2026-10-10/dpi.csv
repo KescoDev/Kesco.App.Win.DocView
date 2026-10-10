@@ -1,0 +1,4 @@
+﻿"Requested","Actual","Status","Evidence","Command"
+"120","96","BLOCKED_ENV","C:\Users\admin\AppData\Local\Temp\DocView-Polish09-after-priority-bd0b273092cf4896829584e850adc5e5","Invoke-PolishProof.ps1 -Mode priority -ExpectedDpi 120 -Language ru"
+"144","96","BLOCKED_ENV","C:\Users\admin\AppData\Local\Temp\DocView-Polish09-after-priority-75376d0aaf204d09a08f59fa3546aa80","Invoke-PolishProof.ps1 -Mode priority -ExpectedDpi 144 -Language ru"
+"192","96","BLOCKED_ENV","C:\Users\admin\AppData\Local\Temp\DocView-Polish09-after-priority-0248c4a35f604ce9a78b6e5e4fc209c5","Invoke-PolishProof.ps1 -Mode priority -ExpectedDpi 192 -Language ru"

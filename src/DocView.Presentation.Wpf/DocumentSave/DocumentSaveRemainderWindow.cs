@@ -29,14 +29,16 @@ internal sealed class DocumentSaveRemainderWindow : Window, IOwnedLookupWindow
     internal DocumentSaveRemainderWindow(DocumentSaveRemainderViewModel model, ILoggerFactory logging)
     {
         this.model = model; logger = logging.CreateLogger<DocumentSaveRemainderWindow>(); DataContext = model;
-        Title = "Удалить сохранённые страницы из исходного документа?";
-        Width = 570; SizeToContent = SizeToContent.Height; ResizeMode = ResizeMode.NoResize;
+        Title = "Удалить сохранённые страницы из исходного документа?";         DesktopLanguagePresentation.Mark(this, Window.TitleProperty);         Width = 570; SizeToContent = SizeToContent.Height; ResizeMode = ResizeMode.NoResize;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; Background = SystemColors.ControlBrush;
         AutomationProperties.SetAutomationId(this, "Save.Remainder.Window");
         var root = new StackPanel { Margin = new Thickness(16) }; Content = root;
         save = new() { Content = "Сохранить остаток в исходном документе", GroupName = "Remainder", Margin = new Thickness(0, 4, 0, 8) };
         discard = new() { Content = "Не изменять исходный документ", GroupName = "Remainder", Margin = new Thickness(0, 4, 0, 8) };
         copy = new() { Content = "Открыть остаток в отдельном окне", Margin = new Thickness(24, 0, 0, 12) };
+        DesktopLanguagePresentation.Mark(save, ContentControl.ContentProperty);
+        DesktopLanguagePresentation.Mark(discard, ContentControl.ContentProperty);
+        DesktopLanguagePresentation.Mark(copy, ContentControl.ContentProperty);
         AutomationProperties.SetAutomationId(save, "Save.Remainder.Save"); AutomationProperties.SetAutomationId(discard, "Save.Remainder.Discard"); AutomationProperties.SetAutomationId(copy, "Save.Remainder.Copy");
         root.Children.Add(save); root.Children.Add(discard); root.Children.Add(copy);
         status = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 12) };
@@ -55,7 +57,7 @@ internal sealed class DocumentSaveRemainderWindow : Window, IOwnedLookupWindow
         Closed += (_, _) => closed.TrySetResult();
         Button Add(string caption, string id, AsyncUiCommand? command)
         {
-            var button = new Button { Content = caption, Command = command, MinWidth = 80, Padding = new Thickness(8, 4, 8, 4), Margin = new Thickness(4) };
+            var button = LegacyParityVisuals.ActionButton(new Button { Content = caption, Command = command, MinWidth = 80, Padding = new Thickness(8, 4, 8, 4), Margin = new Thickness(4) });
             AutomationProperties.SetAutomationId(button, "Save.Remainder." + id); actions.Children.Add(button); return button;
         }
     }
@@ -70,7 +72,7 @@ internal sealed class DocumentSaveRemainderWindow : Window, IOwnedLookupWindow
             copy.IsChecked = model.OpenCopy;
             recover.Visibility = model.SecondSubmitted && !model.Resolved ? Visibility.Visible : Visibility.Collapsed;
             completeSecond.Visibility = model.SecondSubmitted && !model.Resolved && model.SecondResult is { IsComplete: false } ? Visibility.Visible : Visibility.Collapsed;
-            cancel.Content = model.Resolved ? "Закрыть" : "Отмена";
+            DesktopLanguagePresentation.SetStatic(cancel, ContentControl.ContentProperty, model.Resolved ? "Закрыть" : "Отмена");
         }
         finally { changing = false; }
     }

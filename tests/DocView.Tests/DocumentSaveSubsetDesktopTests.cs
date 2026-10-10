@@ -3,6 +3,7 @@ using DocView.Application;
 using DocView.Domain;
 using DocView.Imaging.Contracts;
 using DocView.Presentation.Core;
+using DocView.Infrastructure;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Tests;
@@ -10,6 +11,145 @@ namespace DocView.Tests;
 /// <summary>Portable subset composition checks, with real Application graph/preparation/copy ownership and deterministic dependency faults.</summary>
 public sealed class DocumentSaveSubsetDesktopTests
 {
+    [Fact]
+    public async Task NativeWorkerJournalPreservesFailedCopyIntentAcrossRestartWithoutReplayingOrPollutingSaveInventory()
+    {
+        var recorded = new RetentionRecorder();
+        await using var fixture = await PreparedSubset.OpenAsync(persistence: recorded);
+        string root = Path.Combine(Path.GetTempPath(), "DocView-A-NativeRemainder-" + Guid.NewGuid().ToString("N"));
+        string journalRoot = Path.Combine(Path.GetTempPath(), "docview-save-journal-" + Guid.NewGuid().ToString("N"));
+        string artifactRoot = Path.Combine(Path.GetTempPath(), "docview-save-artifacts-" + Guid.NewGuid().ToString("N"));
+        string worker = Path.Combine(AppContext.BaseDirectory, "Worker", "DocView.Imaging.Worker.exe");
+        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+        try
+        {
+            await using var provider = new ProcessEditingArtifactProvider(Path.Combine(root, "work"), worker, new NoLocations(),
+                NullLogger<ProcessEditingArtifactProvider>.Instance);
+            var journal = new ProcessDocumentSaveJournal(worker, NullLogger<ProcessDocumentSaveJournal>.Instance, journalRoot);
+            var artifacts = new ProcessDocumentSaveArtifactStore(provider, worker, NullLogger<ProcessDocumentSaveArtifactStore>.Instance, artifactRoot);
+            var first = new NativeDocumentSaveRemainderPersistence(journal, artifacts, 1);
+            // The captured fixture token is deliberately absent from this real provider: intent must survive that copy failure.
+            Assert.NotNull(await Record.ExceptionAsync(() => first.RetainAsync(recorded.Capture!, deadline.Token)));
+            var reopened = new NativeDocumentSaveRemainderPersistence(
+                new ProcessDocumentSaveJournal(worker, NullLogger<ProcessDocumentSaveJournal>.Instance, journalRoot), artifacts, 1);
+            var pending = Assert.Single(await reopened.ReadPendingAsync(deadline.Token));
+            Assert.Equal(DocumentSaveRemainderPersistenceState.Intent, pending.State);
+            Assert.Equal(fixture.Operation, pending.Capture.First.OperationId);
+            Assert.Empty(await journal.ReadPendingAsync(256, deadline.Token));
+            await Assert.ThrowsAsync<DocumentSaveOperationException>(() => reopened.RetainAsync(recorded.Capture!, deadline.Token));
+            Assert.Equal(DocumentSaveRemainderPersistenceState.Intent, Assert.Single(await reopened.ReadPendingAsync(deadline.Token)).State);
+            var foreign = new NativeDocumentSaveRemainderPersistence(journal, artifacts, 2);
+            Assert.Empty(await foreign.ReadPendingAsync(deadline.Token));
+            await Assert.ThrowsAsync<DocumentSaveOperationException>(() => foreign.RetainAsync(recorded.Capture!, deadline.Token));
+            string sourcePath = Path.Combine(root, "synthetic.tif");
+            Directory.CreateDirectory(root);
+            DocView.ImagingFixtures.FixtureCorpus.WriteTiff(sourcePath, 64, 96, 1);
+            using var choice = provider.RegisterImport(sourcePath);
+            await using var source = await provider.OpenImportAsync(choice.Selection, deadline.Token);
+            var actual = new DocumentSaveArtifact(source.Id, source.PreferredOutput, source.NativePages.Length, source.Bytes, source.Sha256);
+            var sealedCapture = recorded.Capture! with
+            {
+                RetentionOperationId = Guid.NewGuid(), Remainder = actual,
+                First = recorded.Capture!.First with { Artifact = recorded.Capture.First.Artifact! with { Format = actual.Format } }
+            };
+            await reopened.RetainAsync(sealedCapture, deadline.Token);
+            Assert.Equal(DocumentSaveRemainderPersistenceState.Sealed, (await reopened.VerifyAsync(sealedCapture, deadline.Token)).State);
+            await source.DisposeAsync(); // The companion survives temporary source-provider ownership.
+            await using var working = await reopened.OpenAsync(sealedCapture, deadline.Token);
+            Assert.NotEqual(actual.Token, working.Id); Assert.Equal(actual.Sha256, working.Sha256);
+            Assert.Equal(2, (await reopened.ReadPendingAsync(deadline.Token)).Length);
+            Assert.Empty(await journal.ReadPendingAsync(256, deadline.Token));
+            // A durable companion is insufficient cleanup authority while the first save fence is absent.
+            await Assert.ThrowsAsync<DocumentSaveOperationException>(() => reopened.ReleaseAsync(sealedCapture, deadline.Token));
+            Assert.Equal(DocumentSaveRemainderPersistenceState.Sealed, (await reopened.VerifyAsync(sealedCapture, deadline.Token)).State);
+            var accepted = sealedCapture.First with { Artifact = null, Phase = DocumentSavePhase.Accepted, Revision = 0 };
+            await journal.WriteAsync(accepted, null, deadline.Token);
+            var prepared = sealedCapture.First with { Revision = 1 };
+            await journal.WriteAsync(prepared, 0, deadline.Token);
+            await journal.WriteAsync(prepared with { Revision = 2, Phase = DocumentSavePhase.Aborted, AbortIssue = DocumentSaveIssue.Cancelled }, 1, deadline.Token);
+            await reopened.ReleaseAsync(sealedCapture, deadline.Token);
+            await reopened.ReleaseAsync(sealedCapture, deadline.Token); // Exact proven cleanup is idempotent, never another save.
+            Assert.Equal(DocumentSaveRemainderPersistenceState.Released, (await reopened.VerifyAsync(sealedCapture, deadline.Token)).State);
+            Assert.Single(await reopened.ReadPendingAsync(deadline.Token));
+            Assert.True(File.Exists(sourcePath));
+            Assert.Equal(actual.Sha256, working.Sha256); // An independent working copy survives companion cleanup.
+        }
+        finally
+        {
+            foreach (var ownedRoot in new[] { root, journalRoot, artifactRoot })
+            {
+                Assert.StartsWith(Path.GetFullPath(Path.GetTempPath()), Path.GetFullPath(ownedRoot), StringComparison.OrdinalIgnoreCase);
+                if (Directory.Exists(ownedRoot)) Directory.Delete(ownedRoot, true);
+            }
+        }
+    }
+    private sealed class NoLocations : IArchiveLocationProvider
+    {
+        public Task<IReadOnlyList<ArchiveImageLocation>?> ReadAsync(DocumentReadContext context, int documentId, int imageId, CancellationToken token) =>
+            throw new InvalidOperationException("Remainder recovery must not discover or reopen an archive source.");
+    }
+    [Fact]
+    public async Task NativeSubsetPersistsCompanionBeforeAcknowledgingSelectedOutputAndTransfersOnlySelectedLease()
+    {
+        var persistence = new RetentionRecorder();
+        await using var fixture = await PreparedSubset.OpenAsync(releasePreparation: false, persistence: persistence);
+        var capture = Assert.IsType<DocumentSaveRemainderPersistenceCapture>(persistence.Capture);
+        Assert.Equal(DocumentSaveBackend.NativeArchive, capture.First.Backend);
+        Assert.Equal(fixture.Operation, capture.First.OperationId);
+        Assert.NotEqual(capture.First.Artifact!.Token, capture.Remainder.Token);
+        Assert.Equal(DocumentSavePhase.Prepared, capture.First.Phase);
+        var verifier = new NativeVerifier();
+        await fixture.Preparation.TransferNativeForShutdownAsync(fixture.Journal, verifier, default);
+        fixture.PreparationReleased = true;
+        Assert.Equal(1, fixture.Remainders.PendingCount);
+        Assert.Single(fixture.Data.Leases, lease => lease.Disposed);
+        Assert.Equal(0, persistence.Releases);
+        await fixture.Remainders.DiscardAsync(fixture.Operation, default); fixture.Released = true;
+        Assert.Equal(1, persistence.Releases);
+    }
+
+    [Theory]
+    [InlineData("Backend")]
+    [InlineData("Actor")]
+    [InlineData("Artifact")]
+    [InlineData("Phase")]
+    public async Task NativeDurableCaptureRejectsForeignAuthorityOrChangedFirstFence(string fault)
+    {
+        var persistence = new RetentionRecorder();
+        await using var fixture = await PreparedSubset.OpenAsync(persistence: persistence);
+        var capture = persistence.Capture!;
+        var changed = fault switch
+        {
+            "Backend" => capture with { First = capture.First with { Backend = DocumentSaveBackend.SimulatorArchive } },
+            "Actor" => capture with { First = capture.First with { ActorId = 2 } },
+            "Artifact" => capture with { Remainder = capture.First.Artifact! },
+            _ => capture with { First = capture.First with { Phase = DocumentSavePhase.DispatchIntent } }
+        };
+        if (fault == "Phase") Assert.Throws<InvalidDataException>(changed.Validate);
+        else Assert.ThrowsAny<ArgumentException>(changed.Validate);
+        capture.Validate();
+    }
+
+    private sealed class NativeVerifier : IDurableDocumentSaveArtifactVerifier
+    {
+        public Task VerifyAsync(Guid id, DocumentSaveArtifact artifact, CancellationToken token) => Task.CompletedTask;
+    }
+    private sealed class RetentionRecorder : IDocumentSaveRemainderPersistence
+    {
+        internal DocumentSaveRemainderPersistenceCapture? Capture;
+        internal int Releases;
+        public Task RetainAsync(DocumentSaveRemainderPersistenceCapture capture, CancellationToken token)
+        { capture.Validate(); Capture = capture; return Task.CompletedTask; }
+        public Task<ImmutableArray<DocumentSaveRemainderPersistenceRecord>> ReadPendingAsync(CancellationToken token) =>
+            Task.FromResult(ImmutableArray<DocumentSaveRemainderPersistenceRecord>.Empty);
+        public Task<DocumentSaveRemainderPersistenceRecord> VerifyAsync(DocumentSaveRemainderPersistenceCapture capture, CancellationToken token) =>
+            Task.FromResult(new DocumentSaveRemainderPersistenceRecord(capture, DocumentSaveRemainderPersistenceState.Sealed));
+        public Task<IEditingArtifactLease> OpenAsync(DocumentSaveRemainderPersistenceCapture capture, CancellationToken token) => throw new NotSupportedException();
+        public Task PinSecondAsync(DocumentSaveRemainderPersistenceCapture capture, DocumentSaveRemainderSecondCapture second, CancellationToken token) => throw new NotSupportedException();
+        public Task ObserveSecondRejectionAsync(DocumentSaveRemainderPersistenceCapture capture, DocumentSaveRemainderSecondCapture second, DocumentSaveResult rejection, CancellationToken token) => throw new NotSupportedException();
+        public Task ReleaseAsync(DocumentSaveRemainderPersistenceCapture capture, CancellationToken token)
+        { Releases++; return Task.CompletedTask; }
+    }
     [Theory]
     [InlineData("Missing")]
     [InlineData("Changed")]
@@ -469,16 +609,17 @@ public sealed class DocumentSaveSubsetDesktopTests
         internal readonly DocumentSavePreparation Preparation;
         internal readonly DocumentReadContext Origin;
         internal Guid Operation; internal bool Released, PreparationReleased;
-        private PreparedSubset(bool stand)
+        private PreparedSubset(bool stand, IDocumentSaveRemainderPersistence? persistence)
         {
             Origin = stand ? new SimulatorDocumentContext(Guid.NewGuid(), 1) : Data.Origin;
             Registry = new(Data.Factory, NullLogger<DocumentEditingOwnerRegistry>.Instance);
-            Remainders = new(Journal, NullLogger<DocumentSaveRemainders>.Instance, CopyPorts, CopyPorts);
+            Remainders = new(Journal, NullLogger<DocumentSaveRemainders>.Instance, CopyPorts, CopyPorts, persistence);
             Preparation = new(Data, Data, NullLogger<DocumentSavePreparation>.Instance, Registry, Remainders);
         }
-        internal static async Task<PreparedSubset> OpenAsync(bool stand = false, bool releasePreparation = true, bool retainRemainder = true)
+        internal static async Task<PreparedSubset> OpenAsync(bool stand = false, bool releasePreparation = true, bool retainRemainder = true,
+            IDocumentSaveRemainderPersistence? persistence = null)
         {
-            var fixture = new PreparedSubset(stand);
+            var fixture = new PreparedSubset(stand, persistence);
             var opened = await fixture.Registry.GetOrOpenAsync(new(fixture.Origin, fixture.Data.Image), default);
             var owner = opened.Owner!; var graph = (await owner.ExecuteAsync(new ReadEditingState(), default)).State!.Graph;
             var access = new DocumentEditingAccessService(DocumentPropertyServiceTests.Service(fixture.Data.Properties), fixture.Data.Content,

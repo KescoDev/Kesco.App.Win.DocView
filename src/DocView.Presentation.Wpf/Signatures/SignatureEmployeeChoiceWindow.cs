@@ -44,9 +44,9 @@ internal sealed class SignatureEmployeeChoiceWindow : Window, IOwnedLookupWindow
         }
         int actor = viewModel.Snapshot.Properties.ActorId; Button("Подписать", actor, false); Button("Подписать и убрать из работы", actor, true);
         foreach (var employee in viewModel.Snapshot.Employees.Where(x => x.Id != actor).OrderBy(x => x.Caption)) Button("Подписать за " + employee.Caption, employee.Id, false);
-        var cancel = new Button { Content = "Отмена", MinHeight = 29, IsCancel = true, IsDefault = true }; AutomationProperties.SetAutomationId(cancel, "Signatures.Choose.Cancel"); cancel.Click += (_, _) => Close(); panel.Children.Add(cancel);
+        var cancel = DialogCaptions.Static(new Button { Content = "Отмена", MinHeight = 29, IsCancel = true, IsDefault = true }, ContentControl.ContentProperty); AutomationProperties.SetAutomationId(cancel, "Signatures.Choose.Cancel"); cancel.Click += (_, _) => Close(); panel.Children.Add(cancel);
         DesktopLanguagePresentation.Mark(cancel, ContentControl.ContentProperty);
-        var message = new CheckBox { Content = "Послать сообщение о подписи", Margin = new Thickness(0, 9, 0, 0) }; message.SetBinding(CheckBox.IsCheckedProperty, new Binding(nameof(viewModel.SendMessage)) { Mode = BindingMode.TwoWay }); AutomationProperties.SetAutomationId(message, "Signatures.Choose.Message"); panel.Children.Add(message);
+        var message = DialogCaptions.Static(new CheckBox { Content = "Послать сообщение о подписи", Margin = new Thickness(0, 9, 0, 0) }, ContentControl.ContentProperty); message.SetBinding(CheckBox.IsCheckedProperty, new Binding(nameof(viewModel.SendMessage)) { Mode = BindingMode.TwoWay }); AutomationProperties.SetAutomationId(message, "Signatures.Choose.Message"); panel.Children.Add(message);
         DesktopLanguagePresentation.Mark(message, ContentControl.ContentProperty);
         var status = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 5, 0, 0) }; panel.Children.Add(status);
         viewModel.PropertyChanged += (_, _) => DesktopLanguagePresentation.SetStatic(status, TextBlock.TextProperty, viewModel.Status);

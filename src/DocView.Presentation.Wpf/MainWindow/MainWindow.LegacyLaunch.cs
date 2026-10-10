@@ -28,10 +28,10 @@ internal sealed partial class MainWindow
         if (closing) return Result(LegacyLaunchOutcome.ShuttingDown, "LaunchWindowClosing");
         if (command is ActivateLaunch)
         {
-            trayIcon?.Restore();
-            initialTray=false;ShowStartupNews();
-            if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
-            Show(); Activate(); return Result(LegacyLaunchOutcome.Completed, "LaunchActivated");
+            initialTray = false; ShowStartupNews();
+            return ActivateLaunchWindow()
+                ? Result(LegacyLaunchOutcome.Completed, "LaunchActivated")
+                : Result(LegacyLaunchOutcome.Refused, "LaunchForegroundUnavailable");
         }
         if (command is ExitLaunch)
         {
@@ -39,6 +39,8 @@ internal sealed partial class MainWindow
             Close(); return Result(LegacyLaunchOutcome.Queued, "LaunchCloseRequested");
         }
         if (initializingWorkspace || !archiveLoaded) return Result(LegacyLaunchOutcome.Refused, "LaunchWorkspaceNotReady");
+        if (command is not TrayLaunch && !ActivateLaunchWindow())
+            logger.LogWarning(new EventId(1065, "LaunchForegroundUnavailable"), "Launch foreground unavailable; captured business command retains its original dispatch");
         switch (command)
         {
             case OpenDocumentLaunch request:

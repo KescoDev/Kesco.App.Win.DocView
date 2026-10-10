@@ -50,13 +50,13 @@ internal sealed class SearchSingleCatalogWindow : Window, IOwnedLookupWindow
         ScrollViewer.SetCanContentScroll(list, true);
         Put(status, 8, 114, width - 16, 26, "Found.SingleCatalog.Status");
         Put(ok, width - 160, 144, 75, 23, "Found.SingleCatalog.OK");
-        var cancel = new Button { Content = "Отмена", IsCancel = true }; Put(cancel, width - 80, 144, 75, 23, "Found.SingleCatalog.Cancel");
+        var cancel = DialogCaptions.Static(new Button { Content = "Отмена", IsCancel = true }, ContentControl.ContentProperty); Put(cancel, width - 80, 144, 75, 23, "Found.SingleCatalog.Cancel");
         var menu = new ContextMenu { FontFamily = FontFamily, FontSize = FontSize }; list.ContextMenu = menu;
         AddPage("Предыдущая страница", -1); AddPage("Следующая страница", 1);
-        var refresh = new MenuItem { Header = "Обновить" }; menu.Items.Add(refresh);
+        var refresh = DialogCaptions.Static(new MenuItem { Header = "Обновить" }, System.Windows.Controls.HeaderedItemsControl.HeaderProperty); menu.Items.Add(refresh);
         refresh.Click += async (_, _) => { if (!closing && !controller.IsBusy) await controller.SearchAsync(""); };
         void AddPage(string caption, int direction)
-        { var item = new MenuItem { Header = caption }; menu.Items.Add(item); item.Click += async (_, _) => await PageAsync(direction); }
+        { var item = new MenuItem { Header = caption }; DesktopLanguagePresentation.Mark(item, MenuItem.HeaderProperty); menu.Items.Add(item); item.Click += async (_, _) => await PageAsync(direction); }
         list.PreviewKeyDown += async (_, args) =>
         {
             if (args.Key is not (Key.PageUp or Key.PageDown)) return;

@@ -15,7 +15,7 @@ internal sealed class FolderRuleApplyWindow : Window, IOwnedLookupWindow
 {
     private readonly FolderRulesViewModel controller;
     private readonly ListBox sources = new();
-    private readonly CheckBox nested = new() { Content = "Применять во вложенных папках", Margin = new Thickness(0, 8, 0, 6) };
+    private readonly CheckBox nested = DialogCaptions.Static(new CheckBox(){ Content = "Применять во вложенных папках", Margin = new Thickness(0, 8, 0, 6) }, ContentControl.ContentProperty);
     private readonly TextBlock status = new() { TextWrapping = TextWrapping.Wrap };
     private readonly Button preview, apply;
     private readonly TaskCompletionSource completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -28,7 +28,7 @@ internal sealed class FolderRuleApplyWindow : Window, IOwnedLookupWindow
         LegacyParityVisuals.Dialog(this);
         AutomationProperties.SetAutomationId(this, "FolderRule.Apply.Window");
         var panel = new DockPanel { Margin = new Thickness(12) }; Content = panel;
-        var caption = new TextBlock { Text = "Выберите исходную папку:", Margin = new Thickness(0, 0, 0, 8) }; DockPanel.SetDock(caption, Dock.Top); panel.Children.Add(caption);
+        var caption = DialogCaptions.Static(new TextBlock { Text = "Выберите исходную папку:", Margin = new Thickness(0, 0, 0, 8) }, TextBlock.TextProperty); DockPanel.SetDock(caption, Dock.Top); panel.Children.Add(caption);
         var footer = new StackPanel(); DockPanel.SetDock(footer, Dock.Bottom); panel.Children.Add(footer); footer.Children.Add(nested); footer.Children.Add(status);
         AutomationProperties.SetAutomationId(nested, "FolderRule.Apply.Nested"); CompletedDialogVisuals.BoundedText(status); AutomationProperties.SetAutomationId(status, "FolderRule.Apply.Status");
         var actions = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 8, 0, 0) }; footer.Children.Add(actions);
@@ -51,7 +51,7 @@ internal sealed class FolderRuleApplyWindow : Window, IOwnedLookupWindow
     public Task CloseOwnedAsync() { if (!closing) Close(); return completion.Task; }
     private Button Button(string caption, string id, Func<Task> action)
     {
-        var button = new Button { Content = caption, Padding = new Thickness(5, 2, 5, 2), MinHeight = 23, Margin = new Thickness(4, 0, 0, 3) }; AutomationProperties.SetAutomationId(button, id);
+        var button = new Button { Content = caption, Padding = new Thickness(5, 2, 5, 2), MinHeight = 23, Margin = new Thickness(4, 0, 0, 3) }; DesktopLanguagePresentation.Mark(button, System.Windows.Controls.Button.ContentProperty); AutomationProperties.SetAutomationId(button, id);
         button.Click += async (_, _) => { if (!closing && !controller.IsBusy) { active = action(); await active; } }; return button;
     }
     private void Changed(object? sender, PropertyChangedEventArgs args) => Render();

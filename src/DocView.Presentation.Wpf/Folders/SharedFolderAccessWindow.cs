@@ -18,7 +18,7 @@ internal sealed class SharedFolderAccessWindow : Window, IOwnedLookupWindow
     private readonly Func<string, LookupViewModel> lookup;
     private readonly DataGrid list = new() { AutoGenerateColumns = false, IsReadOnly = true, CanUserAddRows = false, CanUserDeleteRows = false, SelectionMode = DataGridSelectionMode.Extended, EnableRowVirtualization = true, EnableColumnVirtualization = true };
     private readonly TextBlock status = new() { TextWrapping = TextWrapping.Wrap };
-    private readonly CheckBox full = new() { Content = "Полный доступ", IsThreeState = true, Margin = new Thickness(0, 8, 0, 4) };
+    private readonly CheckBox full = DialogCaptions.Static(new CheckBox(){ Content = "Полный доступ", IsThreeState = true, Margin = new Thickness(0, 8, 0, 4) }, ContentControl.ContentProperty);
     private readonly Button add, remove, refresh;
     private readonly TaskCompletionSource completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private Task active = Task.CompletedTask; private LookupWindow? child; private bool closing, allowClose, rendering, choosing;
@@ -44,10 +44,10 @@ internal sealed class SharedFolderAccessWindow : Window, IOwnedLookupWindow
         nameStyle.Setters.Add(new Setter(TextBlock.TextTrimmingProperty, TextTrimming.CharacterEllipsis));
         // The existing confirmed name stays in its column; three compact lines keep
         // long authorized captions readable without growing a row without a bound.
-        AutomationProperties.SetAutomationId(list, "SharedAccess.List"); list.Columns.Add(new DataGridTextColumn { Header = "Сотрудник", Binding = new Binding(nameof(SharedFolderGrant.RecipientName)), ElementStyle = nameStyle, Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
-        list.Columns.Add(new DataGridTextColumn { Header = "Доступ", Binding = new Binding(nameof(SharedFolderGrant.Access)) { Converter = new AccessCaption() }, Width = 104 });
+        AutomationProperties.SetAutomationId(list, "SharedAccess.List"); list.Columns.Add(DialogCaptions.Static(new DataGridTextColumn { Header = "Сотрудник", Binding = new Binding(nameof(SharedFolderGrant.RecipientName)), ElementStyle = nameStyle, Width = new DataGridLength(1, DataGridLengthUnitType.Star) }, System.Windows.Controls.DataGridColumn.HeaderProperty));
+        list.Columns.Add(DialogCaptions.Static(new DataGridTextColumn { Header = "Доступ", Binding = new Binding(nameof(SharedFolderGrant.Access)) { Converter = new AccessCaption() }, Width = 104 }, System.Windows.Controls.DataGridColumn.HeaderProperty));
         var style = new Style(typeof(DataGridRow)); style.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, new Binding(nameof(SharedFolderGrant.RecipientId)) { StringFormat = "SharedAccess.Recipient.{0}" })); style.Setters.Add(new Setter(AutomationProperties.NameProperty, new Binding(nameof(SharedFolderGrant.RecipientName)))); list.RowStyle = style;
-        body.Children.Add(new GroupBox { Header = "Сотрудники", Content = list, Padding = new Thickness(0) }); list.SelectionChanged += (_, _) => Render(); controller.PropertyChanged += Changed; Loaded += async (_, _) => { active = RunAsync(controller.LoadAsync); await active; }; Closed += (_, _) => completion.TrySetResult(); Render();
+        body.Children.Add(DialogCaptions.Static(new GroupBox { Header = "Сотрудники", Content = list, Padding = new Thickness(0) }, System.Windows.Controls.HeaderedContentControl.HeaderProperty)); list.SelectionChanged += (_, _) => Render(); controller.PropertyChanged += Changed; Loaded += async (_, _) => { active = RunAsync(controller.LoadAsync); await active; }; Closed += (_, _) => completion.TrySetResult(); Render();
     }
     internal Task ShowAsync() { Show(); return completion.Task; }
     public Task CloseOwnedAsync() { if (!closing) Close(); return completion.Task; }
@@ -61,7 +61,7 @@ internal sealed class SharedFolderAccessWindow : Window, IOwnedLookupWindow
         var access = full.IsChecked == true ? SharedFolderAccess.FullAccess : SharedFolderAccess.ReadOnly;
         active = RunAsync(() => controller.SetAccessAsync(selected, access)); await active;
     }
-    private Button Button(string text, string id, Func<Task> action) { var button = new Button { Content = text, Padding = new Thickness(4, 2, 4, 2), MinHeight = 23, Margin = new Thickness(3, 0, 0, 3) }; AutomationProperties.SetAutomationId(button, id); button.Click += async (_, _) => { if (!closing && !choosing && !controller.IsBusy) { active = RunAsync(action); await active; } }; return button; }
+    private Button Button(string text, string id, Func<Task> action) { var button = new Button { Content = text, Padding = new Thickness(4, 2, 4, 2), MinHeight = 23, Margin = new Thickness(3, 0, 0, 3) }; DesktopLanguagePresentation.Mark(button, System.Windows.Controls.Button.ContentProperty); AutomationProperties.SetAutomationId(button, id); button.Click += async (_, _) => { if (!closing && !choosing && !controller.IsBusy) { active = RunAsync(action); await active; } }; return button; }
     private async Task AddAsync()
     {
         choosing = true; Render(); child = new LookupWindow(lookup("")) { Owner = this };

@@ -51,25 +51,24 @@ internal sealed class MessageSettingsWindow : Window
         var body = new StackPanel(); root.Children.Add(body); Content = root;
         delay = new TextBox { Text = (model.Current?.ReadTimeout ?? 5000).ToString(draftCulture), MaxLength = 12, MinWidth = 140, HorizontalAlignment = HorizontalAlignment.Left };
         AutomationProperties.SetAutomationId(delay, "Settings.Messages.ReadTimeout");
-        AutomationProperties.SetName(delay, "Задержка автопрочтения, мс (0 — отключено)");
-        DesktopLanguagePresentation.Mark(delay, AutomationProperties.NameProperty);
-        var label = new Label { Content = "Задержка автопрочтения, мс (0 — отключено)", Target = delay };
+        DialogCaptions.Name(delay, "Задержка автопрочтения, мс (0 — отключено)");
+        var label = DialogCaptions.Static(new Label { Content = "Задержка автопрочтения, мс (0 — отключено)", Target = delay }, ContentControl.ContentProperty);
         DesktopLanguagePresentation.Mark(label, ContentControl.ContentProperty); body.Children.Add(label); body.Children.Add(delay);
-        next = new CheckBox { Content = "Перейти к следующему документу после отправки сообщения", IsChecked = model.Current?.GotoNext, Margin = new(0, 8, 0, 8) };
+        next = DialogCaptions.Static(new CheckBox { Content = "Перейти к следующему документу после отправки сообщения", IsChecked = model.Current?.GotoNext, Margin = new(0, 8, 0, 8) }, ContentControl.ContentProperty);
         AutomationProperties.SetAutomationId(next, "Settings.Messages.GotoNext");
         DesktopLanguagePresentation.Mark(next, ContentControl.ContentProperty); body.Children.Add(next);
-        notify = new CheckBox { Content = "Показывать уведомления о новых сообщениях", IsChecked = model.Current?.NotifyMessage ?? true, Margin = new Thickness(0, 8, 0, 8) };
+        notify = DialogCaptions.Static(new CheckBox { Content = "Показывать уведомления о новых сообщениях", IsChecked = model.Current?.NotifyMessage ?? true, Margin = new Thickness(0, 8, 0, 8) }, ContentControl.ContentProperty);
         AutomationProperties.SetAutomationId(notify, "Settings.Messages.Notify"); DesktopLanguagePresentation.Mark(notify, ContentControl.ContentProperty); body.Children.Add(notify);
-        deleteConfirm = new CheckBox { Content = "Подтверждать завершение работы", IsChecked = model.Current?.DeleteConfirm ?? true, Margin = new(0, 8, 0, 8) };
+        deleteConfirm = DialogCaptions.Static(new CheckBox { Content = "Подтверждать завершение работы", IsChecked = model.Current?.DeleteConfirm ?? true, Margin = new(0, 8, 0, 8) }, ContentControl.ContentProperty);
         AutomationProperties.SetAutomationId(deleteConfirm, "Settings.Messages.DeleteConfirm"); DesktopLanguagePresentation.Mark(deleteConfirm, ContentControl.ContentProperty); body.Children.Add(deleteConfirm);
-        messageOnEndSign = new CheckBox { Content = "Открывать сообщение после завершающей подписи", IsChecked = model.Current?.MessageOnEndSign ?? true, Margin = new(0, 8, 0, 8) };
+        messageOnEndSign = DialogCaptions.Static(new CheckBox { Content = "Открывать сообщение после завершающей подписи", IsChecked = model.Current?.MessageOnEndSign ?? true, Margin = new(0, 8, 0, 8) }, ContentControl.ContentProperty);
         AutomationProperties.SetAutomationId(messageOnEndSign, "Settings.Messages.MessageOnEndSign");
         DesktopLanguagePresentation.Mark(messageOnEndSign, ContentControl.ContentProperty);
         if (signatureConsumerConnected) body.Children.Add(messageOnEndSign);
         messageOnEndSign.Checked += (_, _) => { if (!updatingSignaturePreference) signaturePreferenceTouched = true; };
         messageOnEndSign.Unchecked += (_, _) => { if (!updatingSignaturePreference) signaturePreferenceTouched = true; };
         readOnEnd = new ComboBox { SelectedIndex = model.Current?.ReadOnEndWork ?? 2 };
-        AutomationProperties.SetAutomationId(readOnEnd, "Settings.Messages.ReadOnEndWork"); AutomationProperties.SetName(readOnEnd, "Прочитать сообщения при завершении работы"); DesktopLanguagePresentation.Mark(readOnEnd, AutomationProperties.NameProperty);
+        AutomationProperties.SetAutomationId(readOnEnd, "Settings.Messages.ReadOnEndWork"); DialogCaptions.Name(readOnEnd, "Прочитать сообщения при завершении работы");
         foreach (string caption in new[] { "Всегда", "Никогда", "Спрашивать" })
         { var item = new ComboBoxItem { Content = caption }; DesktopLanguagePresentation.Mark(item, ContentControl.ContentProperty); readOnEnd.Items.Add(item); }
         readOnEnd.SelectedIndex = model.Current?.ReadOnEndWork ?? 2; body.Children.Add(readOnEnd);

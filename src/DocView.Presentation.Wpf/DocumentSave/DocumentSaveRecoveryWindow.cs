@@ -27,6 +27,7 @@ internal sealed class DocumentSaveRecoveryWindow : Window, IOwnedLookupWindow
         this.model = model; logger = logging.CreateLogger<DocumentSaveRecoveryWindow>(); DataContext = model;
         LegacyParityVisuals.Dialog(this);
         Title = "Проверка сохранения"; Width = 620; Height = 400; MinWidth = 530; MinHeight = 300;
+        DesktopLanguagePresentation.Mark(this, TitleProperty);
         WindowStartupLocation = WindowStartupLocation.CenterOwner; Background = SystemColors.ControlBrush;
         AutomationProperties.SetAutomationId(this, "Save.Recovery.Window");
         var root = new DockPanel { Margin = new Thickness(16) }; Content = root;
@@ -42,6 +43,7 @@ internal sealed class DocumentSaveRecoveryWindow : Window, IOwnedLookupWindow
         header.Children.Add(Label(nameof(model.CapabilityStatus), "Capability"));
         var groups = new ListBox { Margin = new Thickness(0, 8, 0, 12) };
         groups.SetBinding(ItemsControl.ItemsSourceProperty, new Binding(nameof(model.Groups)));
+        DialogCaptions.Name(groups, "Проверка сохранения");
         VirtualizingPanel.SetIsVirtualizing(groups, true); VirtualizingPanel.SetVirtualizationMode(groups, VirtualizationMode.Recycling);
         ScrollViewer.SetCanContentScroll(groups, true); AutomationProperties.SetAutomationId(groups, "Save.Recovery.Groups"); root.Children.Add(groups);
         PreviewKeyDown += (_, args) => { if (args.Key == Key.Escape) { args.Handled = true; Close(); } };

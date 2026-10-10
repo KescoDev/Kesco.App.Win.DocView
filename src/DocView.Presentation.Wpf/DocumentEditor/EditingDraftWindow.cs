@@ -21,21 +21,14 @@ internal sealed class EditingDraftWindow : Window
         Title = "Изменения изображения"; Width = 440; SizeToContent = SizeToContent.Height;
         ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false; WindowStartupLocation = WindowStartupLocation.CenterOwner;
         AutomationProperties.SetAutomationId(this, "Editor.Draft.Window");
+        DesktopLanguagePresentation.Mark(this, TitleProperty);
         var panel = new StackPanel { Margin = new Thickness(14) }; Content = panel;
-        panel.Children.Add(new TextBlock
-        {
-            Text = review.Reason == EditingLeaveReason.ApplicationShutdown
+        var prompt = DialogCaptions.Text(review.Reason == EditingLeaveReason.ApplicationShutdown
                 ? "В редакторе остались несохранённые изменения. Разрешите их перед завершением DocView."
-                : "В изображении есть несохранённые изменения. Сохранить изменения перед закрытием редактора?",
-            TextWrapping = TextWrapping.Wrap,
-            Margin = new Thickness(0, 0, 0, 12)
-        });
-        if (!review.CanSave) panel.Children.Add(new TextBlock
-        {
-            Text = "Сохранение в архив пока недоступно. Подготовка файла не сохраняет изменения в архиве.",
-            TextWrapping = TextWrapping.Wrap,
-            Margin = new Thickness(0, 0, 0, 12)
-        });
+                : "В изображении есть несохранённые изменения. Сохранить изменения перед закрытием редактора?");
+        prompt.Margin = new Thickness(0, 0, 0, 12); panel.Children.Add(prompt);
+        if (!review.CanSave)
+        { var unavailable = DialogCaptions.Text("Сохранение в архив пока недоступно. Подготовка файла не сохраняет изменения в архиве."); unavailable.Margin = new Thickness(0, 0, 0, 12); panel.Children.Add(unavailable); }
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right }; panel.Children.Add(buttons);
         Add("Сохранить", "Save", EditingDraftChoice.Save, review.CanSave);
         Add("Не сохранять", "Discard", EditingDraftChoice.Discard, true);

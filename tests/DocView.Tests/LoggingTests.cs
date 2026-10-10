@@ -117,7 +117,7 @@ public sealed class LoggingTests
         sink.CreateLogger("Microsoft.Special.Feature").LogError("Override error remains");
         Assert.False(log.IsEnabled(LogLevel.None)); await sink.DisposeAsync();
         Assert.Equal(6, directory.Lines.Count(x => x.Contains("level-{Level}", StringComparison.Ordinal)));
-        Assert.DoesNotContain(directory.Lines, x => x.Contains("must disappear", StringComparison.Ordinal));
+        Assert.Equal(2, directory.Lines.Count(x => x.Contains("must disappear", StringComparison.Ordinal)));
         Assert.Contains(directory.Lines, x => x.Contains("Override error remains", StringComparison.Ordinal));
     }
     [Fact]
@@ -205,6 +205,23 @@ public sealed class LoggingTests
         using var directory = new TemporaryLogs(); string obstruction = System.IO.Path.Combine(directory.Path, "file-as-directory"); File.WriteAllText(obstruction, "fixture");
         await using var sink = new JsonFileLoggerProvider(obstruction); sink.CreateLogger("Startup").LogInformation("Application can start");
         await sink.DisposeAsync(); Assert.True(sink.WriteFailureCount > 0); Assert.Equal(nameof(IOException), sink.LastWriteError);
+    }
+    [Fact]
+    public async Task RecoveredDirectoryWritesExplicitGapBeforeFollowingEvent()
+    {
+        using var directory = new TemporaryLogs(); string obstruction = System.IO.Path.Combine(directory.Path, "recoverable-journal");
+        File.WriteAllText(obstruction, "owned fixture obstruction");
+        await using var sink = new JsonFileLoggerProvider(obstruction);
+        sink.CreateLogger("Fixture").LogInformation("Before recovery");
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(3));
+        while (sink.WriteFailureCount < 2) await Task.Delay(10, deadline.Token);
+        File.Delete(obstruction); Directory.CreateDirectory(obstruction);
+        sink.CreateLogger("Fixture").LogInformation("After recovery witness");
+        await sink.DisposeAsync();
+        string[] lines = Directory.EnumerateFiles(obstruction, "docview*.jsonl", SearchOption.AllDirectories).SelectMany(File.ReadAllLines).ToArray();
+        int gap = Array.FindIndex(lines, x => x.Contains("CollectorGap", StringComparison.Ordinal));
+        int witness = Array.FindIndex(lines, x => x.Contains("After recovery witness", StringComparison.Ordinal));
+        Assert.True(gap >= 0 && witness > gap); Assert.True(sink.WriteFailureCount >= 2); Assert.False(sink.ShutdownTimedOut);
     }
     private sealed class SecretObject { public override string ToString() => "secret-object"; }
     private sealed class FailingSink : ILogEventSink { public void Emit(LogEvent value) => throw new IOException("secret-path"); }

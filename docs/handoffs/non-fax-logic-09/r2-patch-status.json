@@ -1,0 +1,51 @@
+﻿[
+    {
+        "Path":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.Layout.cs",
+        "BaseBlob":  "31fc6caae6bb7378ba9886199840666a44d3e700",
+        "Patch":  "main-menu.patch",
+        "Applied":  true,
+        "ImplementationCommit":  "e880ff49"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.Menus.cs",
+        "BaseBlob":  "4b3667f94a66ebdbf3b3c68b5f0fe2bddb7df91f",
+        "Patch":  "selection-menu.patch",
+        "Applied":  true,
+        "ImplementationCommit":  "e880ff49"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.cs",
+        "BaseBlob":  "0b02afa1d48461f2085c0b1f1fe513c6f0b4061e",
+        "Patch":  "main-help-key.patch",
+        "Applied":  true,
+        "ImplementationCommit":  "e880ff49"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.cs",
+        "BaseBlob":  "464b37bf6943a7104c00bd573d5ed4b6d0f46112",
+        "Patch":  "selection-surface-api.patch",
+        "Applied":  true,
+        "ImplementationCommit":  "e880ff49"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorWindow.cs",
+        "BaseBlob":  "41eaf96418c2e8823672d2e8cc920bd9c36cde64",
+        "Patch":  "selection-window-api.patch",
+        "Applied":  true,
+        "ImplementationCommit":  "e880ff49"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditingRuntime.Views.cs",
+        "BaseBlob":  "87ba3f72b323525baa256800df4bc5a9e2c29429",
+        "Patch":  "selection-window-composition-A.patch",
+        "Applied":  true,
+        "ImplementationCommit":  "e880ff49"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditingRuntime.Embedded.cs",
+        "BaseBlob":  "ba7cc3d8eb34c3c7662f7d42cfd1f23f4539c4a5",
+        "Patch":  "selection-embedded-composition-A.patch",
+        "Applied":  true,
+        "ImplementationCommit":  "e880ff49"
+    }
+]
