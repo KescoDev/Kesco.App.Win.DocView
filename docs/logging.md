@@ -105,7 +105,9 @@ executor/background hooks и shared composition подключает А по pin
 
 ## Управляющая консоль
 
-`DocView.exe --console` — отдельный процесс, до WPF/SQL/обычной активации.
+`DocView.exe --console` — обычный полноценный запуск WPF/компонентов и параллельное
+окно сервисного меню для ручных GUI-сценариев. Отдельный внутренний процесс
+наблюдателя не повторяет инициализацию WPF/SQL; публичный флаг не заменяет GUI.
 Компоненты Б реализованы; dispatch основного exe и producer hooks подключает А.
 До фактической проверки собранного exe статус — **INTEGRATION_PENDING**.
 [Руководство](features/management-console/README.md),

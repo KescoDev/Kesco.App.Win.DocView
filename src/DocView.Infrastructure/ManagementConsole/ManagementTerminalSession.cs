@@ -9,12 +9,12 @@ public sealed class ManagementTerminalSession : IDisposable
 {
     private bool attached;
     /// <summary>Redirected standard streams remain usable; no WPF or resident window is created.</summary>
-    public ManagementTerminalSession()
+    public ManagementTerminalSession(bool dedicatedWindow = false)
     {
         if (GetConsoleWindow() != IntPtr.Zero) return;
         var output = GetStdHandle(-11);
         if (output != IntPtr.Zero && output != new IntPtr(-1) && GetFileType(output) is 1 or 3) return;
-        attached = AttachConsole(unchecked((uint)-1)) || AllocConsole();
+        attached = dedicatedWindow ? AllocConsole() : AttachConsole(unchecked((uint)-1)) || AllocConsole();
     }
     /// <inheritdoc />
     public void Dispose() { if (attached) { FreeConsole(); attached = false; } }

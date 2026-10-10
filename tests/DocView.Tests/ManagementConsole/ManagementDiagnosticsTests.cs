@@ -12,6 +12,45 @@ namespace DocView.Tests;
 public sealed class ManagementDiagnosticsTests
 {
     [Fact]
+    public void PublicConsolePreservesNormalGuiStartupAndObserverCannotRecurse()
+    {
+        var launch = ManagementConsoleLaunch.Parse(["--console", "--demo", "--log-level", "Trace"]);
+        Assert.True(launch.OpenConsole);
+        Assert.False(launch.ObserverOnly);
+        Assert.Equal(new[] { "--demo", "--log-level", "Trace" }, launch.ApplicationArguments);
+        var start = ManagementConsoleLaunch.CreateObserverStartInfo(@"C:\Program Files\DocView\DocView.exe");
+        Assert.False(start.UseShellExecute);
+        Assert.Equal(ManagementConsoleLaunch.ObserverArgument, Assert.Single(start.ArgumentList));
+        var observer = ManagementConsoleLaunch.Parse(start.ArgumentList.ToArray());
+        Assert.True(observer.ObserverOnly);
+        Assert.False(observer.OpenConsole);
+        Assert.Empty(observer.ApplicationArguments);
+        Assert.False(ManagementConsoleLaunch.Parse(["--demo"]).OpenConsole);
+        Assert.Throws<StartupOptionException>(() => ManagementConsoleLaunch.Parse(["--console", "--console"]));
+        Assert.Throws<StartupOptionException>(() => ManagementConsoleLaunch.Parse(["--console=true"]));
+        Assert.Throws<StartupOptionException>(() => ManagementConsoleLaunch.Parse([ManagementConsoleLaunch.ObserverArgument, "--demo"]));
+    }
+
+    [Fact]
+    public async Task ResidentWpfExceptionReachesObserverThroughCommonLogger()
+    {
+        using var directory = new LoggingTests.TemporaryLogs();
+        await using var provider = new JsonFileLoggerProvider(directory.Path);
+        using var factory = DocViewLoggingComposition.CreateFactory(provider);
+        string fixture = Guid.NewGuid().ToString("N");
+        await using var host = new ManagementDiagnosticHost(provider, factory.CreateLogger("Management"), fixture);
+        await host.StartAsync();
+        factory.CreateLogger("DocView.Presentation.Wpf.DesktopExceptionObserver").LogCritical(
+            new EventId(1003, "UnhandledUiFailure"), new InvalidOperationException("password=wpf-synthetic-marker"),
+            "Unhandled desktop operation failed; application shutdown requested");
+        var response = await new ManagementDiagnosticClient(fixture).ReadAsync(0);
+        var failure = Assert.Single(response.Events, x => x.EventId == 1003);
+        Assert.Contains("wpf-synthetic-marker", JsonSerializer.Serialize(failure));
+        Assert.DoesNotContain("wpf-synthetic-marker", JsonSerializer.Serialize(ManagementSafeExport.Protect(failure)));
+        Assert.Equal(Environment.ProcessId, response.Snapshot.ProcessId);
+    }
+
+    [Fact]
     public async Task EveryLevelAndSqlAttemptReachesFileIndependentlyOfDisplay()
     {
         using var directory = new LoggingTests.TemporaryLogs();

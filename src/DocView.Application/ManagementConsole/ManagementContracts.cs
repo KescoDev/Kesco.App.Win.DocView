@@ -52,7 +52,8 @@ public interface IManagementHost : IManagementDiagnostics, IAsyncDisposable
     ResidentSnapshot Snapshot();
 }
 
-/// <summary>Auxiliary entrypoint, dispatched by Program before WPF and single-instance forwarding.</summary>
+/// <summary>Private observer entrypoint. Public --console starts ordinary WPF plus this separate observer;
+/// only the internal observer process bypasses WPF and single-instance forwarding.</summary>
 public interface IManagementConsoleEntryPoint
 {
     Task<int> RunAsync(CancellationToken token = default);

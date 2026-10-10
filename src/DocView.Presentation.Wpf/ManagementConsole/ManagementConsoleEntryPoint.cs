@@ -30,7 +30,7 @@ public sealed class ManagementConsoleEntryPoint(string logDirectory, IManagement
     /// <inheritdoc />
     public async Task<int> RunAsync(CancellationToken token = default)
     {
-        using var terminal = new ManagementTerminalSession();
+        using var terminal = new ManagementTerminalSession(dedicatedWindow: true);
         using var owned = CancellationTokenSource.CreateLinkedTokenSource(token);
         ConsoleCancelEventHandler cancel = (_, args) => { args.Cancel = true; owned.Cancel(); };
         Console.CancelKeyPress += cancel;
@@ -162,7 +162,7 @@ public sealed class ManagementConsoleEntryPoint(string logDirectory, IManagement
             else if (key.Key == ConsoleKey.I) view.Since = double.TryParse(await PromptAsync("Последние минуты (пусто — весь буфер):", false, token), out var minutes) && minutes is > 0 and < 525600 ? DateTimeOffset.UtcNow.AddMinutes(-minutes) : null;
             else if (key.Key == ConsoleKey.V)
             { var level = await PromptAsync("Verbose / Debug / Information / Warning / Error / Fatal:", false, token); view.MinimumLevel = new[] { "Verbose", "Debug", "Information", "Warning", "Error", "Fatal" }.FirstOrDefault(x => x.Equals(level, StringComparison.OrdinalIgnoreCase)) ?? "Verbose"; }
-            else if (key.Key == ConsoleKey.T) view.MinimumDuration = double.TryParse(await PromptAsync("Длительность больше, мс:", false, token), out var ms) && ms >= 0 ? ms : null;
+            else if (key.Key == ConsoleKey.T) view.MinimumDuration = double.TryParse(await PromptAsync("Длительность больше, мс:", false, token), out var ms) && double.IsFinite(ms) && ms >= 0 ? ms : null;
             else if (key.Key == ConsoleKey.S) { view.Add(ReadSaved(token)); notice = "Сохранённые безопасные события загружены (bounded readback)."; }
             else if (key.Key == ConsoleKey.Enter && view.Rows().Reverse().Skip(scroll).FirstOrDefault() is { } item)
             { WriteDetail(item.Message); foreach (var field in item.Properties) WriteDetail(field.Key + ": " + field.Value); if (ManagementView.Field(item, "TechnicalTruncation") == "True") WriteDetail("TECHNICALLY TRUNCATED: bounded producer capture; omitted suffix was not captured."); foreach (var related in view.Related(item.OperationId)) WriteDetail("RELATED " + FormatRow(related)); Write("Любая клавиша — назад"); await ReadKeyAsync(token); }
@@ -234,7 +234,7 @@ public sealed class ManagementConsoleEntryPoint(string logDirectory, IManagement
                     using var json = JsonDocument.Parse(line); var root = json.RootElement;
                     var fields = root.GetProperty("Properties").EnumerateObject().ToDictionary(x => x.Name, x => x.Value.ToString());
                     int id = 0;
-                    if (root.GetProperty("Properties").TryGetProperty("EventId", out var eventId) && eventId.TryGetProperty("Id", out var number)) id = number.GetInt32();
+                    if (root.GetProperty("Properties").TryGetProperty("EventId", out var eventId) && eventId.ValueKind == JsonValueKind.Object && eventId.TryGetProperty("Id", out var number)) id = number.GetInt32();
                     item = new(++count, root.GetProperty("Timestamp").GetDateTimeOffset(), root.GetProperty("Level").GetString() ?? "", id,
                         fields.GetValueOrDefault("SourceContext", ""), fields.GetValueOrDefault("Operation", ""),
                         Guid.TryParse(fields.GetValueOrDefault("OperationId"), out var operation) ? operation : null,
@@ -296,6 +296,8 @@ public sealed class ManagementConsoleEntryPoint(string logDirectory, IManagement
                 view.ErrorsOnly = value.ErrorsOnly; view.ActiveOnly = value.ActiveOnly;
                 view.DatabaseKey = value.DatabaseKey is "DS_user" or "DS_doc" or "DS_person" or "DS_buh" ? value.DatabaseKey : "";
                 view.MinimumDuration = value.MinimumDuration is >= 0 and < double.PositiveInfinity ? value.MinimumDuration : null;
+                view.OperationId = value.OperationId; view.Since = value.Since;
+                view.MinimumLevel = value.MinimumLevel is "Verbose" or "Debug" or "Information" or "Warning" or "Error" or "Fatal" ? value.MinimumLevel : "Verbose";
             }
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException) { notice = "Настройки консоли не загружены."; }
@@ -304,9 +306,10 @@ public sealed class ManagementConsoleEntryPoint(string logDirectory, IManagement
     {
         // Free-form search, component and draft values may contain raw secrets. Persist only bounded structured choices.
         try { Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!); File.WriteAllText(SettingsPath, JsonSerializer.Serialize(new DisplaySettings(view.Preset, view.ErrorsOnly, view.ActiveOnly,
-            view.DatabaseKey is "DS_user" or "DS_doc" or "DS_person" or "DS_buh" ? view.DatabaseKey : "", view.MinimumDuration))); }
+            view.DatabaseKey is "DS_user" or "DS_doc" or "DS_person" or "DS_buh" ? view.DatabaseKey : "", view.MinimumDuration, view.OperationId, view.Since, view.MinimumLevel))); }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException) { notice = "Настройки консоли не сохранены."; }
     }
     private sealed record DisplaySettings(ManagementPreset Preset, bool ErrorsOnly = false, bool ActiveOnly = false,
-        string DatabaseKey = "", double? MinimumDuration = null);
+        string DatabaseKey = "", double? MinimumDuration = null, Guid? OperationId = null, DateTimeOffset? Since = null,
+        string MinimumLevel = "Verbose");
 }
