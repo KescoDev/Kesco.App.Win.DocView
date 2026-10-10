@@ -25,10 +25,11 @@ public sealed partial class SqlDatabaseExecutor : ITransactionalDatabaseExecutor
     private string? resolvedConnectionString;
     private readonly ISqlDiagnosticPublisher? diagnostics;
     private readonly string databaseKey;
+    private readonly IManagementDiagnostics? management;
 
     /// <summary>Creates an executor; the caller supplies configuration but never logs the connection string.</summary>
     public SqlDatabaseExecutor(string connectionString, ILogger<SqlDatabaseExecutor> logger, int commandTimeoutSeconds = 25,
-        bool resolveLegacyWorkstation = false, ISqlDiagnosticPublisher? diagnostics = null, string databaseKey = "DS_doc")
+        bool resolveLegacyWorkstation = false, ISqlDiagnosticPublisher? diagnostics = null, string databaseKey = "DS_doc", IManagementDiagnostics? management = null)
     {
         if (commandTimeoutSeconds is < 1 or > 120) throw new ArgumentOutOfRangeException(nameof(commandTimeoutSeconds));
         this.connectionString = connectionString;
@@ -36,7 +37,7 @@ public sealed partial class SqlDatabaseExecutor : ITransactionalDatabaseExecutor
         this.commandTimeoutSeconds = commandTimeoutSeconds;
         this.resolveLegacyWorkstation = resolveLegacyWorkstation;
         if (databaseKey is not ("DS_doc" or "DS_user" or "DS_person" or "DS_buh")) throw new ArgumentOutOfRangeException(nameof(databaseKey));
-        this.diagnostics = diagnostics; this.databaseKey = databaseKey;
+        this.diagnostics = diagnostics; this.databaseKey = databaseKey; this.management = management;
     }
 
     /// <inheritdoc />
@@ -67,17 +68,20 @@ public sealed partial class SqlDatabaseExecutor : ITransactionalDatabaseExecutor
         string outcome = "Failed";
         bool committing = false;
         bool connected = false;
+        CommandObservation? observation = null;
         logger.LogDebug("Database operation started on thread {ThreadId}", Environment.CurrentManagedThreadId);
         try
         {
             await using var connection = new SqlConnection(await GetConnectionStringAsync(cancellationToken).ConfigureAwait(false));
-            await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
+            await ManagementOperationSpan.RunAsync(management, operationName, "DatabaseOpen", async () => { await connection.OpenAsync(cancellationToken).ConfigureAwait(false); return true; }).ConfigureAwait(false);
             connected = true;
             await using var transaction = write
                 ? (SqlTransaction)await connection.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken).ConfigureAwait(false) : null;
-            var command = new CommandDefinition(sql, parameters, transaction, commandTimeout: commandTimeoutSeconds,
+            observation = ObserveCommand(operationName, sql, commandType, parameters, deferred: true);
+            var command = new CommandDefinition(sql, observation is null ? parameters : new ObservedDapperParameters(parameters, observation), transaction, commandTimeout: commandTimeoutSeconds,
                 commandType: commandType, cancellationToken: cancellationToken);
             if (nonAtomicWrite) committing = true; // Any statement may commit; later failure cannot establish rollback.
+
             var rows = await connection.QueryAsync<T>(command).ConfigureAwait(false);
             var result = rows.AsList().AsReadOnly();
             if (!nonAtomicWrite) cancellationToken.ThrowIfCancellationRequested();
@@ -86,6 +90,7 @@ public sealed partial class SqlDatabaseExecutor : ITransactionalDatabaseExecutor
                 committing = true;
                 await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
             }
+            observation?.End(OperationOutcome.Success, result.Count);
             outcome = "Completed";
             return result;
         }
@@ -97,12 +102,13 @@ public sealed partial class SqlDatabaseExecutor : ITransactionalDatabaseExecutor
         }
         catch (SqlException error)
         {
+            observation?.End(error.Number == -2 ? OperationOutcome.Timeout : OperationOutcome.Error, error: error);
             var kind = Classify(error.Number);
             outcome = kind.ToString();
             bool reported=PublishFailure(error, operationName, commandType, connected);
             throw new DatabaseFailureException(kind, id, committing){SqlDiagnosticPublished=reported};
         }
-        finally { logger.LogInformation("Database operation ended: {Outcome}; elapsed {ElapsedMs} ms", outcome, watch.ElapsedMilliseconds); }
+        finally { observation?.End(outcome == "Cancelled" ? OperationOutcome.Cancelled : outcome == "Timeout" ? OperationOutcome.Timeout : OperationOutcome.Error); logger.LogInformation("Database operation ended: {Outcome}; elapsed {ElapsedMs} ms", outcome, watch.ElapsedMilliseconds); }
     }
 
     /// <summary>Separates timeout/authentication from transport faults; unknown SQL failures stay execution errors.</summary>

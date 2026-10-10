@@ -13,7 +13,7 @@ namespace DocView.Presentation.Wpf;
 internal static partial class Program
 {
     private static int RunInteractive(StartupCommandLine startup, LegacyLaunchDispatcher? launches, Action<MainWindow> setLaunchOwner, bool showSplash,
-        Action<ILoggerFactory> attachLogging)
+        Action<ILoggerFactory> attachLogging, bool openConsole)
     {
         var application = new System.Windows.Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         using var lifetime = new CancellationTokenSource();
@@ -33,10 +33,24 @@ internal static partial class Program
             var pendingStages = new List<(string Stage, long Tick)>();
             JsonFileLoggerProvider? sink = null; ILoggerFactory? logging = null;
             SqlDiagnosticSession? sql = null; StartupSplashPresenter? splash = null;
+            ManagementDiagnosticHost? management = null; DispatcherTimer? heartbeat = null;
             int exit = 1;
             try
             {
                 bool standaloneSave = startup.RemainingArguments.Any(x => x is "--demo-save" or "--demo-save-unc" or "--demo-save-recovery");
+                Observe("ConfigurationStarting");
+                var options = await Task.Run(() => startup.Apply(DocViewLoggingOptions.Load(Path.Combine(AppContext.BaseDirectory, "appsettings.json"))), lifetime.Token);
+                sink = await Task.Run(() => new JsonFileLoggerProvider(options), lifetime.Token);
+                logging = DocViewLoggingComposition.CreateFactory(sink);
+                attachLogging(logging);
+                var logger = logging.CreateLogger("DocView.ApplicationLifetime");
+                lifetimeLogger = logger;
+                management = new(sink, logging.CreateLogger("DocView.Management"), startup.SyntheticInvocation?.ToString("N"));
+                await management.StartAsync(lifetime.Token);
+                heartbeat = new DispatcherTimer(TimeSpan.FromSeconds(1), DispatcherPriority.Background,
+                    (_, _) => management.UiHeartbeat(), application.Dispatcher);
+                management.UiHeartbeat();
+                if (openConsole) StartManagementObserver(startup, logger);
                 if (showSplash && !standaloneSave)
                 {
                     splash = new(application.Dispatcher, observe: Observe);
@@ -45,13 +59,7 @@ internal static partial class Program
                     await splash.PresentAsync(lifetime.Token);
                     if (splash.Window is { } cabinet) cabinet.Closed += SplashCancelled;
                 }
-                Observe("ConfigurationStarting");
-                var options = await Task.Run(() => startup.Apply(DocViewLoggingOptions.Load(Path.Combine(AppContext.BaseDirectory, "appsettings.json"))), lifetime.Token);
-                sink = await Task.Run(() => new JsonFileLoggerProvider(options), lifetime.Token);
-                logging = DocViewLoggingComposition.CreateFactory(sink);
-                attachLogging(logging);
-                var logger = logging.CreateLogger("DocView.ApplicationLifetime");
-                lifetimeLogger = logger;
+
                 foreach (var stage in pendingStages) LogStage(stage.Stage, stage.Tick);
                 pendingStages.Clear(); Observe("ConfigurationLoaded");
                 logger.LogInformation(new EventId(1000, "ApplicationStarting"), "DocView application starting; version {Version}", typeof(Program).Assembly.GetName().Version?.ToString());
@@ -60,7 +68,7 @@ internal static partial class Program
                     options.FileSizeLimitBytes is not null, options.DebugConsole, sink.ConsoleAvailable);
                 RuntimeDiagnosticEvents.DiagnosticEnabled(logger, sink.ConsoleAvailable);
                 sql = SqlDiagnosticLogging.CreateSession(logging.CreateLogger("DocView.SqlDiagnostics"), options);
-                exit = await RunAsync(startup, sink, logging, launches, setLaunchOwner, application, splash, sql, lifetime.Token);
+                exit = await RunAsync(startup, sink, logging, launches, setLaunchOwner, application, splash, sql, lifetime.Token, management);
             }
             catch (OperationCanceledException) when (lifetime.IsCancellationRequested || splash?.Completion == StartupSplashCompletion.Cancelled)
             { lifetime.Cancel(); exit = 0; }
@@ -93,6 +101,8 @@ internal static partial class Program
                     await splash.DisposeAsync();
                 }
                 if (launches is not null) { launches.BeginShutdown(); await launches.DisposeAsync(); }
+                heartbeat?.Stop();
+                if (management is not null) await management.DisposeAsync();
                 sql?.Dispose();
                 if (sink is not null) await sink.DisposeAsync();
                 logging?.Dispose();

@@ -27,7 +27,9 @@ public sealed class ManagementConsoleEntryPoint(string logDirectory, IManagement
     private DateTimeOffset nextRefresh;
     private static readonly string[] Menu = ["Состояние", "Логи", "Операции Torch", "Подключения к БД", "Настройки отображения", "Сохранить отчёт", "Выход"];
     private static readonly string[] Presets = ["Кратко", "Обычно", "Подробно", "Всё", "Только SQL-команды"];
-    private string SettingsPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Kesco", "DocView", "console.json");
+    private string SettingsPath => isolatedTestNamespace is not null
+        ? Path.Combine(logDirectory, "console-observer.json")
+        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Kesco", "DocView", "console.json");
     /// <inheritdoc />
     public async Task<int> RunAsync(CancellationToken token = default)
     {

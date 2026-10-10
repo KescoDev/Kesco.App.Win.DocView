@@ -24,6 +24,7 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
     private readonly IDocumentSaveFinalization finalization;
     private readonly IDocumentSaveFollowUps followUps;
     private readonly ILogger<DocumentSaveCoordinator> logger;
+    private readonly IManagementDiagnostics? management;
     private readonly TimeSpan timeout;
     private readonly Channel<Job> queue = Channel.CreateBounded<Job>(new BoundedChannelOptions(16)
     { SingleReader = true, FullMode = BoundedChannelFullMode.Wait, AllowSynchronousContinuations = false });
@@ -38,7 +39,7 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
     public DocumentSaveCoordinator(IDocumentSaveAdmission admission, IDocumentSavePreparation preparation,
         IDocumentSaveStaging staging, IDocumentSaveJournal journal, IDocumentSaveServer server,
         IDocumentSaveFinalization finalization, IDocumentSaveFollowUps followUps,
-        ILogger<DocumentSaveCoordinator> logger, TimeSpan? timeout = null)
+        ILogger<DocumentSaveCoordinator> logger, TimeSpan? timeout = null, IManagementDiagnostics? management = null)
     {
         this.admission = admission ?? throw new ArgumentNullException(nameof(admission));
         this.preparation = preparation ?? throw new ArgumentNullException(nameof(preparation));
@@ -48,7 +49,7 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
         this.finalization = finalization ?? throw new ArgumentNullException(nameof(finalization));
         this.followUps = followUps ?? throw new ArgumentNullException(nameof(followUps));
         this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
-        this.timeout = timeout ?? TimeSpan.FromMinutes(5);
+        this.management = management; this.timeout = timeout ?? TimeSpan.FromMinutes(5);
         if (this.timeout <= TimeSpan.Zero || this.timeout > TimeSpan.FromMinutes(10))
             throw new ArgumentOutOfRangeException(nameof(timeout));
         consumer = Task.Run(ConsumeAsync);
@@ -121,6 +122,8 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
         await foreach (var job in queue.Reader.ReadAllAsync().ConfigureAwait(false))
         {
             using var correlation = DiagnosticOperationScope.Begin(logger, job.Id);
+            using var measured = new ManagementOperationSpan(management, "DocumentSave", "SaveWorkflow", job.Id);
+            try { management?.PublishOperation(new(Guid.NewGuid(), job.Id, "DocumentSave", "QueueWait", OperationOutcome.Success, Stopwatch.GetElapsedTime(job.AcceptedAt))); } catch { }
             try
             {
                 DocumentSaveDiagnosticEvents.Started(logger, job.Id, job.Request is not null ? "Save" :
@@ -137,6 +140,7 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
                     (long)Stopwatch.GetElapsedTime(job.AcceptedAt).TotalMilliseconds);
                 }
                 catch { }
+                measured.End(OperationOutcome.Timeout);
                 job.Completion.TrySetResult(expired);
                 continue;
             }
@@ -168,6 +172,7 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
             if (deadline.IsCancellationRequested && !job.Token.IsCancellationRequested && !lifetime.IsCancellationRequested &&
                 result.Issue == DocumentSaveIssue.Cancelled) result = result with { Issue = DocumentSaveIssue.TimedOut };
             try { DocumentSaveDiagnosticEvents.Ended(logger, job.Id, result.Outcome, result.Issue, watch.ElapsedMilliseconds); } catch { }
+            measured.End(result.Issue == DocumentSaveIssue.Cancelled ? OperationOutcome.Cancelled : result.Issue == DocumentSaveIssue.TimedOut ? OperationOutcome.Timeout : result.Issue == DocumentSaveIssue.None ? OperationOutcome.Success : OperationOutcome.Error);
             job.Completion.TrySetResult(result);
         }
     }
@@ -208,12 +213,12 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
             entry = entry with { CleanupPending = true };
             DocumentSaveJournalRules.Validate(entry);
             await journal.WriteAsync(entry, null, token).ConfigureAwait(false); owned = true;
-            var artifact = await preparation.PrepareAsync(request, token).ConfigureAwait(false); artifact.Validate();
+            var artifact = await ManagementOperationSpan.RunAsync(management, "DocumentSave", "Preparation", () => preparation.PrepareAsync(request, token)).ConfigureAwait(false); artifact.Validate();
             int selectedCount = request.Selection.EditingPages.Length + request.Selection.ClientPageIndices.Length;
             if (artifact.Format != request.Selection.Format || selectedCount != 0 && artifact.Pages != selectedCount)
                 throw new InvalidDataException("Prepared output differs from its captured selection.");
             entry = await AdvanceAsync(entry, entry with { Artifact = artifact, Phase = DocumentSavePhase.Prepared }, token).ConfigureAwait(false);
-            var stage = await staging.StageAsync(request.OperationId, request.Intent.ArchiveId, artifact, token).ConfigureAwait(false);
+            var stage = await ManagementOperationSpan.RunAsync(management, "DocumentSave", "FileStaging", () => staging.StageAsync(request.OperationId, request.Intent.ArchiveId, artifact, token)).ConfigureAwait(false);
             if (stage.Token == Guid.Empty || stage.ArchiveId != entry.ArchiveId || stage.Artifact != artifact)
                 throw new InvalidDataException("Staging differs from inspected output.");
             entry = await AdvanceAsync(entry, entry with { StageToken = stage.Token, Phase = DocumentSavePhase.Staged }, token).ConfigureAwait(false);
@@ -224,7 +229,7 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
             entry = await AdvanceAsync(entry, entry with { Phase = DocumentSavePhase.DispatchIntent }, token).ConfigureAwait(false);
             token.ThrowIfCancellationRequested();
             dispatched = true;
-            var returned = await server.DispatchAsync(request, stage, token).ConfigureAwait(false);
+            var returned = await ManagementOperationSpan.RunAsync(management, "DocumentSave", "ServerDispatch", () => server.DispatchAsync(request, stage, token)).ConfigureAwait(false);
             if (returned.ProvenNoEffects)
             {
                 if (returned.Identities is not null) throw new InvalidDataException("Rejection cannot include effect identities.");

@@ -84,7 +84,7 @@ public sealed class ManagementDiagnosticHost : IManagementHost
         environment = sessionEnvironment ?? new ManagementSessionEnvironment(); }
     /// <inheritdoc />
     public Task StartAsync(CancellationToken token = default)
-    { token.ThrowIfCancellationRequested(); listener ??= ListenAsync(); return ready.Task.WaitAsync(token); }
+    { token.ThrowIfCancellationRequested(); listener ??= Task.Run(ListenAsync); return ready.Task.WaitAsync(token); }
     private async Task ListenAsync()
     {
         try

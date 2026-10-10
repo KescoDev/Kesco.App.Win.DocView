@@ -12,9 +12,9 @@ public sealed partial class SqlDatabaseExecutor
         try
         {
             if (resolvedConnectionString is not null) return resolvedConnectionString;
-            var result = await SqlClientWorkstation.TestConnectionAsync(connectionString, token,
+            var result = await DocView.Application.ManagementOperationSpan.RunAsync(management, "Workstation.TestConnection", "ConnectionProbe", () => SqlClientWorkstation.TestConnectionAsync(connectionString, token,
                 error => PublishFailure(error, "Workstation.TestConnection", System.Data.CommandType.Text, false,
-                    error is OperationCanceledException)).ConfigureAwait(false);
+                    error is OperationCanceledException))).ConfigureAwait(false);
             var value = SqlClientWorkstation.Apply(connectionString, result);
             if (result.Connected) resolvedConnectionString = value;
             return value;

@@ -11,6 +11,18 @@ public sealed class ManagementTerminalSession : IDisposable
     /// <summary>Redirected standard streams remain usable; no WPF or resident window is created.</summary>
     public ManagementTerminalSession(bool dedicatedWindow = false)
     {
+        if (dedicatedWindow)
+        {
+            // The observer owns a terminal even when its GUI inherited redirected handles.
+            // Detaching this child never detaches or cancels the resident process.
+            if (GetConsoleWindow() != IntPtr.Zero) FreeConsole();
+            attached = AllocConsole();
+            if (!attached) throw new IOException("ManagementTerminalAllocationFailed");
+            Console.SetIn(new StreamReader(Console.OpenStandardInput()));
+            Console.SetOut(new StreamWriter(Console.OpenStandardOutput()) { AutoFlush = true });
+            Console.SetError(new StreamWriter(Console.OpenStandardError()) { AutoFlush = true });
+            return;
+        }
         if (GetConsoleWindow() != IntPtr.Zero) return;
         var output = GetStdHandle(-11);
         if (output != IntPtr.Zero && output != new IntPtr(-1) && GetFileType(output) is 1 or 3) return;

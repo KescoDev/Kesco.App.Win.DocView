@@ -10,7 +10,7 @@ namespace DocView.Application;
 /// The caller owns/awaits each Task and supplies cancellation. A deadline also cancels provider work.
 /// Does not retry implicitly. Logs correlation, outcome and duration without titles, contents or connection strings.
 /// </remarks>
-public sealed class ArchiveBrowser(IArchiveReader reader, ILogger<ArchiveBrowser> logger, TimeSpan? timeout = null)
+public sealed class ArchiveBrowser(IArchiveReader reader, ILogger<ArchiveBrowser> logger, TimeSpan? timeout = null, IManagementDiagnostics? management = null)
 {
     private readonly TimeSpan deadline = timeout ?? TimeSpan.FromSeconds(30);
 
@@ -50,6 +50,7 @@ public sealed class ArchiveBrowser(IArchiveReader reader, ILogger<ArchiveBrowser
         using var timer = new CancellationTokenSource(deadline);
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timer.Token);
         using var scope = logger.BeginScope(new Dictionary<string, object> { ["OperationId"] = Guid.NewGuid(), ["Operation"] = operation, ["Provider"] = reader.GetType().Name });
+        using var measurement = new ManagementOperationSpan(management, operation, "ArchiveRead");
         var watch = Stopwatch.StartNew();
         string outcome = "Failed";
         logger.LogInformation("Operation started on thread {ThreadId}", Environment.CurrentManagedThreadId);
@@ -76,6 +77,6 @@ public sealed class ArchiveBrowser(IArchiveReader reader, ILogger<ArchiveBrowser
             logger.LogError(error,"Archive operation failed: {ExceptionTypes}", string.Join(" -> ", types));
             throw;
         }
-        finally { logger.LogInformation("Operation ended: {Outcome}; elapsed {ElapsedMs} ms", outcome, watch.ElapsedMilliseconds); }
+        finally { measurement.End(outcome == "Completed" ? OperationOutcome.Success : outcome == "Cancelled" ? OperationOutcome.Cancelled : outcome == "TimedOut" ? OperationOutcome.Timeout : OperationOutcome.Error); logger.LogInformation("Operation ended: {Outcome}; elapsed {ElapsedMs} ms", outcome, watch.ElapsedMilliseconds); }
     }
 }

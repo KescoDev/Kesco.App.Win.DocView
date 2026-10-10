@@ -41,8 +41,19 @@ public sealed partial class SqlDatabaseExecutor : IOriginalStampSqlExecutor
                 }
                 if (!statement.Stamp.IsDefault) command.Parameters.Add(new SqlParameter("@Stamp", SqlDbType.Image) { Value = statement.Stamp.ToArray() });
                 deadline.Token.ThrowIfCancellationRequested(); dispatched = true;
-                if (transaction || !scalarResult) scalar = await command.ExecuteNonQueryAsync(deadline.Token).ConfigureAwait(false);
-                else scalar = await command.ExecuteScalarAsync(deadline.Token).ConfigureAwait(false);
+                var observation = ObserveCommand("Stamp.CatalogAdministration", statement.Sql, CommandType.Text, command);
+                try
+                {
+                    if (transaction || !scalarResult) scalar = await command.ExecuteNonQueryAsync(deadline.Token).ConfigureAwait(false);
+                                    else scalar = await command.ExecuteScalarAsync(deadline.Token).ConfigureAwait(false);
+                    observation?.End(DocView.Application.OperationOutcome.Success, transaction || !scalarResult ? (int?)scalar : null);
+                }
+                catch (Exception error)
+                {
+                    observation?.End(token.IsCancellationRequested ? DocView.Application.OperationOutcome.Cancelled : deadline.IsCancellationRequested || error is SqlException { Number: -2 }
+                        ? DocView.Application.OperationOutcome.Timeout : DocView.Application.OperationOutcome.Error, error: error);
+                    throw;
+                }
             }
             if (batch is not null) await batch.CommitAsync(deadline.Token).ConfigureAwait(false);
             return scalar;

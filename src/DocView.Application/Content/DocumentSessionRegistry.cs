@@ -51,6 +51,7 @@ public sealed class DocumentSessionRegistry : IAsyncDisposable
     private readonly ILogger<DocumentContentCatalog> logger;
     private readonly DocumentFullPageCache fullPages;
     private readonly IDocumentPageOverlayComposer? overlays;
+    private readonly IManagementDiagnostics? management;
     // Serializes registration and retiring-session publication; native cleanup never holds this gate.
     private readonly SemaphoreSlim gate = new(1, 1);
     // Protects the maximum number of simultaneously allocating native decoder frames across all sessions.
@@ -65,14 +66,14 @@ public sealed class DocumentSessionRegistry : IAsyncDisposable
     /// <summary>Creates a registry with explicit resource budgets and borrowed metadata/location adapters.</summary>
     public DocumentSessionRegistry(IDocumentContentReader reader, IArchiveLocationProvider locations, Func<IImagePageRenderer> factory,
         ILogger<DocumentContentCatalog> logger, int maximumSessions = 8, int maximumLeases = 16, int maximumActiveDecoders = 2,
-        DocumentFullPageCacheOptions? fullPageCacheOptions = null, IDocumentPageOverlayComposer? overlays = null)
+        DocumentFullPageCacheOptions? fullPageCacheOptions = null, IDocumentPageOverlayComposer? overlays = null, IManagementDiagnostics? management = null)
     {
         if (maximumSessions is < 1 or > 32 || maximumLeases is < 1 or > 32 || maximumActiveDecoders is < 1 or > 4)
             throw new ArgumentOutOfRangeException(nameof(maximumSessions));
         this.reader = reader; this.locations = locations; this.factory = factory; this.logger = logger;
         this.maximumSessions = maximumSessions; this.maximumLeases = maximumLeases; decoders = new(maximumActiveDecoders, maximumActiveDecoders);
         fullPages = new(fullPageCacheOptions);
-        this.overlays = overlays;
+        this.overlays = overlays; this.management = management;
     }
 
     /// <summary>Acquires an owned view lease without loading metadata, pages, browser content or file bytes.</summary>
@@ -90,7 +91,7 @@ public sealed class DocumentSessionRegistry : IAsyncDisposable
                 {
                     if (sessions.Count >= maximumSessions) throw new DocumentContentException("Закройте одно из открытых окон документов.");
                     var renderer = new BoundedRenderer(factory(), decoders, lifetime.Token);
-                    session = new(new DocumentContentCatalog(reader, locations, renderer, logger, fullPages, overlays), renderer); sessions.Add(key, session);
+                    session = new(new DocumentContentCatalog(reader, locations, renderer, logger, fullPages, overlays, management), renderer); sessions.Add(key, session);
                 }
                 if (session.Retiring is { } cleanup) retiring = cleanup.Task;
                 else

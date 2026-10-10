@@ -25,7 +25,17 @@ internal static partial class Program
         if (args.Length == 2 && args[0] == "--native-network-output-worker")
             return NetworkDiskOutputWorker.RunAsync(args[1]).GetAwaiter().GetResult();
         StartupCommandLine startup;
-        try { startup = StartupCommandLine.Parse(args); }
+        ManagementConsoleLaunch management;
+        try
+        {
+            management = ManagementConsoleLaunch.Parse(args);
+            if (management.ObserverOnly)
+            {
+                try { return RunManagementObserver(); }
+                catch (Exception) { Console.Error.WriteLine("ManagementObserverFailure"); return 2; }
+            }
+            startup = StartupCommandLine.Parse(management.ApplicationArguments);
+        }
         catch (StartupOptionException error) { Console.Error.WriteLine(error.IssueCode); return 2; }
         var logger = new StartupLogger<LegacyLaunchDispatcher>();
         LegacyLaunchDispatcher? launches = null; WindowsLaunchIpc? launchIpc = null; MainWindow? launchOwner = null;
@@ -48,12 +58,13 @@ internal static partial class Program
                         var receipt = WindowsLaunchIpc.ForwardAsync(AppContext.BaseDirectory, startup.LaunchRequest!, CancellationToken.None,
                             syntheticInvocation: startup.SyntheticInvocation).GetAwaiter().GetResult();
                         logger.LogInformation(new EventId(1064, "LaunchForwarded"), "Launch forwarded: {Outcome}; {IssueCode}", receipt.Outcome, receipt.IssueCode);
+                        if (management.OpenConsole) StartManagementObserver(startup, logger);
                         return receipt.Outcome is LegacyLaunchOutcome.Queued or LegacyLaunchOutcome.Completed or LegacyLaunchOutcome.NoAction or LegacyLaunchOutcome.Duplicate ? 0 : 3;
                     }
                 _ = launches.Submit(startup.LaunchRequest!);
             }
             return RunInteractive(startup, launches, window => launchOwner = window, showSplash: !udcCallback,
-                factory => logger.Attach(factory.CreateLogger<LegacyLaunchDispatcher>()));
+                factory => logger.Attach(factory.CreateLogger<LegacyLaunchDispatcher>()), management.OpenConsole);
         }
         catch (Exception) { Console.Error.WriteLine("StartupFailure"); return 1; }
         finally
@@ -75,7 +86,7 @@ internal static partial class Program
     }
     private static async Task<int> RunAsync(StartupCommandLine startup, JsonFileLoggerProvider sink, ILoggerFactory logging,
         LegacyLaunchDispatcher? launches, Action<MainWindow> setLaunchOwner, System.Windows.Application application,
-        StartupSplashPresenter? splash, SqlDiagnosticSession sqlDiagnostics, CancellationToken startupToken)
+        StartupSplashPresenter? splash, SqlDiagnosticSession sqlDiagnostics, CancellationToken startupToken, IManagementDiagnostics management)
     {
         string[] args = startup.RemainingArguments.ToArray();
         if (args.Contains("--demo-save", StringComparer.OrdinalIgnoreCase) || args.Contains("--demo-save-unc", StringComparer.OrdinalIgnoreCase) ||
@@ -109,13 +120,13 @@ internal static partial class Program
             string temporaryRoot = Path.GetFullPath(Path.GetTempPath()).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
             if (!demoProfile.StartsWith(temporaryRoot, StringComparison.OrdinalIgnoreCase)) throw new ArgumentException("Display fixture must be inside TEMP.");
         }
-        var roles = demo ? null : await Task.Run(() => RuntimeDatabaseRoles.Create(logging.CreateLogger<SqlDatabaseExecutor>(), sqlDiagnostics), startupToken);
+        var roles = demo ? null : await Task.Run(() => RuntimeDatabaseRoles.Create(logging.CreateLogger<SqlDatabaseExecutor>(), sqlDiagnostics, management: management), startupToken);
         var database = roles?.Documents;
         var simulated = demo ? new SimulatedArchiveReader() : null;
         if (autoReadDemo) simulated!.ReadDelayMilliseconds = 5000;
         IArchiveReader reader = database is not null ? new SqlArchiveReader(database, roles!.Users) :
             substitutions ? new SimulatedSubstitutionArchive(simulated!) : simulated!;
-        var browser = new ArchiveBrowser(reader, logging.CreateLogger<ArchiveBrowser>());
+        var browser = new ArchiveBrowser(reader, logging.CreateLogger<ArchiveBrowser>(), management: management);
         ISharedFolderStore sharedStore = database is null ? new SimulatedSharedFolderStore(simulated!) : new SqlSharedFolderStore(database, database);
         var sharedService = new SharedFolderService(sharedStore, (ISharedGrantStore)sharedStore, logging.CreateLogger<SharedFolderService>());
         using var simulatedCatalog = demo ? CatalogDemo.Create(reader) : null;
@@ -249,8 +260,8 @@ internal static partial class Program
         var documentSessions = new DocumentSessionRegistry(contentReader, copyReader, () => demo ? new SimulatedContentRenderer(pendingRenderDemo,
             () => logging.CreateLogger<SimulatedContentRenderer>().LogInformation("Demo rendering held until owner cancellation")) :
             new ProcessPageRenderer(Path.Combine(AppContext.BaseDirectory, "ImagingWorker", "DocView.Imaging.Worker.exe"),
-                logging.CreateLogger<ProcessPageRenderer>(), annotationOptions.SourceCodePage), logging.CreateLogger<DocumentContentCatalog>(),
-            fullPageCacheOptions: new(Enabled: documentViewOptions.FullPageCacheEnabled), overlays: editingRuntime?.PageOverlays);
+                logging.CreateLogger<ProcessPageRenderer>(), annotationOptions.SourceCodePage, management), logging.CreateLogger<DocumentContentCatalog>(),
+            fullPageCacheOptions: new(Enabled: documentViewOptions.FullPageCacheEnabled), overlays: editingRuntime?.PageOverlays, management: management);
         PreviewViewModel CreateContentPreview()
         {
             var view = new PreviewViewModel(documentSessions, logging.CreateLogger<PreviewViewModel>());
@@ -416,7 +427,7 @@ internal static partial class Program
                         composer.ConfigurePersonalMessages(main!.LocalDisplayPreferences.Current.Layout.PersonMessage); return composer;
                     },
                     () => main!.CreateConfiguredMailingList(), main!.OpenSavedNativeAsync, main!.RefreshSavedNativeAsync,
-                    main!.OpenSavedFormNativeAsync)));
+                    main!.OpenSavedFormNativeAsync)), management: management);
         string? incomingRoot = Environment.GetEnvironmentVariable("DOCVIEW_INCOMING_ROOT");
         var externalProfiles = new JsonExternalListProfileStore(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DocView", "ExternalDisplay"));
         FeatureEntryPoints? nativeFeatures = nativeSave is not null && !string.IsNullOrWhiteSpace(incomingRoot)

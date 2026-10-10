@@ -40,6 +40,7 @@ public sealed partial class SqlDatabaseExecutor
         if (Transaction.Current is not null) throw new InvalidOperationException("Original read RPC cannot enlist in an ambient transaction.");
         token.ThrowIfCancellationRequested();
         Guid id = Guid.NewGuid(); var watch = Stopwatch.StartNew(); string outcome = "Failed"; IDisposable? scope = null; bool dispatchAttempted = false, connected = false;
+        CommandObservation? observation = null;
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
         deadline.CancelAfter(TimeSpan.FromSeconds(commandTimeoutSeconds));
         var connection = new SqlConnection(); var command = connection.CreateCommand(); SqlDataReader? reader = null;
@@ -56,8 +57,9 @@ public sealed partial class SqlDatabaseExecutor
                 if (descriptor.Scale is { } scale) parameter.Scale = scale;
                 command.Parameters.Add(parameter);
             }
-            await connection.OpenAsync(deadline.Token).ConfigureAwait(false);
+            await DocView.Application.ManagementOperationSpan.RunAsync(management, operationName, "DatabaseOpen", async () => { await connection.OpenAsync(deadline.Token).ConfigureAwait(false); return true; }).ConfigureAwait(false);
             connected = true;
+            observation = ObserveCommand(operationName, procedureName, CommandType.StoredProcedure, command);
             dispatchAttempted = true;
             reader = await command.ExecuteReaderAsync(CommandBehavior.SequentialAccess, deadline.Token).ConfigureAwait(false);
             var rows = new List<T>(Math.Min(maximumRows, 128)); bool mapped = false;
@@ -79,7 +81,7 @@ public sealed partial class SqlDatabaseExecutor
                 }
             } while (await reader.NextResultAsync(deadline.Token).ConfigureAwait(false));
             if (!mapped && !catalogSettingsEffects) throw new InvalidDataException("Original read result set is missing.");
-            deadline.Token.ThrowIfCancellationRequested(); outcome = "Completed"; return rows.AsReadOnly();
+            deadline.Token.ThrowIfCancellationRequested(); observation?.End(DocView.Application.OperationOutcome.Success, rows.Count); outcome = "Completed"; return rows.AsReadOnly();
         }
         catch (DatabaseResultCapacityException) { outcome = "CapacityExceeded"; throw; }
         catch (DatabaseArchiveDiscoveryCapacityException) { outcome = "CapacityExceeded"; throw; }
@@ -102,11 +104,13 @@ public sealed partial class SqlDatabaseExecutor
             var kind = deadline.IsCancellationRequested ? DatabaseFailureKind.Timeout :
                 error is SqlException sql ? Classify(sql.Number) : DatabaseFailureKind.Execution;
             outcome = kind.ToString();
+            observation?.End(kind == DatabaseFailureKind.Timeout ? DocView.Application.OperationOutcome.Timeout : DocView.Application.OperationOutcome.Error, error: error);
             bool reported=PublishFailure(error, operationName, CommandType.StoredProcedure, connected, kind == DatabaseFailureKind.Timeout);
             throw new DatabaseFailureException(kind, id, (catalogSettingsEffects || archiveReplicationEffects) && dispatchAttempted){SqlDiagnosticPublished=reported};
         }
         finally
         {
+            observation?.End(outcome == "Cancelled" ? DocView.Application.OperationOutcome.Cancelled : outcome == "Timeout" ? DocView.Application.OperationOutcome.Timeout : DocView.Application.OperationOutcome.Error);
             // Cleanup may not replace a completed response, capacity refusal or the original closed failure.
             foreach (IAsyncDisposable? resource in new IAsyncDisposable?[] { reader, command, connection })
             {

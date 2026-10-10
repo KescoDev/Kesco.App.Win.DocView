@@ -16,7 +16,7 @@ namespace DocView.Presentation.Wpf;
 /// durable evidence. Unknown outcomes survive restart without replay; native archive data never goes to JSON catalogs.</remarks>
 internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor database, IEditingAnnotationAuthorReader authors,
     CatalogBrowser catalog, DocumentEditingRuntime editing, ILoggerFactory logging,
-    Func<int, IDocumentSavePostSaveActions> actions, NativeCopyCaptureProviders? copyProviders = null) : IAsyncDisposable
+    Func<int, IDocumentSavePostSaveActions> actions, NativeCopyCaptureProviders? copyProviders = null, IManagementDiagnostics? management = null) : IAsyncDisposable
 {
     private readonly INativeDocumentSaveRepository repository = new SqlNativeDocumentSaveRepository(database, database, database, Environment.MachineName);
     private readonly DocumentSaveTemplateSession templates = new();
@@ -174,7 +174,7 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
             new DocumentPropertyService(new SqlDocumentPropertyStore(database), logging.CreateLogger<DocumentPropertyService>()), review,
             logging.CreateLogger<NativeDocumentSaveCompletion>());
         var followups = new DocumentSaveFollowUps(templates, preferences, actions(currentActor), logging.CreateLogger<DocumentSaveFollowUps>());
-        saves = new(boundary, preparation, staging, journal, boundary, finalization, followups, logging.CreateLogger<DocumentSaveCoordinator>());
+        saves = new(boundary, preparation, staging, journal, boundary, finalization, followups, logging.CreateLogger<DocumentSaveCoordinator>(), management: management);
     }
 
     /// <summary>Captures an existing native target and imports a distinct new image; replacement remains a separate capability.</summary>

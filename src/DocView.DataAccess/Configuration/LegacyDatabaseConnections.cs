@@ -64,13 +64,13 @@ public sealed class LegacyDatabaseConnection
     /// <inheritdoc />
     public override string ToString() => $"{Key}: {Source}";
     /// <summary>No connection is opened. Documents alone uses legacy TestConnection/wsid at product execution.</summary>
-    public SqlDatabaseExecutor CreateExecutor(ILogger<SqlDatabaseExecutor> logger, bool readOnlyMetadataProbe = false, ISqlDiagnosticPublisher? diagnostics = null)
+    public SqlDatabaseExecutor CreateExecutor(ILogger<SqlDatabaseExecutor> logger, bool readOnlyMetadataProbe = false, ISqlDiagnosticPublisher? diagnostics = null, IManagementDiagnostics? management = null)
     {
         string value = RequiredValue(); var builder = new SqlConnectionStringBuilder(value);
         int timeout = readOnlyMetadataProbe ? 5 : builder.ShouldSerialize("Command Timeout") ? builder.CommandTimeout : 25;
         if (timeout is < 1 or > 120) throw new DatabaseConfigurationException(Key, "CommandTimeoutInvalid");
         return new(value, logger, commandTimeoutSeconds: timeout,
-            resolveLegacyWorkstation: Role == LegacyDatabaseRole.Documents && !readOnlyMetadataProbe, diagnostics: diagnostics, databaseKey: Key);
+            resolveLegacyWorkstation: Role == LegacyDatabaseRole.Documents && !readOnlyMetadataProbe, diagnostics: diagnostics, databaseKey: Key, management: management);
     }
 }
 

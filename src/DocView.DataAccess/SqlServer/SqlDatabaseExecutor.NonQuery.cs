@@ -30,6 +30,7 @@ public sealed partial class SqlDatabaseExecutor
         token.ThrowIfCancellationRequested();
         Guid id = Guid.NewGuid(); var watch = Stopwatch.StartNew(); bool dispatched = false, connected = false;
         string outcome = "Failed";
+        CommandObservation? observation = null;
         IDisposable? diagnosticScope = null;
         try
         {
@@ -57,14 +58,15 @@ public sealed partial class SqlDatabaseExecutor
                 command.Parameters.Add(parameter);
             }
             try { logger.LogDebug("Original database nonquery started on thread {ThreadId}", Environment.CurrentManagedThreadId); } catch { }
-            await connection.OpenAsync(deadline.Token).ConfigureAwait(false);
+            await DocView.Application.ManagementOperationSpan.RunAsync(management, operationName, "DatabaseOpen", async () => { await connection.OpenAsync(deadline.Token).ConfigureAwait(false); return true; }).ConfigureAwait(false);
             connected = true;
             deadline.Token.ThrowIfCancellationRequested();
+            observation = ObserveCommand(operationName, procedureName, commandType, command);
             dispatched = true;
             int affected = await command.ExecuteNonQueryAsync(deadline.Token).ConfigureAwait(false);
             // A cancellation that arrives after the driver's confirmed completion must not erase that response.
             var result = new DatabaseNonQueryResult(id, affected, Observe(command));
-            outcome = "Completed"; return result;
+            observation?.End(DocView.Application.OperationOutcome.Success, affected); outcome = "Completed"; return result;
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
@@ -76,12 +78,14 @@ public sealed partial class SqlDatabaseExecutor
             var kind = error is OperationCanceledException && deadline.IsCancellationRequested ? DatabaseFailureKind.Timeout :
                 error is SqlException sqlError ? Classify(sqlError.Number) : DatabaseFailureKind.Execution;
             outcome = kind.ToString();
+            observation?.End(token.IsCancellationRequested ? DocView.Application.OperationOutcome.Cancelled : kind == DatabaseFailureKind.Timeout ? DocView.Application.OperationOutcome.Timeout : DocView.Application.OperationOutcome.Error, error: error);
             bool reported=!token.IsCancellationRequested && PublishFailure(error, operationName, commandType, connected, kind == DatabaseFailureKind.Timeout);
             var failure=new DatabaseFailureException(kind,id,dispatched){SqlDiagnosticPublished=reported};
             throw new DatabaseNonQueryException(failure, Observe(command));
         }
         finally
         {
+            observation?.End(outcome == "Cancelled" ? DocView.Application.OperationOutcome.Cancelled : outcome == "Timeout" ? DocView.Application.OperationOutcome.Timeout : DocView.Application.OperationOutcome.Error);
             // Cleanup/logging cannot replace a confirmed response or the failed RPC's retained observations.
             foreach (IAsyncDisposable resource in new IAsyncDisposable[] { command, connection })
             {

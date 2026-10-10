@@ -15,7 +15,7 @@ namespace DocView.Infrastructure;
 /// The optional archive codepage is captured once by startup configuration, shared with editing, and never
 /// inferred or changed during this renderer/cache lifetime. Null leaves unknown Wang text opaque.
 /// </remarks>
-public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRenderer> logger, int? sourceCodePage = null) : IImagePageRenderer, IImagePageCacheValidator
+public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRenderer> logger, int? sourceCodePage = null, IManagementDiagnostics? management = null) : IImagePageRenderer, IImagePageCacheValidator
 {
     // Protects the request/response pairing and process lifecycle from overlapping callers.
     private readonly SemaphoreSlim gate = new(1, 1);
@@ -37,14 +37,14 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
             throw new PreviewException("Для документа стенда требуется отдельный просмотрщик сохранённых файлов.");
         bool mayRetry = Volatile.Read(ref forceCpu) == 0 &&
             !string.Equals(Environment.GetEnvironmentVariable("DOCVIEW_RENDER_BACKEND"), "cpu", StringComparison.OrdinalIgnoreCase);
-        try { return await RenderCoreAsync(image, pageIndex, maxWidth, maxHeight, quarterTurns, cancellationToken).ConfigureAwait(false); }
+        try { return await ManagementOperationSpan.RunAsync(management, "PageDisplay", "WorkerRoundtrip", () => RenderCoreAsync(image, pageIndex, maxWidth, maxHeight, quarterTurns, cancellationToken)).ConfigureAwait(false); }
         catch (PreviewTransportFailureException)
         {
             cancellationToken.ThrowIfCancellationRequested(); lifetime.Token.ThrowIfCancellationRequested();
             if (!mayRetry) throw new PreviewException("Рабочий процесс просмотра завершился с ошибкой. Повторите открытие документа.");
             Interlocked.Exchange(ref forceCpu, 1);
             logger.LogWarning("Preview worker transport failed; retrying once on CPU");
-            try { return await RenderCoreAsync(image, pageIndex, maxWidth, maxHeight, quarterTurns, cancellationToken).ConfigureAwait(false); }
+            try { return await ManagementOperationSpan.RunAsync(management, "PageDisplay", "WorkerRoundtrip", () => RenderCoreAsync(image, pageIndex, maxWidth, maxHeight, quarterTurns, cancellationToken)).ConfigureAwait(false); }
             catch (PreviewTransportFailureException) { throw new PreviewException("Не удалось отобразить страницу даже без аппаратного ускорения."); }
         }
     }

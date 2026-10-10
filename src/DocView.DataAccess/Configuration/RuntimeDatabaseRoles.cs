@@ -15,16 +15,16 @@ public sealed class RuntimeDatabaseRoles
     public IDatabaseExecutor Persons { get; }
     /// <summary>Accounting directory; an unavailable optional role does not block startup.</summary>
     public IDatabaseExecutor Accounting { get; }
-    private RuntimeDatabaseRoles(ILogger<SqlDatabaseExecutor> logger, ISqlDiagnosticPublisher diagnostics, ILegacyDatabaseConfigurationSource? source)
+    private RuntimeDatabaseRoles(ILogger<SqlDatabaseExecutor> logger, ISqlDiagnosticPublisher diagnostics, ILegacyDatabaseConfigurationSource? source, IManagementDiagnostics? management)
     {
-        SqlDatabaseExecutor Resolve(LegacyDatabaseRole role) => LegacyDatabaseConnections.Resolve(role, source).CreateExecutor(logger, diagnostics: diagnostics);
+        SqlDatabaseExecutor Resolve(LegacyDatabaseRole role) => LegacyDatabaseConnections.Resolve(role, source).CreateExecutor(logger, diagnostics: diagnostics, management: management);
         Documents = Resolve(LegacyDatabaseRole.Documents); Users = Resolve(LegacyDatabaseRole.Users);
         Persons = new DeferredRole(() => Resolve(LegacyDatabaseRole.Persons));
         Accounting = new DeferredRole(() => Resolve(LegacyDatabaseRole.Accounting));
     }
     /// <summary>Creates no SQL connections. Resolves required keys independently; optional keys never affect unrelated consumers.</summary>
     public static RuntimeDatabaseRoles Create(ILogger<SqlDatabaseExecutor> logger, ISqlDiagnosticPublisher diagnostics,
-        ILegacyDatabaseConfigurationSource? source = null) => new(logger, diagnostics, source);
+        ILegacyDatabaseConfigurationSource? source = null, IManagementDiagnostics? management = null) => new(logger, diagnostics, source, management);
     private sealed class DeferredRole(Func<SqlDatabaseExecutor> resolve) : IDatabaseExecutor
     {
         private readonly Lazy<SqlDatabaseExecutor> executor = new(resolve);

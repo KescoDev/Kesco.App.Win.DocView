@@ -60,7 +60,7 @@ public sealed class DocumentContentException(string message) : Exception(message
 /// Renderer lifetime belongs to its composition/session owner. A returned BGRA frame transfers ownership to the caller.</remarks>
 public sealed class DocumentContentCatalog(IDocumentContentReader reader, IArchiveLocationProvider locations,
     IImagePageRenderer renderer, ILogger<DocumentContentCatalog> logger, DocumentFullPageCache? fullPages = null,
-    IDocumentPageOverlayComposer? overlays = null)
+    IDocumentPageOverlayComposer? overlays = null, IManagementDiagnostics? management = null)
 {
     /// <summary>Upper catalog bound, checked without silently truncating old versions.</summary>
     public const int MaximumVariants = 1024;
@@ -195,11 +195,12 @@ public sealed class DocumentContentCatalog(IDocumentContentReader reader, IArchi
         token.ThrowIfCancellationRequested(); using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
         using var scope = logger.BeginScope(new Dictionary<string, object> { ["OperationId"] = Guid.NewGuid(), ["Operation"] = operation });
+        using var measured = new ManagementOperationSpan(management, operation, "ContentPipeline");
         var elapsed = Stopwatch.StartNew(); var outcome = "Failed"; logger.LogInformation("Content operation started");
         try { var result = await action(linked.Token).ConfigureAwait(false); linked.Token.ThrowIfCancellationRequested(); outcome = "Completed"; return result; }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { outcome = "Cancelled"; throw; }
         catch (OperationCanceledException) when (deadline.IsCancellationRequested) { outcome = "TimedOut"; throw new DocumentContentException("Время ожидания содержимого истекло."); }
         catch (Exception error) { logger.LogError(error, "Content operation failed: {ExceptionType}", error.GetType().Name); throw; }
-        finally { logger.LogInformation("Content operation ended: {Outcome}; elapsed {ElapsedMs} ms", outcome, elapsed.ElapsedMilliseconds); }
+        finally { measured.End(outcome == "Completed" ? OperationOutcome.Success : outcome == "Cancelled" ? OperationOutcome.Cancelled : outcome == "TimedOut" ? OperationOutcome.Timeout : OperationOutcome.Error); logger.LogInformation("Content operation ended: {Outcome}; elapsed {ElapsedMs} ms", outcome, elapsed.ElapsedMilliseconds); }
     }
 }
