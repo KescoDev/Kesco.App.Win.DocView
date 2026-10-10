@@ -19,6 +19,7 @@ internal static partial class Program
         if(args.Length==5 && args[4]=="ActualNotifications")return ActualNotificationsAsync(args).GetAwaiter().GetResult();
         if(args.Length==5 && args[4]=="ColdWorker")return ColdWorkerAsync(args).GetAwaiter().GetResult();
         if(args.Length==5 && args[4]=="ActualReadiness")return ActualReadinessAsync(args).GetAwaiter().GetResult();
+        if(args.Length==5 && args[4]=="ActualNonFaxWindows")return ActualNonFaxWindowsAsync(args).GetAwaiter().GetResult();
         if(args.Length==5 && args[4]=="ActualCancel")return ActualCancelAsync(args).GetAwaiter().GetResult();
         if(args.Length==5 && args[4]=="ActualForward")return ActualForwardAsync(args).GetAwaiter().GetResult();
         if(args.Length==5 && args[4]=="StartupJoin")return StartupJoin(args);
@@ -159,7 +160,37 @@ internal static partial class Program
             }
         }
     }
-    private static AutomationElement? Find(AutomationElement root,string id) => root.FindFirst(TreeScope.Descendants,new PropertyCondition(AutomationElement.AutomationIdProperty,id));
+    private static AutomationElement? Find(AutomationElement root,string id)
+    {
+        var condition=new PropertyCondition(AutomationElement.AutomationIdProperty,id);
+        var direct=root.FindFirst(TreeScope.Descendants,condition);
+        // An owned child Window is nested in the main UIA tree and can expose the
+        // same Preview.* IDs. PID alone does not distinguish these windows.
+        if(direct is not null&&BelongsToWindow(direct,root))return direct;
+        if(direct is not null)
+            foreach(AutomationElement candidate in root.FindAll(TreeScope.Descendants,condition))
+                if(BelongsToWindow(candidate,root))return candidate;
+        if(!id.StartsWith("Menu.",StringComparison.Ordinal))return null;
+        // WPF menu popups may be separate UIA roots. Search only this actual owner's PID;
+        // no foreign window, terminal or sibling process can supply the requested command.
+        int pid=root.Current.ProcessId;
+        var owned=new PropertyCondition(AutomationElement.ProcessIdProperty,pid);
+        foreach(AutomationElement window in AutomationElement.RootElement.FindAll(TreeScope.Children,owned))
+            if(window.FindFirst(TreeScope.Subtree,new AndCondition(condition,owned)) is {} popupItem)return popupItem;
+        return null;
+    }
+    private static bool BelongsToWindow(AutomationElement element,AutomationElement root)
+    {
+        int[] rootId=root.GetRuntimeId();
+        AutomationElement? node=element;
+        for(int depth=0;depth<128&&node is not null;depth++)
+        {
+            if(node.GetRuntimeId().SequenceEqual(rootId))return true;
+            if(node.Current.ControlType==ControlType.Window)return false;
+            node=TreeWalker.RawViewWalker.GetParent(node);
+        }
+        return false;
+    }
     private static string Value(AutomationElement element)=>((ValuePattern)element.GetCurrentPattern(ValuePattern.Pattern)).Current.Value;
     private static IReadOnlyList<string> ReadSharedLines(string path)
     {

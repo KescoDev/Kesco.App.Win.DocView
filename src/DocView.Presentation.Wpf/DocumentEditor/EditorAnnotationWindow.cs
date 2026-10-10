@@ -28,6 +28,7 @@ internal sealed class EditorAnnotationWindow : Window
         this.model = model; DataContext = model;
         var numericCulture = DesktopLanguagePresentation.Culture(Dispatcher);
         model.CaptureFormattingCulture(numericCulture);
+        LegacyParityVisuals.Dialog(this);
         Title = model.Kind switch { EditingAnnotationKind.Marker => "Маркер", EditingAnnotationKind.Frame => "Рамка", EditingAnnotationKind.Text => "Текст", _ => "Заметка" };
         Width = model.HasText ? 510 : 380; SizeToContent = SizeToContent.Height; MaxHeight = 720;
         ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false; WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -74,10 +75,10 @@ internal sealed class EditorAnnotationWindow : Window
         var status = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 8) };
         status.SetBinding(TextBlock.TextProperty, new Binding(nameof(model.Status))); panel.Children.Add(status);
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right }; panel.Children.Add(buttons);
-        var ok = new Button { Content = "OK", MinWidth = 80, Padding = new Thickness(5), Margin = new Thickness(3), IsDefault = true };
+        var ok = LegacyParityVisuals.ActionButton(new Button { Content = "OK", MinWidth = 80, Padding = new Thickness(5), Margin = new Thickness(3), IsDefault = true });
         ok.SetBinding(IsEnabledProperty, new Binding(nameof(model.CanConfirm))); AutomationProperties.SetAutomationId(ok, "Editor.Annotation.OK");
         ok.Click += (_, _) => { if (model.TryAccept(out var intent)) { Result = intent; Close(); } }; buttons.Children.Add(ok);
-        var cancel = new Button { Content = "Отмена", MinWidth = 80, Padding = new Thickness(5), Margin = new Thickness(3) };
+        var cancel = LegacyParityVisuals.ActionButton(new Button { Content = "Отмена", MinWidth = 80, Padding = new Thickness(5), Margin = new Thickness(3) });
         AutomationProperties.SetAutomationId(cancel, "Editor.Annotation.Cancel"); cancel.Click += (_, _) => Close(); buttons.Children.Add(cancel);
         PreviewKeyDown += (_, args) => { if (args.Key == Key.Escape) { args.Handled = true; Close(); } };
         model.PropertyChanged += Changed;

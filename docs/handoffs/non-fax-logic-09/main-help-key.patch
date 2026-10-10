@@ -1,0 +1,18 @@
+diff --git a/src/DocView.Presentation.Wpf/MainWindow/MainWindow.cs b/src/DocView.Presentation.Wpf/MainWindow/MainWindow.cs
+index 0b02afa1..c4ecf249 100644
+--- a/src/DocView.Presentation.Wpf/MainWindow/MainWindow.cs
++++ b/src/DocView.Presentation.Wpf/MainWindow/MainWindow.cs
+@@ -1,4 +1,4 @@
+-﻿using System.ComponentModel;
++using System.ComponentModel;
+ using System.Windows;
+ using System.Windows.Automation;
+ using System.Windows.Controls;
+@@ -340,6 +340,7 @@ internal sealed partial class MainWindow : Window
+         {
+             if (closing) return;
+             if (contentSurface is { } surface && await surface.TryHandlePageNavigationAsync(e)) return;
++            if (e.Key == Key.F1 && featureEntries?.NativeHelp is not null) { e.Handled = true; await RunAsync(OpenNativeHelpAsync); return; }
+             if (e.Key == Key.F5) { e.Handled = true; await ((AsyncUiCommand)refresh.Command).ExecuteAsync(); }
+             if (e.Key == Key.F3) { e.Handled = true; await ((AsyncUiCommand)searchDocuments.Command).ExecuteAsync(); }
+             if (e.Key == Key.F4) { e.Handled = true; if (groupingButton?.Command is AsyncUiCommand grouping) await grouping.ExecuteAsync(); }

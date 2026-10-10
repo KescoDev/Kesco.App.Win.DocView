@@ -29,7 +29,7 @@ internal sealed class DocumentLinkSettingsWindow : Window
         DockPanel.SetDock(footer, Dock.Bottom); root.Children.Add(footer);
         Button Action(string caption, string id)
         {
-            var button = new Button { Content = caption, MinWidth = 80, Margin = new(3) };
+            var button = LegacyParityVisuals.ActionButton(new Button { Content = caption, MinWidth = 80, Margin = new(3) });
             AutomationProperties.SetAutomationId(button, id); DesktopLanguagePresentation.Mark(button, ContentControl.ContentProperty);
             footer.Children.Add(button); return button;
         }

@@ -7,13 +7,15 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 // Source contract audit, not a test that repeats visual constants. Covers all 57 assigned files.
-if (args.Length != 3) return 2;
+if (args.Length is not (3 or 4)) return 2;
 string root = Path.GetFullPath(args[0]), baseline = args[1], output = Path.GetFullPath(args[2]);
-using var whitelist = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "docs/tasks/ui-unification-a-whitelist-2026-10-08.json")));
+using var whitelist = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, args.Length == 4 ? args[3] : "docs/tasks/ui-unification-a-whitelist-2026-10-08.json")));
+var paths = args.Length == 4 ? whitelist.RootElement.GetProperty("B").GetProperty("existing_product_files") : whitelist.RootElement.GetProperty("existing_files");
 var rows = new List<object>(); bool success = true;
-foreach (var entry in whitelist.RootElement.GetProperty("existing_files").EnumerateArray())
+foreach (var entry in paths.EnumerateArray())
 {
     string path = entry.GetString()!;
+    if (!path.EndsWith(".cs", StringComparison.Ordinal)) continue;
     var before = CSharpSyntaxTree.ParseText(await Git("show", baseline + ":" + path));
     var currentText = File.ReadAllText(Path.Combine(root, path));
     var after = CSharpSyntaxTree.ParseText(currentText);
@@ -47,7 +49,7 @@ async Task<string> Git(params string[] values)
 static string[] Contracts(SyntaxTree tree)
 {
     static string Tokens(SyntaxNode node) => string.Join(" ", node.DescendantTokens().Select(x => x.Text));
-    return tree.GetRoot().DescendantNodes().Select(node => node switch
+    return new VisualWrapperNormalizer().Visit(tree.GetRoot())!.DescendantNodes().Select(node => node switch
     {
         LambdaExpressionSyntax lambda => "lambda:" + Tokens(lambda),
         ConstructorDeclarationSyntax constructor => "constructor:" + constructor.Identifier.Text + Tokens(constructor.ParameterList),
@@ -56,4 +58,17 @@ static string[] Contracts(SyntaxTree tree)
         InvocationExpressionSyntax invocation when invocation.Expression.ToString().EndsWith(".SetBinding", StringComparison.Ordinal) => "binding:" + Tokens(invocation),
         _ => null
     }).OfType<string>().Order(StringComparer.Ordinal).ToArray();
+}
+
+// Normalize only approved presentation wrappers; never discard an event, command or binding.
+sealed class VisualWrapperNormalizer : CSharpSyntaxRewriter
+{
+    public override SyntaxNode? VisitInvocationExpression(InvocationExpressionSyntax node)
+    {
+        if (node.Expression.ToString() == "LegacyParityVisuals.ActionButton" && node.ArgumentList.Arguments.Count == 1)
+            return Visit(node.ArgumentList.Arguments[0].Expression);
+        if (node.Expression.ToString() == "FeatureVisuals.Button")
+            node = node.WithExpression(SyntaxFactory.ParseExpression("FeatureUi.Button"));
+        return base.VisitInvocationExpression(node);
+    }
 }

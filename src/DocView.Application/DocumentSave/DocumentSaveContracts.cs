@@ -227,6 +227,11 @@ public sealed record DocumentSaveJournalEntry(Guid OperationId, long Revision, i
     /// <summary>Original resource release remains discoverable even after business completion or proven abort.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool CleanupPending { get; init; }
+    /// <summary>Known pre-dispatch/proven-no-effects refusal, retained across restart and cleanup.</summary>
+    /// <remarks>Absent on historical records; no reason is reconstructed for those entries. A safe closed
+    /// code carries no provider text or private request data and grants no permission to redispatch.</remarks>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DocumentSaveIssue? AbortIssue { get; init; }
     /// <summary>Receipt provenance; persisted before preparation and immutable across every phase.</summary>
     public required DocumentSaveBackend Backend { get; init; }
     /// <summary>Printed/original/main intent is safe scalar recovery evidence, not inferred from the saved caption.</summary>

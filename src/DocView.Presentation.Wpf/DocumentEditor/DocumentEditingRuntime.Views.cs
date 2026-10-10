@@ -18,6 +18,12 @@ internal sealed partial class DocumentEditingRuntime
     private Func<SelectedImageFileObserver?>? fileObserver;
     private bool reviewingShutdown;
     private Func<Window, DocumentEditorViewModel, bool, CancellationToken, Task>? nativeSaveAs;
+    private Func<Window, DocumentEditorViewModel, EditorArchiveCopyCapture, DocumentSaveSelection, CancellationToken, Task>? nativeSelectionSave;
+    /// <summary>Binds the native fragment/SavePart route without replacing the ordinary SaveAs contract.</summary>
+    internal void ConfigureNativeSelectionSave(Func<Window, DocumentEditorViewModel, EditorArchiveCopyCapture, DocumentSaveSelection, CancellationToken, Task> save) => nativeSelectionSave = save;
+    /// <summary>Typed view handoff; the view captures metadata before its owned chooser and retains its cancellation/close lifetime.</summary>
+    internal Func<DocumentEditorViewModel, EditorArchiveCopyCapture, DocumentSaveSelection, CancellationToken, Task>? CreateSelectionSaveAction(Window owner) =>
+        nativeSelectionSave is null ? null : (editor, capture, selection, token) => nativeSelectionSave(owner, editor, capture, selection, token);
     private Func<Window, DocumentEditorViewModel, bool, CancellationToken, Task>? nativeDownload;
     private Func<Window, DocumentEditorViewModel, bool, CancellationToken, Task>? nativeEditorMail, nativeEditorPrint;
     /// <summary>Binds immutable edited Email/Print consumers without changing dirty draft decisions or host ownership.</summary>

@@ -38,7 +38,7 @@ internal sealed class MessageSettingsWindow : Window
         DockPanel.SetDock(footer, Dock.Bottom); root.Children.Add(footer);
         Button Action(string text, string id)
         {
-            var button = new Button { Content = text, MinWidth = 80, Margin = new(3) };
+            var button = LegacyParityVisuals.ActionButton(new Button { Content = text, MinWidth = 80, Margin = new(3) });
             AutomationProperties.SetAutomationId(button, id); DesktopLanguagePresentation.Mark(button, ContentControl.ContentProperty);
             footer.Children.Add(button); return button;
         }
@@ -58,9 +58,9 @@ internal sealed class MessageSettingsWindow : Window
         next = new CheckBox { Content = "Перейти к следующему документу после отправки сообщения", IsChecked = model.Current?.GotoNext, Margin = new(0, 8, 0, 8) };
         AutomationProperties.SetAutomationId(next, "Settings.Messages.GotoNext");
         DesktopLanguagePresentation.Mark(next, ContentControl.ContentProperty); body.Children.Add(next);
-        notify=new CheckBox{Content="Показывать уведомления о новых сообщениях",IsChecked=model.Current?.NotifyMessage??true,Margin=new Thickness(0,8,0,8)};
-        AutomationProperties.SetAutomationId(notify,"Settings.Messages.Notify");DesktopLanguagePresentation.Mark(notify,ContentControl.ContentProperty);body.Children.Add(notify);
-        deleteConfirm = new CheckBox { Content = "Подтверждать завершение работы", IsChecked = model.Current?.DeleteConfirm ?? true, Margin = new(0,8,0,8) };
+        notify = new CheckBox { Content = "Показывать уведомления о новых сообщениях", IsChecked = model.Current?.NotifyMessage ?? true, Margin = new Thickness(0, 8, 0, 8) };
+        AutomationProperties.SetAutomationId(notify, "Settings.Messages.Notify"); DesktopLanguagePresentation.Mark(notify, ContentControl.ContentProperty); body.Children.Add(notify);
+        deleteConfirm = new CheckBox { Content = "Подтверждать завершение работы", IsChecked = model.Current?.DeleteConfirm ?? true, Margin = new(0, 8, 0, 8) };
         AutomationProperties.SetAutomationId(deleteConfirm, "Settings.Messages.DeleteConfirm"); DesktopLanguagePresentation.Mark(deleteConfirm, ContentControl.ContentProperty); body.Children.Add(deleteConfirm);
         messageOnEndSign = new CheckBox { Content = "Открывать сообщение после завершающей подписи", IsChecked = model.Current?.MessageOnEndSign ?? true, Margin = new(0, 8, 0, 8) };
         AutomationProperties.SetAutomationId(messageOnEndSign, "Settings.Messages.MessageOnEndSign");
@@ -73,8 +73,12 @@ internal sealed class MessageSettingsWindow : Window
         foreach (string caption in new[] { "Всегда", "Никогда", "Спрашивать" })
         { var item = new ComboBoxItem { Content = caption }; DesktopLanguagePresentation.Mark(item, ContentControl.ContentProperty); readOnEnd.Items.Add(item); }
         readOnEnd.SelectedIndex = model.Current?.ReadOnEndWork ?? 2; body.Children.Add(readOnEnd);
-        defaults.Click += (_, _) => { delay.Text = "5000"; next.IsChecked = deleteConfirm.IsChecked = notify.IsChecked = true;
-            if (signatureConsumerConnected) { signaturePreferenceTouched = true; messageOnEndSign.IsChecked = true; } readOnEnd.SelectedIndex = 2; Update(); };
+        defaults.Click += (_, _) =>
+        {
+            delay.Text = "5000"; next.IsChecked = deleteConfirm.IsChecked = notify.IsChecked = true;
+            if (signatureConsumerConnected) { signaturePreferenceTouched = true; messageOnEndSign.IsChecked = true; }
+            readOnEnd.SelectedIndex = 2; Update();
+        };
         cancel.Click += (_, _) => Close();
         ok.Click += async (_, _) => { saving = SaveAsync(); await saving; };
         delay.TextChanged += (_, _) => Update(); next.Checked += (_, _) => Update(); next.Unchecked += (_, _) => Update();
@@ -110,8 +114,15 @@ internal sealed class MessageSettingsWindow : Window
     private async Task SaveAsync()
     {
         if (model.Current is not { } current || !ValidDelay(out int milliseconds) || next.IsChecked is not bool goNext || readOnEnd.SelectedIndex is < 0 or > 2) return;
-        if (await model.SaveAsync(current with { ReadTimeout = milliseconds, GotoNext = goNext, NotifyMessage=notify.IsChecked==true, DeleteConfirm = deleteConfirm.IsChecked == true, ReadOnEndWork = (byte)readOnEnd.SelectedIndex,
-            MessageOnEndSign = signatureConsumerConnected && signaturePreferenceTouched ? messageOnEndSign.IsChecked == true : current.MessageOnEndSign }))
+        if (await model.SaveAsync(current with
+        {
+            ReadTimeout = milliseconds,
+            GotoNext = goNext,
+            NotifyMessage = notify.IsChecked == true,
+            DeleteConfirm = deleteConfirm.IsChecked == true,
+            ReadOnEndWork = (byte)readOnEnd.SelectedIndex,
+            MessageOnEndSign = signatureConsumerConnected && signaturePreferenceTouched ? messageOnEndSign.IsChecked == true : current.MessageOnEndSign
+        }))
         { saving = null; Close(); }
     }
     internal async Task CloseOwnedAsync() { if (saving is not null) await saving; Close(); }

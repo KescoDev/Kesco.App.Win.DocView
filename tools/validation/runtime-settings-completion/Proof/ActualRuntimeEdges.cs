@@ -44,7 +44,7 @@ internal static partial class Program
     {
         using var deadline=new CancellationTokenSource(TimeSpan.FromSeconds(75));var token=deadline.Token;
         while(!File.Exists(args[0]))await Task.Delay(20,token);
-        Process? main=null;var checks=new List<string>();string? failure=null;uint dpi=0;
+        Process? main=null;var checks=new List<string>();var observations=new List<object>();string? failure=null;uint dpi=0;
         try
         {
             PinEntry(args);var start=new ProcessStartInfo(args[2]){UseShellExecute=false,CreateNoWindow=true,WorkingDirectory=args[1]};
@@ -52,7 +52,22 @@ internal static partial class Program
             main=Process.Start(start)!;var root=await WaitWindow(main,"DocView.MainWindow",token);dpi=GetDpiForWindow((nint)root.Current.NativeWindowHandle);
             await Ready();Expand(root,"SharedFolder.Root");await Wait(()=>Find(root,"SharedFolder.3.301") is not null,token);
             await Select("SharedFolder.3.301");Expand(root,"SharedFolder.3.301");await Select("SharedFolder.3.302");await Select("Folder.1.11");
-            Expand(root,"Menu.Settings");await Click(root,"Menu.SharedAccess",token);
+            nint ownedHwnd=(nint)root.Current.NativeWindowHandle;
+            GetWindowThreadProcessId(ownedHwnd,out uint ownerPid);
+            if(ownerPid!=(uint)main.Id)throw new InvalidOperationException("ForegroundOwnerIdentityMismatch");
+            currentStep="Activate:OwnedMain";
+            // UIA asks the actual provider to focus its own window before the external
+            // caller requests foreground. A failed native call alone is not proof
+            // that the window is inactive: verify the actual foreground HWND.
+            bool focusRequested=false;string? focusFailure=null;
+            try{root.SetFocus();focusRequested=true;}
+            catch(Exception error) when(error is InvalidOperationException or ElementNotAvailableException){focusFailure=error.GetType().Name;}
+            bool nativeActivation=GetForegroundWindow()==ownedHwnd||SetForegroundWindow(ownedHwnd);
+            observations.Add(new{Step=currentStep,FocusRequested=focusRequested,FocusFailure=focusFailure,NativeActivation=nativeActivation,ForegroundMatchesOwner=GetForegroundWindow()==ownedHwnd});
+            if(!nativeActivation&&GetForegroundWindow()!=ownedHwnd)throw new InvalidOperationException("OwnedForegroundUnavailable");
+            await Wait(()=>GetForegroundWindow()==ownedHwnd,token);
+            Expand(root,"Menu.Settings");
+            Observe("BeforeSharedAccess");await Click(root,"Menu.SharedAccess",token);
             var access=await WaitWindow(main,"SharedAccess.Window",token);await Wait(()=>Find(access,"SharedAccess.Add")?.Current.IsEnabled==true,token);
             await Click(access,"SharedAccess.Close",token);await Wait(()=>OwnWindows(main.Id).All(x=>Id(x)!="SharedAccess.Window"),token);
             checks.Add("ReadOnlyFullAccessOwnerTransitionThenActualGrantDialogReadClose");
@@ -68,11 +83,21 @@ internal static partial class Program
             checks.Add("AvailableNativeDpiCatalogGridContained");await CloseOwnedAppAsync(main,token);
             if(main.ExitCode!=0)throw new InvalidOperationException("ReadinessMainExitFailed");checks.Add("OwnedMainNormalDrain");
             async Task Ready()=>await Wait(()=>Find(root,"Archive.Refresh")?.Current.IsEnabled==true,token);
-            async Task Select(string id){currentStep="Select:"+id;await Wait(()=>Find(root,id) is not null,token);((SelectionItemPattern)Find(root,id)!.GetCurrentPattern(SelectionItemPattern.Pattern)).Select();await Ready();}
+            async Task Select(string id){currentStep="Select:"+id;await Wait(()=>Find(root,id) is not null,token);((SelectionItemPattern)Find(root,id)!.GetCurrentPattern(SelectionItemPattern.Pattern)).Select();await Ready();Observe(id);}
+            void Observe(string step)
+            {
+                // Safe fixture IDs and UI state only; no document captions, paths or live native values.
+                observations.Add(new{Step=step,ForegroundMatchesOwner=GetForegroundWindow()==(nint)root.Current.NativeWindowHandle,SettingsExpanded=Find(root,"Menu.Settings") is {} settings&&settings.TryGetCurrentPattern(ExpandCollapsePattern.Pattern,out var expand)?((ExpandCollapsePattern)expand).Current.ExpandCollapseState.ToString():null,Elements=new[]{"Folder.1.11","SharedFolder.3.301","SharedFolder.3.302","Archive.Refresh","Folder.Share","Menu.SharedAccess"}.Select(id=>
+                {
+                    var item=Find(root,id);bool? selected=null;
+                    if(item is not null&&item.TryGetCurrentPattern(SelectionItemPattern.Pattern,out var pattern))selected=((SelectionItemPattern)pattern).Current.IsSelected;
+                    return new{Id=id,Found=item is not null,Enabled=item?.Current.IsEnabled,Offscreen=item?.Current.IsOffscreen,Selected=selected};
+                }).ToArray()});
+            }
         }
         catch(Exception error){failure=error is InvalidOperationException?error.Message:error.GetType().Name;}
         finally{await DrainActual(main);}
-        File.WriteAllText(Path.Combine(args[1],"actual-readiness.json"),JsonSerializer.Serialize(new{Success=failure is null,Failure=failure,Step=currentStep,Checks=checks,NativeDpi=dpi,ExplicitDemo=true,DatabaseWrites=false,OriginalNativeFailureReproduced=false}));return failure is null?0:1;
+        File.WriteAllText(Path.Combine(args[1],"actual-readiness.json"),JsonSerializer.Serialize(new{Success=failure is null,Failure=failure,Step=currentStep,Checks=checks,Observations=observations,NativeDpi=dpi,ExplicitDemo=true,DatabaseWrites=false,OriginalNativeFailureReproduced=false}));return failure is null?0:1;
     }
     private static async Task<int> ActualCancelAsync(string[] args)
     {
@@ -143,4 +168,6 @@ internal static partial class Program
     }
     [DllImport("user32.dll",CharSet=CharSet.Unicode)]private static extern int GetWindowText(nint hwnd,StringBuilder text,int count);
     [DllImport("user32.dll",EntryPoint="GetWindowLongPtrW")]private static extern nint GetWindowLongPtr(nint hwnd,int index);
+    [DllImport("user32.dll")]private static extern bool SetForegroundWindow(nint hwnd);
+    [DllImport("user32.dll")]private static extern nint GetForegroundWindow();
 }

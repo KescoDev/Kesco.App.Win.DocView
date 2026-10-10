@@ -1,0 +1,28 @@
+diff --git a/src/DocView.Presentation.Wpf/MainWindow/MainWindow.Layout.cs b/src/DocView.Presentation.Wpf/MainWindow/MainWindow.Layout.cs
+index 31fc6caa..f87d59ae 100644
+--- a/src/DocView.Presentation.Wpf/MainWindow/MainWindow.Layout.cs
++++ b/src/DocView.Presentation.Wpf/MainWindow/MainWindow.Layout.cs
+@@ -194,6 +194,7 @@ internal sealed partial class MainWindow
+         Item(doc, "Сохранить изображения с диска…", "Menu.LocalImageOutput", localOutputFactory is null ? null : OpenLocalOutputAsync);
+         Item(doc, "Сохранить выбранные изображения из архива…", "Menu.ArchiveImageOutput", archiveOutputFactory is null ? null : OpenArchiveOutputAsync);
+         Item(doc, "Добавить изображение к текущему документу…", "Menu.NativeRendition", nativeSave is null ? null : OpenNativeRenditionAsync);
++        Item(doc, "Сканировать в текущий документ…", "Menu.ScannerAdd", featureEntries?.ScannerAdd is null ? null : OpenNativeScannerAddAsync);
+         Item(doc, "Проверить незавершённые сохранения…", "Menu.NativeRecovery", nativeSave is null ? null : OpenNativeRecoveryAsync);
+         Item(doc, "Проверить архивную операцию по идентификатору…", "Menu.NativeExactRecovery",
+             nativeSave is null && featureEntries?.NativeImageDeleteRecovery is null && featureEntries?.NativeArchiveMutationRecovery is null ? null : OpenNativeExactRecoveryAsync);
+@@ -226,6 +227,7 @@ internal sealed partial class MainWindow
+         Item(settings, "Общий доступ к рабочей папке…", "Menu.SharedAccess", OpenSharedAccessAsync, sharedAccessCommand);
+         Item(settings, "Свойства общей папки…", "Menu.SharedProperties", () => OpenSharedMembershipAsync(null), sharedPropertiesCommand);
+         Item(settings, "Настройка колонок…", "Menu.Columns", OpenColumnsAsync);
++        Item(settings, "Сбросить колонки…", "Menu.ResetColumns", ResetNativeDocumentColumnsAsync);
+         var placement = new MenuItem { Header = "Отображение сообщений…" }; AutomationProperties.SetAutomationId(placement, "Messages.Placement"); settings.Items.Add(placement);
+         string[] names = ["Под каталогом", "Слева от документа", "Под документом"];
+         for (int i = 0; i < names.Length; i++) { int value = i; Item(placement, names[i], $"Messages.Placement.{i}", () => ChangeMessagePlacementAsync(value)); }
+@@ -248,6 +250,7 @@ internal sealed partial class MainWindow
+         var folderMenu = Group("Папка", "Menu.Folder"); Item(folderMenu, "Подключить папку на диске…", "Menu.DiskFolder", featureEntries?.ExternalFolders is not null ? () => OpenExternalFoldersAsync(DocView.Application.LegacyWorkspaceContext.SystemFolder) : featureEntries?.Incoming is null ? null : () => OpenFeatureAsync("Incoming", featureEntries.Incoming));
+         Item(folderMenu, "Добавить файлы из папки в текущий документ…", "Menu.IncomingAdd", featureEntries?.IncomingAdd is null ? null : OpenIncomingAddAsync);
+         var help = Group("?", "Menu.Help");
++        Item(help, "Справка…", "Menu.LegacyHelp", featureEntries?.NativeHelp is null ? null : OpenNativeHelpAsync);
+         if (simulateNotificationAction is not null) Item(help, "Тестовый стенд: внешнее изменение", "Notifications.Simulate", simulateNotificationAction);
+         foreach (MenuItem group in menu.Items) if (!group.HasItems) group.IsEnabled = false;
+         return menu;

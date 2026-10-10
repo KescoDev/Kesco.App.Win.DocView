@@ -1,6 +1,6 @@
 #requires -Version 5.1
 [CmdletBinding()]
-param([Parameter(Mandatory)][ValidateSet('Build','ActualEntry','ActualError','ActualLegacy','ActualCallback','ActualNotifications','ActualReadiness','ActualCancel','ActualForward','StartupJoin','Producer','NativeSql','Callback','ColdWorker')][string]$Case,
+param([Parameter(Mandatory)][ValidateSet('Build','ActualEntry','ActualError','ActualLegacy','ActualCallback','ActualNotifications','ActualReadiness','ActualNonFaxWindows','ActualCancel','ActualForward','StartupJoin','Producer','NativeSql','Callback','ColdWorker')][string]$Case,
       [Parameter(Mandatory)][string]$ArtifactDirectory,
       [ValidatePattern('^[A-Fa-f0-9]{64}$')][string]$ExpectedProofSha256,
       [string]$AdmissionFile)

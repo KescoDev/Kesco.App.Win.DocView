@@ -20,6 +20,7 @@ internal sealed class DocumentSavePageSelectionWindow : Window, IOwnedLookupWind
     internal DocumentSavePageSelectionWindow(DocumentSavePageSelectionViewModel model, EditingOutputFormat format)
     {
         DataContext = model; Title = "Сохранение части документа";
+        LegacyParityVisuals.Dialog(this);
         Width = 540; SizeToContent = SizeToContent.Height; ResizeMode = ResizeMode.NoResize;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; Background = SystemColors.ControlBrush;
         AutomationProperties.SetAutomationId(this, "Save.Part.Window");
@@ -36,9 +37,9 @@ internal sealed class DocumentSavePageSelectionWindow : Window, IOwnedLookupWind
         var status = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) };
         status.SetBinding(TextBlock.TextProperty, new Binding(nameof(model.Status))); AutomationProperties.SetAutomationId(status, "Save.Part.Status"); root.Children.Add(status);
         var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
-        var accept = new Button { Content = "OK", IsDefault = true, MinWidth = 90, Margin = new Thickness(4), Padding = new Thickness(8, 4, 8, 4) };
+        var accept = LegacyParityVisuals.ActionButton(new Button { Content = "OK", IsDefault = true, MinWidth = 90, Margin = new Thickness(4), Padding = new Thickness(8, 4, 8, 4) });
         accept.SetBinding(IsEnabledProperty, new Binding(nameof(model.CanAccept))); AutomationProperties.SetAutomationId(accept, "Save.Part.Accept");
-        var cancel = new Button { Content = "Отмена", MinWidth = 90, Margin = new Thickness(4), Padding = new Thickness(8, 4, 8, 4) };
+        var cancel = LegacyParityVisuals.ActionButton(new Button { Content = "Отмена", MinWidth = 90, Margin = new Thickness(4), Padding = new Thickness(8, 4, 8, 4) });
         AutomationProperties.SetAutomationId(cancel, "Save.Part.Cancel");
         accept.Click += (_, _) => { if (model.CanAccept) { Selection = model.Capture(format); Close(); } };
         cancel.Click += (_, _) => Close(); actions.Children.Add(accept); actions.Children.Add(cancel); root.Children.Add(actions);

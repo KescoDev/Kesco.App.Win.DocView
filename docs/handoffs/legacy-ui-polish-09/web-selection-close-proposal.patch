@@ -1,0 +1,13 @@
+diff --git a/src/DocView.Presentation.Wpf/WebSelection/WebSelectionWindow.cs b/src/DocView.Presentation.Wpf/WebSelection/WebSelectionWindow.cs
+index 465c32e..dca2b87 100644
+--- a/src/DocView.Presentation.Wpf/WebSelection/WebSelectionWindow.cs
++++ b/src/DocView.Presentation.Wpf/WebSelection/WebSelectionWindow.cs
+@@ -97,7 +97,7 @@ internal sealed class WebSelectionWindow : Window, IAsyncDisposable
+             lifetime.Dispose();
+             if (failures.Count > 0)
+             { logger.LogWarning("Web selector cleanup failed in {Count} owned operations", failures.Count); completion.TrySetException(new AggregateException(failures)); }
+-            allowClose = true; Close();
++            await Dispatcher.InvokeAsync(() => { allowClose = true; Close(); });
+         }
+     }
+ }

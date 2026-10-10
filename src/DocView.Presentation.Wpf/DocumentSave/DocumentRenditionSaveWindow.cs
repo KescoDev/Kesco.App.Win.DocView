@@ -43,17 +43,18 @@ internal sealed class DocumentRenditionSaveWindow : Window, IOwnedLookupWindow
         if (model.IsSimulator == nativeDirectories || model.Captured.DestinationOrigin != target.Origin ||
             model.Captured.DestinationBaseline is not { } baseline || !baseline.HasSameRevision(target.Properties))
             throw new ArgumentException("Rendition view requires its exact captured target and directory provenance.");
+        LegacyParityVisuals.Dialog(this);
         Title = replacement ? "Сохранение изменений изображения" : "Сохранение изображения в документ"; Width = 730; SizeToContent = SizeToContent.Height;
         ResizeMode = ResizeMode.NoResize; WindowStartupLocation = WindowStartupLocation.CenterOwner;
-        ShowInTaskbar = false; Background = SystemColors.ControlBrush; FontSize = 12;
+        ShowInTaskbar = false; Background = SystemColors.ControlBrush;
         Id(this, "Window");
         var root = new DockPanel { Margin = new Thickness(6) }; Content = root;
         var footer = new DockPanel { Margin = new Thickness(0, 8, 0, 0) }; DockPanel.SetDock(footer, Dock.Bottom); root.Children.Add(footer);
-        var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+        var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom };
         DockPanel.SetDock(actions, Dock.Right); footer.Children.Add(actions); footer.Children.Add(status);
-        var cancel = new Button { Content = "Отмена", MinWidth = 87 };
+        var cancel = LegacyParityVisuals.ActionButton(new Button { Content = "Отмена", MinWidth = 87 });
         foreach (var button in new[] { recovery, accept, cancel })
-        { button.Margin = new Thickness(5, 0, 0, 0); button.Padding = new Thickness(7, 4, 7, 4); actions.Children.Add(button); }
+        { LegacyParityVisuals.ActionButton(button); button.Margin = new Thickness(5, 0, 0, 0); actions.Children.Add(button); }
         Id(accept, "Accept"); Id(cancel, "Cancel"); Id(recovery, "Recover"); Id(status, "Status"); Id(main, "Main");
         accept.Click += async (_, _) =>
         {

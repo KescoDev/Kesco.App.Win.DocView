@@ -414,8 +414,10 @@ internal static partial class Program
             editingRuntime!, logging, actor => new DocumentSaveNativeActions(actor, work, propertyService!,
                 new DocumentSaveDesktopActions(main!, () => main!.CanRunSaveFollowUps,
                     (source, ids) =>
-                    {var composer=new MessageSendViewModel(source,ids,composeService,sendService,mailingService);
-                        composer.ConfigurePersonalMessages(main!.LocalDisplayPreferences.Current.Layout.PersonMessage);return composer;},
+                    {
+                        var composer = new MessageSendViewModel(source, ids, composeService, sendService, mailingService);
+                        composer.ConfigurePersonalMessages(main!.LocalDisplayPreferences.Current.Layout.PersonMessage); return composer;
+                    },
                     () => main!.CreateConfiguredMailingList(), main!.OpenSavedNativeAsync, main!.RefreshSavedNativeAsync,
                     main!.OpenSavedFormNativeAsync)));
         string? incomingRoot = Environment.GetEnvironmentVariable("DOCVIEW_INCOMING_ROOT");
@@ -432,7 +434,27 @@ internal static partial class Program
         if (nativeSave is not null) nativeFeatures = (nativeFeatures ?? new()) with
         {
             Scanner = owner => NativeScannerDesktop.Create(owner, main!.NativeFeatureActor, nativeSave,
-                Environment.GetEnvironmentVariable("DOCVIEW_WIA_CAPTURE_ENABLED") == "1", logging)
+                Environment.GetEnvironmentVariable("DOCVIEW_WIA_CAPTURE_ENABLED") == "1", logging),
+            ScannerAdd = async (owner, origin, documentId, token) =>
+            {
+                int actor = main!.NativeFeatureActor;
+                var target = await nativeSave.CaptureAcquisitionTargetAsync(origin, documentId, actor, token);
+                token.ThrowIfCancellationRequested();
+                return NativeScannerDesktop.Create(owner, actor, nativeSave,
+                    Environment.GetEnvironmentVariable("DOCVIEW_WIA_CAPTURE_ENABLED") == "1", logging, target);
+            }
+        };
+        if (database is not null) nativeFeatures = (nativeFeatures ?? new()) with
+        {
+            NativeHelp = (owner, token) =>
+            {
+                token.ThrowIfCancellationRequested();
+                System.Windows.Window help = new StartupNewsWindow(new SqlLegacyHelpReader(database), webForms.AllowedOrigins,
+                    logging.CreateLogger<StartupNewsWindow>())
+                { Owner = owner };
+                DesktopLanguagePresentation.SetStatic(help, System.Windows.Window.TitleProperty, "Справка");
+                return Task.FromResult(help);
+            }
         };
         string? nativePrinter = Environment.GetEnvironmentVariable("DOCVIEW_NATIVE_PRINTER");
         string ResolveNativePrinter()
@@ -644,8 +666,8 @@ internal static partial class Program
         {
             setLaunchOwner(main);
             main.ConfigureLegacyLaunch(launches, database is null ? null : new(new SqlLegacyLaunchTargetReader(database), ReadContentDetails));
-            main.ConfigureLegacyCallbacks(searchBrowser,database is null?null:new SqlLegacySimilarLaunchReader(database),
-                LegacyCallbackReply.ParseOrigins(Environment.GetEnvironmentVariable("DOCVIEW_LAUNCH_CALLBACK_ALLOWED_ORIGINS")??""));
+            main.ConfigureLegacyCallbacks(searchBrowser, database is null ? null : new SqlLegacySimilarLaunchReader(database),
+                LegacyCallbackReply.ParseOrigins(Environment.GetEnvironmentVariable("DOCVIEW_LAUNCH_CALLBACK_ALLOWED_ORIGINS") ?? ""));
         }
         if (args.Length == 1 && Path.GetExtension(args[0]).Equals(".tif", StringComparison.OrdinalIgnoreCase) &&
             UdcPendingJob.TryReadIntent(Path.GetFileName(args[0]), out _))
@@ -657,21 +679,24 @@ internal static partial class Program
         }
         if (nativeSave is not null) editingRuntime!.ConfigureNativeSaveAs((owner, editor, selected, token) =>
             nativeSave.ShowNewAsync(owner, editor.ArchiveKey?.Origin, token, editor: editor, selectedOnly: selected));
+        if (nativeSave is not null) editingRuntime!.ConfigureNativeSelectionSave((owner, editor, capture, selection, token) =>
+            nativeSave.ShowSelectionAsync(owner, editor, capture, selection, token));
         if (database is not null) editingRuntime!.ConfigureNativeDownload(async (owner, editor, selected, token) =>
         {
-            if (editor.ArchiveKey is not { } key) throw new DocumentContentException("Исходное изображение недоступно.");
+            if (editor.ArchiveKey is null) throw new DocumentContentException("Исходное изображение недоступно.");
             var access = new DocumentEditingAccessService(propertyService!, contentReader, logging.CreateLogger<DocumentEditingAccessService>());
-            var current = await access.ReadAsync(key.Origin, key.Image, token);
-            if (current.Availability != DocumentEditingAvailability.Available || current.Access is not { } baseline)
-                throw new DocumentContentException("Исходное изображение изменилось или недоступно.");
-            var capture = editor.CaptureArchiveSave(baseline, selected);
+            EditorArchiveSaveIntent capture;
+            try { capture = await editor.CaptureArchiveOutputAsync(access, selected, token); }
+            catch (DocumentSaveOperationException error) when (error.Issue is DocumentSaveIssue.Denied or DocumentSaveIssue.Conflict)
+            { throw new DocumentContentException("Исходное изображение изменилось или недоступно."); }
+            var baseline = capture.Source.Baseline;
             var preparation = new EditingDownloadPreparation(capture.Source, capture.Selection);
             var admission = new DocumentReleaseAdmission(new SqlDocumentReleaseRightsReader(database), new SqlDocumentReleaseReasonProjector(database),
                 new SqlArchiveDownloadAuditWriter(database), logging.CreateLogger<DocumentReleaseAdmission>());
-            var output = new ArchiveImageDiskOutput(editingRuntime.Artifacts, contentReader, propertyService!, admission,
+            var output = new ArchiveImageDiskOutput(editingRuntime!.Artifacts, contentReader, propertyService!, admission,
                 baseline.Properties.ActorId, Environment.MachineName, editing: preparation, editingOwners: editingRuntime.Owners,
                 logger: logging.CreateLogger<DiskOutputWorkflow>());
-            var outputModel = new ArchiveImageDiskOutputViewModel(output, key.Origin, [key.Image.DocumentId], key.Image.ImageId,
+            var outputModel = new ArchiveImageDiskOutputViewModel(output, baseline.Origin, [baseline.Image.DocumentId], baseline.Image.ImageId,
                 logging.CreateLogger<ArchiveImageDiskOutputViewModel>(), allowRelated: false);
             var window = new ArchiveImageOutputWindow(outputModel, logging.CreateLogger<ArchiveImageOutputWindow>())
             { Owner = owner, Title = "Выгрузка текущей редакции" };
@@ -682,12 +707,12 @@ internal static partial class Program
         {
             async Task<EditorTransportOutputCapture> CaptureEditorOutputAsync(DocumentEditorViewModel editor, bool selected, OutputTransport transport, CancellationToken token)
             {
-                if (editor.ArchiveKey is not { } key) throw new DeliveryRefusalException(DeliveryIssue.Unavailable);
+                if (editor.ArchiveKey is null) throw new DeliveryRefusalException(DeliveryIssue.Unavailable);
                 var access = new DocumentEditingAccessService(propertyService!, contentReader, logging.CreateLogger<DocumentEditingAccessService>());
-                var current = await access.ReadAsync(key.Origin, key.Image, token);
-                if (current.Availability != DocumentEditingAvailability.Available || current.Access is not { } baseline)
-                    throw new DeliveryRefusalException(DeliveryIssue.SourceChanged);
-                var capture = editor.CaptureArchiveSave(baseline, selected);
+                EditorArchiveSaveIntent capture;
+                try { capture = await editor.CaptureArchiveOutputAsync(access, selected, token); }
+                catch (DocumentSaveOperationException error) when (error.Issue is DocumentSaveIssue.Denied or DocumentSaveIssue.Conflict)
+                { throw new DeliveryRefusalException(DeliveryIssue.SourceChanged); }
                 return new(capture.Source, capture.Selection, transport);
             }
             var editorMail = new NativeMailDesktop(database, editingRuntime!.Artifacts, contentReader, propertyService!, logging);
@@ -742,8 +767,8 @@ internal static partial class Program
             });
         }
         main.ConfigureConsoleLaunch(sink.SetConsoleEnabledAsync);
-        main.ConfigureStartupNews(database is null?null:new SqlStartupNewsReader(database),webForms.AllowedOrigins,
-            startup.LaunchRequest?.Commands.Any(x=>x is TrayLaunch)==true);
+        main.ConfigureStartupNews(database is null ? null : new SqlStartupNewsReader(database), webForms.AllowedOrigins,
+            startup.LaunchRequest?.Commands.Any(x => x is TrayLaunch) == true);
         await ShowAndJoinAsync(application, main, splash, startupToken);
         return errors.ExitCode != 0 ? errors.ExitCode : main.ShutdownExitCode;
     }

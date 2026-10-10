@@ -23,6 +23,7 @@ internal sealed class LocalImageOutputWindow : Window
     internal LocalImageOutputWindow(LocalImageDiskOutputViewModel model, ILogger logger)
     {
         this.model = model; this.logger = logger; DataContext = model;
+        LegacyParityVisuals.Dialog(this);
         Title = "Сохранение изображений с диска"; Width = 1050; Height = 670; MinWidth = 800; MinHeight = 520;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         AutomationProperties.SetAutomationId(this, "DiskOutput.Window");
@@ -39,7 +40,7 @@ internal sealed class LocalImageOutputWindow : Window
         footer.Children.Add(actions);
         Button(actions, "Проверить", nameof(model.Review)); Button(actions, "Сохранить", nameof(model.Save));
         Button(actions, "Отменить операцию", nameof(model.Cancel)); Button(actions, "Проверить результат / освободить", nameof(model.Recover));
-        var close = new Button { Content = "Закрыть", MinWidth = 85, Margin = new Thickness(3), Padding = new Thickness(6) };
+        var close = LegacyParityVisuals.ActionButton(new Button { Content = "Закрыть", MinWidth = 85, Margin = new Thickness(3), Padding = new Thickness(6) });
         AutomationProperties.SetAutomationId(close, "DiskOutput.Close"); close.Click += (_, _) => Close(); actions.Children.Add(close);
         var header = new StackPanel(); DockPanel.SetDock(header, Dock.Top); root.Children.Add(header);
         header.Children.Add(new TextBlock { Text = "Выберите файлы и порядок. Страницы задаются включительным диапазоном. Совпавшие имена получают суффикс копии.", TextWrapping = TextWrapping.Wrap });
@@ -50,8 +51,16 @@ internal sealed class LocalImageOutputWindow : Window
         var confirmation = new CheckBox { Content = "Папка на локальном NTFS-диске, вне облачной синхронизации", Margin = new Thickness(0, 4, 0, 8) };
         confirmation.SetBinding(CheckBox.IsCheckedProperty, new Binding(nameof(model.ConfirmedUnsyncedLocal)) { Mode = BindingMode.TwoWay });
         AutomationProperties.SetAutomationId(confirmation, "DiskOutput.ConfirmedUnsyncedLocal"); inputs.Children.Add(confirmation);
-        var grid = new DataGrid { AutoGenerateColumns = false, CanUserAddRows = false, CanUserDeleteRows = false,
-            CanUserSortColumns = false, EnableRowVirtualization = true, EnableColumnVirtualization = true, SelectionMode = DataGridSelectionMode.Single };
+        var grid = new DataGrid
+        {
+            AutoGenerateColumns = false,
+            CanUserAddRows = false,
+            CanUserDeleteRows = false,
+            CanUserSortColumns = false,
+            EnableRowVirtualization = true,
+            EnableColumnVirtualization = true,
+            SelectionMode = DataGridSelectionMode.Single
+        };
         grid.SetBinding(ItemsControl.ItemsSourceProperty, new Binding(nameof(model.Items)));
         grid.SetBinding(DataGrid.SelectedItemProperty, new Binding(nameof(model.SelectedRow)) { Mode = BindingMode.TwoWay });
         grid.SetBinding(IsEnabledProperty, new Binding(nameof(model.CanEdit))); AutomationProperties.SetAutomationId(grid, "DiskOutput.Items");
@@ -68,20 +77,31 @@ internal sealed class LocalImageOutputWindow : Window
         Closed += (_, _) => closed.TrySetResult();
         void Choice<T>(string title, string property) where T : struct, Enum => grid.Columns.Add(new DataGridComboBoxColumn
         {
-            Header = title, ItemsSource = Enum.GetValues<T>().Select(value => new KeyValuePair<T, string>(value, Caption(value.ToString()))),
-            SelectedValuePath = "Key", DisplayMemberPath = "Value", SelectedValueBinding = Edit(property), Width = 105
+            Header = title,
+            ItemsSource = Enum.GetValues<T>().Select(value => new KeyValuePair<T, string>(value, Caption(value.ToString()))),
+            SelectedValuePath = "Key",
+            DisplayMemberPath = "Value",
+            SelectedValueBinding = Edit(property),
+            Width = 105
         });
     }
     private static string Caption(string value) => value switch
     {
-        "Pdf" => "PDF", "Tiff" => "TIFF", "Preserve" => "Исходный", "Color" => "Цветной",
-        "Grayscale" => "Серый", "BlackWhite" => "Чёрно-белый", "Keep" => "Сохранить",
-        "Burn" => "Встроить", "Remove" => "Удалить", _ => value
+        "Pdf" => "PDF",
+        "Tiff" => "TIFF",
+        "Preserve" => "Исходный",
+        "Color" => "Цветной",
+        "Grayscale" => "Серый",
+        "BlackWhite" => "Чёрно-белый",
+        "Keep" => "Сохранить",
+        "Burn" => "Встроить",
+        "Remove" => "Удалить",
+        _ => value
     };
     private static Binding Edit(string property) => new(property) { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged, ValidatesOnExceptions = true };
     private static void Button(Panel panel, string title, string command)
     {
-        var button = new Button { Content = title, Margin = new Thickness(3), Padding = new Thickness(6), MinWidth = 65 };
+        var button = LegacyParityVisuals.ActionButton(new Button { Content = title, Margin = new Thickness(3), Padding = new Thickness(6), MinWidth = 65 });
         button.SetBinding(System.Windows.Controls.Button.CommandProperty, new Binding(command));
         AutomationProperties.SetAutomationId(button, "DiskOutput." + command); panel.Children.Add(button);
     }

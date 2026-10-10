@@ -53,13 +53,13 @@ internal sealed partial class DocumentSaveWindow : Window, IOwnedLookupWindow
         if (model.IsSimulator == nativeDirectories) throw new ArgumentException("Directory provenance differs from save backend.", nameof(model));
         Title = "Сохранение документа в архив"; ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; Width = 358; SizeToContent = SizeToContent.Height;
-        Background = SystemColors.ControlBrush; FontSize = 12; AutomationProperties.SetAutomationId(this, "Save.New.Window");
+        LegacyParityVisuals.Dialog(this); AutomationProperties.SetAutomationId(this, "Save.New.Window");
         var root = new DockPanel { Margin = new Thickness(6) }; Content = root;
         var footer = new DockPanel { Margin = new Thickness(0, 6, 0, 0) }; DockPanel.SetDock(footer, Dock.Bottom); root.Children.Add(footer);
-        var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+        var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom };
         DockPanel.SetDock(actions, Dock.Right); footer.Children.Add(actions);
         var cancel = new Button { Content = "Отмена", MinWidth = 87 }; cancel.Click += (_, _) => Close();
-        foreach (var button in new[] { recovery, accept, cancel }) { button.Margin = new Thickness(5, 0, 0, 0); button.Padding = new Thickness(7, 4, 7, 4); actions.Children.Add(button); }
+        foreach (var button in new[] { recovery, accept, cancel }) { LegacyParityVisuals.ActionButton(button); button.Margin = new Thickness(5, 0, 0, 0); actions.Children.Add(button); }
         accept.Click += async (_, _) =>
         {
             if (model.State is DocumentSaveDialogState.Completed or DocumentSaveDialogState.Captured) { Close(); return; }

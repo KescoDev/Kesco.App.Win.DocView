@@ -17,14 +17,15 @@ internal sealed class DocumentSaveCompletionConfirmationWindow : Window, IOwnedL
 
     internal DocumentSaveCompletionConfirmationWindow(DocumentSaveCompletionReview review)
     {
+        LegacyParityVisuals.Dialog(this);
         Title = "Завершение сохранения"; Width = 520; Height = 420; MinWidth = 440; MinHeight = 360;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; Background = SystemColors.ControlBrush;
         AutomationProperties.SetAutomationId(this, "Save.Completion.Window");
         var root = new DockPanel { Margin = new Thickness(16) }; Content = root;
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
         DockPanel.SetDock(buttons, Dock.Bottom); root.Children.Add(buttons);
-        var cancel = new Button { Content = "Отмена", IsDefault = true, MinWidth = 90, Margin = new Thickness(4), Padding = new Thickness(8) };
-        var accept = new Button { Content = "Завершить", MinWidth = 100, Margin = new Thickness(4), Padding = new Thickness(8) };
+        var cancel = LegacyParityVisuals.ActionButton(new Button { Content = "Отмена", IsDefault = true, MinWidth = 90, Margin = new Thickness(4), Padding = new Thickness(8) });
+        var accept = LegacyParityVisuals.ActionButton(new Button { Content = "Завершить", MinWidth = 100, Margin = new Thickness(4), Padding = new Thickness(8) });
         AutomationProperties.SetAutomationId(cancel, "Save.Completion.Cancel"); AutomationProperties.SetAutomationId(accept, "Save.Completion.Accept");
         cancel.Click += (_, _) => Close(); accept.Click += (_, _) => { Accepted = true; Close(); };
         buttons.Children.Add(cancel); buttons.Children.Add(accept);

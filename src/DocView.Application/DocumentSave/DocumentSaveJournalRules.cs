@@ -20,7 +20,8 @@ public static class DocumentSaveJournalRules
         bool staged = entry.Phase is DocumentSavePhase.Staged || MayHaveDispatched(entry);
         bool returned = entry.Phase is DocumentSavePhase.ServerReturned or DocumentSavePhase.ContentConfirmed or
             DocumentSavePhase.Finalized or DocumentSavePhase.Completed;
-        if (!DocumentSaveAcquisitionCorrelation.ValidEnvelope(entry.CompletionRecoveryEnvelope) || entry.CompletionAttemptId == Guid.Empty ||
+        if (entry.AbortIssue is { } abort && (entry.Phase != DocumentSavePhase.Aborted || !Enum.IsDefined(abort) || abort == DocumentSaveIssue.None) ||
+            !DocumentSaveAcquisitionCorrelation.ValidEnvelope(entry.CompletionRecoveryEnvelope) || entry.CompletionAttemptId == Guid.Empty ||
             entry.CompletionAttemptClosed && entry.CompletionAttemptId is null || entry.CompletionAttemptId is not null && entry.CompletionRecoveryEnvelope is null ||
             entry.CompletionAttemptId is not null && entry.Phase is not (DocumentSavePhase.ContentConfirmed or DocumentSavePhase.Finalized or DocumentSavePhase.Completed) ||
             !DocumentSaveAcquisitionCorrelation.Valid(entry.AcquisitionFingerprint) || !DocumentSaveAcquisitionCorrelation.ValidEnvelope(entry.AcquisitionRecoveryEnvelope) ||
@@ -97,6 +98,7 @@ public static class DocumentSaveJournalRules
             _ => false
         };
         if (!allowed || before.OperationId != next.OperationId || next.Revision != checked(before.Revision + 1) ||
+            before.AbortIssue != next.AbortIssue && (before.Phase == DocumentSavePhase.Aborted || next.Phase != DocumentSavePhase.Aborted) ||
             before.AcquisitionFingerprint != next.AcquisitionFingerprint || before.AcquisitionRecoveryEnvelope != next.AcquisitionRecoveryEnvelope ||
             before.CompletionRecoveryEnvelope != next.CompletionRecoveryEnvelope || !ValidCompletionFence(before, next) ||
             before.CleanupPending != next.CleanupPending && !(before.CleanupPending && !next.CleanupPending &&

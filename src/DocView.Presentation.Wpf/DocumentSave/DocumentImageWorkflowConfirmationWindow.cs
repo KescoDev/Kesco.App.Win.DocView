@@ -16,6 +16,7 @@ internal sealed class DocumentImageWorkflowConfirmationWindow : Window, IOwnedLo
     internal DocumentImageWorkflowConfirmationWindow(DocumentMergeFacts facts, int imageId, bool deletion)
     {
         facts.Validate(); if (!facts.Images.Any(image => image.ImageId == imageId)) throw new ArgumentException("Image is outside captured document.");
+        LegacyParityVisuals.Dialog(this);
         Title = deletion ? "Удаление изображения" : "Сохранение изменений изображения";
         Width = 460; SizeToContent = SizeToContent.Height; ResizeMode = ResizeMode.NoResize;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false; Background = SystemColors.ControlBrush;
@@ -29,8 +30,8 @@ internal sealed class DocumentImageWorkflowConfirmationWindow : Window, IOwnedLo
             TextWrapping = TextWrapping.Wrap
         });
         var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0) }; root.Children.Add(actions);
-        var accept = new Button { Content = "Да", MinWidth = 85, Padding = new Thickness(8, 4, 8, 4), Margin = new Thickness(4) };
-        var cancel = new Button { Content = "Нет", IsDefault = true, MinWidth = 85, Padding = new Thickness(8, 4, 8, 4), Margin = new Thickness(4) };
+        var accept = LegacyParityVisuals.ActionButton(new Button { Content = "Да", MinWidth = 85, Padding = new Thickness(8, 4, 8, 4), Margin = new Thickness(4) });
+        var cancel = LegacyParityVisuals.ActionButton(new Button { Content = "Нет", IsDefault = true, MinWidth = 85, Padding = new Thickness(8, 4, 8, 4), Margin = new Thickness(4) });
         AutomationProperties.SetAutomationId(accept, "Save.Image.Confirmation.Accept"); AutomationProperties.SetAutomationId(cancel, "Save.Image.Confirmation.Cancel");
         accept.Click += (_, _) => { Accepted = true; Close(); }; cancel.Click += (_, _) => Close();
         actions.Children.Add(accept); actions.Children.Add(cancel);

@@ -17,6 +17,7 @@ internal sealed class EditingDraftWindow : Window
 
     internal EditingDraftWindow(EditingDraftReview review)
     {
+        LegacyParityVisuals.Dialog(this);
         Title = "Изменения изображения"; Width = 440; SizeToContent = SizeToContent.Height;
         ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false; WindowStartupLocation = WindowStartupLocation.CenterOwner;
         AutomationProperties.SetAutomationId(this, "Editor.Draft.Window");
@@ -44,7 +45,7 @@ internal sealed class EditingDraftWindow : Window
 
         void Add(string caption, string id, EditingDraftChoice choice, bool enabled)
         {
-            var button = new Button { Content = caption, MinWidth = 90, Margin = new Thickness(3, 0, 0, 0), Padding = new Thickness(7, 4, 7, 4), IsEnabled = enabled, IsDefault = choice == EditingDraftChoice.Cancel };
+            var button = LegacyParityVisuals.ActionButton(new Button { Content = caption, MinWidth = 90, Margin = new Thickness(3, 0, 0, 0), Padding = new Thickness(7, 4, 7, 4), IsEnabled = enabled, IsDefault = choice == EditingDraftChoice.Cancel });
             AutomationProperties.SetAutomationId(button, "Editor.Draft." + id);
             button.Click += (_, _) => { Choice = choice; Close(); }; buttons.Children.Add(button);
         }

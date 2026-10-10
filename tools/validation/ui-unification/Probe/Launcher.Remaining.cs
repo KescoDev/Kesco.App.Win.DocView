@@ -18,9 +18,19 @@ internal static partial class Launcher
     private static readonly string LongName = string.Join(" ", Enumerable.Repeat("Синтетическое длинное название", 8));
     private static T Own<T>(T value) where T : class { fixtureOwners.Add(value); return value; }
     private static SearchEditorOption Option(string name, string value = "") => new(0, name, new Dictionary<string, string> { ["value"] = value }, false);
-    private static Window View(string name, params object?[] args) => (Window)Activator.CreateInstance(
-        typeof(DocView.Presentation.Wpf.MailComposeWindow).Assembly.GetType("DocView.Presentation.Wpf." + name, true)!,
-        BindingFlags.Instance | BindingFlags.NonPublic, null, args, null)!;
+    private static Window View(string name, params object?[] args)
+    {
+        var type = typeof(DocView.Presentation.Wpf.MailComposeWindow).Assembly.GetType("DocView.Presentation.Wpf." + name, true)!;
+        var constructors = type.GetConstructors(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+        var constructor = constructors.Single(candidate =>
+        {
+            var parameters = candidate.GetParameters();
+            return parameters.Length >= args.Length && parameters.Skip(args.Length).All(parameter => parameter.IsOptional) &&
+                parameters.Take(args.Length).Select((parameter, index) => args[index] is null || parameter.ParameterType.IsInstanceOfType(args[index])).All(match => match);
+        });
+        var supplied = args.Concat(constructor.GetParameters().Skip(args.Length).Select(parameter => parameter.DefaultValue)).ToArray();
+        return (Window)constructor.Invoke(supplied);
+    }
 
     private static int Remaining(string mode)
     {
@@ -119,7 +129,10 @@ internal static partial class Launcher
         string closeRoute = nativeEscape && escapeClosed ? "NativeEscape" : "WindowClose";
         if (window.IsVisible)
         {
-            var cancel = Descendants((FrameworkElement)window.Content).OfType<System.Windows.Controls.Button>().FirstOrDefault(x => x.IsVisible && x.IsEnabled && (x.IsCancel || x.Content is string text && text is "Отмена" or "Закрыть"));
+            var buttons = Descendants((FrameworkElement)window.Content).OfType<System.Windows.Controls.Button>().Where(x => x.IsVisible && x.IsEnabled).ToArray();
+            var cancel = buttons.FirstOrDefault(x => x.Content is string text && text == "Закрыть")
+                ?? buttons.FirstOrDefault(x => x.IsCancel)
+                ?? buttons.FirstOrDefault(x => x.Content is string text && text == "Отмена");
             if (cancel is not null && System.Windows.Automation.Peers.UIElementAutomationPeer.CreatePeerForElement(cancel)?.GetPattern(System.Windows.Automation.Peers.PatternInterface.Invoke) is System.Windows.Automation.Provider.IInvokeProvider invoke)
             { closeRoute = "UIA Cancel/Close"; invoke.Invoke(); }
             else window.Close();

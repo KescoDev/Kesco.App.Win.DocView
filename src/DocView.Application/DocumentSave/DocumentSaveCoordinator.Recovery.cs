@@ -19,7 +19,7 @@ public sealed partial class DocumentSaveCoordinator
         if (entry.Phase == DocumentSavePhase.Aborted)
         {
             (entry, bool cleanupRequired) = await ReleaseAndRecordAsync(entry).ConfigureAwait(false);
-            return FromEntry(entry, DocumentSaveIssue.None) with { CleanupRequired = cleanupRequired };
+            return FromEntry(entry, entry.AbortIssue ?? DocumentSaveIssue.None) with { CleanupRequired = cleanupRequired };
         }
         if (!DocumentSaveJournalRules.MayHaveDispatched(entry) || entry.Identities is null)
             return FromEntry(entry, DocumentSaveIssue.ReconciliationRequired);

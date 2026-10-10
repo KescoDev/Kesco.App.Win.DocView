@@ -42,6 +42,8 @@ public sealed partial class DocumentEditorViewModel
     public AsyncUiCommand ZoomInCommand { get; private set; } = null!;
     /// <summary>Legacy /1.1 zoom-out step with safe lower bound, centred without changing document geometry.</summary>
     public AsyncUiCommand ZoomOutCommand { get; private set; } = null!;
+    /// <summary>Source FitToSelection with a captured source/page/revision intent; changes only this window's display.</summary>
+    public AsyncUiCommand FitSelectionCommand { get; private set; } = null!;
 
     /// <summary>Accepts measured platform metrics only; same measurements do not cause PropertyChanged/render loops.</summary>
     public void SetDisplayMetrics(EditorViewportMetrics metrics)
@@ -58,6 +60,14 @@ public sealed partial class DocumentEditorViewModel
     }
     private void InitializeDisplayCommands()
     {
+        FitSelectionCommand = LocalCommand(_ => CanNavigate, parameter => parameter is EditorCropIntent capture &&
+            displayMetrics is not null && ActivePage is { IsIncluded: true } page && page.Id == capture.Page &&
+            IsCurrentPageIntent(capture.Page, capture.Revision) && page.Geometry.AllowsCrop(capture.SourceBounds) &&
+            capture.SourceBounds.Intersect(page.Crop) == capture.SourceBounds, parameter =>
+        {
+            var result = EditorDisplayGeometry.FitSelection(ActivePage!, ((EditorCropIntent)parameter!).SourceBounds, displayMetrics!.Value);
+            displayState = new(EditorDisplayMode.PixelPercent, result.Scale, result.ScrollX, result.ScrollY); Changed();
+        });
         DisplayModeCommand = LocalCommand(_ => CanNavigate, parameter => parameter is EditorDisplayMode mode && Enum.IsDefined(mode) &&
             (mode != EditorDisplayMode.PhysicalSize || CanDisplayPhysicalSize), parameter =>
         { displayState = displayState with { Mode = (EditorDisplayMode)parameter!, X = 0, Y = 0 }; Changed(); });

@@ -61,6 +61,23 @@ public sealed record EditorDisplayLayout(EditingPageGeometry Geometry, double Wi
 /// <summary>Portable legacy source-grid sizing and XY mapping; no renderer, OS API or physical-DPI fallback.</summary>
 public static class EditorDisplayGeometry
 {
+    /// <summary>Fits a current source rectangle after crop/D4 mapping, without reading pixels or editing the graph.</summary>
+    public static (double Scale, double ScrollX, double ScrollY) FitSelection(EditingPage page, EditingRectangle source,
+        EditorViewportMetrics metrics)
+    {
+        ArgumentNullException.ThrowIfNull(page); page.Validate(); metrics.Validate();
+        if (!page.Geometry.AllowsCrop(source) || source.Intersect(page.Crop) != source)
+            throw new ArgumentException("Selection is outside the current cropped page.", nameof(source));
+        var displayed = EditingRectangle.Between(page.Transform.ToDisplay(new(source.X, source.Y), page.Crop),
+            page.Transform.ToDisplay(new(source.Right, source.Bottom), page.Crop));
+        var unit = For(page, EditorDisplayMode.PixelPercent, 1, metrics);
+        double width = displayed.Width * unit.Width / unit.Geometry.Width;
+        double height = displayed.Height * unit.Height / unit.Geometry.Height;
+        double scale = Math.Clamp(Math.Min(metrics.Width / width, metrics.Height / height), MinimumScale, MaximumScale);
+        var next = For(page, EditorDisplayMode.PixelPercent, scale, metrics);
+        return (scale, Math.Clamp(displayed.X * next.Width / next.Geometry.Width, 0, Math.Max(0, next.Width - metrics.Width)),
+            Math.Clamp(displayed.Y * next.Height / next.Geometry.Height, 0, Math.Max(0, next.Height - metrics.Height)));
+    }
     /// <summary>Lower safe custom scale (1%); legacy unbounded ZoomOut could eventually produce a zero-size drawing.</summary>
     public const double MinimumScale = 0.01;
     /// <summary>Legacy upper scale, 10000%, independent of the bounded native rendition allocation.</summary>

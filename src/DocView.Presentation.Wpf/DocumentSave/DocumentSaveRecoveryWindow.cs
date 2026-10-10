@@ -25,6 +25,7 @@ internal sealed class DocumentSaveRecoveryWindow : Window, IOwnedLookupWindow
     internal DocumentSaveRecoveryWindow(DocumentSaveCompletionViewModel model, ILoggerFactory logging)
     {
         this.model = model; logger = logging.CreateLogger<DocumentSaveRecoveryWindow>(); DataContext = model;
+        LegacyParityVisuals.Dialog(this);
         Title = "Проверка сохранения"; Width = 620; Height = 400; MinWidth = 530; MinHeight = 300;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; Background = SystemColors.ControlBrush;
         AutomationProperties.SetAutomationId(this, "Save.Recovery.Window");
@@ -47,7 +48,7 @@ internal sealed class DocumentSaveRecoveryWindow : Window, IOwnedLookupWindow
         Closed += (_, _) => closed.TrySetResult();
         Button Add(string caption, string id, AsyncUiCommand? command)
         {
-            var button = new Button { Content = caption, Command = command, Padding = new Thickness(10, 6, 10, 6), Margin = new Thickness(4) };
+            var button = LegacyParityVisuals.ActionButton(new Button { Content = caption, Command = command, Padding = new Thickness(10, 6, 10, 6), Margin = new Thickness(4) });
             AutomationProperties.SetAutomationId(button, "Save.Recovery." + id); actions.Children.Add(button); return button;
         }
         static TextBlock Label(string binding, string id)

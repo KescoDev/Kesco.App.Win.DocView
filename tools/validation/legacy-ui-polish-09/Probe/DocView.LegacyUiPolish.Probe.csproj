@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType><TargetFramework>net10.0-windows</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier><PlatformTarget>x64</PlatformTarget><UseWPF>true</UseWPF>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <StartupObject>DocView.UiUnification.Probe.Launcher</StartupObject>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../../src/DocView.Presentation.Wpf/DocView.Presentation.Wpf.csproj" AdditionalProperties="DocViewSkipPublishedWorkers=true" />
+    <ProjectReference Include="../../../../tests/DocView.Tests/DocView.Tests.csproj" />
+    <Compile Include="../../ui-unification/Probe/Launcher.*.cs" Link="ExistingObserver/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

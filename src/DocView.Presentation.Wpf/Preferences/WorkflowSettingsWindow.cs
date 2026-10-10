@@ -30,18 +30,18 @@ internal sealed class WorkflowSettingsWindow : Window
         DockPanel.SetDock(footer, Dock.Bottom); root.Children.Add(footer);
         Button Action(string caption, string id)
         {
-            var button = new Button { Content = caption, MinWidth = 80, Margin = new Thickness(3) };
+            var button = LegacyParityVisuals.ActionButton(new Button { Content = caption, MinWidth = 80, Margin = new Thickness(3) });
             AutomationProperties.SetAutomationId(button, "Settings.Workflow." + id); DesktopLanguagePresentation.Mark(button, ContentControl.ContentProperty);
             footer.Children.Add(button); return button;
         }
         defaults = Action("По умолчанию", "Defaults"); apply = Action("OK", "Apply"); apply.IsDefault = true;
         cancel = Action("Отмена", "Cancel"); cancel.IsCancel = true;
-        status = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0,6,0,6) };
+        status = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 6) };
         AutomationProperties.SetAutomationId(status, "Settings.Workflow.Status"); DockPanel.SetDock(status, Dock.Bottom); root.Children.Add(status);
         var body = new StackPanel(); root.Children.Add(body);
         CheckBox Check(string caption, string id)
         {
-            var check = new CheckBox { Content = caption, Margin = new Thickness(0,8,0,8) };
+            var check = new CheckBox { Content = caption, Margin = new Thickness(0, 8, 0, 8) };
             AutomationProperties.SetAutomationId(check, "Settings.Workflow." + id); DesktopLanguagePresentation.Mark(check, ContentControl.ContentProperty); body.Children.Add(check); return check;
         }
         TextBox Field(string caption, string id)
@@ -55,7 +55,7 @@ internal sealed class WorkflowSettingsWindow : Window
         minutes = Field("Интервал обновления, минуты", "RefreshMinutes");
         personal = Check("Личные списки рассылки показывать первыми", "PersonalListsFirst");
         barcode = Check("Открывать поиск по штрихкоду", "BarcodeSearch");
-        news=Check("Показывать изменения при запуске", "ShowNews");
+        news = Check("Показывать изменения при запуске", "ShowNews");
         printer = Field("Принтер", "Printer");
         Restore(model.Current ?? new());
         defaults.Click += (_, _) => { refresh.IsChecked = news.IsChecked = false; minutes.Text = 15.ToString(culture); personal.IsChecked = barcode.IsChecked = true; printer.Text = ""; Update(); };
@@ -71,7 +71,7 @@ internal sealed class WorkflowSettingsWindow : Window
         refresh.IsChecked = value.FolderRefreshMinutes > 0;
         minutes.Text = (value.FolderRefreshMinutes is > 0 ? value.FolderRefreshMinutes.Value : 15).ToString(culture);
         personal.IsChecked = value.PersonalMailingListsFirst; barcode.IsChecked = value.BarcodeMultipleDocuments; printer.Text = value.PersonPrinter;
-        news.IsChecked=value.ShowNews;
+        news.IsChecked = value.ShowNews;
     }
     private void Changed(object? sender, PropertyChangedEventArgs args) => Update();
     private bool ValidMinutes(out byte value) => byte.TryParse(minutes.Text, NumberStyles.Integer, culture, out value) && value > 0;
@@ -87,7 +87,7 @@ internal sealed class WorkflowSettingsWindow : Window
     {
         if (model.Current is not { } current || refresh.IsChecked == true && !ValidMinutes(out _) || printer.Text.Any(char.IsControl)) return;
         byte? cadence = refresh.IsChecked == true ? byte.Parse(minutes.Text, culture) : current.FolderRefreshMinutes is > 0 ? (byte)0 : current.FolderRefreshMinutes;
-        if (await model.SaveAsync(current with { FolderRefreshMinutes = cadence, PersonalMailingListsFirst = personal.IsChecked == true, BarcodeMultipleDocuments = barcode.IsChecked == true, ShowNews=news.IsChecked==true, PersonPrinter = printer.Text }))
+        if (await model.SaveAsync(current with { FolderRefreshMinutes = cadence, PersonalMailingListsFirst = personal.IsChecked == true, BarcodeMultipleDocuments = barcode.IsChecked == true, ShowNews = news.IsChecked == true, PersonPrinter = printer.Text }))
         { saving = null; Close(); }
     }
 }

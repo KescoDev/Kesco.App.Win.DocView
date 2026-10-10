@@ -1,0 +1,1 @@
+{"RuntimeProofSuccess":true,"Scenario":"a-owned-form-print-chooser","FailureType":null,"InnerType":null,"FailureMethods":[],"Cases":[{"View":"MainWindow","Scenario":"three-maximize-restore-minimize-cycles-and-minimum","ActualClosed":true},{"View":"FormPrintWindow","ActualClosed":true,"Owner":"A","SourceReadOnly":true}],"Sql":false,"ExternalEffects":false}

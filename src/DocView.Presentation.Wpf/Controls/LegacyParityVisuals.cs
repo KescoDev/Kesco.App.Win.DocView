@@ -17,6 +17,26 @@ internal static class LegacyParityVisuals
         window.FontFamily = new FontFamily("Microsoft Sans Serif");
         window.FontSize = 11;
         window.Background = SystemColors.ControlBrush;
+        window.UseLayoutRounding = true;
+        window.SnapsToDevicePixels = true;
+    }
+
+    /// <summary>Sizes an explicitly supplied dialog action from the source AddDBDoc 87-by-27 button contract.</summary>
+    /// <remarks>The system Button template retains hover/pressed/disabled/default/focus states.
+    /// No command, enabled binding, default/cancel choice, event or dialog result is changed.
+    /// A minimum rather than a fixed width allows translated captions to grow. Compact
+    /// directory and icon toolbar buttons deliberately use their own source dimensions.</remarks>
+    internal static Button ActionButton(Button button)
+    {
+        button.MinWidth = Math.Max(button.MinWidth, 87);
+        button.MinHeight = Math.Max(button.MinHeight, 27);
+        button.Padding = new Thickness(8, 3, 8, 3);
+        button.HorizontalContentAlignment = HorizontalAlignment.Center;
+        button.VerticalContentAlignment = VerticalAlignment.Center;
+        button.UseLayoutRounding = true;
+        button.SnapsToDevicePixels = true;
+        DesktopLanguagePresentation.Mark(button, ContentControl.ContentProperty);
+        return button;
     }
 
     /// <summary>Keeps existing caption bindings while allowing long captions to occupy multiple visible lines.</summary>

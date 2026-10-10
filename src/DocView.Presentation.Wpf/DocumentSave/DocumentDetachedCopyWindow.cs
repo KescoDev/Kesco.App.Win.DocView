@@ -27,6 +27,7 @@ internal sealed class DocumentDetachedCopyWindow : Window, IOwnedLookupWindow
     internal DocumentDetachedCopyWindow(DocumentDetachedCopyViewModel model, ILoggerFactory logging)
     {
         this.model = model; logger = logging.CreateLogger<DocumentDetachedCopyWindow>(); DataContext = model;
+        LegacyParityVisuals.Dialog(this);
         Title = "Копия документа"; Width = 1100; Height = 780; MinWidth = 650; MinHeight = 450;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; Background = SystemColors.ControlBrush;
         AutomationProperties.SetAutomationId(this, "Save.Copy.Window");
@@ -34,7 +35,7 @@ internal sealed class DocumentDetachedCopyWindow : Window, IOwnedLookupWindow
         status.SetBinding(TextBlock.TextProperty, new Binding(nameof(model.Status))); AutomationProperties.SetAutomationId(status, "Save.Copy.Status");
         var actions = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(8) };
         DockPanel.SetDock(actions, Dock.Top); root.Children.Add(actions);
-        var close = new Button { Content = "Закрыть", MinWidth = 90, Padding = new Thickness(8, 4, 8, 4) };
+        var close = LegacyParityVisuals.ActionButton(new Button { Content = "Закрыть", MinWidth = 90, Padding = new Thickness(8, 4, 8, 4) });
         AutomationProperties.SetAutomationId(close, "Save.Copy.Close"); close.Click += (_, _) => Close(); actions.Children.Add(close);
         var body = new Grid(); body.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
         body.ColumnDefinitions.Add(new() { Width = new GridLength(3, GridUnitType.Star) }); root.Children.Add(body);

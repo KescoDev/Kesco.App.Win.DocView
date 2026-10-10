@@ -20,6 +20,7 @@ internal sealed class DocumentSaveWarningWindow : Window
         if (warnings.IsDefaultOrEmpty || warnings.Distinct().Count() != warnings.Length)
             throw new ArgumentException("Invalid save warnings.");
         var labels = warnings.Select(Label).ToArray();
+        LegacyParityVisuals.Dialog(this);
         Title = "Сохранение документа"; Width = 440; SizeToContent = SizeToContent.Height;
         ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false; WindowStartupLocation = WindowStartupLocation.CenterOwner;
         AutomationProperties.SetAutomationId(this, "Save.Warnings.Window");
@@ -29,8 +30,8 @@ internal sealed class DocumentSaveWarningWindow : Window
         root.Children.Add(new TextBlock { Text = "Продолжить сохранение?", Margin = new Thickness(0, 4, 0, 12) });
         var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
         root.Children.Add(actions);
-        var yes = new Button { Content = "Продолжить", MinWidth = 95, Padding = new Thickness(7, 4, 7, 4) };
-        var cancel = new Button { Content = "Отмена", MinWidth = 95, Padding = new Thickness(7, 4, 7, 4), Margin = new Thickness(6, 0, 0, 0), IsDefault = true };
+        var yes = LegacyParityVisuals.ActionButton(new Button { Content = "Продолжить", MinWidth = 95, Padding = new Thickness(7, 4, 7, 4) });
+        var cancel = LegacyParityVisuals.ActionButton(new Button { Content = "Отмена", MinWidth = 95, Padding = new Thickness(7, 4, 7, 4), Margin = new Thickness(6, 0, 0, 0), IsDefault = true });
         AutomationProperties.SetAutomationId(yes, "Save.Warnings.Accept");
         AutomationProperties.SetAutomationId(cancel, "Save.Warnings.Cancel");
         actions.Children.Add(yes); actions.Children.Add(cancel);

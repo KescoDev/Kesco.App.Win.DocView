@@ -24,6 +24,7 @@ internal sealed class DocumentArchiveReviewWindow : Window, IOwnedLookupWindow
     internal DocumentArchiveReviewWindow(DocumentArchiveReviewViewModel model, ILoggerFactory logging)
     {
         this.model = model; logger = logging.CreateLogger<DocumentArchiveReviewWindow>(); DataContext = model;
+        LegacyParityVisuals.Dialog(this);
         Title = model.Kind switch { DocumentArchiveReviewKind.Merge => "Объединение документов", DocumentArchiveReviewKind.DocumentDelete => "Удаление документа", _ => "Удаление электронной формы" };
         Width = 760; Height = 570; MinWidth = 600; MinHeight = 450; Background = SystemColors.ControlBrush;
         ShowInTaskbar = false; WindowStartupLocation = WindowStartupLocation.CenterOwner; Id(this, "Window");
@@ -32,10 +33,16 @@ internal sealed class DocumentArchiveReviewWindow : Window, IOwnedLookupWindow
         var status = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 8) };
         status.SetBinding(TextBlock.TextProperty, new Binding(nameof(model.Status))); Id(status, "Status"); bottom.Children.Add(status);
         var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right }; bottom.Children.Add(actions);
-        var confirm = new Button { Content = model.HasNativeBoundary ? model.Kind == DocumentArchiveReviewKind.Merge ? "Объединить" : "Удалить" : "Проверить действие", Command = model.ConfirmCommand, Padding = new Thickness(12, 5, 12, 5), Margin = new Thickness(4) };
-        var recover = new Button { Content = "Проверить исход…", Command = model.RecoverCommand, Padding = new Thickness(12, 5, 12, 5), Margin = new Thickness(4),
-            Visibility = model.HasNativeBoundary ? Visibility.Visible : Visibility.Collapsed }; Id(recover, "Recover"); actions.Children.Add(recover);
-        var cancel = new Button { Content = "Закрыть", IsDefault = true, Padding = new Thickness(12, 5, 12, 5), Margin = new Thickness(4) };
+        var confirm = LegacyParityVisuals.ActionButton(new Button { Content = model.HasNativeBoundary ? model.Kind == DocumentArchiveReviewKind.Merge ? "Объединить" : "Удалить" : "Проверить действие", Command = model.ConfirmCommand, Padding = new Thickness(12, 5, 12, 5), Margin = new Thickness(4) });
+        var recover = new Button
+        {
+            Content = "Проверить исход…",
+            Command = model.RecoverCommand,
+            Padding = new Thickness(12, 5, 12, 5),
+            Margin = new Thickness(4),
+            Visibility = model.HasNativeBoundary ? Visibility.Visible : Visibility.Collapsed
+        }; Id(recover, "Recover"); actions.Children.Add(recover);
+        var cancel = LegacyParityVisuals.ActionButton(new Button { Content = "Закрыть", IsDefault = true, Padding = new Thickness(12, 5, 12, 5), Margin = new Thickness(4) });
         Id(confirm, "Confirm"); Id(cancel, "Cancel"); cancel.Click += (_, _) => Close(); actions.Children.Add(confirm); actions.Children.Add(cancel);
         var body = new StackPanel(); root.Children.Add(new ScrollViewer { Content = body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
         body.Children.Add(new TextBlock { Text = "Известные данные выбранных документов", FontWeight = FontWeights.SemiBold });

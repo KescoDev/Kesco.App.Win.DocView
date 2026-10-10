@@ -13,14 +13,14 @@ internal sealed class ExternalFoldersWindow : OwnedFeatureWindow
     {
         LegacyParityVisuals.Dialog(this);
         var layout = new DockPanel { Margin = new Thickness(8) }; var commands = new WrapPanel();
-        var refresh = FeatureUi.Button("Обновить (F5)", "External.Refresh", model.RefreshAsync);
-        var back = FeatureUi.Button("Назад", "External.Back", model.BackAsync);
-        var next = FeatureUi.Button("Следующие папки", "External.Next", model.NextAsync);
-        var navigate = FeatureUi.Button("Войти в подпапку", "External.Navigate", model.NavigateAsync);
-        var open = FeatureUi.Button("Открыть файлы", "External.Open", model.OpenAsync);
+        var refresh = FeatureVisuals.Button("Обновить (F5)", "External.Refresh", model.RefreshAsync);
+        var back = FeatureVisuals.Button("Назад", "External.Back", model.BackAsync);
+        var next = FeatureVisuals.Button("Следующие папки", "External.Next", model.NextAsync);
+        var navigate = FeatureVisuals.Button("Войти в подпапку", "External.Navigate", model.NavigateAsync);
+        var open = FeatureVisuals.Button("Открыть файлы", "External.Open", model.OpenAsync);
         commands.Children.Add(refresh); commands.Children.Add(back); commands.Children.Add(next); commands.Children.Add(navigate); commands.Children.Add(open);
-        commands.Children.Add(FeatureUi.Button("Отмена", "External.Cancel", () => { model.Cancel(); return Task.CompletedTask; }));
-        commands.Children.Add(FeatureUi.Button("Закрыть", "External.Close", () => { Close(); return Task.CompletedTask; }));
+        commands.Children.Add(FeatureVisuals.Button("Отмена", "External.Cancel", () => { model.Cancel(); return Task.CompletedTask; }));
+        commands.Children.Add(FeatureVisuals.Button("Закрыть", "External.Close", () => { Close(); return Task.CompletedTask; }));
         DockPanel.SetDock(commands, Dock.Top); layout.Children.Add(commands);
         var status = FeatureUi.Status("External.Status"); DockPanel.SetDock(status, Dock.Bottom); layout.Children.Add(status);
         var list = FeatureUi.Grid("External.Folders", ("Папка", nameof(ExternalContextEntry.Caption)));

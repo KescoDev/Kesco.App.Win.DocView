@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Immutable metadata captured at Copy entry before any actor/source authority await.</summary>
+/// <summary>Immutable editor metadata captured before any actor/source authority await.</summary>
 /// <remarks>Bound to the exact view/draft/key/revision and window-local selected stable IDs.
 /// This grants no source authority or preparation; fresh baseline and sole-consumer checks remain required.</remarks>
 public sealed class EditorArchiveCopyCapture
@@ -17,7 +17,7 @@ public sealed class EditorArchiveCopyCapture
     public Guid DraftId { get; }
     /// <summary>Original source origin and image revision used for the fresh authority read.</summary>
     public DocumentEditingOwnerKey Key { get; }
-    /// <summary>Graph version confirmed synchronously by the Copy caller.</summary>
+    /// <summary>Graph version confirmed synchronously by the editor output caller.</summary>
     public long Revision { get; }
     /// <summary>Owned immutable copy of the original local selection, never a borrowed mutable set.</summary>
     public ImmutableArray<Guid> SelectedPageIds { get; }
@@ -27,7 +27,9 @@ public sealed class EditorArchiveCopyCapture
 
 public sealed partial class DocumentEditorViewModel
 {
-    /// <summary>Captures exact Copy metadata synchronously on the serialized presentation context.</summary>
+    /// <summary>Captures exact editor metadata synchronously on the serialized presentation context.</summary>
+    /// <remarks>The original Copy API is also used by native new-document Save to preserve the
+    /// same owner/revision/selection invariant. It creates no Copy or Save business request.</remarks>
     public EditorArchiveCopyCapture CaptureArchiveCopy(bool selectedOnly)
     {
         if (!CanEdit || ArchiveKey is not { } key || State is not { } current || !IsRevisionCurrent(current.Graph.Revision))
@@ -48,6 +50,40 @@ public sealed partial class DocumentEditorViewModel
             !CanEdit || !IsRevisionCurrent(expected.Revision) || !selection.SetEquals(expected.SelectedPageIds))
             throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
         return CaptureArchiveSave(baseline, expected.SelectedOnly);
+    }
+
+    /// <summary>Resolves an already captured fragment or SavePart choice after fresh authority, without adopting a newer graph.</summary>
+    public EditorArchiveSaveIntent CaptureArchiveSelection(DocumentEditingAccess baseline, EditorArchiveCopyCapture expected,
+        DocumentSaveSelection chosen)
+    {
+        ArgumentNullException.ThrowIfNull(chosen);
+        _ = CaptureArchiveSave(baseline, expected);
+        if (chosen.Format != State!.Graph.Format || !chosen.ClientPageIndices.IsEmpty || chosen.EditingPages.IsEmpty)
+            throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
+        if (chosen.Fragment is { } bounds)
+        {
+            if (chosen.EditingPages.Length != 1 || chosen.RetainPageRemainder)
+                throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
+            return CaptureArchiveSave(baseline, false, new(chosen.EditingPages[0], expected.Revision, bounds));
+        }
+        return CaptureArchiveSubset(baseline, expected.Revision, chosen);
+    }
+
+    /// <summary>Reads fresh output authority for the exact editor state captured before its first await.</summary>
+    /// <remarks>Mail, print and download composition use this metadata-only bridge. The continuation
+    /// keeps the caller's serialized presentation context; it never recaptures a newer shared draft
+    /// or changed local selection. Owned preparation still rechecks the captured revision.</remarks>
+    public async Task<EditorArchiveSaveIntent> CaptureArchiveOutputAsync(DocumentEditingAccessService access,
+        bool selectedOnly, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(access);
+        token.ThrowIfCancellationRequested();
+        var expected = CaptureArchiveCopy(selectedOnly);
+        var current = await access.ReadAsync(expected.Key.Origin, expected.Key.Image, token);
+        token.ThrowIfCancellationRequested();
+        if (current.Availability != DocumentEditingAvailability.Available || current.Access is not { } baseline)
+            throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);
+        return CaptureArchiveSave(baseline, expected);
     }
 
     /// <summary>Captures the page chooser's stable subset only while its exact editor revision is still published.</summary>

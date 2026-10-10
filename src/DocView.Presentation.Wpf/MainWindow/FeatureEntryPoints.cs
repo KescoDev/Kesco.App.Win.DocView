@@ -25,4 +25,6 @@ internal sealed record FeatureEntryPoints(Func<Window, Window>? Mail = null, Fun
     Func<Window, Guid, CancellationToken, Task<Window>>? NativeArchiveMutationRecovery = null,
     Func<Window, DocView.Domain.DocumentReadContext, int, DocView.Presentation.Core.DocumentEditorViewModel, CancellationToken, Task>? NativeCopy = null,
     Func<Window, DocView.Domain.DocumentReadContext, int, DocView.Presentation.Core.DocumentEditorViewModel, bool, CancellationToken, Task>? NativeCopySelection = null,
-    Func<DocView.Presentation.Core.DocumentEditorViewModel?>? NativeCopySource = null);
+    Func<DocView.Presentation.Core.DocumentEditorViewModel?>? NativeCopySource = null,
+    Func<Window, DocView.Domain.DocumentReadContext, int, CancellationToken, Task<Window>>? ScannerAdd = null,
+    Func<Window, CancellationToken, Task<Window>>? NativeHelp = null);

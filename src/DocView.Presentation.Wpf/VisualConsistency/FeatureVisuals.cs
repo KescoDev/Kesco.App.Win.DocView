@@ -10,6 +10,9 @@ namespace DocView.Presentation.Wpf;
 /// <summary>Explicit visual layout for the feature dialogs, without model, command or lifetime changes.</summary>
 internal static class FeatureVisuals
 {
+    /// <summary>Retains the existing feature action handler while applying the source dialog action size.</summary>
+    internal static Button Button(string caption, string id, Func<Task> action) =>
+        LegacyParityVisuals.ActionButton(FeatureUi.Button(caption, id, action));
     /// <summary>Associates the existing visible field caption with its input for UI Automation without changing layout or bindings.</summary>
     internal static FrameworkElement AccessibleRow(string label, FrameworkElement input)
     {

@@ -75,8 +75,7 @@ internal static partial class Launcher
 
     private static async Task Display(string type, params object[] arguments)
     {
-        var view = typeof(DocView.Presentation.Wpf.MailComposeWindow).Assembly.GetType("DocView.Presentation.Wpf." + type, true)!;
-        var window = (Window)Activator.CreateInstance(view, BindingFlags.Instance | BindingFlags.NonPublic, null, arguments, null)!;
+        var window = View(type, arguments);
         window.Show();
         await CaptureOwnedAsync(window);
         Capture(window, "loaded");

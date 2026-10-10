@@ -21,6 +21,7 @@ internal sealed class EditorAnnotationGroupsWindow : Window, IOwnedLookupWindow
     internal EditorAnnotationViewIntent? Result { get; private set; }
     internal EditorAnnotationGroupsWindow(EditorAnnotationGroupsViewModel model)
     {
+        LegacyParityVisuals.Dialog(this);
         this.model = model; DataContext = model; Title = "Отображение заметок"; Width = 420; Height = 470; MinWidth = 320; MinHeight = 330;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false; AutomationProperties.SetAutomationId(this, "Editor.Groups.Window");
         var root = new DockPanel { Margin = new Thickness(12) }; Content = root;
@@ -39,13 +40,13 @@ internal sealed class EditorAnnotationGroupsWindow : Window, IOwnedLookupWindow
         var footer = new StackPanel(); DockPanel.SetDock(footer, Dock.Bottom); root.Children.Add(footer);
         var status = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 6) };
         status.SetBinding(TextBlock.TextProperty, new Binding(nameof(model.Status))); footer.Children.Add(status);
-        var retry = new Button { Content = "Повторить чтение групп", Command = model.LoadCommand, Margin = new Thickness(3), Padding = new Thickness(5) };
+        var retry = LegacyParityVisuals.ActionButton(new Button { Content = "Повторить чтение групп", Command = model.LoadCommand, Margin = new Thickness(3), Padding = new Thickness(5) });
         AutomationProperties.SetAutomationId(retry, "Editor.Groups.Retry"); footer.Children.Add(retry);
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right }; footer.Children.Add(buttons);
-        var ok = new Button { Content = "OK", IsDefault = true, MinWidth = 80, Margin = new Thickness(3), Padding = new Thickness(5) };
+        var ok = LegacyParityVisuals.ActionButton(new Button { Content = "OK", IsDefault = true, MinWidth = 80, Margin = new Thickness(3), Padding = new Thickness(5) });
         ok.SetBinding(IsEnabledProperty, new Binding(nameof(model.CanConfirm))); AutomationProperties.SetAutomationId(ok, "Editor.Groups.OK");
         ok.Click += (_, _) => { if (model.TryAccept(out var result)) { Result = result; Close(); } }; buttons.Children.Add(ok);
-        var cancel = new Button { Content = "Отмена", MinWidth = 80, Margin = new Thickness(3), Padding = new Thickness(5) };
+        var cancel = LegacyParityVisuals.ActionButton(new Button { Content = "Отмена", MinWidth = 80, Margin = new Thickness(3), Padding = new Thickness(5) });
         AutomationProperties.SetAutomationId(cancel, "Editor.Groups.Cancel"); cancel.Click += (_, _) => Close(); buttons.Children.Add(cancel);
         var groups = new ListBox { BorderThickness = new Thickness(1), HorizontalContentAlignment = HorizontalAlignment.Stretch };
         groups.SetBinding(ItemsControl.ItemsSourceProperty, new Binding(nameof(model.Groups))); AutomationProperties.SetAutomationId(groups, "Editor.Groups.List");
