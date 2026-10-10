@@ -17,6 +17,7 @@ public sealed class ManagementConsoleEntryPoint(string logDirectory, IManagement
     private ResidentSnapshot? resident;
     private long after, gap;
     private int screen, selection, scroll;
+    private long? selectedSequence;
     private bool online, exit;
     private bool providerBacklog;
     private string? drawnMenu;
@@ -46,7 +47,7 @@ public sealed class ManagementConsoleEntryPoint(string logDirectory, IManagement
                     await Task.Delay(50, owned.Token);
                 if (owned.IsCancellationRequested) break;
                 if (!Console.KeyAvailable) continue;
-                await HandleAsync(Console.ReadKey(intercept: true), owned.Token);
+                await HandleAsync(NavigationKey(Console.ReadKey(intercept: true)), owned.Token);
             }
             SaveSettings(); return 0;
         }
@@ -91,17 +92,23 @@ public sealed class ManagementConsoleEntryPoint(string logDirectory, IManagement
         if (screen == 1) WriteStatus();
         else if (screen == 2)
         {
-            var rows = view.Rows(); int height = Math.Max(3, SafeHeight() - 9);
+            var rows = view.Rows();
+            if (selectedSequence is { } anchor && Array.FindIndex(rows, x => x.Sequence == anchor) is >= 0 and var index)
+                scroll = rows.Length - index - 1;
+            int height = Math.Max(3, SafeHeight() - 9);
             int start = Math.Max(0, rows.Length - height - scroll);
             foreach (var item in rows.Skip(start).Take(height)) Write((item == rows.Reverse().Skip(scroll).FirstOrDefault() ? "> " : "  ") + FormatRow(item));
-            Write($"Собрано {view.Count}, показано {rows.Length}, скрыто/свёрнуто {view.Count - rows.Length}; observer gap {gap}, retired {view.Retired}. Поиск: {view.Search}; DS: {view.DatabaseKey}");
-            Write("Enter — раскрыть выбранное событие; S — сохранённые журналы; E — ошибки; A — выполняющиеся; D — DS; T — порог мс.");
+            Write($"Собрано {view.Count}, показано {rows.Length}, скрыто/свёрнуто {view.Count - rows.Length}; observer gap {gap}, retired {view.Retired}.");
+            WriteDetail($"Filters: search={view.Search}; DS={view.DatabaseKey}; component={view.Component}; operation={view.OperationId}; since={view.Since:O}; level={view.MinimumLevel}; errors={view.ErrorsOnly}; active={view.ActiveOnly}; duration={view.MinimumDuration}");
+            Write("Enter — detail; S — saved; E — errors; A — active; D — DS; T — duration; C — component; O — OperationId; I — interval; V — level.");
         }
         else if (screen == 3)
         {
             if (resident?.ActiveOperationsTruncated == true) Write($"Active operations: {resident.ActiveOperationCount}; first {resident.ActiveOperations.Count} displayed (bounded snapshot).");
             foreach (var item in resident?.ActiveOperations ?? []) Write($"{item.OperationId} {item.Operation}: {item.Stage}, {item.Elapsed.TotalMilliseconds:F0} мс (последний измеренный этап)");
             foreach (var row in statistics.Read()) Write($"{row.Operation}: n={row.Count}, mean={row.MeanMs:F1}, max={row.MaxMs:F1}, p95={row.P95Ms:F1} мс");
+            foreach (var row in statistics.Outcomes()) Write($"{row.Operation}: success={row.Success}, error={row.Error}, cancelled={row.Cancelled}, timeout={row.Timeout}");
+            Write($"Observer interval: {statistics.Interval.TotalMinutes:F0} minutes; I — change interval.");
             Write("R сбрасывает только статистику этого наблюдателя. Неизмеренные стадии отсутствуют, не нулевые.");
         }
         else if (screen == 4) Write("1 DS_user; 2 DS_doc; 3 DS_person; 4 DS_buh. Enter/цифра — явный редактор выбранного ключа.");
@@ -137,23 +144,36 @@ public sealed class ManagementConsoleEntryPoint(string logDirectory, IManagement
             return;
         }
         if (key.Key == ConsoleKey.P) view.TogglePause();
+        else if (screen == 3 && key.Key == ConsoleKey.I)
+        { if (double.TryParse(await PromptAsync("Statistics interval, minutes (1..1440):", false, token), out var value) && value is >= 1 and <= 1440) statistics.Interval = TimeSpan.FromMinutes(value); }
         else if (key.Key == ConsoleKey.R) { if (screen == 3) statistics.Reset(); else view.ResetFilters(); }
         else if (key.KeyChar == '/') { view.Search = await PromptAsync("Поиск (plain text):", false, token); SaveSettings(); }
         else if (screen == 2)
         {
-            if (key.Key == ConsoleKey.UpArrow) scroll = Math.Min(4096, scroll + 1);
-            else if (key.Key == ConsoleKey.DownArrow) scroll = Math.Max(0, scroll - 1);
-            else if (key.Key == ConsoleKey.L) scroll = 0;
+            if (key.Key == ConsoleKey.UpArrow) SelectRow(-1);
+            else if (key.Key == ConsoleKey.DownArrow) SelectRow(1);
+            else if (key.Key == ConsoleKey.L) { scroll = 0; selectedSequence = null; }
             else if (key.Key == ConsoleKey.E) view.ErrorsOnly = !view.ErrorsOnly;
             else if (key.Key == ConsoleKey.A) view.ActiveOnly = !view.ActiveOnly;
             else if (key.Key == ConsoleKey.D) view.DatabaseKey = await PromptAsync("DS_* (пусто — все):", false, token);
+            else if (key.Key == ConsoleKey.C) view.Component = await PromptAsync("Компонент (пусто — все):", false, token);
+            else if (key.Key == ConsoleKey.O) view.OperationId = Guid.TryParse(await PromptAsync("OperationId (пусто — все):", false, token), out var operationId) ? operationId : null;
+            else if (key.Key == ConsoleKey.I) view.Since = double.TryParse(await PromptAsync("Последние минуты (пусто — весь буфер):", false, token), out var minutes) && minutes is > 0 and < 525600 ? DateTimeOffset.UtcNow.AddMinutes(-minutes) : null;
+            else if (key.Key == ConsoleKey.V)
+            { var level = await PromptAsync("Verbose / Debug / Information / Warning / Error / Fatal:", false, token); view.MinimumLevel = new[] { "Verbose", "Debug", "Information", "Warning", "Error", "Fatal" }.FirstOrDefault(x => x.Equals(level, StringComparison.OrdinalIgnoreCase)) ?? "Verbose"; }
             else if (key.Key == ConsoleKey.T) view.MinimumDuration = double.TryParse(await PromptAsync("Длительность больше, мс:", false, token), out var ms) && ms >= 0 ? ms : null;
             else if (key.Key == ConsoleKey.S) { view.Add(ReadSaved(token)); notice = "Сохранённые безопасные события загружены (bounded readback)."; }
             else if (key.Key == ConsoleKey.Enter && view.Rows().Reverse().Skip(scroll).FirstOrDefault() is { } item)
-            { WriteDetail(item.Message); foreach (var field in item.Properties) WriteDetail(field.Key + ": " + field.Value); if (ManagementView.Field(item, "TechnicalTruncation") == "True") WriteDetail("TECHNICALLY TRUNCATED: bounded producer capture; omitted suffix was not captured."); Write("Любая клавиша — назад"); await ReadKeyAsync(token); }
+            { WriteDetail(item.Message); foreach (var field in item.Properties) WriteDetail(field.Key + ": " + field.Value); if (ManagementView.Field(item, "TechnicalTruncation") == "True") WriteDetail("TECHNICALLY TRUNCATED: bounded producer capture; omitted suffix was not captured."); foreach (var related in view.Related(item.OperationId)) WriteDetail("RELATED " + FormatRow(related)); Write("Любая клавиша — назад"); await ReadKeyAsync(token); }
         }
         else if (screen == 4 && key.KeyChar is >= '1' and <= '4')
             await EditConnectionAsync(new[] { "DS_user", "DS_doc", "DS_person", "DS_buh" }[key.KeyChar - '1'], token);
+    }
+    private void SelectRow(int direction)
+    {
+        var rows = view.Rows(); if (rows.Length == 0) return;
+        int index = selectedSequence is { } anchor ? Array.FindIndex(rows, x => x.Sequence == anchor) : rows.Length - 1 - scroll;
+        index = Math.Clamp(index + direction, 0, rows.Length - 1); selectedSequence = rows[index].Sequence; scroll = rows.Length - index - 1;
     }
     private async Task EditConnectionAsync(string key, CancellationToken token)
     {
@@ -191,7 +211,8 @@ public sealed class ManagementConsoleEntryPoint(string logDirectory, IManagement
         string path = await PromptAsync("Путь JSON отчёта:", false, token);
         if (string.IsNullOrWhiteSpace(path)) return;
         try { await File.WriteAllTextAsync(path, JsonSerializer.Serialize(new { resident, Events = view.Rows().Select(ManagementSafeExport.Protect), gap,
-            Statistics = statistics.Read().Select(x => new { x.Operation, x.Count, x.MeanMs, x.MaxMs, x.P95Ms }) }, new JsonSerializerOptions { WriteIndented = true }), token); notice = "Безопасный snapshot сохранён."; }
+            Statistics = statistics.Read().Select(x => new { x.Operation, x.Count, x.MeanMs, x.MaxMs, x.P95Ms }),
+            Outcomes = statistics.Outcomes().Select(x => new { x.Operation, x.Success, x.Error, x.Cancelled, x.Timeout }) }, new JsonSerializerOptions { WriteIndented = true }), token); notice = "Безопасный snapshot сохранён."; }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException) { notice = "Не удалось сохранить отчёт."; }
     }
     private IEnumerable<ManagementEvent> ReadSaved(CancellationToken token)
@@ -218,7 +239,14 @@ public sealed class ManagementConsoleEntryPoint(string logDirectory, IManagement
         }
     }
     private async Task<ConsoleKeyInfo> ReadKeyAsync(CancellationToken token)
-    { while (!Console.KeyAvailable) await Task.Delay(50, token); return Console.ReadKey(true); }
+    { while (!Console.KeyAvailable) await Task.Delay(50, token); return NavigationKey(Console.ReadKey(true)); }
+    private static ConsoleKeyInfo NavigationKey(ConsoleKeyInfo key)
+    {
+        // ConPTY can provide printable input with Key=None. Ordinary terminals also retain KeyChar.
+        char letter = char.ToUpperInvariant(key.KeyChar);
+        return letter is >= 'A' and <= 'Z' && key.Modifiers == 0
+            ? new(key.KeyChar, (ConsoleKey)letter, false, false, false) : key;
+    }
     private async Task<string> PromptAsync(string caption, bool secret, CancellationToken token)
     {
         Write(caption); var text = new StringBuilder();

@@ -5,7 +5,7 @@ using Serilog.Events;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Bounded independent observer history of already sanitized common logger events.</summary>
+/// <summary>Bounded independent observer history with separate original and protected projections.</summary>
 public sealed class DiagnosticEventBuffer(int capacity = 4096) : ILogEventSink
 {
     private readonly object gate = new();
@@ -66,11 +66,18 @@ public sealed class DiagnosticEventBuffer(int capacity = 4096) : ILogEventSink
             { Microsoft.Extensions.Logging.LogLevel.Trace => "Verbose", Microsoft.Extensions.Logging.LogLevel.Critical => "Fatal", _ => level.ToString() },
             operation = fields.GetValueOrDefault("Operation", "");
             Guid? operationId = Guid.TryParse(fields.GetValueOrDefault("OperationId"), out var id) ? id : null;
-            var protectedFields = protectedState.ToDictionary(x => DiagnosticText.Protect(x.Key), x => Convert.ToString(x.Value, CultureInfo.InvariantCulture) ?? "");
+            var protectedFields = new Dictionary<string, string>(); int protectedBudget = 4000;
+            foreach (var pair in protectedState.Take(32))
+            {
+                string key = DiagnosticText.Protect(pair.Key); key = key[..Math.Min(80, key.Length)];
+                string value = Convert.ToString(pair.Value, CultureInfo.InvariantCulture) ?? "";
+                int take = Math.Min(protectedBudget, value.Length); protectedBudget -= take; protectedFields[key] = value[..take];
+            }
             string protectedMessage = protectedState.ToString() ?? "";
-            var projection = new ManagementEvent(idSequence, now, levelName, eventId.Id, category, operation, operationId,
+            string boundedCategory = category[..Math.Min(160, category.Length)];
+            var projection = new ManagementEvent(idSequence, now, levelName, eventId.Id, DiagnosticText.Protect(boundedCategory), protectedFields.GetValueOrDefault("Operation", ""), operationId,
                 protectedMessage[..Math.Min(1024, protectedMessage.Length)], protectedFields);
-            events.Enqueue(new(idSequence, now, levelName, eventId.Id, category, operation, operationId, message, fields, projection));
+            events.Enqueue(new(idSequence, now, levelName, eventId.Id, boundedCategory, operation, operationId, message, fields, projection));
             while (events.Count > Math.Clamp(capacity, 16, 16384)) { events.Dequeue(); Retired++; }
         }
     }

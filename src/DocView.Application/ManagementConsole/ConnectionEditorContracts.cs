@@ -10,7 +10,7 @@ public interface IConnectionDraft
     ConnectionSummary Summary { get; }
     IReadOnlyDictionary<string, string> DisplayFields { get; }
     bool Changed { get; }
-    /// <summary>Masked old/new field differences for explicit Save review.</summary>
+    /// <summary>Original old/new values for live-terminal Save review only; never serialize these differences.</summary>
     IReadOnlyList<string> Differences => [];
     ConnectionEditResult SetField(string name, string value);
     ConnectionEditResult SetConnectionString(string value);

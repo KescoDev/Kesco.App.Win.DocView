@@ -17,7 +17,7 @@ internal sealed class NativeSaveArchiveWindow : Window, IOwnedLookupWindow
         if (choices.Count is < 1 or > 32 || choices.Select(x => x.ArchiveId).Distinct().Count() != choices.Count)
             throw new ArgumentException("Invalid archive choices.");
         LegacyParityVisuals.Dialog(this);
-        Title = "Выберите архив сохранения"; Width = 380; SizeToContent = SizeToContent.Height;
+        Title = "Выберите архив сохранения";         DesktopLanguagePresentation.Mark(this, Window.TitleProperty); Width = 380; SizeToContent = SizeToContent.Height;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false; ResizeMode = ResizeMode.NoResize;
         AutomationProperties.SetAutomationId(this, "Save.Native.Archive.Window");
         var body = new StackPanel { Margin = new Thickness(12) }; Content = body;

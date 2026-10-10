@@ -148,6 +148,28 @@ public sealed class ManagementDiagnosticsTests
     }
 
     [Fact]
+    public async Task EightSlowObserversCannotExhaustListenerPermanently()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var directory = new LoggingTests.TemporaryLogs(); await using var provider = new JsonFileLoggerProvider(directory.Path);
+        string fixture = Guid.NewGuid().ToString("N");
+        await using var host = new ManagementDiagnosticHost(provider, provider.CreateLogger("Management"), fixture); await host.StartAsync();
+        var observers = new List<NamedPipeClientStream>();
+        try
+        {
+            for (int index = 0; index < 8; index++)
+            {
+                var observer = new NamedPipeClientStream(".", ManagementPipeIdentity.Name(fixture), PipeDirection.InOut, PipeOptions.Asynchronous,
+                    System.Security.Principal.TokenImpersonationLevel.Impersonation); observers.Add(observer);
+                using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(3)); await observer.ConnectAsync(deadline.Token);
+            }
+        }
+        finally { foreach (var observer in observers) await observer.DisposeAsync(); }
+        var result = await new ManagementDiagnosticClient(fixture).ReadAsync(0);
+        Assert.Equal(Environment.ProcessId, result.Snapshot.ProcessId);
+    }
+
+    [Fact]
     public async Task BoundedPlannedBurstHasNoFileLossAndRecordsProducerOverhead()
     {
         using var directory = new LoggingTests.TemporaryLogs(); await using var provider = new JsonFileLoggerProvider(new DocViewLoggingOptions

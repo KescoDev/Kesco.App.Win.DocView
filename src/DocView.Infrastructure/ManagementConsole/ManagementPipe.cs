@@ -85,21 +85,26 @@ public sealed class ManagementDiagnosticHost : IManagementHost
         {
             while (!lifetime.IsCancellationRequested)
             {
-                var pipe = new NamedPipeServerStream(pipeName, PipeDirection.InOut, ManagementProtocol.MaximumObservers,
-                    PipeTransmissionMode.Byte, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
+                // Reserve the listening instance too: Windows counts it against the same eight-instance limit.
+                await slots.WaitAsync(lifetime.Token);
+                NamedPipeServerStream pipe;
+                try { pipe = new NamedPipeServerStream(pipeName, PipeDirection.InOut, ManagementProtocol.MaximumObservers,
+                    PipeTransmissionMode.Byte, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly); }
+                catch { slots.Release(); throw; }
                 ready.TrySetResult();
                 try { await pipe.WaitForConnectionAsync(lifetime.Token); }
-                catch { pipe.Dispose(); throw; }
-                if (!slots.Wait(0)) { pipe.Dispose(); continue; }
+                catch { pipe.Dispose(); slots.Release(); throw; }
                 long id = Interlocked.Increment(ref counter);
-                var task = ServeAsync(pipe); clients[id] = task;
-                _ = task.ContinueWith(_ => { clients.TryRemove(id, out var ignored); slots.Release(); },
+                var task = ServeOwnedAsync(pipe); clients[id] = task;
+                _ = task.ContinueWith(_ => clients.TryRemove(id, out var ignored),
                     CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
             }
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
         catch (Exception error) { ready.TrySetException(error); throw; }
     }
+    private async Task ServeOwnedAsync(NamedPipeServerStream pipe)
+    { try { await ServeAsync(pipe); } finally { slots.Release(); } }
     private async Task ServeAsync(NamedPipeServerStream pipe)
     {
         await using (pipe)
@@ -136,8 +141,8 @@ public sealed class ManagementDiagnosticHost : IManagementHost
     public async ValueTask DisposeAsync()
     {
         lifetime.Cancel();
-        if (listener is not null) await listener;
-        await Task.WhenAll(clients.Values.ToArray());
+        try { if (listener is not null) await listener; }
+        finally { await Task.WhenAll(clients.Values.ToArray()); }
     }
 }
 

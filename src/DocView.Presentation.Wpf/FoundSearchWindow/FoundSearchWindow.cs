@@ -58,14 +58,14 @@ internal sealed partial class FoundSearchWindow : Window
         this.documentWorkFactory = documentWorkFactory;
         this.lookupFactory = lookupFactory;
         LegacyParityVisuals.Dialog(this);
-        Title = "Поиск — Найденные"; Width = 900; Height = 760; MinWidth = 700; MinHeight = 600;
+        Title = "Поиск — Найденные";         DesktopLanguagePresentation.Mark(this, Window.TitleProperty); Width = 900; Height = 760; MinWidth = 700; MinHeight = 600;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         AutomationProperties.SetAutomationId(this, "Found.Window");
         var layout = new DockPanel { Margin = new Thickness(12) };
         var criteria = new StackPanel(); DockPanel.SetDock(criteria, Dock.Top); layout.Children.Add(criteria);
         inputTabs = new TabControl(); criteria.Children.Add(inputTabs);
         var idPanel = new StackPanel { Margin = new Thickness(4) };
-        idPanel.Children.Add(new TextBlock { Text = "Коды документов через запятую", Margin = new Thickness(0, 0, 0, 4) });
+        idPanel.Children.Add(DialogCaptions.Static(new TextBlock { Text = "Коды документов через запятую", Margin = new Thickness(0, 0, 0, 4) }, TextBlock.TextProperty));
         codes = new TextBox { MaxLength = 110000, Padding = new Thickness(4) }; AutomationProperties.SetAutomationId(codes, "Found.Codes"); idPanel.Children.Add(codes);
         var idTab = new TabItem { Header = "По кодам", Content = idPanel };
         AutomationProperties.SetAutomationId(idTab, "Found.IdTab"); inputTabs.Items.Add(idTab);
@@ -140,7 +140,7 @@ internal sealed partial class FoundSearchWindow : Window
     {
         if (xmlInput is not null) return;
         var panel = new StackPanel { Margin = new Thickness(4) };
-        panel.Children.Add(new TextBlock { Text = "Условия поиска: документы, контрагенты, формы, изображения, подписи, сообщения, финансовые операции и связи. Невалидные или неизвестные условия требуют явного подтверждения пропуска.", TextWrapping = TextWrapping.Wrap });
+        panel.Children.Add(DialogCaptions.Static(new TextBlock { Text = "Условия поиска: документы, контрагенты, формы, изображения, подписи, сообщения, финансовые операции и связи. Невалидные или неизвестные условия требуют явного подтверждения пропуска.", TextWrapping = TextWrapping.Wrap }, TextBlock.TextProperty));
         xmlInput = new TextBox
         {
             AcceptsReturn = true,
@@ -181,7 +181,7 @@ internal sealed partial class FoundSearchWindow : Window
     {
         if (savedList is not null) return;
         var panel = new StackPanel { Margin = new Thickness(4) };
-        panel.Children.Add(new TextBlock { Text = "Откройте запрос для загрузки условий. Сохранение использует текущие условия поиска.", TextWrapping = TextWrapping.Wrap });
+        panel.Children.Add(DialogCaptions.Static(new TextBlock { Text = "Откройте запрос для загрузки условий. Сохранение использует текущие условия поиска.", TextWrapping = TextWrapping.Wrap }, TextBlock.TextProperty));
         savedList = new ListBox { Height = 90, DisplayMemberPath = nameof(SavedQuerySummary.Name) };
         ScrollViewer.SetCanContentScroll(savedList, true); VirtualizingPanel.SetIsVirtualizing(savedList, true);
         VirtualizingPanel.SetVirtualizationMode(savedList, VirtualizationMode.Recycling);

@@ -14,7 +14,7 @@ internal sealed class DocumentRenditionConfirmationWindow : Window, IOwnedLookup
     internal DocumentRenditionConfirmationWindow(DocumentMergeFacts target, bool makeMain, IReadOnlyList<DocumentImageMetadata> removed)
     {
         LegacyParityVisuals.Dialog(this);
-        Title = "Замена печатной формы"; Width = 490; SizeToContent = SizeToContent.Height;
+        Title = "Замена печатной формы";         DesktopLanguagePresentation.Mark(this, Window.TitleProperty); Width = 490; SizeToContent = SizeToContent.Height;
         ResizeMode = ResizeMode.NoResize; WindowStartupLocation = WindowStartupLocation.CenterOwner; Background = SystemColors.ControlBrush;
         AutomationProperties.SetAutomationId(this, "Save.Rendition.Confirmation.Window");
         var root = new StackPanel { Margin = new Thickness(16) }; Content = root;
