@@ -18,6 +18,13 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
     CatalogBrowser catalog, DocumentEditingRuntime editing, ILoggerFactory logging,
     Func<int, IDocumentSavePostSaveActions> actions, NativeCopyCaptureProviders? copyProviders = null, IManagementDiagnostics? management = null) : IAsyncDisposable
 {
+    // Retain the exact pre-diagnostics constructor for existing reflection-based
+    // controlled ports; normal production composition supplies the borrowed observer.
+    internal NativeDocumentSaveDesktop(SqlDatabaseExecutor database, IEditingAnnotationAuthorReader authors,
+        CatalogBrowser catalog, DocumentEditingRuntime editing, ILoggerFactory logging,
+        Func<int, IDocumentSavePostSaveActions> actions, NativeCopyCaptureProviders? copyProviders)
+        : this(database, authors, catalog, editing, logging, actions, copyProviders, null) { }
+
     private readonly INativeDocumentSaveRepository repository = new SqlNativeDocumentSaveRepository(database, database, database, Environment.MachineName);
     private readonly DocumentSaveTemplateSession templates = new();
     private readonly PagedSaveDirectoryViewModel directories = new(catalog);
