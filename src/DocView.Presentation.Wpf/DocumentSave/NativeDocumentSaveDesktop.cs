@@ -41,15 +41,18 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
     private Task? entry;
     private bool queueStopped, disposed;
 
-    /// <summary>Captures the actual current origin; missing origin uses the authenticated actor's own Work root.</summary>
+    /// <summary>Captures the current origin and exact editor revision/selection before any authority read.</summary>
+    /// <remarks>Missing origin uses the authenticated actor's own Work root. The existing immutable
+    /// editor metadata capture grants no authority; fresh access and sole-consumer preparation still apply.</remarks>
     internal Task ShowNewAsync(Window owner, DocumentReadContext? origin, CancellationToken token, int? existingDocument = null,
         DocumentEditorViewModel? editor = null, bool selectedOnly = false)
     {
         owner.Dispatcher.VerifyAccess(); token.ThrowIfCancellationRequested();
         if (disposed || queueStopped) throw new ObjectDisposedException(nameof(NativeDocumentSaveDesktop));
         if (entry is { IsCompleted: false }) throw new DocumentSaveOperationException(DocumentSaveIssue.Busy);
+        var source = editor?.CaptureArchiveCopy(selectedOnly);
         entryCancellation?.Dispose(); entryCancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
-        entry = ShowOwnedAsync(owner, origin, entryCancellation.Token, existingDocument, editor, selectedOnly, false);
+        entry = ShowOwnedAsync(owner, origin, entryCancellation.Token, existingDocument, editor, false, source);
         return entry;
     }
 
@@ -63,32 +66,49 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
         if (entry is { IsCompleted: false }) throw new DocumentSaveOperationException(DocumentSaveIssue.Busy);
         var source = editor.CaptureArchiveCopy(selectedOnly);
         entryCancellation?.Dispose(); entryCancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
-        entry = ShowOwnedAsync(owner, targetOrigin, entryCancellation.Token, targetDocumentId, editor, selectedOnly, true, source); return entry;
+        entry = ShowOwnedAsync(owner, targetOrigin, entryCancellation.Token, targetDocumentId, editor, true, source); return entry;
+    }
+
+    /// <summary>Native fragment/SavePart entry, bound to metadata captured before the owned page chooser or authority awaits.</summary>
+    /// <remarks>Retained remainder uses the existing artifact contract. This does not authorize source replacement.</remarks>
+    internal Task ShowSelectionAsync(Window owner, DocumentEditorViewModel editor, EditorArchiveCopyCapture expected,
+        DocumentSaveSelection chosen, CancellationToken token)
+    {
+        owner.Dispatcher.VerifyAccess(); token.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(expected); ArgumentNullException.ThrowIfNull(chosen);
+        ObjectDisposedException.ThrowIf(disposed || queueStopped, this);
+        if (entry is { IsCompleted: false }) throw new DocumentSaveOperationException(DocumentSaveIssue.Busy);
+        entryCancellation?.Dispose(); entryCancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
+        entry = ShowOwnedAsync(owner, expected.Key.Origin, entryCancellation.Token, null, editor, false, expected, chosen);
+        return entry;
     }
 
     private async Task ShowOwnedAsync(Window owner, DocumentReadContext? origin, CancellationToken token, int? existingDocument,
-        DocumentEditorViewModel? editor, bool selectedOnly, bool copy, EditorArchiveCopyCapture? copySource = null)
+        DocumentEditorViewModel? editor, bool copy, EditorArchiveCopyCapture? editorSource = null, DocumentSaveSelection? chosen = null)
     {
-        if (copy && copySource is null) throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
-        int currentActor = copy && copyProviders is not null ? await copyProviders.ReadActor(token) : await ReadActorAsync(token);
+        if (editor is not null && editorSource is null || copy && editorSource is null)
+            throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
+        var captureProviders = copy || editor is not null && copyProviders?.IncludeNewSave == true ? copyProviders : null;
+        int currentActor = captureProviders is not null ? await captureProviders.ReadActor(token) : await ReadActorAsync(token);
         EditorArchiveSaveIntent? editingSource = null;
         if (editor is not null)
         {
-            if (existingDocument is not null && !copy || (copySource?.Key ?? editor.ArchiveKey) is not { } key)
+            if (existingDocument is not null && !copy || editorSource?.Key is not { } key)
                 throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
-            var access = copy && copyProviders is not null ? copyProviders.Access : new DocumentEditingAccessService(new(new SqlDocumentPropertyStore(database), logging.CreateLogger<DocumentPropertyService>()),
+            var access = captureProviders is not null ? captureProviders.Access : new DocumentEditingAccessService(new(new SqlDocumentPropertyStore(database), logging.CreateLogger<DocumentPropertyService>()),
                 new SqlDocumentContentReader(database, Environment.MachineName), logging.CreateLogger<DocumentEditingAccessService>());
             var current = await access.ReadAsync(key.Origin, key.Image, token);
             token.ThrowIfCancellationRequested();
             if (current.Access is not { } baseline || current.Availability != DocumentEditingAvailability.Available)
                 throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);
-            editingSource = copy ? editor.CaptureArchiveSave(baseline, copySource!) : editor.CaptureArchiveSave(baseline, selectedOnly);
+            editingSource = chosen is null ? editor.CaptureArchiveSave(baseline, editorSource!) :
+                editor.CaptureArchiveSelection(baseline, editorSource!, chosen);
             if (copy) editingSource = editingSource with { Selection = editingSource.Selection with { RetainPageRemainder = false } };
             else origin = baseline.Origin;
         }
-        if (copy && copyProviders is not null)
+        if (captureProviders is not null)
         {
-            await copyProviders.Continue(editingSource!, token); return;
+            await captureProviders.Continue(editingSource!, token); return;
         }
         IReadOnlyList<NativeDocumentSaveArchive> archives;
         using (var discovery = CancellationTokenSource.CreateLinkedTokenSource(token))
@@ -184,7 +204,8 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
             var rows = await directories.ResolveSelectedAsync(target.Properties.Values.TypeId,
                 [.. target.Properties.Persons.Select(person => person.PersonId)], token);
             window = new(model, target, logging, rows.Types, rows.Persons, nativeDirectories: true,
-                directories: directories) { Owner = owner };
+                directories: directories)
+            { Owner = owner };
             await OwnedWindowRequest.ObserveAsync(window, window.ShowAsync(), token);
         }
         finally
@@ -224,9 +245,13 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
     }
 }
 
-/// <summary>Internal controlled composition seam for the actual Copy entry/read/capture path.</summary>
+/// <summary>Internal controlled composition seam for actual editor-save entry/read/capture paths.</summary>
 /// <remarks>Production omits this dependency and uses its original actor/access/archive pipeline.
-/// Tests supply only fresh-read providers and the downstream capture consumer, never replace ShowCopyAsync.
+/// Tests supply only fresh-read providers and the downstream capture consumer, never replace desktop entry methods.
 /// It is not a native runtime fallback or a public command/configuration switch.</remarks>
 internal sealed record NativeCopyCaptureProviders(Func<CancellationToken, Task<int>> ReadActor,
-    DocumentEditingAccessService Access, Func<EditorArchiveSaveIntent, CancellationToken, Task> Continue);
+    DocumentEditingAccessService Access, Func<EditorArchiveSaveIntent, CancellationToken, Task> Continue)
+{
+    /// <summary>Test-only opt-in to observe the ordinary editor-save entry with the same controlled providers.</summary>
+    internal bool IncludeNewSave { get; init; }
+}

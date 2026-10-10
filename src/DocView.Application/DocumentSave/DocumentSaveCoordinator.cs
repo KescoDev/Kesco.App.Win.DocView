@@ -359,7 +359,7 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
             DocumentSaveJournalRules.Validate(durable);
             if (durable.ActorId != entry.ActorId || durable.Mode != entry.Mode || durable.ArchiveId != entry.ArchiveId ||
                 durable.Identities is not null) throw new InvalidDataException("Owned save journal changed.");
-            entry = await AdvanceAsync(durable, durable with { Phase = DocumentSavePhase.Aborted }, deadline.Token).ConfigureAwait(false);
+            entry = await AdvanceAsync(durable, durable with { Phase = DocumentSavePhase.Aborted, AbortIssue = issue }, deadline.Token).ConfigureAwait(false);
             (entry, cleanupRequired) = await ReleaseAndRecordAsync(entry).ConfigureAwait(false);
         }
         catch (Exception error) { DiagnosticFailure(entry.OperationId, entry.Phase, error); issue = DocumentSaveIssue.JournalUnavailable; }

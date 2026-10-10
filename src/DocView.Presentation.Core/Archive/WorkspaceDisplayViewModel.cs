@@ -51,6 +51,21 @@ public sealed class WorkspaceDisplayViewModel(IWorkspaceDisplayStore? store, ILo
     /// <summary>Copies a confirmed column/sort profile and enqueues the latest complete snapshot.</summary>
     public void SetProfile(DocumentListProfile profile) => Update(Current with
     { Profiles = Array.AsReadOnly(Current.Profiles.Where(x => x.Style != profile.Style).Append(profile with { Columns = Array.AsReadOnly(profile.Columns.ToArray()) }).ToArray()) });
+    /// <summary>Original ResetColumns removes saved styles in the explicit caller scope, retaining unrelated settings.</summary>
+    /// <remarks>One immutable snapshot uses the existing bounded persistence owner. Unknown/future stored data
+    /// cannot be overwritten by reset; a closed owner cannot accept it. Styles outside the scope remain unchanged.</remarks>
+    public bool ResetDocumentProfiles(IReadOnlyCollection<DocumentListStyle> styles)
+    {
+        ArgumentNullException.ThrowIfNull(styles);
+        if (styles.Count > Enum.GetValues<DocumentListStyle>().Length || styles.Any(style => !Enum.IsDefined(style)))
+            throw new ArgumentException("Invalid document style scope.", nameof(styles));
+        if (closed || !CanPersist) return false;
+        var reset = styles.ToHashSet();
+        if (reset.Count == 0) return true;
+        foreach (var style in reset) defaults.Remove(style);
+        Update(Current with { Profiles = Array.AsReadOnly(Current.Profiles.Where(profile => !reset.Contains(profile.Style)).ToArray()) });
+        return true;
+    }
     /// <summary>Updates explicit message/splitter layout, preserving independent list styles.</summary>
     public void SetLayout(WorkspaceLayoutPreference layout) => Update(Current with { Layout = layout });
     /// <summary>Confirms local link defaults for future popup owners, preserving layout and list profiles.</summary>

@@ -11,7 +11,8 @@ namespace DocView.Presentation.Wpf;
 /// <summary>Owns the scanner adapter and lends a completed ordered batch to native B13 review, without source deletion.</summary>
 internal static class NativeScannerDesktop
 {
-    internal static Window Create(Window parent, int actor, NativeDocumentSaveDesktop save, bool captureEnabled, ILoggerFactory? logging = null)
+    internal static Window Create(Window parent, int actor, NativeDocumentSaveDesktop save, bool captureEnabled, ILoggerFactory? logging = null,
+        NativeDocumentSaveDesktop.NativeAcquisitionTarget? target = null)
     {
         if (actor <= 0) throw new DeliveryRefusalException(DeliveryIssue.Denied);
         var adapter = new IsolatedWiaScanner(new NativePrintProcess(Environment.ProcessPath!, logging?.CreateLogger<NativePrintProcess>()), captureEnabled);
@@ -28,8 +29,9 @@ internal static class NativeScannerDesktop
                 "DocView", "NativeScanner", actor.ToString(System.Globalization.CultureInfo.InvariantCulture));
             await Task.Run(() => { token.ThrowIfCancellationRequested(); Directory.CreateDirectory(directory); }, token);
             var source = new BorrowedBatchSource(batch);
-            var incoming = AcquisitionFeatureFactory.Create(window!, source, actor, AcquisitionMode.NewDocument, null,
-                save.CreateAcquisitionConsumer(window!, actor), new FileDeliveryAttemptStore(directory));
+            var incoming = AcquisitionFeatureFactory.Create(window!, source, actor,
+                target is null ? AcquisitionMode.NewDocument : AcquisitionMode.AddToCurrent, target?.Identity,
+                save.CreateAcquisitionConsumer(window!, actor, target), new FileDeliveryAttemptStore(directory));
             var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             incoming.Closed += (_, _) => closed.TrySetResult();
             var cancellation = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
