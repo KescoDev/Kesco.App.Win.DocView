@@ -1,3 +1,15 @@
+# Агент B — revision33, точечное исправление после review08
+
+**ACTIVE B-COPY-08-R1**, та же ветка **codex/agent-b-native-contracts-fax-2026-10-10**.
+[Текущее задание](../../tasks/agent-b-copy-capture-r1-2026-10-10.md) · [проверка координатора](../../audits/parallel-08-review-2026-10-10/coordinator-review.md).
+Сохранить local/untracked/protected работу, получить coordinator docs обычным fetch/безопасным fast-forward; не reset/clean/force. Большой пакет08 повторно не запускать.
+Исправить capture до SQL-await и дать causal controlled regression; shared UI А не менять.
+После точного corrective report остановиться для coordinator review. Integration/main не менять; live endpoints/domain/publication не запускать.
+
+---
+
+## История — прежние задачи не возобновлять
+
 # Агент Б — START HERE, revision32
 
 **ACTIVE B-NATIVE-CONTRACTS-FAX-08**. Рабочая ветка **codex/agent-b-native-contracts-fax-2026-10-10**.
