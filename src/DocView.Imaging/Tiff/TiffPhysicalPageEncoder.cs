@@ -61,24 +61,28 @@ internal static class TiffPhysicalPageEncoder
                 Array.Clear(frame.Pixels);
                 for (int offset = 3; offset < frame.Pixels.Length; offset += 4) frame.Pixels[offset] = 255;
             }
-            for (int y = 0; y < rows; y++)
+            using (TiffDiagnostics.Measure("TransformResampleWithDecode", inclusive: true))
             {
-                token.ThrowIfCancellationRequested(); var row = pixels.AsSpan(y * stride, stride);
-                for (int x = 0; x < columns; x++)
+                for (int y = 0; y < rows; y++)
                 {
-                    var raw = ToRawPixel(page, left + x, top + y);
-                    if (frame is not null) samples.BurnPixel(raw.X, raw.Y, frame.Pixels.AsSpan((y * TileSize + x) * 4, 4), page.Color, token);
-                    else if (!monochrome) samples.CopyPixel(raw.X, raw.Y, row, x, source.LittleEndian, token);
-                    else
+                    token.ThrowIfCancellationRequested(); var row = pixels.AsSpan(y * stride, stride);
+                    for (int x = 0; x < columns; x++)
                     {
-                        byte sample = samples.MonochromePixel(raw.X, raw.Y, page.Color, token);
-                        if (bits == 8) row[x] = sample;
-                        else if (sample != 0) row[x / 8] |= (byte)(1 << (7 - x % 8));
+                        var raw = ToRawPixel(page, left + x, top + y);
+                        if (frame is not null) samples.BurnPixel(raw.X, raw.Y, frame.Pixels.AsSpan((y * TileSize + x) * 4, 4), page.Color, token);
+                        else if (!monochrome) samples.CopyPixel(raw.X, raw.Y, row, x, source.LittleEndian, token);
+                        else
+                        {
+                            byte sample = samples.MonochromePixel(raw.X, raw.Y, page.Color, token);
+                            if (bits == 8) row[x] = sample;
+                            else if (sample != 0) row[x / 8] |= (byte)(1 << (7 - x % 8));
+                        }
                     }
                 }
             }
             if (frame is not null)
             {
+                using var composition = TiffDiagnostics.Measure("AnnotationComposition");
                 annotations!.DrawTile(frame, left, top, columns, rows, token);
                 for (int y = 0; y < rows; y++)
                 {

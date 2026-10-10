@@ -36,7 +36,7 @@ public sealed class TiffDiagnostics : IDisposable
             if (owner is null) return;
             long duration = Stopwatch.GetTimestamp() - start;
             var old = owner.stages.GetValueOrDefault(stage);
-            owner.stages[stage] = (old.Calls == 0 ? start : old.First, checked(old.Ticks + duration), old.Calls + 1, inclusive);
+            owner.stages[stage] = (old.Calls == 0 ? start : old.First, checked(old.Ticks + duration), old.Calls + 1, inclusive || old.Inclusive);
         }
     }
 }

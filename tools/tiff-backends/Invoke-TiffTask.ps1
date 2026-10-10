@@ -1,19 +1,22 @@
 #requires -Version 5.1
 [CmdletBinding()]
-param([Parameter(Mandatory)][ValidateSet('Bootstrap','NativeShim','Build','Test','Publish','BuildGui','Gui','InvalidSelection')][string]$Case,
+param([Parameter(Mandatory)][ValidateSet('Bootstrap','NativeShim','Build','Test','Publish','BuildGui','Gui','InvalidSelection','CorpusSmoke')][string]$Case,
  [ValidateSet('Managed','Native')][string]$Backend='Managed',
  [Parameter(Mandatory)][string]$ArtifactDirectory,
- [string]$Destination,[string]$Filter='FullyQualifiedName~ImagingTests',[string]$WorkerExecutable,
+ [string]$Destination,[string]$Filter='FullyQualifiedName~ImagingTests',[string]$WorkerExecutable,[string]$ExistingFixture,[string]$CorpusDirectory,
  [ValidateRange(30,1800)][int]$DeadlineSeconds=600,[string]$AdmissionFile)
 $ErrorActionPreference='Stop'
 $root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $artifact=[IO.Path]::GetFullPath($ArtifactDirectory)
-if(-not $artifact.StartsWith([IO.Path]::GetTempPath().TrimEnd('\')+'\',[StringComparison]::OrdinalIgnoreCase)){throw 'PRIVATE_TEMP_REQUIRED'}
+$privateArtifacts=[IO.Path]::GetFullPath((Join-Path $root '../artifacts')).TrimEnd('\')+'\'
+$ownedArtifacts=$artifact.StartsWith($privateArtifacts,[StringComparison]::OrdinalIgnoreCase) -and $artifact.Substring($privateArtifacts.Length) -match '^DocView-A-NativeTiff-[a-f0-9]{32}\\'
+if(-not $ownedArtifacts -and -not $artifact.StartsWith([IO.Path]::GetTempPath().TrimEnd('\')+'\',[StringComparison]::OrdinalIgnoreCase)){throw 'PRIVATE_OWNED_EVIDENCE_REQUIRED'}
 if($AdmissionFile){
  $timer=[Diagnostics.Stopwatch]::StartNew()
  while(-not [IO.File]::Exists($AdmissionFile)){if($timer.Elapsed.TotalSeconds -gt 30){exit 2};Start-Sleep -Milliseconds 20}
  Set-Location -LiteralPath $root
  switch($Case){
+  CorpusSmoke { & (Join-Path $PSScriptRoot 'Invoke-CorpusSmoke.ps1') -WorkerExecutable $WorkerExecutable -ArtifactDirectory $artifact -CorpusDirectory $CorpusDirectory -Backend $Backend; $global:LASTEXITCODE=0 }
   InvalidSelection {
    $buildOutput=& dotnet build src/DocView.Imaging.Contracts/DocView.Imaging.Contracts.csproj -c Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -p:DocViewTiffBackend=Invalid -v:minimal 2>&1
    if($LASTEXITCODE -eq 0 -or ($buildOutput -join [Environment]::NewLine) -notmatch 'DocViewTiffBackend must be Managed or Native'){throw 'INVALID_BACKEND_WAS_NOT_REJECTED'}
@@ -27,7 +30,8 @@ if($AdmissionFile){
   Gui {
    $proof=Join-Path $PSScriptRoot ('GuiProof/bin/tiff/'+$Backend+'/Release/net10.0-windows/DocView.Tiff.GuiProof.exe')
    $worker=if($WorkerExecutable){[IO.Path]::GetFullPath($WorkerExecutable)}else{Join-Path $root ('src/DocView.Imaging.Worker/bin/tiff/'+$Backend+'/Release/net10.0/win-x64/DocView.Imaging.Worker.exe')}
-   & $proof $artifact $worker (Get-FileHash -LiteralPath $worker).Hash $Backend
+   if($ExistingFixture){ & $proof $artifact $worker (Get-FileHash -LiteralPath $worker).Hash $Backend $ExistingFixture }
+   else { & $proof $artifact $worker (Get-FileHash -LiteralPath $worker).Hash $Backend }
   }
   Test { & dotnet test tests/DocView.Tests/DocView.Tests.csproj -c Release -m:1 --disable-build-servers -p:UseSharedCompilation=false ('-p:DocViewTiffBackend='+$Backend) --filter $Filter --logger 'trx;LogFileName=targeted.trx' --results-directory $artifact -v:minimal }
   Publish { & (Join-Path $root 'tools/Publish-DocViewStand.ps1') -Destination $Destination -SharedRuntime -DocViewTiffBackend $Backend }
@@ -57,10 +61,12 @@ $null=New-Item -ItemType Directory -Path $artifact
 . (Join-Path $root 'tools/validation/post-merge/OwnedProcessIdentity.ps1')
 . (Join-Path $root 'tools/Write-DocViewUiScenarioState.ps1')
 $admission=Join-Path $artifact 'admitted'
-foreach($value in @($PSCommandPath,$artifact,$admission,$Destination,$Filter,$WorkerExecutable)){if($value -and $value.Contains('"')){throw 'LITERAL_ARGUMENTS_REQUIRED'}}
+foreach($value in @($PSCommandPath,$artifact,$admission,$Destination,$Filter,$WorkerExecutable,$ExistingFixture,$CorpusDirectory)){if($value -and $value.Contains('"')){throw 'LITERAL_ARGUMENTS_REQUIRED'}}
 $arguments='-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "'+$PSCommandPath+'" -Case '+$Case+' -Backend '+$Backend+' -ArtifactDirectory "'+$artifact+'" -AdmissionFile "'+$admission+'" -Filter "'+$Filter+'"'
 if($Destination){$arguments+=' -Destination "'+$Destination+'"'}
 if($WorkerExecutable){$arguments+=' -WorkerExecutable "'+$WorkerExecutable+'"'}
+if($ExistingFixture){$arguments+=' -ExistingFixture "'+$ExistingFixture+'"'}
+if($CorpusDirectory){$arguments+=' -CorpusDirectory "'+$CorpusDirectory+'"'}
 $start=[Diagnostics.ProcessStartInfo]::new((Join-Path $PSHOME 'powershell.exe'),$arguments)
 $start.UseShellExecute=$false;$start.CreateNoWindow=$true;$start.RedirectStandardOutput=$true;$start.RedirectStandardError=$true
 $mutex=[Threading.Mutex]::new($false,('Local\DocView.Tiff.'+[guid]::NewGuid().ToString('N')))

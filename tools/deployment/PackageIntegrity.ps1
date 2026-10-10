@@ -74,7 +74,7 @@ function Write-DocViewPackageSbom([string]$Checkout,[string]$Destination,[string
     $projects=@('src/DocView.Presentation.Wpf','src/DocView.Imaging.Worker','src/DocView.Browser.Host','src/DocView.Browser.LegacyHost')
     if($IncludeDeploymentProbe){$projects+='tools/DocView.DeploymentProbe'}
     foreach($project in $projects){
-        $assets=Get-Content -LiteralPath (Join-Path $Checkout ($project+'/obj/tiff/'+$DocViewTiffBackend+'/project.assets.json')) -Raw -Encoding UTF8 | ConvertFrom-Json
+        $assets=Get-Content -LiteralPath (Join-Path $Checkout ($project+'/obj/tiff/'+$DocViewTiffBackend+'/Release/win-x64/project.assets.json')) -Raw -Encoding UTF8 | ConvertFrom-Json
         foreach($library in $assets.libraries.PSObject.Properties | Where-Object {$_.Value.type -eq 'package'}){
             if(-not $seen.Add($library.Name)){continue}
             $parts=$library.Name.Split('/');$id=$parts[0];$version=$parts[1];$license='UNVERIFIED'

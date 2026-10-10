@@ -1,9 +1,14 @@
 <Project>
   <PropertyGroup>
     <DocViewTiffBackend Condition="'$(DocViewTiffBackend)' == ''">Managed</DocViewTiffBackend>
+    <Configuration Condition="'$(Configuration)' == ''">Debug</Configuration>
+    <DocViewTiffAssetsRid Condition="'$(RuntimeIdentifier)' != ''">$(RuntimeIdentifier)</DocViewTiffAssetsRid>
+    <!-- These executable projects declare their default RID after this early SDK import. -->
+    <DocViewTiffAssetsRid Condition="'$(DocViewTiffAssetsRid)' == '' and ('$(MSBuildProjectName)' == 'DocView.Imaging.Worker' or '$(MSBuildProjectName)' == 'DocView.Browser.Host' or '$(MSBuildProjectName)' == 'DocView.Browser.LegacyHost' or '$(MSBuildProjectName)' == 'DocView.DeploymentProbe')">win-x64</DocViewTiffAssetsRid>
+    <DocViewTiffAssetsRid Condition="'$(DocViewTiffAssetsRid)' == ''">portable</DocViewTiffAssetsRid>
     <BaseOutputPath>$(MSBuildProjectDirectory)/bin/tiff/$(DocViewTiffBackend)/</BaseOutputPath>
     <BaseIntermediateOutputPath>$(MSBuildProjectDirectory)/obj/tiff/$(DocViewTiffBackend)/</BaseIntermediateOutputPath>
-    <MSBuildProjectExtensionsPath>$(BaseIntermediateOutputPath)</MSBuildProjectExtensionsPath>
+    <MSBuildProjectExtensionsPath>$(BaseIntermediateOutputPath)$(Configuration)/$(DocViewTiffAssetsRid)/</MSBuildProjectExtensionsPath>
     <DefaultItemExcludes>$(DefaultItemExcludes);**/bin/**;**/obj/**</DefaultItemExcludes>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>

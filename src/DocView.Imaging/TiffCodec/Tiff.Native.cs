@@ -8,7 +8,9 @@ namespace DocView.Imaging.TiffCodec;
 
 internal sealed unsafe class Tiff : IDisposable
 {
-    internal static DocView.Imaging.Contracts.TiffBackendIdentity Identity()
+    private static readonly Lazy<DocView.Imaging.Contracts.TiffBackendIdentity> identity = new(CreateIdentity);
+    internal static DocView.Imaging.Contracts.TiffBackendIdentity Identity() => identity.Value;
+    private static DocView.Imaging.Contracts.TiffBackendIdentity CreateIdentity()
     {
         Native.EnsureLoaded();
         (int Scheme, string Name)[] codecs = [(1,"None"),(3,"CCITT-G3"),(4,"CCITT-G4"),(5,"LZW"),(6,"OldJPEG"),(7,"JPEG"),(8,"Deflate"),(32773,"PackBits")];
@@ -47,7 +49,7 @@ internal sealed unsafe class Tiff : IDisposable
         IntPtr pointer;
         try
         {
-            pointer = mode.StartsWith('r') && stream.GetType() == typeof(TiffStream) && data is FileStream source && OperatingSystem.IsWindows()
+            pointer = mode.StartsWith('r') && stream.GetType() == typeof(TiffStream) && data is FileStream source && !source.IsAsync && OperatingSystem.IsWindows()
                 ? Native.dv_open_file(source.SafeFileHandle, GCHandle.ToIntPtr(root), Native.Read, Native.Write, Native.Seek, Native.Close, Native.Size)
                 : Native.dv_open(mode, GCHandle.ToIntPtr(root), Native.Read, Native.Write, Native.Seek, Native.Close, Native.Size);
         }
@@ -89,7 +91,7 @@ internal sealed unsafe class Tiff : IDisposable
     }
     internal int WriteEncodedTile(int index, byte[] bytes, int count)
     {
-        using var timing = TiffDiagnostics.Measure("Encode");
+        using var timing = TiffDiagnostics.Measure("Encode", inclusive: true);
         if (count < 0 || count > bytes.Length) throw new ArgumentOutOfRangeException(nameof(count));
         fixed (byte* p = bytes) { long result = Native.dv_write_tile(handle, index, p, count); state.ThrowPending(); return checked((int)result); }
     }

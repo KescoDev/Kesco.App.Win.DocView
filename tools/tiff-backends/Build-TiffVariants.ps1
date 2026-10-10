@@ -12,7 +12,7 @@ $variants=if($Backend -eq 'Both'){@('Managed','Native')}else{@($Backend)}
 foreach($variant in $variants){
  & (Join-Path $PSScriptRoot 'Invoke-TiffTask.ps1') -Case Build -Backend $variant -ArtifactDirectory (Join-Path $ArtifactRoot ($variant+'-build')) -DeadlineSeconds 1800
  if($Test){
-  & (Join-Path $PSScriptRoot 'Invoke-TiffTask.ps1') -Case Test -Backend $variant -ArtifactDirectory (Join-Path $ArtifactRoot ($variant+'-test')) -DeadlineSeconds 900 -Filter 'FullyQualifiedName~TiffBackendParityTests|FullyQualifiedName~ImagingTests|FullyQualifiedName~ProcessRendererTests|FullyQualifiedName~LocalImageDiskOutputTests'
+  & (Join-Path $PSScriptRoot 'Invoke-TiffTask.ps1') -Case Test -Backend $variant -ArtifactDirectory (Join-Path $ArtifactRoot ($variant+'-test')) -DeadlineSeconds 900 -Filter 'FullyQualifiedName~TiffBackend|FullyQualifiedName~ImagingTests|FullyQualifiedName~ProcessRendererTests|FullyQualifiedName~LocalImageDiskOutputTests'
  }
  if($PublishRoot){
   $destination=Join-Path $PublishRoot ('DocView-'+$variant+'-'+[guid]::NewGuid().ToString('N'))
