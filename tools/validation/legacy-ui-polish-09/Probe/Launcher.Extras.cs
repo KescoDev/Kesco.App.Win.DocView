@@ -65,19 +65,35 @@ internal static partial class Launcher
         // Reuse the existing isolated subset fixture without changing VM state.
         var flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
         var fixtureType = typeof(DocView.Tests.DocumentSaveSubsetDesktopTests).GetNestedType("PreparedSubset", BindingFlags.NonPublic)!;
-        var opened = (Task)fixtureType.GetMethod("OpenAsync", flags)!.Invoke(null, [false, true, true])!;
+        var opened = (Task)fixtureType.GetMethod("OpenAsync", flags)!.Invoke(null, [true, true, true])!;
         await opened;
         await using var fixture = (IAsyncDisposable)opened.GetType().GetProperty("Result")!.GetValue(opened)!;
         var remainders = (DocumentSaveRemainders)fixtureType.GetField("Remainders", flags)!.GetValue(fixture)!;
         var operation = (Guid)fixtureType.GetField("Operation", flags)!.GetValue(fixture)!;
         var remainder = await remainders.ReadConfirmedAsync(operation, default);
-        var request = new DocumentSaveRequest(Guid.NewGuid(), 1, facts.Origin, facts.Properties, new LocalDocumentSaveSource(new(Guid.NewGuid())),
-            new(DocumentSaveMode.NewImage, 1, 11, null, null, false, null, new(facts.Properties.Values, true, false, [1])),
-            new(EditingOutputFormat.Pdf, [], []), [], null, []);
+        var baseline = remainder.Source.Baseline;
+        var request = new DocumentSaveRequest(Guid.NewGuid(), 1, baseline.Origin, baseline.Properties,
+            new PreparedRemainderDocumentSaveSource(operation, remainder.Artifact, baseline),
+            new(DocumentSaveMode.ReplaceImage, 1, baseline.Image.DocumentId, baseline.Image.ImageId, null, false, null,
+                new(baseline.Properties.Values, true, false, [1])),
+            new(remainder.Artifact.Format, [], []), [], null, []);
+        request.Validate();
         await Case("remainder-fresh-confirmation", "DocumentSaveRemainderConfirmationWindow", new DocumentSaveRemainderReplacementReview(remainder, request, true));
         var copy = await remainders.OpenIndependentCopyAsync(operation, default);
         var model = Own(new DocumentDetachedCopyViewModel(copy, NullLogger<DocumentDetachedCopyViewModel>.Instance));
         await model.LoadCommand.ExecuteAsync(); model.AcceptOwnership();
         await Case("detached-copy-ready", "DocumentDetachedCopyWindow", model, NullLoggerFactory.Instance);
+    }
+
+    private static async Task ContentCase()
+    {
+        var flags = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
+        var fixtureType = typeof(DocView.Tests.DocumentViewerContentTests).GetNestedType("Fixture", BindingFlags.NonPublic)!;
+        var fixture = Activator.CreateInstance(fixtureType, flags, null, [], null)!;
+        var catalog = (DocumentContentCatalog)fixtureType.GetField("Catalog", flags)!.GetValue(fixture)!;
+        var preview = new PreviewViewModel(catalog);
+        var details = new DocumentDetails(1, LongName, "Synthetic type", "001", null, "", 0, 10, default, default);
+        var model = Own(new DocumentWindowViewModel(new WorkDocumentContext(new(1)), 1, preview, (_, _, _) => Task.FromResult<DocumentDetails?>(details)));
+        await Case("document-viewer-and-thumbnails", "DocumentWindow", model, null, null, NullLogger.Instance);
     }
 }

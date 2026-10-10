@@ -51,7 +51,7 @@ internal static partial class Launcher
             .Select(a => new { Name = a.GetName().Name, Sha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(a.Location))) })));
         System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.GetCultureInfo("ru-RU");
         System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.CurrentCulture;
-        if (mode is "priority" or "features" or "editor" or "save" or "shell" or "extras" or "web") return Extended(mode);
+        if (mode is "priority" or "features" or "editor" or "save" or "shell" or "extras" or "web" or "content") return Extended(mode);
         if (mode == "dialogs") return Dialogs();
         if (mode is "search" or "people" or "catalog" or "folders" or "metadata" or "panes") return Remaining(mode);
         return 2;
