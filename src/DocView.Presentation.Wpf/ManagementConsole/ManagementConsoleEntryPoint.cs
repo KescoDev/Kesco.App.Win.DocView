@@ -25,6 +25,8 @@ public sealed class ManagementConsoleEntryPoint(string logDirectory, IManagement
     private string? drawnMenu;
     private string notice = "";
     private DateTimeOffset nextRefresh;
+    private readonly ManagementScreenBuffer screenBuffer = new();
+    private List<string>? drawing;
     private static readonly string[] Menu = ["Состояние", "Логи", "Операции Torch", "Подключения к БД", "Настройки отображения", "Сохранить отчёт", "Выход"];
     private static readonly string[] Presets = ["Кратко", "Обычно", "Подробно", "Всё", "Только SQL-команды"];
     private string SettingsPath => isolatedTestNamespace is not null
@@ -80,6 +82,30 @@ public sealed class ManagementConsoleEntryPoint(string logDirectory, IManagement
     }
     private void Draw()
     {
+        drawing = [];
+        try
+        {
+            DrawContents();
+            if (drawing.Count == 0) return;
+            int width = Math.Max(1, Console.WindowWidth - 1), height = Math.Max(1, Console.WindowHeight - 1);
+            bool cursor = Console.CursorVisible;
+            try
+            {
+                Console.CursorVisible = false;
+                foreach (var row in screenBuffer.Update(drawing, width, height))
+                {
+                    Console.SetCursorPosition(Console.WindowLeft, Console.WindowTop + row.Row);
+                    Console.Write(row.Text);
+                }
+                Console.SetCursorPosition(Console.WindowLeft, Console.WindowTop + Math.Min(drawing.Count, height - 1));
+            }
+            finally { Console.CursorVisible = cursor; }
+        }
+        catch (Exception error) when (error is IOException or ArgumentOutOfRangeException) { screenBuffer.Invalidate(); }
+        finally { drawing = null; }
+    }
+    private void DrawContents()
+    {
         if (screen == 0)
         {
             string signature = $"{selection}|{online}|{view.Preset}|{notice}|{view.Paused}|{SafeHeight()}|{SafeWidth()}";
@@ -87,7 +113,6 @@ public sealed class ManagementConsoleEntryPoint(string logDirectory, IManagement
             drawnMenu = signature;
         }
         else drawnMenu = null;
-        try { Console.Clear(); } catch (IOException) { }
         Write($"DocView — обслуживание | {(online ? "подключён" : "офлайн")} | {Presets[(int)view.Preset]}{(view.Paused ? " | ПАУЗА ЭКРАНА" : "")}");
         Write(notice);
         if (screen == 0)
@@ -315,11 +340,13 @@ public sealed class ManagementConsoleEntryPoint(string logDirectory, IManagement
         int width; try { width = Math.Max(20, Console.WindowWidth - 1); } catch { width = 80; }
         for (int offset = 0; offset < safe.Length; offset += width) Console.WriteLine(safe.Substring(offset, Math.Min(width, safe.Length - offset)));
     }
-    private static void Write(string text)
+    private void Write(string text)
     {
         text = ConsoleText.Escape(text); // Removes ANSI/control bytes before terminal rendering.
         int width; try { width = Console.IsOutputRedirected ? 240 : Math.Max(20, Console.WindowWidth - 1); } catch { width = 80; }
-        Console.WriteLine(text.Length > width ? text[..Math.Max(1, width - 1)] + "…" : text);
+        text = text.Length > width ? text[..Math.Max(1, width - 1)] + "…" : text;
+        if (drawing is not null) drawing.Add(text);
+        else { screenBuffer.Invalidate(); drawnMenu = null; Console.WriteLine(text); }
     }
     private void LoadSettings()
     {

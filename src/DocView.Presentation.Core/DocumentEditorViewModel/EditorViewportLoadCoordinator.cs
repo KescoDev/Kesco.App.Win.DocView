@@ -45,14 +45,14 @@ public sealed class EditorViewportLoadCoordinator : INotifyPropertyChanged, IAsy
     /// <summary>Safe failure text, cleared by a changed demand or explicit refresh; no automatic retry loop.</summary>
     public string Status { get; private set; } = "";
 
-    /// <summary>Publishes bounded render dimensions and at most 32 realized stable page IDs; performs no decode on the input event.</summary>
+    /// <summary>Publishes bounded render dimensions and at most 128 realized stable page IDs; performs no decode on the input event.</summary>
     /// <remarks>The View already translates viewport/DPI/zoom to requested pixel caps. Empty rows suppress
     /// thumbnails but still allow the active frame. Invisible/excluded pages never trigger eager metadata loads.</remarks>
     public void SetViewport(int maxWidth, int maxHeight, IReadOnlyList<Guid> realizedPages)
     {
         ArgumentNullException.ThrowIfNull(realizedPages);
         if (maxWidth is < 1 or > PageProtocol.MaxDimension || maxHeight is < 1 or > PageProtocol.MaxDimension ||
-            (long)maxWidth * maxHeight > PageProtocol.MaxPixels || realizedPages.Count > 32 ||
+            (long)maxWidth * maxHeight > PageProtocol.MaxPixels || realizedPages.Count > 128 ||
             realizedPages.Any(id => id == Guid.Empty) || realizedPages.Distinct().Count() != realizedPages.Count)
             throw new ArgumentException("Invalid editor viewport.");
         if (stopping) return;
@@ -132,7 +132,8 @@ public sealed class EditorViewportLoadCoordinator : INotifyPropertyChanged, IAsy
                     if (!Same(attemptedThumbnails, latest.Thumbnails))
                     {
                         processing = latest; phase = Phase.Thumbnails;
-                        await editor.SetThumbnailViewportAsync(latest.Thumbnails.Pages, cancellation.Token);
+                        await editor.SetThumbnailViewportAsync(latest.Thumbnails.Pages, cancellation.Token,
+                            forceRefresh: attemptedThumbnails?.Refresh != latest.Thumbnails.Refresh);
                         cancellation.Token.ThrowIfCancellationRequested();
                         attemptedThumbnails = latest.Thumbnails;
                     }
@@ -174,7 +175,7 @@ public sealed class EditorViewportLoadCoordinator : INotifyPropertyChanged, IAsy
     private enum Phase { None, Metadata, Page, Thumbnails }
     /// <summary>Metadata identity for the active rendition; current display pixels can be reused when only the thumbnail viewport scrolls.</summary>
     private sealed record PageKey(Guid Page, long Revision, long FilterRevision, int Width, int Height, long Refresh);
-    /// <summary>Bounded viewport identity; sequence equality is at most 32 IDs, independent of total page count.</summary>
+    /// <summary>Bounded viewport identity; sequence equality is at most 128 IDs, independent of total page count.</summary>
     private sealed record ThumbnailKey(long Revision, long FilterRevision, ImmutableArray<Guid> Pages, long Refresh);
     private sealed record Demand(PageKey Page, ThumbnailKey Thumbnails);
 }

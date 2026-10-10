@@ -28,7 +28,7 @@ public sealed class PageThumbnail : INotifyPropertyChanged
 
 /// <summary>Window-owned serialized viewport work: visible pages first, bounded optional prefetch and managed-pixel cache.</summary>
 /// <remarks>The View calls/awaits SetViewportAsync on its presentation context. LatestOperation serializes the
-/// async consumer and cancels obsolete generations; at most 32 visible and two prefetch pages are requested.
+/// async consumer and cancels obsolete generations; at most 128 visible and two prefetch pages are requested.
 /// It does not queue every document page or create a polling timer. Every hit rechecks the exact authorized
 /// revision/rotation. Only immutable base pixels are cached; visible requests compose fresh DB layers afterward.
 /// Prefetch skips overlays. Close cancels and drains the owned slot before releasing cached/display references.</remarks>
@@ -56,7 +56,7 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content) :
         int viewQuarterTurns = 0, IReadOnlyList<int>? prefetch = null, CancellationToken token = default)
     {
         ObjectDisposedException.ThrowIf(closed, this);
-        if (pages.Count > 32 || pages.Any(x => x < 0 || image.Pages > 0 && x >= image.Pages) || pages.Distinct().Count() != pages.Count
+        if (pages.Count > 128 || pages.Any(x => x < 0 || image.Pages > 0 && x >= image.Pages) || pages.Distinct().Count() != pages.Count
             || viewQuarterTurns is < 0 or > 3 || prefetch?.Count > 2 || prefetch?.Any(x => x < 0 || image.Pages > 0 && x >= image.Pages) == true)
             throw new ArgumentException("Invalid thumbnail viewport.");
         long version = ++generation; loading.Cancel(); foreach (var row in visible) row.Apply(null);

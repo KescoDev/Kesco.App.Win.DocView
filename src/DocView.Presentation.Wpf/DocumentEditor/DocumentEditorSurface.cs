@@ -70,23 +70,23 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         AutomationProperties.SetAutomationId(output, "Editor.OutputToolbar");
         if (nativeDownload is not null)
         {
-            Add(output, "Выгрузить текущую редакцию…", "Editor.DownloadAll", Local(ct => nativeDownload(editor, false, ct), () => editor.CanEdit));
-            Add(output, "Выгрузить выбранные страницы…", "Editor.DownloadSelected", Local(ct => nativeDownload(editor, true, ct), () => editor.CanEdit));
+            Compact(output, "Выгрузить текущую редакцию…", "Editor.DownloadAll", Local(ct => nativeDownload(editor, false, ct), () => editor.CanEdit));
+            Compact(output, "Выгрузить выбранные страницы…", "Editor.DownloadSelected", Local(ct => nativeDownload(editor, true, ct), () => editor.CanEdit));
         }
         if (nativeSaveAs is not null)
         {
-            Add(output, "Сохранить как новый документ…", "Editor.NativeSaveAll", Local(ct => nativeSaveAs(editor, false, ct), () => editor.CanEdit));
-            Add(output, "Сохранить выбранные страницы…", "Editor.NativeSaveSelected", Local(ct => nativeSaveAs(editor, true, ct), () => editor.CanEdit));
+            Compact(output, "Сохранить как новый документ…", "Editor.NativeSaveAll", Local(ct => nativeSaveAs(editor, false, ct), () => editor.CanEdit));
+            Compact(output, "Сохранить выбранные страницы…", "Editor.NativeSaveSelected", Local(ct => nativeSaveAs(editor, true, ct), () => editor.CanEdit));
         }
         if (nativeMail is not null)
         {
-            Add(output, "Почта: текущая редакция…", "Editor.MailAll", Local(ct => nativeMail(editor, false, ct), () => CanTransport(false), finiteAction: false));
-            Add(output, "Почта: выбранные страницы…", "Editor.MailSelected", Local(ct => nativeMail(editor, true, ct), () => CanTransport(true), finiteAction: false));
+            Compact(output, "Почта: текущая редакция…", "Editor.MailAll", Local(ct => nativeMail(editor, false, ct), () => CanTransport(false), finiteAction: false));
+            Compact(output, "Почта: выбранные страницы…", "Editor.MailSelected", Local(ct => nativeMail(editor, true, ct), () => CanTransport(true), finiteAction: false));
         }
         if (nativePrint is not null)
         {
-            Add(output, "Печать: текущая редакция…", "Editor.PrintAll", Local(ct => nativePrint(editor, false, ct), () => CanTransport(false), finiteAction: false));
-            Add(output, "Печать: выбранные страницы…", "Editor.PrintSelected", Local(ct => nativePrint(editor, true, ct), () => CanTransport(true), finiteAction: false));
+            Compact(output, "Печать: текущая редакция…", "Editor.PrintAll", Local(ct => nativePrint(editor, false, ct), () => CanTransport(false), finiteAction: false));
+            Compact(output, "Печать: выбранные страницы…", "Editor.PrintSelected", Local(ct => nativePrint(editor, true, ct), () => CanTransport(true), finiteAction: false));
         }
         output.Children.Add(new TextBlock { Text = "Документ:", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 5, 0) });
         Choice(output, "Editor.Format", editor.OutputCommand, () => editor.State?.Graph.Format, new Dictionary<EditingOutputFormat, string> { [EditingOutputFormat.Tiff] = "TIF", [EditingOutputFormat.Pdf] = "PDF" });
@@ -94,7 +94,7 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         Choice(output, "Editor.Color", editor.ColorCommand, () => editor.ActivePage?.Color, new Dictionary<EditingColorMode, string> { [EditingColorMode.Preserve] = "Исходный цвет", [EditingColorMode.Color] = "Цветная", [EditingColorMode.Grayscale] = "Оттенки серого", [EditingColorMode.BlackWhite] = "Чёрно-белая" });
         Choice(output, "Editor.AnnotationOutput", editor.AnnotationOutputCommand, () => editor.ActivePage?.AnnotationOutput, new Dictionary<EditingAnnotationOutput, string> { [EditingAnnotationOutput.Keep] = "Сохранить заметки", [EditingAnnotationOutput.Burn] = "Внедрить заметки", [EditingAnnotationOutput.Remove] = "Убрать заметки" });
         Choice(output, "Editor.StampOutput", editor.StampOutputCommand, () => editor.ActivePage?.StampOutput, new Dictionary<EditingStampOutput, string> { [EditingStampOutput.Burn] = "Внедрить штампы", [EditingStampOutput.Remove] = "Убрать штампы" });
-        Add(output, "Применить к…", "Editor.Apply", Local(token => ApplyAsync(false, token), () => editor.CanEdit));
+        Compact(output, "Применить к…", "Editor.Apply", Local(token => ApplyAsync(false, token), () => editor.CanEdit));
 
         var tools = new WrapPanel { Margin = new Thickness(3, 0, 3, 3), MinHeight = 28 }; SetDock(tools, Dock.Top); Children.Add(tools);
         AutomationProperties.SetAutomationId(tools, "Editor.ViewToolbar");

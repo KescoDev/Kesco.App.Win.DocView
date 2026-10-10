@@ -1,4 +1,6 @@
 using DocView.Application;
+using DocView.Domain;
+using DocView.Imaging.Contracts;
 using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
@@ -11,6 +13,7 @@ public sealed partial class DocumentEditorViewModel
     private long thumbnailGeneration;
     private bool loadingThumbnails;
     private string thumbnailError = "";
+    private Dictionary<Guid, (EditingPage Page, EditingPageAnnotations? Layers, PageFrame Frame, long Filter)> thumbnailPixels = [];
 
     /// <summary>Only realized viewport rows in caller order; the full document remains metadata-only in Pages.</summary>
     public IReadOnlyList<EditingPageThumbnail> VisibleThumbnails => visibleThumbnails;
@@ -19,29 +22,34 @@ public sealed partial class DocumentEditorViewModel
     /// <summary>Safe viewport-wide failure; ordinary render failures are attached to their page row.</summary>
     public string ThumbnailError => thumbnailError;
 
-    /// <summary>Loads at most 32 visible stable pages sequentially; scrolling replaces and cancels the previous generation.</summary>
+    /// <summary>Loads at most 128 visible stable pages sequentially; scrolling replaces and cancels the previous generation.</summary>
     /// <remarks>The View calls and awaits this on its serialized presentation context. No prefetch, timer,
     /// native work or separate pixel cache runs here. Requests go through the same bounded shared owner queue
     /// as edits, with its authority checks and finite deadline. One 30-second viewport deadline also
     /// bounds cumulative queue/decode time; caller/view/owner cancellation is linked.
     /// graph/filter/viewport generations reject late pixels even before queued notifications reach the View.
     /// Excluded rows request no pixels. Disposal drains this slot before releasing the view's resources.</remarks>
-    public Task SetThumbnailViewportAsync(IReadOnlyList<Guid> pages, CancellationToken token = default)
+    public Task SetThumbnailViewportAsync(IReadOnlyList<Guid> pages, CancellationToken token = default, bool forceRefresh = false)
     {
         ArgumentNullException.ThrowIfNull(pages); token.ThrowIfCancellationRequested();
-        if (pages.Count > 32 || pages.Any(id => id == Guid.Empty) || pages.Distinct().Count() != pages.Count)
+        if (pages.Count > 128 || pages.Any(id => id == Guid.Empty) || pages.Distinct().Count() != pages.Count)
             throw new ArgumentException("Invalid editor thumbnail viewport.", nameof(pages));
         if (IsClosed || resolving || projecting || projection is not { } captured ||
             captured.Change.State.Availability != DocumentEditingAvailability.Available)
         { InvalidateThumbnails(); Changed(); return Task.CompletedTask; }
         if (pages.Any(id => !captured.Indices.ContainsKey(id)))
             throw new ArgumentException("Unknown editor thumbnail page.", nameof(pages));
-        InvalidateThumbnails();
+        var retained = forceRefresh ? new Dictionary<Guid, (EditingPage Page, EditingPageAnnotations? Layers, PageFrame Frame, long Filter)>() :
+            thumbnailPixels.Where(pair => pages.Contains(pair.Key) && pair.Value.Filter == annotationViewRevision &&
+                pair.Value.Page == captured.Page(pair.Key) && pair.Value.Layers == ThumbnailLayers(captured.Change.State.Graph, pair.Key)).ToDictionary(pair => pair.Key, pair => pair.Value);
+        thumbnailGeneration++; thumbnailSlot.Cancel(); thumbnailPixels = retained;
         long generation = thumbnailGeneration, revision = captured.Change.State.Graph.Revision, filterRevision = annotationViewRevision;
         var capturedView = annotationView;
         bool Current() => IsThumbnailViewportCurrent(generation, revision, filterRevision);
         var rows = pages.Select(id => new EditingPageThumbnail(id, captured.Indices[id] + 1,
-            captured.Page(id)!.IsIncluded, Current)).ToArray();
+            captured.Page(id)!.IsIncluded, () => IsThumbnailPageCurrent(generation, filterRevision,
+                captured.Page(id)!, captured.Indices[id], ThumbnailLayers(captured.Change.State.Graph, id)))).ToArray();
+        foreach (var row in rows) if (retained.TryGetValue(row.Page, out var pixels)) row.Apply(pixels.Frame);
         visibleThumbnails = rows; Changed();
         return LoadAsync();
 
@@ -56,6 +64,7 @@ public sealed partial class DocumentEditorViewModel
                     ct.ThrowIfCancellationRequested();
                     if (!Current()) return false;
                     if (!row.IsIncluded) continue;
+                    if (row.Frame is not null) continue;
                     var result = await view.DraftOwner.ExecuteAsync(new RenderEditingPage(row.Page, revision, 240, 320,
                         capturedView, DocumentRenderPurpose.Thumbnail), ct);
                     if (result.State is not null && !IsClosed)
@@ -64,7 +73,10 @@ public sealed partial class DocumentEditorViewModel
                     if (!Current()) return false;
                     if (result.Outcome == EditingRequestOutcome.Unchanged && result.Rendered is { } rendered &&
                         rendered.Page == row.Page && rendered.GraphRevision == revision)
+                    {
+                        thumbnailPixels[row.Page] = (captured.Page(row.Page)!, ThumbnailLayers(captured.Change.State.Graph, row.Page), rendered.Frame, filterRevision);
                         row.Apply(rendered.Frame);
+                    }
                     else
                     {
                         row.Apply(null, result.Outcome switch
@@ -111,11 +123,23 @@ public sealed partial class DocumentEditorViewModel
         return !published.IsClosed && published.State.Availability == DocumentEditingAvailability.Available && published.State.Graph.Revision == revision;
     }
 
+    private static EditingPageAnnotations? ThumbnailLayers(DocumentEditingSnapshot graph, Guid page) => graph.Annotations?.GetValueOrDefault(page);
+
+    private bool IsThumbnailPageCurrent(long generation, long filter, EditingPage page, int index, EditingPageAnnotations? layers)
+    {
+        if (generation != thumbnailGeneration || filter != annotationViewRevision || IsClosed ||
+            lifetime.IsCancellationRequested || view.DraftOwner.Lifetime.IsCancellationRequested) return false;
+        var current = view.Subscription.Current;
+        return !current.IsClosed && current.State.Availability == DocumentEditingAvailability.Available &&
+            index >= 0 && index < current.State.Graph.Pages.Length && current.State.Graph.Pages[index] == page && ThumbnailLayers(current.State.Graph, page.Id) == layers;
+    }
+
     /// <summary>Retires the viewport immediately; cached pixels remain bounded by their independent Application owner.</summary>
     private void InvalidateThumbnails()
     {
         thumbnailGeneration++; thumbnailSlot.Cancel();
         foreach (var row in visibleThumbnails) row.Apply(null);
         visibleThumbnails = []; thumbnailError = "";
+        thumbnailPixels.Clear();
     }
 }

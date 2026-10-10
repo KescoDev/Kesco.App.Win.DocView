@@ -68,10 +68,12 @@ function Test-DocViewPackageManifest {
     [pscustomobject]@{Success=$true;SourceCommit=$manifest.SourceCommit;SourceTree=$manifest.SourceTree;Files=@($manifest.Files).Count;
         ConfigurationOverride=[bool]$AllowConfigurationOverride;ManifestSha256=(Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash}
 }
-function Write-DocViewPackageSbom([string]$Checkout,[string]$Destination,[string]$RuntimeVersion) {
+function Write-DocViewPackageSbom([string]$Checkout,[string]$Destination,[string]$RuntimeVersion,[switch]$IncludeDeploymentProbe) {
     $components=[Collections.Generic.List[object]]::new()
     $seen=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
-    foreach($project in @('src/DocView.Presentation.Wpf','src/DocView.Imaging.Worker','src/DocView.Browser.Host','src/DocView.Browser.LegacyHost','tools/DocView.DeploymentProbe')){
+    $projects=@('src/DocView.Presentation.Wpf','src/DocView.Imaging.Worker','src/DocView.Browser.Host','src/DocView.Browser.LegacyHost')
+    if($IncludeDeploymentProbe){$projects+='tools/DocView.DeploymentProbe'}
+    foreach($project in $projects){
         $assets=Get-Content -LiteralPath (Join-Path $Checkout ($project+'/obj/project.assets.json')) -Raw -Encoding UTF8 | ConvertFrom-Json
         foreach($library in $assets.libraries.PSObject.Properties | Where-Object {$_.Value.type -eq 'package'}){
             if(-not $seen.Add($library.Name)){continue}

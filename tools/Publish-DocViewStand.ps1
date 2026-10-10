@@ -16,6 +16,7 @@ param(
     [string]$Destination = (Join-Path 'C:\docView_migration\publish' ('DocView-win-x64-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))),
     [switch]$UncompressedMain,
     [switch]$SharedRuntime,
+    [switch]$IncludeDeploymentProbe,
     [ValidatePattern('^10\.0\.\d+$')][string]$RuntimeVersion,
     [ValidatePattern('^[0-9a-f]{40}$')][string]$ExpectedSourceCommit
 )
@@ -86,7 +87,7 @@ Publish-Project 'src\DocView.Presentation.Wpf\DocView.Presentation.Wpf.csproj' $
 Publish-Project 'src\DocView.Imaging.Worker\DocView.Imaging.Worker.csproj' (Join-Path $destinationPath 'ImagingWorker') ([bool]$SharedRuntime)
 Publish-Project 'src\DocView.Browser.Host\DocView.Browser.Host.csproj' (Join-Path $destinationPath 'BrowserHost') ([bool]$SharedRuntime)
 Publish-Project 'src\DocView.Browser.LegacyHost\DocView.Browser.LegacyHost.csproj' (Join-Path $destinationPath 'LegacyBrowserHost') ([bool]$SharedRuntime)
-Publish-Project 'tools\DocView.DeploymentProbe\DocView.DeploymentProbe.csproj' (Join-Path $destinationPath 'DeploymentProbe') ([bool]$SharedRuntime)
+if($IncludeDeploymentProbe){Publish-Project 'tools\DocView.DeploymentProbe\DocView.DeploymentProbe.csproj' (Join-Path $destinationPath 'DeploymentProbe') ([bool]$SharedRuntime)}
 $main = Join-Path $destinationPath 'DocView.exe'
 foreach ($required in @($main, (Join-Path $destinationPath 'ImagingWorker\DocView.Imaging.Worker.exe'),
     (Join-Path $destinationPath 'BrowserHost\DocView.Browser.Host.exe'), (Join-Path $destinationPath 'LegacyBrowserHost\DocView.Browser.LegacyHost.exe'),
@@ -115,13 +116,14 @@ foreach($document in @('test-domain-runbook.md','test-domain-inputs.md')){
     Copy-Item -LiteralPath (Join-Path $checkout ('docs/deployment/'+$document)) -Destination $deploymentTarget
 }
 Copy-Item -LiteralPath (Join-Path $checkout 'tools/validation/post-merge/OwnedProcessScope.cs') -Destination $deploymentTarget
-Write-DocViewPackageSbom -Checkout $checkout -Destination $destinationPath -RuntimeVersion $runtimeVersion
+Write-DocViewPackageSbom -Checkout $checkout -Destination $destinationPath -RuntimeVersion $runtimeVersion -IncludeDeploymentProbe:$IncludeDeploymentProbe
 $files = @(Get-ChildItem -LiteralPath $destinationPath -File -Recurse)
 $receipt = [ordered]@{
     BuiltAtUtc = [DateTime]::UtcNow.ToString('o'); RuntimeIdentifier = 'win-x64'
     SourceBaselineCommit = $sourceCommit; SourceTree = $sourceTree; WorkingTreeDirty = $false; SdkVersion=$sdkVersion
     RuntimeProvenance=$(if($SharedRuntime){'Installed Microsoft .NET runtime; package hashes retained, upstream verification not claimed'}else{'Pinned Microsoft runtime packs resolved by dotnet publish; NuGet content hashes and package file hashes retained, upstream verification not claimed'})
     MainExecutable = 'DocView.exe'; MainSelfContained = -not [bool]$SharedRuntime; MainSingleFile = $true
+    DeploymentProbeIncluded = [bool]$IncludeDeploymentProbe
     HelpersSelfContained = -not [bool]$SharedRuntime; WholeDistributionSingleFile = $false
     DistributionSelfContained = $true; PrivateSharedRuntime = [bool]$SharedRuntime; RuntimeVersion = $runtimeVersion
     ImagingWorkerSingleFile = [bool]$SharedRuntime; BrowserHostSingleFile = [bool]$SharedRuntime

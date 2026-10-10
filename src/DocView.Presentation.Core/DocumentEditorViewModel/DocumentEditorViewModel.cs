@@ -269,8 +269,10 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
     {
         if (view.IsReleased || change.Version <= requestedVersion) return Task.CompletedTask;
         requestedVersion = change.Version;
-        if (change.IsClosed || change.State.Availability != DocumentEditingAvailability.Available || change.State.Graph.Revision != State?.Graph.Revision)
+        if (change.IsClosed || change.State.Availability != DocumentEditingAvailability.Available)
         { preparedOutput = null; InvalidateRenderedPage(); InvalidateThumbnails(); }
+        else if (change.State.Graph.Revision != State?.Graph.Revision)
+        { preparedOutput = null; InvalidateRenderedPage(); thumbnailSlot.Cancel(); }
         if (change.IsClosed) { closed = true; Changed(); }
         var indexed = projection;
         return projectionSlot.RunAsync(token => indexed is not null && indexed.Change.State.Graph.Pages == change.State.Graph.Pages

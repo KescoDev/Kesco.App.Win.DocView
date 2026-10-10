@@ -3728,6 +3728,33 @@ empty/busy/cancel/close, независимые окна и dirty parent, реа
 Реальные EWS/устройства/внешние серверы остаются USER_DEFERRED; DB patterns без
 новых writes/DDL/procedures/credentials.
 
+## DIV-166 — responsive thumbnail grids and compact editor output commands
+
+Source: user request 10.10.2026 (document 119, scroll beyond the first eight
+thumbnails, grid on widening both lanes, preserve editor thumbnails on selection,
+compact output commands, reduce console flicker); legacy
+`Kesco.Lib.Win.DocumentImageEditor/DocumentImageEditorControl.cs` uses a ListView
+thumbnail surface and compact view buttons. This request explicitly authorizes
+the presentation adjustment; it is not a separate inferred user approval.
+
+Decision before implementation: use one recycled, pixel-scrolled tile panel for
+both lanes; realize only viewport rows, cancel stale requests, and keep at most
+128 thumbnail models per viewport (240x320 pixels, about 37.5 MiB base pixels
+plus visible WPF copies). No whole-document pixel allocation, extra SQL, cache
+default change or independent decoder. Track routed scroll/layout events rather
+than relying on a template scroller being present at the parent's Loaded event.
+Retain unchanged editor page pixels across metadata hydration and selection;
+changed page identity/layers/filter or lost authority still invalidate pixels.
+Keep actual page numbers while rows load. Existing output callbacks remain the
+only commands; compact presentation does not add persistence or transport effects.
+Console paints changed rows without clearing the screen on every sample.
+
+Validation: actual WPF scrolling past page eight, far-end and rapid scrolling,
+width changes, viewport bounds, editor selection/hydration and one-page edit
+render counts, existing output/menu checks, differential console frames and
+actual observer lifecycle. Native document 119 is an additional read-only check
+when its configured database/archive is accessible; synthetic proof is distinct.
+
 ## DIV-200 — Legacy launch: authenticated per-user/session/deployment IPC and bounded typed requests
 
 Источник: legacy Program.CheckSingleInstance/BuildArgsString и HideForm.AnalyzeArgs,

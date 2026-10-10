@@ -1,6 +1,6 @@
 #requires -Version 5.1
 [CmdletBinding()]
-param([Parameter(Mandatory)][ValidateSet('Build','BuildSharedUi','Worker','Sql','Console','SharedWeb','SharedForms')][string]$Case,
+param([Parameter(Mandatory)][ValidateSet('Build','BuildSharedUi','Worker','Sql','Console','Thumbnails','SharedWeb','SharedForms')][string]$Case,
     [Parameter(Mandatory)][string]$ArtifactDirectory,
     [string]$ExpectedProofSha256,[string]$ExpectedWorkerSha256,[string]$WorkerExecutable,[string]$AdmissionFile)
 $ErrorActionPreference='Stop'
@@ -12,7 +12,7 @@ if($AdmissionFile){
     while(-not [IO.File]::Exists($AdmissionFile)){if($watch.Elapsed.TotalSeconds -gt 30){exit 2};Start-Sleep -Milliseconds 20}
     Set-Location -LiteralPath $root
     if($Case -eq 'Build'){
-        & dotnet build tools/validation/console-integration-02/Proof/DocView.Console02.Proof.csproj -c Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -p:DocViewSkipPublishedWorkers=true -v:minimal
+        & dotnet build tools/validation/console-integration-02/Proof/DocView.Console02.Proof.csproj -c Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -p:DocViewSkipPublishedWorkers=true -p:RuntimeIdentifiers=win-x64 -v:minimal
         exit $LASTEXITCODE
     }
     if($Case -eq 'BuildSharedUi'){

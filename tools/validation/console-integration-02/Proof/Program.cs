@@ -10,7 +10,8 @@ using Microsoft.Extensions.Logging.Abstractions;
 internal static partial class Program
 {
     [STAThread]
-    private static int Main(string[] args) => RunAsync(args).GetAwaiter().GetResult();
+    private static int Main(string[] args) => args.Length == 4 && args[0] == "Thumbnails"
+        ? ThumbnailGui(args[1]) : RunAsync(args).GetAwaiter().GetResult();
     private static async Task<int> RunAsync(string[] args)
     {
         if (args.Length == 4 && args[0] == "Sql") return await SqlAsync(args[1]);

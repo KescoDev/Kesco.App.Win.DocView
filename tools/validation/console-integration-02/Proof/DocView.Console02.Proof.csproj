@@ -7,5 +7,6 @@
   <ItemGroup>
     <ProjectReference Include="../../../../src/DocView.Presentation.Wpf/DocView.Presentation.Wpf.csproj" />
     <ProjectReference Include="../../../DocView.ImagingFixtures/DocView.ImagingFixtures.csproj" />
+    <ProjectReference Include="../../../../tests/DocView.Tests/DocView.Tests.csproj" />
   </ItemGroup>
 </Project>
