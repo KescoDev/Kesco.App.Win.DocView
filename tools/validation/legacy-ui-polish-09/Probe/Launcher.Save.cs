@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Reflection;
+using System.IO;
 using System.Windows;
 using DocView.Application;
 using DocView.Domain;

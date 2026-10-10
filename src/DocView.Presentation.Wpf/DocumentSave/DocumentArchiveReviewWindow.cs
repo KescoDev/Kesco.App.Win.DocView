@@ -42,8 +42,9 @@ internal sealed class DocumentArchiveReviewWindow : Window, IOwnedLookupWindow
             Padding = new Thickness(12, 5, 12, 5),
             Margin = new Thickness(4),
             Visibility = model.HasNativeBoundary ? Visibility.Visible : Visibility.Collapsed
-        }); Id(recover, "Recover"); actions.Children.Add(recover);
+        }); DesktopLanguagePresentation.Mark(recover, ContentControl.ContentProperty); Id(recover, "Recover"); actions.Children.Add(recover);
         var cancel = LegacyParityVisuals.ActionButton(new Button { Content = "Закрыть", IsDefault = true, Padding = new Thickness(12, 5, 12, 5), Margin = new Thickness(4) });
+        DesktopLanguagePresentation.Mark(confirm, ContentControl.ContentProperty); DesktopLanguagePresentation.Mark(cancel, ContentControl.ContentProperty);
         Id(confirm, "Confirm"); Id(cancel, "Cancel"); cancel.Click += (_, _) => Close(); actions.Children.Add(confirm); actions.Children.Add(cancel);
         var body = new StackPanel(); root.Children.Add(new ScrollViewer { Content = body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
         var known = DialogCaptions.Text("Известные данные выбранных документов"); known.FontWeight = FontWeights.SemiBold; body.Children.Add(known);
@@ -82,12 +83,17 @@ internal sealed class DocumentArchiveReviewWindow : Window, IOwnedLookupWindow
     private void UpdatePreview()
     {
         var facts = model.Second is null ? new[] { model.First } : new[] { model.First, model.Second };
-        preview.Text = string.Join("\n\n", facts.Select(f => $"Документ {f.Properties.DocumentId}: {f.Properties.Values.Name}\n" +
-            $"Изображения: {string.Join(", ", f.Images.Select(i => $"{i.ImageId} ({i.Pages} стр.)"))}\n" +
-            $"Лица: {f.Properties.Persons.Length}; подписи: {f.Properties.Signatures.Length}; электронная форма: {(f.Properties.HasElectronicData ? "есть" : "нет")}")) +
-            (model.MergeChoice is { } merge ? $"\n\nСохранится документ {merge.Candidate.SurvivingDocumentId}; выбран для удаления {merge.Candidate.RemovedDocumentId}." : "") +
-            (model.HasNativeBoundary ? "\n\nСвязи, принадлежности, сообщения и финансовые данные обрабатываются исходной серверной процедурой. Полный состав переноса не представлен этим списком." :
-                "\n\nСвязи, принадлежности, сообщения, финансовые данные и электронная форма: состав переноса неизвестен. Действие недоступно.");
+        var paragraphs = new List<(string Format, object[] Values)>();
+        foreach (var f in facts)
+            paragraphs.Add(("Документ {0}: {1}\nИзображения (страницы): {2}\nЛица: {3}; подписи: {4}; электронная форма: {5}",
+                [f.Properties.DocumentId, f.Properties.Values.Name, string.Join(", ", f.Images.Select(i => $"{i.ImageId} ({i.Pages})")),
+                 f.Properties.Persons.Length, f.Properties.Signatures.Length, f.Properties.HasElectronicData]));
+        if (model.MergeChoice is { } merge)
+            paragraphs.Add(("Сохранится документ {0}; выбран для удаления {1}.", [merge.Candidate.SurvivingDocumentId, merge.Candidate.RemovedDocumentId]));
+        paragraphs.Add((model.HasNativeBoundary
+            ? "Связи, принадлежности, сообщения и финансовые данные обрабатываются исходной серверной процедурой. Полный состав переноса не представлен этим списком."
+            : "Связи, принадлежности, сообщения, финансовые данные и электронная форма: состав переноса неизвестен. Действие недоступно.", []));
+        DialogCaptions.FormatParagraphs(preview, paragraphs.ToArray());
     }
     private static void Id(DependencyObject value, string suffix) => AutomationProperties.SetAutomationId(value, "Save.ArchiveReview." + suffix);
     internal Task ShowAsync() { Show(); return closed.Task; }

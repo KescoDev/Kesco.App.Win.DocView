@@ -15,6 +15,14 @@ public static class UiTextCatalog
         new Dictionary<string, (string, string)>(StringComparer.Ordinal)
         {
             ["нет"] = ("none", "puudub"),
+            ["Связи, принадлежности, сообщения и финансовые данные обрабатываются исходной серверной процедурой. Полный состав переноса не представлен этим списком."] = ("Links, memberships, messages and financial data are handled by the original server procedure. This list does not represent the complete transfer.", "Seoseid, kuuluvusi, sõnumeid ja finantsandmeid töötleb algne serveriprotseduur. See loend ei kajasta kogu ülekannet."),
+            ["Связи, принадлежности, сообщения, финансовые данные и электронная форма: состав переноса неизвестен. Действие недоступно."] = ("Links, memberships, messages, financial data and electronic form: transfer contents are unknown. The action is unavailable.", "Seosed, kuuluvused, sõnumid, finantsandmed ja elektrooniline vorm: ülekande sisu pole teada. Toiming pole saadaval."),
+            ["есть"] = ("present", "olemas"),
+            ["Документ {0}: {1}\nИзображения (страницы): {2}\nЛица: {3}; подписи: {4}; электронная форма: {5}"] = ("Document {0}: {1}\nImages (pages): {2}\nPersons: {3}; signatures: {4}; electronic form: {5}", "Dokument {0}: {1}\nPildid (leheküljed): {2}\nIsikud: {3}; allkirjad: {4}; elektrooniline vorm: {5}"),
+            ["Сохранится документ {0}; выбран для удаления {1}."] = ("Document {0} will be retained; {1} is selected for deletion.", "Dokument {0} säilib; kustutamiseks on valitud {1}."),
+            ["Переместить «{0}»:"] = ("Move «{0}»:", "Teisalda «{0}»:"),
+            ["Предоставить сотруднику {0} доступ к текущим документам папки «{1}»?\nЗащищённые документы исключаются."] = ("Grant employee {0} access to the current documents in folder «{1}»?\nProtected documents are excluded.", "Kas anda töötajale {0} juurdepääs kausta «{1}» praegustele dokumentidele?\nKaitstud dokumendid jäetakse välja."),
+            ["Вы действительно хотите удалить папку «{0}» со всеми подпапками?\n\nПри этом будет завершена работа со всеми документами в этих папках. Документы и файлы архива сохранятся."] = ("Delete folder «{0}» and all its subfolders?\n\nWork with all documents in these folders will end. Archive documents and files will be retained.", "Kas kustutada kaust «{0}» koos kõigi alamkaustadega?\n\nTöö kõigi nende kaustade dokumentidega lõpetatakse. Arhiivi dokumendid ja failid säilivad."),
             ["Изменить размер панелей"] = ("Resize panels", "Muuda paneelide suurust"),
             ["Просмотр электронной формы"] = ("Electronic form viewer", "Elektroonilise vormi vaade"),
             ["Место хранения оригинала"] = ("Original storage location", "Originaali säilituskoht"),

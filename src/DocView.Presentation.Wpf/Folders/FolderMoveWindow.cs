@@ -30,6 +30,7 @@ internal sealed class FolderMoveWindow : Window
         AutomationProperties.SetAutomationId(this, "FolderMove.Window");
         var layout = new DockPanel { Margin = new Thickness(8) };
         var caption = new TextBlock { Text = $"Переместить «{controller.Name}»:", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12) };
+        DialogCaptions.Format(caption, "Переместить «{0}»:", controller.Name);
         CompletedDialogVisuals.BoundedText(caption); AutomationProperties.SetAutomationId(caption, "FolderMove.Source"); DockPanel.SetDock(caption, Dock.Top); layout.Children.Add(caption);
         var footer = new StackPanel(); DockPanel.SetDock(footer, Dock.Bottom); layout.Children.Add(footer);
         var modes = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 6) };

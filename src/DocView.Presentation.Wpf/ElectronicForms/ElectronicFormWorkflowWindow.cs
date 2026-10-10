@@ -90,7 +90,7 @@ internal sealed class ElectronicFormWorkflowWindow : Window, IOwnedLookupWindow,
             foreach (var (caption, direction) in new[] { ("Без направления", ElectronicFormDirection.None), ("Входящий", ElectronicFormDirection.Incoming), ("Исходящий", ElectronicFormDirection.Outgoing) })
             {
                 var radio = new RadioButton { Content = caption, Margin = new Thickness(0, 5, 12, 5), GroupName = "FormDirection", IsChecked = creation.Direction == direction };
-                AutomationProperties.SetAutomationId(radio, $"EForm.Direction.{direction}"); radio.Checked += (_, _) => { if (!closing && !rendering) creation.Direction = direction; }; directions.Children.Add(radio);
+                DesktopLanguagePresentation.Mark(radio, ContentControl.ContentProperty); AutomationProperties.SetAutomationId(radio, $"EForm.Direction.{direction}"); radio.Checked += (_, _) => { if (!closing && !rendering) creation.Direction = direction; }; directions.Children.Add(radio);
             }
         }
         choices.SelectionChanged += (_, _) =>
@@ -101,12 +101,12 @@ internal sealed class ElectronicFormWorkflowWindow : Window, IOwnedLookupWindow,
         };
         previous.Click += async (_, _) => await PageAsync(-100); next.Click += async (_, _) => await PageAsync(100);
         void Action(string caption, string id, AsyncUiCommand command)
-        { var button = LegacyParityVisuals.ActionButton(new Button { Content = caption, MinWidth = 95, Height = 27, Margin = new Thickness(4), Command = command }); AutomationProperties.SetAutomationId(button, id); actions.Children.Add(button); }
+        { var button = LegacyParityVisuals.ActionButton(new Button { Content = caption, MinWidth = 95, Height = 27, Margin = new Thickness(4), Command = command }); DesktopLanguagePresentation.Mark(button, ContentControl.ContentProperty); AutomationProperties.SetAutomationId(button, id); actions.Children.Add(button); }
         if (editor is not null)
         { selection.Visibility = Visibility.Collapsed; Action("Открыть", "EForm.Open", editor.OpenCommand); Action("Обновить сохранённую форму", "EForm.Observe", editor.ObserveSavedCommand); editor.PropertyChanged += Changed; }
         else if (creation is not null)
         { Action("Открыть форму", "EForm.Open", child ? creation.OpenChildCommand : creation.OpenNewCommand); Action("Обновить список", "EForm.Reload", child ? creation.LoadContractsCommand : creation.LoadTypesCommand); creation.PropertyChanged += Changed; }
-        var close = LegacyParityVisuals.ActionButton(new Button { Content = "Закрыть", Width = 95, Height = 27, Margin = new Thickness(4), IsCancel = true }); AutomationProperties.SetAutomationId(close, "EForm.Close"); close.Click += (_, _) => Close(); actions.Children.Add(close);
+        var close = LegacyParityVisuals.ActionButton(new Button { Content = "Закрыть", Width = 95, Height = 27, Margin = new Thickness(4), IsCancel = true }); DesktopLanguagePresentation.Mark(close, ContentControl.ContentProperty); AutomationProperties.SetAutomationId(close, "EForm.Close"); close.Click += (_, _) => Close(); actions.Children.Add(close);
         Loaded += async (_, _) => { if (!closing) { initial = InitializeRouteAsync(); await initial; } };
         Closed += (_, _) => { initialized.TrySetResult(lateFailure ?? new(ElectronicFormRouteState.Cancelled)); completion.TrySetResult(); }; Update();
     }
