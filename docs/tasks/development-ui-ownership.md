@@ -1,3 +1,11 @@
+# Текущий режим revision36 — MERGE-ONLY-09
+
+А временно владеет causal merge corrections и необходимыми checks/report в codex/docview-rewrite. Б WAIT, product read-only. [Задание](agent-a-merge-only-09-validation-2026-10-10.md), [review](../audits/merge-09-2026-10-10/coordinator-review.md).
+
+Это не передача всего backlog:7A handoff patches и2B proposals не применять; существующие H02/H03 и remainder/stamp/imageless scanner не исправлять «заодно». Факсы полностью paused. Старое parallel ownership35 ниже историческое на время merge validation; protected/legacy/main/submodules/tags остаются read-only.
+
+---
+
 # Действующее владение revision35 — non-fax logic / legacy UI
 
 [План](non-fax-logic-ui-plan-2026-10-10.md), [машинный exact manifest](non-fax-logic-ui-ownership-2026-10-10.json).
