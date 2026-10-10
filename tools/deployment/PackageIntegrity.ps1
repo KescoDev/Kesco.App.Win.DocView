@@ -106,9 +106,25 @@ function New-DocViewPackageZip([string]$Directory,[string]$Zip) {
     if(Test-Path -LiteralPath $Zip){throw 'ZIP_REQUIRES_NEW_FILE'}
     Add-Type -AssemblyName System.IO.Compression,System.IO.Compression.FileSystem
     $root=[IO.Path]::GetFullPath($Directory).TrimEnd('\')
+    $manifestPath=Join-Path $root 'package-manifest.json'
+    $files=@(Get-DocViewPackageFiles $root)
+    if(Test-Path -LiteralPath $manifestPath -PathType Leaf){
+        # Archive the verified publication snapshot. A GUI opened after manifest
+        # creation can write runtime logs; these are neither release assets nor exports.
+        if((Get-Item -LiteralPath $manifestPath).Length -gt 2MB){throw 'PACKAGE_MANIFEST_MISSING_OR_OVERSIZED'}
+        $manifest=Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
+        if($manifest.Contract -ne 'DOCVIEW-PACKAGE-v1'){throw 'PACKAGE_MANIFEST_INVALID'}
+        $files=@(foreach($entry in $manifest.Files){
+            $path=Resolve-DocViewManifestPath $root $entry.Path
+            $item=Get-Item -LiteralPath $path
+            if($item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+                $item.Length -ne $entry.Bytes -or (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -ne $entry.Sha256){throw 'PACKAGE_FILE_HASH_MISMATCH'}
+            $item
+        }) + @(Get-Item -LiteralPath $manifestPath)
+    }
     $archive=[IO.Compression.ZipFile]::Open($Zip,[IO.Compression.ZipArchiveMode]::Create)
     try{
-        foreach($file in Get-DocViewPackageFiles $root){
+        foreach($file in $files){
             $relative=$file.FullName.Substring($root.Length+1).Replace('\','/')
             $null=Resolve-DocViewManifestPath $root $relative
             $null=[IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive,$file.FullName,$relative,[IO.Compression.CompressionLevel]::Optimal)
