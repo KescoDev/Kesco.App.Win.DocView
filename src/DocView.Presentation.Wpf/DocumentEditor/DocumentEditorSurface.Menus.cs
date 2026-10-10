@@ -59,12 +59,23 @@ internal sealed partial class DocumentEditorSurface
         void ViewAction(string caption, string id, Func<CancellationToken, Task> action, Func<bool> enabled)
         {
             var item = new MenuItem { Header = caption, Command = Local(action, () => Current() && enabled()) };
+            if (id is "Editor.Menu.ZoomSelection" or "Editor.Menu.SaveFragment")
+                DesktopLanguagePresentation.Mark(item, HeaderedItemsControl.HeaderProperty);
             AutomationProperties.SetAutomationId(item, id); menu.Items.Add(item);
         }
         ViewAction("Выбирать заметки", "Editor.Menu.Annotation.Select", _ => { page.FragmentMode = false; page.CancelGesture(); return Task.CompletedTask; }, () => !editor.IsClosed);
         ViewAction("Показать все заметки", "Editor.Menu.Annotation.Show", _ => { editor.SetAnnotationView(new(EditingAnnotationViewMode.All)); return Task.CompletedTask; }, () => !editor.IsClosed);
         ViewAction("Скрыть заметки", "Editor.Menu.Annotation.Hide", _ => { editor.SetAnnotationView(new(EditingAnnotationViewMode.Hidden)); return Task.CompletedTask; }, () => !editor.IsClosed);
         if (createGroups is not null) ViewAction("Группы заметок…", "Editor.Menu.Annotation.Groups", GroupsAsync, () => !editor.IsClosed && editor.ActiveAnnotations is not null);
+        ViewAction("Масштаб по выделению", "Editor.Menu.ZoomSelection", _ => editor.FitSelectionCommand.ExecuteAsync(fragment), () => fragment is not null && editor.FitSelectionCommand.CanExecute(fragment));
+        if (nativeSelectionSave is not null) ViewAction("Сохранить выделенный фрагмент…", "Editor.Menu.SaveFragment", async token =>
+        {
+            if (fragment is not { } captured) return;
+            var expected = editor.CaptureArchiveCopy(false);
+            if (expected.Revision != captured.Revision) throw new DocView.Application.DocumentSaveOperationException(DocView.Domain.DocumentSaveIssue.Conflict);
+            var choice = new DocumentSaveSelection(editor.State!.Graph.Format, [captured.Page], [], Fragment: captured.SourceBounds);
+            await nativeSelectionSave(editor, expected, choice, token);
+        }, () => editor.CanEdit && fragment is not null);
         ViewAction("Обновить отображение", "Editor.Menu.Refresh", RetryViewportAsync, () => !editor.IsClosed);
         menu.Items.Add(new Separator());
         Action(menu, "Подготовить файл", "Editor.Prepare", editor.PrepareOutputCommand);

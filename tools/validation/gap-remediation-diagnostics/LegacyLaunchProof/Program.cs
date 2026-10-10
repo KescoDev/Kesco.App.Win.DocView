@@ -10,6 +10,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 internal static class Program
 {
+    private static Guid SyntheticInvocation(string ownFixture) => new(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(ownFixture)).AsSpan(0, 16));
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
 
     private static async Task<int> Main(string[] args)
@@ -30,12 +31,12 @@ internal static class Program
                 Interlocked.Increment(ref executions);
                 return Task.FromResult(new LegacyLaunchReceipt(Guid.Empty, LegacyLaunchOutcome.Completed, "SyntheticConsumerCompleted"));
             }, NullLogger<LegacyLaunchDispatcher>.Instance);
-            await using var owner = WindowsLaunchIpc.TryStart(deployment, dispatcher.Submit, NullLogger.Instance)
+            await using var owner = WindowsLaunchIpc.TryStart(deployment, dispatcher.Submit, NullLogger.Instance, SyntheticInvocation(deployment))
                 ?? throw new InvalidOperationException("OwnRouteUnavailable");
-            await using var collision = WindowsLaunchIpc.TryStart(deployment, dispatcher.Submit, NullLogger.Instance);
+            await using var collision = WindowsLaunchIpc.TryStart(deployment, dispatcher.Submit, NullLogger.Instance, SyntheticInvocation(deployment));
             Require(collision is null, "SecondOwnerRefused");
-            await using var independent = WindowsLaunchIpc.TryStart(deployment + "-independent", dispatcher.Submit, NullLogger.Instance);
-            Require(independent is not null, "IndependentDeploymentAllowed");
+            await using var independent = WindowsLaunchIpc.TryStart(deployment + "-independent", dispatcher.Submit, NullLogger.Instance, SyntheticInvocation(deployment + "-independent"));
+            Require(independent is not null, "IndependentSyntheticInvocationAllowed");
             var processes = new List<object>();
             async Task<LegacyLaunchReceipt> Child(string mode)
             {
@@ -68,14 +69,14 @@ internal static class Program
             Require(completion.Outcome == LegacyLaunchOutcome.Completed && executions == 1 && captured == new OpenDocumentLaunch(null, 121, 3), "ExactlyOnceFieldsPreserved");
             dispatcher.BeginShutdown();
             var late = LegacyLaunchDecoder.Decode("<test/>");
-            var lateReceipt = await WindowsLaunchIpc.ForwardAsync(deployment, late, lifetime.Token);
+            var lateReceipt = await WindowsLaunchIpc.ForwardAsync(deployment, late, lifetime.Token, syntheticInvocation: SyntheticInvocation(deployment));
             Require(lateReceipt.Outcome == LegacyLaunchOutcome.ShuttingDown, "LateRequestRefusedDuringShutdown");
             await owner.DisposeAsync(); await dispatcher.DisposeAsync();
             await File.WriteAllTextAsync(Path.Combine(evidence, "receipt.json"), JsonSerializer.Serialize(new
             {
                 Success = true, Scope = "ActualWindowsTwoProcessTransportWithSyntheticConsumer",
                 Assertions = 10, Executions = executions, SqlEffects = 0, SendEffects = 0,
-                AuthenticatedKernelPeerSid = true, SessionChecked = true, IndependentDeployment = true,
+                AuthenticatedKernelPeerSid = true, SessionChecked = true, IndependentSyntheticInvocation = true,
                 ChildProcesses = processes, OwnerListenerDrained = true, QueueDrained = true,
                 AssemblySha256 = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(await File.ReadAllBytesAsync(typeof(WindowsLaunchIpc).Assembly.Location, lifetime.Token)))
             }, Json), lifetime.Token);
@@ -94,10 +95,10 @@ internal static class Program
         using var lifetime = new CancellationTokenSource(TimeSpan.FromSeconds(15));
         var request = JsonSerializer.Deserialize<LegacyLaunchRequest>(await File.ReadAllTextAsync(args[3], lifetime.Token))!;
         LegacyLaunchReceipt receipt;
-        if (args[1] == "forward") receipt = await WindowsLaunchIpc.ForwardAsync(args[2], request, lifetime.Token);
+        if (args[1] == "forward") receipt = await WindowsLaunchIpc.ForwardAsync(args[2], request, lifetime.Token, syntheticInvocation: SyntheticInvocation(args[2]));
         else
         {
-            using var pipe = new NamedPipeClientStream(".", WindowsLaunchIpc.RouteName(args[2]), PipeDirection.InOut,
+            using var pipe = new NamedPipeClientStream(".", WindowsLaunchIpc.RouteName(args[2], SyntheticInvocation(args[2])), PipeDirection.InOut,
                 PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly, TokenImpersonationLevel.Identification);
             await pipe.ConnectAsync(lifetime.Token);
             if (args[1] == "oversize")

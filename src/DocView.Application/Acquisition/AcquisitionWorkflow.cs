@@ -33,7 +33,12 @@ public enum AcquisitionMode
     AddToCurrent
 }
 /// <summary>Immutable target authority supplied by the actual B13/editor owner, not the active UI selection.</summary>
-public sealed record AcquisitionTarget(int DocumentId, int ImageId, Guid ContextId, bool Signed);
+public sealed record AcquisitionTarget(int DocumentId, int? ImageId, Guid ContextId, bool Signed)
+{
+    /// <summary>An image is optional for an existing document, but zero is never an identity.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool IsValidUnsignedTarget => DocumentId > 0 && ImageId is not <= 0 && ContextId != Guid.Empty && !Signed;
+}
 /// <summary>One ordered multi-file capture; add-to-current must not retarget after asynchronous discovery.</summary>
 public sealed record AcquisitionRequest(Guid IntentId, int ActorId, AcquisitionMode Mode,
     AcquisitionTarget? Target, ImmutableArray<IncomingFile> Files);
@@ -78,7 +83,7 @@ public sealed class AcquisitionWorkflow(IIncomingFileSource source, IAcquisition
         if (request.IntentId == Guid.Empty || request.ActorId <= 0 || !Enum.IsDefined(request.Mode) || request.Files.IsDefaultOrEmpty ||
             request.Files.Length > 100 || request.Files.Any(x => x is null || x.SourceId == Guid.Empty || x.Length <= 0) ||
             request.Files.Select(x => (x.SourceId, x.RelativeName)).Distinct().Count() != request.Files.Length ||
-            request.Mode == AcquisitionMode.AddToCurrent && (request.Target is not { DocumentId: > 0, ImageId: > 0, Signed: false } || request.Target.ContextId == Guid.Empty) ||
+            request.Mode == AcquisitionMode.AddToCurrent && request.Target is not { IsValidUnsignedTarget: true } ||
             request.Mode == AcquisitionMode.NewDocument && request.Target is not null)
             return Task.FromResult(new DeliveryReceipt(request.IntentId, DeliveryState.NotStarted, DeliveryIssue.Invalid));
         var fingerprint = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(request)));

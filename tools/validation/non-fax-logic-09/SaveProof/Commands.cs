@@ -2,6 +2,12 @@ using System.IO;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Interop;
+using System.Windows.Automation;
+using System.Windows.Automation.Peers;
+using System.Windows.Automation.Provider;
+using System.Windows.Controls;
+using System.Windows.Threading;
+using System.Windows.Input;
 using DocView.Application;
 using DocView.Domain;
 using DocView.Infrastructure;
@@ -58,7 +64,7 @@ internal static partial class Program
                 var profile = display.Profile(style);
                 display.SetProfile(profile with { Columns = profile.Columns.Select(column => column with { Width = 300 }).ToArray() });
             }
-            await Invoke("ResetNativeDocumentColumnsAsync");
+            await InvokeRegisteredMenuAsync(main, "Menu.ResetColumns");
             CheckCommand(display.Profile(DocumentListStyle.Work).Columns.Single(column => column.Field == DocumentSortField.Title).Width == 210 &&
                 display.Profile(DocumentListStyle.Found).Columns.Single(column => column.Field == DocumentSortField.Title).Width == 210,
                 "ActualResetCommandClearsMultipleNonFaxProfiles");
@@ -67,9 +73,10 @@ internal static partial class Program
             await workspace.SelectDocumentsAsync([rows[0]]);
             var capturedOrigin = workspace.ReadContext;
             scannerEntered = Signal(); scannerRelease = Signal();
-            var open = Invoke("OpenNativeScannerAddAsync"); await scannerEntered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            var menuOpen = InvokeRegisteredMenuAsync(main, "Menu.ScannerAdd"); await scannerEntered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            var open = Invoke("OpenNativeScannerAddAsync");
             var duplicate = Invoke("OpenNativeScannerAddAsync"); CheckCommand(ReferenceEquals(open, duplicate), "DuplicateScannerAdmissionBorrowsOwnedTask");
-            await workspace.SelectDocumentsAsync([rows[1]]); scannerRelease.TrySetResult(); await open;
+            await workspace.SelectDocumentsAsync([rows[1]]); scannerRelease.TrySetResult(); await Task.WhenAll(open, menuOpen);
             scannerEntered = scannerRelease = null;
             CheckCommand(scannerFactories == 1 && scannerDocument == rows[0].DocumentId && scannerOrigin == capturedOrigin,
                 "ScannerTargetCapturedBeforeFactoryAwait");
@@ -79,10 +86,17 @@ internal static partial class Program
             CheckCommand(scannerReleases == 1 && scannerCaptures == 0, "ScannerCloseReleasesAdapterWithoutDeviceCapture");
             CheckCommand(workspace.Details?.DocumentId == rows[1].DocumentId, "ScannerCloseKeepsIndependentShellSelection");
 
-            await Invoke("OpenNativeHelpAsync"); await Invoke("OpenNativeHelpAsync");
+            await InvokeRegisteredMenuAsync(main, "Menu.LegacyHelp"); await Invoke("OpenNativeHelpAsync");
             CheckCommand(helpFactories == 1, "ExplicitHelpSingleOwnedViewWithoutShowNewsPreference");
             var help = System.Windows.Application.Current.Windows.Cast<Window>().Single(window => window != main);
             CheckCommand(help.Owner == main && help.IsVisible, "ActualOwnedReadOnlyBrowserViewUnavailableSource");
+            help.Close(); await CommandReadyAsync(() => !help.IsVisible);
+            var key = new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(main), Environment.TickCount, Key.F1)
+            { RoutedEvent = Keyboard.PreviewKeyDownEvent };
+            main.RaiseEvent(key);
+            await CommandReadyAsync(() => helpFactories == 2);
+            help = System.Windows.Application.Current.Windows.Cast<Window>().Single(window => window != main);
+            CheckCommand(key.Handled && help.Owner == main && help.IsVisible, "ActualMainF1OpensOwnedHelp");
             help.Close(); await CommandReadyAsync(() => !help.IsVisible);
 
             scannerEntered = Signal(); scannerRelease = Signal();
@@ -99,6 +113,29 @@ internal static partial class Program
             scannerRelease?.TrySetResult();
             main.Close(); await CommandReadyAsync(() => !main.IsVisible);
         }
+    }
+
+    private static async Task InvokeRegisteredMenuAsync(Window main, string id)
+    {
+        IEnumerable<DependencyObject> Children(DependencyObject root)
+        {
+            yield return root;
+            foreach (object child in LogicalTreeHelper.GetChildren(root))
+                if (child is DependencyObject dependency)
+                    foreach (var descendant in Children(dependency)) yield return descendant;
+        }
+        var item = Children(main).OfType<MenuItem>().Single(menu => AutomationProperties.GetAutomationId(menu) == id);
+        if (item.Command is not AsyncUiCommand command || !command.CanExecute(null) || !item.IsEnabled)
+            throw new InvalidOperationException("RegisteredMenuCapabilityUnavailable:" + id);
+        var peer = FrameworkElementAutomationPeer.CreatePeerForElement(item) ?? new MenuItemAutomationPeer(item);
+        var invoke = (IInvokeProvider?)peer.GetPattern(PatternInterface.Invoke)
+            ?? throw new InvalidOperationException("RegisteredMenuInvokeUnavailable:" + id);
+        // Invoke the actual production MenuItem automation provider; no private handler
+        // call, replacement menu or synthetic business command is used for entry.
+        invoke.Invoke();
+        await main.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+        await command.ExecutionTask;
+        CheckCommand(true, "RegisteredMenuAutomationInvoke:" + id);
     }
 
     private static async Task<Window> ScannerCommandWindowAsync(Window owner, DocumentReadContext origin, int documentId, CancellationToken token)

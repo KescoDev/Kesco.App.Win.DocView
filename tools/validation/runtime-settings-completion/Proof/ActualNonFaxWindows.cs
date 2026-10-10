@@ -13,7 +13,7 @@ internal static partial class Program
         try
         {
             PinEntry(args);var start=new ProcessStartInfo(args[2]){UseShellExecute=false,CreateNoWindow=true,WorkingDirectory=args[1]};
-            foreach(string value in new[]{"--demo","--full-page-cache","false","--demo-display-profile",Path.Combine(args[1],"profile.json"),"--log-directory",Path.Combine(args[1],"Logs")})start.ArgumentList.Add(value);
+            foreach(string value in new[]{"--demo","--synthetic-invocation",Guid.NewGuid().ToString("N"),"--full-page-cache","false","--demo-display-profile",Path.Combine(args[1],"profile.json"),"--log-directory",Path.Combine(args[1],"Logs")})start.ArgumentList.Add(value);
             main=Process.Start(start)!;var root=await WaitWindow(main,"DocView.MainWindow",token);
             GetWindowThreadProcessId((nint)root.Current.NativeWindowHandle,out uint pid);
             if(pid!=(uint)main.Id)throw new InvalidOperationException("ForegroundOwnerIdentityMismatch");

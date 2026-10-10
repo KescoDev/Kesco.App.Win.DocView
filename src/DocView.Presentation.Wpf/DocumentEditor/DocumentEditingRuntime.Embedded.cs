@@ -31,7 +31,8 @@ internal sealed partial class DocumentEditingRuntime
         nativeSaveAs is null ? null : (editor, selected, ct) => nativeSaveAs(applicationOwner!, editor, selected, ct),
         nativeDownload is null ? null : (editor, selected, ct) => nativeDownload(applicationOwner!, editor, selected, ct),
         nativeEditorMail is null ? null : (editor, selected, ct) => nativeEditorMail(applicationOwner!, editor, selected, ct),
-        nativeEditorPrint is null ? null : (editor, selected, ct) => nativeEditorPrint(applicationOwner!, editor, selected, ct));
+        nativeEditorPrint is null ? null : (editor, selected, ct) => nativeEditorPrint(applicationOwner!, editor, selected, ct),
+        nativeSelectionSave is null ? null : (editor, capture, selection, ct) => nativeSelectionSave(applicationOwner!, editor, capture, selection, ct));
 
     private async Task<DocumentEditorViewModel> AcquireEmbeddedAsync(DocumentEditingOwnerKey key, CancellationToken token)
     {

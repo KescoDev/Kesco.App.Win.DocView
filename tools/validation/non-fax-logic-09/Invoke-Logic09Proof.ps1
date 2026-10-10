@@ -8,7 +8,7 @@ copies against the reviewed common build. No publication, live SQL/device call o
 shared admission. The owned process job drains before its unique Local mutex release.
 #>
 [CmdletBinding()]
-param([Parameter(Mandatory)][ValidateSet('BuildProofs','Save','Copy','Commands','Format')][string]$Case,
+param([Parameter(Mandatory)][ValidateSet('BuildProofs','Save','Copy','Commands','EditorUI','Format')][string]$Case,
     [Parameter(Mandatory)][string]$ArtifactDirectory,
     [ValidatePattern('^[A-Fa-f0-9]{64}$')][string]$ExpectedProofSha256,
     [ValidatePattern('^[A-Fa-f0-9]{64}$')][string]$ExpectedWpfSha256,
@@ -67,6 +67,7 @@ if($AdmissionFile){
     }
     if($Case -eq 'Copy'){ & $exe $artifact copy }
     elseif($Case -eq 'Commands'){ & $exe $artifact commands }
+    elseif($Case -eq 'EditorUI'){ & $exe $artifact editor-ui }
     else{ & $exe $artifact }
     exit $LASTEXITCODE
 }

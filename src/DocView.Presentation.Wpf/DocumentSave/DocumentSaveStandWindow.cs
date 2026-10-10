@@ -22,10 +22,14 @@ internal sealed class DocumentSaveStandWindow : Window
     private bool closing, allowClose;
     private Task? shutdown;
 
-    internal DocumentSaveStandWindow(bool unc, JsonFileLoggerProvider logs, ILoggerFactory logging, bool recoveryDemo = false)
+    internal DocumentSaveStandWindow(bool unc, JsonFileLoggerProvider logs, ILoggerFactory logging, bool recoveryDemo = false,
+        IDocumentSaveStandInteraction? nonFaxFixture = null)
     {
         this.logs = logs; logger = logging.CreateLogger<DocumentSaveStandWindow>();
-        model = new(new DocumentSaveStandDesktop(this, unc, logging, recoveryDemo), logging.CreateLogger<DocumentSaveStandViewModel>());
+        // An explicitly supplied controlled fixture lends its own private roots/recording
+        // ports. Construction and Show do not initialize the fixed shared SaveGui stand.
+        // Production/demo callers without this seam retain their original composition.
+        model = new(nonFaxFixture ?? new DocumentSaveStandDesktop(this, unc, logging, recoveryDemo), logging.CreateLogger<DocumentSaveStandViewModel>());
         DataContext = model;
         Title = "DocView — тестовый стенд сохранения"; WindowState = WindowState.Maximized;
         MinWidth = 750; MinHeight = 450; Background = SystemColors.ControlBrush;
@@ -34,8 +38,13 @@ internal sealed class DocumentSaveStandWindow : Window
         status.SetBinding(TextBlock.TextProperty, new Binding(nameof(DocumentSaveStandViewModel.Status)));
         AutomationProperties.SetAutomationId(status, "Save.Stand.Status");
         var actions = new WrapPanel { Margin = new Thickness(12) }; DockPanel.SetDock(actions, Dock.Top); root.Children.Add(actions);
-        Add("Сохранить документ…", "New", model.SaveLocalCommand); Add("Открыть тестовый факс…", "OpenFax", model.OpenFaxCommand);
-        Add("Сохранить факс…", "SaveFax", model.SaveFaxCommand); Add("Подключить стенд", "Initialize", model.InitializeCommand);
+        Add("Сохранить документ…", "New", model.SaveLocalCommand);
+        if (nonFaxFixture is null)
+        {
+            Add("Открыть тестовый факс…", "OpenFax", model.OpenFaxCommand);
+            Add("Сохранить факс…", "SaveFax", model.SaveFaxCommand);
+        }
+        Add("Подключить стенд", "Initialize", model.InitializeCommand);
         Add("Проверить сохранение…", "Recovery", model.RecoverCommand); Add("Переоткрыть стенд", "Reopen", model.ReopenCommand);
         Add("Открыть сохранённое…", "OpenSaved", model.OpenSavedCommand); Add("Сохранить часть…", "SavePart", model.SavePartCommand);
         Add("Остаток…", "Remainder", model.RemainderCommand);
@@ -60,7 +69,7 @@ internal sealed class DocumentSaveStandWindow : Window
         AutomationProperties.SetAutomationId(content, "Save.Stand.Images");
         content.SetBinding(ItemsControl.ItemsSourceProperty, new Binding(nameof(DocumentSaveStandViewModel.CommittedImageCaptions)));
         root.Children.Add(content);
-        Loaded += async (_, _) => await model.InitializeCommand.ExecuteAsync();
+        if (nonFaxFixture is null) Loaded += async (_, _) => await model.InitializeCommand.ExecuteAsync();
         void Add(string caption, string id, AsyncUiCommand command)
         {
             var button = new Button { Content = caption, Command = command, Padding = new Thickness(12, 6, 12, 6), Margin = new Thickness(4) };

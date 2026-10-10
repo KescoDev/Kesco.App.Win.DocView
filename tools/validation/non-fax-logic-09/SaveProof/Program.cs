@@ -29,6 +29,7 @@ internal static partial class Program
             try
             {
                 if (args.Length == 2 && args[1] == "commands") await RunCommandsAsync();
+                else if (args.Length == 2 && args[1] == "editor-ui") await RunEditorUiAsync();
                 else foreach (var name in new[] { "StaleDuringAccess", "StaleDuringActor", "SelectionDuringAccess", "UnchangedAll", "UnchangedSubset", "CancelRead", "ChangeAfterCapture" })
                     await RunCaseAsync(name, args.Length == 2 && args[1] == "copy");
                 if (args.Length == 1)
@@ -43,9 +44,9 @@ internal static partial class Program
                 File.WriteAllText(Path.Combine(args[0], "editor-save-capture.json"), JsonSerializer.Serialize(new
                 {
                     Success = exit == 0,
-                    Entry = args.Length == 2 ? args[1] == "commands" ? "ActualMainWindowScannerAddAndHelpControlledPorts" : "ShowCopyAsync" : "ShowNewAsync",
-                    Scope = args.Length == 2 && args[1] == "commands"
-                        ? "ActualOwnedMainWindowScannerHelpAndResetHandlersControlledFactoriesNoBrowserAddressOrDeviceActivationMenuBindingAwaitingBExactPatch"
+                    Entry = args.Length == 2 ? args[1] == "commands" ? "ActualMainWindowScannerAddAndHelpControlledPorts" : args[1] == "editor-ui" ? "ActualEditorWindowMenusAndEscape" : "ShowCopyAsync" : "ShowNewAsync",
+                    Scope = args.Length == 2 && args[1] == "editor-ui" ? "ActualRegisteredEditorMenuAndPopupRoutingControlledSelectionDelegate" : args.Length == 2 && args[1] == "commands"
+                        ? "ActualRegisteredMainMenuAutomationInvokeScannerHelpResetControlledFactoriesNoBrowserAddressOrDeviceActivation"
                         : "ActualProductionEditorEntryAndShowOwnedCaptureWithRealSharedEditorPublicationAndSoleConsumerPreparationControlledFreshReadsSyntheticOutputAndArchiveWriter",
                     Cases = cases,
                     Failure = failure,
@@ -53,7 +54,8 @@ internal static partial class Program
                     PhysicalOutput = 0,
                     RemainingOwnWindows = app.Windows.Count,
                     WpfSha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(Views.Location))),
-                    CoreSha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(typeof(DocumentEditorViewModel).Assembly.Location)))
+                    CoreSha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(typeof(DocumentEditorViewModel).Assembly.Location))),
+                    ApplicationSha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(typeof(DocumentSaveCoordinator).Assembly.Location)))
                 }, new JsonSerializerOptions { WriteIndented = true }));
                 app.Shutdown(exit);
             }

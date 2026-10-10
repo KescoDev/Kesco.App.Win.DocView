@@ -15,7 +15,7 @@ using Microsoft.Win32.SafeHandles;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Authenticated Windows launch routing, scoped to the owner SID/session/current deployment.</summary>
+/// <summary>Authenticated Windows launch routing, scoped to the owner SID/session/stable product.</summary>
 /// <remarks>No shared mutex and no foreign-process cleanup. First pipe instance owns the route. Admission
 /// receipts distinguish queued work from execution. A failed/lost acknowledgment never triggers resubmission.</remarks>
 [SupportedOSPlatform("windows")]
@@ -41,10 +41,10 @@ public sealed class WindowsLaunchIpc : IAsyncDisposable
     }
 
     /// <summary>Creates the owned route or reports an existing/inaccessible route; it never falls back to another owner.</summary>
-    public static WindowsLaunchIpc? TryStart(string deploymentRoot, Func<LegacyLaunchRequest, LegacyLaunchReceipt> accept, ILogger logger)
+    public static WindowsLaunchIpc? TryStart(string deploymentRoot, Func<LegacyLaunchRequest, LegacyLaunchReceipt> accept, ILogger logger, Guid? syntheticInvocation = null)
     {
         ArgumentNullException.ThrowIfNull(accept); ArgumentNullException.ThrowIfNull(logger);
-        string route = RouteName(deploymentRoot);
+        string route = RouteName(deploymentRoot, syntheticInvocation);
         NamedPipeServerStream? pipe = null;
         try
         {
@@ -57,28 +57,32 @@ public sealed class WindowsLaunchIpc : IAsyncDisposable
         catch { pipe?.Dispose(); throw; }
     }
 
-    /// <summary>Stable private route; a different user/session/deployment cannot join the same invocation group.</summary>
-    public static string RouteName(string deploymentRoot)
+    /// <summary>Stable product route independent of deployment; explicit synthetic invocations are isolated.</summary>
+    public static string RouteName(string deploymentRoot, Guid? syntheticInvocation = null)
     {
         using var process = Process.GetCurrentProcess(); using var identity = WindowsIdentity.GetCurrent();
         string owner = identity.User?.Value ?? throw new LegacyLaunchException("LaunchOwnerIdentityUnavailable");
-        string root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(deploymentRoot)).ToUpperInvariant();
-        return "DocView.Launch.v1." + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(owner + "|" + process.SessionId + "|" + root)));
+        // deploymentRoot is retained for source compatibility, never for production election.
+        return LaunchRouteIdentity.Create(owner, process.SessionId, syntheticInvocation);
     }
 
     /// <summary>Transfers exactly once to an authenticated existing owner. Unknown never means permission to retry.</summary>
     public static async Task<LegacyLaunchReceipt> ForwardAsync(string deploymentRoot, LegacyLaunchRequest request,
-        CancellationToken token, TimeSpan? timeout = null)
+        CancellationToken token, TimeSpan? timeout = null, Guid? syntheticInvocation = null)
     {
         request.Validate(); bool sent = false;
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(timeout ?? TimeSpan.FromSeconds(10));
         try
         {
-            using var client = new NamedPipeClientStream(".", RouteName(deploymentRoot), PipeDirection.InOut,
+            using var client = new NamedPipeClientStream(".", RouteName(deploymentRoot, syntheticInvocation), PipeDirection.InOut,
                 PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly, TokenImpersonationLevel.Identification);
             await client.ConnectAsync(deadline.Token).ConfigureAwait(false);
             using var current = Process.GetCurrentProcess(); using var identity = WindowsIdentity.GetCurrent();
             VerifyPeer(client.SafePipeHandle, isServer: false, current.SessionId, identity.User?.Value ?? "");
+            // The secondary normally owns the user foreground grant. Transfer it only
+            // to the authenticated peer, never ASFW_ANY or a packet-supplied PID.
+            if (GetNamedPipeServerProcessId(client.SafePipeHandle, out uint ownerProcess))
+                _ = AllowSetForegroundWindow(ownerProcess);
             byte[] bytes = JsonSerializer.SerializeToUtf8Bytes(request, json);
             if (bytes.Length > MaximumPacketBytes) throw new LegacyLaunchException("LaunchPacketLimit");
             // From this point an interrupted write can have reached the receiver; never replay on uncertainty.
@@ -173,4 +177,6 @@ public sealed class WindowsLaunchIpc : IAsyncDisposable
     private static extern SafeProcessHandle OpenProcess(uint access, [MarshalAs(UnmanagedType.Bool)] bool inherit, uint processId);
     [DllImport("advapi32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool OpenProcessToken(SafeProcessHandle process, uint access, out SafeAccessTokenHandle token);
+    [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool AllowSetForegroundWindow(uint processId);
 }
