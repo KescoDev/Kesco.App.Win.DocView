@@ -5,7 +5,8 @@ namespace DocView.Presentation.Core;
 
 /// <summary>Actual source print-template chooser, separate from viewer route and persisted form creation.</summary>
 public sealed class ElectronicFormPrintChoiceViewModel(ImmutableArray<ElectronicFormPrintTemplate> templates,
-    Func<ElectronicFormPrintTemplate, bool> supported, Func<ElectronicFormPrintTemplate, CancellationToken, Task> open)
+    Func<ElectronicFormPrintTemplate, bool> supported, Func<ElectronicFormPrintTemplate, CancellationToken, Task> open,
+    Func<ElectronicFormPrintTemplate, string?>? unavailableReason = null)
     : OwnedFeatureViewModel
 {
     private ElectronicFormPrintTemplate? selected;
@@ -21,7 +22,7 @@ public sealed class ElectronicFormPrintChoiceViewModel(ImmutableArray<Electronic
             if (IsBusy || opened || value is not null && !templates.Contains(value)) return;
             selected = value; Status = value is null ? "Выберите печатную форму." : supported(value)
                 ? "Выбрана печатная форма. Следующий шаг — подготовка и настройки принтера."
-                : "Для этой формы не подключён исходный renderer. HTML требует print-template adapter; настройте Report2005 для отчётной формы."; Changed();
+                : unavailableReason?.Invoke(value) ?? "Для этой формы не подключён исходный renderer. HTML требует print-template adapter; настройте Report2005 для отчётной формы."; Changed();
         }
     }
     /// <summary>No busy double-submit or unsupported enabled no-op.</summary>

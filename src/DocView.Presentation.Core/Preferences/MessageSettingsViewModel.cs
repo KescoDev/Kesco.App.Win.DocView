@@ -19,6 +19,8 @@ public sealed class MessageSettingsViewModel(IMessagePreferenceStore store, ILog
     public bool RequiresReload { get; private set; }
     /// <summary>Safe resource code, never a provider exception or operator value.</summary>
     public string Issue { get; private set; } = "";
+    /// <summary>Whether the last failed read/save already went through the common SQL diagnostic owner.</summary>
+    public bool SqlDiagnosticPublished { get; private set; }
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
     /// <summary>Confirmed read/change only, on the owner's presentation context.</summary>
@@ -33,7 +35,7 @@ public sealed class MessageSettingsViewModel(IMessagePreferenceStore store, ILog
     private async Task ReadCoreAsync()
     {
         await Task.Yield();
-        using var deadline = Deadline(); Issue = "";
+        using var deadline = Deadline(); Issue = ""; SqlDiagnosticPublished = false;
         try
         {
             var current = await store.ReadAsync(deadline.Token); current.Validate(); deadline.Token.ThrowIfCancellationRequested();
@@ -53,7 +55,7 @@ public sealed class MessageSettingsViewModel(IMessagePreferenceStore store, ILog
     private async Task<bool> SaveCoreAsync(MessagePreferences original, MessagePreferences next)
     {
         await Task.Yield();
-        using var deadline = Deadline(); Issue = "";
+        using var deadline = Deadline(); Issue = ""; SqlDiagnosticPublished = false;
         try
         {
             if (!await store.SaveAsync(original, next, deadline.Token))
@@ -69,7 +71,8 @@ public sealed class MessageSettingsViewModel(IMessagePreferenceStore store, ILog
     private void Fail(Exception error, string issue)
     {
         if (!closed) Issue = issue;
-        if (error is not OperationCanceledException) logger.LogWarning("Message preferences failed ({ExceptionType})", error.GetType().Name);
+        SqlDiagnosticPublished = error is ISqlDiagnosticFailure { SqlDiagnosticPublished: true };
+        if (!SqlDiagnosticPublished && error is not OperationCanceledException) logger.LogWarning("Message preferences failed ({ExceptionType})", error.GetType().Name);
     }
     private void Publish()
     {

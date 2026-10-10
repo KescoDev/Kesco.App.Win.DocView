@@ -1,0 +1,26 @@
+{
+  "Success": false,
+  "Scope": "ActualProductionShowCopyAndShowOwnedCaptureWithRealSharedEditorPublicationAndSoleConsumerPreparationControlledFreshReadsSyntheticOutputAndArchiveWriter",
+  "Cases": [
+    {
+      "Name": "StaleDuringAccess",
+      "Correct": false,
+      "OriginalRevision": 0,
+      "PublishedRevision": 1,
+      "CapturedRevision": 1,
+      "Captures": 1,
+      "Preparations": 1,
+      "ControlledArchiveWrites": 1,
+      "ArtifactPages": 2,
+      "Issue": null,
+      "AlreadyRunningSharedAction": true,
+      "DraftRetained": true,
+      "DestinationId": 41
+    }
+  ],
+  "Failure": "System.InvalidOperationException: Production Copy capture regression: StaleDuringAccess\r\n   at Program.RunCaseAsync(String name) in C:\\docView_migration\\docview_2nd_agent\\tools\\validation\\copy-capture-r1\\Proof\\Program.cs:line 163\r\n   at Program.RunCaseAsync(String name) in C:\\docView_migration\\docview_2nd_agent\\tools\\validation\\copy-capture-r1\\Proof\\Program.cs:line 171\r\n   at Program.RunCaseAsync(String name) in C:\\docView_migration\\docview_2nd_agent\\tools\\validation\\copy-capture-r1\\Proof\\Program.cs:line 171\r\n   at Program.RunCaseAsync(String name) in C:\\docView_migration\\docview_2nd_agent\\tools\\validation\\copy-capture-r1\\Proof\\Program.cs:line 171\r\n   at Program.RunCaseAsync(String name) in C:\\docView_migration\\docview_2nd_agent\\tools\\validation\\copy-capture-r1\\Proof\\Program.cs:line 171\r\n   at Program.RunCaseAsync(String name) in C:\\docView_migration\\docview_2nd_agent\\tools\\validation\\copy-capture-r1\\Proof\\Program.cs:line 171\r\n   at Program.\u003C\u003Ec__DisplayClass3_0.\u003C\u003CMain\u003Eb__0\u003Ed.MoveNext() in C:\\docView_migration\\docview_2nd_agent\\tools\\validation\\copy-capture-r1\\Proof\\Program.cs:line 32",
+  "RealSqlWrites": 0,
+  "PhysicalOutput": 0,
+  "RemainingOwnWindows": 0,
+  "WpfSha256": "BD57109B25C8C82E8C904B0224697BDBCE860B00A2EB4F0E356DE2D932C96ACF"
+}

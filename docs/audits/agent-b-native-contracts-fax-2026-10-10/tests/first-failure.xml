@@ -1,0 +1,154 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="be99b85f-7254-495e-ae43-2e10d61d8f5d" name="admin@AIMACHINE 2026-10-10 01:10:37" runUser="AIMACHINE\admin" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-10-10T01:10:37.2552894+03:00" queuing="2026-10-10T01:10:37.2552901+03:00" start="2026-10-10T01:10:32.2229511+03:00" finish="2026-10-10T01:10:37.3440298+03:00" />
+  <TestSettings name="default" id="2bf13bd3-1b07-43cc-bf21-9b2f0f4cd3fd">
+    <Deployment runDeploymentRoot="admin_AIMACHINE_2026-10-10_01_10_37" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="8a51ce19-7bfa-4946-8ddc-3612d5ecf0af" testId="571b5089-e1f4-14ac-cb25-6c20da20e68f" testName="DocView.Tests.Fax.FaxRecipientTests.DuplicateNumbersPreserveContactIdentitiesButDuplicateIdentityAndMalformedNumberRefuse" computerName="AIMACHINE" duration="00:00:00.0011414" startTime="2026-10-10T01:10:37.2384723+03:00" endTime="2026-10-10T01:10:37.2385543+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="8a51ce19-7bfa-4946-8ddc-3612d5ecf0af" />
+    <UnitTestResult executionId="b1366ae2-8025-4308-84e9-8ea5658eeb1b" testId="a0f624ed-863e-13b8-0a7f-02a5ff420a87" testName="DocView.Tests.NativeArchiveMutationTests.ReopenedAbortedMutationRetainsKnownPreDispatchRefusalWithoutWrite" computerName="AIMACHINE" duration="00:00:00.3725834" startTime="2026-10-10T01:10:36.9015404+03:00" endTime="2026-10-10T01:10:37.2711666+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b1366ae2-8025-4308-84e9-8ea5658eeb1b">
+      <Output>
+        <ErrorInfo>
+          <Message>Assert.Equal() Failure: Values differ&#xD;
+Expected: Rejected&#xD;
+Actual:   Unknown</Message>
+          <StackTrace>   at DocView.Tests.NativeArchiveMutationTests.ReopenedAbortedMutationRetainsKnownPreDispatchRefusalWithoutWrite() in C:\docView_migration\docview_2nd_agent\tests\DocView.Tests\NativeArchiveMutationTests.cs:line 25&#xD;
+   at DocView.Tests.NativeArchiveMutationTests.ReopenedAbortedMutationRetainsKnownPreDispatchRefusalWithoutWrite() in C:\docView_migration\docview_2nd_agent\tests\DocView.Tests\NativeArchiveMutationTests.cs:line 28&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="a223fbcb-700a-418b-8c63-971647ebbd80" testId="50798bf8-21ab-376f-cfe0-57db9e947c61" testName="DocView.Tests.Fax.FaxRecipientTests.NewSearchSuppressesLateReplyAndCloseDrainsProvider" computerName="AIMACHINE" duration="00:00:00.0090544" startTime="2026-10-10T01:10:37.2489885+03:00" endTime="2026-10-10T01:10:37.2618295+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="a223fbcb-700a-418b-8c63-971647ebbd80" />
+    <UnitTestResult executionId="bb69634a-8114-42c7-bc02-a26f3ec6d119" testId="b9cccab2-0530-8387-7b4e-cb0320586d06" testName="DocView.Tests.Fax.FaxRecipientTests.EmptyDirectoryQueryAndWrongActorCannotStartAnUnboundedRead" computerName="AIMACHINE" duration="00:00:00.0017222" startTime="2026-10-10T01:10:37.2472543+03:00" endTime="2026-10-10T01:10:37.2488031+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="bb69634a-8114-42c7-bc02-a26f3ec6d119" />
+    <UnitTestResult executionId="8c16c9d4-3734-4102-81bf-f9333914cd73" testId="307ca97a-c439-39a0-c70d-c3075e87fad7" testName="DocView.Tests.NativeImageDeletionTests.ReopenedAbortedImageDeletionIsKnownRefusalAndDoesNotBecomeUnknown" computerName="AIMACHINE" duration="00:00:00.3749373" startTime="2026-10-10T01:10:36.8999727+03:00" endTime="2026-10-10T01:10:37.2648434+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="8c16c9d4-3734-4102-81bf-f9333914cd73">
+      <Output>
+        <ErrorInfo>
+          <Message>Assert.Equal() Failure: Values differ&#xD;
+Expected: Rejected&#xD;
+Actual:   OutcomeUnknown</Message>
+          <StackTrace>   at DocView.Tests.NativeImageDeletionTests.ReopenedAbortedImageDeletionIsKnownRefusalAndDoesNotBecomeUnknown() in C:\docView_migration\docview_2nd_agent\tests\DocView.Tests\NativeImageDeletionTests.cs:line 18&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="49e7cbe6-2da2-454a-bb45-b9f08f4d4876" testId="237533c7-62cb-e738-ff4f-da8068726e60" testName="DocView.Tests.Fax.FaxRecipientTests.ChangedOrDeletedContactCannotConfirmOrAuthorize(deleted: True)" computerName="AIMACHINE" duration="00:00:00.0004154" startTime="2026-10-10T01:10:37.0093954+03:00" endTime="2026-10-10T01:10:37.0094896+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="49e7cbe6-2da2-454a-bb45-b9f08f4d4876" />
+    <UnitTestResult executionId="a7c56688-5ca6-4a37-bd75-2ee5603e31d9" testId="39b2b99a-3a31-9754-68be-fd761c2c31bc" testName="DocView.Tests.Fax.FaxRecipientTests.PersonRolePrefixPagingIsBoundedParameterizedAndUnicodeWithNoWrites" computerName="AIMACHINE" duration="00:00:00.0228894" startTime="2026-10-10T01:10:37.0113311+03:00" endTime="2026-10-10T01:10:37.0210486+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="a7c56688-5ca6-4a37-bd75-2ee5603e31d9" />
+    <UnitTestResult executionId="f1f89cd5-75a0-4373-89d5-1c5af8138c91" testId="d891673f-4d3f-eaa0-db93-2366c934092a" testName="DocView.Tests.Fax.FaxRecipientTests.ExistingFaxWorkflowRechecksRecipientAndDoesNotRedialAfterLoss(changeAtFinalAuthorization: True)" computerName="AIMACHINE" duration="00:00:00.1864000" startTime="2026-10-10T01:10:37.0215149+03:00" endTime="2026-10-10T01:10:37.2075968+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="f1f89cd5-75a0-4373-89d5-1c5af8138c91" />
+    <UnitTestResult executionId="58be038a-8ef9-46aa-b68b-9baf51bcfd45" testId="0e9191e8-4194-234a-53b2-bcf92d88e34f" testName="DocView.Tests.Fax.FaxRecipientTests.OfficeConversionUsesOnlySeparatelyInjectedUserRoleAndCapturedWorkstation" computerName="AIMACHINE" duration="00:00:00.0026769" startTime="2026-10-10T01:10:37.2269959+03:00" endTime="2026-10-10T01:10:37.2296347+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="58be038a-8ef9-46aa-b68b-9baf51bcfd45" />
+    <UnitTestResult executionId="82176351-ed56-4a7d-b354-23171d0a317d" testId="8fd43771-99d2-9088-8bd4-76dee43796d6" testName="DocView.Tests.Fax.FaxRecipientTests.LocalOfficeNumberRequiresOriginalResolverAndCapturesResolvedDestination" computerName="AIMACHINE" duration="00:00:00.0017029" startTime="2026-10-10T01:10:37.2254210+03:00" endTime="2026-10-10T01:10:37.2268358+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="82176351-ed56-4a7d-b354-23171d0a317d" />
+    <UnitTestResult executionId="43fbca3c-88df-4f85-ac59-d63d3c72a7f7" testId="5b963fd7-f2fb-8f8b-d335-bd397e4fd23a" testName="DocView.Tests.Fax.FaxRecipientTests.NativeChoiceCancelHasNoEffectAndMissingPersonRoleLeavesSaveMailAvailable" computerName="AIMACHINE" duration="00:00:00.0159798" startTime="2026-10-10T01:10:37.2390301+03:00" endTime="2026-10-10T01:10:37.2469933+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="43fbca3c-88df-4f85-ac59-d63d3c72a7f7" />
+    <UnitTestResult executionId="5bb32666-5cdb-45f2-a81e-eb2c8c2fae90" testId="6e99cfea-8661-a13e-3bf9-f34a18370348" testName="DocView.Tests.Fax.FaxRecipientTests.ChangedOrDeletedContactCannotConfirmOrAuthorize(deleted: False)" computerName="AIMACHINE" duration="00:00:00.1113013" startTime="2026-10-10T01:10:36.9014928+03:00" endTime="2026-10-10T01:10:36.9968848+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="5bb32666-5cdb-45f2-a81e-eb2c8c2fae90" />
+    <UnitTestResult executionId="2cf8a8fe-0dce-460f-9c32-8b238ca5d37b" testId="8dc0a446-9ba2-2e3f-5cac-4438aedefb5a" testName="DocView.Tests.Fax.FaxRecipientTests.ChooserHighlightDoesNotConfirmAndChangedContactClearsChoice" computerName="AIMACHINE" duration="00:00:00.0157152" startTime="2026-10-10T01:10:37.2094227+03:00" endTime="2026-10-10T01:10:37.2250896+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="2cf8a8fe-0dce-460f-9c32-8b238ca5d37b" />
+    <UnitTestResult executionId="71d01fbf-962d-4700-939e-90d1d421c49f" testId="5befe11d-0bf5-13c5-3384-efe964a97468" testName="DocView.Tests.Fax.FaxRecipientTests.ExistingFaxWorkflowRechecksRecipientAndDoesNotRedialAfterLoss(changeAtFinalAuthorization: False)" computerName="AIMACHINE" duration="00:00:00.0015617" startTime="2026-10-10T01:10:37.2078568+03:00" endTime="2026-10-10T01:10:37.2091721+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="71d01fbf-962d-4700-939e-90d1d421c49f" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="DocView.Tests.Fax.FaxRecipientTests.PersonRolePrefixPagingIsBoundedParameterizedAndUnicodeWithNoWrites" storage="c:\docview_migration\docview_2nd_agent\tests\docview.tests\bin\debug\net10.0\docview.tests.dll" id="39b2b99a-3a31-9754-68be-fd761c2c31bc">
+      <Execution id="a7c56688-5ca6-4a37-bd75-2ee5603e31d9" />
+      <TestMethod codeBase="C:\docView_migration\docview_2nd_agent\tests\DocView.Tests\bin\Debug\net10.0\DocView.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="DocView.Tests.Fax.FaxRecipientTests" name="PersonRolePrefixPagingIsBoundedParameterizedAndUnicodeWithNoWrites" />
+    </UnitTest>
+    <UnitTest name="DocView.Tests.Fax.FaxRecipientTests.ExistingFaxWorkflowRechecksRecipientAndDoesNotRedialAfterLoss(changeAtFinalAuthorization: True)" storage="c:\docview_migration\docview_2nd_agent\tests\docview.tests\bin\debug\net10.0\docview.tests.dll" id="d891673f-4d3f-eaa0-db93-2366c934092a">
+      <Execution id="f1f89cd5-75a0-4373-89d5-1c5af8138c91" />
+      <TestMethod codeBase="C:\docView_migration\docview_2nd_agent\tests\DocView.Tests\bin\Debug\net10.0\DocView.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="DocView.Tests.Fax.FaxRecipientTests" name="ExistingFaxWorkflowRechecksRecipientAndDoesNotRedialAfterLoss" />
+    </UnitTest>
+    <UnitTest name="DocView.Tests.Fax.FaxRecipientTests.ExistingFaxWorkflowRechecksRecipientAndDoesNotRedialAfterLoss(changeAtFinalAuthorization: False)" storage="c:\docview_migration\docview_2nd_agent\tests\docview.tests\bin\debug\net10.0\docview.tests.dll" id="5befe11d-0bf5-13c5-3384-efe964a97468">
+      <Execution id="71d01fbf-962d-4700-939e-90d1d421c49f" />
+      <TestMethod codeBase="C:\docView_migration\docview_2nd_agent\tests\DocView.Tests\bin\Debug\net10.0\DocView.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="DocView.Tests.Fax.FaxRecipientTests" name="ExistingFaxWorkflowRechecksRecipientAndDoesNotRedialAfterLoss" />
+    </UnitTest>
+    <UnitTest name="DocView.Tests.Fax.FaxRecipientTests.LocalOfficeNumberRequiresOriginalResolverAndCapturesResolvedDestination" storage="c:\docview_migration\docview_2nd_agent\tests\docview.tests\bin\debug\net10.0\docview.tests.dll" id="8fd43771-99d2-9088-8bd4-76dee43796d6">
+      <Execution id="82176351-ed56-4a7d-b354-23171d0a317d" />
+      <TestMethod codeBase="C:\docView_migration\docview_2nd_agent\tests\DocView.Tests\bin\Debug\net10.0\DocView.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="DocView.Tests.Fax.FaxRecipientTests" name="LocalOfficeNumberRequiresOriginalResolverAndCapturesResolvedDestination" />
+    </UnitTest>
+    <UnitTest name="DocView.Tests.Fax.FaxRecipientTests.ChooserHighlightDoesNotConfirmAndChangedContactClearsChoice" storage="c:\docview_migration\docview_2nd_agent\tests\docview.tests\bin\debug\net10.0\docview.tests.dll" id="8dc0a446-9ba2-2e3f-5cac-4438aedefb5a">
+      <Execution id="2cf8a8fe-0dce-460f-9c32-8b238ca5d37b" />
+      <TestMethod codeBase="C:\docView_migration\docview_2nd_agent\tests\DocView.Tests\bin\Debug\net10.0\DocView.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="DocView.Tests.Fax.FaxRecipientTests" name="ChooserHighlightDoesNotConfirmAndChangedContactClearsChoice" />
+    </UnitTest>
+    <UnitTest name="DocView.Tests.Fax.FaxRecipientTests.NewSearchSuppressesLateReplyAndCloseDrainsProvider" storage="c:\docview_migration\docview_2nd_agent\tests\docview.tests\bin\debug\net10.0\docview.tests.dll" id="50798bf8-21ab-376f-cfe0-57db9e947c61">
+      <Execution id="a223fbcb-700a-418b-8c63-971647ebbd80" />
+      <TestMethod codeBase="C:\docView_migration\docview_2nd_agent\tests\DocView.Tests\bin\Debug\net10.0\DocView.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="DocView.Tests.Fax.FaxRecipientTests" name="NewSearchSuppressesLateReplyAndCloseDrainsProvider" />
+    </UnitTest>
+    <UnitTest name="DocView.Tests.NativeArchiveMutationTests.ReopenedAbortedMutationRetainsKnownPreDispatchRefusalWithoutWrite" storage="c:\docview_migration\docview_2nd_agent\tests\docview.tests\bin\debug\net10.0\docview.tests.dll" id="a0f624ed-863e-13b8-0a7f-02a5ff420a87">
+      <Execution id="b1366ae2-8025-4308-84e9-8ea5658eeb1b" />
+      <TestMethod codeBase="C:\docView_migration\docview_2nd_agent\tests\DocView.Tests\bin\Debug\net10.0\DocView.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="DocView.Tests.NativeArchiveMutationTests" name="ReopenedAbortedMutationRetainsKnownPreDispatchRefusalWithoutWrite" />
+    </UnitTest>
+    <UnitTest name="DocView.Tests.Fax.FaxRecipientTests.NativeChoiceCancelHasNoEffectAndMissingPersonRoleLeavesSaveMailAvailable" storage="c:\docview_migration\docview_2nd_agent\tests\docview.tests\bin\debug\net10.0\docview.tests.dll" id="5b963fd7-f2fb-8f8b-d335-bd397e4fd23a">
+      <Execution id="43fbca3c-88df-4f85-ac59-d63d3c72a7f7" />
+      <TestMethod codeBase="C:\docView_migration\docview_2nd_agent\tests\DocView.Tests\bin\Debug\net10.0\DocView.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="DocView.Tests.Fax.FaxRecipientTests" name="NativeChoiceCancelHasNoEffectAndMissingPersonRoleLeavesSaveMailAvailable" />
+    </UnitTest>
+    <UnitTest name="DocView.Tests.Fax.FaxRecipientTests.DuplicateNumbersPreserveContactIdentitiesButDuplicateIdentityAndMalformedNumberRefuse" storage="c:\docview_migration\docview_2nd_agent\tests\docview.tests\bin\debug\net10.0\docview.tests.dll" id="571b5089-e1f4-14ac-cb25-6c20da20e68f">
+      <Execution id="8a51ce19-7bfa-4946-8ddc-3612d5ecf0af" />
+      <TestMethod codeBase="C:\docView_migration\docview_2nd_agent\tests\DocView.Tests\bin\Debug\net10.0\DocView.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="DocView.Tests.Fax.FaxRecipientTests" name="DuplicateNumbersPreserveContactIdentitiesButDuplicateIdentityAndMalformedNumberRefuse" />
+    </UnitTest>
+    <UnitTest name="DocView.Tests.Fax.FaxRecipientTests.OfficeConversionUsesOnlySeparatelyInjectedUserRoleAndCapturedWorkstation" storage="c:\docview_migration\docview_2nd_agent\tests\docview.tests\bin\debug\net10.0\docview.tests.dll" id="0e9191e8-4194-234a-53b2-bcf92d88e34f">
+      <Execution id="58be038a-8ef9-46aa-b68b-9baf51bcfd45" />
+      <TestMethod codeBase="C:\docView_migration\docview_2nd_agent\tests\DocView.Tests\bin\Debug\net10.0\DocView.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="DocView.Tests.Fax.FaxRecipientTests" name="OfficeConversionUsesOnlySeparatelyInjectedUserRoleAndCapturedWorkstation" />
+    </UnitTest>
+    <UnitTest name="DocView.Tests.Fax.FaxRecipientTests.ChangedOrDeletedContactCannotConfirmOrAuthorize(deleted: True)" storage="c:\docview_migration\docview_2nd_agent\tests\docview.tests\bin\debug\net10.0\docview.tests.dll" id="237533c7-62cb-e738-ff4f-da8068726e60">
+      <Execution id="49e7cbe6-2da2-454a-bb45-b9f08f4d4876" />
+      <TestMethod codeBase="C:\docView_migration\docview_2nd_agent\tests\DocView.Tests\bin\Debug\net10.0\DocView.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="DocView.Tests.Fax.FaxRecipientTests" name="ChangedOrDeletedContactCannotConfirmOrAuthorize" />
+    </UnitTest>
+    <UnitTest name="DocView.Tests.Fax.FaxRecipientTests.EmptyDirectoryQueryAndWrongActorCannotStartAnUnboundedRead" storage="c:\docview_migration\docview_2nd_agent\tests\docview.tests\bin\debug\net10.0\docview.tests.dll" id="b9cccab2-0530-8387-7b4e-cb0320586d06">
+      <Execution id="bb69634a-8114-42c7-bc02-a26f3ec6d119" />
+      <TestMethod codeBase="C:\docView_migration\docview_2nd_agent\tests\DocView.Tests\bin\Debug\net10.0\DocView.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="DocView.Tests.Fax.FaxRecipientTests" name="EmptyDirectoryQueryAndWrongActorCannotStartAnUnboundedRead" />
+    </UnitTest>
+    <UnitTest name="DocView.Tests.Fax.FaxRecipientTests.ChangedOrDeletedContactCannotConfirmOrAuthorize(deleted: False)" storage="c:\docview_migration\docview_2nd_agent\tests\docview.tests\bin\debug\net10.0\docview.tests.dll" id="6e99cfea-8661-a13e-3bf9-f34a18370348">
+      <Execution id="5bb32666-5cdb-45f2-a81e-eb2c8c2fae90" />
+      <TestMethod codeBase="C:\docView_migration\docview_2nd_agent\tests\DocView.Tests\bin\Debug\net10.0\DocView.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="DocView.Tests.Fax.FaxRecipientTests" name="ChangedOrDeletedContactCannotConfirmOrAuthorize" />
+    </UnitTest>
+    <UnitTest name="DocView.Tests.NativeImageDeletionTests.ReopenedAbortedImageDeletionIsKnownRefusalAndDoesNotBecomeUnknown" storage="c:\docview_migration\docview_2nd_agent\tests\docview.tests\bin\debug\net10.0\docview.tests.dll" id="307ca97a-c439-39a0-c70d-c3075e87fad7">
+      <Execution id="8c16c9d4-3734-4102-81bf-f9333914cd73" />
+      <TestMethod codeBase="C:\docView_migration\docview_2nd_agent\tests\DocView.Tests\bin\Debug\net10.0\DocView.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="DocView.Tests.NativeImageDeletionTests" name="ReopenedAbortedImageDeletionIsKnownRefusalAndDoesNotBecomeUnknown" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="571b5089-e1f4-14ac-cb25-6c20da20e68f" executionId="8a51ce19-7bfa-4946-8ddc-3612d5ecf0af" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="a0f624ed-863e-13b8-0a7f-02a5ff420a87" executionId="b1366ae2-8025-4308-84e9-8ea5658eeb1b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="50798bf8-21ab-376f-cfe0-57db9e947c61" executionId="a223fbcb-700a-418b-8c63-971647ebbd80" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b9cccab2-0530-8387-7b4e-cb0320586d06" executionId="bb69634a-8114-42c7-bc02-a26f3ec6d119" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="307ca97a-c439-39a0-c70d-c3075e87fad7" executionId="8c16c9d4-3734-4102-81bf-f9333914cd73" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="237533c7-62cb-e738-ff4f-da8068726e60" executionId="49e7cbe6-2da2-454a-bb45-b9f08f4d4876" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="39b2b99a-3a31-9754-68be-fd761c2c31bc" executionId="a7c56688-5ca6-4a37-bd75-2ee5603e31d9" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="d891673f-4d3f-eaa0-db93-2366c934092a" executionId="f1f89cd5-75a0-4373-89d5-1c5af8138c91" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="0e9191e8-4194-234a-53b2-bcf92d88e34f" executionId="58be038a-8ef9-46aa-b68b-9baf51bcfd45" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="8fd43771-99d2-9088-8bd4-76dee43796d6" executionId="82176351-ed56-4a7d-b354-23171d0a317d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="5b963fd7-f2fb-8f8b-d335-bd397e4fd23a" executionId="43fbca3c-88df-4f85-ac59-d63d3c72a7f7" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="6e99cfea-8661-a13e-3bf9-f34a18370348" executionId="5bb32666-5cdb-45f2-a81e-eb2c8c2fae90" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="8dc0a446-9ba2-2e3f-5cac-4438aedefb5a" executionId="2cf8a8fe-0dce-460f-9c32-8b238ca5d37b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="5befe11d-0bf5-13c5-3384-efe964a97468" executionId="71d01fbf-962d-4700-939e-90d1d421c49f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Список результатов" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="Все загруженные результаты" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="14" executed="14" passed="12" failed="2" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.12)&#xD;
+[xUnit.net 00:00:02.51]   Discovering: DocView.Tests&#xD;
+[xUnit.net 00:00:03.12]   Discovered:  DocView.Tests&#xD;
+[xUnit.net 00:00:03.17]   Starting:    DocView.Tests&#xD;
+[xUnit.net 00:00:03.58]       Assert.Equal() Failure: Values differ&#xD;
+[xUnit.net 00:00:03.58]       Expected: Rejected&#xD;
+[xUnit.net 00:00:03.58]       Actual:   OutcomeUnknown&#xD;
+[xUnit.net 00:00:03.58]       Stack Trace:&#xD;
+[xUnit.net 00:00:03.59]         C:\docView_migration\docview_2nd_agent\tests\DocView.Tests\NativeImageDeletionTests.cs(18,0): at DocView.Tests.NativeImageDeletionTests.ReopenedAbortedImageDeletionIsKnownRefusalAndDoesNotBecomeUnknown()&#xD;
+[xUnit.net 00:00:03.59]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:03.59]       Assert.Equal() Failure: Values differ&#xD;
+[xUnit.net 00:00:03.59]       Expected: Rejected&#xD;
+[xUnit.net 00:00:03.59]       Actual:   Unknown&#xD;
+[xUnit.net 00:00:03.59]       Stack Trace:&#xD;
+[xUnit.net 00:00:03.59]         C:\docView_migration\docview_2nd_agent\tests\DocView.Tests\NativeArchiveMutationTests.cs(25,0): at DocView.Tests.NativeArchiveMutationTests.ReopenedAbortedMutationRetainsKnownPreDispatchRefusalWithoutWrite()&#xD;
+[xUnit.net 00:00:03.59]         C:\docView_migration\docview_2nd_agent\tests\DocView.Tests\NativeArchiveMutationTests.cs(28,0): at DocView.Tests.NativeArchiveMutationTests.ReopenedAbortedMutationRetainsKnownPreDispatchRefusalWithoutWrite()&#xD;
+[xUnit.net 00:00:03.59]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:03.59]   Finished:    DocView.Tests&#xD;
+</StdOut>
+    </Output>
+    <RunInfos>
+      <RunInfo computerName="AIMACHINE" outcome="Error" timestamp="2026-10-10T01:10:37.2683211+03:00">
+        <Text>[xUnit.net 00:00:03.58]     DocView.Tests.NativeImageDeletionTests.ReopenedAbortedImageDeletionIsKnownRefusalAndDoesNotBecomeUnknown [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="AIMACHINE" outcome="Error" timestamp="2026-10-10T01:10:37.2714097+03:00">
+        <Text>[xUnit.net 00:00:03.59]     DocView.Tests.NativeArchiveMutationTests.ReopenedAbortedMutationRetainsKnownPreDispatchRefusalWithoutWrite [FAIL]</Text>
+      </RunInfo>
+    </RunInfos>
+  </ResultSummary>
+</TestRun>

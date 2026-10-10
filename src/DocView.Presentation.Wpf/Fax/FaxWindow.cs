@@ -34,6 +34,8 @@ public sealed class FaxWindow : OwnedFeatureWindow
         details.Children.Add(FeatureVisuals.AccessibleRow("Описание:", FeatureUi.Input(nameof(model.Description), "B18.Description")));
         var number = FeatureUi.Input(nameof(model.FaxNumber), "B18.Number");
         details.Children.Add(FeatureVisuals.AccessibleRow("Номер факса:", number));
+        var recipient = FeatureUi.Button("Получатель факса…", "B18.Recipient.Choose", model.ChooseRecipientAsync);
+        details.Children.Add(recipient);
         var edit = FeatureUi.Button("Изменить описание", "B18.Edit", () => model.MutateAsync(FaxMutationKind.Description));
         var spam = FeatureUi.Button("Спам / не спам", "B18.Spam", () => model.MutateAsync(FaxMutationKind.Spam, model.Selected?.Spam != true));
         var read = FeatureUi.Button("Прочитано", "B18.Read", () => model.SetReadSelectionAsync(true));
@@ -71,7 +73,8 @@ public sealed class FaxWindow : OwnedFeatureWindow
             read.IsEnabled = unread.IsEnabled = model.CanSetReadSelection;
             save.IsEnabled = model.CanSaveSelected; compose.IsEnabled = model.CanComposeSelected;
             properties.ItemsSource = model.Properties;
-            number.IsEnabled = send.IsEnabled = model.CanSubmitSend; reconcile.IsEnabled = model.CanReconcileSend;
+            number.IsReadOnly = model.DirectoryRecipient is not null;
+            number.IsEnabled = send.IsEnabled = model.CanSubmitSend; recipient.IsEnabled = model.CanChooseRecipient; reconcile.IsEnabled = model.CanReconcileSend;
             if (!ReferenceEquals(shownFrame, model.Preview)) { shownFrame = model.Preview; preview.Source = shownFrame is null ? null : FeaturePreviewImage.Create(shownFrame); }
             if (!ReferenceEquals(shown, model.Page))
             {

@@ -1,0 +1,76 @@
+{
+    "Получатель факса…": { "en": "Fax recipient…", "et": "Faksi saaja…" },
+    "Получатель факса подтверждён.": { "en": "Fax recipient confirmed.", "et": "Faksi saaja kinnitatud." },
+    "Удаление отклонено до выполнения. Для нового действия обновите данные.": {
+        "en": "Deletion refused before execution. Refresh the data before a new action.",
+        "et": "Kustutamisest keelduti enne käivitamist. Enne uut toimingut värskenda andmeid."
+    },
+    "Получатель факса":  {
+                             "en":  "Fax recipient",
+                             "et":  "Faksi saaja"
+                         },
+    "Поиск":  {
+                  "en":  "Search",
+                  "et":  "Otsi"
+              },
+    "Назад":  {
+                  "en":  "Previous",
+                  "et":  "Tagasi"
+              },
+    "Далее":  {
+                  "en":  "Next",
+                  "et":  "Edasi"
+              },
+    "Подтвердить номер":  {
+                              "en":  "Confirm number",
+                              "et":  "Kinnita number"
+                          },
+    "Отмена":  {
+                   "en":  "Cancel",
+                   "et":  "Tühista"
+               },
+    "Лицо":  {
+                 "en":  "Person",
+                 "et":  "Isik"
+             },
+    "Номер факса":  {
+                        "en":  "Fax number",
+                        "et":  "Faksi number"
+                    },
+    "Примечание":  {
+                       "en":  "Note",
+                       "et":  "Märkus"
+                   },
+    "Введите имя или номер (от двух символов).":  {
+                                                      "en":  "Enter a name or number (at least two characters).",
+                                                      "et":  "Sisesta nimi või number (vähemalt kaks märki)."
+                                                  },
+    "Загрузка контактов…":  {
+                                "en":  "Loading contacts…",
+                                "et":  "Kontaktide laadimine…"
+                            },
+    "Контакты не найдены.":  {
+                                 "en":  "No contacts found.",
+                                 "et":  "Kontakte ei leitud."
+                             },
+    "Выберите контакт и подтвердите номер.":  {
+                                                  "en":  "Select a contact and confirm its number.",
+                                                  "et":  "Vali kontakt ja kinnita number."
+                                              },
+    "Проверка выбранного контакта…":  {
+                                          "en":  "Checking the selected contact…",
+                                          "et":  "Valitud kontakti kontrollimine…"
+                                      },
+    "Контакт подтверждён.":  {
+                                 "en":  "Contact confirmed.",
+                                 "et":  "Kontakt kinnitatud."
+                             },
+    "Контакт изменился или недоступен. Повторите поиск.":  {
+                                                               "en":  "Contact changed or is unavailable. Search again.",
+                                                               "et":  "Kontakt muutus või pole saadaval. Otsi uuesti."
+                                                           },
+    "Контакты недоступны. Проверьте DS_person и права оператора.":  {
+                                                                        "en":  "Contacts unavailable. Check DS_person and operator permissions.",
+                                                                        "et":  "Kontaktid pole saadaval. Kontrolli DS_person ja operaatori õigusi."
+                                                                    }
+}

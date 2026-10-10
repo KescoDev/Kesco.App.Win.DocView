@@ -3,27 +3,29 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Local source MessageOnEndSign option; separate from document transactions, receipts and undo history.</summary>
+/// <summary>Source-backed MessageOnEndSign option; separate from document transactions, receipts and undo history.</summary>
 public interface ISignaturePreferencesStore
 {
-    /// <summary>Reads a bounded current-user setting; a missing new profile defaults to false.</summary>
+    /// <summary>Reads the current operator's setting from the configured store.</summary>
     Task<bool> ReadMessageOnEndSignAsync(CancellationToken token);
-    /// <summary>Replaces the local preference atomically after an explicit final/annul chooser selection.</summary>
+    /// <summary>Persists an explicit final/annul chooser selection before producing a signature intent.</summary>
     Task WriteMessageOnEndSignAsync(bool value, CancellationToken token);
 }
 
 /// <summary>Observed B11 signer-chooser preference I/O, preserving the source independent setting-before-sign sequence.</summary>
 /// <remarks>Called by portable choice state. Five-second dependency deadline and structured timing, no UI context.
-/// Read failures retain the new-profile default with a warning; write failures stop the choice before any signature.
+/// Strict production reads retain confirmed source semantics; optional local-profile reads can use their legacy default.
+/// Write failures stop the choice before any signature.
 /// Cancellation of a later SQL signature never promises to roll back this already changed user preference.</remarks>
-public sealed class SignaturePreferencesService(ISignaturePreferencesStore store, ILogger<SignaturePreferencesService> logger)
+public sealed class SignaturePreferencesService(ISignaturePreferencesStore store, ILogger<SignaturePreferencesService> logger,
+    bool requireConfirmedRead = false)
 {
     /// <summary>Reads the chooser default, using false only for unavailable/malformed local configuration.</summary>
     public async Task<bool> ReadAsync(CancellationToken token)
     {
         try { return await Run("Signature.Preference.Read", store.ReadMessageOnEndSignAsync, token).ConfigureAwait(false); }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
-        catch (Exception error) { logger.LogWarning("Signature preference default retained: {ExceptionType}", error.GetType().Name); return false; }
+        catch (Exception error) when (!requireConfirmedRead) { logger.LogWarning("Signature preference default retained: {ExceptionType}", error.GetType().Name); return false; }
     }
     /// <summary>Persists one explicit choice; no automatic retry or document/history side effect.</summary>
     public Task WriteAsync(bool value, CancellationToken token) => Run("Signature.Preference.Write", async ct =>

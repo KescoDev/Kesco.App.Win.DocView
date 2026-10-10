@@ -1,0 +1,58 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="88fa02d3-5c1d-49bc-94e0-cdbe61eb38eb" name="admin@AIMACHINE 2026-10-10 10:12:05" runUser="AIMACHINE\admin" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-10-10T10:12:05.8328026+03:00" queuing="2026-10-10T10:12:05.8328033+03:00" start="2026-10-10T10:12:01.5869277+03:00" finish="2026-10-10T10:12:05.8389719+03:00" />
+  <TestSettings name="default" id="28f249b0-b289-494f-8d4e-18cb12bdf2b4">
+    <Deployment runDeploymentRoot="admin_AIMACHINE_2026-10-10_10_12_05" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="8c0071af-f894-40c2-927b-74a74e753c07" testId="909df878-0ebb-3c0a-850a-e33736d5000c" testName="DocView.Tests.EditorArchiveCopyCaptureTests.CopySnapshotCannotTransferToAnotherViewOrRecaptureLaterSelection(selectedOnly: True)" computerName="AIMACHINE" duration="00:00:00.0047602" startTime="2026-10-10T10:12:05.7360650+03:00" endTime="2026-10-10T10:12:05.7412908+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="8c0071af-f894-40c2-927b-74a74e753c07" />
+    <UnitTestResult executionId="1d61e476-54dc-4e0c-a2d2-63f065a474b2" testId="e6c9e14e-7267-4eec-eedf-822f898cf7a6" testName="DocView.Tests.EditorArchiveCopyCaptureTests.CopySnapshotCannotTransferToAnotherViewOrRecaptureLaterSelection(selectedOnly: False)" computerName="AIMACHINE" duration="00:00:00.4589775" startTime="2026-10-10T10:12:05.2930581+03:00" endTime="2026-10-10T10:12:05.7340782+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="1d61e476-54dc-4e0c-a2d2-63f065a474b2" />
+    <UnitTestResult executionId="26271d17-12ce-49fd-b791-29965880e453" testId="9bad1134-7dd4-66a1-9d96-62d25a5f8155" testName="DocView.Tests.SqlNativeDocumentSaveRepositoryTests.CapturedEditorCopyUsesNewRenditionMatrixForSameOrDifferentDocument(destination: 41)" computerName="AIMACHINE" duration="00:00:00.0020481" startTime="2026-10-10T10:12:05.7227931+03:00" endTime="2026-10-10T10:12:05.7229720+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="26271d17-12ce-49fd-b791-29965880e453" />
+    <UnitTestResult executionId="e5c604fb-2cd8-43a2-8813-57d6ac28bfa7" testId="eb095a45-3ee8-141f-07d9-cd4beb46156a" testName="DocView.Tests.SqlNativeDocumentSaveRepositoryTests.CapturedEditorCopyUsesNewRenditionMatrixForSameOrDifferentDocument(destination: 11)" computerName="AIMACHINE" duration="00:00:00.4367872" startTime="2026-10-10T10:12:05.2911372+03:00" endTime="2026-10-10T10:12:05.7098714+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="e5c604fb-2cd8-43a2-8813-57d6ac28bfa7" />
+    <UnitTestResult executionId="67dbc5f3-f9e0-4c09-af69-9fefc66882a8" testId="59f70719-2f5a-3287-b6fb-ebd75277d2a1" testName="DocView.Tests.DocumentSaveSubsetDesktopTests.DesktopCaptureRejectsOldRevisionWholeGraphAndKeepsCapturedStableIds" computerName="AIMACHINE" duration="00:00:00.4589724" startTime="2026-10-10T10:12:05.2929900+03:00" endTime="2026-10-10T10:12:05.7343428+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="67dbc5f3-f9e0-4c09-af69-9fefc66882a8" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="DocView.Tests.SqlNativeDocumentSaveRepositoryTests.CapturedEditorCopyUsesNewRenditionMatrixForSameOrDifferentDocument(destination: 11)" storage="c:\docview_migration\docview_2nd_agent\tests\docview.tests\bin\debug\net10.0\docview.tests.dll" id="eb095a45-3ee8-141f-07d9-cd4beb46156a">
+      <Execution id="e5c604fb-2cd8-43a2-8813-57d6ac28bfa7" />
+      <TestMethod codeBase="C:\docView_migration\docview_2nd_agent\tests\DocView.Tests\bin\Debug\net10.0\DocView.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="DocView.Tests.SqlNativeDocumentSaveRepositoryTests" name="CapturedEditorCopyUsesNewRenditionMatrixForSameOrDifferentDocument" />
+    </UnitTest>
+    <UnitTest name="DocView.Tests.EditorArchiveCopyCaptureTests.CopySnapshotCannotTransferToAnotherViewOrRecaptureLaterSelection(selectedOnly: True)" storage="c:\docview_migration\docview_2nd_agent\tests\docview.tests\bin\debug\net10.0\docview.tests.dll" id="909df878-0ebb-3c0a-850a-e33736d5000c">
+      <Execution id="8c0071af-f894-40c2-927b-74a74e753c07" />
+      <TestMethod codeBase="C:\docView_migration\docview_2nd_agent\tests\DocView.Tests\bin\Debug\net10.0\DocView.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="DocView.Tests.EditorArchiveCopyCaptureTests" name="CopySnapshotCannotTransferToAnotherViewOrRecaptureLaterSelection" />
+    </UnitTest>
+    <UnitTest name="DocView.Tests.SqlNativeDocumentSaveRepositoryTests.CapturedEditorCopyUsesNewRenditionMatrixForSameOrDifferentDocument(destination: 41)" storage="c:\docview_migration\docview_2nd_agent\tests\docview.tests\bin\debug\net10.0\docview.tests.dll" id="9bad1134-7dd4-66a1-9d96-62d25a5f8155">
+      <Execution id="26271d17-12ce-49fd-b791-29965880e453" />
+      <TestMethod codeBase="C:\docView_migration\docview_2nd_agent\tests\DocView.Tests\bin\Debug\net10.0\DocView.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="DocView.Tests.SqlNativeDocumentSaveRepositoryTests" name="CapturedEditorCopyUsesNewRenditionMatrixForSameOrDifferentDocument" />
+    </UnitTest>
+    <UnitTest name="DocView.Tests.DocumentSaveSubsetDesktopTests.DesktopCaptureRejectsOldRevisionWholeGraphAndKeepsCapturedStableIds" storage="c:\docview_migration\docview_2nd_agent\tests\docview.tests\bin\debug\net10.0\docview.tests.dll" id="59f70719-2f5a-3287-b6fb-ebd75277d2a1">
+      <Execution id="67dbc5f3-f9e0-4c09-af69-9fefc66882a8" />
+      <TestMethod codeBase="C:\docView_migration\docview_2nd_agent\tests\DocView.Tests\bin\Debug\net10.0\DocView.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="DocView.Tests.DocumentSaveSubsetDesktopTests" name="DesktopCaptureRejectsOldRevisionWholeGraphAndKeepsCapturedStableIds" />
+    </UnitTest>
+    <UnitTest name="DocView.Tests.EditorArchiveCopyCaptureTests.CopySnapshotCannotTransferToAnotherViewOrRecaptureLaterSelection(selectedOnly: False)" storage="c:\docview_migration\docview_2nd_agent\tests\docview.tests\bin\debug\net10.0\docview.tests.dll" id="e6c9e14e-7267-4eec-eedf-822f898cf7a6">
+      <Execution id="1d61e476-54dc-4e0c-a2d2-63f065a474b2" />
+      <TestMethod codeBase="C:\docView_migration\docview_2nd_agent\tests\DocView.Tests\bin\Debug\net10.0\DocView.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="DocView.Tests.EditorArchiveCopyCaptureTests" name="CopySnapshotCannotTransferToAnotherViewOrRecaptureLaterSelection" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="909df878-0ebb-3c0a-850a-e33736d5000c" executionId="8c0071af-f894-40c2-927b-74a74e753c07" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="e6c9e14e-7267-4eec-eedf-822f898cf7a6" executionId="1d61e476-54dc-4e0c-a2d2-63f065a474b2" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="9bad1134-7dd4-66a1-9d96-62d25a5f8155" executionId="26271d17-12ce-49fd-b791-29965880e453" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="eb095a45-3ee8-141f-07d9-cd4beb46156a" executionId="e5c604fb-2cd8-43a2-8813-57d6ac28bfa7" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="59f70719-2f5a-3287-b6fb-ebd75277d2a1" executionId="67dbc5f3-f9e0-4c09-af69-9fefc66882a8" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Список результатов" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="Все загруженные результаты" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="5" executed="5" passed="5" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.12)&#xD;
+[xUnit.net 00:00:02.29]   Discovering: DocView.Tests&#xD;
+[xUnit.net 00:00:02.80]   Discovered:  DocView.Tests&#xD;
+[xUnit.net 00:00:02.84]   Starting:    DocView.Tests&#xD;
+[xUnit.net 00:00:03.35]   Finished:    DocView.Tests&#xD;
+</StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>

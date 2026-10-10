@@ -18,4 +18,11 @@ internal sealed record FeatureEntryPoints(Func<Window, Window>? Mail = null, Fun
     bool NativeFaxIncoming = false, bool NativeFaxOutgoing = false,
     Func<Window, DocView.Application.LegacyWorkspaceContext, string?, CancellationToken, Task<Window>>? ExternalFolders = null,
     Func<Window, string, CancellationToken, Task<Window>>? NativeIncomingFile = null,
-    Func<Window, DocView.Domain.DocumentReadContext, int, CancellationToken, Task<Window>>? NativeElectronicFormPrint = null);
+    Func<Window, DocView.Domain.DocumentReadContext, int, CancellationToken, Task<Window>>? NativeElectronicFormPrint = null,
+    Func<Window, DocView.Domain.DocumentReadContext, DocView.Domain.DocumentImageMetadata, CancellationToken, Task<Window>>? NativeImageDelete = null,
+    Func<Window, DocView.Presentation.Core.DocumentArchiveReviewKind, DocView.Domain.DocumentReadContext, int, int?, CancellationToken, Task<Window>>? NativeArchiveMutation = null,
+    Func<Window, Guid, CancellationToken, Task<Window>>? NativeImageDeleteRecovery = null,
+    Func<Window, Guid, CancellationToken, Task<Window>>? NativeArchiveMutationRecovery = null,
+    Func<Window, DocView.Domain.DocumentReadContext, int, DocView.Presentation.Core.DocumentEditorViewModel, CancellationToken, Task>? NativeCopy = null,
+    Func<Window, DocView.Domain.DocumentReadContext, int, DocView.Presentation.Core.DocumentEditorViewModel, bool, CancellationToken, Task>? NativeCopySelection = null,
+    Func<DocView.Presentation.Core.DocumentEditorViewModel?>? NativeCopySource = null);

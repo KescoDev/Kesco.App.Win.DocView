@@ -118,6 +118,7 @@ public sealed class DocumentImageDeletionViewModel : INotifyPropertyChanged, IAs
         try { result.Receipt?.Validate(); }
         catch (ArgumentException) { invalidProof = true; }
         if (invalidProof || !Enum.IsDefined(result.Outcome) || !Enum.IsDefined(result.Issue) ||
+            result.Outcome != DocumentImageDeletionOutcome.Completed && result.Issue == DocumentSaveIssue.None ||
             result.Outcome == DocumentImageDeletionOutcome.Completed && !result.IsComplete ||
             result.Outcome != DocumentImageDeletionOutcome.Completed && result.Receipt is not null ||
             result.OperationId != Request.OperationId || result.Backend != service.Backend ||
@@ -129,9 +130,12 @@ public sealed class DocumentImageDeletionViewModel : INotifyPropertyChanged, IAs
             if (!result.IsComplete || previous.Receipt!.DeletedAt != result.Receipt!.DeletedAt ||
                 !previous.Receipt.After.HasSameRevision(result.Receipt.After)) result = previous;
         }
+        if (Result is { Outcome: DocumentImageDeletionOutcome.Rejected } refused && result.Outcome == DocumentImageDeletionOutcome.OutcomeUnknown)
+            result = refused;
         Result = result;
         Set(result.IsComplete ? DocumentSaveDialogState.Completed : DocumentSaveDialogState.ReconciliationRequired,
-            result.IsComplete ? "Изображение удалено из документа." : result.Issue == DocumentSaveIssue.Busy ?
+            result.IsComplete ? "Изображение удалено из документа." : result.Outcome == DocumentImageDeletionOutcome.Rejected ?
+                "Удаление отклонено до выполнения. Для нового действия обновите данные." : result.Issue == DocumentSaveIssue.Busy ?
                 "Изображение занято. Завершите редактор и обновите данные перед новым действием." :
                 "Удаление не подтверждено. Проверьте исход операции; повтор отключён.");
     }

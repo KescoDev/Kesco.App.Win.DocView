@@ -1,0 +1,31 @@
+{
+  "Success": true,
+  "Scope": "ActualRecipientAndFaxHwndExistingFactoryDeliveryWorkflowSqlRecordingProviderSyntheticContactsControlledSenderAndPrivateJournalNoExternalDispatch",
+  "Checks": [
+    "NativeDesktopAdditivePortsKeepBaselineDefaults",
+    "NativeSendAuthorityDoesNotReplaceSaveMailProperties",
+    "MissingNativeSendDependencyDoesNotDisableOtherCapabilities",
+    "ActualFaxHwndAndRecipientCapability",
+    "ActualOwnedRecipientHwnd",
+    "HighlightOrEmptySearchCannotConfirm",
+    "ChoiceCancellationHasZeroSendEffects",
+    "ActualRoutedEnterSearchAndDefaultConfirmationEscapeCancel",
+    "ActualSqlProviderUsesPersonDirectoryReadContract",
+    "UsesExistingEnglishCatalogAndExplicitMissingKeyFallback",
+    "ExplicitDirectoryCaptureEnablesConfiguredSendOnly",
+    "UnknownResponseRetainsFenceAndReleasesSource",
+    "ControlledSenderReceivesExactContactActorFaxAndDialCapture",
+    "RepeatedSendCannotRedial",
+    "UsesExistingEstonianCatalogAndExplicitMissingKeyFallback",
+    "ActualCloseWaitsForCancellationIgnoringRead",
+    "LateReadCannotPublishAfterOwnedClose"
+  ],
+  "Failure": null,
+  "SqlReadCalls": 4,
+  "ControlledEffects": 1,
+  "ExternalSend": 0,
+  "DatabaseWrites": 0,
+  "PhysicalPrint": 0,
+  "RemainingOwnWindows": 0,
+  "WpfSha256": "E70FD4A31906990BE2283D48569B6E387A0A9876C217F371BA598AA431965C21"
+}

@@ -1,0 +1,27 @@
+{
+  "Success": true,
+  "Scope": "ActualRecipientAndFaxHwndExistingFactoryDeliveryWorkflowSqlRecordingProviderSyntheticContactsControlledSenderAndPrivateJournalNoExternalDispatch",
+  "Checks": [
+    "ActualFaxHwndAndRecipientCapability",
+    "ActualOwnedRecipientHwnd",
+    "HighlightOrEmptySearchCannotConfirm",
+    "ChoiceCancellationHasZeroSendEffects",
+    "ActualSqlProviderUsesPersonDirectoryReadContract",
+    "ActualEnglishChooserCaption",
+    "ExplicitDirectoryCaptureEnablesConfiguredSendOnly",
+    "UnknownResponseRetainsFenceAndReleasesSource",
+    "ControlledSenderReceivesExactContactActorFaxAndDialCapture",
+    "RepeatedSendCannotRedial",
+    "ActualEstonianChooserCaption",
+    "ActualCloseWaitsForCancellationIgnoringRead",
+    "LateReadCannotPublishAfterOwnedClose"
+  ],
+  "Failure": null,
+  "SqlReadCalls": 4,
+  "ControlledEffects": 1,
+  "ExternalSend": 0,
+  "DatabaseWrites": 0,
+  "PhysicalPrint": 0,
+  "RemainingOwnWindows": 0,
+  "WpfSha256": "0B48A7D0AFD62B49D620D0088950DA6CDEAA254E3BD32D0C7FFFFFFE2CF3611B"
+}

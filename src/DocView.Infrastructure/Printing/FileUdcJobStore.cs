@@ -133,7 +133,9 @@ public sealed class FileUdcJobStore
     }
     private static void Validate(UdcJobCapture entry)
     {
-        if (entry.Target is not { } target || target.IntentId == Guid.Empty || target.DocumentId <= 0 || target.ImageId <= 0 || target.PrintedFormId < 0 ||
+        if (entry.Target is not { } target || target.IntentId == Guid.Empty || target.DocumentId <= 0 || target.ImageId < 0 || target.PrintedFormId < 0 ||
+            target.ImageId == 0 && (target.PrintedFormId <= 0 || target.FormRenditionRegistration is null || target.FormRenditionRegistration == Guid.Empty) ||
+            target.ImageId > 0 && target.FormRenditionRegistration is not null ||
             target.CapturedUtc.Kind != DateTimeKind.Utc || !Path.IsPathFullyQualified(target.CallbackExecutable) || target.CallbackExecutable.StartsWith(@"\\", StringComparison.Ordinal) ||
             entry.ActorId <= 0 || entry.Printer is not { Length: > 0 and <= 512 } || string.IsNullOrWhiteSpace(entry.Printer) ||
             entry.Fingerprint is not { Length: 64 } || !entry.Fingerprint.All(Uri.IsHexDigit) || entry.JobId is <= 0 ||

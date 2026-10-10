@@ -1,0 +1,17 @@
+{
+  "Success": false,
+  "Scope": "ActualRecipientAndFaxHwndExistingFactoryDeliveryWorkflowSqlRecordingProviderSyntheticContactsControlledSenderAndPrivateJournalNoExternalDispatch",
+  "Checks": [
+    "ActualFaxHwndAndRecipientCapability",
+    "ActualOwnedRecipientHwnd",
+    "HighlightOrEmptySearchCannotConfirm"
+  ],
+  "Failure": "System.TimeoutException: Owned fixture did not reach expected state.\r\n   at Program.WaitAsync(Func\u00601 ready) in C:\\docView_migration\\docview_2nd_agent\\tools\\validation\\native-contracts-fax-8h\\FaxProof\\Program.cs:line 116\r\n   at Program.RunAsync(String evidence) in C:\\docView_migration\\docview_2nd_agent\\tools\\validation\\native-contracts-fax-8h\\FaxProof\\Program.cs:line 69\r\n   at Program.\u003C\u003Ec__DisplayClass3_0.\u003C\u003CMain\u003Eb__0\u003Ed.MoveNext() in C:\\docView_migration\\docview_2nd_agent\\tools\\validation\\native-contracts-fax-8h\\FaxProof\\Program.cs:line 32",
+  "SqlReadCalls": 0,
+  "ControlledEffects": 0,
+  "ExternalSend": 0,
+  "DatabaseWrites": 0,
+  "PhysicalPrint": 0,
+  "RemainingOwnWindows": 0,
+  "WpfSha256": "EB66F2D6A8363FF75DFD7F107408D5204E2BEF708C3D8229368C2958A8DCB482"
+}

@@ -308,9 +308,10 @@ internal static partial class Program
             logging.CreateLogger<DocumentActionHistoryService>(), historyInteractions, linkService, editingRuntime!.Stamps);
         var history = new WorkHistoryViewModel(new WorkHistory(batch, logging.CreateLogger<WorkHistory>(), readService, sharedService, documents: documentHistory), logging.CreateLogger<WorkHistoryViewModel>());
         editingRuntime?.ConfigureStampActions(documentSessions, history, id => main!.PublishDocumentMutation(id));
-        using var signaturePreferencesStore = database is null ? null : new JsonSignaturePreferencesStore(
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DocView", "signature-options.json"));
-        var signaturePreferences = database is null ? null : new SignaturePreferencesService(signaturePreferencesStore!, logging.CreateLogger<SignaturePreferencesService>());
+        var signaturePreferencesStore = database is null ? null : new ConfirmedMessageSignaturePreferenceStore(
+            () => main?.ConfirmedMessagePreferences, application.Dispatcher);
+        var signaturePreferences = database is null ? null : new SignaturePreferencesService(signaturePreferencesStore!,
+            logging.CreateLogger<SignaturePreferencesService>(), requireConfirmedRead: true);
         var signatureFollowups = database is null ? null : new SignaturePostCommitService(signatureService!, readService, batch, logging.CreateLogger<SignaturePostCommitService>());
         DocumentSignaturePanelViewModel CreateSignaturePanel(PreviewViewModel content, System.Windows.Window owner) =>
             new(content, () => main!.SignatureWorkspaceEmployeeId, (scope, employee) => new(signatureService!, signatureFollowups!,
@@ -486,10 +487,14 @@ internal static partial class Program
                         logging: logging, kind: kind, profiles: externalProfiles).CreateWindow(), logging.CreateLogger<NativeExternalFolders>(), token)
             };
         }
-        async Task<(IPrintAdapter Adapter, IsolatedWindowsPrintAdapter Catalog, bool Enabled, string Printer)> CreateNativePrintAdapterAsync(int actor, DocumentImageMetadata image, CancellationToken token)
+        Task<(IPrintAdapter Adapter, IsolatedWindowsPrintAdapter Catalog, bool Enabled, string Printer)> CreateNativePrintAdapterAsync(int actor, DocumentImageMetadata image, CancellationToken token) =>
+            CreateNativePrintAdapterForIdentityAsync(actor, image.DocumentId, image.ImageId, 0, null, token);
+        async Task<(IPrintAdapter Adapter, IsolatedWindowsPrintAdapter Catalog, bool Enabled, string Printer)> CreateNativePrintAdapterForIdentityAsync(
+            int actor, int documentId, int imageId, int formId, Guid? renditionRegistration, CancellationToken token,
+            string? capturedPrinter = null, bool? capturedSubmissionEnabled = null)
         {
-            string printer = ResolveNativePrinter();
-            bool enabled = Environment.GetEnvironmentVariable("DOCVIEW_NATIVE_PRINT_ENABLED") == "1";
+            string printer = capturedPrinter ?? ResolveNativePrinter();
+            bool enabled = capturedSubmissionEnabled ?? Environment.GetEnvironmentVariable("DOCVIEW_NATIVE_PRINT_ENABLED") == "1";
             var catalog = new IsolatedWindowsPrintAdapter(new NativePrintProcess(Environment.ProcessPath!, logging.CreateLogger<NativePrintProcess>()), actor, printer, enabled);
             try
             {
@@ -500,8 +505,8 @@ internal static partial class Program
                     var captures = await NativeDocumentSaveDesktop.OpenUdcStoreAsync(actor, token);
                     adapter = new DurableUdcPrintAdapter(captures, catalog, capture =>
                         new IsolatedWindowsPrintAdapter(new NativePrintProcess(Environment.ProcessPath!, logging.CreateLogger<NativePrintProcess>()),
-                            actor, printer, enabled, capture), actor, printer, image.DocumentId, image.ImageId, Environment.ProcessPath!,
-                        logging.CreateLogger<DurableUdcPrintAdapter>());
+                            actor, printer, enabled, capture), actor, printer, documentId, imageId, Environment.ProcessPath!,
+                        logging.CreateLogger<DurableUdcPrintAdapter>(), formId, renditionRegistration);
                 }
                 return (adapter, catalog, enabled, printer);
             }
@@ -543,6 +548,58 @@ internal static partial class Program
                     if (preparation is not null) await preparation.DisposeAsync();
                     throw;
                 }
+            }
+        };
+        if (database is not null) nativeFeatures = (nativeFeatures ?? new()) with
+        {
+            NativeElectronicFormPrint = async (owner, origin, documentId, token) =>
+            {
+                int actor = main!.NativeFeatureActor;
+                string printer = ResolveNativePrinter();
+                bool enabled = Environment.GetEnvironmentVariable("DOCVIEW_NATIVE_PRINT_ENABLED") == "1";
+                var process = new NativePrintProcess(Environment.ProcessPath!, logging.CreateLogger<NativePrintProcess>());
+                var chooserCatalog = new IsolatedWindowsPrintAdapter(process, actor, printer, enabled);
+                try
+                {
+                    string? endpoint = await new SqlReportServiceConfigurationReader(database).ReadReportingServiceUrlAsync(token);
+                    string[] origins = Uri.TryCreate(endpoint, UriKind.Absolute, out var configured) && configured.Scheme is "http" or "https" &&
+                        configured.UserInfo.Length == 0 && configured.Fragment.Length == 0 ? [configured.GetLeftPart(UriPartial.Authority)] : [];
+                    var reader = new SqlElectronicFormPrintReader(database);
+                    var renderer = new IsolatedElectronicFormPrintRenderer(process, editingRuntime!.Artifacts, reader, endpoint, origins,
+                        logging.CreateLogger<IsolatedElectronicFormPrintRenderer>());
+                    string? UnavailableReason(ElectronicFormPrintTemplate row) => string.IsNullOrWhiteSpace(endpoint)
+                        ? "Адрес сервера отчётов не настроен." : origins.Length != 1 ? "Настроенный адрес сервера отчётов недопустим."
+                        : row.PrintType != 1 ? "Этот печатный шаблон HTML ещё не поддерживается."
+                        : row.Url is not { Length: > 0 and <= 300 } || !row.Url.StartsWith('/') || row.Url.Any(char.IsControl)
+                            ? "Путь отчёта недопустим." : null;
+                    bool Supported(ElectronicFormPrintTemplate row) => UnavailableReason(row) is null;
+                    var desktop = new NativeElectronicFormPrintDesktop(reader, renderer, editingRuntime.Artifacts, chooserCatalog, enabled, Supported,
+                        async (chooser, facts, template, preparation, cancellation) =>
+                        {
+                            if (preparation.SourceMargins is not { } margins || preparation.Selection.Items.Length != 1 ||
+                                preparation.Selection.Items[0].CapturedFacts.Source is not LocalOutputSource source)
+                                throw new DeliveryRefusalException(DeliveryIssue.Unavailable);
+                            var (adapter, catalogAdapter, allowed, capturedPrinter) = await CreateNativePrintAdapterForIdentityAsync(
+                                actor, facts.Document.DocumentId, 0, template.FormId, source.RegistrationId, cancellation, printer, enabled);
+                            try
+                            {
+                                var request = new PrintRequest(Guid.NewGuid(), actor, capturedPrinter, 1, PrintOrientation.Auto,
+                                    PrintScale.Original, margins, true, [], preparation.Selection, Form: null);
+                                string journalPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                                    "DocView", "NativePrint", actor.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                                await Task.Run(() => Directory.CreateDirectory(journalPath), cancellation);
+                                cancellation.ThrowIfCancellationRequested();
+                                return PrintFeatureFactory.Create(chooser, request, new FileDeliveryAttemptStore(journalPath), preparation, adapter,
+                                    returnToDocument: adapter is DurableUdcPrintAdapter ? (receipt, ct) => main!.ReturnUdcAndOpenAsync(chooser, receipt.IntentId, null, ct) : null,
+                                    releaseAdapter: async () =>
+                                    { await ((IAsyncDisposable)adapter).DisposeAsync(); if (!ReferenceEquals(adapter, catalogAdapter)) await catalogAdapter.DisposeAsync(); });
+                            }
+                            catch
+                            { await ((IAsyncDisposable)adapter).DisposeAsync(); if (!ReferenceEquals(adapter, catalogAdapter)) await catalogAdapter.DisposeAsync(); throw; }
+                        }, logging, chooserCatalog.DisposeAsync, UnavailableReason);
+                    return await desktop.CreateAsync(owner, origin, documentId, actor, token);
+                }
+                catch { await chooserCatalog.DisposeAsync(); throw; }
             }
         };
         if (database is not null && Environment.GetEnvironmentVariable("DOCVIEW_EWS_ENABLED") == "1")

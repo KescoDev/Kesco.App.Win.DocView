@@ -195,6 +195,13 @@ internal sealed partial class MainWindow
         Item(doc, "Сохранить выбранные изображения из архива…", "Menu.ArchiveImageOutput", archiveOutputFactory is null ? null : OpenArchiveOutputAsync);
         Item(doc, "Добавить изображение к текущему документу…", "Menu.NativeRendition", nativeSave is null ? null : OpenNativeRenditionAsync);
         Item(doc, "Проверить незавершённые сохранения…", "Menu.NativeRecovery", nativeSave is null ? null : OpenNativeRecoveryAsync);
+        Item(doc, "Проверить архивную операцию по идентификатору…", "Menu.NativeExactRecovery",
+            nativeSave is null && featureEntries?.NativeImageDeleteRecovery is null && featureEntries?.NativeArchiveMutationRecovery is null ? null : OpenNativeExactRecoveryAsync);
+        Item(doc, "Копировать в новое изображение…", "Menu.NativeCopy", NativeCopyFactory is null ? null : OpenNativeCopyAsync);
+        Item(doc, "Удалить текущее изображение…", "Menu.NativeImageDelete", NativeImageDeleteFactory is null ? null : OpenNativeImageDeleteAsync);
+        Item(doc, "Удалить документ…", "Menu.NativeDocumentDelete", NativeArchiveMutationFactory is null ? null : () => OpenNativeArchiveMutationAsync(DocumentArchiveReviewKind.DocumentDelete));
+        Item(doc, "Удалить электронную форму…", "Menu.NativeElectronicDelete", NativeArchiveMutationFactory is null ? null : () => OpenNativeArchiveMutationAsync(DocumentArchiveReviewKind.ElectronicFormDelete));
+        Item(doc, "Объединить два выделенных документа…", "Menu.NativeMerge", NativeArchiveMutationFactory is null ? null : () => OpenNativeArchiveMutationAsync(DocumentArchiveReviewKind.Merge));
         Item(doc, "Размещение в рабочих папках…", "Archive.WorkPlaces", () => OpenDocumentWorkAsync(workspace.Details?.DocumentId), workPlaces);
         Item(doc, "Изменить расположения…", "Archive.EditWork", () => OpenWorkBatchAsync(false), editWork);
         Item(doc, "Завершить работу с документом", "Archive.EndWork", () => OpenWorkBatchAsync(true), endWork); Separator(doc);
@@ -230,8 +237,8 @@ internal sealed partial class MainWindow
         Item(go, "к исходящим факсам", "Menu.GotoFaxOut", featureEntries?.NativeFaxOutgoing != true && featureEntries?.ExternalFolders is null ? null : () => OpenNativeFaxAsync(FaxDirection.Outgoing));
         Item(go, "к сканированным документам", "Menu.GotoScan", featureEntries?.ExternalFolders is not null ? () => OpenExternalFoldersAsync(DocView.Application.LegacyWorkspaceContext.Scaner) : featureEntries?.Incoming is null ? null : () => OpenFeatureAsync("Incoming", featureEntries.Incoming));
         Item(go, "Сканировать с устройства…", "Menu.Scanner", featureEntries?.Scanner is null ? null : () => OpenFeatureAsync("Scanner", featureEntries.Scanner));
-        var send = Group("Отправить…", "Menu.Send"); Item(send, "изображение на печать", "Menu.Print",
-            featureEntries?.Print is null && featureEntries?.NativePrint is null ? null : OpenNativePrintAsync);
+        var send = Group("Отправить…", "Menu.Send"); Item(send, "изображение или электронную форму на печать", "Menu.Print",
+            featureEntries?.Print is null && featureEntries?.NativePrint is null && featureEntries?.NativeElectronicFormPrint is null ? null : OpenNativePrintAsync);
         Item(send, "сообщение сотруднику…", "Archive.SendMessage", OpenSendAsync, sendMessage);
         Item(send, "выделенные документы по эл.почте…", "Menu.Email", featureEntries?.Mail is null && featureEntries?.NativeMail is null && featureEntries?.NativeMailSelection is null ? null : () => OpenNativeMailAsync(false));
         Item(send, "переписка по изображению…", "Menu.MailHistory", featureEntries?.MailHistory is null && featureEntries?.NativeMailHistory is null ? null : () => OpenNativeMailAsync(true));

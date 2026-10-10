@@ -1,0 +1,4 @@
+DocView.Application.DocumentContentException: ��। �����⨥� �ਫ������ ��࠭�� ��� � �⪫���� �୮��� ।����.
+   at DocView.Application.DocumentEditingOwnerRegistry.ShutdownAsync() in C:\docView_migration\docview_2nd_agent\src\DocView.Application\DocumentEditingSession\DocumentEditingOwnerRegistry.cs:line 276
+   at Program.RunCaseAsync(String name) in C:\docView_migration\docview_2nd_agent\tools\validation\copy-capture-r1\Proof\Program.cs:line 169
+   at Program.<>c__DisplayClass3_0.<<Main>b__0>d.MoveNext() in C:\docView_migration\docview_2nd_agent\tools\validation\copy-capture-r1\Proof\Program.cs:line 32

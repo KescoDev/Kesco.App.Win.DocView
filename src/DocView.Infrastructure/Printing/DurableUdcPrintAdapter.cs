@@ -12,7 +12,8 @@ namespace DocView.Infrastructure;
 /// the existing job; it never invokes Submit. Composition borrows the catalog and drains this wrapper before it.</remarks>
 public sealed class DurableUdcPrintAdapter(FileUdcJobStore store, IPrinterCatalog catalog,
     Func<UdcPrintCapture, IPrintAdapter> createAdapter, int actorId, string printer,
-    int documentId, int imageId, string callbackExecutable, ILogger<DurableUdcPrintAdapter>? diagnosticLogger = null)
+    int documentId, int imageId, string callbackExecutable, ILogger<DurableUdcPrintAdapter>? diagnosticLogger = null,
+    int electronicFormId = 0, Guid? formRenditionRegistration = null)
     : IPrintAdapter, IPrinterCatalog, IAsyncDisposable
 {
     private readonly ILogger logger = diagnosticLogger ?? NullLogger<DurableUdcPrintAdapter>.Instance;
@@ -38,8 +39,8 @@ public sealed class DurableUdcPrintAdapter(FileUdcJobStore store, IPrinterCatalo
         {
             if (closed || adapters.Count >= 128 || request.ActorId != actorId || request.Printer != printer)
                 throw new DeliveryRefusalException(DeliveryIssue.Denied);
-            var target = new UdcPrintCapture(request.IntentId, documentId, imageId, request.Form?.FormId ?? 0,
-                DateTime.UtcNow, callbackExecutable);
+            var target = new UdcPrintCapture(request.IntentId, documentId, imageId, electronicFormId > 0 ? electronicFormId : request.Form?.FormId ?? 0,
+                DateTime.UtcNow, callbackExecutable, formRenditionRegistration);
             var capture = await store.PrepareAsync(request, target, token).ConfigureAwait(false);
             var adapter = createAdapter(target); adapters.Add(request.IntentId, adapter);
             await store.MarkDispatchedAsync(capture, token).ConfigureAwait(false); dispatch = true;

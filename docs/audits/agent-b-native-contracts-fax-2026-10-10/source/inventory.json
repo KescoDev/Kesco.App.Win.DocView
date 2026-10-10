@@ -1,0 +1,174 @@
+{
+    "utc":  "2026-10-09T22:22:27.0492308Z",
+    "readOnly":  true,
+    "sqlTarget":  "localhost",
+    "files":  [
+                  {
+                      "path":  "C:\\docView_migration\\legacy_addons\\master\\KescoDocs.wsc",
+                      "sha256":  "385AC34AB44C379A049AA4E58F4C7AC2BC72ECBDC96B02BFFEC956B271D49E42",
+                      "bytes":  11061,
+                      "version":  null
+                  },
+                  {
+                      "path":  "C:\\SCRIPTS\\KescoDocs.wsc",
+                      "sha256":  "236FCBB39E9D7E0C594E2715CB34E1180B54DDB7D6665991CA18C7C02AA6B902",
+                      "bytes":  11374,
+                      "version":  null
+                  },
+                  {
+                      "path":  "C:\\docView_migration\\legacy_addons\\master\\Deleter.wsc",
+                      "sha256":  "AC29ED2D02B4647787B9FD246B33BD60C966B13F3257DDC5170C27B60A3C4CFB",
+                      "bytes":  25003,
+                      "version":  null
+                  },
+                  {
+                      "path":  "C:\\docView_migration\\legacy_addons\\master\\sql\\sp_CreateDocImage.sql",
+                      "sha256":  "1EF77AEE60577D3436A46B45DD8326725BAA5B6916C029A293C0C4A490556960",
+                      "bytes":  2010,
+                      "version":  null
+                  },
+                  {
+                      "path":  "C:\\docView_migration\\legacy_addons\\master\\sql\\sp_CopyDocImage.sql",
+                      "sha256":  "FF869020DBB8CA209E2DC7B00BFB597659E123B52F3FC9612D2DFE245BC31670",
+                      "bytes":  1293,
+                      "version":  null
+                  },
+                  {
+                      "path":  "C:\\docView_migration\\legacy_addons\\master\\Kesco_XP\\Kesco_XP.x64\\proc.cpp",
+                      "sha256":  "028AC57160DFEEC25D0685D5541E72FCDE781C90DCFC60511593CBCDD2205DF1",
+                      "bytes":  7056,
+                      "version":  null
+                  },
+                  {
+                      "path":  "C:\\docView_migration\\legacy_addons\\master\\Kesco_XP\\Kesco_XP.x64\\Kesco_XP.def",
+                      "sha256":  "852569347DADAB1263C644FD0B37A264AABDA8FB3F9D390DB159EE993DA9E942",
+                      "bytes":  144,
+                      "version":  null
+                  },
+                  {
+                      "path":  "C:\\docView_migration\\legacy_addons\\master\\Kesco_XP\\_Application\\Kesco_XP.x64.dll",
+                      "sha256":  "5E658A3B4CC0D661EEAA4731C242D99B0A507A12C69D205E34FCC3989C536EF2",
+                      "bytes":  11776,
+                      "version":  "1.0.1"
+                  },
+                  {
+                      "path":  "C:\\docView_migration\\docView_old\\Kesco.Lib.Win.Data\\DALC\\Documents\\DocImageDALC.cs",
+                      "sha256":  "7EB2FB8C5E37F5D36ACC808EF671D3E5CBDF514D8BF850896C802F06B5460AF1",
+                      "bytes":  25342,
+                      "version":  null
+                  },
+                  {
+                      "path":  "C:\\docView_migration\\docView_old\\Kesco.Lib.Win.Document\\Dialogs\\AddDBDocDialog.cs",
+                      "sha256":  "EA94BA8A7FD4B3356BFDBF0930C3AB65A3DC99CF908F2B28913A430E6D3F1A01",
+                      "bytes":  47372,
+                      "version":  null
+                  },
+                  {
+                      "path":  "C:\\docView_migration\\docView_old\\Kesco.Lib.Win.Document\\Controls\\DocControlImageEditor.cs",
+                      "sha256":  "29E9E6B805A9FC76120C2696E8B8FE99D20FBFB970AC6B6A25BD0252B72422F4",
+                      "bytes":  28538,
+                      "version":  null
+                  },
+                  {
+                      "path":  "C:\\docView_migration\\docView_old\\Kesco.Lib.Win.Document\\Controls\\DocControl.cs",
+                      "sha256":  "0C64A827CA1FA382BC3DD20758F78E9B03BDE68AC58A7F911BA71599C55A0843",
+                      "bytes":  187673,
+                      "version":  null
+                  },
+                  {
+                      "path":  "C:\\docView_migration\\docView_old\\Kesco.Lib.Win.Data\\DALC\\Directory\\FaxRecipientDALC.cs",
+                      "sha256":  "DAE9E16E121B767014DDDB4544A068E52C34B7D9102F6E1D5A5A035D8DD1D7E5",
+                      "bytes":  3474,
+                      "version":  null
+                  },
+                  {
+                      "path":  "C:\\docView_migration\\docView_old\\Kesco.Lib.Win.Data\\DALC\\Corporate\\PhoneDALC.cs",
+                      "sha256":  "0F9D30AFD20EF7607D3979A201505E71E7B88544DD16BF47952115C241EA9341",
+                      "bytes":  676,
+                      "version":  null
+                  },
+                  {
+                      "path":  "C:\\docView_migration\\docView_old\\Kesco.Lib.Win.Document\\Blocks\\PersonSearchBlock.cs",
+                      "sha256":  "84BAFEEB1ACBD1696080641901568013A0E7FA44C9E77D21681C8D095156BFE3",
+                      "bytes":  27431,
+                      "version":  null
+                  }
+              ],
+    "definitions":  [
+                        {
+                            "database":  "Документы",
+                            "name":  "dbo.sp_ИзображенияДокументов_InsUpd",
+                            "sourceAvailable":  true,
+                            "sha256":  "C2796888685413DB67E91CADDD1748DB1CBDDE6D843FA927C05368DA7DFF3CA0",
+                            "file":  "Документы-dbo-sp_ИзображенияДокументов_InsUpd.sql",
+                            "exported":  true,
+                            "bytes":  18784
+                        },
+                        {
+                            "database":  "Документы",
+                            "name":  "dbo.sp_Delete_ИзображениеДокумента",
+                            "sourceAvailable":  true,
+                            "sha256":  "E08B4C063C5433034C326AEB401AE092E94F493935363A51F79986ACD5AA4A0D",
+                            "file":  "Документы-dbo-sp_Delete_ИзображениеДокумента.sql",
+                            "exported":  true,
+                            "bytes":  4817
+                        },
+                        {
+                            "database":  "master",
+                            "name":  "dbo.sp_CreateDocImage",
+                            "sourceAvailable":  true,
+                            "sha256":  "FF93A373B0A7A648493D4A2A61E481FD30D085EEAB67D4659D938BB1561808D8",
+                            "file":  "master-dbo-sp_CreateDocImage.sql",
+                            "exported":  true,
+                            "bytes":  1979
+                        },
+                        {
+                            "database":  "master",
+                            "name":  "dbo.sp_CopyDocImage",
+                            "sourceAvailable":  true,
+                            "sha256":  "1F8F8750788F84AE5F27EEB200C7C9F4BF70F4AE2CCF1A5AC3A795D921F93480",
+                            "file":  "master-dbo-sp_CopyDocImage.sql",
+                            "exported":  true,
+                            "bytes":  1241
+                        },
+                        {
+                            "database":  "master",
+                            "name":  "dbo.sp_Delete",
+                            "sourceAvailable":  true,
+                            "sha256":  "F19A75AB9CF39424CB8EB1FC76E7D28C04C2F64A03A4BE2DE48236BEE09AD14E",
+                            "file":  null,
+                            "exported":  false,
+                            "bytes":  1934
+                        },
+                        {
+                            "database":  "master",
+                            "name":  "dbo.sp_Delete_Документ",
+                            "sourceAvailable":  true,
+                            "sha256":  "1DE058C578F7AF4599AD34A71164C650490B978C75B02C3EBDEFC56583C73BB8",
+                            "file":  "master-dbo-sp_Delete_Документ.sql",
+                            "exported":  true,
+                            "bytes":  9350
+                        },
+                        {
+                            "database":  "master",
+                            "name":  "dbo.sp_SendFax",
+                            "sourceAvailable":  false
+                        },
+                        {
+                            "database":  "master",
+                            "name":  "dbo.xp_SendIpMessage",
+                            "sourceAvailable":  false
+                        }
+                    ],
+    "registration":  [
+                         {
+                             "hive":  "Registry::HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes",
+                             "class":  "{1716F4E2-5BD2-4A97-941D-B3783C14CE25}",
+                             "scriptlet":  "file:///C:/SCRIPTS/KescoDocs.wsc"
+                         },
+                         {
+                             "hive":  "Registry::HKEY_CURRENT_USER\\SOFTWARE\\Classes",
+                             "observation":  "ItemNotFoundException"
+                         }
+                     ]
+}

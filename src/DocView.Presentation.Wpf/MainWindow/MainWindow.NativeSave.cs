@@ -77,7 +77,7 @@ internal sealed partial class MainWindow
     private Task OpenNativeRecoveryAsync() => OpenNativeSaveCoreAsync(false, recovery: true);
     private async Task OpenNativeSaveCoreAsync(bool rendition, bool recovery = false)
     {
-        if (closing || nativeSaveBusy || nativeSave is null || workWindow is not null || catalogDialog is not null) return;
+        if (closing || nativeSaveBusy || NativeCommandIsOpen || nativeSave is null || workWindow is not null || catalogDialog is not null) return;
         nativeSaveFeedback.Text = ""; nativeSaveFeedback.Visibility = Visibility.Collapsed;
         nativeSaveBusy = true; UpdateState();
         try

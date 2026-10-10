@@ -29,7 +29,8 @@ public interface IFaxSender
     ValueTask<bool> CancelAsync(string remoteId, CancellationToken token);
 }
 /// <summary>One fax send intent with final distinct rights and retained source ownership.</summary>
-public sealed class FaxSendWorkflow(DeliveryCoordinator delivery, IFaxSendPreparation preparation, IFaxSender sender)
+public sealed class FaxSendWorkflow(DeliveryCoordinator delivery, IFaxSendPreparation preparation, IFaxSender sender,
+    FaxRecipientService? recipients = null)
 {
     /// <summary>Captures and submits one authorized action; late UI changes cannot retarget it.</summary>
     public Task<DeliveryReceipt> SubmitAsync(FaxSendRequest request, CancellationToken token)
@@ -37,12 +38,21 @@ public sealed class FaxSendWorkflow(DeliveryCoordinator delivery, IFaxSendPrepar
         ArgumentNullException.ThrowIfNull(request);
         if (!request.IsValid()) return Task.FromResult(new DeliveryReceipt(request.IntentId, DeliveryState.NotStarted, DeliveryIssue.Invalid));
         var fingerprint = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(request)));
-        return delivery.SendAsync(request.IntentId, fingerprint,
-            async cancellation => await preparation.PrepareAsync(request, cancellation).ConfigureAwait(false), SubmitAsync, token);
+        return delivery.SendAsync(request.IntentId, fingerprint, PrepareAsync, SubmitAsync, token);
+        async ValueTask<IPreparedDelivery> PrepareAsync(CancellationToken cancellation)
+        {
+            if (!await RecipientAuthorizedAsync(cancellation).ConfigureAwait(false))
+                throw new DeliveryRefusalException(DeliveryIssue.SourceChanged);
+            return await preparation.PrepareAsync(request, cancellation).ConfigureAwait(false);
+        }
+        async Task<bool> RecipientAuthorizedAsync(CancellationToken cancellation) =>
+            recipients is null ? request.DirectoryRecipient is null : request.DirectoryRecipient is { } contact &&
+                await recipients.AuthorizeAsync(contact, cancellation).ConfigureAwait(false);
         async ValueTask<DeliveryReceipt> SubmitAsync(IPreparedDelivery owner, CancellationToken cancellation)
         {
             if (owner is not IPreparedFax fax || fax.Request != request) return new(request.IntentId, DeliveryState.NotStarted, DeliveryIssue.PreparationFailed);
             if (!await preparation.AuthorizeAsync(request, cancellation).ConfigureAwait(false)) return new(request.IntentId, DeliveryState.NotStarted, DeliveryIssue.Denied);
+            if (!await RecipientAuthorizedAsync(cancellation).ConfigureAwait(false)) return new(request.IntentId, DeliveryState.NotStarted, DeliveryIssue.SourceChanged);
             cancellation.ThrowIfCancellationRequested(); return await sender.SubmitAsync(fax, cancellation).ConfigureAwait(false);
         }
     }

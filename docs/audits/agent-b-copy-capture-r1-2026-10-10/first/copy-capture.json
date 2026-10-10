@@ -1,0 +1,26 @@
+{
+  "Success": false,
+  "Scope": "ActualProductionShowCopyAndShowOwnedCaptureWithRealSharedEditorPublicationAndSoleConsumerPreparationControlledFreshReadsSyntheticOutputAndArchiveWriter",
+  "Cases": [
+    {
+      "Name": "StaleDuringAccess",
+      "Correct": false,
+      "OriginalRevision": 0,
+      "PublishedRevision": 1,
+      "CapturedRevision": 1,
+      "Captures": 1,
+      "Preparations": 1,
+      "ControlledArchiveWrites": 1,
+      "ArtifactPages": 2,
+      "Issue": null,
+      "AlreadyRunningSharedAction": true,
+      "DraftRetained": true,
+      "DestinationId": 41
+    }
+  ],
+  "Failure": "DocView.Application.DocumentContentException: \u041F\u0435\u0440\u0435\u0434 \u0437\u0430\u043A\u0440\u044B\u0442\u0438\u0435\u043C \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u044F \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u0435 \u0438\u043B\u0438 \u044F\u0432\u043D\u043E \u043E\u0442\u043A\u043B\u043E\u043D\u0438\u0442\u0435 \u0447\u0435\u0440\u043D\u043E\u0432\u0438\u043A \u0440\u0435\u0434\u0430\u043A\u0442\u043E\u0440\u0430.\r\n   at DocView.Application.DocumentEditingOwnerRegistry.ShutdownAsync() in C:\\docView_migration\\docview_2nd_agent\\src\\DocView.Application\\DocumentEditingSession\\DocumentEditingOwnerRegistry.cs:line 276\r\n   at Program.RunCaseAsync(String name) in C:\\docView_migration\\docview_2nd_agent\\tools\\validation\\copy-capture-r1\\Proof\\Program.cs:line 169\r\n   at Program.\u003C\u003Ec__DisplayClass3_0.\u003C\u003CMain\u003Eb__0\u003Ed.MoveNext() in C:\\docView_migration\\docview_2nd_agent\\tools\\validation\\copy-capture-r1\\Proof\\Program.cs:line 32",
+  "RealSqlWrites": 0,
+  "PhysicalOutput": 0,
+  "RemainingOwnWindows": 0,
+  "WpfSha256": "BD57109B25C8C82E8C904B0224697BDBCE860B00A2EB4F0E356DE2D932C96ACF"
+}

@@ -1,0 +1,32 @@
+[
+    {
+        "file":  "DocView.Presentation.Wpf.dll",
+        "sha256":  "91525F2233A0D4B67C04E6C02DE489F1EE7539C38878974129EC8F82D8DC9AD4",
+        "bytes":  1930752
+    },
+    {
+        "file":  "DocView.Presentation.Core.dll",
+        "sha256":  "B8319008083C39B622FCB08630461EC5115B36B9CB74875897B0F2C4AD2BD4A4",
+        "bytes":  1772032
+    },
+    {
+        "file":  "DocView.Application.dll",
+        "sha256":  "905900A8214AA22B5141539F7DD61CA105ABEDC350EB3F770F7516C25AB45795",
+        "bytes":  1610240
+    },
+    {
+        "file":  "DocView.CopyCapture.Proof.dll",
+        "sha256":  "CEE30722494419A2C2F99382F7A6C4EB56D8B2CF126D956ABBB4EB25B3582DB7",
+        "bytes":  45056
+    },
+    {
+        "file":  "DocView.CopyCapture.Proof.exe",
+        "sha256":  "959342539E4DC3D41D0A270FAC96D3D077CEE9CB19AAA482DF019F165C436B48",
+        "bytes":  162816
+    },
+    {
+        "file":  "DocView.Tests.dll",
+        "sha256":  "0B8F0A7E8725FC92156AC605A5F3E1027E0A1C02438C21F32041AE481580936F",
+        "bytes":  6839808
+    }
+]

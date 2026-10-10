@@ -114,7 +114,7 @@ internal sealed class DesktopLanguagePresentation : IDisposable
             }
         if (target is DataGrid grid) { foreach (var column in grid.Columns) ApplyMarked(column); return; }
         if (target is ItemsControl { ItemsSource: not null }) return;
-        foreach (object child in LogicalTreeHelper.GetChildren(target))
+        foreach (object child in LogicalTreeHelper.GetChildren(target).Cast<object>().ToArray())
             if (child is DependencyObject dependency) ApplyMarked(dependency);
     }
     private void LanguageChanged(object? sender, EventArgs e)

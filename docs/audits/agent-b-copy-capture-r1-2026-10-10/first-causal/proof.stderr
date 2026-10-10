@@ -1,0 +1,8 @@
+System.InvalidOperationException: Production Copy capture regression: StaleDuringAccess
+   at Program.RunCaseAsync(String name) in C:\docView_migration\docview_2nd_agent\tools\validation\copy-capture-r1\Proof\Program.cs:line 163
+   at Program.RunCaseAsync(String name) in C:\docView_migration\docview_2nd_agent\tools\validation\copy-capture-r1\Proof\Program.cs:line 171
+   at Program.RunCaseAsync(String name) in C:\docView_migration\docview_2nd_agent\tools\validation\copy-capture-r1\Proof\Program.cs:line 171
+   at Program.RunCaseAsync(String name) in C:\docView_migration\docview_2nd_agent\tools\validation\copy-capture-r1\Proof\Program.cs:line 171
+   at Program.RunCaseAsync(String name) in C:\docView_migration\docview_2nd_agent\tools\validation\copy-capture-r1\Proof\Program.cs:line 171
+   at Program.RunCaseAsync(String name) in C:\docView_migration\docview_2nd_agent\tools\validation\copy-capture-r1\Proof\Program.cs:line 171
+   at Program.<>c__DisplayClass3_0.<<Main>b__0>d.MoveNext() in C:\docView_migration\docview_2nd_agent\tools\validation\copy-capture-r1\Proof\Program.cs:line 32

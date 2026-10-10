@@ -68,10 +68,14 @@ public sealed record FaxReadTarget(int Id, Guid Version);
 public sealed record FaxSendRequest(Guid IntentId, int ActorId, int FaxId, Guid Version,
     string Recipient, string Number, string Subject)
 {
+    /// <summary>Optional source-backed directory capture; native composition supplies its independent DS_person authority.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public FaxRecipientSelection? DirectoryRecipient { get; init; }
     /// <summary>Validates bounded captures without normalizing a real telephone destination or sending a probe.</summary>
     public bool IsValid() => IntentId != Guid.Empty && ActorId > 0 && FaxId > 0 && Version != Guid.Empty &&
         Recipient is { Length: > 0 and <= 512 } && Number is { Length: > 0 and <= 64 } && !Number.Any(char.IsControl) &&
-        Subject is { Length: <= 998 };
+        Subject is { Length: <= 998 } && (DirectoryRecipient is null || DirectoryRecipient.IsValid() &&
+            DirectoryRecipient.ActorId == ActorId && DirectoryRecipient.Contact.Name == Recipient && DirectoryRecipient.DialNumber == Number);
     /// <summary>Keeps real telephone destinations out of incidental formatting.</summary>
     public override string ToString() => nameof(FaxSendRequest);
 }

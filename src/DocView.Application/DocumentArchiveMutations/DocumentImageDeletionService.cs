@@ -24,6 +24,16 @@ public interface IDocumentImageDeletionBoundary
     Task<DocumentImageDeletionReceipt?> RecoverImageDeletionAsync(DocumentReadContext origin, Guid operationId, CancellationToken token);
 }
 
+/// <summary>Optional read-only durable outcomes, including a retained refusal before dispatch.</summary>
+/// <remarks>The provider checks the exact actor/origin/document/image/operation against its retained capture.
+/// Missing evidence returns null; recovery never invokes deletion or infers success from current absence.</remarks>
+public interface IDocumentImageDeletionRecoveryOutcomeReader
+{
+    /// <summary>Reads one exact historical result without acquiring write authority or replaying a mutation.</summary>
+    Task<DocumentImageDeletionResult?> ReadImageDeletionOutcomeAsync(DocumentReadContext origin, Guid operationId,
+        int documentId, int imageId, CancellationToken token);
+}
+
 /// <summary>DB-neutral finite image-deletion workflow used by B13 portable confirmed-target state.</summary>
 /// <remarks>One active and sixteen waiting caller-owned tasks; two-minute deadline includes queueing. UI
 /// confirmation stays outside this service. Provider rechecks facts and owns durable intent/proof. Missing
@@ -101,6 +111,14 @@ public sealed class DocumentImageDeletionService : IAsyncDisposable
         {
             return await OwnedAsync(operationId, async ct =>
             {
+                if (boundary is IDocumentImageDeletionRecoveryOutcomeReader outcomes)
+                {
+                    var retained = await outcomes.ReadImageDeletionOutcomeAsync(origin, operationId, documentId, imageId, ct).ConfigureAwait(false);
+                    if (retained is null) return Unknown(operationId, DocumentSaveIssue.ReconciliationRequired);
+                    var validated = Validate(retained, operationId, origin, imageId, null);
+                    return validated.Receipt is { } receipt && receipt.Before.Properties.DocumentId != documentId
+                        ? Unknown(operationId, DocumentSaveIssue.InvalidReceipt) : validated;
+                }
                 var proof = await boundary.RecoverImageDeletionAsync(origin, operationId, ct).ConfigureAwait(false);
                 if (proof is null) return Unknown(operationId, DocumentSaveIssue.ReconciliationRequired);
                 var result = Validate(new(operationId, Backend, DocumentImageDeletionOutcome.Completed, DocumentSaveIssue.None, proof),
