@@ -1,3 +1,19 @@
+## Текущее назначение — revision36, MERGE-ONLY-09
+
+**А ACTIVE MERGE-ONLY-09 в codex/docview-rewrite; Б WAIT_MERGE_ONLY_09.**
+[Задание А](docs/tasks/agent-a-merge-only-09-validation-2026-10-10.md), [coordinator review](docs/audits/merge-09-2026-10-10/coordinator-review.md).
+Product merge **460b4ac12fec98a6f0fc8cff0b7ee1e1ec4c323d**, tree **3e392fcabbaba434f08eb3dc5f3e79bfb41d4f02**. Оба scoped handoff объединены; full non-fax/UI completion НЕ принят.
+
+А временно разрешены ordinary commit/push integration только для причинно доказанных merge corrections, необходимых affected checks и собственного отчёта. Право заканчивается с handoff. Б прежнюю UI-задачу не продолжает. Unapplied A/B proposals, H02/H03 старые дефекты, remainder/stamp/imageless scanner и новый функционал не реализовывать в этой проверке. Их точный backlog сохранён в review.
+
+Факсы полностью USER_DEFERRED_FAX_UNTIL_NON_FAX_COMPLETE, включая C08-I1/Program wiring/UI/targeted tests. Preserve protected/local/untracked/experiments, main/legacy/submodules/tags read-only, no force/reset/clean/rebase. Schema/cache OFF, original SQL, independent registry-first DS/no DS_buh probes, common diagnostics, finite owned-process cleanup и прежние ADR0007/HTML/domain/device/publication gates сохраняются. Общего stand lock нет. Координатор Windows/GUI не запускал, процессы агентов автоматически не стартовали.
+
+Все старые ACTIVE09/future parallel/ownership35 ниже исторические на время merge-проверки. Один исполнитель объединённой validation — А.
+
+---
+
+## История — при конфликте действует revision36 выше
+
 ## Текущее назначение — revision35, нефаксовая логика и legacy UI
 
 **А ASSIGNED A-LOGIC-COMPLETION-09**, только **codex/agent-a-logic-completion-2026-10-10**: [задание](docs/tasks/agent-a-logic-completion-2026-10-10.md).
