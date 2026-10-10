@@ -32,7 +32,7 @@ internal sealed class StartupNewsWindow : Window
         var close = LegacyParityVisuals.ActionButton(new Button { Content = "Закрыть", MinWidth = 90, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 6, 0, 0), IsDefault = true, IsCancel = true });
         AutomationProperties.SetAutomationId(close, "Settings.News.Close"); DesktopLanguagePresentation.Mark(close, ContentControl.ContentProperty); DockPanel.SetDock(close, Dock.Bottom); panel.Children.Add(close);
         status = new TextBlock { TextWrapping = TextWrapping.Wrap }; AutomationProperties.SetAutomationId(status, "Settings.News.Status"); DockPanel.SetDock(status, Dock.Top); panel.Children.Add(status);
-        content = new(); AutomationProperties.SetAutomationId(content, "Settings.News.Browser"); panel.Children.Add(content);
+        content = new(); AutomationProperties.SetAutomationId(content, "Settings.News.Browser"); DialogCaptions.Name(content, "Что нового"); panel.Children.Add(content);
         close.Click += (_, _) => Close(); Loaded += (_, _) => { if (closing is null) initial = LoadAsync(); };
     }
     private async Task LoadAsync()

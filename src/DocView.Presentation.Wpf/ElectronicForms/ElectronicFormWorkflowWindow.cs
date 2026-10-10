@@ -80,7 +80,7 @@ internal sealed class ElectronicFormWorkflowWindow : Window, IOwnedLookupWindow,
         var pages = new StackPanel { Orientation = Orientation.Horizontal }; selection.Children.Add(pages);
         previous = LegacyParityVisuals.ActionButton(new Button { Content = "Назад", Width = 80, Height = 25, Margin = new Thickness(0, 4, 5, 4) }); next = LegacyParityVisuals.ActionButton(new Button { Content = "Далее", Width = 80, Height = 25, Margin = new Thickness(0, 4, 5, 4) });
         AutomationProperties.SetAutomationId(previous, "EForm.Previous"); AutomationProperties.SetAutomationId(next, "EForm.Next"); pages.Children.Add(previous); pages.Children.Add(next);
-        var web = new ContentControl(); AutomationProperties.SetAutomationId(web, "EForm.Browser"); root.Children.Add(web);
+        var web = new ContentControl(); AutomationProperties.SetAutomationId(web, "EForm.Browser"); DialogCaptions.Name(web, "Просмотр электронной формы"); root.Children.Add(web);
         browser = displayFactory?.Invoke(web) ?? new ElectronicFormDisplay(web, Path.Combine(AppContext.BaseDirectory, "BrowserHost", "DocView.Browser.Host.exe"), origins, logger);
         browser.StateChanged += DisplayChanged;
         editor = editorFactory?.Invoke(this); creation = creationFactory?.Invoke(this); DataContext = (object?)editor ?? creation;

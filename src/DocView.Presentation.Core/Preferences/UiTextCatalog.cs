@@ -15,6 +15,8 @@ public static class UiTextCatalog
         new Dictionary<string, (string, string)>(StringComparer.Ordinal)
         {
             ["нет"] = ("none", "puudub"),
+            ["Изменить размер панелей"] = ("Resize panels", "Muuda paneelide suurust"),
+            ["Просмотр электронной формы"] = ("Electronic form viewer", "Elektroonilise vormi vaade"),
             ["Место хранения оригинала"] = ("Original storage location", "Originaali säilituskoht"),
             ["Параметры поиска"] = ("Search parameters", "Otsinguparameetrid"),
             ["Документ:"] = ("Document:", "Dokument:"),

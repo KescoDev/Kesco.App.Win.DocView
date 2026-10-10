@@ -10,7 +10,8 @@ string directory = Path.GetFullPath(args[1]);
 if (!directory.StartsWith(Path.GetFullPath(Path.GetTempPath()), StringComparison.OrdinalIgnoreCase) || !Directory.Exists(directory)) return 2;
 string fixture = args[2];
 await using var logging = new JsonFileLoggerProvider(new DocViewLoggingOptions { Directory = Path.Combine(directory, "Logs"), QueueCapacity = 4096 });
-await using var host = new ManagementDiagnosticHost(logging, logging.CreateLogger("Proof"), fixture);
+var environment = new FixtureEnvironment();
+await using var host = new ManagementDiagnosticHost(logging, logging.CreateLogger("Proof"), fixture, environment);
 if (args[0] == "--resident-fixture")
 {
     await host.StartAsync(); host.UiHeartbeat(); host.SetWorkload(0, 0);
@@ -33,7 +34,10 @@ File.WriteAllText(Path.Combine(directory, "console-receipt.json"), JsonSerialize
 { Success = result == 0, ProcessId = Environment.ProcessId, SessionId = Process.GetCurrentProcess().SessionId,
     WpfWindows = System.Windows.Application.Current?.Windows.Count ?? 0, ActualProductionConsole = true, Fixture = fixture,
     RealSql = false, RegistryWrites = false, SimulatedDraftWrites = writer.Writes, Interactions = interactions,
-    ResidentStillAvailable = residentReachable, EndedByDeadline = deadline.IsCancellationRequested }));
+    ResidentStillAvailable = residentReachable, EndedByDeadline = deadline.IsCancellationRequested,
+    SimulatedEnvironmentWrites = environment.Writes,
+    TerminalWidth = Console.IsOutputRedirected ? 0 : Console.WindowWidth,
+    TerminalHeight = Console.IsOutputRedirected ? 0 : Console.WindowHeight }));
 return result;
 
 sealed class Writer : IManagementConnectionWriter
@@ -45,4 +49,11 @@ sealed class Writer : IManagementConnectionWriter
         ? "Server=synthetic.invalid;Database=Synthetic;User ID=fixture;Password=TERMINAL_DRAFT_MARKER" : null;
     public bool TryWrite(string key, bool expectedExists, object? expectedValue, string newValue)
     { var old = ReadRegistry(key); if (old.Exists != expectedExists || !Equals(old.Value, expectedValue)) return false; values[key] = newValue; Writes++; return true; }
+}
+sealed class FixtureEnvironment : IManagementSessionEnvironment
+{
+    private readonly Dictionary<string, string?> values = new();
+    internal int Writes;
+    public string? Read(string key) => values.GetValueOrDefault(key);
+    public void Write(string key, string? value) { values[key] = value; Writes++; }
 }

@@ -118,7 +118,7 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
             ResizeDirection = GridResizeDirection.Rows,
             ResizeBehavior = GridResizeBehavior.PreviousAndNext
         };
-        Grid.SetRow(horizontal, 2); root.Children.Add(horizontal);
+        DialogCaptions.Name(horizontal, "Изменить размер панелей"); Grid.SetRow(horizontal, 2); root.Children.Add(horizontal);
         var lower = new Grid(); lower.ColumnDefinitions.Add(new() { Width = new GridLength(296), MinWidth = 100 });
         lower.ColumnDefinitions.Add(new() { Width = new GridLength(3) }); lower.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star), MinWidth = 100 });
         Grid.SetRow(lower, 3); root.Children.Add(lower);
@@ -132,7 +132,7 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
             HorizontalAlignment = HorizontalAlignment.Stretch,
             ResizeDirection = GridResizeDirection.Rows,
             ResizeBehavior = GridResizeBehavior.PreviousAndNext
-        }; Grid.SetRow(peopleSplitter, 1); left.Children.Add(peopleSplitter);
+        }; DialogCaptions.Name(peopleSplitter, "Изменить размер панелей"); Grid.SetRow(peopleSplitter, 1); left.Children.Add(peopleSplitter);
         links = new TreeView { Background = SystemColors.ControlLightBrush, BorderThickness = new Thickness(0) };
         AutomationProperties.SetAutomationId(links, "Found.DocumentPicker.Links"); var linkGroup = DialogCaptions.Static(new GroupBox { Header = "Связи", Content = links }, System.Windows.Controls.HeaderedContentControl.HeaderProperty);
         AutomationProperties.SetName(links, "Связи документа");
@@ -143,7 +143,7 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
             HorizontalAlignment = HorizontalAlignment.Stretch,
             ResizeDirection = GridResizeDirection.Columns,
             ResizeBehavior = GridResizeBehavior.PreviousAndNext
-        }; Grid.SetColumn(vertical, 1); lower.Children.Add(vertical);
+        }; DialogCaptions.Name(vertical, "Изменить размер панелей"); Grid.SetColumn(vertical, 1); lower.Children.Add(vertical);
         var viewer = new DockPanel(); Grid.SetColumn(viewer, 2); lower.Children.Add(viewer);
         DockPanel.SetDock(previewCaption, Dock.Top); viewer.Children.Add(previewCaption);
         // The read-only nested picker borrows the same viewer composition as main/standalone windows.

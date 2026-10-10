@@ -22,6 +22,7 @@ internal sealed class CatalogPreferencesWindow : Window
         AutomationProperties.SetAutomationId(this, "Catalog.Preferences.Window");
         bool grouping = page == CatalogPreferencesPage.Grouping;
         Title = grouping ? "Порядок группировки" : "Фильтр документов";
+        DesktopLanguagePresentation.Mark(this, Window.TitleProperty);
         LegacyParityVisuals.Dialog(this); SizeToContent = SizeToContent.WidthAndHeight;
         var canvas = new Canvas { Width = grouping ? 234 : 314, Height = grouping ? 175 : 187 }; Content = canvas;
         void At(FrameworkElement control, double x, double y, double width, double height, string id)
@@ -33,11 +34,11 @@ internal sealed class CatalogPreferencesWindow : Window
         if (grouping)
         {
             At(DialogCaptions.Static(new TextBlock { Text = "Первый уровень:" }, TextBlock.TextProperty), 8, 16, 120, 16, "Catalog.Grouping.FirstLabel");
-            var first = new ComboBox { ItemsSource = new[] { "Лицо", "Тип документа" } }; At(first, 8, 32, 216, 21, "Catalog.Grouping.First");
-            AutomationProperties.SetName(first, "Первый уровень группировки");
+            var first = DialogCaptions.StaticChoices(new ComboBox { ItemsSource = new[] { "Лицо", "Тип документа" } }); At(first, 8, 32, 216, 21, "Catalog.Grouping.First");
+            DialogCaptions.Name(first, "Первый уровень группировки");
             At(DialogCaptions.Static(new TextBlock { Text = "Второй уровень:" }, TextBlock.TextProperty), 8, 64, 120, 16, "Catalog.Grouping.SecondLabel");
-            var second = new ComboBox(); At(second, 8, 80, 216, 21, "Catalog.Grouping.Second");
-            AutomationProperties.SetName(second, "Второй уровень группировки");
+            var second = DialogCaptions.StaticChoices(new ComboBox()); At(second, 8, 80, 216, 21, "Catalog.Grouping.Second");
+            DialogCaptions.Name(second, "Второй уровень группировки");
             var sublevels = DialogCaptions.Static(new CheckBox { Content = "Включать документы с подуровней", IsChecked = original.IncludeSublevels }, ContentControl.ContentProperty);
             At(sublevels, 8, 112, 216, 20, "Catalog.Grouping.Sublevels");
             first.SelectionChanged += (_, _) => { second.ItemsSource = new[] { "[Отсутствует]", first.SelectedIndex == 0 ? "Тип документа" : "Лицо" }; second.SelectedIndex = 0; };
@@ -59,6 +60,7 @@ internal sealed class CatalogPreferencesWindow : Window
             foreach (var entry in positions)
             {
                 var radio = new RadioButton { Content = entry.Text, GroupName = "DocumentDate", IsChecked = entry.Code == original.DocumentDateFilter };
+                DesktopLanguagePresentation.Mark(radio, RadioButton.ContentProperty);
                 Canvas.SetLeft(radio, entry.X); Canvas.SetTop(radio, entry.Y); AutomationProperties.SetAutomationId(radio, $"Catalog.Date.{entry.Code}"); choices.Children.Add(radio); radios.Add(entry.Code, radio);
             }
             draft = () => new(original.CurrentOrganizationId, original.Grouping, original.IncludeSublevels, radios.Single(x => x.Value.IsChecked == true).Key, original.ArchiveDateFilter);

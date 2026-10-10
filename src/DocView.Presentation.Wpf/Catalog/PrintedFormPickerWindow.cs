@@ -60,7 +60,7 @@ internal sealed class PrintedFormPickerWindow : Window, IOwnedLookupWindow
         body.ColumnDefinitions.Add(new() { Width = new GridLength(4) });
         body.ColumnDefinitions.Add(new() { Width = new GridLength(209, GridUnitType.Star), MinWidth = 70 });
         var typeGroup = DialogCaptions.Static(new GroupBox { Header = "Типы документов", Content = types, Padding = new Thickness(0) }, System.Windows.Controls.HeaderedContentControl.HeaderProperty); body.Children.Add(typeGroup);
-        var splitter = new GridSplitter { Width = 4, HorizontalAlignment = HorizontalAlignment.Stretch }; Grid.SetColumn(splitter, 1); body.Children.Add(splitter);
+        var splitter = new GridSplitter { Width = 4, HorizontalAlignment = HorizontalAlignment.Stretch }; DialogCaptions.Name(splitter, "Изменить размер панелей"); Grid.SetColumn(splitter, 1); body.Children.Add(splitter);
         var formGroup = DialogCaptions.Static(new GroupBox { Header = "Печатные формы", Content = forms, Padding = new Thickness(0) }, System.Windows.Controls.HeaderedContentControl.HeaderProperty); Grid.SetColumn(formGroup, 2); body.Children.Add(formGroup);
         ConfigureList(types, true); ConfigureList(forms, false);
         filter.TextChanged += async (_, _) => { if (IsLoaded && !closing) await FilterAsync(); };
