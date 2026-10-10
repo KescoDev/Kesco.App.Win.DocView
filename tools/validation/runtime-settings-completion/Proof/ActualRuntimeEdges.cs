@@ -161,5 +161,4 @@ internal static partial class Program
     [DllImport("user32.dll",EntryPoint="GetWindowLongPtrW")]private static extern nint GetWindowLongPtr(nint hwnd,int index);
     [DllImport("user32.dll")]private static extern bool SetForegroundWindow(nint hwnd);
     [DllImport("user32.dll")]private static extern nint GetForegroundWindow();
-    [DllImport("user32.dll")]private static extern uint GetWindowThreadProcessId(nint hwnd,out uint processId);
 }
