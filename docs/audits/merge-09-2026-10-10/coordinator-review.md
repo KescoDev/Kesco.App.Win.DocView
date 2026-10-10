@@ -1,3 +1,9 @@
+# Workflow superseded — revision37
+
+10.10.2026 14:12 МСК пользователь отменил merge-first/validation и поручил закончить оба пакета в своих ветках. Findings ниже сохраняются; full completion/merge acceptance не выдана. Уже опубликованный460b4ac frozen в истории, не база продолжения. [Действующий план](../../tasks/non-fax-completion-r2-plan-2026-10-10.md). MERGE-ONLY-09 отменён.
+
+---
+
 # Coordinator review / merge09 — 10.10.2026
 
 **ACCEPTED_SCOPED_FOR_MERGE; merged validation pending.** Это приёмка изменений, не утверждение «весь non-fax функционал/UI закончен». Новых блокирующих дефектов в просмотренных product patches не обнаружено. Существующие открытые P1/P2 и визуальные/внешние gates сохраняются.

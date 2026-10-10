@@ -1,8 +1,9 @@
-# Агент А — MERGE-ONLY-09, revision36
+# Агент А — ACTIVE revision37
 
-**ACTIVE, работать в codex/docview-rewrite.** Прежняя A-LOGIC-COMPLETION-09 завершена handoff. Product merge **460b4ac12fec98a6f0fc8cff0b7ee1e1ec4c323d**, tree **3e392fcabbaba434f08eb3dc5f3e79bfb41d4f02**.
+**A-NONFAX-COMPLETE-R2**, только **codex/agent-a-logic-completion-2026-10-10**. MERGE-ONLY-09 отменён, integration push запрещён; Б больше не WAIT. Уже опубликованный merge не импортировать и не использовать базой.
 
-1. Сохранить local/untracked/protected/experiments; fetch и безопасный переход на origin/codex/docview-rewrite, worktree при необходимости. Без reset/clean/force/rebase.
-2. Прочитать AGENTS.md revision36 и [полное задание](../../tasks/agent-a-merge-only-09-validation-2026-10-10.md), [review](../../audits/merge-09-2026-10-10/coordinator-review.md).
-3. Общая affected build/tests/views, только causal merge corrections. Unapplied handoff patches и старые H02/H03/функциональный backlog не продолжать. Факсы полностью paused.
-4. Временно ordinary commit/push integration только в указанном scope. Main/legacy/submodules/tags/protected host read-only. Отчёт docs/audits/merge-only-09-2026-10-10/agent-a-report.md и .json, затем остановка для review. Б WAIT. Процессы автоматически не запускались.
+1. Прочитать AGENTS.md revision37, [общий план](../../tasks/non-fax-completion-r2-plan-2026-10-10.md), [ownership37](../../tasks/non-fax-completion-r2-ownership-2026-10-10.json).
+2. Сохранить local/untracked/protected/experiments; безопасно вернуться/остаться в своей указанной ветке, fetch ordinary updates, worktree при необходимости. No reset/clean/force/rebase/moving imports. Если начата прежняя merge validation — только собственный finite cancel/drain, diagnostics сохранить.
+3. Выполнить [новое полное задание](../../tasks/agent-a-non-fax-completion-r2-2026-10-10.md) до конца доступного scope. Теперь твои menu/selection integration files:7patches не сдавать снова неприменёнными; завершить remainder/stamp/imageless/editor-main Escape/demo seam.
+4. Факсы не трогать; минимальный fix только для доказанного non-fax blocker делает А по общему плану.
+5. Обычные commits/push своей ветки; R2 report.md/json, exact product SHA/tree/actual checks/остатки. Затем остановка для review; никаких merge/merge-only/new refs. Main/legacy/submodules/tags/protected host не менять. Процессы автоматически не запускались.
