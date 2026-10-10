@@ -47,8 +47,8 @@ internal static partial class Program
                 File.WriteAllText(Path.Combine(args[0], "editor-save-capture.json"), JsonSerializer.Serialize(new
                 {
                     Success = exit == 0,
-                    Entry = args.Length == 2 ? args[1] == "commands" ? "ActualMainWindowScannerAddAndHelpControlledPorts" : args[1] == "editor-ui" ? "ActualEditorWindowMenusAndEscape" : "ShowCopyAsync" : "ShowNewAsync",
-                    Scope = args.Length == 2 && args[1] == "editor-ui" ? "ActualRegisteredEditorMenuAndPopupRoutingControlledSelectionDelegate" : args.Length == 2 && args[1] == "commands"
+                    Entry = args.Length == 2 ? args[1] == "modal" ? "ActualMainNativeModalForegroundPrecondition" : args[1] == "commands" ? "ActualMainWindowScannerAddAndHelpControlledPorts" : args[1] == "editor-ui" ? "ActualEditorWindowMenusAndEscape" : "ShowCopyAsync" : "ShowNewAsync",
+                    Scope = args.Length == 2 && args[1] == "editor-ui" ? "ActualRegisteredEditorMenuAndPopupRoutingControlledSelectionDelegate" : args.Length == 2 && args[1] is "commands" or "modal"
                         ? "ActualRegisteredMainMenuAutomationInvokeScannerHelpResetControlledFactoriesNoBrowserAddressOrDeviceActivation"
                         : "ActualProductionEditorEntryAndShowOwnedCaptureWithRealSharedEditorPublicationAndSoleConsumerPreparationControlledFreshReadsSyntheticOutputAndArchiveWriter",
                     Cases = cases,
