@@ -1,7 +1,7 @@
 {
   "schema_version": 4,
   "repository": "KescoDev/Kesco.App.Win.DocView",
-  "updated_at": "2026-10-10T19:28:19Z",
+  "updated_at": "2026-10-10T19:31:47Z",
   "owner": "ChatGPT coordinator",
   "phase": "PARALLEL_NATIVE_TIFF_AND_GUI_PROFILING_REV40",
   "integration_branch": "codex/docview-rewrite",
@@ -38,7 +38,7 @@
       "process_started": false,
       "product_source_read_only": true,
       "expected_handoff": "docs/audits/agent-b-gui-profiling-01-2026-10-10/report.md",
-      "assignment_revision": "40.1"
+      "assignment_revision": "40.2"
     }
   },
   "ownership": "docs/tasks/tiff-profiling-ownership-2026-10-10.json",
@@ -131,7 +131,7 @@
   "validation_policy": "A targeted TIFF correctness; B one existing-document GUI route with five full repetitions and arithmetic mean, per backend for same-source comparison. No required new corpus/30 repeats/p95/soak; finite owned supervision and schema checks OFF retained.",
   "shared_stand_review_rule": "No shared lock even within one session; unique invocation mutex, own PID/starttime/SessionId/descendants and synthetic fixtures; bounded supervisor, owned cleanup only.",
   "integration_evidence_policy": "exclude_all_B_screenshots_and_embedded_bundles_and_agent_a_desktop_evidence_directory_from_final_tree_preserve_pinned_review_links",
-  "latest_user_direction": "2026-10-10 22:13 MSK: review finished A; if good create separate branches; A alternative C libtiff selectable at build time, B mega GUI profiling scenario with measurements; propose implementation options. 22:19 MSK: document119 is synthetic on the test stand. 22:27 MSK: B must compose one large GUI route from existing stand documents only, execute five complete runs and report arithmetic means. 22:28 MSK: document119 has200pages; agent also had an existing1000-page document; include both actual existing documents, discover the latter identity/path.",
+  "latest_user_direction": "2026-10-10 22:13 MSK: review finished A; if good create separate branches; A alternative C libtiff selectable at build time, B mega GUI profiling scenario with measurements; propose implementation options. 22:19 MSK: document119 is synthetic on the test stand. 22:27 MSK: B must compose one large GUI route from existing stand documents only, execute five complete runs and report arithmetic means. 22:28 MSK: document119 has200pages; agent also had an existing1000-page document; include both actual existing documents, discover the latter identity/path. 22:31 MSK: GUI scenario must identify slow/incorrect behavior throughout the whole application for all available supported image formats; TIFF library comparison is only a subtask.",
   "audit_ownership": {
     "owner": "COORDINATOR",
     "task": "REVIEW_REV40_HANDOFFS",
@@ -714,7 +714,7 @@
       "process_started": false,
       "product_source_read_only": true,
       "expected_handoff": "docs/audits/agent-b-gui-profiling-01-2026-10-10/report.md",
-      "assignment_revision": "40.1"
+      "assignment_revision": "40.2"
     },
     "ownership": "docs/tasks/tiff-profiling-ownership-2026-10-10.json",
     "contract": "docs/contracts/tiff-backend-benchmark-v1.md"
@@ -1267,7 +1267,7 @@
     "performance_winner": null
   },
   "gui_profiling": {
-    "assignment_revision": "40.1",
+    "assignment_revision": "40.2",
     "existing_stand_documents_only": true,
     "include_119_and_others": true,
     "create_benchmark_corpus": false,
@@ -1278,6 +1278,9 @@
     "native_comparison_same_source": true,
     "coordinator_windows_runs": false,
     "include_existing_1000_page_document": true,
-    "thousand_page_identity": "discover existing file/manifest; do not invent ID or recreate"
+    "thousand_page_identity": "discover existing file/manifest; do not invent ID or recreate",
+    "primary_goal": "Application-wide image-workflow performance and correctness bottlenecks",
+    "tiff_comparison": "Separate subset; main audit independent of Native availability",
+    "required_findings": "Ranked slow/error/hang/resource defects with reproduction, actual vs expected, five timings, evidence and suspected/confirmed layer"
   }
 }
