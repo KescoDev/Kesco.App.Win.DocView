@@ -4,8 +4,52 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
+/// <summary>Immutable metadata captured at Copy entry before any actor/source authority await.</summary>
+/// <remarks>Bound to the exact view/draft/key/revision and window-local selected stable IDs.
+/// This grants no source authority or preparation; fresh baseline and sole-consumer checks remain required.</remarks>
+public sealed class EditorArchiveCopyCapture
+{
+    internal EditorArchiveCopyCapture(DocumentEditorViewModel owner, Guid draftId, DocumentEditingOwnerKey key,
+        long revision, ImmutableArray<Guid> selectedPages, bool selectedOnly)
+    { Owner = owner; DraftId = draftId; Key = key; Revision = revision; SelectedPageIds = selectedPages; SelectedOnly = selectedOnly; }
+    internal DocumentEditorViewModel Owner { get; }
+    /// <summary>Exact registered shared draft identity, independent of equal numeric archive IDs.</summary>
+    public Guid DraftId { get; }
+    /// <summary>Original source origin and image revision used for the fresh authority read.</summary>
+    public DocumentEditingOwnerKey Key { get; }
+    /// <summary>Graph version confirmed synchronously by the Copy caller.</summary>
+    public long Revision { get; }
+    /// <summary>Owned immutable copy of the original local selection, never a borrowed mutable set.</summary>
+    public ImmutableArray<Guid> SelectedPageIds { get; }
+    /// <summary>Original all/selected choice; a later selection cannot change it.</summary>
+    public bool SelectedOnly { get; }
+}
+
 public sealed partial class DocumentEditorViewModel
 {
+    /// <summary>Captures exact Copy metadata synchronously on the serialized presentation context.</summary>
+    public EditorArchiveCopyCapture CaptureArchiveCopy(bool selectedOnly)
+    {
+        if (!CanEdit || ArchiveKey is not { } key || State is not { } current || !IsRevisionCurrent(current.Graph.Revision))
+            throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
+        var selected = current.Graph.Pages.Where(page => selection.Contains(page.Id)).Select(page => page.Id).ToImmutableArray();
+        if (selectedOnly && !current.Graph.Pages.Any(page => page.IsIncluded && selection.Contains(page.Id)))
+            throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
+        return new(this, view.DraftOwner.DraftId, key, current.Graph.Revision, selected, selectedOnly);
+    }
+
+    /// <summary>After fresh reads, rejects any owner/key/revision/selection change rather than recapturing it.</summary>
+    /// <remarks>The check and existing capture are synchronous; no dispatcher pumping or await separates them.
+    /// Preparation still submits the resulting original revision to its one shared owner consumer.</remarks>
+    public EditorArchiveSaveIntent CaptureArchiveSave(DocumentEditingAccess baseline, EditorArchiveCopyCapture expected)
+    {
+        ArgumentNullException.ThrowIfNull(expected);
+        if (!ReferenceEquals(expected.Owner, this) || view.DraftOwner.DraftId != expected.DraftId || ArchiveKey != expected.Key ||
+            !CanEdit || !IsRevisionCurrent(expected.Revision) || !selection.SetEquals(expected.SelectedPageIds))
+            throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
+        return CaptureArchiveSave(baseline, expected.SelectedOnly);
+    }
+
     /// <summary>Captures the page chooser's stable subset only while its exact editor revision is still published.</summary>
     /// <remarks>The desktop SavePart workflow calls this after the owned chooser closes. Page numbers
     /// were resolved by the chooser; this method never interprets them against a later reordered graph.</remarks>
