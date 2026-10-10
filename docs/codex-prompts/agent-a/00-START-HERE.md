@@ -1,3 +1,9 @@
+> Область CONSOLE-RAW-01: текущий этап тестирования/отладки приложения, обычная запускаемая пользователем консоль --console, без отдельной тестовой консоли/профиля. Все данные в ней без маскирования. Это не утверждение постоянного снятия защиты в будущем production release; file/export/email policy прежняя. Формулировки ниже применяются в этой границе.
+
+## Новое уточнение пользователя 10.10.2026 15:08 МСК
+
+Обязательно [CONSOLE-RAW-01](../../features/console-output-policy.md): обычная консоль показывает все исходные значения без маскирования, включая SQL-параметры и данные доступа. А — producer/transport integration, Б — raw console/protected file projections и отображение. Старые запреты на secret/parameter display отменены именно для обычной консоли; остальные задачи продолжаются.
+
 # Агент А — дополнение revision38
 
 К действующему R2 заданию добавлено [A-SINGLE-INSTANCE-01](../../tasks/agent-a-single-instance-console-integration-2026-10-10.md). Выполнить оба поручения в прежней собственной ветке; после R2 не прекращать работу над новым addendum. Прочитать AGENTS.md revision38 и [ownership38](../../tasks/non-fax-completion-r2-ownership-2026-10-10.json), [правило одного экземпляра](../../features/single-instance-requirements.md). Merge не разрешён, факсы paused.

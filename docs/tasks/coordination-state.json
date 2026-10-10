@@ -1,7 +1,7 @@
 {
   "schema_version": 4,
   "repository": "KescoDev/Kesco.App.Win.DocView",
-  "updated_at": "2026-10-10T11:54:29Z",
+  "updated_at": "2026-10-10T12:08:51Z",
   "owner": "ChatGPT coordinator",
   "phase": "PARALLEL_NON_FAX_R2_WITH_CONSOLE_AND_SINGLE_INSTANCE_MERGE_HELD",
   "integration_branch": "codex/docview-rewrite",
@@ -166,7 +166,7 @@
   "validation_policy": "Affected-only completion tests; no FullTests/benchmark. First failures retained. Native/stand/production evidence distinct.",
   "shared_stand_review_rule": "No shared lock even within one session; unique invocation mutex, own PID/starttime/SessionId/descendants and synthetic fixtures; bounded supervisor, owned cleanup only.",
   "integration_evidence_policy": "exclude_all_B_screenshots_and_embedded_bundles_and_agent_a_desktop_evidence_directory_from_final_tree_preserve_pinned_review_links",
-  "latest_user_direction": "10.10.2026 14:46 MSK: accepted --console proposal; assign B human-friendly display controls with full file logs; require single primary per user session and activation on repeated launch. R2 completion, merge hold and fax pause remain. 14:54 MSK: add fifth display preset Only SQL commands, including successful command execution.",
+  "latest_user_direction": "10.10.2026 14:46 MSK: accepted --console proposal; assign B human-friendly display controls with full file logs; require single primary per user session and activation on repeated launch. R2 completion, merge hold and fax pause remain. 14:54 MSK: add fifth display preset Only SQL commands, including successful command execution. 15:01 MSK: no secret masking whatsoever in console during testing; update assignments. File/export policy unchanged. 15:08 MSK EXPLICIT CLARIFICATION: no separate test console/profile; ordinary --console displays all data without masking, including the credentials and SQL parameters discussed. Publish updated assignments.",
   "audit_ownership": {
     "owner": "COORDINATOR",
     "task": "REVIEW_R2_HANDOFFS_BEFORE_ANY_FURTHER_MERGE",
@@ -1029,11 +1029,33 @@
     "sql_commands_mode": {
       "all_executions": true,
       "includes_successful_commands": true,
-      "safe_text_or_procedure": true,
-      "parameter_values": false,
+      "safe_text_or_procedure": false,
+      "parameter_values": true,
       "producer_owner": "A",
       "viewer_and_pipeline_owner": "B",
-      "file_logging_independent": true
+      "file_logging_independent": true,
+      "text_policy": "original CommandText/procedure and parameter values in ordinary console, no test profile; protected file projection"
+    },
+    "console_output_policy": {
+      "id": "CONSOLE-RAW-01",
+      "document": "docs/features/console-output-policy.md",
+      "redaction": false,
+      "anonymization": false,
+      "parameter_values": true,
+      "credentials_visible": true,
+      "all_five_presets": true,
+      "separate_test_console": false,
+      "test_profile_required": false,
+      "per_field_reveal_required": false,
+      "user_explicitly_confirmed_at": "2026-10-10T15:08:51+03:00",
+      "file_export_policy_unchanged": true,
+      "producer_owner": "A",
+      "console_pipeline_owner": "B",
+      "status": "ASSIGNED_NOT_IMPLEMENTATION_ACCEPTED",
+      "phase_scope": "current application testing/debugging phase, user-launched interactive --console",
+      "permanent_production_policy_authorized": false,
+      "other_console_sinks_auto_changed": false,
+      "phase_end_review_required": true
     }
   }
 }
