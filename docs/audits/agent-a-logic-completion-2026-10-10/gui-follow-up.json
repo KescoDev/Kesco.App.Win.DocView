@@ -1,0 +1,439 @@
+{
+    "Task":  "A-LOGIC-COMPLETION-09",
+    "Status":  "GUI_FOLLOWUP_PASS_SCOPED",
+    "RecordedUtc":  "2026-10-10T10:46:46.6707202Z",
+    "ProductSha":  "61934475dd3836a35d1731d73b42c8527730825b",
+    "ProductTree":  "cf8ed80d49dd969cebeb21cbcea8ef131b435a50",
+    "ProductBinariesUnchanged":  true,
+    "ProbeSourceSha":  "0757ef1863c58f40c009307789a3933f1e434f61",
+    "ProbeBuildMetadataSha":  "2a05132f887cdf0e3b0e1f84485709e81d9d61ab",
+    "ProbeSourceFiles":  [
+                             {
+                                 "RelativePath":  "tools/validation/runtime-settings-completion/Invoke-RuntimeSettingsProof.ps1",
+                                 "GitBlob":  "e61823226cf56aa8627e3ec8de1eb3518aa2f00a",
+                                 "FileSha256":  "E72A576FD13F329CF0EBBB6E1BFFDAA89F5E0C76A33B9D3F6A6448988D9614F5"
+                             },
+                             {
+                                 "RelativePath":  "tools/validation/runtime-settings-completion/Proof/Program.cs",
+                                 "GitBlob":  "89fe913ce22817e65c9627658930fa3bfad2ee22",
+                                 "FileSha256":  "DC33990DDFB440CE542E652B0265C8C125A4555EE893198CF0F0A2E1B415B672"
+                             },
+                             {
+                                 "RelativePath":  "tools/validation/runtime-settings-completion/Proof/ActualRuntimeEdges.cs",
+                                 "GitBlob":  "ba60dad640de4d03cd796570ca98b53fc4b0fdbf",
+                                 "FileSha256":  "29A919011050ACE72DC8FE731E5DB760D11EBA40BB9D42CF803BC69A0A5054AD"
+                             },
+                             {
+                                 "RelativePath":  "tools/validation/runtime-settings-completion/Proof/ActualNonFaxWindows.cs",
+                                 "GitBlob":  "3d31fc5e61ceca8d92d186e2de524e80f0f6f1bd",
+                                 "FileSha256":  "6B46CCFF42E2238819FFE42C3B16658E912C51B8E30E282074A369419BED1037"
+                             }
+                         ],
+    "Binaries":  [
+                     {
+                         "RelativePath":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.exe",
+                         "Sha256":  "A2B87AC23274FC6BC4541F41D87D9184ABF48810A75C213C60CDCBA5DF334CBC",
+                         "ProductVersion":  "1.0.0+61934475dd3836a35d1731d73b42c8527730825b"
+                     },
+                     {
+                         "RelativePath":  "src/DocView.Presentation.Wpf/bin/Release/net10.0-windows/DocView.Presentation.Wpf.dll",
+                         "Sha256":  "604A8D6831BB6836A9D5C350D37E7C1D6CAB363B9A82C141E16B868CD3D5FBE0",
+                         "ProductVersion":  "1.0.0+61934475dd3836a35d1731d73b42c8527730825b"
+                     },
+                     {
+                         "RelativePath":  "src/DocView.Presentation.Core/bin/Release/net10.0/DocView.Presentation.Core.dll",
+                         "Sha256":  "99200F900179F63EBBE00A30E4A6729BA6F6D9294801246C261E247723F1D598",
+                         "ProductVersion":  "1.0.0+61934475dd3836a35d1731d73b42c8527730825b"
+                     },
+                     {
+                         "RelativePath":  "src/DocView.Application/bin/Release/net10.0/DocView.Application.dll",
+                         "Sha256":  "8DA9B7D5C6B8351591F9868D92F3961984F3E4FC714D073A44299E397C331784",
+                         "ProductVersion":  "1.0.0+61934475dd3836a35d1731d73b42c8527730825b"
+                     },
+                     {
+                         "RelativePath":  "src/DocView.Imaging.Worker/bin/Release/net10.0/win-x64/DocView.Imaging.Worker.exe",
+                         "Sha256":  "56104065DEB383F7DB129D444703C3717216DA47841E1D153C577E703F47BCB5",
+                         "ProductVersion":  "1.0.0+61934475dd3836a35d1731d73b42c8527730825b"
+                     },
+                     {
+                         "RelativePath":  "src/DocView.Imaging.Worker/bin/Release/net10.0/win-x64/DocView.Imaging.Worker.dll",
+                         "Sha256":  "D679AF9D96E3152F14911A8F33D4002EDA0CAEA2D41A5C0DAACB9D3F8B250BB9",
+                         "ProductVersion":  "1.0.0+61934475dd3836a35d1731d73b42c8527730825b"
+                     },
+                     {
+                         "RelativePath":  "tools/validation/runtime-settings-completion/Proof/bin/Release/net10.0-windows/DocView.RuntimeSettings.Proof.exe",
+                         "Sha256":  "D113A886CD2B25A21F0E05F8AAEBA0AFF20B99A023BDD36D0C5CB23A79FCA755",
+                         "ProductVersion":  "1.0.0+2a05132f887cdf0e3b0e1f84485709e81d9d61ab"
+                     },
+                     {
+                         "RelativePath":  "tools/validation/runtime-settings-completion/Proof/bin/Release/net10.0-windows/DocView.RuntimeSettings.Proof.dll",
+                         "Sha256":  "83BE70A0B910CC89CA6B74BBBA5085B75326AB2FE7F06ECF7C36EE75395A20CF",
+                         "ProductVersion":  "1.0.0+2a05132f887cdf0e3b0e1f84485709e81d9d61ab"
+                     },
+                     {
+                         "RelativePath":  "tools/validation/runtime-settings-completion/Proof/bin/Release/net10.0-windows/DocView.Presentation.Wpf.dll",
+                         "Sha256":  "604A8D6831BB6836A9D5C350D37E7C1D6CAB363B9A82C141E16B868CD3D5FBE0",
+                         "ProductVersion":  "1.0.0+61934475dd3836a35d1731d73b42c8527730825b"
+                     },
+                     {
+                         "RelativePath":  "tools/validation/runtime-settings-completion/Proof/bin/Release/net10.0-windows/DocView.Presentation.Core.dll",
+                         "Sha256":  "99200F900179F63EBBE00A30E4A6729BA6F6D9294801246C261E247723F1D598",
+                         "ProductVersion":  "1.0.0+61934475dd3836a35d1731d73b42c8527730825b"
+                     }
+                 ],
+    "Receipts":  [
+                     {
+                         "Kind":  "Build",
+                         "PrivateTempLeaf":  "DocView-Logic09-gui-focus-build-4efcd1ed509247f789175f6a014fc803",
+                         "Success":  true,
+                         "NativeExitCode":  0,
+                         "NormalExit":  true,
+                         "ForcedCleanup":  false,
+                         "WholeTreeProven":  true,
+                         "RetainedSubsetProven":  true,
+                         "PipesDrained":  true,
+                         "ObservedOwnProcesses":  4,
+                         "MutexReturned":  true,
+                         "SharedAdmission":  false,
+                         "ReceiptSha256":  "D51F2A4DAE6A9B1F2865B3DAFC3CB5D022F261EEFA0CEDC4171FE2B4FBF5220B",
+                         "ReleaseSha256":  "A350BC56E44071291A32AED8F94966E71A6BD131B061A7CCCE3EAC1569871AD0"
+                     },
+                     {
+                         "Kind":  "Build",
+                         "PrivateTempLeaf":  "DocView-Logic09-gui-windows-build-fe20d76779cb4fc790f3763373bfaa97",
+                         "Success":  true,
+                         "NativeExitCode":  0,
+                         "NormalExit":  true,
+                         "ForcedCleanup":  false,
+                         "WholeTreeProven":  true,
+                         "RetainedSubsetProven":  true,
+                         "PipesDrained":  true,
+                         "ObservedOwnProcesses":  4,
+                         "MutexReturned":  true,
+                         "SharedAdmission":  false,
+                         "ReceiptSha256":  "D51F2A4DAE6A9B1F2865B3DAFC3CB5D022F261EEFA0CEDC4171FE2B4FBF5220B",
+                         "ReleaseSha256":  "A350BC56E44071291A32AED8F94966E71A6BD131B061A7CCCE3EAC1569871AD0"
+                     },
+                     {
+                         "Kind":  "Build",
+                         "PrivateTempLeaf":  "DocView-Logic09-gui-captured-build-3b2bda15b7d1490aacc988cfc1d23d6a",
+                         "Success":  true,
+                         "NativeExitCode":  0,
+                         "NormalExit":  true,
+                         "ForcedCleanup":  false,
+                         "WholeTreeProven":  true,
+                         "RetainedSubsetProven":  true,
+                         "PipesDrained":  true,
+                         "ObservedOwnProcesses":  4,
+                         "MutexReturned":  true,
+                         "SharedAdmission":  false,
+                         "ReceiptSha256":  "D51F2A4DAE6A9B1F2865B3DAFC3CB5D022F261EEFA0CEDC4171FE2B4FBF5220B",
+                         "ReleaseSha256":  "A350BC56E44071291A32AED8F94966E71A6BD131B061A7CCCE3EAC1569871AD0"
+                     },
+                     {
+                         "Kind":  "Build",
+                         "PrivateTempLeaf":  "DocView-Logic09-gui-final-build-d1b36dafd4f1430b864a561b6719d3c1",
+                         "Success":  true,
+                         "NativeExitCode":  0,
+                         "NormalExit":  true,
+                         "ForcedCleanup":  false,
+                         "WholeTreeProven":  true,
+                         "RetainedSubsetProven":  true,
+                         "PipesDrained":  true,
+                         "ObservedOwnProcesses":  4,
+                         "MutexReturned":  true,
+                         "SharedAdmission":  false,
+                         "ReceiptSha256":  "D51F2A4DAE6A9B1F2865B3DAFC3CB5D022F261EEFA0CEDC4171FE2B4FBF5220B",
+                         "ReleaseSha256":  "A350BC56E44071291A32AED8F94966E71A6BD131B061A7CCCE3EAC1569871AD0"
+                     },
+                     {
+                         "Kind":  "InitialFocusPass",
+                         "PrivateTempLeaf":  "DocView-Logic09-gui-uia-focus-5d7b8327aa6f4823a6b10dd7a440e822",
+                         "Success":  true,
+                         "NativeExitCode":  0,
+                         "NormalExit":  true,
+                         "ForcedCleanup":  false,
+                         "WholeTreeProven":  true,
+                         "RetainedSubsetProven":  true,
+                         "PipesDrained":  true,
+                         "ObservedOwnProcesses":  2,
+                         "MutexReturned":  true,
+                         "SharedAdmission":  false,
+                         "ReceiptSha256":  "9F6CBCB4D67C773CC3F8D7AADE7E041E433442F551F0852CA69DB6A51786F1B2",
+                         "ReleaseSha256":  "A350BC56E44071291A32AED8F94966E71A6BD131B061A7CCCE3EAC1569871AD0",
+                         "Proof":  {
+                                       "File":  "actual-readiness.json",
+                                       "Sha256":  "5CAB07CB7D445E85FDA82BC0B78FE27B6C12D6C32E5D6ED32B40DF412C99BDA5",
+                                       "Success":  true,
+                                       "Failure":  null,
+                                       "Step":  "Invoke:Catalog.Goto",
+                                       "Checks":  [
+                                                      "ReadOnlyFullAccessOwnerTransitionThenActualGrantDialogReadClose",
+                                                      "ActualCatalogReadinessAfterSharedOwnerTransitions",
+                                                      "AvailableNativeDpiCatalogGridContained",
+                                                      "OwnedMainNormalDrain"
+                                                  ],
+                                       "NativeDpi":  96,
+                                       "ExplicitDemo":  true,
+                                       "Observations":  [
+                                                            {
+                                                                "Step":  "Activate:OwnedMain",
+                                                                "FocusRequested":  true,
+                                                                "FocusFailure":  null,
+                                                                "NativeActivation":  true,
+                                                                "ForegroundMatchesOwner":  true
+                                                            }
+                                                        ],
+                                       "NoticeOpenedEvents":  null
+                                   }
+                     },
+                     {
+                         "Kind":  "FirstHarnessFailure",
+                         "PrivateTempLeaf":  "DocView-Logic09-gui-NonFaxWindows-ee43e0c84a274e47afb7841541fe291f",
+                         "Success":  false,
+                         "NativeExitCode":  1,
+                         "NormalExit":  true,
+                         "ForcedCleanup":  false,
+                         "WholeTreeProven":  true,
+                         "RetainedSubsetProven":  true,
+                         "PipesDrained":  true,
+                         "ObservedOwnProcesses":  2,
+                         "MutexReturned":  true,
+                         "SharedAdmission":  false,
+                         "ReceiptSha256":  "512B7D5006AE6416918703067EC2F86331D129D500D54D86C83E08751D9E820B",
+                         "ReleaseSha256":  "2A33CBE7EFC3934BA136D332760CEE29C1FE27BC912E88DCF07DB5569FB39463",
+                         "Proof":  {
+                                       "File":  "actual-non-fax-windows.json",
+                                       "Sha256":  "3E5EA8314692616213D3636861062F7A139AA2D3EE6FDEB1428008EC9334535E",
+                                       "Success":  false,
+                                       "Failure":  "ChildChangedMainPage",
+                                       "Step":  "Invoke:Toolbar.NewWindow",
+                                       "Checks":  [
+                                                      "ActualOwnedMainFocusedThroughUIA",
+                                                      "ActualWorkflowDefaultsCancelOwnedWindowDrained"
+                                                  ],
+                                       "NativeDpi":  96,
+                                       "ExplicitDemo":  true,
+                                       "Observations":  [
+
+                                                        ],
+                                       "NoticeOpenedEvents":  null
+                                   }
+                     },
+                     {
+                         "Kind":  "InitialNotificationsPass",
+                         "PrivateTempLeaf":  "DocView-Logic09-gui-Notifications-6f684ab3a6fe4efa8434be34903562dd",
+                         "Success":  true,
+                         "NativeExitCode":  0,
+                         "NormalExit":  true,
+                         "ForcedCleanup":  false,
+                         "WholeTreeProven":  true,
+                         "RetainedSubsetProven":  true,
+                         "PipesDrained":  true,
+                         "ObservedOwnProcesses":  2,
+                         "MutexReturned":  true,
+                         "SharedAdmission":  false,
+                         "ReceiptSha256":  "9F6CBCB4D67C773CC3F8D7AADE7E041E433442F551F0852CA69DB6A51786F1B2",
+                         "ReleaseSha256":  "A350BC56E44071291A32AED8F94966E71A6BD131B061A7CCCE3EAC1569871AD0",
+                         "Proof":  {
+                                       "File":  "actual-notifications.json",
+                                       "Sha256":  "3DD1CF1EE3A1DAB6361D4F35E91256E60EABBE1FC7BD2C27B440D17DB1ECDFDF",
+                                       "Success":  true,
+                                       "Failure":  null,
+                                       "Step":  null,
+                                       "Checks":  [
+                                                      "ActualOwnedUDPNewMessageNoticeDismissible",
+                                                      "ConfirmedNotifyOffSecondPacketReceivedAndOwnerDrained"
+                                                  ],
+                                       "NativeDpi":  null,
+                                       "ExplicitDemo":  true,
+                                       "Observations":  [
+
+                                                        ],
+                                       "NoticeOpenedEvents":  1
+                                   }
+                     },
+                     {
+                         "Kind":  "CapturedProviderDiagnosis",
+                         "PrivateTempLeaf":  "DocView-Logic09-gui-NonFaxWindowsCaptured-03be7925de4d4c7eb40e47c747e9f37c",
+                         "Success":  true,
+                         "NativeExitCode":  0,
+                         "NormalExit":  true,
+                         "ForcedCleanup":  false,
+                         "WholeTreeProven":  true,
+                         "RetainedSubsetProven":  true,
+                         "PipesDrained":  true,
+                         "ObservedOwnProcesses":  3,
+                         "MutexReturned":  true,
+                         "SharedAdmission":  false,
+                         "ReceiptSha256":  "EAA17B381DACE557B8F8AD77DCDFF1E346A51DD7ABA44B52377A7C99217ABFE0",
+                         "ReleaseSha256":  "A350BC56E44071291A32AED8F94966E71A6BD131B061A7CCCE3EAC1569871AD0",
+                         "Proof":  {
+                                       "File":  "actual-non-fax-windows.json",
+                                       "Sha256":  "A07D424F298AAA9716FAEB6A6F3A1B296601102015606140BFCD35496F6CF901",
+                                       "Success":  true,
+                                       "Failure":  null,
+                                       "Step":  "Invoke:Preview.Next",
+                                       "Checks":  [
+                                                      "ActualOwnedMainFocusedThroughUIA",
+                                                      "ActualWorkflowDefaultsCancelOwnedWindowDrained",
+                                                      "ActualMainPage2ChildPage1Independent",
+                                                      "ActualChildThumbnailsAndNavigationIndependent",
+                                                      "MainNavigationSurvivesChildClose",
+                                                      "ActualMaximizeRestorePreservesPage",
+                                                      "OwnedMainAndChildNormalDrain"
+                                                  ],
+                                       "NativeDpi":  96,
+                                       "ExplicitDemo":  true,
+                                       "Observations":  [
+                                                            {
+                                                                "Step":  "ChildOpened",
+                                                                "CapturedMainPage":  "2",
+                                                                "DescendantSearchPage":  "1",
+                                                                "ChildPage":  "1"
+                                                            }
+                                                        ],
+                                       "NoticeOpenedEvents":  null
+                                   }
+                     },
+                     {
+                         "Kind":  "FinalActualReadiness",
+                         "PrivateTempLeaf":  "DocView-Logic09-gui-final-ActualReadiness-dfa6c27e99b4477dabc3506766a38f46",
+                         "Success":  true,
+                         "NativeExitCode":  0,
+                         "NormalExit":  true,
+                         "ForcedCleanup":  false,
+                         "WholeTreeProven":  true,
+                         "RetainedSubsetProven":  true,
+                         "PipesDrained":  true,
+                         "ObservedOwnProcesses":  2,
+                         "MutexReturned":  true,
+                         "SharedAdmission":  false,
+                         "ReceiptSha256":  "9F6CBCB4D67C773CC3F8D7AADE7E041E433442F551F0852CA69DB6A51786F1B2",
+                         "ReleaseSha256":  "A350BC56E44071291A32AED8F94966E71A6BD131B061A7CCCE3EAC1569871AD0",
+                         "Proof":  {
+                                       "File":  "actual-readiness.json",
+                                       "Sha256":  "5CAB07CB7D445E85FDA82BC0B78FE27B6C12D6C32E5D6ED32B40DF412C99BDA5",
+                                       "Success":  true,
+                                       "Failure":  null,
+                                       "Step":  "Invoke:Catalog.Goto",
+                                       "Checks":  [
+                                                      "ReadOnlyFullAccessOwnerTransitionThenActualGrantDialogReadClose",
+                                                      "ActualCatalogReadinessAfterSharedOwnerTransitions",
+                                                      "AvailableNativeDpiCatalogGridContained",
+                                                      "OwnedMainNormalDrain"
+                                                  ],
+                                       "NativeDpi":  96,
+                                       "ExplicitDemo":  true,
+                                       "Observations":  [
+                                                            {
+                                                                "Step":  "Activate:OwnedMain",
+                                                                "FocusRequested":  true,
+                                                                "FocusFailure":  null,
+                                                                "NativeActivation":  true,
+                                                                "ForegroundMatchesOwner":  true
+                                                            }
+                                                        ],
+                                       "NoticeOpenedEvents":  null
+                                   }
+                     },
+                     {
+                         "Kind":  "FinalActualNonFaxWindows",
+                         "PrivateTempLeaf":  "DocView-Logic09-gui-final-ActualNonFaxWindows-8e7a4feda24242a18b388e9ccd83e1ed",
+                         "Success":  true,
+                         "NativeExitCode":  0,
+                         "NormalExit":  true,
+                         "ForcedCleanup":  false,
+                         "WholeTreeProven":  true,
+                         "RetainedSubsetProven":  true,
+                         "PipesDrained":  true,
+                         "ObservedOwnProcesses":  3,
+                         "MutexReturned":  true,
+                         "SharedAdmission":  false,
+                         "ReceiptSha256":  "EAA17B381DACE557B8F8AD77DCDFF1E346A51DD7ABA44B52377A7C99217ABFE0",
+                         "ReleaseSha256":  "A350BC56E44071291A32AED8F94966E71A6BD131B061A7CCCE3EAC1569871AD0",
+                         "Proof":  {
+                                       "File":  "actual-non-fax-windows.json",
+                                       "Sha256":  "D7EEDD5D0FAD27C907665CFF7C91004D39C70F8297E9B31616487B63A9F8A12C",
+                                       "Success":  true,
+                                       "Failure":  null,
+                                       "Step":  "Invoke:Preview.Next",
+                                       "Checks":  [
+                                                      "ActualOwnedMainFocusedThroughUIA",
+                                                      "ActualWorkflowDefaultsCancelOwnedWindowDrained",
+                                                      "ActualMainPage2ChildPage1Independent",
+                                                      "OwnedWindowLookupExcludesNestedOwnedChildControls",
+                                                      "ActualChildThumbnailsAndNavigationIndependent",
+                                                      "MainNavigationSurvivesChildClose",
+                                                      "ActualMaximizeRestorePreservesPage",
+                                                      "OwnedMainAndChildNormalDrain"
+                                                  ],
+                                       "NativeDpi":  96,
+                                       "ExplicitDemo":  true,
+                                       "Observations":  [
+                                                            {
+                                                                "Step":  "ChildOpened",
+                                                                "CapturedMainPage":  "2",
+                                                                "DescendantSearchPage":  "2",
+                                                                "ChildPage":  "1"
+                                                            }
+                                                        ],
+                                       "NoticeOpenedEvents":  null
+                                   }
+                     },
+                     {
+                         "Kind":  "FinalActualNotifications",
+                         "PrivateTempLeaf":  "DocView-Logic09-gui-final-ActualNotifications-a0dab3e465f14735b2463c37ba251db9",
+                         "Success":  true,
+                         "NativeExitCode":  0,
+                         "NormalExit":  true,
+                         "ForcedCleanup":  false,
+                         "WholeTreeProven":  true,
+                         "RetainedSubsetProven":  true,
+                         "PipesDrained":  true,
+                         "ObservedOwnProcesses":  3,
+                         "MutexReturned":  true,
+                         "SharedAdmission":  false,
+                         "ReceiptSha256":  "EAA17B381DACE557B8F8AD77DCDFF1E346A51DD7ABA44B52377A7C99217ABFE0",
+                         "ReleaseSha256":  "A350BC56E44071291A32AED8F94966E71A6BD131B061A7CCCE3EAC1569871AD0",
+                         "Proof":  {
+                                       "File":  "actual-notifications.json",
+                                       "Sha256":  "3DD1CF1EE3A1DAB6361D4F35E91256E60EABBE1FC7BD2C27B440D17DB1ECDFDF",
+                                       "Success":  true,
+                                       "Failure":  null,
+                                       "Step":  null,
+                                       "Checks":  [
+                                                      "ActualOwnedUDPNewMessageNoticeDismissible",
+                                                      "ConfirmedNotifyOffSecondPacketReceivedAndOwnerDrained"
+                                                  ],
+                                       "NativeDpi":  null,
+                                       "ExplicitDemo":  true,
+                                       "Observations":  [
+
+                                                        ],
+                                       "NoticeOpenedEvents":  1
+                                   }
+                     }
+                 ],
+    "FinalScenarios":  3,
+    "FinalChecks":  14,
+    "FinalAllGreen":  true,
+    "CurrentForegroundGate":  "IMPLEMENTED_SCOPED",
+    "OriginalNativeFailureReproduced":  false,
+    "Scope":  {
+                  "Notifications":  "Own PID loopback UDP only",
+                  "PhysicalOutput":  0,
+                  "ForcedCleanup":  0,
+                  "ExplicitDemo":  true,
+                  "FaxChecks":  false,
+                  "SharedAdmission":  false,
+                  "Benchmark":  false,
+                  "LiveSqlWrites":  0,
+                  "FullSuite":  false,
+                  "NativeDpi":  96,
+                  "AllRecordedGuardsReleased":  true,
+                  "ForeignProcessCleanup":  false,
+                  "NewPublication":  false
+              },
+    "Remaining":  "Base report P1/P2/native fixture/B UI integration gates unchanged; initial runner foreground gate superseded by this scoped follow-up"
+}

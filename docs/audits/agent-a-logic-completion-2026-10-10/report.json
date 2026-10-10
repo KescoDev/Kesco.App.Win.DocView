@@ -1,6 +1,8 @@
 {
     "Task":  "A-LOGIC-COMPLETION-09",
     "Status":  "SCOPED_IMPLEMENTATION_AND_VALIDATION_FINISHED_REMAINING_P1_P2_OPEN",
+    "SnapshotNotice": "Initial pre-GUI-follow-up evidence retained. Current runner foreground gate is resolved scoped by gui-follow-up.json; P1/P2 and original native gates remain open.",
+    "GuiFollowUp": {"Report": "gui-follow-up.json", "ProbeSourceSha": "0757ef1863c58f40c009307789a3933f1e434f61", "FinalChecks": 14, "FinalAllGreen": true, "CurrentForegroundGate": "IMPLEMENTED_SCOPED"},
     "Branch":  "codex/agent-a-logic-completion-2026-10-10",
     "RecordedUtc":  "2026-10-10T10:24:53.0736893Z",
     "ProductSha":  "61934475dd3836a35d1731d73b42c8527730825b",

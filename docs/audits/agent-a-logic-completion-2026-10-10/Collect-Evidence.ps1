@@ -1,5 +1,6 @@
 #requires -Version 5.1
 # Derived report only. Raw logs, TRX, journals, UI records and binaries stay in private TEMP/build output.
+# Historical pre-GUI-follow-up snapshot. Use Collect-GuiFollowUp.ps1 for current GUI evidence.
 $ErrorActionPreference='Stop'
 $root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))
 Set-Location -LiteralPath $root
