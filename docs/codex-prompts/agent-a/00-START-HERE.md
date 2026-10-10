@@ -1,3 +1,15 @@
+# Агент A — revision33, точечное исправление после review08
+
+**ACTIVE A-DESKTOP-08-R1**, та же ветка **codex/agent-a-desktop-integration-2026-10-10**.
+[Текущее задание](../../tasks/agent-a-desktop-r1-2026-10-10.md) · [проверка координатора](../../audits/parallel-08-review-2026-10-10/coordinator-review.md).
+Сохранить local/untracked/protected работу, получить coordinator docs обычным fetch/безопасным fast-forward; не reset/clean/force. Большой пакет08 повторно не запускать.
+Импортировать приложенные pinned captions; Б-owned исходники не импортировать. Program wiring пока только план.
+После точного corrective report остановиться для coordinator review. Integration/main не менять; live endpoints/domain/publication не запускать.
+
+---
+
+## История — прежние задачи не возобновлять
+
 # Агент А — START HERE, revision32
 
 **ACTIVE A-DESKTOP-INTEGRATION-08**. Рабочая ветка **codex/agent-a-desktop-integration-2026-10-10**.
