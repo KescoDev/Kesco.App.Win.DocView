@@ -69,7 +69,8 @@ public sealed class ManagementView
             && (MinimumDuration is null || double.TryParse(Field(x, "ElapsedMs"), System.Globalization.NumberStyles.Float,
                 System.Globalization.CultureInfo.InvariantCulture, out double ms) && ms >= MinimumDuration));
         if (Preset == ManagementPreset.Brief)
-            rows = rows.GroupBy(x => (x.Component, x.EventId, x.Level, x.Operation, x.Message)).Select(group =>
+            rows = rows.GroupBy(x => (x.Component, x.EventId, x.Level, x.Operation,
+                Summary: Field(x, "DiagnosticFingerprint") is { Length: > 0 } fingerprint ? fingerprint : x.Message)).Select(group =>
             {
                 var latest = group.Last(); var fields = new Dictionary<string, string>(latest.Properties)
                     { ["RepeatCount"] = group.Count().ToString(System.Globalization.CultureInfo.InvariantCulture) };

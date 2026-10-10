@@ -54,7 +54,7 @@ internal sealed class DocumentSaveRemainderWindow : Window, IOwnedLookupWindow
         Closed += (_, _) => closed.TrySetResult();
         Button Add(string caption, string id, AsyncUiCommand? command)
         {
-            var button = new Button { Content = caption, Command = command, MinWidth = 80, Padding = new Thickness(8, 4, 8, 4), Margin = new Thickness(4) };
+            var button = LegacyParityVisuals.ActionButton(new Button { Content = caption, Command = command, MinWidth = 80, Padding = new Thickness(8, 4, 8, 4), Margin = new Thickness(4) });
             AutomationProperties.SetAutomationId(button, "Save.Remainder." + id); actions.Children.Add(button); return button;
         }
     }

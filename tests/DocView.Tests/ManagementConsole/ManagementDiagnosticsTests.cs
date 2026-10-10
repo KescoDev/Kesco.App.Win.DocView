@@ -206,4 +206,24 @@ public sealed class ManagementDiagnosticsTests
         view.Search = "absent"; Assert.Empty(view.Rows()); Assert.Equal(2, view.Count);
         view.ResetFilters(); view.Preset = ManagementPreset.All; Assert.Equal(2, view.Rows().Length);
     }
+
+    [Fact]
+    public void OperationWindowKeepsParallelMeasurementsDistinctAndExpiresMonotonically()
+    {
+        var clock = new StatisticsClock(); var statistics = new OperationStatistics(clock) { Interval = TimeSpan.FromMinutes(1) };
+        var first = new OperationObservation(Guid.NewGuid(), null, "Read", "Complete", OperationOutcome.Success, TimeSpan.FromMilliseconds(300));
+        statistics.Add(first); statistics.Add(first with { Outcome = OperationOutcome.Error });
+        statistics.Add(first with { OperationId = Guid.NewGuid(), Elapsed = TimeSpan.FromMilliseconds(500) });
+        statistics.Add(new(Guid.NewGuid(), null, "Parent", "Complete", OperationOutcome.Cancelled, TimeSpan.FromMilliseconds(900)));
+        var reads = statistics.Read().Single(x => x.Operation == "Read");
+        Assert.Equal(2, reads.Count); Assert.Equal(400, reads.MeanMs); Assert.Equal(500, reads.P95Ms);
+        Assert.Equal(1, statistics.Outcomes().Single(x => x.Operation == "Parent").Cancelled);
+        clock.Stamp += 61000; Assert.Empty(statistics.Read()); Assert.Empty(statistics.Outcomes());
+    }
+    private sealed class StatisticsClock : TimeProvider
+    {
+        internal long Stamp;
+        public override long TimestampFrequency => 1000;
+        public override long GetTimestamp() => Stamp;
+    }
 }

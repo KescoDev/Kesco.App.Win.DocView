@@ -20,6 +20,7 @@ public sealed class ManagementConsoleEntryPoint(string logDirectory, IManagement
     private long? selectedSequence;
     private bool online, exit;
     private bool providerBacklog;
+    private bool promptCancelled;
     private string? drawnMenu;
     private string notice = "";
     private DateTimeOffset nextRefresh;
@@ -194,8 +195,13 @@ public sealed class ManagementConsoleEntryPoint(string logDirectory, IManagement
                 if (action.Key != ConsoleKey.S) continue;
             }
             if (action.Key == ConsoleKey.F)
-            { var name = await PromptAsync("Поле:", false, token); Write(draft.SetField(name, await PromptAsync("Значение:", false, token)).Code); }
-            else if (action.Key == ConsoleKey.C) Write(draft.SetConnectionString(await PromptAsync("Строка подключения:", false, token)).Code);
+            {
+                var name = await PromptAsync("Поле:", false, token); if (promptCancelled) continue;
+                var value = await PromptAsync("Значение:", false, token); if (promptCancelled) continue;
+                Write(draft.SetField(name, value).Code);
+            }
+            else if (action.Key == ConsoleKey.C)
+            { var value = await PromptAsync("Строка подключения:", false, token); if (!promptCancelled) Write(draft.SetConnectionString(value).Code); }
             else if (action.Key == ConsoleKey.T) Write((await draft.TestAsync(token)).Code);
             else if (action.Key == ConsoleKey.S)
             {
@@ -249,12 +255,12 @@ public sealed class ManagementConsoleEntryPoint(string logDirectory, IManagement
     }
     private async Task<string> PromptAsync(string caption, bool secret, CancellationToken token)
     {
-        Write(caption); var text = new StringBuilder();
+        promptCancelled = false; Write(caption); var text = new StringBuilder();
         while (true)
         {
             var key = await ReadKeyAsync(token);
             if (key.Key == ConsoleKey.Enter) { Console.WriteLine(); return text.ToString(); }
-            if (key.Key == ConsoleKey.Escape) { Console.WriteLine(); return ""; }
+            if (key.Key == ConsoleKey.Escape) { promptCancelled = true; Console.WriteLine(); return ""; }
             if (key.Key == ConsoleKey.Backspace && text.Length > 0) { text.Length--; Console.Write("\b \b"); }
             else if (!char.IsControl(key.KeyChar) && text.Length < 16384) { text.Append(key.KeyChar); Console.Write(secret ? "*" : ConsoleText.Escape(key.KeyChar.ToString())); }
         }

@@ -24,7 +24,7 @@ internal static class SafeDiagnosticFields
     private static readonly HashSet<string> Ids = new(StringComparer.OrdinalIgnoreCase)
     {"OperationId","DatabaseOperationId","ClientConnectionId","ReportId","SessionId","ItemId","RequestId","CommandId","ParentId"}; // ItemId/RequestId are internal opaque GUIDs, never EWS IDs/paths.
     private static readonly HashSet<string> Codes = new(StringComparer.OrdinalIgnoreCase)
-    {"Operation","Provider","Query","Outcome","IssueCode","Version","ExceptionType","ExceptionTypeName","ErrorType","Action","Command","Kind","Availability","MinimumLevel","Mode","Status","Step","CacheOutcome","DatabaseKey","FailureKind","CommandType","Stage"};
+    {"Operation","Provider","Query","Outcome","IssueCode","Version","ExceptionType","ExceptionTypeName","ErrorType","Action","Command","Kind","Availability","MinimumLevel","Mode","Status","Step","CacheOutcome","DatabaseKey","FailureKind","CommandType","Stage","DiagnosticFingerprint"};
     private static readonly Regex Code = new(@"\A[A-Za-z0-9_.+`-]{1,160}\z", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
     /// <summary>Admits only reviewed field/type pairs; numeric/enum-looking strings do not acquire trust.</summary>
     internal static bool Allows(string name, object? value)

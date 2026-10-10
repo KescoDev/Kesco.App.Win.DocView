@@ -12,8 +12,8 @@ public static class SqlDiagnosticLogging
         {
             var item = value.Diagnostic;
             logger.LogError(new EventId(1095, "SqlDiagnostic"),
-                "SQL {DatabaseKey} {FailureKind} during {Operation} ({CommandType}); code {Number}, state {State}, severity {Severity}: {DiagnosticReason}; suppressed {SuppressedCount}",
+                "SQL {DatabaseKey} {FailureKind} during {Operation} ({CommandType}); code {Number}, state {State}, severity {Severity}: {DiagnosticReason}; suppressed {SuppressedCount}; fingerprint {DiagnosticFingerprint}",
                 item.DatabaseKey, item.Kind, item.Operation, item.CommandType, item.Number, item.State, item.Severity,
-                item.Reason, value.Suppressed);
+                item.Reason, value.Suppressed, value.Fingerprint);
         }, DiagnosticText.Protect, options.ShowSqlNotifications, clock, disableAnonymization: options.DisableAnonymization);
 }

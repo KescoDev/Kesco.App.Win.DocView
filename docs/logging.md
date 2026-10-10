@@ -1,4 +1,4 @@
-> **Current A implementation09.10.2026:** LOG-SQL-NOTIFY-01 реализован в common policy/sinks/session admission/owned presenter; exact source/checks в [B19/B20 отчёте](audits/agent-a-b19-b20-domain-2026-10-09.md). DB boundary publication/shared composition остаётся Б. Исторические dated reports ниже сохраняют исходные pins и не доказывают текущую production integration.
+> **Политика 10.10.2026, revision38 / CONSOLE-RAW-01:** полный защищённый файл Trace..Critical; исходные данные обычной управляющей консоли на этапе отладки; защищённые export/email. Startup/producer wiring принадлежит А, компоненты консоли/общего логирования — Б. Старые отчёты подтверждают только собственные SHA.
 
 # Общий движок логирования DocView
 
@@ -11,9 +11,10 @@ Application, DataAccess, инфраструктурные адаптеры и Vi
 
 ## Локальный журнал
 
-- По умолчанию `Information`; категории `Microsoft` и `System` — `Warning`.
-  `Trace/Debug` включаются на время диагностики. Поддерживаются все стандартные
-  уровни до `Critical` и `None`, правило наиболее длинного префикса категории.
+- Файл принимает все события `Trace..Critical`, включая Microsoft/System,
+  успешные SQL-команды и каждую отдельную неудачную попытку. Экранные пресеты,
+  фильтры, pause и старые level overrides не уменьшают файл. `None` означает
+  отсутствие самого события в API, а не выключение файлового consumer.
 - Default корень журнала — `AppContext.BaseDirectory`, непосредственно рядом
   с основным exe, независимо от текущего каталога и будущей single-file упаковки.
   `appsettings.json/Logging` содержит уровни, размер части 16 MiB, хранение
@@ -34,8 +35,10 @@ Application, DataAccess, инфраструктурные адаптеры и Vi
   `DroppedCount`, `WriteFailureCount`, `LastWriteError`, `ShutdownTimedOut` доступны
   владельцу. Последнее сообщение — только тип/код ошибки, без пути/содержимого.
   Недоступный каталог обнаруживается до показа WPF, учитывается как sink failure
-  и не препятствует запуску; локальная запись остаётся недоступной до следующего
-  запуска с рабочим каталогом. Нет бесконечного повтора или скрытого сетевого fallback.
+  и не препятствует запуску. После восстановления каталога следующий event повторно
+  открывает собственный sink и записывает `CollectorGap` перед обычным событием.
+  Счётчики потерь сохраняются: потерянные события не восстанавливаются. Нет фонового
+  replay, бесконечного повтора или скрытого сетевого fallback.
   Cleanup запускается при startup/смене дня/size trigger, без UI-таймера. Только dated directories
   с `.docview-log-day` и GUID-run `.docview-log-run` markers; удаляются известные docview JSONL parts,
   каталог удаляется только пустым, нерекурсивно. Неизвестные файлы/подкаталоги,
@@ -52,23 +55,29 @@ Application, DataAccess, инфраструктурные адаптеры и Vi
 ## Параметры основного exe
 
 Текущий default Logging.DisableAnonymization=true сохраняет bounded diagnostic
-paths/names/reasons. False включает стандартный ErasingRedactor для classified
-values и прежний closed compatibility mapping. Оба режима проходят один factory
-и final SafeLogState до file/console/email. Readable mode использует штатный
-NullRedactorProvider; известный pooled JustInTimeRedactor материализуется в bounded
+paths/names/reasons. False включает closed protected mapping для classified и
+неизвестных values в file/email/export. Общий factory использует NullRedactorProvider,
+чтобы сохранить оригинал до разделения потоков: final SafeLogState защищает
+file/email, отдельная raw projection обслуживает обычный `--console`.
+Известный pooled JustInTimeRedactor материализуется в bounded
 span до возврата в producer pool. Произвольные объекты не сериализуются. Секретные
 поля, password/token/cookie/private-key assignments, full connection strings и
-неявные document/SQL-parameter payloads запрещены независимо от флага.
+неявные document/SQL-parameter payloads исключены из file/email/export независимо от флага.
+На текущем этапе отладки обычный `--console` показывает исходные значения без маски,
+включая параметры, полную строку подключения и исключение. Управляющие символы
+обратимо отображаются как `\\uXXXX`, обратная косая черта как `\\\\`; ANSI из данных
+не выполняется. Техническое усечение обозначается явно. Скрытого raw-файла нет.
 
 Logging.RetentionDays default3, hard1–3; optional env
 DOCVIEW_LOG_DISABLE_ANONYMIZATION / DOCVIEW_LOG_RETENTION_DAYS.
 SqlErrors.ShowNotifications defaulttrue, independent env
-DOCVIEW_SQL_SHOW_NOTIFICATIONS. Общий SqlDiagnosticSession допускает один log/UI
-на fingerprint за30секунд monotonic time, thread-safe/bounded/no active eviction,
+DOCVIEW_SQL_SHOW_NOTIFICATIONS. Общий SqlDiagnosticSession записывает каждую
+отдельную SQL-ошибку до admission; одинаковое UI-уведомление допускает раз за30секунд
+monotonic time, thread-safe/bounded/no active eviction,
 no replay timer. Owned SqlErrorNotificationPresenter показывает закрываемое
-немодальное окно на Dispatcher и отменяет queued delivery при shutdown. B должен
-подключить общий publisher в executor/background boundaries, удалить duplicate
-outer SQL error logs и подключить presenter lifetime в shared composition.
+немодальное окно на Dispatcher и отменяет queued delivery при shutdown. Текущие
+executor/background hooks и shared composition подключает А по pinned handoff Б;
+повторный outer catch уже зарегистрированного события не создаёт вторую копию.
 Подробный [typed handoff](features/b19-b20/new-mandatory-contracts-handoff.md).
 
 ```powershell
@@ -82,10 +91,10 @@ outer SQL error logs и подключить presenter lifetime в shared compos
 завершает запуск с exit 2 до WPF/БД; stderr содержит только фиксированный issue code.
 Категорийные overrides сохранены. Cache UI переключатель не добавляется.
 
-Debug console — отдельная bounded async ветвь того же общего provider; Debug и выше,
-независимо от файлового уровня (например Warning). Она получает **те же очищенные
-данные**, что файл: чувствительные сведения запрещены при обычном production
-запуске и при диагностике. Trace в эту консоль не выводится. Созданная консоль
+Старый `--debug-console` — отдельная bounded async ветвь общего provider; Debug и выше,
+независимо от полного файла Trace..Critical. Она получает **те же очищенные
+данные**, что файл. Это прежний совместимый вывод, а не новая управляющая
+консоль `--console`. Trace в старый вывод не включается. Созданная консоль
 принадлежит процессу; existing attached console не меняет режим/владельца. QuickEdit
 отключается только в собственной консоли. Нельзя закрывать её крестиком для штатного
 закрытия DocView: Windows может завершить присоединённый процесс. Закрывать основное
@@ -93,6 +102,29 @@ Debug console — отдельная bounded async ветвь того же об
 `ConsoleWriteFailureCount` позволяют отличить terminal failures от файловых.
 Заблокированная консоль не задерживает UI или независимый файловый consumer;
 оставшийся после shutdown deadline drain остаётся наблюдаемым.
+
+## Управляющая консоль
+
+`DocView.exe --console` — отдельный процесс, до WPF/SQL/обычной активации.
+Компоненты Б реализованы; dispatch основного exe и producer hooks подключает А.
+До фактической проверки собранного exe статус — **INTEGRATION_PENDING**.
+[Руководство](features/management-console/README.md),
+[контракт подключения](handoffs/management-console-01/contract.md).
+
+Пять экранных пресетов: Кратко, Обычно, Подробно, Всё, Только SQL-команды.
+Файл от них не зависит. SQL-пресет группирует start/end одной команды по CommandId,
+но сохраняет разные повторные/параллельные выполнения. Live-ring ограничен1024
+events по умолчанию (`Logging.ConsoleQueueCapacity`,1–8192), observer history4096;
+sequence gap обозначает потерю истории наблюдателя, а не файлового журнала.
+Файловая async очередь1024 (`QueueCapacity`) не ждёт UI/терминал и не семплируется;
+переполнение/IO-failure явно учитываются. Неполный журнал нельзя объявлять полным.
+
+Raw console capture:48properties,12000символов общего бюджета,8192на значение,
+передача одной записи в bounded256KiB frame; технический предел виден в detail.
+SID+SessionId проверяются на обеих сторонах pipe,8одновременных observers, deadline5с.
+Отключение/пауза/выход наблюдателя не отменяют resident и не останавливают файл.
+Настройки сохраняют только структурированные фильтры; поиск/компонент/DS draft
+остаются в памяти и не создают plaintext cache исходных значений.
 
 Тестовая x64 single-file поставка с общим private runtime проверена на этой VM:
 [структура и фактические GUI/runtime проверки](deployment-stand.md). B20 сохраняет

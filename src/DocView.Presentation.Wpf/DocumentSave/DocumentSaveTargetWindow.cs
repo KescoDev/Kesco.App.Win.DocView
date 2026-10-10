@@ -81,9 +81,9 @@ internal sealed class DocumentSaveTargetWindow : Window, IOwnedLookupWindow
         rows.SetBinding(IsEnabledProperty, new Binding(nameof(model.CanChoose))); Id(rows, id); return rows;
     }
     private static void Column(DataGrid rows, string caption, string path, double width) =>
-        rows.Columns.Add(new DataGridTextColumn { Header = caption, Binding = new Binding(path), Width = width });
+        rows.Columns.Add(DialogCaptions.Static(new DataGridTextColumn { Header = caption, Binding = new Binding(path), Width = width }, DataGridColumn.HeaderProperty));
     private static Button Button(string caption, string id)
-    { var button = new Button { Content = caption, MinWidth = 80, Margin = new Thickness(4, 0, 0, 0), Padding = new Thickness(7, 4, 7, 4) }; Id(button, id); return button; }
+    { var button = LegacyParityVisuals.ActionButton(new Button { Content = caption, MinWidth = 80, Margin = new Thickness(4, 0, 0, 0), Padding = new Thickness(7, 4, 7, 4) }); Id(button, id); return button; }
     private static void Id(DependencyObject value, string suffix) => AutomationProperties.SetAutomationId(value, "Save.Target." + suffix);
     /// <summary>Observes the actual modeless lifetime; cancellation is supplied by the desktop's owned-window request.</summary>
     internal Task ShowAsync() { Show(); return closed.Task; }

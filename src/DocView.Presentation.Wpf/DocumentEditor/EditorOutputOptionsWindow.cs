@@ -37,6 +37,7 @@ internal sealed class EditorOutputOptionsWindow : Window
         void Add(string caption, string property)
         {
             var check = new CheckBox { Content = caption, Margin = new Thickness(0, 3, 0, 3) };
+            DesktopLanguagePresentation.Mark(check, ContentControl.ContentProperty);
             check.SetBinding(CheckBox.IsCheckedProperty, new Binding(property) { Mode = BindingMode.TwoWay });
             AutomationProperties.SetAutomationId(check, "Editor.Apply." + property); panel.Children.Add(check);
         }

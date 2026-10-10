@@ -25,11 +25,12 @@ var writer = new Writer(); var entry = new ManagementConsoleEntryPoint(Path.Comb
     value => { if (interactions.Count < 512) interactions.Add(value); });
 using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(90));
 int result = await entry.RunAsync(deadline.Token);
+bool residentReachable = args[0] != "--resident-fixture" || (await new ManagementDiagnosticClient(fixture).ReadAsync(0)).Snapshot.ProcessId == Environment.ProcessId;
 File.WriteAllText(Path.Combine(directory, "console-receipt.json"), JsonSerializer.Serialize(new
 { Success = result == 0, ProcessId = Environment.ProcessId, SessionId = Process.GetCurrentProcess().SessionId,
     WpfWindows = System.Windows.Application.Current?.Windows.Count ?? 0, ActualProductionConsole = true, Fixture = fixture,
     RealSql = false, RegistryWrites = false, SimulatedDraftWrites = writer.Writes, Interactions = interactions,
-    ResidentStillAvailable = host.Snapshot().ProcessId == Environment.ProcessId }));
+    ResidentStillAvailable = residentReachable, EndedByDeadline = deadline.IsCancellationRequested }));
 return result;
 
 sealed class Writer : IManagementConnectionWriter

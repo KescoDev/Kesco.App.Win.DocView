@@ -107,8 +107,9 @@ internal sealed class LocalImageOutputWindow : Window
     }
     private static void Field(Panel panel, string title, string property)
     {
-        panel.Children.Add(new TextBlock { Text = title, Margin = new Thickness(0, 4, 0, 2) });
+        var label = DialogCaptions.Text(title); label.Margin = new Thickness(0, 4, 0, 2); panel.Children.Add(label);
         var text = new TextBox { MaxLength = 2048 }; text.SetBinding(TextBox.TextProperty, Edit(property));
+        DialogCaptions.Associate(text, label, title);
         AutomationProperties.SetAutomationId(text, "DiskOutput." + property); panel.Children.Add(text);
     }
     internal async Task CloseOwnedAsync()
@@ -134,7 +135,7 @@ internal sealed class LocalImageOutputWindow : Window
         catch (Exception error)
         {
             logger.LogWarning("Local output close failed: {ExceptionType}", error.GetType().Name);
-            closeStatus.Text = "Ресурсы ещё удерживаются. Повторите закрытие для освобождения.";
+            DesktopLanguagePresentation.SetStatic(closeStatus, TextBlock.TextProperty, "Ресурсы ещё удерживаются. Повторите закрытие для освобождения.");
         }
         finally { if (!allowClose) { closing = false; IsEnabled = true; } }
     }
