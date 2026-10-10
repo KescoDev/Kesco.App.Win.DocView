@@ -172,6 +172,24 @@ public static class UiTextCatalog
             ["Не удалось проверить архивную операцию. Повторная запись не выполняется."] = ("The archive operation could not be checked. No write is repeated.", "Arhiivitoimingut ei saanud kontrollida. Kirjutamist ei korrata."),
             ["Результат архивной операции не подтверждён. Повторная запись не выполняется. Идентификатор операции:"] = ("Archive operation outcome is unconfirmed. No write is repeated. Operation ID:", "Arhiivitoimingu tulemus pole kinnitatud. Kirjutamist ei korrata. Toimingu ID:"),
             ["Архивная операция подтверждена. Идентификатор операции:"] = ("Archive operation confirmed. Operation ID:", "Arhiivitoiming on kinnitatud. Toimingu ID:"),
+            // Pinned B fax handoff: reuse existing exact captions (including Back for Назад).
+            ["Получатель факса…"] = ("Fax recipient…", "Faksi saaja…"),
+            ["Получатель факса подтверждён."] = ("Fax recipient confirmed.", "Faksi saaja kinnitatud."),
+            ["Удаление отклонено до выполнения. Для нового действия обновите данные."] = ("Deletion refused before execution. Refresh the data before a new action.", "Kustutamisest keelduti enne käivitamist. Enne uut toimingut värskenda andmeid."),
+            ["Получатель факса"] = ("Fax recipient", "Faksi saaja"),
+            ["Поиск"] = ("Search", "Otsi"),
+            ["Далее"] = ("Next", "Edasi"),
+            ["Подтвердить номер"] = ("Confirm number", "Kinnita number"),
+            ["Номер факса"] = ("Fax number", "Faksi number"),
+            ["Примечание"] = ("Note", "Märkus"),
+            ["Введите имя или номер (от двух символов)."] = ("Enter a name or number (at least two characters).", "Sisesta nimi või number (vähemalt kaks märki)."),
+            ["Загрузка контактов…"] = ("Loading contacts…", "Kontaktide laadimine…"),
+            ["Контакты не найдены."] = ("No contacts found.", "Kontakte ei leitud."),
+            ["Выберите контакт и подтвердите номер."] = ("Select a contact and confirm its number.", "Vali kontakt ja kinnita number."),
+            ["Проверка выбранного контакта…"] = ("Checking the selected contact…", "Valitud kontakti kontrollimine…"),
+            ["Контакт подтверждён."] = ("Contact confirmed.", "Kontakt kinnitatud."),
+            ["Контакт изменился или недоступен. Повторите поиск."] = ("Contact changed or is unavailable. Search again.", "Kontakt muutus või pole saadaval. Otsi uuesti."),
+            ["Контакты недоступны. Проверьте DS_person и права оператора."] = ("Contacts unavailable. Check DS_person and operator permissions.", "Kontaktid pole saadaval. Kontrolli DS_person ja operaatori õigusi."),
             ["Архив документов — тестовые данные"] = ("Document archive — test data", "Dokumentide arhiiv — testiandmed")
         };
 
