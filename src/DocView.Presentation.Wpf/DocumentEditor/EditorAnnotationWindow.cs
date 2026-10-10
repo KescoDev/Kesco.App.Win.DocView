@@ -97,7 +97,7 @@ internal sealed class EditorAnnotationWindow : Window
         void ColorChoice(string caption, string id, Func<uint> read, Action<uint> write)
         {
             var colorLabel = DialogCaptions.Text(caption); colorLabel.Margin = new Thickness(0, 5, 0, 2); panel.Children.Add(colorLabel);
-            var combo = new ComboBox { MinWidth = 170, HorizontalAlignment = HorizontalAlignment.Left, DisplayMemberPath = "Content", SelectedValuePath = "Tag" };
+            var combo = new ComboBox { MinWidth = 170, HorizontalAlignment = HorizontalAlignment.Left, SelectedValuePath = "Tag" };
             var colors = new Dictionary<uint, string> { [0xFF000000] = "Чёрный", [0xFFFFFFFF] = "Белый", [0xFFFF0000] = "Красный", [0xFF00FF00] = "Зелёный", [0xFF0000FF] = "Синий", [0xFFFFFF00] = "Жёлтый", [0xFFFF00FF] = "Пурпурный", [0xFF00FFFF] = "Голубой" };
             uint original = read() | 0xFF000000u; colors.TryAdd(original, "Исходный цвет");
             foreach (var pair in colors)

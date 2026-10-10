@@ -96,6 +96,12 @@ internal static partial class Launcher
         var root = (FrameworkElement)window.Content;
         var controls = Descendants(root).OfType<Control>().Where(x => x.IsVisible && x.Focusable && x.IsTabStop).ToArray();
         var first = controls.FirstOrDefault(x => x.IsEnabled);
+        if (window.GetType().Name is "EditorAnnotationWindow" or "EditorAnnotationGroupsWindow")
+            foreach (var choice in controls.OfType<ComboBox>().Where(x => x.Items.Count > 0 && x.Items[0] is ComboBoxItem))
+            {
+                if (choice.SelectedIndex < 0 || choice.SelectionBoxItem is not string { Length: > 0 })
+                    throw new InvalidOperationException("Localized combo lost its selected caption/value.");
+            }
         first?.Focus();
         var routes = new List<object>();
         foreach (bool reverse in new[] { false, true })
@@ -158,7 +164,7 @@ internal static partial class Launcher
                 multiline.SetCurrentValue(TextBox.TextProperty, before);
                 if (!stayed) throw new InvalidOperationException("Multiline Enter failed.");
             }
-            var date = controls.OfType<DatePicker>().FirstOrDefault(x => x.IsEnabled);
+            var date = Descendants(root).OfType<DatePicker>().FirstOrDefault(x => x.IsEnabled && x.IsVisible);
             if (date is not null && window.GetType().Name == "DocumentSaveWindow")
             {
                 date.Focus(); date.IsDropDownOpen = true;

@@ -28,7 +28,6 @@ internal sealed class EditorAnnotationGroupsWindow : Window, IOwnedLookupWindow
         var root = new DockPanel { Margin = new Thickness(12) }; Content = root;
         var mode = new ComboBox
         {
-            DisplayMemberPath = "Content",
             SelectedValuePath = "Tag",
             Margin = new Thickness(0, 0, 0, 8)
         };
