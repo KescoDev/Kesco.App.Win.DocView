@@ -1,7 +1,7 @@
 {
   "schema_version": 4,
   "repository": "KescoDev/Kesco.App.Win.DocView",
-  "updated_at": "2026-10-10T19:27:40Z",
+  "updated_at": "2026-10-10T19:28:19Z",
   "owner": "ChatGPT coordinator",
   "phase": "PARALLEL_NATIVE_TIFF_AND_GUI_PROFILING_REV40",
   "integration_branch": "codex/docview-rewrite",
@@ -131,7 +131,7 @@
   "validation_policy": "A targeted TIFF correctness; B one existing-document GUI route with five full repetitions and arithmetic mean, per backend for same-source comparison. No required new corpus/30 repeats/p95/soak; finite owned supervision and schema checks OFF retained.",
   "shared_stand_review_rule": "No shared lock even within one session; unique invocation mutex, own PID/starttime/SessionId/descendants and synthetic fixtures; bounded supervisor, owned cleanup only.",
   "integration_evidence_policy": "exclude_all_B_screenshots_and_embedded_bundles_and_agent_a_desktop_evidence_directory_from_final_tree_preserve_pinned_review_links",
-  "latest_user_direction": "2026-10-10 22:13 MSK: review finished A; if good create separate branches; A alternative C libtiff selectable at build time, B mega GUI profiling scenario with measurements; propose implementation options. 22:19 MSK: document119 is synthetic on the test stand. 22:27 MSK: B must compose one large GUI route from existing stand documents only, execute five complete runs and report arithmetic means.",
+  "latest_user_direction": "2026-10-10 22:13 MSK: review finished A; if good create separate branches; A alternative C libtiff selectable at build time, B mega GUI profiling scenario with measurements; propose implementation options. 22:19 MSK: document119 is synthetic on the test stand. 22:27 MSK: B must compose one large GUI route from existing stand documents only, execute five complete runs and report arithmetic means. 22:28 MSK: document119 has200pages; agent also had an existing1000-page document; include both actual existing documents, discover the latter identity/path.",
   "audit_ownership": {
     "owner": "COORDINATOR",
     "task": "REVIEW_REV40_HANDOFFS",
@@ -1249,7 +1249,8 @@
     "confirmed_by_user": "2026-10-10T22:19:18+03:00",
     "use": "Primary actual GUI TIFF profiling case on existing stand",
     "preserve_original_rows_and_files": true,
-    "previous_1000_page_mock_proof_is_not_actual_bound_tiff": true
+    "previous_1000_page_mock_proof_is_not_actual_bound_tiff": true,
+    "pages": 200
   },
   "tiff_backend": {
     "status": "ASSIGNED",
@@ -1275,6 +1276,8 @@
     "preserve_all_five_results": true,
     "failed_runs_not_zero_or_silently_dropped": true,
     "native_comparison_same_source": true,
-    "coordinator_windows_runs": false
+    "coordinator_windows_runs": false,
+    "include_existing_1000_page_document": true,
+    "thousand_page_identity": "discover existing file/manifest; do not invent ID or recreate"
   }
 }
