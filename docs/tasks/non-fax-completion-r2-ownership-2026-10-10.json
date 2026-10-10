@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 37,
+  "revision": 38,
   "source_base": null,
   "product_base": null,
   "precedence": [
@@ -115,6 +115,25 @@
   "B": {
     "branch": "codex/agent-b-legacy-ui-polish-2026-10-10",
     "existing_product_files": [
+      "src/DocView.Application/Logging/DiagnosticOperationScope.cs",
+      "src/DocView.Application/Logging/SqlDiagnostics.cs",
+      "src/DocView.Infrastructure/Logging/DailyDirectoryFileSink.cs",
+      "src/DocView.Infrastructure/Logging/DiagnosticConsoleSink.cs",
+      "src/DocView.Infrastructure/Logging/DiagnosticText.cs",
+      "src/DocView.Infrastructure/Logging/DocViewLoggingComposition.cs",
+      "src/DocView.Infrastructure/Logging/DocViewLoggingOptions.cs",
+      "src/DocView.Infrastructure/Logging/ErrorEmailReport.cs",
+      "src/DocView.Infrastructure/Logging/ErrorEmailTransport.cs",
+      "src/DocView.Infrastructure/Logging/JsonFileLoggerProvider.cs",
+      "src/DocView.Infrastructure/Logging/LegacyErrorEmailFormatter.cs",
+      "src/DocView.Infrastructure/Logging/LegacyErrorLetter.xslt",
+      "src/DocView.Infrastructure/Logging/ProductionErrorEmailQueue.cs",
+      "src/DocView.Infrastructure/Logging/ProductionErrorMailOptions.cs",
+      "src/DocView.Infrastructure/Logging/RuntimeDiagnosticEvents.cs",
+      "src/DocView.Infrastructure/Logging/SafeDiagnosticFields.cs",
+      "src/DocView.Infrastructure/Logging/SafeLogState.cs",
+      "src/DocView.Infrastructure/Logging/SqlDiagnosticLogging.cs",
+      "src/DocView.Infrastructure/Logging/SwitchableDiagnosticConsoleSink.cs",
       "src/DocView.Presentation.Core/Preferences/UiTextCatalog.cs",
       "src/DocView.Presentation.Wpf/Acquisition/IncomingFilesWindow.cs",
       "src/DocView.Presentation.Wpf/Acquisition/ScannerWindow.cs",
@@ -267,13 +286,36 @@
       "docs/audits/agent-b-legacy-ui-polish-2026-10-10/",
       "docs/handoffs/legacy-ui-polish-09/",
       "docs/audits/agent-b-ui-completion-r2-2026-10-10/",
-      "docs/ui-parity/completion-r2-2026-10-10/"
+      "docs/ui-parity/completion-r2-2026-10-10/",
+      "src/DocView.Application/Logging/",
+      "src/DocView.Infrastructure/Logging/",
+      "src/DocView.Application/ManagementConsole/",
+      "src/DocView.Infrastructure/ManagementConsole/",
+      "src/DocView.Presentation.Core/ManagementConsole/",
+      "src/DocView.Presentation.Wpf/ManagementConsole/",
+      "src/DocView.DataAccess/ManagementConsole/",
+      "tests/DocView.Tests/ManagementConsole/",
+      "tools/validation/management-console-01/",
+      "docs/features/management-console/",
+      "docs/handoffs/management-console-01/",
+      "docs/audits/agent-b-management-console-01-2026-10-10/"
     ],
     "existing_support_roots": [
       "tests/DocView.Tests/UiUnification/",
       "tools/validation/ui-unification/"
     ],
-    "restrictions": "Visual/localization/accessibility changes plus explicit H02 popup Escape and H03 WebSelection closing lifecycle fixes in B-owned files. NativeElectronicFormPrintDesktop.cs transferred entirely to B for H01/H02 and required lifecycle regression; preserve renderer/SQL/public API contract. No concurrent A edits."
+    "restrictions": "Visual/localization/accessibility changes plus explicit H02 popup Escape and H03 WebSelection closing lifecycle fixes in B-owned files. NativeElectronicFormPrintDesktop.cs transferred entirely to B for H01/H02 and required lifecycle regression; preserve renderer/SQL/public API contract. No concurrent A edits. Revision38 additionally permits implementation of management console/logging/metrics/explicit DS editor in reserved roots. Preserve source-compatible existing callers; no email activation. Program/CLI/startup IPC/business producer instrumentation/existing DataAccess resolver and csproj remain A. Console and single-instance integration coordinated by pinned additive handoff.",
+    "existing_support_files": [
+      "tests/DocView.Tests/ComplianceLoggingTests.cs",
+      "tests/DocView.Tests/LoggingPolicy2026Tests.cs",
+      "tests/DocView.Tests/LoggingTests.cs",
+      "tests/DocView.Tests/RuntimeSettings/ConsoleSwitchTests.cs",
+      "tests/DocView.Tests/SqlDiagnosticSessionTests.cs",
+      "tests/DocView.Tests/StartupLoggingTests.cs"
+    ],
+    "owned_document_files": [
+      "docs/logging.md"
+    ]
   },
   "A": {
     "branch": "codex/agent-a-logic-completion-2026-10-10",
@@ -282,7 +324,7 @@
       "tests/",
       "tools/"
     ],
-    "exclusions": "All revised B exact paths/roots, protected paths and fax except documented minimal non-fax blocker. Own five transferred UI files for final logic wiring, editor-main Escape and unique demo-root lifecycle; own new functional views required by native remainder/stamp/imageless work.",
+    "exclusions": "All revised B exact paths/roots, protected paths and fax except documented minimal non-fax blocker. Own five transferred UI files for final logic wiring, editor-main Escape and unique demo-root lifecycle; own new functional views required by native remainder/stamp/imageless work. Revision38 excludes all B logging roots/existing logging test files/new ManagementConsole roots and docs/logging.md. Startup/activation/CLI/Program/DataAccess existing resolver/executors/business instrumentation/csproj remain exclusively A.",
     "own_document_roots": [
       "docs/features/non-fax-logic-09/",
       "docs/audits/agent-a-logic-completion-2026-10-10/",
@@ -290,7 +332,9 @@
       "docs/proposals/non-fax-logic-09/",
       "docs/audits/agent-a-non-fax-completion-r2-2026-10-10/",
       "docs/features/non-fax-completion-r2/",
-      "docs/proposals/non-fax-completion-r2/"
+      "docs/proposals/non-fax-completion-r2/",
+      "docs/audits/agent-a-single-instance-01-2026-10-10/",
+      "docs/handoffs/single-instance-01/"
     ],
     "new_visual_roots_forbidden": false,
     "explicit_transferred_existing_files": [
@@ -311,7 +355,7 @@
     "docs/audits/div-dataaccess-contracts.*",
     "docs/adr/**"
   ],
-  "mixed_file_rule": "One physical file one current owner. Six explicit ownership transfers are safe: exact blobs match between A/B handoffs. No whole sibling/integration merge/cherry-pick/rebase. Existing A seven patches now all target A-owned files and must be implemented/built, not handed off again. B H01/H03 proposals now implemented in B-owned files. Other cross-boundary needs via exact narrow additive handoff, not moving refs.",
+  "mixed_file_rule": "One physical file one current owner. Six explicit ownership transfers are safe: exact blobs match between A/B handoffs. No whole sibling/integration merge/cherry-pick/rebase. Existing A seven patches now all target A-owned files and must be implemented/built, not handed off again. B H01/H03 proposals now implemented in B-owned files. Other cross-boundary needs via exact narrow additive handoff, not moving refs. Revision38 logging transfers use identical published blobs; existing uncommitted edits are preserved. Cross-branch console contracts require pinned narrow coordinator handoff, no whole branch import.",
   "assignment_status": "ACTIVE_IN_EXISTING_SEPARATE_BRANCHES_MERGE_HELD",
   "branch_bases": {
     "A": "d1650e07f226a91bc30b5133794e8387b7d4039b",
@@ -357,6 +401,120 @@
         "path": "src/DocView.Presentation.Wpf/ElectronicForms/NativeElectronicFormPrintDesktop.cs",
         "sha": "05b6ed674f3d905f33a79ae5c288ca47679668b1"
       }
-    ]
+    ],
+    "revision38_logging_A_to_B": {
+      "files": [
+        {
+          "path": "src/DocView.Application/Logging/DiagnosticOperationScope.cs",
+          "sha": "a536d0df088d424a2ac176b841a725b9c96ed6bd"
+        },
+        {
+          "path": "src/DocView.Application/Logging/SqlDiagnostics.cs",
+          "sha": "434fce2c267c2262eb9c85340b3b6a4f8e76bdb4"
+        },
+        {
+          "path": "src/DocView.Infrastructure/Logging/DailyDirectoryFileSink.cs",
+          "sha": "02071bd5f3940339f05716c0abf024fe48d659e0"
+        },
+        {
+          "path": "src/DocView.Infrastructure/Logging/DiagnosticConsoleSink.cs",
+          "sha": "4900a34ea5be54165c14129a31f737f844710e1a"
+        },
+        {
+          "path": "src/DocView.Infrastructure/Logging/DiagnosticText.cs",
+          "sha": "043f2bbd1f9f5944c52a6290a531e6aecf76c235"
+        },
+        {
+          "path": "src/DocView.Infrastructure/Logging/DocViewLoggingComposition.cs",
+          "sha": "b3d1699a84dcf58a01f2cedef8b0642eacf67e18"
+        },
+        {
+          "path": "src/DocView.Infrastructure/Logging/DocViewLoggingOptions.cs",
+          "sha": "206942f9053d4147d799e465bec38f2e01f509c8"
+        },
+        {
+          "path": "src/DocView.Infrastructure/Logging/ErrorEmailReport.cs",
+          "sha": "6585cf565998b38e7dafe7547c29317b71b0afea"
+        },
+        {
+          "path": "src/DocView.Infrastructure/Logging/ErrorEmailTransport.cs",
+          "sha": "7fda021846957855d9b79dfdda1c11099ad03d3d"
+        },
+        {
+          "path": "src/DocView.Infrastructure/Logging/JsonFileLoggerProvider.cs",
+          "sha": "318c3367cc668e49274ec25d45ed75ae23d972c6"
+        },
+        {
+          "path": "src/DocView.Infrastructure/Logging/LegacyErrorEmailFormatter.cs",
+          "sha": "2527223432805a4f38c510a726641f107c135a0a"
+        },
+        {
+          "path": "src/DocView.Infrastructure/Logging/LegacyErrorLetter.xslt",
+          "sha": "a8dc535bdc390eefc80c2c5ace96502e10251a47"
+        },
+        {
+          "path": "src/DocView.Infrastructure/Logging/ProductionErrorEmailQueue.cs",
+          "sha": "08712a891aac8aeb376506a006d9c1ccefccd589"
+        },
+        {
+          "path": "src/DocView.Infrastructure/Logging/ProductionErrorMailOptions.cs",
+          "sha": "d6f6c657b9b45284f85cae2418d45672ebd748a3"
+        },
+        {
+          "path": "src/DocView.Infrastructure/Logging/RuntimeDiagnosticEvents.cs",
+          "sha": "066367f81549c0c2f6b003eaae62a593bb6776ab"
+        },
+        {
+          "path": "src/DocView.Infrastructure/Logging/SafeDiagnosticFields.cs",
+          "sha": "c360b1aa4a5fcb71ca563d71af1812852edab22c"
+        },
+        {
+          "path": "src/DocView.Infrastructure/Logging/SafeLogState.cs",
+          "sha": "80b7b218e5e6e651c2a4fa8df56b4dfd945aa71a"
+        },
+        {
+          "path": "src/DocView.Infrastructure/Logging/SqlDiagnosticLogging.cs",
+          "sha": "7be8c6233ef2ea334a597c1842cea983347ddeb8"
+        },
+        {
+          "path": "src/DocView.Infrastructure/Logging/SwitchableDiagnosticConsoleSink.cs",
+          "sha": "326b857cdb62552844862539b65a2e65cd5f75a9"
+        },
+        {
+          "path": "tests/DocView.Tests/ComplianceLoggingTests.cs",
+          "sha": "191ca6375fdffb38f96f66468fbe8b263583e896"
+        },
+        {
+          "path": "tests/DocView.Tests/LoggingPolicy2026Tests.cs",
+          "sha": "cb25832737db7cf4151f4c50f1f6484dc989ad23"
+        },
+        {
+          "path": "tests/DocView.Tests/LoggingTests.cs",
+          "sha": "ee119c17a8076ed9e367a060a69c082af0e78120"
+        },
+        {
+          "path": "tests/DocView.Tests/RuntimeSettings/ConsoleSwitchTests.cs",
+          "sha": "49a7c1ccc789606d3a35e861f12d7a8eae6d4443"
+        },
+        {
+          "path": "tests/DocView.Tests/SqlDiagnosticSessionTests.cs",
+          "sha": "0da4e0cb0829159217ebff6b070971e5fa522edd"
+        },
+        {
+          "path": "tests/DocView.Tests/StartupLoggingTests.cs",
+          "sha": "a6f2a197b6a2722d15f06faef39d64f2f89d53a6"
+        }
+      ],
+      "verified_heads": {
+        "A": "2a6d35cf6811c664ce7dbae3852ef7ac0694578b",
+        "B": "3340c67bbb9f3729e7c9213da2b26a84db4d1010"
+      },
+      "local_changes": "Preserve any in-progress unpublished changes and report path to coordinator before parallel edits; do not overwrite."
+    }
+  },
+  "addenda": {
+    "A": "docs/tasks/agent-a-single-instance-console-integration-2026-10-10.md",
+    "B": "docs/tasks/agent-b-management-console-2026-10-10.md",
+    "global_rules": "docs/features/single-instance-requirements.md"
   }
 }

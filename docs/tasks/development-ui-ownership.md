@@ -1,3 +1,13 @@
+# Действующее дополнение revision38 — console/logging и SingleInstance
+
+[Точный manifest38](non-fax-completion-r2-ownership-2026-10-10.json) и [задание Б](agent-b-management-console-2026-10-10.md), [дополнение А](agent-a-single-instance-console-integration-2026-10-10.md) обязательны. R2 продолжается, merge held.
+
+Б получает Application/Logging + Infrastructure/Logging, перечисленные logging tests, новые ManagementConsole roots и docs/logging.md. А сохраняет Program/Program.Startup/StartupCommandLine/WindowsLaunchIpc/MainWindow/business producers/existing DataAccess/csproj: SingleInstance, --console entrypoint и hooks. Один файл — один owner. Все переданные опубликованные logging blobs совпадают между текущими A/B HEAD; незапубликованную работу сохранить и сообщить, не перезаписывать.
+
+Полные безопасные файлы Trace..Critical независимо от экранных пресетов, SQL30s только UI; explicit console Save — узкое исключение read-only HKCU. Новые требования и тесты описаны в задачах. Следующий merge не разрешён, external/domain/fax gates прежние.
+
+---
+
 # Действующее владение revision37 — закончить separate branches
 
 MERGE-ONLY-09 отменён; integration write отозвано. Оба ACTIVE в своих прежних ветках. [Полный план](non-fax-completion-r2-plan-2026-10-10.md), [exact ownership37](non-fax-completion-r2-ownership-2026-10-10.json).

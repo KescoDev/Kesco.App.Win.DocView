@@ -1,3 +1,13 @@
+# Агент А — дополнение revision38
+
+К действующему R2 заданию добавлено [A-SINGLE-INSTANCE-01](../../tasks/agent-a-single-instance-console-integration-2026-10-10.md). Выполнить оба поручения в прежней собственной ветке; после R2 не прекращать работу над новым addendum. Прочитать AGENTS.md revision38 и [ownership38](../../tasks/non-fax-completion-r2-ownership-2026-10-10.json), [правило одного экземпляра](../../features/single-instance-requirements.md). Merge не разрешён, факсы paused.
+
+Startup/activation/CLI и интеграция консоли у тебя. Переданные logging roots/tests принадлежат Б; не править их параллельно.
+
+Обычный push только своей ветки, новые addendum reports отдельно от R2. Публикация задания не запускает агентский процесс. Старые ссылки revision37 ниже применяются с дополнениями38.
+
+---
+
 # Агент А — ACTIVE revision37
 
 **A-NONFAX-COMPLETE-R2**, только **codex/agent-a-logic-completion-2026-10-10**. MERGE-ONLY-09 отменён, integration push запрещён; Б больше не WAIT. Уже опубликованный merge не импортировать и не использовать базой.
