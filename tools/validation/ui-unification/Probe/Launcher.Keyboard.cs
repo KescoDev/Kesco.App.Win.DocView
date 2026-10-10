@@ -214,7 +214,8 @@ internal static partial class Launcher
                 }
             }
         }
-        var peers = controls.Select(control =>
+        // Keyboard actions may rebuild row templates; audit the current tree, not detached controls.
+        var peers = Descendants(root).OfType<Control>().Where(x => x.IsVisible && x.Focusable && x.IsTabStop).Select(control =>
         {
             var peer = UIElementAutomationPeer.CreatePeerForElement(control);
             return new
@@ -222,6 +223,8 @@ internal static partial class Launcher
                 Id = AutomationProperties.GetAutomationId(control),
                 Type = control.GetType().Name,
                 Name = peer?.GetName() ?? "",
+                HasAutomationPeer = peer is not null,
+                AttachedName = AutomationProperties.GetName(control),
                 control.IsEnabled,
                 control.IsTabStop,
                 UiaEnabled = peer?.IsEnabled(),
