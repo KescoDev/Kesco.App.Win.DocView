@@ -1,3 +1,20 @@
+## Текущее назначение — revision35, нефаксовая логика и legacy UI
+
+**А ASSIGNED A-LOGIC-COMPLETION-09**, только **codex/agent-a-logic-completion-2026-10-10**: [задание](docs/tasks/agent-a-logic-completion-2026-10-10.md).
+**Б ASSIGNED B-LEGACY-UI-POLISH-09**, только **codex/agent-b-legacy-ui-polish-2026-10-10**: [задание](docs/tasks/agent-b-legacy-ui-polish-2026-10-10.md).
+
+MERGE-ONLY-08 [принят scoped](docs/audits/merge-only-08-2026-10-10/coordinator-acceptance.md):0 merge defects, product b35ed189 неизменён,43 unit tests по отчёту А. Общая база новых веток **ecb5ffbf9990fbf7b1323de16eba82822ac825bb**. Процессы автоматически не запускались.
+
+**ФАКСЫ ПОЛНОСТЬЮ ОТЛОЖЕНЫ по последнему указанию пользователя до готовности остального.** C08-I1/Program wiring и все прежние fax tasks не продолжать; existing code сохранять. Нет fax UI polish/localization/new tests/targeted proofs.
+
+[Общий план](docs/tasks/non-fax-logic-ui-plan-2026-10-10.md) и [exact ownership35](docs/tasks/non-fax-logic-ui-ownership-2026-10-10.json) заменяют всё несовместимое прежнее владение. А владеет всей non-fax logic/native/backend/composition; Б147 явными visual paths и своими roots. Один физический файл — один владелец; никаких конкурентных правок членов одного класса. Для чужих файлов exact handoff/patch, затем продолжить независимое. Общие state/CSV/DIV/ADR/task/start — координатор.
+
+Обычные commits/push только своей новой ветки. Временное MERGE-ONLY integration разрешение А закончено. Все старые ACTIVE/WAIT/будущий fax wiring ниже исторические и не возобновляются. Preserve local/untracked/experiments/protected DocumentEditingHostService.cs; main/legacy/submodules/tags read-only. No force/reset/clean/rebase. SQL patterns, schema/cache OFF, independent DS registry-first/no DS_buh probes, common logs/SQL notifications, finite own-process cleanup и прежние ADR0007/HTML/domain/device/publication gates сохраняются. Координатор Windows не запускал и production acceptance не объявлял.
+
+---
+
+## История — при конфликте действует revision35 выше
+
 ## Текущее назначение — revision34, MERGE-ONLY-08
 
 **А ACTIVE MERGE-ONLY-08 в codex/docview-rewrite; Б WAIT_MERGE_ONLY_08.** [Задание](docs/tasks/agent-a-merge-only-08-validation-2026-10-10.md), [приёмка/merge](docs/audits/merge-08-2026-10-10/coordinator-review.md).

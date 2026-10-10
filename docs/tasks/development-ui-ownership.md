@@ -1,3 +1,12 @@
+# Действующее владение revision35 — non-fax logic / legacy UI
+
+[План](non-fax-logic-ui-plan-2026-10-10.md), [машинный exact manifest](non-fax-logic-ui-ownership-2026-10-10.json).
+А: codex/agent-a-logic-completion-2026-10-10, [вся оставшаяся доступная нефаксовая логика](agent-a-logic-completion-2026-10-10.md).
+Б: codex/agent-b-legacy-ui-polish-2026-10-10, [UI/buttons/forms по legacy](agent-b-legacy-ui-polish-2026-10-10.md).
+Факсы полностью paused; C08-I1 больше не следующий шаг. Один файл — один владелец;147 existing product paths Б перечислены явно, остальная non-fax logic уА. Все прежние ограничения на former B native backend для А сняты этим назначением; ограничения protected/ADR/external сохранены. Integration push обоим запрещён. Старые assignments ниже исторические.
+
+---
+
 # Текущий режим revision34 — MERGE-ONLY-08
 
 А временно владеет только причинными merge corrections в codex/docview-rewrite и необходимыми validation changes; Б WAIT. Это не передача А всего функционального backlog. C08-I1 отдельно после PASS. [Задание](agent-a-merge-only-08-validation-2026-10-10.md). Прежние parallel ownership assignments ниже исторические на время проверки.
