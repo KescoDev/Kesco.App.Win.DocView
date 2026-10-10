@@ -37,7 +37,8 @@ internal static partial class Program
             var rpc = await executor.QueryAsync<int>("ConsoleProof.DapperRpc", "sp_executesql", parameters, deadline.Token, CommandType.StoredProcedure);
             if (rpc.Single() != 9 || parameters.Get<int>("@result") != 9) throw new InvalidOperationException("OriginalDapperOutputCallbackChanged");
             var rpcObservation = collector.Commands.Last();
-            if (rpcObservation.ParameterDirections?.GetValueOrDefault("@result") != "Output" || rpcObservation.ParameterValues?.GetValueOrDefault("@result") != "9")
+            string? resultName = rpcObservation.ParameterTypes.Keys.SingleOrDefault(x => x.TrimStart('@') == "result");
+            if (resultName is null || rpcObservation.ParameterDirections?.GetValueOrDefault(resultName) != "Output" || rpcObservation.ParameterValues?.GetValueOrDefault(resultName) != "9")
                 throw new InvalidOperationException("ActualDapperMetadataNotObserved");
             checks.Add("ActualDapperOutputDirectionsAndProviderTypes");
             var bounded = await executor.ReadProcedureAsync<int>("ConsoleProof.Bounded", "sp_executesql", [new("@stmt", SqlDbType.NVarChar, "SELECT 10")], 4, deadline.Token);

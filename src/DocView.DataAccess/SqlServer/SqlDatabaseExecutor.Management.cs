@@ -36,11 +36,12 @@ public sealed partial class SqlDatabaseExecutor
             string text, CommandType type, object? parameters, bool deferred)
         {
             this.target = target; this.database = database; this.operation = operation;
-            this.text = text; this.type = type; this.parameters = parameters;
+            this.text = text; this.type = type;
+            this.parameters = parameters is SqlCommand command ? command.Parameters.Cast<SqlParameter>().ToArray() : parameters;
             if (!deferred) { active = true; Publish(OperationOutcome.Active, null, null); }
         }
         internal void Bind(SqlCommand command)
-        { parameters = command; active = true; Publish(OperationOutcome.Active, null, null); }
+        { parameters = command.Parameters.Cast<SqlParameter>().ToArray(); active = true; Publish(OperationOutcome.Active, null, null); }
         internal void End(OperationOutcome outcome, long? rows = null, Exception? error = null)
         { if (ended || !active) return; ended = true; Publish(outcome, rows is >= 0 ? rows : null, error); }
         private void Publish(OperationOutcome outcome, long? rows, Exception? error)
@@ -51,8 +52,8 @@ public sealed partial class SqlDatabaseExecutor
                 var directions = new Dictionary<string, string>();
                 void Add(string name, object? value, string parameterType, string direction)
                 { types[name] = parameterType; values[name] = Value(value); directions[name] = direction; }
-                if (parameters is SqlCommand command)
-                    foreach (SqlParameter parameter in command.Parameters)
+                if (parameters is SqlParameter[] boundParameters)
+                    foreach (SqlParameter parameter in boundParameters)
                         Add(parameter.ParameterName, parameter.Value, parameter.SqlDbType.ToString(), parameter.Direction.ToString());
                 else if (parameters is DynamicParameters dynamicParameters)
                     foreach (string name in dynamicParameters.ParameterNames)

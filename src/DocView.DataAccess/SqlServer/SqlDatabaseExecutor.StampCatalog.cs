@@ -45,7 +45,7 @@ public sealed partial class SqlDatabaseExecutor : IOriginalStampSqlExecutor
                 try
                 {
                     if (transaction || !scalarResult) scalar = await command.ExecuteNonQueryAsync(deadline.Token).ConfigureAwait(false);
-                                    else scalar = await command.ExecuteScalarAsync(deadline.Token).ConfigureAwait(false);
+                    else scalar = await command.ExecuteScalarAsync(deadline.Token).ConfigureAwait(false);
                     observation?.End(DocView.Application.OperationOutcome.Success, transaction || !scalarResult ? (int?)scalar : null);
                 }
                 catch (Exception error)
