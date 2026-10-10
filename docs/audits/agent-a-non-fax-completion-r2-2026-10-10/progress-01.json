@@ -1,0 +1,327 @@
+﻿{
+    "Status":  "IN_PROGRESS_CHECKPOINT_NOT_FINAL_R2_ACCEPTANCE",
+    "ProductCommit":  "e880ff495d6b32f05a05afe184cb400b634cede0",
+    "ProductTree":  "db8eaf977733bafb77de0af0f2969864b61dbe82",
+    "SourceBase":  "1491a9dd58d51372a9ee567fae5acd2847a8cff5",
+    "NoIntegrationImport":  true,
+    "UnitTests":  {
+                      "Total":  80,
+                      "Passed":  80,
+                      "Failed":  0,
+                      "Filter":  "AcquisitionReviewRegressionTests|LaunchRouteIdentityTests|LegacyLaunchDecoderTests|LegacyLaunchDispatcherTests|SelectionFitTests|EditorOutputCaptureTests|ColumnResetTests|LegacyHelpTests"
+                  },
+    "Runs":  [
+                 {
+                     "Artifact":  "DocView-A-R2-Pinned-ActualForward-f418d58cf65647a4848ea903d4a563e4",
+                     "Success":  true,
+                     "NormalExit":  true,
+                     "WholeTreeProven":  true,
+                     "PipesDrained":  true,
+                     "ForcedCleanup":  false,
+                     "MutexReturned":  true,
+                     "Proofs":  [
+                                    {
+                                        "Name":  "actual-forward.json",
+                                        "Success":  true,
+                                        "CaseCount":  1,
+                                        "CheckCount":  3,
+                                        "WpfSha256":  null,
+                                        "CoreSha256":  null,
+                                        "ApplicationSha256":  null,
+                                        "LoadedAssemblies":  null,
+                                        "NotRun":  null,
+                                        "ManifestSha256":  "C5D26D858EF74A40DF7A87202B340DE0135FA4DEC6B5574E6298AC30A0DCFCD5"
+                                    }
+                                ]
+                 },
+                 {
+                     "Artifact":  "DocView-A-R2-Pinned-ActualNonFaxWindows-f04a0972e61947989bad0b6fcd6ff6c5",
+                     "Success":  true,
+                     "NormalExit":  true,
+                     "WholeTreeProven":  true,
+                     "PipesDrained":  true,
+                     "ForcedCleanup":  false,
+                     "MutexReturned":  true,
+                     "Proofs":  [
+                                    {
+                                        "Name":  "actual-non-fax-windows.json",
+                                        "Success":  true,
+                                        "CaseCount":  1,
+                                        "CheckCount":  8,
+                                        "WpfSha256":  null,
+                                        "CoreSha256":  null,
+                                        "ApplicationSha256":  null,
+                                        "LoadedAssemblies":  null,
+                                        "NotRun":  null,
+                                        "ManifestSha256":  "D7EEDD5D0FAD27C907665CFF7C91004D39C70F8297E9B31616487B63A9F8A12C"
+                                    }
+                                ]
+                 },
+                 {
+                     "Artifact":  "DocView-A-R2-Pinned-ActualReadiness-43e618a79d8f4b98b8fe78a44397c4bb",
+                     "Success":  true,
+                     "NormalExit":  true,
+                     "WholeTreeProven":  true,
+                     "PipesDrained":  true,
+                     "ForcedCleanup":  false,
+                     "MutexReturned":  true,
+                     "Proofs":  [
+                                    {
+                                        "Name":  "actual-readiness.json",
+                                        "Success":  true,
+                                        "CaseCount":  1,
+                                        "CheckCount":  4,
+                                        "WpfSha256":  null,
+                                        "CoreSha256":  null,
+                                        "ApplicationSha256":  null,
+                                        "LoadedAssemblies":  null,
+                                        "NotRun":  null,
+                                        "ManifestSha256":  "5CAB07CB7D445E85FDA82BC0B78FE27B6C12D6C32E5D6ED32B40DF412C99BDA5"
+                                    }
+                                ]
+                 },
+                 {
+                     "Artifact":  "DocView-A-R2-Pinned-ActualSingleInstance-828ec2cce17d4ccda7d263f2ee79d9e8",
+                     "Success":  true,
+                     "NormalExit":  true,
+                     "WholeTreeProven":  true,
+                     "PipesDrained":  true,
+                     "ForcedCleanup":  false,
+                     "MutexReturned":  true,
+                     "Proofs":  [
+                                    {
+                                        "Name":  "actual-single-instance.json",
+                                        "Success":  true,
+                                        "CaseCount":  1,
+                                        "CheckCount":  7,
+                                        "WpfSha256":  null,
+                                        "CoreSha256":  null,
+                                        "ApplicationSha256":  null,
+                                        "LoadedAssemblies":  null,
+                                        "NotRun":  [
+                                                       "Modal",
+                                                       "Tray",
+                                                       "UnresponsivePrimary",
+                                                       "DifferentExePaths",
+                                                       "OtherSidSession",
+                                                       "Console"
+                                                   ],
+                                        "ManifestSha256":  "FC6BCD6BB9925FA2142289CD3636B68E3BFFBC8E1C80805E399A483A5F19EF92"
+                                    }
+                                ]
+                 },
+                 {
+                     "Artifact":  "DocView-A-R2-Pinned-Commands-8b965892697f4623adeacd56f68d6484",
+                     "Success":  true,
+                     "NormalExit":  true,
+                     "WholeTreeProven":  true,
+                     "PipesDrained":  true,
+                     "ForcedCleanup":  false,
+                     "MutexReturned":  true,
+                     "Proofs":  [
+                                    {
+                                        "Name":  "editor-save-capture.json",
+                                        "Success":  true,
+                                        "CaseCount":  16,
+                                        "CheckCount":  1,
+                                        "WpfSha256":  "1BC37EE57E4A10A9A1E94CB87582958910FA9A4D317798E01BF8A2A1EF19B2FC",
+                                        "CoreSha256":  "C9B62286B161C09060CB84D918B1DD71D19675CDA574149799BD61F6656EF812",
+                                        "ApplicationSha256":  "1C248FDD7769F175413D1EBF072CEC49E3840D1F792DBCB2890D596F2B6E8E13",
+                                        "LoadedAssemblies":  null,
+                                        "NotRun":  null,
+                                        "ManifestSha256":  "DB02F47166BBD9E77D28EE8F5A9519690E7821CDDB6CCC0DAD3A094B32A80CE6"
+                                    }
+                                ]
+                 },
+                 {
+                     "Artifact":  "DocView-A-R2-Pinned-Copy-5eba44e8a87d448482c681015bd69075",
+                     "Success":  true,
+                     "NormalExit":  true,
+                     "WholeTreeProven":  true,
+                     "PipesDrained":  true,
+                     "ForcedCleanup":  false,
+                     "MutexReturned":  true,
+                     "Proofs":  [
+                                    {
+                                        "Name":  "editor-save-capture.json",
+                                        "Success":  true,
+                                        "CaseCount":  7,
+                                        "CheckCount":  1,
+                                        "WpfSha256":  "1BC37EE57E4A10A9A1E94CB87582958910FA9A4D317798E01BF8A2A1EF19B2FC",
+                                        "CoreSha256":  "C9B62286B161C09060CB84D918B1DD71D19675CDA574149799BD61F6656EF812",
+                                        "ApplicationSha256":  "1C248FDD7769F175413D1EBF072CEC49E3840D1F792DBCB2890D596F2B6E8E13",
+                                        "LoadedAssemblies":  null,
+                                        "NotRun":  null,
+                                        "ManifestSha256":  "22439210C2D979303C42D8C03AC946184F6A632AB170A2A451051A73E28E3860"
+                                    }
+                                ]
+                 },
+                 {
+                     "Artifact":  "DocView-A-R2-Pinned-EditorUI-996042ecf9814398b5175078682dfd7c",
+                     "Success":  true,
+                     "NormalExit":  true,
+                     "WholeTreeProven":  true,
+                     "PipesDrained":  true,
+                     "ForcedCleanup":  false,
+                     "MutexReturned":  true,
+                     "Proofs":  [
+                                    {
+                                        "Name":  "editor-save-capture.json",
+                                        "Success":  true,
+                                        "CaseCount":  4,
+                                        "CheckCount":  1,
+                                        "WpfSha256":  "1BC37EE57E4A10A9A1E94CB87582958910FA9A4D317798E01BF8A2A1EF19B2FC",
+                                        "CoreSha256":  "C9B62286B161C09060CB84D918B1DD71D19675CDA574149799BD61F6656EF812",
+                                        "ApplicationSha256":  "1C248FDD7769F175413D1EBF072CEC49E3840D1F792DBCB2890D596F2B6E8E13",
+                                        "LoadedAssemblies":  null,
+                                        "NotRun":  null,
+                                        "ManifestSha256":  "20283E25D5FC5D87840AE57E1F2E9344623CD47020E744D5793B6E165D8BBE34"
+                                    }
+                                ]
+                 },
+                 {
+                     "Artifact":  "DocView-A-R2-Pinned-NonFaxStandRoot-9d046e7d85d14848aaf4b4afc62d325e",
+                     "Success":  true,
+                     "NormalExit":  true,
+                     "WholeTreeProven":  true,
+                     "PipesDrained":  true,
+                     "ForcedCleanup":  false,
+                     "MutexReturned":  true,
+                     "Proofs":  [
+                                    {
+                                        "Name":  "non-fax-stand-root.json",
+                                        "Success":  true,
+                                        "CaseCount":  1,
+                                        "CheckCount":  1,
+                                        "WpfSha256":  null,
+                                        "CoreSha256":  null,
+                                        "ApplicationSha256":  null,
+                                        "LoadedAssemblies":  [
+                                                                 {
+                                                                     "Name":  "DocView.RuntimeSettings.Proof",
+                                                                     "Sha256":  "4DF6703F5A4FF41A612A83C6F9B171D60F57CC68E5E76898510F2CC55DAA880B"
+                                                                 },
+                                                                 {
+                                                                     "Name":  "DocView.Presentation.Core",
+                                                                     "Sha256":  "C9B62286B161C09060CB84D918B1DD71D19675CDA574149799BD61F6656EF812"
+                                                                 },
+                                                                 {
+                                                                     "Name":  "DocView.Domain",
+                                                                     "Sha256":  "E8CBA292232142FD589BF3E2764984227FC0F537CB1ADC8FD025FCA4C719390E"
+                                                                 },
+                                                                 {
+                                                                     "Name":  "DocView.Infrastructure",
+                                                                     "Sha256":  "AD964EE1B3CACBB43BAF614AFE3780E4F39DD7E7BB62499CCA12110997A9C51C"
+                                                                 },
+                                                                 {
+                                                                     "Name":  "DocView.Presentation.Wpf",
+                                                                     "Sha256":  "1BC37EE57E4A10A9A1E94CB87582958910FA9A4D317798E01BF8A2A1EF19B2FC"
+                                                                 },
+                                                                 {
+                                                                     "Name":  "DocView.Application",
+                                                                     "Sha256":  "1C248FDD7769F175413D1EBF072CEC49E3840D1F792DBCB2890D596F2B6E8E13"
+                                                                 }
+                                                             ],
+                                        "NotRun":  null,
+                                        "ManifestSha256":  "44FB352A684C2344E271E99F684FD43381C82E094AF4A21058ED29B123D7F31E"
+                                    }
+                                ]
+                 },
+                 {
+                     "Artifact":  "DocView-A-R2-Pinned-Save-feb8fddbad364baeb948bad2099be4be",
+                     "Success":  true,
+                     "NormalExit":  true,
+                     "WholeTreeProven":  true,
+                     "PipesDrained":  true,
+                     "ForcedCleanup":  false,
+                     "MutexReturned":  true,
+                     "Proofs":  [
+                                    {
+                                        "Name":  "editor-save-capture.json",
+                                        "Success":  true,
+                                        "CaseCount":  10,
+                                        "CheckCount":  1,
+                                        "WpfSha256":  "1BC37EE57E4A10A9A1E94CB87582958910FA9A4D317798E01BF8A2A1EF19B2FC",
+                                        "CoreSha256":  "C9B62286B161C09060CB84D918B1DD71D19675CDA574149799BD61F6656EF812",
+                                        "ApplicationSha256":  "1C248FDD7769F175413D1EBF072CEC49E3840D1F792DBCB2890D596F2B6E8E13",
+                                        "LoadedAssemblies":  null,
+                                        "NotRun":  null,
+                                        "ManifestSha256":  "A8B176712F0357C77F785C22B45B825ED821F74529586CDF5563677E7BAC329F"
+                                    }
+                                ]
+                 },
+                 {
+                     "Artifact":  "DocView-A-R2-PinnedBuild-db96f47e1f534ebeb62d5e6eafe91c60",
+                     "Success":  true,
+                     "NormalExit":  true,
+                     "WholeTreeProven":  true,
+                     "PipesDrained":  true,
+                     "ForcedCleanup":  false,
+                     "MutexReturned":  true,
+                     "Proofs":  [
+
+                                ]
+                 },
+                 {
+                     "Artifact":  "DocView-A-R2-PinnedTests-2c2b6f6175a349e5bf901b6ec9e2154d",
+                     "Success":  true,
+                     "NormalExit":  true,
+                     "WholeTreeProven":  true,
+                     "PipesDrained":  true,
+                     "ForcedCleanup":  false,
+                     "MutexReturned":  true,
+                     "Proofs":  [
+
+                                ]
+                 },
+                 {
+                     "Artifact":  "DocView-A-R2-PinnedSaveProofBuild-ca487b9342d6494c88981c52a969361a",
+                     "Success":  true,
+                     "NormalExit":  true,
+                     "WholeTreeProven":  true,
+                     "PipesDrained":  true,
+                     "ForcedCleanup":  false,
+                     "MutexReturned":  true,
+                     "Proofs":  [
+
+                                ]
+                 }
+             ],
+    "FirstFailures":  [
+                          {
+                              "Type":  "Harness",
+                              "Issue":  "Editor selection invalidated by zoom render-frame; test now starts a fresh selection",
+                              "Fixed":  true
+                          },
+                          {
+                              "Type":  "Product",
+                              "Issue":  "Escape lookup missed toolbar logical descendants/separate popup roots",
+                              "Fixed":  true,
+                              "Evidence":  "EditorUI four-case registered actual-window proof"
+                          }
+                      ],
+    "ScreenshotsPersonallyInspected":  [
+                                           "DocView-A-R2-Stand-Gui-34e0bdfe693a46c79641bea29a86b044/non-fax-stand-normal.png",
+                                           "DocView-A-R2-Stand-Gui-34e0bdfe693a46c79641bea29a86b044/non-fax-stand-minimum.png"
+                                       ],
+    "RemainingImplementation":  [
+                                    "Native SavePart retained remainder ownership/persistence/review/restart/cleanup",
+                                    "Administrative selected crop-to-BMP stamp catalog maintenance and original rights/rules sequence",
+                                    "Remaining A 183-row closure and native imageless actual-window/save scenarios"
+                                ],
+    "IntegrationPending":  [
+                               "B versioned console host/protocol/execution records and coordinator authorized pinned narrow transfer; CONSOLE-RAW-01 preserved"
+                           ],
+    "RemainingAcceptance":  [
+                                "Single-instance modal/tray/unresponsive/different executable paths/other SID-session/console matrix",
+                                "Main/embedded selection-menu cancellation and stale/removal route variants",
+                                "Full RU/EN/ET UI captions and device/domain acceptance"
+                            ],
+    "FaxWork":  false,
+    "LiveSqlWrites":  0,
+    "Publication":  false,
+    "PreservedUntracked":  [
+                               "DocumentEditingHostService.cs",
+                               "tools/validation/merge-only-09/"
+                           ]
+}
