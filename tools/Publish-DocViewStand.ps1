@@ -69,7 +69,7 @@ function Publish-Project([string]$RelativeProject, [string]$Output, [bool]$Singl
         '--self-contained', $contained, ('-p:SelfContained=' + $contained), '-o', $Output, '-m:1', '-v', 'minimal',
         '-p:PublishTrimmed=false', '-p:DebugType=embedded', '-p:DebugSymbols=false',
         '-p:GenerateDocumentationFile=false', '-p:DocViewSkipPublishedWorkers=true', '-p:DocViewStandPublish=true',
-        '--disable-build-servers', '-p:UseSharedCompilation=false', ('-p:RuntimeFrameworkVersion=' + $runtimeVersion), ('-p:DocViewTiffBackend='+$DocViewTiffBackend))
+        '--disable-build-servers', '-p:UseSharedCompilation=false', '-p:DocViewTiffAssetsRid=win-x64', ('-p:RuntimeFrameworkVersion=' + $runtimeVersion), ('-p:DocViewTiffBackend='+$DocViewTiffBackend))
     if ($SingleFile) {
         $compression = if($UncompressedMain -or $SharedRuntime){'false'}else{'true'}
         $extractNative=if($SharedRuntime -and $Output -ne $destinationPath){'false'}else{'true'}
