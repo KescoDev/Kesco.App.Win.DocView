@@ -114,7 +114,7 @@ public sealed class ManagementConsoleEntryPoint(string logDirectory, IManagement
             Write("R сбрасывает только статистику этого наблюдателя. Неизмеренные стадии отсутствуют, не нулевые.");
         }
         else if (screen == 4) Write("1 DS_user; 2 DS_doc; 3 DS_person; 4 DS_buh. Enter/цифра — явный редактор выбранного ключа.");
-        else if (screen == 5) Write("F1 Кратко; F2 Обычно; F3 Подробно; F4 Всё; F5 Только SQL-команды. Файл всегда Trace..Critical.");
+        else if (screen == 5) Write("F1 Кратко; F2 Обычно; F3 Подробно; F4 Всё; F5 Только SQL-команды. Файл всегда Trace..Critical. E — переменная процесса WPF.");
     }
     private void WriteStatus()
     {
@@ -145,6 +145,7 @@ public sealed class ManagementConsoleEntryPoint(string logDirectory, IManagement
             }
             return;
         }
+        if (screen == 5 && key.Key == ConsoleKey.E) { await EditEnvironmentAsync(token); return; }
         if (key.Key == ConsoleKey.P) view.TogglePause();
         else if (screen == 3 && key.Key == ConsoleKey.I)
         { if (double.TryParse(await PromptAsync("Statistics interval, minutes (1..1440):", false, token), out var value) && value is >= 1 and <= 1440) statistics.Interval = TimeSpan.FromMinutes(value); }
@@ -179,6 +180,29 @@ public sealed class ManagementConsoleEntryPoint(string logDirectory, IManagement
             }
             notice = "Выбрано: " + new[] { "DS_user", "DS_doc", "DS_person", "DS_buh" }[connectionSelection];
         }
+    }
+    private async Task EditEnvironmentAsync(CancellationToken token)
+    {
+        string key = await PromptAsync("Имя переменной работающего DocView:", false, token);
+        if (promptCancelled || string.IsNullOrWhiteSpace(key)) return;
+        try
+        {
+            var response = await client.ReadEnvironmentAsync(key, token);
+            if (response.Environment is not { Code: "Read" } setting) { notice = response.Environment?.Code ?? "ResidentEnvironmentNotSupported"; return; }
+            WriteDetail($"PID {response.Snapshot.ProcessId}; {key}={setting.Value ?? "[ABSENT]"}");
+            Write("C — изменить; D — удалить; Esc — назад; остальные клавиши — только просмотр.");
+            var action = await ReadKeyAsync(token);
+            if (action.Key is not (ConsoleKey.C or ConsoleKey.D)) return;
+            string? value = action.Key == ConsoleKey.D ? null : await PromptAsync("Новое значение (только процесс DocView):", false, token);
+            if (promptCancelled) return;
+            WriteDetail($"{key}: {setting.Value ?? "[ABSENT]"} -> {value ?? "[DELETE]"}");
+            Write("Изменить только переменную работающего DocView? Y/N. Реестр/system/user environment не меняются. Сервисы/БД не перезапускаются.");
+            if ((await ReadKeyAsync(token)).Key != ConsoleKey.Y) return;
+            var saved = await client.EditEnvironmentAsync(new(key, setting.Value, value), token);
+            notice = saved.Environment?.Code ?? "ResidentEnvironmentNotSupported";
+        }
+        catch (Exception error) when (error is IOException or OperationCanceledException or UnauthorizedAccessException or JsonException)
+        { if (token.IsCancellationRequested) throw; notice = "Resident environment unavailable; reload and inspect before repeating any edit."; }
     }
     private void SelectRow(int direction)
     {

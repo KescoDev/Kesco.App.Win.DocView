@@ -32,13 +32,13 @@ internal sealed class SearchQueryReviewWindow : Window
         buttons.Children.Add(yes); buttons.Children.Add(no);
         var prompt = new TextBlock { Text = controller.Status, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) };
         DockPanel.SetDock(prompt, Dock.Top); panel.Children.Add(prompt);
-        panel.Children.Add(new TextBox
+        panel.Children.Add(DialogCaptions.Named(new TextBox
         {
             Text = controller.ReviewText,
             IsReadOnly = true,
             TextWrapping = TextWrapping.Wrap,
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto
-        });
+        }, "Параметры поиска"));
         yes.Click += (_, _) => { accepted = controller.NeedsConfirmation; Close(); };
         no.Click += (_, _) => Close();
         Loaded += (_, _) => no.Focus();

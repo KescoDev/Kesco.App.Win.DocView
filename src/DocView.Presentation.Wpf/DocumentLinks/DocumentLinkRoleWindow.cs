@@ -41,8 +41,8 @@ internal sealed class DocumentLinkRoleWindow : Window, IOwnedLookupWindow
         AutomationProperties.SetAutomationId(cancel, "Links.Role.Cancel"); cancel.Click += (_, _) => Close(); panel.Children.Add(cancel);
         Closed += (_, _) => completion.TrySetResult(selected);
     }
-    private static TextBox Card(DocumentPropertySnapshot snapshot) => new()
-    { Text = $"{snapshot.DocumentId}: {snapshot.Values.Name} {snapshot.Values.Number} {snapshot.Values.Date:dd.MM.yyyy}\n{snapshot.Values.Description}", IsReadOnly = true, TextWrapping = TextWrapping.Wrap, MaxHeight = 140, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+    private static TextBox Card(DocumentPropertySnapshot snapshot) => DialogCaptions.Named(new TextBox
+    { Text = $"{snapshot.DocumentId}: {snapshot.Values.Name} {snapshot.Values.Number} {snapshot.Values.Date:dd.MM.yyyy}\n{snapshot.Values.Description}", IsReadOnly = true, TextWrapping = TextWrapping.Wrap, MaxHeight = 140, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }, "Документ:");
     /// <summary>Completes only after actual window closure; closing without a choice returns null.</summary>
     internal Task<CatalogLinkDirection?> PickAsync() { Show(); return completion.Task; }
     /// <inheritdoc />

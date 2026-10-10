@@ -15,6 +15,10 @@ public static class UiTextCatalog
         new Dictionary<string, (string, string)>(StringComparer.Ordinal)
         {
             ["нет"] = ("none", "puudub"),
+            ["Место хранения оригинала"] = ("Original storage location", "Originaali säilituskoht"),
+            ["Параметры поиска"] = ("Search parameters", "Otsinguparameetrid"),
+            ["Документ:"] = ("Document:", "Dokument:"),
+            ["Действие при совпадении имени файла"] = ("File name collision action", "Kattuva failinime korral tehtav toiming"),
             ["Буфер обмена недоступен. Повторите копирование."] = ("The clipboard is unavailable. Try copying again.", "Lõikelaud pole saadaval. Proovi uuesti kopeerida."),
             ["В документе указано только одно лицо. Подтвердите состав лиц."] = ("The document lists only one person. Confirm the persons.", "Dokumendis on ainult üks isik. Kinnita isikute koosseis."),
             ["В номере документа нет цифр. Исправьте номер или явно выберите «Без номера»."] = ("The document number has no digits. Correct it or explicitly select No number.", "Dokumendinumbris pole numbreid. Paranda number või vali selgelt Numbrita."),

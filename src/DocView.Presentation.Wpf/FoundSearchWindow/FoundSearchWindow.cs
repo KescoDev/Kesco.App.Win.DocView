@@ -66,7 +66,7 @@ internal sealed partial class FoundSearchWindow : Window
         inputTabs = new TabControl(); criteria.Children.Add(inputTabs);
         var idPanel = new StackPanel { Margin = new Thickness(4) };
         idPanel.Children.Add(DialogCaptions.Static(new TextBlock { Text = "Коды документов через запятую", Margin = new Thickness(0, 0, 0, 4) }, TextBlock.TextProperty));
-        codes = new TextBox { MaxLength = 110000, Padding = new Thickness(4) }; AutomationProperties.SetAutomationId(codes, "Found.Codes"); idPanel.Children.Add(codes);
+        codes = new TextBox { MaxLength = 110000, Padding = new Thickness(4) }; AutomationProperties.SetAutomationId(codes, "Found.Codes"); DialogCaptions.Name(codes, "Поиск документов"); idPanel.Children.Add(codes);
         var idTab = new TabItem { Header = "По кодам", Content = idPanel };
         AutomationProperties.SetAutomationId(idTab, "Found.IdTab"); inputTabs.Items.Add(idTab);
         criteriaTab = new TabItem { Header = "Условия", IsEnabled = controller.SupportsCriteriaEditor };

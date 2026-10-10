@@ -69,7 +69,7 @@ internal sealed class DocumentArchiveReviewWindow : Window, IOwnedLookupWindow
             {
                 choices.Children.Add(DialogCaptions.Static(new TextBlock { Text = "Описание сохраняемого документа:", Margin = new Thickness(0, 8, 0, 5) }, TextBlock.TextProperty));
                 var text = new TextBox { Text = merge.Candidate.Description ?? "", MaxLength = 500, MinHeight = 50, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap };
-                Id(text, "Description"); text.TextChanged += (_, _) => merge.ChooseDescription(text.Text); choices.Children.Add(text);
+                Id(text, "Description"); DialogCaptions.Name(text, "Описание"); text.TextChanged += (_, _) => merge.ChooseDescription(text.Text); choices.Children.Add(text);
             }
             var mergeStatus = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 8) };
             mergeStatus.SetBinding(TextBlock.TextProperty, new Binding("MergeChoice.Status")); body.Children.Add(mergeStatus);

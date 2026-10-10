@@ -28,7 +28,7 @@ internal sealed class SearchDecisionWindow : Window, IOwnedLookupWindow
         var text = new TextBlock { Text = prompt, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) };
         var promptScroll = CompletedDialogVisuals.Prompt(text, details.Length == 0 ? 280 : 70);
         DockPanel.SetDock(promptScroll, Dock.Top); panel.Children.Add(promptScroll);
-        if (details.Length > 0) panel.Children.Add(new TextBox { Text = details, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
+        if (details.Length > 0) panel.Children.Add(DialogCaptions.Named(new TextBox { Text = details, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }, "Параметры поиска"));
         yes.Click += (_, _) => { accepted = true; Close(); }; no.Click += (_, _) => Close();
         Closed += (_, _) => completion.TrySetResult(accepted);
     }

@@ -59,7 +59,7 @@ internal sealed class ArchiveImageOutputWindow : Window, IOwnedLookupWindow
             SelectedValuePath = nameof(CollisionChoice.Value)
         };
         collisions.SetBinding(ComboBox.SelectedValueProperty, Edit(nameof(model.Collision)));
-        AutomationProperties.SetAutomationId(collisions, "ArchiveOutput.Collision"); inputs.Children.Add(collisions);
+        AutomationProperties.SetAutomationId(collisions, "ArchiveOutput.Collision"); DialogCaptions.Name(collisions, "Действие при совпадении имени файла"); inputs.Children.Add(collisions);
         var grid = new DataGrid
         {
             AutoGenerateColumns = false,

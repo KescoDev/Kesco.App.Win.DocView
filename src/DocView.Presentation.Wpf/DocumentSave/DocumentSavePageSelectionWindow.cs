@@ -52,7 +52,9 @@ internal sealed class DocumentSavePageSelectionWindow : Window, IOwnedLookupWind
         static TextBox Entry(string value, string id, double width)
         {
             var result = new TextBox { Text = value, Width = width, MaxLength = DocumentSavePageSelectionViewModel.MaximumMultipleTextCharacters, Margin = new Thickness(6, 0, 6, 0) };
-            AutomationProperties.SetAutomationId(result, "Save.Part." + id); return result;
+            AutomationProperties.SetAutomationId(result, "Save.Part." + id);
+            DialogCaptions.Name(result, id switch { "From" => "Первая страница", "To" => "Последняя страница", _ => "Произвольные страницы:" });
+            return result;
         }
     }
     /// <summary>Shows the chooser and completes only after actual Closed.</summary>

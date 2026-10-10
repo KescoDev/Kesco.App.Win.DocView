@@ -13,10 +13,12 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Read-only wire request; no business command is supported.</summary>
-public sealed record ManagementRequest(int Version, long AfterSequence = 0);
+/// <summary>Read-only diagnostics or explicit resident process environment edit; no business command is supported.</summary>
+public sealed record ManagementRequest(int Version, long AfterSequence = 0,
+    string? EnvironmentKey = null, ManagementEnvironmentEdit? EnvironmentEdit = null);
 /// <summary>Bounded detached response; a gap describes observer retirement, not file loss.</summary>
-public sealed record ManagementResponse(int Version, ResidentSnapshot Snapshot, ManagementEvent[] Events, long Latest, long Gap);
+public sealed record ManagementResponse(int Version, ResidentSnapshot Snapshot, ManagementEvent[] Events, long Latest, long Gap,
+    ManagementEnvironmentResult? Environment = null);
 
 internal static class ManagementFrames
 {
@@ -60,7 +62,7 @@ public static class ManagementPipeIdentity
     internal static extern bool GetNamedPipeServerProcessId(Microsoft.Win32.SafeHandles.SafePipeHandle pipe, out uint processId);
 }
 
-/// <summary>Finite authenticated read-only host. A owns this lifetime independently of GUI operations.</summary>
+/// <summary>Finite authenticated diagnostics and explicit process environment host. A owns this lifetime independently of GUI operations.</summary>
 [SupportedOSPlatform("windows")]
 public sealed class ManagementDiagnosticHost : IManagementHost
 {
@@ -73,9 +75,13 @@ public sealed class ManagementDiagnosticHost : IManagementHost
     private Task? listener;
     private readonly TaskCompletionSource ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private long counter;
+    private readonly IManagementSessionEnvironment environment;
+    private readonly object environmentGate = new();
     /// <summary>Borrowed common logger/sink; test namespace is never generated automatically.</summary>
-    public ManagementDiagnosticHost(JsonFileLoggerProvider provider, ILogger logger, string? isolatedTestNamespace = null)
-    { this.provider = provider; diagnostics = new(provider, logger); pipeName = ManagementPipeIdentity.Name(isolatedTestNamespace); }
+    public ManagementDiagnosticHost(JsonFileLoggerProvider provider, ILogger logger, string? isolatedTestNamespace = null,
+        IManagementSessionEnvironment? sessionEnvironment = null)
+    { this.provider = provider; diagnostics = new(provider, logger); pipeName = ManagementPipeIdentity.Name(isolatedTestNamespace);
+        environment = sessionEnvironment ?? new ManagementSessionEnvironment(); }
     /// <inheritdoc />
     public Task StartAsync(CancellationToken token = default)
     { token.ThrowIfCancellationRequested(); listener ??= ListenAsync(); return ready.Task.WaitAsync(token); }
@@ -122,9 +128,28 @@ public sealed class ManagementDiagnosticHost : IManagementHost
                 var request = await ManagementFrames.ReadAsync<ManagementRequest>(pipe, deadline.Token);
                 if (request.Version != ManagementProtocol.Version || request.AfterSequence < 0) throw new InvalidDataException("Protocol mismatch.");
                 var page = provider.RawDiagnostics.Read(request.AfterSequence, 1);
-                await ManagementFrames.WriteAsync(pipe, new ManagementResponse(ManagementProtocol.Version, Snapshot(), page.Events, page.Latest, page.Gap), deadline.Token);
+                var setting = ApplyEnvironmentRequest(request);
+                await ManagementFrames.WriteAsync(pipe, new ManagementResponse(ManagementProtocol.Version, Snapshot(), page.Events, page.Latest, page.Gap, setting), deadline.Token);
             }
             catch (Exception error) when (error is IOException or OperationCanceledException or UnauthorizedAccessException or JsonException or ArgumentException or InvalidOperationException) { }
+        }
+    }
+    private ManagementEnvironmentResult? ApplyEnvironmentRequest(ManagementRequest request)
+    {
+        string? key = request.EnvironmentEdit?.Key ?? request.EnvironmentKey;
+        if (key is null) return null;
+        if (key.Length is < 1 or > 128 || key.Any(x => x == '=' || char.IsControl(x)) ||
+            request.EnvironmentEdit?.NewValue?.Length > 8192 || request.EnvironmentEdit?.ExpectedValue?.Length > 8192 ||
+            request.EnvironmentEdit?.NewValue?.Contains('\0') == true)
+            return new("", null, "EnvironmentInputInvalid");
+        lock (environmentGate)
+        {
+            string? current = environment.Read(key);
+            if (current?.Length > 8192) return new(key, null, "EnvironmentValueTooLong");
+            if (request.EnvironmentEdit is not { } edit) return new(key, current, "Read");
+            if (!string.Equals(current, edit.ExpectedValue, StringComparison.Ordinal)) return new(key, current, "ConflictReloadRequired");
+            if (!string.Equals(current, edit.NewValue, StringComparison.Ordinal)) environment.Write(key, edit.NewValue);
+            return new(key, environment.Read(key), "SavedResidentProcessOnly");
         }
     }
     /// <inheritdoc />
@@ -152,6 +177,14 @@ public sealed class ManagementDiagnosticClient(string? isolatedTestNamespace = n
 {
     /// <summary>Authenticates same-user pipe and actual server session before reading detached diagnostics.</summary>
     public async Task<ManagementResponse> ReadAsync(long afterSequence, CancellationToken token = default)
+        => await RequestAsync(new ManagementRequest(ManagementProtocol.Version, afterSequence), token);
+    /// <summary>Reads only an explicitly selected variable from the authenticated resident.</summary>
+    public Task<ManagementResponse> ReadEnvironmentAsync(string key, CancellationToken token = default)
+        => RequestAsync(new ManagementRequest(ManagementProtocol.Version, EnvironmentKey: key), token);
+    /// <summary>Changes only a confirmed variable, with optimistic conflict checking in the resident.</summary>
+    public Task<ManagementResponse> EditEnvironmentAsync(ManagementEnvironmentEdit edit, CancellationToken token = default)
+        => RequestAsync(new ManagementRequest(ManagementProtocol.Version, EnvironmentEdit: edit), token);
+    private async Task<ManagementResponse> RequestAsync(ManagementRequest request, CancellationToken token)
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(3));
         await using var pipe = new NamedPipeClientStream(".", ManagementPipeIdentity.Name(isolatedTestNamespace), PipeDirection.InOut,
@@ -159,7 +192,7 @@ public sealed class ManagementDiagnosticClient(string? isolatedTestNamespace = n
         await pipe.ConnectAsync(deadline.Token);
         if (!ManagementPipeIdentity.GetNamedPipeServerProcessId(pipe.SafePipeHandle, out uint pid)) throw new UnauthorizedAccessException();
         ManagementPipeIdentity.VerifyPeer(checked((int)pid));
-        await ManagementFrames.WriteAsync(pipe, new ManagementRequest(ManagementProtocol.Version, afterSequence), deadline.Token);
+        await ManagementFrames.WriteAsync(pipe, request, deadline.Token);
         var response = await ManagementFrames.ReadAsync<ManagementResponse>(pipe, deadline.Token);
         if (response.Version != ManagementProtocol.Version || response.Snapshot.ProcessId != pid) throw new InvalidDataException("Protocol identity mismatch.");
         return response;

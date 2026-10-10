@@ -96,6 +96,7 @@ internal sealed class DocumentRenditionSaveWindow : Window, IOwnedLookupWindow
             TextWrapping = TextWrapping.Wrap,
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto
         };
+        DialogCaptions.Name(description, "Описание");
         right.Children.Add(DialogCaptions.Static(new GroupBox { Header = "Описание", Content = description }, System.Windows.Controls.HeaderedContentControl.HeaderProperty));
         var image = new StackPanel { Margin = new Thickness(6) };
         image.Children.Add(new TextBlock { Text = $"Формат: {(model.Captured.Selection.Format == EditingOutputFormat.Pdf ? "PDF" : "TIF")}" });
@@ -112,7 +113,7 @@ internal sealed class DocumentRenditionSaveWindow : Window, IOwnedLookupWindow
         {
             storage.Items.Add(DialogCaptions.Static(new ComboBoxItem { Content = "Без оригинала", Tag = null }, ContentControl.ContentProperty));
             foreach (var item in storages ?? []) storage.Items.Add(new ComboBoxItem { Content = item.Caption, Tag = item.Id == 0 ? null : item.Id });
-            storage.SelectedIndex = 0; Id(storage, "OriginalStorage");
+            storage.SelectedIndex = 0; Id(storage, "OriginalStorage"); DialogCaptions.Name(storage, "Место хранения оригинала");
             storage.SelectionChanged += (_, _) => { if (!rendering) model.OriginalStorageId = storage.SelectedValue as int?; };
             var storagePanel = new DockPanel(); DockPanel.SetDock(chooseStorage, Dock.Right);
             chooseStorage.Visibility = directoryPicker is null ? Visibility.Collapsed : Visibility.Visible;

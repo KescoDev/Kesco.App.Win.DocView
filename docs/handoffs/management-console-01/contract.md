@@ -49,14 +49,21 @@ Heartbeat must be invoked from the resident Dispatcher without any synchronous c
 Protocol: version 1, maximum frame 256 KiB, at most eight observers; bounded local queues.
 Endpoint identity uses product + current Windows SID + SessionId, independent of deployment path.
 Server authenticates pipe peer SID/session, console authenticates server session and owner.
-No remote or cross-session discovery. Read-only requests: snapshot and bounded event polling.
+No remote or cross-session discovery. Default requests remain read-only: snapshot and bounded event polling.
 There is no command capable of canceling/restarting/closing resident or executing SQL.
 User clarification: the service menu accompanies fully initialized WPF for manual real GUI
 scenarios. Session environment inspection/editing and runtime logging-layer/level controls must
 target the resident process, not only the observer's inherited environment. The present protocol
-is read-only: these controls are INTEGRATION_PENDING and need additive authenticated typed
-resident commands coordinated with A; do not claim that observer-local SetEnvironmentVariable
-or display presets implement resident configuration. Registry DS Save remains a separate action.
+now includes additive optional `EnvironmentKey`/`EnvironmentEdit` fields and an optional
+`ManagementEnvironmentResult` response. Menu 5 / E reads one explicit variable and C/D + Y
+changes/deletes it in the diagnostic host's resident process. SID/session authentication is unchanged.
+ExpectedValue is compared under a host lock; stale edits return ConflictReloadRequired.
+Values stay in live IPC/terminal only, without logging/export/settings persistence. Key/value limits
+are 128/8192 characters. No user/system environment writes, registry write or service/DB restart.
+The default process adapter needs no new A producer hook, only the existing resident host wiring.
+Display presets/component/level filters operate on the observer and never truncate full file logs.
+Registry DS Save remains a separate action. Older hosts without the optional response are reported
+as ResidentEnvironmentNotSupported; the console does not silently edit its own process instead.
 DS Save operates locally through an explicit current-user adapter, optimistic conflict checking,
 not through the resident protocol. No hot reload, environment writes or automatic probes.
 

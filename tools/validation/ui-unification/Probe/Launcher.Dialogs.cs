@@ -19,6 +19,9 @@ internal static partial class Launcher
         var application = new System.Windows.Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         _ = application.Dispatcher.InvokeAsync(async () =>
         {
+#if DOCVIEW_POLISH_LANGUAGE
+            using var languageScope = await CreateLanguageScopeAsync(application);
+#endif
             try
             {
                 string caption = string.Join(" ", Enumerable.Repeat("Синтетическое длинное название", 6));

@@ -19,6 +19,8 @@ internal static class DialogCaptions
         AutomationProperties.SetName(input, source);
         DesktopLanguagePresentation.Mark(input, AutomationProperties.NameProperty);
     }
+    internal static T Named<T>(T input, string source) where T : UIElement
+    { Name(input, source); return input; }
     internal static void Associate(UIElement input, TextBlock label, string source)
     { DesktopLanguagePresentation.Mark(label, TextBlock.TextProperty); AutomationProperties.SetLabeledBy(input, label); Name(input, source); }
 }

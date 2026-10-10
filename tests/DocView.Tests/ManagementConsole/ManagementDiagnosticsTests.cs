@@ -12,6 +12,32 @@ namespace DocView.Tests;
 public sealed class ManagementDiagnosticsTests
 {
     [Fact]
+    public async Task SessionVariableEditsTargetAuthenticatedResidentAndRefuseStaleValues()
+    {
+        using var directory = new LoggingTests.TemporaryLogs();
+        await using var provider = new JsonFileLoggerProvider(directory.Path);
+        var environment = new FixtureEnvironment();
+        string fixture = Guid.NewGuid().ToString("N");
+        await using var host = new ManagementDiagnosticHost(provider, provider.CreateLogger("Management"), fixture, environment);
+        await host.StartAsync(); var client = new ManagementDiagnosticClient(fixture);
+        Assert.Null((await client.ReadEnvironmentAsync("DOCVIEW_SYNTHETIC")).Environment!.Value);
+        var saved = await client.EditEnvironmentAsync(new("DOCVIEW_SYNTHETIC", null, "password=synthetic-env-marker"));
+        Assert.Equal("SavedResidentProcessOnly", saved.Environment!.Code);
+        Assert.Equal("password=synthetic-env-marker", environment.Value);
+        Assert.Equal("ConflictReloadRequired", (await client.EditEnvironmentAsync(new("DOCVIEW_SYNTHETIC", null, "wrong"))).Environment!.Code);
+        Assert.Equal("EnvironmentInputInvalid", (await client.EditEnvironmentAsync(new("bad=key", null, "wrong"))).Environment!.Code);
+        Assert.Equal("SavedResidentProcessOnly", (await client.EditEnvironmentAsync(new("DOCVIEW_SYNTHETIC", environment.Value, null))).Environment!.Code);
+        Assert.Null(environment.Value);
+        Assert.DoesNotContain("synthetic-env-marker", JsonSerializer.Serialize(provider.RawDiagnostics.Read(0).Events));
+    }
+    private sealed class FixtureEnvironment : IManagementSessionEnvironment
+    {
+        internal string? Value;
+        public string? Read(string key) => key == "DOCVIEW_SYNTHETIC" ? Value : null;
+        public void Write(string key, string? value) { Assert.Equal("DOCVIEW_SYNTHETIC", key); Value = value; }
+    }
+
+    [Fact]
     public void PublicConsolePreservesNormalGuiStartupAndObserverCannotRecurse()
     {
         var launch = ManagementConsoleLaunch.Parse(["--console", "--demo", "--log-level", "Trace"]);
