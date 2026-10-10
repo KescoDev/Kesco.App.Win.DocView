@@ -1,0 +1,2346 @@
+{
+    "SchemaVersion":  1,
+    "Task":  "A-NATIVE-LIBTIFF-01",
+    "Status":  "IMPLEMENTED_CORRECTNESS_CHECKED_SCOPED_HANDOFF",
+    "ProductSource":  "fc7334fe5e4011166d891a4f73f1ecbeea16abba",
+    "SourceTree":  "f694f03da2ef383992a54281ed04461469b50b8b",
+    "EvidenceRoot":  "C:\\docView_migration\\artifacts\\DocView-A-NativeTiff-eb185454126d4e25a09863fe715dd33b",
+    "CorpusRoot":  "C:/docView_migration/docview-img-perf-ce82781169ee4b4695c9bf9017a01208/corpus",
+    "Packages":  [
+                     {
+                         "Backend":  "Managed",
+                         "Directory":  "C:/docView_migration/publish/DocView-Tiff-Managed-20261011-010915",
+                         "SourceCommit":  "fc7334fe5e4011166d891a4f73f1ecbeea16abba",
+                         "SourceTree":  "f694f03da2ef383992a54281ed04461469b50b8b",
+                         "Dirty":  false,
+                         "SdkVersion":  "10.0.401",
+                         "RuntimeVersion":  "10.0.12",
+                         "PackageMode":  "PrivateSharedRuntime",
+                         "LibraryVersion":  "2.4.660.0",
+                         "NativeAbi":  null,
+                         "CodecBuildOptions":  {
+                                                   "AvailableCodecs":  [
+                                                                           "None",
+                                                                           "CCITT-G3",
+                                                                           "CCITT-G4",
+                                                                           "LZW",
+                                                                           "OldJPEG",
+                                                                           "JPEG",
+                                                                           "Deflate",
+                                                                           "PackBits"
+                                                                       ],
+                                                   "NativeStaticDependencies":  false,
+                                                   "JpegSimd":  null,
+                                                   "NativeSingleAllocationBytes":  null,
+                                                   "NativeCumulatedAllocationBytes":  null
+                                               },
+                         "Capabilities":  {
+                                              "Read":  "Selected codec, classic TIFF",
+                                              "Inspect":  "Selected codec directory/tag API",
+                                              "Preview":  "Shared bounded transforms; selected RGBA strip/tile decoding",
+                                              "NativeSamples":  "Selected unsigned sample strip/tile decode, preserved precision",
+                                              "Encode":  "Selected codec, bounded tile writes/Deflate physical editing",
+                                              "Prepare":  "Shared sealed source/policy/container, selected codec operations",
+                                              "Reopen":  "Selected codec, independent BitMiracle oracle in tests",
+                                              "Convert":  "Existing TIFF/PDF/raster bridges",
+                                              "Annotations":  "Shared Wang parsing/policy; typed selected writer field",
+                                              "CommonRawCopy":  "Shared classic TIFF raw chunk/container and byte-exact whole-source passthrough; not native encode",
+                                              "BigTiff":  "Unsupported",
+                                              "ColorManagement":  "No capability expansion"
+                                          },
+                         "Measurements":  {
+                                              "Stages":  [
+                                                             "MetadataDirectory",
+                                                             "ReadDecodeCombined",
+                                                             "TransformResampleWithDecode",
+                                                             "AnnotationComposition",
+                                                             "Encode",
+                                                             "WorkerTotal"
+                                                         ],
+                                              "Units":  "Stopwatch ticks/frequency",
+                                              "NestedDurationsAdditive":  false,
+                                              "Missing":  "Per-operation explicit stage names; no zero placeholder",
+                                              "Transport":  "Optional v1 typed length-prefixed JSON extension; binary stdout only",
+                                              "Correlation":  "Worker operation ID and PID/start-time; GUI render logger EventId 2104",
+                                              "IoDecode":  "Combined, not independently measured"
+                                          },
+                         "WorkerSha256":  "7089304FB1AC04CB794BC4022CF0D62600D702C1774250C6E1DA0A5F53F8AADA",
+                         "PackageArchiveSha256":  "5B9C4822901566E83C99432A69684A14C59AA0D06809C95EBCAB003120B9A6F7",
+                         "PackageManifestSha256":  "6361BA844093BC3018214F5F032A352325973460EB8A75711D251F54D4813D25",
+                         "TiffManifestSha256":  "0860BB6EA370E583585B12554AB063A37E91050289A7371885E5BDA312A010CA",
+                         "InventoryRehashed":  true,
+                         "DeploymentProbe":  false,
+                         "NativeDllWorkerOnly":  false,
+                         "NativeDllSha256":  null,
+                         "MainExecutableSha256":  "6B82D620ED1B5C7A1597F5EB926C4F7FC6E0E0840B96A00F2A70D665D249F23C"
+                     },
+                     {
+                         "Backend":  "Native",
+                         "Directory":  "C:/docView_migration/publish/DocView-Tiff-Native-20261011-010915",
+                         "SourceCommit":  "fc7334fe5e4011166d891a4f73f1ecbeea16abba",
+                         "SourceTree":  "f694f03da2ef383992a54281ed04461469b50b8b",
+                         "Dirty":  false,
+                         "SdkVersion":  "10.0.401",
+                         "RuntimeVersion":  "10.0.12",
+                         "PackageMode":  "PrivateSharedRuntime",
+                         "LibraryVersion":  "LIBTIFF, Version 4.7.2\nCopyright (c) 1988-1996 Sam Leffler\nCopyright (c) 1991-1996 Silicon Graphics, Inc.",
+                         "NativeAbi":  1,
+                         "CodecBuildOptions":  {
+                                                   "AvailableCodecs":  [
+                                                                           "None",
+                                                                           "CCITT-G3",
+                                                                           "CCITT-G4",
+                                                                           "LZW",
+                                                                           "OldJPEG",
+                                                                           "JPEG",
+                                                                           "Deflate",
+                                                                           "PackBits"
+                                                                       ],
+                                                   "NativeStaticDependencies":  true,
+                                                   "JpegSimd":  false,
+                                                   "NativeSingleAllocationBytes":  67108864,
+                                                   "NativeCumulatedAllocationBytes":  134217728
+                                               },
+                         "Capabilities":  {
+                                              "Read":  "Selected codec, classic TIFF",
+                                              "Inspect":  "Selected codec directory/tag API",
+                                              "Preview":  "Shared bounded transforms; selected RGBA strip/tile decoding",
+                                              "NativeSamples":  "Selected unsigned sample strip/tile decode, preserved precision",
+                                              "Encode":  "Selected codec, bounded tile writes/Deflate physical editing",
+                                              "Prepare":  "Shared sealed source/policy/container, selected codec operations",
+                                              "Reopen":  "Selected codec, independent BitMiracle oracle in tests",
+                                              "Convert":  "Existing TIFF/PDF/raster bridges",
+                                              "Annotations":  "Shared Wang parsing/policy; typed selected writer field",
+                                              "CommonRawCopy":  "Shared classic TIFF raw chunk/container and byte-exact whole-source passthrough; not native encode",
+                                              "BigTiff":  "Unsupported",
+                                              "ColorManagement":  "No capability expansion"
+                                          },
+                         "Measurements":  {
+                                              "Stages":  [
+                                                             "MetadataDirectory",
+                                                             "ReadDecodeCombined",
+                                                             "TransformResampleWithDecode",
+                                                             "AnnotationComposition",
+                                                             "Encode",
+                                                             "WorkerTotal"
+                                                         ],
+                                              "Units":  "Stopwatch ticks/frequency",
+                                              "NestedDurationsAdditive":  false,
+                                              "Missing":  "Per-operation explicit stage names; no zero placeholder",
+                                              "Transport":  "Optional v1 typed length-prefixed JSON extension; binary stdout only",
+                                              "Correlation":  "Worker operation ID and PID/start-time; GUI render logger EventId 2104",
+                                              "IoDecode":  "Combined, not independently measured"
+                                          },
+                         "WorkerSha256":  "B0FA12802FA65404329CE15F77F0C0348126FE8F07E8816A7C2B5F82CE11CA21",
+                         "PackageArchiveSha256":  "3C023162C0B57DDEBB464A5D594B6F9977BC104B0F97B116D6F3528CCB2A23F2",
+                         "PackageManifestSha256":  "9AA9DB55BDD738D5E4A928C71B2BAA12FEBCFDC3913E5A0B275E144179C11CAD",
+                         "TiffManifestSha256":  "7D15421D2DE081C0F19F9A0198729F78D2907DAC19EB0CA853DD9A5FBC9E19AF",
+                         "InventoryRehashed":  true,
+                         "DeploymentProbe":  false,
+                         "NativeDllWorkerOnly":  true,
+                         "NativeDllSha256":  "E0400372566FEA3F0104B76BCD1C9723BB548437C0366CA5D2FE150B7AD8B58E",
+                         "MainExecutableSha256":  "921EEAA9D7589FD4866510276E49B0166AFFF1D44D01109C8889F20ADE664B8A"
+                     }
+                 ],
+    "Tests":  [
+                  {
+                      "Backend":  "Managed",
+                      "ProductSource":  "fc7334fe5e4011166d891a4f73f1ecbeea16abba",
+                      "Invocation":  "ManagedPublishedSourceTests",
+                      "Passed":  91,
+                      "Failed":  0,
+                      "Skipped":  0,
+                      "TrxSha256":  "A2FB1D716EF586FBDF50CF4BE3D9F5D1CC8993343ECC679BBA31C29A5893EA7D"
+                  },
+                  {
+                      "Backend":  "Native",
+                      "ProductSource":  "fc7334fe5e4011166d891a4f73f1ecbeea16abba",
+                      "Invocation":  "NativePublishedSourceTests",
+                      "Passed":  91,
+                      "Failed":  0,
+                      "Skipped":  0,
+                      "TrxSha256":  "F9103D00346C5922346A26AE94601FA54BBD313A4E7E64955E2A9326444939F2"
+                  }
+              ],
+    "Gui":  [
+                {
+                    "Invocation":  "ManagedFinalGui119",
+                    "Result":  {
+                                   "Success":  true,
+                                   "Failure":  null,
+                                   "BackendRequested":  "Managed",
+                                   "WorkerSha256":  "7089304FB1AC04CB794BC4022CF0D62600D702C1774250C6E1DA0A5F53F8AADA",
+                                   "Checks":  [
+                                                  "MainViewportRealTiffFrames",
+                                                  "MainScrollBeyondEightAndLastPage",
+                                                  "MainWidthGrid",
+                                                  "MainRapidScrollAndFullPage",
+                                                  "EditorRealWorkerFrames",
+                                                  "EditorSelectionRetainsOtherThumbnail",
+                                                  "EditorRotateUndoZoomRetainsOtherPage",
+                                                  "ReadOnlySourcePreservedAndOwnedClose"
+                                              ],
+                                   "RealWorker":  true,
+                                   "ActualWpf":  true,
+                                   "Corpus":  "Existing synthetic DV-TEST-119, 200 actual TIFF pages",
+                                   "ActualDocument119":  true,
+                                   "ExistingReadOnlyFixture":  true,
+                                   "Pages":  200,
+                                   "SourceSha256":  "F6176B94A66938A83562FD0728431A2D631D61672AF07CABAA6F83345444125A",
+                                   "SimulatedMetadataAndAuthorization":  true,
+                                   "Sql":  false
+                               },
+                    "ResultSha256":  "4C9ECF0D60132FFD5B3534D75C047B585A0AFBAD4DEEF8980D2F0FCC478682B0"
+                },
+                {
+                    "Invocation":  "ManagedFinalGui1000",
+                    "Result":  {
+                                   "Success":  true,
+                                   "Failure":  null,
+                                   "BackendRequested":  "Managed",
+                                   "WorkerSha256":  "7089304FB1AC04CB794BC4022CF0D62600D702C1774250C6E1DA0A5F53F8AADA",
+                                   "Checks":  [
+                                                  "MainViewportRealTiffFrames",
+                                                  "MainScrollBeyondEightAndLastPage",
+                                                  "MainWidthGrid",
+                                                  "MainRapidScrollAndFullPage",
+                                                  "EditorRealWorkerFrames",
+                                                  "EditorSelectionRetainsOtherThumbnail",
+                                                  "EditorRotateUndoZoomRetainsOtherPage",
+                                                  "ReadOnlySourcePreservedAndOwnedClose"
+                                              ],
+                                   "RealWorker":  true,
+                                   "ActualWpf":  true,
+                                   "Corpus":  "Existing scan-1000.tif, 1000 actual TIFF pages",
+                                   "ActualDocument119":  false,
+                                   "ExistingReadOnlyFixture":  true,
+                                   "Pages":  1000,
+                                   "SourceSha256":  "F40A323AD6518FD9D0D6CBD420302C5F126F030602C96536C91F5A4AFA9D41B8",
+                                   "SimulatedMetadataAndAuthorization":  true,
+                                   "Sql":  false
+                               },
+                    "ResultSha256":  "8307CC37ED434980DF1E94A4B5BD7FBD2329C0D764830CA8DA0DBF5B448CCA4B"
+                },
+                {
+                    "Invocation":  "ManagedFinalGuiMega",
+                    "Result":  {
+                                   "Success":  true,
+                                   "Failure":  null,
+                                   "BackendRequested":  "Managed",
+                                   "WorkerSha256":  "7089304FB1AC04CB794BC4022CF0D62600D702C1774250C6E1DA0A5F53F8AADA",
+                                   "Checks":  [
+                                                  "MainViewportRealTiffFrames",
+                                                  "MainScrollBeyondEightAndLastPage",
+                                                  "MainWidthGrid",
+                                                  "MainRapidScrollAndFullPage",
+                                                  "EditorRealWorkerFrames",
+                                                  "EditorSelectionRetainsOtherThumbnail",
+                                                  "EditorRotateUndoZoomRetainsOtherPage",
+                                                  "ReadOnlySourcePreservedAndOwnedClose"
+                                              ],
+                                   "RealWorker":  true,
+                                   "ActualWpf":  true,
+                                   "Corpus":  "Existing mega-8.tif, eight 12000x16000 TIFF pages",
+                                   "ActualDocument119":  false,
+                                   "ExistingReadOnlyFixture":  true,
+                                   "Pages":  8,
+                                   "SourceSha256":  "35CEE15E338EBF74D47FB929DB297515483133CC355DC20767B32EB0E9526B5D",
+                                   "SimulatedMetadataAndAuthorization":  true,
+                                   "Sql":  false
+                               },
+                    "ResultSha256":  "17D4BF7260382856AB989F46ADA3FA8F6CAB151F445AF1566DCB2FB54C0F2581"
+                },
+                {
+                    "Invocation":  "NativeFinalGui119",
+                    "Result":  {
+                                   "Success":  true,
+                                   "Failure":  null,
+                                   "BackendRequested":  "Native",
+                                   "WorkerSha256":  "B0FA12802FA65404329CE15F77F0C0348126FE8F07E8816A7C2B5F82CE11CA21",
+                                   "Checks":  [
+                                                  "MainViewportRealTiffFrames",
+                                                  "MainScrollBeyondEightAndLastPage",
+                                                  "MainWidthGrid",
+                                                  "MainRapidScrollAndFullPage",
+                                                  "EditorRealWorkerFrames",
+                                                  "EditorSelectionRetainsOtherThumbnail",
+                                                  "EditorRotateUndoZoomRetainsOtherPage",
+                                                  "ReadOnlySourcePreservedAndOwnedClose"
+                                              ],
+                                   "RealWorker":  true,
+                                   "ActualWpf":  true,
+                                   "Corpus":  "Existing synthetic DV-TEST-119, 200 actual TIFF pages",
+                                   "ActualDocument119":  true,
+                                   "ExistingReadOnlyFixture":  true,
+                                   "Pages":  200,
+                                   "SourceSha256":  "F6176B94A66938A83562FD0728431A2D631D61672AF07CABAA6F83345444125A",
+                                   "SimulatedMetadataAndAuthorization":  true,
+                                   "Sql":  false
+                               },
+                    "ResultSha256":  "0928E7881FFEDE9B4C5044E17C38F732CB9E5D6E56207744F8BFC575CFC2699A"
+                },
+                {
+                    "Invocation":  "NativeFinalGui1000",
+                    "Result":  {
+                                   "Success":  true,
+                                   "Failure":  null,
+                                   "BackendRequested":  "Native",
+                                   "WorkerSha256":  "B0FA12802FA65404329CE15F77F0C0348126FE8F07E8816A7C2B5F82CE11CA21",
+                                   "Checks":  [
+                                                  "MainViewportRealTiffFrames",
+                                                  "MainScrollBeyondEightAndLastPage",
+                                                  "MainWidthGrid",
+                                                  "MainRapidScrollAndFullPage",
+                                                  "EditorRealWorkerFrames",
+                                                  "EditorSelectionRetainsOtherThumbnail",
+                                                  "EditorRotateUndoZoomRetainsOtherPage",
+                                                  "ReadOnlySourcePreservedAndOwnedClose"
+                                              ],
+                                   "RealWorker":  true,
+                                   "ActualWpf":  true,
+                                   "Corpus":  "Existing scan-1000.tif, 1000 actual TIFF pages",
+                                   "ActualDocument119":  false,
+                                   "ExistingReadOnlyFixture":  true,
+                                   "Pages":  1000,
+                                   "SourceSha256":  "F40A323AD6518FD9D0D6CBD420302C5F126F030602C96536C91F5A4AFA9D41B8",
+                                   "SimulatedMetadataAndAuthorization":  true,
+                                   "Sql":  false
+                               },
+                    "ResultSha256":  "12935789F6AE736B36CE70CA2277ABC9BAE462392CDBE646CB5E92D66DD577FB"
+                },
+                {
+                    "Invocation":  "NativeFinalGuiMega",
+                    "Result":  {
+                                   "Success":  true,
+                                   "Failure":  null,
+                                   "BackendRequested":  "Native",
+                                   "WorkerSha256":  "B0FA12802FA65404329CE15F77F0C0348126FE8F07E8816A7C2B5F82CE11CA21",
+                                   "Checks":  [
+                                                  "MainViewportRealTiffFrames",
+                                                  "MainScrollBeyondEightAndLastPage",
+                                                  "MainWidthGrid",
+                                                  "MainRapidScrollAndFullPage",
+                                                  "EditorRealWorkerFrames",
+                                                  "EditorSelectionRetainsOtherThumbnail",
+                                                  "EditorRotateUndoZoomRetainsOtherPage",
+                                                  "ReadOnlySourcePreservedAndOwnedClose"
+                                              ],
+                                   "RealWorker":  true,
+                                   "ActualWpf":  true,
+                                   "Corpus":  "Existing mega-8.tif, eight 12000x16000 TIFF pages",
+                                   "ActualDocument119":  false,
+                                   "ExistingReadOnlyFixture":  true,
+                                   "Pages":  8,
+                                   "SourceSha256":  "35CEE15E338EBF74D47FB929DB297515483133CC355DC20767B32EB0E9526B5D",
+                                   "SimulatedMetadataAndAuthorization":  true,
+                                   "Sql":  false
+                               },
+                    "ResultSha256":  "66305785C96A8E87D896DB10F5CF9892B7159BBB74C2C6D69B0BEB171194E89D"
+                }
+            ],
+    "Corpus":  {
+                   "Managed":  [
+                                   {
+                                       "Case":  "119-thumb-last",
+                                       "File":  "scan-200.tif",
+                                       "SourceSha256":  "F6176B94A66938A83562FD0728431A2D631D61672AF07CABAA6F83345444125A",
+                                       "PageIndex":  199,
+                                       "PageCount":  200,
+                                       "Width":  96,
+                                       "Height":  128,
+                                       "FrameSha256":  "370491BF53501FECB421489C20FB4FE2F39225457D18B73CEE9940FB9199D388",
+                                       "Backend":  "Managed",
+                                       "WorkerSha256":  "7089304FB1AC04CB794BC4022CF0D62600D702C1774250C6E1DA0A5F53F8AADA",
+                                       "WorkerPid":  15284,
+                                       "WorkerStartUtcTicks":  639272674046538286,
+                                       "WorkerExited":  true,
+                                       "WallMilliseconds":  425,
+                                       "DecodeMilliseconds":  113,
+                                       "Diagnostics":  {
+                                                           "Version":  1,
+                                                           "OperationId":  "477637fe527040959444fb542f4ec6a3",
+                                                           "Frequency":  10000000,
+                                                           "Identity":  {
+                                                                            "Backend":  "Managed",
+                                                                            "LibraryVersion":  "2.4.660.0",
+                                                                            "NativeAbi":  null,
+                                                                            "BigTiff":  false,
+                                                                            "AvailableCodecs":  [
+                                                                                                    "None",
+                                                                                                    "CCITT-G3",
+                                                                                                    "CCITT-G4",
+                                                                                                    "LZW",
+                                                                                                    "OldJPEG",
+                                                                                                    "JPEG",
+                                                                                                    "Deflate",
+                                                                                                    "PackBits"
+                                                                                                ]
+                                                                        },
+                                                           "Stages":  [
+                                                                          {
+                                                                              "Stage":  "MetadataDirectory",
+                                                                              "StartTick":  1320047014285,
+                                                                              "DurationTicks":  341957,
+                                                                              "Calls":  12,
+                                                                              "Aggregation":  "SumNonoverlappingCalls"
+                                                                          },
+                                                                          {
+                                                                              "Stage":  "ReadDecodeCombined",
+                                                                              "StartTick":  1320047448511,
+                                                                              "DurationTicks":  334531,
+                                                                              "Calls":  25,
+                                                                              "Aggregation":  "SumNonoverlappingCalls"
+                                                                          },
+                                                                          {
+                                                                              "Stage":  "TransformResampleWithDecode",
+                                                                              "StartTick":  1320047011894,
+                                                                              "DurationTicks":  1043854,
+                                                                              "Calls":  1,
+                                                                              "Aggregation":  "InclusiveIntervals"
+                                                                          },
+                                                                          {
+                                                                              "Stage":  "WorkerTotal",
+                                                                              "StartTick":  1320046335610,
+                                                                              "DurationTicks":  1799923,
+                                                                              "Calls":  1,
+                                                                              "Aggregation":  "InclusiveIntervals"
+                                                                          }
+                                                                      ],
+                                                           "Missing":  [
+                                                                           "AnnotationComposition",
+                                                                           "Encode"
+                                                                       ],
+                                                           "NestedDurationsAdditive":  false
+                                                       },
+                                       "PerformanceAcceptance":  false
+                                   },
+                                   {
+                                       "Case":  "119-full",
+                                       "File":  "scan-200.tif",
+                                       "SourceSha256":  "F6176B94A66938A83562FD0728431A2D631D61672AF07CABAA6F83345444125A",
+                                       "PageIndex":  0,
+                                       "PageCount":  200,
+                                       "Width":  900,
+                                       "Height":  1200,
+                                       "FrameSha256":  "75629E154C341CD04908B4962FC6107285E3D536D7DD4A1CB6868B82656B8AD3",
+                                       "Backend":  "Managed",
+                                       "WorkerSha256":  "7089304FB1AC04CB794BC4022CF0D62600D702C1774250C6E1DA0A5F53F8AADA",
+                                       "WorkerPid":  9000,
+                                       "WorkerStartUtcTicks":  639272674050751499,
+                                       "WorkerExited":  true,
+                                       "WallMilliseconds":  421,
+                                       "DecodeMilliseconds":  181,
+                                       "Diagnostics":  {
+                                                           "Version":  1,
+                                                           "OperationId":  "2aa7193cdbd748879245b1937f344d92",
+                                                           "Frequency":  10000000,
+                                                           "Identity":  {
+                                                                            "Backend":  "Managed",
+                                                                            "LibraryVersion":  "2.4.660.0",
+                                                                            "NativeAbi":  null,
+                                                                            "BigTiff":  false,
+                                                                            "AvailableCodecs":  [
+                                                                                                    "None",
+                                                                                                    "CCITT-G3",
+                                                                                                    "CCITT-G4",
+                                                                                                    "LZW",
+                                                                                                    "OldJPEG",
+                                                                                                    "JPEG",
+                                                                                                    "Deflate",
+                                                                                                    "PackBits"
+                                                                                                ]
+                                                                        },
+                                                           "Stages":  [
+                                                                          {
+                                                                              "Stage":  "MetadataDirectory",
+                                                                              "StartTick":  1320051095026,
+                                                                              "DurationTicks":  308643,
+                                                                              "Calls":  12,
+                                                                              "Aggregation":  "SumNonoverlappingCalls"
+                                                                          },
+                                                                          {
+                                                                              "Stage":  "ReadDecodeCombined",
+                                                                              "StartTick":  1320051497602,
+                                                                              "DurationTicks":  314721,
+                                                                              "Calls":  25,
+                                                                              "Aggregation":  "SumNonoverlappingCalls"
+                                                                          },
+                                                                          {
+                                                                              "Stage":  "TransformResampleWithDecode",
+                                                                              "StartTick":  1320051092435,
+                                                                              "DurationTicks":  1740344,
+                                                                              "Calls":  1,
+                                                                              "Aggregation":  "InclusiveIntervals"
+                                                                          },
+                                                                          {
+                                                                              "Stage":  "WorkerTotal",
+                                                                              "StartTick":  1320050464025,
+                                                                              "DurationTicks":  2448243,
+                                                                              "Calls":  1,
+                                                                              "Aggregation":  "InclusiveIntervals"
+                                                                          }
+                                                                      ],
+                                                           "Missing":  [
+                                                                           "AnnotationComposition",
+                                                                           "Encode"
+                                                                       ],
+                                                           "NestedDurationsAdditive":  false
+                                                       },
+                                       "PerformanceAcceptance":  false
+                                   },
+                                   {
+                                       "Case":  "1000-thumb-last",
+                                       "File":  "scan-1000.tif",
+                                       "SourceSha256":  "F40A323AD6518FD9D0D6CBD420302C5F126F030602C96536C91F5A4AFA9D41B8",
+                                       "PageIndex":  999,
+                                       "PageCount":  1000,
+                                       "Width":  96,
+                                       "Height":  128,
+                                       "FrameSha256":  "43065FCE53BA98B348CE304805BA2CEF72C19BDEDD32EDC33C10F48254A91A1A",
+                                       "Backend":  "Managed",
+                                       "WorkerSha256":  "7089304FB1AC04CB794BC4022CF0D62600D702C1774250C6E1DA0A5F53F8AADA",
+                                       "WorkerPid":  13536,
+                                       "WorkerStartUtcTicks":  639272674054975296,
+                                       "WorkerExited":  true,
+                                       "WallMilliseconds":  309,
+                                       "DecodeMilliseconds":  105,
+                                       "Diagnostics":  {
+                                                           "Version":  1,
+                                                           "OperationId":  "38df5b31946f44688b1e811fc61910a5",
+                                                           "Frequency":  10000000,
+                                                           "Identity":  {
+                                                                            "Backend":  "Managed",
+                                                                            "LibraryVersion":  "2.4.660.0",
+                                                                            "NativeAbi":  null,
+                                                                            "BigTiff":  false,
+                                                                            "AvailableCodecs":  [
+                                                                                                    "None",
+                                                                                                    "CCITT-G3",
+                                                                                                    "CCITT-G4",
+                                                                                                    "LZW",
+                                                                                                    "OldJPEG",
+                                                                                                    "JPEG",
+                                                                                                    "Deflate",
+                                                                                                    "PackBits"
+                                                                                                ]
+                                                                        },
+                                                           "Stages":  [
+                                                                          {
+                                                                              "Stage":  "MetadataDirectory",
+                                                                              "StartTick":  1320055280484,
+                                                                              "DurationTicks":  399455,
+                                                                              "Calls":  12,
+                                                                              "Aggregation":  "SumNonoverlappingCalls"
+                                                                          },
+                                                                          {
+                                                                              "Stage":  "ReadDecodeCombined",
+                                                                              "StartTick":  1320055760736,
+                                                                              "DurationTicks":  285433,
+                                                                              "Calls":  25,
+                                                                              "Aggregation":  "SumNonoverlappingCalls"
+                                                                          },
+                                                                          {
+                                                                              "Stage":  "TransformResampleWithDecode",
+                                                                              "StartTick":  1320055278303,
+                                                                              "DurationTicks":  983262,
+                                                                              "Calls":  1,
+                                                                              "Aggregation":  "InclusiveIntervals"
+                                                                          },
+                                                                          {
+                                                                              "Stage":  "WorkerTotal",
+                                                                              "StartTick":  1320054673261,
+                                                                              "DurationTicks":  1661031,
+                                                                              "Calls":  1,
+                                                                              "Aggregation":  "InclusiveIntervals"
+                                                                          }
+                                                                      ],
+                                                           "Missing":  [
+                                                                           "AnnotationComposition",
+                                                                           "Encode"
+                                                                       ],
+                                                           "NestedDurationsAdditive":  false
+                                                       },
+                                       "PerformanceAcceptance":  false
+                                   },
+                                   {
+                                       "Case":  "1000-full-last",
+                                       "File":  "scan-1000.tif",
+                                       "SourceSha256":  "F40A323AD6518FD9D0D6CBD420302C5F126F030602C96536C91F5A4AFA9D41B8",
+                                       "PageIndex":  999,
+                                       "PageCount":  1000,
+                                       "Width":  900,
+                                       "Height":  1200,
+                                       "FrameSha256":  "093472F4906BEF36102C15172FC921E7594419EA17C7FC5E6B65D4F4E7907D30",
+                                       "Backend":  "Managed",
+                                       "WorkerSha256":  "7089304FB1AC04CB794BC4022CF0D62600D702C1774250C6E1DA0A5F53F8AADA",
+                                       "WorkerPid":  8224,
+                                       "WorkerStartUtcTicks":  639272674058078398,
+                                       "WorkerExited":  true,
+                                       "WallMilliseconds":  390,
+                                       "DecodeMilliseconds":  188,
+                                       "Diagnostics":  {
+                                                           "Version":  1,
+                                                           "OperationId":  "e121b5664a214d4489c6833910cb5327",
+                                                           "Frequency":  10000000,
+                                                           "Identity":  {
+                                                                            "Backend":  "Managed",
+                                                                            "LibraryVersion":  "2.4.660.0",
+                                                                            "NativeAbi":  null,
+                                                                            "BigTiff":  false,
+                                                                            "AvailableCodecs":  [
+                                                                                                    "None",
+                                                                                                    "CCITT-G3",
+                                                                                                    "CCITT-G4",
+                                                                                                    "LZW",
+                                                                                                    "OldJPEG",
+                                                                                                    "JPEG",
+                                                                                                    "Deflate",
+                                                                                                    "PackBits"
+                                                                                                ]
+                                                                        },
+                                                           "Stages":  [
+                                                                          {
+                                                                              "Stage":  "MetadataDirectory",
+                                                                              "StartTick":  1320058222973,
+                                                                              "DurationTicks":  406323,
+                                                                              "Calls":  12,
+                                                                              "Aggregation":  "SumNonoverlappingCalls"
+                                                                          },
+                                                                          {
+                                                                              "Stage":  "ReadDecodeCombined",
+                                                                              "StartTick":  1320058714431,
+                                                                              "DurationTicks":  299979,
+                                                                              "Calls":  25,
+                                                                              "Aggregation":  "SumNonoverlappingCalls"
+                                                                          },
+                                                                          {
+                                                                              "Stage":  "TransformResampleWithDecode",
+                                                                              "StartTick":  1320058220805,
+                                                                              "DurationTicks":  1823928,
+                                                                              "Calls":  1,
+                                                                              "Aggregation":  "InclusiveIntervals"
+                                                                          },
+                                                                          {
+                                                                              "Stage":  "WorkerTotal",
+                                                                              "StartTick":  1320057629855,
+                                                                              "DurationTicks":  2532510,
+                                                                              "Calls":  1,
+                                                                              "Aggregation":  "InclusiveIntervals"
+                                                                          }
+                                                                      ],
+                                                           "Missing":  [
+                                                                           "AnnotationComposition",
+                                                                           "Encode"
+                                                                       ],
+                                                           "NestedDurationsAdditive":  false
+                                                       },
+                                       "PerformanceAcceptance":  false
+                                   },
+                                   {
+                                       "Case":  "mega-thumb-last",
+                                       "File":  "mega-8.tif",
+                                       "SourceSha256":  "35CEE15E338EBF74D47FB929DB297515483133CC355DC20767B32EB0E9526B5D",
+                                       "PageIndex":  7,
+                                       "PageCount":  8,
+                                       "Width":  96,
+                                       "Height":  128,
+                                       "FrameSha256":  "19CC31C0539E2F0763225AF3305CFCCE2F248FD08BB06E327825514A8742A19E",
+                                       "Backend":  "Managed",
+                                       "WorkerSha256":  "7089304FB1AC04CB794BC4022CF0D62600D702C1774250C6E1DA0A5F53F8AADA",
+                                       "WorkerPid":  10872,
+                                       "WorkerStartUtcTicks":  639272674062002723,
+                                       "WorkerExited":  true,
+                                       "WallMilliseconds":  815,
+                                       "DecodeMilliseconds":  616,
+                                       "Diagnostics":  {
+                                                           "Version":  1,
+                                                           "OperationId":  "6e15d08d15e24461a978631e34ffc1e3",
+                                                           "Frequency":  10000000,
+                                                           "Identity":  {
+                                                                            "Backend":  "Managed",
+                                                                            "LibraryVersion":  "2.4.660.0",
+                                                                            "NativeAbi":  null,
+                                                                            "BigTiff":  false,
+                                                                            "AvailableCodecs":  [
+                                                                                                    "None",
+                                                                                                    "CCITT-G3",
+                                                                                                    "CCITT-G4",
+                                                                                                    "LZW",
+                                                                                                    "OldJPEG",
+                                                                                                    "JPEG",
+                                                                                                    "Deflate",
+                                                                                                    "PackBits"
+                                                                                                ]
+                                                                        },
+                                                           "Stages":  [
+                                                                          {
+                                                                              "Stage":  "MetadataDirectory",
+                                                                              "StartTick":  1320062189482,
+                                                                              "DurationTicks":  285403,
+                                                                              "Calls":  12,
+                                                                              "Aggregation":  "SumNonoverlappingCalls"
+                                                                          },
+                                                                          {
+                                                                              "Stage":  "ReadDecodeCombined",
+                                                                              "StartTick":  1320062565000,
+                                                                              "DurationTicks":  5480740,
+                                                                              "Calls":  130,
+                                                                              "Aggregation":  "SumNonoverlappingCalls"
+                                                                          },
+                                                                          {
+                                                                              "Stage":  "TransformResampleWithDecode",
+                                                                              "StartTick":  1320062187326,
+                                                                              "DurationTicks":  6104723,
+                                                                              "Calls":  1,
+                                                                              "Aggregation":  "InclusiveIntervals"
+                                                                          },
+                                                                          {
+                                                                              "Stage":  "WorkerTotal",
+                                                                              "StartTick":  1320061550894,
+                                                                              "DurationTicks":  6807212,
+                                                                              "Calls":  1,
+                                                                              "Aggregation":  "InclusiveIntervals"
+                                                                          }
+                                                                      ],
+                                                           "Missing":  [
+                                                                           "AnnotationComposition",
+                                                                           "Encode"
+                                                                       ],
+                                                           "NestedDurationsAdditive":  false
+                                                       },
+                                       "PerformanceAcceptance":  false
+                                   },
+                                   {
+                                       "Case":  "mega-full",
+                                       "File":  "mega-8.tif",
+                                       "SourceSha256":  "35CEE15E338EBF74D47FB929DB297515483133CC355DC20767B32EB0E9526B5D",
+                                       "PageIndex":  0,
+                                       "PageCount":  8,
+                                       "Width":  900,
+                                       "Height":  1200,
+                                       "FrameSha256":  "6CB0BBE90FA78E090488253E66544F172F4503BF1D4F8EE82C038E45E664A57D",
+                                       "Backend":  "Managed",
+                                       "WorkerSha256":  "7089304FB1AC04CB794BC4022CF0D62600D702C1774250C6E1DA0A5F53F8AADA",
+                                       "WorkerPid":  18832,
+                                       "WorkerStartUtcTicks":  639272674070177799,
+                                       "WorkerExited":  true,
+                                       "WallMilliseconds":  1260,
+                                       "DecodeMilliseconds":  1059,
+                                       "Diagnostics":  {
+                                                           "Version":  1,
+                                                           "OperationId":  "f733aa87baf34de39c348fd57d696c36",
+                                                           "Frequency":  10000000,
+                                                           "Identity":  {
+                                                                            "Backend":  "Managed",
+                                                                            "LibraryVersion":  "2.4.660.0",
+                                                                            "NativeAbi":  null,
+                                                                            "BigTiff":  false,
+                                                                            "AvailableCodecs":  [
+                                                                                                    "None",
+                                                                                                    "CCITT-G3",
+                                                                                                    "CCITT-G4",
+                                                                                                    "LZW",
+                                                                                                    "OldJPEG",
+                                                                                                    "JPEG",
+                                                                                                    "Deflate",
+                                                                                                    "PackBits"
+                                                                                                ]
+                                                                        },
+                                                           "Stages":  [
+                                                                          {
+                                                                              "Stage":  "MetadataDirectory",
+                                                                              "StartTick":  1320070340745,
+                                                                              "DurationTicks":  323718,
+                                                                              "Calls":  12,
+                                                                              "Aggregation":  "SumNonoverlappingCalls"
+                                                                          },
+                                                                          {
+                                                                              "Stage":  "ReadDecodeCombined",
+                                                                              "StartTick":  1320070756407,
+                                                                              "DurationTicks":  9394748,
+                                                                              "Calls":  250,
+                                                                              "Aggregation":  "SumNonoverlappingCalls"
+                                                                          },
+                                                                          {
+                                                                              "Stage":  "TransformResampleWithDecode",
+                                                                              "StartTick":  1320070338587,
+                                                                              "DurationTicks":  10535693,
+                                                                              "Calls":  1,
+                                                                              "Aggregation":  "InclusiveIntervals"
+                                                                          },
+                                                                          {
+                                                                              "Stage":  "WorkerTotal",
+                                                                              "StartTick":  1320069766803,
+                                                                              "DurationTicks":  11174701,
+                                                                              "Calls":  1,
+                                                                              "Aggregation":  "InclusiveIntervals"
+                                                                          }
+                                                                      ],
+                                                           "Missing":  [
+                                                                           "AnnotationComposition",
+                                                                           "Encode"
+                                                                       ],
+                                                           "NestedDurationsAdditive":  false
+                                                       },
+                                       "PerformanceAcceptance":  false
+                                   },
+                                   {
+                                       "Case":  "mega-region",
+                                       "File":  "mega-8.tif",
+                                       "SourceSha256":  "35CEE15E338EBF74D47FB929DB297515483133CC355DC20767B32EB0E9526B5D",
+                                       "PageIndex":  7,
+                                       "PageCount":  8,
+                                       "Width":  576,
+                                       "Height":  768,
+                                       "FrameSha256":  "9A17FF195E95642B07A24FA888B6753FD7910C0A080088904A8F92EAD4F2F007",
+                                       "Backend":  "Managed",
+                                       "WorkerSha256":  "7089304FB1AC04CB794BC4022CF0D62600D702C1774250C6E1DA0A5F53F8AADA",
+                                       "WorkerPid":  7740,
+                                       "WorkerStartUtcTicks":  639272674082806490,
+                                       "WorkerExited":  true,
+                                       "WallMilliseconds":  356,
+                                       "DecodeMilliseconds":  163,
+                                       "Diagnostics":  {
+                                                           "Version":  1,
+                                                           "OperationId":  "c44f73b5e0d04b269ed6ddb9a531343b",
+                                                           "Frequency":  10000000,
+                                                           "Identity":  {
+                                                                            "Backend":  "Managed",
+                                                                            "LibraryVersion":  "2.4.660.0",
+                                                                            "NativeAbi":  null,
+                                                                            "BigTiff":  false,
+                                                                            "AvailableCodecs":  [
+                                                                                                    "None",
+                                                                                                    "CCITT-G3",
+                                                                                                    "CCITT-G4",
+                                                                                                    "LZW",
+                                                                                                    "OldJPEG",
+                                                                                                    "JPEG",
+                                                                                                    "Deflate",
+                                                                                                    "PackBits"
+                                                                                                ]
+                                                                        },
+                                                           "Stages":  [
+                                                                          {
+                                                                              "Stage":  "MetadataDirectory",
+                                                                              "StartTick":  1320082974547,
+                                                                              "DurationTicks":  274348,
+                                                                              "Calls":  12,
+                                                                              "Aggregation":  "SumNonoverlappingCalls"
+                                                                          },
+                                                                          {
+                                                                              "Stage":  "ReadDecodeCombined",
+                                                                              "StartTick":  1320083323807,
+                                                                              "DurationTicks":  670946,
+                                                                              "Calls":  11,
+                                                                              "Aggregation":  "SumNonoverlappingCalls"
+                                                                          },
+                                                                          {
+                                                                              "Stage":  "TransformResampleWithDecode",
+                                                                              "StartTick":  1320082972051,
+                                                                              "DurationTicks":  1572131,
+                                                                              "Calls":  1,
+                                                                              "Aggregation":  "InclusiveIntervals"
+                                                                          },
+                                                                          {
+                                                                              "Stage":  "WorkerTotal",
+                                                                              "StartTick":  1320082333052,
+                                                                              "DurationTicks":  2275492,
+                                                                              "Calls":  1,
+                                                                              "Aggregation":  "InclusiveIntervals"
+                                                                          }
+                                                                      ],
+                                                           "Missing":  [
+                                                                           "AnnotationComposition",
+                                                                           "Encode"
+                                                                       ],
+                                                           "NestedDurationsAdditive":  false
+                                                       },
+                                       "PerformanceAcceptance":  false
+                                   },
+                                   {
+                                       "Case":  "pdf1000-full-last",
+                                       "File":  "vector-1000.pdf",
+                                       "SourceSha256":  "811DD1344F3A58A93925718D56FA12081342D91C6D09E9A6E4F97322F0931CD5",
+                                       "PageIndex":  999,
+                                       "PageCount":  1000,
+                                       "Width":  900,
+                                       "Height":  1200,
+                                       "FrameSha256":  "4E740A115480501AC42430A1B5651BA6A8E7C4799618A3C1E7215E8A906E1171",
+                                       "Backend":  "Managed",
+                                       "WorkerSha256":  "7089304FB1AC04CB794BC4022CF0D62600D702C1774250C6E1DA0A5F53F8AADA",
+                                       "WorkerPid":  11336,
+                                       "WorkerStartUtcTicks":  639272674086377026,
+                                       "WorkerExited":  true,
+                                       "WallMilliseconds":  318,
+                                       "DecodeMilliseconds":  115,
+                                       "Diagnostics":  {
+                                                           "Version":  1,
+                                                           "OperationId":  "155922a3abf64c3f8d672d8a3e43ba36",
+                                                           "Frequency":  10000000,
+                                                           "Identity":  {
+                                                                            "Backend":  "Managed",
+                                                                            "LibraryVersion":  "2.4.660.0",
+                                                                            "NativeAbi":  null,
+                                                                            "BigTiff":  false,
+                                                                            "AvailableCodecs":  [
+                                                                                                    "None",
+                                                                                                    "CCITT-G3",
+                                                                                                    "CCITT-G4",
+                                                                                                    "LZW",
+                                                                                                    "OldJPEG",
+                                                                                                    "JPEG",
+                                                                                                    "Deflate",
+                                                                                                    "PackBits"
+                                                                                                ]
+                                                                        },
+                                                           "Stages":  [
+                                                                          {
+                                                                              "Stage":  "WorkerTotal",
+                                                                              "StartTick":  1320085871276,
+                                                                              "DurationTicks":  1762344,
+                                                                              "Calls":  1,
+                                                                              "Aggregation":  "InclusiveIntervals"
+                                                                          }
+                                                                      ],
+                                                           "Missing":  [
+                                                                           "MetadataDirectory",
+                                                                           "ReadDecodeCombined",
+                                                                           "TransformResampleWithDecode",
+                                                                           "AnnotationComposition",
+                                                                           "Encode"
+                                                                       ],
+                                                           "NestedDurationsAdditive":  false
+                                                       },
+                                       "PerformanceAcceptance":  false
+                                   },
+                                   {
+                                       "Case":  "pdf-mega-full",
+                                       "File":  "mega-8.pdf",
+                                       "SourceSha256":  "175B989B08DE6BB6B02EED95838F0ABC5FEA46FB052777F288C1E3A2C9A3A8B2",
+                                       "PageIndex":  0,
+                                       "PageCount":  8,
+                                       "Width":  900,
+                                       "Height":  1200,
+                                       "FrameSha256":  "9AAC7823050C53D19D74185C03029F35DE65FF2CAA31E5DCF09DA6AC9593640C",
+                                       "Backend":  "Managed",
+                                       "WorkerSha256":  "7089304FB1AC04CB794BC4022CF0D62600D702C1774250C6E1DA0A5F53F8AADA",
+                                       "WorkerPid":  2840,
+                                       "WorkerStartUtcTicks":  639272674089572339,
+                                       "WorkerExited":  true,
+                                       "WallMilliseconds":  732,
+                                       "DecodeMilliseconds":  514,
+                                       "Diagnostics":  {
+                                                           "Version":  1,
+                                                           "OperationId":  "eedc4b41700a4b5cba08a2b1427673b2",
+                                                           "Frequency":  10000000,
+                                                           "Identity":  {
+                                                                            "Backend":  "Managed",
+                                                                            "LibraryVersion":  "2.4.660.0",
+                                                                            "NativeAbi":  null,
+                                                                            "BigTiff":  false,
+                                                                            "AvailableCodecs":  [
+                                                                                                    "None",
+                                                                                                    "CCITT-G3",
+                                                                                                    "CCITT-G4",
+                                                                                                    "LZW",
+                                                                                                    "OldJPEG",
+                                                                                                    "JPEG",
+                                                                                                    "Deflate",
+                                                                                                    "PackBits"
+                                                                                                ]
+                                                                        },
+                                                           "Stages":  [
+                                                                          {
+                                                                              "Stage":  "WorkerTotal",
+                                                                              "StartTick":  1320089177177,
+                                                                              "DurationTicks":  5772364,
+                                                                              "Calls":  1,
+                                                                              "Aggregation":  "InclusiveIntervals"
+                                                                          }
+                                                                      ],
+                                                           "Missing":  [
+                                                                           "MetadataDirectory",
+                                                                           "ReadDecodeCombined",
+                                                                           "TransformResampleWithDecode",
+                                                                           "AnnotationComposition",
+                                                                           "Encode"
+                                                                       ],
+                                                           "NestedDurationsAdditive":  false
+                                                       },
+                                       "PerformanceAcceptance":  false
+                                   }
+                               ],
+                   "Native":  [
+                                  {
+                                      "Case":  "119-thumb-last",
+                                      "File":  "scan-200.tif",
+                                      "SourceSha256":  "F6176B94A66938A83562FD0728431A2D631D61672AF07CABAA6F83345444125A",
+                                      "PageIndex":  199,
+                                      "PageCount":  200,
+                                      "Width":  96,
+                                      "Height":  128,
+                                      "FrameSha256":  "370491BF53501FECB421489C20FB4FE2F39225457D18B73CEE9940FB9199D388",
+                                      "Backend":  "Native",
+                                      "WorkerSha256":  "B0FA12802FA65404329CE15F77F0C0348126FE8F07E8816A7C2B5F82CE11CA21",
+                                      "WorkerPid":  13192,
+                                      "WorkerStartUtcTicks":  639272675208848926,
+                                      "WorkerExited":  true,
+                                      "WallMilliseconds":  296,
+                                      "DecodeMilliseconds":  49,
+                                      "Diagnostics":  {
+                                                          "Version":  1,
+                                                          "OperationId":  "a18a26bda3074ca58f9c743070953c76",
+                                                          "Frequency":  10000000,
+                                                          "Identity":  {
+                                                                           "Backend":  "Native",
+                                                                           "LibraryVersion":  "LIBTIFF, Version 4.7.2\nCopyright (c) 1988-1996 Sam Leffler\nCopyright (c) 1991-1996 Silicon Graphics, Inc.",
+                                                                           "NativeAbi":  1,
+                                                                           "BigTiff":  false,
+                                                                           "AvailableCodecs":  [
+                                                                                                   "None",
+                                                                                                   "CCITT-G3",
+                                                                                                   "CCITT-G4",
+                                                                                                   "LZW",
+                                                                                                   "OldJPEG",
+                                                                                                   "JPEG",
+                                                                                                   "Deflate",
+                                                                                                   "PackBits"
+                                                                                               ]
+                                                                       },
+                                                          "Stages":  [
+                                                                         {
+                                                                             "Stage":  "MetadataDirectory",
+                                                                             "StartTick":  1321209074220,
+                                                                             "DurationTicks":  77163,
+                                                                             "Calls":  12,
+                                                                             "Aggregation":  "SumNonoverlappingCalls"
+                                                                         },
+                                                                         {
+                                                                             "Stage":  "ReadDecodeCombined",
+                                                                             "StartTick":  1321209239423,
+                                                                             "DurationTicks":  50681,
+                                                                             "Calls":  25,
+                                                                             "Aggregation":  "SumNonoverlappingCalls"
+                                                                         },
+                                                                         {
+                                                                             "Stage":  "TransformResampleWithDecode",
+                                                                             "StartTick":  1321209070663,
+                                                                             "DurationTicks":  435256,
+                                                                             "Calls":  1,
+                                                                             "Aggregation":  "InclusiveIntervals"
+                                                                         },
+                                                                         {
+                                                                             "Stage":  "WorkerTotal",
+                                                                             "StartTick":  1321208474484,
+                                                                             "DurationTicks":  1103740,
+                                                                             "Calls":  1,
+                                                                             "Aggregation":  "InclusiveIntervals"
+                                                                         }
+                                                                     ],
+                                                          "Missing":  [
+                                                                          "AnnotationComposition",
+                                                                          "Encode"
+                                                                      ],
+                                                          "NestedDurationsAdditive":  false
+                                                      },
+                                      "PerformanceAcceptance":  false
+                                  },
+                                  {
+                                      "Case":  "119-full",
+                                      "File":  "scan-200.tif",
+                                      "SourceSha256":  "F6176B94A66938A83562FD0728431A2D631D61672AF07CABAA6F83345444125A",
+                                      "PageIndex":  0,
+                                      "PageCount":  200,
+                                      "Width":  900,
+                                      "Height":  1200,
+                                      "FrameSha256":  "75629E154C341CD04908B4962FC6107285E3D536D7DD4A1CB6868B82656B8AD3",
+                                      "Backend":  "Native",
+                                      "WorkerSha256":  "B0FA12802FA65404329CE15F77F0C0348126FE8F07E8816A7C2B5F82CE11CA21",
+                                      "WorkerPid":  1464,
+                                      "WorkerStartUtcTicks":  639272675211775018,
+                                      "WorkerExited":  true,
+                                      "WallMilliseconds":  316,
+                                      "DecodeMilliseconds":  130,
+                                      "Diagnostics":  {
+                                                          "Version":  1,
+                                                          "OperationId":  "1767d9dd086f430897e7fe20de820e57",
+                                                          "Frequency":  10000000,
+                                                          "Identity":  {
+                                                                           "Backend":  "Native",
+                                                                           "LibraryVersion":  "LIBTIFF, Version 4.7.2\nCopyright (c) 1988-1996 Sam Leffler\nCopyright (c) 1991-1996 Silicon Graphics, Inc.",
+                                                                           "NativeAbi":  1,
+                                                                           "BigTiff":  false,
+                                                                           "AvailableCodecs":  [
+                                                                                                   "None",
+                                                                                                   "CCITT-G3",
+                                                                                                   "CCITT-G4",
+                                                                                                   "LZW",
+                                                                                                   "OldJPEG",
+                                                                                                   "JPEG",
+                                                                                                   "Deflate",
+                                                                                                   "PackBits"
+                                                                                               ]
+                                                                       },
+                                                          "Stages":  [
+                                                                         {
+                                                                             "Stage":  "MetadataDirectory",
+                                                                             "StartTick":  1321211879365,
+                                                                             "DurationTicks":  73311,
+                                                                             "Calls":  12,
+                                                                             "Aggregation":  "SumNonoverlappingCalls"
+                                                                         },
+                                                                         {
+                                                                             "Stage":  "ReadDecodeCombined",
+                                                                             "StartTick":  1321212041434,
+                                                                             "DurationTicks":  64384,
+                                                                             "Calls":  25,
+                                                                             "Aggregation":  "SumNonoverlappingCalls"
+                                                                         },
+                                                                         {
+                                                                             "Stage":  "TransformResampleWithDecode",
+                                                                             "StartTick":  1321211876264,
+                                                                             "DurationTicks":  1245522,
+                                                                             "Calls":  1,
+                                                                             "Aggregation":  "InclusiveIntervals"
+                                                                         },
+                                                                         {
+                                                                             "Stage":  "WorkerTotal",
+                                                                             "StartTick":  1321211296216,
+                                                                             "DurationTicks":  1899775,
+                                                                             "Calls":  1,
+                                                                             "Aggregation":  "InclusiveIntervals"
+                                                                         }
+                                                                     ],
+                                                          "Missing":  [
+                                                                          "AnnotationComposition",
+                                                                          "Encode"
+                                                                      ],
+                                                          "NestedDurationsAdditive":  false
+                                                      },
+                                      "PerformanceAcceptance":  false
+                                  },
+                                  {
+                                      "Case":  "1000-thumb-last",
+                                      "File":  "scan-1000.tif",
+                                      "SourceSha256":  "F40A323AD6518FD9D0D6CBD420302C5F126F030602C96536C91F5A4AFA9D41B8",
+                                      "PageIndex":  999,
+                                      "PageCount":  1000,
+                                      "Width":  96,
+                                      "Height":  128,
+                                      "FrameSha256":  "43065FCE53BA98B348CE304805BA2CEF72C19BDEDD32EDC33C10F48254A91A1A",
+                                      "Backend":  "Native",
+                                      "WorkerSha256":  "B0FA12802FA65404329CE15F77F0C0348126FE8F07E8816A7C2B5F82CE11CA21",
+                                      "WorkerPid":  19304,
+                                      "WorkerStartUtcTicks":  639272675214942280,
+                                      "WorkerExited":  true,
+                                      "WallMilliseconds":  277,
+                                      "DecodeMilliseconds":  84,
+                                      "Diagnostics":  {
+                                                          "Version":  1,
+                                                          "OperationId":  "f37e7d40e98a47b2a9fbe80f89ac448e",
+                                                          "Frequency":  10000000,
+                                                          "Identity":  {
+                                                                           "Backend":  "Native",
+                                                                           "LibraryVersion":  "LIBTIFF, Version 4.7.2\nCopyright (c) 1988-1996 Sam Leffler\nCopyright (c) 1991-1996 Silicon Graphics, Inc.",
+                                                                           "NativeAbi":  1,
+                                                                           "BigTiff":  false,
+                                                                           "AvailableCodecs":  [
+                                                                                                   "None",
+                                                                                                   "CCITT-G3",
+                                                                                                   "CCITT-G4",
+                                                                                                   "LZW",
+                                                                                                   "OldJPEG",
+                                                                                                   "JPEG",
+                                                                                                   "Deflate",
+                                                                                                   "PackBits"
+                                                                                               ]
+                                                                       },
+                                                          "Stages":  [
+                                                                         {
+                                                                             "Stage":  "MetadataDirectory",
+                                                                             "StartTick":  1321215145086,
+                                                                             "DurationTicks":  259778,
+                                                                             "Calls":  12,
+                                                                             "Aggregation":  "SumNonoverlappingCalls"
+                                                                         },
+                                                                         {
+                                                                             "Stage":  "ReadDecodeCombined",
+                                                                             "StartTick":  1321215578023,
+                                                                             "DurationTicks":  56709,
+                                                                             "Calls":  25,
+                                                                             "Aggregation":  "SumNonoverlappingCalls"
+                                                                         },
+                                                                         {
+                                                                             "Stage":  "TransformResampleWithDecode",
+                                                                             "StartTick":  1321215141119,
+                                                                             "DurationTicks":  755897,
+                                                                             "Calls":  1,
+                                                                             "Aggregation":  "InclusiveIntervals"
+                                                                         },
+                                                                         {
+                                                                             "Stage":  "WorkerTotal",
+                                                                             "StartTick":  1321214435792,
+                                                                             "DurationTicks":  1541075,
+                                                                             "Calls":  1,
+                                                                             "Aggregation":  "InclusiveIntervals"
+                                                                         }
+                                                                     ],
+                                                          "Missing":  [
+                                                                          "AnnotationComposition",
+                                                                          "Encode"
+                                                                      ],
+                                                          "NestedDurationsAdditive":  false
+                                                      },
+                                      "PerformanceAcceptance":  false
+                                  },
+                                  {
+                                      "Case":  "1000-full-last",
+                                      "File":  "scan-1000.tif",
+                                      "SourceSha256":  "F40A323AD6518FD9D0D6CBD420302C5F126F030602C96536C91F5A4AFA9D41B8",
+                                      "PageIndex":  999,
+                                      "PageCount":  1000,
+                                      "Width":  900,
+                                      "Height":  1200,
+                                      "FrameSha256":  "093472F4906BEF36102C15172FC921E7594419EA17C7FC5E6B65D4F4E7907D30",
+                                      "Backend":  "Native",
+                                      "WorkerSha256":  "B0FA12802FA65404329CE15F77F0C0348126FE8F07E8816A7C2B5F82CE11CA21",
+                                      "WorkerPid":  1600,
+                                      "WorkerStartUtcTicks":  639272675217740988,
+                                      "WorkerExited":  true,
+                                      "WallMilliseconds":  360,
+                                      "DecodeMilliseconds":  143,
+                                      "Diagnostics":  {
+                                                          "Version":  1,
+                                                          "OperationId":  "769e65a2d14d46c2808f11e1291f60ed",
+                                                          "Frequency":  10000000,
+                                                          "Identity":  {
+                                                                           "Backend":  "Native",
+                                                                           "LibraryVersion":  "LIBTIFF, Version 4.7.2\nCopyright (c) 1988-1996 Sam Leffler\nCopyright (c) 1991-1996 Silicon Graphics, Inc.",
+                                                                           "NativeAbi":  1,
+                                                                           "BigTiff":  false,
+                                                                           "AvailableCodecs":  [
+                                                                                                   "None",
+                                                                                                   "CCITT-G3",
+                                                                                                   "CCITT-G4",
+                                                                                                   "LZW",
+                                                                                                   "OldJPEG",
+                                                                                                   "JPEG",
+                                                                                                   "Deflate",
+                                                                                                   "PackBits"
+                                                                                               ]
+                                                                       },
+                                                          "Stages":  [
+                                                                         {
+                                                                             "Stage":  "MetadataDirectory",
+                                                                             "StartTick":  1321217930285,
+                                                                             "DurationTicks":  136802,
+                                                                             "Calls":  12,
+                                                                             "Aggregation":  "SumNonoverlappingCalls"
+                                                                         },
+                                                                         {
+                                                                             "Stage":  "ReadDecodeCombined",
+                                                                             "StartTick":  1321218166303,
+                                                                             "DurationTicks":  62863,
+                                                                             "Calls":  25,
+                                                                             "Aggregation":  "SumNonoverlappingCalls"
+                                                                         },
+                                                                         {
+                                                                             "Stage":  "TransformResampleWithDecode",
+                                                                             "StartTick":  1321217926826,
+                                                                             "DurationTicks":  1366802,
+                                                                             "Calls":  1,
+                                                                             "Aggregation":  "InclusiveIntervals"
+                                                                         },
+                                                                         {
+                                                                             "Stage":  "WorkerTotal",
+                                                                             "StartTick":  1321217293960,
+                                                                             "DurationTicks":  2084158,
+                                                                             "Calls":  1,
+                                                                             "Aggregation":  "InclusiveIntervals"
+                                                                         }
+                                                                     ],
+                                                          "Missing":  [
+                                                                          "AnnotationComposition",
+                                                                          "Encode"
+                                                                      ],
+                                                          "NestedDurationsAdditive":  false
+                                                      },
+                                      "PerformanceAcceptance":  false
+                                  },
+                                  {
+                                      "Case":  "mega-thumb-last",
+                                      "File":  "mega-8.tif",
+                                      "SourceSha256":  "35CEE15E338EBF74D47FB929DB297515483133CC355DC20767B32EB0E9526B5D",
+                                      "PageIndex":  7,
+                                      "PageCount":  8,
+                                      "Width":  96,
+                                      "Height":  128,
+                                      "FrameSha256":  "19CC31C0539E2F0763225AF3305CFCCE2F248FD08BB06E327825514A8742A19E",
+                                      "Backend":  "Native",
+                                      "WorkerSha256":  "B0FA12802FA65404329CE15F77F0C0348126FE8F07E8816A7C2B5F82CE11CA21",
+                                      "WorkerPid":  15732,
+                                      "WorkerStartUtcTicks":  639272675221358835,
+                                      "WorkerExited":  true,
+                                      "WallMilliseconds":  489,
+                                      "DecodeMilliseconds":  286,
+                                      "Diagnostics":  {
+                                                          "Version":  1,
+                                                          "OperationId":  "d17db46b1c0444c291f4f576158577cd",
+                                                          "Frequency":  10000000,
+                                                          "Identity":  {
+                                                                           "Backend":  "Native",
+                                                                           "LibraryVersion":  "LIBTIFF, Version 4.7.2\nCopyright (c) 1988-1996 Sam Leffler\nCopyright (c) 1991-1996 Silicon Graphics, Inc.",
+                                                                           "NativeAbi":  1,
+                                                                           "BigTiff":  false,
+                                                                           "AvailableCodecs":  [
+                                                                                                   "None",
+                                                                                                   "CCITT-G3",
+                                                                                                   "CCITT-G4",
+                                                                                                   "LZW",
+                                                                                                   "OldJPEG",
+                                                                                                   "JPEG",
+                                                                                                   "Deflate",
+                                                                                                   "PackBits"
+                                                                                               ]
+                                                                       },
+                                                          "Stages":  [
+                                                                         {
+                                                                             "Stage":  "MetadataDirectory",
+                                                                             "StartTick":  1321221609017,
+                                                                             "DurationTicks":  60385,
+                                                                             "Calls":  12,
+                                                                             "Aggregation":  "SumNonoverlappingCalls"
+                                                                         },
+                                                                         {
+                                                                             "Stage":  "ReadDecodeCombined",
+                                                                             "StartTick":  1321221753504,
+                                                                             "DurationTicks":  2377216,
+                                                                             "Calls":  130,
+                                                                             "Aggregation":  "SumNonoverlappingCalls"
+                                                                         },
+                                                                         {
+                                                                             "Stage":  "TransformResampleWithDecode",
+                                                                             "StartTick":  1321221605788,
+                                                                             "DurationTicks":  2801255,
+                                                                             "Calls":  1,
+                                                                             "Aggregation":  "InclusiveIntervals"
+                                                                         },
+                                                                         {
+                                                                             "Stage":  "WorkerTotal",
+                                                                             "StartTick":  1321221007596,
+                                                                             "DurationTicks":  3476426,
+                                                                             "Calls":  1,
+                                                                             "Aggregation":  "InclusiveIntervals"
+                                                                         }
+                                                                     ],
+                                                          "Missing":  [
+                                                                          "AnnotationComposition",
+                                                                          "Encode"
+                                                                      ],
+                                                          "NestedDurationsAdditive":  false
+                                                      },
+                                      "PerformanceAcceptance":  false
+                                  },
+                                  {
+                                      "Case":  "mega-full",
+                                      "File":  "mega-8.tif",
+                                      "SourceSha256":  "35CEE15E338EBF74D47FB929DB297515483133CC355DC20767B32EB0E9526B5D",
+                                      "PageIndex":  0,
+                                      "PageCount":  8,
+                                      "Width":  900,
+                                      "Height":  1200,
+                                      "FrameSha256":  "6CB0BBE90FA78E090488253E66544F172F4503BF1D4F8EE82C038E45E664A57D",
+                                      "Backend":  "Native",
+                                      "WorkerSha256":  "B0FA12802FA65404329CE15F77F0C0348126FE8F07E8816A7C2B5F82CE11CA21",
+                                      "WorkerPid":  14028,
+                                      "WorkerStartUtcTicks":  639272675226270654,
+                                      "WorkerExited":  true,
+                                      "WallMilliseconds":  749,
+                                      "DecodeMilliseconds":  556,
+                                      "Diagnostics":  {
+                                                          "Version":  1,
+                                                          "OperationId":  "34e91e4d9e444f3eb05b792258196f58",
+                                                          "Frequency":  10000000,
+                                                          "Identity":  {
+                                                                           "Backend":  "Native",
+                                                                           "LibraryVersion":  "LIBTIFF, Version 4.7.2\nCopyright (c) 1988-1996 Sam Leffler\nCopyright (c) 1991-1996 Silicon Graphics, Inc.",
+                                                                           "NativeAbi":  1,
+                                                                           "BigTiff":  false,
+                                                                           "AvailableCodecs":  [
+                                                                                                   "None",
+                                                                                                   "CCITT-G3",
+                                                                                                   "CCITT-G4",
+                                                                                                   "LZW",
+                                                                                                   "OldJPEG",
+                                                                                                   "JPEG",
+                                                                                                   "Deflate",
+                                                                                                   "PackBits"
+                                                                                               ]
+                                                                       },
+                                                          "Stages":  [
+                                                                         {
+                                                                             "Stage":  "MetadataDirectory",
+                                                                             "StartTick":  1321226402876,
+                                                                             "DurationTicks":  57516,
+                                                                             "Calls":  12,
+                                                                             "Aggregation":  "SumNonoverlappingCalls"
+                                                                         },
+                                                                         {
+                                                                             "Stage":  "ReadDecodeCombined",
+                                                                             "StartTick":  1321226550561,
+                                                                             "DurationTicks":  4572543,
+                                                                             "Calls":  250,
+                                                                             "Aggregation":  "SumNonoverlappingCalls"
+                                                                         },
+                                                                         {
+                                                                             "Stage":  "TransformResampleWithDecode",
+                                                                             "StartTick":  1321226399486,
+                                                                             "DurationTicks":  5505425,
+                                                                             "Calls":  1,
+                                                                             "Aggregation":  "InclusiveIntervals"
+                                                                         },
+                                                                         {
+                                                                             "Stage":  "WorkerTotal",
+                                                                             "StartTick":  1321225788606,
+                                                                             "DurationTicks":  6188500,
+                                                                             "Calls":  1,
+                                                                             "Aggregation":  "InclusiveIntervals"
+                                                                         }
+                                                                     ],
+                                                          "Missing":  [
+                                                                          "AnnotationComposition",
+                                                                          "Encode"
+                                                                      ],
+                                                          "NestedDurationsAdditive":  false
+                                                      },
+                                      "PerformanceAcceptance":  false
+                                  },
+                                  {
+                                      "Case":  "mega-region",
+                                      "File":  "mega-8.tif",
+                                      "SourceSha256":  "35CEE15E338EBF74D47FB929DB297515483133CC355DC20767B32EB0E9526B5D",
+                                      "PageIndex":  7,
+                                      "PageCount":  8,
+                                      "Width":  576,
+                                      "Height":  768,
+                                      "FrameSha256":  "9A17FF195E95642B07A24FA888B6753FD7910C0A080088904A8F92EAD4F2F007",
+                                      "Backend":  "Native",
+                                      "WorkerSha256":  "B0FA12802FA65404329CE15F77F0C0348126FE8F07E8816A7C2B5F82CE11CA21",
+                                      "WorkerPid":  312,
+                                      "WorkerStartUtcTicks":  639272675233782034,
+                                      "WorkerExited":  true,
+                                      "WallMilliseconds":  299,
+                                      "DecodeMilliseconds":  103,
+                                      "Diagnostics":  {
+                                                          "Version":  1,
+                                                          "OperationId":  "cc79d874a1da46aabea18636a60b97b4",
+                                                          "Frequency":  10000000,
+                                                          "Identity":  {
+                                                                           "Backend":  "Native",
+                                                                           "LibraryVersion":  "LIBTIFF, Version 4.7.2\nCopyright (c) 1988-1996 Sam Leffler\nCopyright (c) 1991-1996 Silicon Graphics, Inc.",
+                                                                           "NativeAbi":  1,
+                                                                           "BigTiff":  false,
+                                                                           "AvailableCodecs":  [
+                                                                                                   "None",
+                                                                                                   "CCITT-G3",
+                                                                                                   "CCITT-G4",
+                                                                                                   "LZW",
+                                                                                                   "OldJPEG",
+                                                                                                   "JPEG",
+                                                                                                   "Deflate",
+                                                                                                   "PackBits"
+                                                                                               ]
+                                                                       },
+                                                          "Stages":  [
+                                                                         {
+                                                                             "Stage":  "MetadataDirectory",
+                                                                             "StartTick":  1321233859360,
+                                                                             "DurationTicks":  62297,
+                                                                             "Calls":  12,
+                                                                             "Aggregation":  "SumNonoverlappingCalls"
+                                                                         },
+                                                                         {
+                                                                             "Stage":  "ReadDecodeCombined",
+                                                                             "StartTick":  1321234003703,
+                                                                             "DurationTicks":  252609,
+                                                                             "Calls":  11,
+                                                                             "Aggregation":  "SumNonoverlappingCalls"
+                                                                         },
+                                                                         {
+                                                                             "Stage":  "TransformResampleWithDecode",
+                                                                             "StartTick":  1321233855921,
+                                                                             "DurationTicks":  968235,
+                                                                             "Calls":  1,
+                                                                             "Aggregation":  "InclusiveIntervals"
+                                                                         },
+                                                                         {
+                                                                             "Stage":  "WorkerTotal",
+                                                                             "StartTick":  1321233272243,
+                                                                             "DurationTicks":  1626105,
+                                                                             "Calls":  1,
+                                                                             "Aggregation":  "InclusiveIntervals"
+                                                                         }
+                                                                     ],
+                                                          "Missing":  [
+                                                                          "AnnotationComposition",
+                                                                          "Encode"
+                                                                      ],
+                                                          "NestedDurationsAdditive":  false
+                                                      },
+                                      "PerformanceAcceptance":  false
+                                  },
+                                  {
+                                      "Case":  "pdf1000-full-last",
+                                      "File":  "vector-1000.pdf",
+                                      "SourceSha256":  "811DD1344F3A58A93925718D56FA12081342D91C6D09E9A6E4F97322F0931CD5",
+                                      "PageIndex":  999,
+                                      "PageCount":  1000,
+                                      "Width":  900,
+                                      "Height":  1200,
+                                      "FrameSha256":  "4E740A115480501AC42430A1B5651BA6A8E7C4799618A3C1E7215E8A906E1171",
+                                      "Backend":  "Native",
+                                      "WorkerSha256":  "B0FA12802FA65404329CE15F77F0C0348126FE8F07E8816A7C2B5F82CE11CA21",
+                                      "WorkerPid":  1572,
+                                      "WorkerStartUtcTicks":  639272675236783287,
+                                      "WorkerExited":  true,
+                                      "WallMilliseconds":  305,
+                                      "DecodeMilliseconds":  111,
+                                      "Diagnostics":  {
+                                                          "Version":  1,
+                                                          "OperationId":  "2fbdc34f713d46839d0a754fccbeaaae",
+                                                          "Frequency":  10000000,
+                                                          "Identity":  {
+                                                                           "Backend":  "Native",
+                                                                           "LibraryVersion":  "LIBTIFF, Version 4.7.2\nCopyright (c) 1988-1996 Sam Leffler\nCopyright (c) 1991-1996 Silicon Graphics, Inc.",
+                                                                           "NativeAbi":  1,
+                                                                           "BigTiff":  false,
+                                                                           "AvailableCodecs":  [
+                                                                                                   "None",
+                                                                                                   "CCITT-G3",
+                                                                                                   "CCITT-G4",
+                                                                                                   "LZW",
+                                                                                                   "OldJPEG",
+                                                                                                   "JPEG",
+                                                                                                   "Deflate",
+                                                                                                   "PackBits"
+                                                                                               ]
+                                                                       },
+                                                          "Stages":  [
+                                                                         {
+                                                                             "Stage":  "WorkerTotal",
+                                                                             "StartTick":  1321236354383,
+                                                                             "DurationTicks":  1701181,
+                                                                             "Calls":  1,
+                                                                             "Aggregation":  "InclusiveIntervals"
+                                                                         }
+                                                                     ],
+                                                          "Missing":  [
+                                                                          "MetadataDirectory",
+                                                                          "ReadDecodeCombined",
+                                                                          "TransformResampleWithDecode",
+                                                                          "AnnotationComposition",
+                                                                          "Encode"
+                                                                      ],
+                                                          "NestedDurationsAdditive":  false
+                                                      },
+                                      "PerformanceAcceptance":  false
+                                  },
+                                  {
+                                      "Case":  "pdf-mega-full",
+                                      "File":  "mega-8.pdf",
+                                      "SourceSha256":  "175B989B08DE6BB6B02EED95838F0ABC5FEA46FB052777F288C1E3A2C9A3A8B2",
+                                      "PageIndex":  0,
+                                      "PageCount":  8,
+                                      "Width":  900,
+                                      "Height":  1200,
+                                      "FrameSha256":  "9AAC7823050C53D19D74185C03029F35DE65FF2CAA31E5DCF09DA6AC9593640C",
+                                      "Backend":  "Native",
+                                      "WorkerSha256":  "B0FA12802FA65404329CE15F77F0C0348126FE8F07E8816A7C2B5F82CE11CA21",
+                                      "WorkerPid":  18188,
+                                      "WorkerStartUtcTicks":  639272675239850875,
+                                      "WorkerExited":  true,
+                                      "WallMilliseconds":  710,
+                                      "DecodeMilliseconds":  505,
+                                      "Diagnostics":  {
+                                                          "Version":  1,
+                                                          "OperationId":  "1b93cc27c9e34f8bb8051e8b77e81651",
+                                                          "Frequency":  10000000,
+                                                          "Identity":  {
+                                                                           "Backend":  "Native",
+                                                                           "LibraryVersion":  "LIBTIFF, Version 4.7.2\nCopyright (c) 1988-1996 Sam Leffler\nCopyright (c) 1991-1996 Silicon Graphics, Inc.",
+                                                                           "NativeAbi":  1,
+                                                                           "BigTiff":  false,
+                                                                           "AvailableCodecs":  [
+                                                                                                   "None",
+                                                                                                   "CCITT-G3",
+                                                                                                   "CCITT-G4",
+                                                                                                   "LZW",
+                                                                                                   "OldJPEG",
+                                                                                                   "JPEG",
+                                                                                                   "Deflate",
+                                                                                                   "PackBits"
+                                                                                               ]
+                                                                       },
+                                                          "Stages":  [
+                                                                         {
+                                                                             "Stage":  "WorkerTotal",
+                                                                             "StartTick":  1321239378032,
+                                                                             "DurationTicks":  5685596,
+                                                                             "Calls":  1,
+                                                                             "Aggregation":  "InclusiveIntervals"
+                                                                         }
+                                                                     ],
+                                                          "Missing":  [
+                                                                          "MetadataDirectory",
+                                                                          "ReadDecodeCombined",
+                                                                          "TransformResampleWithDecode",
+                                                                          "AnnotationComposition",
+                                                                          "Encode"
+                                                                      ],
+                                                          "NestedDurationsAdditive":  false
+                                                      },
+                                      "PerformanceAcceptance":  false
+                                  }
+                              ],
+                   "AllNineFrameHashesEqual":  true,
+                   "SourcesUnchanged":  true,
+                   "PerformanceAcceptance":  false
+               },
+    "DiagnosticCost":  [
+                           {
+                               "SchemaVersion":  1,
+                               "Backend":  "Managed",
+                               "Frequency":  10000000,
+                               "HandlesBefore":  438,
+                               "HandlesAfter":  433,
+                               "Samples":  [
+                                               {
+                                                   "Pair":  0,
+                                                   "Diagnostics":  false,
+                                                   "Ticks":  54720,
+                                                   "AllocatedBytes":  1422936,
+                                                   "Width":  128,
+                                                   "Height":  96
+                                               },
+                                               {
+                                                   "Pair":  0,
+                                                   "Diagnostics":  true,
+                                                   "Ticks":  39945,
+                                                   "AllocatedBytes":  1424208,
+                                                   "Width":  128,
+                                                   "Height":  96
+                                               },
+                                               {
+                                                   "Pair":  1,
+                                                   "Diagnostics":  true,
+                                                   "Ticks":  61653,
+                                                   "AllocatedBytes":  1424208,
+                                                   "Width":  128,
+                                                   "Height":  96
+                                               },
+                                               {
+                                                   "Pair":  1,
+                                                   "Diagnostics":  false,
+                                                   "Ticks":  41618,
+                                                   "AllocatedBytes":  1422936,
+                                                   "Width":  128,
+                                                   "Height":  96
+                                               },
+                                               {
+                                                   "Pair":  2,
+                                                   "Diagnostics":  false,
+                                                   "Ticks":  60625,
+                                                   "AllocatedBytes":  1422936,
+                                                   "Width":  128,
+                                                   "Height":  96
+                                               },
+                                               {
+                                                   "Pair":  2,
+                                                   "Diagnostics":  true,
+                                                   "Ticks":  33032,
+                                                   "AllocatedBytes":  1424456,
+                                                   "Width":  128,
+                                                   "Height":  96
+                                               },
+                                               {
+                                                   "Pair":  3,
+                                                   "Diagnostics":  true,
+                                                   "Ticks":  34131,
+                                                   "AllocatedBytes":  1424208,
+                                                   "Width":  128,
+                                                   "Height":  96
+                                               },
+                                               {
+                                                   "Pair":  3,
+                                                   "Diagnostics":  false,
+                                                   "Ticks":  57931,
+                                                   "AllocatedBytes":  1422936,
+                                                   "Width":  128,
+                                                   "Height":  96
+                                               },
+                                               {
+                                                   "Pair":  4,
+                                                   "Diagnostics":  false,
+                                                   "Ticks":  33020,
+                                                   "AllocatedBytes":  1423184,
+                                                   "Width":  128,
+                                                   "Height":  96
+                                               },
+                                               {
+                                                   "Pair":  4,
+                                                   "Diagnostics":  true,
+                                                   "Ticks":  33580,
+                                                   "AllocatedBytes":  1424208,
+                                                   "Width":  128,
+                                                   "Height":  96
+                                               }
+                                           ],
+                               "Scope":  "Small warmed codec regression; no GUI/performance winner claim"
+                           },
+                           {
+                               "SchemaVersion":  1,
+                               "Backend":  "Native",
+                               "Frequency":  10000000,
+                               "HandlesBefore":  464,
+                               "HandlesAfter":  464,
+                               "Samples":  [
+                                               {
+                                                   "Pair":  0,
+                                                   "Diagnostics":  false,
+                                                   "Ticks":  34771,
+                                                   "AllocatedBytes":  649992,
+                                                   "Width":  128,
+                                                   "Height":  96
+                                               },
+                                               {
+                                                   "Pair":  0,
+                                                   "Diagnostics":  true,
+                                                   "Ticks":  65341,
+                                                   "AllocatedBytes":  651264,
+                                                   "Width":  128,
+                                                   "Height":  96
+                                               },
+                                               {
+                                                   "Pair":  1,
+                                                   "Diagnostics":  true,
+                                                   "Ticks":  23138,
+                                                   "AllocatedBytes":  651736,
+                                                   "Width":  128,
+                                                   "Height":  96
+                                               },
+                                               {
+                                                   "Pair":  1,
+                                                   "Diagnostics":  false,
+                                                   "Ticks":  20549,
+                                                   "AllocatedBytes":  649992,
+                                                   "Width":  128,
+                                                   "Height":  96
+                                               },
+                                               {
+                                                   "Pair":  2,
+                                                   "Diagnostics":  false,
+                                                   "Ticks":  20772,
+                                                   "AllocatedBytes":  649992,
+                                                   "Width":  128,
+                                                   "Height":  96
+                                               },
+                                               {
+                                                   "Pair":  2,
+                                                   "Diagnostics":  true,
+                                                   "Ticks":  22411,
+                                                   "AllocatedBytes":  651264,
+                                                   "Width":  128,
+                                                   "Height":  96
+                                               },
+                                               {
+                                                   "Pair":  3,
+                                                   "Diagnostics":  true,
+                                                   "Ticks":  23428,
+                                                   "AllocatedBytes":  651264,
+                                                   "Width":  128,
+                                                   "Height":  96
+                                               },
+                                               {
+                                                   "Pair":  3,
+                                                   "Diagnostics":  false,
+                                                   "Ticks":  21521,
+                                                   "AllocatedBytes":  649992,
+                                                   "Width":  128,
+                                                   "Height":  96
+                                               },
+                                               {
+                                                   "Pair":  4,
+                                                   "Diagnostics":  false,
+                                                   "Ticks":  21830,
+                                                   "AllocatedBytes":  649992,
+                                                   "Width":  128,
+                                                   "Height":  96
+                                               },
+                                               {
+                                                   "Pair":  4,
+                                                   "Diagnostics":  true,
+                                                   "Ticks":  22668,
+                                                   "AllocatedBytes":  651264,
+                                                   "Width":  128,
+                                                   "Height":  96
+                                               }
+                                           ],
+                               "Scope":  "Small warmed codec regression; no GUI/performance winner claim"
+                           }
+                       ],
+    "Invocations":  [
+                        {
+                            "Name":  "ManagedPublishedSourceTests",
+                            "Outcome":  {
+                                            "Success":  true,
+                                            "NativeExitCode":  0,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  900,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  99,
+                                            "FailureType":  null
+                                        },
+                            "Release":  {
+                                            "MutexReturned":  true,
+                                            "Success":  true,
+                                            "SharedAdmission":  false
+                                        },
+                            "TelemetryCleanup":  {
+                                                     "value":  [
+
+                                                               ],
+                                                     "Count":  0
+                                                 },
+                            "ReceiptSha256":  "7670C68BEBBFA56B08F673BD442124D956B58B719B4132E2B206E3EE6A952F98",
+                            "OwnIdentitySha256":  "DBF7888C17CE8FE562F213EF058E2DE23AFF297A5393547ACFD567775948C320",
+                            "OwnExitsSha256":  "2A9868764344E2744C0983A3636669B5590739AD6BD24B4A12601D5840CBE830"
+                        },
+                        {
+                            "Name":  "NativePublishedSourceTests",
+                            "Outcome":  {
+                                            "Success":  true,
+                                            "NativeExitCode":  0,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  900,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  113,
+                                            "FailureType":  null
+                                        },
+                            "Release":  {
+                                            "MutexReturned":  true,
+                                            "Success":  true,
+                                            "SharedAdmission":  false
+                                        },
+                            "TelemetryCleanup":  {
+                                                     "value":  [
+
+                                                               ],
+                                                     "Count":  0
+                                                 },
+                            "ReceiptSha256":  "057476BC08E242D3E8709299CC41633FF5E6AD35814A54021024AA91D73DF4B9",
+                            "OwnIdentitySha256":  "E9730066AE23FD7461D1E69F5A01A8ED824C538EF8B97CFD55E729748ECBB252",
+                            "OwnExitsSha256":  "32541EB0412BEAD46236310F1331E2B5A15F4C87E4797A4F44D8D6A603226C6C"
+                        },
+                        {
+                            "Name":  "ManagedFinalPublish2",
+                            "Outcome":  {
+                                            "Success":  true,
+                                            "NativeExitCode":  0,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  1200,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  42,
+                                            "FailureType":  null
+                                        },
+                            "Release":  {
+                                            "MutexReturned":  true,
+                                            "Success":  true,
+                                            "SharedAdmission":  false
+                                        },
+                            "TelemetryCleanup":  {
+                                                     "value":  [
+
+                                                               ],
+                                                     "Count":  0
+                                                 },
+                            "ReceiptSha256":  "E392C4506631E8EA097520A9741430AAC2D864FA4D84D155AA44282615A9AECF",
+                            "OwnIdentitySha256":  "21936F4AC647C93678865FE4E2582D167C93EEA48B3E1DE8E319CAE2D1F2BE77",
+                            "OwnExitsSha256":  "31FD99AC6CCFFA0E84EAFD1E3FF704E3861ACE099F65CAEEB8A10D2FDC257AB5"
+                        },
+                        {
+                            "Name":  "NativeFinalPublish",
+                            "Outcome":  {
+                                            "Success":  true,
+                                            "NativeExitCode":  0,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  1200,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  55,
+                                            "FailureType":  null
+                                        },
+                            "Release":  {
+                                            "MutexReturned":  true,
+                                            "Success":  true,
+                                            "SharedAdmission":  false
+                                        },
+                            "TelemetryCleanup":  {
+                                                     "value":  [
+
+                                                               ],
+                                                     "Count":  0
+                                                 },
+                            "ReceiptSha256":  "95F1DAB18CDA2E8DDD61921FCA580B4A986E6945D921636D1E5D0D4A87FA0121",
+                            "OwnIdentitySha256":  "DF7969A27477A94703A46D3D91E4CA4FB556BE280ACB0D04CEA361EE4BEE536A",
+                            "OwnExitsSha256":  "332C268A0D149C2AFE86E788F5E3DE099E0D529F5C22E4C877A78E81DA60036F"
+                        },
+                        {
+                            "Name":  "ManagedFinalGuiBuild",
+                            "Outcome":  {
+                                            "Success":  true,
+                                            "NativeExitCode":  0,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  900,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  42,
+                                            "FailureType":  null
+                                        },
+                            "Release":  {
+                                            "MutexReturned":  true,
+                                            "Success":  true,
+                                            "SharedAdmission":  false
+                                        },
+                            "TelemetryCleanup":  {
+                                                     "value":  [
+
+                                                               ],
+                                                     "Count":  0
+                                                 },
+                            "ReceiptSha256":  "FB42C62655EAF156467CD25F1903A4925B297B57255BF5BA2236C1636558CB95",
+                            "OwnIdentitySha256":  "9F7EDDECC3A5CA270E0481ECA398A91ADB2193C0F7FA72871A0AE52C771F9F65",
+                            "OwnExitsSha256":  "CAA4ECE12038200679A2A5839AC7D2367B959DE474C6B741437F3016E0E9AA17"
+                        },
+                        {
+                            "Name":  "NativeFinalGuiBuild",
+                            "Outcome":  {
+                                            "Success":  true,
+                                            "NativeExitCode":  0,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  900,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  57,
+                                            "FailureType":  null
+                                        },
+                            "Release":  {
+                                            "MutexReturned":  true,
+                                            "Success":  true,
+                                            "SharedAdmission":  false
+                                        },
+                            "TelemetryCleanup":  {
+                                                     "value":  [
+
+                                                               ],
+                                                     "Count":  0
+                                                 },
+                            "ReceiptSha256":  "650FF14951DF6E03EF498D418B7756B8702702D20BA259F3346B4E72D404FC6A",
+                            "OwnIdentitySha256":  "157D63F8A886F19829F1327DCAF094C04DD2F89FE7C14C2640A47D875F47F606",
+                            "OwnExitsSha256":  "CFD023AFBA7EB2EDB132A4D1F48557F9C4FB14B9402C26614E41E9929975F4E4"
+                        },
+                        {
+                            "Name":  "ManagedFinalGui119",
+                            "Outcome":  {
+                                            "Success":  true,
+                                            "NativeExitCode":  0,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  300,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  27,
+                                            "FailureType":  null
+                                        },
+                            "Release":  {
+                                            "MutexReturned":  true,
+                                            "Success":  true,
+                                            "SharedAdmission":  false
+                                        },
+                            "TelemetryCleanup":  {
+                                                     "value":  [
+
+                                                               ],
+                                                     "Count":  0
+                                                 },
+                            "ReceiptSha256":  "016AD89ECD6ADBDFEBF142470653E127B7F13E980EED198C66E81E27DC218933",
+                            "OwnIdentitySha256":  "4EF40F3CF40B099018F91712661CC11B501039691E6D553DA26441558C84DDE5",
+                            "OwnExitsSha256":  "29E573DD53E42319C6286F27D8423906AB1A7F9D10306E1D8341A5D369F4816F"
+                        },
+                        {
+                            "Name":  "NativeFinalGui119",
+                            "Outcome":  {
+                                            "Success":  true,
+                                            "NativeExitCode":  0,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  300,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  27,
+                                            "FailureType":  null
+                                        },
+                            "Release":  {
+                                            "MutexReturned":  true,
+                                            "Success":  true,
+                                            "SharedAdmission":  false
+                                        },
+                            "TelemetryCleanup":  {
+                                                     "value":  [
+
+                                                               ],
+                                                     "Count":  0
+                                                 },
+                            "ReceiptSha256":  "016AD89ECD6ADBDFEBF142470653E127B7F13E980EED198C66E81E27DC218933",
+                            "OwnIdentitySha256":  "FEAFFDF393AC616746A94A3874702B3CF57632B21494F342AEFAB196BF7C4ED2",
+                            "OwnExitsSha256":  "0F22F782F7C0331EA140C5BE3CE58723D51729079AC20729E4F182506374208C"
+                        },
+                        {
+                            "Name":  "ManagedFinalGui1000",
+                            "Outcome":  {
+                                            "Success":  true,
+                                            "NativeExitCode":  0,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  300,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  27,
+                                            "FailureType":  null
+                                        },
+                            "Release":  {
+                                            "MutexReturned":  true,
+                                            "Success":  true,
+                                            "SharedAdmission":  false
+                                        },
+                            "TelemetryCleanup":  {
+                                                     "value":  [
+
+                                                               ],
+                                                     "Count":  0
+                                                 },
+                            "ReceiptSha256":  "016AD89ECD6ADBDFEBF142470653E127B7F13E980EED198C66E81E27DC218933",
+                            "OwnIdentitySha256":  "1877BE42B789D1E959A5D0CD930D1E417ADA41B39412F5B2AE77E5DE75D0C5E0",
+                            "OwnExitsSha256":  "A6426A0910B5BCD3B0A99DC9C682B3EB94900EBCC40CE611DA488AE8E4787C8E"
+                        },
+                        {
+                            "Name":  "NativeFinalGui1000",
+                            "Outcome":  {
+                                            "Success":  true,
+                                            "NativeExitCode":  0,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  300,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  25,
+                                            "FailureType":  null
+                                        },
+                            "Release":  {
+                                            "MutexReturned":  true,
+                                            "Success":  true,
+                                            "SharedAdmission":  false
+                                        },
+                            "TelemetryCleanup":  {
+                                                     "value":  [
+
+                                                               ],
+                                                     "Count":  0
+                                                 },
+                            "ReceiptSha256":  "DE00A996F1FFAA56072F2BCBEAD42B24B2077E09FC6D0FCFCD49A206ADE70686",
+                            "OwnIdentitySha256":  "4F1B29F67B0A002007D9DF89E09CD8D016E016493AB1BDFC5E0888A15830C525",
+                            "OwnExitsSha256":  "63459B02BC1D19C85C5440FF2F22CC25A8A25A691068F8DD364DD255ED672F56"
+                        },
+                        {
+                            "Name":  "ManagedFinalGuiMega",
+                            "Outcome":  {
+                                            "Success":  true,
+                                            "NativeExitCode":  0,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  300,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  27,
+                                            "FailureType":  null
+                                        },
+                            "Release":  {
+                                            "MutexReturned":  true,
+                                            "Success":  true,
+                                            "SharedAdmission":  false
+                                        },
+                            "TelemetryCleanup":  {
+                                                     "value":  [
+
+                                                               ],
+                                                     "Count":  0
+                                                 },
+                            "ReceiptSha256":  "016AD89ECD6ADBDFEBF142470653E127B7F13E980EED198C66E81E27DC218933",
+                            "OwnIdentitySha256":  "AD6508E945B333124B1CDA5645DFD0DFDAF9388E7D3A2B2137809923862FC07E",
+                            "OwnExitsSha256":  "A7E3B97F242F4DFA8A5CF9DE923DC42B872A9A6B9B48E0910581F1B635869F64"
+                        },
+                        {
+                            "Name":  "NativeFinalGuiMega",
+                            "Outcome":  {
+                                            "Success":  true,
+                                            "NativeExitCode":  0,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  300,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  28,
+                                            "FailureType":  null
+                                        },
+                            "Release":  {
+                                            "MutexReturned":  true,
+                                            "Success":  true,
+                                            "SharedAdmission":  false
+                                        },
+                            "TelemetryCleanup":  {
+                                                     "value":  [
+
+                                                               ],
+                                                     "Count":  0
+                                                 },
+                            "ReceiptSha256":  "DB460D084CDB65B74A1FED2B5A7A9935983150DC542E0EF8B2B222267D8466F1",
+                            "OwnIdentitySha256":  "9C4C4DF11A0CC98C900F0784D5C3A4392D8E69ECE56897E8E0755BC54EFE0C58",
+                            "OwnExitsSha256":  "1C0BD7AB14D5CC5C81A93D51ACF376CA359AA4D8C9800376FDFF0E1A1D4B2036"
+                        },
+                        {
+                            "Name":  "ManagedFinalCorpus",
+                            "Outcome":  {
+                                            "Success":  true,
+                                            "NativeExitCode":  0,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  900,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  20,
+                                            "FailureType":  null
+                                        },
+                            "Release":  {
+                                            "MutexReturned":  true,
+                                            "Success":  true,
+                                            "SharedAdmission":  false
+                                        },
+                            "TelemetryCleanup":  {
+                                                     "value":  [
+
+                                                               ],
+                                                     "Count":  0
+                                                 },
+                            "ReceiptSha256":  "9501B0DE7127D2BF5ADE5163DF0E091026D565B3E80A5465CDFA07A692445041",
+                            "OwnIdentitySha256":  "650EEE7B040CF2DD62F523F706577A2F4EFBA78278D3908FECD67401EF9A8FE9",
+                            "OwnExitsSha256":  "6C121A5E467BA8A83527421ADCD8DD340BEA6FF702CCD0C0ADBBDAC7EF744D25"
+                        },
+                        {
+                            "Name":  "NativeFinalCorpus",
+                            "Outcome":  {
+                                            "Success":  true,
+                                            "NativeExitCode":  0,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  900,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  20,
+                                            "FailureType":  null
+                                        },
+                            "Release":  {
+                                            "MutexReturned":  true,
+                                            "Success":  true,
+                                            "SharedAdmission":  false
+                                        },
+                            "TelemetryCleanup":  {
+                                                     "value":  [
+
+                                                               ],
+                                                     "Count":  0
+                                                 },
+                            "ReceiptSha256":  "9501B0DE7127D2BF5ADE5163DF0E091026D565B3E80A5465CDFA07A692445041",
+                            "OwnIdentitySha256":  "81F6E39120BBDE2568A65974EEE39EBA985A0499EB3F469F9A30CD1878272C95",
+                            "OwnExitsSha256":  "5734ABB84BDF000AA3006B1831EFD9CB6EAF0FBF084C90D021C5CF20A69D6434"
+                        },
+                        {
+                            "Name":  "FinalInvalidSelection",
+                            "Outcome":  {
+                                            "Success":  true,
+                                            "NativeExitCode":  0,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  300,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  2,
+                                            "FailureType":  null
+                                        },
+                            "Release":  {
+                                            "MutexReturned":  true,
+                                            "Success":  true,
+                                            "SharedAdmission":  false
+                                        },
+                            "TelemetryCleanup":  {
+                                                     "value":  [
+
+                                                               ],
+                                                     "Count":  0
+                                                 },
+                            "ReceiptSha256":  "CD67C36C77150230D2DAA1235A0CAAC4A2B79005AEC8DFC4D3CAD0A109B3A73D",
+                            "OwnIdentitySha256":  "889AC60DA0178024E919D546AAB5D6DFADFAE91646167A83CDB5E03B53726F27",
+                            "OwnExitsSha256":  "5420CF700A8BDC25232AEAC9BEF77736D7AB215BF51CA7399417BB821FFB2C49"
+                        },
+                        {
+                            "Name":  "Original538WorkerGui119",
+                            "Outcome":  {
+                                            "Success":  true,
+                                            "NativeExitCode":  0,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  300,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  25,
+                                            "FailureType":  null
+                                        },
+                            "Release":  {
+                                            "MutexReturned":  true,
+                                            "Success":  true,
+                                            "SharedAdmission":  false
+                                        },
+                            "TelemetryCleanup":  {
+                                                     "value":  [
+
+                                                               ],
+                                                     "Count":  0
+                                                 },
+                            "ReceiptSha256":  "DE00A996F1FFAA56072F2BCBEAD42B24B2077E09FC6D0FCFCD49A206ADE70686",
+                            "OwnIdentitySha256":  "D6C0FDB2CD5A41328E84EBEE767EAC0AC6983C8033212FD01020C7E8103C154F",
+                            "OwnExitsSha256":  "60E78A4547AF6926AC7B859371B0E2734DDB8FB26DCCE1CF66298C393FE99BD6"
+                        },
+                        {
+                            "Name":  "FinalSwitchBackManaged",
+                            "Outcome":  {
+                                            "Success":  true,
+                                            "NativeExitCode":  0,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  900,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  2,
+                                            "FailureType":  null
+                                        },
+                            "Release":  {
+                                            "MutexReturned":  true,
+                                            "Success":  true,
+                                            "SharedAdmission":  false
+                                        },
+                            "TelemetryCleanup":  {
+                                                     "value":  [
+
+                                                               ],
+                                                     "Count":  0
+                                                 },
+                            "ReceiptSha256":  "19F86E546FCD7CBD58438BFCE6A6A4085D6D3DEE93B7DBA5A1494895B495E8F1",
+                            "OwnIdentitySha256":  "571D3AEE8E4B4785D2F9B5A54B488391B08AA62588CA05E89116E34A14498358",
+                            "OwnExitsSha256":  "F268872D4D0BBCD336FE6D2698B89941F40EEB5A88B985330AE10D648CB62545"
+                        }
+                    ],
+    "OriginalWorkerBaseline":  {
+                                   "ProductSource":  "538610d1e42a8366bf166190b6a40bef83f10aec",
+                                   "Result":  {
+                                                  "Success":  true,
+                                                  "Failure":  null,
+                                                  "BackendRequested":  "Managed",
+                                                  "WorkerSha256":  "E4FF6F94F373491CD2845B69DAA86CE969CF84CA69DF931C4A9398F3FBBF69FE",
+                                                  "Checks":  [
+                                                                 "MainViewportRealTiffFrames",
+                                                                 "MainScrollBeyondEightAndLastPage",
+                                                                 "MainWidthGrid",
+                                                                 "MainRapidScrollAndFullPage",
+                                                                 "EditorRealWorkerFrames",
+                                                                 "EditorSelectionRetainsOtherThumbnail",
+                                                                 "EditorRotateUndoZoomRetainsOtherPage",
+                                                                 "ReadOnlySourcePreservedAndOwnedClose"
+                                                             ],
+                                                  "RealWorker":  true,
+                                                  "ActualWpf":  true,
+                                                  "Corpus":  "Existing synthetic DV-TEST-119, 200 actual TIFF pages",
+                                                  "ActualDocument119":  true,
+                                                  "ExistingReadOnlyFixture":  true,
+                                                  "Pages":  200,
+                                                  "SourceSha256":  "F6176B94A66938A83562FD0728431A2D631D61672AF07CABAA6F83345444125A",
+                                                  "SimulatedMetadataAndAuthorization":  true,
+                                                  "Sql":  false
+                                              },
+                                   "WholeShellBaseline":  false
+                               },
+    "FailureHistory":  [
+                           {
+                               "Invocation":  "ManagedFinalTests2",
+                               "Result":  "90 pass / 1 failed process-wide handle assertion,430-\u003e435",
+                               "ThresholdUnchanged":  true,
+                               "Isolated":  "ManagedLifetimeIsolated407-\u003e407PASS",
+                               "CompleteFollowup":  "ManagedFinalTests3 and ManagedPublishedSourceTests91/91PASS"
+                           },
+                           {
+                               "Invocation":  "ManagedFinalPublish",
+                               "Result":  "NETSDK1004 Browser.Wpf portable assets",
+                               "Fix":  "fc7334fe graph-wide publish restore context",
+                               "CompleteFollowup":  "ManagedFinalPublish2 and NativeFinalPublishPASS"
+                           },
+                           {
+                               "Result":  "Initial private TEMP evidence disappeared",
+                               "MissingRawClaimedAsFinalEvidence":  false
+                           }
+                       ],
+    "OpenGates":  [
+                      "B five complete GUI benchmark routes per backend and whole-app audit",
+                      "Real production/domain/native archive save acceptance outside this task",
+                      "Old JPEG configured, representative fixture missing",
+                      "BigTIFF and expanded color management unsupported",
+                      "Existing128MP physical-transform cap unchanged",
+                      "Worker containment is not in-process C preemption",
+                      "Editing-parent diagnostic forwarding outside A scope"
+                  ],
+    "PerformanceWinner":  null,
+    "NativeDependencyInspectionSha256":  "8370E15EF5C2BDF1BB4A5015E258323D8B94CDA64EC514017FCEC917318966EE"
+}

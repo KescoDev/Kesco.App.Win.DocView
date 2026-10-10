@@ -1,6 +1,6 @@
 # ADR 0012 — build-selected TIFF sessions inside the imaging worker
 
-Status: implementation in progress, A-NATIVE-LIBTIFF-01 revision40.
+Status: implemented and locally correctness-checked, A-NATIVE-LIBTIFF-01 revision40; independent performance/production acceptance pending. Immutable product/package handoff: [final-handoff](../handoffs/native-libtiff-01/final-handoff.md).
 
 `DocViewTiffBackend=Managed|Native` selects one internal session implementation. Managed remains the default. Eleven production consumers use the same bounded subset of directory/tag/strip/tile operations; pixel transforms, source admission, Wang serialization, manual lossless directory/raw-copy writing and application/worker behavioral contracts remain shared. This is not a public replacement libtiff API. Unknown tag setters and unsupported native ABI fail explicitly; Native never falls back to Managed.
 
