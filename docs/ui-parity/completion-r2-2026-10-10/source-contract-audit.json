@@ -1,0 +1,1273 @@
+{
+  "Baseline": "8183e15d48b0466db40efa33c5904b942c61b576",
+  "Success": true,
+  "Files": [
+    {
+      "Path": "src/DocView.Application/Logging/DiagnosticOperationScope.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 1,
+      "SourceSha256": "21145760801027024863CBB98D0614488FACC33AF85C86EA572C70E86F1E30D2",
+      "ContractSha256": "BDC841C30D3156D8E7CD98ABBAC3F1C4FBB1E4B3EE1DDB46CBD094EAD65C5EB7"
+    },
+    {
+      "Path": "src/DocView.Application/Logging/SqlDiagnostics.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 4,
+      "SourceSha256": "FBD515423B967915BAF634E3E95548C37DE419999E6329B9A52B8B960BF3DC10",
+      "ContractSha256": "E7EF79604AE04CB3777B33C48ADD7C11A1791B52FE7C6481BE19ACE10B3D751A"
+    },
+    {
+      "Path": "src/DocView.Infrastructure/Logging/DailyDirectoryFileSink.cs",
+      "Preserved": false,
+      "DeclaredFunctionalDelta": true,
+      "Removed": [],
+      "Added": [
+        "lambda:code =\u003E { repair = true ; failure ( code ) ; }"
+      ],
+      "ContractCount": 4,
+      "SourceSha256": "51ACF9B432C143461BEC518D4BD540DA6E14510D212A12BC5EFF351FFA992361",
+      "ContractSha256": "9927808C28995311B5E0C34415C891C3E2C884E4855417293A5680C19005FE68"
+    },
+    {
+      "Path": "src/DocView.Infrastructure/Logging/DiagnosticConsoleSink.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 1,
+      "SourceSha256": "1BDFE58FB2E9C22A5BD61AC3D9AC0C25E8009F70607CB9968240B489E9B631DC",
+      "ContractSha256": "BFFD4D097C618753AA69DBAC89E146311BA98F72566327C815C6DB384697F32E"
+    },
+    {
+      "Path": "src/DocView.Infrastructure/Logging/DiagnosticText.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 1,
+      "SourceSha256": "6021247B261E59E0A6F404787343BABA75B389952C46DF03723077DCF196F945",
+      "ContractSha256": "74136BED9A45E3CB8BD5447A92DDA19D47FED741ED2EBDDB76BBF53D217CE8ED"
+    },
+    {
+      "Path": "src/DocView.Infrastructure/Logging/DocViewLoggingComposition.cs",
+      "Preserved": false,
+      "DeclaredFunctionalDelta": true,
+      "Removed": [
+        "lambda:builder =\u003E { if ( sink . DisableAnonymization ) builder . Services . AddSingleton \u003C IRedactorProvider \u003E ( NullRedactorProvider . Instance ) ; else { builder . Services . AddRedaction ( redaction =\u003E { redaction . SetRedactor \u003C ErasingRedactor \u003E ( DocViewLogClassifications . Confidential , DocViewLogClassifications . Personal ) ; redaction . SetFallbackRedactor \u003C ErasingRedactor \u003E ( ) ; } ) ; } builder . EnableRedaction ( redaction =\u003E redaction . ApplyDiscriminator = false ) ; builder . SetMinimumLevel ( LogLevel . Trace ) . AddProvider ( sink ) ; }",
+        "lambda:redaction =\u003E { redaction . SetRedactor \u003C ErasingRedactor \u003E ( DocViewLogClassifications . Confidential , DocViewLogClassifications . Personal ) ; redaction . SetFallbackRedactor \u003C ErasingRedactor \u003E ( ) ; }"
+      ],
+      "Added": [
+        "lambda:builder =\u003E { builder . Services . AddSingleton \u003C IRedactorProvider \u003E ( NullRedactorProvider . Instance ) ; builder . EnableRedaction ( redaction =\u003E redaction . ApplyDiscriminator = false ) ; builder . SetMinimumLevel ( LogLevel . Trace ) . AddProvider ( sink ) ; }"
+      ],
+      "ContractCount": 3,
+      "SourceSha256": "795C72766ACE60E56B7364618BCC7DB4CE540C8BBF65970D42B523483DDE3A05",
+      "ContractSha256": "6F45CDF13BB1C0EE9E00215D715286BFA8FD6EA6EA6D4AA40A121DA81B296E6B"
+    },
+    {
+      "Path": "src/DocView.Infrastructure/Logging/DocViewLoggingOptions.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 3,
+      "SourceSha256": "2E4FB45D00332CC23B02739D14B0053649E339D7E36BAB711684E1A9AA5BD601",
+      "ContractSha256": "DC5874CE3908BFE99D9DF8E678ACFD9019974773B136689CF353B327097D47C8"
+    },
+    {
+      "Path": "src/DocView.Infrastructure/Logging/ErrorEmailReport.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 3,
+      "SourceSha256": "A976E956EED0971E3EC39BCA7178371B6E6A0E8CBEB662D84C5D734B720ED931",
+      "ContractSha256": "EE7B8F6ECA05DAA4C503CDCBBA497B021D22C3F7D7C325524396C38C2D30198B"
+    },
+    {
+      "Path": "src/DocView.Infrastructure/Logging/ErrorEmailTransport.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 0,
+      "SourceSha256": "F7E7E067CB3126023C63C4463F4C009924999BE816B38CB09DCCAF8B68CEF6A1",
+      "ContractSha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "Path": "src/DocView.Infrastructure/Logging/JsonFileLoggerProvider.cs",
+      "Preserved": false,
+      "DeclaredFunctionalDelta": true,
+      "Removed": [
+        "lambda:file =\u003E { if ( testSink is not null ) file . Sink ( testSink ) ; else if ( fileReady ) file . Sink ( new DailyDirectoryFileSink ( options , new UtcJsonFormatter ( ) , health . Record ) ) ; }",
+        "lambda:filtered =\u003E filtered . Filter . ByIncludingOnly ( FileAllows ) . WriteTo . Async ( s =\u003E s . Fallible ( file =\u003E { if ( testSink is not null ) file . Sink ( testSink ) ; else if ( fileReady ) file . Sink ( new DailyDirectoryFileSink ( options , new UtcJsonFormatter ( ) , health . Record ) ) ; } , health ) , bufferSize : options . QueueCapacity , blockWhenFull : false , monitor : health )",
+        "lambda:filtered =\u003E filtered . Filter . ByIncludingOnly ( value =\u003E ConsoleAvailable \u0026\u0026 value . Level \u003E= LogEventLevel . Debug ) . WriteTo . Async ( s =\u003E s . Fallible ( target =\u003E target . Sink ( console ) , consoleHealth ) , bufferSize : options . QueueCapacity , blockWhenFull : false , monitor : consoleHealth )",
+        "lambda:s =\u003E s . Fallible ( file =\u003E { if ( testSink is not null ) file . Sink ( testSink ) ; else if ( fileReady ) file . Sink ( new DailyDirectoryFileSink ( options , new UtcJsonFormatter ( ) , health . Record ) ) ; } , health )"
+      ],
+      "Added": [
+        "lambda:( ) =\u003E ( health . Dropped , health . Failures )",
+        "lambda:file =\u003E { var target = testSink ?? new DailyDirectoryFileSink ( options , new UtcJsonFormatter ( ) , health . Record ) ; file . Sink ( new CollectorRecoverySink ( target , ( ) =\u003E ( health . Dropped , health . Failures ) ) ) ; }",
+        "lambda:filtered =\u003E filtered . Filter . ByIncludingOnly ( FileAllows ) . WriteTo . Async ( s =\u003E s . Fallible ( file =\u003E { var target = testSink ?? new DailyDirectoryFileSink ( options , new UtcJsonFormatter ( ) , health . Record ) ; file . Sink ( new CollectorRecoverySink ( target , ( ) =\u003E ( health . Dropped , health . Failures ) ) ) ; } , health ) , bufferSize : options . QueueCapacity , blockWhenFull : false , monitor : health )",
+        "lambda:filtered =\u003E filtered . Filter . ByIncludingOnly ( value =\u003E ConsoleAvailable \u0026\u0026 value . Level \u003E= LogEventLevel . Debug ) . WriteTo . Async ( s =\u003E s . Fallible ( target =\u003E target . Sink ( console ) , consoleHealth ) , bufferSize : options . ConsoleQueueCapacity , blockWhenFull : false , monitor : consoleHealth )",
+        "lambda:s =\u003E s . Fallible ( file =\u003E { var target = testSink ?? new DailyDirectoryFileSink ( options , new UtcJsonFormatter ( ) , health . Record ) ; file . Sink ( new CollectorRecoverySink ( target , ( ) =\u003E ( health . Dropped , health . Failures ) ) ) ; } , health )"
+      ],
+      "ContractCount": 14,
+      "SourceSha256": "73A959BA70BE138E098E09D02793EA43EA7F6C6740EB02287D8A6C9E5AAB0A4F",
+      "ContractSha256": "5B83FE9430886D6F4697160AED4D13BBAE50159C2432CF76F863B4C0EA03212A"
+    },
+    {
+      "Path": "src/DocView.Infrastructure/Logging/LegacyErrorEmailFormatter.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 1,
+      "SourceSha256": "08C8DDC9572B400139B83AAC9BE61FA5B6574FF1B898F7A39CDAE9A6770E29ED",
+      "ContractSha256": "ACDE5A15BCF94579FCBC505939BF11C05F3FD98E8B60F260E6CEEAE581E5EEAF"
+    },
+    {
+      "Path": "src/DocView.Infrastructure/Logging/ProductionErrorEmailQueue.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 5,
+      "SourceSha256": "972A645DEF28967345067D991CFFC82E71E1B5A6D4A1A72A1C4DB7EF72FCE2E2",
+      "ContractSha256": "15EF497CAABC2BF78845F1D9EFD1374D3DD102FE92625C07B2DDA73C38B1941A"
+    },
+    {
+      "Path": "src/DocView.Infrastructure/Logging/ProductionErrorMailOptions.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 2,
+      "SourceSha256": "25DFCBB15AC8C305B791387FE10C238DF045A7D8CC1F6440D8B72C4F5C4A5A08",
+      "ContractSha256": "3957CA32D3D6CA025F29CD8E6BEC2577760881040AB92BD961993D9B8C964640"
+    },
+    {
+      "Path": "src/DocView.Infrastructure/Logging/RuntimeDiagnosticEvents.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 0,
+      "SourceSha256": "B2C552FDCF0BBBCD694E0E6E808D19662CE0558C79D776F47059AAAD7A93141D",
+      "ContractSha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "Path": "src/DocView.Infrastructure/Logging/SafeDiagnosticFields.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 0,
+      "SourceSha256": "109DAB7DD966DBFBE9DC1548A9A7017997D5B4D8EBEC6C09B1821EDBE6F5E50E",
+      "ContractSha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "Path": "src/DocView.Infrastructure/Logging/SafeLogState.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 11,
+      "SourceSha256": "715026C00C379D17EC9F0C37476D448A84C3FA33649A2C6FCC669B87745CC996",
+      "ContractSha256": "B526A8075DA39CD9E0CFB4D63B0B2488F1DE4B47AC88CEFADD5A417D6449363A"
+    },
+    {
+      "Path": "src/DocView.Infrastructure/Logging/SqlDiagnosticLogging.cs",
+      "Preserved": false,
+      "DeclaredFunctionalDelta": true,
+      "Removed": [
+        "lambda:value =\u003E { var item = value . Diagnostic ; logger . LogError ( new EventId ( 1095 , \u0022SqlDiagnostic\u0022 ) , \u0022SQL {DatabaseKey} {FailureKind} during {Operation} ({CommandType}); code {Number}, state {State}, severity {Severity}: {DiagnosticReason}; suppressed {SuppressedCount}\u0022 , item . DatabaseKey , item . Kind , item . Operation , item . CommandType , item . Number , item . State , item . Severity , item . Reason , value . Suppressed ) ; }"
+      ],
+      "Added": [
+        "lambda:value =\u003E { var item = value . Diagnostic ; logger . LogError ( new EventId ( 1095 , \u0022SqlDiagnostic\u0022 ) , \u0022SQL {DatabaseKey} {FailureKind} during {Operation} ({CommandType}); code {Number}, state {State}, severity {Severity}: {DiagnosticReason}; suppressed {SuppressedCount}; fingerprint {DiagnosticFingerprint}\u0022 , item . DatabaseKey , item . Kind , item . Operation , item . CommandType , item . Number , item . State , item . Severity , item . Reason , value . Suppressed , value . Fingerprint ) ; }"
+      ],
+      "ContractCount": 1,
+      "SourceSha256": "FD3CF8F330D4C0EFF991F8B2C4E1A61C14F325ADF9DDA78447645FD29B30FB30",
+      "ContractSha256": "066F2F6F2EF9A4D200A6BBA6E6A38AE7BCF9538569E3AF09E3AD8A7D68A84BE6"
+    },
+    {
+      "Path": "src/DocView.Infrastructure/Logging/SwitchableDiagnosticConsoleSink.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 0,
+      "SourceSha256": "38CA54AE0088845B1B974CE51B7A6D2AE4191F534D75826F6E88353110694C6E",
+      "ContractSha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "Path": "src/DocView.Presentation.Core/Preferences/UiTextCatalog.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 0,
+      "SourceSha256": "1CE8BCB7C986B2C2A918EEDE7EB18FA6384D3926EFAADBA711EE71BBAF647EE4",
+      "ContractSha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Acquisition/IncomingFilesWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 14,
+      "SourceSha256": "B517106F01C0221FA0F7C27BA5ACBDE423F6AFB01AC022238C4F9992BDE06B6C",
+      "ContractSha256": "8F5E2C8EEC9ADC5FD40A9DFB6A953DCC58D8DEB861CE6B0DE4C60B0C525F5CC0"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Acquisition/ScannerWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 8,
+      "SourceSha256": "454520980355CEA62284FE07603C95A306789C3F3BD8AB88F8E709855C795206",
+      "ContractSha256": "829E2F35EF2F6A1913AA176A5293508ADFF53718C30647241F84A8113C7840A8"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Catalog/CatalogPreferencesWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 14,
+      "SourceSha256": "619485DF01D33BABC5DC6524F22CC426CD6E0AAB4A196E166B7AD168D275A957",
+      "ContractSha256": "FEB06EA238BDFF666922A2D68DC0A6CEF9A521693859845D950ECA3BA64272EF"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Catalog/CatalogShareWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 10,
+      "SourceSha256": "11AA700C7250E530C6EB8856CBD7E8A2761FB81957A5A9CA8484B385964E48DD",
+      "ContractSha256": "FBC9C8C41A81C38AC419B8AB5E70E14CDCB81E2CCA2F7C29DAD6BCFFF22D5B4C"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Catalog/CurrentOrganizationWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 18,
+      "SourceSha256": "2594DB62FE30EBF3226D46FB1B18CD034C6BA77A06EF4CDE964A767DF92749E6",
+      "ContractSha256": "31CB659A015975C26A0E67FF56EC2159C3CCBD0035A761E5C9D02C73CE8F1E05"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Catalog/DocumentTypePickerWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 32,
+      "SourceSha256": "0EA0249439F02C67E8D33677ECD685EB5786C8304DE9F122480276C132FDD45B",
+      "ContractSha256": "00D3B8EA2EF954F50A2C86E600A82EC72B4158EA8B1D7B68524506ECB0D4ED65"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Catalog/LookupWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 26,
+      "SourceSha256": "A253BAFD7ED1B102B79D36E86FA7B9027CAEC7F38893D430CAC44CAC05B2533B",
+      "ContractSha256": "47413A3DF08164BA5181B6BB57821AB38121E7857E3AA9859CBDEDE0C9FD13FB"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Catalog/PrintedFormPickerWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 29,
+      "SourceSha256": "BB20970CAFDF319B98597C7DF565EAEE26E9DA3AB57BA90362DF3BE3B0924451",
+      "ContractSha256": "300B840247E6D53BC9E36AED1705EE5287A11369D03E8FDB776A66F5844C4F61"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Catalog/StoragePickerWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 21,
+      "SourceSha256": "4AFDFE0DBBF31EE283A8DB361E0269A44B1FC80C6797F902856B803C311CA4F5",
+      "ContractSha256": "17FAD31CE81A8221186C5B9FDB85D56DE8BD041C29F93D793A06EC1CD0FD47E7"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Catalog/TypeSelectionWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 20,
+      "SourceSha256": "3313247D82BE27134E8349D8E156B276BD85DC76F6BEB684D92609F1F2985CC4",
+      "ContractSha256": "A41D3A572D472D9B90FFBC334592556DCF7720DCAD56EADA69C732E072BEE7ED"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Content/DocumentContentSurface.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 27,
+      "SourceSha256": "F55899CD5EC63249081EE78378CC2176BA6814455ECE0352A346F91E84F9F50E",
+      "ContractSha256": "C0D8D55E5D6433264E52254AD221F00F7011112C7ECE229023AACDFDD9E0A059"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Content/ThumbnailLane.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 19,
+      "SourceSha256": "FB66DCEE190EE8120B2F89C85CE856892A265D4A7792C0E275E35FEBA7C0F446",
+      "ContractSha256": "B88713CAEE141B5E28B90499E378E8C2B3FAA7666494AB674514C6A5995F53E7"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Controls/CommandIcons.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 0,
+      "SourceSha256": "AAE9508173CE0BDAEED8BD9FE79620554654DBF947E9B230B6F24B03D35DA4D2",
+      "ContractSha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Controls/CompletedDialogVisuals.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 2,
+      "SourceSha256": "11C7C5DAF1304010283C4F5669DECBBAA7DC0C8DFF2A5AE987575BB70D9B1F52",
+      "ContractSha256": "2BF038E8B5A5D2E5FE32BCEDE88901AEB097741583F1DCB96039E5DFF77F18D9"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Controls/LegacyDialogFrame.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 2,
+      "SourceSha256": "A02DC6FE179C2AC88C8D413280A04760454AE0FB23161BF4184662F1E0C2430D",
+      "ContractSha256": "D71F9691DF81EEF5403A7F5B4C81309DD5115EEA417B3FC7967A8D4F238A3AE6"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Controls/LegacyParityVisuals.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 1,
+      "SourceSha256": "FB2E8D5984216BB431244D2910EDC8C3AACA339A76A3C56FE053C16EB435855B",
+      "ContractSha256": "52A8C934561BB54C43CACD927ADD6690274A399375BD60366E7CEE14BBEEE59F"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentEditor/EditingDraftWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 8,
+      "SourceSha256": "D8788A7583EE0AF35C131657BFF53A9FA3F9CACD9E91C713FF0E9C7C9DA83F47",
+      "ContractSha256": "BB2720AB7608CDB42FC2F2B7F8491D2E43B4B22C384586A6DCF099EE5E5B73A8"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentEditor/EditorAnnotationGroupsWindow.cs",
+      "Preserved": false,
+      "DeclaredFunctionalDelta": true,
+      "Removed": [
+        "event:PreviewKeyDown \u002B= ( _ , args ) =\u003E { if ( args . Key == Key . Escape ) { args . Handled = true ; Close ( ) ; } }",
+        "lambda:( _ , args ) =\u003E { if ( args . Key == Key . Escape ) { args . Handled = true ; Close ( ) ; } }"
+      ],
+      "Added": [
+        "event:PreviewKeyDown \u002B= ( _ , args ) =\u003E { if ( args . Key == Key . Escape ) { args . Handled = true ; if ( ! DialogEscape . ClosePopup ( this ) ) Close ( ) ; } }",
+        "lambda:( _ , args ) =\u003E { if ( args . Key == Key . Escape ) { args . Handled = true ; if ( ! DialogEscape . ClosePopup ( this ) ) Close ( ) ; } }"
+      ],
+      "ContractCount": 20,
+      "SourceSha256": "AB2121A1A17B33C9E76165F3A13D029F331EC5F9BBC9256D3F6B2A4975DB9818",
+      "ContractSha256": "B8766907DE3E1A4BD8C882CB007C16648A0E354847E778CD7984B2746B65C22E"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentEditor/EditorAnnotationWindow.cs",
+      "Preserved": false,
+      "DeclaredFunctionalDelta": true,
+      "Removed": [
+        "event:PreviewKeyDown \u002B= ( _ , args ) =\u003E { if ( args . Key == Key . Escape ) { args . Handled = true ; Close ( ) ; } }",
+        "lambda:( _ , args ) =\u003E { if ( args . Key == Key . Escape ) { args . Handled = true ; Close ( ) ; } }"
+      ],
+      "Added": [
+        "event:PreviewKeyDown \u002B= ( _ , args ) =\u003E { if ( args . Key == Key . Escape ) { args . Handled = true ; if ( ! DialogEscape . ClosePopup ( this ) ) Close ( ) ; } }",
+        "lambda:( _ , args ) =\u003E { if ( args . Key == Key . Escape ) { args . Handled = true ; if ( ! DialogEscape . ClosePopup ( this ) ) Close ( ) ; } }"
+      ],
+      "ContractCount": 46,
+      "SourceSha256": "A5C767BE634EDC9D7625977639F332098956D3AAD0702DC8EC48791A2AA008ED",
+      "ContractSha256": "2257556D724E403FDCBD95DAE630B20A8B313C3AC7ABFFBF8F2351E68EBCEE8C"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentEditor/EditorOutputOptionsWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 13,
+      "SourceSha256": "2B88299F3C45CE01B789CD559AB21540A2EBCCD0B2A1AF4FE0634E3BDC9C793C",
+      "ContractSha256": "B5D33F810E19C422E9DC0427F1BD86487B1924F81671558A744CE9A0DA388FE8"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentEditor/EditorPageCanvas.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 11,
+      "SourceSha256": "EFFDFDD26C4DEB848332501B538986AACE883185758988F7D6F8FB71287D0F7F",
+      "ContractSha256": "DEBD0C863FFF5FA0A29AD0924F099FD90677899DEC7DACC0C5A88AD185468874"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentEditor/EditorThumbnailLane.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 23,
+      "SourceSha256": "25AF99397DB401E51431D021373FD4C5B4FBE2C30654EFBC92EB306D50A8CB25",
+      "ContractSha256": "EBD3715642A06989521A19ECF9F73C011BBF48F9051FF881D51303AA03B63814"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentLinks/DocumentLinkRoleWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 9,
+      "SourceSha256": "17E97AFF1A6C38C9D935893EB95BF92DEDEA1A50E26CEFFD95BA7BA882701B19",
+      "ContractSha256": "9974C2DC777FB5B4CA66BE29DF21F680DF75098468433C479F5C0ECB9CD4E3A4"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentLinks/DocumentLinksWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 38,
+      "SourceSha256": "2D34ABE3840E7CF2F45A80D592EF41A593E6B99A8CB44A73F2116FFA30DF463F",
+      "ContractSha256": "0E851FA35DBF52B8BF7EAAA931AA49CB10AF489322FF5274F2EEC1C964181BA3"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentLinks/SimilarDocumentsWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 20,
+      "SourceSha256": "EEEA69A3DD289C9980AD6C1FA0B6CFFC0C144221E445D78EE02512AC3F6B6D1C",
+      "ContractSha256": "33E26974A53BF3B5CBD60FD9E0F7A1456BF603866C34C9811CBCB1A6C4D653C7"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentOutput/ArchiveImageOutputWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 16,
+      "SourceSha256": "F7A8E8F1B92CAF40562A6792B9371B7E2FF8BD500624E0C544181C3E404DD206",
+      "ContractSha256": "F6E96FB730577EDEA4020E39BA50F78681AF46F9FD06085E48EA58DE53D3DA48"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentOutput/LocalImageOutputWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 16,
+      "SourceSha256": "8C473F16CDF5D8FAF7F1CC8BB15A6A39999E644E933595F6832ED17D00358FDB",
+      "ContractSha256": "8B3F92B93F2512C40CF10B333015D0F6B901D1C10608F1F4C26C191B22EC3550"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentProperties/DocumentPropertiesWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 33,
+      "SourceSha256": "B603A321B7C92DFDEAD5AAAFF00122BE58632C2744CD6E7D6B71C0DC666E526B",
+      "ContractSha256": "DEC08318961580D1133E4B2F61C94637F6053C865F0C3D262701D433CC381E45"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentProperties/DocumentPropertyAuditWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 6,
+      "SourceSha256": "5477AAED886FB0E52E459039767873D45C628028962E5307CF7CCC5CB1BBC04D",
+      "ContractSha256": "22ECB29A08778CFA31D5846146DAA3C69E9F5EDC2AFD657B849783BCD4064E99"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentProperties/DocumentPropertyDecisionWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 7,
+      "SourceSha256": "F78BAC6ABE6ACFAA0C098AE1EAB717A37E2AAB02D2288A73ACDC4F80BF14CD29",
+      "ContractSha256": "E99B501C7D2A519DA694A7E40F18E86F64662BA0C344AF755ED4A17658338B71"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentRights/DocumentRightsWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 17,
+      "SourceSha256": "0856F24573B93912259E18EC6B006E7D45A3D36DE8941BA9116FC3E0A18640E7",
+      "ContractSha256": "E8B262C3C38A439A3265664F621360AD33A8EE0B5F8E1C1370A9DFECA1AF06EA"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentSave/DocumentArchiveReviewWindow.cs",
+      "Preserved": false,
+      "DeclaredFunctionalDelta": true,
+      "Removed": [
+        "lambda:f =\u003E $\u0022 \u0414\u043E\u043A\u0443\u043C\u0435\u043D\u0442  { f . Properties . DocumentId } :  { f . Properties . Values . Name } \\n \u0022 \u002B $\u0022 \u0418\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u044F:  { string . Join ( \u0022, \u0022 , f . Images . Select ( i =\u003E $\u0022 { i . ImageId }  ( { i . Pages }  \u0441\u0442\u0440.) \u0022 ) ) } \\n \u0022 \u002B $\u0022 \u041B\u0438\u0446\u0430:  { f . Properties . Persons . Length } ; \u043F\u043E\u0434\u043F\u0438\u0441\u0438:  { f . Properties . Signatures . Length } ; \u044D\u043B\u0435\u043A\u0442\u0440\u043E\u043D\u043D\u0430\u044F \u0444\u043E\u0440\u043C\u0430:  { ( f . Properties . HasElectronicData ? \u0022\u0435\u0441\u0442\u044C\u0022 : \u0022\u043D\u0435\u0442\u0022 ) } \u0022",
+        "lambda:i =\u003E $\u0022 { i . ImageId }  ( { i . Pages }  \u0441\u0442\u0440.) \u0022"
+      ],
+      "Added": [
+        "lambda:i =\u003E $\u0022 { i . ImageId }  ( { i . Pages } ) \u0022"
+      ],
+      "ContractCount": 21,
+      "SourceSha256": "9DFB8633E77B708E27B9920A31A6C9E94915E0749D22EDA3AB13F24C1D0211A0",
+      "ContractSha256": "D6E60B6E471D5FF0B25FE0A6848AF79ABE71D51CAAE719DCB7CC5FC1CE2F5129"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentSave/DocumentDetachedCopyWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 10,
+      "SourceSha256": "30C9DCAD5694C8FA7ED8725CA920C50331BB6ACE90B6472BDF56DB11508E60EA",
+      "ContractSha256": "D85BA33FB9077F0FDEF685C00158FEF2282FF6599400F62C943243C983EF8EF7"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentSave/DocumentImageDeletionWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 14,
+      "SourceSha256": "BDF00B95EB932E7683D7F0D77616CA332499A9BAA35CCCF997AF9D35A95A0AB0",
+      "ContractSha256": "781F0EEC91E722D5C8B3ED5EBFCCE7BC941512B743DA249DFACC712E585E0712"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentSave/DocumentImageWorkflowConfirmationWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 11,
+      "SourceSha256": "D8717A4F7EDAA944573D843A596319FB02109E2B350C169D615FBD886A770E60",
+      "ContractSha256": "372337B3A8689D22172973795C5FA6617E6125D5EE423951030B1ED034399272"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentSave/DocumentRenditionConfirmationWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 11,
+      "SourceSha256": "0CADC05B5B46D49987FEB55B0AAA4CB1DD0A99171682A5AD5DBCB4C28845904A",
+      "ContractSha256": "969162821E5E1603B7C2762041223AB09FC76DC2888271E7CBCC0EFB3DC68AD3"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentSave/DocumentRenditionSaveWindow.cs",
+      "Preserved": false,
+      "DeclaredFunctionalDelta": true,
+      "Removed": [
+        "event:PreviewKeyDown \u002B= ( _ , args ) =\u003E { if ( args . Key == Key . Escape ) { args . Handled = true ; Close ( ) ; } }",
+        "lambda:( _ , args ) =\u003E { if ( args . Key == Key . Escape ) { args . Handled = true ; Close ( ) ; } }"
+      ],
+      "Added": [
+        "event:PreviewKeyDown \u002B= ( _ , args ) =\u003E { if ( args . Key == Key . Escape ) { args . Handled = true ; if ( ! DialogEscape . ClosePopup ( this ) ) Close ( ) ; } }",
+        "lambda:( _ , args ) =\u003E { if ( args . Key == Key . Escape ) { args . Handled = true ; if ( ! DialogEscape . ClosePopup ( this ) ) Close ( ) ; } }"
+      ],
+      "ContractCount": 24,
+      "SourceSha256": "1D632B2667580021DF2F645007F9428D7B814529CEFB748DCDB5618CB4CCCE58",
+      "ContractSha256": "FE9C1D3AA751EAFF8D6D639CC76D6B7F6FBFF9DE966D2694F2A48D02BDB48E66"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveCompletionConfirmationWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 10,
+      "SourceSha256": "1813062A1614D608523337F83DA0B41B83A174EC88548133188B5FDF2174AFBB",
+      "ContractSha256": "EAE33EAA84DD376FCD375B6490ECC678907B461F693A3D7EFED773B18E5D0B89"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentSave/DocumentSavePageSelectionWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 22,
+      "SourceSha256": "5B9E127A5D2930DC1F110EECC39D83CB23B3B005E3D1AEF7C38EA59AF7555C3B",
+      "ContractSha256": "2B10897C75FCA89A9985C1F0834110D04A495AE68F2DC02918A0F24F271D9825"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveRecoveryWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 11,
+      "SourceSha256": "096A3F2D6E6680FC1F4FA79B8AA4B1CB09EC99E37A16A6CE5D67B20BCCB31AAC",
+      "ContractSha256": "AA8B998E4067F333CA52C45EA7AC9999FA6EDF4E3C65D84105D2094711D1BFA5"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveRemainderConfirmationWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 10,
+      "SourceSha256": "CAB9C0058BE0EA38C3291FC896BD001DC8C3F56CCCF4E2548EE401B135DF6424",
+      "ContractSha256": "CB2B2AB500FCC0C7337EC9A963260971C09022B46729E7331DB9DF2E5B3CEBB8"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveRemainderWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 20,
+      "SourceSha256": "88EA33646B0B147B15CA666583F208D3BDEE5B4CA59F87BF54DD59D9D6062753",
+      "ContractSha256": "0A189BED64A265C42CE465A77AEEFE3844B277BA47AD6F909AC5AC73E2FB2F3F"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveTargetWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 19,
+      "SourceSha256": "3D56F5190ABD40F3EA93625A4BA6685A1383B80315236E6614BE5B16C4CA6EEB",
+      "ContractSha256": "5D8D9CC97DFDBA71971D4833A8329E6BF45BF81101E06F199988D70B977239E4"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveWarningWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 10,
+      "SourceSha256": "9D8FD0BFB47242CE627E9D010F5B2C13AF122B6E809832C2CCEE76A396B06931",
+      "ContractSha256": "E9A70CE8FADECFD829794C160E1A8FA2E31AD482BE627C6DFE0A7226CB996BAB"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveWindow.Layout.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 14,
+      "SourceSha256": "162040A85000B182A5024703BD768E80B7B4A6FBBE23DED646F010686C1B0E26",
+      "ContractSha256": "E98CDF9CBC20E5CBE8B23BF05E233082AD45798000D58D4AD948047F9BE5DBF3"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveWindow.cs",
+      "Preserved": false,
+      "DeclaredFunctionalDelta": true,
+      "Removed": [
+        "event:PreviewKeyDown \u002B= ( _ , args ) =\u003E { if ( args . Key == Key . Escape ) { args . Handled = true ; Close ( ) ; } }",
+        "lambda:( _ , args ) =\u003E { if ( args . Key == Key . Escape ) { args . Handled = true ; Close ( ) ; } }"
+      ],
+      "Added": [
+        "event:PreviewKeyDown \u002B= ( _ , args ) =\u003E { if ( args . Key == Key . Escape ) { args . Handled = true ; if ( ! DialogEscape . ClosePopup ( this ) ) Close ( ) ; } }",
+        "lambda:( _ , args ) =\u003E { if ( args . Key == Key . Escape ) { args . Handled = true ; if ( ! DialogEscape . ClosePopup ( this ) ) Close ( ) ; } }"
+      ],
+      "ContractCount": 35,
+      "SourceSha256": "D3E33C1C1B3460FE632B3A580C41C75467F5826781B33EBCB363B5504805EAEE",
+      "ContractSha256": "115472848992D1B01CD61AB333EC4DCFEF66896D6F5161659139438A5F06CF61"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentSave/NativeSaveArchiveWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 10,
+      "SourceSha256": "41051E97FAB43AC4876BCAEF484FE0E84DCE98CD4641C9AC1D7C2C5E5011E452",
+      "ContractSha256": "3AD1D1B7D1A2E7A0B2D43750367AC89BD3CDC73DCDC328F4EC351636A2F2ABEC"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/ElectronicForms/ElectronicFormWorkflowWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 21,
+      "SourceSha256": "FA087184112C79BD35E4680C1277E2666F0D14C0EA13337CBD24893D17FE4B1D",
+      "ContractSha256": "C2006E157EA38A714845A46F6824B5003D5619A19AC00F8955F82CF9E996FC19"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/ElectronicForms/NativeElectronicFormPrintDesktop.cs",
+      "Preserved": false,
+      "DeclaredFunctionalDelta": true,
+      "Removed": [
+        "event:PreviewKeyDown \u002B= ( _ , args ) =\u003E { if ( args . Key == Key . Escape ) { args . Handled = true ; Close ( ) ; } }",
+        "lambda:( _ , args ) =\u003E { if ( args . Key == Key . Escape ) { args . Handled = true ; Close ( ) ; } }"
+      ],
+      "Added": [
+        "event:PreviewKeyDown \u002B= ( _ , args ) =\u003E { if ( args . Key == Key . Escape ) { args . Handled = true ; if ( ! DialogEscape . ClosePopup ( this ) ) Close ( ) ; } }",
+        "lambda:( _ , args ) =\u003E { if ( args . Key == Key . Escape ) { args . Handled = true ; if ( ! DialogEscape . ClosePopup ( this ) ) Close ( ) ; } }"
+      ],
+      "ContractCount": 17,
+      "SourceSha256": "079BDC5F1B7E8392C231B7CA9774E0E612067D7DF5FDDCA1CAB4565DF3D3707A",
+      "ContractSha256": "4C5AF148787CDF94B25F028E0B8009C35CF8183FC7D9649FC1353D342A27F51C"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Folders/FolderDeleteWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 13,
+      "SourceSha256": "DC4848745DAE3E3B6A798E7418DF14F7489D7057673A2BDD949DA3FD52FCC958",
+      "ContractSha256": "4FDB3C80FFA59DEF87AAAA07581EB2743E7B21A6CF5C1AD51D1E8BE095AAC28E"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Folders/FolderMoveWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 15,
+      "SourceSha256": "5E29FFB747BC6DE80E659EA5CC52E19B56AAA191213BDA4097EC87F664FD093F",
+      "ContractSha256": "7858EEFF2AA5157CB223F61A9BB8B4E418A80C10FD408B0DC21FAC2BBD8A96C3"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Folders/FolderNameWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 13,
+      "SourceSha256": "DA7D1723B97F05019711BE1181C6DD7AD763989C6FCDF9A6224AD853DFB85309",
+      "ContractSha256": "00B83ECA443DF04C75B697CDD4DF7EDCCAEFA90733E0C5BCE82A0E11BD7A3091"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Folders/FolderRuleApplyWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 16,
+      "SourceSha256": "8112E3CA99E008F683BA3D7ACBB15B4F064B3C72FF5E0F0067A39B7483DC932E",
+      "ContractSha256": "D7E9B4C0F518BA0DAD4BC6B49F015A21D49B65A0139BF3DA7D66100BFEEA8A45"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Folders/FolderRuleEditorWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 24,
+      "SourceSha256": "8CAFB1FFAF136E340FA9FEDF690C08C65671D806DA540E47DE9754145F39DF1C",
+      "ContractSha256": "5C155929A736F8025FEAF53BE7C0DA73906B643D691590FC498B6D4724ABAADD"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Folders/FolderRulesWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 20,
+      "SourceSha256": "E3DA2FAF32A125E73CB006DDCCB901C07BA525C61E230608A4F69A5BF5FADE58",
+      "ContractSha256": "8361E969D24BAFCFC8774E4021D7F5740E1968DCF671EBC7123847E8504DA439"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Folders/SharedFolderAccessWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 20,
+      "SourceSha256": "0919E047A8FA3AC8CEA74BE33F62EB37424AEEF7B5C1C71C4DF060BA5520F0C7",
+      "ContractSha256": "94193FCD6B368EE28C0787B7F8DEA9F98A5330CD0FB91950950E014905891E62"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Folders/SharedFolderMembershipWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 19,
+      "SourceSha256": "375855DD86B5336EBB47DCD7AFFA8325D5AA1B9EC90446B2AA6400F266EC5375",
+      "ContractSha256": "8E70259AA99930B63DF4ADE04A6A216674CEB55C9CB7015ABCE8D472A180E89B"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/FoundSearchWindow/FoundSearchWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 46,
+      "SourceSha256": "348BECB3848AD9BE1F7A857654FA6A5075FB5216FF2ABF3B8575547E15487E45",
+      "ContractSha256": "D8CB9483369B69A42B30AC6661DB0342AC53BDD112B1B29DDBBE49A27C13B7C4"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Mail/MailComposeWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 11,
+      "SourceSha256": "B74236CAFB31089F5DF7DF80ACA534295A1CA6886AF581A3EA74426EABE3498E",
+      "ContractSha256": "1D31D82DD75C4B74600C17884C0A4403449E8544F4C496882882EAA31F842343"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Mail/MailHistoryWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 11,
+      "SourceSha256": "0BE5C3301360032D0C7EF587419D76BF066A35E21F7275EB68C2D54EB63BF148",
+      "ContractSha256": "9705D892942E5E2012669B2A3C64F769F8CC810E337EC7AF66B7D75FB13FE35F"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/MainWindow/ExternalFoldersWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 13,
+      "SourceSha256": "100847EE19E51DDD2F9ABF0C7C0517D98DD6A7DC939BE024F50E7EA751E91104",
+      "ContractSha256": "4E6444F724D5588E91A064593B59AAE5F3D6D08305EB70B91B7E8A62279858B3"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/MainWindow/WorkspacePanelSplitter.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 11,
+      "SourceSha256": "20CFBE37337497D0FA1ED37C1D321BFF8AFB70C974140AB532DA122B7111175F",
+      "ContractSha256": "D889C51B67BE25534966566547443B56C3708AB8410609502D4DF1CED6622E17"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Messages/MailingListWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 45,
+      "SourceSha256": "954E45BC0428D7CA3C2B9C6F185ABAB84BCE51B2B4666EE30DF03C6CEB6C65A9",
+      "ContractSha256": "7B4465CBED1C715A6A283F3C4B40818495CD054B6F1425F87274E32FC1FD3D50"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Messages/MessagePane.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 11,
+      "SourceSha256": "3D7E103F5FE47804BE1A3D0E6AED5FC6ACD02050B10DA0E18DB794F7DD14BD46",
+      "ContractSha256": "26D4AF1ABA737314738598D0C65A73256F14AC697676B1946CF07B52C9B6DCCF"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Messages/MessageSendWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 25,
+      "SourceSha256": "751866DCA447651FE0A8508FA42DD1162CD3474CFC53BB90918ADCFDA9834D91",
+      "ContractSha256": "052F5C178D085EEF14D21AF76003922933DD9CF515585CD6EB7E02A84FBDACB6"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Preferences/DocumentLinkSettingsWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 18,
+      "SourceSha256": "275B1CCC545B78AEA26BEA5F8E543637D7DF753BACEA4E7358583C3A1C8E50CA",
+      "ContractSha256": "D9BA3115195DC3555612E77C200D597B951D4869F152220F71387AA94778FBA5"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Preferences/DocumentLoadSettingsWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 13,
+      "SourceSha256": "F2B37BE97F5C3C831E18C540CC5F39F594F68CEDE3B370B22693ECF3E10EA08F",
+      "ContractSha256": "669E7A1B7710A2AAC876C1CF63968E371A5AC71A42A687CD7161CA3A96DAA255"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Preferences/LegacyLaunchChoiceWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 25,
+      "SourceSha256": "AEC50830BDF27FE44A1BA4B8E583E31A633585B16F6F627DE16C8C1F93C0A9A2",
+      "ContractSha256": "0D420D2FDC055F9F1C762987779F5C7163F83C389056B42E5FC3F54F7E24D2DC"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Preferences/MessageSettingsWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 28,
+      "SourceSha256": "F4F5412942EDE91D33014108238D75CBFFB7A75AF117F0FDE6EE73A81CCCAF8A",
+      "ContractSha256": "30FD8AFB927055CA4E9E83F9E8105586F0D4D4B6B043C636E8368D8CA14DE946"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Preferences/OperatorLanguageWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 16,
+      "SourceSha256": "633C2459DCFFF29850623B300B3185D167D8B932746B9443D11158FC08A0783D",
+      "ContractSha256": "714C8C42692BC607D8582B1C06C1B6442365B9D1BE02878729F597CBF12EB5F0"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Preferences/StartupNewsWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 7,
+      "SourceSha256": "BF8972803DD37DD8D24985406A24365823CD222182F12CB3A216DC31773DE70B",
+      "ContractSha256": "75CB6399948ADE9297811827F7847B0A94BC7230624684476B52F6FDBE89677B"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Preferences/WorkflowSettingsWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 24,
+      "SourceSha256": "9ECAFBE94070E5CC910A802A6F8777772CD158AB658063DB1EAD3BA766C08904",
+      "ContractSha256": "BC1B223E699F62C0FC87CBB87BFAEDFBC8D793F0E78D7357DDEB37B31CEF6C9C"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Printing/PrintWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 12,
+      "SourceSha256": "10D5A57718B899305FE5EE98BBBDCD5B549686E83DF3469B80C070843006CE86",
+      "ContractSha256": "CCB05F8E897AD84202A1C28644FDE0B52F6D426A5151F8A0ED79143DEEA06BBB"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Search/SearchChoiceWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 12,
+      "SourceSha256": "E086FBCDC63207E01B4C6B4673EE0E1B51D38C7D0BAC6A2A27EFAE6FCBDF07EF",
+      "ContractSha256": "88BFD55402BBE1F21B42F4B1F7B379C8DBFC6B1A4268A7D003CF330748AE3082"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Search/SearchDecisionWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 9,
+      "SourceSha256": "7BDF5219F0EDCCAFF877C74FBB22011C10CDF3BA1E0C4EF013B1CB7A94DED726",
+      "ContractSha256": "1915CC08C73418E06545D181506B1226A7F3E80A9CCF148F3702711623D9A994"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Search/SearchDescriptionWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 22,
+      "SourceSha256": "337D1F767C742EAE0956206A383BE2572C6D332E0BF6D2C318F49C52EC1947CE",
+      "ContractSha256": "8B95EB26C1A0BEB540231E674ACE28A7789A6A72FC5860DABBAD8B2A884FFF86"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Search/SearchDocumentIdsWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 20,
+      "SourceSha256": "F221FA46062C6E066B79F86EDD72388CB2E3FD518B37000D1B28287B410BF57F",
+      "ContractSha256": "81F1D8A9349DE92E73A2120533AFC5CBF638B2C5FA3E917729C6719B2106B28A"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Search/SearchDocumentPickerWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 48,
+      "SourceSha256": "5436B267676101BF505EC1310569E58CE82238668A947C7B8CB05512F95550A2",
+      "ContractSha256": "6F7419700B92A04C3C02679C3B80D8CF2056E96BD503AA6B411B32C2BC6E3B8B"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Search/SearchEmployeesWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 41,
+      "SourceSha256": "ED1CB442D4971ED8E5B6F047DE75AB12F7C3DC4B6D66506B64487FC61B489777",
+      "ContractSha256": "13F291481AFDA17FC35F910C2BF757057400FACAABF839BB5AB3476E4D19599C"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Search/SearchIntervalWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 36,
+      "SourceSha256": "BA1BAB1A960D5FEAB90B02F1CCC35748FBF5C2FB61B0159F4DD72B1AFF5C6876",
+      "ContractSha256": "E28B345892D50C3ED8BA8C9FFD542B3654D8F4B2CBBEB52219F084C68AD86DB9"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Search/SearchLinkedDocumentWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 30,
+      "SourceSha256": "AEBF86CB4C8ACA196835076AA2FA6A27CC3E6D7D14EE29950F58BCCBD0727EB9",
+      "ContractSha256": "9AB8F09C368AA986ECF23C6B3266007ABAB0413E45230D386326CB73D0C6AB69"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Search/SearchNumberWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 12,
+      "SourceSha256": "10288698F674A412219912C2CBC2E4A6997EB8DB4939A0B4B94DD103D8057861",
+      "ContractSha256": "BF99B7F39A3DD766F4C2CBAC2B25EA078F0D96334FCD46AFE1E6997A41E39C2B"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Search/SearchPersonsWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 44,
+      "SourceSha256": "B5FB01030FAA061A1D9FA572B6937A9821B90716DC12B77562E4FF6D26859E5F",
+      "ContractSha256": "27B8F6D00AA50B3DDD04BECFB3AF67E1BA8454EE5A2BB86ACE40FF2562A6D8E6"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Search/SearchPrintedFormsWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 20,
+      "SourceSha256": "AC661336450AE073FDF313E30536F2A8E3531A31DD3E04651DC8E8CD82C06822",
+      "ContractSha256": "BF64383A58BAA430F41F8CA6462D868FECBC3AE253943CEAD7D2949358AFEB5A"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Search/SearchQueryNameWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 15,
+      "SourceSha256": "C07F6F18ADEB990A675CBCFF7F8946136CA9D3B3F90EC591DCF7C4CCCCCD7F24",
+      "ContractSha256": "938B01EEDA8D87F5584DCF6B2ADBB3D3F1CBD3C4E6E053418BED412B47611F19"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Search/SearchQueryReviewWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 12,
+      "SourceSha256": "A118D5EB617CECE60F43DBE5E20EDC79B0FCBBAB77D36DBA22DAEA57497DF508",
+      "ContractSha256": "FA375D54025A3FF8AF16CFB1F2D028DE7A5849EAE6ED3CC39B27100D7D111E94"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Search/SearchSaveAsWindow.cs",
+      "Preserved": false,
+      "DeclaredFunctionalDelta": true,
+      "Removed": [
+        "event:names . ContextMenuOpening \u002B= ( _ , args ) =\u003E { if ( busy || closing ) { args . Handled = true ; return ; } var menu = names . ContextMenu ; menu . Items . Clear ( ) ; void Page ( string caption , int offset ) { var item = new MenuItem { Header = caption } ; item . Click \u002B= async ( _ , _ ) =\u003E await RunAsync ( ( ) =\u003E controller . RefreshSavedAsync ( offset ) ) ; menu . Items . Add ( item ) ; } Page ( \u0022\u041E\u0431\u043D\u043E\u0432\u0438\u0442\u044C\u0022 , controller . SavedOffset ) ; if ( controller . SavedOffset \u003E 0 ) Page ( \u0022\u041F\u0440\u0435\u0434\u044B\u0434\u0443\u0449\u0438\u0435 \u0437\u0430\u043F\u0440\u043E\u0441\u044B\u0022 , Math . Max ( 0 , controller . SavedOffset - 100 ) ) ; if ( controller . SavedHasMore ) Page ( \u0022\u0421\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0435 \u0437\u0430\u043F\u0440\u043E\u0441\u044B\u0022 , checked ( controller . SavedOffset \u002B 100 ) ) ; }",
+        "lambda:( _ , args ) =\u003E { if ( busy || closing ) { args . Handled = true ; return ; } var menu = names . ContextMenu ; menu . Items . Clear ( ) ; void Page ( string caption , int offset ) { var item = new MenuItem { Header = caption } ; item . Click \u002B= async ( _ , _ ) =\u003E await RunAsync ( ( ) =\u003E controller . RefreshSavedAsync ( offset ) ) ; menu . Items . Add ( item ) ; } Page ( \u0022\u041E\u0431\u043D\u043E\u0432\u0438\u0442\u044C\u0022 , controller . SavedOffset ) ; if ( controller . SavedOffset \u003E 0 ) Page ( \u0022\u041F\u0440\u0435\u0434\u044B\u0434\u0443\u0449\u0438\u0435 \u0437\u0430\u043F\u0440\u043E\u0441\u044B\u0022 , Math . Max ( 0 , controller . SavedOffset - 100 ) ) ; if ( controller . SavedHasMore ) Page ( \u0022\u0421\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0435 \u0437\u0430\u043F\u0440\u043E\u0441\u044B\u0022 , checked ( controller . SavedOffset \u002B 100 ) ) ; }"
+      ],
+      "Added": [
+        "event:names . ContextMenuOpening \u002B= ( _ , args ) =\u003E { if ( busy || closing ) { args . Handled = true ; return ; } var menu = names . ContextMenu ; menu . Items . Clear ( ) ; void Page ( string caption , int offset ) { var item = new MenuItem { Header = caption } ; DesktopLanguagePresentation . Mark ( item , MenuItem . HeaderProperty ) ; item . Click \u002B= async ( _ , _ ) =\u003E await RunAsync ( ( ) =\u003E controller . RefreshSavedAsync ( offset ) ) ; menu . Items . Add ( item ) ; } Page ( \u0022\u041E\u0431\u043D\u043E\u0432\u0438\u0442\u044C\u0022 , controller . SavedOffset ) ; if ( controller . SavedOffset \u003E 0 ) Page ( \u0022\u041F\u0440\u0435\u0434\u044B\u0434\u0443\u0449\u0438\u0435 \u0437\u0430\u043F\u0440\u043E\u0441\u044B\u0022 , Math . Max ( 0 , controller . SavedOffset - 100 ) ) ; if ( controller . SavedHasMore ) Page ( \u0022\u0421\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0435 \u0437\u0430\u043F\u0440\u043E\u0441\u044B\u0022 , checked ( controller . SavedOffset \u002B 100 ) ) ; }",
+        "lambda:( _ , args ) =\u003E { if ( busy || closing ) { args . Handled = true ; return ; } var menu = names . ContextMenu ; menu . Items . Clear ( ) ; void Page ( string caption , int offset ) { var item = new MenuItem { Header = caption } ; DesktopLanguagePresentation . Mark ( item , MenuItem . HeaderProperty ) ; item . Click \u002B= async ( _ , _ ) =\u003E await RunAsync ( ( ) =\u003E controller . RefreshSavedAsync ( offset ) ) ; menu . Items . Add ( item ) ; } Page ( \u0022\u041E\u0431\u043D\u043E\u0432\u0438\u0442\u044C\u0022 , controller . SavedOffset ) ; if ( controller . SavedOffset \u003E 0 ) Page ( \u0022\u041F\u0440\u0435\u0434\u044B\u0434\u0443\u0449\u0438\u0435 \u0437\u0430\u043F\u0440\u043E\u0441\u044B\u0022 , Math . Max ( 0 , controller . SavedOffset - 100 ) ) ; if ( controller . SavedHasMore ) Page ( \u0022\u0421\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0435 \u0437\u0430\u043F\u0440\u043E\u0441\u044B\u0022 , checked ( controller . SavedOffset \u002B 100 ) ) ; }"
+      ],
+      "ContractCount": 23,
+      "SourceSha256": "DE5089AA28BF8EB33B11DDAE4727884F259E94B2A786499C1504B8FA863F3A4C",
+      "ContractSha256": "D6B2CE3C7744A3AF9F1A401E820C8848132ED49B7B07E7EA163EB679286524BC"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Search/SearchSingleCatalogWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 22,
+      "SourceSha256": "C3E9278337CA6117B0E698810EEBF62618E8EEC93B56621720D86394244D7513",
+      "ContractSha256": "C9FC4473C76C318F7706851E2EF1B0ABDADA4216EDD008E184AD66C85E41630B"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Search/SearchStorageWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 19,
+      "SourceSha256": "204E3D4EE64975058A1C3D658B022C9B893033AF13181CF5E991005F1C743199",
+      "ContractSha256": "D4BEFFA817011152EC721E9077121F5F00F79EC6A8B681755B24FFD1F4137D32"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Search/SearchTextWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 15,
+      "SourceSha256": "D24E15CC5035380CFE6DE301D6424C1898DA212C458FFBE58FCF6325C32030D7",
+      "ContractSha256": "C895285A8507D8FAA3F97ED1565B140DA4B97C15BB5DA793533B5045C65C2064"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Search/SourceSearchWindow.cs",
+      "Preserved": false,
+      "DeclaredFunctionalDelta": true,
+      "Removed": [],
+      "Added": [
+        "binding:checkbox . SetBinding ( AutomationProperties . NameProperty , new Binding ( nameof ( ConditionRow . Caption ) ) )",
+        "binding:link . SetBinding ( AutomationProperties . NameProperty , new Binding ( nameof ( SummaryRow . Caption ) ) )"
+      ],
+      "ContractCount": 45,
+      "SourceSha256": "012509F1876CC5A148458E09B3A7107C5307AB4863810F38D2DEB79D634E6A4B",
+      "ContractSha256": "FDB241E4E5BBCE5EFA4BED683596D64A1B53F46F6F7631F01BBB4909C95D8626"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Signatures/DocumentSignatureRemovalWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 9,
+      "SourceSha256": "011876815E6B527B17CBBE08B25CE3F1F27E0D20CDE288A21DD78354A8E90BE4",
+      "ContractSha256": "C071CDE07D16DEC99ED0D79F40D7F950A817935D1FFFE73E43D692FCD26E066E"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Signatures/DocumentSignaturesPane.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 12,
+      "SourceSha256": "01C1FB5018563AC64ED74ADE526656E964DFD1690C90710ACC91144C8033200A",
+      "ContractSha256": "C8C784AD1407C31D84261B596A8B65E77A837B7F51C36215F5D3D277A0BACEB9"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Signatures/DocumentStampChoiceWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 19,
+      "SourceSha256": "2FC1C19EBFB140800EADA673798B268DC7E7F8FFEF63949778CE7EE3D218AFBE",
+      "ContractSha256": "4D5F3D094F7749AA41F23250F574CA614F2F91673464642449DC271CC734D59E"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Signatures/SignatureEmployeeChoiceWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 19,
+      "SourceSha256": "612B515F078654DA0C6390977B62B836F6DFC47A78ABDBBFA12CFB119DB35C71",
+      "ContractSha256": "5441100D4AD9F96F889027C6CAC47DBF4AD62AE0A03B81B90E7CA784E7FA65CE"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/VisualConsistency/FeatureVisuals.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 1,
+      "SourceSha256": "7A7BE71A5232638226EA34211194657E69318B6591B92414505034FF700EAE05",
+      "ContractSha256": "663FC02EF0BC8A84CEECE46498792D0DF549AD28C1279DF96DFBF6C596898345"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/WebSelection/WebSelectionWindow.cs",
+      "Preserved": false,
+      "DeclaredFunctionalDelta": true,
+      "Removed": [
+        "event:Closed \u002B= ( _ , _ ) =\u003E completion . TrySetResult ( )",
+        "lambda:( _ , _ ) =\u003E completion . TrySetResult ( )"
+      ],
+      "Added": [
+        "constructor:WebSelectionWindow( WebSelectionSession session , WebSelectionEndpoint endpoint , ILogger logger , Func \u003C string , ValueTask \u003E ? beforeClose )",
+        "event:Closed \u002B= ( _ , _ ) =\u003E { if ( subscribedOwner is { } owner ) { owner . Closing -= OwnerClosing ; subscribedOwner = null ; } if ( cleanupFailure is null ) completion . TrySetResult ( ) ; else { completion . TrySetException ( cleanupFailure ) ; _ = completion . Task . Exception ; } }",
+        "event:Loaded \u002B= ( _ , _ ) =\u003E { if ( subscribedOwner is null \u0026\u0026 Owner is { } owner ) { subscribedOwner = owner ; owner . Closing \u002B= OwnerClosing ; } }",
+        "event:owner . Closing \u002B= OwnerClosing",
+        "lambda:( ) =\u003E { if ( owner . IsVisible ) owner . Close ( ) ; }",
+        "lambda:( _ , _ ) =\u003E { if ( subscribedOwner is null \u0026\u0026 Owner is { } owner ) { subscribedOwner = owner ; owner . Closing \u002B= OwnerClosing ; } }",
+        "lambda:( _ , _ ) =\u003E { if ( subscribedOwner is { } owner ) { owner . Closing -= OwnerClosing ; subscribedOwner = null ; } if ( cleanupFailure is null ) completion . TrySetResult ( ) ; else { completion . TrySetException ( cleanupFailure ) ; _ = completion . Task . Exception ; } }"
+      ],
+      "ContractCount": 8,
+      "SourceSha256": "30F05B56821A26A6355EBF31403DAA659EF9B160ADAA6FDAA2CF6B4FA3CDE811",
+      "ContractSha256": "469BF2B809B5A6D4965D0893C15FF204D80001E167BA709F6E77FA90C1E33B01"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Work/DocumentWorkWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 24,
+      "SourceSha256": "64F0C1BA002F2D1CA2FD82CACD64035A4D3E1DCD2C40DA3404E4A70914259F33",
+      "ContractSha256": "0D0CCB360F5AB7D161D390060CC6612C653C3F90A6FF2C87ACFF8E067593494B"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Work/WorkBatchWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 22,
+      "SourceSha256": "142499AF6D224E542525CCF6D46EEA46B438F90D4157BE467067566229CA9E18",
+      "ContractSha256": "869DC3961F889CB19A5ED58D6085EB472D16D804702955E45D5CA7D7501ABFDA"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Workspace/DocumentColumnsWindow.cs",
+      "Preserved": true,
+      "DeclaredFunctionalDelta": false,
+      "Removed": [],
+      "Added": [],
+      "ContractCount": 15,
+      "SourceSha256": "05D6E0B55417AF0682DF6FB5DEB3019CBB028C18CA5E44DFD88B1F8D16D63300",
+      "ContractSha256": "F349622C8CEFB240D6B4C7D2BF32CDD8FF249BC1CCC89FD4A3AAF25DBBA5F6A6"
+    }
+  ]
+}

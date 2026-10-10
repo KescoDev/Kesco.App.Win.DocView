@@ -27,11 +27,12 @@ foreach($run in $runs){
             foreach($peer in $view.Peers){
                 $classification='MEANINGFUL_NAME'
                 if(-not $peer.Name){
-                    if($view.View -eq 'DocumentEditorWindow' -or $view.View -eq 'DocumentWindow' -or ($view.View -eq 'Window' -and $view.Scenario -like 'messages-*')){$classification='A_OWNED_COMPOSITION_HANDOFF'}
+                    if($peer.PSObject.Properties['HasAutomationPeer'] -and -not $peer.HasAutomationPeer -and $peer.AttachedName){$classification='NAMED_CONTAINER_WITHOUT_AUTOMATION_PEER_NOT_SCREEN_READER_ACCEPTANCE'}
+                    elseif($view.View -eq 'DocumentEditorWindow' -or $view.View -eq 'DocumentWindow' -or ($view.View -eq 'Window' -and $view.Scenario -like 'messages-*')){$classification='A_OWNED_COMPOSITION_HANDOFF'}
                     elseif($peer.Type -in @('DataGridCell','DatePickerTextBox','Control')){$classification='GENERATED_PEER_REQUIRES_CONTAINER_CONTEXT_NOT_AUTOMATIC_VIOLATION'}
                     else{$classification='REVIEW_EMPTY_NAME'}
                 }
-                $peers += [pscustomobject]@{Language=$run.Language;Mode=$run.Mode;View=$view.View;Scenario=$view.Scenario;Type=$peer.Type;Id=$peer.Id;Name=$peer.Name;LabeledBy=$peer.LabeledBy;Classification=$classification;ScreenReader=$false}
+                $peers += [pscustomobject]@{Language=$run.Language;Mode=$run.Mode;View=$view.View;Scenario=$view.Scenario;Type=$peer.Type;Id=$peer.Id;Name=$peer.Name;LabeledBy=$peer.LabeledBy;AttachedName=$peer.AttachedName;HasAutomationPeer=$peer.HasAutomationPeer;Classification=$classification;ScreenReader=$false}
             }
         }
     }

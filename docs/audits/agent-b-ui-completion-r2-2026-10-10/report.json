@@ -1,0 +1,34 @@
+﻿{
+    "Task":  "B-UI-COMPLETE-R2",
+    "Status":  "SCOPED_COMPONENT_HANDOFF",
+    "Product":  "4221b5a3dfb5b36772ec648673feecf5ff246725",
+    "Tree":  "5b579d37201072fb3387f988f7bdc7e4567d56af",
+    "SourceContracts":  119,
+    "AvailableProof":  {
+                           "Runs":  45,
+                           "NativeInteractions":  132,
+                           "FailedInteractions":  0,
+                           "KeyboardFailures":  3,
+                           "Images":  618,
+                           "Peers":  3093,
+                           "RemainingEmptyNameReview":  0
+                       },
+    "ScreenReader":  "NOT_RUN",
+    "LegacyRuntime":  "NOT_RUN",
+    "NativeDpi":  96,
+    "UnavailableDpi":  [
+                           120,
+                           144,
+                           192
+                       ],
+    "RemainingGates":  [
+                           "A_EDITOR_ESCAPE",
+                           "A_COMPOSITION_NAMES",
+                           "A_MODEL_STATUS_LOCALE",
+                           "A_PUBLIC_WPF_CONSOLE_INTEGRATION",
+                           "USER_DEFERRED_DOMAIN_DEVICES"
+                       ],
+    "ProtectedBlob":  "abf9a00dd0f61be53ee2f8530d805368d6b83e76",
+    "OwnedCleanup":  "VERIFIED",
+    "ReviewedImages":  55
+}

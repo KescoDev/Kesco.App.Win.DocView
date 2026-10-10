@@ -1,0 +1,18 @@
+﻿{
+    "Task":  "B-MANAGEMENT-CONSOLE-01",
+    "Status":  "B_COMPONENT_COMPLETE_ASSEMBLED_INTEGRATION_PENDING",
+    "Product":  "4221b5a3dfb5b36772ec648673feecf5ff246725",
+    "Tests":  101,
+    "Failures":  0,
+    "Skipped":  0,
+    "ActualTerminal":  true,
+    "FullExeWpfConsole":  "INTEGRATION_PENDING_A",
+    "RawConsole":  true,
+    "ProtectedFileExportEmail":  true,
+    "RealSql":  false,
+    "RealRegistryWrites":  false,
+    "RealEnvironmentWrites":  false,
+    "LiveResize":  "45x14_to_60x18",
+    "ResidentAfterObserverExit":  true,
+    "OwnedCleanup":  "VERIFIED"
+}
