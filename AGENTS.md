@@ -1,3 +1,20 @@
+## Действующие дополнения revision38 — 10.10.2026 14:46 МСК
+
+Прямое поручение пользователя: утверждена управляющая консоль; удобная детализация для человека, **полные файловые логи для анализа агентом**; **один основной DocView в сеансе пользователя, повторный запуск активирует существующее окно**.
+
+- Б: [B-MANAGEMENT-CONSOLE-01](docs/tasks/agent-b-management-console-2026-10-10.md) дополнительно к прежнему B-UI-COMPLETE-R2, та же ветка codex/agent-b-legacy-ui-polish-2026-10-10. Консоль/логирование — разрешённый функциональный scope Б, не только styling.
+- А: [A-SINGLE-INSTANCE-01](docs/tasks/agent-a-single-instance-console-integration-2026-10-10.md) дополнительно к A-NONFAX-COMPLETE-R2, та же ветка codex/agent-a-logic-completion-2026-10-10. Startup/activation и интеграция консоли/замеров остаются А.
+- Обоим обязательно [DOCVIEW-SINGLE-INSTANCE-01](docs/features/single-instance-requirements.md). Production identity SID+SessionId+стабильный product, без deploymentRoot. --console/internal workers — отдельные вспомогательные процессы, не вторые основные экземпляры. Независимые synthetic runner namespaces и отсутствие stand lock сохраняются.
+- **Экранные пресеты/фильтры/пауза НЕ уменьшают файл:** безопасные structured Trace..Critical; каждое реальное SQL failure в файл, 30s throttle только уведомлений/человеческого вывода. Это заменяет прежний Information-default/category cut/SQL throttle для файла. Credentials/content protections, <=3 days retention и bounded lifecycle сохраняются; реальные потери видимы.
+- Только explicit Save в консольном редакторе может менять выбранный HKCU DS key. Обычный startup/preflight read-only, registry-first приоритет прежний; никаких авто-probes DS_buh, горячей смены БД или agent writes в реальные настройки.
+- [Ownership revision38](docs/tasks/non-fax-completion-r2-ownership-2026-10-10.json) передаёт Б logging roots/tests и новые ManagementConsole roots; Program/CLI/launch IPC/business producers/DataAccess resolver остаются А. Один physical file — один owner. Уже начатую локальную правку передаваемого файла сохранить и сообщить координатору, не затирать и не вести два варианта.
+- R2 work не отменено; прежняя команда остановиться после одного R2 отчёта не отменяет эти addenda. Pinned narrow handoffs через координатора, без merge веток. Полный console entrypoint PASS требует actual assembled proof, не только harness.
+- **Merge hold остаётся**, integration product frozen; новые задачи не разрешают merge/main/чужую ветку. Факсы по-прежнему paused, кроме минимального доказанного non-fax blocker у А. Никаких force/reset/clean/rebase, изменений protected/legacy/submodules/tags или чужих процессов. Публикация заданий не означает запуск внешних агентов.
+
+Ниже revision37 и история; при конфликте текущие дополнения revision38 выше.
+
+---
+
 ## Текущее назначение — revision37: закончить свои ветки, merge остановлен
 
 **MERGE-ONLY-09 ОТМЕНЁН по указанию пользователя 10.10.2026 14:12 МСК.** Временное разрешение А на integration push отозвано. Б не WAIT.

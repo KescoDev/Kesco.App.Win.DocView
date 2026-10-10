@@ -1,9 +1,9 @@
 {
   "schema_version": 4,
   "repository": "KescoDev/Kesco.App.Win.DocView",
-  "updated_at": "2026-10-10T11:17:57.037Z",
+  "updated_at": "2026-10-10T11:46:40Z",
   "owner": "ChatGPT coordinator",
-  "phase": "PARALLEL_NON_FAX_COMPLETION_R2_MERGE_HELD",
+  "phase": "PARALLEL_NON_FAX_R2_WITH_CONSOLE_AND_SINGLE_INSTANCE_MERGE_HELD",
   "integration_branch": "codex/docview-rewrite",
   "integration_source_sha": "b35ed189fd7991d36eb6283d4ec27cf24937a6b3",
   "integration_source_tree": "69eea89de73665b3d4cbab7b4b806f5146832060",
@@ -26,7 +26,16 @@
       "integration_executor": false,
       "allowed_integration_push": false,
       "autostart": false,
-      "product_source_read_only": false
+      "product_source_read_only": false,
+      "additional_tasks": [
+        {
+          "task_id": "A-SINGLE-INSTANCE-01",
+          "task": "docs/tasks/agent-a-single-instance-console-integration-2026-10-10.md",
+          "status": "ASSIGNED",
+          "process_started": false,
+          "expected_handoff": "docs/audits/agent-a-single-instance-01-2026-10-10/report.md"
+        }
+      ]
     },
     "B": {
       "status": "ACTIVE",
@@ -40,11 +49,20 @@
       "integration_executor": false,
       "allowed_integration_push": false,
       "autostart": false,
-      "product_source_read_only": false
+      "product_source_read_only": false,
+      "additional_tasks": [
+        {
+          "task_id": "B-MANAGEMENT-CONSOLE-01",
+          "task": "docs/tasks/agent-b-management-console-2026-10-10.md",
+          "status": "ASSIGNED",
+          "process_started": false,
+          "expected_handoff": "docs/audits/agent-b-management-console-01-2026-10-10/report.md"
+        }
+      ]
     }
   },
   "ownership": "docs/tasks/development-ui-ownership.md",
-  "ownership_revision": 37,
+  "ownership_revision": 38,
   "merge_plan": {
     "status": "ALREADY_PUBLISHED_BUT_FROZEN_NOT_ACCEPTED_CONTINUATION_BASE",
     "integration_base": "2da3bcfaf523a4a2d0164d3039e7df5c953b3161",
@@ -148,7 +166,7 @@
   "validation_policy": "Affected-only completion tests; no FullTests/benchmark. First failures retained. Native/stand/production evidence distinct.",
   "shared_stand_review_rule": "No shared lock even within one session; unique invocation mutex, own PID/starttime/SessionId/descendants and synthetic fixtures; bounded supervisor, owned cleanup only.",
   "integration_evidence_policy": "exclude_all_B_screenshots_and_embedded_bundles_and_agent_a_desktop_evidence_directory_from_final_tree_preserve_pinned_review_links",
-  "latest_user_direction": "10.10.2026 14:12 MSK: do not merge yet; finish each agent's unfinished work plus review findings in their own branches; fax only if blocking further non-fax work.",
+  "latest_user_direction": "10.10.2026 14:46 MSK: accepted --console proposal; assign B human-friendly display controls with full file logs; require single primary per user session and activation on repeated launch. R2 completion, merge hold and fax pause remain.",
   "audit_ownership": {
     "owner": "COORDINATOR",
     "task": "REVIEW_R2_HANDOFFS_BEFORE_ANY_FURTHER_MERGE",
@@ -256,7 +274,14 @@
       "B": "ACKNOWLEDGED_IN_STOP_REPORT"
     },
     "status": "A_IMPLEMENTATION_MERGED_REPORTED_SCOPED_COMBINED_VALIDATION_PENDING",
-    "report_source": "dbc8facd488751cb6fe89e33a83f72b9de535f17"
+    "report_source": "dbc8facd488751cb6fe89e33a83f72b9de535f17",
+    "explicit_console_save_exception": {
+      "allowed": true,
+      "owner": "B",
+      "ordinary_startup_preflight_read_only": true,
+      "scope": "selected current-user HKCU key, explicit reviewed Save only; no environment mutation; next process start",
+      "document": "docs/tasks/agent-b-management-console-2026-10-10.md"
+    }
   },
   "logging_sql_notification_contract": {
     "id": "LOG-SQL-NOTIFY-01",
@@ -273,11 +298,11 @@
     "duplicate_cache_scope": "application_run",
     "throttle_targets": [
       "notification",
-      "log_event"
+      "human_display"
     ],
     "periodic_replay_without_new_error": false,
     "authentication_secrets_excluded": true,
-    "logging_admission_ui_owner": "A",
+    "logging_admission_ui_owner": "B",
     "sql_error_producer_composition_owner": "A",
     "implementation_verified": false,
     "acknowledgements": {
@@ -285,7 +310,14 @@
       "B": "ACKNOWLEDGED_IN_STOP_REPORT"
     },
     "status": "A_IMPLEMENTATION_MERGED_REPORTED_SCOPED_COMBINED_VALIDATION_PENDING",
-    "report_source": "dbc8facd488751cb6fe89e33a83f72b9de535f17"
+    "report_source": "dbc8facd488751cb6fe89e33a83f72b9de535f17",
+    "revision38_override": {
+      "id": "LOG-FULL-FILE-01",
+      "document": "docs/tasks/agent-b-management-console-2026-10-10.md",
+      "file_levels": "Trace..Critical independent of display filters",
+      "sql_distinct_occurrences": "record every protected occurrence before UI throttle; no duplicate outer logging of same occurrence",
+      "status": "ASSIGNED_NOT_IMPLEMENTATION_ACCEPTED"
+    }
   },
   "startup_splash_contract": {
     "id": "STARTUP-SPLASH-01",
@@ -622,7 +654,7 @@
       "autostart": false
     }
   },
-  "review_revision": 37,
+  "review_revision": 38,
   "parallel_08_review": {
     "report": "docs/audits/parallel-08-review-2026-10-10/coordinator-review.md",
     "heads": {
@@ -752,7 +784,7 @@
   },
   "current_parallel_assignment": {
     "status": "ACTIVE",
-    "revision": 37,
+    "revision": 38,
     "plan": "docs/tasks/non-fax-completion-r2-plan-2026-10-10.md",
     "ownership": "docs/tasks/non-fax-completion-r2-ownership-2026-10-10.json",
     "A": {
@@ -767,7 +799,16 @@
       "integration_executor": false,
       "allowed_integration_push": false,
       "autostart": false,
-      "product_source_read_only": false
+      "product_source_read_only": false,
+      "additional_tasks": [
+        {
+          "task_id": "A-SINGLE-INSTANCE-01",
+          "task": "docs/tasks/agent-a-single-instance-console-integration-2026-10-10.md",
+          "status": "ASSIGNED",
+          "process_started": false,
+          "expected_handoff": "docs/audits/agent-a-single-instance-01-2026-10-10/report.md"
+        }
+      ]
     },
     "B": {
       "status": "ACTIVE",
@@ -781,7 +822,16 @@
       "integration_executor": false,
       "allowed_integration_push": false,
       "autostart": false,
-      "product_source_read_only": false
+      "product_source_read_only": false,
+      "additional_tasks": [
+        {
+          "task_id": "B-MANAGEMENT-CONSOLE-01",
+          "task": "docs/tasks/agent-b-management-console-2026-10-10.md",
+          "status": "ASSIGNED",
+          "process_started": false,
+          "expected_handoff": "docs/audits/agent-b-management-console-01-2026-10-10/report.md"
+        }
+      ]
     }
   },
   "previous_parallel_09_assignment": {
@@ -946,5 +996,34 @@
     "main_unchanged": true,
     "integration_product_frozen": true,
     "next_gate": "Review completed R2 handoffs and receive next merge direction"
+  },
+  "single_instance_contract": {
+    "id": "DOCVIEW-SINGLE-INSTANCE-01",
+    "document": "docs/features/single-instance-requirements.md",
+    "owner": "A",
+    "scope": [
+      "UserSID",
+      "SessionId",
+      "StableProductIdentity"
+    ],
+    "deployment_path_scoped": false,
+    "repeated_launch": "activate existing main or owned modal window",
+    "console_is_auxiliary": true,
+    "status": "ASSIGNED_NOT_IMPLEMENTATION_ACCEPTED"
+  },
+  "management_console": {
+    "task": "docs/tasks/agent-b-management-console-2026-10-10.md",
+    "owner": "B",
+    "startup_integration_owner": "A",
+    "status": "ASSIGNED",
+    "flag": "--console",
+    "display_presets": [
+      "Кратко",
+      "Обычно",
+      "Подробно",
+      "Всё"
+    ],
+    "file_log_independent": true,
+    "process_started": false
   }
 }

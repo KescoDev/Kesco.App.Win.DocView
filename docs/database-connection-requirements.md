@@ -1,3 +1,13 @@
+# Дополнение revision38 — explicit console editor, 10.10.2026 14:46 МСК
+
+Пользователь утвердил редактор подключений в `DocView.exe --console`: [точный контракт](tasks/agent-b-management-console-2026-10-10.md). Сохраняется независимый registry-first resolver и все правила ниже.
+
+Узкое исключение из read-only: только явный Save проверенного черновика в консоли может записать выбранный DS_* в HKCU\\SOFTWARE\\Kesco текущего пользователя, с видимым scope/diff и проверкой concurrent change. При Environment источнике создание HKCU override обозначается явно. Автоматические записи/копирование в environment, hot reload или restart запрещены. Обычный startup/preflight остаётся read-only. Реальные настройки пользователя агент не меняет для тестов; synthetic injected sources/private fixture.
+
+Редактор маскирует credentials; полные строки не пишутся в журнал/отчёт. Проверка подключения только по явной команде для выбранного draft; DS_buh не probe автоматически. Применение сохранённого значения после перезапуска основного приложения. Б владеет новым editor/adapter, А существующим resolver и startup integration по ownership38.
+
+---
+
 # Подключения к базам данных — обязательный контракт legacy
 
 ## Источник значений и приоритет — уточнение пользователя09.10.2026 17:55 МСК
