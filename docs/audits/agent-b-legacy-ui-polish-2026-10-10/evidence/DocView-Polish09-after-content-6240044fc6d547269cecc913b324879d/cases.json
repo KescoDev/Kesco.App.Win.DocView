@@ -1,0 +1,1 @@
+{"RuntimeProofSuccess":true,"Scenario":"document-viewer-and-thumbnails","FailureType":null,"InnerType":null,"FailureMethods":[],"Cases":[{"Scenario":"document-viewer-and-thumbnails","View":"DocumentWindow","NativeEscape":false,"EscapeClosed":false,"CloseRoute":"WindowClose","EnterClosed":null,"OwnerFocusReturned":null,"ActualClosed":true}],"Sql":false,"ExternalEffects":false}

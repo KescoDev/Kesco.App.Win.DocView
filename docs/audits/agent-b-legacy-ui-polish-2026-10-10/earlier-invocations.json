@@ -1,0 +1,200 @@
+﻿[
+    {
+        "Invocation":  "DocView-Polish09-before-dialogs-6591045ab3f049a89c3b00f8de0bf8e7",
+        "Success":  true,
+        "NormalExit":  true,
+        "ActualExit":  true,
+        "ForcedCleanup":  false,
+        "ExitCode":  0,
+        "FailureType":  null
+    },
+    {
+        "Invocation":  "DocView-Polish09-before-dialogs-baeb782c2b71410ea1c0bcc37efe112e",
+        "Success":  false,
+        "NormalExit":  true,
+        "ActualExit":  true,
+        "ForcedCleanup":  false,
+        "ExitCode":  1,
+        "FailureType":  "InvalidOperationException"
+    },
+    {
+        "Invocation":  "DocView-Polish09-before-dialogs-da51f4dd9fd34bb4abf4b0ae1462551c",
+        "Success":  false,
+        "NormalExit":  true,
+        "ActualExit":  true,
+        "ForcedCleanup":  false,
+        "ExitCode":  1,
+        "FailureType":  "InvalidOperationException"
+    },
+    {
+        "Invocation":  "DocView-Polish09-before-editor-16141d9d65d14d2fafd4843a1ab38391",
+        "Success":  true,
+        "NormalExit":  true,
+        "ActualExit":  true,
+        "ForcedCleanup":  false,
+        "ExitCode":  0,
+        "FailureType":  null
+    },
+    {
+        "Invocation":  "DocView-Polish09-before-editor-d6dcf6377dfd4a1983571aada8279699",
+        "Success":  false,
+        "NormalExit":  true,
+        "ActualExit":  true,
+        "ForcedCleanup":  false,
+        "ExitCode":  1,
+        "FailureType":  "InvalidOperationException"
+    },
+    {
+        "Invocation":  "DocView-Polish09-before-extras-3c6c7b42e86f4d15a64bac02890857ae",
+        "Success":  false,
+        "NormalExit":  true,
+        "ActualExit":  true,
+        "ForcedCleanup":  false,
+        "ExitCode":  -532462766,
+        "FailureType":  "JsonReaderException"
+    },
+    {
+        "Invocation":  "DocView-Polish09-before-extras-57a754659c6a4f9189f7af2beffb1905",
+        "Success":  true,
+        "NormalExit":  true,
+        "ActualExit":  true,
+        "ForcedCleanup":  false,
+        "ExitCode":  0,
+        "FailureType":  null
+    },
+    {
+        "Invocation":  "DocView-Polish09-before-extras-917e8923fd1e48b586336d9064be150b",
+        "Success":  true,
+        "NormalExit":  true,
+        "ActualExit":  true,
+        "ForcedCleanup":  false,
+        "ExitCode":  0,
+        "FailureType":  null
+    },
+    {
+        "Invocation":  "DocView-Polish09-before-features-0db2159cf6814a4b9841bcc478b2134a",
+        "Success":  true,
+        "NormalExit":  true,
+        "ActualExit":  true,
+        "ForcedCleanup":  false,
+        "ExitCode":  0,
+        "FailureType":  null
+    },
+    {
+        "Invocation":  "DocView-Polish09-before-features-6ae8f096739d43a38e6a7598eb2c25d9",
+        "Success":  false,
+        "NormalExit":  true,
+        "ActualExit":  true,
+        "ForcedCleanup":  false,
+        "ExitCode":  1,
+        "FailureType":  "InvalidOperationException"
+    },
+    {
+        "Invocation":  "DocView-Polish09-before-features-a1db85b479db4352b95fb641518160a4",
+        "Success":  false,
+        "NormalExit":  true,
+        "ActualExit":  true,
+        "ForcedCleanup":  false,
+        "ExitCode":  1,
+        "FailureType":  "InvalidOperationException"
+    },
+    {
+        "Invocation":  "DocView-Polish09-before-features-bc2e12e3104e4a418b23a6066256fd15",
+        "Success":  true,
+        "NormalExit":  true,
+        "ActualExit":  true,
+        "ForcedCleanup":  false,
+        "ExitCode":  0,
+        "FailureType":  null
+    },
+    {
+        "Invocation":  "DocView-Polish09-before-folders-1cc9426f51374a9b925d93e85a28e50a",
+        "Success":  true,
+        "NormalExit":  true,
+        "ActualExit":  true,
+        "ForcedCleanup":  false,
+        "ExitCode":  0,
+        "FailureType":  null
+    },
+    {
+        "Invocation":  "DocView-Polish09-before-metadata-b48638bff0554b07a6b560b8d46b2d11",
+        "Success":  true,
+        "NormalExit":  true,
+        "ActualExit":  true,
+        "ForcedCleanup":  false,
+        "ExitCode":  0,
+        "FailureType":  null
+    },
+    {
+        "Invocation":  "DocView-Polish09-before-panes-21897ff79a194ff08b7d3856ecd95a95",
+        "Success":  true,
+        "NormalExit":  true,
+        "ActualExit":  true,
+        "ForcedCleanup":  false,
+        "ExitCode":  0,
+        "FailureType":  null
+    },
+    {
+        "Invocation":  "DocView-Polish09-before-people-72680a9fd89042b2910db9dfc161a8f9",
+        "Success":  true,
+        "NormalExit":  true,
+        "ActualExit":  true,
+        "ForcedCleanup":  false,
+        "ExitCode":  0,
+        "FailureType":  null
+    },
+    {
+        "Invocation":  "DocView-Polish09-before-priority-ea8a2c19dbd945a3947aa39801688711",
+        "Success":  true,
+        "NormalExit":  true,
+        "ActualExit":  true,
+        "ForcedCleanup":  false,
+        "ExitCode":  0,
+        "FailureType":  null
+    },
+    {
+        "Invocation":  "DocView-Polish09-before-save-cbf740a5fd4f47b298dba00615825d41",
+        "Success":  true,
+        "NormalExit":  true,
+        "ActualExit":  true,
+        "ForcedCleanup":  false,
+        "ExitCode":  0,
+        "FailureType":  null
+    },
+    {
+        "Invocation":  "DocView-Polish09-before-save-ccc2a87995394f4cbe78d920ed4607f3",
+        "Success":  false,
+        "NormalExit":  false,
+        "ActualExit":  true,
+        "ForcedCleanup":  true,
+        "ExitCode":  null,
+        "FailureType":  "TaskCanceledException"
+    },
+    {
+        "Invocation":  "DocView-Polish09-before-save-dcebebc77c414cac84b6f5d63122e72f",
+        "Success":  true,
+        "NormalExit":  true,
+        "ActualExit":  true,
+        "ForcedCleanup":  false,
+        "ExitCode":  0,
+        "FailureType":  null
+    },
+    {
+        "Invocation":  "DocView-Polish09-before-shell-5eb218dbe6d444208d15fab336d5050d",
+        "Success":  true,
+        "NormalExit":  true,
+        "ActualExit":  true,
+        "ForcedCleanup":  false,
+        "ExitCode":  0,
+        "FailureType":  null
+    },
+    {
+        "Invocation":  "DocView-Polish09-after-web-ad34f2fda2744ac284e970c36d17c998",
+        "Success":  false,
+        "NormalExit":  true,
+        "ActualExit":  true,
+        "ForcedCleanup":  false,
+        "ExitCode":  -532462766,
+        "FailureType":  "JsonReaderException"
+    }
+]

@@ -1,0 +1,27 @@
+diff --git a/src/DocView.Presentation.Wpf/ElectronicForms/NativeElectronicFormPrintDesktop.cs b/src/DocView.Presentation.Wpf/ElectronicForms/NativeElectronicFormPrintDesktop.cs
+index 05b6ed6..b6a4be1 100644
+--- a/src/DocView.Presentation.Wpf/ElectronicForms/NativeElectronicFormPrintDesktop.cs
++++ b/src/DocView.Presentation.Wpf/ElectronicForms/NativeElectronicFormPrintDesktop.cs
+@@ -52,6 +52,7 @@ public sealed class NativeElectronicFormPrintDesktop(IElectronicFormPrintFactsRe
+         private bool allowClose; private Task? shutdown;
+         internal FormPrintWindow(Window owner, ElectronicFormPrintFacts facts, NativeElectronicFormPrintDesktop desktop)
+         {
++            LegacyParityVisuals.Dialog(this);
+             this.desktop = desktop; this.facts = facts; log = desktop.logging.CreateLogger<NativeElectronicFormPrintDesktop>();
+             model = new(facts.Templates, desktop.supported, OpenAsync, desktop.supportReason); DataContext = model; Owner = owner;
+             Title = "Печать электронной формы"; Width = 650; Height = 320; MinWidth = 520; MinHeight = 280; ShowInTaskbar = false;
+@@ -67,11 +68,11 @@ public sealed class NativeElectronicFormPrintDesktop(IElectronicFormPrintFactsRe
+             var status = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 12, 0, 12) };
+             AutomationProperties.SetAutomationId(status, "ElectronicForm.Print.Status"); root.Children.Add(status);
+             var buttons = new WrapPanel(); root.Children.Add(buttons);
+-            var open = FeatureUi.Button("Подготовить…", "ElectronicForm.Print.Prepare", model.OpenAsync); buttons.Children.Add(open);
++            var open = FeatureVisuals.Button("Подготовить…", "ElectronicForm.Print.Prepare", model.OpenAsync); buttons.Children.Add(open);
+             open.IsDefault = true; DesktopLanguagePresentation.Mark(open, ContentControl.ContentProperty);
+-            var cancel = FeatureUi.Button("Отменить подготовку", "ElectronicForm.Print.Cancel", () => { model.Cancel(); return Task.CompletedTask; });
++            var cancel = FeatureVisuals.Button("Отменить подготовку", "ElectronicForm.Print.Cancel", () => { model.Cancel(); return Task.CompletedTask; });
+             DesktopLanguagePresentation.Mark(cancel, ContentControl.ContentProperty); buttons.Children.Add(cancel);
+-            var close = FeatureUi.Button("Закрыть", "ElectronicForm.Print.Close", () => { Close(); return Task.CompletedTask; }); close.IsCancel = true; buttons.Children.Add(close);
++            var close = FeatureVisuals.Button("Закрыть", "ElectronicForm.Print.Close", () => { Close(); return Task.CompletedTask; }); close.IsCancel = true; buttons.Children.Add(close);
+             DesktopLanguagePresentation.Mark(close, ContentControl.ContentProperty);
+             model.PropertyChanged += (_, _) =>
+             {
