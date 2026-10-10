@@ -1,7 +1,7 @@
 {
   "schema_version": 4,
   "repository": "KescoDev/Kesco.App.Win.DocView",
-  "updated_at": "2026-10-10T11:46:40Z",
+  "updated_at": "2026-10-10T11:54:29Z",
   "owner": "ChatGPT coordinator",
   "phase": "PARALLEL_NON_FAX_R2_WITH_CONSOLE_AND_SINGLE_INSTANCE_MERGE_HELD",
   "integration_branch": "codex/docview-rewrite",
@@ -166,7 +166,7 @@
   "validation_policy": "Affected-only completion tests; no FullTests/benchmark. First failures retained. Native/stand/production evidence distinct.",
   "shared_stand_review_rule": "No shared lock even within one session; unique invocation mutex, own PID/starttime/SessionId/descendants and synthetic fixtures; bounded supervisor, owned cleanup only.",
   "integration_evidence_policy": "exclude_all_B_screenshots_and_embedded_bundles_and_agent_a_desktop_evidence_directory_from_final_tree_preserve_pinned_review_links",
-  "latest_user_direction": "10.10.2026 14:46 MSK: accepted --console proposal; assign B human-friendly display controls with full file logs; require single primary per user session and activation on repeated launch. R2 completion, merge hold and fax pause remain.",
+  "latest_user_direction": "10.10.2026 14:46 MSK: accepted --console proposal; assign B human-friendly display controls with full file logs; require single primary per user session and activation on repeated launch. R2 completion, merge hold and fax pause remain. 14:54 MSK: add fifth display preset Only SQL commands, including successful command execution.",
   "audit_ownership": {
     "owner": "COORDINATOR",
     "task": "REVIEW_R2_HANDOFFS_BEFORE_ANY_FURTHER_MERGE",
@@ -1021,9 +1021,19 @@
       "Кратко",
       "Обычно",
       "Подробно",
-      "Всё"
+      "Всё",
+      "Только SQL-команды"
     ],
     "file_log_independent": true,
-    "process_started": false
+    "process_started": false,
+    "sql_commands_mode": {
+      "all_executions": true,
+      "includes_successful_commands": true,
+      "safe_text_or_procedure": true,
+      "parameter_values": false,
+      "producer_owner": "A",
+      "viewer_and_pipeline_owner": "B",
+      "file_logging_independent": true
+    }
   }
 }
