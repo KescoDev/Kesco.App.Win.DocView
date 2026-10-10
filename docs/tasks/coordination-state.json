@@ -1,44 +1,44 @@
 {
   "schema_version": 4,
   "repository": "KescoDev/Kesco.App.Win.DocView",
-  "updated_at": "2026-10-09T21:48:00.161Z",
+  "updated_at": "2026-10-10T06:47:13.059Z",
   "owner": "ChatGPT coordinator",
-  "phase": "PARALLEL_DESKTOP_INTEGRATION_AND_NATIVE_CONTRACTS_FAX",
+  "phase": "PARALLEL_08_REVIEW_CORRECTIONS_BEFORE_MERGE",
   "integration_branch": "codex/docview-rewrite",
   "integration_source_sha": "bd56399b5ae19471bdf5305dbc56835c324471af",
   "integration_source_tree": "1330ba39e53aeb03f045665851c1f13ae5ec00ed",
-  "last_review": "docs/audits/merge-only-2026-10-10/coordinator-acceptance.md",
-  "last_review_outcome": "ACCEPTED_SCOPED_PASS_MERGE_ONLY_07",
+  "last_review": "docs/audits/parallel-08-review-2026-10-10/coordinator-review.md",
+  "last_review_outcome": "CORRECTION_REQUIRED_BEFORE_MERGE",
   "guard_priority_sha": null,
   "guard_manifest": null,
   "agent_a_branch": "codex/agent-a-desktop-integration-2026-10-10",
   "agent_b_branch": "codex/agent-b-native-contracts-fax-2026-10-10",
   "agents": {
     "A": {
-      "status": "ACTIVE",
-      "task_id": "A-DESKTOP-INTEGRATION-08",
-      "task": "docs/tasks/agent-a-desktop-integration-8h-2026-10-10.md",
+      "status": "ACTIVE_CORRECTION",
+      "task_id": "A-DESKTOP-08-R1",
+      "task": "docs/tasks/agent-a-desktop-r1-2026-10-10.md",
       "branch": "codex/agent-a-desktop-integration-2026-10-10",
-      "source_base": "b076a98120c8fceefc8ef4b8b77185e30634d799",
-      "product_base": "bd56399b5ae19471bdf5305dbc56835c324471af",
-      "product_tree": "1330ba39e53aeb03f045665851c1f13ae5ec00ed",
-      "expected_handoff": "docs/audits/agent-a-desktop-integration-2026-10-10/report.md",
-      "expected_receipt": "docs/audits/agent-a-desktop-integration-2026-10-10/report.json",
+      "source_base": "ac1acd247854fa75be8f740339f79db654916c59",
+      "product_base": "3ad7ba0b04369a6c948814b2b443cabecfc2754e",
+      "product_tree": "851e8c728368a71c18ad72d4bff69a7385d840a0",
+      "expected_handoff": "docs/audits/agent-a-desktop-r1-2026-10-10/report.md",
+      "expected_receipt": "docs/audits/agent-a-desktop-r1-2026-10-10/report.json",
       "integration_executor": false,
       "allowed_integration_push": false,
       "product_source_read_only": false,
       "autostart": false
     },
     "B": {
-      "status": "ACTIVE",
-      "task_id": "B-NATIVE-CONTRACTS-FAX-08",
-      "task": "docs/tasks/agent-b-native-contracts-fax-8h-2026-10-10.md",
+      "status": "ACTIVE_CORRECTION",
+      "task_id": "B-COPY-08-R1",
+      "task": "docs/tasks/agent-b-copy-capture-r1-2026-10-10.md",
       "branch": "codex/agent-b-native-contracts-fax-2026-10-10",
-      "source_base": "b076a98120c8fceefc8ef4b8b77185e30634d799",
-      "product_base": "bd56399b5ae19471bdf5305dbc56835c324471af",
-      "product_tree": "1330ba39e53aeb03f045665851c1f13ae5ec00ed",
-      "expected_handoff": "docs/audits/agent-b-native-contracts-fax-2026-10-10/report.md",
-      "expected_receipt": "docs/audits/agent-b-native-contracts-fax-2026-10-10/report.json",
+      "source_base": "ec2b2b692b17eb6874eb5147fa9c0d4bbd3a5376",
+      "product_base": "fcff87e529323bc4e3c7b342a165053275b32054",
+      "product_tree": "3ad8ef4e1ccf13b096ea2bbdd4fc61d8bb5c212e",
+      "expected_handoff": "docs/audits/agent-b-copy-capture-r1-2026-10-10/report.md",
+      "expected_receipt": "docs/audits/agent-b-copy-capture-r1-2026-10-10/report.json",
       "integration_executor": false,
       "allowed_integration_push": false,
       "product_source_read_only": false,
@@ -48,27 +48,20 @@
   "ownership": "docs/tasks/development-ui-ownership.md",
   "ownership_revision": 32,
   "merge_plan": {
-    "status": "PASS_MERGE_ONLY_07_ACCEPTED",
-    "agent_a": "dbc8facd488751cb6fe89e33a83f72b9de535f17",
-    "agent_b": "504e35363f75c12ce795ec46d19db3c4b3dba624",
-    "integration_base": "410b6e241a2a73076e0e2eb3d80287f08039d137",
-    "merge_commit": "bd56399b5ae19471bdf5305dbc56835c324471af",
-    "merge_tree": "1330ba39e53aeb03f045665851c1f13ae5ec00ed",
-    "history_preserved": true,
-    "changed_files": 204,
+    "status": "HOLD_C08_R1_CORRECTION",
+    "integration_base": "46a1f9ee7e34dffcf3b737a18e1a20b6d3e35cd8",
+    "agent_a": "ac1acd247854fa75be8f740339f79db654916c59",
+    "agent_b": "ec2b2b692b17eb6874eb5147fa9c0d4bbd3a5376",
     "overlapping_files": 0,
-    "coordinator_product_edits": false,
+    "merge_commit": null,
     "post_merge_validation": {
-      "required": false,
-      "owner": "A",
-      "task_id": "MERGE-ONLY-07",
-      "status": "ACCEPTED_PASS_MERGE_ONLY",
-      "scope": "CAUSAL_MERGE_REGRESSIONS_ONLY",
-      "tested_source_sha": "9698ca11dff2456ad5b19c7dfb11184d03372322",
-      "remaining_merge_defects": 0,
-      "report_commit": "b076a98120c8fceefc8ef4b8b77185e30634d799",
-      "tested_tree": "791be16217a5d59bd57d9920dd79ed6544244cf6"
-    }
+      "required": true,
+      "status": "NOT_STARTED_NOT_YET_MERGED",
+      "scope": "CAUSAL_MERGE_REGRESSIONS_ONLY"
+    },
+    "functional_integration_after_validation": [
+      "C08-I1"
+    ]
   },
   "historical_state_commit": "438ee5392d9394294ae77020039fe8a1b55f81d8",
   "pending_functional_findings": [
@@ -150,10 +143,10 @@
   "validation_policy": "Affected-only completion tests; no FullTests/benchmark. First failures retained. Native/stand/production evidence distinct.",
   "shared_stand_review_rule": "No shared lock even within one session; unique invocation mutex, own PID/starttime/SessionId/descendants and synthetic fixtures; bounded supervisor, owned cleanup only.",
   "integration_evidence_policy": "exclude_all_B_screenshots_and_embedded_bundles_and_agent_a_desktop_evidence_directory_from_final_tree_preserve_pinned_review_links",
-  "latest_user_direction": "10.10.2026 00:45 MSK: Review Agent A merge validation and assign each agent the prepared independent eight-hour package.",
+  "latest_user_direction": "10.10.2026 09:41 MSK: Agents finished; review both packages.",
   "audit_ownership": {
     "owner": "COORDINATOR",
-    "task": "REVIEW_INDEPENDENT_08_HANDOFFS",
+    "task": "REVIEW_08_R1_CORRECTIONS",
     "scope": "Exact published handoffs and later combined integration; no automatic full acceptance",
     "protected_user_file_read_only": true
   },
@@ -416,7 +409,7 @@
     "next_task": "A-RUNTIME-SETTINGS-07_AND_B-NATIVE-FORMS-07"
   },
   "future_parallel_assignment": {
-    "status": "ACTIVATED",
+    "status": "HANDOFFS_REVIEWED_CORRECTIONS_ASSIGNED",
     "plan": "docs/tasks/parallel-completion-8h-plan-2026-10-10.md",
     "gate": "COORDINATOR_ACCEPTED_PASS_MERGE_ONLY_07_ZERO_REMAINING_MERGE_DEFECTS",
     "branches_created": true,
@@ -558,21 +551,12 @@
     }
   },
   "current_transition": {
-    "id": "DOCVIEW-MERGE07-TO-PARALLEL08-2026-10-10",
-    "status": "ACTIVATED",
-    "accepted_product_sha": "bd56399b5ae19471bdf5305dbc56835c324471af",
-    "accepted_product_tree": "1330ba39e53aeb03f045665851c1f13ae5ec00ed",
-    "common_branch_base_sha": "b076a98120c8fceefc8ef4b8b77185e30634d799",
-    "common_branch_base_tree": "86b10b9a0acfb4028aaff5880d397a0b9fb5715c",
-    "branches": [
-      "codex/agent-a-desktop-integration-2026-10-10",
-      "codex/agent-b-native-contracts-fax-2026-10-10"
-    ],
-    "tasks": [
-      "A-DESKTOP-INTEGRATION-08",
-      "B-NATIVE-CONTRACTS-FAX-08"
-    ],
-    "old_refs_preserved": true,
+    "id": "DOCVIEW-PARALLEL08-REVIEW-R1-2026-10-10",
+    "status": "CORRECTIONS_ASSIGNED_MERGE_HELD",
+    "agent_reports": {
+      "A": "ac1acd247854fa75be8f740339f79db654916c59",
+      "B": "ec2b2b692b17eb6874eb5147fa9c0d4bbd3a5376"
+    },
     "product_edits_by_coordinator": false,
     "processes_started": false
   },
@@ -615,5 +599,93 @@
       "B": "504e35363f75c12ce795ec46d19db3c4b3dba624"
     },
     "new_functional_branches_created": false
+  },
+  "previous_parallel_08_assignment": {
+    "A": {
+      "status": "ACTIVE",
+      "task_id": "A-DESKTOP-INTEGRATION-08",
+      "task": "docs/tasks/agent-a-desktop-integration-8h-2026-10-10.md",
+      "branch": "codex/agent-a-desktop-integration-2026-10-10",
+      "source_base": "b076a98120c8fceefc8ef4b8b77185e30634d799",
+      "product_base": "bd56399b5ae19471bdf5305dbc56835c324471af",
+      "product_tree": "1330ba39e53aeb03f045665851c1f13ae5ec00ed",
+      "expected_handoff": "docs/audits/agent-a-desktop-integration-2026-10-10/report.md",
+      "expected_receipt": "docs/audits/agent-a-desktop-integration-2026-10-10/report.json",
+      "integration_executor": false,
+      "allowed_integration_push": false,
+      "product_source_read_only": false,
+      "autostart": false
+    },
+    "B": {
+      "status": "ACTIVE",
+      "task_id": "B-NATIVE-CONTRACTS-FAX-08",
+      "task": "docs/tasks/agent-b-native-contracts-fax-8h-2026-10-10.md",
+      "branch": "codex/agent-b-native-contracts-fax-2026-10-10",
+      "source_base": "b076a98120c8fceefc8ef4b8b77185e30634d799",
+      "product_base": "bd56399b5ae19471bdf5305dbc56835c324471af",
+      "product_tree": "1330ba39e53aeb03f045665851c1f13ae5ec00ed",
+      "expected_handoff": "docs/audits/agent-b-native-contracts-fax-2026-10-10/report.md",
+      "expected_receipt": "docs/audits/agent-b-native-contracts-fax-2026-10-10/report.json",
+      "integration_executor": false,
+      "allowed_integration_push": false,
+      "product_source_read_only": false,
+      "autostart": false
+    }
+  },
+  "review_revision": 33,
+  "parallel_08_review": {
+    "report": "docs/audits/parallel-08-review-2026-10-10/coordinator-review.md",
+    "heads": {
+      "A": "ac1acd247854fa75be8f740339f79db654916c59",
+      "B": "ec2b2b692b17eb6874eb5147fa9c0d4bbd3a5376"
+    },
+    "overlapping_files": 0,
+    "coordinator_runtime_rerun": false,
+    "status": "CORRECTION_REQUIRED_BEFORE_MERGE",
+    "findings": [
+      {
+        "id": "C08-R1",
+        "severity": "P1",
+        "status": "OPEN_SOURCE_CONFIRMED",
+        "owner": "B",
+        "runtime_reproduced_by_coordinator": false
+      },
+      {
+        "id": "C08-I1",
+        "severity": "P2",
+        "status": "DEFERRED_FUNCTIONAL_INTEGRATION_AFTER_MERGE_VALIDATION",
+        "owner": "A"
+      },
+      {
+        "id": "C08-I2",
+        "severity": "P2",
+        "status": "ACTIVE_CORRECTION",
+        "owner": "A"
+      }
+    ],
+    "merged": false
+  },
+  "previous_merge_plan_07": {
+    "status": "PASS_MERGE_ONLY_07_ACCEPTED",
+    "agent_a": "dbc8facd488751cb6fe89e33a83f72b9de535f17",
+    "agent_b": "504e35363f75c12ce795ec46d19db3c4b3dba624",
+    "integration_base": "410b6e241a2a73076e0e2eb3d80287f08039d137",
+    "merge_commit": "bd56399b5ae19471bdf5305dbc56835c324471af",
+    "merge_tree": "1330ba39e53aeb03f045665851c1f13ae5ec00ed",
+    "history_preserved": true,
+    "changed_files": 204,
+    "overlapping_files": 0,
+    "coordinator_product_edits": false,
+    "post_merge_validation": {
+      "required": false,
+      "owner": "A",
+      "task_id": "MERGE-ONLY-07",
+      "status": "ACCEPTED_PASS_MERGE_ONLY",
+      "scope": "CAUSAL_MERGE_REGRESSIONS_ONLY",
+      "tested_source_sha": "9698ca11dff2456ad5b19c7dfb11184d03372322",
+      "remaining_merge_defects": 0,
+      "report_commit": "b076a98120c8fceefc8ef4b8b77185e30634d799",
+      "tested_tree": "791be16217a5d59bd57d9920dd79ed6544244cf6"
+    }
   }
 }

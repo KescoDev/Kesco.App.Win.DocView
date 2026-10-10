@@ -1,3 +1,15 @@
+## Текущее назначение — review revision33, исправления пакета08
+
+[Проверка](docs/audits/parallel-08-review-2026-10-10/coordinator-review.md): один C08-R1/P1 блокирует merge. Слияние08 НЕ выполнено; прежний принятый product bd56399 не менялся.
+- А ACTIVE **A-DESKTOP-08-R1**, только codex/agent-a-desktop-integration-2026-10-10: [задание](docs/tasks/agent-a-desktop-r1-2026-10-10.md), импорт pinned EN/ET captions в свой каталог и план дальнейшего wiring.
+- Б ACTIVE **B-COPY-08-R1**, только codex/agent-b-native-contracts-fax-2026-10-10: [задание](docs/tasks/agent-b-copy-capture-r1-2026-10-10.md), exact copy snapshot до await и stale regression.
+
+Большие пакеты08 уже отчитаны — не повторять. Владение32 сохраняется; общий state/AGENTS только координатор. Moving refs не импортировать. NativeFax Program wiring — отдельная функциональная работа ПОСЛЕ объединения и узкой merge-проверки, не часть этих corrections. Реальные endpoints/devices/domain/RC и ADR0007 gates не меняются. Ordinary push только своей ветки, без force/reset/clean/rebase и изменений protected/local/untracked/legacy/submodules. Процессы агентов автоматически не запускались.
+
+---
+
+## История — при конфликте действует revision33 выше
+
 ## Текущее назначение — revision32, независимые восьмичасовые пакеты
 
 **А ACTIVE A-DESKTOP-INTEGRATION-08**, только **codex/agent-a-desktop-integration-2026-10-10** — [задание](docs/tasks/agent-a-desktop-integration-8h-2026-10-10.md).
