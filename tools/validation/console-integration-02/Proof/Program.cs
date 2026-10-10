@@ -60,7 +60,9 @@ internal static partial class Program
         File.WriteAllText(Path.Combine(root, "shipped-worker.json"), JsonSerializer.Serialize(new
         {
             Success = failure is null, Failure = failure, Checks = checks, ActualWpfWorkerAssets = true,
-            WorkerSha256 = Hash(executable), ManagedWorkerSha256 = Hash(Path.ChangeExtension(executable, ".dll")),
+            WorkerSha256 = Hash(executable),
+            ManagedWorkerSha256 = File.Exists(Path.ChangeExtension(executable, ".dll")) ? Hash(Path.ChangeExtension(executable, ".dll")) : null,
+            ManagedWorkerBundled = !File.Exists(Path.ChangeExtension(executable, ".dll")),
             InfrastructureSha256 = Hash(typeof(ProcessEditingArtifactProvider).Assembly.Location),
             ApplicationSha256 = Hash(typeof(DocumentEditingState).Assembly.Location), NoSql = true,
             OriginalSourcePreserved = failure is null

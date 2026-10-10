@@ -31,18 +31,18 @@ internal static partial class Program
                 return observer is not null;
             });
             if (observer!.SessionId != main.SessionId || observer.Id == main.Id || observer.HasExited) throw new InvalidOperationException("SeparateObserverNotAlive");
-            checks.Add("ActualPublicConsoleOneGuiSeparateLiveObserver");
+            Mark("ActualPublicConsoleOneGuiSeparateLiveObserver");
             second = Start(false); await second.WaitForExitAsync(token); if (second.ExitCode != 0) throw new InvalidOperationException("RepeatedPlainFailed"); second.Dispose(); second = null;
-            checks.Add("RepeatedPlainForwardNoSecondGui");
+            Mark("RepeatedPlainForwardNoSecondGui");
             await Task.Delay(1000, token);
-            FreeConsole(); if (!AttachConsole((uint)observer.Id)) throw new InvalidOperationException("OwnedObserverConsoleAttachFailed");
+            FreeConsole(); if (!AttachOwnedObserverConsole((uint)observer.Id)) throw new InvalidOperationException("OwnedObserverConsoleAttachFailed");
             try
             {
                 Key(0x1B, '\u001b'); await Task.Delay(200, token); Key(0x59, 'y');
             }
             finally { FreeConsole(); }
             await observer.WaitForExitAsync(token); if (observer.ExitCode != 0 || main.HasExited) throw new InvalidOperationException("ObserverEscapeKilledGui");
-            checks.Add("ActualObserverEscConfirmedExitGuiSurvives");
+            Mark("ActualObserverEscConfirmedExitGuiSurvives");
             observer.Dispose(); observer = null;
             foreach (string route in new[] { "CtrlC", "WindowClose" })
             {
@@ -50,11 +50,16 @@ internal static partial class Program
                 await second.WaitForExitAsync(token); if (second.ExitCode != 0) throw new InvalidOperationException("ExitRouteForwardFailed");
                 second.Dispose(); second = null;
                 await Wait(async () => { await Task.CompletedTask; observer = OwnedChild(parent, started, main.SessionId, mainPath); return observer is not null; });
-                FreeConsole(); await Wait(async () => { await Task.CompletedTask; return !observer!.HasExited && AttachConsole((uint)observer.Id); });
+                FreeConsole(); await Wait(async () => { await Task.CompletedTask; return !observer!.HasExited && AttachOwnedObserverConsole((uint)observer.Id); });
                 if (route == "CtrlC")
                 {
                     SetConsoleCtrlHandler(IntPtr.Zero, true);
-                    try { if (!GenerateConsoleCtrlEvent(0, 0)) throw new InvalidOperationException("OwnCtrlCFailed"); }
+                    try
+                    {
+                        if (!GenerateConsoleCtrlEvent(0, 0)) throw new InvalidOperationException("OwnCtrlCFailed");
+                        // Delivery is asynchronous: keep the test process protected and attached until handled.
+                        await observer!.WaitForExitAsync(token);
+                    }
                     finally { FreeConsole(); SetConsoleCtrlHandler(IntPtr.Zero, false); }
                 }
                 else
@@ -64,7 +69,7 @@ internal static partial class Program
                 }
                 await observer!.WaitForExitAsync(token);
                 if (main.HasExited || (route == "CtrlC" && observer.ExitCode != 0)) throw new InvalidOperationException("ObserverExitRouteAffectedGui");
-                checks.Add("ActualObserver" + route + "ExitGuiSurvives"); observer.Dispose(); observer = null;
+                Mark("ActualObserver" + route + "ExitGuiSurvives"); observer.Dispose(); observer = null;
             }
             second = Start(true); int secondPid = second.Id; DateTime secondStarted = second.StartTime.ToUniversalTime();
             await second.WaitForExitAsync(token);
@@ -72,8 +77,8 @@ internal static partial class Program
             second.Dispose(); second = null;
             await Wait(async () => { await Task.CompletedTask; observer = OwnedChild(secondPid, secondStarted, main.SessionId, mainPath); return observer is not null; });
             if (main.HasExited || observer!.HasExited) throw new InvalidOperationException("RepeatedConsoleDidNotBorrowResident");
-            checks.Add("RepeatedConsoleOneResidentNewObserver");
-            FreeConsole(); await Wait(async () => { await Task.CompletedTask; return !observer.HasExited && AttachConsole((uint)observer.Id); });
+            Mark("RepeatedConsoleOneResidentNewObserver");
+            FreeConsole(); await Wait(async () => { await Task.CompletedTask; return !observer.HasExited && AttachOwnedObserverConsole((uint)observer.Id); });
             try
             {
                 Key(0x32, '2'); await Task.Delay(200, token);
@@ -81,7 +86,7 @@ internal static partial class Program
                 Key(0x50, 'p'); Key(0x50, 'p'); Key(0x1B, '\u001b');
             }
             finally { FreeConsole(); }
-            checks.Add("ActualObserverFivePresetKeysAndPauseResume");
+            Mark("ActualObserverFivePresetKeysAndPauseResume");
             var refresh = window!.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.AutomationIdProperty, "Archive.Refresh"));
             await Wait(async () => { await Task.CompletedTask; return refresh is not null && refresh.Current.IsEnabled; });
             ((InvokePattern)refresh!.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
@@ -92,15 +97,15 @@ internal static partial class Program
                 foreach (var item in response.Events) { sequence = item.Sequence; if (item.EventId == 3100) measured = true; }
                 return measured;
             });
-            checks.Add("RealGuiRefreshProducesTypedOperationAfterObserverExit");
+            Mark("RealGuiRefreshProducesTypedOperationAfterObserverExit");
             ((WindowPattern)window.GetCurrentPattern(WindowPattern.Pattern)).Close(); await main.WaitForExitAsync(token);
-            if (main.ExitCode != 0) throw new InvalidOperationException("GuiNormalDrainFailed"); checks.Add("ActualGuiHostNormalDrain");
+            if (main.ExitCode != 0) throw new InvalidOperationException("GuiNormalDrainFailed"); Mark("ActualGuiHostNormalDrain");
             await Task.Delay(1200, token);
             if (observer.HasExited) throw new InvalidOperationException("ObserverUnexpectedExitOnResidentDisconnect");
-            FreeConsole(); if (!AttachConsole((uint)observer.Id)) throw new InvalidOperationException("OfflineOwnConsoleAttachFailed");
+            FreeConsole(); if (!AttachOwnedObserverConsole((uint)observer.Id)) throw new InvalidOperationException("OfflineOwnConsoleAttachFailed");
             try { Key(0x1B, '\u001b'); await Task.Delay(100, token); Key(0x59, 'y'); } finally { FreeConsole(); }
             await observer.WaitForExitAsync(token); if (observer.ExitCode != 0) throw new InvalidOperationException("OfflineObserverNormalExitFailed");
-            checks.Add("ResidentDisconnectObserverIndependentFiniteExit");
+            Mark("ResidentDisconnectObserverIndependentFiniteExit");
             observer.Dispose(); observer = null; main.Dispose(); main = Start(true, fatal: true);
             int fatalParent = main.Id; DateTime fatalStarted = main.StartTime.ToUniversalTime();
             AutomationElement? errorWindow = null;
@@ -110,10 +115,10 @@ internal static partial class Program
             var closeError = errorWindow!.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.AutomationIdProperty, "Startup.Error.Close"));
             ((InvokePattern)closeError.GetCurrentPattern(InvokePattern.Pattern)).Invoke(); await main.WaitForExitAsync(token);
             if (main.ExitCode != 1) throw new InvalidOperationException("FatalStartupExitNotOne");
-            FreeConsole(); await Wait(async () => { await Task.CompletedTask; return !observer!.HasExited && AttachConsole((uint)observer.Id); });
+            FreeConsole(); await Wait(async () => { await Task.CompletedTask; return !observer!.HasExited && AttachOwnedObserverConsole((uint)observer.Id); });
             try { Key(0x1B, '\u001b'); await Task.Delay(100, token); Key(0x59, 'y'); } finally { FreeConsole(); }
             await observer!.WaitForExitAsync(token); if (observer.ExitCode != 0) throw new InvalidOperationException("FatalObserverDrainFailed");
-            checks.Add("ActualPublicConsoleStartupFailureGuiAndObserverFiniteIndependentDrain");
+            Mark("ActualPublicConsoleStartupFailureGuiAndObserverFiniteIndependentDrain");
         }
         catch (Exception error) { failure = error.GetType().Name + ": " + error.Message; }
         finally
@@ -124,6 +129,7 @@ internal static partial class Program
         File.WriteAllText(Path.Combine(root, "actual-console.json"), JsonSerializer.Serialize(new { Success = failure is null, Failure = failure, Checks = checks,
             ActualExeSha256 = Hash(mainPath), InfrastructureSha256 = Hash(typeof(ManagementDiagnosticClient).Assembly.Location), RealSql = false, RegistryWrites = false }));
         return failure is null ? 0 : 1;
+        void Mark(string name) { checks.Add(name); File.WriteAllText(Path.Combine(root, "console-progress.json"), JsonSerializer.Serialize(checks)); }
         Process Start(bool console, bool fatal = false)
         {
             var start = new ProcessStartInfo(mainPath) { UseShellExecute = false };
@@ -188,6 +194,18 @@ internal static partial class Program
         [FieldOffset(16)] public uint Control;
     }
     [DllImport("kernel32.dll", SetLastError = true)] private static extern bool AttachConsole(uint pid);
+    [DllImport("kernel32.dll", SetLastError = true)] private static extern uint GetConsoleProcessList(uint[] processes, uint count);
+    private static bool AttachOwnedObserverConsole(uint pid)
+    {
+        if (!AttachConsole(pid)) return false;
+        var processes = new uint[16];
+        uint count = GetConsoleProcessList(processes, (uint)processes.Length);
+        // A just-started GUI child can still inherit the launcher's console before AllocConsole.
+        // Never inject a control event into that transient console.
+        if (count == 2 && processes.Take((int)count).Contains(pid) &&
+            processes.Take((int)count).All(id => id == pid || id == (uint)Environment.ProcessId)) return true;
+        FreeConsole(); return false;
+    }
     [DllImport("kernel32.dll")] private static extern bool FreeConsole();
     [DllImport("kernel32.dll")] private static extern bool SetConsoleCtrlHandler(IntPtr handler, bool add);
     [DllImport("kernel32.dll")] private static extern bool GenerateConsoleCtrlEvent(uint control, uint group);
