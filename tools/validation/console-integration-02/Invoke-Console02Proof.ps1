@@ -1,6 +1,6 @@
 #requires -Version 5.1
 [CmdletBinding()]
-param([Parameter(Mandatory)][ValidateSet('Build','Worker','Sql','Console')][string]$Case,
+param([Parameter(Mandatory)][ValidateSet('Build','BuildSharedUi','Worker','Sql','Console','SharedWeb','SharedForms')][string]$Case,
     [Parameter(Mandatory)][string]$ArtifactDirectory,
     [string]$ExpectedProofSha256,[string]$ExpectedWorkerSha256,[string]$AdmissionFile)
 $ErrorActionPreference='Stop'
@@ -13,6 +13,20 @@ if($AdmissionFile){
     Set-Location -LiteralPath $root
     if($Case -eq 'Build'){
         & dotnet build tools/validation/console-integration-02/Proof/DocView.Console02.Proof.csproj -c Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -p:DocViewSkipPublishedWorkers=true -v:minimal
+        exit $LASTEXITCODE
+    }
+    if($Case -eq 'BuildSharedUi'){
+        & dotnet build tools/validation/legacy-ui-polish-09/Probe/DocView.LegacyUiPolish.Probe.csproj -c Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -p:DocViewSkipPublishedWorkers=true '-p:RuntimeIdentifier=' -p:PlatformTarget=AnyCPU -v:minimal
+        if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+        & dotnet build tools/validation/ui-unification/Supervisor/DocView.UiUnification.Supervisor.csproj -c Release -m:1 --disable-build-servers -p:UseSharedCompilation=false '-p:RuntimeIdentifier=' -v:minimal
+        exit $LASTEXITCODE
+    }
+    if($Case -in @('SharedWeb','SharedForms')){
+        $probe=Join-Path $root 'tools/validation/legacy-ui-polish-09/Probe/bin/Release/net10.0-windows/DocView.LegacyUiPolish.Probe.exe'
+        $supervisor=Join-Path $root 'tools/validation/ui-unification/Supervisor/bin/Release/net10.0/DocView.UiUnification.Supervisor.exe'
+        if(-not $ExpectedProofSha256 -or (Get-FileHash $probe).Hash -ne $ExpectedProofSha256){throw 'EXACT_SHARED_PROBE_PIN_REQUIRED'}
+        $mode=if($Case -eq 'SharedWeb'){'web@96@ru'}else{'forms@96@ru'}
+        & $supervisor $probe $artifact $mode
         exit $LASTEXITCODE
     }
     $exe=Join-Path $PSScriptRoot 'Proof/bin/Release/net10.0-windows/DocView.Console02.Proof.exe'
@@ -37,7 +51,7 @@ $mutex=[Threading.Mutex]::new($false,('Local\DocView.Console02.'+[guid]::NewGuid
 $held=$false;$success=$false
 try{
     $held=$mutex.WaitOne(0);if(-not $held){throw 'OWN_MUTEX_UNAVAILABLE'}
-    $deadline=if($Case -eq 'Build'){300}else{120}
+    $deadline=if($Case -in @('Build','BuildSharedUi')){300}else{120}
     $result=Invoke-DocViewOwnedProcess -StartInfo $start -ArtifactDirectory $artifact -AdmissionFile $admission -DeadlineSeconds $deadline
     $success=$result.Success;$result
 }finally{
