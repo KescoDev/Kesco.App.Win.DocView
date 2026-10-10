@@ -1,4 +1,5 @@
 using DocView.Application;
+using DocView.Domain;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Tests;
