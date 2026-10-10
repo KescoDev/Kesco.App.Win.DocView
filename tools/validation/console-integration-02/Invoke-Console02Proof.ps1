@@ -16,7 +16,7 @@ if($AdmissionFile){
         exit $LASTEXITCODE
     }
     if($Case -eq 'BuildSharedUi'){
-        & dotnet build tools/validation/legacy-ui-polish-09/Probe/DocView.LegacyUiPolish.Probe.csproj -c Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -p:DocViewSkipPublishedWorkers=true '-p:RuntimeIdentifier=' -p:PlatformTarget=AnyCPU -v:minimal
+        & dotnet build tools/validation/legacy-ui-polish-09/Probe/DocView.LegacyUiPolish.Probe.csproj -c Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -p:DocViewSkipPublishedWorkers=true '-p:RuntimeIdentifier=' -p:RuntimeIdentifiers=win-x64 -p:PlatformTarget=AnyCPU -v:minimal
         if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
         & dotnet build tools/validation/ui-unification/Supervisor/DocView.UiUnification.Supervisor.csproj -c Release -m:1 --disable-build-servers -p:UseSharedCompilation=false '-p:RuntimeIdentifier=' -v:minimal
         exit $LASTEXITCODE
