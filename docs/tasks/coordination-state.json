@@ -1,67 +1,54 @@
 {
   "schema_version": 4,
   "repository": "KescoDev/Kesco.App.Win.DocView",
-  "updated_at": "2026-10-10T16:29:00.610Z",
+  "updated_at": "2026-10-10T19:19:18Z",
   "owner": "ChatGPT coordinator",
-  "phase": "COMPONENTS_MERGED_A_CONSOLE_INTEGRATION_02_ASSIGNED",
+  "phase": "PARALLEL_NATIVE_TIFF_AND_GUI_PROFILING_REV40",
   "integration_branch": "codex/docview-rewrite",
-  "integration_source_sha": "4a4c73ca3ee0bc929a8a8fc46246e0438dde7207",
-  "integration_source_tree": "5ae4f73cf2b2199fc3822f87361c7a7f97b5eaa1",
-  "last_review": "docs/audits/r2-component-merge-2026-10-10/coordinator-merge.md",
-  "last_review_outcome": "COMPONENT_MERGE_PUBLISHED_COMBINED_WINDOWS_VALIDATION_PENDING",
+  "integration_source_sha": "d47d9563775bd1ecc4d1447292a8837ec40fb067",
+  "integration_source_tree": "b56fd60b0104891eaf1cb7fbe0e7c480396ea176",
+  "last_review": "docs/audits/console-integration-02-review-2026-10-10/coordinator-review.md",
+  "last_review_outcome": "ACCEPTED_SCOPED_FOR_NEXT_ASSIGNMENT_NO_COORDINATOR_RUNTIME_RERUN",
   "guard_priority_sha": null,
   "guard_manifest": null,
-  "agent_a_branch": "codex/agent-a-console-integration-2026-10-10",
-  "agent_b_branch": "codex/agent-b-legacy-ui-polish-2026-10-10",
+  "agent_a_branch": "codex/agent-a-native-libtiff-2026-10-10",
+  "agent_b_branch": "codex/agent-b-gui-profiling-2026-10-10",
   "agents": {
     "A": {
       "status": "ASSIGNED",
-      "task_id": "A-CONSOLE-INTEGRATION-02",
-      "task": "docs/tasks/agent-a-console-integration-02-2026-10-10.md",
-      "branch": "codex/agent-a-console-integration-2026-10-10",
-      "source_base": "4a4c73ca3ee0bc929a8a8fc46246e0438dde7207",
-      "product_base": "4a4c73ca3ee0bc929a8a8fc46246e0438dde7207",
-      "expected_handoff": "docs/audits/agent-a-console-integration-02-2026-10-10/report.md",
-      "expected_receipt": "docs/audits/agent-a-console-integration-02-2026-10-10/report.json",
+      "task_id": "A-NATIVE-LIBTIFF-01",
+      "task": "docs/tasks/agent-a-native-libtiff-01-2026-10-10.md",
+      "branch": "codex/agent-a-native-libtiff-2026-10-10",
+      "source_base": "d47d9563775bd1ecc4d1447292a8837ec40fb067",
+      "product_base": "538610d1e42a8366bf166190b6a40bef83f10aec",
       "allowed_integration_push": false,
       "autostart": false,
       "process_started": false,
-      "product_source_read_only": false
+      "expected_handoff": "docs/audits/agent-a-native-libtiff-01-2026-10-10/report.md"
     },
     "B": {
-      "status": "WAIT_A_CONSOLE_INTEGRATION_02",
-      "task_id": "B-UI-COMPLETE-R2",
-      "task": "docs/tasks/agent-b-ui-completion-r2-2026-10-10.md",
-      "branch": "codex/agent-b-legacy-ui-polish-2026-10-10",
-      "source_base": "8183e15d48b0466db40efa33c5904b942c61b576",
-      "product_base": "0dd9fa36b71df3cb628194d97d25322b6ac6f60c",
-      "expected_handoff": "docs/audits/agent-b-ui-completion-r2-2026-10-10/report.md",
-      "expected_receipt": "docs/audits/agent-b-ui-completion-r2-2026-10-10/report.json",
-      "integration_executor": false,
+      "status": "ASSIGNED",
+      "task_id": "B-GUI-PROFILING-01",
+      "task": "docs/tasks/agent-b-gui-profiling-01-2026-10-10.md",
+      "branch": "codex/agent-b-gui-profiling-2026-10-10",
+      "source_base": "d47d9563775bd1ecc4d1447292a8837ec40fb067",
+      "product_base": "538610d1e42a8366bf166190b6a40bef83f10aec",
       "allowed_integration_push": false,
       "autostart": false,
+      "process_started": false,
       "product_source_read_only": true,
-      "additional_tasks": [],
-      "component_handoff_sha": "9edfde933cc38ab9b625c869c9f449426f12ee5e"
+      "expected_handoff": "docs/audits/agent-b-gui-profiling-01-2026-10-10/report.md"
     }
   },
-  "ownership": "docs/tasks/development-ui-ownership.md",
-  "ownership_revision": 39,
+  "ownership": "docs/tasks/tiff-profiling-ownership-2026-10-10.json",
+  "ownership_revision": 40,
   "merge_plan": {
-    "status": "COMPONENT_MERGE_PUBLISHED_INTEGRATION_PENDING",
-    "merge_commit": "4a4c73ca3ee0bc929a8a8fc46246e0438dde7207",
-    "merge_tree": "5ae4f73cf2b2199fc3822f87361c7a7f97b5eaa1",
-    "agent_a": "c68077a705c84c8488f0d0fc767ad933b12b1333",
-    "agent_b": "9edfde933cc38ab9b625c869c9f449426f12ee5e",
-    "history_preserved": true,
+    "status": "CONSOLE_INTEGRATION_ACCEPTED_SCOPED_FAST_FORWARD_BASE",
+    "integration_before": "39d1441c9e24acbbc067bf0216aeab263a0d947f",
+    "reviewed_handoff": "d47d9563775bd1ecc4d1447292a8837ec40fb067",
+    "product_source": "538610d1e42a8366bf166190b6a40bef83f10aec",
     "coordinator_product_edits": false,
-    "post_merge_validation": {
-      "required": true,
-      "owner": "A",
-      "task_id": "A-CONSOLE-INTEGRATION-02",
-      "status": "ASSIGNED_NOT_RUN"
-    },
-    "next_merge_gate": "Review A-CONSOLE-INTEGRATION-02 result"
+    "next_gate": "Review both new agent handoffs before merge"
   },
   "historical_state_commit": "438ee5392d9394294ae77020039fe8a1b55f81d8",
   "pending_functional_findings": [
@@ -140,13 +127,13 @@
   "production_b14_activation": false,
   "browser_change_approved": true,
   "browser_change_scope": "IE_POC_default_Chromium_Legacy_navigation_blocked_no_production_acceptance",
-  "validation_policy": "Affected-only completion tests; no FullTests/benchmark. First failures retained. Native/stand/production evidence distinct.",
+  "validation_policy": "Revision40 explicitly authorizes targeted TIFF contract/parity checks and bounded GUI profiling/benchmark/soak. Not automatic full repository suite/build-time benchmark; no schema checks.",
   "shared_stand_review_rule": "No shared lock even within one session; unique invocation mutex, own PID/starttime/SessionId/descendants and synthetic fixtures; bounded supervisor, owned cleanup only.",
   "integration_evidence_policy": "exclude_all_B_screenshots_and_embedded_bundles_and_agent_a_desktop_evidence_directory_from_final_tree_preserve_pinned_review_links",
-  "latest_user_direction": "10.10.2026 14:46 MSK: accepted --console proposal; assign B human-friendly display controls with full file logs; require single primary per user session and activation on repeated launch. R2 completion, merge hold and fax pause remain. 14:54 MSK: add fifth display preset Only SQL commands, including successful command execution. 15:01 MSK: no secret masking whatsoever in console during testing; update assignments. File/export policy unchanged. 15:08 MSK EXPLICIT CLARIFICATION: no separate test console/profile; ordinary --console displays all data without masking, including the credentials and SQL parameters discussed. Publish updated assignments. 19:20 MSK: B GUI + console launch is correct. 19:21 MSK: proceed with merge; component integration base published and A follow-up assigned.",
+  "latest_user_direction": "2026-10-10 22:13 MSK: review finished A; if good create separate branches; A alternative C libtiff selectable at build time, B mega GUI profiling scenario with measurements; propose implementation options. 22:19 MSK: document119 is synthetic on the test stand.",
   "audit_ownership": {
     "owner": "COORDINATOR",
-    "task": "REVIEW_A_CONSOLE_INTEGRATION_02",
+    "task": "REVIEW_REV40_HANDOFFS",
     "protected_user_file_read_only": true
   },
   "database_stand": {
@@ -362,9 +349,11 @@
   },
   "post_merge_review": {
     "id": "A-CONSOLE-INTEGRATION-02",
-    "status": "ASSIGNED",
-    "runtime_rerun": false,
-    "task": "docs/tasks/agent-a-console-integration-02-2026-10-10.md"
+    "status": "ACCEPTED_SCOPED",
+    "report": "docs/audits/console-integration-02-review-2026-10-10/coordinator-review.md",
+    "coordinator_runtime_rerun": false,
+    "agent_initial_warnings": 152,
+    "agent_focused_tests": 100
   },
   "future_parallel_assignment": {
     "status": "SUPERSEDED_BY_REVISION35",
@@ -489,11 +478,14 @@
     }
   },
   "current_transition": {
-    "id": "R2_COMPONENT_MERGE_TO_A_CONSOLE_INTEGRATION_02",
-    "revision": 39,
-    "product_merge": "4a4c73ca3ee0bc929a8a8fc46246e0438dde7207",
-    "new_a_branch": "codex/agent-a-console-integration-2026-10-10",
-    "processes_started": false
+    "id": "REV40_NATIVE_TIFF_GUI_PROFILING",
+    "status": "PUBLISHED_BY_THIS_DOCS_COMMIT",
+    "processes_started": false,
+    "source_base": "d47d9563775bd1ecc4d1447292a8837ec40fb067",
+    "branches": {
+      "A": "codex/agent-a-native-libtiff-2026-10-10",
+      "B": "codex/agent-b-gui-profiling-2026-10-10"
+    }
   },
   "previous_merge_only_07_assignment": {
     "A": {
@@ -566,7 +558,7 @@
       "autostart": false
     }
   },
-  "review_revision": 39,
+  "review_revision": 40,
   "parallel_08_review": {
     "report": "docs/audits/parallel-08-review-2026-10-10/coordinator-review.md",
     "heads": {
@@ -695,38 +687,35 @@
     "allowed_exception": "Minimum isolation/guard/dependency change only for reproducible non-fax blocker; record causal evidence and non-fax regression; no feature development."
   },
   "current_parallel_assignment": {
-    "status": "SUPERSEDED_BY_SINGLE_AGENT_INTEGRATION",
-    "revision": 39,
+    "status": "ASSIGNED",
+    "revision": 40,
     "A": {
       "status": "ASSIGNED",
-      "task_id": "A-CONSOLE-INTEGRATION-02",
-      "task": "docs/tasks/agent-a-console-integration-02-2026-10-10.md",
-      "branch": "codex/agent-a-console-integration-2026-10-10",
-      "source_base": "4a4c73ca3ee0bc929a8a8fc46246e0438dde7207",
-      "product_base": "4a4c73ca3ee0bc929a8a8fc46246e0438dde7207",
-      "expected_handoff": "docs/audits/agent-a-console-integration-02-2026-10-10/report.md",
-      "expected_receipt": "docs/audits/agent-a-console-integration-02-2026-10-10/report.json",
+      "task_id": "A-NATIVE-LIBTIFF-01",
+      "task": "docs/tasks/agent-a-native-libtiff-01-2026-10-10.md",
+      "branch": "codex/agent-a-native-libtiff-2026-10-10",
+      "source_base": "d47d9563775bd1ecc4d1447292a8837ec40fb067",
+      "product_base": "538610d1e42a8366bf166190b6a40bef83f10aec",
       "allowed_integration_push": false,
       "autostart": false,
       "process_started": false,
-      "product_source_read_only": false
+      "expected_handoff": "docs/audits/agent-a-native-libtiff-01-2026-10-10/report.md"
     },
     "B": {
-      "status": "WAIT_A_CONSOLE_INTEGRATION_02",
-      "task_id": "B-UI-COMPLETE-R2",
-      "task": "docs/tasks/agent-b-ui-completion-r2-2026-10-10.md",
-      "branch": "codex/agent-b-legacy-ui-polish-2026-10-10",
-      "source_base": "8183e15d48b0466db40efa33c5904b942c61b576",
-      "product_base": "0dd9fa36b71df3cb628194d97d25322b6ac6f60c",
-      "expected_handoff": "docs/audits/agent-b-ui-completion-r2-2026-10-10/report.md",
-      "expected_receipt": "docs/audits/agent-b-ui-completion-r2-2026-10-10/report.json",
-      "integration_executor": false,
+      "status": "ASSIGNED",
+      "task_id": "B-GUI-PROFILING-01",
+      "task": "docs/tasks/agent-b-gui-profiling-01-2026-10-10.md",
+      "branch": "codex/agent-b-gui-profiling-2026-10-10",
+      "source_base": "d47d9563775bd1ecc4d1447292a8837ec40fb067",
+      "product_base": "538610d1e42a8366bf166190b6a40bef83f10aec",
       "allowed_integration_push": false,
       "autostart": false,
+      "process_started": false,
       "product_source_read_only": true,
-      "additional_tasks": [],
-      "component_handoff_sha": "9edfde933cc38ab9b625c869c9f449426f12ee5e"
-    }
+      "expected_handoff": "docs/audits/agent-b-gui-profiling-01-2026-10-10/report.md"
+    },
+    "ownership": "docs/tasks/tiff-profiling-ownership-2026-10-10.json",
+    "contract": "docs/contracts/tiff-backend-benchmark-v1.md"
   },
   "previous_parallel_09_assignment": {
     "A": {
@@ -882,10 +871,8 @@
   },
   "merge_hold": {
     "active": false,
-    "reason": "USER_AUTHORIZED_COMPONENT_MERGE",
-    "working_base_for_agents": true,
-    "main_unchanged": true,
-    "next_gate": "Review new A branch before any further merge"
+    "reason": "REVIEWED_COMMON_BASE_FOR_USER_REQUESTED_NEW_BRANCHES",
+    "next_gate": "New A/B result review"
   },
   "single_instance_contract": {
     "id": "DOCVIEW-SINGLE-INSTANCE-01",
@@ -905,7 +892,7 @@
     "task": "docs/tasks/agent-b-management-console-2026-10-10.md",
     "owner": "A",
     "startup_integration_owner": "A",
-    "status": "COMPONENTS_MERGED_ACTUAL_GUI_WIRING_PENDING",
+    "status": "ASSEMBLED_SCOPED_ACCEPTED",
     "flag": "--console",
     "display_presets": [
       "Кратко",
@@ -947,9 +934,10 @@
       "other_console_sinks_auto_changed": false,
       "phase_end_review_required": true
     },
-    "active_task": "docs/tasks/agent-a-console-integration-02-2026-10-10.md",
+    "active_task": null,
     "public_launch": "GUI_PLUS_OBSERVER",
-    "offline_only_public_launch": false
+    "offline_only_public_launch": false,
+    "latest_review": "docs/audits/console-integration-02-review-2026-10-10/coordinator-review.md"
   },
   "previous_revision38_assignment": {
     "agents": {
@@ -1163,5 +1151,116 @@
       "runtime_rerun": false,
       "next_task": "A-RUNTIME-SETTINGS-07_AND_B-NATIVE-FORMS-07"
     }
+  },
+  "previous_revision39_assignment": {
+    "agents": {
+      "A": {
+        "status": "ASSIGNED",
+        "task_id": "A-CONSOLE-INTEGRATION-02",
+        "task": "docs/tasks/agent-a-console-integration-02-2026-10-10.md",
+        "branch": "codex/agent-a-console-integration-2026-10-10",
+        "source_base": "4a4c73ca3ee0bc929a8a8fc46246e0438dde7207",
+        "product_base": "4a4c73ca3ee0bc929a8a8fc46246e0438dde7207",
+        "expected_handoff": "docs/audits/agent-a-console-integration-02-2026-10-10/report.md",
+        "expected_receipt": "docs/audits/agent-a-console-integration-02-2026-10-10/report.json",
+        "allowed_integration_push": false,
+        "autostart": false,
+        "process_started": false,
+        "product_source_read_only": false
+      },
+      "B": {
+        "status": "WAIT_A_CONSOLE_INTEGRATION_02",
+        "task_id": "B-UI-COMPLETE-R2",
+        "task": "docs/tasks/agent-b-ui-completion-r2-2026-10-10.md",
+        "branch": "codex/agent-b-legacy-ui-polish-2026-10-10",
+        "source_base": "8183e15d48b0466db40efa33c5904b942c61b576",
+        "product_base": "0dd9fa36b71df3cb628194d97d25322b6ac6f60c",
+        "expected_handoff": "docs/audits/agent-b-ui-completion-r2-2026-10-10/report.md",
+        "expected_receipt": "docs/audits/agent-b-ui-completion-r2-2026-10-10/report.json",
+        "integration_executor": false,
+        "allowed_integration_push": false,
+        "autostart": false,
+        "product_source_read_only": true,
+        "additional_tasks": [],
+        "component_handoff_sha": "9edfde933cc38ab9b625c869c9f449426f12ee5e"
+      }
+    },
+    "merge_plan": {
+      "status": "COMPONENT_MERGE_PUBLISHED_INTEGRATION_PENDING",
+      "merge_commit": "4a4c73ca3ee0bc929a8a8fc46246e0438dde7207",
+      "merge_tree": "5ae4f73cf2b2199fc3822f87361c7a7f97b5eaa1",
+      "agent_a": "c68077a705c84c8488f0d0fc767ad933b12b1333",
+      "agent_b": "9edfde933cc38ab9b625c869c9f449426f12ee5e",
+      "history_preserved": true,
+      "coordinator_product_edits": false,
+      "post_merge_validation": {
+        "required": true,
+        "owner": "A",
+        "task_id": "A-CONSOLE-INTEGRATION-02",
+        "status": "ASSIGNED_NOT_RUN"
+      },
+      "next_merge_gate": "Review A-CONSOLE-INTEGRATION-02 result"
+    },
+    "current_parallel_assignment": {
+      "status": "SUPERSEDED_BY_SINGLE_AGENT_INTEGRATION",
+      "revision": 39,
+      "A": {
+        "status": "ASSIGNED",
+        "task_id": "A-CONSOLE-INTEGRATION-02",
+        "task": "docs/tasks/agent-a-console-integration-02-2026-10-10.md",
+        "branch": "codex/agent-a-console-integration-2026-10-10",
+        "source_base": "4a4c73ca3ee0bc929a8a8fc46246e0438dde7207",
+        "product_base": "4a4c73ca3ee0bc929a8a8fc46246e0438dde7207",
+        "expected_handoff": "docs/audits/agent-a-console-integration-02-2026-10-10/report.md",
+        "expected_receipt": "docs/audits/agent-a-console-integration-02-2026-10-10/report.json",
+        "allowed_integration_push": false,
+        "autostart": false,
+        "process_started": false,
+        "product_source_read_only": false
+      },
+      "B": {
+        "status": "WAIT_A_CONSOLE_INTEGRATION_02",
+        "task_id": "B-UI-COMPLETE-R2",
+        "task": "docs/tasks/agent-b-ui-completion-r2-2026-10-10.md",
+        "branch": "codex/agent-b-legacy-ui-polish-2026-10-10",
+        "source_base": "8183e15d48b0466db40efa33c5904b942c61b576",
+        "product_base": "0dd9fa36b71df3cb628194d97d25322b6ac6f60c",
+        "expected_handoff": "docs/audits/agent-b-ui-completion-r2-2026-10-10/report.md",
+        "expected_receipt": "docs/audits/agent-b-ui-completion-r2-2026-10-10/report.json",
+        "integration_executor": false,
+        "allowed_integration_push": false,
+        "autostart": false,
+        "product_source_read_only": true,
+        "additional_tasks": [],
+        "component_handoff_sha": "9edfde933cc38ab9b625c869c9f449426f12ee5e"
+      }
+    },
+    "post_merge_review": {
+      "id": "A-CONSOLE-INTEGRATION-02",
+      "status": "ASSIGNED",
+      "runtime_rerun": false,
+      "task": "docs/tasks/agent-a-console-integration-02-2026-10-10.md"
+    }
+  },
+  "stand_document119": {
+    "synthetic": true,
+    "confirmed_by_user": "2026-10-10T22:19:18+03:00",
+    "use": "Primary actual GUI TIFF profiling case on existing stand",
+    "preserve_original_rows_and_files": true,
+    "previous_1000_page_mock_proof_is_not_actual_bound_tiff": true
+  },
+  "tiff_backend": {
+    "status": "ASSIGNED",
+    "default": "Managed",
+    "build_property": "DocViewTiffBackend",
+    "values": [
+      "Managed",
+      "Native"
+    ],
+    "runtime_switch": false,
+    "native_owner": "A",
+    "profiling_owner": "B",
+    "contract": "docs/contracts/tiff-backend-benchmark-v1.md",
+    "performance_winner": null
   }
 }

@@ -1,5 +1,9 @@
-# Б — WAIT_A_CONSOLE_INTEGRATION_02, revision39
+# Агент Б — revision40
 
-Твой handoff 9edfde933cc38ab9b625c869c9f449426f12ee5e включён в merge 4a4c73ca3ee0bc929a8a8fc46246e0438dde7207. **Новых изменений пока не делать**; сохранить local/untracked работу. А выполняет интеграцию и проверку на ветке codex/agent-a-console-integration-2026-10-10; [задание А](../../tasks/agent-a-console-integration-02-2026-10-10.md).
+Рабочая ветка **codex/agent-b-gui-profiling-2026-10-10**. Общая reviewed база d47d9563775bd1ecc4d1447292a8837ec40fb067 плюс coordinator docs revision40.
 
-Вариант Б с public --console = GUI + наблюдающая консоль подтверждён пользователем. Старые ACTIVE R2/console назначения завершены компонентным handoff и больше не разрешают параллельные правки. Следующее задание после review А. Факсы на паузе.
+Прочитать AGENTS.md и [B-GUI-PROFILING-01](../../tasks/agent-b-gui-profiling-01-2026-10-10.md), [общий контракт](../../contracts/tiff-backend-benchmark-v1.md), [ownership](../../tasks/tiff-profiling-ownership-2026-10-10.json).
+
+Сразу создать actual GUI profiler и baseline; основной тяжёлый case — существующий synthetic stand document119. Compare после exact handoff двух пакетов А.
+
+Предыдущее задание/WAIT завершено. Сохранить local/untracked/protected работу и открыть новую ветку безопасно, при необходимости отдельный worktree. Не merge moving sibling, no reset/clean/force/rebase. Факсы paused. Агентский процесс этой публикацией не запущен.

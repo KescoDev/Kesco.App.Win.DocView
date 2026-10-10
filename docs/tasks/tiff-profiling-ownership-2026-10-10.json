@@ -1,0 +1,78 @@
+{
+  "revision": 40,
+  "base": "d47d9563775bd1ecc4d1447292a8837ec40fb067",
+  "A": {
+    "branch": "codex/agent-a-native-libtiff-2026-10-10",
+    "task": "docs/tasks/agent-a-native-libtiff-01-2026-10-10.md",
+    "write_roots": [
+      "src/DocView.Imaging/",
+      "src/DocView.Imaging.Contracts/",
+      "src/DocView.Imaging.Worker/",
+      "src/DocView.Imaging.Tiff.Managed/",
+      "src/DocView.Imaging.Tiff.Native/",
+      "native/docview-tiff/",
+      "tools/tiff-backends/",
+      "build/tiff/",
+      "tests/DocView.Tests/Imaging/",
+      "tests/DocView.Tests/TiffBackends/",
+      "docs/handoffs/native-libtiff-01/",
+      "docs/audits/agent-a-native-libtiff-01-2026-10-10/"
+    ],
+    "necessary_integration_only": [
+      "Directory.Build.props",
+      "Directory.Build.targets",
+      "src/**/*.csproj",
+      "src/DocView.Infrastructure/Content/",
+      "src/DocView.Infrastructure/Editing/",
+      "src/DocView.Imaging.Rasterization/",
+      "tools/Publish-DocViewStand.ps1",
+      "tools/deployment/PackageIntegrity.ps1",
+      "tools/DocView.ImagingFixtures/",
+      "tests/DocView.Tests/*Tiff*",
+      "tests/DocView.Tests/*Native*",
+      "licenses/",
+      "docs/third-party-notices.md",
+      "docs/legacy-divergences.md",
+      "docs/adr/0012-tiff-backend-build-selection.md",
+      "docs/features/tiff-backend-selection.md"
+    ],
+    "narrow_product_telemetry": "Only minimum additive existing pipeline/GUI milestone hooks requested by B, preserving behavioral contracts; no general UI/SQL changes",
+    "reason": "All product/build/codec changes have one owner; adapter layout may be refined within own roots without touching B roots"
+  },
+  "B": {
+    "branch": "codex/agent-b-gui-profiling-2026-10-10",
+    "task": "docs/tasks/agent-b-gui-profiling-01-2026-10-10.md",
+    "write_roots": [
+      "tools/validation/gui-profiling-01/",
+      "tests/DocView.GuiProfiling.Tests/",
+      "docs/performance/gui-profiling-01/",
+      "docs/handoffs/gui-profiling-01/",
+      "docs/audits/agent-b-gui-profiling-01-2026-10-10/"
+    ],
+    "product_source_read_only": true,
+    "existing_shared_files_read_only": true
+  },
+  "coordinator_only": [
+    "AGENTS.md",
+    "docs/tasks/coordination-state.json",
+    "docs/tasks/development-ui-ownership.md",
+    "docs/tasks/tiff-profiling-ownership-2026-10-10.json",
+    "docs/tasks/agent-a-native-libtiff-01-2026-10-10.md",
+    "docs/tasks/agent-b-gui-profiling-01-2026-10-10.md",
+    "docs/contracts/tiff-backend-benchmark-v1.md",
+    "docs/codex-prompts/"
+  ],
+  "global_preservation": [
+    "DocumentEditingHostService.cs",
+    "legacy",
+    "submodules",
+    "tags",
+    "main",
+    "unrelated local/untracked/experiments"
+  ],
+  "fax_paused": true,
+  "ccitt_g3_g4_codec_tests_allowed": true,
+  "benchmark_authorized": true,
+  "no_shared_stand_lock": true,
+  "no_cross_branch_mutation": true
+}

@@ -1,6 +1,9 @@
-# А — A-CONSOLE-INTEGRATION-02, revision39
+# Агент А — revision40
 
-Компонентный merge выполнен: 4a4c73ca3ee0bc929a8a8fc46246e0438dde7207.
-Работать в **codex/agent-a-console-integration-2026-10-10**. Прочитать [задание](../../tasks/agent-a-console-integration-02-2026-10-10.md) и корневой AGENTS.md новой ветки. Старые задания R2 — исходные отчёты, не текущая команда продолжать старую ветку.
+Рабочая ветка **codex/agent-a-native-libtiff-2026-10-10**. Общая reviewed база d47d9563775bd1ecc4d1447292a8837ec40fb067 плюс coordinator docs revision40.
 
-Сохранить текущие local/untracked изменения; безопасно открыть новую ветку в worktree или switch только при отсутствии риска потери. No reset/clean/force/rebase. Сначала сборка объединённой базы, затем реальное GUI+console wiring/SQL/operation producers и affected runtime проверка merge. Факсы не развивать. Публикация задания не запускает процесс агента автоматически.
+Прочитать AGENTS.md и [A-NATIVE-LIBTIFF-01](../../tasks/agent-a-native-libtiff-01-2026-10-10.md), [общий контракт](../../contracts/tiff-backend-benchmark-v1.md), [ownership](../../tasks/tiff-profiling-ownership-2026-10-10.json).
+
+Реализовать альтернативный C libtiff, default Managed сохранить; два воспроизводимых пакета, correctness и handoff Б.
+
+Предыдущее задание/WAIT завершено. Сохранить local/untracked/protected работу и открыть новую ветку безопасно, при необходимости отдельный worktree. Не merge moving sibling, no reset/clean/force/rebase. Факсы paused. Агентский процесс этой публикацией не запущен.

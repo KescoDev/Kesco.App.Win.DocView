@@ -1,3 +1,19 @@
+# Текущий порядок revision40 — Native TIFF и GUI profiling
+
+A-CONSOLE-INTEGRATION-02 принят scoped: [review](../../docs/audits/console-integration-02-review-2026-10-10/coordinator-review.md), handoff d47d9563775bd1ecc4d1447292a8837ec40fb067. Координатор не повторял Windows runtime; external gates и152 existing warnings сохранены.
+
+- А ASSIGNED **A-NATIVE-LIBTIFF-01**, ветка **codex/agent-a-native-libtiff-2026-10-10**, [задание](../../docs/tasks/agent-a-native-libtiff-01-2026-10-10.md). Альтернативный C libtiff внутри existing worker, MSBuild DocViewTiffBackend=Managed|Native, default Managed.
+- Б ASSIGNED **B-GUI-PROFILING-01**, ветка **codex/agent-b-gui-profiling-2026-10-10**, [задание](../../docs/tasks/agent-b-gui-profiling-01-2026-10-10.md). Большой actual-GUI profiling scenario, baseline сейчас, сравнение двух pinned packages от одного source после handoff А.
+- [Контракт](../../docs/contracts/tiff-backend-benchmark-v1.md) и [ownership40](../../docs/tasks/tiff-profiling-ownership-2026-10-10.json) выше всех исторических ACTIVE/WAIT/ownership ниже. А владеет product/build/минимальными instrumentation changes; Б новыми profiler roots, без src/shared-file edits.
+- Пользователь22:19 уточнил: **документ119 синтетический на стенде**. Использовать его реальный привязанный TIFF в GUI, не подменять1000-page metadata mock. Existing rows/files сохранить.
+- Профилирование/targeted benchmark/soak теперь явно разрешены текущим поручением; прежнее scoped no-benchmark не блокирует этот пакет. Finite own-process supervisor/no shared stand lock сохраняются. No new default cache/GPU/codec changes без измерений и отдельного решения.
+- --console остаётся GUI+observer; SingleInstance SID+session+product, без backend/deployment suffix. File/console политики прежние. Факсы paused, но TIFF G3/G4 codec tests допустимы. Protected host/legacy/submodules/main/tags/schemaOFF/SQL patterns/ADR0007 сохраняются.
+- Ordinary commit/push только своей новой ветки. Чужие ветки/integration read-only для агентов; no force/reset/clean/rebase. Публикация заданий не запускает внешние процессы автоматически.
+
+---
+
+## История назначений: revision40 выше имеет приоритет
+
 # Текущий порядок revision39 — компонентный merge выполнен
 
 Продуктовый merge **4a4c73ca3ee0bc929a8a8fc46246e0438dde7207** опубликован в codex/docview-rewrite по последнему поручению пользователя. Это объединённая рабочая база; combined Windows build/runtime и полная интеграция консоли ещё требуют проверки.
