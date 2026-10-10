@@ -62,6 +62,17 @@ public sealed class DocumentSaveSubsetDesktopTests
             // A durable companion is insufficient cleanup authority while the first save fence is absent.
             await Assert.ThrowsAsync<DocumentSaveOperationException>(() => reopened.ReleaseAsync(sealedCapture, deadline.Token));
             Assert.Equal(DocumentSaveRemainderPersistenceState.Sealed, (await reopened.VerifyAsync(sealedCapture, deadline.Token)).State);
+            var accepted = sealedCapture.First with { Artifact = null, Phase = DocumentSavePhase.Accepted, Revision = 0 };
+            await journal.WriteAsync(accepted, null, deadline.Token);
+            var prepared = sealedCapture.First with { Revision = 1 };
+            await journal.WriteAsync(prepared, 0, deadline.Token);
+            await journal.WriteAsync(prepared with { Revision = 2, Phase = DocumentSavePhase.Aborted, AbortIssue = DocumentSaveIssue.Cancelled }, 1, deadline.Token);
+            await reopened.ReleaseAsync(sealedCapture, deadline.Token);
+            await reopened.ReleaseAsync(sealedCapture, deadline.Token); // Exact proven cleanup is idempotent, never another save.
+            Assert.Equal(DocumentSaveRemainderPersistenceState.Released, (await reopened.VerifyAsync(sealedCapture, deadline.Token)).State);
+            Assert.Single(await reopened.ReadPendingAsync(deadline.Token));
+            Assert.True(File.Exists(sourcePath));
+            Assert.Equal(actual.Sha256, working.Sha256); // An independent working copy survives companion cleanup.
         }
         finally
         {
