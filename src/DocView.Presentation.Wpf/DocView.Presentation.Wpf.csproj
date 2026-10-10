@@ -9,7 +9,7 @@
     <OutputPath Condition="'$(DocViewStandOutputPath)' != ''">$(DocViewStandOutputPath)</OutputPath>
     <AppendTargetFrameworkToOutputPath Condition="'$(DocViewStandOutputPath)' != ''">false</AppendTargetFrameworkToOutputPath>
   </PropertyGroup>
-  <Target Name="NameDocViewBuildAppHost" AfterTargets="_ComputeNETCoreBuildOutputFiles" Condition="'$(UseAppHost)' == 'true'">
+  <Target Name="NameDocViewBuildAppHost" AfterTargets="_ComputeNETCoreBuildOutputFiles" Condition="'$(UseAppHost)' == 'true' and '$(PublishSingleFile)' != 'true' and '$(AppHostIntermediatePath)' != ''">
     <ItemGroup>
       <None Update="$(AppHostIntermediatePath)" Link="$(DocViewMainExecutableName)" TargetPath="$(DocViewMainExecutableName)" />
     </ItemGroup>
