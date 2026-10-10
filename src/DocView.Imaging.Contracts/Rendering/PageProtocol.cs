@@ -26,7 +26,8 @@ public sealed record PageRenderRegion(double X, double Y, double Width, double H
 
 /// <summary>Response header preceding tightly packed opaque BGRA32 pixels; errors contain a stable code, never codec text.</summary>
 public sealed record PageReply(int PageCount, int Width, int Height, int ByteCount, string? Error, long DecodeMilliseconds,
-    PageFileStamp? SourceStamp = null, StampPageView? StampView = null, PreviewAccelerationOutcome Acceleration = PreviewAccelerationOutcome.NotAttempted);
+    PageFileStamp? SourceStamp = null, StampPageView? StampView = null, PreviewAccelerationOutcome Acceleration = PreviewAccelerationOutcome.NotAttempted,
+    TiffRequestDiagnostics? TiffDiagnostics = null);
 
 /// <summary>One bounded preview frame; ownership of Pixels transfers to the caller, which must not mutate shared UI data.</summary>
 /// <remarks>Contains a display rendition only. Original files, annotations and document contents are never rewritten.</remarks>

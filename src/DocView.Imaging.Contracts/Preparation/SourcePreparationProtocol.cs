@@ -53,6 +53,8 @@ public sealed record SourcePreparationReply(string Kind, int PageCount, long Byt
     public string? ReleaseMark { get; init; }
     /// <summary>Optional numeric Windows cause on Error only; never a path/message or success authority.</summary>
     public int? FileFailureHResult { get; init; }
+    /// <summary>Optional v1 worker-local codec diagnostics on terminal Ready only.</summary>
+    public TiffRequestDiagnostics? TiffDiagnostics { get; init; }
 }
 
 /// <summary>Framing and allocation limits shared by private preparation host and adapter.</summary>

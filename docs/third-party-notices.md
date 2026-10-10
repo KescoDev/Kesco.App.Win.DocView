@@ -90,3 +90,15 @@ runtime notices, additional distribution obligations and servicing/release
 packaging remain pending; no claim of wholly BSD/permissive runtime or completed
 production distribution audit. No production page compatibility or measured
 browser speed advantage has been established.
+
+## Optional native TIFF worker backend
+
+Native builds statically link libtiff 4.7.2, zlib 1.3.1 and libjpeg-turbo 3.1.1
+inside `ImagingWorker/DocView.Tiff.Native.dll`; Managed remains the default.
+Source archive hashes are pinned by `tools/tiff-backends/Bootstrap-Native.ps1`.
+Bundled notices: `licenses/libtiff-4.7.2.txt`, `licenses/zlib-1.3.1.txt`,
+`licenses/libjpeg-turbo-3.1.1.txt` and `licenses/libjpeg-turbo-3.1.1-IJG.txt`.
+These libraries have separate permissive license terms (including the IJG
+acknowledgment requirements); they are not collectively labeled MIT. The Native
+SBOM records their source archive hashes and static linkage. This does not claim
+absence of vulnerabilities or completed production redistribution acceptance.

@@ -1,4 +1,4 @@
-using BitMiracle.LibTiff.Classic;
+using DocView.Imaging.TiffCodec;
 using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;

@@ -1,4 +1,4 @@
-using BitMiracle.LibTiff.Classic;
+using DocView.Imaging.TiffCodec;
 using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
@@ -15,6 +15,7 @@ internal static class TiffPageDecoder
     internal static PageFrame Render(PageRequest request, IAnnotationRasterizer? annotationRasterizer, AnnotationRenderPlan? preview,
         IPreviewPixelAccelerator? accelerator = null)
     {
+        using var timing = TiffDiagnostics.Measure("TransformResampleWithDecode", inclusive: true);
         using var file = Tiff.Open(request.FilePath, "r") ?? throw new InvalidDataException("TIFF cannot be opened.");
         int count = file.NumberOfDirectories();
         if (request.PageIndex >= count || request.PageIndex > short.MaxValue || !file.SetDirectory((short)request.PageIndex))
@@ -138,6 +139,7 @@ internal static class TiffPageDecoder
         var frame = new PageFrame(count, size.Width, size.Height, pixels, 0);
         if (annotations is not null)
         {
+            using var annotationTiming = TiffDiagnostics.Measure("AnnotationComposition", inclusive: true);
             var visible = new NativeAnnotationBounds(region.X, region.Y, region.Width, region.Height);
             double? Dpi(TiffTag tag)
             {

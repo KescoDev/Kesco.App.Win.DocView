@@ -15,6 +15,13 @@ internal static class Program
 {
     private static int Main(string[] args)
     {
+        if (args is ["--tiff-backend-v1-stdio"])
+        {
+            using var identityOutput = Console.OpenStandardOutput();
+            byte[] identity = JsonSerializer.SerializeToUtf8Bytes(TiffDiagnostics.Identity());
+            byte[] identityPrefix = new byte[4]; BinaryPrimitives.WriteInt32LittleEndian(identityPrefix, identity.Length);
+            identityOutput.Write(identityPrefix); identityOutput.Write(identity); identityOutput.Flush(); return 0;
+        }
         if (args is ["--private-journal-v1-stdio"]) return PrivateJournalHost.Run();
         if (args is ["--private-save-artifact-v1-stdio"]) return PrivateSaveArtifactHost.Run();
         if (args is ["--private-archive-stage-v1-stdio"]) return PrivateArchiveStageHost.Run();
@@ -49,6 +56,7 @@ internal static class Program
             if (length is < 1 or > PageProtocol.MaxHeaderBytes) return 3;
             byte[] json = new byte[length]; input.ReadExactly(json);
             PageFrame? frame = null; PageReply reply;
+            using var measurement = TiffDiagnostics.BeginRequest();
             try
             {
                 var request = JsonSerializer.Deserialize<PageRequest>(json) ?? throw new InvalidDataException();
@@ -78,6 +86,8 @@ internal static class Program
                 };
                 reply = new(0, 0, 0, 0, code, 0);
             }
+            // Identity is probed separately if DLL loading itself failed; never mask a finite DecodeFailed reply.
+            if (reply.Error is null) reply = reply with { TiffDiagnostics = measurement.Snapshot() };
             json = JsonSerializer.SerializeToUtf8Bytes(reply);
             BinaryPrimitives.WriteInt32LittleEndian(prefix, json.Length); output.Write(prefix); output.Write(json);
             if (frame is not null) output.Write(frame.Pixels);

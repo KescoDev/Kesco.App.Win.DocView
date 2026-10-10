@@ -1,0 +1,134 @@
+using System.IO;
+using System.Reflection;
+using System.Security.Cryptography;
+using System.Text.Json;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Threading;
+using DocView.Application;
+using DocView.Domain;
+using DocView.Infrastructure;
+using DocView.ImagingFixtures;
+using DocView.Presentation.Core;
+using DocView.Simulation;
+using Microsoft.Extensions.Logging.Abstractions;
+
+internal static class Program
+{
+    [STAThread]
+    private static int Main(string[] args)
+    {
+        if (args.Length != 4) return 2;
+        string root = Path.GetFullPath(args[0]), worker = Path.GetFullPath(args[1]);
+        if (Hash(worker) != args[2] || !root.StartsWith(Path.GetTempPath(), StringComparison.OrdinalIgnoreCase)) return 3;
+        var application = new System.Windows.Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        var window = new Window { Width = 190, Height = 600, Title = "DocView owned real TIFF worker correctness" };
+        int code = 1; var checks = new List<string>(); string? failure = null;
+        window.Loaded += async (_, _) =>
+        {
+            try { await Check(window, root, worker, checks); code = 0; }
+            catch (Exception error) { failure = error.ToString(); }
+            finally
+            {
+                File.WriteAllText(Path.Combine(root, "gui-correctness.json"), JsonSerializer.Serialize(new { Success = code == 0, Failure = failure,
+                    BackendRequested = args[3], WorkerSha256 = Hash(worker), Checks = checks, RealWorker = true, ActualWpf = true,
+                    Corpus = "16 small generated codec regression pages; not the existing benchmark corpus", ActualDocument119 = false, Sql = false }));
+                window.Close(); application.Shutdown(code);
+            }
+        };
+        application.Run(window); return code;
+    }
+    private static async Task Check(Window window, string root, string worker, List<string> checks)
+    {
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(100)); var token = deadline.Token;
+        string archive = Path.Combine(root, "archive"); Directory.CreateDirectory(Path.Combine(archive, "0000"));
+        string source = ArchiveImagePath.Resolve(archive, 10, "TIF"); FixtureCorpus.WriteTiff(source, 64, 96, 16);
+        string original = Hash(source);
+        var at = new DateTime(2026, 10, 1);
+        var image = new DocumentImageMetadata(10, 1, at, 1, at, 1, 1, at, 1, "TIF", 16, new FileInfo(source).Length, null, "");
+        var store = new SimulatedDocumentContent((_, _, ct) => { ct.ThrowIfCancellationRequested(); return Task.FromResult(true); });
+        store.Set(new(1, 10, false, [image])); var locations = new Copies(archive);
+        await using var renderer = new ProcessPageRenderer(worker, NullLogger<ProcessPageRenderer>.Instance, 1251);
+        var catalog = new DocumentContentCatalog(store, locations, renderer, NullLogger<DocumentContentCatalog>.Instance);
+        await using var preview = new PreviewViewModel(catalog);
+        await preview.SelectContextAsync(new WorkDocumentContext(new(1)), new(1, "Synthetic codec regression", "Type", "1", null, "", 0, 10, default, default));
+        var laneType = typeof(DocView.Presentation.Wpf.ManagementConsoleEntryPoint).Assembly.GetType("DocView.Presentation.Wpf.ThumbnailLane", true)!;
+        var lane = (FrameworkElement)Activator.CreateInstance(laneType, BindingFlags.NonPublic | BindingFlags.Instance, null, [preview, NullLogger.Instance], null)!;
+        window.Content = lane; laneType.GetMethod("Update", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(lane, null);
+        try
+        {
+            await Ready(() => preview.Thumbnails?.Visible.Count > 0 && preview.Thumbnails.Visible.All(row => row.Frame is not null));
+            checks.Add("MainViewportRealTiffFrames"); var scroller = Find<ScrollViewer>(lane)!;
+            scroller.ScrollToEnd(); await Layout();
+            await Ready(() => preview.Thumbnails!.Visible.Any(row => row.PageIndex == 15 && row.Frame is not null));
+            checks.Add("MainScrollBeyondEightAndLastPage");
+            window.Width = 570; scroller.ScrollToTop(); await Layout();
+            await Ready(() => preview.Thumbnails!.Visible.Count > 8 && preview.Thumbnails.Visible.All(row => row.Frame is not null));
+            var list = Find<ListBox>(lane)!;
+            var containers = preview.Thumbnails!.Visible.Select(row => list.ItemContainerGenerator.ContainerFromIndex(row.PageIndex)).OfType<FrameworkElement>();
+            if (!containers.GroupBy(row => Math.Round(row.TranslatePoint(new Point(), list).Y)).Any(group => group.Count() > 1)) throw new InvalidOperationException("NoGrid");
+            checks.Add("MainWidthGrid");
+            for (int index = 0; index < 12; index++) { if (index % 2 == 0) scroller.ScrollToEnd(); else scroller.ScrollToTop(); }
+            scroller.ScrollToEnd(); await Ready(() => preview.Thumbnails!.Visible.Any(row => row.PageIndex == 15 && row.Frame is not null));
+            await preview.GoToPageAsync("12"); await Ready(() => preview.Frame is not null);
+            checks.Add("MainRapidScrollAndFullPage");
+        }
+        finally { await ((IAsyncDisposable)lane).DisposeAsync(); window.Content = null; }
+
+        var fixtureType = typeof(DocView.Tests.DocumentEditorViewModelTests).Assembly.GetType("DocView.Tests.EditingFixture", true)!;
+        var fixture = Activator.CreateInstance(fixtureType, BindingFlags.NonPublic | BindingFlags.Instance, null, [null], null)!;
+        object Field(string name) => fixtureType.GetField(name, BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(fixture)!;
+        ((SimulatedDocumentContent)Field("Content")).Set(new(1, 10, false, [image]));
+        var oldFactory = (DocumentEditingSessionFactory)Field("Factory");
+        var access = (DocumentEditingAccessService)typeof(DocumentEditingSessionFactory).GetFields(BindingFlags.NonPublic | BindingFlags.Instance)
+            .Single(field => field.FieldType == typeof(DocumentEditingAccessService)).GetValue(oldFactory)!;
+        await using var provider = new ProcessEditingArtifactProvider(Path.Combine(root, "editing"), worker, locations, NullLogger<ProcessEditingArtifactProvider>.Instance, 1251);
+        var factory = new DocumentEditingSessionFactory(access, provider, provider, provider, (IEditingAnnotationAuthorReader)fixture,
+            NullLogger<DocumentEditingSessionFactory>.Instance, NullLogger<DocumentEditingSession>.Instance);
+        await using var registry = new DocumentEditingOwnerRegistry(factory, NullLogger<DocumentEditingOwnerRegistry>.Instance);
+        await using var host = new DocumentEditingHostService(registry, new Discard(), NullLogger<DocumentEditingHostService>.Instance);
+        var lease = await host.AcquireAsync(new((DocumentReadContext)Field("Origin"), image), token);
+        await using var editor = new DocumentEditorViewModel(lease, NullLogger<DocumentEditorViewModel>.Instance);
+        var editorType = laneType.Assembly.GetType("DocView.Presentation.Wpf.DocumentEditorSurface", true)!;
+        var surface = (FrameworkElement)editorType.GetConstructors(BindingFlags.NonPublic | BindingFlags.Instance).Single()
+            .Invoke([editor, NullLoggerFactory.Instance, null, null, null, null, null, null, null, null, null]);
+        window.Width = 1050; window.Content = surface;
+        try
+        {
+            await Ready(() => editor.CanEdit && editor.VisibleThumbnails.Count > 0 && editor.VisibleThumbnails.All(row => row.Frame is not null));
+            checks.Add("EditorRealWorkerFrames");
+            var column = (ColumnDefinition)editorType.GetField("thumbnailColumn", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(surface)!;
+            column.Width = new(330); await Layout();
+            await Ready(() => editor.VisibleThumbnails.Count >= 2 && editor.VisibleThumbnails.All(row => row.Frame is not null));
+            var list = Find<ListBox>(surface)!; var first = editor.VisibleThumbnails[0].Frame;
+            list.SelectedItem = list.Items[1];
+            await Ready(() => editor.ActivePage?.Id == editor.Pages[1].Id && editor.VisibleThumbnails.All(row => row.Frame is not null));
+            if (!ReferenceEquals(first, editor.VisibleThumbnails[0].Frame)) throw new InvalidOperationException("UnrelatedThumbnailRebuilt");
+            checks.Add("EditorSelectionRetainsOtherThumbnail");
+            editor.RotateClockwiseCommand.Execute(null); await editor.RotateClockwiseCommand.ExecutionTask;
+            await Ready(() => editor.VisibleThumbnails.All(row => row.Frame is not null));
+            if (!ReferenceEquals(first, editor.VisibleThumbnails[0].Frame)) throw new InvalidOperationException("EditRebuiltOtherThumbnail");
+            editor.UndoCommand.Execute(null); await editor.UndoCommand.ExecutionTask;
+            editor.ZoomInCommand.Execute(null); await editor.ZoomInCommand.ExecutionTask;
+            await editor.LoadActivePageAsync(768, 768, token);
+            checks.Add("EditorRotateUndoZoomRetainsOtherPage");
+        }
+        finally { await ((IAsyncDisposable)surface).DisposeAsync(); window.Content = null; }
+        if (Hash(source) != original) throw new InvalidOperationException("SourceChanged");
+        checks.Add("ReadOnlySourcePreservedAndOwnedClose");
+        async Task Ready(Func<bool> ready) { while (!ready()) { token.ThrowIfCancellationRequested(); await Task.Delay(50, token); } await Layout(); }
+        async Task Layout() { await window.Dispatcher.InvokeAsync(window.UpdateLayout, DispatcherPriority.Loaded); await Task.Delay(100, token); }
+    }
+    private sealed class Copies(string root) : IArchiveLocationProvider
+    {
+        public Task<IReadOnlyList<ArchiveImageLocation>?> ReadAsync(DocumentReadContext context, int document, int image, CancellationToken token)
+        { token.ThrowIfCancellationRequested(); return Task.FromResult<IReadOnlyList<ArchiveImageLocation>?>([new(1, "Owned fixture", root, true)]); }
+    }
+    private sealed class Discard : IEditingDraftInteraction
+    { public Task<EditingDraftChoice> ReviewAsync(EditingDraftReview review, CancellationToken token) => Task.FromResult(EditingDraftChoice.Discard); }
+    private static string Hash(string path) => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)));
+    private static T? Find<T>(DependencyObject root) where T : DependencyObject => Descendants<T>(root).FirstOrDefault();
+    private static IEnumerable<T> Descendants<T>(DependencyObject root) where T : DependencyObject
+    { if (root is T own) yield return own; for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++) foreach (var child in Descendants<T>(VisualTreeHelper.GetChild(root, i))) yield return child; }
+}

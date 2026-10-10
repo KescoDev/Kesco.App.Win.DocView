@@ -1,5 +1,5 @@
 using System.Security.Cryptography;
-using BitMiracle.LibTiff.Classic;
+using DocView.Imaging.TiffCodec;
 using DocView.Imaging.Contracts;
 using PDFiumCore;
 

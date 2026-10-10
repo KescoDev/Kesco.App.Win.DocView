@@ -1,4 +1,4 @@
-using System.IO.Compression;
+using DocView.Imaging.TiffCodec;
 using System.Security.Cryptography;
 using DocView.Imaging.Contracts;
 
@@ -56,7 +56,8 @@ public static partial class RasterTiffDocumentOutputWriter
         {
             if ((output.Position & 1) != 0) bounded.WriteByte(0);
             offsets[tile] = checked((uint)output.Position);
-            using (var codec = new ZLibStream(bounded, CompressionLevel.Fastest, leaveOpen: true)) codec.Write(pixels);
+            var layout = Layout(page);
+            Tiff.EncodeDeflateTile(bounded, pixels, layout.Bits, layout.Channels, Tile);
             bytes[tile] = checked((uint)(output.Position - offsets[tile]));
         });
         return new(offsets, bytes, geometry.RawWidth, geometry.RawHeight);

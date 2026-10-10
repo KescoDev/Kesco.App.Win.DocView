@@ -1,8 +1,14 @@
 <Project>
   <PropertyGroup>
+    <DocViewTiffBackend Condition="'$(DocViewTiffBackend)' == ''">Managed</DocViewTiffBackend>
+    <BaseOutputPath>$(MSBuildProjectDirectory)/bin/tiff/$(DocViewTiffBackend)/</BaseOutputPath>
+    <BaseIntermediateOutputPath>$(MSBuildProjectDirectory)/obj/tiff/$(DocViewTiffBackend)/</BaseIntermediateOutputPath>
+    <MSBuildProjectExtensionsPath>$(BaseIntermediateOutputPath)</MSBuildProjectExtensionsPath>
+    <DefaultItemExcludes>$(DefaultItemExcludes);**/bin/**;**/obj/**</DefaultItemExcludes>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
+  <ItemGroup><AssemblyMetadata Include="DocViewTiffBackend" Value="$(DocViewTiffBackend)" /></ItemGroup>
 </Project>

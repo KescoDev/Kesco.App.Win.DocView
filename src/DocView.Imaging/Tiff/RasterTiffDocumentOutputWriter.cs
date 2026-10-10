@@ -1,6 +1,6 @@
 using System.Collections.Immutable;
 using System.Security.Cryptography;
-using BitMiracle.LibTiff.Classic;
+using DocView.Imaging.TiffCodec;
 using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;

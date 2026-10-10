@@ -1,5 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><OutputType>Exe</OutputType><RuntimeIdentifier>win-x64</RuntimeIdentifier><SelfContained>false</SelfContained></PropertyGroup>
+  <!-- Independent fixture/oracle library; never a production Native worker dependency. -->
+  <ItemGroup><PackageReference Include="BitMiracle.LibTiff.NET" Version="2.4.660" /></ItemGroup>
   <ItemGroup><ProjectReference Include="../../src/DocView.Imaging/DocView.Imaging.csproj" /></ItemGroup>
   <ItemGroup><ProjectReference Include="../../src/DocView.Imaging.Rasterization/DocView.Imaging.Rasterization.csproj" /></ItemGroup>
   <ItemGroup><ProjectReference Include="../../src/DocView.Infrastructure/DocView.Infrastructure.csproj" /></ItemGroup>

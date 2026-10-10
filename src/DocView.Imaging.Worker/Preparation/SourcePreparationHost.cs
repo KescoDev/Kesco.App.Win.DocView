@@ -18,6 +18,7 @@ internal static class SourcePreparationHost
     {
         using var input = Console.OpenStandardInput(); using var output = Console.OpenStandardOutput();
         Console.SetError(TextWriter.Null); byte[] prefix = new byte[4];
+        using var measurement = TiffDiagnostics.BeginRequest();
         try
         {
             input.ReadExactly(prefix); int length = BinaryPrimitives.ReadInt32LittleEndian(prefix);
@@ -35,12 +36,12 @@ internal static class SourcePreparationHost
                 using var synchronous = held.AsynchronousSource ? ReOpenFile(handle, 0x80000000, 7, 0x08000000) : null;
                 if (synchronous?.IsInvalid == true) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
                 using var original = new FileStream(synchronous ?? handle, FileAccess.Read);
-                decoder.PrepareHeld(held, original, reply => Write(output, prefix, reply));
+                decoder.PrepareHeld(held, original, reply => Write(output, prefix, reply.Kind == "Ready" ? reply with { TiffDiagnostics = measurement.Snapshot() } : reply));
             }
             else
             {
                 var request = JsonSerializer.Deserialize<SourcePreparationRequest>(json) ?? throw new InvalidDataException();
-                decoder.Prepare(request, reply => Write(output, prefix, reply));
+                decoder.Prepare(request, reply => Write(output, prefix, reply.Kind == "Ready" ? reply with { TiffDiagnostics = measurement.Snapshot() } : reply));
             }
             return 0;
         }

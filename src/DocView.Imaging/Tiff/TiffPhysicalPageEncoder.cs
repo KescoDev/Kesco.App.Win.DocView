@@ -1,4 +1,4 @@
-using System.IO.Compression;
+using DocView.Imaging.TiffCodec;
 using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
@@ -93,7 +93,7 @@ internal static class TiffPhysicalPageEncoder
             }
             if ((output.Position & 1) != 0) bounded.WriteByte(0);
             offsets[tile] = checked((uint)output.Position);
-            using (var codec = new ZLibStream(bounded, CompressionLevel.Fastest, leaveOpen: true)) codec.Write(pixels);
+            Tiff.EncodeDeflateTile(bounded, pixels, bits, channels, TileSize);
             lengths[tile] = checked((uint)(output.Position - offsets[tile]));
         }
         return new(offsets, lengths, size.Width, size.Height);

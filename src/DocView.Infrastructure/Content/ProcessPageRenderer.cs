@@ -104,6 +104,7 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
                 linked.Token.ThrowIfCancellationRequested();
                 logger.LogInformation("Page decoded: image {ImageId}, page {PageIndex}, {Width}x{Height}, codec {CodecMs} ms, total {ElapsedMs} ms",
                     image.ImageId, pageIndex, reply.Width, reply.Height, reply.DecodeMilliseconds, watch.ElapsedMilliseconds);
+                TiffDiagnosticLogging.Write(logger, reply.TiffDiagnostics);
                 return new(reply.PageCount, reply.Width, reply.Height, pixels, reply.DecodeMilliseconds,
                     reply.SourceStamp is { IsValid: true } stamp ? new(CopyIdentity(request.FilePath), stamp) : null, reply.StampView);
             }
