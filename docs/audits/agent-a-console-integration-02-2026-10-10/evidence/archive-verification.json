@@ -1,0 +1,10 @@
+﻿{
+    "Success":  true,
+    "Files":  803,
+    "Entries":  804,
+    "ZipSha256":  "F3A2713D66F75BAE540B40AC04AC5BE7AF8C17E446CCED29CB70050251543620",
+    "ZipBytes":  282072510,
+    "NoDeploymentProbe":  true,
+    "NoRuntimeLogs":  true,
+    "ManifestSha256":  "CDD6BE1E04BD895ACA7E083768D20EFD2600091EB07F3ABA11554259697BF7B9"
+}

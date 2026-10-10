@@ -1,0 +1,1 @@
+{"Success":true,"Failure":null,"Checks":["ActualDocViewForwardBeforeConfigSplashSqlAndReady","AuthenticatedOwnWindowsPeerRequestedImagePagePreserved","OwnListenerQueueAndForwardProcessDrained"],"ActualDocViewEntry":true,"ResidentConsumer":"Controlled owned queue","DatabaseWrites":false,"NewPublication":false}

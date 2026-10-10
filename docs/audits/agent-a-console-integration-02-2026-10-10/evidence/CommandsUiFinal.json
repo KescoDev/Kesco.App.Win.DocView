@@ -1,0 +1,78 @@
+{
+  "Success": true,
+  "Entry": "ActualMainWindowScannerAddAndHelpControlledPorts",
+  "Scope": "ActualRegisteredMainMenuAutomationInvokeScannerHelpResetControlledFactoriesNoBrowserAddressOrDeviceActivation",
+  "Cases": [
+    {
+      "Name": "ActualMainHwnd",
+      "Passed": true
+    },
+    {
+      "Name": "ControlledRows",
+      "Passed": true
+    },
+    {
+      "Name": "RegisteredMenuAutomationInvoke:Menu.ResetColumns",
+      "Passed": true
+    },
+    {
+      "Name": "ActualResetCommandClearsMultipleNonFaxProfiles",
+      "Passed": true
+    },
+    {
+      "Name": "DuplicateScannerAdmissionBorrowsOwnedTask",
+      "Passed": true
+    },
+    {
+      "Name": "RegisteredMenuAutomationInvoke:Menu.ScannerAdd",
+      "Passed": true
+    },
+    {
+      "Name": "ScannerTargetCapturedBeforeFactoryAwait",
+      "Passed": true
+    },
+    {
+      "Name": "ActualOwnedScannerView",
+      "Passed": true
+    },
+    {
+      "Name": "ScannerCloseReleasesAdapterWithoutDeviceCapture",
+      "Passed": true
+    },
+    {
+      "Name": "ScannerCloseKeepsIndependentShellSelection",
+      "Passed": true
+    },
+    {
+      "Name": "RegisteredMenuAutomationInvoke:Menu.LegacyHelp",
+      "Passed": true
+    },
+    {
+      "Name": "ExplicitHelpSingleOwnedViewWithoutShowNewsPreference",
+      "Passed": true
+    },
+    {
+      "Name": "ActualOwnedReadOnlyBrowserViewUnavailableSource",
+      "Passed": true
+    },
+    {
+      "Name": "ActualMainF1OpensOwnedHelp",
+      "Passed": true
+    },
+    {
+      "Name": "ParentCloseCancelsPendingFactoryAndJoinsAllOwnedWindows",
+      "Passed": true
+    },
+    {
+      "Name": "NormalMainResourceDrain",
+      "Passed": true
+    }
+  ],
+  "Failure": null,
+  "RealSqlWrites": 0,
+  "PhysicalOutput": 0,
+  "RemainingOwnWindows": 0,
+  "WpfSha256": "AEAFF27D075B2DA26DAA73E4305A66DC19514AC547D19502246A2DA35E544049",
+  "CoreSha256": "592A193B753BEA7375E351907A1B007FD5C95D5DC8E6E622C4BDB462068564DE",
+  "ApplicationSha256": "F8EBFB5CD1F1121F0B81DB4F96E532291A01C54675641669DC321D63C09D2CAE"
+}

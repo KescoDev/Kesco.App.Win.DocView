@@ -1,0 +1,62 @@
+﻿[
+    {
+        "File":  "actual-forward.json",
+        "Sha256":  "C5D26D858EF74A40DF7A87202B340DE0135FA4DEC6B5574E6298AC30A0DCFCD5"
+    },
+    {
+        "File":  "actual-single-instance.json",
+        "Sha256":  "EAD4B0CA424246F79D41DF9266D6B76EE7092272B4EC3C6E77B1E4C282A33D88"
+    },
+    {
+        "File":  "archive-verification.json",
+        "Sha256":  "EAE917BFF1F4B4864C3D8F152930F2E8A058C3B8BA302149BEEBE393DCB2F6FD"
+    },
+    {
+        "File":  "CommandsUiFinal.json",
+        "Sha256":  "7993EE207FDB69CB1EA68B41BD47EFCDD2C9238A50DF7BAF7A347FE419B7F17A"
+    },
+    {
+        "File":  "CopyUiFinal.json",
+        "Sha256":  "942734280E5D35DA1E72937682B46CA11F8993207CB47262DCA1FE1570E178BA"
+    },
+    {
+        "File":  "EditorUIUiFinal.json",
+        "Sha256":  "98AF4C2C1C9C1DAD87F6BACB66493C6D1C1FC31C7275083E5B9F975D01C31DF1"
+    },
+    {
+        "File":  "h01-form-close-matrix.json",
+        "Sha256":  "C842ECEE893E57804DA50E13B5A7A8201F7AA602AB7E2E3DD71D2073D9559E18"
+    },
+    {
+        "File":  "h03-web-close-matrix.json",
+        "Sha256":  "0A414E64F84694BE16189E6BEC5539CD4059933188A1E36FA946A6DBCA4463A2"
+    },
+    {
+        "File":  "owned-releases.json",
+        "Sha256":  "DCAE97DC98BA56719D04BE6359D0D00312878102D5D2ABF56EDB2A11751F0101"
+    },
+    {
+        "File":  "publish-receipt.json",
+        "Sha256":  "7B499404563C6F591F9601B23B003274CAD779FA09E672FB9086C38547E2393A"
+    },
+    {
+        "File":  "published-console.json",
+        "Sha256":  "2ABB720E303F6C2BE68924A525E290E06A18CF80700C4963A38AF9E574CD22D2"
+    },
+    {
+        "File":  "published-worker.json",
+        "Sha256":  "8B7CE88F6F5A980D2532E1670232474A5FE19D36DE65E0802D16555B63A1E862"
+    },
+    {
+        "File":  "real-sql.json",
+        "Sha256":  "F4DEDA93BF40AE967FB9AF462BB3F96DE8F7FCA89E31723C0901D7F58B2E5028"
+    },
+    {
+        "File":  "SaveUiFinal.json",
+        "Sha256":  "9D88EFFA3C871DA45B4A1D84EB85D883DFC5250904779D343C004ED083C23A15"
+    },
+    {
+        "File":  "thumbnail-grid.json",
+        "Sha256":  "EB3663E17215E8ADFAA93B145DE6462910C168D00664B6B8D5E00FC6B31AF4B3"
+    }
+]

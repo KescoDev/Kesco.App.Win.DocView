@@ -1,0 +1,92 @@
+﻿[
+    {
+        "Case":  "TestsUiFinal",
+        "Success":  true,
+        "ForcedCleanup":  false,
+        "MutexReturned":  true
+    },
+    {
+        "Case":  "SaveUiFinal",
+        "Success":  true,
+        "ForcedCleanup":  false,
+        "MutexReturned":  true
+    },
+    {
+        "Case":  "CopyUiFinal",
+        "Success":  true,
+        "ForcedCleanup":  false,
+        "MutexReturned":  true
+    },
+    {
+        "Case":  "CommandsUiFinal",
+        "Success":  true,
+        "ForcedCleanup":  false,
+        "MutexReturned":  true
+    },
+    {
+        "Case":  "EditorUIUiFinal",
+        "Success":  true,
+        "ForcedCleanup":  false,
+        "MutexReturned":  true
+    },
+    {
+        "Case":  "SqlFinal",
+        "Success":  true,
+        "ForcedCleanup":  false,
+        "MutexReturned":  true
+    },
+    {
+        "Case":  "SharedForms",
+        "Success":  true,
+        "ForcedCleanup":  false,
+        "MutexReturned":  true
+    },
+    {
+        "Case":  "SharedWeb",
+        "Success":  true,
+        "ForcedCleanup":  false,
+        "MutexReturned":  true
+    },
+    {
+        "Case":  "ActualSingleInstanceFinal",
+        "Success":  true,
+        "ForcedCleanup":  false,
+        "MutexReturned":  true
+    },
+    {
+        "Case":  "ActualForwardFinal",
+        "Success":  true,
+        "ForcedCleanup":  false,
+        "MutexReturned":  true
+    },
+    {
+        "Case":  "PublicationSharedFinal",
+        "Success":  true,
+        "ForcedCleanup":  false,
+        "MutexReturned":  true
+    },
+    {
+        "Case":  "WorkerSharedPublished2",
+        "Success":  true,
+        "ForcedCleanup":  false,
+        "MutexReturned":  true
+    },
+    {
+        "Case":  "ConsoleSharedPublished5",
+        "Success":  true,
+        "ForcedCleanup":  false,
+        "MutexReturned":  true
+    },
+    {
+        "Case":  "ThumbnailsFinalPin5",
+        "Success":  true,
+        "ForcedCleanup":  false,
+        "MutexReturned":  true
+    },
+    {
+        "Case":  "SharedArchiveFinal",
+        "Success":  true,
+        "ForcedCleanup":  false,
+        "MutexReturned":  true
+    }
+]

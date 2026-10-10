@@ -1,0 +1,24 @@
+{
+  "Success": true,
+  "Failure": null,
+  "Checks": [
+    "TiffShippedWorkerImportAndInspect",
+    "TiffShippedWorkerRender96",
+    "TiffShippedWorkerRender768",
+    "TiffShippedWorkerNativePreparationPreservesSource",
+    "TiffShippedWorkerOwnedArtifactDrain",
+    "PdfShippedWorkerImportAndInspect",
+    "PdfShippedWorkerRender96",
+    "PdfShippedWorkerRender768",
+    "PdfShippedWorkerNativePreparationPreservesSource",
+    "PdfShippedWorkerOwnedArtifactDrain"
+  ],
+  "ActualWpfWorkerAssets": true,
+  "WorkerSha256": "E4FF6F94F373491CD2845B69DAA86CE969CF84CA69DF931C4A9398F3FBBF69FE",
+  "ManagedWorkerSha256": null,
+  "ManagedWorkerBundled": true,
+  "InfrastructureSha256": "9D9E0C1C3D7601A443563F05F6A034D4800B141670C622678F6C4A659B89D086",
+  "ApplicationSha256": "6861A59277ACA42AC1E99B7F4A3EE9072204E45805B25AB00B2AD4F41A68B3DB",
+  "NoSql": true,
+  "OriginalSourcePreserved": true
+}

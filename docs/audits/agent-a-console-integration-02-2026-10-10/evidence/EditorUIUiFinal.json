@@ -1,0 +1,114 @@
+{
+  "Success": true,
+  "Entry": "ActualEditorWindowMenusAndEscape",
+  "Scope": "ActualRegisteredEditorMenuAndPopupRoutingControlledSelectionDelegate",
+  "Cases": [
+    {
+      "Name": "RegisteredZoomSelectionChangesViewOnly",
+      "Passed": true
+    },
+    {
+      "Name": "RegisteredFragmentMenuCapturesExactRevisionPageAndRectangle",
+      "Passed": true
+    },
+    {
+      "Name": "OwnedStampDialogDrained:Cancel",
+      "Passed": true
+    },
+    {
+      "Name": "RegisteredStampCancelIssuesNoWrite",
+      "Passed": true
+    },
+    {
+      "Name": "OwnedStampDialogDrained:Accept",
+      "Passed": true
+    },
+    {
+      "Name": "RegisteredStampMenuOwnedDialogUsesOriginalWriteBoundaries",
+      "Passed": true
+    },
+    {
+      "Name": "RegisteredSavePartChooserDrained:Save.Part.Cancel",
+      "Passed": true
+    },
+    {
+      "Name": "RegisteredSavePartCancelClosesChooserWithoutCaptureOrMutation",
+      "Passed": true
+    },
+    {
+      "Name": "RegisteredSavePartChooserDrained:Save.Part.Accept",
+      "Passed": true
+    },
+    {
+      "Name": "RegisteredSavePartCapturesStablePagesAndNativeRemainderIntent",
+      "Passed": true
+    },
+    {
+      "Name": "EditorEscapeClosesOwnComboBeforeSelectionOrDraft",
+      "Passed": true
+    },
+    {
+      "Name": "SecondEditorEscapeRetainsOriginalGestureCancelSemantics",
+      "Passed": true
+    },
+    {
+      "Name": "OwnedStampDialogDrained:Cancel",
+      "Passed": true
+    },
+    {
+      "Name": "ActualEmbeddedSurfaceRegisteredStampCancelPreservesSharedDraft",
+      "Passed": true
+    },
+    {
+      "Name": "ActualEmbeddedSurfaceRegisteredFragmentCapturesSamePublishedDraft",
+      "Passed": true
+    },
+    {
+      "Name": "ActualEmbeddedSurfaceOwnPopupEscapePreservesSharedDraft",
+      "Passed": true
+    },
+    {
+      "Name": "EmbeddedVisualDrainLeavesBorrowedChildEditorAlive",
+      "Passed": true
+    },
+    {
+      "Name": "ActualIncomingWindowRegisteredImportRetainsImagelessTarget:False",
+      "Passed": true
+    },
+    {
+      "Name": "ActualIncomingWindowRecordsAcceptedOrUnknownAfterConsumerFence:False",
+      "Passed": true
+    },
+    {
+      "Name": "ActualIncomingImportPreservesOriginalTiff:False",
+      "Passed": true
+    },
+    {
+      "Name": "ActualIncomingWindowDrainsBeforeOwnFixtureCleanup:False",
+      "Passed": true
+    },
+    {
+      "Name": "ActualIncomingWindowRegisteredImportRetainsImagelessTarget:True",
+      "Passed": true
+    },
+    {
+      "Name": "ActualIncomingWindowRecordsAcceptedOrUnknownAfterConsumerFence:True",
+      "Passed": true
+    },
+    {
+      "Name": "ActualIncomingImportPreservesOriginalTiff:True",
+      "Passed": true
+    },
+    {
+      "Name": "ActualIncomingWindowDrainsBeforeOwnFixtureCleanup:True",
+      "Passed": true
+    }
+  ],
+  "Failure": null,
+  "RealSqlWrites": 0,
+  "PhysicalOutput": 0,
+  "RemainingOwnWindows": 0,
+  "WpfSha256": "AEAFF27D075B2DA26DAA73E4305A66DC19514AC547D19502246A2DA35E544049",
+  "CoreSha256": "592A193B753BEA7375E351907A1B007FD5C95D5DC8E6E622C4BDB462068564DE",
+  "ApplicationSha256": "F8EBFB5CD1F1121F0B81DB4F96E532291A01C54675641669DC321D63C09D2CAE"
+}
