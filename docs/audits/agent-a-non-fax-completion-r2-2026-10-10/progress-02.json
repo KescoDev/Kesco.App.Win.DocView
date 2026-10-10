@@ -1,0 +1,152 @@
+﻿{
+    "Status":  "IN_PROGRESS_NATIVE_REMAINDER_IMPLEMENTED_SCOPED_NOT_FINAL",
+    "ProductCommit":  "0bd3184a9696dfdc09b4020d5c7922990b1f94a6",
+    "ValidationCommit":  "890d749a8e37a0531cdb9f8cc0b06d701930110f",
+    "ValidationTree":  "4abe1588d56ff2787b3cb09adc484095d648748f",
+    "UnitTests":  {
+                      "ManifestSha256":  "1284793A62FB9B2B312054EBBF51B0DC864AE44869EB827181D4248D7758A438",
+                      "Skipped":  0,
+                      "Total":  18,
+                      "Passed":  18
+                  },
+    "EditorGUI":  {
+                      "Success":  true,
+                      "Entry":  "ActualEditorWindowMenusAndEscape",
+                      "Scope":  "ActualRegisteredEditorMenuAndPopupRoutingControlledSelectionDelegate",
+                      "Cases":  [
+                                    {
+                                        "Name":  "RegisteredZoomSelectionChangesViewOnly",
+                                        "Passed":  true
+                                    },
+                                    {
+                                        "Name":  "RegisteredFragmentMenuCapturesExactRevisionPageAndRectangle",
+                                        "Passed":  true
+                                    },
+                                    {
+                                        "Name":  "RegisteredSavePartChooserDrained:Save.Part.Cancel",
+                                        "Passed":  true
+                                    },
+                                    {
+                                        "Name":  "RegisteredSavePartCancelClosesChooserWithoutCaptureOrMutation",
+                                        "Passed":  true
+                                    },
+                                    {
+                                        "Name":  "RegisteredSavePartChooserDrained:Save.Part.Accept",
+                                        "Passed":  true
+                                    },
+                                    {
+                                        "Name":  "RegisteredSavePartCapturesStablePagesAndNativeRemainderIntent",
+                                        "Passed":  true
+                                    },
+                                    {
+                                        "Name":  "EditorEscapeClosesOwnComboBeforeSelectionOrDraft",
+                                        "Passed":  true
+                                    },
+                                    {
+                                        "Name":  "SecondEditorEscapeRetainsOriginalGestureCancelSemantics",
+                                        "Passed":  true
+                                    }
+                                ],
+                      "Failure":  null,
+                      "RealSqlWrites":  0,
+                      "PhysicalOutput":  0,
+                      "RemainingOwnWindows":  0,
+                      "WpfSha256":  "D3EBE3E9B6016D2F4E7B2981AA5DFAAFD9AE06102B2880637AAD4EEEA0E8BBCB",
+                      "CoreSha256":  "4CD634FC901872F8A017AB4FBEE6C4AF6D6F1A934DAB16ED6090A27742E11626",
+                      "ApplicationSha256":  "6ACD54158FD65B7B1C8770627B2A6C7572624503BCAF17AE01817C81A643C0AD"
+                  },
+    "Runs":  [
+                 {
+                     "Artifact":  "DocView-A-R2-NativePinnedBuild-5d6e0d6a7b5a405b9fea22761f319107",
+                     "Harness":  {
+                                     "Success":  true,
+                                     "NativeExitCode":  0,
+                                     "NormalExit":  true,
+                                     "ForcedCleanup":  false,
+                                     "DeadlineSeconds":  300,
+                                     "WholeTreeProven":  true,
+                                     "RetainedSubsetProven":  true,
+                                     "PipesDrained":  true,
+                                     "ObservedOwnProcesses":  24,
+                                     "FailureType":  null
+                                 },
+                     "Release":  {
+                                     "MutexReturned":  true,
+                                     "Success":  true,
+                                     "SharedAdmission":  false
+                                 }
+                 },
+                 {
+                     "Artifact":  "DocView-A-R2-NativePinnedProofBuild-3c0c59b346b940c7a9404588d8873732",
+                     "Harness":  {
+                                     "Success":  true,
+                                     "NativeExitCode":  0,
+                                     "NormalExit":  true,
+                                     "ForcedCleanup":  false,
+                                     "DeadlineSeconds":  300,
+                                     "WholeTreeProven":  true,
+                                     "RetainedSubsetProven":  true,
+                                     "PipesDrained":  true,
+                                     "ObservedOwnProcesses":  38,
+                                     "FailureType":  null
+                                 },
+                     "Release":  {
+                                     "Success":  true,
+                                     "MutexReturned":  true,
+                                     "SharedAdmission":  false
+                                 }
+                 },
+                 {
+                     "Artifact":  "DocView-A-R2-NativeTests-f7b952e19ea24bf7b51de540e17d044f",
+                     "Harness":  {
+                                     "Success":  true,
+                                     "NativeExitCode":  0,
+                                     "NormalExit":  true,
+                                     "ForcedCleanup":  false,
+                                     "DeadlineSeconds":  300,
+                                     "WholeTreeProven":  true,
+                                     "RetainedSubsetProven":  true,
+                                     "PipesDrained":  true,
+                                     "ObservedOwnProcesses":  99,
+                                     "FailureType":  null
+                                 },
+                     "Release":  {
+                                     "MutexReturned":  true,
+                                     "Success":  true,
+                                     "SharedAdmission":  false
+                                 }
+                 },
+                 {
+                     "Artifact":  "DocView-A-R2-NativePinnedEditorUI-849ed8ce693c42caa4e522dd362a58a3",
+                     "Harness":  {
+                                     "Success":  true,
+                                     "NativeExitCode":  0,
+                                     "NormalExit":  true,
+                                     "ForcedCleanup":  false,
+                                     "DeadlineSeconds":  180,
+                                     "WholeTreeProven":  true,
+                                     "RetainedSubsetProven":  true,
+                                     "PipesDrained":  true,
+                                     "ObservedOwnProcesses":  3,
+                                     "FailureType":  null
+                                 },
+                     "Release":  {
+                                     "Success":  true,
+                                     "MutexReturned":  true,
+                                     "SharedAdmission":  false
+                                 }
+                 }
+             ],
+    "Remaining":  [
+                      "A: crop-to-BMP administrative stamp catalog workflow and registered view still unimplemented; not blocked by B",
+                      "A: remaining main/embedded UI, imageless native acquisition and single-instance scenarios from R2 still pending",
+                      "B: pinned typed console contract and narrow integration handoff",
+                      "ADR-0007: native source overwrite remains disabled; no replacement substitute"
+                  ],
+    "NotClaimed":  [
+                       "Complete R2 acceptance",
+                       "Real archive SQL SavePart commit or real-domain restart GUI acceptance",
+                       "Fax acceptance",
+                       "Full suite or benchmark"
+                   ]
+}
