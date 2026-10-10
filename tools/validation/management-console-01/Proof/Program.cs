@@ -28,7 +28,15 @@ var interactions = new List<string>();
 var writer = new Writer(); var entry = new ManagementConsoleEntryPoint(Path.Combine(directory, "Logs"), new ManagementConnectionEditor(writer), fixture,
     value => { if (interactions.Count < 512) interactions.Add(value); });
 using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+bool resized = false; string? resizeError = null;
+var resize = Environment.GetEnvironmentVariable("DOCVIEW_PROOF_RESIZE") == "1" ? Task.Run(async () =>
+{
+    await Task.Delay(2000);
+    try { Console.SetWindowSize(60, 18); resized = true; }
+    catch (Exception error) { resizeError = error.GetType().Name; }
+}) : Task.CompletedTask;
 int result = await entry.RunAsync(deadline.Token);
+await resize;
 bool residentReachable = args[0] != "--resident-fixture" || (await new ManagementDiagnosticClient(fixture).ReadAsync(0)).Snapshot.ProcessId == Environment.ProcessId;
 File.WriteAllText(Path.Combine(directory, "console-receipt.json"), JsonSerializer.Serialize(new
 { Success = result == 0, ProcessId = Environment.ProcessId, SessionId = Process.GetCurrentProcess().SessionId,
@@ -37,7 +45,8 @@ File.WriteAllText(Path.Combine(directory, "console-receipt.json"), JsonSerialize
     ResidentStillAvailable = residentReachable, EndedByDeadline = deadline.IsCancellationRequested,
     SimulatedEnvironmentWrites = environment.Writes,
     TerminalWidth = Console.IsOutputRedirected ? 0 : Console.WindowWidth,
-    TerminalHeight = Console.IsOutputRedirected ? 0 : Console.WindowHeight }));
+    TerminalHeight = Console.IsOutputRedirected ? 0 : Console.WindowHeight,
+    ResizedWhileRunning = resized, ResizeError = resizeError }));
 return result;
 
 sealed class Writer : IManagementConnectionWriter

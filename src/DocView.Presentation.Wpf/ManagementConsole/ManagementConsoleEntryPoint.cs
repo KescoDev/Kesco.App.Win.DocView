@@ -80,7 +80,7 @@ public sealed class ManagementConsoleEntryPoint(string logDirectory, IManagement
     {
         if (screen == 0)
         {
-            string signature = $"{selection}|{online}|{view.Preset}|{notice}|{view.Paused}|{SafeHeight()}";
+            string signature = $"{selection}|{online}|{view.Preset}|{notice}|{view.Paused}|{SafeHeight()}|{SafeWidth()}";
             if (drawnMenu == signature) return;
             drawnMenu = signature;
         }
@@ -300,6 +300,7 @@ public sealed class ManagementConsoleEntryPoint(string logDirectory, IManagement
         }
     }
     private static int SafeHeight() { try { return Console.WindowHeight; } catch { return 25; } }
+    private static int SafeWidth() { try { return Console.WindowWidth; } catch { return 80; } }
     private static string FormatRow(ManagementEvent item)
     {
         if (ManagementView.IsSql(item)) return $"{item.Timestamp:HH:mm:ss.fff} {ManagementView.Field(item, "DatabaseKey")} {ManagementView.Field(item, "Outcome")} {ManagementView.Field(item, "ElapsedMs")} ms {ManagementView.Field(item, "SafeCommand")}";

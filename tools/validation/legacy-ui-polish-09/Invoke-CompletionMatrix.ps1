@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [string[]]$Modes = @('save','editor','forms','web','extras','features','search','people','catalog','folders','metadata','panes','dialogs','content'),
+    [string[]]$Modes = @('priority','save','editor','forms','web','extras','features','search','people','catalog','folders','metadata','panes','dialogs','content'),
     [string[]]$Languages = @('ru','en','et')
 )
 $ErrorActionPreference = 'Stop'

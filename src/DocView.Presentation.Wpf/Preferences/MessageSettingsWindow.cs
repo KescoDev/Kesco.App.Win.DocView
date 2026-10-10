@@ -52,7 +52,6 @@ internal sealed class MessageSettingsWindow : Window
         delay = new TextBox { Text = (model.Current?.ReadTimeout ?? 5000).ToString(draftCulture), MaxLength = 12, MinWidth = 140, HorizontalAlignment = HorizontalAlignment.Left };
         AutomationProperties.SetAutomationId(delay, "Settings.Messages.ReadTimeout");
         DialogCaptions.Name(delay, "Задержка автопрочтения, мс (0 — отключено)");
-        DesktopLanguagePresentation.Mark(delay, AutomationProperties.NameProperty);
         var label = DialogCaptions.Static(new Label { Content = "Задержка автопрочтения, мс (0 — отключено)", Target = delay }, ContentControl.ContentProperty);
         DesktopLanguagePresentation.Mark(label, ContentControl.ContentProperty); body.Children.Add(label); body.Children.Add(delay);
         next = DialogCaptions.Static(new CheckBox { Content = "Перейти к следующему документу после отправки сообщения", IsChecked = model.Current?.GotoNext, Margin = new(0, 8, 0, 8) }, ContentControl.ContentProperty);
@@ -69,7 +68,7 @@ internal sealed class MessageSettingsWindow : Window
         messageOnEndSign.Checked += (_, _) => { if (!updatingSignaturePreference) signaturePreferenceTouched = true; };
         messageOnEndSign.Unchecked += (_, _) => { if (!updatingSignaturePreference) signaturePreferenceTouched = true; };
         readOnEnd = new ComboBox { SelectedIndex = model.Current?.ReadOnEndWork ?? 2 };
-        AutomationProperties.SetAutomationId(readOnEnd, "Settings.Messages.ReadOnEndWork"); DialogCaptions.Name(readOnEnd, "Прочитать сообщения при завершении работы"); DesktopLanguagePresentation.Mark(readOnEnd, AutomationProperties.NameProperty);
+        AutomationProperties.SetAutomationId(readOnEnd, "Settings.Messages.ReadOnEndWork"); DialogCaptions.Name(readOnEnd, "Прочитать сообщения при завершении работы");
         foreach (string caption in new[] { "Всегда", "Никогда", "Спрашивать" })
         { var item = new ComboBoxItem { Content = caption }; DesktopLanguagePresentation.Mark(item, ContentControl.ContentProperty); readOnEnd.Items.Add(item); }
         readOnEnd.SelectedIndex = model.Current?.ReadOnEndWork ?? 2; body.Children.Add(readOnEnd);
