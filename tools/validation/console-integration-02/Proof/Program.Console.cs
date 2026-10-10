@@ -44,6 +44,28 @@ internal static partial class Program
             await observer.WaitForExitAsync(token); if (observer.ExitCode != 0 || main.HasExited) throw new InvalidOperationException("ObserverEscapeKilledGui");
             checks.Add("ActualObserverEscConfirmedExitGuiSurvives");
             observer.Dispose(); observer = null;
+            foreach (string route in new[] { "CtrlC", "WindowClose" })
+            {
+                second = Start(true); int parent = second.Id; DateTime started = second.StartTime.ToUniversalTime();
+                await second.WaitForExitAsync(token); if (second.ExitCode != 0) throw new InvalidOperationException("ExitRouteForwardFailed");
+                second.Dispose(); second = null;
+                await Wait(async () => { await Task.CompletedTask; observer = OwnedChild(parent, started, main.SessionId, mainPath); return observer is not null; });
+                FreeConsole(); await Wait(async () => { await Task.CompletedTask; return !observer!.HasExited && AttachConsole((uint)observer.Id); });
+                if (route == "CtrlC")
+                {
+                    SetConsoleCtrlHandler(IntPtr.Zero, true);
+                    try { if (!GenerateConsoleCtrlEvent(0, 0)) throw new InvalidOperationException("OwnCtrlCFailed"); }
+                    finally { FreeConsole(); SetConsoleCtrlHandler(IntPtr.Zero, false); }
+                }
+                else
+                {
+                    IntPtr console = GetConsoleWindow(); FreeConsole();
+                    if (console == IntPtr.Zero || !PostMessage(console, 0x0010, IntPtr.Zero, IntPtr.Zero)) throw new InvalidOperationException("OwnConsoleCloseFailed");
+                }
+                await observer!.WaitForExitAsync(token);
+                if (main.HasExited || (route == "CtrlC" && observer.ExitCode != 0)) throw new InvalidOperationException("ObserverExitRouteAffectedGui");
+                checks.Add("ActualObserver" + route + "ExitGuiSurvives"); observer.Dispose(); observer = null;
+            }
             second = Start(true); int secondPid = second.Id; DateTime secondStarted = second.StartTime.ToUniversalTime();
             await second.WaitForExitAsync(token);
             if (second.ExitCode != 0) throw new InvalidOperationException("RepeatedConsoleFailed");
@@ -79,6 +101,19 @@ internal static partial class Program
             try { Key(0x1B, '\u001b'); await Task.Delay(100, token); Key(0x59, 'y'); } finally { FreeConsole(); }
             await observer.WaitForExitAsync(token); if (observer.ExitCode != 0) throw new InvalidOperationException("OfflineObserverNormalExitFailed");
             checks.Add("ResidentDisconnectObserverIndependentFiniteExit");
+            observer.Dispose(); observer = null; main.Dispose(); main = Start(true, fatal: true);
+            int fatalParent = main.Id; DateTime fatalStarted = main.StartTime.ToUniversalTime();
+            AutomationElement? errorWindow = null;
+            await Wait(async () => { await Task.CompletedTask; errorWindow = AutomationElement.RootElement.FindFirst(TreeScope.Children,
+                new AndCondition(new PropertyCondition(AutomationElement.ProcessIdProperty, fatalParent), new PropertyCondition(AutomationElement.AutomationIdProperty, "Startup.Error.Window"))); return errorWindow is not null; });
+            await Wait(async () => { await Task.CompletedTask; observer = OwnedChild(fatalParent, fatalStarted, main.SessionId, mainPath); return observer is not null; });
+            var closeError = errorWindow!.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.AutomationIdProperty, "Startup.Error.Close"));
+            ((InvokePattern)closeError.GetCurrentPattern(InvokePattern.Pattern)).Invoke(); await main.WaitForExitAsync(token);
+            if (main.ExitCode != 1) throw new InvalidOperationException("FatalStartupExitNotOne");
+            FreeConsole(); await Wait(async () => { await Task.CompletedTask; return !observer!.HasExited && AttachConsole((uint)observer.Id); });
+            try { Key(0x1B, '\u001b'); await Task.Delay(100, token); Key(0x59, 'y'); } finally { FreeConsole(); }
+            await observer!.WaitForExitAsync(token); if (observer.ExitCode != 0) throw new InvalidOperationException("FatalObserverDrainFailed");
+            checks.Add("ActualPublicConsoleStartupFailureGuiAndObserverFiniteIndependentDrain");
         }
         catch (Exception error) { failure = error.GetType().Name + ": " + error.Message; }
         finally
@@ -89,11 +124,12 @@ internal static partial class Program
         File.WriteAllText(Path.Combine(root, "actual-console.json"), JsonSerializer.Serialize(new { Success = failure is null, Failure = failure, Checks = checks,
             ActualExeSha256 = Hash(mainPath), InfrastructureSha256 = Hash(typeof(ManagementDiagnosticClient).Assembly.Location), RealSql = false, RegistryWrites = false }));
         return failure is null ? 0 : 1;
-        Process Start(bool console)
+        Process Start(bool console, bool fatal = false)
         {
             var start = new ProcessStartInfo(mainPath) { UseShellExecute = false };
             if (console) start.ArgumentList.Add("--console");
             foreach (string value in new[] { "--demo", "--synthetic-invocation", identity, "--log-directory", Path.Combine(root, "logs"), "--full-page-cache", "false", "--demo-display-profile", Path.Combine(root, "display.json") }) start.ArgumentList.Add(value);
+            if (fatal) start.ArgumentList.Add("--sql-notifications");
             return Process.Start(start) ?? throw new InvalidOperationException("OwnEntryStartFailed");
         }
         async Task Wait(Func<Task<bool>> condition)
@@ -153,6 +189,10 @@ internal static partial class Program
     }
     [DllImport("kernel32.dll", SetLastError = true)] private static extern bool AttachConsole(uint pid);
     [DllImport("kernel32.dll")] private static extern bool FreeConsole();
+    [DllImport("kernel32.dll")] private static extern bool SetConsoleCtrlHandler(IntPtr handler, bool add);
+    [DllImport("kernel32.dll")] private static extern bool GenerateConsoleCtrlEvent(uint control, uint group);
+    [DllImport("kernel32.dll")] private static extern IntPtr GetConsoleWindow();
+    [DllImport("user32.dll", SetLastError = true)] private static extern bool PostMessage(IntPtr window, uint message, IntPtr wparam, IntPtr lparam);
     [DllImport("kernel32.dll")] private static extern IntPtr GetStdHandle(int type);
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)] private static extern bool WriteConsoleInput(IntPtr handle, ConsoleInput[] input, uint length, out uint written);
 }
