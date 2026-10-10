@@ -1,0 +1,9 @@
+{
+  "Documents": [
+    { "Id": 119, "Pages": 200, "Format": "TIFF", "CaptionContains": "119" },
+    { "Id": 124, "Pages": 3, "Format": "TIFF", "CaptionContains": "124" },
+    { "Id": 123, "Pages": 2, "Format": "TIFF", "CaptionContains": "123" },
+    { "Id": 121, "Pages": 2, "Format": "TIFF", "CaptionContains": "121" },
+    { "Id": 125, "Pages": 3, "Format": "PDF", "CaptionContains": "Тестовый счёт" }
+  ]
+}
