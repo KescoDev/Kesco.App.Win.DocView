@@ -1,3 +1,13 @@
+# Приоритет revision42 — дополнительные задания по качеству изображений, 11.10.2026
+
+[Общий порядок, оценка рекомендаций и ownership revision42](docs/tasks/image-quality-parallel-plan-2026-10-11.md) обязателен.
+А: [A-IMAGE-DETAIL-QUALITY-03](docs/tasks/agent-a-image-detail-quality-03-2026-10-11.md) — source-detail viewport, quality downsampling и измеренные transport/cache улучшения; единственный владелец product изменений.
+Б: [B-IMAGE-QUALITY-VALIDATION-03](docs/tasks/agent-b-image-quality-validation-03-2026-10-11.md) — independent quality/geometry/compatibility toolkit и external GUI/performance validation, без product edits.
+**Revision41 не отменена:** А сначала выпускает frozen correction packages, затем реализует revision42; Б завершает corrections-02 и параллельно готовит новые проверки. Б проверяет immutable packages, пока А продолжает код. По три полных повтора, без новых performance corpus и default full-page cache. Native alternative уже реализована — повторно не внедрять.
+Текущие ветки сохраняются, merge запрещён, факсы paused. Новые product/validation roots и порядок передачи определены общим планом. Остальные ограничения revision41 сохраняются. Публикация не запускает внешних агентов.
+
+---
+
 # Приоритет revision41 — исправления после проверки отчётов, 11.10.2026
 
 А — **A-IMAGE-CORRECTIONS-02** в codex/agent-a-native-libtiff-2026-10-10: [задание](docs/tasks/agent-a-image-corrections-02-2026-10-11.md).
