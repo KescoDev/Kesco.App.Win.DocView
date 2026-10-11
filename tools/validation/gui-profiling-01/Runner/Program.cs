@@ -235,9 +235,15 @@ async Task MouseMain(string splitterId,string panelId,bool horizontal)
     }catch(Exception e){if(e is GestureFailureException gesture)receipt=gesture.Receipt;primary=e.GetType().Name+":"+e.Message;throw;}
     finally{
         try{
-            var current=splitter.Current.BoundingRectangle;var backFrom=new Point(current.Left+current.Width/2,current.Top+current.Height/2);
-            var backTo=new Point(backFrom.X+(horizontal?before-Size():0),backFrom.Y+(horizontal?0:before-Size()));
-            if(Math.Abs(Size()-before)>=3)await OwnedMouseGesture.Run(main!,startTicks,new IntPtr(handle),backFrom,backTo,false,100,splitter);
+            // SendInput completion does not mean WPF has consumed the release/layout yet.
+            // Re-read settled geometry between bounded corrections instead of using a queued drag's old size.
+            await Task.Delay(100);
+            for(int correction=0;correction<3&&Math.Abs(Size()-before)>=3;correction++){
+                var current=splitter.Current.BoundingRectangle;var backFrom=new Point(current.Left+current.Width/2,current.Top+current.Height/2);
+                var backTo=new Point(backFrom.X+(horizontal?before-Size():0),backFrom.Y+(horizontal?0:before-Size()));
+                await OwnedMouseGesture.Run(main!,startTicks,new IntPtr(handle),backFrom,backTo,false,100,splitter);
+                await Task.Delay(100);
+            }
             await Wait(()=>Math.Abs(Size()-before)<3,"main-physical-restored:"+splitterId,5000);
         }catch(Exception e){restore=e.GetType().Name+":"+e.Message;comparable=false;passed=false;}
         Write("mouse-main-"+splitterId+".json",new{Gesture=receipt,Before=before,After=Size(),Primary=primary,Restore=restore,ResizeRequestAttribution="UNKNOWN_MISSING_PRODUCT_GENERATION"});
@@ -278,6 +284,7 @@ async Task MouseLane(AutomationElement window,string laneId,string document)
             for(int correction=0;correction<3&&Math.Abs(lane.Current.BoundingRectangle.Width-original.Width)>=3;correction++){
                 var r=splitter.Current.BoundingRectangle;var now=new Point(r.Left+r.Width/2,r.Top+r.Height/2);var back=new Point(now.X+original.Width-lane.Current.BoundingRectangle.Width,now.Y);
                 await OwnedMouseGesture.Run(main!,startTicks,new IntPtr(handle),now,back,false,100,splitter);
+                await Task.Delay(100);
             }
             await Wait(()=>Math.Abs(lane.Current.BoundingRectangle.Width-original.Width)<3,"physical-lane-restored:"+laneId,5000);
             await Wait(()=>stateBefore.Matches(ThumbnailStateSnapshot.Read(lane)),"physical-lane-selection-scroll-restored:"+laneId,5000);
