@@ -48,6 +48,30 @@ internal static class DetailQualityProof
         checks.Add("RotatedSourceDetailUsesFullPageOverlayCoordinates");
         await editor.UndoCommand.ExecuteAsync();
         await Ready(() => !viewport.IsWorking && editor.CurrentRenderedDetail?.GraphRevision == revision + 2);
+        await editor.FlipHorizontalCommand.ExecuteAsync();
+        await Ready(() => !viewport.IsWorking && editor.CurrentRenderedDetail?.GraphRevision == revision + 3);
+        if (format == "TIF") VerifyRawReference(source, editor.ActivePage!, editor.CurrentRenderedDetail!);
+        checks.Add("FlippedSourceDetailUsesCurrentFullPageGeometry");
+        var crop = editor.ActivePage!.Crop;
+        double x = format == "TIF" ? Math.Floor(crop.Width / 10) : crop.Width / 10;
+        double y = format == "TIF" ? Math.Floor(crop.Height / 10) : crop.Height / 10;
+        var cropped = new DocView.Domain.EditingRectangle(crop.X + x, crop.Y + y, crop.Width - 2 * x, crop.Height - 2 * y);
+        await editor.CropCommand.ExecuteAsync(editor.CaptureCropIntent(cropped));
+        await Ready(() => !viewport.IsWorking && editor.CurrentRenderedDetail?.GraphRevision == revision + 4);
+        if (editor.CurrentRenderedDetail!.SourceRegion!.Value.Intersect(cropped) != editor.CurrentRenderedDetail.SourceRegion)
+            throw new InvalidOperationException("CroppedDetailOutsideCurrentCrop");
+        if (format == "TIF") VerifyRawReference(source, editor.ActivePage!, editor.CurrentRenderedDetail!);
+        checks.Add("CroppedFlippedDetailPublishesInsideCurrentSourceCrop");
+        editor.SetAnnotationView(new(DocView.Domain.EditingAnnotationViewMode.Hidden));
+        await Ready(() => !viewport.IsWorking && editor.CurrentRenderedDetail is not null);
+        if (format == "TIF") VerifyRawReference(source, editor.ActivePage!, editor.CurrentRenderedDetail!);
+        editor.SetAnnotationView(new(DocView.Domain.EditingAnnotationViewMode.All));
+        await Ready(() => !viewport.IsWorking && editor.CurrentRenderedDetail is not null);
+        checks.Add("AnnotationFilterChangePublishesOnlyCurrentDetail");
+        await editor.UndoCommand.ExecuteAsync();
+        await Ready(() => !viewport.IsWorking && editor.CurrentRenderedDetail?.GraphRevision == revision + 5);
+        await editor.UndoCommand.ExecuteAsync();
+        await Ready(() => !viewport.IsWorking && editor.CurrentRenderedDetail?.GraphRevision == revision + 6);
         async Task Ready(Func<bool> ready)
         {
             while (!ready()) { token.ThrowIfCancellationRequested(); await Task.Delay(50, token); }

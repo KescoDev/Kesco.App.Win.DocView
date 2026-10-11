@@ -32,7 +32,7 @@ internal static class Program
         int code = 1; var checks = new List<string>(); string? failure = null;
         window.Loaded += async (_, _) =>
         {
-            try { await Check(window, root, worker, checks, fixture); code = 0; }
+            try { await Check(window, root, worker, checks, fixture, args[3]); code = 0; }
             catch (Exception error) { failure = error.ToString(); }
             finally
             {
@@ -46,11 +46,12 @@ internal static class Program
         };
         application.Run(window); return code;
     }
-    private static async Task Check(Window window, string root, string worker, List<string> checks, ExistingFixture? existing)
+    private static async Task Check(Window window, string root, string worker, List<string> checks, ExistingFixture? existing, string backend)
     {
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(100)); var token = deadline.Token;
         using var publicationLogger = new PublicationReceiptLogger(root);
         await using var memory = new OwnedMemorySampler(root);
+        await VerifyWorkerIdentity(worker, root, backend, token); checks.Add("ActualWorkerCompiledBackendIdentityVerified");
         int pages = existing?.Pages ?? 16, imageId = existing?.ImageId ?? 10;
         string archive = existing?.ArchiveRoot ?? Path.Combine(root, "archive");
         if (existing is null) Directory.CreateDirectory(Path.Combine(archive, "0000"));
@@ -155,6 +156,29 @@ internal static class Program
     private sealed class Discard : IEditingDraftInteraction
     { public Task<EditingDraftChoice> ReviewAsync(EditingDraftReview review, CancellationToken token) => Task.FromResult(EditingDraftChoice.Discard); }
     private static string Hash(string path) { using var source = File.OpenRead(path); return Convert.ToHexString(SHA256.HashData(source)); }
+    private static async Task VerifyWorkerIdentity(string worker, string root, string backend, CancellationToken token)
+    {
+        using var process = new System.Diagnostics.Process { StartInfo = new(worker, "--tiff-backend-v1-stdio")
+        { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true } };
+        if (!process.Start()) throw new InvalidOperationException("IdentityWorkerNotStarted");
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(8));
+        try
+        {
+            byte[] prefix = new byte[4]; await process.StandardOutput.BaseStream.ReadExactlyAsync(prefix, deadline.Token);
+            int length = System.Buffers.Binary.BinaryPrimitives.ReadInt32LittleEndian(prefix);
+            if (length is < 1 or > 32768) throw new InvalidOperationException("WorkerIdentityUnbounded");
+            byte[] json = new byte[length]; await process.StandardOutput.BaseStream.ReadExactlyAsync(json, deadline.Token);
+            await process.WaitForExitAsync(deadline.Token);
+            using var identity = JsonDocument.Parse(json);
+            if (process.ExitCode != 0 || identity.RootElement.GetProperty("Backend").GetString() != backend)
+                throw new InvalidOperationException("ActualWorkerBackendMismatch");
+            File.WriteAllBytes(Path.Combine(root, "actual-worker-backend.json"), json);
+        }
+        finally
+        {
+            if (!process.HasExited) { process.Kill(); await process.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(5)); }
+        }
+    }
     private static T? Find<T>(DependencyObject root) where T : DependencyObject => Descendants<T>(root).FirstOrDefault();
     private static IEnumerable<T> Descendants<T>(DependencyObject root) where T : DependencyObject
     { if (root is T own) yield return own; for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++) foreach (var child in Descendants<T>(VisualTreeHelper.GetChild(root, i))) yield return child; }
