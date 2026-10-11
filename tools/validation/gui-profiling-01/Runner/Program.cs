@@ -287,11 +287,16 @@ async Task MouseLane(AutomationElement window,string laneId,string document)
                 await Task.Delay(100);
             }
             await Wait(()=>Math.Abs(lane.Current.BoundingRectangle.Width-original.Width)<3,"physical-lane-restored:"+laneId,5000);
+            if(!stateBefore.Matches(ThumbnailStateSnapshot.Read(lane))){
+                primary="ThumbnailSelectionOrScrollChangedDuringPhysicalResize";
+                stateBefore.Restore(lane);
+            }
             await Wait(()=>stateBefore.Matches(ThumbnailStateSnapshot.Read(lane)),"physical-lane-selection-scroll-restored:"+laneId,5000);
         }catch(Exception e){cleanup=e.GetType().Name+":"+e.Message;comparable=false;passed=false;}
         Write("mouse-"+laneId+"-"+document+".json",new{Gesture=receipt,ReleaseToReadyMilliseconds=releaseReadyMs,OriginalWidth=original.Width,FinalWidth=lane.Current.BoundingRectangle.Width,Primary=primary,Restore=cleanup,ExpensiveResizeRequests="UNKNOWN_UNTIL_PRODUCT_CORRELATED_LIFECYCLE_TELEMETRY",SelectionAndScrollBefore=stateBefore,SelectionAndScrollAfter=ThumbnailStateSnapshot.Read(lane)});
         if(cleanup.Length>0)throw new RestoreFailedException(primary,cleanup);
     }
+    if(primary.Length>0)throw new InvalidOperationException(primary);
     var cancelStart=splitter.Current.BoundingRectangle;var cancelFrom=new Point(cancelStart.Left+cancelStart.Width/2,cancelStart.Top+cancelStart.Height/2);
     GestureReceipt? canceled=null;string cancelIssue="",cancelRestore="";
     try{canceled=await OwnedMouseGesture.Run(main!,startTicks,new IntPtr(handle),cancelFrom,new Point(cancelFrom.X+60,cancelFrom.Y),true);

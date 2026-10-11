@@ -22,4 +22,20 @@ internal sealed record ThumbnailStateSnapshot(bool Known, string Reason, string[
     }
     internal bool Matches(ThumbnailStateSnapshot other) => Known && other.Known && SelectedIds.SequenceEqual(other.SelectedIds)
         && Math.Abs(HorizontalScroll - other.HorizontalScroll) < .001 && Math.Abs(VerticalScroll - other.VerticalScroll) < .001;
+
+    internal void Restore(AutomationElement lane)
+    {
+        if (!Known) throw new InvalidOperationException("UnknownThumbnailStateCannotRestore");
+        var selection = (SelectionPattern)lane.GetCurrentPattern(SelectionPattern.Pattern);
+        foreach (var item in selection.Current.GetSelection())
+            ((SelectionItemPattern)item.GetCurrentPattern(SelectionItemPattern.Pattern)).RemoveFromSelection();
+        foreach (var id in SelectedIds)
+        {
+            var item = lane.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.AutomationIdProperty, id))
+                ?? throw new InvalidOperationException("OriginalThumbnailSelectionUnavailable");
+            ((SelectionItemPattern)item.GetCurrentPattern(SelectionItemPattern.Pattern)).AddToSelection();
+        }
+        if (lane.TryGetCurrentPattern(ScrollPattern.Pattern, out var scroll))
+            ((ScrollPattern)scroll).SetScrollPercent(HorizontalScroll, VerticalScroll);
+    }
 }
