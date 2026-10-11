@@ -1,0 +1,8 @@
+﻿{
+    "Iteration":  1,
+    "Requests":  10,
+    "MalformedLines":  1,
+    "InvalidIdentities":  0,
+    "WholeLogCompleteness":  "UNKNOWN_NO_LOG_DROPPED_COUNTER",
+    "AggregateContract":  "Union is measured independently of the bounded32 individual intervals; detail drops do not invalidate a valid all-call aggregate."
+}
