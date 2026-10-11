@@ -1,7 +1,7 @@
-# Агент Б — revision44, pre-merge исправления
+# Агент Б — revision45, исправления перед merge
 
-Ветка **codex/agent-b-gui-profiling-2026-10-10**. Прочитать актуальный AGENTS.md и [review / точное задание revision44](../../tasks/image-premerge-blockers-2026-10-11.md).
+Ветка **codex/agent-b-gui-profiling-2026-10-10**. Прочитать актуальный AGENTS.md и [review / задания revision45](../../tasks/image-output-premerge-corrections-2026-10-11.md).
 
-Выполнить R44-2: маршрут output через owned page/thumbnail context menu, раскрытие группы и selected/all command. Подготовить runner самостоятельно, затем focused Escape/output pilots и требуемую matrix на exact новой pair А. Не переносить старый CoreGui PASS на новые меню. Product source read-only.
+Выполнить B-FULL-VALIDATION-45: независимо разобрать conversion oracle123/121 и последовательность physical gestures полного маршрута. После новой pair А — targeted pilots на обоих backend, затем Full по3 успешных сравнимых повтора. Product не редактировать. Не стирать прежние failures и не превращать standalone PASS в доказательство всего маршрута.
 
-Старые отчёты/evidence immutable. Scope предыдущих задач сохраняется; не расширять до нового рефакторинга. Обычный push своей ветки. Merge/integration/main запрещены агентам. Факсы paused. Публикация задания не запускает внешний процесс.
+R44 scoped PASS сохранены, Full и overall acceptance пока CHANGES_REQUIRED. Обычный push своей ветки; integration/main/merge запрещены агентам. Факсы paused. Публикация не запускает внешний процесс.

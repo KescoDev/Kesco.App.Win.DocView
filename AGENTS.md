@@ -1,3 +1,12 @@
+# Приоритет revision45 — завершить image/output исправления перед merge
+
+Поручение пользователя 11.10.2026 19:35 МСК. [Review и задания A-OUTPUT-CORRECTIONS-45 / B-FULL-VALIDATION-45](docs/tasks/image-output-premerge-corrections-2026-10-11.md) обязательны.
+R44 Escape/menu scoped checks и Core3/3 на каждом backend приняты; Full270PASS/7ERROR/3TIMEOUT остаётся не принят, TIFF119 export отказ подтверждён на обоих backend. Merge пока не выполняется.
+А: локализовать/устранить Unsupported TIFF→PDF, factual output contract, новая immutable pair. Б: independent conversion oracle, long-route gesture repeatability и приёмка новой pair, затем Full3×backend.
+Те же ветки, product только А, external validation только Б. Не путать SourceAcquire с доказанной причиной held-source copy. Старые evidence immutable. Консольные фильтры только после merge и его проверки. Факсы paused, остальные постоянные ограничения сохраняются.
+
+---
+
 # Приоритет revision44 — pre-merge CHANGES_REQUIRED, 11.10.2026
 
 Пользователь разрешил merge только при успешной проверке. [Review и узкие задания R44-1/R44-2](docs/tasks/image-premerge-blockers-2026-10-11.md) фиксируют два блокера: Escape commit вместо cancel и несовместимость последнего output-menu UI с runner. Merge пока не выполняется.
