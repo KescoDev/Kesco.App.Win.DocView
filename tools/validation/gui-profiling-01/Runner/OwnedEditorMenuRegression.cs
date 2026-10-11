@@ -16,7 +16,7 @@ internal static class OwnedEditorMenuRegression
         var thread=new Thread(()=>{
             try{
                 var page=new TestPage{Focusable=true,Background=System.Windows.Media.Brushes.White,Width=220,Height=180};AutomationProperties.SetAutomationId(page,"Editor.Page");
-                var thumbnails=new ListBox{Width=150,Height=180};list=thumbnails;
+                var thumbnails=new ListBox{Width=150,Height=180,SelectionMode=SelectionMode.Extended};list=thumbnails;
                 foreach(int ordinal in Enumerable.Range(1,3)){var row=new ListBoxItem{Content="page-"+ordinal};AutomationProperties.SetAutomationId(row,"Editor.Thumbnail.fixture-"+ordinal);thumbnails.Items.Add(row);}
                 thumbnails.SelectedIndex=0;AutomationProperties.SetAutomationId(thumbnails,"Editor.Thumbnails");
                 var panel=new StackPanel{Orientation=Orientation.Horizontal};panel.Children.Add(page);panel.Children.Add(thumbnails);
