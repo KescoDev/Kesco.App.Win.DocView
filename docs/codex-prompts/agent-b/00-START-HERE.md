@@ -1,7 +1,7 @@
-# Агент Б — revision43, продолжение после review
+# Агент Б — revision44, pre-merge исправления
 
-Ветка **codex/agent-b-gui-profiling-2026-10-10**. Прочитать верх AGENTS.md, [общий review43](../../tasks/image-review-followup-2026-10-11.md) и [точное корректирующее задание](../../tasks/agent-b-profiling-followup-2026-10-11.md).
+Ветка **codex/agent-b-gui-profiling-2026-10-10**. Прочитать актуальный AGENTS.md и [review / точное задание revision44](../../tasks/image-premerge-blockers-2026-10-11.md).
 
-Пакеты correction41 уже переданы. Обновить current status, собрать bundle текущего runner и пройти короткий physical-input pilot прежде новых длинных серий. Проверять selection/scroll anchor до cleanup. Независимые core/quality modules продолжать при named physical gate; overall полноту не завышать.
+Выполнить R44-2: маршрут output через owned page/thumbnail context menu, раскрытие группы и selected/all command. Подготовить runner самостоятельно, затем focused Escape/output pilots и требуемую matrix на exact новой pair А. Не переносить старый CoreGui PASS на новые меню. Product source read-only.
 
-Revision41/42 — действующие исходные требования, revision43 уточняет приоритет/исправления. Product code и product tests только А; внешний profiler/oracle только Б. Сохранять существующие evidence и локальную работу. Обычный push своей ветки; merge/main/чужой source запрещены. Факсы paused. Автозапуска внешнего агента этой публикацией нет.
+Старые отчёты/evidence immutable. Scope предыдущих задач сохраняется; не расширять до нового рефакторинга. Обычный push своей ветки. Merge/integration/main запрещены агентам. Факсы paused. Публикация задания не запускает внешний процесс.
