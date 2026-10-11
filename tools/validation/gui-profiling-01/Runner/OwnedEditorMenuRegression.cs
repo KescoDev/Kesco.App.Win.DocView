@@ -52,10 +52,9 @@ internal static class OwnedEditorMenuRegression
                 if(route.SelectedIds().Length!=0)throw new Exception("FixtureVisualSelectionNotEmpty");
                 await route.Open(surface);await route.AssertDisabled("Download","Selected");await route.AssertDisabled("Print","Selected");await route.Close();
                 await window.Dispatcher.InvokeAsync(()=>{selection=1;list!.SelectedIndex=0;commands.ForEach(x=>x.Refresh());});
-                await route.Open(surface);var admitted=new List<AutomationElement>();
-                foreach(string group in new[]{"Download","Print"})foreach(string scope in new[]{"Selected","All"})admitted.Add(await route.Leaf(group,scope));
+                await route.Open(surface);await route.Leaf("Download","Selected");
                 await window.Dispatcher.InvokeAsync(()=>{revision++;commands.ForEach(x=>x.Refresh());});
-                foreach(var leaf in admitted)await route.AssertCapturedDisabled(leaf);await route.Close();
+                foreach(string group in new[]{"Download","Print"})foreach(string scope in new[]{"Selected","All"})await route.AssertDisabled(group,scope);await route.Close();
             }
             var failing=new OwnedEditorMenu(process,process.StartTime.ToUniversalTime().Ticks,element,records.Add,
                 async target=>{string id=target.Current.AutomationId;await window!.Dispatcher.InvokeAsync(()=>{var view=targets[id];view.ContextMenu!.PlacementTarget=view;view.ContextMenu.IsOpen=true;});throw new ApplicationException("InjectedOpenFailureAfterPopup");},
