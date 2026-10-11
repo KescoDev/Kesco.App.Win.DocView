@@ -290,12 +290,17 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
                 try
                 {
                     logger.Log(error.Code == "PreparationFailed" ? LogLevel.Error : LogLevel.Warning, new EventId(2426, "EditingSourceFileFailure"), error,
-                    "Editing source preparation ended with {IssueCode}", error.Code);
+                    "Editing source preparation ended with {IssueCode}; output capability {OutputRefusal}", error.Code, error.OutputRefusal);
                 }
                 catch { }
                 outcome = error.Code; throw new DocumentContentException(error.Code switch
                 {
                     "IntegrityViolation" => "Файл изображения не соответствует исходным данным. Обновите документ и проверьте архивную копию.",
+                    "Unsupported" when error.OutputRefusal == NativeOutputRefusal.TiffMetadata => "TIFF содержит метаданные или цветовой профиль, для которых пока нет преобразования в PDF без потери данных. Исходник и черновик сохранены.",
+                    "Unsupported" when error.OutputRefusal == NativeOutputRefusal.PhysicalGeometry => "Разрешение страницы (DPI) или сочетание её геометрии и слоёв пока не поддерживается для этого преобразования в PDF. Исходник и черновик сохранены.",
+                    "Unsupported" when error.OutputRefusal is NativeOutputRefusal.RasterPageBudget or NativeOutputRefusal.RasterDocumentBudget or NativeOutputRefusal.RetainedLayers => "Объём растровых данных для этого сочетания форматов и слоёв превышает возможности преобразования. Исходник и черновик сохранены.",
+                    "Unsupported" when error.OutputRefusal == NativeOutputRefusal.TiffSamples => "Кодирование или глубина цвета этой TIFF-страницы пока не поддерживаются для преобразования в PDF без потери данных. Исходник и черновик сохранены.",
+                    "Unsupported" when error.OutputRefusal == NativeOutputRefusal.OutputCapacity => "Результат преобразования превышает допустимый объём рабочего файла. Исходник и черновик сохранены.",
                     "Unsupported" => nativeOutput ? "Выбранное преобразование или дополнительные объекты пока не поддерживаются при подготовке файла. Черновик сохранён."
                         : "Этот формат или размер документа пока не поддерживается редактором.",
                     "AccessDenied" => "Нет доступа к исходному файлу изображения.",

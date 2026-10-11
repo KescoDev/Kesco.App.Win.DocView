@@ -90,7 +90,8 @@ internal static class NativeOutputHost
                 NotSupportedException => "Unsupported",
                 _ => "PreparationFailed"
             };
-            try { Write(output, prefix, new("Error", 0, 0, "", [], Error: code) { FileFailureHResult = WorkerFileFailure.Capture(error) }); } catch { /* Owner may already have closed the pipe. */ }
+            try { Write(output, prefix, new("Error", 0, 0, "", [], Error: code) { FileFailureHResult = WorkerFileFailure.Capture(error),
+                OutputRefusal = (error as UnsupportedDocumentFeaturesException)?.Reason }); } catch { /* Owner may already have closed the pipe. */ }
             return 4;
         }
     }

@@ -2434,6 +2434,25 @@ unmodified original passthrough остаётся возможен. Статус:
   всей logic/visual нужны independent-reader/pixel/memory/cancel/finite GUI.
   [Детальное задание](features/document-tiff-pdf-assignment.md).
 
+### DIV-109, revision45 — потоковый экспорт больших TIFF без слоёв
+
+Решение A-OUTPUT-CORRECTIONS-45, 11.10.2026: [исходное обоснование до реализации](handoffs/image-output-corrections-45/capability-decision.md)
+и [контракт результата](handoffs/image-output-corrections-45/output-contract.md).
+Источник — отказ опубликованного R44 writer на TIFF119/37314 с описательным
+тегом270 и TIFF122/37315 выше12Мп; общий24Мп budget отражал удержание bitmap
+всего документа, а не предел формата. В рамках делегированного DIV решения
+для TIFF без retained/modified layers применяется последовательная запись
+lossless gray/RGB полос до1Мп в PDF с независимой проверкой всех samples,
+матриц и physical boxes. Исходные DPI, crop/D4/color intent сохраняются.
+ASCII descriptive tags сохраняются побайтово в именованных PDF streams.
+Профили/неизвестные значимые теги не отбрасываются; слои остаются на прежнем
+пути с прежними ограничениями. Общий лимит файла1ГиБ и decoder cache не увеличены.
+Проверки: существующие119/37314/37315/122/123/121, Selected/All через настоящий
+worker и независимый PDF/TIFF readback, отрицательный wrong-page контроль,
+описательные теги, crop/flip/rotation, release mark, прежние слои/другие форматы,
+cancel/close/partial cleanup. Полная GUI/production приёмка остаётся отдельной.
+Это решение агента по существующим полномочиям, не новая санкция пользователя.
+
 ## DIV-110 — известные Wang заметки сохраняются отдельными PDF слоями
 
 - Дата: 04.10.2026. Решение Codex по делегированию любого DIV, до реализации.

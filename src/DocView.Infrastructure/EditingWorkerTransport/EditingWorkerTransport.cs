@@ -17,8 +17,9 @@ internal sealed record PreparedEditingSource(long Bytes, string Format, string S
 internal sealed class SourcePreparationFailureException : Exception
 {
     internal string Code { get; }
-    internal SourcePreparationFailureException(string code, int? fileFailureHResult = null) : base("Source preparation failed.")
-    { Code = code; if (fileFailureHResult is { } observed) HResult = observed; }
+    internal NativeOutputRefusal? OutputRefusal { get; }
+    internal SourcePreparationFailureException(string code, int? fileFailureHResult = null, NativeOutputRefusal? outputRefusal = null) : base("Source preparation failed.")
+    { Code = code; OutputRefusal = outputRefusal; if (fileFailureHResult is { } observed) HResult = observed; }
 }
 
 /// <summary>Stable bounded preview failure, without exposing native codec text or the private source filename.</summary>
@@ -258,13 +259,15 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
         {
             var reply = await ReadAsync<SourcePreparationReply>(output, SourcePreparationProtocol.MaximumReplyBytes, token).ConfigureAwait(false);
             if (reply.Version != 1 || reply.Pages is null || !WorkerFileFailure.IsValid(reply.FileFailureHResult) ||
-                reply.Kind != "Error" && reply.FileFailureHResult is not null) throw new InvalidDataException("Invalid editing protocol version/array.");
+                reply.Kind != "Error" && reply.FileFailureHResult is not null ||
+                reply.OutputRefusal is { } reason && (!Enum.IsDefined(reason) || reply.Kind != "Error" || reply.Error != "Unsupported"))
+                throw new InvalidDataException("Invalid editing protocol version/array.");
             if (reply.Kind == "Error")
             {
                 if (reply.PageCount != 0 || reply.Bytes != 0 || reply.Format != "" || reply.Pages.Length != 0 || reply.Sha256 is not null || reply.ReleaseMark is not null ||
                     reply.Error is not ("MissingFile" or "AccessDenied" or "IntegrityViolation" or "Unsupported" or "PreparationFailed"))
                     throw new InvalidDataException("Malformed preparation error.");
-                throw new SourcePreparationFailureException(reply.Error, reply.FileFailureHResult);
+                throw new SourcePreparationFailureException(reply.Error, reply.FileFailureHResult, reply.OutputRefusal);
             }
             if (reply.PageCount is < 1 or > SourcePreparationProtocol.MaximumPages || reply.Bytes is <= 0 or > SourcePreparationProtocol.MaximumSourceBytes ||
                 !NativeSourceFormat.IsSupported(reply.Format) || NativeSourceFormat.IsRaster(reply.Format) && reply.PageCount != 1 || reply.Error is not null)
