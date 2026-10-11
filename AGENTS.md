@@ -1,3 +1,9 @@
+# Отложенное поручение — фильтры консоли после merge, 11.10.2026 17:05 МСК
+
+Агенту А, проверяющему предстоящий merge, назначено [A-POSTMERGE-CONSOLE-FILTERS-01](docs/tasks/agent-a-postmerge-console-filters-2026-10-11.md): сначала отдельная проверка объединённой базы, затем удобные комбинируемые фильтры важности/SQL/длительности/подключения/текста. Статус QUEUED_AFTER_MERGE; координатор закрепит exact merge SHA и рабочую ветку при активации. До этого revision44 остаётся текущим приоритетом. Новый console scope не добавляется к pre-merge blockers, не меняет frozen packages и не разрешает агентам merge. Исторический ownership console Б заменяется на А только для активированного post-merge этапа. Факсы paused.
+
+---
+
 # Приоритет revision44 — pre-merge CHANGES_REQUIRED, 11.10.2026
 
 Пользователь разрешил merge только при успешной проверке. [Review и узкие задания R44-1/R44-2](docs/tasks/image-premerge-blockers-2026-10-11.md) фиксируют два блокера: Escape commit вместо cancel и несовместимость последнего output-menu UI с runner. Merge пока не выполняется.
