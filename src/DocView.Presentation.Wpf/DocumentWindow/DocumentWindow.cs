@@ -70,8 +70,10 @@ internal sealed partial class DocumentWindow : Window
             if (args.Key == Key.F5 && !closing) { args.Handled = true; await controller.RefreshAsync(); }
         };
         Closing += OnClosing;
+        SourceInitialized += (_, _) => AttachCloseTrace();
         Closed += (_, _) =>
         {
+            TraceClose("Closed"); if (closeTraceSource?.IsDisposed == false) closeTraceSource.RemoveHook(ObserveCloseMessage);
             if (shutdownFailure is { } failure) completion.TrySetException(failure);
             else completion.TrySetResult();
         };
@@ -126,16 +128,20 @@ internal sealed partial class DocumentWindow : Window
     internal async Task CloseOwnedAsync() { if (!closing) Close(); await completion.Task; }
     private async void OnClosing(object? sender, CancelEventArgs args)
     {
+        TraceClose("ClosingEntered", args.Cancel);
         if (allowClose) return; args.Cancel = true; if (closing) return; closing = true; IsEnabled = false; loaded.TrySetCanceled(); actionLifetime.Cancel();
         placementUpdates.Cancel();
         var failures = new List<Exception>();
         try
         {
+            TraceClose("DrainStarted", args.Cancel);
             if (activeAction is IOwnedLookupWindow ownedAction) try { await ownedAction.CloseOwnedAsync(); } catch (Exception error) { failures.Add(error); }
             try { await actionTask; } catch (Exception error) { failures.Add(error); }
             if (files is not null) try { await files.DisposeAsync(); } catch (Exception error) { failures.Add(error); }
             try { await surface.DisposeAsync(); } catch (Exception error) { failures.Add(error); }
+            TraceClose("SurfaceDrained");
             try { await controller.DisposeAsync(); } catch (Exception error) { failures.Add(error); }
+            TraceClose("ControllerDrained");
             try { await placementChanges; } catch (Exception error) { failures.Add(error); }
             try { await placementUpdates.DisposeAsync(); } catch (Exception error) { failures.Add(error); }
             try { messagePane?.Dispose(); } catch (Exception error) { failures.Add(error); }
@@ -148,6 +154,7 @@ internal sealed partial class DocumentWindow : Window
             if (failures.Count > 0)
             { logger.LogWarning("Document window cleanup failed in {Count} owned operations", failures.Count); shutdownFailure = new AggregateException(failures); }
             allowClose = true;
+            TraceClose("FinalCloseQueued");
             // Every cleanup await may complete synchronously. Queue the final framework Close
             // so the initial cancellable Closing has returned before WPF verifies reentrancy.
             try { await Dispatcher.InvokeAsync(Close); }

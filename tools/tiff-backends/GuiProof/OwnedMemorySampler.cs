@@ -20,7 +20,11 @@ internal sealed class OwnedMemorySampler : IAsyncDisposable
             long working = 0, privateBytes = 0;
             try
             {
-                using var identities = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(root, "owned-runtime-identities.json"), stop.Token));
+                // Observation must permit the owner to refresh its identity ledger concurrently.
+                // File.ReadAllTextAsync's read-only sharing can refuse the supervisor's next write.
+                await using var ledger = new FileStream(Path.Combine(root, "owned-runtime-identities.json"),
+                    FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                using var identities = await JsonDocument.ParseAsync(ledger, cancellationToken: stop.Token);
                 foreach (var identity in identities.RootElement.EnumerateArray())
                 {
                     if (identity.GetProperty("Kind").GetString() != "Descendant") continue;

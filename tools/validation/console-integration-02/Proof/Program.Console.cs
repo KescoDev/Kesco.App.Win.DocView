@@ -144,7 +144,11 @@ internal static partial class Program
     private static void Key(ushort code, char character)
     {
         var input = new[] { new ConsoleInput { EventType = 1, Down = 1, Repeat = 1, Code = code, Character = character }, new ConsoleInput { EventType = 1, Repeat = 1, Code = code, Character = character } };
-        if (!WriteConsoleInput(GetStdHandle(-10), input, (uint)input.Length, out _)) throw new InvalidOperationException("OwnConsoleInputFailed");
+        // The proof is launched with redirected standard handles. AttachConsole does not
+        // guarantee replacing those inherited handles; open the attached console explicitly.
+        using var attachedInput = CreateFile("CONIN$", 0xC0000000, 3, IntPtr.Zero, 3, 0, IntPtr.Zero);
+        if (attachedInput.IsInvalid || !WriteConsoleInput(attachedInput.DangerousGetHandle(), input, (uint)input.Length, out _))
+            throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(), "OwnConsoleInputFailed");
     }
     private static Process? OwnedChild(int parent, DateTime started, int session, string executable)
     {
@@ -213,4 +217,6 @@ internal static partial class Program
     [DllImport("user32.dll", SetLastError = true)] private static extern bool PostMessage(IntPtr window, uint message, IntPtr wparam, IntPtr lparam);
     [DllImport("kernel32.dll")] private static extern IntPtr GetStdHandle(int type);
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)] private static extern bool WriteConsoleInput(IntPtr handle, ConsoleInput[] input, uint length, out uint written);
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern Microsoft.Win32.SafeHandles.SafeFileHandle CreateFile(string name, uint access, uint share, IntPtr security, uint creation, uint flags, IntPtr template);
 }

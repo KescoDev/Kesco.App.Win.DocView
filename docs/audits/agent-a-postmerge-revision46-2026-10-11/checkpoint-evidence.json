@@ -1,0 +1,232 @@
+{
+    "OriginalMerge":  "5e90cdf5b997e478e3d6f13e7a3cddfb6b966baa",
+    "OriginalTree":  "a4678b453efa42920841f8ab7a92b3fd0643db98",
+    "Phase":  "BeforeConsoleFeature",
+    "CloseStartedUtc":  "2026-10-11T20:22:43Z",
+    "CloseDeadlineUtc":  "2026-10-11T21:22:43Z",
+    "managed":  {
+                    "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-R46-7e8f6eea5f304a74a68be54f46ba5db2",
+                    "Guard":  {
+                                  "Success":  true,
+                                  "NativeExitCode":  0,
+                                  "NormalExit":  true,
+                                  "ForcedCleanup":  false,
+                                  "DeadlineSeconds":  240,
+                                  "WholeTreeProven":  true,
+                                  "RetainedSubsetProven":  true,
+                                  "PipesDrained":  true,
+                                  "ObservedOwnProcesses":  34,
+                                  "FailureType":  null
+                              }
+                },
+    "native":  {
+                   "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-R46-be5b34c4368141549cc6089b379d3659",
+                   "Guard":  {
+                                 "Success":  true,
+                                 "NativeExitCode":  0,
+                                 "NormalExit":  true,
+                                 "ForcedCleanup":  false,
+                                 "DeadlineSeconds":  240,
+                                 "WholeTreeProven":  true,
+                                 "RetainedSubsetProven":  true,
+                                 "PipesDrained":  true,
+                                 "ObservedOwnProcesses":  58,
+                                 "FailureType":  null
+                             }
+               },
+    "tests":  {
+                  "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-R46-b17a6ee66fc54fa3bb12353cc539e91b",
+                  "Guard":  {
+                                "Success":  true,
+                                "NativeExitCode":  0,
+                                "NormalExit":  true,
+                                "ForcedCleanup":  false,
+                                "DeadlineSeconds":  180,
+                                "WholeTreeProven":  true,
+                                "RetainedSubsetProven":  true,
+                                "PipesDrained":  true,
+                                "ObservedOwnProcesses":  109,
+                                "FailureType":  null
+                            }
+              },
+    "console":  {
+                    "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-R46-8fd91cd39b704b928ef530d5c6815b7b",
+                    "Guard":  {
+                                  "Success":  false,
+                                  "NativeExitCode":  null,
+                                  "NormalExit":  false,
+                                  "ForcedCleanup":  true,
+                                  "DeadlineSeconds":  120,
+                                  "WholeTreeProven":  true,
+                                  "RetainedSubsetProven":  true,
+                                  "PipesDrained":  true,
+                                  "ObservedOwnProcesses":  5,
+                                  "FailureType":  "RuntimeException"
+                              }
+                },
+    "console2":  {
+                     "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-R46-88c2248c51d041319b5f0141a119e5d0",
+                     "Guard":  {
+                                   "Success":  true,
+                                   "NativeExitCode":  0,
+                                   "NormalExit":  true,
+                                   "ForcedCleanup":  false,
+                                   "DeadlineSeconds":  120,
+                                   "WholeTreeProven":  true,
+                                   "RetainedSubsetProven":  true,
+                                   "PipesDrained":  true,
+                                   "ObservedOwnProcesses":  18,
+                                   "FailureType":  null
+                               }
+                 },
+    "pathgui":  {
+                    "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-R46-fc139fd3816f48a6bd69f2cafa48bb55",
+                    "Guard":  {
+                                  "Success":  true,
+                                  "NativeExitCode":  0,
+                                  "NormalExit":  true,
+                                  "ForcedCleanup":  false,
+                                  "DeadlineSeconds":  60,
+                                  "WholeTreeProven":  true,
+                                  "RetainedSubsetProven":  true,
+                                  "PipesDrained":  true,
+                                  "ObservedOwnProcesses":  2,
+                                  "FailureType":  null
+                              }
+                },
+    "pathacceptedfinal":  {
+                              "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-R46-60904321493f4bba891a88fa7111be8e",
+                              "Guard":  {
+                                            "Success":  true,
+                                            "NativeExitCode":  0,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  60,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  2,
+                                            "FailureType":  null
+                                        }
+                          },
+    "closebaseline":  {
+                          "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-R46-af0dee6633da46a6b13ed2f9ebd9dc1b",
+                          "Guard":  {
+                                        "Success":  true,
+                                        "NativeExitCode":  0,
+                                        "NormalExit":  true,
+                                        "ForcedCleanup":  false,
+                                        "DeadlineSeconds":  180,
+                                        "WholeTreeProven":  true,
+                                        "RetainedSubsetProven":  true,
+                                        "PipesDrained":  true,
+                                        "ObservedOwnProcesses":  28,
+                                        "FailureType":  null
+                                    }
+                      },
+    "diagcore":  {
+                     "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-R46-6aabeca20bf340f9a8273d35d473b513",
+                     "Guard":  {
+                                   "Success":  false,
+                                   "NativeExitCode":  1,
+                                   "NormalExit":  true,
+                                   "ForcedCleanup":  false,
+                                   "DeadlineSeconds":  600,
+                                   "WholeTreeProven":  true,
+                                   "RetainedSubsetProven":  true,
+                                   "PipesDrained":  true,
+                                   "ObservedOwnProcesses":  61,
+                                   "FailureType":  null
+                               }
+                 },
+    "coreretry":  {
+                      "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-R46-caf0c8f0ebca45c9b87f3a3896a7bf3e",
+                      "Guard":  {
+                                    "Success":  false,
+                                    "NativeExitCode":  1,
+                                    "NormalExit":  true,
+                                    "ForcedCleanup":  false,
+                                    "DeadlineSeconds":  480,
+                                    "WholeTreeProven":  true,
+                                    "RetainedSubsetProven":  true,
+                                    "PipesDrained":  true,
+                                    "ObservedOwnProcesses":  74,
+                                    "FailureType":  null
+                                }
+                  },
+    "export119":  {
+                      "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-R46-9af247ec76f64aeab2f193ac89867498",
+                      "Guard":  {
+                                    "Success":  false,
+                                    "NativeExitCode":  1,
+                                    "NormalExit":  true,
+                                    "ForcedCleanup":  false,
+                                    "DeadlineSeconds":  360,
+                                    "WholeTreeProven":  true,
+                                    "RetainedSubsetProven":  true,
+                                    "PipesDrained":  true,
+                                    "ObservedOwnProcesses":  28,
+                                    "FailureType":  null
+                                }
+                  },
+    "megamanaged":  {
+                        "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-R46-b117ecd28f0b4d47b704b92ec4af3ca0",
+                        "Guard":  {
+                                      "Success":  true,
+                                      "NativeExitCode":  0,
+                                      "NormalExit":  true,
+                                      "ForcedCleanup":  false,
+                                      "DeadlineSeconds":  180,
+                                      "WholeTreeProven":  true,
+                                      "RetainedSubsetProven":  true,
+                                      "PipesDrained":  true,
+                                      "ObservedOwnProcesses":  20,
+                                      "FailureType":  null
+                                  }
+                    },
+    "meganative":  {
+                       "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-R46-5413c0a0eef7488db63127f4725131cc",
+                       "Guard":  {
+                                     "Success":  true,
+                                     "NativeExitCode":  0,
+                                     "NormalExit":  true,
+                                     "ForcedCleanup":  false,
+                                     "DeadlineSeconds":  180,
+                                     "WholeTreeProven":  true,
+                                     "RetainedSubsetProven":  true,
+                                     "PipesDrained":  true,
+                                     "ObservedOwnProcesses":  20,
+                                     "FailureType":  null
+                                 }
+                   },
+    "coregui":  {
+                    "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-R46-dc9fc7be2bd94d99aa679168d36870db",
+                    "Guard":  {
+                                  "Success":  false,
+                                  "NativeExitCode":  null,
+                                  "NormalExit":  false,
+                                  "ForcedCleanup":  true,
+                                  "DeadlineSeconds":  180,
+                                  "WholeTreeProven":  true,
+                                  "RetainedSubsetProven":  true,
+                                  "PipesDrained":  true,
+                                  "ObservedOwnProcesses":  6,
+                                  "FailureType":  "MethodInvocationException"
+                              }
+                },
+    "coregui2":  {
+                     "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-R46-d96f965492644aa899bdf8e3f91b02c3",
+                     "Guard":  {
+                                   "Success":  true,
+                                   "NativeExitCode":  0,
+                                   "NormalExit":  true,
+                                   "ForcedCleanup":  false,
+                                   "DeadlineSeconds":  180,
+                                   "WholeTreeProven":  true,
+                                   "RetainedSubsetProven":  true,
+                                   "PipesDrained":  true,
+                                   "ObservedOwnProcesses":  18,
+                                   "FailureType":  null
+                               }
+                 }
+}

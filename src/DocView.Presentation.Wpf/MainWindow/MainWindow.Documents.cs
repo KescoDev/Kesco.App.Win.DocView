@@ -28,7 +28,7 @@ internal sealed partial class MainWindow
         if (closing || documentWindowFactory is null) return Task.CompletedTask;
         var key = new DocumentSessionKey(context, id);
         if (documentWindows.TryGetValue(key, out var previous))
-        { if (previous.WindowState == WindowState.Minimized) previous.WindowState = WindowState.Normal; previous.Activate(); return Task.CompletedTask; }
+        { previous.TraceClose("RegistryReuse"); if (previous.WindowState == WindowState.Minimized) previous.WindowState = WindowState.Normal; previous.Activate(); return Task.CompletedTask; }
         if (documentWindows.Count + documentPickers.Count >= 7) throw new DocumentContentException("Закройте одно из отдельных окон документов или выбора документа.");
         var window = documentWindowFactory(context, id, hint => notifications.Publish(hint)); window.Owner = this; documentWindows.Add(key, window);
         window.SetMessageDisplayActor(shell.OwnEmployeeId);
@@ -36,6 +36,7 @@ internal sealed partial class MainWindow
         window.Closed += async (_, _) =>
         {
             documentWindows.Remove(key); UpdateDocumentSubscriptions();
+            window.TraceClose("RegistryRemoved");
             try { await window.CloseOwnedAsync(); } catch (Exception error) { logger.LogWarning("Owned document cleanup failed: {ExceptionType}", error.GetType().Name); }
             if (!closing) UpdateState();
         };
