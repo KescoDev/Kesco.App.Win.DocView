@@ -189,6 +189,8 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
         try
         {
             await Task.WhenAll(commands.Select(command => command.ExecutionTask)).WaitAsync(token);
+            InvalidateDetail();
+            await detailSlot.CancelAndDrainAsync(token);
             var result = await view.PrepareLeaveAsync(reason, token); status = result.Error;
             if (result.Allowed) { closed = true; InvalidateThumbnails(); await view.Subscription.DisposeAsync(); }
             return result.Allowed;
@@ -318,7 +320,7 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
     /// <summary>Default teardown refuses the last dirty view; use PrepareLeave first for an explicit user decision.</summary>
     public ValueTask DisposeAsync()
     {
-        if (disposal is { IsCompleted: true } && !view.IsReleased) disposal = null;
+        if (disposal is { IsCompleted: true } && (!view.IsReleased || !disposal.IsCompletedSuccessfully)) disposal = null;
         return new(disposal ??= CloseAsync());
     }
     private async Task CloseAsync()
@@ -328,11 +330,13 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
         try
         {
             await Task.WhenAll(commands.Select(command => command.ExecutionTask));
+            InvalidateDetail();
+            await detailSlot.CancelAndDrainAsync();
             await view.DisposeAsync(); closed = true; pageDisplays.Clear();
             foreach (var command in commands) command.PropertyChanged -= CommandChanged;
             await lifetime.CancelAsync(); await Task.WhenAll(commands.Select(command => command.DisposeAsync().AsTask()));
             await view.Subscription.DisposeAsync(); await observer; await projectionSlot.DisposeAsync(); await renderSlot.DisposeAsync();
-            await thumbnailSlot.DisposeAsync(); lifetime.Dispose();
+            await thumbnailSlot.DisposeAsync(); await detailSlot.DisposeAsync(); lifetime.Dispose();
         }
         finally { resolving = false; Changed(); }
     }

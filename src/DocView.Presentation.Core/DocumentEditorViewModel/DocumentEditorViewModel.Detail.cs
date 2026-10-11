@@ -32,7 +32,7 @@ public sealed partial class DocumentEditorViewModel
     {
         token.ThrowIfCancellationRequested();
         if (requestedDetail != viewport || CurrentRenderedPage is null || ActivePage is not { IsIncluded: true } page ||
-            State is not { } state || IsClosed) return;
+            State is not { } state || IsClosed || resolving) return;
         long revision = state.Graph.Revision, filter = annotationViewRevision; var capturedView = annotationView;
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token, view.DraftOwner.Lifetime);
         await detailSlot.RunAsync(async ct =>

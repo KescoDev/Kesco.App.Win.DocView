@@ -1,3 +1,4 @@
+using DocView.Application;
 using DocView.Domain;
 using DocView.Presentation.Core;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -6,6 +7,49 @@ namespace DocView.Tests;
 
 public sealed partial class DocumentEditorViewModelTests
 {
+    [Fact]
+    public Task CloseObservesCancellationIgnoringDetailAndNeverPublishesItsLateFrame() => Serialized(async () =>
+    {
+        await using var fixture = new Fixture(); var editor = await fixture.Open();
+        editor.SetSelection([editor.Pages[0].Id], editor.Pages[0].Id);
+        await editor.LoadActivePageAsync(300, 400);
+        var region = new EditorDetailViewport(new(10, 20, 100, 150), new(20, 40, 200, 300), 100, 150);
+        var entered = Signal(); var release = Signal(); var cancelled = Signal();
+        fixture.Data.BeforeRender = async token =>
+        {
+            using var registration = token.Register(() => cancelled.TrySetResult());
+            entered.TrySetResult(); await release.Task;
+        };
+        editor.SetDetailViewport(region);
+        var detail = editor.LoadDetailAsync(region, default);
+        await entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        var close = editor.DisposeAsync().AsTask();
+        try
+        {
+            await cancelled.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            Assert.False(close.IsCompleted); Assert.Null(editor.CurrentRenderedDetail);
+        }
+        finally { release.TrySetResult(); }
+        await Task.WhenAll(detail, close).WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.True(editor.IsClosed); Assert.Null(editor.CurrentRenderedDetail);
+    });
+
+    [Fact]
+    public Task DirtyCloseRefusalDoesNotDisposeDetailSlotAndExplicitLeaveCanRetry() => Serialized(async () =>
+    {
+        await using var fixture = new Fixture(); var editor = await fixture.Open();
+        editor.SetSelection([editor.Pages[0].Id], editor.Pages[0].Id);
+        await editor.RotateClockwiseCommand.ExecuteAsync(); Assert.True(editor.IsDirty);
+        await Assert.ThrowsAsync<DocumentContentException>(() => editor.DisposeAsync().AsTask());
+        Assert.False(editor.IsClosed);
+        await editor.LoadActivePageAsync(300, 400);
+        var region = new EditorDetailViewport(new(10, 20, 100, 150), new(20, 40, 200, 300), 100, 150);
+        editor.SetDetailViewport(region); await editor.LoadDetailAsync(region, default);
+        Assert.NotNull(editor.CurrentRenderedDetail);
+        Assert.True(await editor.PrepareLeaveAsync(EditingLeaveReason.Navigation, default));
+        await editor.DisposeAsync(); Assert.Null(editor.CurrentRenderedDetail);
+    });
+
     [Fact]
     public Task FailedDetailKeepsOverviewAndSettlesUntilExplicitRetry() => Serialized(async () =>
     {
