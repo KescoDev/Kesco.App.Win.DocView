@@ -1,0 +1,5 @@
+# Correction telemetry producer clarification
+
+Frozen revision41 product8ddc8aa0 correctly forwards bounded editing header diagnostics and passes its forwarding regression, but source inspection for revision42 confirmed AnnotationRenderHost did not populate TiffDiagnostics on the annotation-render response. Real editor requests use this host. Consequently frozen correction packages do not establish direct TIFF intervals for that editor mode; missing data is UNKNOWN, not zero library work. The existing report already leaves whole-GUI coverage UNKNOWN, but this producer-specific limitation must also be applied by B.
+
+Revision42 adds an actual per-request TiffDiagnostics scope/snapshot in this worker host. Do not overwrite frozen revision41 packages or retroactively attribute their missing producer data. Final revision42 packages will identify the new producer coverage. PDFium and Core library direct coverage remain uninstrumented. Default optional direct-call capture remains OFF.

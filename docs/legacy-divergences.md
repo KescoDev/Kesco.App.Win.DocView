@@ -3788,3 +3788,9 @@ duplicate/delay/readiness/close/dirty-state, реальные два проце�
 typed request и peer identity, отсутствие SQL/send при decode/transport. Реальные
 external callbacks/device effects остаются отдельными gates, без новых DB writes.
 
+
+## DIV-167 — bounded source detail and grayscale coverage display
+
+Source: revision42 image-quality-parallel-plan and agent-a-image-detail-quality-03; existing EditorDisplayGeometry bounded overview, TiffPageDecoder bilinear preview and existing Region transform contract. Agent A decision before implementation: keep overview/output limits and authority unchanged; use source-region detail for visible zoom geometry. For unsigned single-channel 1-bit/Gray8 TIFF with MINISWHITE/MINISBLACK and no extra samples or color-management tags, reduce display frames by exact pixel-area coverage when both output axes are no larger than source. Preserve other representations and physical export on their existing paths. This is a display-quality policy, not an export bit-depth change.
+
+Policy CoverageGrayV1: integer overlap weights, fractional/anisotropic boundaries, one decode per touched source block, bounded raw sample cache plus output-sized accumulators; no full-source BGRA. Native and Managed use the same algorithm after actual tags/sample decoding. ROI retains source crop/D4 mapping and independent overlays; source pixel detail must not be inferred by stretching overview. Keep full-page cache OFF and publish only current authorized revision/viewport. Validate against independent small source coverage references and existing TIFF/PDF/Wang gates; record measured cost on existing mega files. New quality is not presumed faster. Protected host remains excluded.
