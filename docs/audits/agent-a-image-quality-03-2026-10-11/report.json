@@ -1,0 +1,35 @@
+{
+  "task": "A-IMAGE-DETAIL-QUALITY-03",
+  "status": "PAUSED_BY_USER_PARTIAL_IMPLEMENTATION",
+  "date": "2026-10-11",
+  "branch": "codex/agent-a-native-libtiff-2026-10-10",
+  "productCommit": "d71ff00c117a81ad6712e41a6dfba8a0a36c8b87",
+  "productTree": "7225c92b7db28b8245c3fdc9b9cf3f2619be8b60",
+  "finalAcceptance": false,
+  "finalQualityPackagesPublished": false,
+  "editorSourceDetailImplemented": true,
+  "mainPreviewSourceDetailImplemented": false,
+  "grayAreaCoverageImplemented": true,
+  "sealedPrivateWorkerReuseImplemented": true,
+  "fullPageCacheDefault": "OFF",
+  "schemaChecks": "OFF",
+  "defaultTiffBackend": "Managed",
+  "fax": "PAUSED",
+  "evidenceRoot": "C:/docView_migration/artifacts/DocView-A-NativeTiff-73693fed55e44f1486692e6977c93a67",
+  "tests": [
+    { "run": "QualityManagedSession2", "passed": 14, "failed": 0, "skipped": 0 },
+    { "run": "QualityNativeSession2", "passed": 14, "failed": 0, "skipped": 0 },
+    { "run": "QualityManagedDetailFailure1", "passed": 44, "failed": 0, "skipped": 0 }
+  ],
+  "gui": [
+    { "run": "QualityManagedGuiTiffMegaSession4", "checks": 12, "actualWpf": true, "realWorker": true, "sql": false, "independentRegionPixels": true },
+    { "run": "QualityManagedGuiPdfMegaSession1", "checks": 12, "actualWpf": true, "realWorker": true, "sql": false, "independentRegionPixels": false }
+  ],
+  "corpusModeFrameMatches": { "Managed": 9, "Native": 9 },
+  "statisticalPerformanceAcceptance": false,
+  "wholeGuiTimingAttribution": "UNKNOWN",
+  "latestOwnGuardsReleased": true,
+  "forcedSupervisorCleanup": false,
+  "waitingFor": "Coordinator corrections after explicit user stop",
+  "remaining": ["main preview source detail", "final same-source dual-backend focused matrix", "latest Native GUI", "GUI crop/flip/annotation/stale/active-close matrix", "active-request owned worker crash", "independent PDF pixel oracle", "physical DPI and resize input gates", "three complete repeated measurements and independent B validation", "aggregate process memory/copies/launch-open attribution", "final immutable quality packages", "real-domain heavy document visibility"]
+}
