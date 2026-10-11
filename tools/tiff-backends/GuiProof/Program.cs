@@ -94,6 +94,9 @@ internal static class Program
         }
         finally { await ((IAsyncDisposable)lane).DisposeAsync(); window.Content = null; }
 
+        if (Environment.GetEnvironmentVariable("DOCVIEW_THUMBNAIL_PRESENTATION_PROOF") == "1")
+            await ThumbnailPresentationProof.CheckAsync(window, preview, root, checks, token);
+
         if (Environment.GetEnvironmentVariable("DOCVIEW_QUALITY_DETAIL_PROOF") == "1")
             await MainDetailQualityProof.CheckAsync(window, preview, source, format, checks, token, publicationLogger);
 
@@ -112,8 +115,10 @@ internal static class Program
         var lease = await host.AcquireAsync(new((DocumentReadContext)Field("Origin"), image), token);
         await using var editor = new DocumentEditorViewModel(lease, NullLogger<DocumentEditorViewModel>.Instance);
         var editorType = laneType.Assembly.GetType("DocView.Presentation.Wpf.DocumentEditorSurface", true)!;
+        int outputCalls = 0;
+        Func<DocumentEditorViewModel, bool, CancellationToken, Task> outputProbe = (_, _, _) => { outputCalls++; return Task.CompletedTask; };
         var surface = (FrameworkElement)editorType.GetConstructors(BindingFlags.NonPublic | BindingFlags.Instance).Single()
-            .Invoke([editor, publicationLogger, null, null, null, null, null, null, null, null, null]);
+            .Invoke([editor, publicationLogger, null, null, null, outputProbe, outputProbe, outputProbe, outputProbe, null, null]);
         window.Width = 1050; window.Content = surface;
         try
         {
@@ -123,6 +128,35 @@ internal static class Program
             column.Width = new(330); await Layout();
             await Ready(() => editor.VisibleThumbnails.Count >= 2 && editor.VisibleThumbnails.All(row => row.Frame is not null));
             var list = Find<ListBox>(surface)!; var first = editor.VisibleThumbnails[0].Frame;
+            ThumbnailPresentationProof.AssertLegacyStyle(list);
+            var editorTiles = editor.VisibleThumbnails.Select(row => list.ItemContainerGenerator.ContainerFromItem(editor.Pages.First(page => page.Id == row.Page))).OfType<FrameworkElement>();
+            if (!editorTiles.GroupBy(row => Math.Round(row.TranslatePoint(new Point(), list).Y)).Any(group => group.Count() > 1)) throw new InvalidOperationException("EditorNoGrid");
+            checks.Add("EditorLegacyThumbnailStyleAndWidthGrid");
+            if (Environment.GetEnvironmentVariable("DOCVIEW_THUMBNAIL_PRESENTATION_PROOF") == "1")
+            {
+                var output = ThumbnailPresentationProof.Descendants(surface).OfType<FrameworkElement>().Single(element => System.Windows.Automation.AutomationProperties.GetAutomationId(element) == "Editor.OutputToolbar");
+                if (ThumbnailPresentationProof.Descendants(output).OfType<Button>().Any(button => System.Windows.Automation.AutomationProperties.GetAutomationId(button) != "Editor.Apply")) throw new InvalidOperationException("AddedOutputTextButtonsRemain");
+                var apply = ThumbnailPresentationProof.Descendants(output).OfType<Button>().Single();
+                if (apply.Content is not string || apply.ActualWidth < 60) throw new InvalidOperationException("LegacyApplyTextClipped");
+                var pageControl = (FrameworkElement)editorType.GetField("page", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(surface)!;
+                pageControl.ContextMenu!.IsOpen = true; await Layout();
+                foreach (string prefix in new[] { "Editor.Download", "Editor.NativeSave", "Editor.Mail", "Editor.Print" })
+                {
+                    var group = pageControl.ContextMenu.Items.OfType<MenuItem>().Single(item => System.Windows.Automation.AutomationProperties.GetAutomationId(item) == prefix + ".Menu");
+                    var thumbnailGroup = list.ContextMenu!.Items.OfType<MenuItem>().Single(item => System.Windows.Automation.AutomationProperties.GetAutomationId(item) == prefix + ".Menu");
+                    if (group.Icon is not Image || group.Items.Count != 2 || !ReferenceEquals(((MenuItem)group.Items[0]).Command, ((MenuItem)thumbnailGroup.Items[0]).Command)) throw new InvalidOperationException("OutputMenuCommandsLost:" + prefix);
+                }
+                pageControl.ContextMenu.IsOpen = false;
+                if (outputCalls != 0) throw new InvalidOperationException("OutputInvokedDuringLayout");
+                checks.Add("EditorLegacyParameterToolbarAndGuardedOutputMenus");
+                ThumbnailPresentationProof.Capture(surface, Path.Combine(root, "editor-thumbnail-grid.png"));
+                column.Width = new(150); await Layout();
+                await Ready(() => editor.VisibleThumbnails.Count > 0 && editor.VisibleThumbnails.All(row => row.Frame is not null));
+                column.Width = new(330); await Layout();
+                await Ready(() => editor.VisibleThumbnails.Count >= 2 && editor.VisibleThumbnails.All(row => row.Frame is not null));
+                first = editor.VisibleThumbnails[0].Frame;
+                checks.Add("EditorThumbnailNarrowWideReflow");
+            }
             list.SelectedItem = list.Items[1];
             await Ready(() => editor.ActivePage?.Id == editor.Pages[1].Id && editor.VisibleThumbnails.All(row => row.Frame is not null));
             if (!ReferenceEquals(first, editor.VisibleThumbnails[0].Frame)) throw new InvalidOperationException("UnrelatedThumbnailRebuilt");

@@ -25,7 +25,6 @@ namespace DocView.Presentation.Wpf;
 /// Close detaches bindings/subscriptions and drains the consumer before its borrowed preview is disposed.</remarks>
 internal sealed class ThumbnailLane : Grid, IAsyncDisposable
 {
-    private const double RowHeight = 140;
     private readonly PreviewViewModel preview;
     private readonly ILogger logger;
     private readonly PageList pages;
@@ -61,12 +60,9 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
     {
         this.preview = preview; this.logger = logger;
         RowDefinitions.Add(new() { Height = new GridLength(1, GridUnitType.Star) }); RowDefinitions.Add(new() { Height = GridLength.Auto });
-        pages = new PageList(() => { BindRows(); ScheduleViewport(); }) { Background = SystemColors.ControlLightBrush, BorderThickness = new Thickness(0), SelectionMode = SelectionMode.Single };
-        pages.ItemsPanel = new ItemsPanelTemplate(new FrameworkElementFactory(typeof(ThumbnailTilePanel)));
+        pages = new PageList(() => { BindRows(); ScheduleViewport(); }) { SelectionMode = SelectionMode.Single };
+        ThumbnailVisuals.Apply(pages);
         AutomationProperties.SetAutomationId(pages, "Preview.Thumbnails");
-        VirtualizingPanel.SetIsVirtualizing(pages, true); VirtualizingPanel.SetVirtualizationMode(pages, VirtualizationMode.Recycling);
-        VirtualizingPanel.SetScrollUnit(pages, ScrollUnit.Pixel); VirtualizingPanel.SetCacheLength(pages, new VirtualizationCacheLength(0));
-        ScrollViewer.SetCanContentScroll(pages, true); ScrollViewer.SetHorizontalScrollBarVisibility(pages, ScrollBarVisibility.Disabled);
         Children.Add(pages); SetRow(status, 1); Children.Add(status); AutomationProperties.SetAutomationId(status, "Preview.ThumbnailStatus");
         pages.SelectionChanged += async (_, _) =>
         {
@@ -213,13 +209,13 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
     }
     private sealed class PageItem : ListBoxItem
     {
-        private readonly Image image = new() { Height = 105, Stretch = Stretch.Uniform };
-        private readonly TextBlock label = new() { HorizontalAlignment = HorizontalAlignment.Center };
+        private readonly Image image = new() { Width = ThumbnailVisuals.ImageSize, Height = ThumbnailVisuals.ImageSize, Margin = new Thickness(0, 0, 0, 8), Stretch = Stretch.Uniform };
+        private readonly TextBlock label = new() { HorizontalAlignment = HorizontalAlignment.Left };
         private readonly StackPanel panel = new();
         internal int Index { get; private set; }
         internal PageItem()
         {
-            Height = RowHeight; Padding = new Thickness(3); HorizontalContentAlignment = HorizontalAlignment.Stretch;
+            ThumbnailVisuals.ApplyTile(this);
             panel.Children.Add(image); panel.Children.Add(label); Content = panel;
             image.SetBinding(Image.SourceProperty, new Binding(nameof(PageThumbnail.Frame)) { Converter = FrameConverter.Instance });
             image.SetBinding(AutomationProperties.NameProperty, new Binding(nameof(PageThumbnail.AccessibleDescription)));

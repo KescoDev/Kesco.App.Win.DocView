@@ -3794,3 +3794,23 @@ external callbacks/device effects остаются отдельными gates, �
 Source: revision42 image-quality-parallel-plan and agent-a-image-detail-quality-03; existing EditorDisplayGeometry bounded overview, TiffPageDecoder bilinear preview and existing Region transform contract. Agent A decision before implementation: keep overview/output limits and authority unchanged; use source-region detail for visible zoom geometry. For unsigned single-channel 1-bit/Gray8 TIFF with MINISWHITE/MINISBLACK and no extra samples or color-management tags, reduce display frames by exact pixel-area coverage when both output axes are no larger than source. Preserve other representations and physical export on their existing paths. This is a display-quality policy, not an export bit-depth change.
 
 Policy CoverageGrayV1: integer overlap weights, fractional/anisotropic boundaries, one decode per touched source block, bounded raw sample cache plus output-sized accumulators; no full-source BGRA. Native and Managed use the same algorithm after actual tags/sample decoding. ROI retains source crop/D4 mapping and independent overlays; source pixel detail must not be inferred by stretching overview. Keep full-page cache OFF and publish only current authorized revision/viewport. Validate against independent small source coverage references and existing TIFF/PDF/Wang gates; record measured cost on existing mega files. New quality is not presumed faster. Protected host remains excluded.
+
+## DIV-168 — legacy resource buttons and unified thumbnail presentation
+
+Source: user request 11.10.2026 to restore legacy icons, identical thumbnail panels,
+and remove clipped export/print captions from the editor toolbar. Legacy
+`DocumentImageEditorControl.cs:974–1128` has output parameters, compact view tools,
+AliceBlue tiled thumbnails with a one-pixel border; `MainFormDialog.resx` and
+`SubFormDialog.cs:778–911` define resource-only toolbar commands. Column order
+uses `SettingsColumnsDialog.resx` buttonUp/buttonDown PNG resources.
+
+Decision before moving commands: remove the added export/save/mail/print text row
+from the editor parameter band. Keep these operations as grouped page/thumbnail
+context-menu actions using the same callbacks, authorization, captured revision,
+selection guards and finite-action policy. Keep legacy text buttons such as Apply,
+OK/Cancel, search chooser and confirmation actions as text. New explicit navigation
+entry points reuse packaged legacy artwork and retain semantic accessible names.
+Both preview hosts and the editor use one thumbnail style and tile panel. Verify
+actual WPF layout at narrow/wide widths, final-page scrolling, hide/restore,
+selection/edit thumbnail retention and complete owned-process shutdown. No SQL,
+codec, archive-save policy or full-page-cache default change.

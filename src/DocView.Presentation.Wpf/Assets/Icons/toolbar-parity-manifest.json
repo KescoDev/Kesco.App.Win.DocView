@@ -1,0 +1,108 @@
+﻿{
+    "Method":  "Bounded literal byte-array RLE, fixed 8-bit palette atlas and 1-bit transparency mask, or literal PNG/ICO/BMP; no object deserialization",
+    "Width":  16,
+    "Height":  16,
+    "SourceSha256":  "B4F2E85A3A35F30C029065004938B7071A2E9E68BB67AF63B5DD9FDFD514D7D8",
+    "Icons":  [
+                  {
+                      "File":  "toolbar-00.png",
+                      "Source":  "Kesco.App.Win.DocView/Forms/MainFormDialog.resx",
+                      "Resource":  "toolbarImageList.ImageStream",
+                      "Index":  0,
+                      "Sha256":  "4C205326EDFB856BB65E5B9E43ED2F8742FEE035B0FBF799BEF7D5F88DB5CF2F"
+                  },
+                  {
+                      "File":  "toolbar-23.png",
+                      "Source":  "Kesco.App.Win.DocView/Forms/MainFormDialog.resx",
+                      "Resource":  "toolbarImageList.ImageStream",
+                      "Index":  23,
+                      "Sha256":  "66B4115E0CE4F39E4F0792E23935D9E28CA5DC1369EB68AB8CB474EB28AB6CDF"
+                  },
+                  {
+                      "File":  "toolbar-27.png",
+                      "Source":  "Kesco.App.Win.DocView/Forms/MainFormDialog.resx",
+                      "Resource":  "toolbarImageList.ImageStream",
+                      "Index":  27,
+                      "Sha256":  "B317719897AA4BA2111E079D3A8614F95D0B9AB101715D944ED94836BD77771A"
+                  },
+                  {
+                      "File":  "toolbar-28.png",
+                      "Source":  "Kesco.App.Win.DocView/Forms/MainFormDialog.resx",
+                      "Resource":  "toolbarImageList.ImageStream",
+                      "Index":  28,
+                      "Sha256":  "B97D4B66369204D7E37FDB65ED57CF98635238DDA22411A361D95B74304B54F4"
+                  },
+                  {
+                      "File":  "toolbar-29.png",
+                      "Source":  "Kesco.App.Win.DocView/Forms/MainFormDialog.resx",
+                      "Resource":  "toolbarImageList.ImageStream",
+                      "Index":  29,
+                      "Sha256":  "12D2904C6AEB46AC544D671152D599CCEF9A14F94A42E01524C54BBE6C9892D9"
+                  },
+                  {
+                      "File":  "toolbar-30.png",
+                      "Source":  "Kesco.App.Win.DocView/Forms/MainFormDialog.resx",
+                      "Resource":  "toolbarImageList.ImageStream",
+                      "Index":  30,
+                      "Sha256":  "F9B6F1E13C3BD32142565950AA13929C492C57B2594ADEBC3D3BF8E84E1C5A27"
+                  },
+                  {
+                      "File":  "toolbar-40.png",
+                      "Source":  "Kesco.App.Win.DocView/Forms/MainFormDialog.resx",
+                      "Resource":  "toolbarImageList.ImageStream",
+                      "Index":  40,
+                      "Sha256":  "FBFF5210D446249F49A39A7A2906C67B5DB7D48F88A288EAC8FD7BBE2B3576EB"
+                  },
+                  {
+                      "File":  "viewer-return.png",
+                      "Source":  "Kesco.App.Win.DocView/Forms/SubFormDialog.resx",
+                      "Resource":  "toolStripImageList.ImageStream",
+                      "Index":  4,
+                      "Sha256":  "911F0F995684BDDC8CC0A448EE1C4F1A9A5785F840C8106FE84A2C63CF94F481"
+                  },
+                  {
+                      "File":  "columns-up.png",
+                      "Source":  "Kesco.App.Win.DocView/Settings/SettingsColumnsDialog.resx",
+                      "Resource":  "buttonUp.Image",
+                      "Sha256":  "A951B91BB184987CAAAC215D83C06B1071D402204793304A398FACDA927EC7E3"
+                  },
+                  {
+                      "File":  "columns-down.png",
+                      "Source":  "Kesco.App.Win.DocView/Settings/SettingsColumnsDialog.resx",
+                      "Resource":  "buttonDown.Image",
+                      "Sha256":  "390D66F24848269DCA3C54D269BDE1130E916F5AFBFA4D92A6D4EB72FA7D0737"
+                  },
+                  {
+                      "File":  "html-bold.png",
+                      "Source":  "Kesco.Lib.Win.HtmlEditorControl/Resources/ToolbarBold.bmp",
+                      "Resource":  "ToolbarBold",
+                      "Sha256":  "3D1A956EFC2DC6D99282121D03A38F55D44DE4B8A747F9842953BEA07F00BA1C"
+                  },
+                  {
+                      "File":  "html-italic.png",
+                      "Source":  "Kesco.Lib.Win.HtmlEditorControl/Resources/ToolbarItalic.bmp",
+                      "Resource":  "ToolbarItalic",
+                      "Sha256":  "EDD65444B5ABA5065486EAE727CFAAAADF5CEB797EBF4CE91981DDB117594CF8"
+                  },
+                  {
+                      "File":  "html-underline.png",
+                      "Source":  "Kesco.Lib.Win.HtmlEditorControl/Resources/ToolbarUnderline.bmp",
+                      "Resource":  "ToolbarUnderline",
+                      "Sha256":  "1BE12AF24EF306F92E2D88EAC0B76818E45D354F6223F09CB5918A8FDD276EAC"
+                  },
+                  {
+                      "File":  "action-email.png",
+                      "Source":  "Kesco.Lib.Win.Document/Controls/CreateEmailControl.resx",
+                      "Resource":  "buttonSendImage",
+                      "Method":  "Same legacy new Bitmap(image,16x16)",
+                      "Sha256":  "050EF49F7AF5E98286EC8A24AE8AB372840777BA6E74249F31B278DB87CF6730"
+                  },
+                  {
+                      "File":  "action-download.png",
+                      "Source":  "Kesco.Lib.Win.Document/Controls/CreateDownloadControl.resx",
+                      "Resource":  "buttonDownloadImage",
+                      "Method":  "Same legacy new Bitmap(image,16x16)",
+                      "Sha256":  "586EE2859B75BDA87AE7CCC8D1821C6DC7DFD4191B1130C1AD021ACBACD6FC46"
+                  }
+              ]
+}

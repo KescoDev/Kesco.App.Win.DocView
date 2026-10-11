@@ -107,7 +107,9 @@ internal sealed class LocalImageOutputWindow : Window
     private static Binding Edit(string property) => new(property) { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged, ValidatesOnExceptions = true };
     private static void Button(Panel panel, string title, string command)
     {
-        var button = LegacyParityVisuals.ActionButton(new Button { Content = title, Margin = new Thickness(3), Padding = new Thickness(6), MinWidth = 65 });
+        var button = LegacyParityVisuals.ActionButton(new Button { Content = CommandIcons.Content("DiskOutput." + command, title), Margin = new Thickness(3), Padding = new Thickness(6), MinWidth = 65 });
+        AutomationProperties.SetName(button, title);
+        DesktopLanguagePresentation.Mark(button, AutomationProperties.NameProperty);
         button.SetBinding(System.Windows.Controls.Button.CommandProperty, new Binding(command));
         AutomationProperties.SetAutomationId(button, "DiskOutput." + command); panel.Children.Add(button);
     }

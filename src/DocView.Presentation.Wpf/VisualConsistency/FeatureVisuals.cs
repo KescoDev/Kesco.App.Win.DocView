@@ -12,8 +12,16 @@ namespace DocView.Presentation.Wpf;
 internal static class FeatureVisuals
 {
     /// <summary>Retains the existing feature action handler while applying the source dialog action size.</summary>
-    internal static Button Button(string caption, string id, Func<Task> action) =>
-        LegacyParityVisuals.ActionButton(FeatureUi.Button(caption, id, action));
+    internal static Button Button(string caption, string id, Func<Task> action)
+    {
+        var button = FeatureUi.Button(caption, id, action);
+        button.Content = CommandIcons.Content(id, caption);
+        AutomationProperties.SetName(button, caption);
+        DesktopLanguagePresentation.Mark(button, AutomationProperties.NameProperty);
+        LegacyParityVisuals.ActionButton(button);
+        if (id is "B15.Format.b" or "B15.Format.i" or "B15.Format.u") CommandIcons.Toolbar(button, id, caption);
+        return button;
+    }
     /// <summary>Explicit source-caption grid; provider-generated headings must use the original factory.</summary>
     internal static DataGrid SourceGrid(string id, params (string Caption, string Property)[] columns)
     {

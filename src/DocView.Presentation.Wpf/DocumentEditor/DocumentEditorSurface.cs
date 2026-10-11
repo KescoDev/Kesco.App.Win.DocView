@@ -30,10 +30,10 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
     private readonly EditorPageCanvas page;
     private readonly ScrollViewer scroll;
     private readonly EditorDisplayObserver? display;
-    private readonly ColumnDefinition thumbnailColumn = new() { Width = new GridLength(150) };
+    private readonly ColumnDefinition thumbnailColumn = new() { Width = new GridLength(ThumbnailVisuals.InitialWidth) };
     private readonly ColumnDefinition splitterColumn = new() { Width = new GridLength(5) };
-    private readonly GridSplitter thumbnailSplitter = new() { Width = 5, HorizontalAlignment = HorizontalAlignment.Stretch, ShowsPreview = true };
-    private double thumbnailWidth = 150;
+    private readonly GridSplitter thumbnailSplitter = new() { Width = 5, HorizontalAlignment = HorizontalAlignment.Stretch, ShowsPreview = true, ResizeDirection = GridResizeDirection.Columns, ResizeBehavior = GridResizeBehavior.PreviousAndNext };
+    private double thumbnailWidth = ThumbnailVisuals.InitialWidth;
     private readonly ToggleButton showThumbnails = new() { IsChecked = true };
     private readonly TextBlock status = new() { TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4) };
     private readonly List<AsyncUiCommand> localCommands = [];
@@ -90,26 +90,6 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         // Editing actions belong to the page/thumbnail context menus, as in the source control.
         var output = new WrapPanel { Margin = new Thickness(3), MinHeight = 27 }; SetDock(output, Dock.Top); Children.Add(output);
         AutomationProperties.SetAutomationId(output, "Editor.OutputToolbar");
-        if (nativeDownload is not null)
-        {
-            Compact(output, "Выгрузить текущую редакцию…", "Editor.DownloadAll", Local(ct => nativeDownload(editor, false, ct), () => editor.CanEdit));
-            Compact(output, "Выгрузить выбранные страницы…", "Editor.DownloadSelected", Local(ct => nativeDownload(editor, true, ct), () => editor.CanEdit));
-        }
-        if (nativeSaveAs is not null)
-        {
-            Compact(output, "Сохранить как новый документ…", "Editor.NativeSaveAll", Local(ct => nativeSaveAs(editor, false, ct), () => editor.CanEdit));
-            Compact(output, "Сохранить выбранные страницы…", "Editor.NativeSaveSelected", Local(ct => nativeSaveAs(editor, true, ct), () => editor.CanEdit));
-        }
-        if (nativeMail is not null)
-        {
-            Compact(output, "Почта: текущая редакция…", "Editor.MailAll", Local(ct => nativeMail(editor, false, ct), () => CanTransport(false), finiteAction: false));
-            Compact(output, "Почта: выбранные страницы…", "Editor.MailSelected", Local(ct => nativeMail(editor, true, ct), () => CanTransport(true), finiteAction: false));
-        }
-        if (nativePrint is not null)
-        {
-            Compact(output, "Печать: текущая редакция…", "Editor.PrintAll", Local(ct => nativePrint(editor, false, ct), () => CanTransport(false), finiteAction: false));
-            Compact(output, "Печать: выбранные страницы…", "Editor.PrintSelected", Local(ct => nativePrint(editor, true, ct), () => CanTransport(true), finiteAction: false));
-        }
         output.Children.Add(new TextBlock { Text = "Документ:", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 5, 0) });
         Choice(output, "Editor.Format", editor.OutputCommand, () => editor.State?.Graph.Format, new Dictionary<EditingOutputFormat, string> { [EditingOutputFormat.Tiff] = "TIF", [EditingOutputFormat.Pdf] = "PDF" });
         output.Children.Add(new TextBlock { Text = "Страница:", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 3, 0) });
@@ -160,7 +140,7 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         // Start the owned consumer only after the visual tree and trusted resources were constructed successfully.
         viewport = new(editor, logging.CreateLogger<EditorViewportLoadCoordinator>());
         if (physicalDisplay is not null) display = new(scroll, physicalDisplay, MeasureViewport, logging.CreateLogger<EditorDisplayObserver>());
-        ConfigureMenus();
+        ConfigureMenus(nativeDownload, nativeSaveAs, nativeMail, nativePrint);
         editor.PropertyChanged += Changed; viewport.PropertyChanged += Changed; page.Selection.PropertyChanged += Changed;
         thumbnails.ViewportChanged += (_, _) => Demand();
         Loaded += (_, _) => { if (Window.GetWindow(this) is { } owner) ImageResizeGesture.Attach(owner, logger); display?.Attach(); MeasureViewport(); }; Unloaded += (_, _) => display?.Detach(); SizeChanged += (_, _) => MeasureViewport();
@@ -191,7 +171,7 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
     private Button Compact(Panel parent, string caption, string id, AsyncUiCommand command, object? parameter = null)
     {
         var button = Add(parent, caption, id, command, parameter);
-        button.Content = CommandIcons.Content(id, caption, iconOnly: true); button.Width = 28; button.Height = 26;
+        button.Content = CommandIcons.Content(id, caption, iconOnly: true); button.Width = button.Content is Image ? 28 : double.NaN; button.Height = 26;
         button.Padding = new Thickness(3); button.BorderThickness = new Thickness(0); button.Background = Brushes.Transparent;
         return button;
     }

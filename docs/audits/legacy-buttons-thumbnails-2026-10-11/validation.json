@@ -1,0 +1,143 @@
+{
+  "Status": "PASS_SCOPED_VISUAL",
+  "BaseSource": "22800f7af13ede7ee2331a6eaa10014e73cf0bed",
+  "EvidenceRoot": "C:\\docView_migration\\artifacts\\DocView-A-UiParity-91c108b5e2c74086b82ab848125d3b04",
+  "FinalGuiRuns": [
+    {
+      "Evidence": "C:\\Users\\Nick\\AppData\\Local\\Temp\\docview-ui-parity-geometry-managed-62ab44d3731a48bebe8979c8e18b0d38",
+      "Gui": {
+        "Success": true,
+        "Failure": null,
+        "BackendRequested": "Managed",
+        "WorkerSha256": "8EFECF36DA83B4FACF25B6416C952339778217325BA8960D4D3D61D1DFBFD6B5",
+        "Checks": [
+          "ActualWorkerCompiledBackendIdentityVerified",
+          "MainViewportRealTiffFrames",
+          "MainScrollBeyondEightAndLastPage",
+          "MainWidthGrid",
+          "MainRapidScrollAndFullPage",
+          "MainLegacyThumbnailStyleGridAndLastPage:150",
+          "MainLegacyThumbnailStyleGridAndLastPage:330",
+          "MainLegacyThumbnailStyleGridAndLastPage:570",
+          "MainLegacyThumbnailStyleGridAndLastPage:150",
+          "MainLegacyThumbnailStyleGridAndLastPage:330",
+          "MainResourceButtonsKeepAccessibleNames",
+          "MainThumbnailHideRestore",
+          "DocumentWindowLegacyThumbnailStyleGridAndLastPage:150",
+          "DocumentWindowLegacyThumbnailStyleGridAndLastPage:330",
+          "DocumentWindowLegacyThumbnailStyleGridAndLastPage:570",
+          "DocumentWindowLegacyThumbnailStyleGridAndLastPage:150",
+          "DocumentWindowLegacyThumbnailStyleGridAndLastPage:330",
+          "DocumentResourceButtonsKeepAccessibleNames",
+          "DocumentThumbnailHideRestore",
+          "AllPackagedCommandIconsDecodeAndKeepIndependentVisualOwnership:90",
+          "EditorRealWorkerFrames",
+          "EditorLegacyThumbnailStyleAndWidthGrid",
+          "EditorLegacyParameterToolbarAndGuardedOutputMenus",
+          "EditorThumbnailNarrowWideReflow",
+          "EditorSelectionRetainsOtherThumbnail",
+          "EditorRotateUndoZoomRetainsOtherPage",
+          "ReadOnlySourcePreservedAndOwnedClose"
+        ],
+        "RealWorker": true,
+        "ActualWpf": true,
+        "Corpus": "Existing scan-1000.tif, 1000 actual TIFF pages",
+        "ActualDocument119": false,
+        "ExistingReadOnlyFixture": true,
+        "Pages": 1000,
+        "SourceSha256": "F40A323AD6518FD9D0D6CBD420302C5F126F030602C96536C91F5A4AFA9D41B8",
+        "SimulatedMetadataAndAuthorization": true,
+        "Sql": false
+      },
+      "Supervisor": {
+        "Success": true,
+        "NormalExit": true,
+        "WholeTreeProven": true,
+        "ForcedCleanup": false
+      },
+      "MutexReturned": true
+    },
+    {
+      "Evidence": "C:\\Users\\Nick\\AppData\\Local\\Temp\\docview-ui-parity-geometry-native-0c2a118b5e4a46bd9aae1f01a48fda54",
+      "Gui": {
+        "Success": true,
+        "Failure": null,
+        "BackendRequested": "Native",
+        "WorkerSha256": "6FC12AD208FD0BDCC5846F0A703DD0D397066A22CCAF77CDD602A74AAEF8EFC9",
+        "Checks": [
+          "ActualWorkerCompiledBackendIdentityVerified",
+          "MainViewportRealPdfFrames",
+          "MainScrollBeyondEightAndLastPage",
+          "MainWidthGrid",
+          "MainRapidScrollAndFullPage",
+          "MainLegacyThumbnailStyleGridAndLastPage:150",
+          "MainLegacyThumbnailStyleGridAndLastPage:330",
+          "MainLegacyThumbnailStyleGridAndLastPage:570",
+          "MainLegacyThumbnailStyleGridAndLastPage:150",
+          "MainLegacyThumbnailStyleGridAndLastPage:330",
+          "MainResourceButtonsKeepAccessibleNames",
+          "MainThumbnailHideRestore",
+          "DocumentWindowLegacyThumbnailStyleGridAndLastPage:150",
+          "DocumentWindowLegacyThumbnailStyleGridAndLastPage:330",
+          "DocumentWindowLegacyThumbnailStyleGridAndLastPage:570",
+          "DocumentWindowLegacyThumbnailStyleGridAndLastPage:150",
+          "DocumentWindowLegacyThumbnailStyleGridAndLastPage:330",
+          "DocumentResourceButtonsKeepAccessibleNames",
+          "DocumentThumbnailHideRestore",
+          "AllPackagedCommandIconsDecodeAndKeepIndependentVisualOwnership:90",
+          "EditorRealWorkerFrames",
+          "EditorLegacyThumbnailStyleAndWidthGrid",
+          "EditorLegacyParameterToolbarAndGuardedOutputMenus",
+          "EditorThumbnailNarrowWideReflow",
+          "EditorSelectionRetainsOtherThumbnail",
+          "EditorRotateUndoZoomRetainsOtherPage",
+          "ReadOnlySourcePreservedAndOwnedClose"
+        ],
+        "RealWorker": true,
+        "ActualWpf": true,
+        "Corpus": "Existing vector-1000.pdf, 1000 actual PDF pages",
+        "ActualDocument119": false,
+        "ExistingReadOnlyFixture": true,
+        "Pages": 1000,
+        "SourceSha256": "811DD1344F3A58A93925718D56FA12081342D91C6D09E9A6E4F97322F0931CD5",
+        "SimulatedMetadataAndAuthorization": true,
+        "Sql": false
+      },
+      "Supervisor": {
+        "Success": true,
+        "NormalExit": true,
+        "WholeTreeProven": true,
+        "ForcedCleanup": false
+      },
+      "MutexReturned": true
+    }
+  ],
+  "FocusedTests": {
+    "Passed": 65,
+    "Failed": 0,
+    "Skipped": 0,
+    "Evidence": "C:\\Users\\Nick\\AppData\\Local\\Temp\\docview-ui-parity-tests-7a13ff49925b49259a7ac052d4481b28"
+  },
+  "Limitations": [
+    "Simulated metadata/authorization; no production SQL/mail/printer acceptance",
+    "Physical mouse splitter drag BLOCKED by Windows foreground ownership before SendInput; WPF width reflow passed"
+  ],
+  "EarlierAttempts": [
+    {
+      "Evidence": "docview-ui-parity-gui-a85c734e2a484ecda24397d9eb7b4b32",
+      "Status": "PROBE_CORRECTED",
+      "Reason": "Probe selected variant ListBox instead of explicitly owned thumbnails field"
+    },
+    {
+      "Evidence": "docview-ui-parity-final-tiff1000-71417b85998e4e5caf43b52ee8894c75",
+      "Status": "BLOCKED_PHYSICAL_INPUT",
+      "Reason": "OWNED_PHYSICAL_INPUT_UNAVAILABLE; 26 WPF checks passed; overall run failed"
+    },
+    {
+      "Evidence": "docview-ui-parity-geometry-managed-b764a6cc7daa4b52ac16d75e02761a81",
+      "Status": "HARNESS_RETRY_PASSED",
+      "Reason": "Sharing violation on private identity file; own descendants cleaned and mutex returned; fresh retry passed"
+    }
+  ],
+  "Publication": "Not republished"
+}

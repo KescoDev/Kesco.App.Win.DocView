@@ -83,7 +83,9 @@ internal sealed class ArchiveImageOutputWindow : Window, IOwnedLookupWindow
     private sealed record CollisionChoice(DiskOutputCollisionIntent Value, string Caption);
     private static void Add(Panel panel, string caption, string command)
     {
-        var button = LegacyParityVisuals.ActionButton(new Button { Content = caption, Margin = new Thickness(4), Padding = new Thickness(7, 4, 7, 4) });
+        var button = LegacyParityVisuals.ActionButton(new Button { Content = CommandIcons.Content("ArchiveOutput." + command, caption), Margin = new Thickness(4), Padding = new Thickness(7, 4, 7, 4) });
+        AutomationProperties.SetName(button, caption);
+        DesktopLanguagePresentation.Mark(button, AutomationProperties.NameProperty);
         button.SetBinding(Button.CommandProperty, new Binding(command)); AutomationProperties.SetAutomationId(button, "ArchiveOutput." + command); panel.Children.Add(button);
     }
     private static void Field(Panel panel, string caption, string property)

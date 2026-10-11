@@ -31,8 +31,10 @@ internal sealed class DocumentRightsWindow : Window, IOwnedLookupWindow
         actions.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
         DockPanel.SetDock(actions, Dock.Bottom); panel.Children.Add(actions);
         var previous = new Button { Content = "←", Width = 28, Height = 26, HorizontalAlignment = HorizontalAlignment.Left }; previous.SetBinding(Button.CommandProperty, new Binding(nameof(viewModel.LoadCommand)));
+        CommandIcons.Toolbar(previous, "Properties.Rights.Previous", "Предыдущая страница прав");
         previous.SetBinding(Button.CommandParameterProperty, new Binding(nameof(viewModel.Offset)) { Converter = new Offset(-100) }); AutomationProperties.SetAutomationId(previous, "Properties.Rights.Previous"); actions.Children.Add(previous);
         var next = new Button { Content = "→", Width = 28, Height = 26, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(32, 0, 0, 0) }; next.SetBinding(Button.CommandProperty, new Binding(nameof(viewModel.LoadCommand)));
+        CommandIcons.Toolbar(next, "Properties.Rights.Next", "Следующая страница прав");
         next.SetBinding(Button.CommandParameterProperty, new Binding(nameof(viewModel.Offset)) { Converter = new Offset(100) }); next.SetBinding(IsEnabledProperty, new Binding("Page.HasMore")); AutomationProperties.SetAutomationId(next, "Properties.Rights.Next"); actions.Children.Add(next);
         DialogCaptions.Name(previous, "Предыдущая страница сотрудников с правами");
         DialogCaptions.Name(next, "Следующая страница сотрудников с правами");

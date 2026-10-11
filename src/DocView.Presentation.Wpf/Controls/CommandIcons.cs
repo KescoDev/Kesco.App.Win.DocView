@@ -17,6 +17,28 @@ internal static class CommandIcons
     private static readonly Dictionary<string, string> Commands = new(StringComparer.Ordinal)
     {
         ["Archive.SearchFound"] = "toolbar-15.png",
+        ["Toolbar.NewWindow"] = "toolbar-23.png",
+        ["Columns.Up"] = "columns-up.png",
+        ["Columns.Down"] = "columns-down.png",
+        ["B15.Format.b"] = "html-bold.png",
+        ["B15.Format.i"] = "html-italic.png",
+        ["B15.Format.u"] = "html-underline.png",
+        ["B15.Send"] = "action-email.png",
+        ["DiskOutput.Save"] = "action-download.png",
+        ["ArchiveOutput.Save"] = "action-download.png",
+        ["Document.Refresh"] = "toolbar-01.png",
+        ["Document.Properties"] = "toolbar-39.png",
+        ["Document.SendMessage"] = "toolbar-14.png",
+        ["Preview.ShowWeb"] = "toolbar-40.png",
+        ["Preview.First"] = "editor-previous.png",
+        ["Preview.Last"] = "editor-next.png",
+        ["Preview.Go"] = "editor-next.png",
+        ["Preview.Edit"] = "toolbar-39.png",
+        ["Editor.ReturnToPreview"] = "viewer-return.png",
+        ["Properties.Rights.Previous"] = "editor-previous.png",
+        ["Properties.Rights.Next"] = "editor-next.png",
+        ["Properties.Persons.Previous"] = "editor-previous.png",
+        ["Properties.Persons.Next"] = "editor-next.png",
         ["Archive.FindDocument"] = "toolbar-15.png",
         ["Menu.Search"] = "toolbar-15.png",
         ["Menu.FindDocument"] = "toolbar-15.png",
@@ -39,6 +61,16 @@ internal static class CommandIcons
         ["Archive.UndoWork"] = "undo.png",
         ["Archive.RedoWork"] = "redo.png",
         ["Editor.Undo"] = "editor-undo.png",
+        ["Editor.Menu.Undo"] = "editor-undo.png",
+        ["Editor.Menu.Redo"] = "editor-redo.png",
+        ["Editor.Menu.RotateLeft"] = "editor-rotate-left.png",
+        ["Editor.Menu.RotateRight"] = "editor-rotate-right.png",
+        ["Editor.Menu.FlipHorizontal"] = "editor-flip-x.png",
+        ["Editor.Menu.FlipVertical"] = "editor-flip-y.png",
+        ["Editor.Menu.Create.Marker"] = "toolbar-27.png",
+        ["Editor.Menu.Create.Frame"] = "toolbar-28.png",
+        ["Editor.Menu.Create.Text"] = "toolbar-29.png",
+        ["Editor.Menu.Create.Note"] = "toolbar-30.png",
         ["Editor.Redo"] = "editor-redo.png",
         ["Editor.Previous"] = "editor-previous.png",
         ["Editor.Next"] = "editor-next.png",
@@ -80,7 +112,6 @@ internal static class CommandIcons
     /// <summary>Creates a fresh decorative Image for a known action; unknown actions retain their text.</summary>
     internal static Image? Create(string action)
     {
-        if (action == "Toolbar.NewWindow") return CreateWindowIcon();
         if (!Commands.TryGetValue(action, out string? file)) return null;
         if (!Cache.TryGetValue(file, out var source))
         {
@@ -103,25 +134,22 @@ internal static class CommandIcons
         RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.NearestNeighbor);
         AutomationProperties.SetAutomationId(image, "Icon." + action); DialogCaptions.Name(image, "Иконка команды"); return image;
     }
-    /// <summary>Creates the missing new-window outline directly in WPF without borrowing the unrelated Properties image.</summary>
-    /// <remarks>This small original vector drawing has no third-party artwork or serialized legacy resource dependency.
-    /// Each button owns its Image; the frozen drawing can safely be used at any monitor DPI.</remarks>
-    private static Image CreateWindowIcon()
+    /// <summary>Replaces a source icon-only command without changing its behavior or accessible caption.</summary>
+    internal static void Toolbar(Button button, string action, string caption)
     {
-        var drawing = new DrawingGroup(); var pen = new Pen(SystemColors.ControlTextBrush, 1);
-        drawing.Children.Add(new GeometryDrawing(SystemColors.WindowBrush, pen, new RectangleGeometry(new Rect(1, 1, 10, 9))));
-        drawing.Children.Add(new GeometryDrawing(SystemColors.WindowBrush, pen, new RectangleGeometry(new Rect(5, 5, 10, 10))));
-        drawing.Children.Add(new GeometryDrawing(null, pen, new LineGeometry(new Point(5, 8), new Point(15, 8))));
-        var source = new DrawingImage(drawing); source.Freeze();
-        var image = new Image { Source = source, Width = 16, Height = 16, Focusable = false, IsHitTestVisible = false };
-        AutomationProperties.SetAutomationId(image, "Icon.Toolbar.NewWindow"); DialogCaptions.Name(image, "Иконка нового окна");
-        return image;
+        button.Content = Content(action, caption, iconOnly: true);
+        button.ToolTip = caption;
+        button.MinWidth = 25; button.MinHeight = 23; button.Height = 23; button.Padding = new Thickness(3, 1, 3, 1);
+        button.BorderThickness = new Thickness(0); button.Background = Brushes.Transparent;
+        AutomationProperties.SetName(button, caption);
+        DesktopLanguagePresentation.Mark(button, FrameworkElement.ToolTipProperty);
+        DesktopLanguagePresentation.Mark(button, AutomationProperties.NameProperty);
     }
     /// <summary>Keeps a readable caption for ordinary buttons and accessible names when a toolbar displays only the icon.</summary>
     internal static object Content(string action, string caption, bool iconOnly = false)
     {
         var image = Create(action); if (image is null) return caption; if (iconOnly) return image;
         image.Margin = new Thickness(0, 0, 5, 0); var row = new StackPanel { Orientation = Orientation.Horizontal }; row.Children.Add(image);
-        row.Children.Add(new TextBlock { Text = caption, VerticalAlignment = VerticalAlignment.Center }); return row;
+        row.Children.Add(DialogCaptions.Static(new TextBlock { Text = caption, VerticalAlignment = VerticalAlignment.Center }, TextBlock.TextProperty)); return row;
     }
 }

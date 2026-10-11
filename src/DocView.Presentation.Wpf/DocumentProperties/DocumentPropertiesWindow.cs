@@ -62,7 +62,9 @@ internal sealed class DocumentPropertiesWindow : Window, IOwnedLookupWindow
         var personActions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
         DockPanel.SetDock(personActions, Dock.Bottom); personPanel.Children.Add(personActions);
         peoplePrevious = new Button { Content = "←", Width = 28, Height = 23 }; AutomationProperties.SetAutomationId(peoplePrevious, "Properties.Persons.Previous"); personActions.Children.Add(peoplePrevious);
+        CommandIcons.Toolbar(peoplePrevious, "Properties.Persons.Previous", "Предыдущая страница лиц");
         peopleNext = new Button { Content = "→", Width = 28, Height = 23, Margin = new Thickness(3, 0, 6, 0) }; AutomationProperties.SetAutomationId(peopleNext, "Properties.Persons.Next"); personActions.Children.Add(peopleNext);
+        CommandIcons.Toolbar(peopleNext, "Properties.Persons.Next", "Следующая страница лиц");
         DialogCaptions.Name(peoplePrevious, "Предыдущая страница лиц документа");
         DialogCaptions.Name(peopleNext, "Следующая страница лиц документа");
         personActions.Children.Add(Action("Выбрать…", "Properties.Persons.Choose", nameof(viewModel.ChoosePersonsCommand), 85));

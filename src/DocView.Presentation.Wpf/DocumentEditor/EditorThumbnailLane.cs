@@ -18,7 +18,6 @@ namespace DocView.Presentation.Wpf;
 /// releases subscriptions/copies and aborts the one pending Dispatcher layout observation.</remarks>
 internal sealed class EditorThumbnailLane : ListBox, IDisposable
 {
-    private const double RowHeight = 140;
     private readonly DocumentEditorViewModel editor;
     private readonly HashSet<PageItem> realized = [];
     private ImmutableArray<EditingPage> indexed = [];
@@ -31,13 +30,9 @@ internal sealed class EditorThumbnailLane : ListBox, IDisposable
 
     internal EditorThumbnailLane(DocumentEditorViewModel editor)
     {
-        this.editor = editor; Background = Brushes.AliceBlue; BorderBrush = SystemColors.ControlDarkBrush; BorderThickness = new Thickness(1);
+        this.editor = editor; ThumbnailVisuals.Apply(this);
         SelectionMode = SelectionMode.Extended;
-        ItemsPanel = new ItemsPanelTemplate(new FrameworkElementFactory(typeof(ThumbnailTilePanel)));
         AutomationProperties.SetAutomationId(this, "Editor.Thumbnails");
-        VirtualizingPanel.SetIsVirtualizing(this, true); VirtualizingPanel.SetVirtualizationMode(this, VirtualizationMode.Recycling);
-        VirtualizingPanel.SetScrollUnit(this, ScrollUnit.Pixel); VirtualizingPanel.SetCacheLength(this, new VirtualizationCacheLength(0));
-        ScrollViewer.SetCanContentScroll(this, true); ScrollViewer.SetHorizontalScrollBarVisibility(this, ScrollBarVisibility.Disabled);
         Loaded += OnLoaded; Unloaded += OnUnloaded; SizeChanged += (_, _) => ScheduleMeasure();
         IsVisibleChanged += (_, _) => { ScheduleMeasure(); if (IsVisible) ScheduleReveal(); };
         SelectionChanged += (_, args) =>
@@ -95,7 +90,7 @@ internal sealed class EditorThumbnailLane : ListBox, IDisposable
     private void OnUnloaded(object sender, RoutedEventArgs args)
     { DetachScroll(); measure?.Abort(); measure = null; reveal?.Abort(); reveal = null; ViewportChanged?.Invoke(this, EventArgs.Empty); }
     private void Scrolled(object sender, ScrollChangedEventArgs args)
-    { if (args.VerticalChange != 0 || args.ViewportHeightChange != 0 || args.ExtentHeightChange != 0) ScheduleMeasure(); }
+    { if (args.VerticalChange != 0 || args.ViewportHeightChange != 0 || args.ExtentHeightChange != 0 || args.ViewportWidthChange != 0) ScheduleMeasure(); }
     private void DetachScroll() { if (scroll is not null) scroll.ScrollChanged -= Scrolled; scroll = null; }
 
     /// <summary>Follows explicit page navigation after layout, preserving manual scroll during passive render notifications.</summary>
@@ -147,15 +142,15 @@ internal sealed class EditorThumbnailLane : ListBox, IDisposable
 
     private sealed class PageItem : ListBoxItem
     {
-        private readonly Image image = new() { Height = 105, Stretch = Stretch.Uniform };
-        private readonly TextBlock caption = new() { HorizontalAlignment = HorizontalAlignment.Center };
+        private readonly Image image = new() { Width = ThumbnailVisuals.ImageSize, Height = ThumbnailVisuals.ImageSize, Margin = new Thickness(0, 0, 0, 8), Stretch = Stretch.Uniform };
+        private readonly TextBlock caption = new() { HorizontalAlignment = HorizontalAlignment.Left };
         private EditingPageThumbnail? thumbnail;
         private PageFrame? displayed;
         private int pageNumber;
         internal EditingPage? Page { get; private set; }
         internal PageItem()
         {
-            Height = RowHeight; Padding = new Thickness(3); HorizontalContentAlignment = HorizontalAlignment.Stretch;
+            ThumbnailVisuals.ApplyTile(this);
             var panel = new StackPanel(); panel.Children.Add(image); panel.Children.Add(caption); Content = panel;
         }
         internal void SetPage(EditingPage page, int number)

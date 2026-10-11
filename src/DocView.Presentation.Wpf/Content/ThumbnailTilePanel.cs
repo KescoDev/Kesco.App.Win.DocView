@@ -8,8 +8,8 @@ namespace DocView.Presentation.Wpf;
 /// <summary>Fixed-height recycled thumbnail tiles; resizing changes columns without allocating offscreen containers.</summary>
 internal sealed class ThumbnailTilePanel : VirtualizingPanel, IScrollInfo
 {
-    internal const double TileHeight = 140;
-    private const double MinimumWidth = 120;
+    internal const double TileHeight = ThumbnailVisuals.TileHeight;
+    private const double MinimumWidth = ThumbnailVisuals.TileWidth;
     private double offset, extent, width, height;
     private int columns = 1;
     public bool CanHorizontallyScroll { get; set; }
@@ -62,7 +62,7 @@ internal sealed class ThumbnailTilePanel : VirtualizingPanel, IScrollInfo
                         if (childIndex >= InternalChildren.Count) AddInternalChild(child); else InsertInternalChild(childIndex, child);
                         generator.PrepareItemContainer(child);
                     }
-                    child.Measure(new(width / columns, TileHeight));
+                    child.Measure(new(MinimumWidth, TileHeight));
                 }
         }
         ScrollOwner?.InvalidateScrollInfo();
@@ -74,7 +74,7 @@ internal sealed class ThumbnailTilePanel : VirtualizingPanel, IScrollInfo
         foreach (UIElement child in InternalChildren)
         {
             int index = owner.ItemContainerGenerator.IndexFromContainer(child);
-            child.Arrange(new(index % columns * width / columns, index / columns * TileHeight - offset, width / columns, TileHeight));
+            child.Arrange(new(index % columns * MinimumWidth, index / columns * TileHeight - offset, MinimumWidth, TileHeight));
         }
         return final;
     }

@@ -42,7 +42,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
     private readonly WrapPanel toolbar = new() { Margin = new Thickness(0, 2, 0, 2) };
     private readonly ThumbnailLane thumbnails;
     private readonly Grid imageArea = new();
-    private GridLength thumbnailWidth = new(124);
+    private GridLength thumbnailWidth = new(ThumbnailVisuals.InitialWidth);
     private readonly GridSplitter thumbnailSplitter;
     private readonly ContentControl web = new();
     private readonly Button? requestCopy;
@@ -164,7 +164,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
             Grid.SetColumn(signatures, 1); contentHeader.Children.Add(signatures);
         }
         SizeChanged += (_, _) => FitContentHeader(); FitContentHeader();
-        imageArea.ColumnDefinitions.Add(new() { Width = new GridLength(124) }); imageArea.ColumnDefinitions.Add(new() { Width = new GridLength(5) });
+        imageArea.ColumnDefinitions.Add(new() { Width = new GridLength(ThumbnailVisuals.InitialWidth) }); imageArea.ColumnDefinitions.Add(new() { Width = new GridLength(5) });
         imageArea.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
         thumbnails = new(preview, logger); imageArea.Children.Add(thumbnails);
         thumbnailSplitter = new GridSplitter
@@ -196,14 +196,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
     }
     private static object CommandContent(string caption, string id)
     {
-        var icon = CommandIcons.Create(id); if (icon is not null) return icon;
-        // Boundary/commit/edit symbols supplement the packaged source artwork without new image resources.
-        return new TextBlock
-        {
-            Text = id switch { "Preview.First" => "|◀", "Preview.Last" => "▶|", "Preview.Go" => "↵", "Preview.Edit" => "✎", _ => caption },
-            FontFamily = new FontFamily("Segoe UI Symbol"),
-            VerticalAlignment = VerticalAlignment.Center
-        };
+        return CommandIcons.Content(id, caption, iconOnly: true);
     }
     private void Changed(object? sender, PropertyChangedEventArgs args) { if (!closing) Render(); }
     /// <summary>Renders already-authorized state only; catalog/variant changes never construct all page visuals.</summary>

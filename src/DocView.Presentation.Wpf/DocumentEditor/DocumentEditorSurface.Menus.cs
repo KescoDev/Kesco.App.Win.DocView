@@ -10,7 +10,11 @@ namespace DocView.Presentation.Wpf;
 /// <summary>Source-shaped page/thumbnail menus using the same observed commands and captured local scope.</summary>
 internal sealed partial class DocumentEditorSurface
 {
-    private void ConfigureMenus()
+    private void ConfigureMenus(
+        Func<DocumentEditorViewModel, bool, CancellationToken, Task>? download,
+        Func<DocumentEditorViewModel, bool, CancellationToken, Task>? saveAs,
+        Func<DocumentEditorViewModel, bool, CancellationToken, Task>? mail,
+        Func<DocumentEditorViewModel, bool, CancellationToken, Task>? print)
     {
         var menu = new ContextMenu(); page.ContextMenu = menu;
         AutomationProperties.SetAutomationId(menu, "Editor.PageMenu");
@@ -28,6 +32,29 @@ internal sealed partial class DocumentEditorSurface
         }
         menu.Opened += (_, _) => { Capture(); foreach (var command in localCommands) command.NotifyCanExecuteChanged(); };
         rows.Opened += (_, _) => { Capture(); foreach (var command in localCommands) command.NotifyCanExecuteChanged(); };
+        void Output(string caption, string icon, string prefix, Func<DocumentEditorViewModel, bool, CancellationToken, Task>? operation, bool transport = false)
+        {
+            if (operation is null) return;
+            // Both menus borrow the same guarded commands; only visual MenuItems are duplicated.
+            var all = Local(ct => operation(editor, false, ct), () => Current() && (transport ? CanTransport(false) : editor.CanEdit), finiteAction: !transport);
+            var chosen = Local(ct => operation(editor, true, ct), () => Current() && (transport ? CanTransport(true) : editor.CanEdit && editor.SelectedPages.Any(id => editor.FindPage(id)?.IsIncluded == true)), finiteAction: !transport);
+            foreach (var parent in new[] { menu, rows })
+            {
+                var group = new MenuItem { Header = caption, Icon = CommandIcons.Create(icon) };
+                AutomationProperties.SetAutomationId(group, prefix + ".Menu");
+                foreach (var (text, id, command) in new[] { ("Текущую редакцию…", prefix + "All", all), ("Выбранные страницы…", prefix + "Selected", chosen) })
+                {
+                    var item = new MenuItem { Header = text, Command = command };
+                    AutomationProperties.SetAutomationId(item, id); DesktopLanguagePresentation.Mark(item, HeaderedItemsControl.HeaderProperty); group.Items.Add(item);
+                }
+                DesktopLanguagePresentation.Mark(group, HeaderedItemsControl.HeaderProperty); parent.Items.Add(group);
+            }
+        }
+        Output("Выгрузить", "Menu.DiskFolder", "Editor.Download", download);
+        Output("Сохранить как новый документ", "Menu.Save", "Editor.NativeSave", saveAs);
+        Output("Отправить по почте", "Menu.Email", "Editor.Mail", mail, transport: true);
+        Output("Печать", "Menu.Print", "Editor.Print", print, transport: true);
+        if (menu.Items.Count > 0) { menu.Items.Add(new Separator()); rows.Items.Add(new Separator()); }
         void Action(ContextMenu parent, string caption, string id, AsyncUiCommand command)
         {
             var guarded = Local(_ => command.ExecuteAsync(), () => Current() && command.CanExecute(null));
@@ -45,7 +72,7 @@ internal sealed partial class DocumentEditorSurface
                 var window = new EditorAnnotationWindow(model); await ShowChildAsync(window, window.PickAsync, token);
                 if (window.Result is { } intent) await editor.AddAnnotationCommand.ExecuteAsync(intent);
             }, () => Current() && editor.CanEdit && fragment is not null && editor.ActiveAnnotations is not null);
-            var item = new MenuItem { Header = caption, Command = command }; AutomationProperties.SetAutomationId(item, "Editor.Menu.Create." + kind); menu.Items.Add(item);
+            var item = new MenuItem { Header = caption, Command = command, Icon = CommandIcons.Create("Editor.Menu.Create." + kind) }; AutomationProperties.SetAutomationId(item, "Editor.Menu.Create." + kind); menu.Items.Add(item);
         }
         var edit = new MenuItem { Header = "Изменить заметку…", Command = Local(EditAnnotationAsync, () => Current() && editor.CanEdit && editor.SelectedAnnotation?.CanEdit == true) };
         AutomationProperties.SetAutomationId(edit, "Editor.Menu.Annotation.Edit"); menu.Items.Add(edit);
