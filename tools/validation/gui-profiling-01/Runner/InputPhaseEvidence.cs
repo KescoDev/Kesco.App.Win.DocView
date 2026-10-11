@@ -6,6 +6,15 @@ using System.Windows.Automation;
 internal sealed record InputPhaseEvidence(string Phase,long Ticks,bool Known,string Reason,int OwnerPid,long OwnerStart,int Session,long Window,long Foreground,uint Dpi,object? Monitor,object? NativeWindow,long Hit,uint HitPid,long Capture,uint CapturePid,long NativeFocus,int? UiaFocusPid,string? UiaFocusId,bool? TargetHasKeyboardFocus,object? TargetGeometry,Point? RequestedPoint=null,Point? CursorPoint=null);
 internal static class InputEvidence
 {
+    internal static object CloseState(IntPtr window)
+    {
+        uint thread = NativeWindows.GetWindowThreadProcessId(window, out uint pid);
+        var gui = new GuiInfo { Size = (uint)Marshal.SizeOf<GuiInfo>() };
+        bool known = GetGUIThreadInfo(thread, ref gui);
+        return new { Known = known, Error = known ? 0 : Marshal.GetLastWin32Error(), Thread = thread,
+            Pid = pid, Flags = gui.Flags, Capture = gui.Capture.ToInt64(), MenuOwner = gui.MenuOwner.ToInt64(),
+            MoveSize = gui.MoveSize.ToInt64(), Focus = gui.Focus.ToInt64(), MonotonicTicks = Stopwatch.GetTimestamp() };
+    }
     internal static InputPhaseEvidence Read(string phase,Process owner,long start,IntPtr window,Point point,AutomationElement? target)
     {
         try{

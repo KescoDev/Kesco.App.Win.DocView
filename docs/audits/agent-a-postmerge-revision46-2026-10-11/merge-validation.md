@@ -67,3 +67,17 @@ mega SQL fixture acceptance gated; B45-CLOSE-122 under the user timebox. No Full
 backend acceptance, performance comparison, domain/device acceptance or republish.
 Frozen revision45 packages5639573d remain intact. Console feature has not started
 at this checkpoint. Original failures remain immutable.
+
+## Baseline follow-up before the console feature
+
+The explicit existing-corpus TIFF→PDF worker gate was subsequently run rather than
+left skipped. Selected page0 of119 and existing mega-8.tif passed independent
+sample/geometry readback with the actual Managed worker: preparation670.6ms and
+11587.4ms, readback405.4ms and3331.9ms respectively. Sources were unchanged and
+owned working files remaining=0. This is an explicit import/worker contract test,
+not permission to download from the archive as the current SQL principal. Native
+results and exact evidence pins are listed in the final index. This does not close
+the Full matrix, current37315 SQL fixture or production119 export-rights gate.
+
+The accepted native-dialog proof was rerun with its publication receipt explicitly
+identifying the owned synthetic JSON write:10 checks PASS, normal whole-tree drain.

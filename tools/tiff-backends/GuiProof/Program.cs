@@ -19,6 +19,8 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
+        if (Environment.GetEnvironmentVariable("DOCVIEW_FRAMEWORK_CLOSE_PROOF") == "1")
+            return FrameworkCloseProof.Run(args[0]);
         if (Environment.GetEnvironmentVariable("DOCVIEW_PATH_DIALOG_PROOF") == "1")
             return PathDialogProof.Run(args[0]);
         if (args.Length is not (4 or 5)) return 2;

@@ -1,0 +1,127 @@
+{
+    "value":  [
+                  {
+                      "Key":  "closeinput",
+                      "PrivateRoot":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-R46-CloseInput-56bfd2a3fc584de0b8dd58abbdb82d09",
+                      "Guard":  {
+                                    "Success":  true,
+                                    "NativeExitCode":  0,
+                                    "NormalExit":  true,
+                                    "ForcedCleanup":  false,
+                                    "DeadlineSeconds":  120,
+                                    "WholeTreeProven":  true,
+                                    "RetainedSubsetProven":  true,
+                                    "PipesDrained":  true,
+                                    "ObservedOwnProcesses":  29,
+                                    "FailureType":  null
+                                }
+                  },
+                  {
+                      "Key":  "closesafetrace",
+                      "PrivateRoot":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-R46-CloseSafeTrace-f26ea5ac612d4ecab751a5c3c8607e96",
+                      "Guard":  {
+                                    "Success":  true,
+                                    "NativeExitCode":  0,
+                                    "NormalExit":  true,
+                                    "ForcedCleanup":  false,
+                                    "DeadlineSeconds":  90,
+                                    "WholeTreeProven":  true,
+                                    "RetainedSubsetProven":  true,
+                                    "PipesDrained":  true,
+                                    "ObservedOwnProcesses":  10,
+                                    "FailureType":  null
+                                }
+                  },
+                  {
+                      "Key":  "frameworkclose2",
+                      "PrivateRoot":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-R46-FrameworkControl-add1f4335bc242da8f3313e7dad5769c",
+                      "Guard":  {
+                                    "Success":  true,
+                                    "NativeExitCode":  0,
+                                    "NormalExit":  true,
+                                    "ForcedCleanup":  false,
+                                    "DeadlineSeconds":  60,
+                                    "WholeTreeProven":  true,
+                                    "RetainedSubsetProven":  true,
+                                    "PipesDrained":  true,
+                                    "ObservedOwnProcesses":  2,
+                                    "FailureType":  null
+                                }
+                  },
+                  {
+                      "Key":  "outputtest",
+                      "PrivateRoot":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-R46-OutputTest-3c9f2b9f0a8e4afabd431f109f985a81",
+                      "Guard":  {
+                                    "Success":  true,
+                                    "NativeExitCode":  0,
+                                    "NormalExit":  true,
+                                    "ForcedCleanup":  false,
+                                    "DeadlineSeconds":  240,
+                                    "WholeTreeProven":  true,
+                                    "RetainedSubsetProven":  true,
+                                    "PipesDrained":  true,
+                                    "ObservedOwnProcesses":  21,
+                                    "FailureType":  null
+                                }
+                  },
+                  {
+                      "Key":  "outputevidence",
+                      "PrivateRoot":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-R46-OutputEvidence-fea93c181d034d85a8e8e5d632dd372a",
+                      "Guard":  null
+                  },
+                  {
+                      "Key":  "pathsfinal2",
+                      "PrivateRoot":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-R46-PathsFinal-3fc70b8cb6d44920b1c287f7916c1f0c",
+                      "Guard":  {
+                                    "Success":  true,
+                                    "NativeExitCode":  0,
+                                    "NormalExit":  true,
+                                    "ForcedCleanup":  false,
+                                    "DeadlineSeconds":  60,
+                                    "WholeTreeProven":  true,
+                                    "RetainedSubsetProven":  true,
+                                    "PipesDrained":  true,
+                                    "ObservedOwnProcesses":  2,
+                                    "FailureType":  null
+                                }
+                  },
+                  {
+                      "Key":  "tracetestfinal",
+                      "PrivateRoot":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-R46-TraceTestFinal-23340f2cfd1045b9ba4a410eda5729cf",
+                      "Guard":  {
+                                    "Success":  true,
+                                    "NativeExitCode":  0,
+                                    "NormalExit":  true,
+                                    "ForcedCleanup":  false,
+                                    "DeadlineSeconds":  120,
+                                    "WholeTreeProven":  true,
+                                    "RetainedSubsetProven":  true,
+                                    "PipesDrained":  true,
+                                    "ObservedOwnProcesses":  7,
+                                    "FailureType":  null
+                                }
+                  },
+                  {
+                      "Key":  "nativeoutputtest",
+                      "PrivateRoot":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-R46-NativeOutputTest-5c87d32dbb1c4314aca094af804412c6",
+                      "Guard":  {
+                                    "Success":  true,
+                                    "NativeExitCode":  0,
+                                    "NormalExit":  true,
+                                    "ForcedCleanup":  false,
+                                    "DeadlineSeconds":  240,
+                                    "WholeTreeProven":  true,
+                                    "RetainedSubsetProven":  true,
+                                    "PipesDrained":  true,
+                                    "ObservedOwnProcesses":  64,
+                                    "FailureType":  null
+                                }
+                  },
+                  {
+                      "Key":  "nativeoutputevidence",
+                      "PrivateRoot":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-R46-NativeOutputEvidence-9b06aa39f0624548ba36f5c472e96b4b",
+                      "Guard":  null
+                  }
+              ],
+    "Count":  9
+}

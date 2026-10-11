@@ -17,15 +17,16 @@ internal static class SafeDiagnosticFields
         "PageIndex","Width","Height","Offset","Generation","ProcessId","ThreadId","Number","Severity","State",
         "ElapsedMs","CodecMs","LifetimeSeconds","CacheBytes","CacheEntries","RetentionDays","MissingContentCount","SignatureWithoutFormCount",
         "PeakWorkingSetBytes","PeakCommittedBytes","CpuMs","Bytes","Pages","RowCount",
-        "StartTick","DurationTicks","Frequency" // Reviewed bounded monotonic timing primitives, never source or provider text.
+        "StartTick","DurationTicks","Frequency",
+        "WindowHandle","ProcessStartUtcTicks","MonotonicTicks" // Owned lifecycle identity and monotonic timing; no payload.
     };
     private static readonly HashSet<string> Flags = new(StringComparer.OrdinalIgnoreCase)
     {"Enabled","Matches","Reconcile","Degraded","SizeRolling","DebugConsole","ConsoleAvailable","MetricsAvailable",
-     "IsWrite","DispatchAttempted"}; // Closed execution-kind/dispatch observations; never settings or parameter contents.
+     "IsWrite","DispatchAttempted","Closing","AllowClose","Cancelled"}; // Closed lifecycle flags, never settings or parameter contents.
     private static readonly HashSet<string> Ids = new(StringComparer.OrdinalIgnoreCase)
-    {"OperationId","DatabaseOperationId","ClientConnectionId","ReportId","SessionId","ItemId","RequestId","CommandId","ParentId"}; // ItemId/RequestId are internal opaque GUIDs, never EWS IDs/paths.
+    {"OperationId","DatabaseOperationId","ClientConnectionId","ReportId","SessionId","ItemId","RequestId","CommandId","ParentId","LifecycleId"}; // Opaque lifecycle GUID, never source identity.
     private static readonly HashSet<string> Codes = new(StringComparer.OrdinalIgnoreCase)
-    {"Operation","Provider","Query","Outcome","IssueCode","Version","ExceptionType","ExceptionTypeName","ErrorType","Action","Command","Kind","Availability","MinimumLevel","Mode","Status","Step","CacheOutcome","DatabaseKey","FailureKind","CommandType","Stage","DiagnosticFingerprint"};
+    {"Operation","Provider","Query","Outcome","IssueCode","Version","ExceptionType","ExceptionTypeName","ErrorType","Action","Command","Kind","Availability","MinimumLevel","Mode","Status","Step","CacheOutcome","DatabaseKey","FailureKind","CommandType","Stage","DiagnosticFingerprint","Phase"};
     private static readonly Regex Code = new(@"\A[A-Za-z0-9_.+`-]{1,160}\z", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
     /// <summary>Admits only reviewed field/type pairs; numeric/enum-looking strings do not acquire trust.</summary>
     internal static bool Allows(string name, object? value)

@@ -1,0 +1,42 @@
+{
+    "Task":  "A-POSTMERGE-46",
+    "MergeSource":  "5e90cdf5b997e478e3d6f13e7a3cddfb6b966baa",
+    "Activation":  "5ba30684562df0c72b80aea1fa23fbc2091a7efc",
+    "BaselineCheckpoint":  "15bb5c2f",
+    "Close122Status":  "DEFERRED_BY_USER_TIMEBOX",
+    "CauseEstablished":  false,
+    "ProductFixClaimed":  false,
+    "StartUtc":  "2026-10-11T20:22:43.0000000Z",
+    "StopUtc":  "2026-10-11T21:17:57.9691492Z",
+    "ConservativeWallMinutes":  55.249485820000004,
+    "MaximumMinutes":  60,
+    "StopReason":  "No causal original reproduction; faithful Full replay cannot fit remaining budget and current fixture/rights gates. No additional diagnosis.",
+    "OriginalThirdFull":  {
+                              "Pass":  278,
+                              "Timeout":  2,
+                              "Preserved":  true
+                          },
+    "CloseCycles":  {
+                        "WithNativeInput":  8,
+                        "FinalTypedTrace":  2,
+                        "Initial":  8,
+                        "OneRequest":  true,
+                        "AllPass":  true
+                    },
+    "FrameworkControls":  {
+                              "MatchingSymptom":  2,
+                              "Cases":  5,
+                              "OriginalCauseClaimed":  false
+                          },
+    "Native119ArchiveExport":  "BLOCKED_CURRENT_PRINCIPAL_NO_DOWNLOAD_RIGHT",
+    "MegaSql37315":  "UNAVAILABLE_CURRENT_FIXTURE",
+    "ExistingCorpusWorkerExport":  {
+                                       "OwnedWorkingFilesRemaining":  0,
+                                       "Native":  "PASS",
+                                       "Managed":  "PASS",
+                                       "SourcesUnchanged":  true
+                                   },
+    "FullMatrix":  "NOT_ACCEPTED_NOT_RUN_FOR_B",
+    "OwnProcessesDrained":  true,
+    "ForeignCleanup":  false
+}
