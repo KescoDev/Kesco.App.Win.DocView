@@ -38,6 +38,12 @@ public sealed class TiffBackendIntervalTests
             Assert.Equal(32, calls.Intervals.Length); Assert.True(calls.DroppedEvents > 0); Assert.False(calls.Complete);
             Assert.Equal(calls.Calls, calls.Intervals.Length + calls.DroppedEvents);
             Assert.Equal(Stopwatch.Frequency, snapshot.Frequency);
+            var union = Assert.Single(snapshot.Stages, stage => stage.Stage == "SelectedLibraryApiUnion");
+            Assert.Equal(calls.Calls, union.Calls);
+            Assert.Equal("UnionSelectedApiIncludingIoCallbacksUntilSnapshot", union.Aggregation);
+            Assert.InRange(union.StartTick, before, after);
+            Assert.InRange(union.DurationTicks, calls.Intervals.Max(span => span.DurationTicks), after - union.StartTick);
+            Assert.DoesNotContain("SelectedLibraryApiUnionActiveCall", snapshot.Missing);
             foreach (var span in calls.Intervals)
             {
                 Assert.InRange(span.StartTick, before, after); Assert.InRange(span.DurationTicks, 0, after - span.StartTick);

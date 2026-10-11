@@ -11,3 +11,5 @@ Print: missing selected queue is currently an explicit Unavailable refusal befor
 Telemetry: direct-call intervals may include library-owned file callbacks and are wall occupancy, not exclusive codec CPU. Cross-process/action attribution is UNKNOWN unless an explicit request correlation and validated monotonic clock domain exist. Editing header forwarding will use the existing bounded diagnostics path. Full benchmark and runner changes remain B-owned.
 
 Evidence remains outside TEMP; no foreign cleanup, cache activation, SQL pattern/schema changes or protected host edits.
+
+The actual correction-package corpus capture exposed interval truncation on every TIFF request: 49–274 completed API calls versus a 32-interval header budget. Retain the interval cap and honest dropped count, but additionally accumulate the union of all selected API wall intervals in the existing stage projection. This makes selected API occupancy measurable even when individual intervals are omitted. It does not make individual interval capture complete, measure PDFium, establish whole-GUI coverage or remove callback IO from the interval.

@@ -8,6 +8,27 @@ namespace DocView.Tests;
 public sealed partial class DocumentEditorViewModelTests
 {
     [Fact]
+    public Task ResizeCauseDoesNotCancelOrRestartUnchangedViewport() => Serialized(async () =>
+    {
+        await using var fixture = new Fixture(); var editor = await fixture.Open();
+        editor.SetSelection([editor.Pages[0].Id], editor.Pages[0].Id);
+        var entered = Signal(); var release = Signal();
+        fixture.Data.BeforeRender = async token =>
+        { entered.TrySetResult(); await release.Task.WaitAsync(token); };
+        await using var viewport = new EditorViewportLoadCoordinator(editor, NullLogger<EditorViewportLoadCoordinator>.Instance);
+        viewport.SetViewport(300, 400, [], Guid.NewGuid());
+        await entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        for (int index = 0; index < 10; index++) viewport.SetViewport(300, 400, [], Guid.NewGuid());
+        release.TrySetResult();
+        await Until(viewport, () => !viewport.IsWorking && editor.Frame is not null);
+        Assert.Equal(1, fixture.Data.RenderCalls);
+        fixture.Data.BeforeRender = null;
+        viewport.SetViewport(400, 500, [], Guid.NewGuid());
+        await Until(viewport, () => !viewport.IsWorking && fixture.Data.RenderCalls == 2);
+        Assert.Equal(2, fixture.Data.RenderCalls);
+    });
+
+    [Fact]
     public Task CompletedFrameReturnsAfterCancelledDifferentPageWithoutRefresh() => Serialized(async () =>
     {
         await using var fixture = new Fixture(); var editor = await fixture.Open();

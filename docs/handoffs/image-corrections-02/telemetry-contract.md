@@ -20,6 +20,16 @@ the optional existing Deflate path labels actual .NET Zlib calls separately.
 Neither is exclusive codec CPU. Nested intervals must be unioned, not summed.
 No measured library share of a complete GUI action is asserted.
 
+The existing stage array additionally projects `SelectedLibraryApiUnion` with
+the total completed-call count and union wall ticks across **all** selected API
+calls, including intervals omitted by the 32-event budget. Nested boundaries
+are counted once in this union. Its aggregation is explicitly
+`UnionSelectedApiIncludingIoCallbacksUntilSnapshot`; a start plus union ticks
+is not a contiguous occupied time range. An active selected call at snapshot
+withholds the union stage and adds `SelectedLibraryApiUnionActiveCall` to Missing.
+Individual interval loss and aggregate selected-boundary coverage are distinct;
+the union does not establish whole-action or PDFium/Core coverage.
+
 The existing parent logger receives primitive Events2105 (stage), 2106 (direct
 interval) and 2107 (capture summary), including StartTick, DurationTicks and
 Frequency. `CommandId` is the worker diagnostic operation GUID, while existing
