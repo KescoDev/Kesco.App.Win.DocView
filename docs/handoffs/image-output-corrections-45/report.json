@@ -1,0 +1,1022 @@
+{
+  "Task": "A-OUTPUT-CORRECTIONS-45",
+  "Status": "IMPLEMENTED_AND_WORKER_VERIFIED_INDEPENDENT_GUI_ACCEPTANCE_OPEN",
+  "ProductCommit": "5639573d58c335d961a878338d76926d4627101d",
+  "ProductTree": "e71d30ec2ead4b457ca1a5ffa3dcb9a0b1cf67f3",
+  "Branch": "codex/agent-a-native-libtiff-2026-10-10",
+  "PreviousProduct": "6f7dde074093c17384d3c4422380e16ebbcdfd9d",
+  "EvidenceRoot": "C:\\docView_migration\\artifacts\\DocView-A-Output45-612167db9f754d5891ec6e89cd92ca24",
+  "Packages": [
+    {
+      "Backend": "Managed",
+      "SourceCommit": "5639573d58c335d961a878338d76926d4627101d",
+      "SourceTree": "e71d30ec2ead4b457ca1a5ffa3dcb9a0b1cf67f3",
+      "Directory": "C:\\docView_migration\\publish\\DocView-Revision45-Managed-5639573d-20261011-202752",
+      "Zip": "C:\\docView_migration\\publish\\DocView-Revision45-Managed-5639573d-20261011-202752.zip",
+      "ZipSha256": "A7EF3ADF9709A314F20E37EA1CCB81D7558F424F02C94C8B59CC10982DB243D8",
+      "ZipBytes": 282162571,
+      "ManifestSha256": "94B08568C5C7D925E5A1EC1D5743EC00FF569C21C63B4D8F85C46829BAB1ED66",
+      "TiffManifestSha256": "4B864F1CAF6553E64DCD6F6DDA1F0F758D21A504E63FA73046581F97F382CEC6",
+      "FilesVerified": 811,
+      "BackendFilesVerified": 812,
+      "PublishReceipt": {
+        "BuiltAtUtc": "2026-10-11T17:29:51.3664162Z",
+        "RuntimeIdentifier": "win-x64",
+        "SourceBaselineCommit": "5639573d58c335d961a878338d76926d4627101d",
+        "SourceTree": "e71d30ec2ead4b457ca1a5ffa3dcb9a0b1cf67f3",
+        "WorkingTreeDirty": false,
+        "SdkVersion": "10.0.401",
+        "RuntimeProvenance": "Installed Microsoft .NET runtime; package hashes retained, upstream verification not claimed",
+        "MainExecutable": "DocView.exe",
+        "MainSelfContained": false,
+        "MainSingleFile": true,
+        "DeploymentProbeIncluded": false,
+        "RequestedTiffBackend": "Managed",
+        "HelpersSelfContained": false,
+        "WholeDistributionSingleFile": false,
+        "DistributionSelfContained": true,
+        "PrivateSharedRuntime": true,
+        "RuntimeVersion": "10.0.12",
+        "ImagingWorkerSingleFile": true,
+        "BrowserHostSingleFile": true,
+        "MainCompressed": false,
+        "VendorSymbolsIncluded": false,
+        "MainBytes": 32011828,
+        "MainSha256": "EF68BA7DDDAEA4B4A30859278281EC3541F6F4A35DABF0236299AC99A5C804CB",
+        "DistributionBytes": 660117607,
+        "FileCount": 809,
+        "ProductionParity": false,
+        "SmokeTested": false
+      },
+      "WorkerExeSha256": "D2B59FD1545AD303CF33464F9B4AD918AA66DAE93294D1759AF68EC9198E7BF5",
+      "ActualRuntimeIdentity": {
+        "Known": true,
+        "Actual": "Managed",
+        "Identity": {
+          "Backend": "Managed",
+          "LibraryVersion": "2.4.660.0",
+          "NativeAbi": null,
+          "BigTiff": false,
+          "AvailableCodecs": [
+            "None",
+            "CCITT-G3",
+            "CCITT-G4",
+            "LZW",
+            "OldJPEG",
+            "JPEG",
+            "Deflate",
+            "PackBits"
+          ]
+        },
+        "WorkerExecutableSha256": "D2B59FD1545AD303CF33464F9B4AD918AA66DAE93294D1759AF68EC9198E7BF5",
+        "UnknownReason": "",
+        "Probe": "Actual executable binary stdio identity outside GUI timing; GUI worker identity requires own process hash and correlated runtime events"
+      },
+      "IdentitySupervisor": {
+        "Success": true,
+        "NativeExitCode": 0,
+        "NormalExit": true,
+        "ForcedCleanup": false,
+        "DeadlineSeconds": 60,
+        "WholeTreeProven": true,
+        "RetainedSubsetProven": true,
+        "PipesDrained": true,
+        "ObservedOwnProcesses": 4,
+        "FailureType": null
+      },
+      "PublicationSupervisor": {
+        "Success": true,
+        "NativeExitCode": 0,
+        "NormalExit": true,
+        "ForcedCleanup": false,
+        "DeadlineSeconds": 1800,
+        "WholeTreeProven": true,
+        "RetainedSubsetProven": true,
+        "PipesDrained": true,
+        "ObservedOwnProcesses": 47,
+        "FailureType": null
+      },
+      "PublicationRelease": {
+        "MutexReturned": true,
+        "Success": true,
+        "SharedAdmission": false
+      }
+    },
+    {
+      "Backend": "Native",
+      "SourceCommit": "5639573d58c335d961a878338d76926d4627101d",
+      "SourceTree": "e71d30ec2ead4b457ca1a5ffa3dcb9a0b1cf67f3",
+      "Directory": "C:\\docView_migration\\publish\\DocView-Revision45-Native-5639573d-20261011-203050",
+      "Zip": "C:\\docView_migration\\publish\\DocView-Revision45-Native-5639573d-20261011-203050.zip",
+      "ZipSha256": "5D7581736529A051B70E19BE687CD7743D5ED642D724AEE14210E05959BBF8CB",
+      "ZipBytes": 282437815,
+      "ManifestSha256": "43992F52560B06A15DA1802BE0E0E08B51507952670D2BAD30D2F66C93A48B03",
+      "TiffManifestSha256": "AB3CA6B3FF44FBD67B4425800F76CA7719682F41792FE8C44D5D404977C7C6F8",
+      "FilesVerified": 812,
+      "BackendFilesVerified": 813,
+      "PublishReceipt": {
+        "BuiltAtUtc": "2026-10-11T17:32:41.6621131Z",
+        "RuntimeIdentifier": "win-x64",
+        "SourceBaselineCommit": "5639573d58c335d961a878338d76926d4627101d",
+        "SourceTree": "e71d30ec2ead4b457ca1a5ffa3dcb9a0b1cf67f3",
+        "WorkingTreeDirty": false,
+        "SdkVersion": "10.0.401",
+        "RuntimeProvenance": "Installed Microsoft .NET runtime; package hashes retained, upstream verification not claimed",
+        "MainExecutable": "DocView.exe",
+        "MainSelfContained": false,
+        "MainSingleFile": true,
+        "DeploymentProbeIncluded": false,
+        "RequestedTiffBackend": "Native",
+        "HelpersSelfContained": false,
+        "WholeDistributionSingleFile": false,
+        "DistributionSelfContained": true,
+        "PrivateSharedRuntime": true,
+        "RuntimeVersion": "10.0.12",
+        "ImagingWorkerSingleFile": true,
+        "BrowserHostSingleFile": true,
+        "MainCompressed": false,
+        "VendorSymbolsIncluded": false,
+        "MainBytes": 32011828,
+        "MainSha256": "DD06EB8BD912FBDD3A404A7C166DFAC40C0E2373F8738A02BE5849E98F20CD69",
+        "DistributionBytes": 660709321,
+        "FileCount": 810,
+        "ProductionParity": false,
+        "SmokeTested": false
+      },
+      "WorkerExeSha256": "C9342EA5983AC24222F957A119B6E3C5703A9F6E3F2A7272ED2391A4C57A6A3F",
+      "ActualRuntimeIdentity": {
+        "Known": true,
+        "Actual": "Native",
+        "Identity": {
+          "Backend": "Native",
+          "LibraryVersion": "LIBTIFF, Version 4.7.2\nCopyright (c) 1988-1996 Sam Leffler\nCopyright (c) 1991-1996 Silicon Graphics, Inc.",
+          "NativeAbi": 1,
+          "BigTiff": false,
+          "AvailableCodecs": [
+            "None",
+            "CCITT-G3",
+            "CCITT-G4",
+            "LZW",
+            "OldJPEG",
+            "JPEG",
+            "Deflate",
+            "PackBits"
+          ]
+        },
+        "WorkerExecutableSha256": "C9342EA5983AC24222F957A119B6E3C5703A9F6E3F2A7272ED2391A4C57A6A3F",
+        "UnknownReason": "",
+        "Probe": "Actual executable binary stdio identity outside GUI timing; GUI worker identity requires own process hash and correlated runtime events"
+      },
+      "IdentitySupervisor": {
+        "Success": true,
+        "NativeExitCode": 0,
+        "NormalExit": true,
+        "ForcedCleanup": false,
+        "DeadlineSeconds": 60,
+        "WholeTreeProven": true,
+        "RetainedSubsetProven": true,
+        "PipesDrained": true,
+        "ObservedOwnProcesses": 4,
+        "FailureType": null
+      },
+      "PublicationSupervisor": {
+        "Success": true,
+        "NativeExitCode": 0,
+        "NormalExit": true,
+        "ForcedCleanup": false,
+        "DeadlineSeconds": 1800,
+        "WholeTreeProven": true,
+        "RetainedSubsetProven": true,
+        "PipesDrained": true,
+        "ObservedOwnProcesses": 59,
+        "FailureType": null
+      },
+      "PublicationRelease": {
+        "MutexReturned": true,
+        "Success": true,
+        "SharedAdmission": false
+      }
+    }
+  ],
+  "CandidateChecks": [
+    {
+      "Name": "managed-all-final",
+      "Evidence": "C:\\docView_migration\\artifacts\\DocView-A-Output45-612167db9f754d5891ec6e89cd92ca24\\managed-all-final",
+      "Tests": 19,
+      "Passed": 19,
+      "Failed": 0,
+      "NotExecuted": 0,
+      "TrxSha256": "FE9B9B736D6D1CAA1CCB8C3E248B66C59FD6A856C798DBCE47D032A3DC302FEF",
+      "Harness": {
+        "Success": true,
+        "NativeExitCode": 0,
+        "NormalExit": true,
+        "ForcedCleanup": false,
+        "DeadlineSeconds": 1800,
+        "WholeTreeProven": true,
+        "RetainedSubsetProven": true,
+        "PipesDrained": true,
+        "ObservedOwnProcesses": 264,
+        "FailureType": null
+      },
+      "Release": {
+        "MutexReturned": true,
+        "Success": true,
+        "SharedAdmission": false
+      },
+      "Documents": [
+        {
+          "Id": 119,
+          "All": true,
+          "Success": true,
+          "Pages": 200,
+          "SourceSha256": "F6176B94A66938A83562FD0728431A2D631D61672AF07CABAA6F83345444125A",
+          "SourceUnchanged": true,
+          "WorkerExeSha256": "A6D825EE5C55FEB6653C3DB3D2B075A4CE6444A35750C52316B72A8E036BF09E",
+          "OutputBytes": 126569592,
+          "OutputSha256": "7C44D3B045396C963AE290F2A780E845A04E0FCD60DF4C309E2503AE5AB223BF",
+          "ImportMilliseconds": 542.0035,
+          "PreparationMilliseconds": 23111.2503,
+          "IndependentReadbackMilliseconds": 7749.3683,
+          "PrivateWorkingFilesRemaining": 0,
+          "AllSamplesExact": true
+        },
+        {
+          "Id": 123,
+          "All": true,
+          "Success": true,
+          "Pages": 2,
+          "SourceSha256": "C5E43582D3740F7C6B72FD62B17E3B0ED34A5CC49E88784AE98303F28ED948DC",
+          "SourceUnchanged": true,
+          "WorkerExeSha256": "A6D825EE5C55FEB6653C3DB3D2B075A4CE6444A35750C52316B72A8E036BF09E",
+          "OutputBytes": 147655,
+          "OutputSha256": "0E6E83B04C39F775E13CD7C72322A19EA40B43C2929C0E6389BBD698F0C58D1B",
+          "ImportMilliseconds": 267.5991,
+          "PreparationMilliseconds": 983.5939,
+          "IndependentReadbackMilliseconds": 226.1469,
+          "PrivateWorkingFilesRemaining": 0,
+          "AllSamplesExact": true
+        },
+        {
+          "Id": 121,
+          "All": true,
+          "Success": true,
+          "Pages": 2,
+          "SourceSha256": "A71DDB0B4A6C85684DDE450248E75685FA90D5A500DA3A7CF1AE8E3632E1D109",
+          "SourceUnchanged": true,
+          "WorkerExeSha256": "A6D825EE5C55FEB6653C3DB3D2B075A4CE6444A35750C52316B72A8E036BF09E",
+          "OutputBytes": 4695,
+          "OutputSha256": "488561D22152D3C1B585AC8043F26075DD49275472D60BB37B76593E910164A7",
+          "ImportMilliseconds": 237.5136,
+          "PreparationMilliseconds": 398.1498,
+          "IndependentReadbackMilliseconds": 48.566,
+          "PrivateWorkingFilesRemaining": 0,
+          "AllSamplesExact": true
+        },
+        {
+          "Id": 37314,
+          "All": true,
+          "Success": true,
+          "Pages": 1000,
+          "SourceSha256": "F40A323AD6518FD9D0D6CBD420302C5F126F030602C96536C91F5A4AFA9D41B8",
+          "SourceUnchanged": true,
+          "WorkerExeSha256": "A6D825EE5C55FEB6653C3DB3D2B075A4CE6444A35750C52316B72A8E036BF09E",
+          "OutputBytes": 632970469,
+          "OutputSha256": "614BFB5DB535721AAB6A47C552BD151FE8E7C978059CFE0792B0C5D22139DE14",
+          "ImportMilliseconds": 1625.0727,
+          "PreparationMilliseconds": 119884.9123,
+          "IndependentReadbackMilliseconds": 76014.7012,
+          "PrivateWorkingFilesRemaining": 0,
+          "AllSamplesExact": true
+        },
+        {
+          "Id": 37315,
+          "All": true,
+          "Success": true,
+          "Pages": 8,
+          "SourceSha256": "35CEE15E338EBF74D47FB929DB297515483133CC355DC20767B32EB0E9526B5D",
+          "SourceUnchanged": true,
+          "WorkerExeSha256": "A6D825EE5C55FEB6653C3DB3D2B075A4CE6444A35750C52316B72A8E036BF09E",
+          "OutputBytes": 501353089,
+          "OutputSha256": "2040E1EE75D12D9F78BE66745EA82A5DD459079CA84B3870AE501D4091EBDFD8",
+          "ImportMilliseconds": 1347.8972,
+          "PreparationMilliseconds": 87334.315,
+          "IndependentReadbackMilliseconds": 25725.449,
+          "PrivateWorkingFilesRemaining": 0,
+          "AllSamplesExact": true
+        },
+        {
+          "Id": 122,
+          "All": true,
+          "Success": true,
+          "Pages": 2,
+          "SourceSha256": "C2BB06D05E0A92C6CC8615B402850F1A396310C989ED47360DAC4427A4E3C814",
+          "SourceUnchanged": true,
+          "WorkerExeSha256": "A6D825EE5C55FEB6653C3DB3D2B075A4CE6444A35750C52316B72A8E036BF09E",
+          "OutputBytes": 225429,
+          "OutputSha256": "A01B99D2FC2B2844D45B75C13A6203D8629C1E7EE0D23E7F84E2629196045BCA",
+          "ImportMilliseconds": 337.113,
+          "PreparationMilliseconds": 2405.5178,
+          "IndependentReadbackMilliseconds": 826.6232,
+          "PrivateWorkingFilesRemaining": 0,
+          "AllSamplesExact": true
+        }
+      ]
+    },
+    {
+      "Name": "native-selected-final",
+      "Evidence": "C:\\docView_migration\\artifacts\\DocView-A-Output45-612167db9f754d5891ec6e89cd92ca24\\native-selected-final",
+      "Tests": 19,
+      "Passed": 19,
+      "Failed": 0,
+      "NotExecuted": 0,
+      "TrxSha256": "CCAA10A233A17E02FA798285839879E0EB49F1718D49542F766B2FDB30A8CA57",
+      "Harness": {
+        "Success": true,
+        "NativeExitCode": 0,
+        "NormalExit": true,
+        "ForcedCleanup": false,
+        "DeadlineSeconds": 900,
+        "WholeTreeProven": true,
+        "RetainedSubsetProven": true,
+        "PipesDrained": true,
+        "ObservedOwnProcesses": 282,
+        "FailureType": null
+      },
+      "Release": {
+        "MutexReturned": true,
+        "Success": true,
+        "SharedAdmission": false
+      },
+      "Documents": [
+        {
+          "Id": 119,
+          "All": false,
+          "Success": true,
+          "Pages": 1,
+          "SourceSha256": "F6176B94A66938A83562FD0728431A2D631D61672AF07CABAA6F83345444125A",
+          "SourceUnchanged": true,
+          "WorkerExeSha256": "A6D825EE5C55FEB6653C3DB3D2B075A4CE6444A35750C52316B72A8E036BF09E",
+          "OutputBytes": 632642,
+          "OutputSha256": "FC932AECA436A3C72336515433530CE34FD5DE747EF5C67CAF18F79BDCCD02D6",
+          "ImportMilliseconds": 482.6277,
+          "PreparationMilliseconds": 621.3868,
+          "IndependentReadbackMilliseconds": 109.5186,
+          "PrivateWorkingFilesRemaining": 0,
+          "AllSamplesExact": true
+        },
+        {
+          "Id": 123,
+          "All": false,
+          "Success": true,
+          "Pages": 1,
+          "SourceSha256": "C5E43582D3740F7C6B72FD62B17E3B0ED34A5CC49E88784AE98303F28ED948DC",
+          "SourceUnchanged": true,
+          "WorkerExeSha256": "A6D825EE5C55FEB6653C3DB3D2B075A4CE6444A35750C52316B72A8E036BF09E",
+          "OutputBytes": 74014,
+          "OutputSha256": "E4BB130462EC5131C4A92D2B35DB53D5D0CB47BA4601EDE6968B0F7BE94BC3DC",
+          "ImportMilliseconds": 207.0899,
+          "PreparationMilliseconds": 693.0465,
+          "IndependentReadbackMilliseconds": 137.0824,
+          "PrivateWorkingFilesRemaining": 0,
+          "AllSamplesExact": true
+        },
+        {
+          "Id": 121,
+          "All": false,
+          "Success": true,
+          "Pages": 1,
+          "SourceSha256": "A71DDB0B4A6C85684DDE450248E75685FA90D5A500DA3A7CF1AE8E3632E1D109",
+          "SourceUnchanged": true,
+          "WorkerExeSha256": "A6D825EE5C55FEB6653C3DB3D2B075A4CE6444A35750C52316B72A8E036BF09E",
+          "OutputBytes": 2472,
+          "OutputSha256": "DD39745FF1CC26E33D3C42C2DB8A3DC3A881590D0542AC6CF86B844A578D23B5",
+          "ImportMilliseconds": 220.672,
+          "PreparationMilliseconds": 339.4833,
+          "IndependentReadbackMilliseconds": 44.4989,
+          "PrivateWorkingFilesRemaining": 0,
+          "AllSamplesExact": true
+        },
+        {
+          "Id": 37314,
+          "All": false,
+          "Success": true,
+          "Pages": 1,
+          "SourceSha256": "F40A323AD6518FD9D0D6CBD420302C5F126F030602C96536C91F5A4AFA9D41B8",
+          "SourceUnchanged": true,
+          "WorkerExeSha256": "A6D825EE5C55FEB6653C3DB3D2B075A4CE6444A35750C52316B72A8E036BF09E",
+          "OutputBytes": 632643,
+          "OutputSha256": "BA5BA394D73D6E44112F96938BBE33CE4DF56DBAC995E0F7C413604799918D7A",
+          "ImportMilliseconds": 1435.6768,
+          "PreparationMilliseconds": 1044.497,
+          "IndependentReadbackMilliseconds": 52.3891,
+          "PrivateWorkingFilesRemaining": 0,
+          "AllSamplesExact": true
+        },
+        {
+          "Id": 37315,
+          "All": false,
+          "Success": true,
+          "Pages": 1,
+          "SourceSha256": "35CEE15E338EBF74D47FB929DB297515483133CC355DC20767B32EB0E9526B5D",
+          "SourceUnchanged": true,
+          "WorkerExeSha256": "A6D825EE5C55FEB6653C3DB3D2B075A4CE6444A35750C52316B72A8E036BF09E",
+          "OutputBytes": 62666983,
+          "OutputSha256": "938A4738157D821C7EC25CEAE6244C65DFCC58104EBD67C3ABCB2FF115EEDFA0",
+          "ImportMilliseconds": 1205.8388,
+          "PreparationMilliseconds": 11468.1227,
+          "IndependentReadbackMilliseconds": 3114.3301,
+          "PrivateWorkingFilesRemaining": 0,
+          "AllSamplesExact": true
+        },
+        {
+          "Id": 122,
+          "All": false,
+          "Success": true,
+          "Pages": 1,
+          "SourceSha256": "C2BB06D05E0A92C6CC8615B402850F1A396310C989ED47360DAC4427A4E3C814",
+          "SourceUnchanged": true,
+          "WorkerExeSha256": "A6D825EE5C55FEB6653C3DB3D2B075A4CE6444A35750C52316B72A8E036BF09E",
+          "OutputBytes": 112832,
+          "OutputSha256": "22355D42650E0C43A013859D2E71EDE7BA0EE1CEA64131A83EBFA65FCD0D747F",
+          "ImportMilliseconds": 246.1432,
+          "PreparationMilliseconds": 1355.1481,
+          "IndependentReadbackMilliseconds": 347.0037,
+          "PrivateWorkingFilesRemaining": 0,
+          "AllSamplesExact": true
+        }
+      ]
+    },
+    {
+      "Name": "managed-selected-final",
+      "Evidence": "C:\\docView_migration\\artifacts\\DocView-A-Output45-612167db9f754d5891ec6e89cd92ca24\\managed-selected-final",
+      "Tests": 20,
+      "Passed": 20,
+      "Failed": 0,
+      "NotExecuted": 0,
+      "TrxSha256": "94B2E3A8CEBBA794BF47C41CEE419C52777E18C670E72191B531C55C53250903",
+      "Harness": {
+        "Success": true,
+        "NativeExitCode": 0,
+        "NormalExit": true,
+        "ForcedCleanup": false,
+        "DeadlineSeconds": 900,
+        "WholeTreeProven": true,
+        "RetainedSubsetProven": true,
+        "PipesDrained": true,
+        "ObservedOwnProcesses": 256,
+        "FailureType": null
+      },
+      "Release": {
+        "MutexReturned": true,
+        "Success": true,
+        "SharedAdmission": false
+      },
+      "Documents": [
+        {
+          "Id": 119,
+          "All": false,
+          "Success": true,
+          "Pages": 1,
+          "SourceSha256": "F6176B94A66938A83562FD0728431A2D631D61672AF07CABAA6F83345444125A",
+          "SourceUnchanged": true,
+          "WorkerExeSha256": "A6D825EE5C55FEB6653C3DB3D2B075A4CE6444A35750C52316B72A8E036BF09E",
+          "OutputBytes": 632642,
+          "OutputSha256": "FC932AECA436A3C72336515433530CE34FD5DE747EF5C67CAF18F79BDCCD02D6",
+          "ImportMilliseconds": 614.252,
+          "PreparationMilliseconds": 770.5252,
+          "IndependentReadbackMilliseconds": 119.4555,
+          "PrivateWorkingFilesRemaining": 0,
+          "AllSamplesExact": true
+        },
+        {
+          "Id": 123,
+          "All": false,
+          "Success": true,
+          "Pages": 1,
+          "SourceSha256": "C5E43582D3740F7C6B72FD62B17E3B0ED34A5CC49E88784AE98303F28ED948DC",
+          "SourceUnchanged": true,
+          "WorkerExeSha256": "A6D825EE5C55FEB6653C3DB3D2B075A4CE6444A35750C52316B72A8E036BF09E",
+          "OutputBytes": 74014,
+          "OutputSha256": "E4BB130462EC5131C4A92D2B35DB53D5D0CB47BA4601EDE6968B0F7BE94BC3DC",
+          "ImportMilliseconds": 371.1739,
+          "PreparationMilliseconds": 852.3042,
+          "IndependentReadbackMilliseconds": 181.504,
+          "PrivateWorkingFilesRemaining": 0,
+          "AllSamplesExact": true
+        },
+        {
+          "Id": 121,
+          "All": false,
+          "Success": true,
+          "Pages": 1,
+          "SourceSha256": "A71DDB0B4A6C85684DDE450248E75685FA90D5A500DA3A7CF1AE8E3632E1D109",
+          "SourceUnchanged": true,
+          "WorkerExeSha256": "A6D825EE5C55FEB6653C3DB3D2B075A4CE6444A35750C52316B72A8E036BF09E",
+          "OutputBytes": 2472,
+          "OutputSha256": "DD39745FF1CC26E33D3C42C2DB8A3DC3A881590D0542AC6CF86B844A578D23B5",
+          "ImportMilliseconds": 305.8967,
+          "PreparationMilliseconds": 414.6324,
+          "IndependentReadbackMilliseconds": 43.5145,
+          "PrivateWorkingFilesRemaining": 0,
+          "AllSamplesExact": true
+        },
+        {
+          "Id": 37314,
+          "All": false,
+          "Success": true,
+          "Pages": 1,
+          "SourceSha256": "F40A323AD6518FD9D0D6CBD420302C5F126F030602C96536C91F5A4AFA9D41B8",
+          "SourceUnchanged": true,
+          "WorkerExeSha256": "A6D825EE5C55FEB6653C3DB3D2B075A4CE6444A35750C52316B72A8E036BF09E",
+          "OutputBytes": 632643,
+          "OutputSha256": "BA5BA394D73D6E44112F96938BBE33CE4DF56DBAC995E0F7C413604799918D7A",
+          "ImportMilliseconds": 1801.5262,
+          "PreparationMilliseconds": 1333.2307,
+          "IndependentReadbackMilliseconds": 65.8324,
+          "PrivateWorkingFilesRemaining": 0,
+          "AllSamplesExact": true
+        },
+        {
+          "Id": 37315,
+          "All": false,
+          "Success": true,
+          "Pages": 1,
+          "SourceSha256": "35CEE15E338EBF74D47FB929DB297515483133CC355DC20767B32EB0E9526B5D",
+          "SourceUnchanged": true,
+          "WorkerExeSha256": "A6D825EE5C55FEB6653C3DB3D2B075A4CE6444A35750C52316B72A8E036BF09E",
+          "OutputBytes": 62666983,
+          "OutputSha256": "938A4738157D821C7EC25CEAE6244C65DFCC58104EBD67C3ABCB2FF115EEDFA0",
+          "ImportMilliseconds": 1246.6356,
+          "PreparationMilliseconds": 12714.8178,
+          "IndependentReadbackMilliseconds": 3125.2493,
+          "PrivateWorkingFilesRemaining": 0,
+          "AllSamplesExact": true
+        },
+        {
+          "Id": 122,
+          "All": false,
+          "Success": true,
+          "Pages": 1,
+          "SourceSha256": "C2BB06D05E0A92C6CC8615B402850F1A396310C989ED47360DAC4427A4E3C814",
+          "SourceUnchanged": true,
+          "WorkerExeSha256": "A6D825EE5C55FEB6653C3DB3D2B075A4CE6444A35750C52316B72A8E036BF09E",
+          "OutputBytes": 112832,
+          "OutputSha256": "22355D42650E0C43A013859D2E71EDE7BA0EE1CEA64131A83EBFA65FCD0D747F",
+          "ImportMilliseconds": 235.1423,
+          "PreparationMilliseconds": 1324.0912,
+          "IndependentReadbackMilliseconds": 356.6318,
+          "PrivateWorkingFilesRemaining": 0,
+          "AllSamplesExact": true
+        }
+      ]
+    },
+    {
+      "Name": "native-all-final",
+      "Evidence": "C:\\docView_migration\\artifacts\\DocView-A-Output45-612167db9f754d5891ec6e89cd92ca24\\native-all-final",
+      "Tests": 20,
+      "Passed": 20,
+      "Failed": 0,
+      "NotExecuted": 0,
+      "TrxSha256": "03A42B9E52BA850E0A1CCA212E3A87627111495993803346A9FAA99C7FE11F13",
+      "Harness": {
+        "Success": true,
+        "NativeExitCode": 0,
+        "NormalExit": true,
+        "ForcedCleanup": false,
+        "DeadlineSeconds": 1800,
+        "WholeTreeProven": true,
+        "RetainedSubsetProven": true,
+        "PipesDrained": true,
+        "ObservedOwnProcesses": 263,
+        "FailureType": null
+      },
+      "Release": {
+        "MutexReturned": true,
+        "Success": true,
+        "SharedAdmission": false
+      },
+      "Documents": [
+        {
+          "Id": 119,
+          "All": true,
+          "Success": true,
+          "Pages": 200,
+          "SourceSha256": "F6176B94A66938A83562FD0728431A2D631D61672AF07CABAA6F83345444125A",
+          "SourceUnchanged": true,
+          "WorkerExeSha256": "A6D825EE5C55FEB6653C3DB3D2B075A4CE6444A35750C52316B72A8E036BF09E",
+          "OutputBytes": 126569592,
+          "OutputSha256": "7C44D3B045396C963AE290F2A780E845A04E0FCD60DF4C309E2503AE5AB223BF",
+          "ImportMilliseconds": 509.9098,
+          "PreparationMilliseconds": 26886.2041,
+          "IndependentReadbackMilliseconds": 7796.764,
+          "PrivateWorkingFilesRemaining": 0,
+          "AllSamplesExact": true
+        },
+        {
+          "Id": 123,
+          "All": true,
+          "Success": true,
+          "Pages": 2,
+          "SourceSha256": "C5E43582D3740F7C6B72FD62B17E3B0ED34A5CC49E88784AE98303F28ED948DC",
+          "SourceUnchanged": true,
+          "WorkerExeSha256": "A6D825EE5C55FEB6653C3DB3D2B075A4CE6444A35750C52316B72A8E036BF09E",
+          "OutputBytes": 147655,
+          "OutputSha256": "0E6E83B04C39F775E13CD7C72322A19EA40B43C2929C0E6389BBD698F0C58D1B",
+          "ImportMilliseconds": 218.9885,
+          "PreparationMilliseconds": 862.3339,
+          "IndependentReadbackMilliseconds": 231.2421,
+          "PrivateWorkingFilesRemaining": 0,
+          "AllSamplesExact": true
+        },
+        {
+          "Id": 121,
+          "All": true,
+          "Success": true,
+          "Pages": 2,
+          "SourceSha256": "A71DDB0B4A6C85684DDE450248E75685FA90D5A500DA3A7CF1AE8E3632E1D109",
+          "SourceUnchanged": true,
+          "WorkerExeSha256": "A6D825EE5C55FEB6653C3DB3D2B075A4CE6444A35750C52316B72A8E036BF09E",
+          "OutputBytes": 4695,
+          "OutputSha256": "488561D22152D3C1B585AC8043F26075DD49275472D60BB37B76593E910164A7",
+          "ImportMilliseconds": 260.2503,
+          "PreparationMilliseconds": 398.1577,
+          "IndependentReadbackMilliseconds": 50.4526,
+          "PrivateWorkingFilesRemaining": 0,
+          "AllSamplesExact": true
+        },
+        {
+          "Id": 37314,
+          "All": true,
+          "Success": true,
+          "Pages": 1000,
+          "SourceSha256": "F40A323AD6518FD9D0D6CBD420302C5F126F030602C96536C91F5A4AFA9D41B8",
+          "SourceUnchanged": true,
+          "WorkerExeSha256": "A6D825EE5C55FEB6653C3DB3D2B075A4CE6444A35750C52316B72A8E036BF09E",
+          "OutputBytes": 632970469,
+          "OutputSha256": "614BFB5DB535721AAB6A47C552BD151FE8E7C978059CFE0792B0C5D22139DE14",
+          "ImportMilliseconds": 1554.4916,
+          "PreparationMilliseconds": 137450.4778,
+          "IndependentReadbackMilliseconds": 67296.9267,
+          "PrivateWorkingFilesRemaining": 0,
+          "AllSamplesExact": true
+        },
+        {
+          "Id": 37315,
+          "All": true,
+          "Success": true,
+          "Pages": 8,
+          "SourceSha256": "35CEE15E338EBF74D47FB929DB297515483133CC355DC20767B32EB0E9526B5D",
+          "SourceUnchanged": true,
+          "WorkerExeSha256": "A6D825EE5C55FEB6653C3DB3D2B075A4CE6444A35750C52316B72A8E036BF09E",
+          "OutputBytes": 501353089,
+          "OutputSha256": "2040E1EE75D12D9F78BE66745EA82A5DD459079CA84B3870AE501D4091EBDFD8",
+          "ImportMilliseconds": 1538.078,
+          "PreparationMilliseconds": 98522.915,
+          "IndependentReadbackMilliseconds": 26823.9435,
+          "PrivateWorkingFilesRemaining": 0,
+          "AllSamplesExact": true
+        },
+        {
+          "Id": 122,
+          "All": true,
+          "Success": true,
+          "Pages": 2,
+          "SourceSha256": "C2BB06D05E0A92C6CC8615B402850F1A396310C989ED47360DAC4427A4E3C814",
+          "SourceUnchanged": true,
+          "WorkerExeSha256": "A6D825EE5C55FEB6653C3DB3D2B075A4CE6444A35750C52316B72A8E036BF09E",
+          "OutputBytes": 225429,
+          "OutputSha256": "A01B99D2FC2B2844D45B75C13A6203D8629C1E7EE0D23E7F84E2629196045BCA",
+          "ImportMilliseconds": 289.4002,
+          "PreparationMilliseconds": 2417.0608,
+          "IndependentReadbackMilliseconds": 683.2701,
+          "PrivateWorkingFilesRemaining": 0,
+          "AllSamplesExact": true
+        }
+      ]
+    }
+  ],
+  "PublishedSelectedChecks": [
+    {
+      "Name": "published-managed-selected",
+      "Harness": {
+        "Success": true,
+        "NativeExitCode": 0,
+        "NormalExit": true,
+        "ForcedCleanup": false,
+        "DeadlineSeconds": 900,
+        "WholeTreeProven": true,
+        "RetainedSubsetProven": true,
+        "PipesDrained": true,
+        "ObservedOwnProcesses": 83,
+        "FailureType": null
+      },
+      "Release": {
+        "MutexReturned": true,
+        "Success": true,
+        "SharedAdmission": false
+      },
+      "TrxSha256": "25322F9B74D904676EE468D193A59E69AF324A4A0B5DAA5801D9B6E70684C1FC",
+      "Documents": [
+        {
+          "Id": 119,
+          "Pages": 1,
+          "Success": true,
+          "WorkerExeSha256": "D2B59FD1545AD303CF33464F9B4AD918AA66DAE93294D1759AF68EC9198E7BF5",
+          "SourceSha256": "F6176B94A66938A83562FD0728431A2D631D61672AF07CABAA6F83345444125A",
+          "SourceUnchanged": true,
+          "PreparationMilliseconds": 913.2205,
+          "AllSamplesExact": true,
+          "PrivateWorkingFilesRemaining": 0,
+          "OutputSha256": "FC932AECA436A3C72336515433530CE34FD5DE747EF5C67CAF18F79BDCCD02D6"
+        },
+        {
+          "Id": 123,
+          "Pages": 1,
+          "Success": true,
+          "WorkerExeSha256": "D2B59FD1545AD303CF33464F9B4AD918AA66DAE93294D1759AF68EC9198E7BF5",
+          "SourceSha256": "C5E43582D3740F7C6B72FD62B17E3B0ED34A5CC49E88784AE98303F28ED948DC",
+          "SourceUnchanged": true,
+          "PreparationMilliseconds": 863.3987,
+          "AllSamplesExact": true,
+          "PrivateWorkingFilesRemaining": 0,
+          "OutputSha256": "E4BB130462EC5131C4A92D2B35DB53D5D0CB47BA4601EDE6968B0F7BE94BC3DC"
+        },
+        {
+          "Id": 121,
+          "Pages": 1,
+          "Success": true,
+          "WorkerExeSha256": "D2B59FD1545AD303CF33464F9B4AD918AA66DAE93294D1759AF68EC9198E7BF5",
+          "SourceSha256": "A71DDB0B4A6C85684DDE450248E75685FA90D5A500DA3A7CF1AE8E3632E1D109",
+          "SourceUnchanged": true,
+          "PreparationMilliseconds": 346.293,
+          "AllSamplesExact": true,
+          "PrivateWorkingFilesRemaining": 0,
+          "OutputSha256": "DD39745FF1CC26E33D3C42C2DB8A3DC3A881590D0542AC6CF86B844A578D23B5"
+        },
+        {
+          "Id": 37314,
+          "Pages": 1,
+          "Success": true,
+          "WorkerExeSha256": "D2B59FD1545AD303CF33464F9B4AD918AA66DAE93294D1759AF68EC9198E7BF5",
+          "SourceSha256": "F40A323AD6518FD9D0D6CBD420302C5F126F030602C96536C91F5A4AFA9D41B8",
+          "SourceUnchanged": true,
+          "PreparationMilliseconds": 1003.4946,
+          "AllSamplesExact": true,
+          "PrivateWorkingFilesRemaining": 0,
+          "OutputSha256": "BA5BA394D73D6E44112F96938BBE33CE4DF56DBAC995E0F7C413604799918D7A"
+        },
+        {
+          "Id": 37315,
+          "Pages": 1,
+          "Success": true,
+          "WorkerExeSha256": "D2B59FD1545AD303CF33464F9B4AD918AA66DAE93294D1759AF68EC9198E7BF5",
+          "SourceSha256": "35CEE15E338EBF74D47FB929DB297515483133CC355DC20767B32EB0E9526B5D",
+          "SourceUnchanged": true,
+          "PreparationMilliseconds": 12700.5974,
+          "AllSamplesExact": true,
+          "PrivateWorkingFilesRemaining": 0,
+          "OutputSha256": "938A4738157D821C7EC25CEAE6244C65DFCC58104EBD67C3ABCB2FF115EEDFA0"
+        },
+        {
+          "Id": 122,
+          "Pages": 1,
+          "Success": true,
+          "WorkerExeSha256": "D2B59FD1545AD303CF33464F9B4AD918AA66DAE93294D1759AF68EC9198E7BF5",
+          "SourceSha256": "C2BB06D05E0A92C6CC8615B402850F1A396310C989ED47360DAC4427A4E3C814",
+          "SourceUnchanged": true,
+          "PreparationMilliseconds": 1434.248,
+          "AllSamplesExact": true,
+          "PrivateWorkingFilesRemaining": 0,
+          "OutputSha256": "22355D42650E0C43A013859D2E71EDE7BA0EE1CEA64131A83EBFA65FCD0D747F"
+        }
+      ]
+    },
+    {
+      "Name": "published-native-selected",
+      "Harness": {
+        "Success": true,
+        "NativeExitCode": 0,
+        "NormalExit": true,
+        "ForcedCleanup": false,
+        "DeadlineSeconds": 900,
+        "WholeTreeProven": true,
+        "RetainedSubsetProven": true,
+        "PipesDrained": true,
+        "ObservedOwnProcesses": 97,
+        "FailureType": null
+      },
+      "Release": {
+        "MutexReturned": true,
+        "Success": true,
+        "SharedAdmission": false
+      },
+      "TrxSha256": "F24EDC78818E4467C025D6981BB7F0E29E2116DBCBE18E807A38A38950EEB25B",
+      "Documents": [
+        {
+          "Id": 119,
+          "Pages": 1,
+          "Success": true,
+          "WorkerExeSha256": "C9342EA5983AC24222F957A119B6E3C5703A9F6E3F2A7272ED2391A4C57A6A3F",
+          "SourceSha256": "F6176B94A66938A83562FD0728431A2D631D61672AF07CABAA6F83345444125A",
+          "SourceUnchanged": true,
+          "PreparationMilliseconds": 908.0017,
+          "AllSamplesExact": true,
+          "PrivateWorkingFilesRemaining": 0,
+          "OutputSha256": "FC932AECA436A3C72336515433530CE34FD5DE747EF5C67CAF18F79BDCCD02D6"
+        },
+        {
+          "Id": 123,
+          "Pages": 1,
+          "Success": true,
+          "WorkerExeSha256": "C9342EA5983AC24222F957A119B6E3C5703A9F6E3F2A7272ED2391A4C57A6A3F",
+          "SourceSha256": "C5E43582D3740F7C6B72FD62B17E3B0ED34A5CC49E88784AE98303F28ED948DC",
+          "SourceUnchanged": true,
+          "PreparationMilliseconds": 707.5502,
+          "AllSamplesExact": true,
+          "PrivateWorkingFilesRemaining": 0,
+          "OutputSha256": "E4BB130462EC5131C4A92D2B35DB53D5D0CB47BA4601EDE6968B0F7BE94BC3DC"
+        },
+        {
+          "Id": 121,
+          "Pages": 1,
+          "Success": true,
+          "WorkerExeSha256": "C9342EA5983AC24222F957A119B6E3C5703A9F6E3F2A7272ED2391A4C57A6A3F",
+          "SourceSha256": "A71DDB0B4A6C85684DDE450248E75685FA90D5A500DA3A7CF1AE8E3632E1D109",
+          "SourceUnchanged": true,
+          "PreparationMilliseconds": 336.5797,
+          "AllSamplesExact": true,
+          "PrivateWorkingFilesRemaining": 0,
+          "OutputSha256": "DD39745FF1CC26E33D3C42C2DB8A3DC3A881590D0542AC6CF86B844A578D23B5"
+        },
+        {
+          "Id": 37314,
+          "Pages": 1,
+          "Success": true,
+          "WorkerExeSha256": "C9342EA5983AC24222F957A119B6E3C5703A9F6E3F2A7272ED2391A4C57A6A3F",
+          "SourceSha256": "F40A323AD6518FD9D0D6CBD420302C5F126F030602C96536C91F5A4AFA9D41B8",
+          "SourceUnchanged": true,
+          "PreparationMilliseconds": 938.1319,
+          "AllSamplesExact": true,
+          "PrivateWorkingFilesRemaining": 0,
+          "OutputSha256": "BA5BA394D73D6E44112F96938BBE33CE4DF56DBAC995E0F7C413604799918D7A"
+        },
+        {
+          "Id": 37315,
+          "Pages": 1,
+          "Success": true,
+          "WorkerExeSha256": "C9342EA5983AC24222F957A119B6E3C5703A9F6E3F2A7272ED2391A4C57A6A3F",
+          "SourceSha256": "35CEE15E338EBF74D47FB929DB297515483133CC355DC20767B32EB0E9526B5D",
+          "SourceUnchanged": true,
+          "PreparationMilliseconds": 11306.7298,
+          "AllSamplesExact": true,
+          "PrivateWorkingFilesRemaining": 0,
+          "OutputSha256": "938A4738157D821C7EC25CEAE6244C65DFCC58104EBD67C3ABCB2FF115EEDFA0"
+        },
+        {
+          "Id": 122,
+          "Pages": 1,
+          "Success": true,
+          "WorkerExeSha256": "C9342EA5983AC24222F957A119B6E3C5703A9F6E3F2A7272ED2391A4C57A6A3F",
+          "SourceSha256": "C2BB06D05E0A92C6CC8615B402850F1A396310C989ED47360DAC4427A4E3C814",
+          "SourceUnchanged": true,
+          "PreparationMilliseconds": 1328.0799,
+          "AllSamplesExact": true,
+          "PrivateWorkingFilesRemaining": 0,
+          "OutputSha256": "22355D42650E0C43A013859D2E71EDE7BA0EE1CEA64131A83EBFA65FCD0D747F"
+        }
+      ]
+    }
+  ],
+  "WangFollowupStatus": "PASS_BOTH_PUBLISHED_WORKERS",
+  "Causes": [
+    {
+      "Fix": "Preserved descriptive tag streams and sequential bands",
+      "Documents": [
+        119,
+        37314
+      ],
+      "Selected": "TiffMetadata/tag270",
+      "All": "RasterDocumentBudget/24000000"
+    },
+    {
+      "Fix": "Bounded row/block sample conversion",
+      "Documents": [
+        37315,
+        122
+      ],
+      "Selected": "RasterPageBudget/12000000"
+    },
+    {
+      "Fix": "Exact embedded samples/geometry contract; no renderer-hash accommodation",
+      "Documents": [
+        123,
+        121
+      ],
+      "Selected": "No stored-data loss reproduced; rendered preview oracle differed"
+    }
+  ],
+  "OutputContract": "output-contract.md",
+  "CapabilityDecision": "capability-decision.md",
+  "PerformanceCausality": "performance-causality.md",
+  "OpenGates": [
+    {
+      "Detail": "Targeted real main export pilots on the new immutable pair; A attempts stopped before complete export",
+      "Status": "OPEN",
+      "Id": "A45-MAIN-GUI",
+      "Owner": "B"
+    },
+    {
+      "Detail": "Long-order gestures and Full three successful comparable runs per backend",
+      "Status": "OPEN",
+      "Id": "A45-FULL",
+      "Owner": "B"
+    },
+    {
+      "Detail": "Broad displayed-WPF/overlay/Wang and atomic-output scope, independent metadata bytes reference",
+      "Status": "OPEN",
+      "Id": "A45-DISPLAY",
+      "Owner": "B"
+    },
+    {
+      "Detail": "Large retained-layer/mixed format, unknown profile/sample representations retain explicit capability bounds",
+      "Status": "SCOPED_LIMITATIONS",
+      "Id": "A45-CAPABILITIES",
+      "Owner": "Coordinator"
+    },
+    {
+      "Detail": "Earlier OutputMenus timeout external postmortem missing original receipt; no whole-tree PASS claimed for that attempt",
+      "Status": "EVIDENCE_GAP_RETAINED",
+      "Id": "A45-HISTORICAL-CLEANUP",
+      "Owner": "A"
+    },
+    {
+      "Detail": "No integration merge performed",
+      "Status": "PENDING_REVIEW",
+      "Id": "A45-MERGE",
+      "Owner": "Coordinator"
+    }
+  ],
+  "ConsoleFilters": "QUEUED_AFTER_MERGE",
+  "ArchiveWrites": false,
+  "SqlOrCacheChanges": false,
+  "FullPageCacheDefault": false,
+  "SchemaChecks": false,
+  "ProtectedFilesChanged": false,
+  "ForeignProcessesTerminated": false,
+  "AllPublicationInventoriesVerified": true,
+  "IndependentGuiAcceptance": false,
+  "ProductionParity": false,
+  "WangTestCommit": "e2dba2969f67549f0333daf2ceb3c6754784a3bc",
+  "WangFollowupChecks": [
+    {
+      "Backend": "Managed",
+      "Evidence": "C:\\docView_migration\\artifacts\\DocView-A-Output45-612167db9f754d5891ec6e89cd92ca24\\published-managed-wang",
+      "Passed": 1,
+      "Failed": 0,
+      "TrxSha256": "4E836E3E22F63AB00257090E0858A47FFDF7679965094FF77845C5AEC9CD2DBC",
+      "Harness": {
+        "Success": true,
+        "NativeExitCode": 0,
+        "NormalExit": true,
+        "ForcedCleanup": false,
+        "DeadlineSeconds": 600,
+        "WholeTreeProven": true,
+        "RetainedSubsetProven": true,
+        "PipesDrained": true,
+        "ObservedOwnProcesses": 33,
+        "FailureType": null
+      },
+      "Release": {
+        "MutexReturned": true,
+        "Success": true,
+        "SharedAdmission": false
+      }
+    },
+    {
+      "Backend": "Native",
+      "Evidence": "C:\\docView_migration\\artifacts\\DocView-A-Output45-612167db9f754d5891ec6e89cd92ca24\\published-native-wang",
+      "Passed": 1,
+      "Failed": 0,
+      "TrxSha256": "37C025EFBFAA6877FB7ECF00AA2D3B9155BE67E543C6AE977A6C17E29BDF3A09",
+      "Harness": {
+        "Success": true,
+        "NativeExitCode": 0,
+        "NormalExit": true,
+        "ForcedCleanup": false,
+        "DeadlineSeconds": 600,
+        "WholeTreeProven": true,
+        "RetainedSubsetProven": true,
+        "PipesDrained": true,
+        "ObservedOwnProcesses": 46,
+        "FailureType": null
+      },
+      "Release": {
+        "MutexReturned": true,
+        "Success": true,
+        "SharedAdmission": false
+      }
+    }
+  ],
+  "WangHistoricalFixtureFailure": "First negative fixture omitted custom TIFF field registration, so SetField did not create the intended opaque tag. Fixed fixture asserts tag write and independent raw read before output. Failed runs retained; product unchanged."
+}
