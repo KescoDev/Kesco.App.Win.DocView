@@ -36,6 +36,12 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
     private readonly ProcessPageRenderer previewSession = new(executable, new PreviewSessionLogger(logger));
     /// <summary>Drains the provider-owned render session; preparation/output workers retain their one-shot boundary.</summary>
     internal ValueTask DisposeRenderSessionAsync() => previewSession.DisposeAsync();
+    private async Task<PageFrame> RenderOriginalSessionAsync(PageRequest request, CancellationToken token)
+    {
+        try { return await previewSession.RenderPrivateAsync(request, token).ConfigureAwait(false); }
+        catch (PrivatePageDecodeFailureException error) { throw new EditingPageRenderFailureException(error.Code); }
+        catch (DocView.Application.PreviewException) { throw new EditingPageRenderFailureException("DecodeFailed"); }
+    }
     private sealed class PreviewSessionLogger(ILogger inner) : ILogger<ProcessPageRenderer>
     {
         public IDisposable? BeginScope<TState>(TState state) where TState : notnull => inner.BeginScope(state);
@@ -61,7 +67,7 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
         TiffDiagnosticLogging.Write(logger, reply.TiffDiagnostics);
         if (reply.Error is not null)
         {
-            if (reply.ByteCount != 0 || reply.Width != 0 || reply.Height != 0 || reply.PageCount != 0 || reply.DecodeMilliseconds != 0 || reply.StampView is not null ||
+            if (reply.ByteCount != 0 || reply.Width != 0 || reply.Height != 0 || reply.PageCount != 0 || reply.DecodeMilliseconds != 0 || reply.StampView is not null || reply.SourceGeometry is not null ||
                 reply.Error is not ("MissingFile" or "AccessDenied" or "UnsupportedContent" or "Unsupported" or "PageRange" or "IntegrityViolation" or "DecodeFailed"))
                 throw new InvalidDataException("Malformed editing preview failure.");
             throw new EditingPageRenderFailureException(reply.Error);
@@ -75,7 +81,11 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
         if (reply.StampView is { } stampView && (stampView.PageIndex != request.PageIndex || stampView.QuarterTurns != request.QuarterTurns))
             throw new InvalidDataException("Stamp source geometry does not match rendered page.");
         byte[] pixels = new byte[reply.ByteCount]; await output.ReadExactlyAsync(pixels, ct).ConfigureAwait(false);
-        return new(reply.PageCount, reply.Width, reply.Height, pixels, reply.DecodeMilliseconds, StampView: reply.StampView);
+        reply.SourceGeometry?.Validate();
+        if (reply.SourceGeometry is { } geometry && (geometry.PageIndex != request.PageIndex || geometry.QuarterTurns != request.QuarterTurns))
+            throw new InvalidDataException("Mismatched source render geometry.");
+        return new(reply.PageCount, reply.Width, reply.Height, pixels, reply.DecodeMilliseconds, StampView: reply.StampView)
+        { SourceGeometry = reply.SourceGeometry };
     }
 
     /// <summary>Streams one captured view/authoring intent; old workers reject the distinct mode instead of silently ignoring changes.</summary>
@@ -87,7 +97,7 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
         if (!begin.HasModifiedLayers && begin.Mode == "All")
         {
             try { logger.LogDebug("Editing preview uses {Mode}", "ProviderOwnedOriginalSession"); } catch { }
-            return previewSession.RenderPrivateAsync(plan.Request, token);
+            return RenderOriginalSessionAsync(plan.Request, token);
         }
         return RunPreviewWithFallbackAsync(() => RunAsync("--render-annotations-v1-stdio", async (input, ct) =>
         {

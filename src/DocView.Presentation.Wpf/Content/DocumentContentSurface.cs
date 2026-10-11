@@ -178,9 +178,10 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
         };
         Grid.SetColumn(thumbnailSplitter, 1); imageArea.Children.Add(thumbnailSplitter);
         pageVisual.Children.Add(page);
+        sourceDetailLayer.Children.Add(sourceDetailImage); pageVisual.Children.Add(sourceDetailLayer);
         scroll = new() { Content = pageVisual, Background = Brushes.WhiteSmoke, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         AutomationProperties.SetAutomationId(page, "Preview.Page"); AutomationProperties.SetAutomationId(scroll, "Preview.ImageViewport");
-        scroll.ScrollChanged += (_, args) => { if (capturingScroll && (args.HorizontalChange != 0 || args.VerticalChange != 0)) CaptureScroll(); };
+        scroll.ScrollChanged += (_, args) => { if (capturingScroll && (args.HorizontalChange != 0 || args.VerticalChange != 0)) CaptureScroll(); QueueSourceDetail(); };
         scroll.SizeChanged += (_, _) => UpdateWidth(); Grid.SetColumn(scroll, 2); imageArea.Children.Add(scroll);
         var body = new Grid(); body.Children.Add(imageArea); body.Children.Add(web); body.Children.Add(editingBody); Children.Add(body);
         if (forms is not null && origins is not null)
@@ -190,7 +191,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
             electronic.PropertyChanged += Changed;
         }
         ImageResizeGesture.Track(thumbnailSplitter, this, logger, "PreviewThumbnailSplitter");
-        Loaded += (_, _) => { if (Window.GetWindow(this) is { } owner) ImageResizeGesture.Attach(owner, logger); };
+        Loaded += (_, _) => { if (Window.GetWindow(this) is { } owner) ImageResizeGesture.Attach(owner, logger); QueueSourceDetail(); };
         preview.PropertyChanged += Changed; Render();
     }
     private static object CommandContent(string caption, string id)
@@ -228,7 +229,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
                 imageArea.ColumnDefinitions[0].Width = thumbnailWidth;
             imageArea.ColumnDefinitions[1].Width = new(showThumbnails ? 5 : 0);
             thumbnails.Visibility = thumbnailSplitter.Visibility = showThumbnails ? Visibility.Visible : Visibility.Collapsed;
-            status.Text = string.Join(" · ", new[] { preview.ContentStatus, preview.CopyStatus, preview.CommandError, editingEntry?.Status, inlineEditor?.Status, stamps?.Status, isWeb ? (electronic?.Status ?? "Браузерный адаптер недоступен.") : preview.Status }.Where(x => !string.IsNullOrWhiteSpace(x)));
+            status.Text = string.Join(" · ", new[] { preview.ContentStatus, preview.CopyStatus, preview.CommandError, preview.DetailStatus, editingEntry?.Status, inlineEditor?.Status, stamps?.Status, isWeb ? (electronic?.Status ?? "Браузерный адаптер недоступен.") : preview.Status }.Where(x => !string.IsNullOrWhiteSpace(x)));
             var frame = preview.Frame;
             if (!ReferenceEquals(displayed, frame))
             {
@@ -247,7 +248,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
                     }, DispatcherPriority.Background);
                 }
             }
-            UpdateWidth(); thumbnails.Update();
+            UpdateWidth(); RenderSourceDetail(); thumbnails.Update();
         }
         finally { updating = priorUpdating; }
     }
@@ -263,6 +264,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
         double width = Math.Min(frame.Width, Math.Max(100, scroll.ActualWidth - 24)) * preview.Resolution / 1600d;
         if (pointer is not null && width != page.Width) pointer.Cancel();
         page.Width = width;
+        QueueSourceDetail();
     }
     /// <summary>Bounds only the upper visual section; source variants/signature actions scroll while the image retains a viewport.</summary>
     private void FitContentHeader()
@@ -275,7 +277,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
     public ValueTask DisposeAsync()
     {
         Dispatcher.VerifyAccess(); if (disposal is not null) return new(disposal);
-        closing = true; IsEnabled = toolbar.IsEnabled = false; restoreScroll?.Abort(); preview.PropertyChanged -= Changed;
+        closing = true; IsEnabled = toolbar.IsEnabled = false; restoreScroll?.Abort(); detailMeasure?.Abort(); preview.SetDetailViewport(null); preview.PropertyChanged -= Changed;
         if (electronic is not null) electronic.PropertyChanged -= Changed;
         if (editingEntry is not null) editingEntry.PropertyChanged -= Changed;
         if (inlineEditor is not null) inlineEditor.PropertyChanged -= Changed;

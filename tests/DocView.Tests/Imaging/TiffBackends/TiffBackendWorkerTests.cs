@@ -37,6 +37,7 @@ public sealed class TiffBackendWorkerTests : IDisposable
         var trace = Assert.IsType<TiffRequestDiagnostics>(reply.TiffDiagnostics);
         Assert.Equal(1, trace.Version); Assert.Equal(Expected, trace.Identity.Backend);
         Assert.True(Guid.TryParseExact(trace.OperationId, "N", out _)); Assert.True(trace.Frequency > 0);
+        Assert.Equal(new RenderSourceGeometry(384, 288, "Pixels", 1, 0), reply.SourceGeometry);
         Assert.False(trace.NestedDurationsAdditive);
         foreach (string stage in new[] { "MetadataDirectory", "ReadDecodeCombined", "TransformResampleWithDecode", "WorkerTotal" })
             Assert.Contains(trace.Stages, measured => measured.Stage == stage && measured.StartTick > 0 && measured.DurationTicks > 0);

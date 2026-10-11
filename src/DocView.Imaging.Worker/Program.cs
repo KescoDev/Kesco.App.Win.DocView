@@ -69,7 +69,8 @@ internal static class Program
                 {
                     renderer.BeginRequest();
                     frame = decoder.Render(request);
-                    reply = new(frame.PageCount, frame.Width, frame.Height, frame.Pixels.Length, null, frame.DecodeMilliseconds, frame.SourceEvidence?.Stamp, frame.StampView, renderer.Outcome);
+                    reply = new(frame.PageCount, frame.Width, frame.Height, frame.Pixels.Length, null, frame.DecodeMilliseconds, frame.SourceEvidence?.Stamp, frame.StampView, renderer.Outcome)
+                    { SourceGeometry = frame.SourceGeometry };
                 }
             }
             catch (Exception error)

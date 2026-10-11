@@ -140,6 +140,7 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
     {
         if (closed) return;
         // Context replacement still cancels obsolete work through Update; geometry itself waits for release.
+        if (preview.IsDetailPending) { if (request is not null) { request.Cancel(); wanted = null; } return; }
         if (ImageResizeGesture.IsDeferred(this)) { resizeSuppressed++; return; }
         var origin = resizeOperation; resizeOperation = Guid.Empty;
         var visible = IsVisible && IsLoaded ? pages.Realized.Where(row => row.ActualHeight > 0 && row.IsVisible)

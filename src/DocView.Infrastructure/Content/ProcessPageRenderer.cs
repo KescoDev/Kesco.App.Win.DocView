@@ -7,6 +7,10 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
+/// <summary>Sealed private-source decode outcome; no native codec text or filenames.</summary>
+internal sealed class PrivatePageDecodeFailureException(string code) : Exception("Private page decoding refused.")
+{ internal string Code { get; } = code; }
+
 /// <summary>Owns one persistent decoder process and serializes its length-prefixed stdio protocol asynchronously.</summary>
 /// <remarks>
 /// Used by DocumentPreview. One in-flight request, a 20-second deadline, at most 16 MiB pixel response and
@@ -15,7 +19,7 @@ namespace DocView.Infrastructure;
 /// The optional archive codepage is captured once by startup configuration, shared with editing, and never
 /// inferred or changed during this renderer/cache lifetime. Null leaves unknown Wang text opaque.
 /// </remarks>
-public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRenderer> logger, int? sourceCodePage = null, IManagementDiagnostics? management = null) : IImagePageRenderer, IImagePageCacheValidator
+public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRenderer> logger, int? sourceCodePage = null, IManagementDiagnostics? management = null) : IImagePageRenderer, IImagePageCacheValidator, IImageRegionRenderer
 {
     // Protects the request/response pairing and process lifecycle from overlapping callers.
     private readonly SemaphoreSlim gate = new(1, 1);
@@ -33,11 +37,20 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
 
     /// <inheritdoc />
     public Task<PageFrame> RenderAsync(DocumentImage image, int pageIndex, int maxWidth, int maxHeight, int quarterTurns, CancellationToken cancellationToken)
+        => RenderRegionCoreAsync(image, pageIndex, maxWidth, maxHeight, quarterTurns, null, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<PageFrame> RenderRegionAsync(DocumentImage image, int pageIndex, int width, int height, int quarterTurns,
+        PageRenderRegion region, CancellationToken token)
+        => RenderRegionCoreAsync(image, pageIndex, width, height, quarterTurns, region, token);
+
+    private Task<PageFrame> RenderRegionCoreAsync(DocumentImage image, int pageIndex, int maxWidth, int maxHeight, int quarterTurns,
+        PageRenderRegion? region, CancellationToken cancellationToken)
     {
         if (image.ReadOrigin is DocView.Domain.SimulatorDocumentContext)
             throw new PreviewException("Для документа стенда требуется отдельный просмотрщик сохранённых файлов.");
         var requests = image.ArchiveRoots.Take(16).Select(root => new PageRequest(ArchiveImagePath.Resolve(root, image.ImageId, image.Format),
-            pageIndex, maxWidth, maxHeight, quarterTurns, image.DeclaredBytes, image.Format, image.DeclaredPages, SourceCodePage: annotationCodePage)).ToArray();
+            pageIndex, maxWidth, maxHeight, quarterTurns, image.DeclaredBytes, image.Format, image.DeclaredPages, Region: region, SourceCodePage: annotationCodePage)).ToArray();
         return RenderWithFallbackAsync(requests, image.ImageId, cancellationToken);
     }
 
@@ -97,7 +110,9 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
                 PreviewAccelerationLogging.Write(logger, reply.Acceleration);
                 if (reply.Error is not null)
                 {
-                    if (reply.ByteCount != 0 || reply.StampView is not null) throw new InvalidDataException("Invalid error frame.");
+                    if (reply.ByteCount != 0 || reply.StampView is not null || reply.SourceGeometry is not null) throw new InvalidDataException("Invalid error frame.");
+                    if (imageId == 0) throw new PrivatePageDecodeFailureException(reply.Error is "MissingFile" or "AccessDenied" or "UnsupportedContent" or
+                        "Unsupported" or "PageRange" or "IntegrityViolation" ? reply.Error : "DecodeFailed");
                     if (reply.Error == "MissingFile") continue;
                     throw new PreviewException(reply.Error switch
                     {
@@ -115,6 +130,10 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
                     request.ExpectedPages > 0 && reply.PageCount != request.ExpectedPages)
                     throw new InvalidDataException("Unbounded decoder frame.");
                 reply.StampView?.Validate();
+                reply.SourceGeometry?.Validate();
+                if (reply.SourceGeometry is { } geometry && (geometry.PageIndex != request.PageIndex || geometry.QuarterTurns != request.QuarterTurns ||
+                    geometry.Space != (request.ExpectedFormat == "PDF" ? "PdfPoints" : "Pixels")))
+                    throw new InvalidDataException("Source geometry does not match rendered page.");
                 if (reply.StampView is { } stampView && (stampView.PageIndex != request.PageIndex || stampView.QuarterTurns != request.QuarterTurns))
                     throw new InvalidDataException("Stamp source geometry does not match rendered page.");
                 byte[] pixels = new byte[reply.ByteCount]; await output.ReadExactlyAsync(pixels, linked.Token).ConfigureAwait(false);
@@ -123,7 +142,8 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
                     imageId, request.PageIndex, reply.Width, reply.Height, reply.DecodeMilliseconds, watch.ElapsedMilliseconds);
                 TiffDiagnosticLogging.Write(logger, reply.TiffDiagnostics);
                 return new(reply.PageCount, reply.Width, reply.Height, pixels, reply.DecodeMilliseconds,
-                    reply.SourceStamp is { IsValid: true } stamp ? new(CopyIdentity(request.FilePath), stamp) : null, reply.StampView);
+                    reply.SourceStamp is { IsValid: true } stamp ? new(CopyIdentity(request.FilePath), stamp) : null, reply.StampView)
+                { SourceGeometry = reply.SourceGeometry };
             }
             throw new PreviewException("Файл изображения отсутствует в доступных копиях архива.");
         }
@@ -134,6 +154,7 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
             if (!acquired) throw new PreviewException("Рабочий процесс просмотра занят. Повторите открытие страницы.");
             throw new PreviewTransportFailureException();
         }
+        catch (PrivatePageDecodeFailureException) { throw; }
         catch (PreviewException) { throw; }
         catch (Exception error)
         {
@@ -175,7 +196,7 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
             if (length is < 1 or > PageProtocol.MaxHeaderBytes) throw new InvalidDataException("Invalid cache probe reply.");
             json = new byte[length]; await output.ReadExactlyAsync(json, linked.Token).ConfigureAwait(false);
             var reply = JsonSerializer.Deserialize<PageReply>(json) ?? throw new InvalidDataException("Missing cache probe reply.");
-            if (reply.PageCount != 0 || reply.Width != 0 || reply.Height != 0 || reply.ByteCount != 0 || reply.DecodeMilliseconds != 0 || reply.StampView is not null)
+            if (reply.PageCount != 0 || reply.Width != 0 || reply.Height != 0 || reply.ByteCount != 0 || reply.DecodeMilliseconds != 0 || reply.StampView is not null || reply.SourceGeometry is not null)
                 throw new InvalidDataException("Cache probe returned an unexpected pixel frame.");
             if (reply.Error == "MissingFile") return false;
             if (reply.Error is not null) throw new PreviewException("Не удалось проверить исходный файл перед повторным просмотром. Обновите документ.");

@@ -119,9 +119,14 @@ public sealed class DocumentContentCatalog(IDocumentContentReader reader, IArchi
         int width, int height, int viewQuarterTurns, CancellationToken token, DocumentRenderPurpose purpose = DocumentRenderPurpose.Page)
         => RenderCoreAsync(context, expected, pageIndex, width, height, viewQuarterTurns, token, purpose, compose: false);
 
+    /// <summary>Fresh-authorized source ROI; excluded from the full-page cache regardless of its switch.</summary>
+    public Task<PageFrame> RenderRegionAsync(DocumentReadContext context, DocumentImageMetadata expected, int pageIndex,
+        int width, int height, int viewQuarterTurns, PageRenderRegion region, CancellationToken token)
+        => RenderCoreAsync(context, expected, pageIndex, width, height, viewQuarterTurns, token, DocumentRenderPurpose.Page, true, region);
+
     /// <summary>Keeps file caching before volatile overlays, while carrying the exact rendered rotation through one deadline.</summary>
     private Task<PageFrame> RenderCoreAsync(DocumentReadContext context, DocumentImageMetadata expected, int pageIndex,
-        int width, int height, int viewQuarterTurns, CancellationToken token, DocumentRenderPurpose purpose, bool compose)
+        int width, int height, int viewQuarterTurns, CancellationToken token, DocumentRenderPurpose purpose, bool compose, PageRenderRegion? region = null)
     {
         ValidateImage(expected, expected.DocumentId);
         if (pageIndex < 0 || viewQuarterTurns is < 0 or > 3 || width is < 1 or > PageProtocol.MaxDimension || height is < 1 or > PageProtocol.MaxDimension || !Enum.IsDefined(purpose))
@@ -149,14 +154,16 @@ public sealed class DocumentContentCatalog(IDocumentContentReader reader, IArchi
             { ReadOrigin = context };
             int effectiveRotation = (viewQuarterTurns + current.StoredQuarterTurns) % 4;
             var cacheKey = new DocumentRenditionKey(context, expected, pageIndex, width, height, effectiveRotation);
-            bool eligible = purpose == DocumentRenderPurpose.Page && fullPages?.Enabled == true && renderer is IImagePageCacheValidator;
+            bool eligible = region is null && purpose == DocumentRenderPurpose.Page && fullPages?.Enabled == true && renderer is IImagePageCacheValidator;
             bool hit = false; PageFrame? frame = null;
             if (eligible && fullPages!.TryGet(cacheKey, generation, out var cached))
             {
                 hit = await ((IImagePageCacheValidator)renderer).IsSourceCurrentAsync(image, cached!, ct).ConfigureAwait(false);
                 if (hit) frame = cached; else fullPages.Remove(cacheKey);
             }
-            frame ??= await renderer.RenderAsync(image, pageIndex, width, height, effectiveRotation, ct).ConfigureAwait(false);
+            frame ??= region is null ? await renderer.RenderAsync(image, pageIndex, width, height, effectiveRotation, ct).ConfigureAwait(false)
+                : renderer is IImageRegionRenderer regional ? await regional.RenderRegionAsync(image, pageIndex, width, height, effectiveRotation, region, ct).ConfigureAwait(false)
+                : throw new DocumentContentException("Просмотр исходных деталей недоступен для этого адаптера.");
             ct.ThrowIfCancellationRequested();
             var confirmed = await reader.ReadPageAsync(context, expected.DocumentId, expected.ImageId, pageIndex, ct).ConfigureAwait(false);
             if (confirmed is null) throw new DocumentContentException("Доступ к изображению отозван во время загрузки.");
@@ -165,6 +172,13 @@ public sealed class DocumentContentCatalog(IDocumentContentReader reader, IArchi
             if (frame.PageCount <= pageIndex || frame.Width < 1 || frame.Height < 1 || frame.Width > width || frame.Height > height
                 || (long)frame.Width * frame.Height > PageProtocol.MaxPixels || frame.Pixels.LongLength != (long)frame.Width * frame.Height * 4)
                 throw new InvalidDataException("Invalid content frame.");
+            if (frame.SourceGeometry is { } geometry)
+            {
+                geometry.Validate();
+                if (geometry.PageIndex != pageIndex || geometry.QuarterTurns != effectiveRotation ||
+                    geometry.Space != (expected.Format == "PDF" ? "PdfPoints" : "Pixels"))
+                    throw new InvalidDataException("Invalid content source geometry.");
+            }
             ct.ThrowIfCancellationRequested();
             if (eligible && !hit) fullPages!.Put(cacheKey, frame, generation);
             logger.LogDebug("Content full-page cache outcome {CacheOutcome}; page {PageIndex}", eligible ? hit ? "Hit" : "Miss" : "DisabledOrUnsupported", pageIndex);

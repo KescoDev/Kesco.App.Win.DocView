@@ -177,7 +177,10 @@ public sealed class PageDecoder : IDisposable
                 finally { pin.Free(); }
                 if (region is not null) pixels = PreviewPixelTransform.Apply(pixels, bitmapWidth, bitmapHeight, request.QuarterTurns, region.FlipX, region.FlipY, previewAccelerator);
                 var frame = new PageFrame(count, size.Width, size.Height, pixels, 0);
-                return frame with { StampView = StampPageViewFactory.Pdf(sourceWidth, sourceHeight, request, frame) };
+                return frame with { StampView = StampPageViewFactory.Pdf(sourceWidth, sourceHeight, request, frame),
+                    // Optional detail metadata has a bounded geometry budget; do not turn it into a new overview refusal.
+                    SourceGeometry = sourceWidth <= 200000 && sourceHeight <= 200000
+                        ? new(sourceWidth, sourceHeight, "PdfPoints", request.PageIndex, request.QuarterTurns) : null };
             }
             finally { fpdfview.FPDF_ClosePage(page); }
         }

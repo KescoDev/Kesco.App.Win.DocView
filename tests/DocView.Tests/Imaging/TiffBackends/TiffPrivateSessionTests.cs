@@ -4,12 +4,54 @@ using DocView.Imaging.Contracts;
 using DocView.ImagingFixtures;
 using DocView.Infrastructure;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Logging;
+using DocView.Application;
 
 namespace DocView.Tests.Imaging.TiffBackends;
 
 [Collection("Decoder processes")]
 public sealed class TiffPrivateSessionTests
 {
+    [Fact]
+    public async Task ActiveOwnedTransportCrashHasDefinedFailureAndNextRequestRestarts()
+    {
+        string root = Path.Combine(Path.GetTempPath(), "DocView-ActiveSessionCrash-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        try
+        {
+            string source = Path.Combine(root, "small.tif"); FixtureCorpus.WriteTiff(source, 64, 96, 1);
+            var logger = new StartSignalLogger();
+            await using var renderer = new ProcessPageRenderer(Path.Combine(AppContext.BaseDirectory, "Worker", "DocView.Imaging.Worker.exe"), logger);
+            // Select the existing CPU policy on this instance, avoiding shared environment state and automatic GPU retry.
+            typeof(ProcessPageRenderer).GetField("forceCpu", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(renderer, 1);
+            var request = new PageRequest(source, 0, 48, 72, ExpectedBytes: new FileInfo(source).Length, ExpectedFormat: "TIF", ExpectedPages: 1);
+            var pending = renderer.RenderPrivateAsync(request, default);
+            await logger.Started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            var field = typeof(ProcessPageRenderer).GetField("process", BindingFlags.Instance | BindingFlags.NonPublic)!;
+            var owned = (Process)field.GetValue(renderer)!;
+            Assert.False(pending.IsCompleted); int pid = owned.Id; long ticks = owned.StartTime.ToUniversalTime().Ticks;
+            using var observed = Process.GetProcessById(pid);
+            Assert.Equal(ticks, observed.StartTime.ToUniversalTime().Ticks);
+            owned.Kill(); await observed.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(5));
+            await Assert.ThrowsAsync<PreviewException>(() => pending.WaitAsync(TimeSpan.FromSeconds(5)));
+            var recovered = await renderer.RenderPrivateAsync(request, default);
+            Assert.Equal(new RenderSourceGeometry(64, 96, "Pixels", 0, 0), recovered.SourceGeometry);
+            Assert.NotSame(owned, field.GetValue(renderer));
+            await renderer.DisposeAsync();
+            using var exclusive = File.Open(source, FileMode.Open, FileAccess.Read, FileShare.None);
+        }
+        finally { Directory.Delete(root, true); }
+    }
+
+    private sealed class StartSignalLogger : ILogger<ProcessPageRenderer>
+    {
+        internal readonly TaskCompletionSource Started = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public bool IsEnabled(LogLevel level) => true;
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+        public void Log<TState>(LogLevel level, EventId id, TState state, Exception? error, Func<TState, Exception?, string> formatter)
+        { if (formatter(state, error).StartsWith("Decoder worker started:", StringComparison.Ordinal)) Started.TrySetResult(); }
+    }
+
     [Fact]
     public async Task SealedPrivateRequestsReuseOwnedWorkerRestartAfterOwnedCrashAndDrainOnClose()
     {

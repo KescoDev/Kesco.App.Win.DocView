@@ -40,9 +40,12 @@ internal sealed class Tiff : IDisposable
  internal int ReadEncodedTile(int tile,byte[] bytes,int offset,int count) => Timed("ReadDecodeCombined",()=>file.ReadEncodedTile(tile,bytes,offset,count));
  internal int WriteEncodedTile(int tile,byte[] bytes,int count) => Timed("Encode",()=>file.WriteEncodedTile(tile,bytes,count));
  internal bool WriteDirectory() => Timed("Encode",()=>file.WriteDirectory());
- internal FieldValue[]? GetField(TiffTag tag) => Wrap(Timed("MetadataDirectory",()=>file.GetField((M.TiffTag)tag)));
- internal FieldValue[]? GetFieldDefaulted(TiffTag tag) => Wrap(Timed("MetadataDirectory",()=>file.GetFieldDefaulted((M.TiffTag)tag)));
- private static FieldValue[]? Wrap(M.FieldValue[]? values)=>values?.Select(value=>new FieldValue(value.Value)).ToArray();
+ internal FieldValue[]? GetField(TiffTag tag) => Wrap(Timed("MetadataDirectory",()=>file.GetField((M.TiffTag)tag)),tag);
+ internal FieldValue[]? GetFieldDefaulted(TiffTag tag) => Wrap(Timed("MetadataDirectory",()=>file.GetFieldDefaulted((M.TiffTag)tag)),tag);
+ // libtiff.net stores ASCII fields as byte[]; preserve its string conversion rather than object.ToString().
+ // Numeric/palette/raw values keep their original representation.
+ private static FieldValue[]? Wrap(M.FieldValue[]? values,TiffTag tag)=>values?.Select(value=>
+  new FieldValue(tag==TiffTag.IMAGEDESCRIPTION ? value.ToString() : value.Value)).ToArray();
  internal bool SetField(TiffTag tag,params object[] values) => Timed("MetadataDirectory",()=>file.SetField((M.TiffTag)tag,values));
  internal void MergeFieldInfo(TiffFieldInfo[] info,int count)
  { var fields=info.Select(f=>new M.TiffFieldInfo((M.TiffTag)f.Tag,f.ReadCount,f.WriteCount,(M.TiffType)f.Type,(short)f.Bit,f.Changeable,f.PassCount,f.Name)).ToArray(); Library(()=>file.MergeFieldInfo(fields,count)); }

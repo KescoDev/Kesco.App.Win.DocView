@@ -27,12 +27,33 @@ public sealed record PageRenderRegion(double X, double Y, double Width, double H
 /// <summary>Response header preceding tightly packed opaque BGRA32 pixels; errors contain a stable code, never codec text.</summary>
 public sealed record PageReply(int PageCount, int Width, int Height, int ByteCount, string? Error, long DecodeMilliseconds,
     PageFileStamp? SourceStamp = null, StampPageView? StampView = null, PreviewAccelerationOutcome Acceleration = PreviewAccelerationOutcome.NotAttempted,
-    TiffRequestDiagnostics? TiffDiagnostics = null);
+    TiffRequestDiagnostics? TiffDiagnostics = null)
+{
+    /// <summary>Actual source dimensions from this render; never inferred from the stamp raster grid.</summary>
+    public RenderSourceGeometry? SourceGeometry { get; init; }
+}
 
 /// <summary>One bounded preview frame; ownership of Pixels transfers to the caller, which must not mutate shared UI data.</summary>
 /// <remarks>Contains a display rendition only. Original files, annotations and document contents are never rewritten.</remarks>
 public sealed record PageFrame(int PageCount, int Width, int Height, byte[] Pixels, long DecodeMilliseconds,
-    PageSourceEvidence? SourceEvidence = null, StampPageView? StampView = null);
+    PageSourceEvidence? SourceEvidence = null, StampPageView? StampView = null)
+{
+    /// <summary>Source-native page geometry associated with these pixels, not authority or cache evidence.</summary>
+    public RenderSourceGeometry? SourceGeometry { get; init; }
+}
+
+/// <summary>Oriented TIFF pixels or PDF points before the requested view rotation; no paths or handles.</summary>
+public sealed record RenderSourceGeometry(double Width, double Height, string Space, int PageIndex, int QuarterTurns)
+{
+    /// <summary>Rejects corrupt geometry at the IPC boundary without native-size allocations.</summary>
+    public void Validate()
+    {
+        if (!double.IsFinite(Width) || !double.IsFinite(Height) || Width <= 0 || Height <= 0 || Width > 200000 || Height > 200000 ||
+            Space is not ("Pixels" or "PdfPoints") || PageIndex < 0 || QuarterTurns is < 0 or > 3 ||
+            Space == "Pixels" && (Width != Math.Truncate(Width) || Height != Math.Truncate(Height)))
+            throw new ArgumentException("Invalid source render geometry.");
+    }
+}
 
 /// <summary>Read-handle file evidence for cache reuse; it is metadata, not a cryptographic content checksum.</summary>
 public sealed record PageFileStamp(long Bytes, long CreationUtcTicks, long LastWriteUtcTicks)

@@ -89,6 +89,9 @@ internal static class Program
         }
         finally { await ((IAsyncDisposable)lane).DisposeAsync(); window.Content = null; }
 
+        if (Environment.GetEnvironmentVariable("DOCVIEW_QUALITY_DETAIL_PROOF") == "1")
+            await MainDetailQualityProof.CheckAsync(window, preview, checks, token);
+
         var fixtureType = typeof(DocView.Tests.DocumentEditorViewModelTests).Assembly.GetType("DocView.Tests.EditingFixture", true)!;
         var fixture = Activator.CreateInstance(fixtureType, BindingFlags.NonPublic | BindingFlags.Instance, null, [null], null)!;
         object Field(string name) => fixtureType.GetField(name, BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(fixture)!;

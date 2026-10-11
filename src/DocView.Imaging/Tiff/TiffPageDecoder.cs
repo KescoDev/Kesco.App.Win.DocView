@@ -161,7 +161,8 @@ internal static class TiffPageDecoder
                 Dpi(TiffTag.XRESOLUTION), Dpi(TiffTag.YRESOLUTION));
             annotationRasterizer!.Draw(frame, viewport, WangAnnotationRasterSource.Layers(annotations, visible, preview, width, height, CancellationToken.None), CancellationToken.None);
         }
-        return frame with { StampView = StampPageViewFactory.Tiff(file, orientation, width, height, request, frame) };
+        return frame with { StampView = StampPageViewFactory.Tiff(file, orientation, width, height, request, frame),
+            SourceGeometry = new(orientedWidth, orientedHeight, "Pixels", request.PageIndex, request.QuarterTurns) };
     }
 
     /// <summary>Inverse original TIFF orientation for edge coordinates; ROI sampling remains in source strip order.</summary>

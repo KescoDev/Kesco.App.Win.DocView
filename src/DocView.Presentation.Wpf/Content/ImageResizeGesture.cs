@@ -34,6 +34,7 @@ internal static class ImageResizeGesture
     private static void Changed(DependencyObject owner, DependencyPropertyChangedEventArgs args)
     {
         if (owner is DocumentEditorSurface editor) editor.ResizeStateChanged((bool)args.NewValue);
+        else if (owner is DocumentContentSurface content) content.ResizeStateChanged((bool)args.NewValue);
         else if (owner is ThumbnailLane lane) lane.ResizeStateChanged((bool)args.NewValue);
         else if (owner is ThumbnailTilePanel panel) panel.InvalidateMeasure();
     }

@@ -43,7 +43,8 @@ internal static class AnnotationRenderHost
             using var decoder = new PageDecoder(new SkiaAnnotationRasterizer(), new SkiaRasterPageDecoder(renderer), new SkiaPdfAnnotationAppearance(), renderer);
             var frame = decoder.Render(begin.Request, plan);
             Write(output, prefix, new(frame.PageCount, frame.Width, frame.Height, frame.Pixels.Length, null, frame.DecodeMilliseconds,
-                StampView: frame.StampView, Acceleration: renderer.Outcome, TiffDiagnostics: measurement.Snapshot()));
+                StampView: frame.StampView, Acceleration: renderer.Outcome, TiffDiagnostics: measurement.Snapshot())
+                { SourceGeometry = frame.SourceGeometry });
             output.Write(frame.Pixels); output.Flush(); return 0;
 
             void Charge(int count)

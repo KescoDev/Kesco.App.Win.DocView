@@ -98,6 +98,8 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content) :
         // The cache holds only file pixels: signatures/artwork can change without a new image revision.
         return visiblePage ? await content.ComposePageAsync(context, image, page, rotation, current.StoredQuarterTurns, frame!, token) : frame!;
     }
+    /// <summary>Preempts pending decode/prefetch while retaining already authorized visible/cache frames.</summary>
+    public void CancelPending() { generation++; loading.Cancel(); }
     /// <summary>Clears old authority's display/cache immediately, before any new selection can complete.</summary>
     public void Clear() { generation++; loading.Cancel(); foreach (var row in visible) row.Apply(null); visible = []; cache.Clear(); error = ""; Changed(); }
     /// <summary>Cancels and observes every owned operation before releasing cached pixels.</summary>

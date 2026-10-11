@@ -50,7 +50,7 @@ public sealed class TiffBackendIntervalTests
                 Assert.Equal("Returned", span.Outcome);
             }
             var reply = new PageReply(frame!.PageCount, frame.Width, frame.Height, frame.Pixels.Length, null,
-                frame.DecodeMilliseconds, TiffDiagnostics: snapshot);
+                frame.DecodeMilliseconds, TiffDiagnostics: snapshot) { SourceGeometry = frame.SourceGeometry, StampView = frame.StampView };
             Assert.True(JsonSerializer.SerializeToUtf8Bytes(reply).Length < PageProtocol.MaxHeaderBytes);
             using var exclusive = new FileStream(source, FileMode.Open, FileAccess.Read, FileShare.None);
             Assert.True(exclusive.Length > 0);
