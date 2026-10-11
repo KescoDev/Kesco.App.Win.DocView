@@ -102,6 +102,7 @@ try
             {var combo=Required(editor,"Editor.Color");if(!combo.TryGetCurrentPattern(SelectionPattern.Pattern,out var selected)||!combo.TryGetCurrentPattern(ExpandCollapsePattern.Pattern,out var expand))throw new Unavailable("ColorSelectionUnavailable");string original=((SelectionPattern)selected).Current.GetSelection().FirstOrDefault()?.Current.Name??"";((ExpandCollapsePattern)expand).Expand();var choices=combo.FindAll(TreeScope.Descendants,new PropertyCondition(AutomationElement.ControlTypeProperty,ControlType.ListItem));AutomationElement? choice=null;foreach(AutomationElement candidate in choices){if(candidate.Current.IsEnabled&&candidate.Current.Name!=original){choice=candidate;break;}}if(choice is null){((ExpandCollapsePattern)expand).Collapse();throw new Unavailable("ColorChoicesNotExposed");}((SelectionItemPattern)choice.GetCurrentPattern(SelectionItemPattern.Pattern)).Select();await Click(editor,"Editor.Undo");await Wait(()=>((SelectionPattern)selected).Current.GetSelection().FirstOrDefault()?.Current.Name==original);});
             await Measure("editor-download-chooser-cancel",document.Id.ToString(),"Capture output facts, open download chooser and cancel without release/save",async()=>
             {if(Find(editor,"Editor.DownloadSelected")?.Current.IsEnabled!=true)throw new Unavailable("DownloadCapabilityUnavailable");await Click(editor,"Editor.DownloadSelected");await Wait(()=>Find(root!,"ArchiveOutput.Window") is not null);var chooser=Required(root!,"ArchiveOutput.Window");await Wait(()=>Find(chooser,"ArchiveOutput.Items") is not null);await Click(chooser,"ArchiveOutput.Close");await Wait(()=>Find(root!,"ArchiveOutput.Window") is null);});
+            if(route.TemporaryExport)await Measure("temporary-convert-reopen-content",document.Id.ToString(),"Publish one selected page to unique owned local PDF, reopen and verify rendered content",async()=>{await TemporaryExport(editor,document);});
             await Measure("editor-print-chooser-cancel",document.Id.ToString(),"Prepare selected-page print chooser, never submit physical print",async()=>
             {if(Find(editor,"Editor.PrintSelected")?.Current.IsEnabled!=true)throw new Unavailable("PrintCapabilityUnavailable");await Click(editor,"Editor.PrintSelected");await Wait(()=>{if(Find(root!,"B16.Print") is not null)return true;if(Find(editor,"Editor.Status")?.Current.Name.Contains("Не удалось завершить действие",StringComparison.Ordinal)==true)throw new InvalidOperationException("EditorPrintPreparationReportedFailure; correlate command log for typed cause");return false;});await Click(Required(root!,"B16.Print"),"B16.Close");await Wait(()=>Find(root!,"B16.Print") is null);});
             await Measure("editor-return",document.Id.ToString(),"Return to original preview without archive save",async()=>
@@ -158,6 +159,36 @@ async Task Relay(string request){if(main is null||main.HasExited)throw new Inval
 AutomationElement? Find(AutomationElement parent,string id)=>parent.FindFirst(TreeScope.Descendants,new PropertyCondition(AutomationElement.AutomationIdProperty,id));
 AutomationElement? OwnedWindow(string id)=>Find(root!,id)??AutomationElement.RootElement.FindFirst(TreeScope.Children,new AndCondition(new PropertyCondition(AutomationElement.ProcessIdProperty,main!.Id),new PropertyCondition(AutomationElement.AutomationIdProperty,id)));
 AutomationElement Required(AutomationElement parent,string id)=>Find(parent,id)??throw new InvalidOperationException("MissingControl:"+id);
+async Task TemporaryExport(AutomationElement editor,RouteDocument document)
+{
+    if(string.IsNullOrWhiteSpace(document.SourceFile)||!File.Exists(document.SourceFile))throw new Unavailable("ExistingBoundSourceFileRequiredForContentProof");
+    string directory=Path.Combine(output,"temporary-output-"+document.Id+"-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(directory);
+    AutomationElement? chooser=null;string primary="",cleanup="";
+    try{
+        await Click(editor,"Editor.DownloadSelected");await Wait(()=>OwnedWindow("ArchiveOutput.Window") is not null,"temporary-output-window");chooser=OwnedWindow("ArchiveOutput.Window")!;
+        foreach(var field in new[]{("ArchiveOutput.Directory",directory),("ArchiveOutput.Reason","GUI profiling owned temporary conversion"),("ArchiveOutput.Pages","1")})((ValuePattern)Required(chooser,field.Item1).GetCurrentPattern(ValuePattern.Pattern)).SetValue(field.Item2);
+        SetCheck("ArchiveOutput.ConfirmedLocal",true);SetCheck("ArchiveOutput.ConfirmedNetwork",false);SetCheck("ArchiveOutput.KeepFormat",false);SetCheck("ArchiveOutput.Pdf",true);
+        await Click(chooser,"ArchiveOutput.Save");
+        await Wait(()=>Directory.EnumerateFiles(directory,"*.pdf").Count()==1,"temporary-pdf-published",60000);
+        await Wait(()=>Find(chooser,"ArchiveOutput.Save")?.Current.IsEnabled==true,"temporary-output-command-drained",30000);
+        string file=Directory.EnumerateFiles(directory,"*.pdf").Single();
+        await Click(chooser,"ArchiveOutput.Close");await Wait(()=>OwnedWindow("ArchiveOutput.Window") is null,"temporary-output-window-closed");chooser=null;
+        var sourceFrame=await ContentFrameProbe.Read(package,document.SourceFile,document.Pages,document.Format);
+        var convertedFrame=await ContentFrameProbe.Read(package,file,1,"PDF");
+        bool geometry=sourceFrame.Width==convertedFrame.Width&&sourceFrame.Height==convertedFrame.Height;
+        bool samples=sourceFrame.Samples.SequenceEqual(convertedFrame.Samples);
+        Write("temporary-content-"+document.Id+".json",new{Source=sourceFrame,Converted=convertedFrame,GeometryMatches=geometry,SampledPixelsMatch=samples,RenderedHashMatches=sourceFrame.PixelsSha256==convertedFrame.PixelsSha256,OutputSha256=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(file))),NoArchiveOverwrite=true,Validation="Separate actual worker renders; not pure codec time or proof of every page"});
+        if(!geometry||!samples)throw new InvalidDataException("ConvertedPageGeometryOrientationOrSampledPixelsDiffer; exact samples required until an approved conversion tolerance is supplied");
+        await Relay(file);await Wait(()=>Find(root!,"B17.Status")?.Current.Name.Contains("Предпросмотр подготовлен",StringComparison.Ordinal)==true,"reopen-owned-export-preview",30000);
+    }catch(Exception e){primary=e.GetType().Name+":"+e.Message;throw;}
+    finally{
+        try{if(chooser is not null&&OwnedWindow("ArchiveOutput.Window") is not null){await Click(chooser,"ArchiveOutput.Close");await Wait(()=>OwnedWindow("ArchiveOutput.Window") is null,"failed-output-owned-close",10000);}if(Find(root!,"B17.Incoming") is not null){await Click(root!,"B17.Cancel");await Click(root!,"B17.Close");await Wait(()=>Find(root!,"B17.Incoming") is null,"reopened-output-owned-close",10000);}}
+        catch(Exception e){cleanup=e.GetType().Name+":"+e.Message;comparable=false;passed=false;}
+        Write("temporary-output-cleanup-"+document.Id+".json",new{Primary=primary,Restore=cleanup,RetainedOwnedOutputForDiagnostics=true});
+        if(cleanup.Length>0)throw new RestoreFailedException(primary,cleanup);
+    }
+    void SetCheck(string id,bool enabled){var toggle=(TogglePattern)Required(chooser!,id).GetCurrentPattern(TogglePattern.Pattern);if(toggle.Current.ToggleState!=(enabled?ToggleState.On:ToggleState.Off))toggle.Toggle();if(toggle.Current.ToggleState!=(enabled?ToggleState.On:ToggleState.Off))throw new Unavailable("OutputCheckboxStateMismatch:"+id);}
+}
 async Task Click(AutomationElement parent,string id){await Wait(()=>{var element=Find(parent,id);if(element?.Current.IsEnabled!=true)return false;try{((InvokePattern)element.GetCurrentPattern(InvokePattern.Pattern)).Invoke();return true;}catch(ElementNotEnabledException){return false;}},"invoke-enabled:"+id);}
 async Task ExpandMenu(string id){var menu=Required(root!,id);if(!menu.TryGetCurrentPattern(ExpandCollapsePattern.Pattern,out var p))throw new Unavailable("MenuExpansionUnavailable");((ExpandCollapsePattern)p).Expand();await Task.Delay(40);}
 List<AutomationElement> VisibleThumbnailRows(AutomationElement lane){var result=new List<AutomationElement>();var visible=lane.Current.BoundingRectangle;foreach(AutomationElement item in lane.FindAll(TreeScope.Descendants,new PropertyCondition(AutomationElement.ControlTypeProperty,ControlType.ListItem))){var bounds=item.Current.BoundingRectangle;if(item.Current.AutomationId.StartsWith("Preview.Thumbnail.",StringComparison.Ordinal)&&bounds.Width>0&&bounds.Bottom>visible.Top&&bounds.Top<visible.Bottom)result.Add(item);}return result;}
@@ -307,6 +338,6 @@ sealed class Unavailable(string message):Exception(message);
 sealed class NotApplicable(string message):Exception(message);
 sealed class RestoreFailedException(string primary,string cleanup):Exception("Primary="+primary+";Restore="+cleanup);
 
-sealed record Route(RouteDocument[] Documents,string[]? FolderAutomationIds=null,bool MouseResize=true);
-sealed record RouteDocument(int Id,int Pages,string Format,string? CaptionContains,bool ExpectRefusal=false);
+sealed record Route(RouteDocument[] Documents,string[]? FolderAutomationIds=null,bool MouseResize=true,bool TemporaryExport=true);
+sealed record RouteDocument(int Id,int Pages,string Format,string? CaptionContains,bool ExpectRefusal=false,string? SourceFile=null);
 static class NativeWindows{[DllImport("user32.dll")]static extern IntPtr GetForegroundWindow();[DllImport("user32.dll")]static extern bool SetForegroundWindow(IntPtr hwnd);public static IntPtr Foreground()=>GetForegroundWindow();public static void CheckOwned(Process owner,long start,IntPtr hwnd,bool foreground)=>OwnedInput.Check(owner,start,hwnd,foreground);public static void ActivateOwned(Process owner,long start,IntPtr hwnd){CheckOwned(owner,start,hwnd,false);SetForegroundWindow(hwnd);CheckOwned(owner,start,hwnd,true);}[DllImport("user32.dll")]public static extern uint GetDpiForWindow(IntPtr hwnd);[DllImport("user32.dll")]public static extern bool IsWindow(IntPtr hwnd);[DllImport("user32.dll")]public static extern uint GetWindowThreadProcessId(IntPtr hwnd,out uint process);[DllImport("user32.dll")]static extern IntPtr SendMessageTimeout(IntPtr hwnd,uint message,UIntPtr wparam,IntPtr lparam,uint flags,uint timeout,out UIntPtr result);public static void Key(IntPtr hwnd,int key){if(SendMessageTimeout(hwnd,0x100,new UIntPtr((uint)key),new IntPtr(1),2,500,out _)==IntPtr.Zero)throw new TimeoutException("OwnedKeyDispatchTimeout");SendMessageTimeout(hwnd,0x101,new UIntPtr((uint)key),new IntPtr(unchecked((int)0xC0000001)),2,500,out _);}}
