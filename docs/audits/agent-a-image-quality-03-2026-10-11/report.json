@@ -1,12 +1,12 @@
 {
     "task":  "A-IMAGE-QUALITY-FOLLOWUP",
-    "status":  "ACTIVE_IMPLEMENTATION_CHECKPOINT",
+    "status":  "SCOPED_HANDOFF_WITH_GATES",
     "date":  "2026-10-11",
     "branch":  "codex/agent-a-native-libtiff-2026-10-10",
-    "productCommit":  "1ea983d1557c105ce38a1f65e75748149c4e4a18",
-    "productTree":  "f58dde6042f43feab5cc6ba482b3930ce02dc21c",
+    "productCommit":  "9b7e14a5768efcaa57d393d8d9bfe3477ef27c29",
+    "productTree":  "13821a8df6d1859e6e9dade59f1bf531c4b91122",
     "finalAcceptance":  false,
-    "finalQualityPackagesPublished":  false,
+    "finalQualityPackagesPublished":  true,
     "editorSourceDetailImplemented":  true,
     "mainPreviewSourceDetailImplemented":  true,
     "grayAreaCoverageImplemented":  true,
@@ -18,64 +18,68 @@
     "evidenceRoot":  "C:/docView_migration/artifacts/DocView-A-NativeTiff-73693fed55e44f1486692e6977c93a67",
     "tests":  [
                   {
-                      "run":  "QualityManagedSession2",
-                      "passed":  14,
+                      "run":  "QualityFinalFocusedNativePinFix2",
+                      "sourceCommit":  "e4fd8bccc15bf9e46035c2f800900b1e037b3910",
+                      "passed":  184,
                       "failed":  0,
                       "skipped":  0
                   },
                   {
-                      "run":  "QualityNativeSession2",
-                      "passed":  14,
-                      "failed":  0,
-                      "skipped":  0
-                  },
-                  {
-                      "run":  "QualityManagedDetailFailure1",
-                      "passed":  44,
-                      "failed":  0,
-                      "skipped":  0
-                  },
-                  {
-                      "run":  "QualityManagedMainFocusedFinal3",
-                      "passed":  180,
-                      "failed":  0,
-                      "skipped":  0
-                  },
-                  {
-                      "run":  "QualityNativeMainFocusedFinal1",
-                      "passed":  179,
-                      "failed":  0,
-                      "skipped":  0
-                  },
-                  {
-                      "run":  "QualityDetailCloseManaged3",
-                      "passed":  34,
-                      "failed":  0,
-                      "skipped":  0
-                  },
-                  {
-                      "run":  "QualityDetailCloseNative1",
-                      "passed":  34,
+                      "run":  "QualityFinalFocusedManagedPinE4fd1",
+                      "sourceCommit":  "e4fd8bccc15bf9e46035c2f800900b1e037b3910",
+                      "passed":  184,
                       "failed":  0,
                       "skipped":  0
                   }
               ],
     "gui":  [
                 {
-                    "run":  "QualityManagedGuiTiffMegaSession4",
-                    "checks":  12,
-                    "actualWpf":  true,
-                    "realWorker":  true,
-                    "sql":  false,
-                    "independentRegionPixels":  true
+                    "Run":  "QualityFinalProtectedReceiptGuiManagedTiff1",
+                    "Passed":  true,
+                    "Checks":  26,
+                    "Backend":  "Managed",
+                    "WorkerExeSha256":  "75A7169EF3907079A5273662EA78514F7020B055430582E9A1C5B04BE4BABF87",
+                    "Sql":  false,
+                    "SimulatedMetadataAndAuthorization":  true,
+                    "SampledPeakWorkingSetMiB":  968.2,
+                    "SampledPeakPrivateMiB":  836.4,
+                    "MemoryComplete":  false
                 },
                 {
-                    "run":  "QualityManagedGuiPdfMegaSession1",
-                    "checks":  12,
-                    "actualWpf":  true,
-                    "realWorker":  true,
-                    "sql":  false,
-                    "independentRegionPixels":  false
+                    "Run":  "QualityFinalProtectedReceiptGuiManagedPdf1",
+                    "Passed":  true,
+                    "Checks":  21,
+                    "Backend":  "Managed",
+                    "WorkerExeSha256":  "75A7169EF3907079A5273662EA78514F7020B055430582E9A1C5B04BE4BABF87",
+                    "Sql":  false,
+                    "SimulatedMetadataAndAuthorization":  true,
+                    "SampledPeakWorkingSetMiB":  745.5,
+                    "SampledPeakPrivateMiB":  584.4,
+                    "MemoryComplete":  false
+                },
+                {
+                    "Run":  "QualityFinalProtectedReceiptGuiNativeTiff1",
+                    "Passed":  true,
+                    "Checks":  26,
+                    "Backend":  "Native",
+                    "WorkerExeSha256":  "EAC03CC0FB8934B9C86B0A0684353F622E8C09CB0D9DA96147A786B9A79BC4D5",
+                    "Sql":  false,
+                    "SimulatedMetadataAndAuthorization":  true,
+                    "SampledPeakWorkingSetMiB":  1002.2,
+                    "SampledPeakPrivateMiB":  870.7,
+                    "MemoryComplete":  false
+                },
+                {
+                    "Run":  "QualityFinalProtectedReceiptGuiNativePdf1",
+                    "Passed":  true,
+                    "Checks":  21,
+                    "Backend":  "Native",
+                    "WorkerExeSha256":  "EAC03CC0FB8934B9C86B0A0684353F622E8C09CB0D9DA96147A786B9A79BC4D5",
+                    "Sql":  false,
+                    "SimulatedMetadataAndAuthorization":  true,
+                    "SampledPeakWorkingSetMiB":  790.4,
+                    "SampledPeakPrivateMiB":  599.2,
+                    "MemoryComplete":  false
                 }
             ],
     "corpusModeFrameMatches":  {
@@ -87,15 +91,138 @@
     "latestOwnGuardsReleased":  true,
     "forcedSupervisorCleanup":  false,
     "waitingFor":  null,
-    "latestEvidenceDocument":  "docs/handoffs/image-quality-03/main-preview-checkpoint.md",
+    "latestEvidenceDocument":  "docs/handoffs/image-quality-03/final-handoff.md",
     "activeTransportCrashAndRestartTested":  true,
     "remaining":  [
-                      "final same-source focused checks and packages",
-                      "final crop/flip/filter WPF checks",
-                      "OS termination-failure injection evidence (state refusal covered separately)",
-                      "independent PDF oracle and comparative GUI repeats by B",
-                      "physical DPI/input gates",
-                      "domain heavy-document visibility",
-                      "complete product-only memory attribution"
-                  ]
+                      "B independent PDF/overlay/text/vector and exact-package whole-GUI acceptance",
+                      "physical DPI and resize/Escape/capture/selection/scroll restoration",
+                      "B 9aaf2c59 findings on frozen 8dd correction packages remain unresolved",
+                      "real-domain SQL/SMB heavy visibility and external endpoints",
+                      "complete product-only memory/library/copy attribution and aggregate counters UNKNOWN",
+                      "OS-level termination-denied/timeout fault not provoked; outcome-state refusal tested"
+                  ],
+    "independentOracleToolkitSource":  "99ffcc9b7c421fb67ea305345bc16d25b98d549d",
+    "finalCoreMatrixUnchangedByReceiptOnlyFollowup":  true,
+    "historicalGui":  [
+                          {
+                              "run":  "QualityManagedGuiTiffMegaSession4",
+                              "checks":  12,
+                              "actualWpf":  true,
+                              "realWorker":  true,
+                              "sql":  false,
+                              "independentRegionPixels":  true
+                          },
+                          {
+                              "run":  "QualityManagedGuiPdfMegaSession1",
+                              "checks":  12,
+                              "actualWpf":  true,
+                              "realWorker":  true,
+                              "sql":  false,
+                              "independentRegionPixels":  false
+                          }
+                      ],
+    "independentOracle":  [
+                              {
+                                  "Backend":  "Managed",
+                                  "SeriesDirectory":  "C:\\docView_migration\\artifacts\\DocView-A-NativeTiff-73693fed55e44f1486692e6977c93a67\\QualityIndependentOracleManaged1\\DocView-Quality03-85eefb1d00b046c6bf00cb7092441f81",
+                                  "Requests":  162,
+                                  "Errors":  0,
+                                  "AreaMismatches":  0,
+                                  "Tolerance":  0.500001,
+                                  "PerformanceAcceptance":  false
+                              },
+                              {
+                                  "Backend":  "Native",
+                                  "SeriesDirectory":  "C:\\docView_migration\\artifacts\\DocView-A-NativeTiff-73693fed55e44f1486692e6977c93a67\\QualityIndependentOracleNative1\\DocView-Quality03-5339a83a6c1c4310a489b827c264a41e",
+                                  "Requests":  162,
+                                  "Errors":  0,
+                                  "AreaMismatches":  0,
+                                  "Tolerance":  0.500001,
+                                  "PerformanceAcceptance":  false
+                              }
+                          ],
+    "coordinatorDocsMerged":  "c3517b0524a8df165dcd1a188e06e31ca3f00cee",
+    "historicalTests":  [
+                            {
+                                "run":  "QualityManagedSession2",
+                                "passed":  14,
+                                "failed":  0,
+                                "skipped":  0
+                            },
+                            {
+                                "run":  "QualityNativeSession2",
+                                "passed":  14,
+                                "failed":  0,
+                                "skipped":  0
+                            },
+                            {
+                                "run":  "QualityManagedDetailFailure1",
+                                "passed":  44,
+                                "failed":  0,
+                                "skipped":  0
+                            },
+                            {
+                                "run":  "QualityManagedMainFocusedFinal3",
+                                "passed":  180,
+                                "failed":  0,
+                                "skipped":  0
+                            },
+                            {
+                                "run":  "QualityNativeMainFocusedFinal1",
+                                "passed":  179,
+                                "failed":  0,
+                                "skipped":  0
+                            },
+                            {
+                                "run":  "QualityDetailCloseManaged3",
+                                "passed":  34,
+                                "failed":  0,
+                                "skipped":  0
+                            },
+                            {
+                                "run":  "QualityDetailCloseNative1",
+                                "passed":  34,
+                                "failed":  0,
+                                "skipped":  0
+                            }
+                        ],
+    "packages":  {
+                     "value":  [
+                                   {
+                                       "Backend":  "Managed",
+                                       "Directory":  "C:\\docView_migration\\publish\\DocView-Quality03-Managed-20261011-134554",
+                                       "SourceCommit":  "9b7e14a5768efcaa57d393d8d9bfe3477ef27c29",
+                                       "SourceTree":  "13821a8df6d1859e6e9dade59f1bf531c4b91122",
+                                       "PackageMode":  "PrivateSharedRuntime",
+                                       "RuntimeVersion":  "10.0.12",
+                                       "LibraryVersion":  "2.4.660.0",
+                                       "NativeAbi":  null,
+                                       "ZipSha256":  "659355DB90EB88A2F5EC2DBE17A5C616794FE956F3CAD1E9D64E3AC2613ACF7F",
+                                       "ManifestSha256":  "6957DD84B59F7615E012556574F617C27DE14680444AC648607C7CB04C0B17D6",
+                                       "BackendManifestSha256":  "1183A17CDC53FC6C61CA99F85D4D7137CF50B7233E44DCB5D505A7141A49C3A2",
+                                       "DeploymentProbeIncluded":  false,
+                                       "TrackedClean":  true
+                                   },
+                                   {
+                                       "Backend":  "Native",
+                                       "Directory":  "C:\\docView_migration\\publish\\DocView-Quality03-Native-20261011-134554",
+                                       "SourceCommit":  "9b7e14a5768efcaa57d393d8d9bfe3477ef27c29",
+                                       "SourceTree":  "13821a8df6d1859e6e9dade59f1bf531c4b91122",
+                                       "PackageMode":  "PrivateSharedRuntime",
+                                       "RuntimeVersion":  "10.0.12",
+                                       "LibraryVersion":  "LIBTIFF, Version 4.7.2\nCopyright (c) 1988-1996 Sam Leffler\nCopyright (c) 1991-1996 Silicon Graphics, Inc.",
+                                       "NativeAbi":  1,
+                                       "ZipSha256":  "31D98EFA04EA6642D5A57D2DD5C73EA8E50AF9AA5855E6266022F026DD56345B",
+                                       "ManifestSha256":  "B60D014577D2B9896C29A960DF405D1AA840E2155118AD61666BBB131B1F7294",
+                                       "BackendManifestSha256":  "E6F8BDEB4EFE3557105B9E9C53D3C47279700484ED0146478F383DA59499EE6E",
+                                       "DeploymentProbeIncluded":  false,
+                                       "TrackedClean":  true
+                                   }
+                               ],
+                     "Count":  2
+                 },
+    "historicalPausedProduct":  "d71ff00c117a81ad6712e41a6dfba8a0a36c8b87",
+    "finalProtectedLoggerReceiptVerified":  true,
+    "integrationBranchChanged":  false,
+    "userAgentBranchMergeAuthorized":  true
 }

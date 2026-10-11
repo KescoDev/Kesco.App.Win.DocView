@@ -1,3 +1,13 @@
+# Final scoped handoff — revision43, 11.10.2026
+
+**SCOPED_HANDOFF_WITH_GATES.** Final product `9b7e14a5768efcaa57d393d8d9bfe3477ef27c29`, tree `13821a8df6d1859e6e9dade59f1bf531c4b91122`. [Final packages, hashes, exact evidence, scope and remaining gates](../../handoffs/image-quality-03/final-handoff.md). Both backend focused matrices184/184, no skips; final actual WPF mega TIFF26 checks and mega PDF21 checks per backend; protected logger receipt verified; independent B area oracle162/162 per immutable package, zero errors/mismatches at predeclared tolerance. This is not whole-GUI/domain/PDF-independent acceptance.
+
+Implemented source-detail main/editor, streaming gray area quality, existing single worker-session reuse, observed detail close/dirty retry, current projection completion and stable refusal/ASCII contracts. Fresh authority/currentness retained, default cache OFF/schema checks OFF, fax paused. All final own processes exited normally, unique Local guards released; no foreign cleanup/protected-file edits. User authorized agent-branch docs merge; integration untouched. B9aaf2c59 old correction-package failures remain explicit gates. Exact source/memory/OS-fault limits are listed in the final handoff.
+
+---
+
+## Historical resumed/paused checkpoints (preserved)
+
 # A-IMAGE-QUALITY-FOLLOWUP — текущая работа и исторический checkpoint
 
 **Возобновлено по указанию пользователя.** Текущий статус — ACTIVE_IMPLEMENTATION_CHECKPOINT, не PAUSED. Новый product checkpoint `2b9b523c07fe80e6702c5ac2d7aeff58872ae797` включает detail штатного preview и исправления найденных регрессий. Актуальные результаты и остатки: [main preview checkpoint](../../handoffs/image-quality-03/main-preview-checkpoint.md). Ниже сохранён исторический отчёт об остановке; его список «что осталось» не является текущим состоянием реализации.
