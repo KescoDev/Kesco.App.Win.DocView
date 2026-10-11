@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 
 internal sealed record ExpectedAction(string Action, string Document, string Requirement = "REQUIRED");
 internal sealed record AcceptanceReceipt(bool AllRequiredActionsPassed, string[] Missing, string[] Failed, string[] Unexpected, bool Comparable);
@@ -9,7 +9,8 @@ internal static class AcceptanceManifest
         var plan = new List<ExpectedAction> { new("startup", "stand"), new("startup-news-close", "stand", "OPTIONAL_DECLARED") };
         foreach (var id in route.FolderAutomationIds ?? []) plan.Add(new("folder-navigation", id));
         foreach (var action in new[] { "main-panel-width-resize-restore", "main-panel-height-resize-restore", "search-open-cancel", "search-by-id-draft-cancel" }) plan.Add(new(action, "stand"));
-        if(route.MouseResize)foreach(string action in new[]{"main-drag-close-owned-document","main-panel-mouse-width","main-panel-mouse-height","main-frame-mouse-resize","main-drag-reopen-owned-document"})plan.Add(new(action,"stand"));
+        foreach(string action in new[]{"main-drag-close-owned-document","main-drag-reopen-owned-document"})plan.Add(new(action,"stand"));
+        if(route.MouseResize)foreach(string action in new[]{"main-panel-mouse-width","main-panel-mouse-height","main-frame-mouse-resize"})plan.Add(new(action,"stand"));
         foreach (var id in new[] { "Menu.DocumentLoadSettings", "Menu.LinkSettings", "Menu.Language" }) plan.Add(new("settings-read-cancel", id));
         string[] perDocument = ["window-size", "properties-read-cancel", "viewport-resize-restore", "last-page", "middle-page", "first-page", "zoom-in", "zoom-out", "rotate-restore", "thumbnails-scroll", "thumbnail-grid-width-reflow-scroll-restore", "editor-open", "editor-page-selection", "editor-flip-undo-redo", "editor-color-change-undo", "editor-download-chooser-cancel", "editor-print-chooser-cancel", "editor-return", "close-during-page-load", "document-reopen-after-cancel", "document-close"];
         foreach (var document in route.Documents)
@@ -41,6 +42,13 @@ internal static class AcceptanceManifest
     }
     internal static int SelfTest()
     {
+        foreach (bool mouse in new[] { false, true })
+        {
+            var actions = Build(new Route([new RouteDocument(1, 1, "TIF", "fixture")], MouseResize: mouse), false);
+            foreach (string action in new[] { "main-drag-close-owned-document", "main-drag-reopen-owned-document" })
+                if (actions.Count(x => x.Action == action) != 1) throw new InvalidOperationException("Main input must close and reopen the owned document regardless of mouse route");
+            if (actions.Any(x => x.Action == "main-panel-mouse-width") != mouse) throw new InvalidOperationException("Mouse route manifest mismatch");
+        }
         Step S(string outcome, string requirement = "REQUIRED") => new("test", "fixture", "expected", outcome, "", 1, 1, 1, 1, requirement);
         ExpectedAction[] required = [new("test", "fixture")];
         foreach (string outcome in new[] { "UNAVAILABLE", "SKIP", "ERROR", "TIMEOUT", "NOT_APPLICABLE" })
