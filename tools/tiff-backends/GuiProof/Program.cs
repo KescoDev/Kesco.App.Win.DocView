@@ -52,12 +52,14 @@ internal static class Program
         int pages = existing?.Pages ?? 16, imageId = existing?.ImageId ?? 10;
         string archive = existing?.ArchiveRoot ?? Path.Combine(root, "archive");
         if (existing is null) Directory.CreateDirectory(Path.Combine(archive, "0000"));
-        string source = ArchiveImagePath.Resolve(archive, imageId, "TIF");
+        string format = existing?.Format ?? "TIF";
+        if (format is not ("TIF" or "PDF")) throw new InvalidOperationException("UnsupportedExistingFixtureFormat");
+        string source = ArchiveImagePath.Resolve(archive, imageId, format);
         if (existing is null) FixtureCorpus.WriteTiff(source, 64, 96, pages);
         string original = Hash(source);
         if (existing is not null && (pages < 2 || original != existing.Sha256)) throw new InvalidOperationException("ExistingFixtureMismatch");
         var at = new DateTime(2026, 10, 1);
-        var image = new DocumentImageMetadata(imageId, 1, at, 1, at, 1, 1, at, 1, "TIF", pages, new FileInfo(source).Length, null, "");
+        var image = new DocumentImageMetadata(imageId, 1, at, 1, at, 1, 1, at, 1, format, pages, new FileInfo(source).Length, null, "");
         var store = new SimulatedDocumentContent((_, _, ct) => { ct.ThrowIfCancellationRequested(); return Task.FromResult(true); });
         store.Set(new(1, imageId, false, [image])); var locations = new Copies(archive);
         await using var renderer = new ProcessPageRenderer(worker, NullLogger<ProcessPageRenderer>.Instance, 1251);
@@ -70,7 +72,7 @@ internal static class Program
         try
         {
             await Ready(() => preview.Thumbnails?.Visible.Count > 0 && preview.Thumbnails.Visible.All(row => row.Frame is not null));
-            checks.Add("MainViewportRealTiffFrames"); var scroller = Find<ScrollViewer>(lane)!;
+            checks.Add(format == "PDF" ? "MainViewportRealPdfFrames" : "MainViewportRealTiffFrames"); var scroller = Find<ScrollViewer>(lane)!;
             scroller.ScrollToEnd(); await Layout();
             await Ready(() => preview.Thumbnails!.Visible.Any(row => row.PageIndex == pages - 1 && row.Frame is not null));
             checks.Add("MainScrollBeyondEightAndLastPage");
@@ -124,6 +126,8 @@ internal static class Program
             editor.ZoomInCommand.Execute(null); await editor.ZoomInCommand.ExecutionTask;
             await editor.LoadActivePageAsync(768, 768, token);
             checks.Add("EditorRotateUndoZoomRetainsOtherPage");
+            if (Environment.GetEnvironmentVariable("DOCVIEW_CORRECTIONS_RESIZE_PROOF") == "1")
+                await PhysicalResizeProof.CheckAsync(window, surface, column, checks);
         }
         finally { await ((IAsyncDisposable)surface).DisposeAsync(); window.Content = null; }
         if (Hash(source) != original) throw new InvalidOperationException("SourceChanged");
@@ -131,7 +135,7 @@ internal static class Program
         async Task Ready(Func<bool> ready) { while (!ready()) { token.ThrowIfCancellationRequested(); await Task.Delay(50, token); } await Layout(); }
         async Task Layout() { await window.Dispatcher.InvokeAsync(window.UpdateLayout, DispatcherPriority.Loaded); await Task.Delay(100, token); }
     }
-    private sealed record ExistingFixture(string ArchiveRoot, int ImageId, int Pages, string Sha256, string Name, bool ActualDocument119);
+    private sealed record ExistingFixture(string ArchiveRoot, int ImageId, int Pages, string Sha256, string Name, bool ActualDocument119, string Format = "TIF");
     private sealed class Copies(string root) : IArchiveLocationProvider
     {
         public Task<IReadOnlyList<ArchiveImageLocation>?> ReadAsync(DocumentReadContext context, int document, int image, CancellationToken token)
@@ -139,7 +143,7 @@ internal static class Program
     }
     private sealed class Discard : IEditingDraftInteraction
     { public Task<EditingDraftChoice> ReviewAsync(EditingDraftReview review, CancellationToken token) => Task.FromResult(EditingDraftChoice.Discard); }
-    private static string Hash(string path) => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)));
+    private static string Hash(string path) { using var source = File.OpenRead(path); return Convert.ToHexString(SHA256.HashData(source)); }
     private static T? Find<T>(DependencyObject root) where T : DependencyObject => Descendants<T>(root).FirstOrDefault();
     private static IEnumerable<T> Descendants<T>(DependencyObject root) where T : DependencyObject
     { if (root is T own) yield return own; for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++) foreach (var child in Descendants<T>(VisualTreeHelper.GetChild(root, i))) yield return child; }

@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
@@ -23,11 +24,17 @@ internal sealed class WorkspacePanelSplitter : Thumb
     private double initialFirst, total, displacement, minimum, maximum;
     private Point dragOrigin;
     private bool resizing;
+    private Transform? originalTransform;
+    private TranslateTransform? preview;
+    private readonly ILogger? logger;
+    private readonly string action;
+    private Guid operation;
 
     /// <summary>Creates an owned splitter with explicit track identities and a completed-input notification.</summary>
-    internal WorkspacePanelSplitter(Grid owner, bool columns, int first, int second, string id, Action committed)
+    internal WorkspacePanelSplitter(Grid owner, bool columns, int first, int second, string id, Action committed, ILogger? logger = null)
     {
         this.owner = owner; this.columns = columns; this.first = first; this.second = second; this.committed = committed;
+        this.logger = logger; action = id;
         HorizontalAlignment = HorizontalAlignment.Stretch; VerticalAlignment = VerticalAlignment.Stretch;
         Background = SystemColors.ControlBrush; Focusable = true; Cursor = columns ? Cursors.SizeWE : Cursors.SizeNS;
         AutomationProperties.SetAutomationId(this, id);
@@ -35,7 +42,7 @@ internal sealed class WorkspacePanelSplitter : Thumb
         var border = new FrameworkElementFactory(typeof(Border));
         border.SetValue(Border.BackgroundProperty, SystemColors.ControlBrush);
         Template = new ControlTemplate(typeof(Thumb)) { VisualTree = border };
-        DragStarted += (_, _) => { Begin(); dragOrigin = Mouse.GetPosition(owner); };
+        DragStarted += (_, _) => { Begin(previewOnly: true); dragOrigin = Mouse.GetPosition(owner); };
         DragDelta += (_, _) =>
         {
             var current = Mouse.GetPosition(owner);
@@ -63,7 +70,7 @@ internal sealed class WorkspacePanelSplitter : Thumb
     }
 
     /// <summary>Captures actual arranged geometry and both original ownership modes before one input gesture.</summary>
-    private void Begin()
+    private void Begin(bool previewOnly = false)
     {
         if (resizing || !IsEnabled) return;
         originalFirst = Length(first); originalSecond = Length(second);
@@ -73,6 +80,15 @@ internal sealed class WorkspacePanelSplitter : Thumb
         if (first == 0 && second == 4 && columns)
         { minimum = Math.Max(minimum, total * .1); maximum = Math.Min(maximum, total * .75); }
         resizing = double.IsFinite(total) && total > 0 && minimum <= maximum;
+        if (resizing && previewOnly)
+        {
+            ImageResizeGesture.Begin(owner); operation = ImageResizeGesture.Operation(owner); Log("Begin");
+            originalTransform = RenderTransform;
+            preview = new TranslateTransform();
+            var transform = new TransformGroup();
+            transform.Children.Add(originalTransform); transform.Children.Add(preview);
+            RenderTransform = transform;
+        }
     }
 
     private GridLength Length(int track) => columns ? owner.ColumnDefinitions[track].Width : owner.RowDefinitions[track].Height;
@@ -85,12 +101,22 @@ internal sealed class WorkspacePanelSplitter : Thumb
         else owner.RowDefinitions[track].Height = value;
     }
 
-    /// <summary>Applies bounded live geometry without replacing an absolute neighbor's size or a star's resize mode.</summary>
+    /// <summary>Updates only the bounded preview during mouse capture; keyboard applies its single step immediately.</summary>
     private void Apply(double delta)
     {
         if (!resizing || !double.IsFinite(delta)) return;
         displacement = delta;
         double size = Math.Clamp(initialFirst + displacement, minimum, maximum);
+        if (preview is not null)
+        {
+            if (columns) preview.X = size - initialFirst; else preview.Y = size - initialFirst;
+            return;
+        }
+        ApplyGeometry(size);
+    }
+
+    private void ApplyGeometry(double size)
+    {
         if (originalFirst.IsStar && originalSecond.IsStar)
         {
             Set(first, new(Math.Max(.001, size), GridUnitType.Star));
@@ -108,7 +134,24 @@ internal sealed class WorkspacePanelSplitter : Thumb
     {
         if (!resizing) return;
         resizing = false;
-        if (cancelled) { Set(first, originalFirst); Set(second, originalSecond); }
-        else if (displacement != 0) committed();
+        bool hadPreview = preview is not null;
+        if (hadPreview && (Length(first) != originalFirst || Length(second) != originalSecond)) cancelled = true;
+        if (hadPreview) { RenderTransform = originalTransform!; preview = null; originalTransform = null; }
+        bool applied = false;
+        try
+        {
+            if (cancelled) { if (!hadPreview) { Set(first, originalFirst); Set(second, originalSecond); } }
+            else if (displacement != 0)
+            {
+                if (hadPreview) ApplyGeometry(Math.Clamp(initialFirst + displacement, minimum, maximum));
+                applied = true; committed();
+            }
+        }
+        finally
+        {
+            if (hadPreview) { ImageResizeGesture.End(owner); Log(cancelled || !applied && displacement != 0 ? "Cancel" : applied ? "Commit" : "Unchanged"); }
+        }
     }
+    private void Log(string outcome)
+    { try { logger?.LogDebug("Workspace resize {Outcome}: {OperationId}, action {Action}", outcome, operation, action); } catch { } }
 }

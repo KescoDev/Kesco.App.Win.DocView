@@ -16,7 +16,8 @@ internal static class SafeDiagnosticFields
         "DocumentId","ImageId","ArchiveId","EmployeeId","FolderId","ParentFolderId","DestinationId","SignatureId","TypeId","LogId","JobId","FaxId",
         "PageIndex","Width","Height","Offset","Generation","ProcessId","ThreadId","Number","Severity","State",
         "ElapsedMs","CodecMs","LifetimeSeconds","CacheBytes","CacheEntries","RetentionDays","MissingContentCount","SignatureWithoutFormCount",
-        "PeakWorkingSetBytes","PeakCommittedBytes","CpuMs","Bytes","Pages","RowCount"
+        "PeakWorkingSetBytes","PeakCommittedBytes","CpuMs","Bytes","Pages","RowCount",
+        "StartTick","DurationTicks","Frequency" // Reviewed bounded monotonic timing primitives, never source or provider text.
     };
     private static readonly HashSet<string> Flags = new(StringComparer.OrdinalIgnoreCase)
     {"Enabled","Matches","Reconcile","Degraded","SizeRolling","DebugConsole","ConsoleAvailable","MetricsAvailable",

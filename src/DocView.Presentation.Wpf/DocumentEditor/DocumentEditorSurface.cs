@@ -4,6 +4,7 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Data;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -31,7 +32,7 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
     private readonly EditorDisplayObserver? display;
     private readonly ColumnDefinition thumbnailColumn = new() { Width = new GridLength(150) };
     private readonly ColumnDefinition splitterColumn = new() { Width = new GridLength(5) };
-    private readonly GridSplitter thumbnailSplitter = new() { Width = 5, HorizontalAlignment = HorizontalAlignment.Stretch };
+    private readonly GridSplitter thumbnailSplitter = new() { Width = 5, HorizontalAlignment = HorizontalAlignment.Stretch, ShowsPreview = true };
     private double thumbnailWidth = 150;
     private readonly ToggleButton showThumbnails = new() { IsChecked = true };
     private readonly TextBlock status = new() { TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4) };
@@ -45,6 +46,27 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
     private EditorDisplayLayout? scrollLayout;
     private Guid? scrollPage;
     private double requestedScrollX, requestedScrollY;
+    private DispatcherOperation? viewportMeasure;
+    private long resizeSuppressed;
+    private Guid? resizeOrigin;
+    private long? resizeRevision;
+    private Guid? resizePage;
+    private bool measuringViewport;
+    internal void ResizeStateChanged(bool deferred)
+    {
+        if (closing) return;
+        if (deferred)
+        {
+            resizeOrigin = ImageResizeGesture.Operation(this); resizeRevision = editor.State?.Graph.Revision; resizePage = editor.ActivePage?.Id;
+            resizeSuppressed = 0; viewportMeasure?.Abort(); viewportMeasure = null;
+        }
+        else
+        {
+            try { logger.LogDebug("Editor resize released {ParentId}: suppressed {SuppressedCount}, generation {Generation}", resizeOrigin, resizeSuppressed, ImageResizeGesture.Generation(this)); } catch { }
+            if (resizeRevision != editor.State?.Graph.Revision || resizePage != editor.ActivePage?.Id) resizeOrigin = null;
+            MeasureViewport();
+        }
+    }
 
     private readonly Func<DocumentEditorViewModel, EditorArchiveCopyCapture, DocView.Domain.DocumentSaveSelection, CancellationToken, Task>? nativeSelectionSave;
     private readonly Func<DocumentEditorViewModel, EditorArchiveCopyCapture, EditorCropIntent, CancellationToken, Task>? nativeStampMaintenance;
@@ -132,14 +154,16 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         area.Children.Add(thumbnails); Grid.SetColumn(thumbnailSplitter, 1); area.Children.Add(thumbnailSplitter); Grid.SetColumn(scroll, 2); area.Children.Add(scroll);
         var footer = new DockPanel { LastChildFill = true, MinHeight = 28 };
         footer.Children.Add(status); SetDock(footer, Dock.Bottom); Children.Add(footer);
-        AutomationProperties.SetAutomationId(status, "Editor.Status"); Children.Add(area);
+        AutomationProperties.SetAutomationId(status, "Editor.Status"); Children.Add(new AdornerDecorator { Child = area });
+        AutomationProperties.SetAutomationId(thumbnailSplitter, "Editor.ThumbnailSplitter");
+        ImageResizeGesture.Track(thumbnailSplitter, this, logger, "EditorThumbnailSplitter");
         // Start the owned consumer only after the visual tree and trusted resources were constructed successfully.
         viewport = new(editor, logging.CreateLogger<EditorViewportLoadCoordinator>());
         if (physicalDisplay is not null) display = new(scroll, physicalDisplay, MeasureViewport, logging.CreateLogger<EditorDisplayObserver>());
         ConfigureMenus();
         editor.PropertyChanged += Changed; viewport.PropertyChanged += Changed; page.Selection.PropertyChanged += Changed;
         thumbnails.ViewportChanged += (_, _) => Demand();
-        Loaded += (_, _) => { display?.Attach(); MeasureViewport(); }; Unloaded += (_, _) => display?.Detach(); SizeChanged += (_, _) => MeasureViewport();
+        Loaded += (_, _) => { if (Window.GetWindow(this) is { } owner) ImageResizeGesture.Attach(owner, logger); display?.Attach(); MeasureViewport(); }; Unloaded += (_, _) => display?.Detach(); SizeChanged += (_, _) => MeasureViewport();
         scroll.ScrollChanged += (_, args) =>
         {
             if (closing) return;
@@ -150,7 +174,8 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         // Handle Escape for the whole editor, even after focus moved from the page to its toolbar.
         PreviewKeyDown += (_, args) =>
         {
-            if (args.Key != Key.Escape) return;
+            if (args.Handled || args.Key != Key.Escape) return;
+            if (thumbnailSplitter.IsDragging) { thumbnailSplitter.CancelDrag(); args.Handled = true; return; }
             if (!CloseEditorPopup(this)) page.CancelGesture();
             args.Handled = true;
         };
@@ -190,8 +215,21 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         {
             error = ""; using var deadline = new CancellationTokenSource(finiteAction ? TimeSpan.FromMinutes(2) : Timeout.InfiniteTimeSpan);
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
-            await action(linked.Token);
-        }, logger, _ => !closing && enabled() && !localCommands.Any(value => value.IsRunning), () => { error = "Не удалось завершить действие редактора. Черновик сохранён."; Refresh(); });
+            try { await action(linked.Token); }
+            catch (DeliveryRefusalException refusal)
+            {
+                try { logger.LogWarning("Editor output refused with {IssueCode}", refusal.Issue); }
+                catch { /* Retain the typed refusal even if logging is unavailable. */ }
+                error = refusal.Issue switch
+                {
+                    DeliveryIssue.Denied => "Действие недоступно по текущим правам.",
+                    DeliveryIssue.SourceChanged => "Исходное изображение изменилось. Откройте его заново.",
+                    DeliveryIssue.Unavailable => "Подготовка недоступна: проверьте конфигурацию и выбранное устройство.",
+                    _ => "Подготовка не выполнена. Подробности сохранены в журнале."
+                };
+                throw;
+            }
+        }, logger, _ => !closing && enabled() && !localCommands.Any(value => value.IsRunning), () => { if (string.IsNullOrEmpty(error)) error = "Не удалось завершить действие редактора. Черновик сохранён."; Refresh(); });
         localCommands.Add(command); command.PropertyChanged += Changed; return command;
     }
     private void Changed(object? sender, PropertyChangedEventArgs args) { if (ReferenceEquals(sender, editor)) refreshPageRanges = true; Refresh(); }
@@ -229,15 +267,34 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
     private void MeasureViewport()
     {
         if (closing || !IsLoaded || scroll.ActualWidth <= 0 || scroll.ActualHeight <= 0) return;
-        display?.RequestRead();
-        var dpi = VisualTreeHelper.GetDpi(scroll);
-        var density = display?.Density;
-        editor.SetDisplayMetrics(new(Math.Max(1, scroll.ViewportWidth), Math.Max(1, scroll.ViewportHeight), dpi.DpiScaleX, dpi.DpiScaleY,
-            density?.PixelsPerInchX, density?.PixelsPerInchY));
-        Demand();
+        if (ImageResizeGesture.IsDeferred(this)) { resizeSuppressed++; return; }
+        if (viewportMeasure is { Status: DispatcherOperationStatus.Pending }) return;
+        viewportMeasure = Dispatcher.InvokeAsync(() => { viewportMeasure = null; MeasureViewportCore(); }, DispatcherPriority.Loaded);
     }
-    private void Demand()
-    { if (!closing && IsLoaded && editor.DisplayLayout is { } layout) viewport.SetViewport(layout.RenderWidth, layout.RenderHeight, thumbnails.VisiblePages()); }
+    private void MeasureViewportCore()
+    {
+        if (closing || !IsLoaded) return;
+        if (ImageResizeGesture.IsDeferred(this)) { resizeSuppressed++; return; }
+        var origin = resizeOrigin; resizeOrigin = null;
+        measuringViewport = true;
+        try
+        {
+            display?.RequestRead();
+            var dpi = VisualTreeHelper.GetDpi(scroll);
+            var density = display?.Density;
+            editor.SetDisplayMetrics(new(Math.Max(1, scroll.ViewportWidth), Math.Max(1, scroll.ViewportHeight), dpi.DpiScaleX, dpi.DpiScaleY,
+                density?.PixelsPerInchX, density?.PixelsPerInchY));
+        }
+        finally { measuringViewport = false; }
+        Demand(origin);
+    }
+    private void Demand(Guid? resizeOperation = null)
+    {
+        if (measuringViewport) return;
+        if (ImageResizeGesture.IsDeferred(this)) { resizeSuppressed++; return; }
+        if (!closing && IsLoaded && viewportMeasure is not { Status: DispatcherOperationStatus.Pending } && editor.DisplayLayout is { } layout)
+            viewport.SetViewport(layout.RenderWidth, layout.RenderHeight, thumbnails.VisiblePages(), resizeOperation);
+    }
     private Task RetryViewportAsync(CancellationToken token) { viewport.Refresh(); return Task.CompletedTask; }
 
     /// <summary>Restores metadata offsets after layout, suppressing feedback until WPF processes its queued scroll.</summary>
@@ -268,6 +325,7 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         if (page.ContextMenu is { } pageMenu) pageMenu.IsOpen = false;
         if (thumbnails.ContextMenu is { } rowMenu) rowMenu.IsOpen = false;
         restoreScroll?.Abort(); releaseScroll?.Abort(); restoreScroll = releaseScroll = null;
+        viewportMeasure?.Abort(); viewportMeasure = null;
         if (display is not null) await display.DisposeAsync();
         page.Selection.PropertyChanged -= Changed;
         foreach (var window in children.ToArray()) window.Close();

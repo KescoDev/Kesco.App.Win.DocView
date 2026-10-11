@@ -11,23 +11,46 @@ public sealed class TiffDiagnostics : IDisposable
     private readonly Dictionary<string, (long First, long Ticks, int Calls, bool Inclusive)> stages = [];
     private readonly string operationId = Guid.NewGuid().ToString("N");
     private readonly long start = Stopwatch.GetTimestamp();
-    private TiffDiagnostics() { previous = current; current = this; }
+    private readonly List<TiffLibraryInterval>? libraryCalls;
+    private int directCalls, droppedCalls;
+    private TiffDiagnostics(bool captureLibraryCalls)
+    { previous = current; current = this; libraryCalls = captureLibraryCalls ? [] : null; }
     /// <summary>Begins one synchronous worker request; scopes restore their previous thread context.</summary>
-    public static TiffDiagnostics BeginRequest() => new();
+    public static TiffDiagnostics BeginRequest(bool? captureLibraryCalls = null) =>
+        new(captureLibraryCalls ?? Environment.GetEnvironmentVariable("DOCVIEW_CODEC_INTERVALS") == "1");
     /// <summary>Returns the identity of the implementation compiled into this worker.</summary>
     public static TiffBackendIdentity Identity() => TiffCodec.Tiff.Identity();
     internal static IDisposable Measure(string stage, bool inclusive = false) => new Timing(current, stage, inclusive);
+    internal static LibraryTiming? MeasureLibrary(string library) => current?.libraryCalls is not null ? new(current, library) : null;
     /// <summary>Snapshots bounded stage aggregates. Nested inclusive intervals must never be summed.</summary>
     public TiffRequestDiagnostics Snapshot()
     {
+        var identity = Identity();
         var measured = stages.Select(pair => new TiffStageMeasurement(pair.Key, pair.Value.First, pair.Value.Ticks,
             pair.Value.Calls, pair.Value.Inclusive ? "InclusiveIntervals" : "SumNonoverlappingCalls")).ToList();
         measured.Add(new("WorkerTotal", start, Stopwatch.GetTimestamp() - start, 1, "InclusiveIntervals"));
         string[] required = ["MetadataDirectory", "ReadDecodeCombined", "TransformResampleWithDecode", "AnnotationComposition", "Encode"];
-        return new(1, operationId, Stopwatch.Frequency, Identity(), measured.ToArray(), required.Where(name => !stages.ContainsKey(name)).ToArray());
+        return new(1, operationId, Stopwatch.Frequency, identity, measured.ToArray(), required.Where(name => !stages.ContainsKey(name)).ToArray())
+        {
+            LibraryCalls = libraryCalls is null ? null : new("Stopwatch", libraryCalls.ToArray(), directCalls, droppedCalls,
+                droppedCalls == 0, "SelectedTiffApiUntilSnapshotIncludingIoCallbacks.NotWholeAction")
+        };
     }
     /// <summary>Restores the previous measurement context.</summary>
     public void Dispose() => current = previous;
+    internal sealed class LibraryTiming(TiffDiagnostics owner, string library) : IDisposable
+    {
+        private readonly long start = Stopwatch.GetTimestamp();
+        private bool failed;
+        internal void Failed() => failed = true;
+        public void Dispose()
+        {
+            long duration = Stopwatch.GetTimestamp() - start;
+            owner.directCalls++;
+            if (owner.libraryCalls!.Count < 32) owner.libraryCalls.Add(new(library, start, duration, failed ? "Threw" : "Returned"));
+            else owner.droppedCalls++;
+        }
+    }
     private sealed class Timing(TiffDiagnostics? owner, string stage, bool inclusive) : IDisposable
     {
         private readonly long start = Stopwatch.GetTimestamp();

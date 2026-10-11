@@ -44,6 +44,18 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
     private bool synchronizingSelection;
     private Task? disposal;
     private DispatcherOperation? layout;
+    private long resizeSuppressed;
+    private Guid resizeOperation;
+    internal void ResizeStateChanged(bool deferred)
+    {
+        if (closed) return;
+        if (deferred) { resizeOperation = ImageResizeGesture.Operation(this); resizeSuppressed = 0; layout?.Abort(); layout = null; }
+        else
+        {
+            try { logger.LogDebug("Thumbnail resize released {ParentId}: suppressed {SuppressedCount}, generation {Generation}", resizeOperation, resizeSuppressed, generation); } catch { }
+            ScheduleViewport();
+        }
+    }
 
     internal ThumbnailLane(PreviewViewModel preview, ILogger logger)
     {
@@ -73,6 +85,10 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
         if (closed) return;
         if (!ReferenceEquals(controller, preview.Thumbnails))
         {
+            // A document replacement is independent of the geometry gesture; never
+            // attribute its fresh demand to the previous document's resize.
+            resizeOperation = Guid.Empty;
+            request?.Cancel(); generation++;
             if (controller is not null) controller.PropertyChanged -= Changed;
             controller = preview.Thumbnails; if (controller is not null) controller.PropertyChanged += Changed; wanted = null; BindRows();
         }
@@ -103,6 +119,7 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
     { if (args.VerticalChange != 0 || args.ViewportHeightChange != 0 || args.ExtentHeightChange != 0 || args.ViewportWidthChange != 0) ScheduleViewport(); }
     private void ScheduleViewport()
     {
+        if (ImageResizeGesture.IsDeferred(this)) { resizeSuppressed++; return; }
         if (closed || layout is { Status: DispatcherOperationStatus.Pending }) return;
         layout = Dispatcher.InvokeAsync(() => { layout = null; QueueViewport(); }, DispatcherPriority.Loaded);
     }
@@ -122,12 +139,15 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
     private void QueueViewport()
     {
         if (closed) return;
+        // Context replacement still cancels obsolete work through Update; geometry itself waits for release.
+        if (ImageResizeGesture.IsDeferred(this)) { resizeSuppressed++; return; }
+        var origin = resizeOperation; resizeOperation = Guid.Empty;
         var visible = IsVisible && IsLoaded ? pages.Realized.Where(row => row.ActualHeight > 0 && row.IsVisible)
             .Where(row => { double top = row.TranslatePoint(new Point(), pages).Y; return top < pages.ActualHeight && top + row.ActualHeight > 0; })
             .OrderBy(row => row.Index).Take(128).Select(row => row.Index).ToArray() : [];
         var image = preview.IsContentBusy ? null : preview.SelectedImage; var scope = preview.ContentContext; int rotation = preview.QuarterTurns;
         if (wanted is { } previous && previous.Image == image && previous.Context == scope && previous.Rotation == rotation && previous.Pages.SequenceEqual(visible)) return;
-        request?.Cancel(); wanted = new(scope, image, rotation, visible, ++generation); changes.Writer.TryWrite(wanted);
+        request?.Cancel(); wanted = new(scope, image, rotation, visible, ++generation, origin); changes.Writer.TryWrite(wanted);
         logger.LogDebug("Thumbnail viewport queued: generation {Generation}, image {ImageId}, visible {VisibleCount}", generation, image?.ImageId, visible.Length);
     }
     private async Task ConsumeAsync()
@@ -143,6 +163,7 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
     {
         if (closed || viewport.Generation != generation || viewport.Image != preview.SelectedImage) return;
         using var source = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token); request = source;
+        using var correlation = viewport.ResizeOperation == Guid.Empty ? null : logger.BeginScope(new Dictionary<string, object> { ["ParentId"] = viewport.ResizeOperation, ["Action"] = "ResizeThumbnailCommit" });
         try
         {
             if (viewport.Image is null || viewport.Context is null) return;
@@ -164,7 +185,7 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
         return new(disposal = CloseAsync());
     }
     private async Task CloseAsync() { await lifetime.CancelAsync(); try { await consumer; } finally { lifetime.Dispose(); } }
-    private sealed record ViewportRequest(DocumentReadContext? Context, DocumentImageMetadata? Image, int Rotation, int[] Pages, long Generation);
+    private sealed record ViewportRequest(DocumentReadContext? Context, DocumentImageMetadata? Image, int Rotation, int[] Pages, long Generation, Guid ResizeOperation);
 
     /// <summary>Read-only random-access count adapter used by WPF's collection view; enumerator is only a compatibility fallback.</summary>
     private sealed class PageIndices(int count) : IList

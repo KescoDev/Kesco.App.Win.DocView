@@ -301,41 +301,257 @@ internal sealed unsafe class Tiff : IDisposable
             try { return checked((ulong)state.Stream.Size(state.Data)); }
             catch (Exception error) { state.Capture(error); return 0; }
         }
-        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)] internal static extern int dv_abi();
-        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)] internal static extern IntPtr dv_version();
-        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)] internal static extern int dv_codec(int scheme);
-        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)] internal static extern IntPtr dv_open([MarshalAs(UnmanagedType.LPUTF8Str)] string mode, IntPtr client, IoCallback read, IoCallback write, SeekCallback seek, CloseCallback close, SizeCallback size);
-        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)] internal static extern IntPtr dv_open_file(SafeFileHandle file, IntPtr client, IoCallback read, IoCallback write, SeekCallback seek, CloseCallback close, SizeCallback size);
-        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)] internal static extern void dv_close(IntPtr handle);
-        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)] internal static extern int dv_directory(Handle handle, int index);
-        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)] internal static extern int dv_subdirectory(Handle handle, long offset);
-        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)] internal static extern long dv_offset(Handle handle);
-        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)] internal static extern int dv_read_directory(Handle handle);
-        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)] internal static extern int dv_count(Handle handle);
-        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)] internal static extern int dv_is_tiled(Handle handle);
-        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)] internal static extern int dv_is_msb(Handle handle);
-        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)] internal static extern long dv_scanline(Handle handle);
-        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)] internal static extern long dv_tile_row(Handle handle);
-        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)] internal static extern long dv_tiles(Handle handle);
-        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)] internal static extern int dv_rgba_strip(Handle handle, int row, int* pixels, int capacity);
-        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)] internal static extern int dv_rgba_tile(Handle handle, int x, int y, int* pixels, int capacity);
-        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)] internal static extern long dv_read_encoded(Handle handle, int tiled, int index, byte* bytes, int count);
-        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)] internal static extern long dv_write_tile(Handle handle, int index, byte* bytes, int count);
-        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)] internal static extern int dv_write_directory(Handle handle);
-        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)] internal static extern int dv_get_integer(Handle handle, uint tag, int defaulted, out uint value);
-        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)] internal static extern int dv_get_float(Handle handle, uint tag, out double value);
-        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)] internal static extern int dv_get_pair(Handle handle, uint tag, out ushort a, out ushort b);
-        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)] internal static extern int dv_get_colormap(Handle handle, ushort* r, ushort* g, ushort* b, int capacity);
-        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)] internal static extern int dv_get_extras(Handle handle, ushort* values, int capacity);
-        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)] internal static extern int dv_get_text(Handle handle, byte* bytes, int capacity);
-        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)] internal static extern int dv_present(Handle handle, uint tag);
-        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)] internal static extern int dv_set_integer(Handle handle, uint tag, uint value);
-        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)] internal static extern int dv_set_float(Handle handle, uint tag, double value);
-        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)] internal static extern int dv_set_pair(Handle handle, uint tag, ushort a, ushort b);
-        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)] internal static extern int dv_register_wang(Handle handle);
-        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)] internal static extern int dv_set_wang(Handle handle, byte* bytes, uint count);
-        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)] internal static extern long dv_read_raw_tile(Handle handle, byte* bytes, int capacity);
-        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)] internal static extern int dv_zip_quality(Handle handle, int quality);
-        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)] internal static extern int dv_tile_range(Handle handle, out ulong offset, out ulong count);
+        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "dv_abi")] private static extern int Call_dv_abi();
+        internal static int dv_abi()
+        {
+            using var interval = TiffDiagnostics.MeasureLibrary("NativeLibtiffShim");
+            try { return Call_dv_abi(); }
+            catch { interval?.Failed(); throw; }
+        }
+        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "dv_version")] private static extern IntPtr Call_dv_version();
+        internal static IntPtr dv_version()
+        {
+            using var interval = TiffDiagnostics.MeasureLibrary("NativeLibtiffShim");
+            try { return Call_dv_version(); }
+            catch { interval?.Failed(); throw; }
+        }
+        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "dv_codec")] private static extern int Call_dv_codec(int scheme);
+        internal static int dv_codec(int scheme)
+        {
+            using var interval = TiffDiagnostics.MeasureLibrary("NativeLibtiffShim");
+            try { return Call_dv_codec(scheme); }
+            catch { interval?.Failed(); throw; }
+        }
+        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "dv_open")] private static extern IntPtr Call_dv_open([MarshalAs(UnmanagedType.LPUTF8Str)] string mode, IntPtr client, IoCallback read, IoCallback write, SeekCallback seek, CloseCallback close, SizeCallback size);
+        internal static IntPtr dv_open([MarshalAs(UnmanagedType.LPUTF8Str)] string mode, IntPtr client, IoCallback read, IoCallback write, SeekCallback seek, CloseCallback close, SizeCallback size)
+        {
+            using var interval = TiffDiagnostics.MeasureLibrary("NativeLibtiffShim");
+            try { return Call_dv_open(mode, client, read, write, seek, close, size); }
+            catch { interval?.Failed(); throw; }
+        }
+        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "dv_open_file")] private static extern IntPtr Call_dv_open_file(SafeFileHandle file, IntPtr client, IoCallback read, IoCallback write, SeekCallback seek, CloseCallback close, SizeCallback size);
+        internal static IntPtr dv_open_file(SafeFileHandle file, IntPtr client, IoCallback read, IoCallback write, SeekCallback seek, CloseCallback close, SizeCallback size)
+        {
+            using var interval = TiffDiagnostics.MeasureLibrary("NativeLibtiffShim");
+            try { return Call_dv_open_file(file, client, read, write, seek, close, size); }
+            catch { interval?.Failed(); throw; }
+        }
+        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "dv_close")] private static extern void Call_dv_close(IntPtr handle);
+        internal static void dv_close(IntPtr handle)
+        {
+            using var interval = TiffDiagnostics.MeasureLibrary("NativeLibtiffShim");
+            try { Call_dv_close(handle); }
+            catch { interval?.Failed(); throw; }
+        }
+        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "dv_directory")] private static extern int Call_dv_directory(Handle handle, int index);
+        internal static int dv_directory(Handle handle, int index)
+        {
+            using var interval = TiffDiagnostics.MeasureLibrary("NativeLibtiffShim");
+            try { return Call_dv_directory(handle, index); }
+            catch { interval?.Failed(); throw; }
+        }
+        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "dv_subdirectory")] private static extern int Call_dv_subdirectory(Handle handle, long offset);
+        internal static int dv_subdirectory(Handle handle, long offset)
+        {
+            using var interval = TiffDiagnostics.MeasureLibrary("NativeLibtiffShim");
+            try { return Call_dv_subdirectory(handle, offset); }
+            catch { interval?.Failed(); throw; }
+        }
+        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "dv_offset")] private static extern long Call_dv_offset(Handle handle);
+        internal static long dv_offset(Handle handle)
+        {
+            using var interval = TiffDiagnostics.MeasureLibrary("NativeLibtiffShim");
+            try { return Call_dv_offset(handle); }
+            catch { interval?.Failed(); throw; }
+        }
+        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "dv_read_directory")] private static extern int Call_dv_read_directory(Handle handle);
+        internal static int dv_read_directory(Handle handle)
+        {
+            using var interval = TiffDiagnostics.MeasureLibrary("NativeLibtiffShim");
+            try { return Call_dv_read_directory(handle); }
+            catch { interval?.Failed(); throw; }
+        }
+        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "dv_count")] private static extern int Call_dv_count(Handle handle);
+        internal static int dv_count(Handle handle)
+        {
+            using var interval = TiffDiagnostics.MeasureLibrary("NativeLibtiffShim");
+            try { return Call_dv_count(handle); }
+            catch { interval?.Failed(); throw; }
+        }
+        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "dv_is_tiled")] private static extern int Call_dv_is_tiled(Handle handle);
+        internal static int dv_is_tiled(Handle handle)
+        {
+            using var interval = TiffDiagnostics.MeasureLibrary("NativeLibtiffShim");
+            try { return Call_dv_is_tiled(handle); }
+            catch { interval?.Failed(); throw; }
+        }
+        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "dv_is_msb")] private static extern int Call_dv_is_msb(Handle handle);
+        internal static int dv_is_msb(Handle handle)
+        {
+            using var interval = TiffDiagnostics.MeasureLibrary("NativeLibtiffShim");
+            try { return Call_dv_is_msb(handle); }
+            catch { interval?.Failed(); throw; }
+        }
+        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "dv_scanline")] private static extern long Call_dv_scanline(Handle handle);
+        internal static long dv_scanline(Handle handle)
+        {
+            using var interval = TiffDiagnostics.MeasureLibrary("NativeLibtiffShim");
+            try { return Call_dv_scanline(handle); }
+            catch { interval?.Failed(); throw; }
+        }
+        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "dv_tile_row")] private static extern long Call_dv_tile_row(Handle handle);
+        internal static long dv_tile_row(Handle handle)
+        {
+            using var interval = TiffDiagnostics.MeasureLibrary("NativeLibtiffShim");
+            try { return Call_dv_tile_row(handle); }
+            catch { interval?.Failed(); throw; }
+        }
+        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "dv_tiles")] private static extern long Call_dv_tiles(Handle handle);
+        internal static long dv_tiles(Handle handle)
+        {
+            using var interval = TiffDiagnostics.MeasureLibrary("NativeLibtiffShim");
+            try { return Call_dv_tiles(handle); }
+            catch { interval?.Failed(); throw; }
+        }
+        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "dv_rgba_strip")] private static extern int Call_dv_rgba_strip(Handle handle, int row, int* pixels, int capacity);
+        internal static int dv_rgba_strip(Handle handle, int row, int* pixels, int capacity)
+        {
+            using var interval = TiffDiagnostics.MeasureLibrary("NativeLibtiffShim");
+            try { return Call_dv_rgba_strip(handle, row, pixels, capacity); }
+            catch { interval?.Failed(); throw; }
+        }
+        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "dv_rgba_tile")] private static extern int Call_dv_rgba_tile(Handle handle, int x, int y, int* pixels, int capacity);
+        internal static int dv_rgba_tile(Handle handle, int x, int y, int* pixels, int capacity)
+        {
+            using var interval = TiffDiagnostics.MeasureLibrary("NativeLibtiffShim");
+            try { return Call_dv_rgba_tile(handle, x, y, pixels, capacity); }
+            catch { interval?.Failed(); throw; }
+        }
+        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "dv_read_encoded")] private static extern long Call_dv_read_encoded(Handle handle, int tiled, int index, byte* bytes, int count);
+        internal static long dv_read_encoded(Handle handle, int tiled, int index, byte* bytes, int count)
+        {
+            using var interval = TiffDiagnostics.MeasureLibrary("NativeLibtiffShim");
+            try { return Call_dv_read_encoded(handle, tiled, index, bytes, count); }
+            catch { interval?.Failed(); throw; }
+        }
+        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "dv_write_tile")] private static extern long Call_dv_write_tile(Handle handle, int index, byte* bytes, int count);
+        internal static long dv_write_tile(Handle handle, int index, byte* bytes, int count)
+        {
+            using var interval = TiffDiagnostics.MeasureLibrary("NativeLibtiffShim");
+            try { return Call_dv_write_tile(handle, index, bytes, count); }
+            catch { interval?.Failed(); throw; }
+        }
+        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "dv_write_directory")] private static extern int Call_dv_write_directory(Handle handle);
+        internal static int dv_write_directory(Handle handle)
+        {
+            using var interval = TiffDiagnostics.MeasureLibrary("NativeLibtiffShim");
+            try { return Call_dv_write_directory(handle); }
+            catch { interval?.Failed(); throw; }
+        }
+        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "dv_get_integer")] private static extern int Call_dv_get_integer(Handle handle, uint tag, int defaulted, out uint value);
+        internal static int dv_get_integer(Handle handle, uint tag, int defaulted, out uint value)
+        {
+            using var interval = TiffDiagnostics.MeasureLibrary("NativeLibtiffShim");
+            try { return Call_dv_get_integer(handle, tag, defaulted, out value); }
+            catch { interval?.Failed(); throw; }
+        }
+        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "dv_get_float")] private static extern int Call_dv_get_float(Handle handle, uint tag, out double value);
+        internal static int dv_get_float(Handle handle, uint tag, out double value)
+        {
+            using var interval = TiffDiagnostics.MeasureLibrary("NativeLibtiffShim");
+            try { return Call_dv_get_float(handle, tag, out value); }
+            catch { interval?.Failed(); throw; }
+        }
+        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "dv_get_pair")] private static extern int Call_dv_get_pair(Handle handle, uint tag, out ushort a, out ushort b);
+        internal static int dv_get_pair(Handle handle, uint tag, out ushort a, out ushort b)
+        {
+            using var interval = TiffDiagnostics.MeasureLibrary("NativeLibtiffShim");
+            try { return Call_dv_get_pair(handle, tag, out a, out b); }
+            catch { interval?.Failed(); throw; }
+        }
+        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "dv_get_colormap")] private static extern int Call_dv_get_colormap(Handle handle, ushort* r, ushort* g, ushort* b, int capacity);
+        internal static int dv_get_colormap(Handle handle, ushort* r, ushort* g, ushort* b, int capacity)
+        {
+            using var interval = TiffDiagnostics.MeasureLibrary("NativeLibtiffShim");
+            try { return Call_dv_get_colormap(handle, r, g, b, capacity); }
+            catch { interval?.Failed(); throw; }
+        }
+        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "dv_get_extras")] private static extern int Call_dv_get_extras(Handle handle, ushort* values, int capacity);
+        internal static int dv_get_extras(Handle handle, ushort* values, int capacity)
+        {
+            using var interval = TiffDiagnostics.MeasureLibrary("NativeLibtiffShim");
+            try { return Call_dv_get_extras(handle, values, capacity); }
+            catch { interval?.Failed(); throw; }
+        }
+        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "dv_get_text")] private static extern int Call_dv_get_text(Handle handle, byte* bytes, int capacity);
+        internal static int dv_get_text(Handle handle, byte* bytes, int capacity)
+        {
+            using var interval = TiffDiagnostics.MeasureLibrary("NativeLibtiffShim");
+            try { return Call_dv_get_text(handle, bytes, capacity); }
+            catch { interval?.Failed(); throw; }
+        }
+        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "dv_present")] private static extern int Call_dv_present(Handle handle, uint tag);
+        internal static int dv_present(Handle handle, uint tag)
+        {
+            using var interval = TiffDiagnostics.MeasureLibrary("NativeLibtiffShim");
+            try { return Call_dv_present(handle, tag); }
+            catch { interval?.Failed(); throw; }
+        }
+        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "dv_set_integer")] private static extern int Call_dv_set_integer(Handle handle, uint tag, uint value);
+        internal static int dv_set_integer(Handle handle, uint tag, uint value)
+        {
+            using var interval = TiffDiagnostics.MeasureLibrary("NativeLibtiffShim");
+            try { return Call_dv_set_integer(handle, tag, value); }
+            catch { interval?.Failed(); throw; }
+        }
+        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "dv_set_float")] private static extern int Call_dv_set_float(Handle handle, uint tag, double value);
+        internal static int dv_set_float(Handle handle, uint tag, double value)
+        {
+            using var interval = TiffDiagnostics.MeasureLibrary("NativeLibtiffShim");
+            try { return Call_dv_set_float(handle, tag, value); }
+            catch { interval?.Failed(); throw; }
+        }
+        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "dv_set_pair")] private static extern int Call_dv_set_pair(Handle handle, uint tag, ushort a, ushort b);
+        internal static int dv_set_pair(Handle handle, uint tag, ushort a, ushort b)
+        {
+            using var interval = TiffDiagnostics.MeasureLibrary("NativeLibtiffShim");
+            try { return Call_dv_set_pair(handle, tag, a, b); }
+            catch { interval?.Failed(); throw; }
+        }
+        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "dv_register_wang")] private static extern int Call_dv_register_wang(Handle handle);
+        internal static int dv_register_wang(Handle handle)
+        {
+            using var interval = TiffDiagnostics.MeasureLibrary("NativeLibtiffShim");
+            try { return Call_dv_register_wang(handle); }
+            catch { interval?.Failed(); throw; }
+        }
+        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "dv_set_wang")] private static extern int Call_dv_set_wang(Handle handle, byte* bytes, uint count);
+        internal static int dv_set_wang(Handle handle, byte* bytes, uint count)
+        {
+            using var interval = TiffDiagnostics.MeasureLibrary("NativeLibtiffShim");
+            try { return Call_dv_set_wang(handle, bytes, count); }
+            catch { interval?.Failed(); throw; }
+        }
+        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "dv_read_raw_tile")] private static extern long Call_dv_read_raw_tile(Handle handle, byte* bytes, int capacity);
+        internal static long dv_read_raw_tile(Handle handle, byte* bytes, int capacity)
+        {
+            using var interval = TiffDiagnostics.MeasureLibrary("NativeLibtiffShim");
+            try { return Call_dv_read_raw_tile(handle, bytes, capacity); }
+            catch { interval?.Failed(); throw; }
+        }
+        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "dv_zip_quality")] private static extern int Call_dv_zip_quality(Handle handle, int quality);
+        internal static int dv_zip_quality(Handle handle, int quality)
+        {
+            using var interval = TiffDiagnostics.MeasureLibrary("NativeLibtiffShim");
+            try { return Call_dv_zip_quality(handle, quality); }
+            catch { interval?.Failed(); throw; }
+        }
+        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "dv_tile_range")] private static extern int Call_dv_tile_range(Handle handle, out ulong offset, out ulong count);
+        internal static int dv_tile_range(Handle handle, out ulong offset, out ulong count)
+        {
+            using var interval = TiffDiagnostics.MeasureLibrary("NativeLibtiffShim");
+            try { return Call_dv_tile_range(handle, out offset, out count); }
+            catch { interval?.Failed(); throw; }
+        }
     }
 }

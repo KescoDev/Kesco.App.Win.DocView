@@ -48,6 +48,7 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
     {
         var reply = await ReadAsync<PageReply>(output, PageProtocol.MaxHeaderBytes, ct).ConfigureAwait(false);
         PreviewAccelerationLogging.Write(logger, reply.Acceleration);
+        TiffDiagnosticLogging.Write(logger, reply.TiffDiagnostics);
         if (reply.Error is not null)
         {
             if (reply.ByteCount != 0 || reply.Width != 0 || reply.Height != 0 || reply.PageCount != 0 || reply.DecodeMilliseconds != 0 || reply.StampView is not null ||
@@ -222,7 +223,7 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
     }
 
     /// <summary>Validates sequential bounded page metadata and rejects partial/oversized/contradictory receipts before ownership transfer.</summary>
-    private static async Task<PreparedEditingSource> ReadPreparationAsync(Stream output, CancellationToken token)
+    private async Task<PreparedEditingSource> ReadPreparationAsync(Stream output, CancellationToken token)
     {
         var pages = ImmutableArray.CreateBuilder<NativeEditingPage>(); int count = 0; long bytes = 0; string? format = null;
         for (int message = 0; message <= (SourcePreparationProtocol.MaximumPages + SourcePreparationProtocol.BatchPages - 1) /
@@ -245,6 +246,7 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
             if (reply.PageCount != count || reply.Bytes != bytes || reply.Format != format) throw new InvalidDataException("Preparation metadata changed between batches.");
             if (reply.Kind == "Ready")
             {
+                TiffDiagnosticLogging.Write(logger, reply.TiffDiagnostics);
                 if (reply.Pages.Length != 0 || pages.Count != count || reply.Sha256 is null || reply.Sha256.Length != 64 ||
                     reply.Sha256.Any(value => !char.IsAsciiHexDigit(value))) throw new InvalidDataException("Incomplete preparation receipt.");
                 if (reply.ReleaseMark is { } mark && (mark.Length > 64 || !mark.StartsWith("00714D50-", StringComparison.Ordinal) ||

@@ -469,7 +469,11 @@ internal static partial class Program
         {
             string? preference = operatorLanguage.WorkflowSettings?.Current?.PersonPrinter;
             string? selected = string.IsNullOrWhiteSpace(preference) ? nativePrinter : preference;
-            return !string.IsNullOrWhiteSpace(selected) ? selected : throw new DeliveryRefusalException(DeliveryIssue.Unavailable);
+            if (!string.IsNullOrWhiteSpace(selected)) return selected;
+            try { logging.CreateLogger("NativePrint").LogWarning("Print chooser refused: {IssueCode}, step {Step}, outcome {Outcome}",
+                DeliveryIssue.Unavailable, "PrinterSelection", "Unconfigured"); }
+            catch { /* A collector failure must not alter the established preparation refusal. */ }
+            throw new DeliveryRefusalException(DeliveryIssue.Unavailable);
         }
         string? faxInSetting = Environment.GetEnvironmentVariable("DOCVIEW_FAX_IN_FOLDER_ID");
         string? faxOutSetting = Environment.GetEnvironmentVariable("DOCVIEW_FAX_OUT_FOLDER_ID");

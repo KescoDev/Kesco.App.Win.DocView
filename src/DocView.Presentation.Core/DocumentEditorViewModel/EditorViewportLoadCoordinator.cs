@@ -48,7 +48,7 @@ public sealed class EditorViewportLoadCoordinator : INotifyPropertyChanged, IAsy
     /// <summary>Publishes bounded render dimensions and at most 128 realized stable page IDs; performs no decode on the input event.</summary>
     /// <remarks>The View already translates viewport/DPI/zoom to requested pixel caps. Empty rows suppress
     /// thumbnails but still allow the active frame. Invisible/excluded pages never trigger eager metadata loads.</remarks>
-    public void SetViewport(int maxWidth, int maxHeight, IReadOnlyList<Guid> realizedPages)
+    public void SetViewport(int maxWidth, int maxHeight, IReadOnlyList<Guid> realizedPages, Guid? resizeOperation = null)
     {
         ArgumentNullException.ThrowIfNull(realizedPages);
         if (maxWidth is < 1 or > PageProtocol.MaxDimension || maxHeight is < 1 or > PageProtocol.MaxDimension ||
@@ -56,7 +56,7 @@ public sealed class EditorViewportLoadCoordinator : INotifyPropertyChanged, IAsy
             realizedPages.Any(id => id == Guid.Empty) || realizedPages.Distinct().Count() != realizedPages.Count)
             throw new ArgumentException("Invalid editor viewport.");
         if (stopping) return;
-        width = maxWidth; height = maxHeight; visible = realizedPages.ToImmutableArray(); Reconcile();
+        width = maxWidth; height = maxHeight; visible = realizedPages.ToImmutableArray(); Reconcile(resizeOperation);
     }
     /// <summary>Retries current demand explicitly, without turning a render error notification into an automatic reload.</summary>
     public void Refresh()
@@ -64,10 +64,11 @@ public sealed class EditorViewportLoadCoordinator : INotifyPropertyChanged, IAsy
 
     private void EditorChanged(object? sender, PropertyChangedEventArgs args) => Reconcile();
     /// <summary>Coalesces identity changes, cancels stale/user-preempted work and resumes only unsettled demand after busy ends.</summary>
-    private void Reconcile()
+    private void Reconcile(Guid? resizeOperation = null)
     {
         if (stopping) return;
         var next = Capture();
+        if (next is not null) next = next with { ResizeOperation = resizeOperation };
         bool changed = !Same(desired, next);
         if (changed)
         {
@@ -103,6 +104,7 @@ public sealed class EditorViewportLoadCoordinator : INotifyPropertyChanged, IAsy
             await foreach (bool _ in wakeups.Reader.ReadAllAsync(lifetime.Token))
             {
                 if (!Ready || desired is not { } target || !NeedsWork(target)) continue;
+                using var correlation = target.ResizeOperation is { } parent ? logger.BeginScope(new Dictionary<string, object> { ["ParentId"] = parent, ["Action"] = "ResizeEditorCommit" }) : null;
                 using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
                 active = cancellation; processing = target; Changed();
                 try
@@ -177,5 +179,5 @@ public sealed class EditorViewportLoadCoordinator : INotifyPropertyChanged, IAsy
     private sealed record PageKey(Guid Page, long Revision, long FilterRevision, int Width, int Height, long Refresh);
     /// <summary>Bounded viewport identity; sequence equality is at most 128 IDs, independent of total page count.</summary>
     private sealed record ThumbnailKey(long Revision, long FilterRevision, ImmutableArray<Guid> Pages, long Refresh);
-    private sealed record Demand(PageKey Page, ThumbnailKey Thumbnails);
+    private sealed record Demand(PageKey Page, ThumbnailKey Thumbnails, Guid? ResizeOperation = null);
 }

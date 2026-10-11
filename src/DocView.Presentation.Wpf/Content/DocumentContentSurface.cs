@@ -189,6 +189,8 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
             electronic = new(preview, forms, display, async action => await (await Dispatcher.InvokeAsync(action)), origins, fallback, mainWindow, logger);
             electronic.PropertyChanged += Changed;
         }
+        ImageResizeGesture.Track(thumbnailSplitter, this, logger, "PreviewThumbnailSplitter");
+        Loaded += (_, _) => { if (Window.GetWindow(this) is { } owner) ImageResizeGesture.Attach(owner, logger); };
         preview.PropertyChanged += Changed; Render();
     }
     private static object CommandContent(string caption, string id)

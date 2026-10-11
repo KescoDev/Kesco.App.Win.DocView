@@ -31,7 +31,7 @@ internal sealed class ThumbnailTilePanel : VirtualizingPanel, IScrollInfo
         // The bound covers every visible tile even in a tall viewport.
         int rowsVisible = Math.Max(1, (int)Math.Ceiling(height / TileHeight) + 1);
         int nextColumns = Math.Max(1, Math.Min(Math.Min(8, 128 / rowsVisible), (int)Math.Floor(width / MinimumWidth)));
-        if (columns != nextColumns) { offset = Math.Floor(offset / TileHeight) * columns / nextColumns * TileHeight; columns = nextColumns; }
+        if (!ImageResizeGesture.IsDeferred(this) && columns != nextColumns) { offset = Math.Floor(offset / TileHeight) * columns / nextColumns * TileHeight; columns = nextColumns; }
         extent = Math.Ceiling((double)owner.Items.Count / columns) * TileHeight;
         offset = Math.Clamp(offset, 0, Math.Max(0, extent - height));
         int first = Math.Min(owner.Items.Count, (int)Math.Floor(offset / TileHeight) * columns);

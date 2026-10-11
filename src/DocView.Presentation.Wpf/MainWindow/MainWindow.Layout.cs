@@ -116,7 +116,7 @@ internal sealed partial class MainWindow
     {
         int first = track - 1;
         int second = id is "Layout.DocumentSplitter" or "Layout.TreeSplitter" ? 4 : track + 1;
-        var splitter = new WorkspacePanelSplitter(owner, vertical, first, second, id, () => QueueLayoutCapture(id));
+        var splitter = new WorkspacePanelSplitter(owner, vertical, first, second, id, () => QueueLayoutCapture(id), logger);
         if (vertical) Grid.SetColumn(splitter, track); else Grid.SetRow(splitter, track);
         owner.Children.Add(splitter);
     }
