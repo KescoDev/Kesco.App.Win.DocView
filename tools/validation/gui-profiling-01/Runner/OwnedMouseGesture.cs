@@ -22,7 +22,17 @@ internal static class OwnedMouseGesture
         bool held=false;long began=0,released=0;int deltas=0;
         try
         {
-            CheckHit(from);Move(from);OwnedInput.Check(owner,start,window,true);CheckHit(from);Button(0x0002);held=true;began=Stopwatch.GetTimestamp();
+            CheckHit(from);Move(from);OwnedInput.Check(owner,start,window,true);CheckHit(from);
+            if(focusTarget is not null){
+                var expected=focusTarget.GetRuntimeId();var hit=AutomationElement.FromPoint(from);var current=hit;bool matched=false;
+                for(int depth=0;current is not null&&depth<32;depth++){
+                    if(current.Current.ProcessId!=owner.Id)break;
+                    if(current.GetRuntimeId().SequenceEqual(expected)){matched=true;break;}
+                    current=TreeWalker.RawViewWalker.GetParent(current);
+                }
+                if(!matched)throw new InvalidOperationException("InputHitTestControlMismatch; expectedClass="+focusTarget.Current.ClassName+"; hitClass="+hit.Current.ClassName+"; hitAutomationId="+hit.Current.AutomationId);
+            }
+            Button(0x0002);held=true;began=Stopwatch.GetTimestamp();
             // Long hold without movement is a distinct phase; debounce alone can fire here.
             await Task.Delay(holdMs);OwnedInput.Check(owner,start,window,true);
             for(int i=1;i<=12;i++){
