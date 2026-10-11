@@ -1,0 +1,21 @@
+﻿{
+    "RunnerSource":  "6d093347",
+    "Product":  "5639573d58c335d961a878338d76926d4627101d",
+    "Order":  [
+                  "Managed1",
+                  "Managed2",
+                  "Managed3",
+                  "Native1",
+                  "Native2",
+                  "Native3"
+              ],
+    "RouteSha256":  "B31594D1C039E1447F16545432FD8E615E53AD2A05C3C7B3D4607C8FB311FB1C",
+    "IncomingFile":  "C:\\docView_migration\\TestArchive\\v1\\0000\\00000425.tif",
+    "IncomingPages":  1000,
+    "FullPageCache":  "OFF",
+    "OsCacheReset":  false,
+    "IntentionalHolds":  "1500ms forward/cancel;100ms reverse/subsequent; cursor stable100ms per coordinate plus measured actual wait",
+    "OwnConcurrentGuiOrBenchmark":  false,
+    "HardwareEwsFax":  "USER_DEFERRED",
+    "ArithmeticMean":  "Only three complete successful comparable observations; failed retained separately"
+}

@@ -1,0 +1,23 @@
+﻿{
+    "Outcome":  "PASS",
+    "GestureCount":  30,
+    "InjectedDeltas":  360,
+    "ObservedCoordinateReversals":  0,
+    "InputResends":  0,
+    "Scope":  "Framework fixture; stable-coordinate admission",
+    "RawEvidenceSha256":  "4A424D157EAD5C830D7F0AD3CA2BDF1C807E7BFE79B73B6D9E0FAB1A5A783402",
+    "ToolSource":  "6d093347",
+    "NativeExportPilot":  "PASS_ALL_SIX_MAIN_GUI_3ca3",
+    "NoSdkControls":  "PASS_6d09",
+    "Bundle":  {
+                   "Directory":  "C:\\docView_migration\\artifacts\\AgentB-GuiProfile\\Revision45\\DocView-GuiProfile-Automation-e187c1797c23446ba9d3109af90579db",
+                   "Zip":  "C:\\docView_migration\\artifacts\\AgentB-GuiProfile\\Revision45\\DocView-GuiProfile-Automation-e187c1797c23446ba9d3109af90579db.zip",
+                   "Sha256":  "FDBC57EC980B57305F1CFFDB8B64AB3046DF90238E572A766151C2D75E91E2BD",
+                   "DomainRequiresSdk":  false,
+                   "IncludesDocView":  false,
+                   "IncludesIndependentConversionOracle":  true,
+                   "IncludesExactSourceMenuTestHost":  true,
+                   "IncludesExactSourceDisplayedProof":  true,
+                   "IncludesDocumentsOrCredentials":  false
+               }
+}

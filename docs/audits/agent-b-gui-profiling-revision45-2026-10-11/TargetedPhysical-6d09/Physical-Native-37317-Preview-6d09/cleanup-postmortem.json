@@ -1,0 +1,58 @@
+﻿[
+    {
+        "Iteration":  1,
+        "Id":  4084,
+        "StartUtcTicks":  639273407697903535,
+        "OriginalVerified":  true,
+        "Postmortem":  "ORIGINAL_VERIFIED",
+        "OwnedProcessAbsent":  true
+    },
+    {
+        "Iteration":  1,
+        "Id":  13192,
+        "StartUtcTicks":  639273407723929215,
+        "OriginalVerified":  true,
+        "Postmortem":  "ORIGINAL_VERIFIED",
+        "OwnedProcessAbsent":  true
+    },
+    {
+        "Iteration":  1,
+        "Id":  2016,
+        "StartUtcTicks":  639273407724002930,
+        "OriginalVerified":  true,
+        "Postmortem":  "ORIGINAL_VERIFIED",
+        "OwnedProcessAbsent":  true
+    },
+    {
+        "Iteration":  1,
+        "Id":  6992,
+        "StartUtcTicks":  639273407744088757,
+        "OriginalVerified":  true,
+        "Postmortem":  "ORIGINAL_VERIFIED",
+        "OwnedProcessAbsent":  true
+    },
+    {
+        "Iteration":  1,
+        "Id":  20424,
+        "StartUtcTicks":  639273407744201657,
+        "OriginalVerified":  true,
+        "Postmortem":  "ORIGINAL_VERIFIED",
+        "OwnedProcessAbsent":  true
+    },
+    {
+        "Iteration":  1,
+        "Id":  11428,
+        "StartUtcTicks":  639273407759356154,
+        "OriginalVerified":  true,
+        "Postmortem":  "ORIGINAL_VERIFIED",
+        "OwnedProcessAbsent":  true
+    },
+    {
+        "Iteration":  1,
+        "Id":  9224,
+        "StartUtcTicks":  639273407759445981,
+        "OriginalVerified":  true,
+        "Postmortem":  "ORIGINAL_VERIFIED",
+        "OwnedProcessAbsent":  true
+    }
+]
