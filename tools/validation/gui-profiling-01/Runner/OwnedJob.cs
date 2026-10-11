@@ -6,6 +6,8 @@ using Microsoft.Win32.SafeHandles;
 sealed class OwnedJob : IDisposable
 {
     readonly SafeFileHandle handle = CreateJobObject(IntPtr.Zero, null);
+    int unavailableIdentities;
+    internal int UnavailableIdentityObservations=>Volatile.Read(ref unavailableIdentities);
     public OwnedJob(Process process)
     {
         if (handle.IsInvalid) throw new Win32Exception();
@@ -29,7 +31,8 @@ sealed class OwnedJob : IDisposable
                     // PID may have exited/recycled after the job query. Confirm membership before collecting identity.
                     if(IsProcessInJob(process.Handle,handle,out bool member)&&member)
                         result.Add((id,process.StartTime.ToUniversalTime().Ticks));
-                }catch(ArgumentException){}catch(Win32Exception){}catch(InvalidOperationException){}
+                    else Interlocked.Increment(ref unavailableIdentities);
+                }catch(ArgumentException){Interlocked.Increment(ref unavailableIdentities);}catch(Win32Exception){Interlocked.Increment(ref unavailableIdentities);}catch(InvalidOperationException){Interlocked.Increment(ref unavailableIdentities);}
             }
             return result;
         }finally{Marshal.FreeHGlobal(buffer);}

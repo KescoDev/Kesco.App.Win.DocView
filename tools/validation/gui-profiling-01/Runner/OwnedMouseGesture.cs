@@ -1,28 +1,39 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Automation;
 
 internal static class OwnedMouseGesture
 {
-    internal static async Task<GestureReceipt> Run(Process owner,long start,IntPtr window,Point from,Point to,bool cancel,int holdMs=500)
+    internal static async Task<GestureReceipt> Run(Process owner,long start,IntPtr window,Point from,Point to,bool cancel,int holdMs=1500,AutomationElement? focusTarget=null)
     {
+        // UIA activation can be asynchronous. Wait for the exact owned HWND before any physical input.
+        OwnedInput.Check(owner,start,window,false);
+        var focus=focusTarget??AutomationElement.FromHandle(window);
+        if(focus.Current.ProcessId!=owner.Id)throw new InvalidOperationException("InputFocusOwnerMismatch");
+        focus.SetFocus();
+        var activation=Stopwatch.StartNew();
+        while(NativeWindows.Foreground()!=window&&activation.ElapsedMilliseconds<1500){OwnedInput.Check(owner,start,window,false);await Task.Delay(25);}
         NativeWindows.ActivateOwned(owner,start,window);
         OwnedInput.Check(owner,start,window,true);
         if(!GetCursorPos(out var saved))throw new InvalidOperationException("CursorSnapshotFailed");
+        void CheckHit(Point point){var target=WindowFromPoint(new PointNative{X=(int)Math.Round(point.X),Y=(int)Math.Round(point.Y)});var top=GetAncestor(target,2);NativeWindows.GetWindowThreadProcessId(target,out uint pid);if(target==IntPtr.Zero||pid!=owner.Id||top!=window)throw new InvalidOperationException("InputHitTestTargetMismatch");}
         bool held=false;long began=0,released=0;int deltas=0;
         try
         {
-            Move(from);OwnedInput.Check(owner,start,window,true);Button(0x0002);held=true;began=Stopwatch.GetTimestamp();
+            CheckHit(from);Move(from);OwnedInput.Check(owner,start,window,true);CheckHit(from);Button(0x0002);held=true;began=Stopwatch.GetTimestamp();
             // Long hold without movement is a distinct phase; debounce alone can fire here.
             await Task.Delay(holdMs);OwnedInput.Check(owner,start,window,true);
             for(int i=1;i<=12;i++){
                 OwnedInput.Check(owner,start,window,true);
-                Move(new(from.X+(to.X-from.X)*i/12,from.Y+(to.Y-from.Y)*i/12));deltas++;await Task.Delay(25);
+                var point=new Point(from.X+(to.X-from.X)*i/12,from.Y+(to.Y-from.Y)*i/12);
+                CheckHit(point);Move(point);deltas++;await Task.Delay(25);
             }
             if(cancel){OwnedInput.Check(owner,start,window,true);NativeWindows.Key(window,0x1b);await Task.Delay(50);}
             OwnedInput.Check(owner,start,window,true);Button(0x0004);held=false;released=Stopwatch.GetTimestamp();
             return new(began,released,Stopwatch.Frequency,Stopwatch.GetElapsedTime(began,released).TotalMilliseconds,deltas,cancel,"Physical cursor movement and SendInput mouse; checked exact PID/start/session/window/foreground before each input");
         }
+        catch(Exception error){throw new GestureFailureException(error,new(began,released,Stopwatch.Frequency,began==0?0:Stopwatch.GetElapsedTime(began).TotalMilliseconds,deltas,cancel,"Interrupted physical gesture; HoldStartTicks=0 means no button press; release is guaranteed in finally"));}
         finally
         {
             // Release only the button we pressed even after ownership loss. Never issue a new click/move to a foreign window.
@@ -39,5 +50,8 @@ internal static class OwnedMouseGesture
     [DllImport("user32.dll",SetLastError=true)]static extern uint SendInput(uint count,Input[] inputs,int size);
     [DllImport("user32.dll",SetLastError=true)]static extern bool GetCursorPos(out PointNative p);
     [DllImport("user32.dll",SetLastError=true)]static extern bool SetCursorPos(int x,int y);
+    [DllImport("user32.dll")]static extern IntPtr WindowFromPoint(PointNative point);
+    [DllImport("user32.dll")]static extern IntPtr GetAncestor(IntPtr window,uint flags);
 }
 internal sealed record GestureReceipt(long HoldStartTicks,long ReleaseTicks,long Frequency,double HoldMilliseconds,int Deltas,bool Canceled,string InputMethod);
+internal sealed class GestureFailureException(Exception inner,GestureReceipt receipt):Exception(inner.GetType().Name+":"+inner.Message,inner){internal GestureReceipt Receipt {get;}=receipt;}

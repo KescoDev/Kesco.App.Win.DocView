@@ -7,6 +7,7 @@ param(
     [string]$ExistingIncomingFile,
     [string]$RunnerExecutable,
     [string]$SourceIntegrityManifest,
+    [ValidateSet('Unknown','Managed','Native')][string]$RequestedBackend='Unknown',
     [switch]$Pilot,
     [ValidateRange(30,3600)][int]$RunDeadlineSeconds=900
 )
@@ -52,6 +53,20 @@ $runner=$selection.Executable;$runnerAssembly=$selection.Assembly;$assemblyHash=
 $null=[IO.Directory]::CreateDirectory([IO.Path]::GetFullPath($EvidenceDirectory))
 $series=Join-Path ([IO.Path]::GetFullPath($EvidenceDirectory)) ('DocView-GuiProfile-'+[guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $series|Out-Null
+$backendSidecar=$package+'.tiff-manifest.json';$compiledBackend='Unknown';$backendManifest=$null
+if(Test-Path -LiteralPath $backendSidecar){
+    $backendManifest=Get-Content -LiteralPath $backendSidecar -Raw -Encoding UTF8|ConvertFrom-Json
+    if($backendManifest.SourceCommit -ne $manifest.SourceCommit -or $backendManifest.SourceTree -ne $manifest.SourceTree){throw 'Backend/package source identity mismatch'}
+    foreach($file in $backendManifest.Files){$target=[IO.Path]::GetFullPath((Join-Path $package $file.Path));if(!$target.StartsWith($package.TrimEnd('\')+'\',[StringComparison]::OrdinalIgnoreCase)){throw 'Backend manifest path escapes package'};if(!(Test-Path -LiteralPath $target) -or (Get-FileHash -LiteralPath $target).Hash -ne $file.Sha256){throw 'Backend package hash mismatch'}}
+    $compiledBackend=$backendManifest.CompiledTiffBackend
+    if($RequestedBackend -ne 'Unknown' -and ($compiledBackend -ne $RequestedBackend -or $backendManifest.RequestedTiffBackend -ne $RequestedBackend)){throw 'Requested/compiled backend mismatch'}
+}
+$probePath=Join-Path $series 'backend-identity-probe.json'
+$backendProbe=Start-Process -FilePath $runner -WindowStyle Hidden -PassThru -ArgumentList @('--probe-backend',('"'+$package+'"'),('"'+$probePath+'"'))
+$probeStart=$backendProbe.StartTime.ToUniversalTime().Ticks
+try{if(!$backendProbe.WaitForExit(25000)){if(!$backendProbe.HasExited -and $backendProbe.StartTime.ToUniversalTime().Ticks -eq $probeStart){$backendProbe.Kill();$null=$backendProbe.WaitForExit(5000)}}}finally{$backendProbe.Dispose()}
+$identity=if(Test-Path -LiteralPath $probePath){Get-Content -LiteralPath $probePath -Raw -Encoding UTF8|ConvertFrom-Json}else{$null}
+[pscustomobject]@{Requested=$RequestedBackend;Compiled=$compiledBackend;ProbedActual=$identity.Actual;ProbeKnown=[bool]$identity.Known;ProbeMatchesCompiled=($identity.Known -and $identity.Actual -eq $compiledBackend);GuiCorrelatedIdentity='UNKNOWN_UNTIL_GUI_RECEIPTS';BackendComparisonEligible=$false;SidecarHash=$(if($backendManifest){(Get-FileHash -LiteralPath $backendSidecar).Hash}else{$null})}|ConvertTo-Json|Set-Content (Join-Path $series 'backend-admission.json') -Encoding UTF8
 $series|Set-Content (Join-Path $env:TEMP 'DocView-GuiProfile-series-path.txt') -Encoding UTF8
 $count=if($Pilot){1}else{3}
 [pscustomobject]@{SeriesId=[IO.Path]::GetFileName($series);Kind=$(if($Pilot){'PILOT_NOT_BASELINE'}else{'THREE_RUN_BASELINE'});Runs=$count;PackageSource=$manifest.SourceCommit;PackageTree=$manifest.SourceTree;ManifestHash=(Get-FileHash (Join-Path $package 'package-manifest.json')).Hash;RunnerHash=(Get-FileHash $runner).Hash;RunnerAssemblyHash=$assemblyHash;EntryScriptHash=(Get-FileHash $PSCommandPath).Hash;RouteHash=(Get-FileHash $RouteConfiguration).Hash;IncomingHash=$incomingHash;ExistingCorpusOnly=$true;OsCacheReset=$false;FullPageCache=$false;ConsoleObserver=$false;OuterDeadlineSeconds=$RunDeadlineSeconds;RunnerSelection=$selection.Selection;ResponsivenessProbe='WM_NULL every 100ms with 250ms timeout; external observer overhead'}|ConvertTo-Json -Depth 4|Set-Content (Join-Path $series 'series.json') -Encoding UTF8
@@ -75,7 +90,7 @@ foreach($iteration in 1..$count){
     }finally{if(-not $process.HasExited -and $process.StartTime.ToUniversalTime().Ticks -eq $start){$process.Kill();$null=$process.WaitForExit(5000)};$process.Dispose()}
     $results|ConvertTo-Json -Depth 8|Set-Content (Join-Path $series 'runs.json') -Encoding UTF8
 }
-$success=$count -eq 3 -and @($results|Where-Object {$_.Timeout -or -not $_.Result.Passed -or -not $_.Result.OwnedPrimaryExited}).Count -eq 0
+$success=$count -eq 3 -and @($results|Where-Object {$_.Timeout -or -not $_.Result.Passed -or -not $_.Result.AllRequiredActionsPassed -or -not $_.Result.Comparable -or -not $_.Result.OwnedPrimaryExited}).Count -eq 0
 $fullAttempts=$count -eq 3 -and @($results|Where-Object {$_.Timeout -or -not $_.Result -or -not $_.Result.CompletedRoute -or -not $_.Result.OwnedPrimaryExited}).Count -eq 0
 [pscustomobject]@{Runs=$count;CompletedBaseline=$success;AllFullAttempts=$fullAttempts;FullScenarioMeanMilliseconds=$(if($success){($results|ForEach-Object {$_.Result.ScenarioMilliseconds}|Measure-Object -Average).Average}else{$null});ObservedFullAttemptMeanMilliseconds=$(if($fullAttempts){($results|ForEach-Object {$_.Result.ScenarioMilliseconds}|Measure-Object -Average).Average}else{$null});FailuresRetained=$true}|ConvertTo-Json|Set-Content (Join-Path $series 'summary.json') -Encoding UTF8
 if($incoming -and (Get-FileHash -LiteralPath $incoming -Algorithm SHA256).Hash -ne $incomingHash){throw 'Incoming source changed; retain series for investigation'}

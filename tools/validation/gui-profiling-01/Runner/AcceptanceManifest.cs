@@ -9,6 +9,7 @@ internal static class AcceptanceManifest
         var plan = new List<ExpectedAction> { new("startup", "stand"), new("startup-news-close", "stand", "OPTIONAL_DECLARED") };
         foreach (var id in route.FolderAutomationIds ?? []) plan.Add(new("folder-navigation", id));
         foreach (var action in new[] { "main-panel-width-resize-restore", "main-panel-height-resize-restore", "search-open-cancel", "search-by-id-draft-cancel" }) plan.Add(new(action, "stand"));
+        if(route.MouseResize)foreach(string action in new[]{"main-drag-close-owned-document","main-panel-mouse-width","main-panel-mouse-height","main-frame-mouse-resize","main-drag-reopen-owned-document"})plan.Add(new(action,"stand"));
         foreach (var id in new[] { "Menu.DocumentLoadSettings", "Menu.LinkSettings", "Menu.Language" }) plan.Add(new("settings-read-cancel", id));
         string[] perDocument = ["window-size", "properties-read-cancel", "viewport-resize-restore", "last-page", "middle-page", "first-page", "zoom-in", "zoom-out", "rotate-restore", "thumbnails-scroll", "thumbnail-grid-width-reflow-scroll-restore", "editor-open", "editor-page-selection", "editor-flip-undo-redo", "editor-color-change-undo", "editor-download-chooser-cancel", "editor-print-chooser-cancel", "editor-return", "close-during-page-load", "document-reopen-after-cancel", "document-close"];
         foreach (var document in route.Documents)
@@ -16,7 +17,7 @@ internal static class AcceptanceManifest
             if (document.ExpectRefusal) { plan.Add(new("invalid-source-refusal", document.Id.ToString(), "EXPECTED_NEGATIVE")); continue; }
             if (document.Id != route.Documents[0].Id) plan.Add(new("open", document.Id.ToString()));
             foreach (string action in perDocument) plan.Add(new(action, document.Id.ToString()));
-            if(route.MouseResize){plan.Add(new("preview-mouse-resize-release-cancel",document.Id.ToString()));plan.Add(new("editor-mouse-resize-release-cancel",document.Id.ToString()));}
+            if(route.MouseResize){plan.Add(new("preview-mouse-resize-release-cancel",document.Id.ToString()));plan.Add(new("editor-mouse-resize-release-cancel",document.Id.ToString()));plan.Add(new("document-frame-mouse-resize",document.Id.ToString()));}
         }
         if (incoming) foreach (string action in new[] { "import-existing-1000-preview", "incoming-cancel-close" }) plan.Add(new(action, "existing-1000-TIFF"));
         plan.Add(new("primary-close", "stand"));

@@ -25,3 +25,21 @@ if(@(Import-Csv (Join-Path $root 'averages.csv')|Where-Object {$_.MeanMillisecon
 & (Join-Path $PSScriptRoot 'Export-SeriesMeans.ps1') -SeriesDirectory $root
 if(@(Import-Csv (Join-Path $root 'averages.csv')|Where-Object {$_.MeanMilliseconds -ne '' -or $_.ObservedMeanMilliseconds -ne ''}).Count){throw 'Pilot incorrectly reported baseline mean'}
 'PASS: missing third run and one-run pilot means remain null'
+# Planned but completely absent actions must be explicit rows, never hidden.
+[pscustomobject]@{Runs=3}|ConvertTo-Json|Set-Content (Join-Path $root 'series.json') -Encoding UTF8
+$runs|ConvertTo-Json|Set-Content (Join-Path $root 'runs.json') -Encoding UTF8
+foreach($run in $runs){
+ @([pscustomobject]@{Action='measured';Document='fixture'},[pscustomobject]@{Action='measured';Document='fixture'},[pscustomobject]@{Action='failed';Document='fixture'},[pscustomobject]@{Action='never-observed';Document='fixture'})|ConvertTo-Json|Set-Content (Join-Path $run.Output 'expected-actions.json') -Encoding UTF8
+ [pscustomobject]@{Comparable=($run.Iteration -ne 2)}|ConvertTo-Json|Set-Content (Join-Path $run.Output 'result.json') -Encoding UTF8
+}
+& (Join-Path $PSScriptRoot 'Export-SeriesMeans.ps1') -SeriesDirectory $root
+$rows=Import-Csv (Join-Path $root 'averages.csv')
+$missing=$rows|Where-Object Action -eq 'never-observed'
+if(!$missing -or $missing.Outcomes -ne 'MISSING;MISSING;MISSING' -or $missing.MeanMilliseconds -ne '' -or $missing.ObservedMeanMilliseconds -ne ''){throw 'Missing manifest step concealed or assigned zero duration'}
+$measured=$rows|Where-Object {$_.Action -eq 'measured' -and $_.Occurrence -eq 1}
+if($measured.MeanMilliseconds -ne '' -or $measured.ObservedMeanMilliseconds -ne '2.5'){throw 'Failed restore ignored by successful mean aggregation'}
+'PASS: absent manifest rows retained; incomparable restored state suppresses successful mean but preserves observations'
+& (Join-Path $PSScriptRoot 'Export-CorrectionReport.ps1') -SeriesDirectory $root -OutputDirectory (Join-Path $root 'report')
+$report=Get-Content (Join-Path $root 'report/report.json') -Raw -Encoding UTF8|ConvertFrom-Json
+if($report.Status -ne 'INCOMPLETE_OR_FAILED_RETAINED' -or $report.AveragesCsvSha256 -ne (Get-FileHash (Join-Path $root 'report/averages.csv')).Hash){throw 'Report acceptance or report/CSV receipt consistency regression'}
+'PASS: narrative/JSON/CSV share raw receipts, incomplete series cannot claim PASS'

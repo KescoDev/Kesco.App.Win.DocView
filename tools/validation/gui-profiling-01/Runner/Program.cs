@@ -34,12 +34,19 @@ try
         await Ready(route.Documents[0], 1);
     });
     if (main is null || root is null) throw new InvalidOperationException("PrimaryUnavailable");
-    var news=Find(root,"Settings.News.Window");
-    await Measure("startup-news-close","stand","Close owned informational window without preferences change",async()=>{if(news is null)throw new NotApplicable("StartupNewsAbsent");await Click(news,"Settings.News.Close");await Wait(()=>Find(root,"Settings.News.Window") is null);},"OPTIONAL_DECLARED");
+    var news=OwnedWindow("Settings.News.Window");
+    await Measure("startup-news-close","stand","Close owned informational window without preferences change",async()=>{if(news is null)throw new NotApplicable("StartupNewsAbsent");await Click(news,"Settings.News.Close");await Wait(()=>OwnedWindow("Settings.News.Window") is null,"startup-news-closed");},"OPTIONAL_DECLARED");
     if(route.FolderAutomationIds is { Length: >0 }) foreach(string folderId in route.FolderAutomationIds)
         await Measure("folder-navigation",folderId,"Select authorized folder and wait for actual command drain",async()=>{var folder=Find(root,"Archive.Folders");if(folder is null)throw new Unavailable("FolderTreeUnavailable");var item=Find(folder,folderId);if(item is null||!item.TryGetCurrentPattern(SelectionItemPattern.Pattern,out var p))throw new Unavailable("FolderNotRealizedOrUnavailable");((SelectionItemPattern)p).Select();await Wait(()=>Find(root,"Archive.Cancel")?.Current.IsEnabled!=true&&Find(root,"Archive.Documents") is not null);});
+    if(route.MouseResize)await Measure("main-drag-close-owned-document","stand","Close read-only child before testing unobstructed main panels",async()=>{var child=DocumentView(route.Documents[0]);if(child is null)throw new Unavailable("InitialDocumentMissingBeforeMainDrag");await CloseDocument(child);});
     await Measure("main-panel-width-resize-restore","stand","Actual navigation/document splitter keyboard route, geometry restored",async()=>{await ResizeMainPanel("Layout.DocumentSplitter","Archive.Folders",true,0x27,0x25);});
     await Measure("main-panel-height-resize-restore","stand","Actual tree/list splitter keyboard route, geometry restored",async()=>{await ResizeMainPanel("Layout.TreeSplitter","Archive.Folders",false,0x28,0x26);});
+    if(route.MouseResize){
+        await Measure("main-panel-mouse-width","stand","Owned physical drag width and bounded restore",async()=>{await MouseMain("Layout.DocumentSplitter","Archive.Folders",true);});
+        await Measure("main-panel-mouse-height","stand","Owned physical drag height and bounded restore",async()=>{await MouseMain("Layout.TreeSplitter","Archive.Folders",false);});
+        await Measure("main-frame-mouse-resize","stand","Owned physical frame sizing and bounded restore",async()=>{await MouseFrame(root!);});
+        await Measure("main-drag-reopen-owned-document","stand","Reopen identical read-only document after main gestures",async()=>{await Relay("ID="+route.Documents[0].Id);await Ready(route.Documents[0],1);});
+    }
     await Measure("search-open-cancel","stand","Search criteria load and actual close, no saved query write",async()=>
     { await Click(root,"Archive.SearchFound");await Wait(()=>Find(root,"Found.Window") is not null);var search=Required(root,"Found.Window");try{await Wait(()=>Find(search,"Found.Options")?.Current.IsEnabled==true);}finally{await Click(search,"Found.Close");await Wait(()=>Find(root,"Found.Window") is null);} });
     await Measure("search-by-id-draft-cancel","stand","Load ID-search route then cancel without modifying saved queries",async()=>
@@ -61,6 +68,7 @@ try
         });
         if (view is null) continue;
         if(route.MouseResize)await Measure("preview-mouse-resize-release-cancel",document.Id.ToString(),"Actual held mouse preview splitter, final/cancel geometry and frame",async()=>{await MouseLane(view,"Preview.Thumbnails",document.Id.ToString());await Frame(view,1,document.Pages);});
+        if(route.MouseResize)await Measure("document-frame-mouse-resize",document.Id.ToString(),"Owned document frame sizing and restored metadata",async()=>{await MouseFrame(view);await Frame(view,1,document.Pages);});
         await Measure("properties-read-cancel",document.Id.ToString(),"Read properties then cancel; no Edit or Save",async()=>
         { if(Find(view,"Document.Properties") is null)throw new Unavailable("PropertiesUnavailable");await Click(view,"Document.Properties");await Wait(()=>Find(root!,"Properties.Window") is not null);var properties=Required(root!,"Properties.Window");await Wait(()=>Find(properties,"Properties.Reload")?.Current.IsEnabled==true);await Click(properties,"Properties.Close");await Wait(()=>Find(root!,"Properties.Window") is null); });
         await Measure("viewport-resize-restore",document.Id.ToString(),"Resize real preview and restore page metadata",async()=>
@@ -154,39 +162,87 @@ async Task Click(AutomationElement parent,string id){await Wait(()=>{var element
 async Task ExpandMenu(string id){var menu=Required(root!,id);if(!menu.TryGetCurrentPattern(ExpandCollapsePattern.Pattern,out var p))throw new Unavailable("MenuExpansionUnavailable");((ExpandCollapsePattern)p).Expand();await Task.Delay(40);}
 List<AutomationElement> VisibleThumbnailRows(AutomationElement lane){var result=new List<AutomationElement>();var visible=lane.Current.BoundingRectangle;foreach(AutomationElement item in lane.FindAll(TreeScope.Descendants,new PropertyCondition(AutomationElement.ControlTypeProperty,ControlType.ListItem))){var bounds=item.Current.BoundingRectangle;if(item.Current.AutomationId.StartsWith("Preview.Thumbnail.",StringComparison.Ordinal)&&bounds.Width>0&&bounds.Bottom>visible.Top&&bounds.Top<visible.Bottom)result.Add(item);}return result;}
 async Task VisibleThumbnailsReady(AutomationElement lane){await Wait(()=>{var rows=VisibleThumbnailRows(lane);return rows.Count>0&&rows.All(row=>{string ordinal=row.Current.AutomationId["Preview.Thumbnail.".Length..];return Find(row,"Preview.ThumbnailImage."+ordinal)?.Current.Name=="Миниатюра страницы "+ordinal+" загружена";});});}
+async Task MouseMain(string splitterId,string panelId,bool horizontal)
+{
+    var splitter=Required(root!,splitterId);var panel=Required(root!,panelId);var original=panel.Current.BoundingRectangle;
+    double Size()=>horizontal?panel.Current.BoundingRectangle.Width:panel.Current.BoundingRectangle.Height;
+    double before=Size();int handle=root!.Current.NativeWindowHandle;var r=splitter.Current.BoundingRectangle;
+    var from=new Point(r.Left+r.Width/2,r.Top+r.Height/2);var to=new Point(from.X+(horizontal?80:0),from.Y+(horizontal?0:40));
+    GestureReceipt? receipt=null;string primary="",restore="";
+    try{
+        receipt=await OwnedMouseGesture.Run(main!,startTicks,new IntPtr(handle),from,to,false,focusTarget:splitter);
+        await Wait(()=>Math.Abs(Size()-before)>3,"main-physical-geometry:"+splitterId,5000);
+    }catch(Exception e){if(e is GestureFailureException gesture)receipt=gesture.Receipt;primary=e.GetType().Name+":"+e.Message;throw;}
+    finally{
+        try{
+            var current=splitter.Current.BoundingRectangle;var backFrom=new Point(current.Left+current.Width/2,current.Top+current.Height/2);
+            var backTo=new Point(backFrom.X+(horizontal?before-Size():0),backFrom.Y+(horizontal?0:before-Size()));
+            if(Math.Abs(Size()-before)>=3)await OwnedMouseGesture.Run(main!,startTicks,new IntPtr(handle),backFrom,backTo,false,100,splitter);
+            await Wait(()=>Math.Abs(Size()-before)<3,"main-physical-restored:"+splitterId,5000);
+        }catch(Exception e){restore=e.GetType().Name+":"+e.Message;comparable=false;passed=false;}
+        Write("mouse-main-"+splitterId+".json",new{Gesture=receipt,Before=before,After=Size(),Primary=primary,Restore=restore,ResizeRequestAttribution="UNKNOWN_MISSING_PRODUCT_GENERATION"});
+        if(restore.Length>0)throw new RestoreFailedException(primary,restore);
+    }
+}
+async Task MouseFrame(AutomationElement window)
+{
+    var bounds=window.Current.BoundingRectangle;int handle=window.Current.NativeWindowHandle;
+    if(!window.TryGetCurrentPattern(TransformPattern.Pattern,out var p)||!((TransformPattern)p).Current.CanResize)throw new Unavailable("FrameNotResizable");
+    var transform=(TransformPattern)p;GestureReceipt? receipt=null;string restore="";
+    try{
+        receipt=await OwnedMouseGesture.Run(main!,startTicks,new IntPtr(handle),new Point(bounds.Right-2,bounds.Bottom-2),new Point(bounds.Right-72,bounds.Bottom-42),false);
+        await Wait(()=>Math.Abs(window.Current.BoundingRectangle.Width-bounds.Width)>10,"frame-physical-size-changed",5000);
+    }
+    finally{
+        try{transform.Resize(bounds.Width,bounds.Height);await Wait(()=>Math.Abs(window.Current.BoundingRectangle.Width-bounds.Width)<3&&Math.Abs(window.Current.BoundingRectangle.Height-bounds.Height)<3,"frame-size-restored",5000);}
+        catch(Exception e){restore=e.GetType().Name+":"+e.Message;comparable=false;passed=false;}
+        Write("mouse-frame-"+steps.Count+".json",new{Gesture=receipt,Original=bounds,Final=window.Current.BoundingRectangle,Restore=restore});
+        if(restore.Length>0)throw new RestoreFailedException("frame",restore);
+    }
+}
 async Task MouseLane(AutomationElement window,string laneId,string document)
 {
     var lane=Required(window,laneId);var original=lane.Current.BoundingRectangle;var candidates=window.FindAll(TreeScope.Descendants,new PropertyCondition(AutomationElement.ClassNameProperty,"GridSplitter"));
     AutomationElement? splitter=null;foreach(AutomationElement item in candidates){var r=item.Current.BoundingRectangle;if(r.Width>0&&r.Width<12&&Math.Abs(r.Left-original.Right)<15){splitter=item;break;}}
     if(splitter is null)throw new Unavailable("PhysicalThumbnailSplitterMissing");
     int handle=window.Current.NativeWindowHandle;var start=splitter.Current.BoundingRectangle;var from=new Point(start.Left+start.Width/2,start.Top+start.Height/2);var to=new Point(from.X+100,from.Y);
-    GestureReceipt? receipt=null;string primary="",cleanup="";double releaseReadyMs=0;
+    GestureReceipt? receipt=null;string primary="",cleanup="";double? releaseReadyMs=null;
     try{
-        receipt=await OwnedMouseGesture.Run(main!,startTicks,new IntPtr(handle),from,to,false);
+        receipt=await OwnedMouseGesture.Run(main!,startTicks,new IntPtr(handle),from,to,false,focusTarget:splitter);
         await Wait(()=>lane.Current.BoundingRectangle.Width>original.Width+30,"physical-lane-final-width:"+laneId,5000);
         if(laneId=="Preview.Thumbnails")await VisibleThumbnailsReady(lane);
         releaseReadyMs=Stopwatch.GetElapsedTime(receipt.ReleaseTicks).TotalMilliseconds;
-    }catch(Exception e){primary=e.GetType().Name+":"+e.Message;throw;}
+    }catch(Exception e){if(e is GestureFailureException gesture)receipt=gesture.Receipt;primary=e.GetType().Name+":"+e.Message;throw;}
     finally{
         try{
-            var r=splitter.Current.BoundingRectangle;var now=new Point(r.Left+r.Width/2,r.Top+r.Height/2);var back=new Point(now.X+original.Width-lane.Current.BoundingRectangle.Width,now.Y);
-            await OwnedMouseGesture.Run(main!,startTicks,new IntPtr(handle),now,back,false,100);
+            for(int correction=0;correction<3&&Math.Abs(lane.Current.BoundingRectangle.Width-original.Width)>=3;correction++){
+                var r=splitter.Current.BoundingRectangle;var now=new Point(r.Left+r.Width/2,r.Top+r.Height/2);var back=new Point(now.X+original.Width-lane.Current.BoundingRectangle.Width,now.Y);
+                await OwnedMouseGesture.Run(main!,startTicks,new IntPtr(handle),now,back,false,100,splitter);
+            }
             await Wait(()=>Math.Abs(lane.Current.BoundingRectangle.Width-original.Width)<3,"physical-lane-restored:"+laneId,5000);
         }catch(Exception e){cleanup=e.GetType().Name+":"+e.Message;comparable=false;passed=false;}
         Write("mouse-"+laneId+"-"+document+".json",new{Gesture=receipt,ReleaseToReadyMilliseconds=releaseReadyMs,OriginalWidth=original.Width,FinalWidth=lane.Current.BoundingRectangle.Width,Primary=primary,Restore=cleanup,ExpensiveResizeRequests="UNKNOWN_UNTIL_PRODUCT_CORRELATED_LIFECYCLE_TELEMETRY",SelectionAndScrollAnchor="NOT_YET_VERIFIED"});
         if(cleanup.Length>0)throw new RestoreFailedException(primary,cleanup);
     }
     var cancelStart=splitter.Current.BoundingRectangle;var cancelFrom=new Point(cancelStart.Left+cancelStart.Width/2,cancelStart.Top+cancelStart.Height/2);
-    var canceled=await OwnedMouseGesture.Run(main!,startTicks,new IntPtr(handle),cancelFrom,new Point(cancelFrom.X+60,cancelFrom.Y),true);
-    await Wait(()=>Math.Abs(lane.Current.BoundingRectangle.Width-original.Width)<3,"physical-lane-escape-restored:"+laneId,5000);
-    Write("mouse-cancel-"+laneId+"-"+document+".json",canceled);
+    GestureReceipt? canceled=null;string cancelIssue="",cancelRestore="";
+    try{canceled=await OwnedMouseGesture.Run(main!,startTicks,new IntPtr(handle),cancelFrom,new Point(cancelFrom.X+60,cancelFrom.Y),true);
+        await Wait(()=>Math.Abs(lane.Current.BoundingRectangle.Width-original.Width)<3,"physical-lane-escape-restored:"+laneId,5000);
+    }catch(Exception e){cancelIssue=e.GetType().Name+":"+e.Message;throw;}
+    finally{
+        try{if(Math.Abs(lane.Current.BoundingRectangle.Width-original.Width)>=3){var r=splitter.Current.BoundingRectangle;var fromRestore=new Point(r.Left+r.Width/2,r.Top+r.Height/2);await OwnedMouseGesture.Run(main!,startTicks,new IntPtr(handle),fromRestore,new Point(fromRestore.X+original.Width-lane.Current.BoundingRectangle.Width,fromRestore.Y),false,100);}
+            await Wait(()=>Math.Abs(lane.Current.BoundingRectangle.Width-original.Width)<3,"cancel-finally-geometry-restored:"+laneId,5000);
+        }catch(Exception e){cancelRestore=e.GetType().Name+":"+e.Message;comparable=false;passed=false;}
+        Write("mouse-cancel-"+laneId+"-"+document+".json",new{Gesture=canceled,Primary=cancelIssue,Restore=cancelRestore,FinalWidth=lane.Current.BoundingRectangle.Width});
+        if(cancelRestore.Length>0)throw new RestoreFailedException(cancelIssue,cancelRestore);
+    }
 }
 async Task ResizeMainPanel(string splitterId,string panelId,bool horizontal,int forward,int backward)
 {
     var splitter=Find(root!,splitterId);var panel=Find(root!,panelId);
     if(splitter is null||panel is null||splitter.Current.BoundingRectangle.IsEmpty)throw new Unavailable("WorkspaceSplitterUnavailable");
     double Size()=>horizontal?panel.Current.BoundingRectangle.Width:panel.Current.BoundingRectangle.Height;
-    double original=Size();int handle=root!.Current.NativeWindowHandle;var originalFocus=AutomationElement.FocusedElement;
+    double original=Size();int handle=root!.Current.NativeWindowHandle;var originalFocus=AutomationElement.FocusedElement;var preferenceBefore=LayoutPreferenceSnapshot.Read();
     var before=new{Geometry=panel.Current.BoundingRectangle,Focus=originalFocus.Current.AutomationId,Foreground=NativeWindows.Foreground().ToInt64()};
     string primaryIssue="",restoreIssue="";int displacement=0;
     try
@@ -207,10 +263,12 @@ async Task ResizeMainPanel(string splitterId,string panelId,bool horizontal,int 
             int direction=displacement>0?backward:forward;
             for(int i=0;i<Math.Abs(displacement);i++){CheckFocus();NativeWindows.Key(new IntPtr(handle),direction);await Task.Delay(80);}
             await Wait(()=>Math.Abs(Size()-original)<3,"splitter-original-geometry-restored:"+splitterId,5000);
+            if(!preferenceBefore.Known)throw new Unavailable("OriginalSplitterPreferenceUnknown:"+preferenceBefore.Reason);
+            await Wait(()=>preferenceBefore.Matches(LayoutPreferenceSnapshot.Read()),"splitter-persisted-preference-restored:"+splitterId,5000);
             if(originalFocus.Current.ProcessId==main!.Id&&originalFocus.Current.IsEnabled)originalFocus.SetFocus();
         }
         catch(Exception e){restoreIssue=e.GetType().Name+":"+e.Message;comparable=false;passed=false;}
-        Write("resize-restore-"+splitterId+".json",new{Before=before,OriginalSize=original,FinalSize=Size(),Displacement=displacement,PrimaryIssue=primaryIssue,RestoreIssue=restoreIssue,Restored=restoreIssue.Length==0,Preferences="Geometry restored through owned input; raw preference file never overwritten; exact persisted representation remains separately gated"});
+        Write("resize-restore-"+splitterId+".json",new{Before=before,OriginalSize=original,FinalSize=Size(),Displacement=displacement,PrimaryIssue=primaryIssue,RestoreIssue=restoreIssue,Restored=restoreIssue.Length==0,PreferenceBefore=preferenceBefore,PreferenceAfter=LayoutPreferenceSnapshot.Read(),Preferences="Relevant splitter preferences read only; restoration through owned input; no file overwrite"});
         if(restoreIssue.Length>0)throw new RestoreFailedException(primaryIssue,restoreIssue);
     }
     void CheckFocus(){NativeWindows.CheckOwned(main!,startTicks,new IntPtr(handle),true);var f=AutomationElement.FocusedElement;if(f.Current.ProcessId!=main!.Id||f.Current.AutomationId!=splitterId)throw new Unavailable("OwnedSplitterFocusLost");}
@@ -219,7 +277,7 @@ async Task Wait(Func<bool> predicate,string predicateId="unspecified",int deadli
 {
     var clock=Stopwatch.StartNew();while(clock.ElapsedMilliseconds<deadlineMs){if(predicate())return;await Task.Delay(40);}throw new TimeoutException("PredicateDeadline:"+predicateId);
 }
-AutomationElement? DocumentView(RouteDocument document){var windows=root!.FindAll(TreeScope.Descendants,new PropertyCondition(AutomationElement.AutomationIdProperty,"Document.Window"));foreach(AutomationElement window in windows){if(string.IsNullOrEmpty(document.CaptionContains)||Find(window,"Document.Caption")?.Current.Name.Contains(document.CaptionContains,StringComparison.Ordinal)==true)return window;}return null;}
+AutomationElement? DocumentView(RouteDocument document){var condition=new AndCondition(new PropertyCondition(AutomationElement.ProcessIdProperty,main!.Id),new PropertyCondition(AutomationElement.AutomationIdProperty,"Document.Window"));foreach(var scope in new[]{root!,AutomationElement.RootElement}){var windows=scope.FindAll(scope==root?TreeScope.Descendants:TreeScope.Children,condition);foreach(AutomationElement window in windows){if(string.IsNullOrEmpty(document.CaptionContains)||Find(window,"Document.Caption")?.Current.Name.Contains(document.CaptionContains,StringComparison.Ordinal)==true)return window;}}return null;}
 async Task Ready(RouteDocument document,int page){await Wait(()=>DocumentView(document) is not null);await Frame(DocumentView(document)!,page,document.Pages);}
 async Task CloseDocument(AutomationElement view){int handle=view.Current.NativeWindowHandle;if(handle==0)throw new InvalidOperationException("DocumentNativeHandleMissing");NativeWindows.GetWindowThreadProcessId(new IntPtr(handle),out uint owner);if(owner!=main!.Id)throw new InvalidOperationException("WindowOwnerMismatch");((WindowPattern)view.GetCurrentPattern(WindowPattern.Pattern)).Close();await Wait(()=>!NativeWindows.IsWindow(new IntPtr(handle)));}
 async Task Frame(AutomationElement view,int page,int pages){await Wait(()=> {string value=Find(view,"Preview.Status")?.Current.Name??"";var match=Regex.Match(value,@"Страница (\d+) из (\d+)");return match.Success&&int.Parse(match.Groups[1].Value)==page&&int.Parse(match.Groups[2].Value)==pages&&Find(view,"Preview.PageNumber")?.Current.IsEnabled==true&&Find(view,"Preview.Page") is {}image&&!image.Current.BoundingRectangle.IsEmpty;});}
