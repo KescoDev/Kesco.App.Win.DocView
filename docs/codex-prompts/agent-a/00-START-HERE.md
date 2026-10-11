@@ -1,7 +1,7 @@
-# Агент А — revision43, продолжение после review
+# Агент А — revision44, pre-merge исправления
 
-Ветка **codex/agent-a-native-libtiff-2026-10-10**. Прочитать верх AGENTS.md, [общий review43](../../tasks/image-review-followup-2026-10-11.md) и [точное корректирующее задание](../../tasks/agent-a-image-quality-followup-2026-10-11.md).
+Ветка **codex/agent-a-native-libtiff-2026-10-10**. Прочитать актуальный AGENTS.md и [review / точное задание revision44](../../tasks/image-premerge-blockers-2026-10-11.md).
 
-Продолжить после остановки для review: сначала detailSlot/session shutdown и active-request lifecycle, затем main preview source-detail и actual publication contract Б, final dual-backend packages. Ранее переданные correction packages не менять; не ждать финального verdict Б для выпуска новых проверенных пакетов.
+Выполнить R44-1: исправить Escape/Cancel стандартного GridSplitter в preview и editor, включая второй PreviewKeyDown handler и Unloaded/close. Сохранить legacy visual commit528163cd. После focused checks выпустить новую pinned Managed/Native pair с этим UI и fix; передать menu contract Б. Не редактировать его runner.
 
-Revision41/42 — действующие исходные требования, revision43 уточняет приоритет/исправления. Product code и product tests только А; внешний profiler/oracle только Б. Сохранять существующие evidence и локальную работу. Обычный push своей ветки; merge/main/чужой source запрещены. Факсы paused. Автозапуска внешнего агента этой публикацией нет.
+Старые отчёты/evidence immutable. Scope предыдущих задач сохраняется; не расширять до нового рефакторинга. Обычный push своей ветки. Merge/integration/main запрещены агентам. Факсы paused. Публикация задания не запускает внешний процесс.

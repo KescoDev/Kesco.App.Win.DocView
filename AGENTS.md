@@ -1,3 +1,13 @@
+# Приоритет revision44 — pre-merge CHANGES_REQUIRED, 11.10.2026
+
+Пользователь разрешил merge только при успешной проверке. [Review и узкие задания R44-1/R44-2](docs/tasks/image-premerge-blockers-2026-10-11.md) фиксируют два блокера: Escape commit вместо cancel и несовместимость последнего output-menu UI с runner. Merge пока не выполняется.
+А исправляет стандартный GridSplitter lifecycle в preview/editor, сохраняет последний legacy visual follow-up и выпускает новую exact pair.
+Б адаптирует output commands к открытым context menus и проверяет новую pair, сначала targeted pilots.
+Те же ветки/ownership, product только А, external profiler только Б. Не вводить новые функции/перестановки UI до handoff. Прежние scoped PASS сохраняются со своими pins; не переносить на новый source автоматически.
+Revision41–43 требования и ограничения сохраняются, текущие приоритеты — revision44. Факсы paused, protected/cache/SQL/SingleInstance/console policies прежние. Внешние процессы этой публикацией не запущены.
+
+---
+
 # Приоритет revision43 — продолжить после проверки промежуточных отчётов
 
 Поручение пользователя 11.10.2026 12:38 МСК: проверить отчёты и скорректировать работу. [Review и уточнённый порядок](docs/tasks/image-review-followup-2026-10-11.md) обязательны.
