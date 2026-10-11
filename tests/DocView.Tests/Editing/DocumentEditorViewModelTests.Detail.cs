@@ -16,7 +16,7 @@ public sealed partial class DocumentEditorViewModelTests
         var slot = (LatestOperation)type.GetField("projectionSlot", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(editor)!;
         var gate = (SemaphoreSlim)typeof(LatestOperation).GetField("gate", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(slot)!;
         var version = (long)type.GetField("requestedVersion", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(editor)! + 1;
-        var change = new DocumentEditingChange(version, editor.State!);
+        var change = new DocumentEditingChange(version, editor.State!, false);
         var apply = type.GetMethod("ApplyAsync", BindingFlags.NonPublic | BindingFlags.Instance)!;
         await gate.WaitAsync(); Task? first = null, duplicate = null;
         try
