@@ -12,6 +12,7 @@ if(args.Length==1&&args[0]=="--self-test-window-elevation")return OwnedWindowEle
 if(args.Length==1&&args[0]=="--self-test-thumbnail-state")return ThumbnailStateSnapshot.SelfTest();
 if(args.Length==1&&args[0]=="--self-test-thumbnail-realization")return await ThumbnailStateRegression.Run();
 if(args.Length==1&&args[0]=="--self-test-resize-failure-receipt")return ResizeFailureEvidence.SelfTest();
+if(args.Length==1&&args[0]=="--self-test-owned-output-menus"){try{return await OwnedEditorMenuRegression.Run();}catch(Exception error){Console.Error.WriteLine(error);return 1;}}
 if(args.Length==3&&args[0]=="--probe-backend")return await BackendIdentityProbe.Run(Path.GetFullPath(args[1]),Path.GetFullPath(args[2]));
 if(args.Length==8&&args[0]=="--content-probe"){
     try{
@@ -26,10 +27,11 @@ var steps = new List<Step>(); Process? main = null; OwnedJob? job = null; long s
 AutomationElement? root = null; var scenario = Stopwatch.StartNew();
 bool passed = true; long? mainPeak = null; UiResponsivenessProbe? probe = null; OwnedResourceProbe? resources=null; var route = JsonSerializer.Deserialize<Route>(File.ReadAllText(args[4]), new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? throw new InvalidDataException("RouteMissing"); if(route.Documents.Length == 0) throw new InvalidDataException("EmptyRoute");
 var ownedProcesses=new Dictionary<int,long>(); bool comparable=true;
-if(route.Module is not ("Full" or "CoreGui" or "PhysicalResize"))throw new InvalidDataException("UnknownRouteModule");
+if(route.Module is not ("Full" or "CoreGui" or "PhysicalResize" or "OutputMenus"))throw new InvalidDataException("UnknownRouteModule");
 if(route.Module=="Full"&&!route.MouseResize)throw new InvalidDataException("FullRouteCannotOmitRequiredPhysicalResize; declare CoreGui module instead");
 if(route.Module=="CoreGui"&&route.MouseResize)throw new InvalidDataException("CoreGuiRequiresSeparatePhysicalInvocation");
 if(route.Module=="PhysicalResize"&&(route.Documents.Length!=1||!route.MouseResize||route.PhysicalSurface is not ("Preview" or "Editor")))throw new InvalidDataException("PhysicalPilotRequiresOneDocumentAndDeclaredSurface");
+if(route.Module=="OutputMenus"&&(route.Documents.Length!=1||route.MouseResize||route.Documents[0].Pages<2))throw new InvalidDataException("OutputPilotRequiresOneMultipageDocumentAndSeparatePhysicalInvocation");
 var expectedActions=AcceptanceManifest.Build(route,!string.IsNullOrWhiteSpace(thousand));Write("expected-actions.json",expectedActions);
 try
 {
@@ -69,6 +71,22 @@ try
         }
         await Measure("physical-final-frame-identity",document.Id.ToString(),"Same first page and image metadata after bounded physical cleanup",async()=>{await Frame(view,1,document.Pages);});
         await Measure("document-close",document.Id.ToString(),"Close owned physical pilot document",async()=>{await CloseDocument(view);});
+    }else if(route.Module=="OutputMenus"){
+        var document=route.Documents.Single();var view=DocumentView(document)??throw new InvalidOperationException("OutputDocumentMissing");AutomationElement? editor=null;
+        await Measure("editor-open",document.Id.ToString(),"Open owned editor for focused context-menu route",async()=>{await Click(view,"Preview.Edit");await Wait(()=>{editor=OwnedWindow("Editor.Window");return editor is not null&&Find(editor,"Editor.PageNumber")?.Current.IsEnabled==true;});});
+        if(editor is not null){
+            await Measure("editor-page-selection",document.Id.ToString(),"Apply actual one-page selection through focused range input",async()=>{await MenuRoute(editor,new List<object>()).SelectRange("1",1);});
+            foreach(string surface in new[]{"Page","Thumbnail"}){
+                foreach(string group in new[]{"Download","Print"})foreach(bool selected in new[]{true,false})
+                    await Measure("output-menu-"+surface+"-"+group+"-"+(selected?"Selected":"All"),document.Id.ToString(),"Open actual owned context menu, expand group, invoke and cancel chooser",async()=>{await OutputChooser(editor,surface,group,selected);});
+                await Measure("output-guard-empty-"+surface,document.Id.ToString(),"No selected pages disables selected commands without invoking them",async()=>{await OutputGuard(editor,surface,false);});
+                await Measure("output-guard-revision-"+surface,document.Id.ToString(),"Mutated graph invalidates the already-open captured command scope",async()=>{await OutputGuard(editor,surface,true);});
+            }
+            if(route.TemporaryExport)foreach(bool selected in new[]{true,false})
+                await Measure("output-content-"+(selected?"Selected":"All"),document.Id.ToString(),"Actual unique local PDF page count proves selected versus all semantics",async()=>{await TemporaryExport(editor,document,selected,selected?"Page":"Thumbnail");});
+            await Measure("editor-return",document.Id.ToString(),"Close owned draft without archive save",async()=>{((WindowPattern)editor.GetCurrentPattern(WindowPattern.Pattern)).Close();await Wait(()=>{var discard=OwnedWindow("Editor.Draft.Discard")??Find(root!,"Editor.Draft.Discard");if(discard?.Current.IsEnabled==true)((InvokePattern)discard.GetCurrentPattern(InvokePattern.Pattern)).Invoke();return OwnedWindow("Editor.Window") is null;});await Frame(view,1,document.Pages);});
+        }
+        await Measure("document-close",document.Id.ToString(),"Close owned output pilot document",async()=>{await CloseDocument(view);});
     }else{
     if(route.FolderAutomationIds is { Length: >0 }) foreach(string folderId in route.FolderAutomationIds)
         await Measure("folder-navigation",folderId,"Select authorized folder and wait for actual command drain",async()=>{var folder=Find(root,"Archive.Folders");if(folder is null)throw new Unavailable("FolderTreeUnavailable");var item=Find(folder,folderId);if(item is null||!item.TryGetCurrentPattern(SelectionItemPattern.Pattern,out var p))throw new Unavailable("FolderNotRealizedOrUnavailable");((SelectionItemPattern)p).Select();await Wait(()=>Find(root,"Archive.Cancel")?.Current.IsEnabled!=true&&Find(root,"Archive.Documents") is not null);});
@@ -130,16 +148,16 @@ try
         {
             if(route.MouseResize)await Measure("editor-mouse-resize-release-cancel",document.Id.ToString(),"Actual held mouse editor thumbnail splitter; state restored",async()=>{await MouseLane(editor,"Editor.Thumbnails",document.Id.ToString());});
             await Measure("editor-page-selection",document.Id.ToString(),"Select bounded page range in temporary editor",async()=>
-            {var range=Find(editor,"Editor.PageRanges");if(range is null||!range.TryGetCurrentPattern(ValuePattern.Pattern,out var p))throw new Unavailable("PageRangeUnavailable");((ValuePattern)p).SetValue("1");if(((ValuePattern)p).Current.Value!="1")throw new InvalidOperationException("RangeMismatch");});
+            {await MenuRoute(editor,new List<object>()).SelectRange("1",1);});
             await Measure("editor-flip-undo-redo",document.Id.ToString(),"Draft undo/redo availability follows actual edits; final undo",async()=>
             { if(Find(editor,"Editor.FlipHorizontal") is null)throw new Unavailable("EditorMutationUnavailable");await Click(editor,"Editor.FlipHorizontal");await Click(editor,"Editor.Undo");await Click(editor,"Editor.Redo");await Click(editor,"Editor.Undo");await Wait(()=>Find(editor,"Editor.Redo")?.Current.IsEnabled==true); });
             await Measure("editor-color-change-undo",document.Id.ToString(),"Change draft color setting and undo; source untouched",async()=>
             {var combo=Required(editor,"Editor.Color");if(!combo.TryGetCurrentPattern(SelectionPattern.Pattern,out var selected)||!combo.TryGetCurrentPattern(ExpandCollapsePattern.Pattern,out var expand))throw new Unavailable("ColorSelectionUnavailable");string original=((SelectionPattern)selected).Current.GetSelection().FirstOrDefault()?.Current.Name??"";((ExpandCollapsePattern)expand).Expand();var choices=combo.FindAll(TreeScope.Descendants,new PropertyCondition(AutomationElement.ControlTypeProperty,ControlType.ListItem));AutomationElement? choice=null;foreach(AutomationElement candidate in choices){if(candidate.Current.IsEnabled&&candidate.Current.Name!=original){choice=candidate;break;}}if(choice is null){((ExpandCollapsePattern)expand).Collapse();throw new Unavailable("ColorChoicesNotExposed");}((SelectionItemPattern)choice.GetCurrentPattern(SelectionItemPattern.Pattern)).Select();await Click(editor,"Editor.Undo");await Wait(()=>((SelectionPattern)selected).Current.GetSelection().FirstOrDefault()?.Current.Name==original);});
             await Measure("editor-download-chooser-cancel",document.Id.ToString(),"Capture output facts, open download chooser and cancel without release/save",async()=>
-            {if(Find(editor,"Editor.DownloadSelected")?.Current.IsEnabled!=true)throw new Unavailable("DownloadCapabilityUnavailable");await Click(editor,"Editor.DownloadSelected");await Wait(()=>Find(root!,"ArchiveOutput.Window") is not null);var chooser=Required(root!,"ArchiveOutput.Window");await Wait(()=>Find(chooser,"ArchiveOutput.Items") is not null);await Click(chooser,"ArchiveOutput.Close");await Wait(()=>Find(root!,"ArchiveOutput.Window") is null);});
+            {await InvokeEditorOutput(editor,"Download");await Wait(()=>OwnedWindow("ArchiveOutput.Window") is not null);var chooser=OwnedWindow("ArchiveOutput.Window")!;await Wait(()=>Find(chooser,"ArchiveOutput.Items") is not null);await Click(chooser,"ArchiveOutput.Close");await Wait(()=>OwnedWindow("ArchiveOutput.Window") is null);});
             if(route.TemporaryExport)await Measure("temporary-convert-reopen-content",document.Id.ToString(),"Publish one selected page to unique owned local PDF, reopen and verify rendered content",async()=>{await TemporaryExport(editor,document);});
             await Measure("editor-print-chooser-cancel",document.Id.ToString(),"Prepare selected-page print chooser, never submit physical print",async()=>
-            {if(Find(editor,"Editor.PrintSelected")?.Current.IsEnabled!=true)throw new Unavailable("PrintCapabilityUnavailable");await Click(editor,"Editor.PrintSelected");await Wait(()=>{if(Find(root!,"B16.Print") is not null)return true;if(Find(editor,"Editor.Status")?.Current.Name.Contains("Не удалось завершить действие",StringComparison.Ordinal)==true)throw new InvalidOperationException("EditorPrintPreparationReportedFailure; correlate command log for typed cause");return false;});await Click(Required(root!,"B16.Print"),"B16.Close");await Wait(()=>Find(root!,"B16.Print") is null);});
+            {await InvokeEditorOutput(editor,"Print",surface:"Thumbnail");await Wait(()=>{if(OwnedWindow("B16.Print") is not null)return true;if(Find(editor,"Editor.Status")?.Current.Name.Contains("Не удалось завершить действие",StringComparison.Ordinal)==true)throw new InvalidOperationException("EditorPrintPreparationReportedFailure; correlate command log for typed cause");return false;});await Click(OwnedWindow("B16.Print")!,"B16.Close");await Wait(()=>OwnedWindow("B16.Print") is null);});
             await Measure("editor-return",document.Id.ToString(),"Return to original preview without archive save",async()=>
             { ((WindowPattern)editor.GetCurrentPattern(WindowPattern.Pattern)).Close(); await Wait(()=> { var discard=Find(root!,"Editor.Draft.Discard"); if(discard is not null&&discard.Current.IsEnabled) ((InvokePattern)discard.GetCurrentPattern(InvokePattern.Pattern)).Invoke();return Find(root!,"Editor.Window") is null;});await Frame(view,1,document.Pages); });
         }
@@ -204,14 +222,54 @@ AutomationElement? Find(AutomationElement parent,string id){
 }
 AutomationElement? OwnedWindow(string id)=>Find(root!,id)??AutomationElement.RootElement.FindFirst(TreeScope.Children,new AndCondition(new PropertyCondition(AutomationElement.ProcessIdProperty,main!.Id),new PropertyCondition(AutomationElement.AutomationIdProperty,id)));
 AutomationElement Required(AutomationElement parent,string id)=>Find(parent,id)??throw new InvalidOperationException("MissingControl:"+id);
-async Task TemporaryExport(AutomationElement editor,RouteDocument document)
+OwnedEditorMenu MenuRoute(AutomationElement editor,List<object> events)=>new(main!,startTicks,editor,value=>{events.Add(value);});
+async Task OutputChooser(AutomationElement editor,string surface,string group,bool selected)
+{
+    string id=group=="Download"?"ArchiveOutput.Window":"B16.Print",close=group=="Download"?"ArchiveOutput.Close":"B16.Close";string primary="",cleanup="";
+    try{await InvokeEditorOutput(editor,group,selected,surface);await Wait(()=>OwnedWindow(id) is not null,"output-chooser-ready:"+id,30000);}
+    catch(Exception error){primary=error.ToString();throw;}
+    finally{
+        try{var chooser=OwnedWindow(id);if(chooser is not null){await Click(chooser,close);await Wait(()=>OwnedWindow(id) is null,"output-owned-chooser-close",10000);}}
+        catch(Exception error){cleanup=error.ToString();comparable=false;passed=false;}
+        Write("output-chooser-"+surface+"-"+group+"-"+(selected?"Selected":"All")+".json",new{Primary=primary,Cleanup=cleanup,PrintSubmitted=false});
+        if(cleanup.Length>0)throw new RestoreFailedException(primary,cleanup);
+    }
+}
+async Task OutputGuard(AutomationElement editor,string surface,bool revision)
+{
+    var events=new List<object>();var menus=MenuRoute(editor,events);bool changed=false;string primary="",cleanup="";
+    try{
+        await menus.SelectRange(revision?"1":"",revision?1:0);await menus.Open(surface);
+        if(!revision){if(menus.SelectedIds().Length!=0)throw new InvalidOperationException("ContextOpenChangedEmptySelection");await menus.AssertDisabled("Download","Selected");await menus.AssertDisabled("Print","Selected");var all=await menus.Leaf("Download","All");if(!all.Current.IsEnabled)throw new InvalidOperationException("EmptySelectionGuardNotIsolatedFromAllCommand");}
+        else{
+            var leaf=await menus.Leaf("Download","Selected");if(!leaf.Current.IsEnabled)throw new InvalidOperationException("CapturedRevisionCommandInitiallyDisabled");
+            await Click(editor,"Editor.FlipHorizontal");changed=true;await Wait(()=>Find(editor,"Editor.Undo")?.Current.IsEnabled==true,"guard-mutation-ready");
+            foreach(string group in new[]{"Download","Print"})foreach(string scope in new[]{"Selected","All"})await menus.AssertDisabled(group,scope);
+        }
+    }catch(Exception error){primary=error.ToString();throw;}
+    finally{
+        try{await menus.Close();if(changed){await Click(editor,"Editor.Undo");await Wait(()=>Find(editor,"Editor.Redo")?.Current.IsEnabled==true,"guard-mutation-undone");}await menus.SelectRange("1",1);}
+        catch(Exception error){cleanup=error.ToString();comparable=false;passed=false;}
+        Write("output-guard-"+surface+"-"+(revision?"revision":"selection")+".json",new{Primary=primary,Cleanup=cleanup,Events=events,MutationUndone=changed&&cleanup.Length==0,NoDisabledInvocation=true});
+        if(cleanup.Length>0)throw new RestoreFailedException(primary,cleanup);
+    }
+}
+async Task InvokeEditorOutput(AutomationElement editor,string group,bool selected=true,string surface="Page")
+{
+    var events=new List<object>();var menus=MenuRoute(editor,events);string primary="";string[] before=menus.SelectedIds();var page=Required(editor,"Editor.PageNumber");string pageBefore=((ValuePattern)page.GetCurrentPattern(ValuePattern.Pattern)).Current.Value;
+    try{await menus.Invoke(surface,group,selected?"Selected":"All");if(!before.SequenceEqual(menus.SelectedIds())||((ValuePattern)page.GetCurrentPattern(ValuePattern.Pattern)).Current.Value!=pageBefore)throw new InvalidOperationException("OutputMenuChangedCapturedSelectionOrActivePage");}
+    catch(OwnedMenuCleanupException error){comparable=false;passed=false;primary=error.Primary?.ToString()??"";throw new RestoreFailedException(primary,error.Cleanup.ToString());}
+    catch(Exception error){primary=error.ToString();throw;}
+    finally{Write("output-menu-"+surface+"-"+group+"-"+Guid.NewGuid().ToString("N")+".json",new{Surface=surface,Group=group,Scope=selected?"Selected":"All",SelectionBefore=before,PageBefore=pageBefore,Events=events,Primary=primary,Revision="Enabled leaf requires the product Current() capture guard; numeric revision not exposed by UIA; invalidation tested separately"});}
+}
+async Task TemporaryExport(AutomationElement editor,RouteDocument document,bool selected=true,string surface="Page")
 {
     if(string.IsNullOrWhiteSpace(document.SourceFile)||!File.Exists(document.SourceFile))throw new Unavailable("ExistingBoundSourceFileRequiredForContentProof");
     string directory=Path.Combine(output,"temporary-output-"+document.Id+"-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(directory);
     AutomationElement? chooser=null;string primary="",cleanup="";
     try{
-        await Click(editor,"Editor.DownloadSelected");await Wait(()=>OwnedWindow("ArchiveOutput.Window") is not null,"temporary-output-window");chooser=OwnedWindow("ArchiveOutput.Window")!;
-        foreach(var field in new[]{("ArchiveOutput.Directory",directory),("ArchiveOutput.Reason","GUI profiling owned temporary conversion"),("ArchiveOutput.Pages","1")})((ValuePattern)Required(chooser,field.Item1).GetCurrentPattern(ValuePattern.Pattern)).SetValue(field.Item2);
+        await InvokeEditorOutput(editor,"Download",selected,surface);await Wait(()=>OwnedWindow("ArchiveOutput.Window") is not null,"temporary-output-window");chooser=OwnedWindow("ArchiveOutput.Window")!;
+        foreach(var field in new[]{("ArchiveOutput.Directory",directory),("ArchiveOutput.Reason","GUI profiling owned temporary conversion"),("ArchiveOutput.Pages",selected?"1":"")})((ValuePattern)Required(chooser,field.Item1).GetCurrentPattern(ValuePattern.Pattern)).SetValue(field.Item2);
         SetCheck("ArchiveOutput.ConfirmedLocal",true);SetCheck("ArchiveOutput.ConfirmedNetwork",false);SetCheck("ArchiveOutput.KeepFormat",false);SetCheck("ArchiveOutput.Pdf",true);
         await Wait(()=>Find(chooser,"ArchiveOutput.Save")?.Current.IsEnabled==true,"temporary-output-inputs-admitted");
         await Click(chooser,"ArchiveOutput.Save");
@@ -228,11 +286,11 @@ async Task TemporaryExport(AutomationElement editor,RouteDocument document)
         string file=Directory.EnumerateFiles(directory,"*.pdf").Single();
         await Click(chooser,"ArchiveOutput.Close");await Wait(()=>OwnedWindow("ArchiveOutput.Window") is null,"temporary-output-window-closed");chooser=null;
         var sourceFrame=await ContentFrameProbe.Read(package,document.SourceFile,document.Pages,document.Format);
-        var convertedFrame=await ContentFrameProbe.Read(package,file,1,"PDF");
+        var convertedFrame=await ContentFrameProbe.Read(package,file,selected?1:document.Pages,"PDF");
         bool geometry=sourceFrame.Width==convertedFrame.Width&&sourceFrame.Height==convertedFrame.Height;
         bool samples=sourceFrame.Samples.SequenceEqual(convertedFrame.Samples);
         string outputHash;using(var stream=File.OpenRead(file))outputHash=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(stream));
-        Write("temporary-content-"+document.Id+".json",new{Source=sourceFrame,Converted=convertedFrame,GeometryMatches=geometry,SampledPixelsMatch=samples,RenderedHashMatches=sourceFrame.PixelsSha256==convertedFrame.PixelsSha256,OutputSha256=outputHash,NoArchiveOverwrite=true,Validation="Separate actual worker renders; not pure codec time or proof of every page"});
+        Write("temporary-content-"+document.Id+"-"+surface+"-"+(selected?"Selected":"All")+".json",new{Source=sourceFrame,Converted=convertedFrame,SelectedScope=selected,ExpectedOutputPages=selected?1:document.Pages,GeometryMatches=geometry,SampledPixelsMatch=samples,RenderedHashMatches=sourceFrame.PixelsSha256==convertedFrame.PixelsSha256,OutputSha256=outputHash,NoArchiveOverwrite=true,Validation="Separate actual worker renders; not pure codec time or proof of every page"});
         if(!geometry||!samples||sourceFrame.PixelsSha256!=convertedFrame.PixelsSha256)throw new InvalidDataException("ConvertedPageGeometryOrientationOrRenderedPixelsDiffer; exact bounded-frame equality required until an approved conversion tolerance is supplied");
         await Relay(file);await Wait(()=>Find(root!,"B17.Status")?.Current.Name.Contains("Предпросмотр подготовлен",StringComparison.Ordinal)==true,"reopen-owned-export-preview",30000);
     }catch(Exception e){primary=e.GetType().Name+":"+e.Message;throw;}
@@ -329,19 +387,46 @@ async Task MouseLane(AutomationElement window,string laneId,string document)
     if(primary.Length>0)throw new InvalidOperationException(primary);
     if(stateAssertions.Count>0)throw new InvalidOperationException(string.Join(";",stateAssertions));
     var cancelStart=splitter.Current.BoundingRectangle;var cancelFrom=new Point(cancelStart.Left+cancelStart.Width/2,cancelStart.Top+cancelStart.Height/2);
-    GestureReceipt? canceled=null;string cancelIssue="",cancelRestore="";ThumbnailStateSnapshot? stateAfterCancel=null;
+    GestureReceipt? canceled=null;string cancelIssue="",cancelRestore="";ThumbnailStateSnapshot? stateAfterCancel=null;var cancelStateAssertions=new List<string>();
     try{canceled=await OwnedMouseGesture.Run(main!,startTicks,new IntPtr(handle),cancelFrom,new Point(cancelFrom.X+60,cancelFrom.Y),true,focusTarget:splitter);
         await Wait(()=>Math.Abs(lane.Current.BoundingRectangle.Width-original.Width)<3,"physical-lane-escape-restored:"+laneId,5000);
-    }catch(Exception e){cancelIssue=e.GetType().Name+":"+e.Message;throw;}
+    }catch(Exception e){if(e is GestureFailureException gesture)canceled=gesture.Receipt;cancelIssue=e.GetType().Name+":"+e.Message;throw;}
     finally{
         stateAfterCancel=ThumbnailStateSnapshot.Read(lane);
+        if(!stateBefore.Matches(stateAfterCancel))cancelStateAssertions.Add("ThumbnailSelectionOrAnchorChangedAfterCancelBeforeCompensation");
         try{for(int correction=0;correction<3&&Math.Abs(lane.Current.BoundingRectangle.Width-original.Width)>=3;correction++){var r=splitter.Current.BoundingRectangle;var fromRestore=new Point(r.Left+r.Width/2,r.Top+r.Height/2);await OwnedMouseGesture.Run(main!,startTicks,new IntPtr(handle),fromRestore,new Point(fromRestore.X+original.Width-lane.Current.BoundingRectangle.Width,fromRestore.Y),false,100,splitter);await Task.Delay(100);}
             await Wait(()=>Math.Abs(lane.Current.BoundingRectangle.Width-original.Width)<3,"cancel-finally-geometry-restored:"+laneId,5000);
             if(!stateBefore.Matches(ThumbnailStateSnapshot.Read(lane)))stateBefore.Restore(lane);
             await Wait(()=>stateBefore.Matches(ThumbnailStateSnapshot.Read(lane)),"cancel-finally-selection-scroll-restored:"+laneId,5000);
         }catch(Exception e){cancelRestore=e.GetType().Name+":"+e.Message;comparable=false;passed=false;}
-        Write("mouse-cancel-"+laneId+"-"+document+".json",new{Gesture=canceled,Primary=cancelIssue,Restore=cancelRestore,StateAfterCancelBeforeCleanup=stateAfterCancel,StateAfterCleanup=ThumbnailStateSnapshot.Read(lane),FinalWidth=lane.Current.BoundingRectangle.Width});
+        Write("mouse-cancel-"+laneId+"-"+document+".json",new{Gesture=canceled,Primary=cancelIssue,Restore=cancelRestore,Failures=ResizeFailureEvidence.Capture(cancelIssue,cancelStateAssertions,cancelRestore),StateBefore=stateBefore,StateAfterCancelBeforeCleanup=stateAfterCancel,StateAfterCleanup=ThumbnailStateSnapshot.Read(lane),OriginalWidth=original.Width,FinalWidth=lane.Current.BoundingRectangle.Width});
         if(cancelRestore.Length>0)throw new RestoreFailedException(cancelIssue,cancelRestore);
+    }
+    if(cancelStateAssertions.Count>0)throw new InvalidOperationException(string.Join(";",cancelStateAssertions));
+    // A cancelled Thumb must accept the next real drag; geometry-only cleanup
+    // is not proof that the gesture lifecycle has been released.
+    GestureReceipt? subsequent=null;string subsequentIssue="",subsequentCleanup="";ThumbnailStateSnapshot? subsequentState=null;
+    try{
+        var r=splitter.Current.BoundingRectangle;var begin=new Point(r.Left+r.Width/2,r.Top+r.Height/2);
+        subsequent=await OwnedMouseGesture.Run(main!,startTicks,new IntPtr(handle),begin,new Point(begin.X+60,begin.Y),false,100,splitter);
+        await Wait(()=>lane.Current.BoundingRectangle.Width>original.Width+15,"post-cancel-normal-drag-committed:"+laneId,5000);
+        if(laneId=="Preview.Thumbnails")await VisibleThumbnailsReady(lane);
+        subsequentState=ThumbnailStateSnapshot.Read(lane);
+        if(!stateBefore.Matches(subsequentState))throw new InvalidOperationException("PostCancelNormalDragChangedSelectionOrAnchor");
+    }catch(Exception error){if(error is GestureFailureException gesture)subsequent=gesture.Receipt;subsequentIssue=error.ToString();throw;}
+    finally{
+        subsequentState??=ThumbnailStateSnapshot.Read(lane);
+        try{
+            for(int correction=0;correction<3&&Math.Abs(lane.Current.BoundingRectangle.Width-original.Width)>=3;correction++){
+                var r=splitter.Current.BoundingRectangle;var begin=new Point(r.Left+r.Width/2,r.Top+r.Height/2);
+                await OwnedMouseGesture.Run(main!,startTicks,new IntPtr(handle),begin,new Point(begin.X+original.Width-lane.Current.BoundingRectangle.Width,begin.Y),false,100,splitter);await Task.Delay(100);
+            }
+            await Wait(()=>Math.Abs(lane.Current.BoundingRectangle.Width-original.Width)<3,"post-cancel-final-width-restored:"+laneId,5000);
+            if(!stateBefore.Matches(ThumbnailStateSnapshot.Read(lane)))stateBefore.Restore(lane);
+            await Wait(()=>stateBefore.Matches(ThumbnailStateSnapshot.Read(lane)),"post-cancel-final-anchor-restored:"+laneId,5000);
+        }catch(Exception error){subsequentCleanup=error.ToString();comparable=false;passed=false;}
+        Write("mouse-post-cancel-"+laneId+"-"+document+".json",new{Gesture=subsequent,Primary=subsequentIssue,Restore=subsequentCleanup,StateBefore=stateBefore,StateAfterCommitBeforeCompensation=subsequentState,StateAfterCleanup=ThumbnailStateSnapshot.Read(lane),FinalWidth=lane.Current.BoundingRectangle.Width});
+        if(subsequentCleanup.Length>0)throw new RestoreFailedException(subsequentIssue,subsequentCleanup);
     }
 }
 async Task ResizeMainPanel(string splitterId,string panelId,bool horizontal,int forward,int backward)
@@ -390,7 +475,7 @@ async Task CloseDocument(AutomationElement view){int handle=view.Current.NativeW
 async Task Frame(AutomationElement view,int page,int pages){await Wait(()=> {string value=Find(view,"Preview.Status")?.Current.Name??"";var match=Regex.Match(value,@"Страница (\d+) из (\d+)");return match.Success&&int.Parse(match.Groups[1].Value)==page&&int.Parse(match.Groups[2].Value)==pages&&Find(view,"Preview.PageNumber")?.Current.IsEnabled==true&&Find(view,"Preview.Page") is {}image&&!image.Current.BoundingRectangle.IsEmpty;});}
 async Task Measure(string action,string document,string expected,Func<Task> work,string requirement="REQUIRED")
 {
-    long tick=Stopwatch.GetTimestamp();string outcome="PASS",issue="";try{await work();}catch(NotApplicable e){outcome=requirement=="OPTIONAL_DECLARED"?"NOT_APPLICABLE":"ERROR";issue=e.Message;if(outcome=="ERROR")passed=false;}catch(Unavailable e){outcome="UNAVAILABLE";issue=e.Message;passed=false;}catch(Exception e){outcome=e is TimeoutException?"TIMEOUT":"ERROR";issue=e.GetType().Name+":"+e.Message;passed=false;}
+    long tick=Stopwatch.GetTimestamp();string outcome="PASS",issue="";bool setupBlocked=false;try{await work();}catch(SetupBlockedException e){outcome="SETUP_BLOCKED";issue=e.Message;passed=false;setupBlocked=true;}catch(NotApplicable e){outcome=requirement=="OPTIONAL_DECLARED"?"NOT_APPLICABLE":"ERROR";issue=e.Message;if(outcome=="ERROR")passed=false;}catch(Unavailable e){outcome="UNAVAILABLE";issue=e.Message;passed=false;}catch(Exception e){outcome=e is TimeoutException?"TIMEOUT":"ERROR";issue=e.GetType().Name+":"+e.Message;passed=false;}
     if(!comparable)passed=false;
     if(outcome != "PASS")CaptureFailure(action,issue);
     if(outcome != "PASS" && root is not null) { try { var elements=root.FindAll(TreeScope.Descendants,Condition.TrueCondition); var state=new List<object>(); foreach(AutomationElement element in elements) { var current=element.Current; if(current.AutomationId is "Document.Caption" or "Preview.Status" or "Startup.Error.Message") state.Add(new { current.AutomationId,current.Name,current.IsEnabled }); } Write("failure-state-"+steps.Count+"-private.json",state); } catch {} }
@@ -398,6 +483,7 @@ async Task Measure(string action,string document,string expected,Func<Task> work
     if(main is not null&&!main.HasExited){main.Refresh();mainPeak=main.PeakWorkingSet64;}
     if(job is not null){foreach(var item in job.Snapshot())ownedProcesses[item.Id]=item.StartUtcTicks;}
     Write("steps.json",steps);
+    if(setupBlocked)throw new SetupBlockedException(issue);
     if(!comparable)throw new InvalidOperationException("RunIncomparableAfterRestoreFailure");
 }
 void CaptureFailure(string action,string issue)
@@ -412,8 +498,9 @@ void Write(string name,object value)=>File.WriteAllText(Path.Combine(output,name
 record Step(string Action,string Document,string Expected,string Outcome,string Issue,long StartTicks,long DurationTicks,long Frequency,double Milliseconds,string Requirement="REQUIRED");
 sealed class Unavailable(string message):Exception(message);
 sealed class NotApplicable(string message):Exception(message);
+sealed class SetupBlockedException(string message):Exception(message);
 sealed class RestoreFailedException(string primary,string cleanup):Exception("Primary="+primary+";Restore="+cleanup);
 
 sealed record Route(RouteDocument[] Documents,string[]? FolderAutomationIds=null,bool MouseResize=true,bool TemporaryExport=true,string Module="Full",string PhysicalSurface="Preview");
 sealed record RouteDocument(int Id,int Pages,string Format,string? CaptionContains,bool ExpectRefusal=false,string? SourceFile=null);
-static class NativeWindows{[DllImport("user32.dll")]static extern IntPtr GetForegroundWindow();[DllImport("user32.dll")]static extern bool SetForegroundWindow(IntPtr hwnd);public static IntPtr Foreground()=>GetForegroundWindow();public static void CheckOwned(Process owner,long start,IntPtr hwnd,bool foreground)=>OwnedInput.Check(owner,start,hwnd,foreground);public static void ActivateOwned(Process owner,long start,IntPtr hwnd){CheckOwned(owner,start,hwnd,false);SetForegroundWindow(hwnd);CheckOwned(owner,start,hwnd,true);}[DllImport("user32.dll")]public static extern uint GetDpiForWindow(IntPtr hwnd);[DllImport("user32.dll")]public static extern bool IsWindow(IntPtr hwnd);[DllImport("user32.dll")]public static extern uint GetWindowThreadProcessId(IntPtr hwnd,out uint process);[DllImport("user32.dll")]static extern IntPtr SendMessageTimeout(IntPtr hwnd,uint message,UIntPtr wparam,IntPtr lparam,uint flags,uint timeout,out UIntPtr result);public static void Key(IntPtr hwnd,int key){if(SendMessageTimeout(hwnd,0x100,new UIntPtr((uint)key),new IntPtr(1),2,500,out _)==IntPtr.Zero)throw new TimeoutException("OwnedKeyDispatchTimeout");SendMessageTimeout(hwnd,0x101,new UIntPtr((uint)key),new IntPtr(unchecked((int)0xC0000001)),2,500,out _);}}
+static class NativeWindows{[DllImport("user32.dll")]static extern IntPtr GetForegroundWindow();[DllImport("user32.dll")]static extern bool SetForegroundWindow(IntPtr hwnd);public static IntPtr Foreground()=>GetForegroundWindow();public static void CheckOwned(Process owner,long start,IntPtr hwnd,bool foreground)=>OwnedInput.Check(owner,start,hwnd,foreground);public static void ActivateOwned(Process owner,long start,IntPtr hwnd){CheckOwned(owner,start,hwnd,false);SetForegroundWindow(hwnd);CheckOwned(owner,start,hwnd,true);}public static void RequestOwnedActivation(Process owner,long start,IntPtr hwnd){CheckOwned(owner,start,hwnd,false);SetForegroundWindow(hwnd);}[DllImport("user32.dll")]public static extern uint GetDpiForWindow(IntPtr hwnd);[DllImport("user32.dll")]public static extern bool IsWindow(IntPtr hwnd);[DllImport("user32.dll")]public static extern uint GetWindowThreadProcessId(IntPtr hwnd,out uint process);[DllImport("user32.dll")]static extern IntPtr SendMessageTimeout(IntPtr hwnd,uint message,UIntPtr wparam,IntPtr lparam,uint flags,uint timeout,out UIntPtr result);public static void Key(IntPtr hwnd,int key){if(SendMessageTimeout(hwnd,0x100,new UIntPtr((uint)key),new IntPtr(1),2,500,out _)==IntPtr.Zero)throw new TimeoutException("OwnedKeyDispatchTimeout");SendMessageTimeout(hwnd,0x101,new UIntPtr((uint)key),new IntPtr(unchecked((int)0xC0000001)),2,500,out _);}}

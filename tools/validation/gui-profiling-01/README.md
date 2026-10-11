@@ -34,3 +34,13 @@ Optional `-SourceIntegrityManifest` takes a private JSON array of `{ "Path": "au
 Never report a refused chooser, failed action, absent capability or deadline as fast successful completion. Successful means require three successful outcomes; observed attempt means retain all three attempts including failures. Full route completion is recorded separately from passing every action. Per-call operation totals overlap and are not a total project CPU profile.
 
 Confirm-OwnedCleanup.ps1 adds a read-only CIM postmortem for original unverified PID receipts. It distinguishes absence and a reused PID with a different start time, preserves the original outcome, and never terminates a process. Missing or unreadable metadata remains unverified. Original action errors and collector verification errors are separate from route completion.
+
+## Revision44 output compatibility
+
+Output routing requires Editor.PageMenu / Editor.ThumbnailMenu, expandable Editor.Download.Menu / Editor.Print.Menu and visible Selected/All leaves. It opens the real focused owned target's context menu, waits for captured command readiness and invokes a unique visible owned leaf. No hidden-toolbar or direct-model fallback. Popup native HWND, PID/start/session are checked; duplicate UIA representations are deduplicated by RuntimeId; genuine ambiguity is refused.
+
+Use route.output.example.json as a private corrected multipage route with -Pilot -RunDeadlineSeconds 240 for the OutputMenus module. Replace stand IDs/path with an already authorized existing document. Both page/thumbnail entries and Download/Print Selected/All chooser cancellation are required, along with empty-selection and captured-revision guards. Optional temporary local PDF publication verifies one versus all actual pages. No print submission, registration/grants or authorization bypass. This module excludes unrelated full search/settings/heavy/physical actions and cannot yield global Full acceptance.
+
+PhysicalResize preview/editor invocations check release, Escape assertion before compensation, restored selection/anchor/geometry and the next normal drag after cancel. Foreground admission failure is SETUP_BLOCKED and stops the invocation after retaining the failure. Newly built bundles have their own hashes; older results retain their pins.
+
+Runner.exe --self-test-owned-output-menus tests real WPF popup/UIA routing with controlled fixture opening, Selected/All semantics, disabled guards and simultaneous opening/cleanup errors. Fixture hooks reject an external PID, so they cannot drive product commands. This is not proof of physical input or product acceptance; production keeps foreground/focus guards.

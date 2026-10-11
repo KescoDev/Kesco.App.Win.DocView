@@ -40,8 +40,9 @@ if(-not $RouteConfiguration){if(-not $CorpusInventory){throw 'Specify a private 
 $RouteConfiguration=[IO.Path]::GetFullPath($RouteConfiguration)
 $route=Get-Content -LiteralPath $RouteConfiguration -Raw -Encoding UTF8|ConvertFrom-Json
 $routeModule=if($route.Module){[string]$route.Module}else{'Full'}
-if($routeModule -notin @('Full','CoreGui','PhysicalResize')){throw 'Unknown route module'}
+if($routeModule -notin @('Full','CoreGui','PhysicalResize','OutputMenus')){throw 'Unknown route module'}
 if($routeModule -eq 'PhysicalResize' -and $incoming){throw 'Physical-only invocation cannot include an incoming route'}
+if($routeModule -eq 'OutputMenus' -and $incoming){throw 'Output-only invocation cannot include an incoming route'}
 if(@($route.Documents).Count -lt 1){throw 'Route must contain existing authorized documents'}
 foreach($document in $route.Documents){if($document.Id -le 0 -or $document.Pages -le 0){throw 'Invalid document ID/pages'} }
 $incomingHash=if($incoming){(Get-FileHash -LiteralPath $incoming -Algorithm SHA256).Hash}else{$null}
