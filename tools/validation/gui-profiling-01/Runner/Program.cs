@@ -9,6 +9,7 @@ using Point=System.Windows.Point;
 if(args.Length==1&&args[0]=="--self-test-cleanup")return OwnedCleanupVerifier.SelfTest();
 if(args.Length==1&&args[0]=="--self-test-acceptance")return AcceptanceManifest.SelfTest();
 if(args.Length==1&&args[0]=="--self-test-window-elevation")return OwnedWindowElevation.SelfTest();
+if(args.Length==1&&args[0]=="--self-test-thumbnail-state")return ThumbnailStateSnapshot.SelfTest();
 if(args.Length==3&&args[0]=="--probe-backend")return await BackendIdentityProbe.Run(Path.GetFullPath(args[1]),Path.GetFullPath(args[2]));
 if(args.Length==8&&args[0]=="--content-probe"){
     try{
@@ -23,13 +24,16 @@ var steps = new List<Step>(); Process? main = null; OwnedJob? job = null; long s
 AutomationElement? root = null; var scenario = Stopwatch.StartNew();
 bool passed = true; long? mainPeak = null; UiResponsivenessProbe? probe = null; OwnedResourceProbe? resources=null; var route = JsonSerializer.Deserialize<Route>(File.ReadAllText(args[4]), new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? throw new InvalidDataException("RouteMissing"); if(route.Documents.Length == 0) throw new InvalidDataException("EmptyRoute");
 var ownedProcesses=new Dictionary<int,long>(); bool comparable=true;
+if(route.Module is not ("Full" or "CoreGui" or "PhysicalResize"))throw new InvalidDataException("UnknownRouteModule");
+if(route.Module=="CoreGui"&&route.MouseResize)throw new InvalidDataException("CoreGuiRequiresSeparatePhysicalInvocation");
+if(route.Module=="PhysicalResize"&&(route.Documents.Length!=1||!route.MouseResize||route.PhysicalSurface is not ("Preview" or "Editor")))throw new InvalidDataException("PhysicalPilotRequiresOneDocumentAndDeclaredSurface");
 var expectedActions=AcceptanceManifest.Build(route,!string.IsNullOrWhiteSpace(thousand));Write("expected-actions.json",expectedActions);
 try
 {
     int ownSession = Process.GetCurrentProcess().SessionId;
     foreach (var existing in Process.GetProcessesByName("DocView"))
         using (existing) if (existing.SessionId == ownSession) throw new InvalidOperationException("ExistingResidentNotOwned");
-    await Measure("startup", "stand", "Owned main and correct document119 first frame", async () =>
+    await Measure("startup", "stand", "Owned main and declared first document frame", async () =>
     {
         main = Launch("ID=" + route.Documents[0].Id, primary: true); startTicks = main.StartTime.ToUniversalTime().Ticks;
         job = new OwnedJob(main); probe = new UiResponsivenessProbe(main);resources=new OwnedResourceProbe(job,main.SessionId);
@@ -45,6 +49,24 @@ try
     if (main is null || root is null) throw new InvalidOperationException("PrimaryUnavailable");
     var news=OwnedWindow("Settings.News.Window");
     await Measure("startup-news-close","stand","Close owned informational window without preferences change",async()=>{if(news is null)throw new NotApplicable("StartupNewsAbsent");await Click(news,"Settings.News.Close");await Wait(()=>OwnedWindow("Settings.News.Window") is null,"startup-news-closed");},"OPTIONAL_DECLARED");
+    if(route.Module=="PhysicalResize"){
+        var document=route.Documents[0];var view=DocumentView(document)??throw new InvalidOperationException("PhysicalDocumentMissing");
+        await Measure("physical-window-placement",document.Id.ToString(),"Normalize only owned document placement and ready identity",async()=>{
+            var transform=(TransformPattern)view.GetCurrentPattern(TransformPattern.Pattern);transform.Resize(1120,820);if(transform.Current.CanMove)transform.Move(20,20);await Frame(view,1,document.Pages);
+        });
+        if(route.PhysicalSurface=="Preview")
+            await Measure("preview-mouse-resize-release-cancel",document.Id.ToString(),"Focused physical release/cancel and bounded original state restoration",async()=>{await MouseLane(view,"Preview.Thumbnails",document.Id.ToString());await Frame(view,1,document.Pages);});
+        else{
+            AutomationElement? editor=null;
+            await Measure("editor-open",document.Id.ToString(),"Owned editor ready",async()=>{await Click(view,"Preview.Edit");await Wait(()=>{editor=OwnedWindow("Editor.Window");return editor is not null&&Find(editor,"Editor.PageNumber")?.Current.IsEnabled==true;});});
+            if(editor is not null){
+                await Measure("editor-mouse-resize-release-cancel",document.Id.ToString(),"Focused editor splitter release/cancel and bounded original state restoration",async()=>{await MouseLane(editor,"Editor.Thumbnails",document.Id.ToString());});
+                await Measure("editor-return",document.Id.ToString(),"Close unmodified owned editor",async()=>{((WindowPattern)editor.GetCurrentPattern(WindowPattern.Pattern)).Close();await Wait(()=>Find(root!,"Editor.Window") is null);await Frame(view,1,document.Pages);});
+            }
+        }
+        await Measure("physical-final-frame-identity",document.Id.ToString(),"Same first page and image metadata after bounded physical cleanup",async()=>{await Frame(view,1,document.Pages);});
+        await Measure("document-close",document.Id.ToString(),"Close owned physical pilot document",async()=>{await CloseDocument(view);});
+    }else{
     if(route.FolderAutomationIds is { Length: >0 }) foreach(string folderId in route.FolderAutomationIds)
         await Measure("folder-navigation",folderId,"Select authorized folder and wait for actual command drain",async()=>{var folder=Find(root,"Archive.Folders");if(folder is null)throw new Unavailable("FolderTreeUnavailable");var item=Find(folder,folderId);if(item is null||!item.TryGetCurrentPattern(SelectionItemPattern.Pattern,out var p))throw new Unavailable("FolderNotRealizedOrUnavailable");((SelectionItemPattern)p).Select();await Wait(()=>Find(root,"Archive.Cancel")?.Current.IsEnabled!=true&&Find(root,"Archive.Documents") is not null);});
     await Measure("main-drag-close-owned-document","stand","Close read-only child before testing unobstructed main panels",async()=>{var child=DocumentView(route.Documents[0]);if(child is null)throw new Unavailable("InitialDocumentMissingBeforeMainDrag");await CloseDocument(child);});
@@ -130,6 +152,7 @@ try
     await Measure("incoming-cancel-close","existing-1000-TIFF","Cancel and actual close; no import/database write",async()=>
     { await Click(root!,"B17.Cancel");await Click(root!,"B17.Close");await Wait(()=>Find(root!,"B17.Incoming") is null); });
     }
+    }
     await Measure("primary-close","stand","Actual own primary exit",async()=>
     { NativeWindows.CheckOwned(main,startTicks,new IntPtr(root.Current.NativeWindowHandle),false);((WindowPattern)root.GetCurrentPattern(WindowPattern.Pattern)).Close();await Wait(()=>main.HasExited,"actual-owned-main-window-exit"); });
 }
@@ -155,7 +178,7 @@ finally
     Write("cleanup-errors.json",cleanupErrors);
     var cleanup=new List<OwnedCleanupResult>();foreach(var item in ownedProcesses){var result=OwnedCleanupVerifier.Verify(item.Key,item.Value);cleanup.Add(result);if(!result.Exited)passed=false;}Write("owned-cleanup.json",cleanup);scenario.Stop();var acceptance=AcceptanceManifest.Evaluate(expectedActions,steps,comparable);passed=passed&&acceptance.AllRequiredActionsPassed;Write("acceptance.json",acceptance);
     Write("steps.json",steps);
-    Write("result.json",new{Iteration=iteration,Passed=passed,AllRequiredActionsPassed=acceptance.AllRequiredActionsPassed,Comparable=comparable,CompletedRoute=steps.Any(x=>x.Action=="primary-close"&&x.Outcome=="PASS"),ScenarioMilliseconds=scenario.Elapsed.TotalMilliseconds,OwnedPrimaryExited=main?.HasExited??true,MainPeakWorkingSetBytes=mainPeak,PixelsParity="UNINSTRUMENTED_UIA_CHECKS_METADATA_AND_GEOMETRY_ONLY",NestedStages="UNKNOWN_NO_CLOCK_SUBTRACTION",Cache="OFF",Backend="UNKNOWN_UNTIL_CORRELATED_RUNTIME_IDENTITY"});main?.Dispose();
+    Write("result.json",new{Iteration=iteration,Module=route.Module,GlobalFullRouteAcceptance=route.Module=="Full"&&acceptance.AllRequiredActionsPassed,Passed=passed,AllRequiredActionsPassed=acceptance.AllRequiredActionsPassed,Comparable=comparable,CompletedRoute=steps.Any(x=>x.Action=="primary-close"&&x.Outcome=="PASS"),ScenarioMilliseconds=scenario.Elapsed.TotalMilliseconds,OwnedPrimaryExited=main?.HasExited??true,MainPeakWorkingSetBytes=mainPeak,PixelsParity="UNINSTRUMENTED_UIA_CHECKS_METADATA_AND_GEOMETRY_ONLY",NestedStages="UNKNOWN_NO_CLOCK_SUBTRACTION",Cache="OFF",Backend="UNKNOWN_UNTIL_CORRELATED_RUNTIME_IDENTITY"});main?.Dispose();
 }
 return passed?0:1;
 
@@ -272,14 +295,17 @@ async Task MouseLane(AutomationElement window,string laneId,string document)
     AutomationElement? splitter=null;foreach(AutomationElement item in candidates){var r=item.Current.BoundingRectangle;if(r.Width>0&&r.Width<12&&Math.Abs(r.Left-original.Right)<15){splitter=item;break;}}
     if(splitter is null)throw new Unavailable("PhysicalThumbnailSplitterMissing");
     int handle=window.Current.NativeWindowHandle;var start=splitter.Current.BoundingRectangle;var from=new Point(start.Left+start.Width/2,start.Top+start.Height/2);var to=new Point(from.X+100,from.Y);
-    GestureReceipt? receipt=null;string primary="",cleanup="";double? releaseReadyMs=null;
+    GestureReceipt? receipt=null;string primary="",cleanup="";double? releaseReadyMs=null;ThumbnailStateSnapshot? stateAfterCommit=null,stateAfterGeometryRestore=null;var stateAssertions=new List<string>();
     try{
         receipt=await OwnedMouseGesture.Run(main!,startTicks,new IntPtr(handle),from,to,false,focusTarget:splitter);
         await Wait(()=>lane.Current.BoundingRectangle.Width>original.Width+30,"physical-lane-final-width:"+laneId,5000);
         if(laneId=="Preview.Thumbnails")await VisibleThumbnailsReady(lane);
         releaseReadyMs=Stopwatch.GetElapsedTime(receipt.ReleaseTicks).TotalMilliseconds;
+        stateAfterCommit=ThumbnailStateSnapshot.Read(lane);
     }catch(Exception e){if(e is GestureFailureException gesture)receipt=gesture.Receipt;primary=e.GetType().Name+":"+e.Message;throw;}
     finally{
+        stateAfterCommit??=ThumbnailStateSnapshot.Read(lane);
+        if(!stateBefore.Matches(stateAfterCommit))stateAssertions.Add("ThumbnailSelectionOrAnchorChangedAfterCommit");
         try{
             for(int correction=0;correction<3&&Math.Abs(lane.Current.BoundingRectangle.Width-original.Width)>=3;correction++){
                 var r=splitter.Current.BoundingRectangle;var now=new Point(r.Left+r.Width/2,r.Top+r.Height/2);var back=new Point(now.X+original.Width-lane.Current.BoundingRectangle.Width,now.Y);
@@ -287,27 +313,31 @@ async Task MouseLane(AutomationElement window,string laneId,string document)
                 await Task.Delay(100);
             }
             await Wait(()=>Math.Abs(lane.Current.BoundingRectangle.Width-original.Width)<3,"physical-lane-restored:"+laneId,5000);
-            if(!stateBefore.Matches(ThumbnailStateSnapshot.Read(lane))){
-                primary="ThumbnailSelectionOrScrollChangedDuringPhysicalResize";
+            stateAfterGeometryRestore=ThumbnailStateSnapshot.Read(lane);
+            if(!stateBefore.Matches(stateAfterGeometryRestore)){
+                stateAssertions.Add("ThumbnailSelectionOrAnchorChangedBeforeCleanupCompensation");
                 stateBefore.Restore(lane);
             }
             await Wait(()=>stateBefore.Matches(ThumbnailStateSnapshot.Read(lane)),"physical-lane-selection-scroll-restored:"+laneId,5000);
         }catch(Exception e){cleanup=e.GetType().Name+":"+e.Message;comparable=false;passed=false;}
-        Write("mouse-"+laneId+"-"+document+".json",new{Gesture=receipt,ReleaseToReadyMilliseconds=releaseReadyMs,OriginalWidth=original.Width,FinalWidth=lane.Current.BoundingRectangle.Width,Primary=primary,Restore=cleanup,ExpensiveResizeRequests="UNKNOWN_UNTIL_PRODUCT_CORRELATED_LIFECYCLE_TELEMETRY",SelectionAndScrollBefore=stateBefore,SelectionAndScrollAfter=ThumbnailStateSnapshot.Read(lane)});
+        Write("mouse-"+laneId+"-"+document+".json",new{Gesture=receipt,ReleaseToReadyMilliseconds=releaseReadyMs,OriginalWidth=original.Width,FinalWidth=lane.Current.BoundingRectangle.Width,Primary=primary,StateAssertions=stateAssertions,Restore=cleanup,ExpensiveResizeRequests="UNKNOWN_UNTIL_PRODUCT_CORRELATED_LIFECYCLE_TELEMETRY",StateBefore=stateBefore,StateAfterCommit=stateAfterCommit,StateAfterGeometryRestoreBeforeCompensation=stateAfterGeometryRestore,StateAfterCleanup=ThumbnailStateSnapshot.Read(lane)});
         if(cleanup.Length>0)throw new RestoreFailedException(primary,cleanup);
     }
     if(primary.Length>0)throw new InvalidOperationException(primary);
+    if(stateAssertions.Count>0)throw new InvalidOperationException(string.Join(";",stateAssertions));
     var cancelStart=splitter.Current.BoundingRectangle;var cancelFrom=new Point(cancelStart.Left+cancelStart.Width/2,cancelStart.Top+cancelStart.Height/2);
-    GestureReceipt? canceled=null;string cancelIssue="",cancelRestore="";
+    GestureReceipt? canceled=null;string cancelIssue="",cancelRestore="";ThumbnailStateSnapshot? stateAfterCancel=null;
     try{canceled=await OwnedMouseGesture.Run(main!,startTicks,new IntPtr(handle),cancelFrom,new Point(cancelFrom.X+60,cancelFrom.Y),true,focusTarget:splitter);
         await Wait(()=>Math.Abs(lane.Current.BoundingRectangle.Width-original.Width)<3,"physical-lane-escape-restored:"+laneId,5000);
     }catch(Exception e){cancelIssue=e.GetType().Name+":"+e.Message;throw;}
     finally{
+        stateAfterCancel=ThumbnailStateSnapshot.Read(lane);
         try{for(int correction=0;correction<3&&Math.Abs(lane.Current.BoundingRectangle.Width-original.Width)>=3;correction++){var r=splitter.Current.BoundingRectangle;var fromRestore=new Point(r.Left+r.Width/2,r.Top+r.Height/2);await OwnedMouseGesture.Run(main!,startTicks,new IntPtr(handle),fromRestore,new Point(fromRestore.X+original.Width-lane.Current.BoundingRectangle.Width,fromRestore.Y),false,100,splitter);await Task.Delay(100);}
             await Wait(()=>Math.Abs(lane.Current.BoundingRectangle.Width-original.Width)<3,"cancel-finally-geometry-restored:"+laneId,5000);
+            if(!stateBefore.Matches(ThumbnailStateSnapshot.Read(lane)))stateBefore.Restore(lane);
             await Wait(()=>stateBefore.Matches(ThumbnailStateSnapshot.Read(lane)),"cancel-finally-selection-scroll-restored:"+laneId,5000);
         }catch(Exception e){cancelRestore=e.GetType().Name+":"+e.Message;comparable=false;passed=false;}
-        Write("mouse-cancel-"+laneId+"-"+document+".json",new{Gesture=canceled,Primary=cancelIssue,Restore=cancelRestore,FinalWidth=lane.Current.BoundingRectangle.Width});
+        Write("mouse-cancel-"+laneId+"-"+document+".json",new{Gesture=canceled,Primary=cancelIssue,Restore=cancelRestore,StateAfterCancelBeforeCleanup=stateAfterCancel,StateAfterCleanup=ThumbnailStateSnapshot.Read(lane),FinalWidth=lane.Current.BoundingRectangle.Width});
         if(cancelRestore.Length>0)throw new RestoreFailedException(cancelIssue,cancelRestore);
     }
 }
@@ -381,6 +411,6 @@ sealed class Unavailable(string message):Exception(message);
 sealed class NotApplicable(string message):Exception(message);
 sealed class RestoreFailedException(string primary,string cleanup):Exception("Primary="+primary+";Restore="+cleanup);
 
-sealed record Route(RouteDocument[] Documents,string[]? FolderAutomationIds=null,bool MouseResize=true,bool TemporaryExport=true);
+sealed record Route(RouteDocument[] Documents,string[]? FolderAutomationIds=null,bool MouseResize=true,bool TemporaryExport=true,string Module="Full",string PhysicalSurface="Preview");
 sealed record RouteDocument(int Id,int Pages,string Format,string? CaptionContains,bool ExpectRefusal=false,string? SourceFile=null);
 static class NativeWindows{[DllImport("user32.dll")]static extern IntPtr GetForegroundWindow();[DllImport("user32.dll")]static extern bool SetForegroundWindow(IntPtr hwnd);public static IntPtr Foreground()=>GetForegroundWindow();public static void CheckOwned(Process owner,long start,IntPtr hwnd,bool foreground)=>OwnedInput.Check(owner,start,hwnd,foreground);public static void ActivateOwned(Process owner,long start,IntPtr hwnd){CheckOwned(owner,start,hwnd,false);SetForegroundWindow(hwnd);CheckOwned(owner,start,hwnd,true);}[DllImport("user32.dll")]public static extern uint GetDpiForWindow(IntPtr hwnd);[DllImport("user32.dll")]public static extern bool IsWindow(IntPtr hwnd);[DllImport("user32.dll")]public static extern uint GetWindowThreadProcessId(IntPtr hwnd,out uint process);[DllImport("user32.dll")]static extern IntPtr SendMessageTimeout(IntPtr hwnd,uint message,UIntPtr wparam,IntPtr lparam,uint flags,uint timeout,out UIntPtr result);public static void Key(IntPtr hwnd,int key){if(SendMessageTimeout(hwnd,0x100,new UIntPtr((uint)key),new IntPtr(1),2,500,out _)==IntPtr.Zero)throw new TimeoutException("OwnedKeyDispatchTimeout");SendMessageTimeout(hwnd,0x101,new UIntPtr((uint)key),new IntPtr(unchecked((int)0xC0000001)),2,500,out _);}}

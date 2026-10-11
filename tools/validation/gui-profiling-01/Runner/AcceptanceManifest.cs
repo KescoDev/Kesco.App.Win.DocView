@@ -7,6 +7,13 @@ internal static class AcceptanceManifest
     internal static ExpectedAction[] Build(Route route, bool incoming)
     {
         var plan = new List<ExpectedAction> { new("startup", "stand"), new("startup-news-close", "stand", "OPTIONAL_DECLARED") };
+        if(route.Module=="PhysicalResize"){
+            string document=route.Documents.Single().Id.ToString();plan.Add(new("physical-window-placement",document));
+            if(route.PhysicalSurface=="Editor")plan.Add(new("editor-open",document));
+            plan.Add(new(route.PhysicalSurface=="Preview"?"preview-mouse-resize-release-cancel":"editor-mouse-resize-release-cancel",document));
+            if(route.PhysicalSurface=="Editor")plan.Add(new("editor-return",document));
+            plan.Add(new("physical-final-frame-identity",document));plan.Add(new("document-close",document));plan.Add(new("primary-close","stand"));return plan.ToArray();
+        }
         foreach (var id in route.FolderAutomationIds ?? []) plan.Add(new("folder-navigation", id));
         foreach (var action in new[] { "main-panel-width-resize-restore", "main-panel-height-resize-restore", "search-open-cancel", "search-by-id-draft-cancel" }) plan.Add(new(action, "stand"));
         foreach(string action in new[]{"main-drag-close-owned-document","main-drag-reopen-owned-document"})plan.Add(new(action,"stand"));
@@ -42,6 +49,10 @@ internal static class AcceptanceManifest
     }
     internal static int SelfTest()
     {
+        var physical=Build(new Route([new RouteDocument(125,3,"PDF","fixture")],Module:"PhysicalResize"),false);
+        if(physical.Length!=7||physical.Any(x=>x.Action=="search-open-cancel")||!physical.Any(x=>x.Action=="physical-final-frame-identity"))throw new Exception("Focused physical manifest silently included unrelated steps or omitted restored frame identity");
+        var core=Build(new Route([new RouteDocument(125,3,"PDF","fixture")],MouseResize:false,Module:"CoreGui"),false);
+        if(core.Any(x=>x.Action.Contains("mouse",StringComparison.Ordinal))||!core.Any(x=>x.Action=="search-open-cancel"))throw new Exception("Core module included physical input or omitted search");
         foreach (bool mouse in new[] { false, true })
         {
             var actions = Build(new Route([new RouteDocument(1, 1, "TIF", "fixture")], MouseResize: mouse), false);
