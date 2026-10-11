@@ -1,4 +1,8 @@
-# A-IMAGE-DETAIL-QUALITY-03 — остановка и передача координатору
+# A-IMAGE-QUALITY-FOLLOWUP — текущая работа и исторический checkpoint
+
+**Возобновлено по указанию пользователя.** Текущий статус — ACTIVE_IMPLEMENTATION_CHECKPOINT, не PAUSED. Новый product checkpoint `2b9b523c07fe80e6702c5ac2d7aeff58872ae797` включает detail штатного preview и исправления найденных регрессий. Актуальные результаты и остатки: [main preview checkpoint](../../handoffs/image-quality-03/main-preview-checkpoint.md). Ниже сохранён исторический отчёт об остановке; его список «что осталось» не является текущим состоянием реализации.
+
+Revision43: product lifecycle 30214356, receipts/independent TIFF reference/heavy cancellation 1ea983d1. Detail ожидается до освобождения view; dirty-close refusal/retry исправлен и проверен Managed/Native 34/34. Actual mode-specific contract опубликован промежуточным docs-only handoff 5ee77289. Последний Native mega TIFF GUI — 26 проверок, включая crop/flip/filter, независимые pixels, фактическую backend identity, queued/active cancellation и recovery. Пакеты quality ещё готовятся; scoped внешний PDF oracle/whole-GUI repeats остаются Б, физический input и доменная visibility не закрыты. Интеграционную ветку А не меняет; merge документального c3517b05 в своей ветке разрешён пользователем.
 
 11.10.2026, остановка по прямому указанию пользователя. **PAUSED_BY_USER / PARTIAL_IMPLEMENTATION**, ожидание корректировок. Не объявлять задачу завершённой, final acceptance или готовность к merge.
 
