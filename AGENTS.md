@@ -1,3 +1,12 @@
+# Приоритет revision45 — завершить image/output исправления перед merge
+
+Поручение пользователя 11.10.2026 19:35 МСК. [Review и задания A-OUTPUT-CORRECTIONS-45 / B-FULL-VALIDATION-45](docs/tasks/image-output-premerge-corrections-2026-10-11.md) обязательны.
+R44 Escape/menu scoped checks и Core3/3 на каждом backend приняты; Full270PASS/7ERROR/3TIMEOUT остаётся не принят, TIFF119 export отказ подтверждён на обоих backend. Merge пока не выполняется.
+А: локализовать/устранить Unsupported TIFF→PDF, factual output contract, новая immutable pair. Б: independent conversion oracle, long-route gesture repeatability и приёмка новой pair, затем Full3×backend.
+Те же ветки, product только А, external validation только Б. Не путать SourceAcquire с доказанной причиной held-source copy. Старые evidence immutable. Консольные фильтры только после merge и его проверки. Факсы paused, остальные постоянные ограничения сохраняются.
+
+---
+
 # Отложенное поручение — фильтры консоли после merge, 11.10.2026 17:05 МСК
 
 Агенту А, проверяющему предстоящий merge, назначено [A-POSTMERGE-CONSOLE-FILTERS-01](docs/tasks/agent-a-postmerge-console-filters-2026-10-11.md): сначала отдельная проверка объединённой базы, затем удобные комбинируемые фильтры важности/SQL/длительности/подключения/текста. Статус QUEUED_AFTER_MERGE; координатор закрепит exact merge SHA и рабочую ветку при активации. До этого revision44 остаётся текущим приоритетом. Новый console scope не добавляется к pre-merge blockers, не меняет frozen packages и не разрешает агентам merge. Исторический ownership console Б заменяется на А только для активированного post-merge этапа. Факсы paused.
