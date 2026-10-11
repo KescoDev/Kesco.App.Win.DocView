@@ -7,16 +7,17 @@ internal static class GeometryReference
     // Native source coordinates and the declared reference pixel grid are separate (PDF points are not pixels).
     // PhysicalSize requires measured screen density; no assumed 96-DPI monitor fallback.
     internal static Matrix3x2 ForMode(Mode mode,float cropX,float cropY,float width,float height,bool flipX,bool flipY,int turns,
-        float sourceUnitsPerInchX,float sourceUnitsPerInchY,float pixelGridPerSourceX,float pixelGridPerSourceY,float percent,
+        float? sourceUnitsPerInchX,float? sourceUnitsPerInchY,float pixelGridPerSourceX,float pixelGridPerSourceY,float percent,
         float viewportWidth,float viewportHeight,float pixelsPerDipX,float pixelsPerDipY,float? screenPpiX,float? screenPpiY)
     {
-        if(!Enum.IsDefined(mode)||new[]{sourceUnitsPerInchX,sourceUnitsPerInchY,pixelGridPerSourceX,pixelGridPerSourceY,percent,viewportWidth,viewportHeight,pixelsPerDipX,pixelsPerDipY}.Any(v=>!float.IsFinite(v)||v<=0))throw new ArgumentException("Invalid declared display geometry");
+        if(!Enum.IsDefined(mode)||new[]{pixelGridPerSourceX,pixelGridPerSourceY,percent,viewportWidth,viewportHeight,pixelsPerDipX,pixelsPerDipY}.Any(v=>!float.IsFinite(v)||v<=0))throw new ArgumentException("Invalid declared display geometry");
         var native=Build(cropX,cropY,width,height,flipX,flipY,turns,96,96,1,0,0,0,0);
         float ow=turns%2==0?width:height,oh=turns%2==0?height:width;
         float gx=turns%2==0?pixelGridPerSourceX:pixelGridPerSourceY,gy=turns%2==0?pixelGridPerSourceY:pixelGridPerSourceX;
         if(mode==Mode.PhysicalSize){
             if(screenPpiX is not {} sx||screenPpiY is not {} sy||!float.IsFinite(sx)||!float.IsFinite(sy)||sx<=0||sy<=0)throw new NotSupportedException("Measured physical monitor density required");
-            float ux=turns%2==0?sourceUnitsPerInchX:sourceUnitsPerInchY,uy=turns%2==0?sourceUnitsPerInchY:sourceUnitsPerInchX;
+            if(sourceUnitsPerInchX is not {} sourceX||sourceUnitsPerInchY is not {} sourceY||!float.IsFinite(sourceX)||!float.IsFinite(sourceY)||sourceX<=0||sourceY<=0)throw new NotSupportedException("Source physical density required");
+            float ux=turns%2==0?sourceX:sourceY,uy=turns%2==0?sourceY:sourceX;
             return native*Matrix3x2.CreateScale(sx/ux/pixelsPerDipX,sy/uy/pixelsPerDipY);
         }
         float scale=mode switch{Mode.PixelPercent=>percent,Mode.FitWidth=>viewportWidth/(ow*gx),Mode.FitHeight=>viewportHeight/(oh*gy),Mode.FitPage=>Math.Min(viewportWidth/(ow*gx),viewportHeight/(oh*gy)),_=>throw new ArgumentException()};
@@ -33,6 +34,8 @@ internal static class GeometryReference
     internal static void SelfTest(){
         Matrix3x2 ModeMatrix(Mode mode,float? sx=null,float? sy=null)=>ForMode(mode,0,0,80,40,false,false,0,200,100,1,1,2,300,100,1.25f,1.5f,sx,sy);
         if(Vector2.Distance(Vector2.Transform(new Vector2(80,40),ModeMatrix(Mode.PixelPercent)),new Vector2(160,80))>.0001)throw new Exception("PixelPercent incorrectly applied source DPI");
+        var unknownDensity=ForMode(Mode.PixelPercent,0,0,80,40,false,false,0,null,null,1,1,2,300,100,1.25f,1.5f,null,null);
+        if(unknownDensity!=ModeMatrix(Mode.PixelPercent))throw new Exception("PixelPercent incorrectly required physical density");
         if(Vector2.Distance(Vector2.Transform(new Vector2(80,40),ModeMatrix(Mode.FitPage)),new Vector2(200,100))>.0001)throw new Exception("FitPage ignored bounding viewport");
         if(Vector2.Distance(Vector2.Transform(new Vector2(80,40),ModeMatrix(Mode.PhysicalSize,120,110)),new Vector2(38.4f,29.333333f))>.0001)throw new Exception("PhysicalSize units or anisotropic density mismatch");
         try{ModeMatrix(Mode.PhysicalSize);throw new Exception("Unknown physical density silently guessed");}catch(NotSupportedException){}

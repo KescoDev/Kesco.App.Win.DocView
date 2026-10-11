@@ -55,7 +55,7 @@ internal static class AcceptanceManifest
         if(core.Any(x=>x.Action.Contains("mouse",StringComparison.Ordinal))||!core.Any(x=>x.Action=="search-open-cancel"))throw new Exception("Core module included physical input or omitted search");
         foreach (bool mouse in new[] { false, true })
         {
-            var actions = Build(new Route([new RouteDocument(1, 1, "TIF", "fixture")], MouseResize: mouse), false);
+            var actions = Build(new Route([new RouteDocument(1, 1, "TIF", "fixture")], MouseResize: mouse,Module:mouse?"Full":"CoreGui"), false);
             foreach (string action in new[] { "main-drag-close-owned-document", "main-drag-reopen-owned-document" })
                 if (actions.Count(x => x.Action == action) != 1) throw new InvalidOperationException("Main input must close and reopen the owned document regardless of mouse route");
             if (actions.Any(x => x.Action == "main-panel-mouse-width") != mouse) throw new InvalidOperationException("Mouse route manifest mismatch");
