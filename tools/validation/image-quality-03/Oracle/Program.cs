@@ -1,6 +1,9 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 
+if(args is ["--generate-compatibility",var compatibilityDirectory])return CompatibilityOracle.Generate(compatibilityDirectory);
+if(args is ["--compare-compatibility",var compatibilityFixture,var compatibilityActual,var compatibilityReceipt])return CompatibilityOracle.Compare(compatibilityFixture,compatibilityActual,compatibilityReceipt);
+
 if(args is ["--self-test"]){Reference.SelfTest();GeometryReference.SelfTest();Console.WriteLine("PASS exact area, noninteger anisotropic footprints, edges, polarity and independent geometry coordinates/inverse");return 0;}
 if(args is ["--generate",var directory]){
     Directory.CreateDirectory(directory);var cases=new List<object>();
