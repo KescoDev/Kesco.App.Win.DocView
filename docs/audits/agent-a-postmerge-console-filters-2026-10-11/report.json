@@ -1,0 +1,589 @@
+{
+    "Task":  "A-POSTMERGE-CONSOLE-FILTERS-01",
+    "Status":  "IMPLEMENTED_SCOPED_RUNTIME_PASS_PENDING_COORDINATOR_REVIEW",
+    "Branch":  "codex/docview-rewrite",
+    "Source":  "48a469fa1333c1a208b86949c708fcdd099f924b",
+    "Tree":  "26e1ccd27908d6dae2c2ffcfe5083c98c7654be0",
+    "BaselineMerge":  "5e90cdf5b997e478e3d6f13e7a3cddfb6b966baa",
+    "BaselineCheckpoint":  "15bb5c2f",
+    "CloseDiagnostic":  "ad7f5228",
+    "CapturedUtc":  "2026-10-11T22:05:06.3243883Z",
+    "TestCounters":  {
+                         "filtertestspin":  {
+                                                "Total":  45,
+                                                "Passed":  45,
+                                                "Failed":  0,
+                                                "NotExecuted":  0
+                                            },
+                         "producertestsfinal":  {
+                                                    "Total":  10,
+                                                    "Passed":  10,
+                                                    "Failed":  0,
+                                                    "NotExecuted":  0
+                                                }
+                     },
+    "ActualTui":  {
+                      "Success":  true,
+                      "Failure":  null,
+                      "Checks":  [
+                                     "ActualQuickAllErrorsAndEscapeDiscardDraft",
+                                     "ActualSqlErrorConnectionStrictDurationAndTextIntersection",
+                                     "OrdinaryConsoleRawConnectionSqlAndParametersVisible",
+                                     "ActualNamedSafeFilterSave",
+                                     "ActualConsoleNativeSaveDialogAcceptedAndFilteredProtectedExport",
+                                     "ActualResetDraftEscapePreservesAppliedIntersection",
+                                     "ActualPromptEscapeAndWholeDraftEscape",
+                                     "ActualNarrowConsoleResizeAndKeyboardFieldNavigation",
+                                     "ActualAllSevenImmediateQuickSets",
+                                     "ActualPauseKeepsCollectingAndFiltersFrozenSnapshot",
+                                     "ActualVersionedSettingsExcludeSessionQueriesAndRawMarkers",
+                                     "ActualOwnedObserverFiniteNormalExitResidentStillLive",
+                                     "AllControlledEventsReachProtectedFullFileAcrossFiltersPauseAndExit"
+                                 ],
+                      "ActualWindowsTui":  true,
+                      "ActualNativeSaveDialog":  true,
+                      "SyntheticProducer":  true,
+                      "RealSql":  false,
+                      "RegistryWrites":  false,
+                      "RawMarkersPublished":  false,
+                      "WpfAssemblySha256":  "CC25047DBE8E6C7B18C8129DE145F1231FEBFAE5E7468C976EEE5F20F1038E53",
+                      "CoreSha256":  "1C1B0A56E4E1CB3AEDD0BE20478130A2D22497AD044B4213A572EE2C9FE8D9F0",
+                      "InfrastructureSha256":  "6A49EDD9E602783173BB17532AF2A3715A3B2B7F1757A8B74E7225C15EEFABC7"
+                  },
+    "ActualPublicConsole":  {
+                                "Success":  true,
+                                "Failure":  null,
+                                "Checks":  [
+                                               "ActualPublicConsoleOneGuiSeparateLiveObserver",
+                                               "RepeatedPlainForwardNoSecondGui",
+                                               "ActualObserverEscConfirmedExitGuiSurvives",
+                                               "ActualObserverCtrlCExitGuiSurvives",
+                                               "ActualObserverWindowCloseExitGuiSurvives",
+                                               "RepeatedConsoleOneResidentNewObserver",
+                                               "ActualObserverFivePresetKeysAndPauseResume",
+                                               "RealGuiRefreshProducesTypedOperationAfterObserverExit",
+                                               "ActualGuiHostNormalDrain",
+                                               "ResidentDisconnectObserverIndependentFiniteExit",
+                                               "ActualPublicConsoleStartupFailureGuiAndObserverFiniteIndependentDrain"
+                                           ],
+                                "ActualExeSha256":  "58A102AECC41D344E76CFEC29523F4F6FD4478624DFC4FDB216D08387D9F8F3D",
+                                "InfrastructureSha256":  "6A49EDD9E602783173BB17532AF2A3715A3B2B7F1757A8B74E7225C15EEFABC7",
+                                "RealSql":  false,
+                                "RegistryWrites":  false
+                            },
+    "ObserverOverhead":  {
+                             "Events":  4096,
+                             "Iterations":  50,
+                             "Milliseconds":  283.5229,
+                             "MeanMilliseconds":  5.670458,
+                             "AllocatedBytes":  30730440,
+                             "Visible":  359,
+                             "SqlQueries":  0,
+                             "ObserverOnly":  true
+                         },
+    "Evidence":  {
+                     "managedfinal":  {
+                                          "ArtifactName":  "DocView-A-R46-managedfinal-7c7a2a3140834c43b929e2d7ef4e9cb1",
+                                          "Files":  [
+                                                        {
+                                                            "Name":  "harness-result.json",
+                                                            "Sha256":  "4C247B9DA138F42681823594BEB3E82F2291349022C016FAF17FF47291B316DC"
+                                                        },
+                                                        {
+                                                            "Name":  "invocation-release.json",
+                                                            "Sha256":  "9D023A6E5F05881623FE7A666AB6C9FD999C4AE1F746AEB455BBFC51CEEC81B6"
+                                                        }
+                                                    ],
+                                          "Harness":  {
+                                                          "Success":  true,
+                                                          "NativeExitCode":  0,
+                                                          "NormalExit":  true,
+                                                          "ForcedCleanup":  false,
+                                                          "DeadlineSeconds":  180,
+                                                          "WholeTreeProven":  true,
+                                                          "RetainedSubsetProven":  true,
+                                                          "PipesDrained":  true,
+                                                          "ObservedOwnProcesses":  34,
+                                                          "FailureType":  null
+                                                      }
+                                      },
+                     "nativefinal":  {
+                                         "ArtifactName":  "DocView-A-R46-nativefinal-4e12e31ca63043eb834d2525eabebf59",
+                                         "Files":  [
+                                                       {
+                                                           "Name":  "harness-result.json",
+                                                           "Sha256":  "929D855DD44E514593D04261C16613EFD4E21A4D3D2CF7862242DEA3B898265C"
+                                                       },
+                                                       {
+                                                           "Name":  "invocation-release.json",
+                                                           "Sha256":  "9D023A6E5F05881623FE7A666AB6C9FD999C4AE1F746AEB455BBFC51CEEC81B6"
+                                                       }
+                                                   ],
+                                         "Harness":  {
+                                                         "Success":  true,
+                                                         "NativeExitCode":  0,
+                                                         "NormalExit":  true,
+                                                         "ForcedCleanup":  false,
+                                                         "DeadlineSeconds":  180,
+                                                         "WholeTreeProven":  true,
+                                                         "RetainedSubsetProven":  true,
+                                                         "PipesDrained":  true,
+                                                         "ObservedOwnProcesses":  49,
+                                                         "FailureType":  null
+                                                     }
+                                     },
+                     "filtertestspin":  {
+                                            "ArtifactName":  "DocView-A-R46-filtertestspin-685012d541134d4d8c6431e38cf71345",
+                                            "Files":  [
+                                                          {
+                                                              "Name":  "harness-result.json",
+                                                              "Sha256":  "7D6D690485F4E16B03EE4E2D70ACCD5F6E74126D92EA709BA42E7E6171831872"
+                                                          },
+                                                          {
+                                                              "Name":  "invocation-release.json",
+                                                              "Sha256":  "9D023A6E5F05881623FE7A666AB6C9FD999C4AE1F746AEB455BBFC51CEEC81B6"
+                                                          },
+                                                          {
+                                                              "Name":  "targeted.trx",
+                                                              "Sha256":  "5E408CA9C66FA60A6468FBA7CDA5982AE68964085BFF8706C614BBAF4AA3C19E"
+                                                          }
+                                                      ],
+                                            "Harness":  {
+                                                            "Success":  true,
+                                                            "NativeExitCode":  0,
+                                                            "NormalExit":  true,
+                                                            "ForcedCleanup":  false,
+                                                            "DeadlineSeconds":  180,
+                                                            "WholeTreeProven":  true,
+                                                            "RetainedSubsetProven":  true,
+                                                            "PipesDrained":  true,
+                                                            "ObservedOwnProcesses":  5,
+                                                            "FailureType":  null
+                                                        }
+                                        },
+                     "producertestsfinal":  {
+                                                "ArtifactName":  "DocView-A-R46-producertestsfinal-42dcaf0e436442c19fcb5c814ca183ac",
+                                                "Files":  [
+                                                              {
+                                                                  "Name":  "harness-result.json",
+                                                                  "Sha256":  "5A73B61BDB960DE0CF4891AB7B1901BA1F8DA2F1E174EF8867E6548C127E273D"
+                                                              },
+                                                              {
+                                                                  "Name":  "invocation-release.json",
+                                                                  "Sha256":  "9D023A6E5F05881623FE7A666AB6C9FD999C4AE1F746AEB455BBFC51CEEC81B6"
+                                                              },
+                                                              {
+                                                                  "Name":  "targeted.trx",
+                                                                  "Sha256":  "C610B2B636FF21CE2F561CCDC2CC27E4E9F51EC95017EA2B856DCD88C6D2BE0A"
+                                                              }
+                                                          ],
+                                                "Harness":  {
+                                                                "Success":  true,
+                                                                "NativeExitCode":  0,
+                                                                "NormalExit":  true,
+                                                                "ForcedCleanup":  false,
+                                                                "DeadlineSeconds":  180,
+                                                                "WholeTreeProven":  true,
+                                                                "RetainedSubsetProven":  true,
+                                                                "PipesDrained":  true,
+                                                                "ObservedOwnProcesses":  11,
+                                                                "FailureType":  null
+                                                            }
+                                            },
+                     "filterproofbuildfinal":  {
+                                                   "ArtifactName":  "DocView-A-R46-proofbuildfinal-ed5073e3bd0148379a1ed59044fc6d9e",
+                                                   "Files":  [
+                                                                 {
+                                                                     "Name":  "harness-result.json",
+                                                                     "Sha256":  "8C28AB4A126CED1EFE3D39962EE2315BB0521C3F4B49BD74EFC14D17F50861A9"
+                                                                 },
+                                                                 {
+                                                                     "Name":  "invocation-release.json",
+                                                                     "Sha256":  "A350BC56E44071291A32AED8F94966E71A6BD131B061A7CCCE3EAC1569871AD0"
+                                                                 }
+                                                             ],
+                                                   "Harness":  {
+                                                                   "Success":  true,
+                                                                   "NativeExitCode":  0,
+                                                                   "NormalExit":  true,
+                                                                   "ForcedCleanup":  false,
+                                                                   "DeadlineSeconds":  300,
+                                                                   "WholeTreeProven":  true,
+                                                                   "RetainedSubsetProven":  true,
+                                                                   "PipesDrained":  true,
+                                                                   "ObservedOwnProcesses":  4,
+                                                                   "FailureType":  null
+                                                               }
+                                               },
+                     "filterspin":  {
+                                        "ArtifactName":  "DocView-A-R46-filterspin-60faec402ccd47838c4d352eb98d8264",
+                                        "Files":  [
+                                                      {
+                                                          "Name":  "actual-filters.json",
+                                                          "Sha256":  "D4AB5070522BA66D73388C49E5B810C53DB9482841585DFF2CCDBC2563AD535E"
+                                                      },
+                                                      {
+                                                          "Name":  "harness-result.json",
+                                                          "Sha256":  "672BCB15B4B8AA6A2F731637A8D23876D81EDC0464B3E5DB9BBFB9CE2EC050CC"
+                                                      },
+                                                      {
+                                                          "Name":  "invocation-release.json",
+                                                          "Sha256":  "9D023A6E5F05881623FE7A666AB6C9FD999C4AE1F746AEB455BBFC51CEEC81B6"
+                                                      }
+                                                  ],
+                                        "Harness":  {
+                                                        "Success":  true,
+                                                        "NativeExitCode":  0,
+                                                        "NormalExit":  true,
+                                                        "ForcedCleanup":  false,
+                                                        "DeadlineSeconds":  150,
+                                                        "WholeTreeProven":  true,
+                                                        "RetainedSubsetProven":  true,
+                                                        "PipesDrained":  true,
+                                                        "ObservedOwnProcesses":  4,
+                                                        "FailureType":  null
+                                                    }
+                                    },
+                     "consolepin":  {
+                                        "ArtifactName":  "DocView-A-R46-consolepin-b11d38776db140b28ef0dfdfc79bd894",
+                                        "Files":  [
+                                                      {
+                                                          "Name":  "actual-console.json",
+                                                          "Sha256":  "0C7DB291DAC9CAB762944CD0C2BD834814A067A2E23B6DB3DC19F0CABA150A49"
+                                                      },
+                                                      {
+                                                          "Name":  "harness-result.json",
+                                                          "Sha256":  "8C73D0631C05C54B1E216461898D50CEF9EAEA63326FC9F3ABA52A557FF561BB"
+                                                      },
+                                                      {
+                                                          "Name":  "invocation-release.json",
+                                                          "Sha256":  "9D023A6E5F05881623FE7A666AB6C9FD999C4AE1F746AEB455BBFC51CEEC81B6"
+                                                      }
+                                                  ],
+                                        "Harness":  {
+                                                        "Success":  true,
+                                                        "NativeExitCode":  0,
+                                                        "NormalExit":  true,
+                                                        "ForcedCleanup":  false,
+                                                        "DeadlineSeconds":  180,
+                                                        "WholeTreeProven":  true,
+                                                        "RetainedSubsetProven":  true,
+                                                        "PipesDrained":  true,
+                                                        "ObservedOwnProcesses":  17,
+                                                        "FailureType":  null
+                                                    }
+                                    }
+                 },
+    "Packages":  {
+                     "Managed":  [
+                                     {
+                                         "File":  "DocView.exe",
+                                         "Sha256":  "58A102AECC41D344E76CFEC29523F4F6FD4478624DFC4FDB216D08387D9F8F3D"
+                                     },
+                                     {
+                                         "File":  "DocView.Presentation.Wpf.dll",
+                                         "Sha256":  "CC25047DBE8E6C7B18C8129DE145F1231FEBFAE5E7468C976EEE5F20F1038E53"
+                                     },
+                                     {
+                                         "File":  "DocView.Infrastructure.dll",
+                                         "Sha256":  "6A49EDD9E602783173BB17532AF2A3715A3B2B7F1757A8B74E7225C15EEFABC7"
+                                     },
+                                     {
+                                         "File":  "DocView.Presentation.Core.dll",
+                                         "Sha256":  "1C1B0A56E4E1CB3AEDD0BE20478130A2D22497AD044B4213A572EE2C9FE8D9F0"
+                                     },
+                                     {
+                                         "File":  "DocView.DataAccess.dll",
+                                         "Sha256":  "B2BAD519172167F0BADAF7EEEBD6599912471F201142906CD2A4B4C6D647267F"
+                                     },
+                                     {
+                                         "File":  "ImagingWorker/DocView.Imaging.Worker.exe",
+                                         "Sha256":  "4EB6CD38C75BB2DBB3C227DEE51E70F88601588CDF3DC5C689C05E849762478A"
+                                     }
+                                 ],
+                     "Native":  [
+                                    {
+                                        "File":  "DocView.exe",
+                                        "Sha256":  "58A102AECC41D344E76CFEC29523F4F6FD4478624DFC4FDB216D08387D9F8F3D"
+                                    },
+                                    {
+                                        "File":  "DocView.Presentation.Wpf.dll",
+                                        "Sha256":  "A414BA0AE3F9F827820B51C0D0E5A30DE5245FCA41A364C83B1628F2C2C29D3D"
+                                    },
+                                    {
+                                        "File":  "DocView.Infrastructure.dll",
+                                        "Sha256":  "29FF523D5DA6D79FAF9ECA6859DE3C3BB78F8883232AF659F275B70F5C457B78"
+                                    },
+                                    {
+                                        "File":  "DocView.Presentation.Core.dll",
+                                        "Sha256":  "FB30424E567BE9F3307AD10B57E9502D62998E9F07549978EA43C5B0A63960A9"
+                                    },
+                                    {
+                                        "File":  "DocView.DataAccess.dll",
+                                        "Sha256":  "C662E06AE8E6F75732BAD708D25CC49ABF624448918ACDBCDF26704E97AD2462"
+                                    },
+                                    {
+                                        "File":  "ImagingWorker/DocView.Imaging.Worker.exe",
+                                        "Sha256":  "4EB6CD38C75BB2DBB3C227DEE51E70F88601588CDF3DC5C689C05E849762478A"
+                                    }
+                                ]
+                 },
+    "SourceFiles":  [
+                        {
+                            "File":  "src/DocView.Application/ManagementConsole/ManagementContracts.cs",
+                            "Sha256":  "C174FCE628CCFD9C4FFBC1CDD0D62A07159FF0CF3B52A2B7F165CC47B4D6F686"
+                        },
+                        {
+                            "File":  "src/DocView.DataAccess/ManagementConsole/SqlConnectionIdentity.cs",
+                            "Sha256":  "0A8A41346A058C51BC2AC3BC2446E4D973356EE20BD6FC5D0C9AE885F85828C8"
+                        },
+                        {
+                            "File":  "src/DocView.DataAccess/SqlServer/SqlDatabaseExecutor.BoundedProcedure.cs",
+                            "Sha256":  "76E09FA25A59DD6DEFE07941BE68C034950F4203DF40F0901A56D1C7393124F9"
+                        },
+                        {
+                            "File":  "src/DocView.DataAccess/SqlServer/SqlDatabaseExecutor.Management.cs",
+                            "Sha256":  "F0CA74CA1AA41BFF8145BAE91A93FE4EC9AA5A65F81FC40C4AB7FA9E4AEFEBAA"
+                        },
+                        {
+                            "File":  "src/DocView.DataAccess/SqlServer/SqlDatabaseExecutor.NonQuery.cs",
+                            "Sha256":  "68EE9233EE6A16B6FCF1B8B60456A0168E6AD0FCCAE382DE327DAD85EAC1319D"
+                        },
+                        {
+                            "File":  "src/DocView.DataAccess/SqlServer/SqlDatabaseExecutor.StampCatalog.cs",
+                            "Sha256":  "05B4C15A1E9515DCB27762E390AB1FF89AABB8FB255482C1979849164C87466D"
+                        },
+                        {
+                            "File":  "src/DocView.DataAccess/SqlServer/SqlDatabaseExecutor.cs",
+                            "Sha256":  "018590EB45258F170122AF2A13C033EABD6CA92A5CBBA8BA1192A151B024A649"
+                        },
+                        {
+                            "File":  "src/DocView.Infrastructure/Logging/SafeDiagnosticFields.cs",
+                            "Sha256":  "246A082EDCF1AEBD8ADB1AD48F2353B12C682424B28B383B58E0FC2089658F88"
+                        },
+                        {
+                            "File":  "src/DocView.Infrastructure/ManagementConsole/DiagnosticEventBuffer.cs",
+                            "Sha256":  "D5B7DEA4B23C4D062527EC5BA4F1381261C37A31780F81F54574C38FCAF15962"
+                        },
+                        {
+                            "File":  "src/DocView.Infrastructure/ManagementConsole/ManagementDiagnostics.cs",
+                            "Sha256":  "D6757110D3FBA8129D3FEC6817D9463D008C9DFA603C40F9650023F46CA7E85E"
+                        },
+                        {
+                            "File":  "src/DocView.Infrastructure/ManagementConsole/ManagementTerminalSession.cs",
+                            "Sha256":  "BC2D7B306CFC6B1DB97CE396F51D669EC2F27C693F84D781B418D9C8BAF15166"
+                        },
+                        {
+                            "File":  "src/DocView.Presentation.Core/ManagementConsole/ManagementFilterSettings.cs",
+                            "Sha256":  "A16A882F308682B5EBF00D7DF1C3B1D06A9AD34116924CF7699012A81AEFAB20"
+                        },
+                        {
+                            "File":  "src/DocView.Presentation.Core/ManagementConsole/ManagementFilters.cs",
+                            "Sha256":  "7E68CDC89EC9D739AA7E6B5657AFF5B2091512B5C6C501B46D456C5F63508AAF"
+                        },
+                        {
+                            "File":  "src/DocView.Presentation.Core/ManagementConsole/ManagementView.Semantics.cs",
+                            "Sha256":  "0DB5E7465FBA05B5E92D52C6A4909BA070F9B7A004EAB83F97AEB22DA9A6A275"
+                        },
+                        {
+                            "File":  "src/DocView.Presentation.Core/ManagementConsole/ManagementView.cs",
+                            "Sha256":  "50CCA3364F9312A7D79A206350F9FA5E4EEC8D046B14AA4F7C94F3F155E7E9F7"
+                        },
+                        {
+                            "File":  "src/DocView.Presentation.Wpf/ManagementConsole/ManagementConsoleEntryPoint.Filters.cs",
+                            "Sha256":  "5175EBF2C1E93045AFA556BB95DCA72073A757937BAF9DC52563921150F30872"
+                        },
+                        {
+                            "File":  "src/DocView.Presentation.Wpf/ManagementConsole/ManagementConsoleEntryPoint.cs",
+                            "Sha256":  "62C65F5DB9B436EBFEE763FD15F09DA366441271769D20B7D77D519EC9BC027A"
+                        },
+                        {
+                            "File":  "src/DocView.Presentation.Wpf/Program.Management.cs",
+                            "Sha256":  "CF57EB8CFBDCCB28DF7BA735B6725530F1A2E815D89555EBA45F1852F5C03525"
+                        },
+                        {
+                            "File":  "tests/DocView.Tests/ManagementConsole/ManagementDiagnosticsTests.cs",
+                            "Sha256":  "DCD317A90F86496CCA09140AB849342A91194461FCC3999CD58188C28DAB7555"
+                        },
+                        {
+                            "File":  "tests/DocView.Tests/ManagementConsole/ManagementFilterTests.cs",
+                            "Sha256":  "2A07C66D3251D5ABCCDD357A173A6D1F5071C557B1A7B8AD075C071DBBC52983"
+                        },
+                        {
+                            "File":  "tools/validation/console-integration-02/Proof/Program.Filters.cs",
+                            "Sha256":  "374A444D09A5F57FEB0074C6F669CCB973B460CE1351A35A00F5B2952974FC2F"
+                        },
+                        {
+                            "File":  "tools/validation/console-integration-02/Proof/Program.cs",
+                            "Sha256":  "4E1889EAF168F25D3BF333966422176EA6C6C045892C348268F4602B6C92C34D"
+                        },
+                        {
+                            "File":  "tools/validation/postmerge-revision46/Invoke-Revision46.ps1",
+                            "Sha256":  "B565554DA61B0D4ED920EE16CD545570A9E1C40C2B3F72E66309D3B0EFF5092A"
+                        }
+                    ],
+    "RetainedAttempts":  [
+                             {
+                                 "Key":  "actualfilters",
+                                 "ArtifactName":  "DocView-A-R46-ActualFilters-6ffeedf8da9d480fb523550627fd26c2",
+                                 "Receipts":  [
+                                                  {
+                                                      "File":  "actual-filters.json",
+                                                      "Sha256":  "1A9F0905CE780326E1FDB714225D57E6F5577B15852F0F2AFA4CF11825EC8490"
+                                                  },
+                                                  {
+                                                      "File":  "harness-result.json",
+                                                      "Sha256":  "C0B7B8B7ABE739AC723DE8FE00E940EC579CB1BA53F23E51B1A6C0FDF89B5DE5"
+                                                  },
+                                                  {
+                                                      "File":  "launcher.stdout.txt",
+                                                      "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                                  }
+                                              ]
+                             },
+                             {
+                                 "Key":  "actualfilters2",
+                                 "ArtifactName":  "DocView-A-R46-ActualFilters2-6399be0dd3e74809953d6abfcb971a1c",
+                                 "Receipts":  [
+                                                  {
+                                                      "File":  "actual-filters.json",
+                                                      "Sha256":  "1BC605711482D54367813BFA2CC7F35CF9CF90750C0F4288C36A8DC36C3F256B"
+                                                  },
+                                                  {
+                                                      "File":  "harness-result.json",
+                                                      "Sha256":  "C0B7B8B7ABE739AC723DE8FE00E940EC579CB1BA53F23E51B1A6C0FDF89B5DE5"
+                                                  },
+                                                  {
+                                                      "File":  "launcher.stdout.txt",
+                                                      "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                                  }
+                                              ]
+                             },
+                             {
+                                 "Key":  "actualfilters3",
+                                 "ArtifactName":  "DocView-A-R46-ActualFilters3-0384e49b042b4d18a860b45b78cb423d",
+                                 "Receipts":  [
+                                                  {
+                                                      "File":  "actual-filters.json",
+                                                      "Sha256":  "B741809568747360DAB97546635532AC532575A5B06BB947088F9F64525B3C6B"
+                                                  },
+                                                  {
+                                                      "File":  "filter-observer-failure.json",
+                                                      "Sha256":  "77E012C6AE070542B9017D8DA8DD0BB5D782471A1B58ED95B92637F393B6C997"
+                                                  },
+                                                  {
+                                                      "File":  "harness-result.json",
+                                                      "Sha256":  "638698BD807F853D4A690A5031C46849F0E7E4077986611DE0DFFBD6B4FCE271"
+                                                  },
+                                                  {
+                                                      "File":  "launcher.stdout.txt",
+                                                      "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                                  }
+                                              ]
+                             },
+                             {
+                                 "Key":  "actualfilters4",
+                                 "ArtifactName":  "DocView-A-R46-ActualFilters4-f40fcdc07f1541a9a94d9ddab5854bb3",
+                                 "Receipts":  [
+                                                  {
+                                                      "File":  "actual-filters.json",
+                                                      "Sha256":  "CD30F4699DB0CB050731F69772B793CA448D29A3C45CF87250646F7F4C6F0E87"
+                                                  },
+                                                  {
+                                                      "File":  "harness-result.json",
+                                                      "Sha256":  "38410DF6749CAA57D42FE6251D77FD633FEEA9B3D52D8C5EF75CC254E05DE57A"
+                                                  },
+                                                  {
+                                                      "File":  "launcher.stdout.txt",
+                                                      "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                                  }
+                                              ]
+                             },
+                             {
+                                 "Key":  "actualfilters5",
+                                 "ArtifactName":  "DocView-A-R46-filters5-1fb6f527037f4c67b7b9e09d8ae15369",
+                                 "Receipts":  [
+                                                  {
+                                                      "File":  "actual-filters.json",
+                                                      "Sha256":  "15B7CA2587EFCE0EAA8A621B91E52DDCF581BFA4B3D9A06410F4F623E4BDC2CA"
+                                                  },
+                                                  {
+                                                      "File":  "harness-result.json",
+                                                      "Sha256":  "38410DF6749CAA57D42FE6251D77FD633FEEA9B3D52D8C5EF75CC254E05DE57A"
+                                                  },
+                                                  {
+                                                      "File":  "launcher.stdout.txt",
+                                                      "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                                  }
+                                              ]
+                             },
+                             {
+                                 "Key":  "filterproofbuild2",
+                                 "ArtifactName":  "DocView-A-R46-FilterProofBuild2-c3004cfc92a5409bb871fb9f06c929be",
+                                 "Receipts":  [
+                                                  {
+                                                      "File":  "harness-result.json",
+                                                      "Sha256":  "E8DC80C458B59564254D833141277C0388AB3FB957960959A4336638FAD6C682"
+                                                  },
+                                                  {
+                                                      "File":  "launcher.stdout.txt",
+                                                      "Sha256":  "8553E7569A52325BD24F9C7BCB0BB4440614AE838A060C069D7730F8C218676A"
+                                                  }
+                                              ]
+                             },
+                             {
+                                 "Key":  "filterproofbuild7",
+                                 "ArtifactName":  "DocView-A-R46-proofbuild7-785d3ae09aa64459b203b1e937065b03",
+                                 "Receipts":  [
+                                                  {
+                                                      "File":  "harness-result.json",
+                                                      "Sha256":  "97AF5FF6B8590E9566DF7CF1D17ADE960D87C4B0B6DED89CE5E0F4FC207EF8DF"
+                                                  },
+                                                  {
+                                                      "File":  "launcher.stdout.txt",
+                                                      "Sha256":  "13040163A148A4188DA7A29D8EEC2BAB442C8B36A7C955F0DEACAFDB6751A15A"
+                                                  }
+                                              ]
+                             },
+                             {
+                                 "Key":  "filtertestsfinal",
+                                 "ArtifactName":  "DocView-A-R46-filtertestsfinal-a9728d1916234473a37e464c35fd960c",
+                                 "Receipts":  [
+                                                  {
+                                                      "File":  "harness-result.json",
+                                                      "Sha256":  "7D6D690485F4E16B03EE4E2D70ACCD5F6E74126D92EA709BA42E7E6171831872"
+                                                  },
+                                                  {
+                                                      "File":  "launcher.stdout.txt",
+                                                      "Sha256":  "0C07B42E6D68B542E3F8E75469A4C9AF9087784C18C06E26A46A715E53AB20D2"
+                                                  },
+                                                  {
+                                                      "File":  "targeted.trx",
+                                                      "Sha256":  "E0EC2AF498801DA89B6F23445DED073179D88E1A90B4A87C78B9C7539AE8EDA7"
+                                                  }
+                                              ]
+                             }
+                         ],
+    "Safety":  {
+                   "RawEvidencePublished":  false,
+                   "RawQueriesPersisted":  false,
+                   "RegistryWrites":  false,
+                   "RealSqlInConsoleProof":  false,
+                   "SqlProducerEndpoint":  "Owned loopback pre-login rejection only",
+                   "ExtraSqlQueries":  0,
+                   "SharedStandLock":  false,
+                   "ForeignCleanup":  false,
+                   "ProtectedHostTouched":  false,
+                   "NewPublication":  false,
+                   "FaxPaused":  true,
+                   "DefaultFullPageCache":  false,
+                   "SchemaChecks":  false
+               },
+    "Gates":  [
+                  "B45-CLOSE-122:DEFERRED_BY_USER_TIMEBOX_CAUSE_UNKNOWN",
+                  "119:CURRENT_PRINCIPAL_NO_ARCHIVE_DOWNLOAD_RIGHT",
+                  "37315:SQL_FIXTURE_UNAVAILABLE",
+                  "Full3xBackend:NOT_ACCEPTED",
+                  "ProductionDomainDevice:NOT_ACCEPTED"
+              ]
+}
