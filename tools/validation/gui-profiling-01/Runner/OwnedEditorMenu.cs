@@ -81,6 +81,15 @@ internal sealed class OwnedEditorMenu(Process owner,long start,AutomationElement
         // Do not invoke a disabled action merely to manufacture an exception.
         receipt(new{Phase="GuardDisabled",Command=leaf.Current.AutomationId,Enabled=false});
     }
+    internal async Task AssertScopeInvalidated()
+    {
+        CheckOwner();
+        if(openedId is null)throw new InvalidOperationException("NoCapturedMenuScope");
+        if(Visible(openedId) is not null){foreach(string group in new[]{"Download","Print"})foreach(string scope in new[]{"Selected","All"})await AssertDisabled(group,scope);return;}
+        foreach(string group in new[]{"Download","Print"})foreach(string scope in new[]{"Selected","All"})
+            if(Visible("Editor."+group+scope) is not null)throw new InvalidOperationException("StaleScopeLeafStillVisible");
+        receipt(new{Phase="CapturedScopeClosed",Menu=openedId,VisibleOutputLeaves=0,DisabledPropertyClaimed=false,OwnerPid=owner.Id,OwnerStart=start,Session=owner.SessionId});
+    }
     internal async Task Close()
     {
         if(openedId is null)return;

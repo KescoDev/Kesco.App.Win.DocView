@@ -1,8 +1,12 @@
 ﻿[CmdletBinding()]
-param([string]$ArtifactDirectory=$env:TEMP)
+param([string]$ArtifactDirectory=$env:TEMP,[string]$NativeMenuGuardDirectory)
 $ErrorActionPreference='Stop'
 $destination=Join-Path ([IO.Path]::GetFullPath($ArtifactDirectory)) ('DocView-GuiProfile-Automation-'+[guid]::NewGuid().ToString('N'))
 $null=[IO.Directory]::CreateDirectory($destination)
+if($NativeMenuGuardDirectory){
+    if(!(Test-Path -LiteralPath (Join-Path $NativeMenuGuardDirectory 'source-contract.json'))){throw 'Exact-source native menu guard contract required'}
+    Copy-Item -LiteralPath $NativeMenuGuardDirectory -Destination (Join-Path $destination 'NativeMenuGuard') -Recurse
+}
 foreach($name in @('Invoke-DocViewGuiProfile.ps1','Resolve-ProfileRunner.ps1','Export-TextProfile.ps1','Export-BackendIdentity.ps1','Export-EditorLibraryShare.ps1','Export-ActionResponse.ps1','Export-SeriesMeans.ps1','Export-CorrectionReport.ps1','Export-RouteWall.ps1','Confirm-OwnedCleanup.ps1','README.md','route.local.example.json','route.output.example.json')){Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination $destination}
 dotnet publish (Join-Path $PSScriptRoot 'Runner/Runner.csproj') -c Release -r win-x64 --self-contained true -p:DocViewTiffBackend=Managed -o (Join-Path $destination 'Runner/published') --nologo
 if($LASTEXITCODE -ne 0){throw 'Self-contained profiling runner publish failed'}

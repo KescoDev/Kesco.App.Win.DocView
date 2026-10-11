@@ -7,13 +7,13 @@ internal static class AcceptanceManifest
     internal static ExpectedAction[] Build(Route route, bool incoming)
     {
         var plan = new List<ExpectedAction> { new("startup", "stand"), new("startup-news-close", "stand", "OPTIONAL_DECLARED") };
-        if(route.Module=="OutputMenus"){
+        if(route.Module is "OutputMenus" or "OutputGuards"){
             string document=route.Documents.Single().Id.ToString();plan.Add(new("editor-open",document));plan.Add(new("editor-page-selection",document));
             foreach(string surface in new[]{"Page","Thumbnail"}){
-                foreach(string group in new[]{"Download","Print"})foreach(string scope in new[]{"Selected","All"})plan.Add(new("output-menu-"+surface+"-"+group+"-"+scope,document));
+                if(route.Module=="OutputMenus")foreach(string group in new[]{"Download","Print"})foreach(string scope in new[]{"Selected","All"})plan.Add(new("output-menu-"+surface+"-"+group+"-"+scope,document));
                 plan.Add(new("output-guard-empty-"+surface,document));plan.Add(new("output-guard-revision-"+surface,document));
             }
-            if(route.TemporaryExport)foreach(string scope in new[]{"Selected","All"})plan.Add(new("output-content-"+scope,document));
+            if(route.Module=="OutputMenus"&&route.TemporaryExport)foreach(string scope in new[]{"Selected","All"})plan.Add(new("output-content-"+scope,document));
             plan.Add(new("editor-return",document));plan.Add(new("document-close",document));plan.Add(new("primary-close","stand"));return plan.ToArray();
         }
         if(route.Module=="PhysicalResize"){
@@ -59,6 +59,8 @@ internal static class AcceptanceManifest
     internal static int SelfTest()
     {
         var output=Build(new Route([new RouteDocument(125,3,"PDF","fixture")],MouseResize:false,Module:"OutputMenus"),false);
+        var guards=Build(new Route([new RouteDocument(125,3,"PDF","fixture")],MouseResize:false,Module:"OutputGuards"),false);
+        if(guards.Count(x=>x.Action.StartsWith("output-guard-"))!=4||guards.Any(x=>x.Action.StartsWith("output-menu-")||x.Action.StartsWith("output-content-")))throw new Exception("Focused guard manifest differs from its declared scope");
         if(output.Count(x=>x.Action.StartsWith("output-menu-"))!=8||output.Count(x=>x.Action.StartsWith("output-guard-"))!=4||output.Count(x=>x.Action.StartsWith("output-content-"))!=2||output.Any(x=>x.Action.Contains("mouse",StringComparison.Ordinal)))throw new Exception("Output manifest omitted a context/scope/guard or included unrelated mouse work");
         var physical=Build(new Route([new RouteDocument(125,3,"PDF","fixture")],Module:"PhysicalResize"),false);
         if(physical.Length!=7||physical.Any(x=>x.Action=="search-open-cancel")||!physical.Any(x=>x.Action=="physical-final-frame-identity"))throw new Exception("Focused physical manifest silently included unrelated steps or omitted restored frame identity");
