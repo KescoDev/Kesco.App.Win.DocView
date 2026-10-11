@@ -2,8 +2,8 @@
     "Schema":  "DOCVIEW-B-CANONICAL-STATUS-v2",
     "Date":  "2026-10-11",
     "CoordinatorRevision":  45,
-    "Status":  "FULL_MANAGED_THIRD_RUN_CLOSE_LIFECYCLE_FAILURE_DIAGNOSING",
-    "VerificationHandoffComplete":  false,
+    "Status":  "STOPPED_BY_USER_PARTIAL_HANDOFF",
+    "VerificationHandoffComplete":  true,
     "OverallTaskDone":  false,
     "MergeRecommendation":  "HOLD_REQUIRED_GATES",
     "ProductSourceEdited":  false,
@@ -49,12 +49,12 @@
     "HistoricalRevision44":  "revision44-final.md and original immutable receipts",
     "SourceMenuGuard":  "PASS_EXACT_5639573D_SOURCE_SIMULATED_PORTS",
     "DisplayedPdf":  "PASS_MANAGED_NATIVE_WORKERS_ACTUAL_WPF_ANALYTIC_TEXT_MARKER_PAN_UNDO_SCOPED",
-    "FullMatrix":  "Managed1 and2 PASS280/280; Managed3 278PASS/2TIMEOUT, close/reopen122; Native Full not started",
+    "FullMatrix":  "Managed 2 successful of3 attempts; third278PASS/2TIMEOUT; Native Full not started",
     "OtherOpenGates":  [
-                           "Targeted published main TIFF export and physical long-order routes",
-                           "Three successful comparable Full runs per backend after targeted pass",
-                           "Independent Wang retained-payload and broader atomic-output faults",
-                           "General fonts/transforms/layers beyond the declared analytical reference"
+                           "B45-CLOSE-122 cause unresolved; short30-cycle diagnostic passed, does not erase long-route failure",
+                           "Three successful comparable Full runs per backend incomplete",
+                           "Broader displayed-Wang/atomic-output and fonts/transforms remain scoped",
+                           "Updated combined automation ZIP not built or validated before user stop"
                        ],
     "UserDeferred":  [
                          "Real-domain SQL/SMB latency",
@@ -62,11 +62,14 @@
                          "Physical DPI"
                      ],
     "ProtectedHostBlob":  "abf9a00dd0f61be53ee2f8530d805368d6b83e76",
-    "Stand":  "ALL_279_RECORDED_PROCESSES_VERIFIED_EXITED_NO_SHARED_GUARD",
+    "Stand":  "STAND_RELEASED_OWNED_PROCESS_CLEANUP_VERIFIED",
     "LatestEvidence":  {
                            "ManagedExport":  "PASS_ALL_SIX_TARGETED_CASES: five at9a77 plus corrected mega6d09; failures retained",
                            "Physical":  "PASS_ALL_EIGHT_MAIN_PILOTS_6d093347; single reversals; original failures retained",
                            "NativeExport":  "PASS_ALL_SIX_MAIN_GUI_3ca3",
-                           "Full":  "Managed1 and2 PASS280/280; Managed3 278PASS/2TIMEOUT, close/reopen122; Native Full not started"
-                       }
+                           "Full":  "Managed 2 successful of3 attempts; third278PASS/2TIMEOUT; Native Full not started"
+                       },
+    "FinalHandoff":  "revision45-final.md",
+    "LatestToolSource":  "4248549f5042fe094fa6861e536d73c6f773e6d6",
+    "DisplayedWang":  "PASS_BOTH_WORKERS_616709_PIXELS_ZERO_ERRORS_SCOPED"
 }

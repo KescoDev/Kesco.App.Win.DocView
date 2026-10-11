@@ -1,0 +1,46 @@
+{
+  "Passed": true,
+  "Failure": null,
+  "WorkerSha256": "D2B59FD1545AD303CF33464F9B4AD918AA66DAE93294D1759AF68EC9198E7BF5",
+  "ActualWpfSource": true,
+  "ActualPublishedBitmap": true,
+  "IndependentRawTiffAndWang": true,
+  "SimulatedMetadataAuthorization": true,
+  "Sql": false,
+  "PhysicalCompositor": false,
+  "Receipts": [
+    {
+      "Phase": "imported-DIB",
+      "ActualBitmapSha256": "8DCBFFC887CD5DEFBDE0CEFE305DD8FC0DD97C7F72A6D04AE470D171F9C4680E",
+      "PixelWidth": 706,
+      "PixelHeight": 1059,
+      "IsFrozen": true,
+      "Page": "0e9b3edb-b646-462c-a64b-8253d5d37d41",
+      "Revision": 1,
+      "Bounds": {
+        "X": 16,
+        "Y": 20,
+        "Width": 24,
+        "Height": 32,
+        "Right": 40,
+        "Bottom": 52,
+        "IsFinite": true
+      },
+      "score": {
+        "Checked": 616709,
+        "Errors": 0,
+        "Red": 1936,
+        "Green": 1936,
+        "Blue": 1936,
+        "TransparentKey": 1936
+      },
+      "Reference": "Independent uncompressed classic TIFF and literal legacy Wang/DIB quadrants; fixed interior masks, channel tolerance1; white DIB key must retain gray source"
+    },
+    {
+      "Phase": "closed",
+      "SourceSha256": "861F15932BDDBCDDB3185242E8176A78567689384A12883ACC4C012D903104A5",
+      "DetailGeneration": 2,
+      "OwnViewDrained": true
+    }
+  ]
+}

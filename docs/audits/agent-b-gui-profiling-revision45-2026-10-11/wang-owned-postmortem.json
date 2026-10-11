@@ -1,0 +1,154 @@
+﻿[
+    {
+        "Backend":  "Managed",
+        "Id":  18244,
+        "StartUtcTicks":  639273442447652274,
+        "Absent":  true,
+        "DifferentStart":  false,
+        "OwnedExited":  true
+    },
+    {
+        "Backend":  "Managed",
+        "Id":  16756,
+        "StartUtcTicks":  639273442478629949,
+        "Absent":  true,
+        "DifferentStart":  false,
+        "OwnedExited":  true
+    },
+    {
+        "Backend":  "Managed",
+        "Id":  19616,
+        "StartUtcTicks":  639273442478797937,
+        "Absent":  true,
+        "DifferentStart":  false,
+        "OwnedExited":  true
+    },
+    {
+        "Backend":  "Managed",
+        "Id":  19576,
+        "StartUtcTicks":  639273442486694108,
+        "Absent":  true,
+        "DifferentStart":  false,
+        "OwnedExited":  true
+    },
+    {
+        "Backend":  "Managed",
+        "Id":  4572,
+        "StartUtcTicks":  639273442486813591,
+        "Absent":  true,
+        "DifferentStart":  false,
+        "OwnedExited":  true
+    },
+    {
+        "Backend":  "Managed",
+        "Id":  9076,
+        "StartUtcTicks":  639273442489674495,
+        "Absent":  true,
+        "DifferentStart":  false,
+        "OwnedExited":  true
+    },
+    {
+        "Backend":  "Managed",
+        "Id":  18632,
+        "StartUtcTicks":  639273442489798096,
+        "Absent":  true,
+        "DifferentStart":  false,
+        "OwnedExited":  true
+    },
+    {
+        "Backend":  "Managed",
+        "Id":  16040,
+        "StartUtcTicks":  639273442498252403,
+        "Absent":  true,
+        "DifferentStart":  false,
+        "OwnedExited":  true
+    },
+    {
+        "Backend":  "Managed",
+        "Id":  11960,
+        "StartUtcTicks":  639273442498377568,
+        "Absent":  true,
+        "DifferentStart":  false,
+        "OwnedExited":  true
+    },
+    {
+        "Backend":  "Native",
+        "Id":  18068,
+        "StartUtcTicks":  639273442781886773,
+        "Absent":  true,
+        "DifferentStart":  false,
+        "OwnedExited":  true
+    },
+    {
+        "Backend":  "Native",
+        "Id":  20364,
+        "StartUtcTicks":  639273442782189501,
+        "Absent":  true,
+        "DifferentStart":  false,
+        "OwnedExited":  true
+    },
+    {
+        "Backend":  "Native",
+        "Id":  9488,
+        "StartUtcTicks":  639273442786752207,
+        "Absent":  true,
+        "DifferentStart":  false,
+        "OwnedExited":  true
+    },
+    {
+        "Backend":  "Native",
+        "Id":  14184,
+        "StartUtcTicks":  639273442786831396,
+        "Absent":  true,
+        "DifferentStart":  false,
+        "OwnedExited":  true
+    },
+    {
+        "Backend":  "Native",
+        "Id":  5424,
+        "StartUtcTicks":  639273442794864919,
+        "Absent":  true,
+        "DifferentStart":  false,
+        "OwnedExited":  true
+    },
+    {
+        "Backend":  "Native",
+        "Id":  20048,
+        "StartUtcTicks":  639273442794935798,
+        "Absent":  true,
+        "DifferentStart":  false,
+        "OwnedExited":  true
+    },
+    {
+        "Backend":  "Native",
+        "Id":  15604,
+        "StartUtcTicks":  639273442797115817,
+        "Absent":  true,
+        "DifferentStart":  false,
+        "OwnedExited":  true
+    },
+    {
+        "Backend":  "Native",
+        "Id":  7828,
+        "StartUtcTicks":  639273442797182800,
+        "Absent":  true,
+        "DifferentStart":  false,
+        "OwnedExited":  true
+    },
+    {
+        "Backend":  "Native",
+        "Id":  7400,
+        "StartUtcTicks":  639273442804480799,
+        "Absent":  true,
+        "DifferentStart":  false,
+        "OwnedExited":  true
+    },
+    {
+        "Backend":  "Native",
+        "Id":  19732,
+        "StartUtcTicks":  639273442804550173,
+        "Absent":  true,
+        "DifferentStart":  false,
+        "OwnedExited":  true
+    }
+]

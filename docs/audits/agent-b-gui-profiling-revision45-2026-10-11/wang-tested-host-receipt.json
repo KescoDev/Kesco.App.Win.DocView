@@ -1,0 +1,8 @@
+﻿{
+    "Directory":  "C:\\docView_migration\\artifacts\\AgentB-GuiProfile\\Revision45\\DocView-DisplayedWangProof-Managed-c0b37303582f4f7cb2817d16c13001f9",
+    "Executable":  "C:\\docView_migration\\artifacts\\AgentB-GuiProfile\\Revision45\\DocView-DisplayedWangProof-Managed-c0b37303582f4f7cb2817d16c13001f9\\DisplayedWangProof.exe",
+    "ContractSha256":  "A5D15BD983D0E0E05AC6182F5E880F2A80D2AD22ADBFEAF9E7CA62C9A63BF69E",
+    "SourceCommit":  "5639573d58c335d961a878338d76926d4627101d",
+    "SourceTree":  "e71d30ec2ead4b457ca1a5ffa3dcb9a0b1cf67f3",
+    "Backend":  "Managed"
+}
