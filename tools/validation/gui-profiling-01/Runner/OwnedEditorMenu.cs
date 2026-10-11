@@ -81,6 +81,16 @@ internal sealed class OwnedEditorMenu(Process owner,long start,AutomationElement
         // Do not invoke a disabled action merely to manufacture an exception.
         receipt(new{Phase="GuardDisabled",Command=leaf.Current.AutomationId,Enabled=false});
     }
+    internal async Task AssertCapturedDisabled(AutomationElement leaf)
+    {
+        // The normal toolbar action may close the popup. Observe the provider
+        // admitted while visible, without reopening and recapturing a new revision.
+        CheckOwner();
+        if(leaf.Current.ProcessId!=owner.Id)throw new InvalidOperationException("CapturedMenuProviderOwnerMismatch");
+        string id=leaf.Current.AutomationId;
+        await Until(()=>{CheckOwner();if(leaf.Current.ProcessId!=owner.Id)throw new InvalidOperationException("CapturedMenuProviderOwnerMismatch");return !leaf.Current.IsEnabled;},"CapturedGuardDisabled:"+id);
+        receipt(new{Phase="CapturedGuardDisabled",Command=id,Enabled=false,Offscreen=leaf.Current.IsOffscreen,PopupStillOpen=openedId is not null&&Visible(openedId) is not null});
+    }
     internal async Task Close()
     {
         if(openedId is null)return;

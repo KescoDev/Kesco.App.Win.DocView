@@ -242,9 +242,12 @@ async Task OutputGuard(AutomationElement editor,string surface,bool revision)
         await menus.SelectRange(revision?"1":"",revision?1:0);await menus.Open(surface);
         if(!revision){if(menus.SelectedIds().Length!=0)throw new InvalidOperationException("ContextOpenChangedEmptySelection");await menus.AssertDisabled("Download","Selected");await menus.AssertDisabled("Print","Selected");var all=await menus.Leaf("Download","All");if(!all.Current.IsEnabled)throw new InvalidOperationException("EmptySelectionGuardNotIsolatedFromAllCommand");}
         else{
-            var leaf=await menus.Leaf("Download","Selected");if(!leaf.Current.IsEnabled)throw new InvalidOperationException("CapturedRevisionCommandInitiallyDisabled");
+            var captured=new List<AutomationElement>();
+            foreach(string group in new[]{"Download","Print"})foreach(string scope in new[]{"Selected","All"}){
+                var leaf=await menus.Leaf(group,scope);if(!leaf.Current.IsEnabled)throw new InvalidOperationException("CapturedRevisionCommandInitiallyDisabled");captured.Add(leaf);
+            }
             await Click(editor,"Editor.FlipHorizontal");changed=true;await Wait(()=>Find(editor,"Editor.Undo")?.Current.IsEnabled==true,"guard-mutation-ready");
-            foreach(string group in new[]{"Download","Print"})foreach(string scope in new[]{"Selected","All"})await menus.AssertDisabled(group,scope);
+            foreach(var leaf in captured)await menus.AssertCapturedDisabled(leaf);
         }
     }catch(Exception error){primary=error.ToString();throw;}
     finally{
