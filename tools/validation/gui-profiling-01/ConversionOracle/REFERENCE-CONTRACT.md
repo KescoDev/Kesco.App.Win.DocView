@@ -1,0 +1,11 @@
+# Independent TIFF to PDF conversion reference v1
+
+This external validation tool uses PdfPig 0.1.16 (Apache-2.0; https://github.com/UglyToad/PdfPig) for PDF structure/image filter decoding and Windows Imaging Component through WPF for TIFF and extracted PNG interpretation. It has no product/PDFium/libtiff dependency. The self-contained Windows executable needs no SDK on the domain machine. Third-party API: https://github.com/UglyToad/PdfPig/wiki/Images .
+
+Before new-product acceptance the criterion is fixed: one unedited, orientation1, explicit-density, profile-free and Wang-free TIFF page maps to one full-page PDF image, with exact decoded opaque BGRA samples (zero differing pixels), exact selected/all count/order and physical MediaBox/CropBox/image placement within 0.0001 PDF points. Every image corner is checked, including reversed placement. Unexpected output text/paths/annotations and masks are rejected; unknown reference capability returns UNSUPPORTED_REFERENCE, never PASS. Page size is bounded at 32 million source pixels. Page-local row comparisons avoid accumulating decoded source pages.
+
+`ConversionOracle.exe source.tif output.pdf selected|all receipt.json` writes hashes, embedded dimensions, independent sample hashes, physical dimensions and typed status. `--self-test unique-directory` creates small isolated mathematical TIFF/PDF controls, not an archive/performance corpus. Controls reject wrong page, gray bias, lost stroke, placement shift, crop, unexpected layer and reversed image placement. These files do not contain user documents.
+
+This proves stored image samples/physical placement for its stated subset. It does not prove displayed-WPF fidelity, all PDF renderers, layer preservation, arbitrary color profiles or stale publication. In particular a PDF worker's 200DPI preview grid is not the encoded image dimensions. The previous source300-vs-preview200 strict hash failure remains historical evidence; no old report is edited into PASS.
+
+Displayed/rendered acceptance requires a separately fixed, source-derived resampling/color/coordinate reference and current WPF publication identity. Unknown cases remain open rather than admitting a larger pixel tolerance after seeing results. New banded/multiple-image writers require an explicit updated independent placement/coverage contract before acceptance.

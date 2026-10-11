@@ -13,6 +13,7 @@ if(args.Length==1&&args[0]=="--self-test-window-elevation")return OwnedWindowEle
 if(args.Length==1&&args[0]=="--self-test-thumbnail-state")return ThumbnailStateSnapshot.SelfTest();
 if(args.Length==1&&args[0]=="--self-test-thumbnail-realization")return await ThumbnailStateRegression.Run();
 if(args.Length==1&&args[0]=="--self-test-resize-failure-receipt")return ResizeFailureEvidence.SelfTest();
+if(args.Length==1&&args[0]=="--self-test-physical-gestures")return await PhysicalGestureRegression.Run();
 if(args.Length==1&&args[0]=="--self-test-owned-output-menus"){try{return await OwnedEditorMenuRegression.Run();}catch(Exception error){Console.Error.WriteLine(error);return 1;}}
 if(args.Length==3&&args[0]=="--source-menu-guard")return await SourceMenuGuardProof.Run(Path.GetFullPath(args[1]),Path.GetFullPath(args[2]));
 if(args.Length==3&&args[0]=="--probe-backend")return await BackendIdentityProbe.Run(Path.GetFullPath(args[1]),Path.GetFullPath(args[2]));
@@ -29,8 +30,10 @@ var steps = new List<Step>(); Process? main = null; OwnedJob? job = null; long s
 AutomationElement? root = null; var scenario = Stopwatch.StartNew();
 bool passed = true; long? mainPeak = null; UiResponsivenessProbe? probe = null; OwnedResourceProbe? resources=null; var route = JsonSerializer.Deserialize<Route>(File.ReadAllText(args[4]), new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? throw new InvalidDataException("RouteMissing"); if(route.Documents.Length == 0) throw new InvalidDataException("EmptyRoute");
 var ownedProcesses=new Dictionary<int,long>(); bool comparable=true;
-if(route.Module is not ("Full" or "CoreGui" or "PhysicalResize" or "OutputMenus" or "OutputGuards"))throw new InvalidDataException("UnknownRouteModule");
+if(route.Module is not ("Full" or "CoreGui" or "PhysicalResize" or "OutputMenus" or "OutputGuards" or "GestureSequence"))throw new InvalidDataException("UnknownRouteModule");
 if(route.Module=="Full"&&!route.MouseResize)throw new InvalidDataException("FullRouteCannotOmitRequiredPhysicalResize; declare CoreGui module instead");
+if(route.Module=="Full"&&!route.TemporaryExport)throw new InvalidDataException("FullRouteCannotOmitRequiredExport; use declared GestureSequence for diagnosis");
+if(route.Module=="GestureSequence"&&(!route.MouseResize||route.TemporaryExport))throw new InvalidDataException("GestureSequenceRequiresPhysicalInputAndSeparateExportAcceptance");
 if(route.Module=="CoreGui"&&route.MouseResize)throw new InvalidDataException("CoreGuiRequiresSeparatePhysicalInvocation");
 if(route.Module=="PhysicalResize"&&(route.Documents.Length!=1||!route.MouseResize||route.PhysicalSurface is not ("Preview" or "Editor")))throw new InvalidDataException("PhysicalPilotRequiresOneDocumentAndDeclaredSurface");
 if((route.Module is "OutputMenus" or "OutputGuards")&&(route.Documents.Length!=1||route.MouseResize||route.Documents[0].Pages<2))throw new InvalidDataException("OutputPilotRequiresOneMultipageDocumentAndSeparatePhysicalInvocation");
@@ -375,11 +378,7 @@ async Task MouseLane(AutomationElement window,string laneId,string document)
         stateAfterCommit??=ThumbnailStateSnapshot.Read(lane);
         if(!stateBefore.Matches(stateAfterCommit))stateAssertions.Add("ThumbnailSelectionOrAnchorChangedAfterCommit");
         try{
-            for(int correction=0;correction<3&&Math.Abs(lane.Current.BoundingRectangle.Width-original.Width)>=3;correction++){
-                var r=splitter.Current.BoundingRectangle;var now=new Point(r.Left+r.Width/2,r.Top+r.Height/2);var back=new Point(now.X+original.Width-lane.Current.BoundingRectangle.Width,now.Y);
-                await OwnedMouseGesture.Run(main!,startTicks,new IntPtr(handle),now,back,false,100,splitter);
-                await Task.Delay(100);
-            }
+            await ReverseLane("reverse-after-release");
             await Wait(()=>Math.Abs(lane.Current.BoundingRectangle.Width-original.Width)<3,"physical-lane-restored:"+laneId,5000);
             stateAfterGeometryRestore=ThumbnailStateSnapshot.Read(lane);
             if(!stateBefore.Matches(stateAfterGeometryRestore)){
@@ -401,7 +400,7 @@ async Task MouseLane(AutomationElement window,string laneId,string document)
     finally{
         stateAfterCancel=ThumbnailStateSnapshot.Read(lane);
         if(!stateBefore.Matches(stateAfterCancel))cancelStateAssertions.Add("ThumbnailSelectionOrAnchorChangedAfterCancelBeforeCompensation");
-        try{for(int correction=0;correction<3&&Math.Abs(lane.Current.BoundingRectangle.Width-original.Width)>=3;correction++){var r=splitter.Current.BoundingRectangle;var fromRestore=new Point(r.Left+r.Width/2,r.Top+r.Height/2);await OwnedMouseGesture.Run(main!,startTicks,new IntPtr(handle),fromRestore,new Point(fromRestore.X+original.Width-lane.Current.BoundingRectangle.Width,fromRestore.Y),false,100,splitter);await Task.Delay(100);}
+        try{await ReverseLane("cleanup-after-cancel");
             await Wait(()=>Math.Abs(lane.Current.BoundingRectangle.Width-original.Width)<3,"cancel-finally-geometry-restored:"+laneId,5000);
             if(!stateBefore.Matches(ThumbnailStateSnapshot.Read(lane)))stateBefore.Restore(lane);
             await Wait(()=>stateBefore.Matches(ThumbnailStateSnapshot.Read(lane)),"cancel-finally-selection-scroll-restored:"+laneId,5000);
@@ -424,16 +423,26 @@ async Task MouseLane(AutomationElement window,string laneId,string document)
     finally{
         subsequentState??=ThumbnailStateSnapshot.Read(lane);
         try{
-            for(int correction=0;correction<3&&Math.Abs(lane.Current.BoundingRectangle.Width-original.Width)>=3;correction++){
-                var r=splitter.Current.BoundingRectangle;var begin=new Point(r.Left+r.Width/2,r.Top+r.Height/2);
-                await OwnedMouseGesture.Run(main!,startTicks,new IntPtr(handle),begin,new Point(begin.X+original.Width-lane.Current.BoundingRectangle.Width,begin.Y),false,100,splitter);await Task.Delay(100);
-            }
+            await ReverseLane("reverse-after-subsequent");
             await Wait(()=>Math.Abs(lane.Current.BoundingRectangle.Width-original.Width)<3,"post-cancel-final-width-restored:"+laneId,5000);
             if(!stateBefore.Matches(ThumbnailStateSnapshot.Read(lane)))stateBefore.Restore(lane);
             await Wait(()=>stateBefore.Matches(ThumbnailStateSnapshot.Read(lane)),"post-cancel-final-anchor-restored:"+laneId,5000);
         }catch(Exception error){subsequentCleanup=error.ToString();comparable=false;passed=false;}
         Write("mouse-post-cancel-"+laneId+"-"+document+".json",new{Gesture=subsequent,Primary=subsequentIssue,Restore=subsequentCleanup,StateBefore=stateBefore,StateAfterCommitBeforeCompensation=subsequentState,StateAfterCleanup=ThumbnailStateSnapshot.Read(lane),FinalWidth=lane.Current.BoundingRectangle.Width});
         if(subsequentCleanup.Length>0)throw new RestoreFailedException(subsequentIssue,subsequentCleanup);
+    }
+    async Task ReverseLane(string phase){
+        var before=ThumbnailStateSnapshot.Read(lane);double width=lane.Current.BoundingRectangle.Width;
+        GestureReceipt? gesture=null;string error="";long began=Stopwatch.GetTimestamp();
+        try{
+            if(Math.Abs(width-original.Width)>=3){
+                var r=splitter.Current.BoundingRectangle;var point=new Point(r.Left+r.Width/2,r.Top+r.Height/2);
+                gesture=await OwnedMouseGesture.Run(main!,startTicks,new IntPtr(handle),point,new Point(point.X+original.Width-width,point.Y),false,100,splitter);
+                await Wait(()=>Math.Abs(lane.Current.BoundingRectangle.Width-original.Width)<3,"single-reverse-restored:"+laneId,5000);
+            }
+            if(!before.Matches(ThumbnailStateSnapshot.Read(lane)))throw new InvalidOperationException("ReverseGestureChangedSelectionOrAnchorBeforeCompensation");
+        }catch(Exception failure){if(failure is GestureFailureException g)gesture=g.Receipt;error=failure.ToString();throw;}
+        finally{Write("mouse-"+phase+"-"+laneId+"-"+document+".json",new{Phase=phase,Gesture=gesture,Primary=error,StateBefore=before,StateAfterBeforeCompensation=ThumbnailStateSnapshot.Read(lane),WidthBefore=width,WidthAfter=lane.Current.BoundingRectangle.Width,RequiredWidth=original.Width,Milliseconds=Stopwatch.GetElapsedTime(began).TotalMilliseconds,Attempts=gesture is null?0:1,CompensationApplied=false});}
     }
 }
 async Task ResizeMainPanel(string splitterId,string panelId,bool horizontal,int forward,int backward)
@@ -483,7 +492,7 @@ async Task CloseDocument(AutomationElement view){int handle=view.Current.NativeW
 async Task Frame(AutomationElement view,int page,int pages){await Wait(()=> {string value=Find(view,"Preview.Status")?.Current.Name??"";var match=Regex.Match(value,@"Страница (\d+) из (\d+)");return match.Success&&int.Parse(match.Groups[1].Value)==page&&int.Parse(match.Groups[2].Value)==pages&&Find(view,"Preview.PageNumber")?.Current.IsEnabled==true&&Find(view,"Preview.Page") is {}image&&!image.Current.BoundingRectangle.IsEmpty;});}
 async Task Measure(string action,string document,string expected,Func<Task> work,string requirement="REQUIRED")
 {
-    long tick=Stopwatch.GetTimestamp();string outcome="PASS",issue="";bool setupBlocked=false;try{await work();}catch(SetupBlockedException e){outcome="SETUP_BLOCKED";issue=e.Message;passed=false;setupBlocked=true;}catch(NotApplicable e){outcome=requirement=="OPTIONAL_DECLARED"?"NOT_APPLICABLE":"ERROR";issue=e.Message;if(outcome=="ERROR")passed=false;}catch(Unavailable e){outcome="UNAVAILABLE";issue=e.Message;passed=false;}catch(Exception e){outcome=e is TimeoutException?"TIMEOUT":"ERROR";issue=e.GetType().Name+":"+e.Message;passed=false;}
+    long tick=Stopwatch.GetTimestamp();string outcome="PASS",issue="";bool setupBlocked=false;try{await work();}catch(SetupBlockedException e){outcome="SETUP_BLOCKED";issue=e.Message;passed=false;setupBlocked=true;}catch(GestureFailureException e)when(e.InnerException is SetupBlockedException){outcome="SETUP_BLOCKED";issue=e.Message;passed=false;setupBlocked=true;}catch(NotApplicable e){outcome=requirement=="OPTIONAL_DECLARED"?"NOT_APPLICABLE":"ERROR";issue=e.Message;if(outcome=="ERROR")passed=false;}catch(Unavailable e){outcome="UNAVAILABLE";issue=e.Message;passed=false;}catch(Exception e){outcome=e is TimeoutException?"TIMEOUT":"ERROR";issue=e.GetType().Name+":"+e.Message;passed=false;}
     if(!comparable)passed=false;
     if(outcome != "PASS")CaptureFailure(action,issue);
     if(outcome != "PASS" && root is not null) { try { var elements=root.FindAll(TreeScope.Descendants,Condition.TrueCondition); var state=new List<object>(); foreach(AutomationElement element in elements) { var current=element.Current; if(current.AutomationId is "Document.Caption" or "Preview.Status" or "Startup.Error.Message") state.Add(new { current.AutomationId,current.Name,current.IsEnabled }); } Write("failure-state-"+steps.Count+"-private.json",state); } catch {} }

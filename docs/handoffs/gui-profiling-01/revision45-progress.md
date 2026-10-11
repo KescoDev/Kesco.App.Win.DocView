@@ -1,0 +1,11 @@
+# B-FULL-VALIDATION-45 — independent preparation
+
+Product remains read-only; A pair is still `6f7dde07`. No R44 evidence is changed, no new Full acceptance is claimed.
+
+The physical input runner now admits capture/target focus after mouse-down and before movement, uses an absolute-position SendInput press, and waits for release processing before the next gesture. It retains initial owned control/window/session checks. Missing initial capture is SETUP_BLOCKED with zero deltas; loss after valid admission is a separate failure. Reverse restoration has a separate one-attempt before/after receipt and cannot be retried silently into success. Thirty actual owned WPF forward/reverse/Escape/subsequent gestures and a noncapturing-target negative passed during preparation; fresh final bundle checks and long-order product diagnosis follow.
+
+Independent PdfPig0.1.16 + WIC readback proves old output123 still embeds **2400×3200 exact source pixels**, MediaBox/CropBox **576×768pt** (source300DPI). Output121 and124 also preserve exact source samples/physical boxes. The old worker-render dimensions1600×2133/200DPI are not encoded-image resolution. The old strict render-hash failure is retained; this new result is different stored-data evidence, not retroactive rendered/WPF PASS.
+
+The reference is fixed before new-pair acceptance: zero sample differences, 0.0001pt physical tolerance, page order/count and all placement corners, known unedited/profile-free/orientation1/layer-free subset only. Actual-parser controls reject wrong page, gray bias, lost stroke, shift, crop, extra layer and mirror. No product library is used. [Reference contract](../../../tools/validation/gui-profiling-01/ConversionOracle/REFERENCE-CONTRACT.md).
+
+Remaining work: diagnose the old full-route gesture order using a distinct GestureSequence module, agree factual new writer capabilities with A, complete rendered/displayed scope where independently supported, then targeted export/gesture acceptance of the new immutable pair and Full3×backend. Unsupported layer/Wang/display evidence stays open. SourceAcquire is only the observed outward stage, not a proved held-source-copy root cause. No grants/cache/schema/source bypass.
