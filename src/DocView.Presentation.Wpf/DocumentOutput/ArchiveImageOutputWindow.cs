@@ -88,11 +88,13 @@ internal sealed class ArchiveImageOutputWindow : Window, IOwnedLookupWindow
         DesktopLanguagePresentation.Mark(button, AutomationProperties.NameProperty);
         button.SetBinding(Button.CommandProperty, new Binding(command)); AutomationProperties.SetAutomationId(button, "ArchiveOutput." + command); panel.Children.Add(button);
     }
-    private static void Field(Panel panel, string caption, string property)
+    private void Field(Panel panel, string caption, string property)
     {
         var label = DialogCaptions.Text(caption); panel.Children.Add(label); var input = new TextBox { MaxLength = 2048, Margin = new Thickness(0, 0, 0, 5) };
         DialogCaptions.Associate(input, label, caption);
-        input.SetBinding(TextBox.TextProperty, Edit(property)); AutomationProperties.SetAutomationId(input, "ArchiveOutput." + property); panel.Children.Add(input);
+        input.SetBinding(TextBox.TextProperty, Edit(property)); AutomationProperties.SetAutomationId(input, "ArchiveOutput." + property);
+        panel.Children.Add(property == nameof(model.Directory)
+            ? FilesystemPathField.WithFolderPicker(this, input, "ArchiveOutput.BrowseDirectory") : input);
     }
     private static void Check(Panel panel, string caption, string property)
     {

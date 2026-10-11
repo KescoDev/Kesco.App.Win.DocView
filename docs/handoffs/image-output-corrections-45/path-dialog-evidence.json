@@ -1,0 +1,47 @@
+{
+    "Parent":  "c5b115e7966a72a8b1ccb5560d9b69043cf51502",
+    "Build":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-PathDialogs-2c3c6ebb54c4469288e4bee59c43de13",
+    "BuildGui":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-PathDialogs-0969ea5072804d91b4618a21c86f1b6f",
+    "Gui":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-PathDialogs-4ed52cbb649d476982b9a3793445f2cc",
+    "Tests":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-PathDialogs-656096daf5a241c8a8bbcb633015bc61",
+    "GuiReceipt":  {
+                       "Success":  true,
+                       "Checks":  [
+                                      "AccessibleCompactFolderButton",
+                                      "DisabledOwnerDisablesBrowseAndInput",
+                                      "ActualFolderDialogCancellationPreservesPathAndBinding",
+                                      "AcceptedPathBindingContract",
+                                      "ExistingOwnedOpenDialogCancellation",
+                                      "ActualOwnedSaveDialogCancellation",
+                                      "ActualConsoleStaSaveDialogCancellation"
+                                  ],
+                       "Failure":  null,
+                       "ActualWpf":  true,
+                       "ActualNativeDialogs":  true,
+                       "PhysicalInput":  false,
+                       "ActualFilePublication":  false,
+                       "Sql":  false
+                   },
+    "GuiGuard":  {
+                     "Success":  true,
+                     "NativeExitCode":  0,
+                     "NormalExit":  true,
+                     "ForcedCleanup":  false,
+                     "DeadlineSeconds":  60,
+                     "WholeTreeProven":  true,
+                     "RetainedSubsetProven":  true,
+                     "PipesDrained":  true,
+                     "ObservedOwnProcesses":  2,
+                     "FailureType":  null
+                 },
+    "Release":  {
+                    "MutexReturned":  true,
+                    "Success":  true,
+                    "SharedAdmission":  false
+                },
+    "TestsPassed":  18,
+    "TestsFailed":  0,
+    "TestsSkipped":  0,
+    "SharedAdmission":  false,
+    "Republished":  false
+}

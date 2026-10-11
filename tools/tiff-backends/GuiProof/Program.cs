@@ -19,6 +19,8 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
+        if (Environment.GetEnvironmentVariable("DOCVIEW_PATH_DIALOG_PROOF") == "1")
+            return PathDialogProof.Run(args[0]);
         if (args.Length is not (4 or 5)) return 2;
         string root = Path.GetFullPath(args[0]), worker = Path.GetFullPath(args[1]);
         // Explicit stand evidence destination survives TEMP housekeeping; only the owned

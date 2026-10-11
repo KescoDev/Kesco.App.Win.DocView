@@ -3814,6 +3814,18 @@ Source: revision42 image-quality-parallel-plan and agent-a-image-detail-quality-
 
 Policy CoverageGrayV1: integer overlap weights, fractional/anisotropic boundaries, one decode per touched source block, bounded raw sample cache plus output-sized accumulators; no full-source BGRA. Native and Managed use the same algorithm after actual tags/sample decoding. ROI retains source crop/D4 mapping and independent overlays; source pixel detail must not be inferred by stretching overview. Keep full-page cache OFF and publish only current authorized revision/viewport. Validate against independent small source coverage references and existing TIFF/PDF/Wang gates; record measured cost on existing mega files. New quality is not presumed faster. Protected host remains excluded.
 
+## DIV-169 — explicit filesystem path selection
+
+Source: user request 11.10.2026 and legacy CreateDownloadControl.cs ChoosePath,
+which combines editable destination text with an existing-folder dialog.
+Decision before implementation: retain manual input and add an owned folder
+dialog to both disk-output windows. Preserve bindings, destination validation,
+explicit local/network confirmation, filenames and collision policy. A cancelled
+dialog changes nothing. Console JSON export uses a save dialog on a dedicated STA;
+it creates no business runtime or SQL connection. Import and attachment dialogs
+already present remain unchanged. Database folder IDs and result base names are
+not filesystem path fields. Verify build, binding/cancel and owned-dialog cleanup.
+
 ## DIV-168 — legacy resource buttons and unified thumbnail presentation
 
 Source: user request 11.10.2026 to restore legacy icons, identical thumbnail panels,

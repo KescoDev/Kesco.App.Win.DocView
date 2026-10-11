@@ -16,6 +16,7 @@ internal static class CommandIcons
 {
     private static readonly Dictionary<string, string> Commands = new(StringComparer.Ordinal)
     {
+        ["Path.BrowseFolder"] = "toolbar-08.png",
         ["Archive.SearchFound"] = "toolbar-15.png",
         ["Toolbar.NewWindow"] = "toolbar-23.png",
         ["Columns.Up"] = "columns-up.png",

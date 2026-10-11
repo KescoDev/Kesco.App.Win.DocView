@@ -275,12 +275,16 @@ public sealed class ManagementConsoleEntryPoint(string logDirectory, IManagement
     }
     private async Task ExportAsync(CancellationToken token)
     {
-        string path = await PromptAsync("Путь JSON отчёта:", false, token);
-        if (string.IsNullOrWhiteSpace(path)) return;
-        try { await File.WriteAllTextAsync(path, JsonSerializer.Serialize(new { resident, Events = view.Rows().Select(ManagementSafeExport.Protect), gap,
-            Statistics = statistics.Read().Select(x => new { x.Operation, x.Count, x.MeanMs, x.MaxMs, x.P95Ms }),
-            Outcomes = statistics.Outcomes().Select(x => new { x.Operation, x.Success, x.Error, x.Cancelled, x.Timeout }) }, new JsonSerializerOptions { WriteIndented = true }), token); notice = "Безопасный snapshot сохранён."; }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException) { notice = "Не удалось сохранить отчёт."; }
+        try
+        {
+            string? path = await ManagementReportFilePicker.SelectAsync(token);
+            if (string.IsNullOrWhiteSpace(path)) return;
+            await File.WriteAllTextAsync(path, JsonSerializer.Serialize(new { resident, Events = view.Rows().Select(ManagementSafeExport.Protect), gap,
+                Statistics = statistics.Read().Select(x => new { x.Operation, x.Count, x.MeanMs, x.MaxMs, x.P95Ms }),
+                Outcomes = statistics.Outcomes().Select(x => new { x.Operation, x.Success, x.Error, x.Cancelled, x.Timeout }) }, new JsonSerializerOptions { WriteIndented = true }), token);
+            notice = "Безопасный snapshot сохранён.";
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or System.ComponentModel.Win32Exception) { notice = "Не удалось сохранить отчёт."; }
     }
     private IEnumerable<ManagementEvent> ReadSaved(CancellationToken token)
     {
