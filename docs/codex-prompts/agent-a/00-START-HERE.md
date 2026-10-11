@@ -1,9 +1,11 @@
-# Агент А — revision40
+# Агент А — revision41, A-IMAGE-CORRECTIONS-02
 
-Рабочая ветка **codex/agent-a-native-libtiff-2026-10-10**. Общая reviewed база d47d9563775bd1ecc4d1447292a8837ec40fb067 плюс coordinator docs revision40.
+Рабочая ветка: **codex/agent-a-native-libtiff-2026-10-10**. Продолжить текущую ветку; не создавать новую и не merge чужую.
 
-Прочитать AGENTS.md и [A-NATIVE-LIBTIFF-01](../../tasks/agent-a-native-libtiff-01-2026-10-10.md), [общий контракт](../../contracts/tiff-backend-benchmark-v1.md), [ownership](../../tasks/tiff-profiling-ownership-2026-10-10.json).
+1. Прочитать актуальный верх AGENTS.md.
+2. Прочитать [общее разделение, порядок передачи и ограничения](../../tasks/image-profiling-corrections-2026-10-11.md).
+3. Выполнить [новое задание](../../tasks/agent-a-image-corrections-02-2026-10-11.md).
 
-Реализовать альтернативный C libtiff, default Managed сохранить; два воспроизводимых пакета, correctness и handoff Б.
+Приоритет: typed print refusal и подтверждённые product defects; resize lifecycle; симметричная диагностика; два final пакета одного source для Б. Profiler files принадлежат Б.
 
-Предыдущее задание/WAIT завершено. Сохранить local/untracked/protected работу и открыть новую ветку безопасно, при необходимости отдельный worktree. Не merge moving sibling, no reset/clean/force/rebase. Факсы paused. Агентский процесс этой публикацией не запущен.
+Независимую часть выполнять сразу. Зависимые проверки — после immutable handoff. Обычный commit/push только своей ветки. Integration/main и чужая ветка read-only; факсы paused. Эта публикация назначает работу, но не запускает внешний процесс агента.
