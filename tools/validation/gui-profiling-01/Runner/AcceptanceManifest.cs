@@ -1,0 +1,54 @@
+﻿using System.Text.Json;
+
+internal sealed record ExpectedAction(string Action, string Document, string Requirement = "REQUIRED");
+internal sealed record AcceptanceReceipt(bool AllRequiredActionsPassed, string[] Missing, string[] Failed, string[] Unexpected, bool Comparable);
+internal static class AcceptanceManifest
+{
+    internal static ExpectedAction[] Build(Route route, bool incoming)
+    {
+        var plan = new List<ExpectedAction> { new("startup", "stand"), new("startup-news-close", "stand", "OPTIONAL_DECLARED") };
+        foreach (var id in route.FolderAutomationIds ?? []) plan.Add(new("folder-navigation", id));
+        foreach (var action in new[] { "main-panel-width-resize-restore", "main-panel-height-resize-restore", "search-open-cancel", "search-by-id-draft-cancel" }) plan.Add(new(action, "stand"));
+        foreach (var id in new[] { "Menu.DocumentLoadSettings", "Menu.LinkSettings", "Menu.Language" }) plan.Add(new("settings-read-cancel", id));
+        string[] perDocument = ["window-size", "properties-read-cancel", "viewport-resize-restore", "last-page", "middle-page", "first-page", "zoom-in", "zoom-out", "rotate-restore", "thumbnails-scroll", "thumbnail-grid-width-reflow-scroll-restore", "editor-open", "editor-page-selection", "editor-flip-undo-redo", "editor-color-change-undo", "editor-download-chooser-cancel", "editor-print-chooser-cancel", "editor-return", "close-during-page-load", "document-reopen-after-cancel", "document-close"];
+        foreach (var document in route.Documents)
+        {
+            if (document.ExpectRefusal) { plan.Add(new("invalid-source-refusal", document.Id.ToString(), "EXPECTED_NEGATIVE")); continue; }
+            if (document.Id != route.Documents[0].Id) plan.Add(new("open", document.Id.ToString()));
+            foreach (string action in perDocument) plan.Add(new(action, document.Id.ToString()));
+            if(route.MouseResize){plan.Add(new("preview-mouse-resize-release-cancel",document.Id.ToString()));plan.Add(new("editor-mouse-resize-release-cancel",document.Id.ToString()));}
+        }
+        if (incoming) foreach (string action in new[] { "import-existing-1000-preview", "incoming-cancel-close" }) plan.Add(new(action, "existing-1000-TIFF"));
+        plan.Add(new("primary-close", "stand"));
+        return plan.ToArray();
+    }
+    internal static AcceptanceReceipt Evaluate(IEnumerable<ExpectedAction> expected, IEnumerable<Step> actual, bool comparable)
+    {
+        var remaining = actual.ToList(); var missing = new List<string>(); var failed = new List<string>();
+        foreach (var item in expected)
+        {
+            var step = remaining.FirstOrDefault(s => s.Action == item.Action && s.Document == item.Document);
+            string key = item.Action + "/" + item.Document;
+            if (step is null) { missing.Add(key); continue; }
+            remaining.Remove(step);
+            bool valid = step.Outcome == "PASS" || (item.Requirement == "OPTIONAL_DECLARED" && step.Outcome == "NOT_APPLICABLE");
+            if (!valid || step.Requirement != item.Requirement) failed.Add(key + ":" + step.Outcome);
+        }
+        var unexpected = remaining.Where(s => s.Requirement != "RECOVERY").Select(s => s.Action + "/" + s.Document).ToArray();
+        return new(missing.Count == 0 && failed.Count == 0 && unexpected.Length == 0 && comparable, missing.ToArray(), failed.ToArray(), unexpected, comparable);
+    }
+    internal static int SelfTest()
+    {
+        Step S(string outcome, string requirement = "REQUIRED") => new("test", "fixture", "expected", outcome, "", 1, 1, 1, 1, requirement);
+        ExpectedAction[] required = [new("test", "fixture")];
+        foreach (string outcome in new[] { "UNAVAILABLE", "SKIP", "ERROR", "TIMEOUT", "NOT_APPLICABLE" })
+            if (Evaluate(required, [S(outcome)], true).AllRequiredActionsPassed) throw new InvalidOperationException("False required PASS: " + outcome);
+        if (Evaluate(required, [], true).AllRequiredActionsPassed) throw new InvalidOperationException("Missing step hidden");
+        if (Evaluate(required, [S("PASS")], false).AllRequiredActionsPassed) throw new InvalidOperationException("Failed restore hidden");
+        if (!Evaluate(required, [S("PASS")], true).AllRequiredActionsPassed) throw new InvalidOperationException("Genuine success rejected");
+        if (!Evaluate([new("test", "fixture", "OPTIONAL_DECLARED")], [S("NOT_APPLICABLE", "OPTIONAL_DECLARED")], true).AllRequiredActionsPassed) throw new InvalidOperationException("Declared optional absence rejected");
+        if (Evaluate([new("test", "fixture", "EXPECTED_NEGATIVE")], [S("ERROR", "EXPECTED_NEGATIVE")], true).AllRequiredActionsPassed) throw new InvalidOperationException("Negative refusal exception became proof");
+        Console.WriteLine("PASS: unavailable/missing/skip/unrestored state cannot pass; optional declaration and negative verification distinct");
+        return 0;
+    }
+}

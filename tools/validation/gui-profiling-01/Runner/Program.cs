@@ -4,15 +4,19 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Runtime.InteropServices;
 using System.Windows.Automation;
+using Point=System.Windows.Point;
 
 if(args.Length==1&&args[0]=="--self-test-cleanup")return OwnedCleanupVerifier.SelfTest();
+if(args.Length==1&&args[0]=="--self-test-acceptance")return AcceptanceManifest.SelfTest();
+if(args.Length==3&&args[0]=="--probe-backend")return await BackendIdentityProbe.Run(Path.GetFullPath(args[1]),Path.GetFullPath(args[2]));
 if (args.Length != 5) return 2;
 string package = Path.GetFullPath(args[0]), output = Path.GetFullPath(args[1]), thousand = args[2] == "--none--" ? "" : Path.GetFullPath(args[2]);
 int iteration = int.Parse(args[3]); Directory.CreateDirectory(output);
 var steps = new List<Step>(); Process? main = null; OwnedJob? job = null; long startTicks = 0;
 AutomationElement? root = null; var scenario = Stopwatch.StartNew();
-bool passed = true; long? mainPeak = null; UiResponsivenessProbe? probe = null; var route = JsonSerializer.Deserialize<Route>(File.ReadAllText(args[4]), new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? throw new InvalidDataException("RouteMissing"); if(route.Documents.Length == 0) throw new InvalidDataException("EmptyRoute");
-var ownedProcesses=new Dictionary<int,long>();
+bool passed = true; long? mainPeak = null; UiResponsivenessProbe? probe = null; OwnedResourceProbe? resources=null; var route = JsonSerializer.Deserialize<Route>(File.ReadAllText(args[4]), new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? throw new InvalidDataException("RouteMissing"); if(route.Documents.Length == 0) throw new InvalidDataException("EmptyRoute");
+var ownedProcesses=new Dictionary<int,long>(); bool comparable=true;
+var expectedActions=AcceptanceManifest.Build(route,!string.IsNullOrWhiteSpace(thousand));Write("expected-actions.json",expectedActions);
 try
 {
     int ownSession = Process.GetCurrentProcess().SessionId;
@@ -21,32 +25,33 @@ try
     await Measure("startup", "stand", "Owned main and correct document119 first frame", async () =>
     {
         main = Launch("ID=" + route.Documents[0].Id, primary: true); startTicks = main.StartTime.ToUniversalTime().Ticks;
-        job = new OwnedJob(main); probe = new UiResponsivenessProbe(main);
+        job = new OwnedJob(main); probe = new UiResponsivenessProbe(main);resources=new OwnedResourceProbe(job,main.SessionId);
         Write("owned-process.json", new { main.Id, StartUtcTicks = startTicks, main.SessionId });
         await Wait(() => { root = AutomationElement.RootElement.FindFirst(TreeScope.Children, new AndCondition(
             new PropertyCondition(AutomationElement.ProcessIdProperty, main.Id), new PropertyCondition(AutomationElement.AutomationIdProperty, "DocView.MainWindow"))); return root is not null; });
+        if(root!.TryGetCurrentPattern(WindowPattern.Pattern,out var mainWindow))((WindowPattern)mainWindow).SetWindowVisualState(WindowVisualState.Normal);
         if (root!.TryGetCurrentPattern(TransformPattern.Pattern, out var transform) && ((TransformPattern)transform).Current.CanResize) ((TransformPattern)transform).Resize(1600, 960);
         await Ready(route.Documents[0], 1);
     });
     if (main is null || root is null) throw new InvalidOperationException("PrimaryUnavailable");
+    var news=Find(root,"Settings.News.Window");
+    await Measure("startup-news-close","stand","Close owned informational window without preferences change",async()=>{if(news is null)throw new NotApplicable("StartupNewsAbsent");await Click(news,"Settings.News.Close");await Wait(()=>Find(root,"Settings.News.Window") is null);},"OPTIONAL_DECLARED");
     if(route.FolderAutomationIds is { Length: >0 }) foreach(string folderId in route.FolderAutomationIds)
         await Measure("folder-navigation",folderId,"Select authorized folder and wait for actual command drain",async()=>{var folder=Find(root,"Archive.Folders");if(folder is null)throw new Unavailable("FolderTreeUnavailable");var item=Find(folder,folderId);if(item is null||!item.TryGetCurrentPattern(SelectionItemPattern.Pattern,out var p))throw new Unavailable("FolderNotRealizedOrUnavailable");((SelectionItemPattern)p).Select();await Wait(()=>Find(root,"Archive.Cancel")?.Current.IsEnabled!=true&&Find(root,"Archive.Documents") is not null);});
     await Measure("main-panel-width-resize-restore","stand","Actual navigation/document splitter keyboard route, geometry restored",async()=>{await ResizeMainPanel("Layout.DocumentSplitter","Archive.Folders",true,0x27,0x25);});
     await Measure("main-panel-height-resize-restore","stand","Actual tree/list splitter keyboard route, geometry restored",async()=>{await ResizeMainPanel("Layout.TreeSplitter","Archive.Folders",false,0x28,0x26);});
-    var news=Find(root,"Settings.News.Window");
-    if(news is not null) await Measure("startup-news-close","stand","Close owned informational window without preferences change",async()=>{await Click(news,"Settings.News.Close");await Wait(()=>Find(root,"Settings.News.Window") is null);});
     await Measure("search-open-cancel","stand","Search criteria load and actual close, no saved query write",async()=>
     { await Click(root,"Archive.SearchFound");await Wait(()=>Find(root,"Found.Window") is not null);var search=Required(root,"Found.Window");try{await Wait(()=>Find(search,"Found.Options")?.Current.IsEnabled==true);}finally{await Click(search,"Found.Close");await Wait(()=>Find(root,"Found.Window") is null);} });
     await Measure("search-by-id-draft-cancel","stand","Load ID-search route then cancel without modifying saved queries",async()=>
-    {await Click(root,"Archive.FindDocument");try{await Wait(()=>OwnedWindow("Found.Window") is not null);await Wait(()=>OwnedWindow("Found.DocumentIds.Window") is not null||Find(OwnedWindow("Found.Window")!,"Found.Options")?.Current.IsEnabled==true);var child=OwnedWindow("Found.DocumentIds.Window");if(child is null)throw new Unavailable("IdDraftDidNotExposeAutomaticEditor");await Click(child,"Found.DocumentIds.Cancel");await Wait(()=>OwnedWindow("Found.DocumentIds.Window") is null);}finally{var child=OwnedWindow("Found.DocumentIds.Window");if(child is not null)await Click(child,"Found.DocumentIds.Cancel");var search=OwnedWindow("Found.Window");if(search is not null){await Click(search,"Found.Close");await Wait(()=>OwnedWindow("Found.Window") is null);}}});
+    {await ExpandMenu("Menu.Document");await Click(root,"Menu.FindDocument");try{await Wait(()=>OwnedWindow("Found.Window") is not null,"id-search-window-open");await Wait(()=>OwnedWindow("Found.DocumentIds.Window") is not null||Find(OwnedWindow("Found.Window")!,"Found.Options")?.Current.IsEnabled==true,"id-search-initial-child-or-enabled-options");var child=OwnedWindow("Found.DocumentIds.Window");if(child is null){var summary=Required(OwnedWindow("Found.Window")!,"Found.Summary");var links=summary.FindAll(TreeScope.Descendants,new PropertyCondition(AutomationElement.ControlTypeProperty,ControlType.Button));if(links.Count!=1)throw new Unavailable("IdDraftSummaryNotUniquelyEditable");((InvokePattern)links[0].GetCurrentPattern(InvokePattern.Pattern)).Invoke();await Wait(()=>OwnedWindow("Found.DocumentIds.Window") is not null,"id-search-explicit-summary-editor");child=OwnedWindow("Found.DocumentIds.Window")!;}await Click(child,"Found.DocumentIds.Cancel");await Wait(()=>OwnedWindow("Found.DocumentIds.Window") is null,"id-search-child-closed");}finally{var child=OwnedWindow("Found.DocumentIds.Window");if(child is not null)await Click(child,"Found.DocumentIds.Cancel");var search=OwnedWindow("Found.Window");if(search is not null){await Click(search,"Found.Close");await Wait(()=>OwnedWindow("Found.Window") is null,"id-search-parent-closed");}}});
     foreach(var settings in new[]{("Menu.DocumentLoadSettings","Settings.Load.Window","Settings.Load.Cancel"),("Menu.LinkSettings","Settings.Links.Window","Settings.Links.Cancel"),("Menu.Language","Settings.Language.Window","Settings.Language.Cancel")})
         await Measure("settings-read-cancel",settings.Item1,"Open settings then cancel without Apply or persistence",async()=>
         {await ExpandMenu("Menu.Settings");var command=Find(root,settings.Item1);if(command?.Current.IsEnabled!=true)throw new Unavailable("SettingsCapabilityUnavailable");await Click(root,settings.Item1);await Wait(()=>Find(root,settings.Item2) is not null);await Click(Required(root,settings.Item2),settings.Item3);await Wait(()=>Find(root,settings.Item2) is null);});
     foreach (var document in route.Documents)
     {
-        if(document.ExpectRefusal){await Measure("invalid-source-refusal",document.Id.ToString(),"Existing malformed source must refuse preview without a ready frame",async()=>{await Relay("ID="+document.Id);await Wait(()=>DocumentView(document) is not null);var invalid=DocumentView(document)!;await Wait(()=>{string status=Find(invalid,"Preview.Status")?.Current.Name??"";return status.Length>0&&!status.Contains("Загрузка",StringComparison.Ordinal)&&!Regex.IsMatch(status,@"Страница \d+ из \d+")&&Find(invalid,"Preview.PageNumber")?.Current.IsEnabled!=true;});await CloseDocument(invalid);});continue;}
+        if(document.ExpectRefusal){await Measure("invalid-source-refusal",document.Id.ToString(),"Existing malformed source must refuse preview without a ready frame",async()=>{await Relay("ID="+document.Id);await Wait(()=>DocumentView(document) is not null);var invalid=DocumentView(document)!;await Wait(()=>{string status=Find(invalid,"Preview.Status")?.Current.Name??"";return status.Length>0&&!status.Contains("Загрузка",StringComparison.Ordinal)&&!Regex.IsMatch(status,@"Страница \d+ из \d+")&&Find(invalid,"Preview.PageNumber")?.Current.IsEnabled!=true;});await CloseDocument(invalid);},"EXPECTED_NEGATIVE");continue;}
         if (document.Id != route.Documents[0].Id) await Measure("open", document.Id.ToString(), "Correct caption, first page and page count", async () => { await Relay("ID=" + document.Id); await Ready(document,1); });
-        if(steps.Count > 0 && steps[^1].Outcome != "PASS") { var failedView=Find(root!,"Document.Window"); if(failedView is not null) await Measure("failed-document-close",document.Id.ToString(),"Close failed preview without save",async()=>{((WindowPattern)failedView.GetCurrentPattern(WindowPattern.Pattern)).Close();await Wait(()=>Find(root!,"Document.Window") is null);}); continue; }
+        if(document.Id != route.Documents[0].Id && steps.Count > 0 && steps[^1].Outcome != "PASS") { var failedView=Find(root!,"Document.Window"); if(failedView is not null) await Measure("failed-document-close",document.Id.ToString(),"Close failed preview without save",async()=>{((WindowPattern)failedView.GetCurrentPattern(WindowPattern.Pattern)).Close();await Wait(()=>Find(root!,"Document.Window") is null);},"RECOVERY"); continue; }
         AutomationElement? view = null;
         await Measure("window-size", document.Id.ToString(), "Fixed 1120x820 document window", async () =>
         {
@@ -55,6 +60,7 @@ try
             await Ready(document,1);
         });
         if (view is null) continue;
+        if(route.MouseResize)await Measure("preview-mouse-resize-release-cancel",document.Id.ToString(),"Actual held mouse preview splitter, final/cancel geometry and frame",async()=>{await MouseLane(view,"Preview.Thumbnails",document.Id.ToString());await Frame(view,1,document.Pages);});
         await Measure("properties-read-cancel",document.Id.ToString(),"Read properties then cancel; no Edit or Save",async()=>
         { if(Find(view,"Document.Properties") is null)throw new Unavailable("PropertiesUnavailable");await Click(view,"Document.Properties");await Wait(()=>Find(root!,"Properties.Window") is not null);var properties=Required(root!,"Properties.Window");await Wait(()=>Find(properties,"Properties.Reload")?.Current.IsEnabled==true);await Click(properties,"Properties.Close");await Wait(()=>Find(root!,"Properties.Window") is null); });
         await Measure("viewport-resize-restore",document.Id.ToString(),"Resize real preview and restore page metadata",async()=>
@@ -79,6 +85,7 @@ try
         { var edit=Find(view,"Preview.Edit");if(edit is null)throw new Unavailable("EditorCapabilityUnavailable");await Click(view,"Preview.Edit");await Wait(()=> {editor=Find(root!,"Editor.Window");return editor is not null&&Find(editor,"Editor.PageNumber")?.Current.IsEnabled==true;}); });
         if(editor is not null)
         {
+            if(route.MouseResize)await Measure("editor-mouse-resize-release-cancel",document.Id.ToString(),"Actual held mouse editor thumbnail splitter; state restored",async()=>{await MouseLane(editor,"Editor.Thumbnails",document.Id.ToString());});
             await Measure("editor-page-selection",document.Id.ToString(),"Select bounded page range in temporary editor",async()=>
             {var range=Find(editor,"Editor.PageRanges");if(range is null||!range.TryGetCurrentPattern(ValuePattern.Pattern,out var p))throw new Unavailable("PageRangeUnavailable");((ValuePattern)p).SetValue("1");if(((ValuePattern)p).Current.Value!="1")throw new InvalidOperationException("RangeMismatch");});
             await Measure("editor-flip-undo-redo",document.Id.ToString(),"Draft undo/redo availability follows actual edits; final undo",async()=>
@@ -110,11 +117,26 @@ try
 catch(Exception error){passed=false;Write("failure-private.json",new{Type=error.GetType().Name,error.Message});}
 finally
 {
-    if(main is not null&&!main.HasExited&&main.StartTime.ToUniversalTime().Ticks==startTicks){main.CloseMainWindow();if(!main.WaitForExit(5000)) main.Kill(entireProcessTree:true);main.WaitForExit(5000);}
-    probe?.Dispose(); if(probe is not null) Write("ui-response.json",probe.Samples);
-    if(job is not null){foreach(var item in job.Snapshot())ownedProcesses[item.Id]=item.StartUtcTicks;}job?.Dispose();
-    var cleanup=new List<OwnedCleanupResult>();foreach(var item in ownedProcesses){var result=OwnedCleanupVerifier.Verify(item.Key,item.Value);cleanup.Add(result);if(!result.Exited)passed=false;}Write("owned-cleanup.json",cleanup);scenario.Stop();
-    Write("steps.json",steps);Write("result.json",new{Iteration=iteration,Passed=passed,CompletedRoute=steps.Any(x=>x.Action=="primary-close"&&x.Outcome=="PASS"),ScenarioMilliseconds=scenario.Elapsed.TotalMilliseconds,OwnedPrimaryExited=main?.HasExited??true,MainPeakWorkingSetBytes=mainPeak,PixelsParity="UNINSTRUMENTED_UIA_CHECKS_METADATA_AND_GEOMETRY_ONLY",NestedStages="UNKNOWN_NO_CLOCK_SUBTRACTION",Cache="OFF",Backend="MANAGED_BASELINE_SOURCE_PACKAGE; runtime backend event pending A"});main?.Dispose();
+    var cleanupErrors=new List<string>();
+    try
+    {
+        try { if(main is not null&&!main.HasExited&&main.StartTime.ToUniversalTime().Ticks==startTicks){main.CloseMainWindow();if(!main.WaitForExit(5000))main.Kill();main.WaitForExit(5000);} }
+        catch(Exception e){passed=false;cleanupErrors.Add("Primary:"+e.GetType().Name);}
+        try { resources?.Dispose();if(resources is not null)Write("owned-resources.json",resources.Receipt()); }
+        catch(Exception e){passed=false;cleanupErrors.Add("Resources:"+e.GetType().Name);}
+        try { probe?.Dispose();if(probe is not null)Write("ui-response.json",probe.Samples); }
+        catch(Exception e){passed=false;cleanupErrors.Add("ResponseProbe:"+e.GetType().Name);}
+    }
+    finally
+    {
+        try{if(job is not null){foreach(var item in job.Snapshot())ownedProcesses[item.Id]=item.StartUtcTicks;}}
+        catch(Exception e){passed=false;cleanupErrors.Add("IdentitySnapshot:"+e.GetType().Name);}
+        finally{job?.Dispose();}
+    }
+    Write("cleanup-errors.json",cleanupErrors);
+    var cleanup=new List<OwnedCleanupResult>();foreach(var item in ownedProcesses){var result=OwnedCleanupVerifier.Verify(item.Key,item.Value);cleanup.Add(result);if(!result.Exited)passed=false;}Write("owned-cleanup.json",cleanup);scenario.Stop();var acceptance=AcceptanceManifest.Evaluate(expectedActions,steps,comparable);passed=passed&&acceptance.AllRequiredActionsPassed;Write("acceptance.json",acceptance);
+    Write("steps.json",steps);
+    Write("result.json",new{Iteration=iteration,Passed=passed,AllRequiredActionsPassed=acceptance.AllRequiredActionsPassed,Comparable=comparable,CompletedRoute=steps.Any(x=>x.Action=="primary-close"&&x.Outcome=="PASS"),ScenarioMilliseconds=scenario.Elapsed.TotalMilliseconds,OwnedPrimaryExited=main?.HasExited??true,MainPeakWorkingSetBytes=mainPeak,PixelsParity="UNINSTRUMENTED_UIA_CHECKS_METADATA_AND_GEOMETRY_ONLY",NestedStages="UNKNOWN_NO_CLOCK_SUBTRACTION",Cache="OFF",Backend="UNKNOWN_UNTIL_CORRELATED_RUNTIME_IDENTITY"});main?.Dispose();
 }
 return passed?0:1;
 
@@ -128,29 +150,105 @@ async Task Relay(string request){if(main is null||main.HasExited)throw new Inval
 AutomationElement? Find(AutomationElement parent,string id)=>parent.FindFirst(TreeScope.Descendants,new PropertyCondition(AutomationElement.AutomationIdProperty,id));
 AutomationElement? OwnedWindow(string id)=>Find(root!,id)??AutomationElement.RootElement.FindFirst(TreeScope.Children,new AndCondition(new PropertyCondition(AutomationElement.ProcessIdProperty,main!.Id),new PropertyCondition(AutomationElement.AutomationIdProperty,id)));
 AutomationElement Required(AutomationElement parent,string id)=>Find(parent,id)??throw new InvalidOperationException("MissingControl:"+id);
-async Task Click(AutomationElement parent,string id){await Wait(()=>{var element=Find(parent,id);if(element?.Current.IsEnabled!=true)return false;try{((InvokePattern)element.GetCurrentPattern(InvokePattern.Pattern)).Invoke();return true;}catch(ElementNotEnabledException){return false;}});}
+async Task Click(AutomationElement parent,string id){await Wait(()=>{var element=Find(parent,id);if(element?.Current.IsEnabled!=true)return false;try{((InvokePattern)element.GetCurrentPattern(InvokePattern.Pattern)).Invoke();return true;}catch(ElementNotEnabledException){return false;}},"invoke-enabled:"+id);}
 async Task ExpandMenu(string id){var menu=Required(root!,id);if(!menu.TryGetCurrentPattern(ExpandCollapsePattern.Pattern,out var p))throw new Unavailable("MenuExpansionUnavailable");((ExpandCollapsePattern)p).Expand();await Task.Delay(40);}
 List<AutomationElement> VisibleThumbnailRows(AutomationElement lane){var result=new List<AutomationElement>();var visible=lane.Current.BoundingRectangle;foreach(AutomationElement item in lane.FindAll(TreeScope.Descendants,new PropertyCondition(AutomationElement.ControlTypeProperty,ControlType.ListItem))){var bounds=item.Current.BoundingRectangle;if(item.Current.AutomationId.StartsWith("Preview.Thumbnail.",StringComparison.Ordinal)&&bounds.Width>0&&bounds.Bottom>visible.Top&&bounds.Top<visible.Bottom)result.Add(item);}return result;}
 async Task VisibleThumbnailsReady(AutomationElement lane){await Wait(()=>{var rows=VisibleThumbnailRows(lane);return rows.Count>0&&rows.All(row=>{string ordinal=row.Current.AutomationId["Preview.Thumbnail.".Length..];return Find(row,"Preview.ThumbnailImage."+ordinal)?.Current.Name=="Миниатюра страницы "+ordinal+" загружена";});});}
-async Task ResizeMainPanel(string splitterId,string panelId,bool horizontal,int forward,int backward){var splitter=Find(root!,splitterId);var panel=Find(root!,panelId);if(splitter is null||panel is null||splitter.Current.BoundingRectangle.IsEmpty)throw new Unavailable("WorkspaceSplitterUnavailable");double original=horizontal?panel.Current.BoundingRectangle.Width:panel.Current.BoundingRectangle.Height;splitter.SetFocus();var focused=AutomationElement.FocusedElement;if(focused.Current.ProcessId!=main!.Id||focused.Current.AutomationId!=splitterId)throw new Unavailable("OwnedSplitterFocusUnavailable");int handle=root!.Current.NativeWindowHandle;NativeWindows.GetWindowThreadProcessId(new IntPtr(handle),out uint owner);if(owner!=main.Id)throw new InvalidOperationException("InputWindowOwnerMismatch");for(int step=0;step<6;step++)NativeWindows.Key(new IntPtr(handle),forward);await Wait(()=>Math.Abs((horizontal?panel.Current.BoundingRectangle.Width:panel.Current.BoundingRectangle.Height)-original)>20);for(int step=0;step<6;step++)NativeWindows.Key(new IntPtr(handle),backward);await Wait(()=>Math.Abs((horizontal?panel.Current.BoundingRectangle.Width:panel.Current.BoundingRectangle.Height)-original)<3);}
-async Task Wait(Func<bool> predicate){var clock=Stopwatch.StartNew();while(clock.ElapsedMilliseconds<30000){if(predicate())return;await Task.Delay(40);}throw new TimeoutException("UIAResultDeadline");}
+async Task MouseLane(AutomationElement window,string laneId,string document)
+{
+    var lane=Required(window,laneId);var original=lane.Current.BoundingRectangle;var candidates=window.FindAll(TreeScope.Descendants,new PropertyCondition(AutomationElement.ClassNameProperty,"GridSplitter"));
+    AutomationElement? splitter=null;foreach(AutomationElement item in candidates){var r=item.Current.BoundingRectangle;if(r.Width>0&&r.Width<12&&Math.Abs(r.Left-original.Right)<15){splitter=item;break;}}
+    if(splitter is null)throw new Unavailable("PhysicalThumbnailSplitterMissing");
+    int handle=window.Current.NativeWindowHandle;var start=splitter.Current.BoundingRectangle;var from=new Point(start.Left+start.Width/2,start.Top+start.Height/2);var to=new Point(from.X+100,from.Y);
+    GestureReceipt? receipt=null;string primary="",cleanup="";double releaseReadyMs=0;
+    try{
+        receipt=await OwnedMouseGesture.Run(main!,startTicks,new IntPtr(handle),from,to,false);
+        await Wait(()=>lane.Current.BoundingRectangle.Width>original.Width+30,"physical-lane-final-width:"+laneId,5000);
+        if(laneId=="Preview.Thumbnails")await VisibleThumbnailsReady(lane);
+        releaseReadyMs=Stopwatch.GetElapsedTime(receipt.ReleaseTicks).TotalMilliseconds;
+    }catch(Exception e){primary=e.GetType().Name+":"+e.Message;throw;}
+    finally{
+        try{
+            var r=splitter.Current.BoundingRectangle;var now=new Point(r.Left+r.Width/2,r.Top+r.Height/2);var back=new Point(now.X+original.Width-lane.Current.BoundingRectangle.Width,now.Y);
+            await OwnedMouseGesture.Run(main!,startTicks,new IntPtr(handle),now,back,false,100);
+            await Wait(()=>Math.Abs(lane.Current.BoundingRectangle.Width-original.Width)<3,"physical-lane-restored:"+laneId,5000);
+        }catch(Exception e){cleanup=e.GetType().Name+":"+e.Message;comparable=false;passed=false;}
+        Write("mouse-"+laneId+"-"+document+".json",new{Gesture=receipt,ReleaseToReadyMilliseconds=releaseReadyMs,OriginalWidth=original.Width,FinalWidth=lane.Current.BoundingRectangle.Width,Primary=primary,Restore=cleanup,ExpensiveResizeRequests="UNKNOWN_UNTIL_PRODUCT_CORRELATED_LIFECYCLE_TELEMETRY",SelectionAndScrollAnchor="NOT_YET_VERIFIED"});
+        if(cleanup.Length>0)throw new RestoreFailedException(primary,cleanup);
+    }
+    var cancelStart=splitter.Current.BoundingRectangle;var cancelFrom=new Point(cancelStart.Left+cancelStart.Width/2,cancelStart.Top+cancelStart.Height/2);
+    var canceled=await OwnedMouseGesture.Run(main!,startTicks,new IntPtr(handle),cancelFrom,new Point(cancelFrom.X+60,cancelFrom.Y),true);
+    await Wait(()=>Math.Abs(lane.Current.BoundingRectangle.Width-original.Width)<3,"physical-lane-escape-restored:"+laneId,5000);
+    Write("mouse-cancel-"+laneId+"-"+document+".json",canceled);
+}
+async Task ResizeMainPanel(string splitterId,string panelId,bool horizontal,int forward,int backward)
+{
+    var splitter=Find(root!,splitterId);var panel=Find(root!,panelId);
+    if(splitter is null||panel is null||splitter.Current.BoundingRectangle.IsEmpty)throw new Unavailable("WorkspaceSplitterUnavailable");
+    double Size()=>horizontal?panel.Current.BoundingRectangle.Width:panel.Current.BoundingRectangle.Height;
+    double original=Size();int handle=root!.Current.NativeWindowHandle;var originalFocus=AutomationElement.FocusedElement;
+    var before=new{Geometry=panel.Current.BoundingRectangle,Focus=originalFocus.Current.AutomationId,Foreground=NativeWindows.Foreground().ToInt64()};
+    string primaryIssue="",restoreIssue="";int displacement=0;
+    try
+    {
+        NativeWindows.ActivateOwned(main!,startTicks,new IntPtr(handle));splitter.SetFocus();
+        CheckFocus();
+        // Take one verified increment at a time. Reverse at a clamp instead of assuming 60px must fit.
+        int direction=forward;
+        for(int attempt=0;attempt<6;attempt++){double old=Size();CheckFocus();NativeWindows.Key(new IntPtr(handle),direction);await Task.Delay(80);if(Math.Abs(Size()-old)<.5&&attempt==0)direction=backward;else displacement+=direction==forward?1:-1;}
+        await Wait(()=>Math.Abs(Size()-original)>2,"splitter-geometry-changed:"+splitterId,3000);
+    }
+    catch(Exception e){primaryIssue=e.GetType().Name+":"+e.Message;throw;}
+    finally
+    {
+        try
+        {
+            NativeWindows.ActivateOwned(main!,startTicks,new IntPtr(handle));splitter.SetFocus();
+            int direction=displacement>0?backward:forward;
+            for(int i=0;i<Math.Abs(displacement);i++){CheckFocus();NativeWindows.Key(new IntPtr(handle),direction);await Task.Delay(80);}
+            await Wait(()=>Math.Abs(Size()-original)<3,"splitter-original-geometry-restored:"+splitterId,5000);
+            if(originalFocus.Current.ProcessId==main!.Id&&originalFocus.Current.IsEnabled)originalFocus.SetFocus();
+        }
+        catch(Exception e){restoreIssue=e.GetType().Name+":"+e.Message;comparable=false;passed=false;}
+        Write("resize-restore-"+splitterId+".json",new{Before=before,OriginalSize=original,FinalSize=Size(),Displacement=displacement,PrimaryIssue=primaryIssue,RestoreIssue=restoreIssue,Restored=restoreIssue.Length==0,Preferences="Geometry restored through owned input; raw preference file never overwritten; exact persisted representation remains separately gated"});
+        if(restoreIssue.Length>0)throw new RestoreFailedException(primaryIssue,restoreIssue);
+    }
+    void CheckFocus(){NativeWindows.CheckOwned(main!,startTicks,new IntPtr(handle),true);var f=AutomationElement.FocusedElement;if(f.Current.ProcessId!=main!.Id||f.Current.AutomationId!=splitterId)throw new Unavailable("OwnedSplitterFocusLost");}
+}
+async Task Wait(Func<bool> predicate,string predicateId="unspecified",int deadlineMs=30000)
+{
+    var clock=Stopwatch.StartNew();while(clock.ElapsedMilliseconds<deadlineMs){if(predicate())return;await Task.Delay(40);}throw new TimeoutException("PredicateDeadline:"+predicateId);
+}
 AutomationElement? DocumentView(RouteDocument document){var windows=root!.FindAll(TreeScope.Descendants,new PropertyCondition(AutomationElement.AutomationIdProperty,"Document.Window"));foreach(AutomationElement window in windows){if(string.IsNullOrEmpty(document.CaptionContains)||Find(window,"Document.Caption")?.Current.Name.Contains(document.CaptionContains,StringComparison.Ordinal)==true)return window;}return null;}
 async Task Ready(RouteDocument document,int page){await Wait(()=>DocumentView(document) is not null);await Frame(DocumentView(document)!,page,document.Pages);}
 async Task CloseDocument(AutomationElement view){int handle=view.Current.NativeWindowHandle;if(handle==0)throw new InvalidOperationException("DocumentNativeHandleMissing");NativeWindows.GetWindowThreadProcessId(new IntPtr(handle),out uint owner);if(owner!=main!.Id)throw new InvalidOperationException("WindowOwnerMismatch");((WindowPattern)view.GetCurrentPattern(WindowPattern.Pattern)).Close();await Wait(()=>!NativeWindows.IsWindow(new IntPtr(handle)));}
 async Task Frame(AutomationElement view,int page,int pages){await Wait(()=> {string value=Find(view,"Preview.Status")?.Current.Name??"";var match=Regex.Match(value,@"Страница (\d+) из (\d+)");return match.Success&&int.Parse(match.Groups[1].Value)==page&&int.Parse(match.Groups[2].Value)==pages&&Find(view,"Preview.PageNumber")?.Current.IsEnabled==true&&Find(view,"Preview.Page") is {}image&&!image.Current.BoundingRectangle.IsEmpty;});}
-async Task Measure(string action,string document,string expected,Func<Task> work)
+async Task Measure(string action,string document,string expected,Func<Task> work,string requirement="REQUIRED")
 {
-    long tick=Stopwatch.GetTimestamp();string outcome="PASS",issue="";try{await work();}catch(Unavailable e){outcome="UNAVAILABLE";issue=e.Message;}catch(Exception e){outcome=e is TimeoutException?"TIMEOUT":"ERROR";issue=e.GetType().Name+":"+e.Message;passed=false;}
+    long tick=Stopwatch.GetTimestamp();string outcome="PASS",issue="";try{await work();}catch(NotApplicable e){outcome=requirement=="OPTIONAL_DECLARED"?"NOT_APPLICABLE":"ERROR";issue=e.Message;if(outcome=="ERROR")passed=false;}catch(Unavailable e){outcome="UNAVAILABLE";issue=e.Message;passed=false;}catch(Exception e){outcome=e is TimeoutException?"TIMEOUT":"ERROR";issue=e.GetType().Name+":"+e.Message;passed=false;}
+    if(!comparable)passed=false;
+    if(outcome != "PASS")CaptureFailure(action,issue);
     if(outcome != "PASS" && root is not null) { try { var elements=root.FindAll(TreeScope.Descendants,Condition.TrueCondition); var state=new List<object>(); foreach(AutomationElement element in elements) { var current=element.Current; if(current.AutomationId is "Document.Caption" or "Preview.Status" or "Startup.Error.Message") state.Add(new { current.AutomationId,current.Name,current.IsEnabled }); } Write("failure-state-"+steps.Count+"-private.json",state); } catch {} }
-    steps.Add(new(action,document,expected,outcome,issue,tick,Stopwatch.GetTimestamp()-tick,Stopwatch.Frequency,Stopwatch.GetElapsedTime(tick).TotalMilliseconds));
+    steps.Add(new(action,document,expected,outcome,issue,tick,Stopwatch.GetTimestamp()-tick,Stopwatch.Frequency,Stopwatch.GetElapsedTime(tick).TotalMilliseconds,requirement));
     if(main is not null&&!main.HasExited){main.Refresh();mainPeak=main.PeakWorkingSet64;}
     if(job is not null){foreach(var item in job.Snapshot())ownedProcesses[item.Id]=item.StartUtcTicks;}
     Write("steps.json",steps);
+    if(!comparable)throw new InvalidOperationException("RunIncomparableAfterRestoreFailure");
+}
+void CaptureFailure(string action,string issue)
+{
+    try{
+        var windows=AutomationElement.RootElement.FindAll(TreeScope.Children,new PropertyCondition(AutomationElement.ProcessIdProperty,main!.Id));var rows=new List<object>();
+        foreach(AutomationElement window in windows){rows.Add(new{Kind="Window",Id=window.Current.AutomationId,Enabled=window.Current.IsEnabled,Handle=window.Current.NativeWindowHandle});foreach(AutomationElement element in window.FindAll(TreeScope.Descendants,Condition.TrueCondition)){var current=element.Current;if(current.AutomationId.StartsWith("Found.",StringComparison.Ordinal)||current.AutomationId.StartsWith("Layout.",StringComparison.Ordinal))rows.Add(new{Kind="Element",Id=current.AutomationId,Enabled=current.IsEnabled,Focused=current.HasKeyboardFocus});}}
+        var focus=AutomationElement.FocusedElement;Write("diagnostic-"+steps.Count+"-private.json",new{Action=action,Issue=issue,FocusPid=focus.Current.ProcessId,FocusId=focus.Current.AutomationId,Foreground=NativeWindows.Foreground().ToInt64(),Windows=rows,Utc=DateTime.UtcNow});
+    }catch(Exception e){Write("diagnostic-"+steps.Count+"-private.json",new{Action=action,Issue=issue,DiagnosticFailure=e.GetType().Name});}
 }
 void Write(string name,object value)=>File.WriteAllText(Path.Combine(output,name),JsonSerializer.Serialize(value));
-record Step(string Action,string Document,string Expected,string Outcome,string Issue,long StartTicks,long DurationTicks,long Frequency,double Milliseconds);
+record Step(string Action,string Document,string Expected,string Outcome,string Issue,long StartTicks,long DurationTicks,long Frequency,double Milliseconds,string Requirement="REQUIRED");
 sealed class Unavailable(string message):Exception(message);
+sealed class NotApplicable(string message):Exception(message);
+sealed class RestoreFailedException(string primary,string cleanup):Exception("Primary="+primary+";Restore="+cleanup);
 
-sealed record Route(RouteDocument[] Documents,string[]? FolderAutomationIds=null);
+sealed record Route(RouteDocument[] Documents,string[]? FolderAutomationIds=null,bool MouseResize=true);
 sealed record RouteDocument(int Id,int Pages,string Format,string? CaptionContains,bool ExpectRefusal=false);
-static class NativeWindows{[DllImport("user32.dll")]public static extern uint GetDpiForWindow(IntPtr hwnd);[DllImport("user32.dll")]public static extern bool IsWindow(IntPtr hwnd);[DllImport("user32.dll")]public static extern uint GetWindowThreadProcessId(IntPtr hwnd,out uint process);[DllImport("user32.dll")]static extern IntPtr SendMessageTimeout(IntPtr hwnd,uint message,UIntPtr wparam,IntPtr lparam,uint flags,uint timeout,out UIntPtr result);public static void Key(IntPtr hwnd,int key){if(SendMessageTimeout(hwnd,0x100,new UIntPtr((uint)key),new IntPtr(1),2,500,out _)==IntPtr.Zero)throw new TimeoutException("OwnedKeyDispatchTimeout");SendMessageTimeout(hwnd,0x101,new UIntPtr((uint)key),new IntPtr(unchecked((int)0xC0000001)),2,500,out _);}}
+static class NativeWindows{[DllImport("user32.dll")]static extern IntPtr GetForegroundWindow();[DllImport("user32.dll")]static extern bool SetForegroundWindow(IntPtr hwnd);public static IntPtr Foreground()=>GetForegroundWindow();public static void CheckOwned(Process owner,long start,IntPtr hwnd,bool foreground)=>OwnedInput.Check(owner,start,hwnd,foreground);public static void ActivateOwned(Process owner,long start,IntPtr hwnd){CheckOwned(owner,start,hwnd,false);SetForegroundWindow(hwnd);CheckOwned(owner,start,hwnd,true);}[DllImport("user32.dll")]public static extern uint GetDpiForWindow(IntPtr hwnd);[DllImport("user32.dll")]public static extern bool IsWindow(IntPtr hwnd);[DllImport("user32.dll")]public static extern uint GetWindowThreadProcessId(IntPtr hwnd,out uint process);[DllImport("user32.dll")]static extern IntPtr SendMessageTimeout(IntPtr hwnd,uint message,UIntPtr wparam,IntPtr lparam,uint flags,uint timeout,out UIntPtr result);public static void Key(IntPtr hwnd,int key){if(SendMessageTimeout(hwnd,0x100,new UIntPtr((uint)key),new IntPtr(1),2,500,out _)==IntPtr.Zero)throw new TimeoutException("OwnedKeyDispatchTimeout");SendMessageTimeout(hwnd,0x101,new UIntPtr((uint)key),new IntPtr(unchecked((int)0xC0000001)),2,500,out _);}}

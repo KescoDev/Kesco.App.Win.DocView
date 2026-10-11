@@ -8,7 +8,7 @@ param(
     [string]$RunnerExecutable,
     [string]$SourceIntegrityManifest,
     [switch]$Pilot,
-    [int]$RunDeadlineSeconds=300
+    [ValidateRange(30,3600)][int]$RunDeadlineSeconds=900
 )
 $ErrorActionPreference='Stop'
 [Threading.Thread]::CurrentThread.CurrentCulture=[Globalization.CultureInfo]::InvariantCulture
@@ -47,22 +47,14 @@ foreach($file in $manifest.Files){
     if(-not $path.StartsWith($package.TrimEnd('\')+'\',[StringComparison]::OrdinalIgnoreCase)){throw 'Manifest path escapes package'}
     if(-not (Test-Path -LiteralPath $path) -or (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -ne $file.Sha256){throw ('Package integrity mismatch: '+$file.Path)}
 }
-$runner=$RunnerExecutable
-if(-not $runner){$bundled=Join-Path $PSScriptRoot 'Runner/published/Runner.exe';if(Test-Path $bundled){$runner=$bundled}else{
-    $runner=Join-Path $PSScriptRoot 'Runner/bin/Release/net10.0-windows/Runner.exe'
-    dotnet build (Join-Path $PSScriptRoot 'Runner/Runner.csproj') -c Release --nologo
-    if($LASTEXITCODE -ne 0){throw 'Runner build failed; use a self-contained automation bundle or .NET 10 SDK'}
-}}
-$runner=[IO.Path]::GetFullPath($runner)
-if(-not (Test-Path -LiteralPath $runner)){throw 'Runner executable missing'}
-$runnerAssembly=Join-Path ([IO.Path]::GetDirectoryName($runner)) 'Runner.dll'
-$assemblyHash=(Get-FileHash -LiteralPath $runnerAssembly).Hash
+$selection=& (Join-Path $PSScriptRoot 'Resolve-ProfileRunner.ps1') -ToolDirectory $PSScriptRoot -EvidenceDirectory $EvidenceDirectory -RunnerExecutable $RunnerExecutable
+$runner=$selection.Executable;$runnerAssembly=$selection.Assembly;$assemblyHash=$selection.AssemblyHash
 $null=[IO.Directory]::CreateDirectory([IO.Path]::GetFullPath($EvidenceDirectory))
 $series=Join-Path ([IO.Path]::GetFullPath($EvidenceDirectory)) ('DocView-GuiProfile-'+[guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $series|Out-Null
 $series|Set-Content (Join-Path $env:TEMP 'DocView-GuiProfile-series-path.txt') -Encoding UTF8
 $count=if($Pilot){1}else{3}
-[pscustomobject]@{SeriesId=[IO.Path]::GetFileName($series);Kind=$(if($Pilot){'PILOT_NOT_BASELINE'}else{'THREE_RUN_BASELINE'});Runs=$count;PackageSource=$manifest.SourceCommit;PackageTree=$manifest.SourceTree;ManifestHash=(Get-FileHash (Join-Path $package 'package-manifest.json')).Hash;RunnerHash=(Get-FileHash $runner).Hash;RunnerAssemblyHash=$assemblyHash;EntryScriptHash=(Get-FileHash $PSCommandPath).Hash;RouteHash=(Get-FileHash $RouteConfiguration).Hash;IncomingHash=$incomingHash;ExistingCorpusOnly=$true;OsCacheReset=$false;FullPageCache=$false;ConsoleObserver=$false;ResponsivenessProbe='WM_NULL every 100ms with 250ms timeout; external observer overhead'}|ConvertTo-Json -Depth 4|Set-Content (Join-Path $series 'series.json') -Encoding UTF8
+[pscustomobject]@{SeriesId=[IO.Path]::GetFileName($series);Kind=$(if($Pilot){'PILOT_NOT_BASELINE'}else{'THREE_RUN_BASELINE'});Runs=$count;PackageSource=$manifest.SourceCommit;PackageTree=$manifest.SourceTree;ManifestHash=(Get-FileHash (Join-Path $package 'package-manifest.json')).Hash;RunnerHash=(Get-FileHash $runner).Hash;RunnerAssemblyHash=$assemblyHash;EntryScriptHash=(Get-FileHash $PSCommandPath).Hash;RouteHash=(Get-FileHash $RouteConfiguration).Hash;IncomingHash=$incomingHash;ExistingCorpusOnly=$true;OsCacheReset=$false;FullPageCache=$false;ConsoleObserver=$false;OuterDeadlineSeconds=$RunDeadlineSeconds;RunnerSelection=$selection.Selection;ResponsivenessProbe='WM_NULL every 100ms with 250ms timeout; external observer overhead'}|ConvertTo-Json -Depth 4|Set-Content (Join-Path $series 'series.json') -Encoding UTF8
 $results=@()
 foreach($iteration in 1..$count){
     $output=Join-Path $series ('run-'+$iteration);New-Item -ItemType Directory -Path $output|Out-Null

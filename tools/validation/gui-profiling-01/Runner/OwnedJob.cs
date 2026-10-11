@@ -24,7 +24,12 @@ sealed class OwnedJob : IDisposable
             int count=Marshal.ReadInt32(buffer,4);if(count>4096)throw new InvalidOperationException("OwnedJobCapacity");
             for(int index=0;index<count;index++){
                 int id=checked((int)Marshal.ReadIntPtr(buffer,8+index*IntPtr.Size).ToInt64());
-                try{using var process=Process.GetProcessById(id);result.Add((id,process.StartTime.ToUniversalTime().Ticks));}catch(ArgumentException){}
+                try{
+                    using var process=Process.GetProcessById(id);
+                    // PID may have exited/recycled after the job query. Confirm membership before collecting identity.
+                    if(IsProcessInJob(process.Handle,handle,out bool member)&&member)
+                        result.Add((id,process.StartTime.ToUniversalTime().Ticks));
+                }catch(ArgumentException){}catch(Win32Exception){}catch(InvalidOperationException){}
             }
             return result;
         }finally{Marshal.FreeHGlobal(buffer);}
@@ -36,4 +41,5 @@ sealed class OwnedJob : IDisposable
     [DllImport("kernel32", SetLastError = true)] static extern bool SetInformationJobObject(SafeFileHandle job, int type, ref ExtendedLimits information, uint length);
     [DllImport("kernel32", SetLastError = true)] static extern bool AssignProcessToJobObject(SafeFileHandle job, IntPtr process);
     [DllImport("kernel32", SetLastError = true)] static extern bool QueryInformationJobObject(SafeFileHandle job,int type,IntPtr information,uint length,out uint returned);
+    [DllImport("kernel32", SetLastError = true)] static extern bool IsProcessInJob(IntPtr process,SafeFileHandle job,out bool result);
 }
