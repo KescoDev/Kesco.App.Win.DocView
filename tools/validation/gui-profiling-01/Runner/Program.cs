@@ -128,7 +128,7 @@ try
     { await Click(root!,"B17.Cancel");await Click(root!,"B17.Close");await Wait(()=>Find(root!,"B17.Incoming") is null); });
     }
     await Measure("primary-close","stand","Actual own primary exit",async()=>
-    { main.CloseMainWindow();await Wait(()=>main.HasExited); });
+    { NativeWindows.CheckOwned(main,startTicks,new IntPtr(root.Current.NativeWindowHandle),false);((WindowPattern)root.GetCurrentPattern(WindowPattern.Pattern)).Close();await Wait(()=>main.HasExited,"actual-owned-main-window-exit"); });
 }
 catch(Exception error){passed=false;Write("failure-private.json",new{Type=error.GetType().Name,error.Message});}
 finally
@@ -136,7 +136,7 @@ finally
     var cleanupErrors=new List<string>();
     try
     {
-        try { if(main is not null&&!main.HasExited&&main.StartTime.ToUniversalTime().Ticks==startTicks){main.CloseMainWindow();if(!main.WaitForExit(5000))main.Kill();main.WaitForExit(5000);} }
+        try { if(main is not null&&!main.HasExited&&main.StartTime.ToUniversalTime().Ticks==startTicks){main.Refresh();main.CloseMainWindow();if(!main.WaitForExit(5000))main.Kill();main.WaitForExit(5000);} }
         catch(Exception e){passed=false;cleanupErrors.Add("Primary:"+e.GetType().Name);}
         try { resources?.Dispose();if(resources is not null)Write("owned-resources.json",resources.Receipt()); }
         catch(Exception e){passed=false;cleanupErrors.Add("Resources:"+e.GetType().Name);}

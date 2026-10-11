@@ -98,6 +98,7 @@ if((Get-FileHash -LiteralPath $runnerAssembly).Hash -ne $assemblyHash){throw 'Ru
 foreach($file in $integrityFiles){if((Get-FileHash -LiteralPath $file.Path -Algorithm SHA256).Hash -ne $file.Sha256){throw 'Source integrity changed during series; retain evidence'}}
 [pscustomobject]@{FilesChecked=@($integrityFiles).Count;BeforeAfterUnchanged=$true;Scope=$(if(@($integrityFiles).Count){'Explicit private source manifest'}else{'NOT_CONFIGURED'})}|ConvertTo-Json|Set-Content (Join-Path $series 'source-integrity.json') -Encoding UTF8
 & (Join-Path $PSScriptRoot 'Export-SeriesMeans.ps1') -SeriesDirectory $series
+& (Join-Path $PSScriptRoot 'Export-BackendIdentity.ps1') -SeriesDirectory $series
 & (Join-Path $PSScriptRoot 'Export-TextProfile.ps1') -SeriesDirectory $series
 
 & (Join-Path $PSScriptRoot 'Export-RouteWall.ps1') -SeriesDirectory $series
