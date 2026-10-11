@@ -1,0 +1,8 @@
+﻿"Action","Document","Occurrence","Run1","Run2","Run3","MeanMilliseconds","ObservedMeanMilliseconds","ComparableAllRuns","Outcomes"
+"physical-final-frame-identity","125","1","81.9772",,,,,"False","PASS"
+"document-close","125","1","56.6507",,,,,"False","PASS"
+"primary-close","stand","1","245.5484",,,,,"False","PASS"
+"preview-mouse-resize-release-cancel","125","1","7387.5584",,,,,"False","PASS"
+"startup","stand","1","9242.8397",,,,,"False","PASS"
+"startup-news-close","stand","1","1461.1953",,,,,"False","PASS"
+"physical-window-placement","125","1","121.6526",,,,,"False","PASS"

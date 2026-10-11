@@ -17,6 +17,7 @@ param(
     [switch]$UncompressedMain,
     [switch]$SharedRuntime,
     [switch]$IncludeDeploymentProbe,
+    [ValidateSet('Managed','Native')][string]$DocViewTiffBackend='Managed',
     [ValidatePattern('^10\.0\.\d+$')][string]$RuntimeVersion,
     [ValidatePattern('^[0-9a-f]{40}$')][string]$ExpectedSourceCommit
 )
@@ -31,7 +32,7 @@ $sdkVersion = (& dotnet --version).Trim()
 if(-not $runtimeVersion){$runtimeVersion = (& dotnet --list-runtimes | ForEach-Object { if ($_ -match '^Microsoft.NETCore.App (10\.0\.\d+) ') { [version]$Matches[1] } } | Sort-Object -Descending | Select-Object -First 1).ToString()}
 $destinationPath = [IO.Path]::GetFullPath($Destination)
 $zipPath=$destinationPath.TrimEnd('\')+'.zip'
-foreach($adjacent in @($zipPath,($zipPath+'.sha256'),($destinationPath.TrimEnd('\')+'.manifest.sha256'))){
+foreach($adjacent in @($zipPath,($zipPath+'.sha256'),($destinationPath.TrimEnd('\')+'.manifest.sha256'),($destinationPath.TrimEnd('\')+'.tiff-manifest.json'),($destinationPath.TrimEnd('\')+'.tiff-manifest.json.sha256'))){
     if(Test-Path -LiteralPath $adjacent){throw 'Adjacent publication artifact already exists.'}
 }
 if ($destinationPath.StartsWith($checkout.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase)) {
@@ -68,7 +69,7 @@ function Publish-Project([string]$RelativeProject, [string]$Output, [bool]$Singl
         '--self-contained', $contained, ('-p:SelfContained=' + $contained), '-o', $Output, '-m:1', '-v', 'minimal',
         '-p:PublishTrimmed=false', '-p:DebugType=embedded', '-p:DebugSymbols=false',
         '-p:GenerateDocumentationFile=false', '-p:DocViewSkipPublishedWorkers=true', '-p:DocViewStandPublish=true',
-        '--disable-build-servers', '-p:UseSharedCompilation=false', ('-p:RuntimeFrameworkVersion=' + $runtimeVersion))
+        '--disable-build-servers', '-p:UseSharedCompilation=false', '-p:DocViewTiffAssetsRid=win-x64', ('-p:RuntimeFrameworkVersion=' + $runtimeVersion), ('-p:DocViewTiffBackend='+$DocViewTiffBackend))
     if ($SingleFile) {
         $compression = if($UncompressedMain -or $SharedRuntime){'false'}else{'true'}
         $extractNative=if($SharedRuntime -and $Output -ne $destinationPath){'false'}else{'true'}
@@ -116,7 +117,7 @@ foreach($document in @('test-domain-runbook.md','test-domain-inputs.md')){
     Copy-Item -LiteralPath (Join-Path $checkout ('docs/deployment/'+$document)) -Destination $deploymentTarget
 }
 Copy-Item -LiteralPath (Join-Path $checkout 'tools/validation/post-merge/OwnedProcessScope.cs') -Destination $deploymentTarget
-Write-DocViewPackageSbom -Checkout $checkout -Destination $destinationPath -RuntimeVersion $runtimeVersion -IncludeDeploymentProbe:$IncludeDeploymentProbe
+Write-DocViewPackageSbom -Checkout $checkout -Destination $destinationPath -RuntimeVersion $runtimeVersion -IncludeDeploymentProbe:$IncludeDeploymentProbe -DocViewTiffBackend $DocViewTiffBackend
 $files = @(Get-ChildItem -LiteralPath $destinationPath -File -Recurse)
 $receipt = [ordered]@{
     BuiltAtUtc = [DateTime]::UtcNow.ToString('o'); RuntimeIdentifier = 'win-x64'
@@ -124,6 +125,7 @@ $receipt = [ordered]@{
     RuntimeProvenance=$(if($SharedRuntime){'Installed Microsoft .NET runtime; package hashes retained, upstream verification not claimed'}else{'Pinned Microsoft runtime packs resolved by dotnet publish; NuGet content hashes and package file hashes retained, upstream verification not claimed'})
     MainExecutable = 'DocView.exe'; MainSelfContained = -not [bool]$SharedRuntime; MainSingleFile = $true
     DeploymentProbeIncluded = [bool]$IncludeDeploymentProbe
+    RequestedTiffBackend = $DocViewTiffBackend
     HelpersSelfContained = -not [bool]$SharedRuntime; WholeDistributionSingleFile = $false
     DistributionSelfContained = $true; PrivateSharedRuntime = [bool]$SharedRuntime; RuntimeVersion = $runtimeVersion
     ImagingWorkerSingleFile = [bool]$SharedRuntime; BrowserHostSingleFile = [bool]$SharedRuntime
@@ -167,5 +169,6 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 New-DocViewPackageZip -Directory $destinationPath -Zip $zipPath
 $zipHash=(Get-FileHash -LiteralPath $zipPath -Algorithm SHA256).Hash
 [IO.File]::WriteAllText($zipPath+'.sha256',$zipHash+'  '+[IO.Path]::GetFileName($zipPath)+[Environment]::NewLine)
+& (Join-Path $PSScriptRoot 'tiff-backends/Write-BackendManifest.ps1') -PackageDirectory $destinationPath -RequestedBackend $DocViewTiffBackend
 [pscustomobject]@{ Directory = $destinationPath; Executable = $main; MainMiB = [math]::Round($receipt.MainBytes / 1MB, 1);
     DistributionMiB = [math]::Round($manifest.DistributionBytes / 1MB, 1); Zip=$zipPath; ZipSha256=$zipHash; ManifestSha256=$manifestHash }

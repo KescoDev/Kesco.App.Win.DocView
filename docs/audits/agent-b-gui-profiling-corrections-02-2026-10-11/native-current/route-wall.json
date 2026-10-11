@@ -1,0 +1,7 @@
+﻿{
+    "AllGuiRouteAttempts":  true,
+    "MeanGuiRouteWallMilliseconds":  677540.8334,
+    "AllActionsPassed":  false,
+    "MissingResultReceipts":  0,
+    "Definition":  "Same declared monotonic route interval in all three; original scenario receipts, collector failures and cleanup evidence remain separate"
+}

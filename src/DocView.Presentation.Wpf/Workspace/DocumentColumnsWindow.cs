@@ -37,7 +37,17 @@ internal sealed class DocumentColumnsWindow : Window
         grid.Columns.Add(DialogCaptions.Static(new DataGridTextColumn { Header = "Ширина", Binding = new Binding(nameof(DocumentColumnDraft.Width)) { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged, ConverterCulture = draftCulture }, Width = 90 }, System.Windows.Controls.DataGridColumn.HeaderProperty));
         var rows = new Style(typeof(DataGridRow)); rows.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, new Binding(nameof(DocumentColumnDraft.Field)) { StringFormat = "Columns.Row.{0}" })); grid.RowStyle = rows;
         foreach (var column in grid.Columns) DesktopLanguagePresentation.Mark(column, DataGridColumn.HeaderProperty);
-        void Button(string text, string id, Action action) { var button = new Button { Content = text, IsCancel = id == "Columns.Cancel", Margin = new(3), Padding = new(8, 3, 8, 3) }; AutomationProperties.SetAutomationId(button, id); AutomationProperties.SetName(button, text switch { "↑" => "Переместить столбец вверх", "↓" => "Переместить столбец вниз", _ => text }); DesktopLanguagePresentation.Mark(button, ContentControl.ContentProperty); DesktopLanguagePresentation.Mark(button, AutomationProperties.NameProperty); button.Click += (_, _) => action(); footer.Children.Add(button); }
+        void Button(string text, string id, Action action)
+        {
+            var button = new Button { Content = text, IsCancel = id == "Columns.Cancel", Margin = new(3), Padding = new(8, 3, 8, 3) };
+            AutomationProperties.SetAutomationId(button, id);
+            var caption = text switch { "↑" => "Переместить столбец вверх", "↓" => "Переместить столбец вниз", _ => text };
+            AutomationProperties.SetName(button, caption);
+            if (id is "Columns.Up" or "Columns.Down") CommandIcons.Toolbar(button, id, caption);
+            else DesktopLanguagePresentation.Mark(button, ContentControl.ContentProperty);
+            DesktopLanguagePresentation.Mark(button, AutomationProperties.NameProperty);
+            button.Click += (_, _) => action(); footer.Children.Add(button);
+        }
         Button("↑", "Columns.Up", () => { if (grid.SelectedItem is DocumentColumnDraft row) model.Move(row, -1); });
         Button("↓", "Columns.Down", () => { if (grid.SelectedItem is DocumentColumnDraft row) model.Move(row, 1); });
         Button("По умолчанию", "Columns.Reset", model.Reset);

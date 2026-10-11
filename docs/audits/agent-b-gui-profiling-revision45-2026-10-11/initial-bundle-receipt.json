@@ -1,0 +1,9 @@
+﻿{
+    "Directory":  "C:\\docView_migration\\artifacts\\AgentB-GuiProfile\\Revision45\\DocView-GuiProfile-Automation-5395b56d7b47400db2bc7668c476bbaa",
+    "Zip":  "C:\\docView_migration\\artifacts\\AgentB-GuiProfile\\Revision45\\DocView-GuiProfile-Automation-5395b56d7b47400db2bc7668c476bbaa.zip",
+    "Sha256":  "EA4D3BAFACA18EDF4296D776D7332B7D82F0C30125510E31CD8E97689BDEEF50",
+    "DomainRequiresSdk":  false,
+    "IncludesDocView":  false,
+    "IncludesExactSourceMenuTestHost":  false,
+    "IncludesDocumentsOrCredentials":  false
+}

@@ -1,0 +1,39 @@
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using Microsoft.Win32.SafeHandles;
+
+sealed class OwnedJob : IDisposable
+{
+    readonly SafeFileHandle handle = CreateJobObject(IntPtr.Zero, null);
+    public OwnedJob(Process process)
+    {
+        if (handle.IsInvalid) throw new Win32Exception();
+        var limits = new ExtendedLimits { Basic = new BasicLimits { Flags = 0x2000 } };
+        if (!SetInformationJobObject(handle, 9, ref limits, (uint)Marshal.SizeOf<ExtendedLimits>()) || !AssignProcessToJobObject(handle, process.Handle))
+        { handle.Dispose(); throw new Win32Exception(); }
+    }
+    public void Dispose() => handle.Dispose();
+    public void Add(Process process)
+    { if(!AssignProcessToJobObject(handle,process.Handle)) throw new Win32Exception(); }
+    public IReadOnlyList<(int Id,long StartUtcTicks)> Snapshot()
+    {
+        var result=new List<(int,long)>();var buffer=Marshal.AllocHGlobal(65536);
+        try{
+            if(!QueryInformationJobObject(handle,3,buffer,65536,out _))throw new Win32Exception();
+            int count=Marshal.ReadInt32(buffer,4);if(count>4096)throw new InvalidOperationException("OwnedJobCapacity");
+            for(int index=0;index<count;index++){
+                int id=checked((int)Marshal.ReadIntPtr(buffer,8+index*IntPtr.Size).ToInt64());
+                try{using var process=Process.GetProcessById(id);result.Add((id,process.StartTime.ToUniversalTime().Ticks));}catch(ArgumentException){}
+            }
+            return result;
+        }finally{Marshal.FreeHGlobal(buffer);}
+    }
+    [StructLayout(LayoutKind.Sequential)] struct BasicLimits { public long ProcessTime, JobTime; public uint Flags; public nuint Minimum, Maximum; public uint Processes; public nuint Affinity; public uint Priority, Scheduling; }
+    [StructLayout(LayoutKind.Sequential)] struct Counters { public ulong Read, Write, Other, ReadBytes, WriteBytes, OtherBytes; }
+    [StructLayout(LayoutKind.Sequential)] struct ExtendedLimits { public BasicLimits Basic; public Counters IO; public nuint ProcessMemory, JobMemory, PeakProcess, PeakJob; }
+    [DllImport("kernel32", CharSet = CharSet.Unicode, SetLastError = true)] static extern SafeFileHandle CreateJobObject(IntPtr attributes, string? name);
+    [DllImport("kernel32", SetLastError = true)] static extern bool SetInformationJobObject(SafeFileHandle job, int type, ref ExtendedLimits information, uint length);
+    [DllImport("kernel32", SetLastError = true)] static extern bool AssignProcessToJobObject(SafeFileHandle job, IntPtr process);
+    [DllImport("kernel32", SetLastError = true)] static extern bool QueryInformationJobObject(SafeFileHandle job,int type,IntPtr information,uint length,out uint returned);
+}

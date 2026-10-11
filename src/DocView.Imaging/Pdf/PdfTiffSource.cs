@@ -12,7 +12,7 @@ namespace DocView.Imaging;
 internal sealed partial class PdfTiffSource : IDisposable
 {
     // Only pixel/container/geometry tags plus the separately validated Wang policy are admitted.
-    private static readonly HashSet<ushort> PixelTags =
+    internal static readonly HashSet<ushort> PixelTags =
         [254, 255, 256, 257, 258, 259, 262, 266, 273, 274, 277, 278, 279, 282, 283, 284, 292, 293, 296, 297, 317, 320, 322, 323, 324, 325, 338, 339, 32932];
     private readonly ClassicTiffOutputSource source;
 
@@ -20,7 +20,7 @@ internal sealed partial class PdfTiffSource : IDisposable
     internal PdfTiffSource(NativeOutputSource facts, byte[] buffer, CancellationToken token) => source = ClassicTiffOutputSource.Open(facts, buffer, token);
 
     /// <summary>Checks native source geometry, physical PDF size, annotation intent and shared ROI pixel budget without decoding.</summary>
-    internal static long Validate(NativeOutputPage intent, NativeOutputSource source)
+    internal static long Validate(NativeOutputPage intent, NativeOutputSource source, bool boundedRows = false)
     {
         var page = intent.Page;
         if (NativeSourceFormat.FromPath(source.FilePath) != "TIF" || page.Tiff is null || page.Pdf is not null || page.Raster is not null)
@@ -28,9 +28,11 @@ internal sealed partial class PdfTiffSource : IDisposable
         TiffDocumentOutputWriter.ValidateNativeGeometry(page);
         intent.Crop.ValidateWithin(page.Width, page.Height, integralPixels: true);
         long pixels = checked((long)intent.Crop.Width * (long)intent.Crop.Height);
-        if (pixels > PdfRasterSource.MaximumPagePixels || page.DpiX is null || page.DpiY is null ||
+        if (!boundedRows && pixels > PdfRasterSource.MaximumPagePixels)
+            throw new UnsupportedDocumentFeaturesException(NativeOutputRefusal.RasterPageBudget);
+        if (page.DpiX is null || page.DpiY is null ||
             !intent.Edits.IsDefaultOrEmpty && (page.DpiX != page.DpiY || intent.Annotations == NativeAnnotationOutput.Keep && (intent.Crop.FlipX || intent.Crop.FlipY)))
-            throw new UnsupportedDocumentFeaturesException();
+            throw new UnsupportedDocumentFeaturesException(NativeOutputRefusal.PhysicalGeometry);
         _ = PdfRasterPageConversion.PhysicalSize(page); return pixels;
     }
 
@@ -39,7 +41,7 @@ internal sealed partial class PdfTiffSource : IDisposable
         NativeConvertedLayerBudget budget, int? sourceCodePage, CancellationToken token)
     {
         var directory = source.ReadDirectory(intent.Page.SourcePageIndex, token);
-        if (directory.Tags.Any(tag => !PixelTags.Contains(tag.Number))) throw new UnsupportedDocumentFeaturesException();
+        if (directory.Tags.Any(tag => !PixelTags.Contains(tag.Number))) throw new UnsupportedDocumentFeaturesException(NativeOutputRefusal.TiffMetadata);
         var edits = ResolveLayers(directory, intent, budget, sourceCodePage, token);
         if (!edits.IsDefaultOrEmpty && (intent.Page.DpiX != intent.Page.DpiY || intent.Annotations == NativeAnnotationOutput.Keep && (intent.Crop.FlipX || intent.Crop.FlipY)))
             throw new UnsupportedDocumentFeaturesException();

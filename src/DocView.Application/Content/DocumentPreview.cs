@@ -34,6 +34,14 @@ public interface IImagePageRenderer : IAsyncDisposable
     Task<PageFrame> RenderAsync(DocumentImage image, int pageIndex, int maxWidth, int maxHeight, int quarterTurns, CancellationToken cancellationToken);
 }
 
+/// <summary>Optional source-native ROI capability; unsupported renderers never silently upscale an overview.</summary>
+public interface IImageRegionRenderer
+{
+    /// <summary>Renders only a bounded source region under the same authorized source ownership as a page.</summary>
+    Task<PageFrame> RenderRegionAsync(DocumentImage image, int pageIndex, int width, int height, int quarterTurns,
+        PageRenderRegion region, CancellationToken token);
+}
+
 /// <summary>Safe preview failure understood by presentation; never carries a filename or raw codec/OS message.</summary>
 public sealed class PreviewException(string message) : Exception(message);
 

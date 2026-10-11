@@ -1,0 +1,7 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0-windows</TargetFramework><UseWPF>true</UseWPF><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><DocViewSkipPublishedWorkers>true</DocViewSkipPublishedWorkers></PropertyGroup>
+  <Target Name="RequirePinnedSource" BeforeTargets="PrepareForBuild" Condition="'$(DocViewPinnedSource)' == ''"><Error Text="Exact clean DocViewPinnedSource required." /></Target>
+  <ItemGroup><ProjectReference Include="$(DocViewPinnedSource)/src/DocView.Presentation.Wpf/DocView.Presentation.Wpf.csproj" /><ProjectReference Include="$(DocViewPinnedSource)/tests/DocView.Tests/DocView.Tests.csproj" /></ItemGroup>
+  <Target Name="ExcludeUnusedHosts" AfterTargets="ComputeFilesToPublish"><ItemGroup><ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(ResolvedFileToPublish.RelativePath)' == 'DocView.SchemaGuard.exe' or '%(ResolvedFileToPublish.RelativePath)' == 'DocView.SchemaGuard.deps.json' or '%(ResolvedFileToPublish.RelativePath)' == 'DocView.SchemaGuard.runtimeconfig.json'" /><ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="$([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').EndsWith('.exe')) and '%(ResolvedFileToPublish.RelativePath)' != 'DisplayedWangProof.exe' and '%(ResolvedFileToPublish.RelativePath)' != 'createdump.exe'" /></ItemGroup></Target>
+</Project>
+

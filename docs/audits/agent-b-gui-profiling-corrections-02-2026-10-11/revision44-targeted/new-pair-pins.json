@@ -1,0 +1,19 @@
+﻿{
+    "Handoff":  "1010c7edfff03aa33f11e4423377e97d447d2466",
+    "Source":  "6f7dde074093c17384d3c4422380e16ebbcdfd9d",
+    "Tree":  "48af091cc9cf57c71ad2f95dbf16f971729214ef",
+    "Verified":  [
+                     {
+                         "Backend":  "Managed",
+                         "Directory":  "C:\\docView_migration\\publish\\DocView-Revision44-Managed-6f7dde07-20261011-172610",
+                         "ArchiveSha256":  "45A44CB274F27DF867936720B770AB2906796D5A4685C8468BD07CE3366F2F98",
+                         "InventorySha256":  "62026D38730B38109E40CEC7798C6EBE74ED112B62B5DD34075D6E5752B02D1D"
+                     },
+                     {
+                         "Backend":  "Native",
+                         "Directory":  "C:\\docView_migration\\publish\\DocView-Revision44-Native-6f7dde07-20261011-172610",
+                         "ArchiveSha256":  "A850386A20637014C14DF10799C5164A63AE731A6C37C457EDFDDC2D1DBD3EF7",
+                         "InventorySha256":  "EB1027A301478665D12A2DD029A7BC9AE148FF6520C3A094CCB0CC61A9F484A4"
+                     }
+                 ]
+}

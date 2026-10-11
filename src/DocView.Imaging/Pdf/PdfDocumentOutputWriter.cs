@@ -24,7 +24,15 @@ public static class PdfDocumentOutputWriter
     public static PreparedNativeOutput Prepare(NativeOutputPlan plan, CancellationToken token = default, IRasterPageDecoder? rasterDecoder = null,
         IPdfAnnotationAppearance? pdfAppearance = null)
     {
-        Validate(plan); token.ThrowIfCancellationRequested();
+        bool streamingTiff = PdfTiffStreamingWriter.IsCandidate(plan);
+        Validate(plan, streamingTiff); token.ThrowIfCancellationRequested();
+        if (streamingTiff)
+        {
+            var streamed = PdfTiffStreamingWriter.TryPrepare(plan, token);
+            if (streamed is not null) return streamed;
+            // Retained Wang layers still use the existing physical/vector authoring path and its bounds.
+            Validate(plan);
+        }
         bool passthrough = OriginalPassthrough(plan);
         var sources = new Source?[plan.Sources.Length]; var counts = new int[plan.Pages.Length];
         var authored = new ImmutableArray<PdfAnnotationAuthoring.ExpectedLayer>[plan.Pages.Length];
@@ -64,7 +72,7 @@ public static class PdfDocumentOutputWriter
     }
 
     /// <summary>Validates the whole immutable intent before private file creation/native source access.</summary>
-    private static void Validate(NativeOutputPlan plan)
+    private static void Validate(NativeOutputPlan plan, bool streamingTiff = false)
     {
         ArgumentNullException.ThrowIfNull(plan);
         if (plan.Format != "PDF" || plan.Sources.IsDefaultOrEmpty || plan.Sources.Length > 16 || plan.Pages.IsDefaultOrEmpty || plan.Pages.Length > SourcePreparationProtocol.MaximumPages ||
@@ -105,8 +113,9 @@ public static class PdfDocumentOutputWriter
             }
             else if (page.Page.Tiff is not null)
             {
-                generatedPixels += PdfTiffSource.Validate(page, plan.Sources[page.Source]);
-                if (generatedPixels > PdfRasterSource.MaximumIncludedPixels) throw new UnsupportedDocumentFeaturesException();
+                generatedPixels += PdfTiffSource.Validate(page, plan.Sources[page.Source], streamingTiff);
+                if (!streamingTiff && generatedPixels > PdfRasterSource.MaximumIncludedPixels)
+                    throw new UnsupportedDocumentFeaturesException(NativeOutputRefusal.RasterDocumentBudget);
             }
             else if (NativeSourceFormat.FromPath(plan.Sources[page.Source].FilePath) != "PDF" || PdfSourceGeometry.TryCreate(page.Page) is null)
                 throw new UnsupportedDocumentFeaturesException();

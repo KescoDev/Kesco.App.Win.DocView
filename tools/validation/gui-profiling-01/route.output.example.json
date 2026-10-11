@@ -1,0 +1,15 @@
+{
+  "Module": "OutputMenus",
+  "RevisionGuardEvidence": "C:\\DocViewProfilingEvidence\\source-menu-guard.json",
+  "MouseResize": false,
+  "TemporaryExport": true,
+  "Documents": [
+    {
+      "Id": 125,
+      "Pages": 3,
+      "Format": "PDF",
+      "CaptionContains": "Тестовый",
+      "SourceFile": "C:\\DocViewAuthorizedSources\\existing-three-page.pdf"
+    }
+  ]
+}

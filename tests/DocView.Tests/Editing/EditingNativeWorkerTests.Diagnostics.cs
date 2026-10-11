@@ -7,6 +7,42 @@ namespace DocView.Tests;
 
 public sealed partial class EditingNativeWorkerTests
 {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ActualAnnotationRendererProducesAndForwardsCorrelatedWorkerStages(bool filtered)
+    {
+        using var logs = new LoggingTests.TemporaryLogs();
+        await using var sink = new JsonFileLoggerProvider(new DocViewLoggingOptions
+        { Directory = logs.Path, Levels = new Dictionary<string, LogLevel> { ["Default"] = LogLevel.Debug } });
+        using var logging = DocViewLoggingComposition.CreateFactory(sink);
+        var logger = logging.CreateLogger<ProcessEditingArtifactProvider>();
+        string path = Path.Combine(directory, "producer.tif"); FixtureCorpus.WriteTiff(path, 64, 96, 1);
+        await using var provider = new ProcessEditingArtifactProvider(Path.Combine(directory, "producer"),
+            Path.Combine(AppContext.BaseDirectory, "Worker", "DocView.Imaging.Worker.exe"), new NoArchiveReads(), logger, 1251);
+        using var choice = provider.RegisterImport(path);
+        await using var source = await provider.OpenImportAsync(choice.Selection, default);
+        Guid operation = Guid.NewGuid();
+        using (DocView.Application.DiagnosticOperationScope.Begin(logger, operation))
+        {
+            var frame = await provider.RenderAsync(source, Page(source), null,
+                new(filtered ? DocView.Domain.EditingAnnotationViewMode.Hidden : DocView.Domain.EditingAnnotationViewMode.All), 48, 72, default);
+            Assert.Equal(48, frame.Width); Assert.Equal(72, frame.Height);
+        }
+        await sink.DisposeAsync();
+        var stages = new List<string>(); Guid? command = null;
+        foreach (var line in logs.Lines.Where(line => line.Contains("Worker timing", StringComparison.Ordinal)))
+        {
+            using var record = JsonDocument.Parse(line); var fields = record.RootElement.GetProperty("Properties");
+            if (!fields.TryGetProperty("OperationId", out var parent) || parent.GetGuid() != operation) continue;
+            Guid id = fields.GetProperty("CommandId").GetGuid(); command ??= id; Assert.Equal(command.Value, id);
+            Assert.True(fields.GetProperty("Frequency").GetInt64() > 0);
+            Assert.True(fields.GetProperty("StartTick").GetInt64() > 0);
+            stages.Add(fields.GetProperty("Stage").GetString()!);
+        }
+        Assert.NotNull(command); Assert.Contains("WorkerTotal", stages); Assert.Contains("TransformResampleWithDecode", stages);
+        Assert.Contains("ReadDecodeCombined", stages);
+    }
     [Fact]
     public async Task LockedOwnedCopyRetainsCleanupOwnershipAndOriginalUntilExplicitRetry()
     {

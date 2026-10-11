@@ -8,8 +8,8 @@ namespace DocView.Presentation.Wpf;
 /// <summary>Fixed-height recycled thumbnail tiles; resizing changes columns without allocating offscreen containers.</summary>
 internal sealed class ThumbnailTilePanel : VirtualizingPanel, IScrollInfo
 {
-    internal const double TileHeight = 140;
-    private const double MinimumWidth = 120;
+    internal const double TileHeight = ThumbnailVisuals.TileHeight;
+    private const double MinimumWidth = ThumbnailVisuals.TileWidth;
     private double offset, extent, width, height;
     private int columns = 1;
     public bool CanHorizontallyScroll { get; set; }
@@ -31,7 +31,7 @@ internal sealed class ThumbnailTilePanel : VirtualizingPanel, IScrollInfo
         // The bound covers every visible tile even in a tall viewport.
         int rowsVisible = Math.Max(1, (int)Math.Ceiling(height / TileHeight) + 1);
         int nextColumns = Math.Max(1, Math.Min(Math.Min(8, 128 / rowsVisible), (int)Math.Floor(width / MinimumWidth)));
-        if (columns != nextColumns) { offset = Math.Floor(offset / TileHeight) * columns / nextColumns * TileHeight; columns = nextColumns; }
+        if (!ImageResizeGesture.IsDeferred(this) && columns != nextColumns) { offset = Math.Floor(offset / TileHeight) * columns / nextColumns * TileHeight; columns = nextColumns; }
         extent = Math.Ceiling((double)owner.Items.Count / columns) * TileHeight;
         offset = Math.Clamp(offset, 0, Math.Max(0, extent - height));
         int first = Math.Min(owner.Items.Count, (int)Math.Floor(offset / TileHeight) * columns);
@@ -62,7 +62,7 @@ internal sealed class ThumbnailTilePanel : VirtualizingPanel, IScrollInfo
                         if (childIndex >= InternalChildren.Count) AddInternalChild(child); else InsertInternalChild(childIndex, child);
                         generator.PrepareItemContainer(child);
                     }
-                    child.Measure(new(width / columns, TileHeight));
+                    child.Measure(new(MinimumWidth, TileHeight));
                 }
         }
         ScrollOwner?.InvalidateScrollInfo();
@@ -74,7 +74,7 @@ internal sealed class ThumbnailTilePanel : VirtualizingPanel, IScrollInfo
         foreach (UIElement child in InternalChildren)
         {
             int index = owner.ItemContainerGenerator.IndexFromContainer(child);
-            child.Arrange(new(index % columns * width / columns, index / columns * TileHeight - offset, width / columns, TileHeight));
+            child.Arrange(new(index % columns * MinimumWidth, index / columns * TileHeight - offset, MinimumWidth, TileHeight));
         }
         return final;
     }

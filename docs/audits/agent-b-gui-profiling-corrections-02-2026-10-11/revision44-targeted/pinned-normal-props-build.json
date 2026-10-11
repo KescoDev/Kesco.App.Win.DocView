@@ -1,0 +1,8 @@
+﻿{
+    "Source":  "dedb92bbcf2b911d6ff29a84b128e2500b30289d",
+    "ParentProduct":  "8ddc8aa09a3b87a355f65acb995b1d7df30431ee",
+    "BuildPassed":  true,
+    "AcceptancePassed":  true,
+    "RunnerHash":  "0C2D616F29C4A07B29A7C556DD5BFF34CF387894D24EC4141EF4BCD7E4729D9A",
+    "ProbeDirectory":  "C:\\docView_migration\\artifacts\\AgentB-GuiProfile\\Corrections02\\Pinned8ddValidation-836eb7c8\\tools\\validation\\gui-profiling-01\\Runner-r44-5d75b2ece26541c785109d63a024a4ff"
+}

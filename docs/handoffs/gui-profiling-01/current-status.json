@@ -1,0 +1,75 @@
+﻿{
+    "Schema":  "DOCVIEW-B-CANONICAL-STATUS-v2",
+    "Date":  "2026-10-11",
+    "CoordinatorRevision":  45,
+    "Status":  "STOPPED_BY_USER_PARTIAL_HANDOFF",
+    "VerificationHandoffComplete":  true,
+    "OverallTaskDone":  false,
+    "MergeRecommendation":  "HOLD_REQUIRED_GATES",
+    "ProductSourceEdited":  false,
+    "ProductSource":  "5639573d58c335d961a878338d76926d4627101d",
+    "ProductTree":  "e71d30ec2ead4b457ca1a5ffa3dcb9a0b1cf67f3",
+    "RunnerSource":  "6d093347ff3cde1cc4266378c0c2b0ec133dbf79",
+    "Bundle":  {
+                   "Directory":  "C:\\docView_migration\\artifacts\\AgentB-GuiProfile\\Revision45\\DocView-GuiProfile-Automation-e187c1797c23446ba9d3109af90579db",
+                   "Zip":  "C:\\docView_migration\\artifacts\\AgentB-GuiProfile\\Revision45\\DocView-GuiProfile-Automation-e187c1797c23446ba9d3109af90579db.zip",
+                   "Sha256":  "FDBC57EC980B57305F1CFFDB8B64AB3046DF90238E572A766151C2D75E91E2BD",
+                   "DomainRequiresSdk":  false,
+                   "IncludesDocView":  false,
+                   "IncludesIndependentConversionOracle":  true,
+                   "IncludesExactSourceMenuTestHost":  true,
+                   "IncludesExactSourceDisplayedProof":  true,
+                   "IncludesDocumentsOrCredentials":  false
+               },
+    "LocallyVerifiedPairs":  [
+                                 {
+                                     "Backend":  "Managed",
+                                     "Directory":  "C:\\docView_migration\\publish\\DocView-Revision45-Managed-5639573d-20261011-202752",
+                                     "Source":  "5639573d58c335d961a878338d76926d4627101d",
+                                     "Tree":  "e71d30ec2ead4b457ca1a5ffa3dcb9a0b1cf67f3",
+                                     "PackageManifest":  "94B08568C5C7D925E5A1EC1D5743EC00FF569C21C63B4D8F85C46829BAB1ED66",
+                                     "Zip":  "A7EF3ADF9709A314F20E37EA1CCB81D7558F424F02C94C8B59CC10982DB243D8",
+                                     "Worker":  "D2B59FD1545AD303CF33464F9B4AD918AA66DAE93294D1759AF68EC9198E7BF5",
+                                     "BackendManifest":  "4B864F1CAF6553E64DCD6F6DDA1F0F758D21A504E63FA73046581F97F382CEC6",
+                                     "FilesVerified":  811
+                                 },
+                                 {
+                                     "Backend":  "Native",
+                                     "Directory":  "C:\\docView_migration\\publish\\DocView-Revision45-Native-5639573d-20261011-203050",
+                                     "Source":  "5639573d58c335d961a878338d76926d4627101d",
+                                     "Tree":  "e71d30ec2ead4b457ca1a5ffa3dcb9a0b1cf67f3",
+                                     "PackageManifest":  "43992F52560B06A15DA1802BE0E0E08B51507952670D2BAD30D2F66C93A48B03",
+                                     "Zip":  "5D7581736529A051B70E19BE687CD7743D5ED642D724AEE14210E05959BBF8CB",
+                                     "Worker":  "C9342EA5983AC24222F957A119B6E3C5703A9F6E3F2A7272ED2391A4C57A6A3F",
+                                     "BackendManifest":  "AB3CA6B3FF44FBD67B4425800F76CA7719682F41792FE8C44D5D404977C7C6F8",
+                                     "FilesVerified":  812
+                                 }
+                             ],
+    "AFormalPairHandoff":  "c5b115e7; independently hashed pair5639573d matches published A contract",
+    "HistoricalRevision44":  "revision44-final.md and original immutable receipts",
+    "SourceMenuGuard":  "PASS_EXACT_5639573D_SOURCE_SIMULATED_PORTS",
+    "DisplayedPdf":  "PASS_MANAGED_NATIVE_WORKERS_ACTUAL_WPF_ANALYTIC_TEXT_MARKER_PAN_UNDO_SCOPED",
+    "FullMatrix":  "Managed 2 successful of3 attempts; third278PASS/2TIMEOUT; Native Full not started",
+    "OtherOpenGates":  [
+                           "B45-CLOSE-122 cause unresolved; short30-cycle diagnostic passed, does not erase long-route failure",
+                           "Three successful comparable Full runs per backend incomplete",
+                           "Broader displayed-Wang/atomic-output and fonts/transforms remain scoped",
+                           "Updated combined automation ZIP not built or validated before user stop"
+                       ],
+    "UserDeferred":  [
+                         "Real-domain SQL/SMB latency",
+                         "EWS/mail/equipment/printer/fax",
+                         "Physical DPI"
+                     ],
+    "ProtectedHostBlob":  "abf9a00dd0f61be53ee2f8530d805368d6b83e76",
+    "Stand":  "STAND_RELEASED_OWNED_PROCESS_CLEANUP_VERIFIED",
+    "LatestEvidence":  {
+                           "ManagedExport":  "PASS_ALL_SIX_TARGETED_CASES: five at9a77 plus corrected mega6d09; failures retained",
+                           "Physical":  "PASS_ALL_EIGHT_MAIN_PILOTS_6d093347; single reversals; original failures retained",
+                           "NativeExport":  "PASS_ALL_SIX_MAIN_GUI_3ca3",
+                           "Full":  "Managed 2 successful of3 attempts; third278PASS/2TIMEOUT; Native Full not started"
+                       },
+    "FinalHandoff":  "revision45-final.md",
+    "LatestToolSource":  "4248549f5042fe094fa6861e536d73c6f773e6d6",
+    "DisplayedWang":  "PASS_BOTH_WORKERS_616709_PIXELS_ZERO_ERRORS_SCOPED"
+}

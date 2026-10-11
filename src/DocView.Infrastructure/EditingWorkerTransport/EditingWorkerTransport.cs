@@ -17,8 +17,9 @@ internal sealed record PreparedEditingSource(long Bytes, string Format, string S
 internal sealed class SourcePreparationFailureException : Exception
 {
     internal string Code { get; }
-    internal SourcePreparationFailureException(string code, int? fileFailureHResult = null) : base("Source preparation failed.")
-    { Code = code; if (fileFailureHResult is { } observed) HResult = observed; }
+    internal NativeOutputRefusal? OutputRefusal { get; }
+    internal SourcePreparationFailureException(string code, int? fileFailureHResult = null, NativeOutputRefusal? outputRefusal = null) : base("Source preparation failed.")
+    { Code = code; OutputRefusal = outputRefusal; if (fileFailureHResult is { } observed) HResult = observed; }
 }
 
 /// <summary>Stable bounded preview failure, without exposing native codec text or the private source filename.</summary>
@@ -33,6 +34,22 @@ internal sealed class EditingPageRenderFailureException(string code) : Exception
 /// Cancellation/deadline closes the owned job, kills only this process tree and observes its exit within five seconds.</remarks>
 internal sealed partial class EditingWorkerTransport(string executable, ILogger logger)
 {
+    private readonly ProcessPageRenderer previewSession = new(executable, new PreviewSessionLogger(logger));
+    /// <summary>Drains the provider-owned render session; preparation/output workers retain their one-shot boundary.</summary>
+    internal ValueTask DisposeRenderSessionAsync() => previewSession.DisposeAsync();
+    private async Task<PageFrame> RenderOriginalSessionAsync(PageRequest request, CancellationToken token)
+    {
+        try { return await previewSession.RenderPrivateAsync(request, token).ConfigureAwait(false); }
+        catch (PrivatePageDecodeFailureException error) { throw new EditingPageRenderFailureException(error.Code); }
+        catch (DocView.Application.PreviewException) { throw new EditingPageRenderFailureException("DecodeFailed"); }
+    }
+    private sealed class PreviewSessionLogger(ILogger inner) : ILogger<ProcessPageRenderer>
+    {
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => inner.BeginScope(state);
+        public bool IsEnabled(LogLevel level) => inner.IsEnabled(level);
+        public void Log<TState>(LogLevel level, EventId id, TState state, Exception? error, Func<TState, Exception?, string> format)
+            => inner.Log(level, id, state, error, format);
+    }
     // A transport fault disables optional GPU initialization for subsequent workers owned here.
     private int forceCpu;
     /// <summary>Renders one private native crop and observes actual worker exit; caller retains the artifact read registration.</summary>
@@ -48,9 +65,10 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
     {
         var reply = await ReadAsync<PageReply>(output, PageProtocol.MaxHeaderBytes, ct).ConfigureAwait(false);
         PreviewAccelerationLogging.Write(logger, reply.Acceleration);
+        TiffDiagnosticLogging.Write(logger, reply.TiffDiagnostics);
         if (reply.Error is not null)
         {
-            if (reply.ByteCount != 0 || reply.Width != 0 || reply.Height != 0 || reply.PageCount != 0 || reply.DecodeMilliseconds != 0 || reply.StampView is not null ||
+            if (reply.ByteCount != 0 || reply.Width != 0 || reply.Height != 0 || reply.PageCount != 0 || reply.DecodeMilliseconds != 0 || reply.StampView is not null || reply.SourceGeometry is not null ||
                 reply.Error is not ("MissingFile" or "AccessDenied" or "UnsupportedContent" or "Unsupported" or "PageRange" or "IntegrityViolation" or "DecodeFailed"))
                 throw new InvalidDataException("Malformed editing preview failure.");
             throw new EditingPageRenderFailureException(reply.Error);
@@ -64,13 +82,24 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
         if (reply.StampView is { } stampView && (stampView.PageIndex != request.PageIndex || stampView.QuarterTurns != request.QuarterTurns))
             throw new InvalidDataException("Stamp source geometry does not match rendered page.");
         byte[] pixels = new byte[reply.ByteCount]; await output.ReadExactlyAsync(pixels, ct).ConfigureAwait(false);
-        return new(reply.PageCount, reply.Width, reply.Height, pixels, reply.DecodeMilliseconds, StampView: reply.StampView);
+        reply.SourceGeometry?.Validate();
+        if (reply.SourceGeometry is { } geometry && (geometry.PageIndex != request.PageIndex || geometry.QuarterTurns != request.QuarterTurns))
+            throw new InvalidDataException("Mismatched source render geometry.");
+        return new(reply.PageCount, reply.Width, reply.Height, pixels, reply.DecodeMilliseconds, StampView: reply.StampView)
+        { SourceGeometry = reply.SourceGeometry };
     }
 
     /// <summary>Streams one captured view/authoring intent; old workers reject the distinct mode instead of silently ignoring changes.</summary>
     internal Task<PageFrame> RenderAnnotationsAsync(AnnotationRenderPlan plan, CancellationToken token)
     {
         var begin = AnnotationRenderProtocol.Validate(plan);
+        // Unmodified All is exactly the established PageDecoder path (including original annotations/color).
+        // Reuse its owned serialized worker. Filtered/modified layers retain their strict streamed one-shot protocol.
+        if (!begin.HasModifiedLayers && begin.Mode == "All")
+        {
+            try { logger.LogDebug("Editing preview uses {Mode}", "ProviderOwnedOriginalSession"); } catch { }
+            return RenderOriginalSessionAsync(plan.Request, token);
+        }
         return RunPreviewWithFallbackAsync(() => RunAsync("--render-annotations-v1-stdio", async (input, ct) =>
         {
             await WriteRequestAsync(input, new AnnotationRenderInput("Begin", Begin: begin), AnnotationRenderProtocol.MaximumHeaderBytes, ct).ConfigureAwait(false);
@@ -222,7 +251,7 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
     }
 
     /// <summary>Validates sequential bounded page metadata and rejects partial/oversized/contradictory receipts before ownership transfer.</summary>
-    private static async Task<PreparedEditingSource> ReadPreparationAsync(Stream output, CancellationToken token)
+    private async Task<PreparedEditingSource> ReadPreparationAsync(Stream output, CancellationToken token)
     {
         var pages = ImmutableArray.CreateBuilder<NativeEditingPage>(); int count = 0; long bytes = 0; string? format = null;
         for (int message = 0; message <= (SourcePreparationProtocol.MaximumPages + SourcePreparationProtocol.BatchPages - 1) /
@@ -230,13 +259,15 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
         {
             var reply = await ReadAsync<SourcePreparationReply>(output, SourcePreparationProtocol.MaximumReplyBytes, token).ConfigureAwait(false);
             if (reply.Version != 1 || reply.Pages is null || !WorkerFileFailure.IsValid(reply.FileFailureHResult) ||
-                reply.Kind != "Error" && reply.FileFailureHResult is not null) throw new InvalidDataException("Invalid editing protocol version/array.");
+                reply.Kind != "Error" && reply.FileFailureHResult is not null ||
+                reply.OutputRefusal is { } reason && (!Enum.IsDefined(reason) || reply.Kind != "Error" || reply.Error != "Unsupported"))
+                throw new InvalidDataException("Invalid editing protocol version/array.");
             if (reply.Kind == "Error")
             {
                 if (reply.PageCount != 0 || reply.Bytes != 0 || reply.Format != "" || reply.Pages.Length != 0 || reply.Sha256 is not null || reply.ReleaseMark is not null ||
                     reply.Error is not ("MissingFile" or "AccessDenied" or "IntegrityViolation" or "Unsupported" or "PreparationFailed"))
                     throw new InvalidDataException("Malformed preparation error.");
-                throw new SourcePreparationFailureException(reply.Error, reply.FileFailureHResult);
+                throw new SourcePreparationFailureException(reply.Error, reply.FileFailureHResult, reply.OutputRefusal);
             }
             if (reply.PageCount is < 1 or > SourcePreparationProtocol.MaximumPages || reply.Bytes is <= 0 or > SourcePreparationProtocol.MaximumSourceBytes ||
                 !NativeSourceFormat.IsSupported(reply.Format) || NativeSourceFormat.IsRaster(reply.Format) && reply.PageCount != 1 || reply.Error is not null)
@@ -245,6 +276,7 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
             if (reply.PageCount != count || reply.Bytes != bytes || reply.Format != format) throw new InvalidDataException("Preparation metadata changed between batches.");
             if (reply.Kind == "Ready")
             {
+                TiffDiagnosticLogging.Write(logger, reply.TiffDiagnostics);
                 if (reply.Pages.Length != 0 || pages.Count != count || reply.Sha256 is null || reply.Sha256.Length != 64 ||
                     reply.Sha256.Any(value => !char.IsAsciiHexDigit(value))) throw new InvalidDataException("Incomplete preparation receipt.");
                 if (reply.ReleaseMark is { } mark && (mark.Length > 64 || !mark.StartsWith("00714D50-", StringComparison.Ordinal) ||

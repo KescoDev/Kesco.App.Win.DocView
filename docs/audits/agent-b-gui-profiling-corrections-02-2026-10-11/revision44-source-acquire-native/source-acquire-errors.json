@@ -1,0 +1,16 @@
+﻿[
+    {
+        "Timestamp":  "2026-10-11T16:10:52.8208964+00:00",
+        "Template":  "Editing source preparation ended with {IssueCode}",
+        "IssueCode":  "Unsupported",
+        "Step":  null,
+        "ExceptionType":  "DocView.Infrastructure.SourcePreparationFailureException"
+    },
+    {
+        "Timestamp":  "2026-10-11T16:10:52.8238127+00:00",
+        "Template":  "Disk output {OperationId} item {ItemId} failed at {Step}; type {ExceptionType}",
+        "IssueCode":  null,
+        "Step":  "SourceAcquire",
+        "ExceptionType":  "DocView.Application.DocumentContentException"
+    }
+]

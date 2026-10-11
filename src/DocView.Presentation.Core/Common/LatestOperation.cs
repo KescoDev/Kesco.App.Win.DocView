@@ -22,6 +22,14 @@ public sealed class LatestOperation : IAsyncDisposable
         lock (sync) { revision++; current?.Cancel(); }
     }
 
+    /// <summary>Invalidates and observes the active provider without closing the slot, so a refused leave can resume.</summary>
+    public async Task CancelAndDrainAsync(CancellationToken token = default)
+    {
+        Cancel();
+        await gate.WaitAsync(token);
+        gate.Release();
+    }
+
     /// <summary>Runs a request and reports only its still-current outcome; optional owner-phase cancellation also invalidates late results without reporting an error.</summary>
     public async Task RunAsync<T>(Func<CancellationToken, Task<T>> load, Action<T> apply,
         Action<Exception> failed, Action<bool> busy, CancellationToken cancellationToken = default)

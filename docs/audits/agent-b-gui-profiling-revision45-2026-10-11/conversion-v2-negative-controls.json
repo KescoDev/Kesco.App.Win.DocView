@@ -1,0 +1,405 @@
+[
+  {
+    "Case": "identity",
+    "ExpectedPass": true,
+    "receipt": {
+      "Schema": "DOCVIEW-INDEPENDENT-TIFF-PDF-v2",
+      "Status": "PASS",
+      "Reason": "Exact embedded pixels and physical geometry preserved",
+      "SourceSha256": "5CC7BA7A8132D95E306D1B42D0AAD618346F4C8AAE72C83F2732FB044F87FAC3",
+      "PdfSha256": "323408AC654BC550B3E9D771325A33C158E1BD400AE5F271E8D16556CB32A9A1",
+      "Pages": [
+        {
+          "Page": 1,
+          "Width": 32,
+          "Height": 24,
+          "SourceDpiX": 300,
+          "SourceDpiY": 300,
+          "MediaWidthPoints": 7.68,
+          "MediaHeightPoints": 5.76,
+          "ImageCount": 1,
+          "Bands": [
+            {
+              "FirstSourceRow": 0,
+              "Width": 32,
+              "Height": 24,
+              "BottomPoints": 0,
+              "HeightPoints": 5.76,
+              "BitsPerComponent": 8,
+              "Interpolate": false
+            }
+          ],
+          "SourceBgraSha256": "74C396EBC088FB9BD2991CB893213E6982DFCBB2C3080C431C014C9F6EA4569F",
+          "EmbeddedBgraSha256": "74C396EBC088FB9BD2991CB893213E6982DFCBB2C3080C431C014C9F6EA4569F",
+          "DifferentPixels": 0,
+          "MaxChannelDelta": 0,
+          "PhysicalTolerancePoints": 0.0001,
+          "PixelTolerance": 0,
+          "Layers": "Declared absent; unexpected output layers rejected"
+        }
+      ],
+      "Scope": "Independent PdfPig PDF object decoding \u002B Windows WIC TIFF/PNG pixels. Exact embedded RGB samples and physical placement for unedited orientation1/profile-free/layer-free TIFF; not displayed-WPF/render fidelity, annotations, arbitrary PDF or codec speed."
+    }
+  },
+  {
+    "Case": "wrong-page",
+    "ExpectedPass": false,
+    "receipt": {
+      "Schema": "DOCVIEW-INDEPENDENT-TIFF-PDF-v2",
+      "Status": "FAIL",
+      "Reason": "InvalidDataException:EmbeddedPixelsDiffer",
+      "SourceSha256": "5CC7BA7A8132D95E306D1B42D0AAD618346F4C8AAE72C83F2732FB044F87FAC3",
+      "PdfSha256": "2A6168A1523F85CF6875B931F9FF7414B2BAE0D19BB2E3503DE8B5A227F0B8C8",
+      "Pages": [
+        {
+          "Page": 1,
+          "Width": 32,
+          "Height": 24,
+          "SourceDpiX": 300,
+          "SourceDpiY": 300,
+          "MediaWidthPoints": 7.68,
+          "MediaHeightPoints": 5.76,
+          "ImageCount": 1,
+          "Bands": [
+            {
+              "FirstSourceRow": 0,
+              "Width": 32,
+              "Height": 24,
+              "BottomPoints": 0,
+              "HeightPoints": 5.76,
+              "BitsPerComponent": 8,
+              "Interpolate": false
+            }
+          ],
+          "SourceBgraSha256": "74C396EBC088FB9BD2991CB893213E6982DFCBB2C3080C431C014C9F6EA4569F",
+          "EmbeddedBgraSha256": "D50E6C99B4F7B4692E72BDA169322CE7EB2A4C5DCB168C1DF97BD74E46F945F0",
+          "DifferentPixels": 768,
+          "MaxChannelDelta": 137,
+          "PhysicalTolerancePoints": 0.0001,
+          "PixelTolerance": 0,
+          "Layers": "Declared absent; unexpected output layers rejected"
+        }
+      ],
+      "Scope": "Independent PdfPig PDF object decoding \u002B Windows WIC TIFF/PNG pixels. Exact embedded RGB samples and physical placement for unedited orientation1/profile-free/layer-free TIFF; not displayed-WPF/render fidelity, annotations, arbitrary PDF or codec speed."
+    }
+  },
+  {
+    "Case": "gray-bias",
+    "ExpectedPass": false,
+    "receipt": {
+      "Schema": "DOCVIEW-INDEPENDENT-TIFF-PDF-v2",
+      "Status": "FAIL",
+      "Reason": "InvalidDataException:EmbeddedPixelsDiffer",
+      "SourceSha256": "5CC7BA7A8132D95E306D1B42D0AAD618346F4C8AAE72C83F2732FB044F87FAC3",
+      "PdfSha256": "18257537EFAA04B75F8A85EE482CB32399E92593F4A03547AAFAD160B261D72A",
+      "Pages": [
+        {
+          "Page": 1,
+          "Width": 32,
+          "Height": 24,
+          "SourceDpiX": 300,
+          "SourceDpiY": 300,
+          "MediaWidthPoints": 7.68,
+          "MediaHeightPoints": 5.76,
+          "ImageCount": 1,
+          "Bands": [
+            {
+              "FirstSourceRow": 0,
+              "Width": 32,
+              "Height": 24,
+              "BottomPoints": 0,
+              "HeightPoints": 5.76,
+              "BitsPerComponent": 8,
+              "Interpolate": false
+            }
+          ],
+          "SourceBgraSha256": "74C396EBC088FB9BD2991CB893213E6982DFCBB2C3080C431C014C9F6EA4569F",
+          "EmbeddedBgraSha256": "0BDA4D8D06A76D5E4870A0B0B557E851B6E495B2BBA15062C0AA89E39D61192B",
+          "DifferentPixels": 768,
+          "MaxChannelDelta": 1,
+          "PhysicalTolerancePoints": 0.0001,
+          "PixelTolerance": 0,
+          "Layers": "Declared absent; unexpected output layers rejected"
+        }
+      ],
+      "Scope": "Independent PdfPig PDF object decoding \u002B Windows WIC TIFF/PNG pixels. Exact embedded RGB samples and physical placement for unedited orientation1/profile-free/layer-free TIFF; not displayed-WPF/render fidelity, annotations, arbitrary PDF or codec speed."
+    }
+  },
+  {
+    "Case": "lost-stroke",
+    "ExpectedPass": false,
+    "receipt": {
+      "Schema": "DOCVIEW-INDEPENDENT-TIFF-PDF-v2",
+      "Status": "FAIL",
+      "Reason": "InvalidDataException:EmbeddedPixelsDiffer",
+      "SourceSha256": "5CC7BA7A8132D95E306D1B42D0AAD618346F4C8AAE72C83F2732FB044F87FAC3",
+      "PdfSha256": "7669E848D55A0D28D3DA8E73C21C174B78A683BD9CB72B030A0776D8F9009E77",
+      "Pages": [
+        {
+          "Page": 1,
+          "Width": 32,
+          "Height": 24,
+          "SourceDpiX": 300,
+          "SourceDpiY": 300,
+          "MediaWidthPoints": 7.68,
+          "MediaHeightPoints": 5.76,
+          "ImageCount": 1,
+          "Bands": [
+            {
+              "FirstSourceRow": 0,
+              "Width": 32,
+              "Height": 24,
+              "BottomPoints": 0,
+              "HeightPoints": 5.76,
+              "BitsPerComponent": 8,
+              "Interpolate": false
+            }
+          ],
+          "SourceBgraSha256": "74C396EBC088FB9BD2991CB893213E6982DFCBB2C3080C431C014C9F6EA4569F",
+          "EmbeddedBgraSha256": "36E118B5D9B7D6FA2BE4E87538D4C3634484476F4B79EEB5F2244D1A927C78AA",
+          "DifferentPixels": 24,
+          "MaxChannelDelta": 100,
+          "PhysicalTolerancePoints": 0.0001,
+          "PixelTolerance": 0,
+          "Layers": "Declared absent; unexpected output layers rejected"
+        }
+      ],
+      "Scope": "Independent PdfPig PDF object decoding \u002B Windows WIC TIFF/PNG pixels. Exact embedded RGB samples and physical placement for unedited orientation1/profile-free/layer-free TIFF; not displayed-WPF/render fidelity, annotations, arbitrary PDF or codec speed."
+    }
+  },
+  {
+    "Case": "shift",
+    "ExpectedPass": false,
+    "receipt": {
+      "Schema": "DOCVIEW-INDEPENDENT-TIFF-PDF-v2",
+      "Status": "FAIL",
+      "Reason": "InvalidDataException:BandPlacementPhysicalGeometryMismatch",
+      "SourceSha256": "5CC7BA7A8132D95E306D1B42D0AAD618346F4C8AAE72C83F2732FB044F87FAC3",
+      "PdfSha256": "014D5320D39FF929751312E897422346412B7312E1E0B4A19636BE24D21B9BD3",
+      "Pages": [],
+      "Scope": "Independent PdfPig PDF object decoding \u002B Windows WIC TIFF/PNG pixels. Exact embedded RGB samples and physical placement for unedited orientation1/profile-free/layer-free TIFF; not displayed-WPF/render fidelity, annotations, arbitrary PDF or codec speed."
+    }
+  },
+  {
+    "Case": "crop",
+    "ExpectedPass": false,
+    "receipt": {
+      "Schema": "DOCVIEW-INDEPENDENT-TIFF-PDF-v2",
+      "Status": "FAIL",
+      "Reason": "InvalidDataException:CropBoxPhysicalGeometryMismatch",
+      "SourceSha256": "5CC7BA7A8132D95E306D1B42D0AAD618346F4C8AAE72C83F2732FB044F87FAC3",
+      "PdfSha256": "39F67493FAEC1C34F78EC798F04642D877ABC9A377D2FC3705EE28ADF5F02C72",
+      "Pages": [],
+      "Scope": "Independent PdfPig PDF object decoding \u002B Windows WIC TIFF/PNG pixels. Exact embedded RGB samples and physical placement for unedited orientation1/profile-free/layer-free TIFF; not displayed-WPF/render fidelity, annotations, arbitrary PDF or codec speed."
+    }
+  },
+  {
+    "Case": "unexpected-layer",
+    "ExpectedPass": false,
+    "receipt": {
+      "Schema": "DOCVIEW-INDEPENDENT-TIFF-PDF-v2",
+      "Status": "FAIL",
+      "Reason": "InvalidDataException:UnexpectedLayersInLayerFreeReference",
+      "SourceSha256": "5CC7BA7A8132D95E306D1B42D0AAD618346F4C8AAE72C83F2732FB044F87FAC3",
+      "PdfSha256": "3E215E9AB185383AC3B1D52F2F8F4B36CF544C0E0F105AD21A77E020F4D1AA67",
+      "Pages": [],
+      "Scope": "Independent PdfPig PDF object decoding \u002B Windows WIC TIFF/PNG pixels. Exact embedded RGB samples and physical placement for unedited orientation1/profile-free/layer-free TIFF; not displayed-WPF/render fidelity, annotations, arbitrary PDF or codec speed."
+    }
+  },
+  {
+    "Case": "flip-image",
+    "ExpectedPass": false,
+    "receipt": {
+      "Schema": "DOCVIEW-INDEPENDENT-TIFF-PDF-v2",
+      "Status": "FAIL",
+      "Reason": "InvalidDataException:BandPlacementPhysicalGeometryMismatch",
+      "SourceSha256": "5CC7BA7A8132D95E306D1B42D0AAD618346F4C8AAE72C83F2732FB044F87FAC3",
+      "PdfSha256": "15E23C2F7E97DDF406B91ABDCF166A166BAB1B41681A9549B5ADFAED1705B830",
+      "Pages": [],
+      "Scope": "Independent PdfPig PDF object decoding \u002B Windows WIC TIFF/PNG pixels. Exact embedded RGB samples and physical placement for unedited orientation1/profile-free/layer-free TIFF; not displayed-WPF/render fidelity, annotations, arbitrary PDF or codec speed."
+    }
+  },
+  {
+    "Case": "bands-identity",
+    "ExpectedPass": true,
+    "receipt": {
+      "Schema": "DOCVIEW-INDEPENDENT-TIFF-PDF-v2",
+      "Status": "PASS",
+      "Reason": "Exact embedded pixels and physical geometry preserved",
+      "SourceSha256": "5CC7BA7A8132D95E306D1B42D0AAD618346F4C8AAE72C83F2732FB044F87FAC3",
+      "PdfSha256": "0E5AA7F7838CEFCD75CC9434E3BF9B94AA8F8B40BE254719D62789F4B764A68E",
+      "Pages": [
+        {
+          "Page": 1,
+          "Width": 32,
+          "Height": 24,
+          "SourceDpiX": 300,
+          "SourceDpiY": 300,
+          "MediaWidthPoints": 7.68,
+          "MediaHeightPoints": 5.76,
+          "ImageCount": 2,
+          "Bands": [
+            {
+              "FirstSourceRow": 0,
+              "Width": 32,
+              "Height": 12,
+              "BottomPoints": 2.88,
+              "HeightPoints": 2.88,
+              "BitsPerComponent": 8,
+              "Interpolate": false
+            },
+            {
+              "FirstSourceRow": 12,
+              "Width": 32,
+              "Height": 12,
+              "BottomPoints": 0,
+              "HeightPoints": 2.88,
+              "BitsPerComponent": 8,
+              "Interpolate": false
+            }
+          ],
+          "SourceBgraSha256": "74C396EBC088FB9BD2991CB893213E6982DFCBB2C3080C431C014C9F6EA4569F",
+          "EmbeddedBgraSha256": "74C396EBC088FB9BD2991CB893213E6982DFCBB2C3080C431C014C9F6EA4569F",
+          "DifferentPixels": 0,
+          "MaxChannelDelta": 0,
+          "PhysicalTolerancePoints": 0.0001,
+          "PixelTolerance": 0,
+          "Layers": "Declared absent; unexpected output layers rejected"
+        }
+      ],
+      "Scope": "Independent PdfPig PDF object decoding \u002B Windows WIC TIFF/PNG pixels. Exact embedded RGB samples and physical placement for unedited orientation1/profile-free/layer-free TIFF; not displayed-WPF/render fidelity, annotations, arbitrary PDF or codec speed."
+    }
+  },
+  {
+    "Case": "bands-missing",
+    "ExpectedPass": false,
+    "receipt": {
+      "Schema": "DOCVIEW-INDEPENDENT-TIFF-PDF-v2",
+      "Status": "FAIL",
+      "Reason": "InvalidDataException:MissingImageBandRows",
+      "SourceSha256": "5CC7BA7A8132D95E306D1B42D0AAD618346F4C8AAE72C83F2732FB044F87FAC3",
+      "PdfSha256": "E990E6540420ED37F9E42C99845514A554978F2F3F4805527E01B3218B4C0F58",
+      "Pages": [],
+      "Scope": "Independent PdfPig PDF object decoding \u002B Windows WIC TIFF/PNG pixels. Exact embedded RGB samples and physical placement for unedited orientation1/profile-free/layer-free TIFF; not displayed-WPF/render fidelity, annotations, arbitrary PDF or codec speed."
+    }
+  },
+  {
+    "Case": "bands-duplicate",
+    "ExpectedPass": false,
+    "receipt": {
+      "Schema": "DOCVIEW-INDEPENDENT-TIFF-PDF-v2",
+      "Status": "FAIL",
+      "Reason": "InvalidDataException:EmbeddedPixelsDiffer",
+      "SourceSha256": "5CC7BA7A8132D95E306D1B42D0AAD618346F4C8AAE72C83F2732FB044F87FAC3",
+      "PdfSha256": "98DC79A61CCACDDC7F893CB85F233DC5E0D19D2BF74C59B8099632AF6EC24C34",
+      "Pages": [
+        {
+          "Page": 1,
+          "Width": 32,
+          "Height": 24,
+          "SourceDpiX": 300,
+          "SourceDpiY": 300,
+          "MediaWidthPoints": 7.68,
+          "MediaHeightPoints": 5.76,
+          "ImageCount": 2,
+          "Bands": [
+            {
+              "FirstSourceRow": 0,
+              "Width": 32,
+              "Height": 12,
+              "BottomPoints": 2.88,
+              "HeightPoints": 2.88,
+              "BitsPerComponent": 8,
+              "Interpolate": false
+            },
+            {
+              "FirstSourceRow": 12,
+              "Width": 32,
+              "Height": 12,
+              "BottomPoints": 0,
+              "HeightPoints": 2.88,
+              "BitsPerComponent": 8,
+              "Interpolate": false
+            }
+          ],
+          "SourceBgraSha256": "74C396EBC088FB9BD2991CB893213E6982DFCBB2C3080C431C014C9F6EA4569F",
+          "EmbeddedBgraSha256": "1178BCE3838F065EFE100AFCB44F648137F2DAF0E3B5149AD9B34D0F51904934",
+          "DifferentPixels": 372,
+          "MaxChannelDelta": 12,
+          "PhysicalTolerancePoints": 0.0001,
+          "PixelTolerance": 0,
+          "Layers": "Declared absent; unexpected output layers rejected"
+        }
+      ],
+      "Scope": "Independent PdfPig PDF object decoding \u002B Windows WIC TIFF/PNG pixels. Exact embedded RGB samples and physical placement for unedited orientation1/profile-free/layer-free TIFF; not displayed-WPF/render fidelity, annotations, arbitrary PDF or codec speed."
+    }
+  },
+  {
+    "Case": "bands-reordered",
+    "ExpectedPass": false,
+    "receipt": {
+      "Schema": "DOCVIEW-INDEPENDENT-TIFF-PDF-v2",
+      "Status": "FAIL",
+      "Reason": "InvalidDataException:BandPlacementPhysicalGeometryMismatch",
+      "SourceSha256": "5CC7BA7A8132D95E306D1B42D0AAD618346F4C8AAE72C83F2732FB044F87FAC3",
+      "PdfSha256": "70D7492C6D25D985C42A3FB5EFE5D8EBE8F2E10CBDD7BC028BDA9DC369DC8DC1",
+      "Pages": [],
+      "Scope": "Independent PdfPig PDF object decoding \u002B Windows WIC TIFF/PNG pixels. Exact embedded RGB samples and physical placement for unedited orientation1/profile-free/layer-free TIFF; not displayed-WPF/render fidelity, annotations, arbitrary PDF or codec speed."
+    }
+  },
+  {
+    "Case": "bands-gap",
+    "ExpectedPass": false,
+    "receipt": {
+      "Schema": "DOCVIEW-INDEPENDENT-TIFF-PDF-v2",
+      "Status": "FAIL",
+      "Reason": "InvalidDataException:BandPlacementPhysicalGeometryMismatch",
+      "SourceSha256": "5CC7BA7A8132D95E306D1B42D0AAD618346F4C8AAE72C83F2732FB044F87FAC3",
+      "PdfSha256": "8B59B1DBEDCD1F02136C5E273E253FF94D6E8EB4756857AA2154C9A7CD58F709",
+      "Pages": [],
+      "Scope": "Independent PdfPig PDF object decoding \u002B Windows WIC TIFF/PNG pixels. Exact embedded RGB samples and physical placement for unedited orientation1/profile-free/layer-free TIFF; not displayed-WPF/render fidelity, annotations, arbitrary PDF or codec speed."
+    }
+  },
+  {
+    "Case": "reference-writer-roundtrip",
+    "ExpectedPass": true,
+    "receipt": {
+      "Schema": "DOCVIEW-INDEPENDENT-TIFF-PDF-v2",
+      "Status": "PASS",
+      "Reason": "Exact embedded pixels and physical geometry preserved",
+      "SourceSha256": "5CC7BA7A8132D95E306D1B42D0AAD618346F4C8AAE72C83F2732FB044F87FAC3",
+      "PdfSha256": "8B4CBD84D669E535C2A7D2833FACCD0C01DBB73591A538DED12200F1C7DB6F26",
+      "Pages": [
+        {
+          "Page": 1,
+          "Width": 32,
+          "Height": 24,
+          "SourceDpiX": 300,
+          "SourceDpiY": 300,
+          "MediaWidthPoints": 7.68,
+          "MediaHeightPoints": 5.76,
+          "ImageCount": 1,
+          "Bands": [
+            {
+              "FirstSourceRow": 0,
+              "Width": 32,
+              "Height": 24,
+              "BottomPoints": 0,
+              "HeightPoints": 5.76,
+              "BitsPerComponent": 8,
+              "Interpolate": false
+            }
+          ],
+          "SourceBgraSha256": "74C396EBC088FB9BD2991CB893213E6982DFCBB2C3080C431C014C9F6EA4569F",
+          "EmbeddedBgraSha256": "74C396EBC088FB9BD2991CB893213E6982DFCBB2C3080C431C014C9F6EA4569F",
+          "DifferentPixels": 0,
+          "MaxChannelDelta": 0,
+          "PhysicalTolerancePoints": 0.0001,
+          "PixelTolerance": 0,
+          "Layers": "Declared absent; unexpected output layers rejected"
+        }
+      ],
+      "Scope": "Independent PdfPig PDF object decoding \u002B Windows WIC TIFF/PNG pixels. Exact embedded RGB samples and physical placement for unedited orientation1/profile-free/layer-free TIFF; not displayed-WPF/render fidelity, annotations, arbitrary PDF or codec speed."
+    }
+  }
+]

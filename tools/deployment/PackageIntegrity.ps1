@@ -68,13 +68,13 @@ function Test-DocViewPackageManifest {
     [pscustomobject]@{Success=$true;SourceCommit=$manifest.SourceCommit;SourceTree=$manifest.SourceTree;Files=@($manifest.Files).Count;
         ConfigurationOverride=[bool]$AllowConfigurationOverride;ManifestSha256=(Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash}
 }
-function Write-DocViewPackageSbom([string]$Checkout,[string]$Destination,[string]$RuntimeVersion,[switch]$IncludeDeploymentProbe) {
+function Write-DocViewPackageSbom([string]$Checkout,[string]$Destination,[string]$RuntimeVersion,[switch]$IncludeDeploymentProbe,[ValidateSet('Managed','Native')][string]$DocViewTiffBackend='Managed') {
     $components=[Collections.Generic.List[object]]::new()
     $seen=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
     $projects=@('src/DocView.Presentation.Wpf','src/DocView.Imaging.Worker','src/DocView.Browser.Host','src/DocView.Browser.LegacyHost')
     if($IncludeDeploymentProbe){$projects+='tools/DocView.DeploymentProbe'}
     foreach($project in $projects){
-        $assets=Get-Content -LiteralPath (Join-Path $Checkout ($project+'/obj/project.assets.json')) -Raw -Encoding UTF8 | ConvertFrom-Json
+        $assets=Get-Content -LiteralPath (Join-Path $Checkout ($project+'/obj/tiff/'+$DocViewTiffBackend+'/Release/win-x64/project.assets.json')) -Raw -Encoding UTF8 | ConvertFrom-Json
         foreach($library in $assets.libraries.PSObject.Properties | Where-Object {$_.Value.type -eq 'package'}){
             if(-not $seen.Add($library.Name)){continue}
             $parts=$library.Name.Split('/');$id=$parts[0];$version=$parts[1];$license='UNVERIFIED'
@@ -95,6 +95,16 @@ function Write-DocViewPackageSbom([string]$Checkout,[string]$Destination,[string
                 [ordered]@{name='docview:license-metadata';value=$license})
             if($licenseUrl){$properties+= [ordered]@{name='docview:license-reference';value=$licenseUrl}}
             $components.Add([ordered]@{type='library';name=$id;version=$version;purl=('pkg:nuget/'+$id+'@'+$version);properties=$properties})
+        }
+    }
+    if($DocViewTiffBackend -eq 'Native'){
+        foreach($dependency in @(
+            @{Name='libtiff';Version='4.7.2';Hash='672bd7d10aee4606171afb864f3570b83340f6a33e2c186dc0512f7145ffdf6a';Url='https://download.osgeo.org/libtiff/tiff-4.7.2.tar.gz'},
+            @{Name='zlib';Version='1.3.1';Hash='9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23';Url='https://zlib.net/fossils/zlib-1.3.1.tar.gz'},
+            @{Name='libjpeg-turbo';Version='3.1.1';Hash='aadc97ea91f6ef078b0ae3a62bba69e008d9a7db19b34e4ac973b19b71b4217c';Url='https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/3.1.1/libjpeg-turbo-3.1.1.tar.gz'})){
+            $components.Add([ordered]@{type='library';name=$dependency.Name;version=$dependency.Version;
+                hashes=@([ordered]@{alg='SHA-256';content=$dependency.Hash});
+                properties=@([ordered]@{name='docview:source-archive';value=$dependency.Url},[ordered]@{name='docview:linkage';value='Static inside worker-only DocView.Tiff.Native.dll; bundled license notice retained'})})
         }
     }
     if($RuntimeVersion){$components.Add([ordered]@{type='framework';name='Microsoft.NETCore.App + Microsoft.WindowsDesktop.App';version=$RuntimeVersion;

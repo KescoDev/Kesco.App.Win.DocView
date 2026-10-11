@@ -8,6 +8,19 @@
     <ProjectReference Include="../DocView.Imaging.Contracts/DocView.Imaging.Contracts.csproj" />
     <PackageReference Include="PDFiumCore" Version="155.0.8044" />
     <PackageReference Include="PDFsharp" Version="6.2.4" />
-    <PackageReference Include="BitMiracle.LibTiff.NET" Version="2.4.660" />
+    <PackageReference Include="BitMiracle.LibTiff.NET" Version="2.4.660" Condition="'$(DocViewTiffBackend)' == 'Managed'" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="TiffCodec/Tiff.Native.cs" Condition="'$(DocViewTiffBackend)' != 'Native'" />
+    <Compile Remove="TiffCodec/Tiff.Managed.cs" Condition="'$(DocViewTiffBackend)' != 'Managed'" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(DocViewTiffBackend)' == 'Native'">
+    <DocViewNativeTiffPath>$(MSBuildThisFileDirectory)../../native/docview-tiff/obj/Native/$(Configuration)/win-x64/msvc2022/shim/$(Configuration)/DocView.Tiff.Native.dll</DocViewNativeTiffPath>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(DocViewTiffBackend)' == 'Native'">
+    <Content Include="$(DocViewNativeTiffPath)" Link="DocView.Tiff.Native.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+  <Target Name="BuildDocViewNativeTiff" BeforeTargets="PrepareForBuild" Condition="'$(DocViewTiffBackend)' == 'Native'">
+    <Exec Command="powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File &quot;$(MSBuildThisFileDirectory)../../tools/tiff-backends/Build-NativeShim.ps1&quot; -Configuration $(Configuration)" />
+  </Target>
 </Project>

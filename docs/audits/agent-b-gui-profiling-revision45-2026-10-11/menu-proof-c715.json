@@ -1,0 +1,302 @@
+{
+  "Passed": true,
+  "Primary": null,
+  "Cleanup": null,
+  "OwnedPrimaryExited": true,
+  "OwnerPid": 13640,
+  "OwnerStart": 639273374551024902,
+  "ProductSource": "5639573d58c335d961a878338d76926d4627101d",
+  "ProductTree": "e71d30ec2ead4b457ca1a5ffa3dcb9a0b1cf67f3",
+  "HostContractSha256": "DFD49FF119FB5FC78187F54E0321C62AD9A0CB105408D39681FE573B6C642A7D",
+  "ActualProductMenus": true,
+  "DirectViewModelCommands": false,
+  "SimulatedMetadataAuthorizationAndPixels": true,
+  "Receipts": [
+    {
+      "Phase": "Admission",
+      "MenuSurface": "Page",
+      "ExpectedHwnd": 15336374,
+      "Foreground": 15336374,
+      "OwnerPid": 13640,
+      "OwnerStart": 639273374551024902,
+      "Session": 3
+    },
+    {
+      "Phase": "Opened",
+      "Menu": "Editor.PageMenu",
+      "OwnerPid": 13640,
+      "OwnerStart": 639273374551024902,
+      "Session": 3,
+      "EditorHwnd": 15336374,
+      "PopupHwnd": 6947394
+    },
+    {
+      "Phase": "Leaf",
+      "Menu": "Editor.PageMenu",
+      "Group": "Editor.Download.Menu",
+      "Command": "Editor.DownloadSelected",
+      "Enabled": false,
+      "PopupHwnd": 656742
+    },
+    {
+      "Phase": "Leaf",
+      "Menu": "Editor.PageMenu",
+      "Group": "Editor.Download.Menu",
+      "Command": "Editor.DownloadSelected",
+      "Enabled": false,
+      "PopupHwnd": 656742
+    },
+    {
+      "Phase": "GuardDisabled",
+      "Command": "Editor.DownloadSelected",
+      "Enabled": false
+    },
+    {
+      "Phase": "Leaf",
+      "Menu": "Editor.PageMenu",
+      "Group": "Editor.Download.Menu",
+      "Command": "Editor.DownloadAll",
+      "Enabled": false,
+      "PopupHwnd": 656742
+    },
+    {
+      "Phase": "GuardDisabled",
+      "Command": "Editor.DownloadAll",
+      "Enabled": false
+    },
+    {
+      "Phase": "Leaf",
+      "Menu": "Editor.PageMenu",
+      "Group": "Editor.Print.Menu",
+      "Command": "Editor.PrintSelected",
+      "Enabled": false,
+      "PopupHwnd": 1901948
+    },
+    {
+      "Phase": "GuardDisabled",
+      "Command": "Editor.PrintSelected",
+      "Enabled": false
+    },
+    {
+      "Phase": "Leaf",
+      "Menu": "Editor.PageMenu",
+      "Group": "Editor.Print.Menu",
+      "Command": "Editor.PrintAll",
+      "Enabled": false,
+      "PopupHwnd": 1901948
+    },
+    {
+      "Phase": "GuardDisabled",
+      "Command": "Editor.PrintAll",
+      "Enabled": false
+    },
+    {
+      "Phase": "ActualSharedOwnerStaleRevision",
+      "Surface": "Page",
+      "Before": 1,
+      "After": 2,
+      "OutputCalls": 0
+    },
+    {
+      "Phase": "Closed",
+      "Menu": "Editor.PageMenu"
+    },
+    {
+      "Phase": "Admission",
+      "MenuSurface": "Page",
+      "ExpectedHwnd": 15336374,
+      "Foreground": 15336374,
+      "OwnerPid": 13640,
+      "OwnerStart": 639273374551024902,
+      "Session": 3
+    },
+    {
+      "Phase": "Opened",
+      "Menu": "Editor.PageMenu",
+      "OwnerPid": 13640,
+      "OwnerStart": 639273374551024902,
+      "Session": 3,
+      "EditorHwnd": 15336374,
+      "PopupHwnd": 7012930
+    },
+    {
+      "Phase": "Leaf",
+      "Menu": "Editor.PageMenu",
+      "Group": "Editor.Download.Menu",
+      "Command": "Editor.DownloadSelected",
+      "Enabled": true,
+      "PopupHwnd": 7012930
+    },
+    {
+      "Phase": "Leaf",
+      "Menu": "Editor.PageMenu",
+      "Group": "Editor.Download.Menu",
+      "Command": "Editor.DownloadAll",
+      "Enabled": true,
+      "PopupHwnd": 7012930
+    },
+    {
+      "Phase": "Leaf",
+      "Menu": "Editor.PageMenu",
+      "Group": "Editor.Print.Menu",
+      "Command": "Editor.PrintSelected",
+      "Enabled": true,
+      "PopupHwnd": 7012930
+    },
+    {
+      "Phase": "Leaf",
+      "Menu": "Editor.PageMenu",
+      "Group": "Editor.Print.Menu",
+      "Command": "Editor.PrintAll",
+      "Enabled": true,
+      "PopupHwnd": 7012930
+    },
+    {
+      "Phase": "Closed",
+      "Menu": "Editor.PageMenu"
+    },
+    {
+      "Phase": "Admission",
+      "MenuSurface": "Thumbnail",
+      "ExpectedHwnd": 15336374,
+      "Foreground": 15336374,
+      "OwnerPid": 13640,
+      "OwnerStart": 639273374551024902,
+      "Session": 3
+    },
+    {
+      "Phase": "Opened",
+      "Menu": "Editor.ThumbnailMenu",
+      "OwnerPid": 13640,
+      "OwnerStart": 639273374551024902,
+      "Session": 3,
+      "EditorHwnd": 15336374,
+      "PopupHwnd": 8586142
+    },
+    {
+      "Phase": "Leaf",
+      "Menu": "Editor.ThumbnailMenu",
+      "Group": "Editor.Download.Menu",
+      "Command": "Editor.DownloadSelected",
+      "Enabled": false,
+      "PopupHwnd": 787814
+    },
+    {
+      "Phase": "Leaf",
+      "Menu": "Editor.ThumbnailMenu",
+      "Group": "Editor.Download.Menu",
+      "Command": "Editor.DownloadSelected",
+      "Enabled": false,
+      "PopupHwnd": 787814
+    },
+    {
+      "Phase": "GuardDisabled",
+      "Command": "Editor.DownloadSelected",
+      "Enabled": false
+    },
+    {
+      "Phase": "Leaf",
+      "Menu": "Editor.ThumbnailMenu",
+      "Group": "Editor.Download.Menu",
+      "Command": "Editor.DownloadAll",
+      "Enabled": false,
+      "PopupHwnd": 787814
+    },
+    {
+      "Phase": "GuardDisabled",
+      "Command": "Editor.DownloadAll",
+      "Enabled": false
+    },
+    {
+      "Phase": "Leaf",
+      "Menu": "Editor.ThumbnailMenu",
+      "Group": "Editor.Print.Menu",
+      "Command": "Editor.PrintSelected",
+      "Enabled": false,
+      "PopupHwnd": 1246612
+    },
+    {
+      "Phase": "GuardDisabled",
+      "Command": "Editor.PrintSelected",
+      "Enabled": false
+    },
+    {
+      "Phase": "Leaf",
+      "Menu": "Editor.ThumbnailMenu",
+      "Group": "Editor.Print.Menu",
+      "Command": "Editor.PrintAll",
+      "Enabled": false,
+      "PopupHwnd": 1246612
+    },
+    {
+      "Phase": "GuardDisabled",
+      "Command": "Editor.PrintAll",
+      "Enabled": false
+    },
+    {
+      "Phase": "ActualSharedOwnerStaleRevision",
+      "Surface": "Thumbnail",
+      "Before": 3,
+      "After": 4,
+      "OutputCalls": 0
+    },
+    {
+      "Phase": "Closed",
+      "Menu": "Editor.ThumbnailMenu"
+    },
+    {
+      "Phase": "Admission",
+      "MenuSurface": "Thumbnail",
+      "ExpectedHwnd": 15336374,
+      "Foreground": 15336374,
+      "OwnerPid": 13640,
+      "OwnerStart": 639273374551024902,
+      "Session": 3
+    },
+    {
+      "Phase": "Opened",
+      "Menu": "Editor.ThumbnailMenu",
+      "OwnerPid": 13640,
+      "OwnerStart": 639273374551024902,
+      "Session": 3,
+      "EditorHwnd": 15336374,
+      "PopupHwnd": 8651678
+    },
+    {
+      "Phase": "Leaf",
+      "Menu": "Editor.ThumbnailMenu",
+      "Group": "Editor.Download.Menu",
+      "Command": "Editor.DownloadSelected",
+      "Enabled": true,
+      "PopupHwnd": 8651678
+    },
+    {
+      "Phase": "Leaf",
+      "Menu": "Editor.ThumbnailMenu",
+      "Group": "Editor.Download.Menu",
+      "Command": "Editor.DownloadAll",
+      "Enabled": true,
+      "PopupHwnd": 8651678
+    },
+    {
+      "Phase": "Leaf",
+      "Menu": "Editor.ThumbnailMenu",
+      "Group": "Editor.Print.Menu",
+      "Command": "Editor.PrintSelected",
+      "Enabled": true,
+      "PopupHwnd": 8651678
+    },
+    {
+      "Phase": "Leaf",
+      "Menu": "Editor.ThumbnailMenu",
+      "Group": "Editor.Print.Menu",
+      "Command": "Editor.PrintAll",
+      "Enabled": true,
+      "PopupHwnd": 8651678
+    },
+    {
+      "Phase": "Closed",
+      "Menu": "Editor.ThumbnailMenu"
+    }
+  ]
+}

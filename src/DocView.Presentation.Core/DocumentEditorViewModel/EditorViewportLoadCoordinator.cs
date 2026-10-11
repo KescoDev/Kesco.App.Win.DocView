@@ -24,6 +24,8 @@ public sealed class EditorViewportLoadCoordinator : INotifyPropertyChanged, IAsy
     private Demand? desired, processing;
     private PageKey? publishedPage, refusedPage;
     private ThumbnailKey? attemptedThumbnails;
+    private EditorDetailViewport? detail;
+    private DetailKey? attemptedDetail;
     private ImmutableArray<Guid> visible = [];
     private int width, height;
     private long refresh;
@@ -48,15 +50,22 @@ public sealed class EditorViewportLoadCoordinator : INotifyPropertyChanged, IAsy
     /// <summary>Publishes bounded render dimensions and at most 128 realized stable page IDs; performs no decode on the input event.</summary>
     /// <remarks>The View already translates viewport/DPI/zoom to requested pixel caps. Empty rows suppress
     /// thumbnails but still allow the active frame. Invisible/excluded pages never trigger eager metadata loads.</remarks>
-    public void SetViewport(int maxWidth, int maxHeight, IReadOnlyList<Guid> realizedPages)
+    public void SetViewport(int maxWidth, int maxHeight, IReadOnlyList<Guid> realizedPages, Guid? resizeOperation = null,
+        EditorDetailViewport? detailViewport = null)
     {
         ArgumentNullException.ThrowIfNull(realizedPages);
         if (maxWidth is < 1 or > PageProtocol.MaxDimension || maxHeight is < 1 or > PageProtocol.MaxDimension ||
             (long)maxWidth * maxHeight > PageProtocol.MaxPixels || realizedPages.Count > 128 ||
             realizedPages.Any(id => id == Guid.Empty) || realizedPages.Distinct().Count() != realizedPages.Count)
             throw new ArgumentException("Invalid editor viewport.");
+        if (detailViewport is { } detailRequest && (detailRequest.Width is < 1 or > PageProtocol.MaxDimension ||
+            detailRequest.Height is < 1 or > PageProtocol.MaxDimension || (long)detailRequest.Width * detailRequest.Height > PageProtocol.MaxPixels ||
+            !detailRequest.Source.IsFinite || detailRequest.Source.Width <= 0 || detailRequest.Source.Height <= 0 ||
+            !detailRequest.Placement.IsFinite || detailRequest.Placement.Width <= 0 || detailRequest.Placement.Height <= 0))
+            throw new ArgumentException("Invalid editor detail viewport.");
         if (stopping) return;
-        width = maxWidth; height = maxHeight; visible = realizedPages.ToImmutableArray(); Reconcile();
+        width = maxWidth; height = maxHeight; visible = realizedPages.ToImmutableArray(); detail = detailViewport;
+        editor.SetDetailViewport(detailViewport); Reconcile(resizeOperation);
     }
     /// <summary>Retries current demand explicitly, without turning a render error notification into an automatic reload.</summary>
     public void Refresh()
@@ -64,19 +73,22 @@ public sealed class EditorViewportLoadCoordinator : INotifyPropertyChanged, IAsy
 
     private void EditorChanged(object? sender, PropertyChangedEventArgs args) => Reconcile();
     /// <summary>Coalesces identity changes, cancels stale/user-preempted work and resumes only unsettled demand after busy ends.</summary>
-    private void Reconcile()
+    private void Reconcile(Guid? resizeOperation = null)
     {
         if (stopping) return;
         var next = Capture();
+        if (next is not null) next = next with { ResizeOperation = resizeOperation };
         bool changed = !Same(desired, next);
         if (changed)
         {
+            if (desired?.Detail != next?.Detail) attemptedDetail = null;
             // A refusal settles only this uninterrupted intent. Returning to a page creates new demand.
             if (desired?.Page != next?.Page) refusedPage = null;
             desired = next; Status = ""; Changed();
         }
         if (active is not null && (next is null || editor.IsCommandRunning || processing?.Page != next.Page ||
-            phase == Phase.Thumbnails && !Same(processing?.Thumbnails, next.Thumbnails))) active.Cancel();
+            phase == Phase.Thumbnails && (!Same(processing?.Thumbnails, next.Thumbnails) || processing?.Detail != next.Detail) ||
+            phase == Phase.Detail && processing?.Detail != next.Detail)) active.Cancel();
         if (next is not null && (changed || active is null && Ready && NeedsWork(next))) wakeups.Writer.TryWrite(true);
     }
     private bool Ready => editor.CanEdit;
@@ -87,13 +99,14 @@ public sealed class EditorViewportLoadCoordinator : INotifyPropertyChanged, IAsy
             !editor.IsCurrentPageIntent(page.Id, state.Graph.Revision)) return null;
         var pageKey = new PageKey(page.Id, state.Graph.Revision, editor.AnnotationViewRevision, width, height, refresh);
         var thumbnails = new ThumbnailKey(state.Graph.Revision, editor.AnnotationViewRevision, visible, refresh);
-        return new(pageKey, thumbnails);
+        return new(pageKey, thumbnails, Detail: detail is null ? null : new(pageKey, detail));
     }
     private bool NeedsPage(PageKey target) => refusedPage != target && !HasPublishedFrame(target);
     /// <summary>A past publication is reusable only while its actual current, authorized frame still exists.</summary>
     private bool HasPublishedFrame(PageKey target) => publishedPage == target &&
         editor.CurrentRenderedPage is { } frame && frame.Page == target.Page && frame.GraphRevision == target.Revision;
-    private bool NeedsWork(Demand target) => NeedsPage(target.Page) || !Same(attemptedThumbnails, target.Thumbnails);
+    private bool NeedsDetail(Demand target) => target.Detail is not null && attemptedDetail != target.Detail;
+    private bool NeedsWork(Demand target) => NeedsPage(target.Page) || NeedsDetail(target) || !Same(attemptedThumbnails, target.Thumbnails);
 
     /// <summary>Owns every returned task; metadata first, active frame before thumbnails, no retry unless demand changed.</summary>
     private async Task ConsumeAsync()
@@ -103,6 +116,7 @@ public sealed class EditorViewportLoadCoordinator : INotifyPropertyChanged, IAsy
             await foreach (bool _ in wakeups.Reader.ReadAllAsync(lifetime.Token))
             {
                 if (!Ready || desired is not { } target || !NeedsWork(target)) continue;
+                using var correlation = target.ResizeOperation is { } parent ? logger.BeginScope(new Dictionary<string, object> { ["ParentId"] = parent, ["Action"] = "ResizeEditorCommit" }) : null;
                 using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
                 active = cancellation; processing = target; Changed();
                 try
@@ -129,6 +143,16 @@ public sealed class EditorViewportLoadCoordinator : INotifyPropertyChanged, IAsy
                         else continue; // Preempted publication is unsettled; never remember it as a refusal.
                     }
                     if (desired is not { } latest || latest.Page != target.Page || !Ready) continue;
+                    if (NeedsDetail(latest) && latest.Detail is { } region)
+                    {
+                        processing = latest; phase = Phase.Detail;
+                        await editor.LoadDetailAsync(region.Viewport, cancellation.Token);
+                        cancellation.Token.ThrowIfCancellationRequested();
+                        if (desired?.Detail != region || !Ready) continue;
+                        attemptedDetail = region;
+                    }
+                    if (desired is not { } settled || settled.Page != target.Page || !Ready) continue;
+                    latest = settled;
                     if (!Same(attemptedThumbnails, latest.Thumbnails))
                     {
                         processing = latest; phase = Phase.Thumbnails;
@@ -157,7 +181,7 @@ public sealed class EditorViewportLoadCoordinator : INotifyPropertyChanged, IAsy
     }
 
     private static bool Same(Demand? left, Demand? right) => ReferenceEquals(left, right) ||
-        left is not null && right is not null && left.Page == right.Page && Same(left.Thumbnails, right.Thumbnails);
+        left is not null && right is not null && left.Page == right.Page && left.Detail == right.Detail && Same(left.Thumbnails, right.Thumbnails);
     private static bool Same(ThumbnailKey? left, ThumbnailKey? right) => ReferenceEquals(left, right) ||
         left is not null && right is not null && left.Revision == right.Revision && left.FilterRevision == right.FilterRevision &&
         left.Refresh == right.Refresh && left.Pages.AsSpan().SequenceEqual(right.Pages.AsSpan());
@@ -172,10 +196,11 @@ public sealed class EditorViewportLoadCoordinator : INotifyPropertyChanged, IAsy
         await consumer; desired = null; visible = []; lifetime.Dispose(); Changed();
     }
 
-    private enum Phase { None, Metadata, Page, Thumbnails }
+    private enum Phase { None, Metadata, Page, Detail, Thumbnails }
     /// <summary>Metadata identity for the active rendition; current display pixels can be reused when only the thumbnail viewport scrolls.</summary>
     private sealed record PageKey(Guid Page, long Revision, long FilterRevision, int Width, int Height, long Refresh);
     /// <summary>Bounded viewport identity; sequence equality is at most 128 IDs, independent of total page count.</summary>
     private sealed record ThumbnailKey(long Revision, long FilterRevision, ImmutableArray<Guid> Pages, long Refresh);
-    private sealed record Demand(PageKey Page, ThumbnailKey Thumbnails);
+    private sealed record DetailKey(PageKey Page, EditorDetailViewport Viewport);
+    private sealed record Demand(PageKey Page, ThumbnailKey Thumbnails, Guid? ResizeOperation = null, DetailKey? Detail = null);
 }

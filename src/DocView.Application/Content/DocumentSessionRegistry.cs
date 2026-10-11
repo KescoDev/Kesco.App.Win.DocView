@@ -164,7 +164,7 @@ public sealed class DocumentSessionRegistry : IAsyncDisposable
     }
 
     /// <summary>Owns one renderer while borrowing the registry-wide allocation budget and lifetime token.</summary>
-    private sealed class BoundedRenderer(IImagePageRenderer inner, SemaphoreSlim capacity, CancellationToken lifetime) : IImagePageRenderer, IImagePageCacheValidator
+    private sealed class BoundedRenderer(IImagePageRenderer inner, SemaphoreSlim capacity, CancellationToken lifetime) : IImagePageRenderer, IImagePageCacheValidator, IImageRegionRenderer
     {
         public async Task<PageFrame> RenderAsync(DocumentImage image, int pageIndex, int maxWidth, int maxHeight, int quarterTurns, CancellationToken token)
         {
@@ -179,6 +179,19 @@ public sealed class DocumentSessionRegistry : IAsyncDisposable
             finally { capacity.Release(); }
         }
         public ValueTask DisposeAsync() => inner.DisposeAsync();
+        public async Task<PageFrame> RenderRegionAsync(DocumentImage image, int pageIndex, int width, int height, int quarterTurns,
+            PageRenderRegion region, CancellationToken token)
+        {
+            if (inner is not IImageRegionRenderer regional) throw new DocumentContentException("Исходные детали недоступны для этого адаптера.");
+            using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime);
+            await capacity.WaitAsync(linked.Token).ConfigureAwait(false);
+            try
+            {
+                linked.Token.ThrowIfCancellationRequested();
+                return await regional.RenderRegionAsync(image, pageIndex, width, height, quarterTurns, region, linked.Token).ConfigureAwait(false);
+            }
+            finally { capacity.Release(); }
+        }
         public async Task<bool> IsSourceCurrentAsync(DocumentImage image, PageFrame cached, CancellationToken token)
         {
             if (inner is not IImagePageCacheValidator validator) return false;

@@ -51,6 +51,7 @@ internal sealed partial class DocumentWindow
         void Action(string caption, string id, Func<Task> operation)
         {
             var button = new Button { Content = caption, Margin = new Thickness(3) }; AutomationProperties.SetAutomationId(button, id);
+            if (id is "Document.Properties" or "Document.SendMessage") CommandIcons.Toolbar(button, id, caption);
             button.Click += async (_, _) => { if (closing || actionHeld || !controller.CanOpenActions) return; actionHeld = true; UpdateActions(); actionTask = RunActionAsync(operation); await actionTask; };
             actionButtons.Add(button); toolbar.Children.Add(button);
         }

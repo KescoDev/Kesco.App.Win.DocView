@@ -1,0 +1,83 @@
+﻿{
+    "Task":  "B-GUI-PROFILING-01",
+    "Status":  "BASELINE_COMPLETE_WITH_EXPLICIT_GATES",
+    "Utc":  "2026-10-10T22:03:00.9468045Z",
+    "ProductSource":  "538610d1e42a8366bf166190b6a40bef83f10aec",
+    "ProductTree":  "d659990c12e70b47c63fbfb753ec227a969a929f",
+    "AllFullAttempts":  true,
+    "RawSupervisorAllFullAttempts":  true,
+    "MeanGuiRouteWallMilliseconds":  358899.78026666673,
+    "MissingResultReceipts":  0,
+    "AllActionsPassed":  false,
+    "FullSuccessfulMeanMs":  null,
+    "ObservedFullAttemptMeanMs":  360724.31476666668,
+    "Runs":  [
+                 {
+                     "Iteration":  1,
+                     "ExitCode":  1,
+                     "Timeout":  false,
+                     "Result":  {
+                                    "Iteration":  1,
+                                    "Passed":  false,
+                                    "CompletedRoute":  true,
+                                    "ScenarioMilliseconds":  412558.8072,
+                                    "OwnedPrimaryExited":  true,
+                                    "MainPeakWorkingSetBytes":  780345344,
+                                    "PixelsParity":  "UNINSTRUMENTED_UIA_CHECKS_METADATA_AND_GEOMETRY_ONLY",
+                                    "NestedStages":  "UNKNOWN_NO_CLOCK_SUBTRACTION",
+                                    "Cache":  "OFF",
+                                    "Backend":  "MANAGED_BASELINE_SOURCE_PACKAGE; runtime backend event pending A"
+                                }
+                 },
+                 {
+                     "Iteration":  2,
+                     "ExitCode":  1,
+                     "Timeout":  false,
+                     "Result":  {
+                                    "Iteration":  2,
+                                    "Passed":  false,
+                                    "CompletedRoute":  true,
+                                    "ScenarioMilliseconds":  303894.6559,
+                                    "OwnedPrimaryExited":  true,
+                                    "MainPeakWorkingSetBytes":  825929728,
+                                    "PixelsParity":  "UNINSTRUMENTED_UIA_CHECKS_METADATA_AND_GEOMETRY_ONLY",
+                                    "NestedStages":  "UNKNOWN_NO_CLOCK_SUBTRACTION",
+                                    "Cache":  "OFF",
+                                    "Backend":  "MANAGED_BASELINE_SOURCE_PACKAGE; runtime backend event pending A"
+                                }
+                 },
+                 {
+                     "Iteration":  3,
+                     "ExitCode":  1,
+                     "Timeout":  false,
+                     "Result":  {
+                                    "Iteration":  3,
+                                    "Passed":  false,
+                                    "CompletedRoute":  true,
+                                    "ScenarioMilliseconds":  365719.4812,
+                                    "OwnedPrimaryExited":  true,
+                                    "MainPeakWorkingSetBytes":  780640256,
+                                    "PixelsParity":  "UNINSTRUMENTED_UIA_CHECKS_METADATA_AND_GEOMETRY_ONLY",
+                                    "NestedStages":  "UNKNOWN_NO_CLOCK_SUBTRACTION",
+                                    "Cache":  "OFF",
+                                    "Backend":  "MANAGED_BASELINE_SOURCE_PACKAGE; runtime backend event pending A"
+                                }
+                 }
+             ],
+    "OwnedCleanupVerified":  false,
+    "OwnedCleanupPostmortemVerified":  true,
+    "ProductEdits":  false,
+    "ExternalDomainExecuted":  false,
+    "NativeComparisonExecuted":  false,
+    "ExhaustiveMethodInstrumentation":  false,
+    "PureCodecShare":  "UNKNOWN_MISSING_SPANS",
+    "Pins":  {
+                 "PackageSource":  "538610d1e42a8366bf166190b6a40bef83f10aec",
+                 "PackageTree":  "d659990c12e70b47c63fbfb753ec227a969a929f",
+                 "ManifestHash":  "CDD6BE1E04BD895ACA7E083768D20EFD2600091EB07F3ABA11554259697BF7B9",
+                 "RunnerAssemblyHash":  "971C9F1826F80BCDDDABEA9632A54607BF5C4844A7FC9775FB27374CE02FB149",
+                 "RunnerHash":  "484E9153CCF3E64AAC539D8E9EB2E1882C6388E93DA5A848A9471DA29872748D",
+                 "RouteHash":  "1B3C1DFF9629F0D3FB7914C9718ECA8C05E80A94C502A47B7D21DAFD8097AA5A",
+                 "EntryScriptHash":  "A07955D540C121E275B1498C091759A1B7AD0C575939179A962E1FFCF52F1501"
+             }
+}

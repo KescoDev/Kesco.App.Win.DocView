@@ -1,3 +1,68 @@
+# Revision46 — объединённая база по поручению пользователя, 11.10.2026 22:47 МСК
+
+Пользователь явно разрешил merge при незавершённой проверке Б. Это отменяет прежние pre-merge HOLD revision44/45 для данного объединения; partial/fail evidence не становятся PASS.
+[Review](docs/audits/merge-revision46-2026-10-11/coordinator-review.md). А работает в **codex/agent-a-postmerge-console-2026-10-11** по [A-POSTMERGE-46](docs/tasks/agent-a-postmerge-revision46-2026-10-11.md): проверка exact merge, приоритетная локализация/исправление B45-CLOSE-122, затем утверждённые фильтры консоли.
+Б остановлен пользователем, дальнейшая Full matrix/новая поставка tools не запускаются без назначения. А владеет product/console и минимальным close diagnostic runner scope; parallel edits этих файлов нет. Integration/main read-only для агентов; обычный push только назначенной рабочей ветки.
+Факсы paused. Protected host/legacy/submodules/tags, SQL patterns/schemaOFF/cacheOFF/SingleInstance/CONSOLE-RAW-01 прежние. Исторические задания ниже сохраняются для контекста, актуальный порядок — revision46.
+
+---
+
+# Приоритет revision45 — завершить image/output исправления перед merge
+
+Поручение пользователя 11.10.2026 19:35 МСК. [Review и задания A-OUTPUT-CORRECTIONS-45 / B-FULL-VALIDATION-45](docs/tasks/image-output-premerge-corrections-2026-10-11.md) обязательны.
+R44 Escape/menu scoped checks и Core3/3 на каждом backend приняты; Full270PASS/7ERROR/3TIMEOUT остаётся не принят, TIFF119 export отказ подтверждён на обоих backend. Merge пока не выполняется.
+А: локализовать/устранить Unsupported TIFF→PDF, factual output contract, новая immutable pair. Б: independent conversion oracle, long-route gesture repeatability и приёмка новой pair, затем Full3×backend.
+Те же ветки, product только А, external validation только Б. Не путать SourceAcquire с доказанной причиной held-source copy. Старые evidence immutable. Консольные фильтры только после merge и его проверки. Факсы paused, остальные постоянные ограничения сохраняются.
+
+---
+
+# Отложенное поручение — фильтры консоли после merge, 11.10.2026 17:05 МСК
+
+Агенту А, проверяющему предстоящий merge, назначено [A-POSTMERGE-CONSOLE-FILTERS-01](docs/tasks/agent-a-postmerge-console-filters-2026-10-11.md): сначала отдельная проверка объединённой базы, затем удобные комбинируемые фильтры важности/SQL/длительности/подключения/текста. Статус QUEUED_AFTER_MERGE; координатор закрепит exact merge SHA и рабочую ветку при активации. До этого revision44 остаётся текущим приоритетом. Новый console scope не добавляется к pre-merge blockers, не меняет frozen packages и не разрешает агентам merge. Исторический ownership console Б заменяется на А только для активированного post-merge этапа. Факсы paused.
+
+---
+
+# Приоритет revision44 — pre-merge CHANGES_REQUIRED, 11.10.2026
+
+Пользователь разрешил merge только при успешной проверке. [Review и узкие задания R44-1/R44-2](docs/tasks/image-premerge-blockers-2026-10-11.md) фиксируют два блокера: Escape commit вместо cancel и несовместимость последнего output-menu UI с runner. Merge пока не выполняется.
+А исправляет стандартный GridSplitter lifecycle в preview/editor, сохраняет последний legacy visual follow-up и выпускает новую exact pair.
+Б адаптирует output commands к открытым context menus и проверяет новую pair, сначала targeted pilots.
+Те же ветки/ownership, product только А, external profiler только Б. Не вводить новые функции/перестановки UI до handoff. Прежние scoped PASS сохраняются со своими pins; не переносить на новый source автоматически.
+Revision41–43 требования и ограничения сохраняются, текущие приоритеты — revision44. Факсы paused, protected/cache/SQL/SingleInstance/console policies прежние. Внешние процессы этой публикацией не запущены.
+
+---
+
+# Приоритет revision43 — продолжить после проверки промежуточных отчётов
+
+Поручение пользователя 11.10.2026 12:38 МСК: проверить отчёты и скорректировать работу. [Review и уточнённый порядок](docs/tasks/image-review-followup-2026-10-11.md) обязательны.
+А: [A-IMAGE-QUALITY-FOLLOWUP](docs/tasks/agent-a-image-quality-followup-2026-10-11.md) — наблюдаемое закрытие detail/session, завершение source detail main preview, actual publication contract, final paired quality packages.
+Б: [B-PROFILING-FOLLOWUP](docs/tasks/agent-b-profiling-followup-2026-10-11.md) — current pins/status, focused physical-input pilot и state restoration, независимые quality/core modules и приёмка exact packages.
+Ожидание корректировок координатора после paused checkpoint А этим назначением закрыто. Продолжать текущие ветки без merge; revision41/42 не отменены, scope/ownership прежние, приоритеты уточнены.
+Revision41 packages уже доступны; WAITING_PINNED_PACKAGES_REVISION41 больше не актуален. Quality packages пока не опубликованы. Неполные серии не являются успешным сравнением.
+Один файл — один владелец, product только А, external validation только Б. Факсы paused, cacheOFF/protected/SQL/SingleInstance/console ограничения сохраняются. Публикация не запускает внешние процессы.
+
+---
+
+# Приоритет revision42 — дополнительные задания по качеству изображений, 11.10.2026
+
+[Общий порядок, оценка рекомендаций и ownership revision42](docs/tasks/image-quality-parallel-plan-2026-10-11.md) обязателен.
+А: [A-IMAGE-DETAIL-QUALITY-03](docs/tasks/agent-a-image-detail-quality-03-2026-10-11.md) — source-detail viewport, quality downsampling и измеренные transport/cache улучшения; единственный владелец product изменений.
+Б: [B-IMAGE-QUALITY-VALIDATION-03](docs/tasks/agent-b-image-quality-validation-03-2026-10-11.md) — independent quality/geometry/compatibility toolkit и external GUI/performance validation, без product edits.
+**Revision41 не отменена:** А сначала выпускает frozen correction packages, затем реализует revision42; Б завершает corrections-02 и параллельно готовит новые проверки. Б проверяет immutable packages, пока А продолжает код. По три полных повтора, без новых performance corpus и default full-page cache. Native alternative уже реализована — повторно не внедрять.
+Текущие ветки сохраняются, merge запрещён, факсы paused. Новые product/validation roots и порядок передачи определены общим планом. Остальные ограничения revision41 сохраняются. Публикация не запускает внешних агентов.
+
+---
+
+# Приоритет revision41 — исправления после проверки отчётов, 11.10.2026
+
+А — **A-IMAGE-CORRECTIONS-02** в codex/agent-a-native-libtiff-2026-10-10: [задание](docs/tasks/agent-a-image-corrections-02-2026-10-11.md).
+Б — **B-GUI-PROFILING-CORRECTIONS-02** в codex/agent-b-gui-profiling-2026-10-10: [задание](docs/tasks/agent-b-gui-profiling-corrections-02-2026-10-11.md).
+Обязателен [общий порядок и ownership revision41](docs/tasks/image-profiling-corrections-2026-10-11.md); он выше исторических ACTIVE/WAIT/ownership и числа повторов ниже для этого пакета.
+Продолжать текущие ветки. А владеет описанными product/build/telemetry/resize исправлениями, Б — profiler и независимой проверкой exact packages. Три полных повтора по протоколу, зафиксированному в handoff Б; прежние пять для этого пакета заменены. Никакого merge. Факсы paused, protected files и постоянные ограничения сохраняются.
+Публикация заданий не означает автоматический запуск внешних агентов.
+
+---
+
 # Приоритет revision40.2 — общий GUI-аудит работы с изображениями
 
 Уточнение пользователя10.10.2026 22:31 МСК: **Б ищет медленные, ошибочные и зависающие операции во всём приложении с любыми уже имеющимися поддерживаемыми изображениями**. TIFF-backend comparison — лишь отдельная часть. Существующие документы (включая119/200стр и1000стр), один большой маршрут,5полных прогонов, средние по действиям/целому и реестр дефектов с reproducer. Проверять GUI/SQL/файлы/IPC/codec/edit/save/cleanup по фактическим границам, не объявлять decoder виновником любой задержки. Новый корпус/30повторов не нужны; Б не ждёт Native для общего аудита. Ownership и fax pause прежние.

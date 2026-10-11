@@ -1,0 +1,86 @@
+﻿{
+    "Schema":  "DOCVIEW-GUI-CORRECTION-REPORT-v1",
+    "Series":  {
+                   "SeriesId":  "DocView-GuiProfile-a5529dbfd463432188cb00498ef2d08b",
+                   "Kind":  "PILOT_NOT_BASELINE",
+                   "Runs":  1,
+                   "PackageSource":  "6f7dde074093c17384d3c4422380e16ebbcdfd9d",
+                   "PackageTree":  "48af091cc9cf57c71ad2f95dbf16f971729214ef",
+                   "ManifestHash":  "EB1027A301478665D12A2DD029A7BC9AE148FF6520C3A094CCB0CC61A9F484A4",
+                   "RunnerHash":  "566CC56820CA218BFEA5AE90F7BE64FF5CD30E0FBAEA50BFD4D4A10E83F9CC11",
+                   "RunnerAssemblyHash":  "52CD657AF99DB2B5BF01C24633B448911DD83F585D155B6F7B47035D418D7122",
+                   "EntryScriptHash":  "E4BC4FE3F30CC5A884EB90631EC82CE7E27290F86C73E94DF228E93A0F210716",
+                   "RouteHash":  "F3551CD59796DCCDE543CEC6780F8343991A2F697ECBEA9130BC1F3689B9DF22",
+                   "IncomingHash":  null,
+                   "ExistingCorpusOnly":  true,
+                   "OsCacheReset":  false,
+                   "FullPageCache":  false,
+                   "ConsoleObserver":  false,
+                   "OuterDeadlineSeconds":  240,
+                   "RunnerSelection":  "VERIFIED_BUNDLE",
+                   "ResponsivenessProbe":  "WM_NULL every 100ms with 250ms timeout; external observer overhead"
+               },
+    "Status":  "INCOMPLETE_OR_FAILED_RETAINED",
+    "BackendComparison":  "NOT_ACCEPTED_WITHOUT_PINNED_PAIR_AND_CORRELATED_GUI_IDENTITY",
+    "Runs":  [
+                 {
+                     "Iteration":  1,
+                     "Timeout":  false,
+                     "CompletedRoute":  true,
+                     "Comparable":  true,
+                     "AllRequiredActionsPassed":  true,
+                     "Outcomes":  [
+                                      {
+                                          "Outcome":  "PASS",
+                                          "Count":  9
+                                      }
+                                  ],
+                     "Missing":  [
+
+                                 ],
+                     "Failed":  [
+
+                                ],
+                     "Unexpected":  [
+
+                                    ]
+                 }
+             ],
+    "RawReceipts":  [
+                        {
+                            "Iteration":  1,
+                            "Name":  "steps.json",
+                            "Sha256":  "FE15B54502FF78C137E218A3122B9DD26625C37B55EFF1DF3A15E9CB1D2F26A3"
+                        },
+                        {
+                            "Iteration":  1,
+                            "Name":  "result.json",
+                            "Sha256":  "0AB737A4727D1B213BCF1A388D6D9ABE7911054F2E475DFA16A4613643F6DA54"
+                        },
+                        {
+                            "Iteration":  1,
+                            "Name":  "expected-actions.json",
+                            "Sha256":  "CAB4F39D94C2A5EAFEB9CF39ED71746EC294F1ACCA745AF78808283C4A1D5752"
+                        },
+                        {
+                            "Iteration":  1,
+                            "Name":  "acceptance.json",
+                            "Sha256":  "D36E85244F25B442DBC52728B3951957EE3907D14C5906BDCD92DBAF0A7AB1EE"
+                        },
+                        {
+                            "Iteration":  1,
+                            "Name":  "owned-resources.json",
+                            "Sha256":  "ECDF62CF98377C04806CCB80D3986D1A0A55312AC927A5FCA35C8F3D3C174A3D"
+                        },
+                        {
+                            "Iteration":  1,
+                            "Name":  "owned-cleanup.json",
+                            "Sha256":  "F6BDF4CEB63C1BEAD98CE76425254F32898AEFD7791923AD6857D90ADFBE2193"
+                        }
+                    ],
+    "AveragesCsvSha256":  "5EFFC02DB25D974C82433B8BADAF47444895B2A5CA2A8F872FC129C431B8986A",
+    "LibraryShare":  "UNKNOWN_UNLESS_COMPLETE_CORRELATED_INTERVAL_RECEIPTS",
+    "WallClock":  "Use gui-route-summary.json; supervisor duration is separate",
+    "Module":  "PhysicalResize",
+    "GlobalFullScenarioAcceptance":  false
+}

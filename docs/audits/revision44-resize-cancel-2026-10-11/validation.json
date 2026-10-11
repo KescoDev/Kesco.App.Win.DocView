@@ -1,0 +1,106 @@
+{
+  "Status": "IMPLEMENTED_SCOPED_WPF_PASS_PHYSICAL_PENDING",
+  "Task": "R44-1",
+  "CodeBase": "c72a1beaaaf36c797e3ecec72b174a180adf60af",
+  "DocumentationParent": "fde5cc97b1bb788b058f986975da99c924f82914",
+  "FinalSourceProofs": [
+    {
+      "Path": "C:\\Users\\Nick\\AppData\\Local\\Temp\\docview-r44-pinned-managed-c48f7488015649b5a8feea2a1996986f",
+      "Success": true,
+      "Checks": 49,
+      "Backend": "Managed",
+      "Corpus": "Existing scan-1000.tif, 1000 actual TIFF pages",
+      "Pages": 1000,
+      "WorkerSha256": "8EFECF36DA83B4FACF25B6416C952339778217325BA8960D4D3D61D1DFBFD6B5",
+      "WorkerPin": "Immutable previous Quality03 worker; imaging source unchanged",
+      "ActualWpf": true,
+      "PhysicalInput": false,
+      "WpfRuntime": "10.0.12-servicing.26422.108+95017c711e6afc1085133d440e42b4bd78155701",
+      "NormalExit": true,
+      "WholeTreeProven": true,
+      "MutexReturned": true
+    },
+    {
+      "Path": "C:\\Users\\Nick\\AppData\\Local\\Temp\\docview-r44-pinned-native-2fa4be8ca0694f20abb113517f5de257",
+      "Success": true,
+      "Checks": 49,
+      "Backend": "Native",
+      "Corpus": "Existing vector-1000.pdf, 1000 actual PDF pages",
+      "Pages": 1000,
+      "WorkerSha256": "6FC12AD208FD0BDCC5846F0A703DD0D397066A22CCAF77CDD602A74AAEF8EFC9",
+      "WorkerPin": "Immutable previous Quality03 worker; imaging source unchanged",
+      "ActualWpf": true,
+      "PhysicalInput": false,
+      "WpfRuntime": "10.0.12-servicing.26422.108+95017c711e6afc1085133d440e42b4bd78155701",
+      "NormalExit": true,
+      "WholeTreeProven": true,
+      "MutexReturned": true
+    }
+  ],
+  "PhysicalPilot": {
+    "Status": "BLOCKED_OWNED_FOREGROUND",
+    "Evidence": "C:\\Users\\Nick\\AppData\\Local\\Temp\\docview-r44-package-physical-7cf4a24c958b4dd789b5d0bddb9dcdf4",
+    "OverallSuccess": false,
+    "Failure": "OWNED_PHYSICAL_INPUT_UNAVAILABLE before SendInput",
+    "NewPackageWorker": true,
+    "NormalExit": true,
+    "WholeTreeProven": true,
+    "MutexReturned": true
+  },
+  "Packages": {
+    "Status": "IMMUTABLE_PAIR_PUBLISHED_INTEGRITY_VERIFIED",
+    "SourceCommit": "6f7dde074093c17384d3c4422380e16ebbcdfd9d",
+    "SourceTree": "48af091cc9cf57c71ad2f95dbf16f971729214ef",
+    "Manifest": "packages.json",
+    "PrivateSharedRuntime": true,
+    "DeploymentProbeIncluded": false
+  },
+  "Limitations": [
+    "Metadata/authorization simulated; no SQL/save/mail/printer production acceptance",
+    "B targeted physical preview/editor and new menu-route proof pending",
+    "R44-2/coordinator review/merge open",
+    "Full/heavy/independent PDF/Wang/atomic-output and domain/equipment gates unchanged"
+  ],
+  "UnchangedSuites": "No unchanged unit/codec suite repeated. Prior source/binary contracts retain their original pins.",
+  "EarlierAttempts": "Original Temp docview-r44-build/proof-build/sequence roots preserved, including compiler/probe/candidate unload ordering failures and a wrapper sharing-violation retry.",
+  "ProductSourceCommit": "6f7dde074093c17384d3c4422380e16ebbcdfd9d",
+  "ProductSourceTree": "48af091cc9cf57c71ad2f95dbf16f971729214ef",
+  "NewPackageWorkerProofs": [
+    {
+      "Path": "C:\\Users\\Nick\\AppData\\Local\\Temp\\docview-r44-package-managed-b5c7379e58a74bdab6ae36d0167d0efd",
+      "Success": true,
+      "Checks": 49,
+      "Backend": "Managed",
+      "Pages": 1000,
+      "Corpus": "Existing scan-1000.tif, 1000 actual TIFF pages",
+      "WorkerSha256": "2392E82E558CBF1CBD8F631B9ADC630410C1D0A7D5396EE7521BE8D41BC6644B",
+      "ReadOnlySourceSha256": "F40A323AD6518FD9D0D6CBD420302C5F126F030602C96536C91F5A4AFA9D41B8",
+      "PresentationOrigin": "Source-built actual WPF from the corrected presentation source; not published DocView.exe",
+      "PublishedMainExecutableExercised": false,
+      "ActualWpf": true,
+      "RealNewPackageWorker": true,
+      "PhysicalInput": false,
+      "NormalExit": true,
+      "WholeTreeProven": true,
+      "MutexReturned": true
+    },
+    {
+      "Path": "C:\\Users\\Nick\\AppData\\Local\\Temp\\docview-r44-package-native-5e1b7f377e6a499d8e1ca62e0e8866e3",
+      "Success": true,
+      "Checks": 49,
+      "Backend": "Native",
+      "Pages": 1000,
+      "Corpus": "Existing vector-1000.pdf, 1000 actual PDF pages",
+      "WorkerSha256": "921EF67BE7FD9914CEB14C057DADB8DDA2630BE8E6BF80B5D29AF52BCFC5D21E",
+      "ReadOnlySourceSha256": "811DD1344F3A58A93925718D56FA12081342D91C6D09E9A6E4F97322F0931CD5",
+      "PresentationOrigin": "Source-built actual WPF from the corrected presentation source; not published DocView.exe",
+      "PublishedMainExecutableExercised": false,
+      "ActualWpf": true,
+      "RealNewPackageWorker": true,
+      "PhysicalInput": false,
+      "NormalExit": true,
+      "WholeTreeProven": true,
+      "MutexReturned": true
+    }
+  ]
+}

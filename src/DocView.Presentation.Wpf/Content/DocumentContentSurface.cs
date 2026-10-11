@@ -42,8 +42,8 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
     private readonly WrapPanel toolbar = new() { Margin = new Thickness(0, 2, 0, 2) };
     private readonly ThumbnailLane thumbnails;
     private readonly Grid imageArea = new();
-    private GridLength thumbnailWidth = new(124);
-    private readonly GridSplitter thumbnailSplitter;
+    private GridLength thumbnailWidth = new(ThumbnailVisuals.InitialWidth);
+    private readonly CancelablePreviewGridSplitter thumbnailSplitter;
     private readonly ContentControl web = new();
     private readonly Button? requestCopy;
     private readonly ElectronicFormViewModel? electronic;
@@ -164,10 +164,10 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
             Grid.SetColumn(signatures, 1); contentHeader.Children.Add(signatures);
         }
         SizeChanged += (_, _) => FitContentHeader(); FitContentHeader();
-        imageArea.ColumnDefinitions.Add(new() { Width = new GridLength(124) }); imageArea.ColumnDefinitions.Add(new() { Width = new GridLength(5) });
+        imageArea.ColumnDefinitions.Add(new() { Width = new GridLength(ThumbnailVisuals.InitialWidth) }); imageArea.ColumnDefinitions.Add(new() { Width = new GridLength(5) });
         imageArea.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
         thumbnails = new(preview, logger); imageArea.Children.Add(thumbnails);
-        thumbnailSplitter = new GridSplitter
+        thumbnailSplitter = new CancelablePreviewGridSplitter
         {
             Width = 5,
             HorizontalAlignment = HorizontalAlignment.Stretch,
@@ -178,9 +178,10 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
         };
         Grid.SetColumn(thumbnailSplitter, 1); imageArea.Children.Add(thumbnailSplitter);
         pageVisual.Children.Add(page);
+        sourceDetailLayer.Children.Add(sourceDetailImage); pageVisual.Children.Add(sourceDetailLayer);
         scroll = new() { Content = pageVisual, Background = Brushes.WhiteSmoke, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         AutomationProperties.SetAutomationId(page, "Preview.Page"); AutomationProperties.SetAutomationId(scroll, "Preview.ImageViewport");
-        scroll.ScrollChanged += (_, args) => { if (capturingScroll && (args.HorizontalChange != 0 || args.VerticalChange != 0)) CaptureScroll(); };
+        scroll.ScrollChanged += (_, args) => { if (capturingScroll && (args.HorizontalChange != 0 || args.VerticalChange != 0)) CaptureScroll(); QueueSourceDetail(); };
         scroll.SizeChanged += (_, _) => UpdateWidth(); Grid.SetColumn(scroll, 2); imageArea.Children.Add(scroll);
         var body = new Grid(); body.Children.Add(imageArea); body.Children.Add(web); body.Children.Add(editingBody); Children.Add(body);
         if (forms is not null && origins is not null)
@@ -189,18 +190,13 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
             electronic = new(preview, forms, display, async action => await (await Dispatcher.InvokeAsync(action)), origins, fallback, mainWindow, logger);
             electronic.PropertyChanged += Changed;
         }
+        ImageResizeGesture.Track(thumbnailSplitter, this, logger, "PreviewThumbnailSplitter");
+        Loaded += (_, _) => { if (Window.GetWindow(this) is { } owner) ImageResizeGesture.Attach(owner, logger); QueueSourceDetail(); };
         preview.PropertyChanged += Changed; Render();
     }
     private static object CommandContent(string caption, string id)
     {
-        var icon = CommandIcons.Create(id); if (icon is not null) return icon;
-        // Boundary/commit/edit symbols supplement the packaged source artwork without new image resources.
-        return new TextBlock
-        {
-            Text = id switch { "Preview.First" => "|◀", "Preview.Last" => "▶|", "Preview.Go" => "↵", "Preview.Edit" => "✎", _ => caption },
-            FontFamily = new FontFamily("Segoe UI Symbol"),
-            VerticalAlignment = VerticalAlignment.Center
-        };
+        return CommandIcons.Content(id, caption, iconOnly: true);
     }
     private void Changed(object? sender, PropertyChangedEventArgs args) { if (!closing) Render(); }
     /// <summary>Renders already-authorized state only; catalog/variant changes never construct all page visuals.</summary>
@@ -226,7 +222,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
                 imageArea.ColumnDefinitions[0].Width = thumbnailWidth;
             imageArea.ColumnDefinitions[1].Width = new(showThumbnails ? 5 : 0);
             thumbnails.Visibility = thumbnailSplitter.Visibility = showThumbnails ? Visibility.Visible : Visibility.Collapsed;
-            status.Text = string.Join(" · ", new[] { preview.ContentStatus, preview.CopyStatus, preview.CommandError, editingEntry?.Status, inlineEditor?.Status, stamps?.Status, isWeb ? (electronic?.Status ?? "Браузерный адаптер недоступен.") : preview.Status }.Where(x => !string.IsNullOrWhiteSpace(x)));
+            status.Text = string.Join(" · ", new[] { preview.ContentStatus, preview.CopyStatus, preview.CommandError, preview.DetailStatus, editingEntry?.Status, inlineEditor?.Status, stamps?.Status, isWeb ? (electronic?.Status ?? "Браузерный адаптер недоступен.") : preview.Status }.Where(x => !string.IsNullOrWhiteSpace(x)));
             var frame = preview.Frame;
             if (!ReferenceEquals(displayed, frame))
             {
@@ -245,7 +241,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
                     }, DispatcherPriority.Background);
                 }
             }
-            UpdateWidth(); thumbnails.Update();
+            UpdateWidth(); RenderSourceDetail(); thumbnails.Update();
         }
         finally { updating = priorUpdating; }
     }
@@ -261,6 +257,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
         double width = Math.Min(frame.Width, Math.Max(100, scroll.ActualWidth - 24)) * preview.Resolution / 1600d;
         if (pointer is not null && width != page.Width) pointer.Cancel();
         page.Width = width;
+        QueueSourceDetail();
     }
     /// <summary>Bounds only the upper visual section; source variants/signature actions scroll while the image retains a viewport.</summary>
     private void FitContentHeader()
@@ -273,7 +270,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
     public ValueTask DisposeAsync()
     {
         Dispatcher.VerifyAccess(); if (disposal is not null) return new(disposal);
-        closing = true; IsEnabled = toolbar.IsEnabled = false; restoreScroll?.Abort(); preview.PropertyChanged -= Changed;
+        closing = true; IsEnabled = toolbar.IsEnabled = false; restoreScroll?.Abort(); detailMeasure?.Abort(); preview.SetDetailViewport(null); preview.PropertyChanged -= Changed;
         if (electronic is not null) electronic.PropertyChanged -= Changed;
         if (editingEntry is not null) editingEntry.PropertyChanged -= Changed;
         if (inlineEditor is not null) inlineEditor.PropertyChanged -= Changed;

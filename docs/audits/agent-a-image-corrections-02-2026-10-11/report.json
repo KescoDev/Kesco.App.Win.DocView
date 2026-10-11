@@ -1,0 +1,881 @@
+{
+    "Task":  "A-IMAGE-CORRECTIONS-02",
+    "Status":  "SCOPED_HANDOFF_WITH_OPEN_GUI_GATES",
+    "SourceCommit":  "8ddc8aa09a3b87a355f65acb995b1d7df30431ee",
+    "SourceTree":  "4d8e3d180ad6918e867795586703248431570fb4",
+    "Tests":  [
+                  {
+                      "Backend":  "Managed",
+                      "Evidence":  "ManagedCorrectionFinal99/targeted.trx",
+                      "Skipped":  0,
+                      "Failed":  0,
+                      "Passed":  99
+                  },
+                  {
+                      "Backend":  "Native",
+                      "Evidence":  "NativeCorrectionFinal99/targeted.trx",
+                      "Skipped":  0,
+                      "Failed":  0,
+                      "Passed":  99
+                  }
+              ],
+    "Gui":  [
+                {
+                    "Sql":  false,
+                    "Checks":  [
+                                   "MainViewportRealTiffFrames",
+                                   "MainScrollBeyondEightAndLastPage",
+                                   "MainWidthGrid",
+                                   "MainRapidScrollAndFullPage",
+                                   "EditorRealWorkerFrames",
+                                   "EditorSelectionRetainsOtherThumbnail",
+                                   "EditorRotateUndoZoomRetainsOtherPage",
+                                   "ReadOnlySourcePreservedAndOwnedClose"
+                               ],
+                    "Evidence":  "ManagedGui1000Corrections1/gui-correctness.json",
+                    "Backend":  "Managed",
+                    "Case":  "1000",
+                    "Success":  true,
+                    "SimulatedMetadataAndAuthorization":  true,
+                    "WorkerSha256":  "B6004BDC9C219E1CB0777B442AB664AF53EAB0FCC61275EEEE7BBDAAF8BD67A8",
+                    "Pages":  1000
+                },
+                {
+                    "Sql":  false,
+                    "Checks":  [
+                                   "MainViewportRealTiffFrames",
+                                   "MainScrollBeyondEightAndLastPage",
+                                   "MainWidthGrid",
+                                   "MainRapidScrollAndFullPage",
+                                   "EditorRealWorkerFrames",
+                                   "EditorSelectionRetainsOtherThumbnail",
+                                   "EditorRotateUndoZoomRetainsOtherPage",
+                                   "ReadOnlySourcePreservedAndOwnedClose"
+                               ],
+                    "Evidence":  "ManagedGuiMegaCorrections1/gui-correctness.json",
+                    "Backend":  "Managed",
+                    "Case":  "Mega",
+                    "Success":  true,
+                    "SimulatedMetadataAndAuthorization":  true,
+                    "WorkerSha256":  "B6004BDC9C219E1CB0777B442AB664AF53EAB0FCC61275EEEE7BBDAAF8BD67A8",
+                    "Pages":  8
+                },
+                {
+                    "Sql":  false,
+                    "Checks":  [
+                                   "MainViewportRealPdfFrames",
+                                   "MainScrollBeyondEightAndLastPage",
+                                   "MainWidthGrid",
+                                   "MainRapidScrollAndFullPage",
+                                   "EditorRealWorkerFrames",
+                                   "EditorSelectionRetainsOtherThumbnail",
+                                   "EditorRotateUndoZoomRetainsOtherPage",
+                                   "ReadOnlySourcePreservedAndOwnedClose"
+                               ],
+                    "Evidence":  "ManagedGuiPdf1000Corrections1/gui-correctness.json",
+                    "Backend":  "Managed",
+                    "Case":  "Pdf1000",
+                    "Success":  true,
+                    "SimulatedMetadataAndAuthorization":  true,
+                    "WorkerSha256":  "B6004BDC9C219E1CB0777B442AB664AF53EAB0FCC61275EEEE7BBDAAF8BD67A8",
+                    "Pages":  1000
+                },
+                {
+                    "Sql":  false,
+                    "Checks":  [
+                                   "MainViewportRealPdfFrames",
+                                   "MainScrollBeyondEightAndLastPage",
+                                   "MainWidthGrid",
+                                   "MainRapidScrollAndFullPage",
+                                   "EditorRealWorkerFrames",
+                                   "EditorSelectionRetainsOtherThumbnail",
+                                   "EditorRotateUndoZoomRetainsOtherPage",
+                                   "ReadOnlySourcePreservedAndOwnedClose"
+                               ],
+                    "Evidence":  "ManagedGuiPdfMegaCorrections1/gui-correctness.json",
+                    "Backend":  "Managed",
+                    "Case":  "PdfMega",
+                    "Success":  true,
+                    "SimulatedMetadataAndAuthorization":  true,
+                    "WorkerSha256":  "B6004BDC9C219E1CB0777B442AB664AF53EAB0FCC61275EEEE7BBDAAF8BD67A8",
+                    "Pages":  8
+                },
+                {
+                    "Sql":  false,
+                    "Checks":  [
+                                   "MainViewportRealTiffFrames",
+                                   "MainScrollBeyondEightAndLastPage",
+                                   "MainWidthGrid",
+                                   "MainRapidScrollAndFullPage",
+                                   "EditorRealWorkerFrames",
+                                   "EditorSelectionRetainsOtherThumbnail",
+                                   "EditorRotateUndoZoomRetainsOtherPage",
+                                   "ReadOnlySourcePreservedAndOwnedClose"
+                               ],
+                    "Evidence":  "NativeGui1000Corrections1/gui-correctness.json",
+                    "Backend":  "Native",
+                    "Case":  "1000",
+                    "Success":  true,
+                    "SimulatedMetadataAndAuthorization":  true,
+                    "WorkerSha256":  "B6004BDC9C219E1CB0777B442AB664AF53EAB0FCC61275EEEE7BBDAAF8BD67A8",
+                    "Pages":  1000
+                },
+                {
+                    "Sql":  false,
+                    "Checks":  [
+                                   "MainViewportRealTiffFrames",
+                                   "MainScrollBeyondEightAndLastPage",
+                                   "MainWidthGrid",
+                                   "MainRapidScrollAndFullPage",
+                                   "EditorRealWorkerFrames",
+                                   "EditorSelectionRetainsOtherThumbnail",
+                                   "EditorRotateUndoZoomRetainsOtherPage",
+                                   "ReadOnlySourcePreservedAndOwnedClose"
+                               ],
+                    "Evidence":  "NativeGuiMegaCorrections1/gui-correctness.json",
+                    "Backend":  "Native",
+                    "Case":  "Mega",
+                    "Success":  true,
+                    "SimulatedMetadataAndAuthorization":  true,
+                    "WorkerSha256":  "B6004BDC9C219E1CB0777B442AB664AF53EAB0FCC61275EEEE7BBDAAF8BD67A8",
+                    "Pages":  8
+                },
+                {
+                    "Sql":  false,
+                    "Checks":  [
+                                   "MainViewportRealPdfFrames",
+                                   "MainScrollBeyondEightAndLastPage",
+                                   "MainWidthGrid",
+                                   "MainRapidScrollAndFullPage",
+                                   "EditorRealWorkerFrames",
+                                   "EditorSelectionRetainsOtherThumbnail",
+                                   "EditorRotateUndoZoomRetainsOtherPage",
+                                   "ReadOnlySourcePreservedAndOwnedClose"
+                               ],
+                    "Evidence":  "NativeGuiPdf1000Corrections1/gui-correctness.json",
+                    "Backend":  "Native",
+                    "Case":  "Pdf1000",
+                    "Success":  true,
+                    "SimulatedMetadataAndAuthorization":  true,
+                    "WorkerSha256":  "B6004BDC9C219E1CB0777B442AB664AF53EAB0FCC61275EEEE7BBDAAF8BD67A8",
+                    "Pages":  1000
+                },
+                {
+                    "Sql":  false,
+                    "Checks":  [
+                                   "MainViewportRealPdfFrames",
+                                   "MainScrollBeyondEightAndLastPage",
+                                   "MainWidthGrid",
+                                   "MainRapidScrollAndFullPage",
+                                   "EditorRealWorkerFrames",
+                                   "EditorSelectionRetainsOtherThumbnail",
+                                   "EditorRotateUndoZoomRetainsOtherPage",
+                                   "ReadOnlySourcePreservedAndOwnedClose"
+                               ],
+                    "Evidence":  "NativeGuiPdfMegaCorrections1/gui-correctness.json",
+                    "Backend":  "Native",
+                    "Case":  "PdfMega",
+                    "Success":  true,
+                    "SimulatedMetadataAndAuthorization":  true,
+                    "WorkerSha256":  "B6004BDC9C219E1CB0777B442AB664AF53EAB0FCC61275EEEE7BBDAAF8BD67A8",
+                    "Pages":  8
+                }
+            ],
+    "Print":  [
+                  {
+                      "Evidence":  "ChooserDefault119v4/Proof/chooser-proof.json",
+                      "Case":  "ChooserDefault119v4",
+                      "Result":  {
+                                     "DocumentId":  119,
+                                     "ChooserOpened":  false,
+                                     "ChooserCancelled":  false,
+                                     "TypedRefusal":  {
+                                                          "IssueCode":  "Unavailable",
+                                                          "Step":  "PrinterSelection",
+                                                          "Outcome":  "Unconfigured",
+                                                          "OperationId":  "435a5106-ea1a-4dcc-b1bc-e6a765018b54",
+                                                          "RequestId":  ""
+                                                      },
+                                     "PrepareMilliseconds":  1795.6756,
+                                     "PhysicalSubmissionEnabled":  false,
+                                     "PhysicalSubmitInvoked":  false,
+                                     "Cache":  "OFF",
+                                     "WindowLookup":  "Exact owned process and actual document window title, including top-level windows",
+                                     "PerformanceAcceptance":  false,
+                                     "MainExited":  true,
+                                     "NaturalMainExit":  true,
+                                     "InvocationObservations":  [
+
+                                                                ]
+                                 }
+                  },
+                  {
+                      "Evidence":  "ChooserReal119/Proof/chooser-proof.json",
+                      "Case":  "ChooserReal119",
+                      "Result":  {
+                                     "DocumentId":  119,
+                                     "ChooserOpened":  true,
+                                     "ChooserCancelled":  true,
+                                     "TypedRefusal":  null,
+                                     "PrepareMilliseconds":  3221.0821,
+                                     "PhysicalSubmissionEnabled":  false,
+                                     "PhysicalSubmitInvoked":  false,
+                                     "Cache":  "OFF",
+                                     "WindowLookup":  "Exact owned process and actual document window title, including top-level windows",
+                                     "PerformanceAcceptance":  false,
+                                     "MainExited":  true,
+                                     "NaturalMainExit":  true,
+                                     "InvocationObservations":  [
+
+                                                                ]
+                                 }
+                  },
+                  {
+                      "Evidence":  "ChooserReal125/Proof/chooser-proof.json",
+                      "Case":  "ChooserReal125",
+                      "Result":  {
+                                     "DocumentId":  125,
+                                     "ChooserOpened":  true,
+                                     "ChooserCancelled":  true,
+                                     "TypedRefusal":  null,
+                                     "PrepareMilliseconds":  2293.6219,
+                                     "PhysicalSubmissionEnabled":  false,
+                                     "PhysicalSubmitInvoked":  false,
+                                     "Cache":  "OFF",
+                                     "WindowLookup":  "Exact owned process and actual document window title, including top-level windows",
+                                     "PerformanceAcceptance":  false,
+                                     "MainExited":  true,
+                                     "NaturalMainExit":  true,
+                                     "InvocationObservations":  [
+
+                                                                ]
+                                 }
+                  }
+              ],
+    "Gates":  [
+                  "Physical mouse gesture blocked before injected mouse-down: OWNED_PHYSICAL_INPUT_UNAVAILABLE; frame/DPI/close/lost-capture not accepted by runtime evidence",
+                  "Current SQL principal sees document 119 but not heavy registered rows in vwР”РѕРєСѓРјРµРЅС‚С‹; no grants or schema changes",
+                  "B full corrected repeated profile/action clock join pending; whole-action library share UNKNOWN"
+              ],
+    "Policies":  {
+                     "ProtectedHostModified":  false,
+                     "Cache":  "OFF",
+                     "PhysicalPrint":  false,
+                     "ArchiveOverwrite":  false,
+                     "DefaultBackend":  "Managed",
+                     "SchemaChecks":  "OFF"
+                 },
+    "Packages":  [
+                     {
+                         "value":  [
+                                       {
+                                           "DeploymentProbeIncluded":  false,
+                                           "SourceCommit":  "8ddc8aa09a3b87a355f65acb995b1d7df30431ee",
+                                           "ManifestSha256":  "B8A43C59B7C251E8C4B7EB8659FB27036DA6A5BFCF718E5C9EB246391A6DA73C",
+                                           "Backend":  "Managed",
+                                           "NativeShim":  [
+
+                                                          ],
+                                           "RuntimeVersion":  "10.0.12",
+                                           "Directory":  "C:\\docView_migration\\publish\\DocView-Corrections02-Final-Managed-20261011-105649",
+                                           "Files":  811,
+                                           "SourceTree":  "4d8e3d180ad6918e867795586703248431570fb4",
+                                           "WorkerSha256":  "5E3B51CCDB08B920461EE7A0E3E62243D3B41B0A10016CA1035414320BA4EA6A",
+                                           "ZipSha256":  "C4CEF416D2741F6C495A8AE59818386CFE70BB9D38E1B3CB77C7E98FD2E2BE68",
+                                           "Bytes":  660030378,
+                                           "CleanSource":  true
+                                       },
+                                       {
+                                           "DeploymentProbeIncluded":  false,
+                                           "SourceCommit":  "8ddc8aa09a3b87a355f65acb995b1d7df30431ee",
+                                           "ManifestSha256":  "3BC313D8F68296C36D741C4FCED768C645A0095A460FF98E4F1C71423EDEF500",
+                                           "Backend":  "Native",
+                                           "NativeShim":  [
+                                                              {
+                                                                  "Path":  "ImagingWorker/DocView.Tiff.Native.dll",
+                                                                  "Sha256":  "E0400372566FEA3F0104B76BCD1C9723BB548437C0366CA5D2FE150B7AD8B58E",
+                                                                  "Bytes":  1220608
+                                                              }
+                                                          ],
+                                           "RuntimeVersion":  "10.0.12",
+                                           "Directory":  "C:\\docView_migration\\publish\\DocView-Corrections02-Final-Native-20261011-105935",
+                                           "Files":  812,
+                                           "SourceTree":  "4d8e3d180ad6918e867795586703248431570fb4",
+                                           "WorkerSha256":  "DD45F4BD7D06619C350CEF4776549F19FCEA3A0EC63226A48D406E171C7BD7FA",
+                                           "ZipSha256":  "90EF1D50CDD6A2A7632FB303DFF4432AA6027BE37639F8E167B2152C852C3469",
+                                           "Bytes":  660617995,
+                                           "CleanSource":  true
+                                       }
+                                   ],
+                         "Count":  2
+                     }
+                 ],
+    "FinalCorpusObservations":  [
+                                    {
+                                        "Backend":  "Managed",
+                                        "Case":  "119-thumb-last",
+                                        "WallMilliseconds":  498,
+                                        "DecodeMilliseconds":  96,
+                                        "SelectedApiUnionMilliseconds":  54.9038,
+                                        "Calls":  49,
+                                        "IndividualDropped":  17,
+                                        "IndividualComplete":  false,
+                                        "SourceSha256":  "F6176B94A66938A83562FD0728431A2D631D61672AF07CABAA6F83345444125A",
+                                        "FrameSha256":  "370491BF53501FECB421489C20FB4FE2F39225457D18B73CEE9940FB9199D388",
+                                        "WorkerSha256":  "5E3B51CCDB08B920461EE7A0E3E62243D3B41B0A10016CA1035414320BA4EA6A",
+                                        "ActualIdentity":  {
+                                                               "Backend":  "Managed",
+                                                               "LibraryVersion":  "2.4.660.0",
+                                                               "NativeAbi":  null,
+                                                               "BigTiff":  false,
+                                                               "AvailableCodecs":  [
+                                                                                       "None",
+                                                                                       "CCITT-G3",
+                                                                                       "CCITT-G4",
+                                                                                       "LZW",
+                                                                                       "OldJPEG",
+                                                                                       "JPEG",
+                                                                                       "Deflate",
+                                                                                       "PackBits"
+                                                                                   ]
+                                                           },
+                                        "WholeActionLibraryShare":  "UNKNOWN",
+                                        "PerformanceAcceptance":  false
+                                    },
+                                    {
+                                        "Backend":  "Managed",
+                                        "Case":  "119-full",
+                                        "WallMilliseconds":  383,
+                                        "DecodeMilliseconds":  171,
+                                        "SelectedApiUnionMilliseconds":  54.7084,
+                                        "Calls":  49,
+                                        "IndividualDropped":  17,
+                                        "IndividualComplete":  false,
+                                        "SourceSha256":  "F6176B94A66938A83562FD0728431A2D631D61672AF07CABAA6F83345444125A",
+                                        "FrameSha256":  "75629E154C341CD04908B4962FC6107285E3D536D7DD4A1CB6868B82656B8AD3",
+                                        "WorkerSha256":  "5E3B51CCDB08B920461EE7A0E3E62243D3B41B0A10016CA1035414320BA4EA6A",
+                                        "ActualIdentity":  {
+                                                               "Backend":  "Managed",
+                                                               "LibraryVersion":  "2.4.660.0",
+                                                               "NativeAbi":  null,
+                                                               "BigTiff":  false,
+                                                               "AvailableCodecs":  [
+                                                                                       "None",
+                                                                                       "CCITT-G3",
+                                                                                       "CCITT-G4",
+                                                                                       "LZW",
+                                                                                       "OldJPEG",
+                                                                                       "JPEG",
+                                                                                       "Deflate",
+                                                                                       "PackBits"
+                                                                                   ]
+                                                           },
+                                        "WholeActionLibraryShare":  "UNKNOWN",
+                                        "PerformanceAcceptance":  false
+                                    },
+                                    {
+                                        "Backend":  "Managed",
+                                        "Case":  "1000-thumb-last",
+                                        "WallMilliseconds":  314,
+                                        "DecodeMilliseconds":  108,
+                                        "SelectedApiUnionMilliseconds":  66.5139,
+                                        "Calls":  49,
+                                        "IndividualDropped":  17,
+                                        "IndividualComplete":  false,
+                                        "SourceSha256":  "F40A323AD6518FD9D0D6CBD420302C5F126F030602C96536C91F5A4AFA9D41B8",
+                                        "FrameSha256":  "43065FCE53BA98B348CE304805BA2CEF72C19BDEDD32EDC33C10F48254A91A1A",
+                                        "WorkerSha256":  "5E3B51CCDB08B920461EE7A0E3E62243D3B41B0A10016CA1035414320BA4EA6A",
+                                        "ActualIdentity":  {
+                                                               "Backend":  "Managed",
+                                                               "LibraryVersion":  "2.4.660.0",
+                                                               "NativeAbi":  null,
+                                                               "BigTiff":  false,
+                                                               "AvailableCodecs":  [
+                                                                                       "None",
+                                                                                       "CCITT-G3",
+                                                                                       "CCITT-G4",
+                                                                                       "LZW",
+                                                                                       "OldJPEG",
+                                                                                       "JPEG",
+                                                                                       "Deflate",
+                                                                                       "PackBits"
+                                                                                   ]
+                                                           },
+                                        "WholeActionLibraryShare":  "UNKNOWN",
+                                        "PerformanceAcceptance":  false
+                                    },
+                                    {
+                                        "Backend":  "Managed",
+                                        "Case":  "1000-full-last",
+                                        "WallMilliseconds":  417,
+                                        "DecodeMilliseconds":  204,
+                                        "SelectedApiUnionMilliseconds":  71.8567,
+                                        "Calls":  49,
+                                        "IndividualDropped":  17,
+                                        "IndividualComplete":  false,
+                                        "SourceSha256":  "F40A323AD6518FD9D0D6CBD420302C5F126F030602C96536C91F5A4AFA9D41B8",
+                                        "FrameSha256":  "093472F4906BEF36102C15172FC921E7594419EA17C7FC5E6B65D4F4E7907D30",
+                                        "WorkerSha256":  "5E3B51CCDB08B920461EE7A0E3E62243D3B41B0A10016CA1035414320BA4EA6A",
+                                        "ActualIdentity":  {
+                                                               "Backend":  "Managed",
+                                                               "LibraryVersion":  "2.4.660.0",
+                                                               "NativeAbi":  null,
+                                                               "BigTiff":  false,
+                                                               "AvailableCodecs":  [
+                                                                                       "None",
+                                                                                       "CCITT-G3",
+                                                                                       "CCITT-G4",
+                                                                                       "LZW",
+                                                                                       "OldJPEG",
+                                                                                       "JPEG",
+                                                                                       "Deflate",
+                                                                                       "PackBits"
+                                                                                   ]
+                                                           },
+                                        "WholeActionLibraryShare":  "UNKNOWN",
+                                        "PerformanceAcceptance":  false
+                                    },
+                                    {
+                                        "Backend":  "Managed",
+                                        "Case":  "mega-thumb-last",
+                                        "WallMilliseconds":  797,
+                                        "DecodeMilliseconds":  594,
+                                        "SelectedApiUnionMilliseconds":  551.5388,
+                                        "Calls":  154,
+                                        "IndividualDropped":  122,
+                                        "IndividualComplete":  false,
+                                        "SourceSha256":  "35CEE15E338EBF74D47FB929DB297515483133CC355DC20767B32EB0E9526B5D",
+                                        "FrameSha256":  "19CC31C0539E2F0763225AF3305CFCCE2F248FD08BB06E327825514A8742A19E",
+                                        "WorkerSha256":  "5E3B51CCDB08B920461EE7A0E3E62243D3B41B0A10016CA1035414320BA4EA6A",
+                                        "ActualIdentity":  {
+                                                               "Backend":  "Managed",
+                                                               "LibraryVersion":  "2.4.660.0",
+                                                               "NativeAbi":  null,
+                                                               "BigTiff":  false,
+                                                               "AvailableCodecs":  [
+                                                                                       "None",
+                                                                                       "CCITT-G3",
+                                                                                       "CCITT-G4",
+                                                                                       "LZW",
+                                                                                       "OldJPEG",
+                                                                                       "JPEG",
+                                                                                       "Deflate",
+                                                                                       "PackBits"
+                                                                                   ]
+                                                           },
+                                        "WholeActionLibraryShare":  "UNKNOWN",
+                                        "PerformanceAcceptance":  false
+                                    },
+                                    {
+                                        "Backend":  "Managed",
+                                        "Case":  "mega-full",
+                                        "WallMilliseconds":  1363,
+                                        "DecodeMilliseconds":  1140,
+                                        "SelectedApiUnionMilliseconds":  1034.4696,
+                                        "Calls":  274,
+                                        "IndividualDropped":  242,
+                                        "IndividualComplete":  false,
+                                        "SourceSha256":  "35CEE15E338EBF74D47FB929DB297515483133CC355DC20767B32EB0E9526B5D",
+                                        "FrameSha256":  "6CB0BBE90FA78E090488253E66544F172F4503BF1D4F8EE82C038E45E664A57D",
+                                        "WorkerSha256":  "5E3B51CCDB08B920461EE7A0E3E62243D3B41B0A10016CA1035414320BA4EA6A",
+                                        "ActualIdentity":  {
+                                                               "Backend":  "Managed",
+                                                               "LibraryVersion":  "2.4.660.0",
+                                                               "NativeAbi":  null,
+                                                               "BigTiff":  false,
+                                                               "AvailableCodecs":  [
+                                                                                       "None",
+                                                                                       "CCITT-G3",
+                                                                                       "CCITT-G4",
+                                                                                       "LZW",
+                                                                                       "OldJPEG",
+                                                                                       "JPEG",
+                                                                                       "Deflate",
+                                                                                       "PackBits"
+                                                                                   ]
+                                                           },
+                                        "WholeActionLibraryShare":  "UNKNOWN",
+                                        "PerformanceAcceptance":  false
+                                    },
+                                    {
+                                        "Backend":  "Managed",
+                                        "Case":  "mega-region",
+                                        "WallMilliseconds":  395,
+                                        "DecodeMilliseconds":  172,
+                                        "SelectedApiUnionMilliseconds":  93.0741,
+                                        "Calls":  35,
+                                        "IndividualDropped":  3,
+                                        "IndividualComplete":  false,
+                                        "SourceSha256":  "35CEE15E338EBF74D47FB929DB297515483133CC355DC20767B32EB0E9526B5D",
+                                        "FrameSha256":  "9A17FF195E95642B07A24FA888B6753FD7910C0A080088904A8F92EAD4F2F007",
+                                        "WorkerSha256":  "5E3B51CCDB08B920461EE7A0E3E62243D3B41B0A10016CA1035414320BA4EA6A",
+                                        "ActualIdentity":  {
+                                                               "Backend":  "Managed",
+                                                               "LibraryVersion":  "2.4.660.0",
+                                                               "NativeAbi":  null,
+                                                               "BigTiff":  false,
+                                                               "AvailableCodecs":  [
+                                                                                       "None",
+                                                                                       "CCITT-G3",
+                                                                                       "CCITT-G4",
+                                                                                       "LZW",
+                                                                                       "OldJPEG",
+                                                                                       "JPEG",
+                                                                                       "Deflate",
+                                                                                       "PackBits"
+                                                                                   ]
+                                                           },
+                                        "WholeActionLibraryShare":  "UNKNOWN",
+                                        "PerformanceAcceptance":  false
+                                    },
+                                    {
+                                        "Backend":  "Managed",
+                                        "Case":  "pdf1000-full-last",
+                                        "WallMilliseconds":  363,
+                                        "DecodeMilliseconds":  120,
+                                        "SelectedApiUnionMilliseconds":  14.2297,
+                                        "Calls":  10,
+                                        "IndividualDropped":  0,
+                                        "IndividualComplete":  true,
+                                        "SourceSha256":  "811DD1344F3A58A93925718D56FA12081342D91C6D09E9A6E4F97322F0931CD5",
+                                        "FrameSha256":  "4E740A115480501AC42430A1B5651BA6A8E7C4799618A3C1E7215E8A906E1171",
+                                        "WorkerSha256":  "5E3B51CCDB08B920461EE7A0E3E62243D3B41B0A10016CA1035414320BA4EA6A",
+                                        "ActualIdentity":  {
+                                                               "Backend":  "Managed",
+                                                               "LibraryVersion":  "2.4.660.0",
+                                                               "NativeAbi":  null,
+                                                               "BigTiff":  false,
+                                                               "AvailableCodecs":  [
+                                                                                       "None",
+                                                                                       "CCITT-G3",
+                                                                                       "CCITT-G4",
+                                                                                       "LZW",
+                                                                                       "OldJPEG",
+                                                                                       "JPEG",
+                                                                                       "Deflate",
+                                                                                       "PackBits"
+                                                                                   ]
+                                                           },
+                                        "WholeActionLibraryShare":  "UNKNOWN",
+                                        "PerformanceAcceptance":  false
+                                    },
+                                    {
+                                        "Backend":  "Managed",
+                                        "Case":  "pdf-mega-full",
+                                        "WallMilliseconds":  747,
+                                        "DecodeMilliseconds":  516,
+                                        "SelectedApiUnionMilliseconds":  12.1861,
+                                        "Calls":  10,
+                                        "IndividualDropped":  0,
+                                        "IndividualComplete":  true,
+                                        "SourceSha256":  "175B989B08DE6BB6B02EED95838F0ABC5FEA46FB052777F288C1E3A2C9A3A8B2",
+                                        "FrameSha256":  "9AAC7823050C53D19D74185C03029F35DE65FF2CAA31E5DCF09DA6AC9593640C",
+                                        "WorkerSha256":  "5E3B51CCDB08B920461EE7A0E3E62243D3B41B0A10016CA1035414320BA4EA6A",
+                                        "ActualIdentity":  {
+                                                               "Backend":  "Managed",
+                                                               "LibraryVersion":  "2.4.660.0",
+                                                               "NativeAbi":  null,
+                                                               "BigTiff":  false,
+                                                               "AvailableCodecs":  [
+                                                                                       "None",
+                                                                                       "CCITT-G3",
+                                                                                       "CCITT-G4",
+                                                                                       "LZW",
+                                                                                       "OldJPEG",
+                                                                                       "JPEG",
+                                                                                       "Deflate",
+                                                                                       "PackBits"
+                                                                                   ]
+                                                           },
+                                        "WholeActionLibraryShare":  "UNKNOWN",
+                                        "PerformanceAcceptance":  false
+                                    },
+                                    {
+                                        "Backend":  "Native",
+                                        "Case":  "119-thumb-last",
+                                        "WallMilliseconds":  489,
+                                        "DecodeMilliseconds":  63,
+                                        "SelectedApiUnionMilliseconds":  15.061,
+                                        "Calls":  53,
+                                        "IndividualDropped":  21,
+                                        "IndividualComplete":  false,
+                                        "SourceSha256":  "F6176B94A66938A83562FD0728431A2D631D61672AF07CABAA6F83345444125A",
+                                        "FrameSha256":  "370491BF53501FECB421489C20FB4FE2F39225457D18B73CEE9940FB9199D388",
+                                        "WorkerSha256":  "DD45F4BD7D06619C350CEF4776549F19FCEA3A0EC63226A48D406E171C7BD7FA",
+                                        "ActualIdentity":  {
+                                                               "Backend":  "Native",
+                                                               "LibraryVersion":  "LIBTIFF, Version 4.7.2\nCopyright (c) 1988-1996 Sam Leffler\nCopyright (c) 1991-1996 Silicon Graphics, Inc.",
+                                                               "NativeAbi":  1,
+                                                               "BigTiff":  false,
+                                                               "AvailableCodecs":  [
+                                                                                       "None",
+                                                                                       "CCITT-G3",
+                                                                                       "CCITT-G4",
+                                                                                       "LZW",
+                                                                                       "OldJPEG",
+                                                                                       "JPEG",
+                                                                                       "Deflate",
+                                                                                       "PackBits"
+                                                                                   ]
+                                                           },
+                                        "WholeActionLibraryShare":  "UNKNOWN",
+                                        "PerformanceAcceptance":  false
+                                    },
+                                    {
+                                        "Backend":  "Native",
+                                        "Case":  "119-full",
+                                        "WallMilliseconds":  446,
+                                        "DecodeMilliseconds":  168,
+                                        "SelectedApiUnionMilliseconds":  16.9083,
+                                        "Calls":  53,
+                                        "IndividualDropped":  21,
+                                        "IndividualComplete":  false,
+                                        "SourceSha256":  "F6176B94A66938A83562FD0728431A2D631D61672AF07CABAA6F83345444125A",
+                                        "FrameSha256":  "75629E154C341CD04908B4962FC6107285E3D536D7DD4A1CB6868B82656B8AD3",
+                                        "WorkerSha256":  "DD45F4BD7D06619C350CEF4776549F19FCEA3A0EC63226A48D406E171C7BD7FA",
+                                        "ActualIdentity":  {
+                                                               "Backend":  "Native",
+                                                               "LibraryVersion":  "LIBTIFF, Version 4.7.2\nCopyright (c) 1988-1996 Sam Leffler\nCopyright (c) 1991-1996 Silicon Graphics, Inc.",
+                                                               "NativeAbi":  1,
+                                                               "BigTiff":  false,
+                                                               "AvailableCodecs":  [
+                                                                                       "None",
+                                                                                       "CCITT-G3",
+                                                                                       "CCITT-G4",
+                                                                                       "LZW",
+                                                                                       "OldJPEG",
+                                                                                       "JPEG",
+                                                                                       "Deflate",
+                                                                                       "PackBits"
+                                                                                   ]
+                                                           },
+                                        "WholeActionLibraryShare":  "UNKNOWN",
+                                        "PerformanceAcceptance":  false
+                                    },
+                                    {
+                                        "Backend":  "Native",
+                                        "Case":  "1000-thumb-last",
+                                        "WallMilliseconds":  337,
+                                        "DecodeMilliseconds":  89,
+                                        "SelectedApiUnionMilliseconds":  26.3781,
+                                        "Calls":  53,
+                                        "IndividualDropped":  21,
+                                        "IndividualComplete":  false,
+                                        "SourceSha256":  "F40A323AD6518FD9D0D6CBD420302C5F126F030602C96536C91F5A4AFA9D41B8",
+                                        "FrameSha256":  "43065FCE53BA98B348CE304805BA2CEF72C19BDEDD32EDC33C10F48254A91A1A",
+                                        "WorkerSha256":  "DD45F4BD7D06619C350CEF4776549F19FCEA3A0EC63226A48D406E171C7BD7FA",
+                                        "ActualIdentity":  {
+                                                               "Backend":  "Native",
+                                                               "LibraryVersion":  "LIBTIFF, Version 4.7.2\nCopyright (c) 1988-1996 Sam Leffler\nCopyright (c) 1991-1996 Silicon Graphics, Inc.",
+                                                               "NativeAbi":  1,
+                                                               "BigTiff":  false,
+                                                               "AvailableCodecs":  [
+                                                                                       "None",
+                                                                                       "CCITT-G3",
+                                                                                       "CCITT-G4",
+                                                                                       "LZW",
+                                                                                       "OldJPEG",
+                                                                                       "JPEG",
+                                                                                       "Deflate",
+                                                                                       "PackBits"
+                                                                                   ]
+                                                           },
+                                        "WholeActionLibraryShare":  "UNKNOWN",
+                                        "PerformanceAcceptance":  false
+                                    },
+                                    {
+                                        "Backend":  "Native",
+                                        "Case":  "1000-full-last",
+                                        "WallMilliseconds":  423,
+                                        "DecodeMilliseconds":  171,
+                                        "SelectedApiUnionMilliseconds":  23.8335,
+                                        "Calls":  53,
+                                        "IndividualDropped":  21,
+                                        "IndividualComplete":  false,
+                                        "SourceSha256":  "F40A323AD6518FD9D0D6CBD420302C5F126F030602C96536C91F5A4AFA9D41B8",
+                                        "FrameSha256":  "093472F4906BEF36102C15172FC921E7594419EA17C7FC5E6B65D4F4E7907D30",
+                                        "WorkerSha256":  "DD45F4BD7D06619C350CEF4776549F19FCEA3A0EC63226A48D406E171C7BD7FA",
+                                        "ActualIdentity":  {
+                                                               "Backend":  "Native",
+                                                               "LibraryVersion":  "LIBTIFF, Version 4.7.2\nCopyright (c) 1988-1996 Sam Leffler\nCopyright (c) 1991-1996 Silicon Graphics, Inc.",
+                                                               "NativeAbi":  1,
+                                                               "BigTiff":  false,
+                                                               "AvailableCodecs":  [
+                                                                                       "None",
+                                                                                       "CCITT-G3",
+                                                                                       "CCITT-G4",
+                                                                                       "LZW",
+                                                                                       "OldJPEG",
+                                                                                       "JPEG",
+                                                                                       "Deflate",
+                                                                                       "PackBits"
+                                                                                   ]
+                                                           },
+                                        "WholeActionLibraryShare":  "UNKNOWN",
+                                        "PerformanceAcceptance":  false
+                                    },
+                                    {
+                                        "Backend":  "Native",
+                                        "Case":  "mega-thumb-last",
+                                        "WallMilliseconds":  546,
+                                        "DecodeMilliseconds":  311,
+                                        "SelectedApiUnionMilliseconds":  263.7939,
+                                        "Calls":  158,
+                                        "IndividualDropped":  126,
+                                        "IndividualComplete":  false,
+                                        "SourceSha256":  "35CEE15E338EBF74D47FB929DB297515483133CC355DC20767B32EB0E9526B5D",
+                                        "FrameSha256":  "19CC31C0539E2F0763225AF3305CFCCE2F248FD08BB06E327825514A8742A19E",
+                                        "WorkerSha256":  "DD45F4BD7D06619C350CEF4776549F19FCEA3A0EC63226A48D406E171C7BD7FA",
+                                        "ActualIdentity":  {
+                                                               "Backend":  "Native",
+                                                               "LibraryVersion":  "LIBTIFF, Version 4.7.2\nCopyright (c) 1988-1996 Sam Leffler\nCopyright (c) 1991-1996 Silicon Graphics, Inc.",
+                                                               "NativeAbi":  1,
+                                                               "BigTiff":  false,
+                                                               "AvailableCodecs":  [
+                                                                                       "None",
+                                                                                       "CCITT-G3",
+                                                                                       "CCITT-G4",
+                                                                                       "LZW",
+                                                                                       "OldJPEG",
+                                                                                       "JPEG",
+                                                                                       "Deflate",
+                                                                                       "PackBits"
+                                                                                   ]
+                                                           },
+                                        "WholeActionLibraryShare":  "UNKNOWN",
+                                        "PerformanceAcceptance":  false
+                                    },
+                                    {
+                                        "Backend":  "Native",
+                                        "Case":  "mega-full",
+                                        "WallMilliseconds":  802,
+                                        "DecodeMilliseconds":  586,
+                                        "SelectedApiUnionMilliseconds":  486.4546,
+                                        "Calls":  278,
+                                        "IndividualDropped":  246,
+                                        "IndividualComplete":  false,
+                                        "SourceSha256":  "35CEE15E338EBF74D47FB929DB297515483133CC355DC20767B32EB0E9526B5D",
+                                        "FrameSha256":  "6CB0BBE90FA78E090488253E66544F172F4503BF1D4F8EE82C038E45E664A57D",
+                                        "WorkerSha256":  "DD45F4BD7D06619C350CEF4776549F19FCEA3A0EC63226A48D406E171C7BD7FA",
+                                        "ActualIdentity":  {
+                                                               "Backend":  "Native",
+                                                               "LibraryVersion":  "LIBTIFF, Version 4.7.2\nCopyright (c) 1988-1996 Sam Leffler\nCopyright (c) 1991-1996 Silicon Graphics, Inc.",
+                                                               "NativeAbi":  1,
+                                                               "BigTiff":  false,
+                                                               "AvailableCodecs":  [
+                                                                                       "None",
+                                                                                       "CCITT-G3",
+                                                                                       "CCITT-G4",
+                                                                                       "LZW",
+                                                                                       "OldJPEG",
+                                                                                       "JPEG",
+                                                                                       "Deflate",
+                                                                                       "PackBits"
+                                                                                   ]
+                                                           },
+                                        "WholeActionLibraryShare":  "UNKNOWN",
+                                        "PerformanceAcceptance":  false
+                                    },
+                                    {
+                                        "Backend":  "Native",
+                                        "Case":  "mega-region",
+                                        "WallMilliseconds":  345,
+                                        "DecodeMilliseconds":  112,
+                                        "SelectedApiUnionMilliseconds":  33.862,
+                                        "Calls":  39,
+                                        "IndividualDropped":  7,
+                                        "IndividualComplete":  false,
+                                        "SourceSha256":  "35CEE15E338EBF74D47FB929DB297515483133CC355DC20767B32EB0E9526B5D",
+                                        "FrameSha256":  "9A17FF195E95642B07A24FA888B6753FD7910C0A080088904A8F92EAD4F2F007",
+                                        "WorkerSha256":  "DD45F4BD7D06619C350CEF4776549F19FCEA3A0EC63226A48D406E171C7BD7FA",
+                                        "ActualIdentity":  {
+                                                               "Backend":  "Native",
+                                                               "LibraryVersion":  "LIBTIFF, Version 4.7.2\nCopyright (c) 1988-1996 Sam Leffler\nCopyright (c) 1991-1996 Silicon Graphics, Inc.",
+                                                               "NativeAbi":  1,
+                                                               "BigTiff":  false,
+                                                               "AvailableCodecs":  [
+                                                                                       "None",
+                                                                                       "CCITT-G3",
+                                                                                       "CCITT-G4",
+                                                                                       "LZW",
+                                                                                       "OldJPEG",
+                                                                                       "JPEG",
+                                                                                       "Deflate",
+                                                                                       "PackBits"
+                                                                                   ]
+                                                           },
+                                        "WholeActionLibraryShare":  "UNKNOWN",
+                                        "PerformanceAcceptance":  false
+                                    },
+                                    {
+                                        "Backend":  "Native",
+                                        "Case":  "pdf1000-full-last",
+                                        "WallMilliseconds":  350,
+                                        "DecodeMilliseconds":  122,
+                                        "SelectedApiUnionMilliseconds":  2.0043,
+                                        "Calls":  11,
+                                        "IndividualDropped":  0,
+                                        "IndividualComplete":  true,
+                                        "SourceSha256":  "811DD1344F3A58A93925718D56FA12081342D91C6D09E9A6E4F97322F0931CD5",
+                                        "FrameSha256":  "4E740A115480501AC42430A1B5651BA6A8E7C4799618A3C1E7215E8A906E1171",
+                                        "WorkerSha256":  "DD45F4BD7D06619C350CEF4776549F19FCEA3A0EC63226A48D406E171C7BD7FA",
+                                        "ActualIdentity":  {
+                                                               "Backend":  "Native",
+                                                               "LibraryVersion":  "LIBTIFF, Version 4.7.2\nCopyright (c) 1988-1996 Sam Leffler\nCopyright (c) 1991-1996 Silicon Graphics, Inc.",
+                                                               "NativeAbi":  1,
+                                                               "BigTiff":  false,
+                                                               "AvailableCodecs":  [
+                                                                                       "None",
+                                                                                       "CCITT-G3",
+                                                                                       "CCITT-G4",
+                                                                                       "LZW",
+                                                                                       "OldJPEG",
+                                                                                       "JPEG",
+                                                                                       "Deflate",
+                                                                                       "PackBits"
+                                                                                   ]
+                                                           },
+                                        "WholeActionLibraryShare":  "UNKNOWN",
+                                        "PerformanceAcceptance":  false
+                                    },
+                                    {
+                                        "Backend":  "Native",
+                                        "Case":  "pdf-mega-full",
+                                        "WallMilliseconds":  755,
+                                        "DecodeMilliseconds":  530,
+                                        "SelectedApiUnionMilliseconds":  2.2398,
+                                        "Calls":  11,
+                                        "IndividualDropped":  0,
+                                        "IndividualComplete":  true,
+                                        "SourceSha256":  "175B989B08DE6BB6B02EED95838F0ABC5FEA46FB052777F288C1E3A2C9A3A8B2",
+                                        "FrameSha256":  "9AAC7823050C53D19D74185C03029F35DE65FF2CAA31E5DCF09DA6AC9593640C",
+                                        "WorkerSha256":  "DD45F4BD7D06619C350CEF4776549F19FCEA3A0EC63226A48D406E171C7BD7FA",
+                                        "ActualIdentity":  {
+                                                               "Backend":  "Native",
+                                                               "LibraryVersion":  "LIBTIFF, Version 4.7.2\nCopyright (c) 1988-1996 Sam Leffler\nCopyright (c) 1991-1996 Silicon Graphics, Inc.",
+                                                               "NativeAbi":  1,
+                                                               "BigTiff":  false,
+                                                               "AvailableCodecs":  [
+                                                                                       "None",
+                                                                                       "CCITT-G3",
+                                                                                       "CCITT-G4",
+                                                                                       "LZW",
+                                                                                       "OldJPEG",
+                                                                                       "JPEG",
+                                                                                       "Deflate",
+                                                                                       "PackBits"
+                                                                                   ]
+                                                           },
+                                        "WholeActionLibraryShare":  "UNKNOWN",
+                                        "PerformanceAcceptance":  false
+                                    }
+                                ],
+    "FinalFrameParityAllNine":  true,
+    "RunnerCompatibility":  {
+                                "ProductSource":  "8ddc8aa09a3b87a355f65acb995b1d7df30431ee",
+                                "PinnedRunnerSource":  "0e0083e11bab0e07ecf9e88f8e07a841878d2e18",
+                                "BuildPassed":  true,
+                                "ProductPropsUnmodified":  true,
+                                "Evidence":  "FinalRunnerBuild/harness-result.json"
+                            }
+}

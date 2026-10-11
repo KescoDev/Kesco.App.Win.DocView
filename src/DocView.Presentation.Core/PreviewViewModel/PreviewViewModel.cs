@@ -39,7 +39,7 @@ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDis
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
     /// <summary>Current bounded BGRA buffer; presentation may copy it into a frozen BitmapSource.</summary>
-    public PageFrame? Frame { get => frame; private set => Set(ref frame, value); }
+    public PageFrame? Frame { get => frame; private set { if (!ReferenceEquals(frame, value)) InvalidatePreviewDetail(); Set(ref frame, value); } }
     /// <summary>True until the owned preview operation completes or observes cancellation.</summary>
     public bool IsBusy { get => busy; private set => Set(ref busy, value); }
     /// <summary>Current zero-based page, kept separate from any uncompleted navigation request.</summary>
@@ -102,7 +102,7 @@ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDis
     /// <summary>Cancels the decoder operation and clears its potentially outdated page.</summary>
     public void Cancel() { contentLoading.Cancel(); loading.Cancel(); Frame = null; Status = "Загрузка страницы отменена."; }
     /// <summary>Cancels and awaits owned requests before the renderer process is disposed.</summary>
-    public async ValueTask DisposeAsync() { Clear(); await CloseCommandsAsync(); await variantTransition.DisposeAsync(); await copyLoading.DisposeAsync(); await contentLoading.DisposeAsync(); await loading.DisposeAsync(); await CloseSessionsAsync(); viewports.Clear(); }
+    public async ValueTask DisposeAsync() { Clear(); await CloseDetailsAsync(); await CloseCommandsAsync(); await variantTransition.DisposeAsync(); await copyLoading.DisposeAsync(); await contentLoading.DisposeAsync(); await loading.DisposeAsync(); await CloseSessionsAsync(); viewports.Clear(); }
 
     /// <summary>Clears old pixels before a cancellable request and publishes only a still-current completion on the presentation context.</summary>
     private Task LoadAsync(int page, int rotation, int detail, CancellationToken cancellationToken = default, bool preserveScroll = false)

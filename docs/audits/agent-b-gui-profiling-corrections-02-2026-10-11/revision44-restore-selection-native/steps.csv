@@ -1,0 +1,8 @@
+﻿"Iteration","Action","Document","Occurrence","Outcome","Milliseconds","StartTicks","DurationTicks","Frequency","Expected","RunComparable"
+"1","startup","stand","1","PASS","6082.5359","1965188779641","60825350","10000000","Owned main and declared first document frame","True"
+"1","startup-news-close","stand","1","PASS","1241.3075","1965250314420","12413070","10000000","Close owned informational window without preferences change","True"
+"1","physical-window-placement","37317","1","PASS","129.2063","1965268583236","1292058","10000000","Normalize only owned document placement and ready identity","True"
+"1","preview-mouse-resize-release-cancel","37317","1","PASS","8812.32","1965269916454","88123194","10000000","Focused physical release/cancel and bounded original state restoration","True"
+"1","physical-final-frame-identity","37317","1","PASS","81.4783","1965358073948","814774","10000000","Same first page and image metadata after bounded physical cleanup","True"
+"1","document-close","37317","1","PASS","56.6488","1965358930669","566483","10000000","Close owned physical pilot document","True"
+"1","primary-close","stand","1","PASS","154.6402","1965359537490","1546396","10000000","Actual own primary exit","True"

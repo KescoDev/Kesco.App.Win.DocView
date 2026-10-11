@@ -1,0 +1,274 @@
+﻿[
+    {
+        "Case":  "Physical-Managed-121-Editor-6d09",
+        "Result":  {
+                       "Iteration":  1,
+                       "Module":  "PhysicalResize",
+                       "GlobalFullRouteAcceptance":  false,
+                       "Passed":  true,
+                       "AllRequiredActionsPassed":  true,
+                       "Comparable":  true,
+                       "CompletedRoute":  true,
+                       "ScenarioMilliseconds":  25975.8632,
+                       "OwnedPrimaryExited":  true,
+                       "MainPeakWorkingSetBytes":  305905664,
+                       "PixelsParity":  "UNINSTRUMENTED_UIA_CHECKS_METADATA_AND_GEOMETRY_ONLY",
+                       "NestedStages":  "UNKNOWN_NO_CLOCK_SUBTRACTION",
+                       "Cache":  "OFF",
+                       "Backend":  "UNKNOWN_UNTIL_CORRELATED_RUNTIME_IDENTITY"
+                   },
+        "Identity":  {
+                         "Iteration":  1,
+                         "RuntimeIdentityEstablished":  true,
+                         "Requested":  "Managed",
+                         "Compiled":  "Managed",
+                         "Actual":  "Managed",
+                         "CorrelatedOwnGuiEvents":  16,
+                         "InvalidBackendEvents":  0,
+                         "MalformedLogLines":  0,
+                         "VerifiedOwnWorkerHashes":  [
+                                                         "D2B59FD1545AD303CF33464F9B4AD918AA66DAE93294D1759AF68EC9198E7BF5"
+                                                     ],
+                         "EvidenceScope":  "Own job worker executable hashes plus own primary runtime Event2104 operation/worker joins; not proof of complete codec coverage"
+                     },
+        "OriginalSeries":  "C:\\docView_migration\\artifacts\\AgentB-GuiProfile\\Revision45\\Physical-Managed-121-Editor-6d09\\DocView-GuiProfile-7c3758cf81b64e8f920e0c95aa3db8c0"
+    },
+    {
+        "Case":  "Physical-Managed-122-Preview-6d09",
+        "Result":  {
+                       "Iteration":  1,
+                       "Module":  "PhysicalResize",
+                       "GlobalFullRouteAcceptance":  false,
+                       "Passed":  true,
+                       "AllRequiredActionsPassed":  true,
+                       "Comparable":  true,
+                       "CompletedRoute":  true,
+                       "ScenarioMilliseconds":  21195.2842,
+                       "OwnedPrimaryExited":  true,
+                       "MainPeakWorkingSetBytes":  275996672,
+                       "PixelsParity":  "UNINSTRUMENTED_UIA_CHECKS_METADATA_AND_GEOMETRY_ONLY",
+                       "NestedStages":  "UNKNOWN_NO_CLOCK_SUBTRACTION",
+                       "Cache":  "OFF",
+                       "Backend":  "UNKNOWN_UNTIL_CORRELATED_RUNTIME_IDENTITY"
+                   },
+        "Identity":  {
+                         "Iteration":  1,
+                         "RuntimeIdentityEstablished":  true,
+                         "Requested":  "Managed",
+                         "Compiled":  "Managed",
+                         "Actual":  "Managed",
+                         "CorrelatedOwnGuiEvents":  6,
+                         "InvalidBackendEvents":  0,
+                         "MalformedLogLines":  0,
+                         "VerifiedOwnWorkerHashes":  [
+                                                         "D2B59FD1545AD303CF33464F9B4AD918AA66DAE93294D1759AF68EC9198E7BF5"
+                                                     ],
+                         "EvidenceScope":  "Own job worker executable hashes plus own primary runtime Event2104 operation/worker joins; not proof of complete codec coverage"
+                     },
+        "OriginalSeries":  "C:\\docView_migration\\artifacts\\AgentB-GuiProfile\\Revision45\\Physical-Managed-122-Preview-6d09\\DocView-GuiProfile-5ce0091389164f0eb64dca854c02070f"
+    },
+    {
+        "Case":  "Physical-Managed-124-Editor-6d09",
+        "Result":  {
+                       "Iteration":  1,
+                       "Module":  "PhysicalResize",
+                       "GlobalFullRouteAcceptance":  false,
+                       "Passed":  true,
+                       "AllRequiredActionsPassed":  true,
+                       "Comparable":  true,
+                       "CompletedRoute":  true,
+                       "ScenarioMilliseconds":  24150.7313,
+                       "OwnedPrimaryExited":  true,
+                       "MainPeakWorkingSetBytes":  335704064,
+                       "PixelsParity":  "UNINSTRUMENTED_UIA_CHECKS_METADATA_AND_GEOMETRY_ONLY",
+                       "NestedStages":  "UNKNOWN_NO_CLOCK_SUBTRACTION",
+                       "Cache":  "OFF",
+                       "Backend":  "UNKNOWN_UNTIL_CORRELATED_RUNTIME_IDENTITY"
+                   },
+        "Identity":  {
+                         "Iteration":  1,
+                         "RuntimeIdentityEstablished":  true,
+                         "Requested":  "Managed",
+                         "Compiled":  "Managed",
+                         "Actual":  "Managed",
+                         "CorrelatedOwnGuiEvents":  21,
+                         "InvalidBackendEvents":  0,
+                         "MalformedLogLines":  0,
+                         "VerifiedOwnWorkerHashes":  [
+                                                         "D2B59FD1545AD303CF33464F9B4AD918AA66DAE93294D1759AF68EC9198E7BF5"
+                                                     ],
+                         "EvidenceScope":  "Own job worker executable hashes plus own primary runtime Event2104 operation/worker joins; not proof of complete codec coverage"
+                     },
+        "OriginalSeries":  "C:\\docView_migration\\artifacts\\AgentB-GuiProfile\\Revision45\\Physical-Managed-124-Editor-6d09\\DocView-GuiProfile-4a0cd71f4805436892f448043857f42c"
+    },
+    {
+        "Case":  "Physical-Managed-37317-Preview-6d09",
+        "Result":  {
+                       "Iteration":  1,
+                       "Module":  "PhysicalResize",
+                       "GlobalFullRouteAcceptance":  false,
+                       "Passed":  true,
+                       "AllRequiredActionsPassed":  true,
+                       "Comparable":  true,
+                       "CompletedRoute":  true,
+                       "ScenarioMilliseconds":  24029.3662,
+                       "OwnedPrimaryExited":  true,
+                       "MainPeakWorkingSetBytes":  255320064,
+                       "PixelsParity":  "UNINSTRUMENTED_UIA_CHECKS_METADATA_AND_GEOMETRY_ONLY",
+                       "NestedStages":  "UNKNOWN_NO_CLOCK_SUBTRACTION",
+                       "Cache":  "OFF",
+                       "Backend":  "UNKNOWN_UNTIL_CORRELATED_RUNTIME_IDENTITY"
+                   },
+        "Identity":  {
+                         "Iteration":  1,
+                         "RuntimeIdentityEstablished":  true,
+                         "Requested":  "Managed",
+                         "Compiled":  "Managed",
+                         "Actual":  "Managed",
+                         "CorrelatedOwnGuiEvents":  11,
+                         "InvalidBackendEvents":  0,
+                         "MalformedLogLines":  0,
+                         "VerifiedOwnWorkerHashes":  [
+                                                         "D2B59FD1545AD303CF33464F9B4AD918AA66DAE93294D1759AF68EC9198E7BF5"
+                                                     ],
+                         "EvidenceScope":  "Own job worker executable hashes plus own primary runtime Event2104 operation/worker joins; not proof of complete codec coverage"
+                     },
+        "OriginalSeries":  "C:\\docView_migration\\artifacts\\AgentB-GuiProfile\\Revision45\\Physical-Managed-37317-Preview-6d09\\DocView-GuiProfile-0060258a01c9413fb9e2b0a1365ef4f7"
+    },
+    {
+        "Case":  "Physical-Native-121-Editor-6d09",
+        "Result":  {
+                       "Iteration":  1,
+                       "Module":  "PhysicalResize",
+                       "GlobalFullRouteAcceptance":  false,
+                       "Passed":  true,
+                       "AllRequiredActionsPassed":  true,
+                       "Comparable":  true,
+                       "CompletedRoute":  true,
+                       "ScenarioMilliseconds":  22824.51,
+                       "OwnedPrimaryExited":  true,
+                       "MainPeakWorkingSetBytes":  314597376,
+                       "PixelsParity":  "UNINSTRUMENTED_UIA_CHECKS_METADATA_AND_GEOMETRY_ONLY",
+                       "NestedStages":  "UNKNOWN_NO_CLOCK_SUBTRACTION",
+                       "Cache":  "OFF",
+                       "Backend":  "UNKNOWN_UNTIL_CORRELATED_RUNTIME_IDENTITY"
+                   },
+        "Identity":  {
+                         "Iteration":  1,
+                         "RuntimeIdentityEstablished":  true,
+                         "Requested":  "Native",
+                         "Compiled":  "Native",
+                         "Actual":  "Native",
+                         "CorrelatedOwnGuiEvents":  17,
+                         "InvalidBackendEvents":  0,
+                         "MalformedLogLines":  0,
+                         "VerifiedOwnWorkerHashes":  [
+                                                         "C9342EA5983AC24222F957A119B6E3C5703A9F6E3F2A7272ED2391A4C57A6A3F"
+                                                     ],
+                         "EvidenceScope":  "Own job worker executable hashes plus own primary runtime Event2104 operation/worker joins; not proof of complete codec coverage"
+                     },
+        "OriginalSeries":  "C:\\docView_migration\\artifacts\\AgentB-GuiProfile\\Revision45\\Physical-Native-121-Editor-6d09\\DocView-GuiProfile-241834372f0e469c861abc518a9ab919"
+    },
+    {
+        "Case":  "Physical-Native-122-Preview-6d09",
+        "Result":  {
+                       "Iteration":  1,
+                       "Module":  "PhysicalResize",
+                       "GlobalFullRouteAcceptance":  false,
+                       "Passed":  true,
+                       "AllRequiredActionsPassed":  true,
+                       "Comparable":  true,
+                       "CompletedRoute":  true,
+                       "ScenarioMilliseconds":  20575.0056,
+                       "OwnedPrimaryExited":  true,
+                       "MainPeakWorkingSetBytes":  255918080,
+                       "PixelsParity":  "UNINSTRUMENTED_UIA_CHECKS_METADATA_AND_GEOMETRY_ONLY",
+                       "NestedStages":  "UNKNOWN_NO_CLOCK_SUBTRACTION",
+                       "Cache":  "OFF",
+                       "Backend":  "UNKNOWN_UNTIL_CORRELATED_RUNTIME_IDENTITY"
+                   },
+        "Identity":  {
+                         "Iteration":  1,
+                         "RuntimeIdentityEstablished":  true,
+                         "Requested":  "Native",
+                         "Compiled":  "Native",
+                         "Actual":  "Native",
+                         "CorrelatedOwnGuiEvents":  6,
+                         "InvalidBackendEvents":  0,
+                         "MalformedLogLines":  0,
+                         "VerifiedOwnWorkerHashes":  [
+                                                         "C9342EA5983AC24222F957A119B6E3C5703A9F6E3F2A7272ED2391A4C57A6A3F"
+                                                     ],
+                         "EvidenceScope":  "Own job worker executable hashes plus own primary runtime Event2104 operation/worker joins; not proof of complete codec coverage"
+                     },
+        "OriginalSeries":  "C:\\docView_migration\\artifacts\\AgentB-GuiProfile\\Revision45\\Physical-Native-122-Preview-6d09\\DocView-GuiProfile-3204b3ca65bd43fc8c1bd09af9ee7024"
+    },
+    {
+        "Case":  "Physical-Native-124-Editor-6d09",
+        "Result":  {
+                       "Iteration":  1,
+                       "Module":  "PhysicalResize",
+                       "GlobalFullRouteAcceptance":  false,
+                       "Passed":  true,
+                       "AllRequiredActionsPassed":  true,
+                       "Comparable":  true,
+                       "CompletedRoute":  true,
+                       "ScenarioMilliseconds":  22402.8195,
+                       "OwnedPrimaryExited":  true,
+                       "MainPeakWorkingSetBytes":  324218880,
+                       "PixelsParity":  "UNINSTRUMENTED_UIA_CHECKS_METADATA_AND_GEOMETRY_ONLY",
+                       "NestedStages":  "UNKNOWN_NO_CLOCK_SUBTRACTION",
+                       "Cache":  "OFF",
+                       "Backend":  "UNKNOWN_UNTIL_CORRELATED_RUNTIME_IDENTITY"
+                   },
+        "Identity":  {
+                         "Iteration":  1,
+                         "RuntimeIdentityEstablished":  true,
+                         "Requested":  "Native",
+                         "Compiled":  "Native",
+                         "Actual":  "Native",
+                         "CorrelatedOwnGuiEvents":  21,
+                         "InvalidBackendEvents":  0,
+                         "MalformedLogLines":  0,
+                         "VerifiedOwnWorkerHashes":  [
+                                                         "C9342EA5983AC24222F957A119B6E3C5703A9F6E3F2A7272ED2391A4C57A6A3F"
+                                                     ],
+                         "EvidenceScope":  "Own job worker executable hashes plus own primary runtime Event2104 operation/worker joins; not proof of complete codec coverage"
+                     },
+        "OriginalSeries":  "C:\\docView_migration\\artifacts\\AgentB-GuiProfile\\Revision45\\Physical-Native-124-Editor-6d09\\DocView-GuiProfile-511607e37c0942bca0d97c667a98c0c9"
+    },
+    {
+        "Case":  "Physical-Native-37317-Preview-6d09",
+        "Result":  {
+                       "Iteration":  1,
+                       "Module":  "PhysicalResize",
+                       "GlobalFullRouteAcceptance":  false,
+                       "Passed":  true,
+                       "AllRequiredActionsPassed":  true,
+                       "Comparable":  true,
+                       "CompletedRoute":  true,
+                       "ScenarioMilliseconds":  20673.3782,
+                       "OwnedPrimaryExited":  true,
+                       "MainPeakWorkingSetBytes":  279539712,
+                       "PixelsParity":  "UNINSTRUMENTED_UIA_CHECKS_METADATA_AND_GEOMETRY_ONLY",
+                       "NestedStages":  "UNKNOWN_NO_CLOCK_SUBTRACTION",
+                       "Cache":  "OFF",
+                       "Backend":  "UNKNOWN_UNTIL_CORRELATED_RUNTIME_IDENTITY"
+                   },
+        "Identity":  {
+                         "Iteration":  1,
+                         "RuntimeIdentityEstablished":  true,
+                         "Requested":  "Native",
+                         "Compiled":  "Native",
+                         "Actual":  "Native",
+                         "CorrelatedOwnGuiEvents":  11,
+                         "InvalidBackendEvents":  0,
+                         "MalformedLogLines":  0,
+                         "VerifiedOwnWorkerHashes":  [
+                                                         "C9342EA5983AC24222F957A119B6E3C5703A9F6E3F2A7272ED2391A4C57A6A3F"
+                                                     ],
+                         "EvidenceScope":  "Own job worker executable hashes plus own primary runtime Event2104 operation/worker joins; not proof of complete codec coverage"
+                     },
+        "OriginalSeries":  "C:\\docView_migration\\artifacts\\AgentB-GuiProfile\\Revision45\\Physical-Native-37317-Preview-6d09\\DocView-GuiProfile-d08c0966c4bf43469ae43d2979d4f1b9"
+    }
+]

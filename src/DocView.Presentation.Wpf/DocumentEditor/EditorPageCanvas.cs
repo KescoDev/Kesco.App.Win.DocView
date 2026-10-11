@@ -9,6 +9,8 @@ using System.Windows.Shapes;
 using DocView.Domain;
 using DocView.Imaging.Contracts;
 using DocView.Presentation.Core;
+using Microsoft.Extensions.Logging;
+using System.Windows.Media.Imaging;
 
 namespace DocView.Presentation.Wpf;
 
@@ -29,22 +31,27 @@ internal sealed class EditorPageCanvas : Grid, IDisposable
         protected override bool IsContentElementCore() => true;
     }
     private readonly DocumentEditorViewModel editor;
+    private readonly ILogger logger;
     private readonly Image image = new() { Stretch = Stretch.Fill, IsHitTestVisible = false };
+    private readonly Image detailImage = new() { Stretch = Stretch.Fill, IsHitTestVisible = false };
+    private readonly Canvas detailLayer = new() { IsHitTestVisible = false };
     private readonly Canvas overlay = new() { IsHitTestVisible = false };
     private readonly Rectangle outline = new() { Stroke = Brushes.Black, StrokeThickness = 1, StrokeDashArray = new DoubleCollection([4, 3]), Fill = Brushes.Transparent };
     private PageFrame? displayed;
+    private PageFrame? displayedDetail;
     private bool disposed, releasing, committing;
     internal EditorPageSelectionViewModel Selection { get; }
     internal EditorAnnotationInteractionViewModel Annotations { get; }
     internal bool FragmentMode { get; set; }
     internal event EventHandler? SelectionCompleted;
 
-    internal EditorPageCanvas(DocumentEditorViewModel editor)
+    internal EditorPageCanvas(DocumentEditorViewModel editor, ILogger logger)
     {
-        this.editor = editor; Selection = new(editor); Annotations = new(editor);
+        this.editor = editor; this.logger = logger; Selection = new(editor); Annotations = new(editor);
         HorizontalAlignment = HorizontalAlignment.Left; VerticalAlignment = VerticalAlignment.Top; Background = Brushes.White; Focusable = true; ClipToBounds = true;
         AutomationProperties.SetAutomationId(this, "Editor.Page");
-        Children.Add(image); Children.Add(overlay); overlay.Children.Add(outline);
+        Children.Add(image); Children.Add(detailLayer); detailLayer.Children.Add(detailImage);
+        Children.Add(overlay); overlay.Children.Add(outline);
         editor.PropertyChanged += Changed; Selection.PropertyChanged += Changed; Annotations.PropertyChanged += Changed;
         MouseLeftButtonDown += Down; MouseMove += Move; MouseLeftButtonUp += Up;
         LostMouseCapture += (_, _) => { if (!releasing) CancelGesture(); };
@@ -61,6 +68,24 @@ internal sealed class EditorPageCanvas : Grid, IDisposable
         Width = layout?.Width ?? 0; Height = layout?.Height ?? 0;
         var frame = layout is null ? null : editor.Frame;
         if (!ReferenceEquals(displayed, frame)) { displayed = frame; image.Source = frame is null ? null : EditorFrameImage.Create(frame); }
+        var detail = layout is null ? null : editor.CurrentRenderedDetail?.Frame;
+        if (!ReferenceEquals(displayedDetail, detail))
+        {
+            displayedDetail = detail; detailImage.Source = detail is null ? null : EditorFrameImage.Create(detail);
+            if (detailImage.Source is BitmapSource bitmap && editor.CurrentDetailViewport is { } receiptViewport)
+                DetailPublicationDiagnostics.Write(logger, "Editor", new
+                { editor.ArchiveKey, Page = editor.ActivePage?.Id, Revision = editor.State?.Graph.Revision, editor.DetailGeneration,
+                    editor.AnnotationView, editor.DisplayMode, editor.DisplayScale, editor.DisplayScrollX, editor.DisplayScrollY,
+                    Crop = editor.ActivePage?.Crop, Transform = editor.ActivePage?.Transform },
+                    bitmap, receiptViewport, VisualTreeHelper.GetDpi(this), editor.DetailGeneration,
+                    editor.ArchiveKey?.Image.ImageId ?? 0, editor.ActivePage?.SourcePageIndex ?? 0,
+                    editor.State?.Graph.Revision ?? 0, editor.ActivePage?.Id ?? Guid.Empty);
+        }
+        if (editor.CurrentDetailViewport is { } viewport)
+        {
+            Canvas.SetLeft(detailImage, viewport.Placement.X); Canvas.SetTop(detailImage, viewport.Placement.Y);
+            detailImage.Width = viewport.Placement.Width; detailImage.Height = viewport.Placement.Height;
+        }
         DrawOutline();
         if (IsMouseCaptured && !Selection.IsSelecting && !Annotations.IsDragging) ReleaseCapture();
     }

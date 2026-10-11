@@ -1,4 +1,7 @@
 <Project>
+  <Target Name="ValidateDocViewTiffBackend" BeforeTargets="PrepareForBuild;CollectPackageReferences">
+    <Error Condition="'$(DocViewTiffBackend)' != 'Managed' and '$(DocViewTiffBackend)' != 'Native'" Text="DocViewTiffBackend must be Managed or Native (default: Managed)." />
+  </Target>
   <!-- Stand packaging excludes vendor debugging symbols, not executable assets.
        Our managed symbols are embedded by Publish-DocViewStand.ps1. Ordinary
        builds and publications keep their previous behavior. -->

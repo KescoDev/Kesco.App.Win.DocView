@@ -83,14 +83,18 @@ internal sealed class ArchiveImageOutputWindow : Window, IOwnedLookupWindow
     private sealed record CollisionChoice(DiskOutputCollisionIntent Value, string Caption);
     private static void Add(Panel panel, string caption, string command)
     {
-        var button = LegacyParityVisuals.ActionButton(new Button { Content = caption, Margin = new Thickness(4), Padding = new Thickness(7, 4, 7, 4) });
+        var button = LegacyParityVisuals.ActionButton(new Button { Content = CommandIcons.Content("ArchiveOutput." + command, caption), Margin = new Thickness(4), Padding = new Thickness(7, 4, 7, 4) });
+        AutomationProperties.SetName(button, caption);
+        DesktopLanguagePresentation.Mark(button, AutomationProperties.NameProperty);
         button.SetBinding(Button.CommandProperty, new Binding(command)); AutomationProperties.SetAutomationId(button, "ArchiveOutput." + command); panel.Children.Add(button);
     }
-    private static void Field(Panel panel, string caption, string property)
+    private void Field(Panel panel, string caption, string property)
     {
         var label = DialogCaptions.Text(caption); panel.Children.Add(label); var input = new TextBox { MaxLength = 2048, Margin = new Thickness(0, 0, 0, 5) };
         DialogCaptions.Associate(input, label, caption);
-        input.SetBinding(TextBox.TextProperty, Edit(property)); AutomationProperties.SetAutomationId(input, "ArchiveOutput." + property); panel.Children.Add(input);
+        input.SetBinding(TextBox.TextProperty, Edit(property)); AutomationProperties.SetAutomationId(input, "ArchiveOutput." + property);
+        panel.Children.Add(property == nameof(model.Directory)
+            ? FilesystemPathField.WithFolderPicker(this, input, "ArchiveOutput.BrowseDirectory") : input);
     }
     private static void Check(Panel panel, string caption, string property)
     {

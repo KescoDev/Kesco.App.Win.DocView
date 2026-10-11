@@ -1,0 +1,168 @@
+﻿[
+    {
+        "Pilot":  "NewPhysicalPreviewManaged",
+        "Evidence":  "C:\\docView_migration\\artifacts\\AgentB-GuiProfile\\Revision44\\NewPhysicalPreviewManaged\\DocView-GuiProfile-fcdc85fc96744b2e8b8593c2e1dc15aa",
+        "Result":  {
+                       "Iteration":  1,
+                       "Module":  "PhysicalResize",
+                       "GlobalFullRouteAcceptance":  false,
+                       "Passed":  true,
+                       "AllRequiredActionsPassed":  true,
+                       "Comparable":  true,
+                       "CompletedRoute":  true,
+                       "ScenarioMilliseconds":  19517.2238,
+                       "OwnedPrimaryExited":  true,
+                       "MainPeakWorkingSetBytes":  266514432,
+                       "PixelsParity":  "UNINSTRUMENTED_UIA_CHECKS_METADATA_AND_GEOMETRY_ONLY",
+                       "NestedStages":  "UNKNOWN_NO_CLOCK_SUBTRACTION",
+                       "Cache":  "OFF",
+                       "Backend":  "UNKNOWN_UNTIL_CORRELATED_RUNTIME_IDENTITY"
+                   },
+        "Acceptance":  {
+                           "AllRequiredActionsPassed":  true,
+                           "Missing":  [
+
+                                       ],
+                           "Failed":  [
+
+                                      ],
+                           "Unexpected":  [
+
+                                          ],
+                           "Comparable":  true
+                       }
+    },
+    {
+        "Pilot":  "NewPhysicalEditorManaged",
+        "Evidence":  "C:\\docView_migration\\artifacts\\AgentB-GuiProfile\\Revision44\\NewPhysicalEditorManaged\\DocView-GuiProfile-2fc189837dcf4a9b91b28035702b7ffe",
+        "Result":  {
+                       "Iteration":  1,
+                       "Module":  "PhysicalResize",
+                       "GlobalFullRouteAcceptance":  false,
+                       "Passed":  true,
+                       "AllRequiredActionsPassed":  true,
+                       "Comparable":  true,
+                       "CompletedRoute":  true,
+                       "ScenarioMilliseconds":  16241.6799,
+                       "OwnedPrimaryExited":  true,
+                       "MainPeakWorkingSetBytes":  347574272,
+                       "PixelsParity":  "UNINSTRUMENTED_UIA_CHECKS_METADATA_AND_GEOMETRY_ONLY",
+                       "NestedStages":  "UNKNOWN_NO_CLOCK_SUBTRACTION",
+                       "Cache":  "OFF",
+                       "Backend":  "UNKNOWN_UNTIL_CORRELATED_RUNTIME_IDENTITY"
+                   },
+        "Acceptance":  {
+                           "AllRequiredActionsPassed":  true,
+                           "Missing":  [
+
+                                       ],
+                           "Failed":  [
+
+                                      ],
+                           "Unexpected":  [
+
+                                          ],
+                           "Comparable":  true
+                       }
+    },
+    {
+        "Pilot":  "NewPhysicalPreviewNative",
+        "Evidence":  "C:\\docView_migration\\artifacts\\AgentB-GuiProfile\\Revision44\\NewPhysicalPreviewNative\\DocView-GuiProfile-9ca761f2dec04f8fa17f51841d583dce",
+        "Result":  {
+                       "Iteration":  1,
+                       "Module":  "PhysicalResize",
+                       "GlobalFullRouteAcceptance":  false,
+                       "Passed":  true,
+                       "AllRequiredActionsPassed":  true,
+                       "Comparable":  true,
+                       "CompletedRoute":  true,
+                       "ScenarioMilliseconds":  17583.7268,
+                       "OwnedPrimaryExited":  true,
+                       "MainPeakWorkingSetBytes":  284119040,
+                       "PixelsParity":  "UNINSTRUMENTED_UIA_CHECKS_METADATA_AND_GEOMETRY_ONLY",
+                       "NestedStages":  "UNKNOWN_NO_CLOCK_SUBTRACTION",
+                       "Cache":  "OFF",
+                       "Backend":  "UNKNOWN_UNTIL_CORRELATED_RUNTIME_IDENTITY"
+                   },
+        "Acceptance":  {
+                           "AllRequiredActionsPassed":  true,
+                           "Missing":  [
+
+                                       ],
+                           "Failed":  [
+
+                                      ],
+                           "Unexpected":  [
+
+                                          ],
+                           "Comparable":  true
+                       }
+    },
+    {
+        "Pilot":  "NewPhysicalEditorNative",
+        "Evidence":  "C:\\docView_migration\\artifacts\\AgentB-GuiProfile\\Revision44\\NewPhysicalEditorNative\\DocView-GuiProfile-6caa5abfb2234496bdb33d1743df8824",
+        "Result":  {
+                       "Iteration":  1,
+                       "Module":  "PhysicalResize",
+                       "GlobalFullRouteAcceptance":  false,
+                       "Passed":  true,
+                       "AllRequiredActionsPassed":  true,
+                       "Comparable":  true,
+                       "CompletedRoute":  true,
+                       "ScenarioMilliseconds":  23975.6507,
+                       "OwnedPrimaryExited":  true,
+                       "MainPeakWorkingSetBytes":  355139584,
+                       "PixelsParity":  "UNINSTRUMENTED_UIA_CHECKS_METADATA_AND_GEOMETRY_ONLY",
+                       "NestedStages":  "UNKNOWN_NO_CLOCK_SUBTRACTION",
+                       "Cache":  "OFF",
+                       "Backend":  "UNKNOWN_UNTIL_CORRELATED_RUNTIME_IDENTITY"
+                   },
+        "Acceptance":  {
+                           "AllRequiredActionsPassed":  true,
+                           "Missing":  [
+
+                                       ],
+                           "Failed":  [
+
+                                      ],
+                           "Unexpected":  [
+
+                                          ],
+                           "Comparable":  true
+                       }
+    },
+    {
+        "Pilot":  "NewOutputManaged",
+        "Evidence":  "C:\\docView_migration\\artifacts\\AgentB-GuiProfile\\Revision44\\NewOutputManaged\\DocView-GuiProfile-448ece28d22043ecb636991f228c2c01",
+        "Result":  {
+                       "Iteration":  1,
+                       "Module":  "OutputMenus",
+                       "GlobalFullRouteAcceptance":  false,
+                       "Passed":  false,
+                       "AllRequiredActionsPassed":  false,
+                       "Comparable":  true,
+                       "CompletedRoute":  true,
+                       "ScenarioMilliseconds":  105784.7226,
+                       "OwnedPrimaryExited":  true,
+                       "MainPeakWorkingSetBytes":  415232000,
+                       "PixelsParity":  "UNINSTRUMENTED_UIA_CHECKS_METADATA_AND_GEOMETRY_ONLY",
+                       "NestedStages":  "UNKNOWN_NO_CLOCK_SUBTRACTION",
+                       "Cache":  "OFF",
+                       "Backend":  "UNKNOWN_UNTIL_CORRELATED_RUNTIME_IDENTITY"
+                   },
+        "Acceptance":  {
+                           "AllRequiredActionsPassed":  false,
+                           "Missing":  [
+
+                                       ],
+                           "Failed":  [
+                                          "output-guard-revision-Page/125:ERROR",
+                                          "output-guard-revision-Thumbnail/125:ERROR"
+                                      ],
+                           "Unexpected":  [
+
+                                          ],
+                           "Comparable":  true
+                       }
+    }
+]

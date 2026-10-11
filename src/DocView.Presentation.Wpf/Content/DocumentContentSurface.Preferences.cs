@@ -17,8 +17,8 @@ internal sealed partial class DocumentContentSurface
         if (closing || preferenceOwner is not null) return;
         preferenceOwner = owner; captureMainDefaults = main;
         var button = new Button { Content = "Электронная форма", ToolTip = "Электронная форма", Height = 23, Padding = new(4, 1, 4, 1), Margin = new(3, 0, 2, 0) };
-        AutomationProperties.SetAutomationId(button, "Preview.ShowWeb"); DesktopLanguagePresentation.Mark(button, ContentControl.ContentProperty);
-        DesktopLanguagePresentation.Mark(button, ToolTipProperty);
+        AutomationProperties.SetAutomationId(button, "Preview.ShowWeb");
+        CommandIcons.Toolbar(button, "Preview.ShowWeb", "Электронная форма");
         button.Command = preview.ToggleWebCommand;
         toolbar.Children.Add(button); webPreference = button;
         preview.WebPreferenceConfirmed += WebPreferenceConfirmed;

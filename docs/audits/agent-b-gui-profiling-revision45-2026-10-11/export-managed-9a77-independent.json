@@ -1,0 +1,567 @@
+﻿[
+    {
+        "Case":  "temporary-output-119-c5f05918436f48d881854281c567769b",
+        "Stored":  {
+                       "Schema":  "DOCVIEW-INDEPENDENT-TIFF-PDF-v2",
+                       "Status":  "PASS",
+                       "Reason":  "Exact embedded pixels and physical geometry preserved",
+                       "SourceSha256":  "F6176B94A66938A83562FD0728431A2D631D61672AF07CABAA6F83345444125A",
+                       "PdfSha256":  "D8ECBCE89BB76DA0103777D5692F060CB31108557294E1631433056EFEB4DA0E",
+                       "Pages":  [
+                                     {
+                                         "Page":  1,
+                                         "Width":  1200,
+                                         "Height":  1600,
+                                         "SourceDpiX":  150,
+                                         "SourceDpiY":  150,
+                                         "MediaWidthPoints":  576,
+                                         "MediaHeightPoints":  768,
+                                         "ImageCount":  2,
+                                         "Bands":  [
+                                                       {
+                                                           "FirstSourceRow":  0,
+                                                           "Width":  1200,
+                                                           "Height":  873,
+                                                           "BottomPoints":  348.96,
+                                                           "HeightPoints":  419.04,
+                                                           "BitsPerComponent":  8,
+                                                           "Interpolate":  false
+                                                       },
+                                                       {
+                                                           "FirstSourceRow":  873,
+                                                           "Width":  1200,
+                                                           "Height":  727,
+                                                           "BottomPoints":  0,
+                                                           "HeightPoints":  348.96,
+                                                           "BitsPerComponent":  8,
+                                                           "Interpolate":  false
+                                                       }
+                                                   ],
+                                         "DescriptiveMetadata":  [
+                                                                     {
+                                                                         "Tag":  270,
+                                                                         "Type":  2,
+                                                                         "Count":  39,
+                                                                         "RawSha256":  "6F87CA630F824F463D883F5448388F0A547E1291710818D338EE9E2406A991E2",
+                                                                         "TerminatorsIncluded":  true
+                                                                     }
+                                                                 ],
+                                         "SourceBgraSha256":  "22011B28BC6182EF078F170CD741F0F038E028702A19AC8F43A7CA634E2354BB",
+                                         "EmbeddedBgraSha256":  "22011B28BC6182EF078F170CD741F0F038E028702A19AC8F43A7CA634E2354BB",
+                                         "DifferentPixels":  0,
+                                         "MaxChannelDelta":  0,
+                                         "PhysicalTolerancePoints":  0.0001,
+                                         "PixelTolerance":  0,
+                                         "Layers":  "Declared absent; unexpected output layers rejected"
+                                     }
+                                 ],
+                       "Scope":  "Independent PdfPig PDF object decoding + Windows WIC TIFF/PNG pixels. Exact embedded RGB samples and physical placement for unedited orientation1/profile-free/layer-free TIFF; not displayed-WPF/render fidelity, annotations, arbitrary PDF or codec speed."
+                   },
+        "Comparison":  {
+                           "Passed":  true,
+                           "GeometryMatches":  true,
+                           "DifferentBeyondTolerance":  0,
+                           "MaxChannelDelta":  0,
+                           "FixedChannelTolerance":  1
+                       },
+        "ReferenceMilliseconds":  3636.3999,
+        "RenderComparisonMilliseconds":  603.7216
+    },
+    {
+        "Case":  "temporary-output-121-4a469d979b0a43e2984bb214fc206618",
+        "Stored":  {
+                       "Schema":  "DOCVIEW-INDEPENDENT-TIFF-PDF-v2",
+                       "Status":  "PASS",
+                       "Reason":  "Exact embedded pixels and physical geometry preserved",
+                       "SourceSha256":  "A71DDB0B4A6C85684DDE450248E75685FA90D5A500DA3A7CF1AE8E3632E1D109",
+                       "PdfSha256":  "BB68CB6EF013511E0820D3991666BA9212264119B1074163DD8968FAB476C88A",
+                       "Pages":  [
+                                     {
+                                         "Page":  1,
+                                         "Width":  384,
+                                         "Height":  288,
+                                         "SourceDpiX":  300,
+                                         "SourceDpiY":  300,
+                                         "MediaWidthPoints":  92.16,
+                                         "MediaHeightPoints":  69.12,
+                                         "ImageCount":  1,
+                                         "Bands":  [
+                                                       {
+                                                           "FirstSourceRow":  0,
+                                                           "Width":  384,
+                                                           "Height":  288,
+                                                           "BottomPoints":  0,
+                                                           "HeightPoints":  69.12,
+                                                           "BitsPerComponent":  8,
+                                                           "Interpolate":  false
+                                                       }
+                                                   ],
+                                         "DescriptiveMetadata":  [
+
+                                                                 ],
+                                         "SourceBgraSha256":  "3276F71354FE9C666837E10E01F879840EC22139B85EF6C23F4C66A9D1ED01FB",
+                                         "EmbeddedBgraSha256":  "3276F71354FE9C666837E10E01F879840EC22139B85EF6C23F4C66A9D1ED01FB",
+                                         "DifferentPixels":  0,
+                                         "MaxChannelDelta":  0,
+                                         "PhysicalTolerancePoints":  0.0001,
+                                         "PixelTolerance":  0,
+                                         "Layers":  "Declared absent; unexpected output layers rejected"
+                                     }
+                                 ],
+                       "Scope":  "Independent PdfPig PDF object decoding + Windows WIC TIFF/PNG pixels. Exact embedded RGB samples and physical placement for unedited orientation1/profile-free/layer-free TIFF; not displayed-WPF/render fidelity, annotations, arbitrary PDF or codec speed."
+                   },
+        "Comparison":  {
+                           "Passed":  true,
+                           "GeometryMatches":  true,
+                           "DifferentBeyondTolerance":  0,
+                           "MaxChannelDelta":  0,
+                           "FixedChannelTolerance":  1
+                       },
+        "ReferenceMilliseconds":  714.4884,
+        "RenderComparisonMilliseconds":  448.4479
+    },
+    {
+        "Case":  "temporary-output-122-7aa65f188610411e96f6202e237025e0",
+        "Stored":  {
+                       "Schema":  "DOCVIEW-INDEPENDENT-TIFF-PDF-v2",
+                       "Status":  "PASS",
+                       "Reason":  "Exact embedded pixels and physical geometry preserved",
+                       "SourceSha256":  "C2BB06D05E0A92C6CC8615B402850F1A396310C989ED47360DAC4427A4E3C814",
+                       "PdfSha256":  "147620AAC5E6F93A7ED8F7899F1BC527C21827CAAB7CD9222968AED25D43F771",
+                       "Pages":  [
+                                     {
+                                         "Page":  1,
+                                         "Width":  4096,
+                                         "Height":  6144,
+                                         "SourceDpiX":  300,
+                                         "SourceDpiY":  300,
+                                         "MediaWidthPoints":  983.04,
+                                         "MediaHeightPoints":  1474.56,
+                                         "ImageCount":  24,
+                                         "Bands":  [
+                                                       {
+                                                           "FirstSourceRow":  0,
+                                                           "Width":  4096,
+                                                           "Height":  256,
+                                                           "BottomPoints":  1413.12,
+                                                           "HeightPoints":  61.44,
+                                                           "BitsPerComponent":  8,
+                                                           "Interpolate":  false
+                                                       },
+                                                       {
+                                                           "FirstSourceRow":  256,
+                                                           "Width":  4096,
+                                                           "Height":  256,
+                                                           "BottomPoints":  1351.68,
+                                                           "HeightPoints":  61.44,
+                                                           "BitsPerComponent":  8,
+                                                           "Interpolate":  false
+                                                       },
+                                                       {
+                                                           "FirstSourceRow":  512,
+                                                           "Width":  4096,
+                                                           "Height":  256,
+                                                           "BottomPoints":  1290.24,
+                                                           "HeightPoints":  61.44,
+                                                           "BitsPerComponent":  8,
+                                                           "Interpolate":  false
+                                                       },
+                                                       {
+                                                           "FirstSourceRow":  768,
+                                                           "Width":  4096,
+                                                           "Height":  256,
+                                                           "BottomPoints":  1228.8,
+                                                           "HeightPoints":  61.44,
+                                                           "BitsPerComponent":  8,
+                                                           "Interpolate":  false
+                                                       },
+                                                       {
+                                                           "FirstSourceRow":  1024,
+                                                           "Width":  4096,
+                                                           "Height":  256,
+                                                           "BottomPoints":  1167.36,
+                                                           "HeightPoints":  61.44,
+                                                           "BitsPerComponent":  8,
+                                                           "Interpolate":  false
+                                                       },
+                                                       {
+                                                           "FirstSourceRow":  1280,
+                                                           "Width":  4096,
+                                                           "Height":  256,
+                                                           "BottomPoints":  1105.92,
+                                                           "HeightPoints":  61.44,
+                                                           "BitsPerComponent":  8,
+                                                           "Interpolate":  false
+                                                       },
+                                                       {
+                                                           "FirstSourceRow":  1536,
+                                                           "Width":  4096,
+                                                           "Height":  256,
+                                                           "BottomPoints":  1044.48,
+                                                           "HeightPoints":  61.44,
+                                                           "BitsPerComponent":  8,
+                                                           "Interpolate":  false
+                                                       },
+                                                       {
+                                                           "FirstSourceRow":  1792,
+                                                           "Width":  4096,
+                                                           "Height":  256,
+                                                           "BottomPoints":  983.04,
+                                                           "HeightPoints":  61.44,
+                                                           "BitsPerComponent":  8,
+                                                           "Interpolate":  false
+                                                       },
+                                                       {
+                                                           "FirstSourceRow":  2048,
+                                                           "Width":  4096,
+                                                           "Height":  256,
+                                                           "BottomPoints":  921.6,
+                                                           "HeightPoints":  61.44,
+                                                           "BitsPerComponent":  8,
+                                                           "Interpolate":  false
+                                                       },
+                                                       {
+                                                           "FirstSourceRow":  2304,
+                                                           "Width":  4096,
+                                                           "Height":  256,
+                                                           "BottomPoints":  860.16,
+                                                           "HeightPoints":  61.44,
+                                                           "BitsPerComponent":  8,
+                                                           "Interpolate":  false
+                                                       },
+                                                       {
+                                                           "FirstSourceRow":  2560,
+                                                           "Width":  4096,
+                                                           "Height":  256,
+                                                           "BottomPoints":  798.72,
+                                                           "HeightPoints":  61.44,
+                                                           "BitsPerComponent":  8,
+                                                           "Interpolate":  false
+                                                       },
+                                                       {
+                                                           "FirstSourceRow":  2816,
+                                                           "Width":  4096,
+                                                           "Height":  256,
+                                                           "BottomPoints":  737.28,
+                                                           "HeightPoints":  61.44,
+                                                           "BitsPerComponent":  8,
+                                                           "Interpolate":  false
+                                                       },
+                                                       {
+                                                           "FirstSourceRow":  3072,
+                                                           "Width":  4096,
+                                                           "Height":  256,
+                                                           "BottomPoints":  675.84,
+                                                           "HeightPoints":  61.44,
+                                                           "BitsPerComponent":  8,
+                                                           "Interpolate":  false
+                                                       },
+                                                       {
+                                                           "FirstSourceRow":  3328,
+                                                           "Width":  4096,
+                                                           "Height":  256,
+                                                           "BottomPoints":  614.4,
+                                                           "HeightPoints":  61.44,
+                                                           "BitsPerComponent":  8,
+                                                           "Interpolate":  false
+                                                       },
+                                                       {
+                                                           "FirstSourceRow":  3584,
+                                                           "Width":  4096,
+                                                           "Height":  256,
+                                                           "BottomPoints":  552.96,
+                                                           "HeightPoints":  61.44,
+                                                           "BitsPerComponent":  8,
+                                                           "Interpolate":  false
+                                                       },
+                                                       {
+                                                           "FirstSourceRow":  3840,
+                                                           "Width":  4096,
+                                                           "Height":  256,
+                                                           "BottomPoints":  491.52,
+                                                           "HeightPoints":  61.44,
+                                                           "BitsPerComponent":  8,
+                                                           "Interpolate":  false
+                                                       },
+                                                       {
+                                                           "FirstSourceRow":  4096,
+                                                           "Width":  4096,
+                                                           "Height":  256,
+                                                           "BottomPoints":  430.08,
+                                                           "HeightPoints":  61.44,
+                                                           "BitsPerComponent":  8,
+                                                           "Interpolate":  false
+                                                       },
+                                                       {
+                                                           "FirstSourceRow":  4352,
+                                                           "Width":  4096,
+                                                           "Height":  256,
+                                                           "BottomPoints":  368.64,
+                                                           "HeightPoints":  61.44,
+                                                           "BitsPerComponent":  8,
+                                                           "Interpolate":  false
+                                                       },
+                                                       {
+                                                           "FirstSourceRow":  4608,
+                                                           "Width":  4096,
+                                                           "Height":  256,
+                                                           "BottomPoints":  307.2,
+                                                           "HeightPoints":  61.44,
+                                                           "BitsPerComponent":  8,
+                                                           "Interpolate":  false
+                                                       },
+                                                       {
+                                                           "FirstSourceRow":  4864,
+                                                           "Width":  4096,
+                                                           "Height":  256,
+                                                           "BottomPoints":  245.76,
+                                                           "HeightPoints":  61.44,
+                                                           "BitsPerComponent":  8,
+                                                           "Interpolate":  false
+                                                       },
+                                                       {
+                                                           "FirstSourceRow":  5120,
+                                                           "Width":  4096,
+                                                           "Height":  256,
+                                                           "BottomPoints":  184.32,
+                                                           "HeightPoints":  61.44,
+                                                           "BitsPerComponent":  8,
+                                                           "Interpolate":  false
+                                                       },
+                                                       {
+                                                           "FirstSourceRow":  5376,
+                                                           "Width":  4096,
+                                                           "Height":  256,
+                                                           "BottomPoints":  122.88,
+                                                           "HeightPoints":  61.44,
+                                                           "BitsPerComponent":  8,
+                                                           "Interpolate":  false
+                                                       },
+                                                       {
+                                                           "FirstSourceRow":  5632,
+                                                           "Width":  4096,
+                                                           "Height":  256,
+                                                           "BottomPoints":  61.44,
+                                                           "HeightPoints":  61.44,
+                                                           "BitsPerComponent":  8,
+                                                           "Interpolate":  false
+                                                       },
+                                                       {
+                                                           "FirstSourceRow":  5888,
+                                                           "Width":  4096,
+                                                           "Height":  256,
+                                                           "BottomPoints":  0,
+                                                           "HeightPoints":  61.44,
+                                                           "BitsPerComponent":  8,
+                                                           "Interpolate":  false
+                                                       }
+                                                   ],
+                                         "DescriptiveMetadata":  [
+
+                                                                 ],
+                                         "SourceBgraSha256":  "C3EC5AB750A9FDB51A548220FE5BEFFE98CA9DB0CB591D3DE83F9DC92425A911",
+                                         "EmbeddedBgraSha256":  "C3EC5AB750A9FDB51A548220FE5BEFFE98CA9DB0CB591D3DE83F9DC92425A911",
+                                         "DifferentPixels":  0,
+                                         "MaxChannelDelta":  0,
+                                         "PhysicalTolerancePoints":  0.0001,
+                                         "PixelTolerance":  0,
+                                         "Layers":  "Declared absent; unexpected output layers rejected"
+                                     }
+                                 ],
+                       "Scope":  "Independent PdfPig PDF object decoding + Windows WIC TIFF/PNG pixels. Exact embedded RGB samples and physical placement for unedited orientation1/profile-free/layer-free TIFF; not displayed-WPF/render fidelity, annotations, arbitrary PDF or codec speed."
+                   },
+        "Comparison":  {
+                           "Passed":  true,
+                           "GeometryMatches":  true,
+                           "DifferentBeyondTolerance":  0,
+                           "MaxChannelDelta":  0,
+                           "FixedChannelTolerance":  1
+                       },
+        "ReferenceMilliseconds":  1640.4094,
+        "RenderComparisonMilliseconds":  687.2665
+    },
+    {
+        "Case":  "temporary-output-123-21fc4cdffd8d429595d0d98ce67f3c5a",
+        "Stored":  {
+                       "Schema":  "DOCVIEW-INDEPENDENT-TIFF-PDF-v2",
+                       "Status":  "PASS",
+                       "Reason":  "Exact embedded pixels and physical geometry preserved",
+                       "SourceSha256":  "C5E43582D3740F7C6B72FD62B17E3B0ED34A5CC49E88784AE98303F28ED948DC",
+                       "PdfSha256":  "3958BCCF51736927479AC99AAE83BB3546196AC7230639AF1DEC910D48C6639E",
+                       "Pages":  [
+                                     {
+                                         "Page":  1,
+                                         "Width":  2400,
+                                         "Height":  3200,
+                                         "SourceDpiX":  300,
+                                         "SourceDpiY":  300,
+                                         "MediaWidthPoints":  576,
+                                         "MediaHeightPoints":  768,
+                                         "ImageCount":  8,
+                                         "Bands":  [
+                                                       {
+                                                           "FirstSourceRow":  0,
+                                                           "Width":  2400,
+                                                           "Height":  436,
+                                                           "BottomPoints":  663.36,
+                                                           "HeightPoints":  104.64,
+                                                           "BitsPerComponent":  8,
+                                                           "Interpolate":  false
+                                                       },
+                                                       {
+                                                           "FirstSourceRow":  436,
+                                                           "Width":  2400,
+                                                           "Height":  436,
+                                                           "BottomPoints":  558.72,
+                                                           "HeightPoints":  104.64,
+                                                           "BitsPerComponent":  8,
+                                                           "Interpolate":  false
+                                                       },
+                                                       {
+                                                           "FirstSourceRow":  872,
+                                                           "Width":  2400,
+                                                           "Height":  436,
+                                                           "BottomPoints":  454.08,
+                                                           "HeightPoints":  104.64,
+                                                           "BitsPerComponent":  8,
+                                                           "Interpolate":  false
+                                                       },
+                                                       {
+                                                           "FirstSourceRow":  1308,
+                                                           "Width":  2400,
+                                                           "Height":  436,
+                                                           "BottomPoints":  349.44,
+                                                           "HeightPoints":  104.64,
+                                                           "BitsPerComponent":  8,
+                                                           "Interpolate":  false
+                                                       },
+                                                       {
+                                                           "FirstSourceRow":  1744,
+                                                           "Width":  2400,
+                                                           "Height":  436,
+                                                           "BottomPoints":  244.8,
+                                                           "HeightPoints":  104.64,
+                                                           "BitsPerComponent":  8,
+                                                           "Interpolate":  false
+                                                       },
+                                                       {
+                                                           "FirstSourceRow":  2180,
+                                                           "Width":  2400,
+                                                           "Height":  436,
+                                                           "BottomPoints":  140.16,
+                                                           "HeightPoints":  104.64,
+                                                           "BitsPerComponent":  8,
+                                                           "Interpolate":  false
+                                                       },
+                                                       {
+                                                           "FirstSourceRow":  2616,
+                                                           "Width":  2400,
+                                                           "Height":  436,
+                                                           "BottomPoints":  35.52,
+                                                           "HeightPoints":  104.64,
+                                                           "BitsPerComponent":  8,
+                                                           "Interpolate":  false
+                                                       },
+                                                       {
+                                                           "FirstSourceRow":  3052,
+                                                           "Width":  2400,
+                                                           "Height":  148,
+                                                           "BottomPoints":  0,
+                                                           "HeightPoints":  35.52,
+                                                           "BitsPerComponent":  8,
+                                                           "Interpolate":  false
+                                                       }
+                                                   ],
+                                         "DescriptiveMetadata":  [
+
+                                                                 ],
+                                         "SourceBgraSha256":  "69F73B4A78DCD2B6546D1194E818E9BBEAFB7CB8DD2A39C8427593BED51F2BA9",
+                                         "EmbeddedBgraSha256":  "69F73B4A78DCD2B6546D1194E818E9BBEAFB7CB8DD2A39C8427593BED51F2BA9",
+                                         "DifferentPixels":  0,
+                                         "MaxChannelDelta":  0,
+                                         "PhysicalTolerancePoints":  0.0001,
+                                         "PixelTolerance":  0,
+                                         "Layers":  "Declared absent; unexpected output layers rejected"
+                                     }
+                                 ],
+                       "Scope":  "Independent PdfPig PDF object decoding + Windows WIC TIFF/PNG pixels. Exact embedded RGB samples and physical placement for unedited orientation1/profile-free/layer-free TIFF; not displayed-WPF/render fidelity, annotations, arbitrary PDF or codec speed."
+                   },
+        "Comparison":  {
+                           "Passed":  true,
+                           "GeometryMatches":  true,
+                           "DifferentBeyondTolerance":  0,
+                           "MaxChannelDelta":  0,
+                           "FixedChannelTolerance":  1
+                       },
+        "ReferenceMilliseconds":  947.3089,
+        "RenderComparisonMilliseconds":  568.5326
+    },
+    {
+        "Case":  "temporary-output-37314-8a0aefb314404b1ca15d99bf9b191f66",
+        "Stored":  {
+                       "Schema":  "DOCVIEW-INDEPENDENT-TIFF-PDF-v2",
+                       "Status":  "PASS",
+                       "Reason":  "Exact embedded pixels and physical geometry preserved",
+                       "SourceSha256":  "F40A323AD6518FD9D0D6CBD420302C5F126F030602C96536C91F5A4AFA9D41B8",
+                       "PdfSha256":  "CDE94A455F44F010530703DB367D704C4A55BDB887AEDDA033C50209A2130552",
+                       "Pages":  [
+                                     {
+                                         "Page":  1,
+                                         "Width":  1200,
+                                         "Height":  1600,
+                                         "SourceDpiX":  150,
+                                         "SourceDpiY":  150,
+                                         "MediaWidthPoints":  576,
+                                         "MediaHeightPoints":  768,
+                                         "ImageCount":  2,
+                                         "Bands":  [
+                                                       {
+                                                           "FirstSourceRow":  0,
+                                                           "Width":  1200,
+                                                           "Height":  873,
+                                                           "BottomPoints":  348.96,
+                                                           "HeightPoints":  419.04,
+                                                           "BitsPerComponent":  8,
+                                                           "Interpolate":  false
+                                                       },
+                                                       {
+                                                           "FirstSourceRow":  873,
+                                                           "Width":  1200,
+                                                           "Height":  727,
+                                                           "BottomPoints":  0,
+                                                           "HeightPoints":  348.96,
+                                                           "BitsPerComponent":  8,
+                                                           "Interpolate":  false
+                                                       }
+                                                   ],
+                                         "DescriptiveMetadata":  [
+                                                                     {
+                                                                         "Tag":  270,
+                                                                         "Type":  2,
+                                                                         "Count":  40,
+                                                                         "RawSha256":  "47C3BAF08AF5D18D173E00483007589E1D5A9FEE26A1CD68C43E59E63086B782",
+                                                                         "TerminatorsIncluded":  true
+                                                                     }
+                                                                 ],
+                                         "SourceBgraSha256":  "22011B28BC6182EF078F170CD741F0F038E028702A19AC8F43A7CA634E2354BB",
+                                         "EmbeddedBgraSha256":  "22011B28BC6182EF078F170CD741F0F038E028702A19AC8F43A7CA634E2354BB",
+                                         "DifferentPixels":  0,
+                                         "MaxChannelDelta":  0,
+                                         "PhysicalTolerancePoints":  0.0001,
+                                         "PixelTolerance":  0,
+                                         "Layers":  "Declared absent; unexpected output layers rejected"
+                                     }
+                                 ],
+                       "Scope":  "Independent PdfPig PDF object decoding + Windows WIC TIFF/PNG pixels. Exact embedded RGB samples and physical placement for unedited orientation1/profile-free/layer-free TIFF; not displayed-WPF/render fidelity, annotations, arbitrary PDF or codec speed."
+                   },
+        "Comparison":  {
+                           "Passed":  true,
+                           "GeometryMatches":  true,
+                           "DifferentBeyondTolerance":  0,
+                           "MaxChannelDelta":  0,
+                           "FixedChannelTolerance":  1
+                       },
+        "ReferenceMilliseconds":  1621.7612,
+        "RenderComparisonMilliseconds":  480.9283
+    }
+]

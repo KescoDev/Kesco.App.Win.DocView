@@ -1,0 +1,17 @@
+# Б — итоговая передача revision43, 11.10.2026
+
+**SCOPED_HANDOFF_WITH_FAILED_ACCEPTANCE_GATES.** Доступный независимый пакет инструментов, проверок и отчётов передан. Полная приёмка исходного mega GUI-сценария не закрыта. Канонический статус: [current-status.md](current-status.md), [машиночитаемый индекс](current-status.json).
+
+Сделано: раздельные manifests CoreGui/PhysicalResize/Full, точные own input/capture/focus/DPI receipts, проверка selection и стабильного видимого anchor до компенсации, bounded virtualized restoration и отдельные каналы primary/state/cleanup ошибок. Регрессии anchor/virtualization и сохранения трёх ошибок прошли; последний runner собран также под обычными props exact product checkout, без правок product.
+
+CoreGui: Managed3/3 и Native3/3 полных сопоставимых PASS, средние scenario72389.2127ms и71877.4724ms. Исходные значения и отсортированные action CSV приложены. Это ограниченный маршрут PDF125/TIFF124 на8ddc8aa0, не полный тяжёлый сценарий и не proof скорости codec. Runtime identity установлен по собственным GUI событиям и worker hashes.
+
+Final quality pair9b7e14a5: независимые324/324 area и66/66 TIFF/PDF structural checks PASS. По три наблюдения, preset tolerances, положительный RGB и отрицательные color/alpha controls, известные PDF MediaBox/text/vector/xref. Exact hashes, request/mean/resource CSV: [quality report](../../audits/agent-b-image-quality-03-2026-10-11/revision43/report.md). SDK на целевой машине не нужен. Старый bilinear162 остаётся отдельным baseline.
+
+**Срочный product finding для координатора/А:** Escape при захваченном preview resize снимает capture, но применяет смещение60px вместо отмены. Повторён на8ddc8aa0 и final9b7e14a5, own focus/foreground/target подтверждены, DPI96. Источник механизма: `ImageResizeGesture.Track` перехватывает PreviewKeyDown, вызывает Thumb.CancelDrag и выставляет Handled; штатный GridSplitter лишается собственного KeyDown→CancelResize, а DragCompleted применяет preview. Разбор и official WPF source в [current-status](current-status.md). Просьба назначить А исправление и targeted preview/editor regression до новых3×2 длинных серий. B product read-only; исправление не выполнено в чужом владении.
+
+Дополнительное задание: [отложенный resize панелей/форм](resize-implementation-proposal.md), с проверкой отмены и отсутствия decode/reflow/SQL/SMB commits пока мышь зажата. Просьба проанализировать программную корректность долгих UI операций из CSV; inclusive durations не равны exclusive WPF/codec CPU.
+
+Открытая приёмка: полный physical/heavy GUI маршрут; независимый displayed-WPF PDF glyph/vector/overlay/stale/latest-request oracle; реальные разрешённые Wang/codec edit/export samples; domain SQL/SMB/DPI/EWS/equipment USER_DEFERRED; полный library attribution UNKNOWN. A final package и versioned displayed-publication contract получены — ожидание пакетов снято. Worker pixels не объявлены displayed WPF PASS. [План покрытия](../image-quality-validation-03/revision43-coverage-plan.md).
+
+Все свои GUI и worker invocations завершены. Core cleanup60+62, два коротких physical pilots3+3, quality390 наблюдавшихся worker identities подтверждены; чужие процессы не завершались. **STAND_RELEASED** — только собственные invocations, общей блокировки нет. Protected host blobabf9a00d и untracked experiments сохранены. Исторические raw CSV/JSON не переписаны; к старым progress/report добавлены датированные erratum ссылки.

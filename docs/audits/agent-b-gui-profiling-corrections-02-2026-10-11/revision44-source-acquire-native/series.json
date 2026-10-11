@@ -1,0 +1,20 @@
+﻿{
+    "SeriesId":  "DocView-GuiProfile-c8ba7c98eb044d4da12989da032ecfe4",
+    "Kind":  "PILOT_NOT_BASELINE",
+    "Runs":  1,
+    "PackageSource":  "6f7dde074093c17384d3c4422380e16ebbcdfd9d",
+    "PackageTree":  "48af091cc9cf57c71ad2f95dbf16f971729214ef",
+    "ManifestHash":  "EB1027A301478665D12A2DD029A7BC9AE148FF6520C3A094CCB0CC61A9F484A4",
+    "RunnerHash":  "566CC56820CA218BFEA5AE90F7BE64FF5CD30E0FBAEA50BFD4D4A10E83F9CC11",
+    "RunnerAssemblyHash":  "52CD657AF99DB2B5BF01C24633B448911DD83F585D155B6F7B47035D418D7122",
+    "EntryScriptHash":  "E4BC4FE3F30CC5A884EB90631EC82CE7E27290F86C73E94DF228E93A0F210716",
+    "RouteHash":  "BB25F74B1D2E66BE658760B2D9BED63A5F80EC3EE35C9C794E6E8F988EA42DA5",
+    "IncomingHash":  null,
+    "ExistingCorpusOnly":  true,
+    "OsCacheReset":  false,
+    "FullPageCache":  false,
+    "ConsoleObserver":  false,
+    "OuterDeadlineSeconds":  240,
+    "RunnerSelection":  "VERIFIED_BUNDLE",
+    "ResponsivenessProbe":  "WM_NULL every 100ms with 250ms timeout; external observer overhead"
+}

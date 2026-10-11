@@ -35,6 +35,7 @@ internal sealed class DocumentEditorWindow : Window, IOwnedLookupWindow
         Func<DocumentEditorViewModel, EditorArchiveCopyCapture, EditorCropIntent, CancellationToken, Task>? nativeStampMaintenance = null)
     {
         ViewModel = model; this.files = files; logger = logging.CreateLogger<DocumentEditorWindow>();
+        ImageResizeGesture.Attach(this, logger);
         if (files is not null && model.ArchiveKey is null)
             throw new ArgumentException("Archive file observer cannot track an unarchived acquisition.", nameof(files));
         Title = "Редактор изображения"; Width = 1200; Height = 800; MinWidth = 700; MinHeight = 500;

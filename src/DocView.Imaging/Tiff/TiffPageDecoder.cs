@@ -1,9 +1,9 @@
-using BitMiracle.LibTiff.Classic;
+using DocView.Imaging.TiffCodec;
 using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>Read-only TIFF rendition using bounded strip/tile caching and bilinear display resampling.</summary>
+/// <summary>Read-only TIFF rendition using bounded caching and coverage grayscale/bilinear color display resampling.</summary>
 /// <remarks>
 /// Called only by PageDecoder inside the worker. Never allocates a whole multi-page document.
 /// LibTiff RGBA conversion matches legacy's 8-bit display path; ICC/color-managed editing is not claimed.
@@ -15,6 +15,7 @@ internal static class TiffPageDecoder
     internal static PageFrame Render(PageRequest request, IAnnotationRasterizer? annotationRasterizer, AnnotationRenderPlan? preview,
         IPreviewPixelAccelerator? accelerator = null)
     {
+        using var timing = TiffDiagnostics.Measure("TransformResampleWithDecode", inclusive: true);
         using var file = Tiff.Open(request.FilePath, "r") ?? throw new InvalidDataException("TIFF cannot be opened.");
         int count = file.NumberOfDirectories();
         if (request.PageIndex >= count || request.PageIndex > short.MaxValue || !file.SetDirectory((short)request.PageIndex))
@@ -52,6 +53,9 @@ internal static class TiffPageDecoder
         bool swapped = transposed ^ rotate;
         int rawWidth = swapped ? size.Height : size.Width, rawHeight = swapped ? size.Width : size.Height;
         byte[] pixels = new byte[checked(rawWidth * rawHeight * 4)];
+        using var coverage = request.Color is NativePixelColor.Preserve or NativePixelColor.Color &&
+            rawWidth <= sourceWidth && rawHeight <= sourceHeight && (rawWidth < sourceWidth || rawHeight < sourceHeight)
+            ? TiffNativeSamples.BorrowForCoverage(file) : null;
         var blocks = monochrome is null ? new Blocks(file, width, height) : null;
         int Pixel(int x, int y)
         {
@@ -60,7 +64,14 @@ internal static class TiffPageDecoder
             return unchecked((int)(0xff000000u | (uint)gray * 0x010101u));
         }
         // Decode in source row order even for a rotated view: column traversal repeatedly decompresses strips.
-        if (rawWidth == sourceWidth && rawHeight == sourceHeight)
+        if (coverage is not null)
+        {
+            using var areaTiming = TiffDiagnostics.Measure("AreaCoverage", inclusive: true);
+            var area = new GrayAreaCoverage(sourceX, sourceY, sourceWidth, sourceHeight, rawWidth, rawHeight);
+            coverage.VisitGrayBlocks(sourceX, sourceY, sourceWidth, sourceHeight, area.AddBlock, CancellationToken.None);
+            area.CopyTo(pixels);
+        }
+        else if (rawWidth == sourceWidth && rawHeight == sourceHeight)
         {
             // A 1:1 view needs no interpolation. Read each source sample once instead of four
             // identical taps and twelve floating-point channel combinations per output pixel.
@@ -138,6 +149,7 @@ internal static class TiffPageDecoder
         var frame = new PageFrame(count, size.Width, size.Height, pixels, 0);
         if (annotations is not null)
         {
+            using var annotationTiming = TiffDiagnostics.Measure("AnnotationComposition", inclusive: true);
             var visible = new NativeAnnotationBounds(region.X, region.Y, region.Width, region.Height);
             double? Dpi(TiffTag tag)
             {
@@ -149,7 +161,8 @@ internal static class TiffPageDecoder
                 Dpi(TiffTag.XRESOLUTION), Dpi(TiffTag.YRESOLUTION));
             annotationRasterizer!.Draw(frame, viewport, WangAnnotationRasterSource.Layers(annotations, visible, preview, width, height, CancellationToken.None), CancellationToken.None);
         }
-        return frame with { StampView = StampPageViewFactory.Tiff(file, orientation, width, height, request, frame) };
+        return frame with { StampView = StampPageViewFactory.Tiff(file, orientation, width, height, request, frame),
+            SourceGeometry = new(orientedWidth, orientedHeight, "Pixels", request.PageIndex, request.QuarterTurns) };
     }
 
     /// <summary>Inverse original TIFF orientation for edge coordinates; ROI sampling remains in source strip order.</summary>

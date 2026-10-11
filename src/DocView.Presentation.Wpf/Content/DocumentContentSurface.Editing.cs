@@ -27,6 +27,7 @@ internal sealed partial class DocumentContentSurface
         {
             var root = new DockPanel(); var controls = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(3) };
             var close = new Button { Content = "Вернуться к просмотру", Command = inlineEditor!.CloseCommand, Padding = new Thickness(6, 3, 6, 3) };
+            CommandIcons.Toolbar(close, "Editor.ReturnToPreview", "Вернуться к просмотру");
             AutomationProperties.SetAutomationId(close, "Editor.ReturnToPreview"); controls.Children.Add(close);
             DockPanel.SetDock(controls, Dock.Top); root.Children.Add(controls);
             editorSurface = embeddedRuntime!.CreateEmbeddedSurface(model); root.Children.Add(editorSurface);

@@ -18,6 +18,7 @@ internal static class NativeOutputHost
     {
         using var input = Console.OpenStandardInput(); using var output = Console.OpenStandardOutput();
         Console.SetError(TextWriter.Null); byte[] prefix = new byte[4];
+        using var measurement = TiffDiagnostics.BeginRequest();
         try
         {
             var first = Read(input, prefix);
@@ -77,7 +78,7 @@ internal static class NativeOutputHost
                 var batch = receipt.Pages.AsSpan(index, Math.Min(SourcePreparationProtocol.BatchPages, receipt.Pages.Length - index)).ToArray();
                 Write(output, prefix, new("Pages", receipt.PageCount, receipt.Bytes, begin.Format, batch));
             }
-            Write(output, prefix, new("Ready", receipt.PageCount, receipt.Bytes, begin.Format, [], receipt.Sha256) { ReleaseMark = plan.ReleaseMark?.Value }); return 0;
+            Write(output, prefix, new("Ready", receipt.PageCount, receipt.Bytes, begin.Format, [], receipt.Sha256) { ReleaseMark = plan.ReleaseMark?.Value, TiffDiagnostics = measurement.Snapshot() }); return 0;
         }
         catch (Exception error)
         {
@@ -89,7 +90,8 @@ internal static class NativeOutputHost
                 NotSupportedException => "Unsupported",
                 _ => "PreparationFailed"
             };
-            try { Write(output, prefix, new("Error", 0, 0, "", [], Error: code) { FileFailureHResult = WorkerFileFailure.Capture(error) }); } catch { /* Owner may already have closed the pipe. */ }
+            try { Write(output, prefix, new("Error", 0, 0, "", [], Error: code) { FileFailureHResult = WorkerFileFailure.Capture(error),
+                OutputRefusal = (error as UnsupportedDocumentFeaturesException)?.Reason }); } catch { /* Owner may already have closed the pipe. */ }
             return 4;
         }
     }

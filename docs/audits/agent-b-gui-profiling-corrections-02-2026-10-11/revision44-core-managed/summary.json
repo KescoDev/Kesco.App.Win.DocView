@@ -1,0 +1,8 @@
+﻿{
+    "Runs":  3,
+    "CompletedBaseline":  true,
+    "AllFullAttempts":  true,
+    "FullScenarioMeanMilliseconds":  88547.854533333331,
+    "ObservedFullAttemptMeanMilliseconds":  88547.854533333331,
+    "FailuresRetained":  true
+}

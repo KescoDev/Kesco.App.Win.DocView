@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DocView TIFF backend package manifest v1",
+  "type": "object",
+  "required": ["SchemaVersion", "SourceCommit", "SourceTree", "Dirty", "Configuration", "RuntimeIdentifier", "SdkVersion", "RuntimeVersion", "PackageMode", "RequestedTiffBackend", "CompiledTiffBackend", "NativeAbi", "LibraryVersion", "CodecBuildOptions", "Files", "Capabilities", "MeasurementSchemaVersion", "Measurements"],
+  "properties": {
+    "SchemaVersion": {"const": 1},
+    "SourceCommit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "SourceTree": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "Dirty": {"const": false},
+    "Configuration": {"const": "Release"},
+    "RuntimeIdentifier": {"const": "win-x64"},
+    "SdkVersion": {"type": "string"},
+    "RuntimeVersion": {"type": "string"},
+    "PackageMode": {"enum": ["PrivateSharedRuntime", "SelfContained"]},
+    "RequestedTiffBackend": {"enum": ["Managed", "Native"]},
+    "CompiledTiffBackend": {"enum": ["Managed", "Native"]},
+    "NativeAbi": {"type": ["integer", "null"]},
+    "LibraryVersion": {"type": "string"},
+    "CodecBuildOptions": {"type": "object"},
+    "Files": {"type": "array", "items": {"type": "object", "required": ["Path", "Sha256"], "properties": {"Path": {"type": "string", "pattern": "^(?!/)(?!.*\\\\)(?!.*\\.\\./).+$"}, "Sha256": {"type": "string", "pattern": "^[A-Fa-f0-9]{64}$"}}}},
+    "Capabilities": {"type": "object", "required": ["Read", "Inspect", "Preview", "NativeSamples", "Encode", "Prepare", "Reopen", "Convert", "Annotations", "CommonRawCopy", "BigTiff"]},
+    "MeasurementSchemaVersion": {"const": 1},
+    "Measurements": {"type": "object", "required": ["Stages", "Units", "NestedDurationsAdditive", "Missing"]},
+    "PackageArchiveSha256": {"type": "string", "pattern": "^[A-Fa-f0-9]{64}$"}
+  }
+}

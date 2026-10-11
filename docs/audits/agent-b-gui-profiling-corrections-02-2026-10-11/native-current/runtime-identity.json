@@ -1,0 +1,44 @@
+﻿[
+    {
+        "Iteration":  1,
+        "RuntimeIdentityEstablished":  true,
+        "Requested":  "Native",
+        "Compiled":  "Native",
+        "Actual":  "Native",
+        "CorrelatedOwnGuiEvents":  603,
+        "InvalidBackendEvents":  0,
+        "MalformedLogLines":  0,
+        "VerifiedOwnWorkerHashes":  [
+                                        "DD45F4BD7D06619C350CEF4776549F19FCEA3A0EC63226A48D406E171C7BD7FA"
+                                    ],
+        "EvidenceScope":  "Own job worker executable hashes plus own primary runtime Event2104 operation/worker joins; not proof of complete codec coverage"
+    },
+    {
+        "Iteration":  2,
+        "RuntimeIdentityEstablished":  true,
+        "Requested":  "Native",
+        "Compiled":  "Native",
+        "Actual":  "Native",
+        "CorrelatedOwnGuiEvents":  603,
+        "InvalidBackendEvents":  0,
+        "MalformedLogLines":  0,
+        "VerifiedOwnWorkerHashes":  [
+                                        "DD45F4BD7D06619C350CEF4776549F19FCEA3A0EC63226A48D406E171C7BD7FA"
+                                    ],
+        "EvidenceScope":  "Own job worker executable hashes plus own primary runtime Event2104 operation/worker joins; not proof of complete codec coverage"
+    },
+    {
+        "Iteration":  3,
+        "RuntimeIdentityEstablished":  true,
+        "Requested":  "Native",
+        "Compiled":  "Native",
+        "Actual":  "Native",
+        "CorrelatedOwnGuiEvents":  595,
+        "InvalidBackendEvents":  0,
+        "MalformedLogLines":  0,
+        "VerifiedOwnWorkerHashes":  [
+                                        "DD45F4BD7D06619C350CEF4776549F19FCEA3A0EC63226A48D406E171C7BD7FA"
+                                    ],
+        "EvidenceScope":  "Own job worker executable hashes plus own primary runtime Event2104 operation/worker joins; not proof of complete codec coverage"
+    }
+]

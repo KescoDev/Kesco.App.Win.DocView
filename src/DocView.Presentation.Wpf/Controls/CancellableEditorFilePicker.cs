@@ -17,6 +17,35 @@ namespace DocView.Presentation.Wpf;
 internal static class CancellableEditorFilePicker
 {
     internal static string? Select(Window owner, CancellationToken token, string title = "Добавить страницы из файла")
+        => Show(owner, token, () =>
+        {
+            var picker = new OpenFileDialog
+            {
+                Title = title, Multiselect = false, CheckFileExists = true,
+                Filter = "Изображения и документы|*.tif;*.tiff;*.pdf;*.jpg;*.jpeg;*.png;*.bmp|TIFF/PDF|*.tif;*.tiff;*.pdf|Все файлы|*.*"
+            };
+            return picker.ShowDialog(owner) == true ? picker.FileName : null;
+        });
+
+    internal static string? SelectFolder(Window owner, CancellationToken token, string currentPath)
+        => Show(owner, token, () =>
+        {
+            var picker = new OpenFolderDialog { Title = "Выберите папку назначения", Multiselect = false };
+            // InitialDirectory is only a shell hint; validation remains in the output model.
+            if (!string.IsNullOrWhiteSpace(currentPath)) picker.InitialDirectory = currentPath;
+            return picker.ShowDialog(owner) == true ? picker.FolderName : null;
+        });
+
+    internal static string? SaveReport(Window owner, CancellationToken token)
+        => Show(owner, token, () =>
+        {
+            var picker = new SaveFileDialog { Title = "Сохранить JSON отчёт", Filter = "JSON отчёт|*.json",
+                DefaultExt = ".json", FileName = "DocView-report.json", AddExtension = true,
+                CheckPathExists = true, OverwritePrompt = true };
+            return picker.ShowDialog(owner) == true ? picker.FileName : null;
+        });
+
+    private static string? Show(Window owner, CancellationToken token, Func<string?> choose)
     {
         owner.Dispatcher.VerifyAccess(); token.ThrowIfCancellationRequested();
         var ownerHandle = new WindowInteropHelper(owner).EnsureHandle();
@@ -56,15 +85,8 @@ internal static class CancellableEditorFilePicker
                 if (Volatile.Read(ref finished) == 0) cancelDispatch = owner.Dispatcher.InvokeAsync(Cancel, DispatcherPriority.Send);
             });
             token.ThrowIfCancellationRequested();
-            var picker = new OpenFileDialog
-            {
-                Title = title,
-                Multiselect = false,
-                CheckFileExists = true,
-                Filter = "Изображения и документы|*.tif;*.tiff;*.pdf;*.jpg;*.jpeg;*.png;*.bmp|TIFF/PDF|*.tif;*.tiff;*.pdf|Все файлы|*.*"
-            };
-            bool accepted = picker.ShowDialog(owner) == true; token.ThrowIfCancellationRequested();
-            return accepted ? picker.FileName : null;
+            var path = choose(); token.ThrowIfCancellationRequested();
+            return path;
         }
         finally
         {

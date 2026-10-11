@@ -1,0 +1,14 @@
+﻿{
+    "Iteration":  1,
+    "RuntimeIdentityEstablished":  true,
+    "Requested":  "Native",
+    "Compiled":  "Native",
+    "Actual":  "Native",
+    "CorrelatedOwnGuiEvents":  157,
+    "InvalidBackendEvents":  0,
+    "MalformedLogLines":  0,
+    "VerifiedOwnWorkerHashes":  [
+                                    "921EF67BE7FD9914CEB14C057DADB8DDA2630BE8E6BF80B5D29AF52BCFC5D21E"
+                                ],
+    "EvidenceScope":  "Own job worker executable hashes plus own primary runtime Event2104 operation/worker joins; not proof of complete codec coverage"
+}

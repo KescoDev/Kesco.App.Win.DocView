@@ -114,6 +114,7 @@ public sealed class SimulatedContentRenderer : IImagePageRenderer
         await gate.WaitAsync(linked.Token).ConfigureAwait(false);
         try
         {
+            linked.Token.ThrowIfCancellationRequested();
             ObjectDisposedException.ThrowIf(disposed, this);
             if (pageIndex < 0 || pageIndex >= image.DeclaredPages || quarterTurns is < 0 or > 3) throw new PreviewException("Синтетическая страница отсутствует.");
             PageProtocol.Validate(new("synthetic.pdf", pageIndex, maxWidth, maxHeight, quarterTurns));

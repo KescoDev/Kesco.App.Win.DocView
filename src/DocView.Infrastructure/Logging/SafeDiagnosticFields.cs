@@ -16,7 +16,8 @@ internal static class SafeDiagnosticFields
         "DocumentId","ImageId","ArchiveId","EmployeeId","FolderId","ParentFolderId","DestinationId","SignatureId","TypeId","LogId","JobId","FaxId",
         "PageIndex","Width","Height","Offset","Generation","ProcessId","ThreadId","Number","Severity","State",
         "ElapsedMs","CodecMs","LifetimeSeconds","CacheBytes","CacheEntries","RetentionDays","MissingContentCount","SignatureWithoutFormCount",
-        "PeakWorkingSetBytes","PeakCommittedBytes","CpuMs","Bytes","Pages","RowCount"
+        "PeakWorkingSetBytes","PeakCommittedBytes","CpuMs","Bytes","Pages","RowCount",
+        "StartTick","DurationTicks","Frequency" // Reviewed bounded monotonic timing primitives, never source or provider text.
     };
     private static readonly HashSet<string> Flags = new(StringComparer.OrdinalIgnoreCase)
     {"Enabled","Matches","Reconcile","Degraded","SizeRolling","DebugConsole","ConsoleAvailable","MetricsAvailable",
@@ -29,6 +30,9 @@ internal static class SafeDiagnosticFields
     /// <summary>Admits only reviewed field/type pairs; numeric/enum-looking strings do not acquire trust.</summary>
     internal static bool Allows(string name, object? value)
     {
+        // Worker capability is a closed, payload-free reason; arbitrary strings under this key are denied.
+        if (name.Equals("OutputRefusal", StringComparison.OrdinalIgnoreCase))
+            return value is DocView.Imaging.Contracts.NativeOutputRefusal reason && Enum.IsDefined(reason);
         if (Numbers.Contains(name)) return value is byte or sbyte or short or ushort or int or uint or long or ulong or float or double;
         if (Flags.Contains(name)) return value is bool;
         if (Ids.Contains(name)) return value is Guid or int or long;

@@ -98,6 +98,7 @@ internal sealed partial class MainWindow : Window
         OperatorLanguageViewModel? language = null)
     {
         this.model = model; this.logs = logs; this.logger = logger;
+        ImageResizeGesture.Attach(this, logger);
         this.electronicForms = electronicForms; this.webForms = webForms;
         this.documentWindowFactory = documentWindowFactory;
         this.webSelections = webSelections;

@@ -189,6 +189,8 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
         try
         {
             await Task.WhenAll(commands.Select(command => command.ExecutionTask)).WaitAsync(token);
+            InvalidateDetail();
+            await detailSlot.CancelAndDrainAsync(token);
             var result = await view.PrepareLeaveAsync(reason, token); status = result.Error;
             if (result.Allowed) { closed = true; InvalidateThumbnails(); await view.Subscription.DisposeAsync(); }
             return result.Allowed;
@@ -267,7 +269,8 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
     /// <summary>Projects only a newer shared version; cancelled or delayed indexing cannot replace current state.</summary>
     private Task ApplyAsync(DocumentEditingChange change)
     {
-        if (view.IsReleased || change.Version <= requestedVersion) return Task.CompletedTask;
+        if (view.IsReleased) return Task.CompletedTask;
+        if (change.Version <= requestedVersion) return pendingProjection;
         requestedVersion = change.Version;
         if (change.IsClosed || change.State.Availability != DocumentEditingAvailability.Available)
         { preparedOutput = null; InvalidateRenderedPage(); InvalidateThumbnails(); }
@@ -275,7 +278,7 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
         { preparedOutput = null; InvalidateRenderedPage(); thumbnailSlot.Cancel(); }
         if (change.IsClosed) { closed = true; Changed(); }
         var indexed = projection;
-        return projectionSlot.RunAsync(token => indexed is not null && indexed.Change.State.Graph.Pages == change.State.Graph.Pages
+        return pendingProjection = projectionSlot.RunAsync(token => indexed is not null && indexed.Change.State.Graph.Pages == change.State.Graph.Pages
             ? Task.FromResult(indexed with { Change = change }) : Task.Run(() => Projection.Create(change, token), token), result =>
         {
             if (view.IsReleased || result.Change.Version <= stateVersion) return;
@@ -301,6 +304,8 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
         }, _ => { status = "Не удалось обновить состояние редактора. Повторите загрузку состояния."; Changed(); },
             value => { projecting = value; Changed(); }, lifetime.Token);
     }
+    // A command and the subscription can observe the same version. Both must join its actual projection.
+    private Task pendingProjection = Task.CompletedTask;
     /// <summary>Explicitly refreshes/freeze-checks the same baseline; an external update never silently replaces the dirty owner.</summary>
     public async Task RevalidateAsync(CancellationToken token)
     {
@@ -318,7 +323,7 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
     /// <summary>Default teardown refuses the last dirty view; use PrepareLeave first for an explicit user decision.</summary>
     public ValueTask DisposeAsync()
     {
-        if (disposal is { IsCompleted: true } && !view.IsReleased) disposal = null;
+        if (disposal is { IsCompleted: true } && (!view.IsReleased || !disposal.IsCompletedSuccessfully)) disposal = null;
         return new(disposal ??= CloseAsync());
     }
     private async Task CloseAsync()
@@ -328,11 +333,13 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
         try
         {
             await Task.WhenAll(commands.Select(command => command.ExecutionTask));
+            InvalidateDetail();
+            await detailSlot.CancelAndDrainAsync();
             await view.DisposeAsync(); closed = true; pageDisplays.Clear();
             foreach (var command in commands) command.PropertyChanged -= CommandChanged;
             await lifetime.CancelAsync(); await Task.WhenAll(commands.Select(command => command.DisposeAsync().AsTask()));
             await view.Subscription.DisposeAsync(); await observer; await projectionSlot.DisposeAsync(); await renderSlot.DisposeAsync();
-            await thumbnailSlot.DisposeAsync(); lifetime.Dispose();
+            await thumbnailSlot.DisposeAsync(); await detailSlot.DisposeAsync(); lifetime.Dispose();
         }
         finally { resolving = false; Changed(); }
     }

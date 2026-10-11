@@ -12,7 +12,8 @@ namespace DocView.Application;
 /// here. Sessions validate their source seal/authority and retire entries on revision/availability/close.</remarks>
 internal sealed class EditingRenditionCache
 {
-    internal readonly record struct Key(Guid Owner, Guid Page, long Revision, Guid View, int Width, int Height, DocumentRenderPurpose Purpose);
+    internal readonly record struct Key(Guid Owner, Guid Page, long Revision, Guid View, int Width, int Height, DocumentRenderPurpose Purpose,
+        EditingRectangle? SourceRegion = null);
     private sealed class ViewIdentity { internal Guid Id { get; } = Guid.NewGuid(); }
     private readonly ConditionalWeakTable<EditingAnnotationView, ViewIdentity> views = new();
     private readonly Bucket pages;
@@ -30,7 +31,7 @@ internal sealed class EditingRenditionCache
     /// <summary>Captures only exact immutable view identity; disabled full-page mode does not populate even the weak identity map.</summary>
     internal Key? Capture(Guid owner, RenderEditingPage request, EditingAnnotationView view) =>
         request.Purpose == DocumentRenderPurpose.Page && !Enabled ? null :
-            new(owner, request.Page, request.ExpectedRevision, views.GetValue(view, static _ => new()).Id, request.MaxWidth, request.MaxHeight, request.Purpose);
+            new(owner, request.Page, request.ExpectedRevision, views.GetValue(view, static _ => new()).Id, request.MaxWidth, request.MaxHeight, request.Purpose, request.SourceRegion);
 
     internal bool TryGet(Key key, out PageFrame? frame) => Select(key.Purpose).TryGet(key, out frame);
     internal void Put(Key key, PageFrame frame) => Select(key.Purpose).Put(key, frame);

@@ -1,0 +1,287 @@
+﻿{
+    "Schema":  "DOCVIEW-GUI-CORRECTION-REPORT-v1",
+    "Series":  {
+                   "SeriesId":  "DocView-GuiProfile-dfdb2be973084b64b914a407cbfb2464",
+                   "Kind":  "THREE_RUN_BASELINE",
+                   "Runs":  3,
+                   "PackageSource":  "8ddc8aa09a3b87a355f65acb995b1d7df30431ee",
+                   "PackageTree":  "4d8e3d180ad6918e867795586703248431570fb4",
+                   "ManifestHash":  "3BC313D8F68296C36D741C4FCED768C645A0095A460FF98E4F1C71423EDEF500",
+                   "RunnerHash":  "968936430B475FE9C42763330C7CAE2C1889F1D24C9FFD7B7CE72D0B0592C639",
+                   "RunnerAssemblyHash":  "1CFE1D66EFBEDDC97FD611C0834F45C031991E9BECA6C255668DD6064BED9200",
+                   "EntryScriptHash":  "9208C146970005956F5229A97C162C94BB319648011191F6F8F1D50C4AC1C6D9",
+                   "RouteHash":  "7C414BBAA061D89264BDA66E7A31944A428069630543CF3D12FC17E30DC8E1A3",
+                   "IncomingHash":  null,
+                   "ExistingCorpusOnly":  true,
+                   "OsCacheReset":  false,
+                   "FullPageCache":  false,
+                   "ConsoleObserver":  false,
+                   "OuterDeadlineSeconds":  900,
+                   "RunnerSelection":  "VERIFIED_BUNDLE",
+                   "ResponsivenessProbe":  "WM_NULL every 100ms with 250ms timeout; external observer overhead"
+               },
+    "Status":  "INCOMPLETE_OR_FAILED_RETAINED",
+    "BackendComparison":  "NOT_ACCEPTED_WITHOUT_PINNED_PAIR_AND_CORRELATED_GUI_IDENTITY",
+    "Runs":  [
+                 {
+                     "Iteration":  1,
+                     "Timeout":  false,
+                     "CompletedRoute":  true,
+                     "Comparable":  true,
+                     "AllRequiredActionsPassed":  false,
+                     "Outcomes":  [
+                                      {
+                                          "Outcome":  "PASS",
+                                          "Count":  252
+                                      },
+                                      {
+                                          "Outcome":  "TIMEOUT",
+                                          "Count":  20
+                                      },
+                                      {
+                                          "Outcome":  "ERROR",
+                                          "Count":  6
+                                      }
+                                  ],
+                     "Missing":  [
+
+                                 ],
+                     "Failed":  [
+                                    "temporary-convert-reopen-content/119:ERROR",
+                                    "preview-mouse-resize-release-cancel/119:TIMEOUT",
+                                    "editor-mouse-resize-release-cancel/119:TIMEOUT",
+                                    "preview-mouse-resize-release-cancel/124:TIMEOUT",
+                                    "editor-mouse-resize-release-cancel/124:TIMEOUT",
+                                    "temporary-convert-reopen-content/123:ERROR",
+                                    "preview-mouse-resize-release-cancel/123:TIMEOUT",
+                                    "editor-mouse-resize-release-cancel/123:TIMEOUT",
+                                    "temporary-convert-reopen-content/121:ERROR",
+                                    "preview-mouse-resize-release-cancel/121:TIMEOUT",
+                                    "editor-mouse-resize-release-cancel/121:TIMEOUT",
+                                    "preview-mouse-resize-release-cancel/125:TIMEOUT",
+                                    "editor-mouse-resize-release-cancel/125:TIMEOUT",
+                                    "temporary-convert-reopen-content/37314:ERROR",
+                                    "preview-mouse-resize-release-cancel/37314:TIMEOUT",
+                                    "editor-mouse-resize-release-cancel/37314:TIMEOUT",
+                                    "temporary-convert-reopen-content/37315:ERROR",
+                                    "preview-mouse-resize-release-cancel/37315:TIMEOUT",
+                                    "editor-mouse-resize-release-cancel/37315:TIMEOUT",
+                                    "preview-mouse-resize-release-cancel/37316:TIMEOUT",
+                                    "editor-mouse-resize-release-cancel/37316:TIMEOUT",
+                                    "preview-mouse-resize-release-cancel/37317:TIMEOUT",
+                                    "editor-mouse-resize-release-cancel/37317:TIMEOUT",
+                                    "temporary-convert-reopen-content/122:ERROR",
+                                    "preview-mouse-resize-release-cancel/122:TIMEOUT",
+                                    "editor-mouse-resize-release-cancel/122:TIMEOUT"
+                                ],
+                     "Unexpected":  [
+
+                                    ]
+                 },
+                 {
+                     "Iteration":  2,
+                     "Timeout":  false,
+                     "CompletedRoute":  true,
+                     "Comparable":  true,
+                     "AllRequiredActionsPassed":  false,
+                     "Outcomes":  [
+                                      {
+                                          "Outcome":  "PASS",
+                                          "Count":  252
+                                      },
+                                      {
+                                          "Outcome":  "TIMEOUT",
+                                          "Count":  20
+                                      },
+                                      {
+                                          "Outcome":  "ERROR",
+                                          "Count":  6
+                                      }
+                                  ],
+                     "Missing":  [
+
+                                 ],
+                     "Failed":  [
+                                    "temporary-convert-reopen-content/119:ERROR",
+                                    "preview-mouse-resize-release-cancel/119:TIMEOUT",
+                                    "editor-mouse-resize-release-cancel/119:TIMEOUT",
+                                    "preview-mouse-resize-release-cancel/124:TIMEOUT",
+                                    "editor-mouse-resize-release-cancel/124:TIMEOUT",
+                                    "temporary-convert-reopen-content/123:ERROR",
+                                    "preview-mouse-resize-release-cancel/123:TIMEOUT",
+                                    "editor-mouse-resize-release-cancel/123:TIMEOUT",
+                                    "temporary-convert-reopen-content/121:ERROR",
+                                    "preview-mouse-resize-release-cancel/121:TIMEOUT",
+                                    "editor-mouse-resize-release-cancel/121:TIMEOUT",
+                                    "preview-mouse-resize-release-cancel/125:TIMEOUT",
+                                    "editor-mouse-resize-release-cancel/125:TIMEOUT",
+                                    "temporary-convert-reopen-content/37314:ERROR",
+                                    "preview-mouse-resize-release-cancel/37314:TIMEOUT",
+                                    "editor-mouse-resize-release-cancel/37314:TIMEOUT",
+                                    "temporary-convert-reopen-content/37315:ERROR",
+                                    "preview-mouse-resize-release-cancel/37315:TIMEOUT",
+                                    "editor-mouse-resize-release-cancel/37315:TIMEOUT",
+                                    "preview-mouse-resize-release-cancel/37316:TIMEOUT",
+                                    "editor-mouse-resize-release-cancel/37316:TIMEOUT",
+                                    "preview-mouse-resize-release-cancel/37317:TIMEOUT",
+                                    "editor-mouse-resize-release-cancel/37317:TIMEOUT",
+                                    "temporary-convert-reopen-content/122:ERROR",
+                                    "preview-mouse-resize-release-cancel/122:TIMEOUT",
+                                    "editor-mouse-resize-release-cancel/122:TIMEOUT"
+                                ],
+                     "Unexpected":  [
+
+                                    ]
+                 },
+                 {
+                     "Iteration":  3,
+                     "Timeout":  false,
+                     "CompletedRoute":  true,
+                     "Comparable":  true,
+                     "AllRequiredActionsPassed":  false,
+                     "Outcomes":  [
+                                      {
+                                          "Outcome":  "PASS",
+                                          "Count":  252
+                                      },
+                                      {
+                                          "Outcome":  "TIMEOUT",
+                                          "Count":  20
+                                      },
+                                      {
+                                          "Outcome":  "ERROR",
+                                          "Count":  6
+                                      }
+                                  ],
+                     "Missing":  [
+
+                                 ],
+                     "Failed":  [
+                                    "temporary-convert-reopen-content/119:ERROR",
+                                    "preview-mouse-resize-release-cancel/119:TIMEOUT",
+                                    "editor-mouse-resize-release-cancel/119:TIMEOUT",
+                                    "preview-mouse-resize-release-cancel/124:TIMEOUT",
+                                    "editor-mouse-resize-release-cancel/124:TIMEOUT",
+                                    "temporary-convert-reopen-content/123:ERROR",
+                                    "preview-mouse-resize-release-cancel/123:TIMEOUT",
+                                    "editor-mouse-resize-release-cancel/123:TIMEOUT",
+                                    "temporary-convert-reopen-content/121:ERROR",
+                                    "preview-mouse-resize-release-cancel/121:TIMEOUT",
+                                    "editor-mouse-resize-release-cancel/121:TIMEOUT",
+                                    "preview-mouse-resize-release-cancel/125:TIMEOUT",
+                                    "editor-mouse-resize-release-cancel/125:TIMEOUT",
+                                    "temporary-convert-reopen-content/37314:ERROR",
+                                    "preview-mouse-resize-release-cancel/37314:TIMEOUT",
+                                    "editor-mouse-resize-release-cancel/37314:TIMEOUT",
+                                    "temporary-convert-reopen-content/37315:ERROR",
+                                    "preview-mouse-resize-release-cancel/37315:TIMEOUT",
+                                    "editor-mouse-resize-release-cancel/37315:TIMEOUT",
+                                    "preview-mouse-resize-release-cancel/37316:TIMEOUT",
+                                    "editor-mouse-resize-release-cancel/37316:TIMEOUT",
+                                    "preview-mouse-resize-release-cancel/37317:TIMEOUT",
+                                    "editor-mouse-resize-release-cancel/37317:TIMEOUT",
+                                    "temporary-convert-reopen-content/122:ERROR",
+                                    "preview-mouse-resize-release-cancel/122:TIMEOUT",
+                                    "editor-mouse-resize-release-cancel/122:TIMEOUT"
+                                ],
+                     "Unexpected":  [
+
+                                    ]
+                 }
+             ],
+    "RawReceipts":  [
+                        {
+                            "Iteration":  1,
+                            "Name":  "steps.json",
+                            "Sha256":  "72135C01CF3D3FF6800FCF3A2B85A2956EF7515B688E842DA5E1B21F29FE0928"
+                        },
+                        {
+                            "Iteration":  1,
+                            "Name":  "result.json",
+                            "Sha256":  "40303422C90507231B58E9FB13A4FFD277692E4A4750CCB52832FA592F687102"
+                        },
+                        {
+                            "Iteration":  1,
+                            "Name":  "expected-actions.json",
+                            "Sha256":  "08D646F95B136B33AD69961478B194D94559B78B5EFF60675415BB1EEF3CDD0A"
+                        },
+                        {
+                            "Iteration":  1,
+                            "Name":  "acceptance.json",
+                            "Sha256":  "0587F87C0FCF8B2649ADE463F66CFD3CF88EE27A5DC5C58BE0FF8503293B6A90"
+                        },
+                        {
+                            "Iteration":  1,
+                            "Name":  "owned-resources.json",
+                            "Sha256":  "A36079D262FDBD1EA3337D7DAA38F989904C4E50CFEB184ECFB25C4B49077EC4"
+                        },
+                        {
+                            "Iteration":  1,
+                            "Name":  "owned-cleanup.json",
+                            "Sha256":  "213968FE70FD22F0BE9BE749BF393FF32C4BA61233B13B3EB0254CDB88549B6D"
+                        },
+                        {
+                            "Iteration":  2,
+                            "Name":  "steps.json",
+                            "Sha256":  "5924EC5E66EC7FA34AF742479D5DAE4A25C601C94C3C15E0F03B932ECF59945E"
+                        },
+                        {
+                            "Iteration":  2,
+                            "Name":  "result.json",
+                            "Sha256":  "C0C82106AF291AF632444A0D05E487821C5F9ACE2A5062F3FA2388F7A22AE50D"
+                        },
+                        {
+                            "Iteration":  2,
+                            "Name":  "expected-actions.json",
+                            "Sha256":  "08D646F95B136B33AD69961478B194D94559B78B5EFF60675415BB1EEF3CDD0A"
+                        },
+                        {
+                            "Iteration":  2,
+                            "Name":  "acceptance.json",
+                            "Sha256":  "0587F87C0FCF8B2649ADE463F66CFD3CF88EE27A5DC5C58BE0FF8503293B6A90"
+                        },
+                        {
+                            "Iteration":  2,
+                            "Name":  "owned-resources.json",
+                            "Sha256":  "AF3954C618FC74F1C7FB057E7CDE0DF275B534C8DFA40E5CF19E14E76A2A9A31"
+                        },
+                        {
+                            "Iteration":  2,
+                            "Name":  "owned-cleanup.json",
+                            "Sha256":  "8220E1436A3AA1368BC56E78B7C8237979F29FB7A9538A26E245F1131A8B75CB"
+                        },
+                        {
+                            "Iteration":  3,
+                            "Name":  "steps.json",
+                            "Sha256":  "1DB1FB4DCC105EB916FCED750ED6DF6808B0FF65B3DC5AF00DC57916C949A611"
+                        },
+                        {
+                            "Iteration":  3,
+                            "Name":  "result.json",
+                            "Sha256":  "AD120B03F625856507FD179158309BD1E146E73BCBF87CE8C4813A4945964DF1"
+                        },
+                        {
+                            "Iteration":  3,
+                            "Name":  "expected-actions.json",
+                            "Sha256":  "08D646F95B136B33AD69961478B194D94559B78B5EFF60675415BB1EEF3CDD0A"
+                        },
+                        {
+                            "Iteration":  3,
+                            "Name":  "acceptance.json",
+                            "Sha256":  "0587F87C0FCF8B2649ADE463F66CFD3CF88EE27A5DC5C58BE0FF8503293B6A90"
+                        },
+                        {
+                            "Iteration":  3,
+                            "Name":  "owned-resources.json",
+                            "Sha256":  "52D48C69FA4EA2F82EFA4069D5828A930495D7EAB5FA742F163044E13CD1E442"
+                        },
+                        {
+                            "Iteration":  3,
+                            "Name":  "owned-cleanup.json",
+                            "Sha256":  "2C09693342E4D2A1C1F3B4B24A125B8EABE09218CE5AF7579AA86B3F4EAA2DBE"
+                        }
+                    ],
+    "AveragesCsvSha256":  "4B001C3F7C92D1A6E95C94C5E0177ACB863EDC38A0859F8C6AC0B68F7B7530C0",
+    "LibraryShare":  "UNKNOWN_UNLESS_COMPLETE_CORRELATED_INTERVAL_RECEIPTS",
+    "WallClock":  "Use gui-route-summary.json; supervisor duration is separate"
+}

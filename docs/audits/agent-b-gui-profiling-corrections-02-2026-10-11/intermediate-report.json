@@ -1,0 +1,46 @@
+﻿{
+    "Task":  "B-GUI-PROFILING-CORRECTIONS-02",
+    "Status":  "INTERMEDIATE_CONTINUING",
+    "ProductSource":  "538610d1e42a8366bf166190b6a40bef83f10aec",
+    "PilotResult":  {
+                        "Iteration":  1,
+                        "Passed":  false,
+                        "AllRequiredActionsPassed":  false,
+                        "Comparable":  true,
+                        "CompletedRoute":  true,
+                        "ScenarioMilliseconds":  47949.1935,
+                        "OwnedPrimaryExited":  true,
+                        "MainPeakWorkingSetBytes":  410750976,
+                        "PixelsParity":  "UNINSTRUMENTED_UIA_CHECKS_METADATA_AND_GEOMETRY_ONLY",
+                        "NestedStages":  "UNKNOWN_NO_CLOCK_SUBTRACTION",
+                        "Cache":  "OFF",
+                        "Backend":  "UNKNOWN_UNTIL_CORRELATED_RUNTIME_IDENTITY"
+                    },
+    "Acceptance":  {
+                       "AllRequiredActionsPassed":  false,
+                       "Missing":  [
+
+                                   ],
+                       "Failed":  [
+                                      "editor-print-chooser-cancel/119:ERROR"
+                                  ],
+                       "Unexpected":  [
+
+                                      ],
+                       "Comparable":  true
+                   },
+    "RunnerBundleZip":  "C:\\docView_migration\\artifacts\\AgentB-GuiProfile\\Corrections02\\DocView-GuiProfile-Automation-78363d3711a849da8b172feb0bb4086f.zip",
+    "RunnerBundleSha256":  "69270EC80279EF944BEDE0446B02F0A0671336F8E71CFC728B9ECD6040F1995F",
+    "SdkFreeSmoke":  true,
+    "SourceBuildPropsSha":  "2fa7c52956b250e7e506c8f674a48172e234ccf4",
+    "SourceValidation":  {
+                             "Executable":  "C:\\docView_migration\\artifacts\\AgentB-GuiProfile\\Corrections02\\SourceBuildValidation\\SourceRunner-45a86651b11f4f6596b6822f54a9f3ca\\Runner.exe",
+                             "Assembly":  "C:\\docView_migration\\artifacts\\AgentB-GuiProfile\\Corrections02\\SourceBuildValidation\\SourceRunner-45a86651b11f4f6596b6822f54a9f3ca\\Runner.dll",
+                             "ExecutableHash":  "83F00D23E906FE58594E61488F802D45F42C81AC639005698F6AF562997639F7",
+                             "AssemblyHash":  "24D9F914BE1E4B65B79AA1480F31E58A85F660E8DC24EB9015EA23E3C378C927",
+                             "Selection":  "UNIQUE_SOURCE_BUILD"
+                         },
+    "SourceAndBundleDifference":  "Source validation earlier diagnostic version; immutable pilot hashes distinct, never mixed into baseline",
+    "DependentComparison":  "WAITING_PINNED_PACKAGES_REVISION41",
+    "WholeTaskDone":  false
+}

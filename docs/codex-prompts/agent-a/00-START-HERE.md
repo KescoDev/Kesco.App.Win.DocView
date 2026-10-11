@@ -1,9 +1,5 @@
-# Агент А — revision40
+# Агент А — revision46
 
-Рабочая ветка **codex/agent-a-native-libtiff-2026-10-10**. Общая reviewed база d47d9563775bd1ecc4d1447292a8837ec40fb067 плюс coordinator docs revision40.
+Рабочая ветка **codex/agent-a-postmerge-console-2026-10-11**. [Задание A-POSTMERGE-46](../../tasks/agent-a-postmerge-revision46-2026-10-11.md).
 
-Прочитать AGENTS.md и [A-NATIVE-LIBTIFF-01](../../tasks/agent-a-native-libtiff-01-2026-10-10.md), [общий контракт](../../contracts/tiff-backend-benchmark-v1.md), [ownership](../../tasks/tiff-profiling-ownership-2026-10-10.json).
-
-Реализовать альтернативный C libtiff, default Managed сохранить; два воспроизводимых пакета, correctness и handoff Б.
-
-Предыдущее задание/WAIT завершено. Сохранить local/untracked/protected работу и открыть новую ветку безопасно, при необходимости отдельный worktree. Не merge moving sibling, no reset/clean/force/rebase. Факсы paused. Агентский процесс этой публикацией не запущен.
+Сначала проверить exact merge, локализовать B45-CLOSE-122 и исправить установленную причину; затем выполнить уже утверждённые фильтры консоли отдельными коммитами. Неполную matrix Б не объявлять PASS. Старую native-libtiff ветку для новой работы не использовать. Обычный push только новой рабочей ветки, integration/main read-only. Факсы paused.

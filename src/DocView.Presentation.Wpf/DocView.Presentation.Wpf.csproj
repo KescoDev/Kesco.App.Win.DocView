@@ -46,44 +46,51 @@
     <ProjectReference Include="../DocView.Browser.Wpf/DocView.Browser.Wpf.csproj" />
     <ProjectReference Include="../DocView.Browser.Host/DocView.Browser.Host.csproj" ReferenceOutputAssembly="false" Condition="'$(DocViewSkipPublishedWorkers)' != 'true'" />
     <ProjectReference Include="../DocView.Browser.LegacyHost/DocView.Browser.LegacyHost.csproj" ReferenceOutputAssembly="false" Condition="'$(DocViewSkipPublishedWorkers)' != 'true'" />
-    <ProjectReference Include="../DocView.Imaging.Worker/DocView.Imaging.Worker.csproj" ReferenceOutputAssembly="false" Condition="'$(DocViewSkipPublishedWorkers)' != 'true'" />
+    <ProjectReference Include="../DocView.Imaging.Worker/DocView.Imaging.Worker.csproj" ReferenceOutputAssembly="false" Private="false" Condition="'$(DocViewSkipPublishedWorkers)' != 'true'" />
     <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.12" />
   </ItemGroup>
+  <Target Name="ResolveSelectedImagingWorker" BeforeTargets="CopyImagingWorker;PublishImagingWorker" Condition="'$(DocViewSkipPublishedWorkers)' != 'true'">
+    <MSBuild Projects="../DocView.Imaging.Worker/DocView.Imaging.Worker.csproj" Targets="GetTargetPath" Properties="Configuration=$(Configuration);RuntimeIdentifier=win-x64;DocViewTiffBackend=$(DocViewTiffBackend)">
+      <Output TaskParameter="TargetOutputs" ItemName="SelectedImagingWorkerTarget" />
+    </MSBuild>
+    <PropertyGroup><SelectedImagingWorkerDirectory>$([System.IO.Path]::GetDirectoryName('%(SelectedImagingWorkerTarget.Identity)'))/</SelectedImagingWorkerDirectory></PropertyGroup>
+    <Error Condition="'$(SelectedImagingWorkerDirectory)' == ''" Text="Selected imaging worker output could not be resolved." />
+  </Target>
   <Target Name="CopyImagingWorker" AfterTargets="Build" Condition="'$(DocViewSkipPublishedWorkers)' != 'true'">
     <ItemGroup>
-      <ImagingWorkerFiles Include="../DocView.Imaging.Worker/bin/$(Configuration)/net10.0/win-x64/**/*" />
+      <ImagingWorkerFiles Include="$(SelectedImagingWorkerDirectory)**/*" />
     </ItemGroup>
     <Copy SourceFiles="@(ImagingWorkerFiles)" DestinationFiles="@(ImagingWorkerFiles->'$(OutDir)ImagingWorker/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
   </Target>
   <!-- Stand publication publishes both helpers independently with their own runtime packs. -->
   <Target Name="PublishImagingWorker" AfterTargets="Publish" Condition="'$(DocViewSkipPublishedWorkers)' != 'true'">
     <ItemGroup>
-      <PublishedWorkerFiles Include="../DocView.Imaging.Worker/bin/$(Configuration)/net10.0/win-x64/**/*" />
+      <PublishedWorkerFiles Include="$(SelectedImagingWorkerDirectory)**/*" />
     </ItemGroup>
     <Copy SourceFiles="@(PublishedWorkerFiles)" DestinationFiles="@(PublishedWorkerFiles->'$(PublishDir)ImagingWorker/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
   </Target>
   <Target Name="CopyBrowserHost" AfterTargets="Build" Condition="'$(DocViewSkipPublishedWorkers)' != 'true'">
     <ItemGroup>
-      <BrowserHostFiles Include="../DocView.Browser.Host/bin/$(Configuration)/net10.0-windows/win-x64/**/*" />
+      <BrowserHostFiles Include="../DocView.Browser.Host/bin/tiff/$(DocViewTiffBackend)/$(Configuration)/net10.0-windows/win-x64/**/*" />
     </ItemGroup>
     <Copy SourceFiles="@(BrowserHostFiles)" DestinationFiles="@(BrowserHostFiles->'$(OutDir)BrowserHost/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
   </Target>
   <Target Name="PublishBrowserHost" AfterTargets="Publish" Condition="'$(DocViewSkipPublishedWorkers)' != 'true'">
     <ItemGroup>
-      <PublishedBrowserHostFiles Include="../DocView.Browser.Host/bin/$(Configuration)/net10.0-windows/win-x64/**/*" />
+      <PublishedBrowserHostFiles Include="../DocView.Browser.Host/bin/tiff/$(DocViewTiffBackend)/$(Configuration)/net10.0-windows/win-x64/**/*" />
     </ItemGroup>
     <Copy SourceFiles="@(PublishedBrowserHostFiles)" DestinationFiles="@(PublishedBrowserHostFiles->'$(PublishDir)BrowserHost/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
   </Target>
   <!-- Temporary compatibility host stays physical and isolated from desktop framework/native loads. -->
   <Target Name="CopyLegacyBrowserHost" AfterTargets="Build" Condition="'$(DocViewSkipPublishedWorkers)' != 'true'">
     <ItemGroup>
-      <LegacyBrowserHostFiles Include="../DocView.Browser.LegacyHost/bin/$(Configuration)/net10.0-windows/win-x64/**/*" />
+      <LegacyBrowserHostFiles Include="../DocView.Browser.LegacyHost/bin/tiff/$(DocViewTiffBackend)/$(Configuration)/net10.0-windows/win-x64/**/*" />
     </ItemGroup>
     <Copy SourceFiles="@(LegacyBrowserHostFiles)" DestinationFiles="@(LegacyBrowserHostFiles->'$(OutDir)LegacyBrowserHost/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
   </Target>
   <Target Name="PublishLegacyBrowserHost" AfterTargets="Publish" Condition="'$(DocViewSkipPublishedWorkers)' != 'true'">
     <ItemGroup>
-      <PublishedLegacyBrowserHostFiles Include="../DocView.Browser.LegacyHost/bin/$(Configuration)/net10.0-windows/win-x64/**/*" />
+      <PublishedLegacyBrowserHostFiles Include="../DocView.Browser.LegacyHost/bin/tiff/$(DocViewTiffBackend)/$(Configuration)/net10.0-windows/win-x64/**/*" />
     </ItemGroup>
     <Copy SourceFiles="@(PublishedLegacyBrowserHostFiles)" DestinationFiles="@(PublishedLegacyBrowserHostFiles->'$(PublishDir)LegacyBrowserHost/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
   </Target>

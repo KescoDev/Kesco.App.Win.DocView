@@ -107,16 +107,20 @@ internal sealed class LocalImageOutputWindow : Window
     private static Binding Edit(string property) => new(property) { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged, ValidatesOnExceptions = true };
     private static void Button(Panel panel, string title, string command)
     {
-        var button = LegacyParityVisuals.ActionButton(new Button { Content = title, Margin = new Thickness(3), Padding = new Thickness(6), MinWidth = 65 });
+        var button = LegacyParityVisuals.ActionButton(new Button { Content = CommandIcons.Content("DiskOutput." + command, title), Margin = new Thickness(3), Padding = new Thickness(6), MinWidth = 65 });
+        AutomationProperties.SetName(button, title);
+        DesktopLanguagePresentation.Mark(button, AutomationProperties.NameProperty);
         button.SetBinding(System.Windows.Controls.Button.CommandProperty, new Binding(command));
         AutomationProperties.SetAutomationId(button, "DiskOutput." + command); panel.Children.Add(button);
     }
-    private static void Field(Panel panel, string title, string property)
+    private void Field(Panel panel, string title, string property)
     {
         var label = DialogCaptions.Text(title); label.Margin = new Thickness(0, 4, 0, 2); panel.Children.Add(label);
         var text = new TextBox { MaxLength = 2048 }; text.SetBinding(TextBox.TextProperty, Edit(property));
         DialogCaptions.Associate(text, label, title);
-        AutomationProperties.SetAutomationId(text, "DiskOutput." + property); panel.Children.Add(text);
+        AutomationProperties.SetAutomationId(text, "DiskOutput." + property);
+        panel.Children.Add(property == nameof(model.Destination)
+            ? FilesystemPathField.WithFolderPicker(this, text, "DiskOutput.BrowseDestination") : text);
     }
     internal async Task CloseOwnedAsync()
     {

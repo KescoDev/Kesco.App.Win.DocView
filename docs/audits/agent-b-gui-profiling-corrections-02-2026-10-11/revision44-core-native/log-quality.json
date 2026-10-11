@@ -1,0 +1,23 @@
+﻿[
+    {
+        "Iteration":  1,
+        "Lines":  20342,
+        "Malformed":  0,
+        "ObservedCalls":  4814,
+        "LogCompleteness":  "UNKNOWN_DROPPED_COUNTER_NOT_CAPTURED"
+    },
+    {
+        "Iteration":  2,
+        "Lines":  20335,
+        "Malformed":  0,
+        "ObservedCalls":  4806,
+        "LogCompleteness":  "UNKNOWN_DROPPED_COUNTER_NOT_CAPTURED"
+    },
+    {
+        "Iteration":  3,
+        "Lines":  18089,
+        "Malformed":  0,
+        "ObservedCalls":  4203,
+        "LogCompleteness":  "UNKNOWN_DROPPED_COUNTER_NOT_CAPTURED"
+    }
+]

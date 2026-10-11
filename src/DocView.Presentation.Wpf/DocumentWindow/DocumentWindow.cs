@@ -50,6 +50,7 @@ internal sealed partial class DocumentWindow : Window
         AutomationProperties.SetAutomationId(this, "Document.Window"); AutomationProperties.SetAutomationId(caption, "Document.Caption");
         var root = new DockPanel(); var toolbar = new WrapPanel { Orientation = Orientation.Horizontal };
         var refresh = new Button { Content = "Обновить (F5)", Margin = new Thickness(3) }; AutomationProperties.SetAutomationId(refresh, "Document.Refresh");
+        CommandIcons.Toolbar(refresh, "Document.Refresh", "Обновить (F5)");
         refresh.Click += async (_, _) => { if (!closing) await controller.RefreshAsync(); }; toolbar.Children.Add(refresh); DockPanel.SetDock(toolbar, Dock.Top); root.Children.Add(toolbar);
         var placement = messagePlacement = new ComboBox { Width = 170, Margin = new Thickness(3), ItemsSource = new[] { "Сообщения скрыты", "Сообщения слева", "Сообщения снизу" }, SelectedIndex = 0 };
         AutomationProperties.SetAutomationId(placement, "Document.MessagePlacement"); toolbar.Children.Add(placement);

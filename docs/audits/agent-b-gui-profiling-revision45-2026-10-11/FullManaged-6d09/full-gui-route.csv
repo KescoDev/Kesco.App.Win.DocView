@@ -1,0 +1,4 @@
+﻿"Iteration","GuiRouteCompleted","GuiRouteWallMilliseconds","RunnerExitCode","ResultReceiptPresent","AllActionsPassed","Definition"
+"1","True","851340.2621","0","True","True","One declared same-run Stopwatch interval: startup.StartTicks to primary-close.EndTicks; excludes preflight and final collector cleanup, not a sum of steps"
+"2","True","859316.462","0","True","True","One declared same-run Stopwatch interval: startup.StartTicks to primary-close.EndTicks; excludes preflight and final collector cleanup, not a sum of steps"
+"3","True","915113.8068","1","True","False","One declared same-run Stopwatch interval: startup.StartTicks to primary-close.EndTicks; excludes preflight and final collector cleanup, not a sum of steps"

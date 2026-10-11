@@ -1,0 +1,12 @@
+﻿{
+    "SourceDocument":  119,
+    "IndependentSingleRenderHash":  "F09BDF8D9FFC0C6C3AAB6BE98BCB4F51A1C2363CD2FF6639BB9068E5ED0683C6",
+    "IndependentBandsRenderHash":  "6F254086F7ED72F2B3169296186AB83D804875F463121F07BA7179CF8A5399D7",
+    "ActualProductRenderHash":  "6F254086F7ED72F2B3169296186AB83D804875F463121F07BA7179CF8A5399D7",
+    "BandsEqualsActual":  true,
+    "SingleEqualsBands":  false,
+    "IndependentWriterOnly":  true,
+    "ThresholdUnchanged":  true,
+    "Width":  384,
+    "Height":  512
+}

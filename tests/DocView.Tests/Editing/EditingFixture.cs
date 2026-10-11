@@ -20,6 +20,7 @@ internal sealed partial class EditingFixture : IEditingArtifactProvider, IEditin
     internal Func<Task>? AfterRender;
     internal Action? AfterOutputPrepared;
     internal int SourceCalls, RenderCalls, AnnotationCalls;
+    internal EditingPage? LastRenderedPage;
     internal readonly DocumentEditingSessionFactory Factory;
 
     internal EditingFixture(TimeSpan? timeout = null)
@@ -60,7 +61,7 @@ internal sealed partial class EditingFixture : IEditingArtifactProvider, IEditin
     public async Task<PageFrame> RenderAsync(IEditingArtifactLease source, EditingPage page, EditingPageAnnotations? annotations,
         EditingAnnotationView view, int maxWidth, int maxHeight, CancellationToken token)
     {
-        RenderCalls++; Assert.False(((Lease)source).Disposed);
+        RenderCalls++; LastRenderedPage = page; Assert.False(((Lease)source).Disposed);
         if (BeforeRender is not null) await BeforeRender(token); token.ThrowIfCancellationRequested();
         if (AfterRender is not null) await AfterRender();
         if (StampGrid) return new(source.NativePages.Length, maxWidth, maxHeight, new byte[checked(maxWidth * maxHeight * 4)], 0);

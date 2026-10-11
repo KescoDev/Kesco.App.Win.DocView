@@ -1,0 +1,16 @@
+﻿{
+    "Kind":  "SMALL_ANALYTICAL_CORRECTNESS_AND_PROCESS_COLD_REQUEST_OBSERVATIONS_NOT_GUI_BASELINE",
+    "PackageSource":  "9b7e14a5768efcaa57d393d8d9bfe3477ef27c29",
+    "PackageTree":  "13821a8df6d1859e6e9dade59f1bf531c4b91122",
+    "PackageManifestSha256":  "6957DD84B59F7615E012556574F617C27DE14680444AC648607C7CB04C0B17D6",
+    "WorkerSha256":  "8EFECF36DA83B4FACF25B6416C952339778217325BA8960D4D3D61D1DFBFD6B5",
+    "RuntimeBackend":  "UNKNOWN_UNTIL_ACTUAL_IDENTITY_PROTOCOL",
+    "RunnerSha256":  "730510C90AE0D6986B5C1EC96D2E424F346B305A0032C52A42D4F95434237547",
+    "RunnerAssemblySha256":  "713801981FA40239BBAA6B106EFD3019BFB4EBEF8EFF772DD37CF02E5ECA203E",
+    "OracleSha256":  "2276889A6FA9914848CB2951E9EFDF8CA22EBBD70714EF0FE38A3310D56B2827",
+    "Tolerance":  "Absolute channel error \u003c=0.500001, nearest-byte rounding",
+    "RunsPerCase":  3,
+    "OsCacheReset":  false,
+    "TimingScope":  "Before Start-Process through actual owned exit; inclusive launch IPC return and shutdown, not pure codec",
+    "IndependentReference":  "Owned exact integer pixel overlap oracle; production downsampler never called in oracle"
+}

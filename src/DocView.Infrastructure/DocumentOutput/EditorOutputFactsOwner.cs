@@ -74,7 +74,15 @@ public sealed class EditorOutputFactsOwner : IAsyncDisposable
             if (!fresh.Facts[0].Available) throw new DeliveryRefusalException(DeliveryIssue.SourceChanged);
             return owner;
         }
-        catch { await capture.DisposeAsync().ConfigureAwait(false); throw; }
+        catch (Exception error)
+        {
+            if (error is DeliveryRefusalException refusal)
+            {
+                try { (logger ?? NullLogger.Instance).LogWarning("Editor transport capture refused: {IssueCode}, step {Step}", refusal.Issue, "EditorCapture"); }
+                catch { /* Preserve the refusal and cleanup even if diagnostic collection fails. */ }
+            }
+            await capture.DisposeAsync().ConfigureAwait(false); throw;
+        }
     }
     /// <summary>Rechecks original image/properties, exact live graph revision, finished lease and independent release mask.</summary>
     public async ValueTask<OutputFactsReadResult> ReadFactsAsync(CancellationToken token)

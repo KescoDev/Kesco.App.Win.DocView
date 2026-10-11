@@ -1,0 +1,28 @@
+﻿{
+    "Source":  "dedb92bbcf2b911d6ff29a84b128e2500b30289d",
+    "BundleSha256":  "B2181ECA9A6ED213908C2A20221A452DAF346E4B2BEFAAB334A47B7C6AC8A9D5",
+    "NoSdk":  true,
+    "Checks":  [
+                   {
+                       "Flag":  "--self-test-acceptance",
+                       "ExitCode":  0,
+                       "Output":  "PASS: unavailable/missing/skip/unrestored state cannot pass; optional declaration and negative verification distinct"
+                   },
+                   {
+                       "Flag":  "--self-test-owned-output-menus",
+                       "ExitCode":  0,
+                       "Output":  "PASS controlled own WPF context opening with real UIA popup/group/invoke, Selected/All, empty-selection/revision guards and primary+cleanup evidence; not physical input or product acceptance"
+                   },
+                   {
+                       "Flag":  "--self-test-resize-failure-receipt",
+                       "ExitCode":  0,
+                       "Output":  "PASS injected primary/state/cleanup failures survive serialization independently; not a physical GUI failure injection"
+                   },
+                   {
+                       "Flag":  "--self-test-thumbnail-state",
+                       "ExitCode":  0,
+                       "Output":  "PASS stable anchor independent of scroll extent; selection/anchor displacement and unknown state refused"
+                   }
+               ],
+    "Utc":  "2026-10-11T14:37:54.3355954Z"
+}

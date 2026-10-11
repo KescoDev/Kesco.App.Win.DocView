@@ -1,0 +1,14 @@
+﻿{
+    "ExecutedSeries":  "DocView-GuiProfile-ecd6c0249a2b4e1d9edc1bf9b9e6514f",
+    "Runs":  3,
+    "ExecutedProductSource":  "538610d1e42a8366bf166190b6a40bef83f10aec",
+    "ExecutedRunnerAssemblySha256":  "971C9F1826F80BCDDDABEA9632A54607BF5C4844A7FC9775FB27374CE02FB149",
+    "ExecutedEntryScriptSha256":  "A07955D540C121E275B1498C091759A1B7AD0C575939179A962E1FFCF52F1501",
+    "ExecutedAutomationZipSha256":  "EFC771CCDCD2CAAA4615FC86DD5069CD38EF0EF04123983D4144E0C2728D590C",
+    "ReusableAutomationZip":  "C:\\docView_migration\\DocView-GuiProfile-Automation-3runs-20261011.zip",
+    "ReusableAutomationSha256":  "CB8F53186E943CA033BBAAAC232B5C284347C8F7EF46806E59A942E8259B142F",
+    "ReusableRunnerIdentical":  true,
+    "Difference":  "Entry/export scripts updated for three-column CSV, pilot/missing-run gates and read-only postmortem; GUI runner/route unchanged",
+    "DomainRequiresSdk":  false,
+    "IncludesCorpusOrCredentials":  false
+}

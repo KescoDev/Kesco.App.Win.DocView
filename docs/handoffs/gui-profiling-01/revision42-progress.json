@@ -1,0 +1,40 @@
+﻿{
+    "Status":  "ONGOING_NOT_DONE",
+    "RunnerSource":  "99ffcc9b7c421fb67ea305345bc16d25b98d549d",
+    "GuiBundle":  {
+                      "Directory":  "C:\\docView_migration\\artifacts\\AgentB-GuiProfile\\Corrections02\\DocView-GuiProfile-Automation-5aa8ab9c5bf44fdcadde8dcb653c8b17",
+                      "Zip":  "C:\\docView_migration\\artifacts\\AgentB-GuiProfile\\Corrections02\\DocView-GuiProfile-Automation-5aa8ab9c5bf44fdcadde8dcb653c8b17.zip",
+                      "Sha256":  "0DC7B577A1AEC55B45FE800D09AAFFAE1A4B78F1F058980F36F267FE6642BC3D",
+                      "DomainRequiresSdk":  false,
+                      "IncludesDocView":  false,
+                      "IncludesDocumentsOrCredentials":  false,
+                      "SourceCommit":  "99ffcc9b7c421fb67ea305345bc16d25b98d549d"
+                  },
+    "QualityBundle":  {
+                          "Directory":  "C:\\docView_migration\\artifacts\\AgentB-GuiProfile\\DocView-QualityToolkit-d28c1102645b43c0a1f8dfa7d0488323",
+                          "Zip":  "C:\\docView_migration\\artifacts\\AgentB-GuiProfile\\DocView-QualityToolkit-d28c1102645b43c0a1f8dfa7d0488323.zip",
+                          "Sha256":  "ABEACD19DF152C119278B151CC7BC1A638BCD1348D56D95E6078A009B676C652",
+                          "SdkRequired":  false,
+                          "SourceCommit":  "99ffcc9b7c421fb67ea305345bc16d25b98d549d"
+                      },
+    "SdkHiddenSmoke":  "PASS Oracle --self-test and Runner --self-test-acceptance",
+    "ProtectedFileBlob":  "abf9a00dd0f61be53ee2f8530d805368d6b83e76",
+    "ProductSourceChanges":  0,
+    "BaselineWorkerRequests":  162,
+    "BaselineErrors":  0,
+    "BaselineExactOneToOneMatches":  54,
+    "CorrectionsDependency":  "WAITING_PINNED_PACKAGES_REVISION41",
+    "QualityDependency":  "WAITING_PINNED_QUALITY_PACKAGE_AND_ACTUAL_PUBLICATION_CONTRACT",
+    "IndependentGuiGates":  [
+                                "Physical resize restoration not accepted",
+                                "Positive temporary export/reopen content not accepted",
+                                "Selection and scroll anchor restoration not fully verified"
+                            ],
+    "SourceBuildProof":  {
+                             "ProductSource":  "2fa7c52956b250e7e506c8f674a48172e234ccf4",
+                             "RunnerSource":  "99ffcc9b7c421fb67ea305345bc16d25b98d549d",
+                             "Output":  "C:\\docView_migration\\artifacts\\AgentB-GuiProfile\\Corrections02\\SourceValidationOutput-162b6bdea27b43cda6f0ff1a7fe7e003",
+                             "AssemblySha256":  "9C9D6119485B00197259799F7DF41F0544E55849CA7E6FFCA73A06083859CC3A",
+                             "Passed":  true
+                         }
+}

@@ -1,0 +1,50 @@
+﻿[
+    {
+        "Iteration":  1,
+        "Requests":  750,
+        "MalformedLines":  0,
+        "InvalidIdentities":  0,
+        "OwnCollectorStatus":  "OWN_COLLECTOR_REPORTED_ZERO_DROPPED_ZERO_WRITE_FAILURES",
+        "OwnCollectorFinalCounters":  [
+                                          {
+                                              "ProcessId":  2696,
+                                              "DroppedCount":  0,
+                                              "WriteFailureCount":  0
+                                          }
+                                      ],
+        "WholeProjectInstrumentationCompleteness":  "UNKNOWN_NOT_ALL_METHODS_INSTRUMENTED",
+        "AggregateContract":  "Union is measured independently of the bounded32 individual intervals; detail drops do not invalidate a valid all-call aggregate."
+    },
+    {
+        "Iteration":  2,
+        "Requests":  751,
+        "MalformedLines":  0,
+        "InvalidIdentities":  0,
+        "OwnCollectorStatus":  "OWN_COLLECTOR_REPORTED_ZERO_DROPPED_ZERO_WRITE_FAILURES",
+        "OwnCollectorFinalCounters":  [
+                                          {
+                                              "ProcessId":  14808,
+                                              "DroppedCount":  0,
+                                              "WriteFailureCount":  0
+                                          }
+                                      ],
+        "WholeProjectInstrumentationCompleteness":  "UNKNOWN_NOT_ALL_METHODS_INSTRUMENTED",
+        "AggregateContract":  "Union is measured independently of the bounded32 individual intervals; detail drops do not invalidate a valid all-call aggregate."
+    },
+    {
+        "Iteration":  3,
+        "Requests":  747,
+        "MalformedLines":  0,
+        "InvalidIdentities":  0,
+        "OwnCollectorStatus":  "OWN_COLLECTOR_REPORTED_ZERO_DROPPED_ZERO_WRITE_FAILURES",
+        "OwnCollectorFinalCounters":  [
+                                          {
+                                              "ProcessId":  11732,
+                                              "DroppedCount":  0,
+                                              "WriteFailureCount":  0
+                                          }
+                                      ],
+        "WholeProjectInstrumentationCompleteness":  "UNKNOWN_NOT_ALL_METHODS_INSTRUMENTED",
+        "AggregateContract":  "Union is measured independently of the bounded32 individual intervals; detail drops do not invalidate a valid all-call aggregate."
+    }
+]

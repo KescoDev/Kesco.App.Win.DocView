@@ -2434,6 +2434,25 @@ unmodified original passthrough остаётся возможен. Статус:
   всей logic/visual нужны independent-reader/pixel/memory/cancel/finite GUI.
   [Детальное задание](features/document-tiff-pdf-assignment.md).
 
+### DIV-109, revision45 — потоковый экспорт больших TIFF без слоёв
+
+Решение A-OUTPUT-CORRECTIONS-45, 11.10.2026: [исходное обоснование до реализации](handoffs/image-output-corrections-45/capability-decision.md)
+и [контракт результата](handoffs/image-output-corrections-45/output-contract.md).
+Источник — отказ опубликованного R44 writer на TIFF119/37314 с описательным
+тегом270 и TIFF122/37315 выше12Мп; общий24Мп budget отражал удержание bitmap
+всего документа, а не предел формата. В рамках делегированного DIV решения
+для TIFF без retained/modified layers применяется последовательная запись
+lossless gray/RGB полос до1Мп в PDF с независимой проверкой всех samples,
+матриц и physical boxes. Исходные DPI, crop/D4/color intent сохраняются.
+ASCII descriptive tags сохраняются побайтово в именованных PDF streams.
+Профили/неизвестные значимые теги не отбрасываются; слои остаются на прежнем
+пути с прежними ограничениями. Общий лимит файла1ГиБ и decoder cache не увеличены.
+Проверки: существующие119/37314/37315/122/123/121, Selected/All через настоящий
+worker и независимый PDF/TIFF readback, отрицательный wrong-page контроль,
+описательные теги, crop/flip/rotation, release mark, прежние слои/другие форматы,
+cancel/close/partial cleanup. Полная GUI/production приёмка остаётся отдельной.
+Это решение агента по существующим полномочиям, не новая санкция пользователя.
+
 ## DIV-110 — известные Wang заметки сохраняются отдельными PDF слоями
 
 - Дата: 04.10.2026. Решение Codex по делегированию любого DIV, до реализации.
@@ -3788,3 +3807,41 @@ duplicate/delay/readiness/close/dirty-state, реальные два проце�
 typed request и peer identity, отсутствие SQL/send при decode/transport. Реальные
 external callbacks/device effects остаются отдельными gates, без новых DB writes.
 
+
+## DIV-167 — bounded source detail and grayscale coverage display
+
+Source: revision42 image-quality-parallel-plan and agent-a-image-detail-quality-03; existing EditorDisplayGeometry bounded overview, TiffPageDecoder bilinear preview and existing Region transform contract. Agent A decision before implementation: keep overview/output limits and authority unchanged; use source-region detail for visible zoom geometry. For unsigned single-channel 1-bit/Gray8 TIFF with MINISWHITE/MINISBLACK and no extra samples or color-management tags, reduce display frames by exact pixel-area coverage when both output axes are no larger than source. Preserve other representations and physical export on their existing paths. This is a display-quality policy, not an export bit-depth change.
+
+Policy CoverageGrayV1: integer overlap weights, fractional/anisotropic boundaries, one decode per touched source block, bounded raw sample cache plus output-sized accumulators; no full-source BGRA. Native and Managed use the same algorithm after actual tags/sample decoding. ROI retains source crop/D4 mapping and independent overlays; source pixel detail must not be inferred by stretching overview. Keep full-page cache OFF and publish only current authorized revision/viewport. Validate against independent small source coverage references and existing TIFF/PDF/Wang gates; record measured cost on existing mega files. New quality is not presumed faster. Protected host remains excluded.
+
+## DIV-169 — explicit filesystem path selection
+
+Source: user request 11.10.2026 and legacy CreateDownloadControl.cs ChoosePath,
+which combines editable destination text with an existing-folder dialog.
+Decision before implementation: retain manual input and add an owned folder
+dialog to both disk-output windows. Preserve bindings, destination validation,
+explicit local/network confirmation, filenames and collision policy. A cancelled
+dialog changes nothing. Console JSON export uses a save dialog on a dedicated STA;
+it creates no business runtime or SQL connection. Import and attachment dialogs
+already present remain unchanged. Database folder IDs and result base names are
+not filesystem path fields. Verify build, binding/cancel and owned-dialog cleanup.
+
+## DIV-168 — legacy resource buttons and unified thumbnail presentation
+
+Source: user request 11.10.2026 to restore legacy icons, identical thumbnail panels,
+and remove clipped export/print captions from the editor toolbar. Legacy
+`DocumentImageEditorControl.cs:974–1128` has output parameters, compact view tools,
+AliceBlue tiled thumbnails with a one-pixel border; `MainFormDialog.resx` and
+`SubFormDialog.cs:778–911` define resource-only toolbar commands. Column order
+uses `SettingsColumnsDialog.resx` buttonUp/buttonDown PNG resources.
+
+Decision before moving commands: remove the added export/save/mail/print text row
+from the editor parameter band. Keep these operations as grouped page/thumbnail
+context-menu actions using the same callbacks, authorization, captured revision,
+selection guards and finite-action policy. Keep legacy text buttons such as Apply,
+OK/Cancel, search chooser and confirmation actions as text. New explicit navigation
+entry points reuse packaged legacy artwork and retain semantic accessible names.
+Both preview hosts and the editor use one thumbnail style and tile panel. Verify
+actual WPF layout at narrow/wide widths, final-page scrolling, hide/restore,
+selection/edit thumbnail retention and complete owned-process shutdown. No SQL,
+codec, archive-save policy or full-page-cache default change.

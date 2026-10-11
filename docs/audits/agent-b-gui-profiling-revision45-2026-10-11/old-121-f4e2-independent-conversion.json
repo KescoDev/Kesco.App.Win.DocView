@@ -1,0 +1,243 @@
+{
+  "StoredData": {
+    "Schema": "DOCVIEW-INDEPENDENT-TIFF-PDF-v2",
+    "Status": "PASS",
+    "Reason": "Exact embedded pixels and physical geometry preserved",
+    "SourceSha256": "A71DDB0B4A6C85684DDE450248E75685FA90D5A500DA3A7CF1AE8E3632E1D109",
+    "PdfSha256": "D0A5404379E22D40EBFDD54FEE20F9E51996342FC781E3EF534E622A51B6FE7A",
+    "Pages": [
+      {
+        "Page": 1,
+        "Width": 384,
+        "Height": 288,
+        "SourceDpiX": 300,
+        "SourceDpiY": 300,
+        "MediaWidthPoints": 92.16,
+        "MediaHeightPoints": 69.12,
+        "ImageCount": 1,
+        "Bands": [
+          {
+            "FirstSourceRow": 0,
+            "Width": 384,
+            "Height": 288,
+            "BottomPoints": 0,
+            "HeightPoints": 69.12,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          }
+        ],
+        "SourceBgraSha256": "3276F71354FE9C666837E10E01F879840EC22139B85EF6C23F4C66A9D1ED01FB",
+        "EmbeddedBgraSha256": "3276F71354FE9C666837E10E01F879840EC22139B85EF6C23F4C66A9D1ED01FB",
+        "DifferentPixels": 0,
+        "MaxChannelDelta": 0,
+        "PhysicalTolerancePoints": 0.0001,
+        "PixelTolerance": 0,
+        "Layers": "Declared absent; unexpected output layers rejected"
+      }
+    ],
+    "Scope": "Independent PdfPig PDF object decoding \u002B Windows WIC TIFF/PNG pixels. Exact embedded RGB samples and physical placement for unedited orientation1/profile-free/layer-free TIFF; not displayed-WPF/render fidelity, annotations, arbitrary PDF or codec speed."
+  },
+  "RenderedReference": {
+    "PageCount": 1,
+    "Width": 512,
+    "Height": 384,
+    "PixelsSha256": "9CC878F9284146C463F313154072320934D09F82E4B9CD20C40795973D2E1525",
+    "Samples": [
+      35,
+      35,
+      220,
+      36,
+      53,
+      196,
+      50,
+      180,
+      35,
+      58,
+      38,
+      197,
+      56,
+      56,
+      179,
+      48,
+      181,
+      59,
+      220,
+      65,
+      40,
+      197,
+      80,
+      63,
+      40,
+      190,
+      230
+    ],
+    "NativeGeometry": {
+      "Page": {
+        "Width": 256,
+        "Height": 192,
+        "DpiX": 200,
+        "DpiY": 200
+      },
+      "PageToFrame": {
+        "XX": 2,
+        "XY": 0,
+        "YX": 0,
+        "YY": 2,
+        "X": 0,
+        "Y": 0
+      },
+      "PageIndex": 0,
+      "QuarterTurns": 0
+    },
+    "OwnedResources": {
+      "SampleIntervalMs": 25,
+      "UnavailableObservations": 0,
+      "UnavailableJobIdentityObservations": 0,
+      "JobAccounting": {
+        "Available": true,
+        "CpuMilliseconds": 265.625,
+        "TotalProcesses": 2,
+        "ActiveProcessesAtReceipt": 0,
+        "PeakJobCommittedBytes": 12890112,
+        "PeakProcessCommittedBytes": 11673600,
+        "Scope": "Own job accounting includes active and terminated assigned processes; startup/IPC/console and runtime included; committed memory is not working set; not codec CPU"
+      },
+      "Scope": "Owned job members only; sampled CPU delta excludes work before first sample; observed peaks may miss short-lived children; not codec CPU; first worker observation includes executable hashing overhead",
+      "Processes": [
+        {
+          "Id": 6776,
+          "StartUtcTicks": 639273368601876933,
+          "Name": "DocView.Imaging.Worker",
+          "Samples": 6,
+          "ExecutableSha256": "2392E82E558CBF1CBD8F631B9ADC630410C1D0A7D5396EE7521BE8D41BC6644B",
+          "IdentityUnknownReason": null,
+          "FirstCpuMilliseconds": 0,
+          "LastCpuMilliseconds": 234.375,
+          "ObservedCpuMilliseconds": 234.375,
+          "PeakWorkingSetBytes": 37593088,
+          "PeakHandles": 245
+        },
+        {
+          "Id": 12436,
+          "StartUtcTicks": 639273368602207853,
+          "Name": "conhost",
+          "Samples": 5,
+          "ExecutableSha256": null,
+          "IdentityUnknownReason": null,
+          "FirstCpuMilliseconds": 15.625,
+          "LastCpuMilliseconds": 15.625,
+          "ObservedCpuMilliseconds": 0,
+          "PeakWorkingSetBytes": 7524352,
+          "PeakHandles": 98
+        }
+      ]
+    }
+  },
+  "RenderedOutput": {
+    "PageCount": 1,
+    "Width": 512,
+    "Height": 384,
+    "PixelsSha256": "9CC878F9284146C463F313154072320934D09F82E4B9CD20C40795973D2E1525",
+    "Samples": [
+      35,
+      35,
+      220,
+      36,
+      53,
+      196,
+      50,
+      180,
+      35,
+      58,
+      38,
+      197,
+      56,
+      56,
+      179,
+      48,
+      181,
+      59,
+      220,
+      65,
+      40,
+      197,
+      80,
+      63,
+      40,
+      190,
+      230
+    ],
+    "NativeGeometry": {
+      "Page": {
+        "Width": 256,
+        "Height": 192,
+        "DpiX": 200,
+        "DpiY": 200
+      },
+      "PageToFrame": {
+        "XX": 2,
+        "XY": 0,
+        "YX": 0,
+        "YY": 2,
+        "X": 0,
+        "Y": 0
+      },
+      "PageIndex": 0,
+      "QuarterTurns": 0
+    },
+    "OwnedResources": {
+      "SampleIntervalMs": 25,
+      "UnavailableObservations": 1,
+      "UnavailableJobIdentityObservations": 0,
+      "JobAccounting": {
+        "Available": true,
+        "CpuMilliseconds": 250,
+        "TotalProcesses": 2,
+        "ActiveProcessesAtReceipt": 0,
+        "PeakJobCommittedBytes": 12898304,
+        "PeakProcessCommittedBytes": 11681792,
+        "Scope": "Own job accounting includes active and terminated assigned processes; startup/IPC/console and runtime included; committed memory is not working set; not codec CPU"
+      },
+      "Scope": "Owned job members only; sampled CPU delta excludes work before first sample; observed peaks may miss short-lived children; not codec CPU; first worker observation includes executable hashing overhead",
+      "Processes": [
+        {
+          "Id": 17452,
+          "StartUtcTicks": 639273368605122612,
+          "Name": "DocView.Imaging.Worker",
+          "Samples": 6,
+          "ExecutableSha256": "2392E82E558CBF1CBD8F631B9ADC630410C1D0A7D5396EE7521BE8D41BC6644B",
+          "IdentityUnknownReason": null,
+          "FirstCpuMilliseconds": 0,
+          "LastCpuMilliseconds": 218.75,
+          "ObservedCpuMilliseconds": 218.75,
+          "PeakWorkingSetBytes": 39526400,
+          "PeakHandles": 245
+        },
+        {
+          "Id": 7876,
+          "StartUtcTicks": 639273368605176420,
+          "Name": "conhost",
+          "Samples": 5,
+          "ExecutableSha256": null,
+          "IdentityUnknownReason": null,
+          "FirstCpuMilliseconds": 15.625,
+          "LastCpuMilliseconds": 15.625,
+          "ObservedCpuMilliseconds": 0,
+          "PeakWorkingSetBytes": 7524352,
+          "PeakHandles": 98
+        }
+      ]
+    }
+  },
+  "Comparison": {
+    "Passed": true,
+    "GeometryMatches": true,
+    "DifferentBeyondTolerance": 0,
+    "MaxChannelDelta": 0,
+    "FixedChannelTolerance": 1
+  },
+  "ReferenceMilliseconds": 735.2994,
+  "RenderComparisonMilliseconds": 587.6048,
+  "Reference": "Independent WIC full-source samples -\u003E lossless single-image reference PDF; both reference and actual PDF rendered by the exact same published worker/dimensions. Max channel delta1 fixed before R45 product acceptance; no differing geometry, alpha, omitted pixels or edge mask. Stored-data tolerance0 independently detects gray bias1.",
+  "Scope": "All selected stored pages; first rendered page only. Common renderer consistency, not independent PDF renderer or actual displayed-WPF proof."
+}
