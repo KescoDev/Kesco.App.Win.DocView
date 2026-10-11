@@ -2,8 +2,8 @@
     "Schema":  "DOCVIEW-B-CANONICAL-STATUS-v1",
     "Date":  "2026-10-11",
     "CoordinatorRevision":  44,
-    "Status":  "TOOLS_PREPARED_WAITING_R44_IMMUTABLE_PAIR",
-    "Submission":  "R44_PREPARATION_HANDOFF",
+    "Status":  "PHYSICAL_PILOTS_PASS_OUTPUT_REVISION_GATE_OPEN",
+    "Submission":  "R44_TARGETED_HANDOFF",
     "OverallTaskDone":  false,
     "WaitingRevision41Packages":  false,
     "WaitingQualityPackages":  false,
@@ -260,14 +260,16 @@
                                     "Product":  "8ddc8aa09a3b87a355f65acb995b1d7df30431ee"
                                 },
     "Revision44":  {
-                       "Report":  "revision44-preparation.md",
+                       "Report":  "revision44-targeted-results.md",
                        "RunnerSource":  "dedb92bb",
                        "BundleSha256":  "B2181ECA9A6ED213908C2A20221A452DAF346E4B2BEFAAB334A47B7C6AC8A9D5",
                        "ControlledMenuRegressionPassed":  true,
                        "NoSdkSmokesPassed":  4,
                        "NormalParentBuildPassed":  true,
-                       "ProductPilotRun":  false,
-                       "WaitingNewAPair":  true,
-                       "LastObservedATip":  "fde5cc97b1bb788b058f986975da99c924f82914"
+                       "ProductPilotRun":  true,
+                       "WaitingNewAPair":  false,
+                       "LastObservedATip":  "1010c7edfff03aa33f11e4423377e97d447d2466",
+                       "PhysicalPilotsRequiredPassed":  4,
+                       "OutputPilotRequiredPassed":  false
                    }
 }

@@ -1,4 +1,9 @@
-﻿# Current revision44 preparation
+﻿# Latest revision44 targeted published-main results
+
+Status: **PHYSICAL_PILOTS_PASS_OUTPUT_REVISION_GATE_OPEN**. [Exact pair, four physical PASS pilots and output gate](revision44-targeted-results.md). A new pair arrived after the preparation entry below. Preview/editor physical Escape and following normal drag passed on both backends. Managed output: eight menu routes, empty selection and Selected/All PDF checks passed; two stale-revision observations failed because the mutation closed the menu. Overall acceptance is false; new three-run Core/Full matrix is held at this required gate. Historical observations retain original pins.
+
+---
+# Current revision44 preparation
 
 Status: **TOOLS_PREPARED_WAITING_R44_IMMUTABLE_PAIR**. [R44-2 implementation and fresh checks](revision44-preparation.md). New owned menu route, four no-SDK smokes and normal parent build passed; actual new-product output/physical pilots are pending A's new clean immutable pair. Overall task acceptance remains false. The revision43 evidence below retains its original source/package pins.
 
