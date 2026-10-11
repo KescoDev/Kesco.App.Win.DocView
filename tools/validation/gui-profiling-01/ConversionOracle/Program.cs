@@ -9,9 +9,10 @@ using UglyToad.PdfPig;
 using UglyToad.PdfPig.Core;
 
 if(args.Length==2&&args[0]=="--self-test")return ReferenceControls.Run(Path.GetFullPath(args[1]));
+if(args.Length==5&&args[0]=="--source-render-reference"&&args[3] is "selected" or "all"&&args[4] is "single" or "bands"){ReferencePdfWriter.Write(args[1],args[2],args[3]=="all",args[4]=="bands");return 0;}
 if(args.Length is <4 or >5 || args[2] is not ("all" or "selected"))return 2;
 var receipt=ConversionReference.Compare(args[0],args[1],args[2]=="all");
-if(receipt.Status=="PASS"&&args.Length==5)ReferencePdfWriter.Write(args[0],args[4],args[2]=="all");
+if(receipt.Status=="PASS"&&args.Length==5){bool banded=JsonSerializer.SerializeToElement(receipt.Pages).EnumerateArray().Any(page=>page.GetProperty("ImageCount").GetInt32()>1);ReferencePdfWriter.Write(args[0],args[4],args[2]=="all",banded);}
 File.WriteAllText(args[3],JsonSerializer.Serialize(receipt,new JsonSerializerOptions{WriteIndented=true}));
 Console.WriteLine(receipt.Status+": "+receipt.Reason);return receipt.Status=="PASS"?0:1;
 
@@ -34,7 +35,9 @@ internal static class ConversionReference
                 if(metadata.ContainsQuery("/ifd/{ushort=32932}")||metadata.ContainsQuery("/ifd/{ushort=34675}"))throw new NotSupportedException("WangOrIccRequiresSeparateLayerColorReference");
                 if(frame.ColorContexts is {Count:>0})throw new NotSupportedException("ColorProfileReferenceNotDeclared");
                 int width=frame.PixelWidth,height=frame.PixelHeight;
-                if((long)width*height>32_000_000||width<=0||height<=0)throw new NotSupportedException("IndependentReferencePageBudget");
+                // Existing mega corpus is 12000x16000. Keep row-sized managed buffers and bounded image bands;
+                // the external owned worker deadline/resource observer also covers WIC's internal decoder allocation.
+                if((long)width*height>256_000_000||width<=0||height<=0||width>32768||height>32768)throw new NotSupportedException("IndependentReferencePageBudget");
                 Require(double.IsFinite(frame.DpiX)&&double.IsFinite(frame.DpiY)&&frame.DpiX>0&&frame.DpiY>0,"InvalidSourceDensity");
                 var page=document.GetPage(index+1);double pointWidth=width*72d/frame.DpiX,pointHeight=height*72d/frame.DpiY;
                 Require(page.Rotation.Value==0,"UnexpectedPdfRotation");Box(page.MediaBox.Bounds,pointWidth,pointHeight,"MediaBox");Box(page.CropBox.Bounds,pointWidth,pointHeight,"CropBox");
@@ -85,7 +88,7 @@ internal static class ReferenceControls
             string path=Path.Combine(output,kind+".pdf");if(kind.StartsWith("bands-"))WriteBands(path,w,h,data,kind);else WritePdf(path,w,h,data,kind);var receipt=ConversionReference.Compare(source,path,false);bool expected=kind is "identity" or "bands-identity";results.Add(new{Case=kind,ExpectedPass=expected,receipt});
             if((receipt.Status=="PASS")!=expected)throw new Exception("Negative control mismatch:"+kind+":"+receipt.Reason);
         }
-        string reference=Path.Combine(output,"render-reference.pdf");ReferencePdfWriter.Write(source,reference,false);var referenceReceipt=ConversionReference.Compare(source,reference,false);if(referenceReceipt.Status!="PASS")throw new Exception("IndependentReferenceWriter:"+referenceReceipt.Reason);results.Add(new{Case="reference-writer-roundtrip",ExpectedPass=true,receipt=referenceReceipt});
+        foreach(bool banded in new[]{false,true}){string reference=Path.Combine(output,banded?"render-reference-bands.pdf":"render-reference.pdf");ReferencePdfWriter.Write(source,reference,false,banded,w*h/2);var referenceReceipt=ConversionReference.Compare(source,reference,false);if(referenceReceipt.Status!="PASS")throw new Exception("IndependentReferenceWriter:"+referenceReceipt.Reason);results.Add(new{Case=banded?"reference-banded-writer-roundtrip":"reference-writer-roundtrip",ExpectedPass=true,receipt=referenceReceipt});}
         File.WriteAllText(Path.Combine(output,"metadata-controls.json"),JsonSerializer.Serialize(MetadataControls.Run(output),new JsonSerializerOptions{WriteIndented=true}));
         File.WriteAllText(Path.Combine(output,"negative-controls.json"),JsonSerializer.Serialize(results,new JsonSerializerOptions{WriteIndented=true}));Console.WriteLine("PASS independent image/band controls + reference writer + 16 little/big-endian raw metadata controls");return 0;
     }
