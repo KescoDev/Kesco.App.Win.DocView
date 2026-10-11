@@ -1,3 +1,14 @@
+# Приоритет revision43 — продолжить после проверки промежуточных отчётов
+
+Поручение пользователя 11.10.2026 12:38 МСК: проверить отчёты и скорректировать работу. [Review и уточнённый порядок](docs/tasks/image-review-followup-2026-10-11.md) обязательны.
+А: [A-IMAGE-QUALITY-FOLLOWUP](docs/tasks/agent-a-image-quality-followup-2026-10-11.md) — наблюдаемое закрытие detail/session, завершение source detail main preview, actual publication contract, final paired quality packages.
+Б: [B-PROFILING-FOLLOWUP](docs/tasks/agent-b-profiling-followup-2026-10-11.md) — current pins/status, focused physical-input pilot и state restoration, независимые quality/core modules и приёмка exact packages.
+Ожидание корректировок координатора после paused checkpoint А этим назначением закрыто. Продолжать текущие ветки без merge; revision41/42 не отменены, scope/ownership прежние, приоритеты уточнены.
+Revision41 packages уже доступны; WAITING_PINNED_PACKAGES_REVISION41 больше не актуален. Quality packages пока не опубликованы. Неполные серии не являются успешным сравнением.
+Один файл — один владелец, product только А, external validation только Б. Факсы paused, cacheOFF/protected/SQL/SingleInstance/console ограничения сохраняются. Публикация не запускает внешние процессы.
+
+---
+
 # Приоритет revision42 — дополнительные задания по качеству изображений, 11.10.2026
 
 [Общий порядок, оценка рекомендаций и ownership revision42](docs/tasks/image-quality-parallel-plan-2026-10-11.md) обязателен.
