@@ -25,7 +25,7 @@ internal static class ConversionReference
         var pages=new List<object>();string sourceHash=Hash(source),pdfHash=Hash(pdf);
         try{
             using var stream=File.OpenRead(source);var decoder=new TiffBitmapDecoder(stream,BitmapCreateOptions.PreservePixelFormat,BitmapCacheOption.OnDemand);
-            using var document=PdfDocument.Open(pdf);int expected=all?decoder.Frames.Count:1;
+            using var document=PdfDocument.Open(pdf);using var sourceMetadata=new TiffMetadataReference(source);int expected=all?decoder.Frames.Count:1;
             Require(document.NumberOfPages==expected,"PageCountMismatch");
             for(int index=0;index<expected;index++){
                 var frame=decoder.Frames[index];var metadata=frame.Metadata as BitmapMetadata;
@@ -61,7 +61,8 @@ internal static class ConversionReference
                     bands.Add(new{FirstSourceRow=sourceRow,Width=width,Height=bandHeight,BottomPoints=bottom,HeightPoints=bandPoints,image.BitsPerComponent,image.Interpolate});sourceRow+=bandHeight;
                 }
                 Require(sourceRow==height,"MissingImageBandRows");
-                pages.Add(new{Page=index+1,Width=width,Height=height,SourceDpiX=frame.DpiX,SourceDpiY=frame.DpiY,MediaWidthPoints=page.MediaBox.Bounds.Width,MediaHeightPoints=page.MediaBox.Bounds.Height,ImageCount=images.Length,Bands=bands,SourceBgraSha256=Convert.ToHexString(originalDigest.GetHashAndReset()),EmbeddedBgraSha256=Convert.ToHexString(embeddedDigest.GetHashAndReset()),DifferentPixels=differentPixels,MaxChannelDelta=maxDelta,PhysicalTolerancePoints,PixelTolerance=0,Layers="Declared absent; unexpected output layers rejected"});
+                object[] metadataReceipt=sourceMetadata.CompareNext(document,page);
+                pages.Add(new{Page=index+1,Width=width,Height=height,SourceDpiX=frame.DpiX,SourceDpiY=frame.DpiY,MediaWidthPoints=page.MediaBox.Bounds.Width,MediaHeightPoints=page.MediaBox.Bounds.Height,ImageCount=images.Length,Bands=bands,DescriptiveMetadata=metadataReceipt,SourceBgraSha256=Convert.ToHexString(originalDigest.GetHashAndReset()),EmbeddedBgraSha256=Convert.ToHexString(embeddedDigest.GetHashAndReset()),DifferentPixels=differentPixels,MaxChannelDelta=maxDelta,PhysicalTolerancePoints,PixelTolerance=0,Layers="Declared absent; unexpected output layers rejected"});
                 Require(differentPixels==0,"EmbeddedPixelsDiffer");
             }
             return new("DOCVIEW-INDEPENDENT-TIFF-PDF-v2","PASS","Exact embedded pixels and physical geometry preserved",sourceHash,pdfHash,pages.ToArray(),Scope);
@@ -85,7 +86,8 @@ internal static class ReferenceControls
             if((receipt.Status=="PASS")!=expected)throw new Exception("Negative control mismatch:"+kind+":"+receipt.Reason);
         }
         string reference=Path.Combine(output,"render-reference.pdf");ReferencePdfWriter.Write(source,reference,false);var referenceReceipt=ConversionReference.Compare(source,reference,false);if(referenceReceipt.Status!="PASS")throw new Exception("IndependentReferenceWriter:"+referenceReceipt.Reason);results.Add(new{Case="reference-writer-roundtrip",ExpectedPass=true,receipt=referenceReceipt});
-        File.WriteAllText(Path.Combine(output,"negative-controls.json"),JsonSerializer.Serialize(results,new JsonSerializerOptions{WriteIndented=true}));Console.WriteLine("PASS independent single/banded identities + wrong-page/gray-bias/lost-stroke/shift/crop/layer/mirror/missing/duplicate/reordered/gapped-band negatives; pixel tolerance0 physical tolerance0.0001pt; independent reference writer roundtrip");return 0;
+        File.WriteAllText(Path.Combine(output,"metadata-controls.json"),JsonSerializer.Serialize(MetadataControls.Run(output),new JsonSerializerOptions{WriteIndented=true}));
+        File.WriteAllText(Path.Combine(output,"negative-controls.json"),JsonSerializer.Serialize(results,new JsonSerializerOptions{WriteIndented=true}));Console.WriteLine("PASS independent image/band controls + reference writer + 16 little/big-endian raw metadata controls");return 0;
     }
     static void WriteBands(string path,int w,int h,byte[] rgb,string kind){
         using var file=new FileStream(path,FileMode.CreateNew);var offsets=new List<long>{0};void Text(string s)=>file.Write(Encoding.ASCII.GetBytes(s));string N(double x)=>x.ToString("0.######",System.Globalization.CultureInfo.InvariantCulture);void Obj(int id,string text){offsets.Add(file.Position);Text(id+" 0 obj\n"+text+"\nendobj\n");}

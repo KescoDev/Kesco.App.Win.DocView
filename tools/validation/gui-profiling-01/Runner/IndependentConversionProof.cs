@@ -11,7 +11,7 @@ internal static class IndependentConversionProof
         string receipt=Path.Combine(directory,"independent-stored-data.json"),reference=Path.Combine(directory,"independent-render-reference.pdf");
         using var process=new Process{StartInfo=new(executable){UseShellExecute=false,RedirectStandardOutput=true,RedirectStandardError=true,CreateNoWindow=true}};
         foreach(string value in new[]{source,output,all?"all":"selected",receipt,reference})process.StartInfo.ArgumentList.Add(value);
-        var watch=Stopwatch.StartNew();process.Start();using var job=new OwnedJob(process);using var resources=new OwnedResourceProbe(job,process.SessionId,50);
+        var watch=Stopwatch.StartNew();process.Start();using var job=new OwnedJob(process);var resources=new OwnedResourceProbe(job,process.SessionId,50);
         var stdout=process.StandardOutput.ReadToEndAsync();var stderr=process.StandardError.ReadToEndAsync();
         string? primary=null;
         try{await process.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(120));if(process.ExitCode!=0)throw new InvalidDataException("IndependentStoredDataProofFailed; see independent-stored-data.json");}

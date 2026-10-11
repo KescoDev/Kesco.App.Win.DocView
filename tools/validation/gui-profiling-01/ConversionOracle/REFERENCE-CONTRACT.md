@@ -6,7 +6,7 @@ The self-contained external oracle uses PdfPig0.1.16 (https://github.com/UglyToa
 
 `ConversionOracle.exe source.tif output.pdf selected|all receipt.json [render-reference.pdf]` writes source/output hashes, dimensions, sample hashes, placements and status. Optional reference is created only after stored-data PASS. `--self-test unique-directory` creates isolated mathematical controls: identities and rejection of wrong page, gray bias1, lost one-pixel stroke, shift/crop/mirror, extra layer, missing/duplicate/reordered/gapped bands, plus reference-writer roundtrip. No user documents or extra archive/performance corpus.
 
-Raw descriptive ASCII tag/type/count preservation is not yet independently checked. Transforms/profiles/Wang/layers are outside this subset; no blanket metadata/layer acceptance follows.
+Raw classic TIFF ASCII tags269/270/271/272/285/305/306/315/316 are independently read from little/big-endian IFD bytes and compared to per-page compressed DocViewSourceTags streams: exact number/type/count, raw bytes including NULs, no missing or extra descriptive tag. Sixteen parser controls cover both byte orders and missing/changed bytes/terminators/descriptors/extra tags. Transforms/profiles/Wang/layers are outside this subset; no blanket metadata/layer acceptance follows.
 
 ## Aligned rendered representation, fixed before new pair
 

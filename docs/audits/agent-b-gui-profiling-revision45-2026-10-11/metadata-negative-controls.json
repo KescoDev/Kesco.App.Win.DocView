@@ -1,0 +1,98 @@
+[
+  {
+    "Case": "identity",
+    "LittleEndian": true,
+    "Passed": true,
+    "ExpectedPass": true
+  },
+  {
+    "Case": "missing",
+    "LittleEndian": true,
+    "Passed": false,
+    "ExpectedPass": false
+  },
+  {
+    "Case": "bytes",
+    "LittleEndian": true,
+    "Passed": false,
+    "ExpectedPass": false
+  },
+  {
+    "Case": "terminator",
+    "LittleEndian": true,
+    "Passed": false,
+    "ExpectedPass": false
+  },
+  {
+    "Case": "count",
+    "LittleEndian": true,
+    "Passed": false,
+    "ExpectedPass": false
+  },
+  {
+    "Case": "type",
+    "LittleEndian": true,
+    "Passed": false,
+    "ExpectedPass": false
+  },
+  {
+    "Case": "number",
+    "LittleEndian": true,
+    "Passed": false,
+    "ExpectedPass": false
+  },
+  {
+    "Case": "extra",
+    "LittleEndian": true,
+    "Passed": false,
+    "ExpectedPass": false
+  },
+  {
+    "Case": "identity",
+    "LittleEndian": false,
+    "Passed": true,
+    "ExpectedPass": true
+  },
+  {
+    "Case": "missing",
+    "LittleEndian": false,
+    "Passed": false,
+    "ExpectedPass": false
+  },
+  {
+    "Case": "bytes",
+    "LittleEndian": false,
+    "Passed": false,
+    "ExpectedPass": false
+  },
+  {
+    "Case": "terminator",
+    "LittleEndian": false,
+    "Passed": false,
+    "ExpectedPass": false
+  },
+  {
+    "Case": "count",
+    "LittleEndian": false,
+    "Passed": false,
+    "ExpectedPass": false
+  },
+  {
+    "Case": "type",
+    "LittleEndian": false,
+    "Passed": false,
+    "ExpectedPass": false
+  },
+  {
+    "Case": "number",
+    "LittleEndian": false,
+    "Passed": false,
+    "ExpectedPass": false
+  },
+  {
+    "Case": "extra",
+    "LittleEndian": false,
+    "Passed": false,
+    "ExpectedPass": false
+  }
+]

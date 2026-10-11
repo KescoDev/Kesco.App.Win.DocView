@@ -1,0 +1,124 @@
+{
+  "Passed": true,
+  "Failure": null,
+  "WorkerSha256": "2392E82E558CBF1CBD8F631B9ADC630410C1D0A7D5396EE7521BE8D41BC6644B",
+  "ActualWpfSource": true,
+  "ActualPublishedBitmap": true,
+  "SimulatedMetadataAuthorization": true,
+  "IndependentAnalyticalPdf": true,
+  "Sql": false,
+  "PhysicalCompositor": false,
+  "Receipts": [
+    {
+      "Phase": "initial",
+      "ActualBitmapSha256": "0E2695D3EC5C3E9EA52D2BA2C74AB8CA034153CBAF11C91A17DAAF83E6977DA6",
+      "PixelWidth": 705,
+      "PixelHeight": 501,
+      "IsFrozen": true,
+      "Page": "98d7a42f-c462-4dde-8b87-42510434e49b",
+      "GraphRevision": 1,
+      "DetailGeneration": 4,
+      "SourceRegion": {
+        "X": 10,
+        "Y": 30,
+        "Width": 31.789868667917446,
+        "Height": 22.58999999999999,
+        "Right": 41.789868667917446,
+        "Bottom": 52.58999999999999,
+        "IsFinite": true
+      },
+      "Placement": {
+        "X": 222.08333333333334,
+        "Y": 666.6666666666666,
+        "Width": 706,
+        "Height": 501.9999999999999,
+        "Right": 928.0833333333334,
+        "Bottom": 1168.6666666666665,
+        "IsFinite": true
+      },
+      "score": {
+        "Checked": 349033,
+        "Errors": 0,
+        "GlyphSamples": 60574,
+        "MaskedEdgePixels": 4172
+      },
+      "Reference": "Source-authored rectangles and Type3 H glyph; one-pixel edge mask, tolerance1 fixed before product observation"
+    },
+    {
+      "Phase": "latest-pan",
+      "ActualBitmapSha256": "F56386AE5A7D58BF1BEC6ED3FFEA46447A71D7B7B7D078608A88526B735FE109",
+      "PixelWidth": 706,
+      "PixelHeight": 501,
+      "IsFrozen": true,
+      "Page": "98d7a42f-c462-4dde-8b87-42510434e49b",
+      "GraphRevision": 1,
+      "DetailGeneration": 5,
+      "SourceRegion": {
+        "X": 35,
+        "Y": 72,
+        "Width": 31.789868667917446,
+        "Height": 22.590000000000003,
+        "Right": 66.78986866791745,
+        "Bottom": 94.59,
+        "IsFinite": true
+      },
+      "Placement": {
+        "X": 777.2916666666666,
+        "Y": 1600,
+        "Width": 706.0000000000001,
+        "Height": 502,
+        "Right": 1483.2916666666667,
+        "Bottom": 2102,
+        "IsFinite": true
+      },
+      "score": {
+        "Checked": 353706,
+        "Errors": 0,
+        "GlyphSamples": 0,
+        "MaskedEdgePixels": 0
+      },
+      "Reference": "Source-authored rectangles and Type3 H glyph; one-pixel edge mask, tolerance1 fixed before product observation"
+    },
+    {
+      "Phase": "returned",
+      "ActualBitmapSha256": "0E2695D3EC5C3E9EA52D2BA2C74AB8CA034153CBAF11C91A17DAAF83E6977DA6",
+      "PixelWidth": 705,
+      "PixelHeight": 501,
+      "IsFrozen": true,
+      "Page": "98d7a42f-c462-4dde-8b87-42510434e49b",
+      "GraphRevision": 1,
+      "DetailGeneration": 6,
+      "SourceRegion": {
+        "X": 10,
+        "Y": 30,
+        "Width": 31.789868667917446,
+        "Height": 22.58999999999999,
+        "Right": 41.789868667917446,
+        "Bottom": 52.58999999999999,
+        "IsFinite": true
+      },
+      "Placement": {
+        "X": 222.08333333333334,
+        "Y": 666.6666666666666,
+        "Width": 706,
+        "Height": 501.9999999999999,
+        "Right": 928.0833333333334,
+        "Bottom": 1168.6666666666665,
+        "IsFinite": true
+      },
+      "score": {
+        "Checked": 349033,
+        "Errors": 0,
+        "GlyphSamples": 60574,
+        "MaskedEdgePixels": 4172
+      },
+      "Reference": "Source-authored rectangles and Type3 H glyph; one-pixel edge mask, tolerance1 fixed before product observation"
+    },
+    {
+      "Phase": "closed",
+      "SourceSha256": "3B82B537EE5D0CECC27C465575DE9DB2F0F7AD2A7CF3BB39EBB54B088ED8A4A6",
+      "DetailGeneration": 6,
+      "OwnViewDrained": true
+    }
+  ]
+}

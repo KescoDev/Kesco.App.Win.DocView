@@ -1,0 +1,50 @@
+{
+  "Primary": null,
+  "OwnedPrimaryExited": true,
+  "Pid": 17244,
+  "StartTicks": 639273368594525358,
+  "SessionId": 3,
+  "Resources": {
+    "SampleIntervalMs": 50,
+    "UnavailableObservations": 0,
+    "UnavailableJobIdentityObservations": 0,
+    "JobAccounting": {
+      "Available": true,
+      "CpuMilliseconds": 656.25,
+      "TotalProcesses": 2,
+      "ActiveProcessesAtReceipt": 0,
+      "PeakJobCommittedBytes": 36909056,
+      "PeakProcessCommittedBytes": 35696640,
+      "Scope": "Own job accounting includes active and terminated assigned processes; startup/IPC/console and runtime included; committed memory is not working set; not codec CPU"
+    },
+    "Scope": "Owned job members only; sampled CPU delta excludes work before first sample; observed peaks may miss short-lived children; not codec CPU; first worker observation includes executable hashing overhead",
+    "Processes": [
+      {
+        "Id": 17244,
+        "StartUtcTicks": 639273368594525358,
+        "Name": "ConversionOracle",
+        "Samples": 10,
+        "ExecutableSha256": null,
+        "IdentityUnknownReason": null,
+        "FirstCpuMilliseconds": 0,
+        "LastCpuMilliseconds": 593.75,
+        "ObservedCpuMilliseconds": 593.75,
+        "PeakWorkingSetBytes": 72462336,
+        "PeakHandles": 257
+      },
+      {
+        "Id": 9368,
+        "StartUtcTicks": 639273368594706526,
+        "Name": "conhost",
+        "Samples": 10,
+        "ExecutableSha256": null,
+        "IdentityUnknownReason": null,
+        "FirstCpuMilliseconds": 15.625,
+        "LastCpuMilliseconds": 15.625,
+        "ObservedCpuMilliseconds": 0,
+        "PeakWorkingSetBytes": 7528448,
+        "PeakHandles": 98
+      }
+    ]
+  }
+}

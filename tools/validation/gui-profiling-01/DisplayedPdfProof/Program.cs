@@ -50,6 +50,11 @@ internal static class Program
             await Ready(()=>!viewport.IsWorking&&editor.CurrentRenderedDetail is not null&&editor.CurrentDetailViewport is {} p&&p.Placement.X<=scroller.HorizontalOffset+.001&&p.Placement.Right>=scroller.HorizontalOffset+scroller.ViewportWidth-.001&&p.Placement.Y<=scroller.VerticalOffset+.001&&p.Placement.Bottom>=scroller.VerticalOffset+scroller.ViewportHeight-.001);
             Capture("latest-pan",false);
             Pan(10,30);await window.Dispatcher.InvokeAsync(window.UpdateLayout,DispatcherPriority.Loaded);await Ready(()=>!viewport.IsWorking&&editor.CurrentDetailViewport is {} p&&Math.Abs(p.Source.X-10)<.1&&Math.Abs(p.Source.Y-30)<.1);Capture("returned",true);
+            await Ready(()=>editor.ActiveAnnotations is not null);
+            var marker=editor.CreateAnnotationIntent(EditingAnnotationKind.Marker,new(14,34,18,6),new(0xffff0000,0xffff0000));
+            await editor.AddAnnotationCommand.ExecuteAsync(marker);await Ready(()=>!viewport.IsWorking&&editor.CurrentRenderedDetail?.GraphRevision==editor.State!.Graph.Revision&&editor.VisibleAnnotations.Any(m=>m.Id==marker.Mark.Id));
+            Capture("added-red-marker",true,true);
+            await editor.UndoCommand.ExecuteAsync(null);await Ready(()=>!viewport.IsWorking&&editor.CurrentRenderedDetail?.GraphRevision==editor.State!.Graph.Revision&&!editor.VisibleAnnotations.Any(m=>m.Id==marker.Mark.Id));Capture("undo-marker",true);
         }finally{await ((IAsyncDisposable)surface).DisposeAsync();window.Content=null;}
         long generation=editor.DetailGeneration;await Task.Delay(250,token);if(editor.DetailGeneration!=generation)throw new InvalidOperationException("GenerationChangedAfterOwnedViewDrain");if(Hash(source)!=original)throw new InvalidOperationException("FixtureModified");
         receipts.Add(new{Phase="closed",SourceSha256=original,DetailGeneration=generation,OwnViewDrained=true});
@@ -60,13 +65,14 @@ internal static class Program
                 token.ThrowIfCancellationRequested();await Task.Delay(100,token);
             }await window.Dispatcher.InvokeAsync(window.UpdateLayout,DispatcherPriority.Loaded);
         }
-        void Capture(string phase,bool requireGlyph){
+        void Capture(string phase,bool requireGlyph,bool marker=false){
             var detail=editor.CurrentRenderedDetail??throw new InvalidOperationException("DetailMissing");var region=detail.SourceRegion??throw new InvalidOperationException("RegionMissing");var bitmap=displayed.Source as BitmapSource??throw new InvalidOperationException("ActualWpfBitmapMissing");
             if(!bitmap.IsFrozen||detail.Page!=editor.ActivePage!.Id||detail.GraphRevision!=editor.State!.Graph.Revision||bitmap.PixelWidth!=detail.Frame.Width||bitmap.PixelHeight!=detail.Frame.Height)throw new InvalidOperationException("PublicationIdentityMismatch");
             var pixels=new byte[checked(bitmap.PixelWidth*bitmap.PixelHeight*4)];bitmap.CopyPixels(pixels,bitmap.PixelWidth*4,0);
-            var score=AnalyticPdf.Compare(pixels,bitmap.PixelWidth,bitmap.PixelHeight,region.X,region.Y,region.Width,region.Height);
+            var score=AnalyticPdf.Compare(pixels,bitmap.PixelWidth,bitmap.PixelHeight,region.X,region.Y,region.Width,region.Height,marker);
             receipts.Add(new{Phase=phase,ActualBitmapSha256=Convert.ToHexString(SHA256.HashData(pixels)),bitmap.PixelWidth,bitmap.PixelHeight,bitmap.IsFrozen,detail.Page,detail.GraphRevision,DetailGeneration=editor.DetailGeneration,SourceRegion=region,Placement=editor.CurrentDetailViewport!.Placement,score,Reference="Source-authored rectangles and Type3 H glyph; one-pixel edge mask, tolerance1 fixed before product observation"});
             if(score.Errors!=0||score.Checked<100||requireGlyph&&score.GlyphSamples<20)throw new InvalidOperationException("IndependentDisplayedPdfMismatch:"+JsonSerializer.Serialize(score));
+            if(marker&&(score.MarkerSamples<20||AnalyticPdf.Compare(pixels,bitmap.PixelWidth,bitmap.PixelHeight,region.X,region.Y,region.Width,region.Height,false).Errors==0))throw new InvalidOperationException("LostMarkerNegativeNotDetected");
             if(requireGlyph){var missing=(byte[])pixels.Clone();for(int i=0;i<missing.Length;i+=4){missing[i]=missing[i+1]=missing[i+2]=255;}if(AnalyticPdf.Compare(missing,bitmap.PixelWidth,bitmap.PixelHeight,region.X,region.Y,region.Width,region.Height).Errors==0)throw new InvalidOperationException("BlankLostGlyphNegativeNotDetected");}
         }
     }
@@ -79,14 +85,16 @@ internal static class AnalyticPdf
 {
     // PDF bottom-left coordinates. H is a real Type3 text glyph with explicitly known outlines.
     static readonly (double X,double Y,double W,double H,bool Glyph)[] shapes=[(32,48,64,32,false),(20,90,2.88,19.2,true),(31.52,90,2.88,19.2,true),(22.88,98.16,8.64,2.88,true)];
-    internal sealed record Score(int Checked,int Errors,int GlyphSamples,int MaskedEdgePixels);
-    internal static Score Compare(byte[] bgra,int width,int height,double x0,double y0,double rw,double rh){
-        int count=0,errors=0,glyph=0,masked=0;double dx=rw/width,dy=rh/height;
+    internal sealed record Score(int Checked,int Errors,int GlyphSamples,int MaskedEdgePixels,int MarkerSamples);
+    internal static Score Compare(byte[] bgra,int width,int height,double x0,double y0,double rw,double rh,bool marker=false){
+        int count=0,errors=0,glyph=0,masked=0,marks=0;double dx=rw/width,dy=rh/height;
         for(int y=0;y<height;y++)for(int x=0;x<width;x++){
             double sx=x0+(x+.5)*dx,sy=144-(y0+(y+.5)*dy);bool edge=false,black=false,isGlyph=false;
             foreach(var r in shapes){if(sx>=r.X-dx&&sx<=r.X+r.W+dx&&sy>=r.Y-dy&&sy<=r.Y+r.H+dy&&(Math.Abs(sx-r.X)<=dx||Math.Abs(sx-r.X-r.W)<=dx||Math.Abs(sy-r.Y)<=dy||Math.Abs(sy-r.Y-r.H)<=dy))edge=true;if(sx>r.X&&sx<r.X+r.W&&sy>r.Y&&sy<r.Y+r.H){black=true;isGlyph|=r.Glyph;}}
-            if(edge){masked++;continue;}int expected=black?0:255,offset=(y*width+x)*4;count++;if(isGlyph)glyph++;if(Math.Abs(bgra[offset]-expected)>1||Math.Abs(bgra[offset+1]-expected)>1||Math.Abs(bgra[offset+2]-expected)>1||bgra[offset+3]!=255)errors++;
-        }return new(count,errors,glyph,masked);
+            bool red=marker&&sx>14&&sx<32&&sy>104&&sy<110;
+            if(marker&&sx>=14-dx&&sx<=32+dx&&sy>=104-dy&&sy<=110+dy&&(Math.Abs(sx-14)<=dx||Math.Abs(sx-32)<=dx||Math.Abs(sy-104)<=dy||Math.Abs(sy-110)<=dy))edge=true;
+            if(edge){masked++;continue;}int expected=black?0:255,offset=(y*width+x)*4;count++;if(isGlyph&&!red)glyph++;if(red)marks++;int blue=red?0:expected,green=blue,redChannel=red?255:expected;if(Math.Abs(bgra[offset]-blue)>1||Math.Abs(bgra[offset+1]-green)>1||Math.Abs(bgra[offset+2]-redChannel)>1||bgra[offset+3]!=255)errors++;
+        }return new(count,errors,glyph,masked,marks);
     }
     internal static void Write(string path){
         using var file=new FileStream(path,FileMode.CreateNew);var offsets=new List<long>{0};void Text(string s)=>file.Write(Encoding.ASCII.GetBytes(s));void Obj(int id,string body){offsets.Add(file.Position);Text(id+" 0 obj\n"+body+"\nendobj\n");}string Stream(string s)=>"<< /Length "+Encoding.ASCII.GetByteCount(s)+" >>\nstream\n"+s+"endstream";

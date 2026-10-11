@@ -1,0 +1,142 @@
+{
+  "Primary": null,
+  "OwnedPrimaryExited": true,
+  "Pid": 19292,
+  "StartTicks": 639273368724588564,
+  "ExecutableSha256": "3CFA165B37D81818AA195209756CDAEC8E08F7DC5072E7C7D4334549E428614F",
+  "WorkerSha256": "2392E82E558CBF1CBD8F631B9ADC630410C1D0A7D5396EE7521BE8D41BC6644B",
+  "Resources": {
+    "SampleIntervalMs": 50,
+    "UnavailableObservations": 0,
+    "UnavailableJobIdentityObservations": 3,
+    "JobAccounting": {
+      "Available": true,
+      "CpuMilliseconds": 3328.125,
+      "TotalProcesses": 9,
+      "ActiveProcessesAtReceipt": 0,
+      "PeakJobCommittedBytes": 152907776,
+      "PeakProcessCommittedBytes": 110473216,
+      "Scope": "Own job accounting includes active and terminated assigned processes; startup/IPC/console and runtime included; committed memory is not working set; not codec CPU"
+    },
+    "Scope": "Owned job members only; sampled CPU delta excludes work before first sample; observed peaks may miss short-lived children; not codec CPU; first worker observation includes executable hashing overhead",
+    "Processes": [
+      {
+        "Id": 19292,
+        "StartUtcTicks": 639273368724588564,
+        "Name": "DisplayedPdfProof",
+        "Samples": 94,
+        "ExecutableSha256": null,
+        "IdentityUnknownReason": null,
+        "FirstCpuMilliseconds": 0,
+        "LastCpuMilliseconds": 2421.875,
+        "ObservedCpuMilliseconds": 2421.875,
+        "PeakWorkingSetBytes": 192888832,
+        "PeakHandles": 523
+      },
+      {
+        "Id": 6268,
+        "StartUtcTicks": 639273368762487061,
+        "Name": "DocView.Imaging.Worker",
+        "Samples": 4,
+        "ExecutableSha256": "2392E82E558CBF1CBD8F631B9ADC630410C1D0A7D5396EE7521BE8D41BC6644B",
+        "IdentityUnknownReason": null,
+        "FirstCpuMilliseconds": 46.875,
+        "LastCpuMilliseconds": 171.875,
+        "ObservedCpuMilliseconds": 125,
+        "PeakWorkingSetBytes": 34181120,
+        "PeakHandles": 247
+      },
+      {
+        "Id": 2224,
+        "StartUtcTicks": 639273368762564559,
+        "Name": "conhost",
+        "Samples": 4,
+        "ExecutableSha256": null,
+        "IdentityUnknownReason": null,
+        "FirstCpuMilliseconds": 15.625,
+        "LastCpuMilliseconds": 15.625,
+        "ObservedCpuMilliseconds": 0,
+        "PeakWorkingSetBytes": 7524352,
+        "PeakHandles": 98
+      },
+      {
+        "Id": 16676,
+        "StartUtcTicks": 639273368771080662,
+        "Name": "conhost",
+        "Samples": 2,
+        "ExecutableSha256": null,
+        "IdentityUnknownReason": null,
+        "FirstCpuMilliseconds": 0,
+        "LastCpuMilliseconds": 0,
+        "ObservedCpuMilliseconds": 0,
+        "PeakWorkingSetBytes": 7528448,
+        "PeakHandles": 98
+      },
+      {
+        "Id": 14156,
+        "StartUtcTicks": 639273368771014557,
+        "Name": "DocView.Imaging.Worker",
+        "Samples": 2,
+        "ExecutableSha256": "2392E82E558CBF1CBD8F631B9ADC630410C1D0A7D5396EE7521BE8D41BC6644B",
+        "IdentityUnknownReason": null,
+        "FirstCpuMilliseconds": 46.875,
+        "LastCpuMilliseconds": 125,
+        "ObservedCpuMilliseconds": 78.125,
+        "PeakWorkingSetBytes": 31031296,
+        "PeakHandles": 243
+      },
+      {
+        "Id": 17436,
+        "StartUtcTicks": 639273368773028279,
+        "Name": "DocView.Imaging.Worker",
+        "Samples": 16,
+        "ExecutableSha256": "2392E82E558CBF1CBD8F631B9ADC630410C1D0A7D5396EE7521BE8D41BC6644B",
+        "IdentityUnknownReason": null,
+        "FirstCpuMilliseconds": 93.75,
+        "LastCpuMilliseconds": 312.5,
+        "ObservedCpuMilliseconds": 218.75,
+        "PeakWorkingSetBytes": 59985920,
+        "PeakHandles": 254
+      },
+      {
+        "Id": 12900,
+        "StartUtcTicks": 639273368773095898,
+        "Name": "conhost",
+        "Samples": 16,
+        "ExecutableSha256": null,
+        "IdentityUnknownReason": null,
+        "FirstCpuMilliseconds": 0,
+        "LastCpuMilliseconds": 0,
+        "ObservedCpuMilliseconds": 0,
+        "PeakWorkingSetBytes": 7524352,
+        "PeakHandles": 98
+      },
+      {
+        "Id": 20140,
+        "StartUtcTicks": 639273368783117342,
+        "Name": "DocView.Imaging.Worker",
+        "Samples": 1,
+        "ExecutableSha256": "2392E82E558CBF1CBD8F631B9ADC630410C1D0A7D5396EE7521BE8D41BC6644B",
+        "IdentityUnknownReason": null,
+        "FirstCpuMilliseconds": 62.5,
+        "LastCpuMilliseconds": 62.5,
+        "ObservedCpuMilliseconds": 0,
+        "PeakWorkingSetBytes": 23040000,
+        "PeakHandles": 203
+      },
+      {
+        "Id": 20016,
+        "StartUtcTicks": 639273368783326303,
+        "Name": "conhost",
+        "Samples": 1,
+        "ExecutableSha256": null,
+        "IdentityUnknownReason": null,
+        "FirstCpuMilliseconds": 31.25,
+        "LastCpuMilliseconds": 31.25,
+        "ObservedCpuMilliseconds": 0,
+        "PeakWorkingSetBytes": 7520256,
+        "PeakHandles": 98
+      }
+    ]
+  }
+}
