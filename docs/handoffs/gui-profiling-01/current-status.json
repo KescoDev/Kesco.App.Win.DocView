@@ -2,7 +2,7 @@
     "Schema":  "DOCVIEW-B-CANONICAL-STATUS-v2",
     "Date":  "2026-10-11",
     "CoordinatorRevision":  45,
-    "Status":  "FULL_MANAGED_2_OF_3_PASS_THIRD_RUNNING",
+    "Status":  "FULL_MANAGED_THIRD_RUN_CLOSE_LIFECYCLE_FAILURE_DIAGNOSING",
     "VerificationHandoffComplete":  false,
     "OverallTaskDone":  false,
     "MergeRecommendation":  "HOLD_REQUIRED_GATES",
@@ -49,7 +49,7 @@
     "HistoricalRevision44":  "revision44-final.md and original immutable receipts",
     "SourceMenuGuard":  "PASS_EXACT_5639573D_SOURCE_SIMULATED_PORTS",
     "DisplayedPdf":  "PASS_MANAGED_NATIVE_WORKERS_ACTUAL_WPF_ANALYTIC_TEXT_MARKER_PAN_UNDO_SCOPED",
-    "FullMatrix":  "Managed1 PASS280/280 851418.9995ms; Managed2 PASS280/280 859401.7228ms; Managed3 running; Native not started",
+    "FullMatrix":  "Managed1 and2 PASS280/280; Managed3 278PASS/2TIMEOUT, close/reopen122; Native Full not started",
     "OtherOpenGates":  [
                            "Targeted published main TIFF export and physical long-order routes",
                            "Three successful comparable Full runs per backend after targeted pass",
@@ -62,11 +62,11 @@
                          "Physical DPI"
                      ],
     "ProtectedHostBlob":  "abf9a00dd0f61be53ee2f8530d805368d6b83e76",
-    "Stand":  "OWNED_MANAGED_TARGETED_PILOT_ACTIVE_NO_SHARED_GUARD",
+    "Stand":  "ALL_279_RECORDED_PROCESSES_VERIFIED_EXITED_NO_SHARED_GUARD",
     "LatestEvidence":  {
                            "ManagedExport":  "PASS_ALL_SIX_TARGETED_CASES: five at9a77 plus corrected mega6d09; failures retained",
                            "Physical":  "PASS_ALL_EIGHT_MAIN_PILOTS_6d093347; single reversals; original failures retained",
                            "NativeExport":  "PASS_ALL_SIX_MAIN_GUI_3ca3",
-                           "Full":  "Managed1 PASS280/280 851418.9995ms; Managed2 PASS280/280 859401.7228ms; Managed3 running; Native not started"
+                           "Full":  "Managed1 and2 PASS280/280; Managed3 278PASS/2TIMEOUT, close/reopen122; Native Full not started"
                        }
 }

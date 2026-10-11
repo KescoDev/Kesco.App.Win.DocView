@@ -7,6 +7,11 @@ internal static class AcceptanceManifest
     internal static ExpectedAction[] Build(Route route, bool incoming)
     {
         var plan = new List<ExpectedAction> { new("startup", "stand"), new("startup-news-close", "stand", "OPTIONAL_DECLARED") };
+        if(route.Module=="CloseLifecycle"){
+            string document=route.Documents.Single().Id.ToString();
+            for(int cycle=1;cycle<=route.CloseIterations;cycle++){plan.Add(new("close-during-page-load-"+cycle,document));plan.Add(new("reopen-after-close-"+cycle,document));}
+            plan.Add(new("document-close",document));plan.Add(new("primary-close","stand"));return plan.ToArray();
+        }
         if(route.Module is "OutputMenus" or "OutputGuards"){
             string document=route.Documents.Single().Id.ToString();plan.Add(new("editor-open",document));plan.Add(new("editor-page-selection",document));
             foreach(string surface in new[]{"Page","Thumbnail"}){
@@ -58,6 +63,8 @@ internal static class AcceptanceManifest
     }
     internal static int SelfTest()
     {
+        var lifecycle=Build(new Route([new RouteDocument(122,2,"TIF","fixture")],MouseResize:false,TemporaryExport:false,Module:"CloseLifecycle",CloseIterations:3),false);
+        if(lifecycle.Length!=10||lifecycle.Count(x=>x.Action.StartsWith("close-during-page-load-"))!=3||lifecycle.Count(x=>x.Action.StartsWith("reopen-after-close-"))!=3)throw new Exception("Close diagnostic omitted a lifecycle boundary");
         var output=Build(new Route([new RouteDocument(125,3,"PDF","fixture")],MouseResize:false,Module:"OutputMenus"),false);
         var guards=Build(new Route([new RouteDocument(125,3,"PDF","fixture")],MouseResize:false,Module:"OutputGuards"),false);
         if(guards.Count(x=>x.Action.StartsWith("output-guard-"))!=4||guards.Any(x=>x.Action.StartsWith("output-menu-")||x.Action.StartsWith("output-content-")))throw new Exception("Focused guard manifest differs from its declared scope");

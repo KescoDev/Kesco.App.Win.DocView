@@ -34,7 +34,8 @@ var steps = new List<Step>(); Process? main = null; OwnedJob? job = null; long s
 AutomationElement? root = null; var scenario = Stopwatch.StartNew();
 bool passed = true; long? mainPeak = null; UiResponsivenessProbe? probe = null; OwnedResourceProbe? resources=null; var route = JsonSerializer.Deserialize<Route>(File.ReadAllText(args[4]), new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? throw new InvalidDataException("RouteMissing"); if(route.Documents.Length == 0) throw new InvalidDataException("EmptyRoute");
 var ownedProcesses=new Dictionary<int,long>(); bool comparable=true;
-if(route.Module is not ("Full" or "CoreGui" or "PhysicalResize" or "OutputMenus" or "OutputGuards" or "GestureSequence"))throw new InvalidDataException("UnknownRouteModule");
+if(route.Module is not ("Full" or "CoreGui" or "PhysicalResize" or "OutputMenus" or "OutputGuards" or "GestureSequence" or "CloseLifecycle"))throw new InvalidDataException("UnknownRouteModule");
+if(route.Module=="CloseLifecycle"&&(route.Documents.Length!=1||route.Documents[0].Pages<2||route.CloseIterations is <1 or >30||route.MouseResize||route.TemporaryExport||thousand.Length>0))throw new InvalidDataException("CloseLifecycleRequiresOneMultipageDocumentAndBoundedIndependentRoute");
 if(route.Module=="Full"&&!route.MouseResize)throw new InvalidDataException("FullRouteCannotOmitRequiredPhysicalResize; declare CoreGui module instead");
 if(route.Module=="Full"&&!route.TemporaryExport)throw new InvalidDataException("FullRouteCannotOmitRequiredExport; use declared GestureSequence for diagnosis");
 if(route.Module=="GestureSequence"&&(!route.MouseResize||route.TemporaryExport))throw new InvalidDataException("GestureSequenceRequiresPhysicalInputAndSeparateExportAcceptance");
@@ -64,7 +65,17 @@ try
     if (main is null || root is null) throw new InvalidOperationException("PrimaryUnavailable");
     var news=OwnedWindow("Settings.News.Window");
     await Measure("startup-news-close","stand","Close owned informational window without preferences change",async()=>{if(news is null)throw new NotApplicable("StartupNewsAbsent");await Click(news,"Settings.News.Close");await Wait(()=>OwnedWindow("Settings.News.Window") is null,"startup-news-closed");},"OPTIONAL_DECLARED");
-    if(route.Module=="PhysicalResize"){
+    if(route.Module=="CloseLifecycle"){
+        var document=route.Documents.Single();
+        for(int cycle=1;cycle<=route.CloseIterations;cycle++){
+            var view=DocumentView(document)??throw new InvalidOperationException("CloseLifecycleDocumentMissing");
+            await Measure("close-during-page-load-"+cycle,document.Id.ToString(),"One last-page invoke followed by one UIA close; no retry",async()=>{await Click(view,"Preview.Last");await CloseDocument(view);});
+            if(steps[^1].Outcome!="PASS")throw new InvalidOperationException("CloseLifecycleStoppedAtFirstFailure");
+            await Measure("reopen-after-close-"+cycle,document.Id.ToString(),"New document opens first page after actual HWND destruction",async()=>{await Relay("ID="+document.Id);await Ready(document,1);});
+            if(steps[^1].Outcome!="PASS")throw new InvalidOperationException("CloseLifecycleStoppedAtFirstReopenFailure");
+        }
+        await Measure("document-close",document.Id.ToString(),"Close final owned diagnostic document",async()=>{await CloseDocument(DocumentView(document)!);});
+    }else if(route.Module=="PhysicalResize"){
         var document=route.Documents[0];var view=DocumentView(document)??throw new InvalidOperationException("PhysicalDocumentMissing");
         await Measure("physical-window-placement",document.Id.ToString(),"Normalize only owned document placement and ready identity",async()=>{
             var transform=(TransformPattern)view.GetCurrentPattern(TransformPattern.Pattern);transform.Resize(1120,820);if(transform.Current.CanMove)transform.Move(20,20);await Frame(view,1,document.Pages);
@@ -500,7 +511,13 @@ async Task Wait(Func<bool> predicate,string predicateId="unspecified",int deadli
 }
 AutomationElement? DocumentView(RouteDocument document){var condition=new AndCondition(new PropertyCondition(AutomationElement.ProcessIdProperty,main!.Id),new PropertyCondition(AutomationElement.AutomationIdProperty,"Document.Window"));foreach(var scope in new[]{root!,AutomationElement.RootElement}){var windows=scope.FindAll(scope==root?TreeScope.Descendants:TreeScope.Children,condition);foreach(AutomationElement window in windows){if(string.IsNullOrEmpty(document.CaptionContains)||Find(window,"Document.Caption")?.Current.Name.Contains(document.CaptionContains,StringComparison.Ordinal)==true)return window;}}return null;}
 async Task Ready(RouteDocument document,int page){await Wait(()=>DocumentView(document) is not null);await Frame(DocumentView(document)!,page,document.Pages);}
-async Task CloseDocument(AutomationElement view){int handle=view.Current.NativeWindowHandle;if(handle==0)throw new InvalidOperationException("DocumentNativeHandleMissing");NativeWindows.GetWindowThreadProcessId(new IntPtr(handle),out uint owner);if(owner!=main!.Id)throw new InvalidOperationException("WindowOwnerMismatch");((WindowPattern)view.GetCurrentPattern(WindowPattern.Pattern)).Close();await Wait(()=>!NativeWindows.IsWindow(new IntPtr(handle)));}
+async Task CloseDocument(AutomationElement view){
+    int handle=view.Current.NativeWindowHandle;if(handle==0)throw new InvalidOperationException("DocumentNativeHandleMissing");NativeWindows.GetWindowThreadProcessId(new IntPtr(handle),out uint owner);if(owner!=main!.Id)throw new InvalidOperationException("WindowOwnerMismatch");
+    long begin=Stopwatch.GetTimestamp();bool returned=false;string? failure=null;
+    try{((WindowPattern)view.GetCurrentPattern(WindowPattern.Pattern)).Close();returned=true;await Wait(()=>!NativeWindows.IsWindow(new IntPtr(handle)),"document-hwnd-destroyed");}
+    catch(Exception error){failure=error.GetType().Name+":"+error.Message;throw;}
+    finally{bool exists=NativeWindows.IsWindow(new IntPtr(handle));object? state=null;if(exists)try{state=new{view.Current.IsEnabled,view.Current.NativeWindowHandle,Status=Find(view,"Preview.Status")?.Current.Name,Interaction=((WindowPattern)view.GetCurrentPattern(WindowPattern.Pattern)).Current.WindowInteractionState.ToString()};}catch(Exception error){state=new{Unavailable=error.GetType().Name};}Write("close-delivery-"+steps.Count+".json",new{Handle=handle,Owner=owner,OwnerStartUtcTicks=startTicks,InvokeReturned=returned,InvocationCount=1,ExistsAfter=exists,State=state,Failure=failure,StartTicks=begin,EndTicks=Stopwatch.GetTimestamp(),Frequency=Stopwatch.Frequency});}
+}
 async Task Frame(AutomationElement view,int page,int pages){await Wait(()=> {string value=Find(view,"Preview.Status")?.Current.Name??"";var match=Regex.Match(value,@"Страница (\d+) из (\d+)");return match.Success&&int.Parse(match.Groups[1].Value)==page&&int.Parse(match.Groups[2].Value)==pages&&Find(view,"Preview.PageNumber")?.Current.IsEnabled==true&&Find(view,"Preview.Page") is {}image&&!image.Current.BoundingRectangle.IsEmpty;});}
 async Task Measure(string action,string document,string expected,Func<Task> work,string requirement="REQUIRED")
 {
@@ -530,6 +547,6 @@ sealed class NotApplicable(string message):Exception(message);
 sealed class SetupBlockedException(string message):Exception(message);
 sealed class RestoreFailedException(string primary,string cleanup):Exception("Primary="+primary+";Restore="+cleanup);
 
-sealed record Route(RouteDocument[] Documents,string[]? FolderAutomationIds=null,bool MouseResize=true,bool TemporaryExport=true,string Module="Full",string PhysicalSurface="Preview",string? RevisionGuardEvidence=null);
+sealed record Route(RouteDocument[] Documents,string[]? FolderAutomationIds=null,bool MouseResize=true,bool TemporaryExport=true,string Module="Full",string PhysicalSurface="Preview",string? RevisionGuardEvidence=null,int CloseIterations=10);
 sealed record RouteDocument(int Id,int Pages,string Format,string? CaptionContains,bool ExpectRefusal=false,string? SourceFile=null);
 static class NativeWindows{[DllImport("user32.dll")]static extern IntPtr GetForegroundWindow();[DllImport("user32.dll")]static extern bool SetForegroundWindow(IntPtr hwnd);public static IntPtr Foreground()=>GetForegroundWindow();public static void CheckOwned(Process owner,long start,IntPtr hwnd,bool foreground)=>OwnedInput.Check(owner,start,hwnd,foreground);public static void ActivateOwned(Process owner,long start,IntPtr hwnd){CheckOwned(owner,start,hwnd,false);SetForegroundWindow(hwnd);CheckOwned(owner,start,hwnd,true);}public static void RequestOwnedActivation(Process owner,long start,IntPtr hwnd){CheckOwned(owner,start,hwnd,false);SetForegroundWindow(hwnd);}[DllImport("user32.dll")]public static extern uint GetDpiForWindow(IntPtr hwnd);[DllImport("user32.dll")]public static extern bool IsWindow(IntPtr hwnd);[DllImport("user32.dll")]public static extern uint GetWindowThreadProcessId(IntPtr hwnd,out uint process);[DllImport("user32.dll")]static extern IntPtr SendMessageTimeout(IntPtr hwnd,uint message,UIntPtr wparam,IntPtr lparam,uint flags,uint timeout,out UIntPtr result);public static void Key(IntPtr hwnd,int key){if(SendMessageTimeout(hwnd,0x100,new UIntPtr((uint)key),new IntPtr(1),2,500,out _)==IntPtr.Zero)throw new TimeoutException("OwnedKeyDispatchTimeout");SendMessageTimeout(hwnd,0x101,new UIntPtr((uint)key),new IntPtr(unchecked((int)0xC0000001)),2,500,out _);}}

@@ -1,8 +1,12 @@
 ﻿[CmdletBinding()]
-param([string]$ArtifactDirectory=$env:TEMP,[string]$NativeMenuGuardDirectory,[string]$DisplayedPdfProofDirectory,[string]$FrozenExecutableBundle)
+param([string]$ArtifactDirectory=$env:TEMP,[string]$NativeMenuGuardDirectory,[string]$DisplayedPdfProofDirectory,[string]$FrozenExecutableBundle,[string]$DisplayedWangProofDirectory)
 $ErrorActionPreference='Stop'
 $destination=Join-Path ([IO.Path]::GetFullPath($ArtifactDirectory)) ('DocView-GuiProfile-Automation-'+[guid]::NewGuid().ToString('N'))
 $null=[IO.Directory]::CreateDirectory($destination)
+if($DisplayedWangProofDirectory){
+    if(!(Test-Path -LiteralPath (Join-Path $DisplayedWangProofDirectory 'source-contract.json'))){throw 'Exact-source displayed Wang contract required'}
+    Copy-Item -LiteralPath $DisplayedWangProofDirectory -Destination (Join-Path $destination 'DisplayedWangProof') -Recurse
+}
 if($DisplayedPdfProofDirectory){
     if(!(Test-Path -LiteralPath (Join-Path $DisplayedPdfProofDirectory 'source-contract.json'))){throw 'Exact-source displayed PDF contract required'}
     Copy-Item -LiteralPath $DisplayedPdfProofDirectory -Destination (Join-Path $destination 'DisplayedPdfProof') -Recurse
@@ -43,4 +47,4 @@ $files=Get-ChildItem -LiteralPath $destination -Recurse -File|ForEach-Object {[p
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $zip=$destination+'.zip'
 [IO.Compression.ZipFile]::CreateFromDirectory($destination,$zip,[IO.Compression.CompressionLevel]::Optimal,$false)
-[pscustomobject]@{Directory=$destination;Zip=$zip;Sha256=(Get-FileHash -LiteralPath $zip).Hash;ExecutableBaseManifestSha256=$executableBaseManifest;DomainRequiresSdk=$false;IncludesDocView=$false;IncludesIndependentConversionOracle=$true;IncludesExactSourceMenuTestHost=[bool]$NativeMenuGuardDirectory;IncludesExactSourceDisplayedProof=[bool]$DisplayedPdfProofDirectory;IncludesDocumentsOrCredentials=$false}
+[pscustomobject]@{Directory=$destination;Zip=$zip;Sha256=(Get-FileHash -LiteralPath $zip).Hash;ExecutableBaseManifestSha256=$executableBaseManifest;DomainRequiresSdk=$false;IncludesDocView=$false;IncludesIndependentConversionOracle=$true;IncludesExactSourceMenuTestHost=[bool]$NativeMenuGuardDirectory;IncludesExactSourceDisplayedProof=[bool]$DisplayedPdfProofDirectory;IncludesExactSourceWangProof=[bool]$DisplayedWangProofDirectory;IncludesDocumentsOrCredentials=$false}

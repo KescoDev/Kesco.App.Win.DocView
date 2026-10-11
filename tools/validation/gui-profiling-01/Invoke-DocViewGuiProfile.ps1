@@ -41,7 +41,8 @@ if(-not $RouteConfiguration){if(-not $CorpusInventory){throw 'Specify a private 
 $RouteConfiguration=[IO.Path]::GetFullPath($RouteConfiguration)
 $route=Get-Content -LiteralPath $RouteConfiguration -Raw -Encoding UTF8|ConvertFrom-Json
 $routeModule=if($route.Module){[string]$route.Module}else{'Full'}
-if($routeModule -notin @('Full','CoreGui','PhysicalResize','OutputMenus','OutputGuards','GestureSequence')){throw 'Unknown route module'}
+if($routeModule -notin @('Full','CoreGui','PhysicalResize','OutputMenus','OutputGuards','GestureSequence','CloseLifecycle')){throw 'Unknown route module'}
+if($routeModule -eq 'CloseLifecycle' -and $incoming){throw 'Close lifecycle diagnostic cannot include incoming route'}
 if($routeModule -eq 'PhysicalResize' -and $incoming){throw 'Physical-only invocation cannot include an incoming route'}
 if($routeModule -in @('OutputMenus','OutputGuards') -and $incoming){throw 'Output-only invocation cannot include an incoming route'}
 if(@($route.Documents).Count -lt 1){throw 'Route must contain existing authorized documents'}

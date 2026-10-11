@@ -11,11 +11,17 @@ $quality=@()
 function IsCounter($value){return ($null -ne $value -and $value -is [ValueType] -and $value -isnot [bool] -and [decimal]$value -ge 0 -and [decimal]$value -le [long]::MaxValue -and [decimal]$value%1 -eq 0)}
 function AllCounters($values){foreach($value in $values){if(!(IsCounter $value)){return $false}};return $true}
 foreach($run in $runs){
-    $requests=@{};$malformed=0;$invalid=0
+    $requests=@{};$malformed=0;$invalid=0;$collectors=@()
+    $ownedPath=Join-Path $run.Output 'owned-process.json';$ownedProcess=$null
+    if(Test-Path $ownedPath){$ownedProcess=(Get-Content $ownedPath -Raw -Encoding UTF8|ConvertFrom-Json).Id}
     foreach($file in Get-ChildItem (Join-Path $run.Output 'Logs') -Recurse -Filter '*.jsonl' -ErrorAction SilentlyContinue){
         foreach($line in [IO.File]::ReadLines($file.FullName)){
             try{$entry=$parser.DeserializeObject($line)}catch{$malformed++;continue}
             $p=$entry.Properties
+            if($p.EventId.Id -eq 1090 -and $null -ne $ownedProcess -and $p.ProcessId -eq $ownedProcess){
+                $collectors+= [pscustomobject]@{ProcessId=$p.ProcessId;DroppedCount=$p.DroppedCount;WriteFailureCount=$p.WriteFailureCount}
+                continue
+            }
             if($p.EventId.Id -notin @(2105,2107)){continue}
             $id=[guid]::Empty
             if(![guid]::TryParse([string]$p.CommandId,[ref]$id) -or !(IsCounter $p.ProcessId) -or $p.ProcessId -le 0 -or $p.ProcessId -gt [int]::MaxValue){$invalid++;continue}
@@ -59,7 +65,9 @@ foreach($run in $runs){
             SelectedApiCalls=$(if($known){$union.Calls}else{$null});DetailDropped=$(if(IsCounter $capture.Dropped){$capture.Dropped}else{$null});ProducerIndividualIntervalsComplete=$(if($capture.Complete -is [bool]){$capture.Complete}else{$null});Reason=$reason;
             Scope='Selected instrumented APIs including I/O callbacks and instrumented zlib. Until snapshot; not whole GUI action, pure libtiff CPU or exclusive WPF time.'})
     }
-    $quality+=[pscustomobject]@{Iteration=$run.Iteration;Requests=$requests.Count;MalformedLines=$malformed;InvalidIdentities=$invalid;WholeLogCompleteness='UNKNOWN_NO_LOG_DROPPED_COUNTER';AggregateContract='Union is measured independently of the bounded32 individual intervals; detail drops do not invalidate a valid all-call aggregate.'}
+    $collectorStatus='UNKNOWN_NO_OWN_COLLECTOR_FINAL_COUNTER'
+    if($collectors.Count -eq 1 -and (AllCounters @($collectors[0].DroppedCount,$collectors[0].WriteFailureCount))){$collectorStatus=if($collectors[0].DroppedCount -eq 0 -and $collectors[0].WriteFailureCount -eq 0){'OWN_COLLECTOR_REPORTED_ZERO_DROPPED_ZERO_WRITE_FAILURES'}else{'OWN_COLLECTOR_REPORTED_LOSS'}}
+    $quality+=[pscustomobject]@{Iteration=$run.Iteration;Requests=$requests.Count;MalformedLines=$malformed;InvalidIdentities=$invalid;OwnCollectorStatus=$collectorStatus;OwnCollectorFinalCounters=$collectors;WholeProjectInstrumentationCompleteness='UNKNOWN_NOT_ALL_METHODS_INSTRUMENTED';AggregateContract='Union is measured independently of the bounded32 individual intervals; detail drops do not invalidate a valid all-call aggregate.'}
 }
 $rows|Sort-Object Iteration,SelectedApiUnionMilliseconds -Descending|Export-Csv (Join-Path $SeriesDirectory 'selected-tiff-request-timings.csv') -NoTypeInformation -Encoding UTF8
 $quality|ConvertTo-Json -Depth 5|Set-Content (Join-Path $SeriesDirectory 'selected-tiff-request-quality.json') -Encoding UTF8
