@@ -294,6 +294,10 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
         var current = Capture().Graph; var page = current.Pages.FirstOrDefault(value => value.Id == request.Page);
         if (page is null || !page.IsIncluded || !artifacts.TryGetValue(page.ArtifactId, out var artifact))
             throw new ArgumentException("Editing page is unavailable.");
+        if (request.SourceRegion is { } region && (request.Purpose != DocumentRenderPurpose.Page ||
+            !page.Geometry.AllowsCrop(region) || region.Intersect(page.Crop) != region))
+            throw new ArgumentException("Detail region is outside the current page crop.");
+        var renditionPage = request.SourceRegion is { } sourceRegion ? page with { Crop = sourceRegion } : page;
         var annotationView = request.AnnotationView ?? AllAnnotations; annotationView.Validate();
         var key = renditionCache.Capture(renditionOwner, request, annotationView);
         bool reusable = key is not null && renderer is IEditingArtifactCacheValidator validator &&
@@ -305,7 +309,7 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
             if (reusable && renditionCache.TryGet(captured, out frame)) cacheOutcome = "Hit";
             if (!reusable) renditionCache.Remove(captured);
         }
-        frame ??= await renderer.RenderAsync(artifact, page, current.Annotations?.GetValueOrDefault(page.Id), annotationView,
+        frame ??= await renderer.RenderAsync(artifact, renditionPage, current.Annotations?.GetValueOrDefault(page.Id), annotationView,
             request.MaxWidth, request.MaxHeight, token).ConfigureAwait(false);
         token.ThrowIfCancellationRequested();
         var confirmed = await sourceAuthority.RecheckAsync(token).ConfigureAwait(false); token.ThrowIfCancellationRequested();
@@ -317,7 +321,8 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
         if (reusable && key is { } accepted && cacheOutcome != "Hit") renditionCache.Put(accepted, frame);
         var stats = renditionCache.Stats(request.Purpose);
         EditingRenderEvents.Cache(logger, cacheOutcome, request.Purpose.ToString(), request.MaxWidth, request.MaxHeight, stats.Count, stats.Bytes);
-        return new(page.Id, current.Revision, current.Pages.Count(value => value.IsIncluded), page.Transform.OutputGeometry(page.Geometry, page.Crop), frame);
+        return new(page.Id, current.Revision, current.Pages.Count(value => value.IsIncluded), page.Transform.OutputGeometry(page.Geometry, page.Crop), frame)
+        { SourceRegion = request.SourceRegion };
     }
 
     /// <summary>Typed dispatch contains all domain mutation calls; no UI event can inject arbitrary graph callbacks.</summary>

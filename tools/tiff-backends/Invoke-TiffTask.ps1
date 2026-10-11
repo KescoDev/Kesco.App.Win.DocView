@@ -4,7 +4,7 @@ param([Parameter(Mandatory)][ValidateSet('Bootstrap','NativeShim','Build','Test'
  [ValidateSet('Managed','Native')][string]$Backend='Managed',
  [Parameter(Mandatory)][string]$ArtifactDirectory,
  [string]$Destination,[string]$Filter='FullyQualifiedName~ImagingTests',[string]$WorkerExecutable,[string]$ExistingFixture,[string]$CorpusDirectory,
- [ValidateRange(30,1800)][int]$DeadlineSeconds=600,[string]$AdmissionFile)
+ [ValidateRange(30,1800)][int]$DeadlineSeconds=600,[string]$AdmissionFile,[switch]$Persistent)
 $ErrorActionPreference='Stop'
 $root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $artifact=[IO.Path]::GetFullPath($ArtifactDirectory)
@@ -16,7 +16,7 @@ if($AdmissionFile){
  while(-not [IO.File]::Exists($AdmissionFile)){if($timer.Elapsed.TotalSeconds -gt 30){exit 2};Start-Sleep -Milliseconds 20}
  Set-Location -LiteralPath $root
  switch($Case){
-  CorpusSmoke { & (Join-Path $PSScriptRoot 'Invoke-CorpusSmoke.ps1') -WorkerExecutable $WorkerExecutable -ArtifactDirectory $artifact -CorpusDirectory $CorpusDirectory -Backend $Backend; $global:LASTEXITCODE=0 }
+  CorpusSmoke { & (Join-Path $PSScriptRoot 'Invoke-CorpusSmoke.ps1') -WorkerExecutable $WorkerExecutable -ArtifactDirectory $artifact -CorpusDirectory $CorpusDirectory -Backend $Backend -Persistent:$Persistent; $global:LASTEXITCODE=0 }
   InvalidSelection {
    $buildOutput=& dotnet build src/DocView.Imaging.Contracts/DocView.Imaging.Contracts.csproj -c Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -p:DocViewTiffBackend=Invalid -v:minimal 2>&1
    if($LASTEXITCODE -eq 0 -or ($buildOutput -join [Environment]::NewLine) -notmatch 'DocViewTiffBackend must be Managed or Native'){throw 'INVALID_BACKEND_WAS_NOT_REJECTED'}
@@ -67,6 +67,7 @@ if($Destination){$arguments+=' -Destination "'+$Destination+'"'}
 if($WorkerExecutable){$arguments+=' -WorkerExecutable "'+$WorkerExecutable+'"'}
 if($ExistingFixture){$arguments+=' -ExistingFixture "'+$ExistingFixture+'"'}
 if($CorpusDirectory){$arguments+=' -CorpusDirectory "'+$CorpusDirectory+'"'}
+if($Persistent){$arguments+=' -Persistent'}
 $start=[Diagnostics.ProcessStartInfo]::new((Join-Path $PSHOME 'powershell.exe'),$arguments)
 $start.UseShellExecute=$false;$start.CreateNoWindow=$true;$start.RedirectStandardOutput=$true;$start.RedirectStandardError=$true
 $mutex=[Threading.Mutex]::new($false,('Local\DocView.Tiff.'+[guid]::NewGuid().ToString('N')))

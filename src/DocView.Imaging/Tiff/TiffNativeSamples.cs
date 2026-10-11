@@ -41,6 +41,34 @@ internal sealed class TiffNativeSamples : IDisposable
         catch { samples.Dispose(); throw; }
     }
 
+    /// <summary>Actual unsigned packed/Gray8 samples eligible for coverage display, without colour-management loss.</summary>
+    internal static TiffNativeSamples? BorrowForCoverage(Tiff file)
+    {
+        var layout = TiffSampleLayout.Read(file);
+        if (layout.Bits is not (1 or 8) || layout.Channels != 1 || layout.Photometric is not (0 or 1) ||
+            layout.SampleFormat != 1 || layout.Planes != 1 || file.GetField(TiffTag.EXTRASAMPLES) is not null ||
+            new[] { 290, 291, 301, 318, 319, 342, 34675 }.Any(tag => file.GetField((TiffTag)tag) is not null)) return null;
+        return new TiffNativeSamples(file, ownsFile: false);
+    }
+
+    /// <summary>Visits each touched raw block once in source order; borrowed bytes live only during the callback.</summary>
+    internal void VisitGrayBlocks(int x, int y, int w, int h, Action<byte[], int, int, int, int, int, int, bool, bool> visit,
+        CancellationToken token)
+    {
+        if (x < 0 || y < 0 || w < 1 || h < 1 || (long)x + w > width || (long)y + h > height)
+            throw new ArgumentOutOfRangeException(nameof(x));
+        for (int by = y / blockHeight; by <= (y + h - 1) / blockHeight; by++)
+            for (int bx = x / blockWidth; bx <= (x + w - 1) / blockWidth; bx++)
+            {
+                token.ThrowIfCancellationRequested();
+                var block = Decode(by * across + bx, token);
+                visit(block.Bytes, bx * blockWidth, by * blockHeight, Math.Min(blockWidth, width - bx * blockWidth),
+                    Math.Min(blockHeight, height - by * blockHeight), stride, Bits, msb, Layout.Photometric == 0);
+                // Coverage is sequential, not random access: do not retain an already consumed block band.
+                cache.Clear(); bytes = 0; last = -1; lastBlock = null;
+            }
+    }
+
     /// <summary>Owns source selection/fact checking; failure closes the native reader without touching the sealed caller guard.</summary>
     private static Tiff OpenSource(ClassicTiffOutputSource source, NativeEditingPage expected)
     {

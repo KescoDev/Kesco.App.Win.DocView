@@ -50,7 +50,8 @@ public sealed partial class DocumentEditorViewModel
         { InvalidateRenderedPage(); Changed(); return; }
         long revision = state.Graph.Revision;
         long filterRevision = annotationViewRevision; var capturedView = annotationView;
-        InvalidateRenderedPage(); Changed();
+        // Retain the still-authorized overview while a different resolution is pending.
+        renderSlot.Cancel(); renderError = ""; Changed();
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token, view.DraftOwner.Lifetime);
         await renderSlot.RunAsync(async ct =>
         {
@@ -85,5 +86,5 @@ public sealed partial class DocumentEditorViewModel
 
     /// <summary>Invalidates owned display work immediately; immutable source artifacts and shared draft/history remain intact.</summary>
     private void InvalidateRenderedPage()
-    { renderSlot.Cancel(); renderedPage = null; renderError = ""; }
+    { renderSlot.Cancel(); renderedPage = null; renderError = ""; InvalidateDetail(); }
 }

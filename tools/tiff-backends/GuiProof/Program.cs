@@ -126,6 +126,8 @@ internal static class Program
             editor.ZoomInCommand.Execute(null); await editor.ZoomInCommand.ExecutionTask;
             await editor.LoadActivePageAsync(768, 768, token);
             checks.Add("EditorRotateUndoZoomRetainsOtherPage");
+            if (Environment.GetEnvironmentVariable("DOCVIEW_QUALITY_DETAIL_PROOF") == "1")
+                await DetailQualityProof.CheckAsync(editor, surface, source, format, checks, token);
             if (Environment.GetEnvironmentVariable("DOCVIEW_CORRECTIONS_RESIZE_PROOF") == "1")
                 await PhysicalResizeProof.CheckAsync(window, surface, column, checks);
         }

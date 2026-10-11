@@ -33,6 +33,16 @@ internal sealed class EditingPageRenderFailureException(string code) : Exception
 /// Cancellation/deadline closes the owned job, kills only this process tree and observes its exit within five seconds.</remarks>
 internal sealed partial class EditingWorkerTransport(string executable, ILogger logger)
 {
+    private readonly ProcessPageRenderer previewSession = new(executable, new PreviewSessionLogger(logger));
+    /// <summary>Drains the provider-owned render session; preparation/output workers retain their one-shot boundary.</summary>
+    internal ValueTask DisposeRenderSessionAsync() => previewSession.DisposeAsync();
+    private sealed class PreviewSessionLogger(ILogger inner) : ILogger<ProcessPageRenderer>
+    {
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => inner.BeginScope(state);
+        public bool IsEnabled(LogLevel level) => inner.IsEnabled(level);
+        public void Log<TState>(LogLevel level, EventId id, TState state, Exception? error, Func<TState, Exception?, string> format)
+            => inner.Log(level, id, state, error, format);
+    }
     // A transport fault disables optional GPU initialization for subsequent workers owned here.
     private int forceCpu;
     /// <summary>Renders one private native crop and observes actual worker exit; caller retains the artifact read registration.</summary>
@@ -72,6 +82,13 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
     internal Task<PageFrame> RenderAnnotationsAsync(AnnotationRenderPlan plan, CancellationToken token)
     {
         var begin = AnnotationRenderProtocol.Validate(plan);
+        // Unmodified All is exactly the established PageDecoder path (including original annotations/color).
+        // Reuse its owned serialized worker. Filtered/modified layers retain their strict streamed one-shot protocol.
+        if (!begin.HasModifiedLayers && begin.Mode == "All")
+        {
+            try { logger.LogDebug("Editing preview uses {Mode}", "ProviderOwnedOriginalSession"); } catch { }
+            return previewSession.RenderPrivateAsync(plan.Request, token);
+        }
         return RunPreviewWithFallbackAsync(() => RunAsync("--render-annotations-v1-stdio", async (input, ct) =>
         {
             await WriteRequestAsync(input, new AnnotationRenderInput("Begin", Begin: begin), AnnotationRenderProtocol.MaximumHeaderBytes, ct).ConfigureAwait(false);

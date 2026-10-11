@@ -1,7 +1,8 @@
 #requires -Version 5.1
 [CmdletBinding()]
 param([Parameter(Mandatory)][string]$WorkerExecutable,[Parameter(Mandatory)][string]$ArtifactDirectory,
- [Parameter(Mandatory)][string]$CorpusDirectory,[Parameter(Mandatory)][ValidateSet('Managed','Native')][string]$Backend)
+ [Parameter(Mandatory)][string]$CorpusDirectory,[Parameter(Mandatory)][ValidateSet('Managed','Native')][string]$Backend,
+ [switch]$Persistent)
 $ErrorActionPreference='Stop'
 $worker=[IO.Path]::GetFullPath($WorkerExecutable)
 $corpus=[IO.Path]::GetFullPath($CorpusDirectory)
@@ -18,15 +19,19 @@ $cases=@(
 $hashes=@{}
 foreach($name in @($cases.File | Sort-Object -Unique)){$hashes[$name]=(Get-FileHash -LiteralPath (Join-Path $corpus $name)).Hash}
 $results=[Collections.Generic.List[object]]::new()
+$process=$null
+try{
 foreach($case in $cases){
  $timer=[Diagnostics.Stopwatch]::StartNew()
  $source=Join-Path $corpus $case.File
  $request=[ordered]@{FilePath=$source;PageIndex=$case.Page;MaxWidth=$case.Size;MaxHeight=$case.Size;QuarterTurns=0;ExpectedBytes=(Get-Item -LiteralPath $source).Length;ExpectedFormat=$(if($case.File.EndsWith('.pdf')){'PDF'}else{'TIF'});ExpectedPages=$case.Pages;ProbeOnly=$false}
  if($case.Region){$request.Region=$case.Region}
- $start=[Diagnostics.ProcessStartInfo]::new($worker,'--render-once-stdio')
+ $start=[Diagnostics.ProcessStartInfo]::new($worker,$(if($Persistent){'--stdio'}else{'--render-once-stdio'}))
  $start.UseShellExecute=$false;$start.CreateNoWindow=$true;$start.RedirectStandardInput=$true;$start.RedirectStandardOutput=$true;$start.RedirectStandardError=$true
- $process=[Diagnostics.Process]::Start($start);$ticks=$process.StartTime.ToUniversalTime().Ticks;$processId=$process.Id
- $errors=$process.StandardError.ReadToEndAsync()
+ if(-not $Persistent -or $null -eq $process){
+  $process=[Diagnostics.Process]::Start($start);$ticks=$process.StartTime.ToUniversalTime().Ticks;$processId=$process.Id
+  $errors=$process.StandardError.ReadToEndAsync()
+ }
  function Read-Exact([IO.Stream]$Stream,[byte[]]$Buffer){
   $offset=0
   while($offset -lt $Buffer.Length){
@@ -40,7 +45,8 @@ foreach($case in $cases){
  try{
   $json=[Text.Encoding]::UTF8.GetBytes(($request | ConvertTo-Json -Depth 3 -Compress))
   $prefix=[BitConverter]::GetBytes([int]$json.Length)
-  $process.StandardInput.BaseStream.Write($prefix,0,4);$process.StandardInput.BaseStream.Write($json,0,$json.Length);$process.StandardInput.Close()
+  $process.StandardInput.BaseStream.Write($prefix,0,4);$process.StandardInput.BaseStream.Write($json,0,$json.Length)
+  if($Persistent){$process.StandardInput.BaseStream.Flush()}else{$process.StandardInput.Close()}
   Read-Exact $process.StandardOutput.BaseStream $prefix
   $length=[BitConverter]::ToInt32($prefix,0);if($length -lt 1 -or $length -gt 8192){throw 'CORPUS_INVALID_HEADER'}
   $header=New-Object byte[] $length;Read-Exact $process.StandardOutput.BaseStream $header
@@ -48,16 +54,34 @@ foreach($case in $cases){
   if($reply.Error -or $reply.PageCount -ne $case.Pages -or $reply.ByteCount -lt 1 -or $reply.ByteCount -gt 16000000){throw ('CORPUS_DECODE_FAILED '+$case.Name+' '+$reply.Error)}
   if($reply.TiffDiagnostics.Identity.Backend -ne $Backend){throw 'CORPUS_BACKEND_MISMATCH'}
   $pixels=New-Object byte[] ([int]$reply.ByteCount);Read-Exact $process.StandardOutput.BaseStream $pixels
-  if(-not $process.WaitForExit([int][Math]::Max(1,60000-$timer.ElapsedMilliseconds)) -or $process.ExitCode -ne 0){throw 'CORPUS_WORKER_EXIT_FAILED'}
-  $null=$errors.GetAwaiter().GetResult()
+  if(-not $Persistent){
+   if(-not $process.WaitForExit([int][Math]::Max(1,60000-$timer.ElapsedMilliseconds)) -or $process.ExitCode -ne 0){throw 'CORPUS_WORKER_EXIT_FAILED'}
+   $null=$errors.GetAwaiter().GetResult()
+  }
   $sha=[Security.Cryptography.SHA256]::Create()
   try{$pixelHash=[BitConverter]::ToString($sha.ComputeHash($pixels)).Replace('-','')}finally{$sha.Dispose()}
   $results.Add([ordered]@{Case=$case.Name;File=$case.File;SourceSha256=$hashes[$case.File];PageIndex=$case.Page;PageCount=$reply.PageCount;Width=$reply.Width;Height=$reply.Height;FrameSha256=$pixelHash;Backend=$Backend;WorkerSha256=(Get-FileHash -LiteralPath $worker).Hash;WorkerPid=$processId;WorkerStartUtcTicks=$ticks;WorkerExited=$true;WallMilliseconds=$timer.ElapsedMilliseconds;DecodeMilliseconds=$reply.DecodeMilliseconds;Diagnostics=$reply.TiffDiagnostics;PerformanceAcceptance=$false})
  }finally{
-  if(-not $process.HasExited -and $process.StartTime.ToUniversalTime().Ticks -eq $ticks){$process.Kill();$null=$process.WaitForExit(10000)}
-  $process.Dispose()
+  if(-not $Persistent){
+   if(-not $process.HasExited -and $process.StartTime.ToUniversalTime().Ticks -eq $ticks){$process.Kill();$null=$process.WaitForExit(10000)}
+   $process.Dispose();$process=$null
+  }
  }
+ if($Persistent){$results[$results.Count-1]['WorkerExited']=$false;$results[$results.Count-1]['Transport']='Persistent'}
+ [IO.File]::WriteAllText((Join-Path $ArtifactDirectory 'corpus-smoke.json'),(ConvertTo-Json -InputObject @($results.ToArray()) -Depth 10),[Text.UTF8Encoding]::new($false))
+}
+if($Persistent){
+ $process.StandardInput.Close()
+ if(-not $process.WaitForExit(10000) -or $process.ExitCode -ne 0){throw 'CORPUS_SESSION_EXIT_FAILED'}
+ $null=$errors.GetAwaiter().GetResult()
+ foreach($row in $results){$row['Transport']='Persistent';$row['WorkerExited']=$true}
  [IO.File]::WriteAllText((Join-Path $ArtifactDirectory 'corpus-smoke.json'),(ConvertTo-Json -InputObject @($results.ToArray()) -Depth 10),[Text.UTF8Encoding]::new($false))
 }
 foreach($name in $hashes.Keys){if((Get-FileHash -LiteralPath (Join-Path $corpus $name)).Hash -ne $hashes[$name]){throw 'CORPUS_SOURCE_CHANGED'}}
 Write-Output ('Passed existing corpus cases: '+$results.Count)
+}finally{
+ if($null -ne $process){
+  if(-not $process.HasExited -and $process.StartTime.ToUniversalTime().Ticks -eq $ticks){$process.Kill();if(-not $process.WaitForExit(10000)){throw 'CORPUS_OWNED_EXIT_UNCONFIRMED'}}
+  $process.Dispose()
+ }
+}

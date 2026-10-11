@@ -168,7 +168,7 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         {
             if (closing) return;
             if (!restoring) editor.RecordDisplayScroll(scroll.HorizontalOffset, scroll.VerticalOffset);
-            if (args.ViewportWidthChange != 0 || args.ViewportHeightChange != 0) MeasureViewport();
+            if (args.ViewportWidthChange != 0 || args.ViewportHeightChange != 0 || args.HorizontalChange != 0 || args.VerticalChange != 0) MeasureViewport();
         };
         InputBindings.Add(new KeyBinding(editor.UndoCommand, Key.Z, ModifierKeys.Control)); InputBindings.Add(new KeyBinding(editor.RedoCommand, Key.Y, ModifierKeys.Control));
         // Handle Escape for the whole editor, even after focus moved from the page to its toolbar.
@@ -242,7 +242,7 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
             UpdateThumbnailVisibility();
             foreach (var refresh in refreshers) refresh();
             // Show one current issue/action, with failures taking precedence over ordinary progress.
-            status.Text = new[] { error, editor.RenderError, editor.DisplayError, viewport.Status, editor.Status }
+            status.Text = new[] { error, editor.RenderError, editor.DetailError, editor.DisplayError, viewport.Status, editor.Status }
                 .FirstOrDefault(value => !string.IsNullOrEmpty(value)) ?? "";
             foreach (var command in localCommands) command.NotifyCanExecuteChanged();
             RestoreScroll();
@@ -293,7 +293,13 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         if (measuringViewport) return;
         if (ImageResizeGesture.IsDeferred(this)) { resizeSuppressed++; return; }
         if (!closing && IsLoaded && viewportMeasure is not { Status: DispatcherOperationStatus.Pending } && editor.DisplayLayout is { } layout)
-            viewport.SetViewport(layout.RenderWidth, layout.RenderHeight, thumbnails.VisiblePages(), resizeOperation);
+        {
+            var dpi = VisualTreeHelper.GetDpi(scroll);
+            var metrics = new EditorViewportMetrics(Math.Max(1, scroll.ViewportWidth), Math.Max(1, scroll.ViewportHeight), dpi.DpiScaleX, dpi.DpiScaleY);
+            var detail = editor.ActivePage is { } active ? EditorDetailGeometry.For(active, layout, metrics,
+                scroll.HorizontalOffset, scroll.VerticalOffset) : null;
+            viewport.SetViewport(layout.RenderWidth, layout.RenderHeight, thumbnails.VisiblePages(), resizeOperation, detail);
+        }
     }
     private Task RetryViewportAsync(CancellationToken token) { viewport.Refresh(); return Task.CompletedTask; }
 

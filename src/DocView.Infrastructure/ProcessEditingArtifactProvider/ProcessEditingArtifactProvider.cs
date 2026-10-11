@@ -435,6 +435,7 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
         {
             // Stamp decodes have no artifact reader; still observe their process exit before disposing provider lifetime.
             await renderingGate.WaitAsync().ConfigureAwait(false); renderingGate.Release();
+            await worker.DisposeRenderSessionAsync().ConfigureAwait(false);
             ArtifactLease[] owned; lock (resourcesSync) { selections.Clear(); heldSelections.Clear(); owned = leases.Values.ToArray(); }
             foreach (var lease in owned)
             {

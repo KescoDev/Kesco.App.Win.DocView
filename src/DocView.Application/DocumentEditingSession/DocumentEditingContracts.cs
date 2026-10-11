@@ -86,7 +86,11 @@ public sealed record ReadEditingState : EditingRequest;
 public sealed record RevalidateEditing : EditingRequest;
 /// <summary>Exact graph/page preview; a changed revision is rejected before pixels can be published.</summary>
 public sealed record RenderEditingPage(Guid Page, long ExpectedRevision, int MaxWidth, int MaxHeight, EditingAnnotationView? AnnotationView = null,
-    DocumentRenderPurpose Purpose = DocumentRenderPurpose.Page) : EditingRequest, IEditingRevisionRequest;
+    DocumentRenderPurpose Purpose = DocumentRenderPurpose.Page) : EditingRequest, IEditingRevisionRequest
+{
+    /// <summary>Optional source-native detail crop inside the graph crop; does not mutate page state or output.</summary>
+    public EditingRectangle? SourceRegion { get; init; }
+}
 /// <summary>Physical quarter-turn batch, distinct from preview view rotation.</summary>
 public sealed record RotateEditingPages(ImmutableArray<Guid> Pages, int ClockwiseQuarterTurns) : EditingRequest;
 /// <summary>Toggles original horizontal axes for one whole selected-page action.</summary>
@@ -180,4 +184,8 @@ public sealed record EditingRequestResult(EditingRequestOutcome Outcome, Documen
 /// <summary>One authorized draft preview, bound to stable page identity and exact local graph revision.</summary>
 /// <remarks>Caller borrows immutable pixels; an enabled bounded cache may retain the same buffer. Frame.PageCount describes its source artifact, while IncludedPages describes
 /// the output draft. Geometry uses the cropped/oriented native units; pixels never constitute saved content.</remarks>
-public sealed record EditingRenderedPage(Guid Page, long GraphRevision, int IncludedPages, EditingPageGeometry Geometry, PageFrame Frame);
+public sealed record EditingRenderedPage(Guid Page, long GraphRevision, int IncludedPages, EditingPageGeometry Geometry, PageFrame Frame)
+{
+    /// <summary>Accepted source-native detail crop; null denotes the ordinary full-page overview.</summary>
+    public EditingRectangle? SourceRegion { get; init; }
+}
