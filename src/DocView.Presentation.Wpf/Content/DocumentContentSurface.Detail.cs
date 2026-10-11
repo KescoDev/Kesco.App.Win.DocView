@@ -46,7 +46,8 @@ internal sealed partial class DocumentContentSurface
                 bitmap.Freeze(); sourceDetailImage.Source = bitmap;
                 if (viewport is not null) DetailPublicationDiagnostics.Write(logger, "Main", new
                 { preview.SelectedVariant, preview.PageIndex, preview.QuarterTurns, preview.DetailGeneration, detail.SourceGeometry, detail.SourceEvidence },
-                    bitmap, viewport, VisualTreeHelper.GetDpi(this));
+                    bitmap, viewport, VisualTreeHelper.GetDpi(this), preview.DetailGeneration,
+                    preview.SelectedVariant?.Value ?? 0, preview.PageIndex, detail.SourceEvidence?.Stamp.LastWriteUtcTicks ?? 0, Guid.Empty);
             }
         }
         if (viewport is not null && preview.Frame is { } frame)

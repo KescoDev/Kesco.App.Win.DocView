@@ -77,7 +77,9 @@ internal sealed class EditorPageCanvas : Grid, IDisposable
                 { editor.ArchiveKey, Page = editor.ActivePage?.Id, Revision = editor.State?.Graph.Revision, editor.DetailGeneration,
                     editor.AnnotationView, editor.DisplayMode, editor.DisplayScale, editor.DisplayScrollX, editor.DisplayScrollY,
                     Crop = editor.ActivePage?.Crop, Transform = editor.ActivePage?.Transform },
-                    bitmap, receiptViewport, VisualTreeHelper.GetDpi(this));
+                    bitmap, receiptViewport, VisualTreeHelper.GetDpi(this), editor.DetailGeneration,
+                    editor.ArchiveKey?.Image.ImageId ?? 0, editor.ActivePage?.SourcePageIndex ?? 0,
+                    editor.State?.Graph.Revision ?? 0, editor.ActivePage?.Id ?? Guid.Empty);
         }
         if (editor.CurrentDetailViewport is { } viewport)
         {

@@ -49,7 +49,7 @@ internal static class Program
     private static async Task Check(Window window, string root, string worker, List<string> checks, ExistingFixture? existing, string backend)
     {
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(100)); var token = deadline.Token;
-        using var publicationLogger = new PublicationReceiptLogger(root);
+        await using var publicationLogger = new PublicationReceiptLogger(root);
         await using var memory = new OwnedMemorySampler(root);
         await VerifyWorkerIdentity(worker, root, backend, token); checks.Add("ActualWorkerCompiledBackendIdentityVerified");
         int pages = existing?.Pages ?? 16, imageId = existing?.ImageId ?? 10;
@@ -141,7 +141,7 @@ internal static class Program
         }
         finally { await ((IAsyncDisposable)surface).DisposeAsync(); window.Content = null; }
         if (Environment.GetEnvironmentVariable("DOCVIEW_DETAIL_PUBLICATION_DIAGNOSTICS") == "1")
-        { publicationLogger.VerifyAndSave(); checks.Add("ActualMainAndEditorPublicationReceiptsThroughExistingLogger"); }
+        { await publicationLogger.VerifyAndSaveAsync(); checks.Add("ActualMainAndEditorPublicationReceiptsSurviveProtectedLogger"); }
         if (Hash(source) != original) throw new InvalidOperationException("SourceChanged");
         checks.Add("ReadOnlySourcePreservedAndOwnedClose");
         async Task Ready(Func<bool> ready) { while (!ready()) { token.ThrowIfCancellationRequested(); await Task.Delay(50, token); } await Layout(); }
