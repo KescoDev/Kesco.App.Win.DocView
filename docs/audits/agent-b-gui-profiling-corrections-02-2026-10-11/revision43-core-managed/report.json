@@ -1,0 +1,190 @@
+﻿{
+    "Schema":  "DOCVIEW-GUI-CORRECTION-REPORT-v1",
+    "Series":  {
+                   "SeriesId":  "DocView-GuiProfile-dd91a15d155347ba81fd10af18f726f4",
+                   "Kind":  "THREE_RUN_BASELINE",
+                   "Runs":  3,
+                   "PackageSource":  "8ddc8aa09a3b87a355f65acb995b1d7df30431ee",
+                   "PackageTree":  "4d8e3d180ad6918e867795586703248431570fb4",
+                   "ManifestHash":  "B8A43C59B7C251E8C4B7EB8659FB27036DA6A5BFCF718E5C9EB246391A6DA73C",
+                   "RunnerHash":  "730510C90AE0D6986B5C1EC96D2E424F346B305A0032C52A42D4F95434237547",
+                   "RunnerAssemblyHash":  "713801981FA40239BBAA6B106EFD3019BFB4EBEF8EFF772DD37CF02E5ECA203E",
+                   "EntryScriptHash":  "CE123238A401A637247C863D11E8D846F287138480FFBA61D7BDD866A85782D9",
+                   "RouteHash":  "1A2DD047D1F29182C00FA6CD440058CFF6B857990BD13F18A9245DF0C34516A5",
+                   "IncomingHash":  null,
+                   "ExistingCorpusOnly":  true,
+                   "OsCacheReset":  false,
+                   "FullPageCache":  false,
+                   "ConsoleObserver":  false,
+                   "OuterDeadlineSeconds":  300,
+                   "RunnerSelection":  "VERIFIED_BUNDLE",
+                   "ResponsivenessProbe":  "WM_NULL every 100ms with 250ms timeout; external observer overhead"
+               },
+    "Status":  "THREE_COMPLETE_REQUIRED_ROUTES_PASSED",
+    "BackendComparison":  "NOT_ACCEPTED_WITHOUT_PINNED_PAIR_AND_CORRELATED_GUI_IDENTITY",
+    "Runs":  [
+                 {
+                     "Iteration":  1,
+                     "Timeout":  false,
+                     "CompletedRoute":  true,
+                     "Comparable":  true,
+                     "AllRequiredActionsPassed":  true,
+                     "Outcomes":  [
+                                      {
+                                          "Outcome":  "PASS",
+                                          "Count":  57
+                                      }
+                                  ],
+                     "Missing":  [
+
+                                 ],
+                     "Failed":  [
+
+                                ],
+                     "Unexpected":  [
+
+                                    ]
+                 },
+                 {
+                     "Iteration":  2,
+                     "Timeout":  false,
+                     "CompletedRoute":  true,
+                     "Comparable":  true,
+                     "AllRequiredActionsPassed":  true,
+                     "Outcomes":  [
+                                      {
+                                          "Outcome":  "PASS",
+                                          "Count":  57
+                                      }
+                                  ],
+                     "Missing":  [
+
+                                 ],
+                     "Failed":  [
+
+                                ],
+                     "Unexpected":  [
+
+                                    ]
+                 },
+                 {
+                     "Iteration":  3,
+                     "Timeout":  false,
+                     "CompletedRoute":  true,
+                     "Comparable":  true,
+                     "AllRequiredActionsPassed":  true,
+                     "Outcomes":  [
+                                      {
+                                          "Outcome":  "PASS",
+                                          "Count":  57
+                                      }
+                                  ],
+                     "Missing":  [
+
+                                 ],
+                     "Failed":  [
+
+                                ],
+                     "Unexpected":  [
+
+                                    ]
+                 }
+             ],
+    "RawReceipts":  [
+                        {
+                            "Iteration":  1,
+                            "Name":  "steps.json",
+                            "Sha256":  "418F4734775D8BE785877546499009BE5CD4E346420D8D4E9D5C185A5BF3ED2A"
+                        },
+                        {
+                            "Iteration":  1,
+                            "Name":  "result.json",
+                            "Sha256":  "C26F1817150D73D08F7F1AAB0973031A149A53BC400D98B10ED08AF834E380AB"
+                        },
+                        {
+                            "Iteration":  1,
+                            "Name":  "expected-actions.json",
+                            "Sha256":  "181CB0F410EFC9C10CC64631370C7655AA492285D76E182AD7CCF0BA68966EC1"
+                        },
+                        {
+                            "Iteration":  1,
+                            "Name":  "acceptance.json",
+                            "Sha256":  "D36E85244F25B442DBC52728B3951957EE3907D14C5906BDCD92DBAF0A7AB1EE"
+                        },
+                        {
+                            "Iteration":  1,
+                            "Name":  "owned-resources.json",
+                            "Sha256":  "F36225C1B53569153B9F3C7B42A453719B62AAFFB47074BFB4494353906A3128"
+                        },
+                        {
+                            "Iteration":  1,
+                            "Name":  "owned-cleanup.json",
+                            "Sha256":  "1E20DCEED2832A18E286D50B811B37CCC63D52B79277392976CB87C2C4BD14AA"
+                        },
+                        {
+                            "Iteration":  2,
+                            "Name":  "steps.json",
+                            "Sha256":  "928C5E567B772ECD48CBC9B70899D0DF58B4DDD4B97CDE43EACFA95C1046767E"
+                        },
+                        {
+                            "Iteration":  2,
+                            "Name":  "result.json",
+                            "Sha256":  "016CDCA4A9B6D43F1ED524966B39121D6E2A42D7B52F81CE4A1C07108BCC66B7"
+                        },
+                        {
+                            "Iteration":  2,
+                            "Name":  "expected-actions.json",
+                            "Sha256":  "181CB0F410EFC9C10CC64631370C7655AA492285D76E182AD7CCF0BA68966EC1"
+                        },
+                        {
+                            "Iteration":  2,
+                            "Name":  "acceptance.json",
+                            "Sha256":  "D36E85244F25B442DBC52728B3951957EE3907D14C5906BDCD92DBAF0A7AB1EE"
+                        },
+                        {
+                            "Iteration":  2,
+                            "Name":  "owned-resources.json",
+                            "Sha256":  "70CD8A7A8D598EC90ACD01FC5A071299695ED6DA7DE4467D76A21E6C8F1DD307"
+                        },
+                        {
+                            "Iteration":  2,
+                            "Name":  "owned-cleanup.json",
+                            "Sha256":  "7A53C4E4EB98DA114B7F35035E9BAD2BA6EA7D680D955081BE908972947E0E6C"
+                        },
+                        {
+                            "Iteration":  3,
+                            "Name":  "steps.json",
+                            "Sha256":  "176B32933F4A08C79F940CFC5E323D9FC7A964678DF631F280EC30F59269ADF3"
+                        },
+                        {
+                            "Iteration":  3,
+                            "Name":  "result.json",
+                            "Sha256":  "126388C77D728F332E25C6297393C5EF4EDACB92EEE96A1A843ED6ED6DF61A5F"
+                        },
+                        {
+                            "Iteration":  3,
+                            "Name":  "expected-actions.json",
+                            "Sha256":  "181CB0F410EFC9C10CC64631370C7655AA492285D76E182AD7CCF0BA68966EC1"
+                        },
+                        {
+                            "Iteration":  3,
+                            "Name":  "acceptance.json",
+                            "Sha256":  "D36E85244F25B442DBC52728B3951957EE3907D14C5906BDCD92DBAF0A7AB1EE"
+                        },
+                        {
+                            "Iteration":  3,
+                            "Name":  "owned-resources.json",
+                            "Sha256":  "F51200AA31363E655100760633B61DBA38204D80895AC7CBE5A4F40654AB76C8"
+                        },
+                        {
+                            "Iteration":  3,
+                            "Name":  "owned-cleanup.json",
+                            "Sha256":  "BB752655BB089F88B595CAA48AE4CE214399A3DB994BC78233EAEFE5E9091EAB"
+                        }
+                    ],
+    "AveragesCsvSha256":  "948586661994AF071E7E4F4E5787C4E74151FDA8B6E5C27B8749BCCB0FE5E67B",
+    "LibraryShare":  "UNKNOWN_UNLESS_COMPLETE_CORRELATED_INTERVAL_RECEIPTS",
+    "WallClock":  "Use gui-route-summary.json; supervisor duration is separate",
+    "Module":  "CoreGui",
+    "GlobalFullScenarioAcceptance":  false
+}

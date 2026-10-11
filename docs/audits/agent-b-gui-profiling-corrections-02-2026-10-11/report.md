@@ -64,3 +64,7 @@ $env:DOCVIEW_NATIVE_PRINTER = 'Microsoft Print to PDF'
 ```
 
 Use only authorized existing domain IDs/files and read-only source integrity manifest where supplied; domain connection/SMB configuration is inherited registry-first under that operator. Full physical/quality acceptance is not established by this command's existence.
+
+## Status erratum — 2026-10-11, revision43
+
+This historical report keeps its original pins and raw observations. Current status and superseding evidence: [canonical Agent B index](../../handoffs/gui-profiling-01/current-status.md). The prior package-wait and terminal-topmost hypotheses are superseded there; historical failed runs remain failed.

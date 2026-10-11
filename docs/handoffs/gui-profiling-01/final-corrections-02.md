@@ -9,3 +9,7 @@ The available handoff is delivered with FAILED acceptance gates, not overall DON
 Revision42's independent oracle/toolkit/frozen162-worker baseline was delivered earlier. A b56bb161 is a paused nonfinal checkpoint; final quality packages, normal preview detail and actual displayed publication/region contract are still pending. The older baseline's WAITING_PINNED_PACKAGES_REVISION41 label is historical and resolved by final8ddc8aa0; the new report documents actual correction-package attempts. Quality-03 remains separate, without retroactive acceptance of A's unfinished work. Real-domain SQL/SMB, EWS and equipment remain USER_DEFERRED.
 
 Own processes exited, STAND_RELEASED; untracked experiments/ and protected user source preserved. Ordinary push only in the assigned B branch.
+
+## Status erratum — 2026-10-11, revision43
+
+This historical report keeps its original pins and raw observations. Current status and superseding evidence: [canonical Agent B index](current-status.md). The prior package-wait and terminal-topmost hypotheses are superseded there; historical failed runs remain failed.

@@ -1,0 +1,13 @@
+﻿{
+    "Module":  "SmallCompatibility",
+    "PackageSource":  "9b7e14a5768efcaa57d393d8d9bfe3477ef27c29",
+    "PackageTree":  "13821a8df6d1859e6e9dade59f1bf531c4b91122",
+    "ManifestSha256":  "B60D014577D2B9896C29A960DF405D1AA840E2155118AD61666BBB131B1F7294",
+    "WorkerSha256":  "6FC12AD208FD0BDCC5846F0A703DD0D397066A22CCAF77CDD602A74AAEF8EFC9",
+    "RunnerSha256":  "730510C90AE0D6986B5C1EC96D2E424F346B305A0032C52A42D4F95434237547",
+    "OracleSha256":  "2276889A6FA9914848CB2951E9EFDF8CA22EBBD70714EF0FE38A3310D56B2827",
+    "RunsPerCase":  3,
+    "Scope":  "Small worker correctness; not displayed WPF, archive authorization or pure library performance",
+    "Tolerance":  "Declared per fixture before execution",
+    "ActualBackendProtocol":  "Not supplied by content probe; immutable worker hash recorded"
+}

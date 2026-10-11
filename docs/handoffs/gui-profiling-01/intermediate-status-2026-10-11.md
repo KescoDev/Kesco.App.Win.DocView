@@ -37,3 +37,7 @@ The earlier revision41-pinned-update.md overstates the terminal's topmost status
 4. Exhaustive image-library share remains unavailable with selected TIFF events alone; report UNKNOWN rather than inventing percentages. Real-domain SQL/SMB latency, EWS and equipment remain USER_DEFERRED.
 
 Protected DocumentEditingHostService.cs blob remains abf9a00dd0f61be53ee2f8530d805368d6b83e76. Untracked experiments/ is preserved. Current handoff does not close revision41/revision42.
+
+## Status erratum — 2026-10-11, revision43
+
+This historical report keeps its original pins and raw observations. Current status and superseding evidence: [canonical Agent B index](current-status.md). The prior package-wait and terminal-topmost hypotheses are superseded there; historical failed runs remain failed.

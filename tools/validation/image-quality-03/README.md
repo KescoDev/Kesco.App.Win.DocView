@@ -1,5 +1,15 @@
 # Independent image quality validation
 
+Revision43: current package results and acceptance boundaries are in [canonical B status](../../../docs/handoffs/gui-profiling-01/current-status.md). Historical bilinear reports retain their original pins. `Invoke-CompatibilityValidation.ps1` runs the separate small color/planar/PackBits/PDF matrix; it never substitutes for displayed-WPF or archive checks:
+
+```powershell
+& .\Invoke-CompatibilityValidation.ps1 -PackageDirectory C:\DocView\FrozenPackage `
+  -FixtureDirectory .\compatibility-fixtures -RunnerExecutable .\Runner\Runner.exe `
+  -OracleExecutable .\Oracle\Oracle.exe -EvidenceDirectory C:\DocViewEvidence
+```
+
+Use absolute executable paths when launching from another working directory. The toolkit is self-contained. Every package inventory is verified before execution; source fixtures are hash-checked before/after. Three PASS observations are required for a successful arithmetic mean. Oracle errors are ERROR, mismatched pixels are FAIL. TIFF color tolerance is zero for the aligned known blocks; PDF tolerance1 applies only to the predeclared analytical interior mask, excluding text and edge pixels. Arbitrary glyph, annotation and exported vector preservation remain separate gates.
+
 This is an external mathematical oracle and a client of the existing profiling runner's bounded actual-worker probe. It contains no second production renderer, downsampler or logger. No new NuGet/third-party dependency: System APIs only, an owned TIFF fixture writer and exact integer pixel-overlap arithmetic. Self-contained distribution includes installed .NET LICENSE and ThirdPartyNotices.
 
 Build on the development machine:

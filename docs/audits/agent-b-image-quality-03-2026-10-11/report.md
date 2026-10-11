@@ -1,4 +1,4 @@
-﻿# Independent quality baseline
+# Independent quality baseline
 
 Whole task: ONGOING_NOT_DONE.
 Timing: Before Start-Process through actual owned exit; inclusive launch IPC return and shutdown, not pure codec.
@@ -17,3 +17,7 @@ Independent reference has no production downsampler calls; known normalized synt
 Runner assembly SHA256: 699B6E333D05731E267C80A343859349C7F69F306AC80B974B09C5843FA3BF06. Oracle executable SHA256: 65B0D2667B1A45625F07F8B18682A6D08660234DDFE12492BC03B0D3AA9F6D7C.
 
 Coordinator/A: analyze correctness and responsiveness of long actual UI operations when the frozen handoff is available. Keep resizing light while held; use lifecycle/generation-correlated publication after release. Current worker-only quality timings do not prove UI responsiveness, detail publication or absence of stale content.
+
+## Status erratum — 2026-10-11, revision43
+
+This historical report keeps its original pins and raw observations. Current status and superseding evidence: [canonical Agent B index](../../handoffs/gui-profiling-01/current-status.md). The prior package-wait and terminal-topmost hypotheses are superseded there; historical failed runs remain failed.

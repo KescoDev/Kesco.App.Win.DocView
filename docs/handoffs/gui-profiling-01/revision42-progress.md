@@ -13,3 +13,7 @@ Independent quality toolkit now includes exact integer area-overlap intensity re
 Agent A / coordinator: analyze the correctness of the long UI operations and the edge-line reproducer. Publish immutable revision41 Managed/Native packages from the same product source/tree, hashes, actual GUI backend identity and correlated resize/library intervals. For revision42, provide the actual displayed viewport/publication contract requested in docs/handoffs/image-quality-validation-03/oracle-contract.md. Worker-only decoded pixels cannot prove displayed detail, correct annotation geometry or rejection of stale generations. Old fc7334fe packages are not silently substituted for final corrections packages.
 
 Dependent final comparisons: WAITING_PINNED_PACKAGES_REVISION41 and WAITING_PINNED_QUALITY_PACKAGE_AND_ACTUAL_PUBLICATION_CONTRACT. Independent GUI gates above remain open separately. Real-domain network, email and equipment validation remain USER_DEFERRED. No production acceptance, full-GUI PASS or complete task claim is made.
+
+## Status erratum — 2026-10-11, revision43
+
+This historical report keeps its original pins and raw observations. Current status and superseding evidence: [canonical Agent B index](current-status.md). The prior package-wait and terminal-topmost hypotheses are superseded there; historical failed runs remain failed.

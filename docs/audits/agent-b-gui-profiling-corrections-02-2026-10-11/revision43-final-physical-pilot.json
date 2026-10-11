@@ -1,0 +1,120 @@
+﻿{
+    "Source":  "d4fbcad1",
+    "Product":  "9b7e14a5768efcaa57d393d8d9bfe3477ef27c29",
+    "Status":  "REQUIRED_ESCAPE_ASSERTION_FAILED",
+    "Result":  {
+                   "Module":  "PhysicalResize",
+                   "Passed":  false,
+                   "CompletedRoute":  true,
+                   "Comparable":  true,
+                   "AllRequiredActionsPassed":  false,
+                   "ScenarioMilliseconds":  24751.159,
+                   "OwnedPrimaryExited":  true
+               },
+    "RawCancelReceiptSha256":  "EB8569C6F2AEA11F4595CA979EAA9B55CC314ABCFEF4011264CDB9E120A9E61F",
+    "Primary":  "TimeoutException:PredicateDeadline:physical-lane-escape-restored:Preview.Thumbnails",
+    "Cleanup":  "",
+    "FinalWidth":  124,
+    "Phases":  [
+                   {
+                       "Phase":  "Admission",
+                       "OwnerPid":  14052,
+                       "OwnerStart":  639273159913807465,
+                       "Session":  3,
+                       "Window":  22414056,
+                       "Foreground":  22414056,
+                       "Capture":  0,
+                       "CapturePid":  0,
+                       "Focus":  22414056,
+                       "TargetFocused":  true,
+                       "Dpi":  96,
+                       "Monitor":  {
+                                       "Left":  0,
+                                       "Top":  0,
+                                       "Right":  1920,
+                                       "Bottom":  1080
+                                   },
+                       "SplitterX":  154
+                   },
+                   {
+                       "Phase":  "Pressed",
+                       "OwnerPid":  14052,
+                       "OwnerStart":  639273159913807465,
+                       "Session":  3,
+                       "Window":  22414056,
+                       "Foreground":  22414056,
+                       "Capture":  22414056,
+                       "CapturePid":  14052,
+                       "Focus":  22414056,
+                       "TargetFocused":  true,
+                       "Dpi":  96,
+                       "Monitor":  {
+                                       "Left":  0,
+                                       "Top":  0,
+                                       "Right":  1920,
+                                       "Bottom":  1080
+                                   },
+                       "SplitterX":  154
+                   },
+                   {
+                       "Phase":  "BeforeEscape",
+                       "OwnerPid":  14052,
+                       "OwnerStart":  639273159913807465,
+                       "Session":  3,
+                       "Window":  22414056,
+                       "Foreground":  22414056,
+                       "Capture":  22414056,
+                       "CapturePid":  14052,
+                       "Focus":  22414056,
+                       "TargetFocused":  true,
+                       "Dpi":  96,
+                       "Monitor":  {
+                                       "Left":  0,
+                                       "Top":  0,
+                                       "Right":  1920,
+                                       "Bottom":  1080
+                                   },
+                       "SplitterX":  154
+                   },
+                   {
+                       "Phase":  "AfterEscape",
+                       "OwnerPid":  14052,
+                       "OwnerStart":  639273159913807465,
+                       "Session":  3,
+                       "Window":  22414056,
+                       "Foreground":  22414056,
+                       "Capture":  0,
+                       "CapturePid":  0,
+                       "Focus":  22414056,
+                       "TargetFocused":  true,
+                       "Dpi":  96,
+                       "Monitor":  {
+                                       "Left":  0,
+                                       "Top":  0,
+                                       "Right":  1920,
+                                       "Bottom":  1080
+                                   },
+                       "SplitterX":  214
+                   },
+                   {
+                       "Phase":  "Released",
+                       "OwnerPid":  14052,
+                       "OwnerStart":  639273159913807465,
+                       "Session":  3,
+                       "Window":  22414056,
+                       "Foreground":  22414056,
+                       "Capture":  0,
+                       "CapturePid":  0,
+                       "Focus":  22414056,
+                       "TargetFocused":  true,
+                       "Dpi":  96,
+                       "Monitor":  {
+                                       "Left":  0,
+                                       "Top":  0,
+                                       "Right":  1920,
+                                       "Bottom":  1080
+                                   },
+                       "SplitterX":  214
+                   }
+               ]
+}
