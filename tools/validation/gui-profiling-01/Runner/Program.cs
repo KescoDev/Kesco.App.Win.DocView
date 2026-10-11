@@ -8,6 +8,7 @@ using Point=System.Windows.Point;
 
 if(args.Length==1&&args[0]=="--self-test-cleanup")return OwnedCleanupVerifier.SelfTest();
 if(args.Length==1&&args[0]=="--self-test-acceptance")return AcceptanceManifest.SelfTest();
+if(args.Length==1&&args[0]=="--self-test-window-elevation")return OwnedWindowElevation.SelfTest();
 if(args.Length==3&&args[0]=="--probe-backend")return await BackendIdentityProbe.Run(Path.GetFullPath(args[1]),Path.GetFullPath(args[2]));
 if(args.Length==8&&args[0]=="--content-probe"){
     try{
