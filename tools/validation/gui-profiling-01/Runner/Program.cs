@@ -8,6 +8,7 @@ using Point=System.Windows.Point;
 
 if(args.Length==1&&args[0]=="--self-test-cleanup")return OwnedCleanupVerifier.SelfTest();
 if(args.Length==1&&args[0]=="--self-test-acceptance")return AcceptanceManifest.SelfTest();
+if(args.Length==1&&args[0]=="--self-test-layout-preferences")return LayoutPreferenceSnapshot.SelfTest();
 if(args.Length==1&&args[0]=="--self-test-window-elevation")return OwnedWindowElevation.SelfTest();
 if(args.Length==1&&args[0]=="--self-test-thumbnail-state")return ThumbnailStateSnapshot.SelfTest();
 if(args.Length==1&&args[0]=="--self-test-thumbnail-realization")return await ThumbnailStateRegression.Run();
@@ -441,6 +442,7 @@ async Task ResizeMainPanel(string splitterId,string panelId,bool horizontal,int 
     if(splitter is null||panel is null||splitter.Current.BoundingRectangle.IsEmpty)throw new Unavailable("WorkspaceSplitterUnavailable");
     double Size()=>horizontal?panel.Current.BoundingRectangle.Width:panel.Current.BoundingRectangle.Height;
     double original=Size();int handle=root!.Current.NativeWindowHandle;var originalFocus=AutomationElement.FocusedElement;var preferenceBefore=LayoutPreferenceSnapshot.Read();
+    double outerWidthPixels=root.Current.BoundingRectangle.Width,dpiScale=NativeWindows.GetDpiForWindow(new IntPtr(handle))/96d;
     var before=new{Geometry=panel.Current.BoundingRectangle,Focus=originalFocus.Current.AutomationId,Foreground=NativeWindows.Foreground().ToInt64()};
     string primaryIssue="",restoreIssue="";int displacement=0;
     try
@@ -462,11 +464,11 @@ async Task ResizeMainPanel(string splitterId,string panelId,bool horizontal,int 
             for(int i=0;i<Math.Abs(displacement);i++){CheckFocus();NativeWindows.Key(new IntPtr(handle),direction);await Task.Delay(80);}
             await Wait(()=>Math.Abs(Size()-original)<3,"splitter-original-geometry-restored:"+splitterId,5000);
             if(!preferenceBefore.Known)throw new Unavailable("OriginalSplitterPreferenceUnknown:"+preferenceBefore.Reason);
-            await Wait(()=>preferenceBefore.Matches(LayoutPreferenceSnapshot.Read()),"splitter-persisted-preference-restored:"+splitterId,5000);
+            await Wait(()=>preferenceBefore.Matches(LayoutPreferenceSnapshot.Read(),outerWidthPixels,dpiScale),"splitter-persisted-preference-restored:"+splitterId,5000);
             if(originalFocus.Current.ProcessId==main!.Id&&originalFocus.Current.IsEnabled)originalFocus.SetFocus();
         }
         catch(Exception e){restoreIssue=e.GetType().Name+":"+e.Message;comparable=false;passed=false;}
-        Write("resize-restore-"+splitterId+".json",new{Before=before,OriginalSize=original,FinalSize=Size(),Displacement=displacement,PrimaryIssue=primaryIssue,RestoreIssue=restoreIssue,Restored=restoreIssue.Length==0,PreferenceBefore=preferenceBefore,PreferenceAfter=LayoutPreferenceSnapshot.Read(),Preferences="Relevant splitter preferences read only; restoration through owned input; no file overwrite"});
+        Write("resize-restore-"+splitterId+".json",new{Before=before,OriginalSize=original,FinalSize=Size(),Displacement=displacement,PrimaryIssue=primaryIssue,RestoreIssue=restoreIssue,Restored=restoreIssue.Length==0,PreferenceBefore=preferenceBefore,PreferenceAfter=LayoutPreferenceSnapshot.Read(),OuterWidthPixels=outerWidthPixels,DpiScale=dpiScale,PreferenceQuantizationBoundPhysicalPixels=1,Preferences="Relevant splitter preferences read only; restoration through owned input; no file overwrite"});
         if(restoreIssue.Length>0)throw new RestoreFailedException(primaryIssue,restoreIssue);
     }
     void CheckFocus(){NativeWindows.CheckOwned(main!,startTicks,new IntPtr(handle),true);var f=AutomationElement.FocusedElement;if(f.Current.ProcessId!=main!.Id||f.Current.AutomationId!=splitterId)throw new Unavailable("OwnedSplitterFocusLost");}
