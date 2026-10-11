@@ -1,9 +1,9 @@
 ﻿{
     "Schema":  "DOCVIEW-B-CANONICAL-STATUS-v1",
     "Date":  "2026-10-11",
-    "CoordinatorRevision":  43,
-    "Status":  "SCOPED_HANDOFF_WITH_FAILED_ACCEPTANCE_GATES",
-    "Submission":  "FINAL_SCOPED_PACKAGE",
+    "CoordinatorRevision":  44,
+    "Status":  "TOOLS_PREPARED_WAITING_R44_IMMUTABLE_PAIR",
+    "Submission":  "R44_PREPARATION_HANDOFF",
     "OverallTaskDone":  false,
     "WaitingRevision41Packages":  false,
     "WaitingQualityPackages":  false,
@@ -258,5 +258,16 @@
                                     "AssemblyHash":  "D72D51761FAA928F11FE842A6FF3769F212BC418A6D1CE0A2D891B5B36C9A9BB",
                                     "Source":  "d4fbcad1",
                                     "Product":  "8ddc8aa09a3b87a355f65acb995b1d7df30431ee"
-                                }
+                                },
+    "Revision44":  {
+                       "Report":  "revision44-preparation.md",
+                       "RunnerSource":  "dedb92bb",
+                       "BundleSha256":  "B2181ECA9A6ED213908C2A20221A452DAF346E4B2BEFAAB334A47B7C6AC8A9D5",
+                       "ControlledMenuRegressionPassed":  true,
+                       "NoSdkSmokesPassed":  4,
+                       "NormalParentBuildPassed":  true,
+                       "ProductPilotRun":  false,
+                       "WaitingNewAPair":  true,
+                       "LastObservedATip":  "fde5cc97b1bb788b058f986975da99c924f82914"
+                   }
 }

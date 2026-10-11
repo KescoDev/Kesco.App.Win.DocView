@@ -1,3 +1,8 @@
+﻿# Current revision44 preparation
+
+Status: **TOOLS_PREPARED_WAITING_R44_IMMUTABLE_PAIR**. [R44-2 implementation and fresh checks](revision44-preparation.md). New owned menu route, four no-SDK smokes and normal parent build passed; actual new-product output/physical pilots are pending A's new clean immutable pair. Overall task acceptance remains false. The revision43 evidence below retains its original source/package pins.
+
+---
 # Agent B — canonical revision43 status, 2026-10-11
 
 Status: **SCOPED_HANDOFF_WITH_FAILED_ACCEPTANCE_GATES**. This index supersedes historical progress statuses; immutable raw observations remain evidence only of their original pins. Product source remains read-only. No whole-scenario or production PASS is claimed.
