@@ -14,6 +14,7 @@ if(args.Length==1&&args[0]=="--self-test-thumbnail-state")return ThumbnailStateS
 if(args.Length==1&&args[0]=="--self-test-thumbnail-realization")return await ThumbnailStateRegression.Run();
 if(args.Length==1&&args[0]=="--self-test-resize-failure-receipt")return ResizeFailureEvidence.SelfTest();
 if(args.Length==1&&args[0]=="--self-test-physical-gestures")return await PhysicalGestureRegression.Run();
+if(args.Length==3&&args[0]=="--trace-physical-gestures")return await PhysicalGestureRegression.Run(Path.GetFullPath(args[1]),args[2]=="--framework--"?null:Path.GetFullPath(args[2]));
 if(args.Length==1&&args[0]=="--self-test-aligned-render")return RenderedReferenceComparison.SelfTest();
 if(args.Length==7&&args[0]=="--independent-conversion"){try{await IndependentConversionProof.Verify(Path.GetFullPath(args[1]),Path.GetFullPath(args[2]),Path.GetFullPath(args[3]),args[4]=="all",int.Parse(args[5]),Path.GetFullPath(args[6]));return 0;}catch(Exception error){Console.Error.WriteLine(error);return 1;}}
 if(args.Length==1&&args[0]=="--self-test-owned-output-menus"){try{return await OwnedEditorMenuRegression.Run();}catch(Exception error){Console.Error.WriteLine(error);return 1;}}
@@ -279,13 +280,20 @@ async Task TemporaryExport(AutomationElement editor,RouteDocument document,bool 
 {
     if(string.IsNullOrWhiteSpace(document.SourceFile)||!File.Exists(document.SourceFile))throw new Unavailable("ExistingBoundSourceFileRequiredForContentProof");
     string directory=Path.Combine(output,"temporary-output-"+document.Id+"-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(directory);
-    AutomationElement? chooser=null;string primary="",cleanup="";
+    AutomationElement? chooser=null;string primary="",cleanup="",stage="open";
     try{
         await InvokeEditorOutput(editor,"Download",selected,surface);await Wait(()=>OwnedWindow("ArchiveOutput.Window") is not null,"temporary-output-window");chooser=OwnedWindow("ArchiveOutput.Window")!;
-        foreach(var field in new[]{("ArchiveOutput.Directory",directory),("ArchiveOutput.Reason","GUI profiling owned temporary conversion"),("ArchiveOutput.Pages",selected?"1":"")})((ValuePattern)Required(chooser,field.Item1).GetCurrentPattern(ValuePattern.Pattern)).SetValue(field.Item2);
+        // Window creation precedes Loaded -> asynchronous model.Load; CanEdit is false
+        // during that load. Admit initialized rows and enabled inputs before writing once.
+        stage="load-admission";var admission=Stopwatch.StartNew();
+        bool initiallyEnabled=Find(chooser,"ArchiveOutput.Directory")?.Current.IsEnabled==true;
+        await Wait(()=>Find(chooser,"ArchiveOutput.Directory")?.Current.IsEnabled==true&&Find(chooser,"ArchiveOutput.Items")?.FindFirst(TreeScope.Descendants,new PropertyCondition(AutomationElement.ControlTypeProperty,ControlType.DataItem)) is not null,"temporary-output-loaded-inputs",30000);
+        Write("temporary-output-admission-"+document.Id+".json",new{InitiallyEnabled=initiallyEnabled,WaitMilliseconds=admission.Elapsed.TotalMilliseconds,Condition="Loaded rows and enabled inputs before one-time SetValue/Toggle",InputRetried=false});
+        foreach(var field in new[]{("ArchiveOutput.Directory",directory),("ArchiveOutput.Reason","GUI profiling owned temporary conversion"),("ArchiveOutput.Pages",selected?"1":"")}){stage=field.Item1;((ValuePattern)Required(chooser,field.Item1).GetCurrentPattern(ValuePattern.Pattern)).SetValue(field.Item2);}
+        stage="checkboxes";
         SetCheck("ArchiveOutput.ConfirmedLocal",true);SetCheck("ArchiveOutput.ConfirmedNetwork",false);SetCheck("ArchiveOutput.KeepFormat",false);SetCheck("ArchiveOutput.Pdf",true);
         await Wait(()=>Find(chooser,"ArchiveOutput.Save")?.Current.IsEnabled==true,"temporary-output-inputs-admitted");
-        await Click(chooser,"ArchiveOutput.Save");
+        stage="submit";await Click(chooser,"ArchiveOutput.Save");
         var publicationWait=Stopwatch.StartNew();
         await Wait(()=>{
             if(Directory.EnumerateFiles(directory,"*.pdf").Count()==1)return true;
@@ -307,7 +315,7 @@ async Task TemporaryExport(AutomationElement editor,RouteDocument document,bool 
         if(document.Format is "TIF" or "TIFF")await IndependentConversionProof.Verify(package,document.SourceFile,file,!selected,selected?1:document.Pages,directory);
         else if(!geometry||!samples||sourceFrame.PixelsSha256!=convertedFrame.PixelsSha256)throw new InvalidDataException("ConvertedPageGeometryOrientationOrRenderedPixelsDiffer; same-format PDF strict equality required");
         await Relay(file);await Wait(()=>Find(root!,"B17.Status")?.Current.Name.Contains("Предпросмотр подготовлен",StringComparison.Ordinal)==true,"reopen-owned-export-preview",30000);
-    }catch(Exception e){primary=e.GetType().Name+":"+e.Message;throw;}
+    }catch(Exception e){primary=e.GetType().Name+":"+e.Message;Write("temporary-output-exception-"+document.Id+"-private.json",new{Stage=stage,Exception=e.ToString()});throw;}
     finally{
         try{if(chooser is not null&&OwnedWindow("ArchiveOutput.Window") is not null){await Click(chooser,"ArchiveOutput.Close");await Wait(()=>OwnedWindow("ArchiveOutput.Window") is null,"failed-output-owned-close",10000);}if(Find(root!,"B17.Incoming") is not null){await Click(root!,"B17.Cancel");await Click(root!,"B17.Close");await Wait(()=>Find(root!,"B17.Incoming") is null,"reopened-output-owned-close",10000);}}
         catch(Exception e){cleanup=e.GetType().Name+":"+e.Message;comparable=false;passed=false;}
