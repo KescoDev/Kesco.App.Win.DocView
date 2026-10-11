@@ -2,11 +2,34 @@ using DocView.Application;
 using DocView.Domain;
 using DocView.Presentation.Core;
 using Microsoft.Extensions.Logging.Abstractions;
+using System.Reflection;
 
 namespace DocView.Tests;
 
 public sealed partial class DocumentEditorViewModelTests
 {
+    [Fact]
+    public Task DuplicateStatePublicationWaitsForBlockedProjectionBeforeReportingCompletion() => Serialized(async () =>
+    {
+        await using var fixture = new Fixture(); var editor = await fixture.Open();
+        var type = typeof(DocumentEditorViewModel);
+        var slot = (LatestOperation)type.GetField("projectionSlot", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(editor)!;
+        var gate = (SemaphoreSlim)typeof(LatestOperation).GetField("gate", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(slot)!;
+        var version = (long)type.GetField("requestedVersion", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(editor)! + 1;
+        var change = new DocumentEditingChange(version, editor.State!);
+        var apply = type.GetMethod("ApplyAsync", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        await gate.WaitAsync(); Task? first = null, duplicate = null;
+        try
+        {
+            first = (Task)apply.Invoke(editor, [change])!;
+            duplicate = (Task)apply.Invoke(editor, [change])!;
+            Assert.False(first.IsCompleted); Assert.False(duplicate.IsCompleted);
+        }
+        finally { gate.Release(); }
+        await Task.WhenAll(first!, duplicate!).WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.False(editor.IsBusy);
+    });
+
     [Fact]
     public Task CloseObservesCancellationIgnoringDetailAndNeverPublishesItsLateFrame() => Serialized(async () =>
     {

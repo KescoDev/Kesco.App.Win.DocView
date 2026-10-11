@@ -269,7 +269,8 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
     /// <summary>Projects only a newer shared version; cancelled or delayed indexing cannot replace current state.</summary>
     private Task ApplyAsync(DocumentEditingChange change)
     {
-        if (view.IsReleased || change.Version <= requestedVersion) return Task.CompletedTask;
+        if (view.IsReleased) return Task.CompletedTask;
+        if (change.Version <= requestedVersion) return pendingProjection;
         requestedVersion = change.Version;
         if (change.IsClosed || change.State.Availability != DocumentEditingAvailability.Available)
         { preparedOutput = null; InvalidateRenderedPage(); InvalidateThumbnails(); }
@@ -277,7 +278,7 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
         { preparedOutput = null; InvalidateRenderedPage(); thumbnailSlot.Cancel(); }
         if (change.IsClosed) { closed = true; Changed(); }
         var indexed = projection;
-        return projectionSlot.RunAsync(token => indexed is not null && indexed.Change.State.Graph.Pages == change.State.Graph.Pages
+        return pendingProjection = projectionSlot.RunAsync(token => indexed is not null && indexed.Change.State.Graph.Pages == change.State.Graph.Pages
             ? Task.FromResult(indexed with { Change = change }) : Task.Run(() => Projection.Create(change, token), token), result =>
         {
             if (view.IsReleased || result.Change.Version <= stateVersion) return;
@@ -303,6 +304,8 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
         }, _ => { status = "Не удалось обновить состояние редактора. Повторите загрузку состояния."; Changed(); },
             value => { projecting = value; Changed(); }, lifetime.Token);
     }
+    // A command and the subscription can observe the same version. Both must join its actual projection.
+    private Task pendingProjection = Task.CompletedTask;
     /// <summary>Explicitly refreshes/freeze-checks the same baseline; an external update never silently replaces the dirty owner.</summary>
     public async Task RevalidateAsync(CancellationToken token)
     {

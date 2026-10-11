@@ -249,7 +249,8 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
         catch (IOException cleanup)
         {
             original.Data["DecoderCleanupFailureType"] = cleanup.GetType().Name;
-            try { logger.LogWarning("Decoder cleanup remains unconfirmed after {OriginalFailureType}: {CleanupFailureType}",
+            original.Data["DecoderCleanupFailure"] = cleanup;
+            try { logger.LogWarning(cleanup, "Decoder cleanup remains unconfirmed after {OriginalFailureType}: {CleanupFailureType}",
                 original.GetType().Name, cleanup.GetType().Name); } catch { }
         }
     }
