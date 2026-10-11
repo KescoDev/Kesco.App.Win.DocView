@@ -112,3 +112,41 @@ New Managed/Native publications use one clean pinned source/tree, shared private
 See `packages.json` in the final handoff for locations/manifests/runtime identity.
 Integration/main is not modified. Full-page cache OFF, Managed default, schema
 checks OFF, SQL patterns and protected host restrictions remain unchanged.
+
+## Final publication handoff
+
+Product source: `6f7dde074093c17384d3c4422380e16ebbcdfd9d`.
+Product tree: `48af091cc9cf57c71ad2f95dbf16f971729214ef`.
+Both publications were built from clean tracked source, then their package
+inventories were independently reverified against file hashes.
+
+| Backend | Immutable directory |
+|---|---|
+| Managed | `C:\docView_migration\publish\DocView-Revision44-Managed-6f7dde07-20261011-172610` |
+| Native | `C:\docView_migration\publish\DocView-Revision44-Native-6f7dde07-20261011-172610` |
+
+Adjacent `.zip`, `.sha256`, `.manifest.sha256`, `.tiff-manifest.json` and its
+hash are retained. `packages.json` pins archive/inventory/receipt/backend,
+main/worker/native DLL/resource provenance and private runtime hashes. Each
+distribution contains one private .NET 10.0.12 runtime shared by its apphosts;
+DeploymentProbe is absent. Upstream runtime binary verification is not claimed.
+
+New package worker GUI proofs passed 49 checks each: Managed TIFF1000 and
+Native PDF1000, using the same corrected source-built WPF probe. This is not
+an assertion that the published `DocView.exe` itself was exercised by that
+probe. The worker hashes differ from previous Quality03 packages; old worker
+evidence is not repinned. New identities and real-worker routes were checked.
+The fresh new-package physical pilot also stopped before SendInput at the
+exact-owned foreground check, and remains BLOCKED.
+
+Local evidence and tested-source hashes:
+`C:\docView_migration\artifacts\DocView-A-Resize44-71a79854341d4c8f9508a6ca9ae1bdc8`.
+Original invocation roots/receipts remain intact. All final successful GUI
+and publication invocations exited normally, proved their own process-tree
+completion and returned their unique local mutexes. No foreign process was
+terminated.
+
+R44-1 source correction and immutable handoff are complete within this scope.
+R44-1 physical published-main acceptance, R44-2 menu pilots and coordinator
+merge review are pending B/coordinator. The separately queued console filters
+task is not started; its prerequisite exact merge has not been assigned.
