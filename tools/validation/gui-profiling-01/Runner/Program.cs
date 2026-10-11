@@ -160,7 +160,16 @@ Process Launch(string request,bool primary=false)
     start.ArgumentList.Add(request);return Process.Start(start)!;
 }
 async Task Relay(string request){if(main is null||main.HasExited)throw new InvalidOperationException("PrimaryLost");using var relay=Launch(request);job!.Add(relay);await relay.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(15));if(relay.ExitCode!=0)throw new InvalidOperationException("RelayRefused");}
-AutomationElement? Find(AutomationElement parent,string id)=>parent.FindFirst(TreeScope.Descendants,new PropertyCondition(AutomationElement.AutomationIdProperty,id));
+AutomationElement? Find(AutomationElement parent,string id){
+    var match=parent.FindFirst(TreeScope.Descendants,new PropertyCondition(AutomationElement.AutomationIdProperty,id));
+    if(match is not null||parent!=root||main is null||main.HasExited)return match;
+    // Modeless owned windows can be desktop siblings instead of UIA descendants of MainWindow.
+    foreach(AutomationElement window in AutomationElement.RootElement.FindAll(TreeScope.Children,new PropertyCondition(AutomationElement.ProcessIdProperty,main.Id))){
+        if(window.Current.AutomationId==id)return window;
+        match=window.FindFirst(TreeScope.Descendants,new AndCondition(new PropertyCondition(AutomationElement.ProcessIdProperty,main.Id),new PropertyCondition(AutomationElement.AutomationIdProperty,id)));
+        if(match is not null)return match;
+    }return null;
+}
 AutomationElement? OwnedWindow(string id)=>Find(root!,id)??AutomationElement.RootElement.FindFirst(TreeScope.Children,new AndCondition(new PropertyCondition(AutomationElement.ProcessIdProperty,main!.Id),new PropertyCondition(AutomationElement.AutomationIdProperty,id)));
 AutomationElement Required(AutomationElement parent,string id)=>Find(parent,id)??throw new InvalidOperationException("MissingControl:"+id);
 async Task TemporaryExport(AutomationElement editor,RouteDocument document)
@@ -193,7 +202,7 @@ async Task TemporaryExport(AutomationElement editor,RouteDocument document)
     }
     void SetCheck(string id,bool enabled){var toggle=(TogglePattern)Required(chooser!,id).GetCurrentPattern(TogglePattern.Pattern);if(toggle.Current.ToggleState!=(enabled?ToggleState.On:ToggleState.Off))toggle.Toggle();if(toggle.Current.ToggleState!=(enabled?ToggleState.On:ToggleState.Off))throw new Unavailable("OutputCheckboxStateMismatch:"+id);}
 }
-async Task Click(AutomationElement parent,string id){await Wait(()=>{var element=Find(parent,id);if(element?.Current.IsEnabled!=true)return false;try{((InvokePattern)element.GetCurrentPattern(InvokePattern.Pattern)).Invoke();return true;}catch(ElementNotEnabledException){return false;}},"invoke-enabled:"+id);}
+async Task Click(AutomationElement parent,string id){await Wait(()=>{if(main is null||main.HasExited||main.StartTime.ToUniversalTime().Ticks!=startTicks||main.SessionId!=Process.GetCurrentProcess().SessionId)throw new InvalidOperationException("InvokeOwnerIdentityLost");var element=Find(parent,id);if(element?.Current.IsEnabled!=true)return false;if(element.Current.ProcessId!=main.Id)throw new InvalidOperationException("InvokeElementOwnerMismatch");try{((InvokePattern)element.GetCurrentPattern(InvokePattern.Pattern)).Invoke();return true;}catch(ElementNotEnabledException){return false;}},"invoke-enabled:"+id);}
 async Task ExpandMenu(string id){var menu=Required(root!,id);if(!menu.TryGetCurrentPattern(ExpandCollapsePattern.Pattern,out var p))throw new Unavailable("MenuExpansionUnavailable");((ExpandCollapsePattern)p).Expand();await Task.Delay(40);}
 List<AutomationElement> VisibleThumbnailRows(AutomationElement lane){var result=new List<AutomationElement>();var visible=lane.Current.BoundingRectangle;foreach(AutomationElement item in lane.FindAll(TreeScope.Descendants,new PropertyCondition(AutomationElement.ControlTypeProperty,ControlType.ListItem))){var bounds=item.Current.BoundingRectangle;if(item.Current.AutomationId.StartsWith("Preview.Thumbnail.",StringComparison.Ordinal)&&bounds.Width>0&&bounds.Bottom>visible.Top&&bounds.Top<visible.Bottom)result.Add(item);}return result;}
 async Task VisibleThumbnailsReady(AutomationElement lane){await Wait(()=>{var rows=VisibleThumbnailRows(lane);return rows.Count>0&&rows.All(row=>{string ordinal=row.Current.AutomationId["Preview.Thumbnail.".Length..];return Find(row,"Preview.ThumbnailImage."+ordinal)?.Current.Name=="Миниатюра страницы "+ordinal+" загружена";});});}

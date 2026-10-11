@@ -15,3 +15,5 @@ Requested additive diagnostics for A's actual displayed viewport: version, opera
 Also provide bounded pending/cancelled/stale counts and render lifecycle/worker session counters, with attribution and clock/completeness. Missing values remain UNKNOWN. Worker crash tests will target only PID/start/session captured for the current invocation. No archive overwrite, full-page cache switch, fax, physical printing or mail endpoints.
 
 Corrections-02 and quality-03 series stay separate. Final Managed/Native comparison requires the same frozen source/tree, route, runner, corpus and quality settings, three full GUI runs each. Individual small-fixture requests are labelled process-cold, OS cache unchanged; their three observations are not three GUI runs or a stable p95.
+
+Baseline tag/photometric semantics are checked against the primary [TIFF 6.0 specification](https://download.osgeo.org/libtiff/doc/TIFF6.pdf) and [LibTIFF coverage documentation](https://libtiff.gitlab.io/libtiff/specification/coverage.html). No third-party test image/code was copied.
