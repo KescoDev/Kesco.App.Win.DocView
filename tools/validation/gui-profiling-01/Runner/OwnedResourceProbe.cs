@@ -8,8 +8,9 @@ sealed class OwnedResourceProbe : IDisposable
     readonly Dictionary<string,ResourceObservation> observations=[];
     int unavailable;
     readonly OwnedJob job;
-    internal OwnedResourceProbe(OwnedJob job,int session)
+    internal OwnedResourceProbe(OwnedJob job,int session,int intervalMs=250)
     {
+        if(intervalMs is <10 or >1000)throw new ArgumentOutOfRangeException(nameof(intervalMs));sampleInterval=intervalMs;
         this.job=job;
         task=Task.Run(async()=>{
             while(!stop.IsCancellationRequested){
@@ -30,11 +31,12 @@ sealed class OwnedResourceProbe : IDisposable
                         }catch{Interlocked.Increment(ref unavailable);}
                     }
                 }catch{Interlocked.Increment(ref unavailable);}
-                try{await Task.Delay(250,stop.Token);}catch(OperationCanceledException){break;}
+                try{await Task.Delay(intervalMs,stop.Token);}catch(OperationCanceledException){break;}
             }
         });
     }
-    internal object Receipt()=>new{SampleIntervalMs=250,UnavailableObservations=unavailable,UnavailableJobIdentityObservations=job.UnavailableIdentityObservations,Scope="Owned job members only; sampled CPU delta excludes work before first sample; observed peaks may miss short-lived children; not codec CPU; first worker observation includes executable hashing overhead",Processes=observations.Values.ToArray()};
+    readonly int sampleInterval;
+    internal object Receipt()=>new{SampleIntervalMs=sampleInterval,UnavailableObservations=unavailable,UnavailableJobIdentityObservations=job.UnavailableIdentityObservations,JobAccounting=job.Accounting(),Scope="Owned job members only; sampled CPU delta excludes work before first sample; observed peaks may miss short-lived children; not codec CPU; first worker observation includes executable hashing overhead",Processes=observations.Values.ToArray()};
     public void Dispose(){stop.Cancel();if(!task.Wait(5000))throw new TimeoutException("Owned resource probe did not stop");stop.Dispose();}
 }
 sealed class ResourceObservation(int id,long start,string name,double firstCpu)

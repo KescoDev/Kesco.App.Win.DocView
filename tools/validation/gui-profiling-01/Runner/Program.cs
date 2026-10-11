@@ -10,8 +10,10 @@ if(args.Length==1&&args[0]=="--self-test-cleanup")return OwnedCleanupVerifier.Se
 if(args.Length==1&&args[0]=="--self-test-acceptance")return AcceptanceManifest.SelfTest();
 if(args.Length==3&&args[0]=="--probe-backend")return await BackendIdentityProbe.Run(Path.GetFullPath(args[1]),Path.GetFullPath(args[2]));
 if(args.Length==8&&args[0]=="--content-probe"){
+    try{
     var frame=await ContentFrameProbe.Read(Path.GetFullPath(args[1]),Path.GetFullPath(args[2]),int.Parse(args[3]),args[4],int.Parse(args[6]),int.Parse(args[7]));
-    File.WriteAllText(Path.GetFullPath(args[5]),JsonSerializer.Serialize(new{frame.PageCount,frame.Width,frame.Height,frame.PixelsSha256,frame.NativeGeometry,Pixels=frame.RawPixels}));return 0;
+    File.WriteAllText(Path.GetFullPath(args[5]),JsonSerializer.Serialize(new{frame.PageCount,frame.Width,frame.Height,frame.PixelsSha256,frame.NativeGeometry,frame.OwnedResources,Pixels=frame.RawPixels}));return 0;
+    }catch(Exception error){try{File.WriteAllText(Path.GetFullPath(args[5]),JsonSerializer.Serialize(new{Outcome="ERROR",Type=error.GetType().Name,Reason=error.Message}));}catch{}return 1;}
 }
 if (args.Length != 5) return 2;
 string package = Path.GetFullPath(args[0]), output = Path.GetFullPath(args[1]), thousand = args[2] == "--none--" ? "" : Path.GetFullPath(args[2]);
@@ -191,7 +193,7 @@ async Task TemporaryExport(AutomationElement editor,RouteDocument document)
         bool geometry=sourceFrame.Width==convertedFrame.Width&&sourceFrame.Height==convertedFrame.Height;
         bool samples=sourceFrame.Samples.SequenceEqual(convertedFrame.Samples);
         Write("temporary-content-"+document.Id+".json",new{Source=sourceFrame,Converted=convertedFrame,GeometryMatches=geometry,SampledPixelsMatch=samples,RenderedHashMatches=sourceFrame.PixelsSha256==convertedFrame.PixelsSha256,OutputSha256=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(file))),NoArchiveOverwrite=true,Validation="Separate actual worker renders; not pure codec time or proof of every page"});
-        if(!geometry||!samples)throw new InvalidDataException("ConvertedPageGeometryOrientationOrSampledPixelsDiffer; exact samples required until an approved conversion tolerance is supplied");
+        if(!geometry||!samples||sourceFrame.PixelsSha256!=convertedFrame.PixelsSha256)throw new InvalidDataException("ConvertedPageGeometryOrientationOrRenderedPixelsDiffer; exact bounded-frame equality required until an approved conversion tolerance is supplied");
         await Relay(file);await Wait(()=>Find(root!,"B17.Status")?.Current.Name.Contains("Предпросмотр подготовлен",StringComparison.Ordinal)==true,"reopen-owned-export-preview",30000);
     }catch(Exception e){primary=e.GetType().Name+":"+e.Message;throw;}
     finally{

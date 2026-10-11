@@ -18,6 +18,14 @@ sealed class OwnedJob : IDisposable
     public void Dispose() => handle.Dispose();
     public void Add(Process process)
     { if(!AssignProcessToJobObject(handle,process.Handle)) throw new Win32Exception(); }
+    internal object Accounting(){
+        var buffer=Marshal.AllocHGlobal(Math.Max(Marshal.SizeOf<AccountingInfo>(),Marshal.SizeOf<ExtendedLimits>()));
+        try{
+            if(!QueryInformationJobObject(handle,1,buffer,(uint)Marshal.SizeOf<AccountingInfo>(),out _))throw new Win32Exception();var cpu=Marshal.PtrToStructure<AccountingInfo>(buffer);
+            if(!QueryInformationJobObject(handle,9,buffer,(uint)Marshal.SizeOf<ExtendedLimits>(),out _))throw new Win32Exception();var memory=Marshal.PtrToStructure<ExtendedLimits>(buffer);
+            return new{Available=true,CpuMilliseconds=(cpu.User+cpu.Kernel)/10000d,TotalProcesses=cpu.TotalProcesses,ActiveProcessesAtReceipt=cpu.ActiveProcesses,PeakJobCommittedBytes=(ulong)memory.PeakJob,PeakProcessCommittedBytes=(ulong)memory.PeakProcess,Scope="Own job accounting includes active and terminated assigned processes; startup/IPC/console and runtime included; committed memory is not working set; not codec CPU"};
+        }catch(Exception e){return new{Available=false,Reason=e.GetType().Name,Scope="UNKNOWN_JOB_ACCOUNTING"};}finally{Marshal.FreeHGlobal(buffer);}
+    }
     public IReadOnlyList<(int Id,long StartUtcTicks)> Snapshot()
     {
         var result=new List<(int,long)>();var buffer=Marshal.AllocHGlobal(65536);
@@ -39,6 +47,7 @@ sealed class OwnedJob : IDisposable
     }
     [StructLayout(LayoutKind.Sequential)] struct BasicLimits { public long ProcessTime, JobTime; public uint Flags; public nuint Minimum, Maximum; public uint Processes; public nuint Affinity; public uint Priority, Scheduling; }
     [StructLayout(LayoutKind.Sequential)] struct Counters { public ulong Read, Write, Other, ReadBytes, WriteBytes, OtherBytes; }
+    [StructLayout(LayoutKind.Sequential)] struct AccountingInfo{public long User,Kernel,PeriodUser,PeriodKernel;public uint PageFaults,TotalProcesses,ActiveProcesses,TerminatedForLimits;}
     [StructLayout(LayoutKind.Sequential)] struct ExtendedLimits { public BasicLimits Basic; public Counters IO; public nuint ProcessMemory, JobMemory, PeakProcess, PeakJob; }
     [DllImport("kernel32", CharSet = CharSet.Unicode, SetLastError = true)] static extern SafeFileHandle CreateJobObject(IntPtr attributes, string? name);
     [DllImport("kernel32", SetLastError = true)] static extern bool SetInformationJobObject(SafeFileHandle job, int type, ref ExtendedLimits information, uint length);

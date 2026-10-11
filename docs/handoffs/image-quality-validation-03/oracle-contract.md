@@ -17,3 +17,5 @@ Also provide bounded pending/cancelled/stale counts and render lifecycle/worker 
 Corrections-02 and quality-03 series stay separate. Final Managed/Native comparison requires the same frozen source/tree, route, runner, corpus and quality settings, three full GUI runs each. Individual small-fixture requests are labelled process-cold, OS cache unchanged; their three observations are not three GUI runs or a stable p95.
 
 Baseline tag/photometric semantics are checked against the primary [TIFF 6.0 specification](https://download.osgeo.org/libtiff/doc/TIFF6.pdf) and [LibTIFF coverage documentation](https://libtiff.gitlab.io/libtiff/specification/coverage.html). No third-party test image/code was copied.
+
+Resource accounting follows [Microsoft job CPU accounting](https://learn.microsoft.com/windows/win32/api/winnt/ns-winnt-jobobject_basic_accounting_information) and [job memory accounting](https://learn.microsoft.com/windows/win32/api/winnt/ns-winnt-jobobject_extended_limit_information). Job CPU includes terminated assigned processes; committed memory is separately labelled, and sampled working-set/handles can miss brief activity. None is called direct codec CPU.
