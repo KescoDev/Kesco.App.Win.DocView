@@ -13,6 +13,46 @@ namespace DocView.Tests;
 
 public sealed partial class EditingNativeWorkerTests
 {
+    [Fact]
+    public async Task StreamingTiffPdfRetainedWangUsesLayerWriterAndOpaquePayloadRequiresExplicitRemoval()
+    {
+        string path = Path.Combine(directory, "wang-output.tif"); FixtureCorpus.WriteTiff(path, 64, 96, 1);
+        string before = FileHash(path);
+        string worker = Environment.GetEnvironmentVariable("DOCVIEW_A45_WORKER") ?? Path.Combine(AppContext.BaseDirectory, "Worker", "DocView.Imaging.Worker.exe");
+        await using var provider = new ProcessEditingArtifactProvider(Path.Combine(directory, "work"), worker,
+            new NoArchiveReads(), NullLogger<ProcessEditingArtifactProvider>.Instance, 1251);
+        using var choice = provider.RegisterImport(path); await using var source = await provider.OpenImportAsync(choice.Selection, default);
+        var page = Page(source); var authored = new DocumentEditingState([page], EditingOutputFormat.Tiff);
+        authored.LoadAnnotations(page.Id, await provider.ReadAnnotationsAsync(source, page, default));
+        authored.AddAnnotation(page.Id, new(Guid.NewGuid(), null, EditingAnnotationKind.Note, new(4, 8, 40, 32), "synthetic-author", "1",
+            new(0xff000000, 0xffffff00, 1, new("Arial", 6)), "Retained Wang note", true));
+        await using var tiff = await provider.PrepareNativeOutputAsync(authored.Snapshot(), [source], default);
+        var retained = new DocumentEditingState([Page(tiff)], EditingOutputFormat.Pdf);
+        await using var pdf = await provider.PrepareNativeOutputAsync(retained.Snapshot(), [tiff], default);
+        using (var independent = PdfDocument.Open(BoundedPreparedPath(pdf)))
+            Assert.Contains(independent.GetPage(1).GetAnnotations(), a => a.Content == "Retained Wang note");
+        Assert.Equal(before, FileHash(path));
+
+        string opaque = Path.Combine(directory, "opaque-output.tif"); FixtureCorpus.WriteTiff(opaque, 64, 96, 1);
+        using (var edit = Tiff.Open(opaque, "a"))
+        {
+            Assert.True(edit.SetDirectory(0));
+            edit.MergeFieldInfo([new TiffFieldInfo((TiffTag)32932, -3, -3, TiffType.BYTE, FieldBit.Custom, true, true, "OIAN_MARK_ATTRIBUTES")], 1);
+            Assert.True(edit.SetField((TiffTag)32932, 4, new byte[] { 1, 2, 3, 4 })); Assert.True(edit.RewriteDirectory());
+        }
+        Assert.Equal(new byte[] { 1, 2, 3, 4 }, ReadWangTag(opaque));
+        string opaqueHash = FileHash(opaque);
+        using var opaqueChoice = provider.RegisterImport(opaque); await using var opaqueSource = await provider.OpenImportAsync(opaqueChoice.Selection, default);
+        var opaquePage = Page(opaqueSource); var opaqueState = new DocumentEditingState([opaquePage], EditingOutputFormat.Pdf);
+        int files = Directory.GetFiles(Path.Combine(directory, "work"), "*", SearchOption.AllDirectories).Length;
+        await Assert.ThrowsAsync<DocumentContentException>(() => provider.PrepareNativeOutputAsync(opaqueState.Snapshot(), [opaqueSource], default));
+        Assert.Equal(files, Directory.GetFiles(Path.Combine(directory, "work"), "*", SearchOption.AllDirectories).Length);
+        opaqueState.ApplyOutputOptions([opaquePage.Id], new(Annotations: EditingAnnotationOutput.Remove));
+        await using var removed = await provider.PrepareNativeOutputAsync(opaqueState.Snapshot(), [opaqueSource], default);
+        VerifyStreamingPdf(opaque, BoundedPreparedPath(removed), [0]);
+        Assert.Equal(opaqueHash, FileHash(opaque));
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
