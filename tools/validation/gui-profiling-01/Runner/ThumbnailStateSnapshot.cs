@@ -43,6 +43,7 @@ internal sealed record ThumbnailStateSnapshot(bool Known, string Reason, string[
         if (lane.TryGetCurrentPattern(ScrollPattern.Pattern, out var initialScroll))
             ((ScrollPattern)initialScroll).SetScrollPercent(HorizontalScroll, VerticalScroll);
         var selection = (SelectionPattern)lane.GetCurrentPattern(SelectionPattern.Pattern);
+        if(selection.Current.IsSelectionRequired&&SelectedIds.Length==0)throw new InvalidOperationException("RequiredSelectionCannotRestoreEmptyState");
         if (SelectedIds.Length == 0)
             foreach (var item in selection.Current.GetSelection())
                 ((SelectionItemPattern)item.GetCurrentPattern(SelectionItemPattern.Pattern)).RemoveFromSelection();
