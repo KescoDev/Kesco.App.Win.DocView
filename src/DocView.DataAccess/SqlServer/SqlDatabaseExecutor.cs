@@ -72,12 +72,13 @@ public sealed partial class SqlDatabaseExecutor : ITransactionalDatabaseExecutor
         logger.LogDebug("Database operation started on thread {ThreadId}", Environment.CurrentManagedThreadId);
         try
         {
-            await using var connection = new SqlConnection(await GetConnectionStringAsync(cancellationToken).ConfigureAwait(false));
+            string actualConfiguration = await GetConnectionStringAsync(cancellationToken).ConfigureAwait(false);
+            await using var connection = new SqlConnection(actualConfiguration);
             await ManagementOperationSpan.RunAsync(management, operationName, "DatabaseOpen", async () => { await connection.OpenAsync(cancellationToken).ConfigureAwait(false); return true; }).ConfigureAwait(false);
             connected = true;
             await using var transaction = write
                 ? (SqlTransaction)await connection.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken).ConfigureAwait(false) : null;
-            observation = ObserveCommand(operationName, sql, commandType, parameters, deferred: true);
+            observation = ObserveCommand(operationName, sql, commandType, parameters, deferred: true, rawConnection: actualConfiguration);
             var command = new CommandDefinition(sql, observation is null ? parameters : new ObservedDapperParameters(parameters, observation), transaction, commandTimeout: commandTimeoutSeconds,
                 commandType: commandType, cancellationToken: cancellationToken);
             if (nonAtomicWrite) committing = true; // Any statement may commit; later failure cannot establish rollback.

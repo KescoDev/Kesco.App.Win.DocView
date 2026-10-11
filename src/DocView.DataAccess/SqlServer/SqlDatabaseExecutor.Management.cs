@@ -9,8 +9,9 @@ namespace DocView.DataAccess;
 
 public sealed partial class SqlDatabaseExecutor
 {
-    private CommandObservation? ObserveCommand(string operation, string text, CommandType type, object? parameters, bool deferred = false)
-        => management is null ? null : new(management, databaseKey, operation, text, type, parameters, deferred);
+    private CommandObservation? ObserveCommand(string operation, string text, CommandType type, object? parameters, bool deferred = false, string? rawConnection = null)
+        => management is null ? null : new(management, databaseKey, operation, text, type, parameters, deferred,
+            SqlConnectionIdentity.Capture(databaseKey, rawConnection));
 
     private sealed class ObservedDapperParameters(object? original, CommandObservation observation)
         : SqlMapper.IDynamicParameters, SqlMapper.IParameterCallbacks
@@ -30,18 +31,21 @@ public sealed partial class SqlDatabaseExecutor
         private readonly Stopwatch watch = Stopwatch.StartNew();
         private readonly string database, operation, text;
         private readonly CommandType type;
+        private readonly SqlConnectionObservation connection;
+        private long startTick = Stopwatch.GetTimestamp();
         private object? parameters;
         private bool ended, active;
         internal CommandObservation(IManagementDiagnostics target, string database, string operation,
-            string text, CommandType type, object? parameters, bool deferred)
+            string text, CommandType type, object? parameters, bool deferred, SqlConnectionObservation connection)
         {
             this.target = target; this.database = database; this.operation = operation;
             this.text = text; this.type = type;
+            this.connection = connection;
             this.parameters = parameters is SqlCommand command ? command.Parameters.Cast<SqlParameter>().ToArray() : parameters;
             if (!deferred) { active = true; Publish(OperationOutcome.Active, null, null); }
         }
         internal void Bind(SqlCommand command)
-        { parameters = command.Parameters.Cast<SqlParameter>().ToArray(); active = true; Publish(OperationOutcome.Active, null, null); }
+        { parameters = command.Parameters.Cast<SqlParameter>().ToArray(); watch.Restart(); startTick = Stopwatch.GetTimestamp(); active = true; Publish(OperationOutcome.Active, null, null); }
         internal void End(OperationOutcome outcome, long? rows = null, Exception? error = null)
         { if (ended || !active) return; ended = true; Publish(outcome, rows is >= 0 ? rows : null, error); }
         private void Publish(OperationOutcome outcome, long? rows, Exception? error)
@@ -66,7 +70,7 @@ public sealed partial class SqlDatabaseExecutor
                         Add(property.Name, property.GetValue(parameters), property.PropertyType.Name, "Input");
                 target.PublishSql(new(id, operationId, database, operation, type.ToString(), null, false, types, outcome,
                     outcome == OperationOutcome.Active ? null : watch.Elapsed, rows,
-                    error?.GetType().Name, text, values, error?.Message, directions));
+                    error?.GetType().Name, text, values, error?.Message, directions, connection, startTick, Stopwatch.Frequency));
             }
             catch { /* Observation failure must not suppress or replay SQL. */ }
         }

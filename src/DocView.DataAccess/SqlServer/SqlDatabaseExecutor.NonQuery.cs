@@ -45,7 +45,8 @@ public sealed partial class SqlDatabaseExecutor
         var command = connection.CreateCommand();
         try
         {
-            connection.ConnectionString = await GetConnectionStringAsync(deadline.Token).ConfigureAwait(false);
+            string actualConfiguration = await GetConnectionStringAsync(deadline.Token).ConfigureAwait(false);
+            connection.ConnectionString = actualConfiguration;
             command.CommandText = procedureName; command.CommandType = commandType;
             command.CommandTimeout = commandTimeoutSeconds;
             foreach (var descriptor in parameters)
@@ -61,7 +62,7 @@ public sealed partial class SqlDatabaseExecutor
             await DocView.Application.ManagementOperationSpan.RunAsync(management, operationName, "DatabaseOpen", async () => { await connection.OpenAsync(deadline.Token).ConfigureAwait(false); return true; }).ConfigureAwait(false);
             connected = true;
             deadline.Token.ThrowIfCancellationRequested();
-            observation = ObserveCommand(operationName, procedureName, commandType, command);
+            observation = ObserveCommand(operationName, procedureName, commandType, command, rawConnection: actualConfiguration);
             dispatched = true;
             int affected = await command.ExecuteNonQueryAsync(deadline.Token).ConfigureAwait(false);
             // A cancellation that arrives after the driver's confirmed completion must not erase that response.

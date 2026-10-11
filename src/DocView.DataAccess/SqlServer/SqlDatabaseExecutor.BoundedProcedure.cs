@@ -46,7 +46,8 @@ public sealed partial class SqlDatabaseExecutor
         var connection = new SqlConnection(); var command = connection.CreateCommand(); SqlDataReader? reader = null;
         try
         {
-            connection.ConnectionString = await GetConnectionStringAsync(deadline.Token).ConfigureAwait(false);
+            string actualConfiguration = await GetConnectionStringAsync(deadline.Token).ConfigureAwait(false);
+            connection.ConnectionString = actualConfiguration;
             try { scope = logger.BeginScope(new Dictionary<string, object> { ["DatabaseOperationId"] = id, ["Query"] = operationName, ["Provider"] = "SqlServer" }); } catch { }
             command.CommandText = procedureName; command.CommandType = CommandType.StoredProcedure; command.CommandTimeout = commandTimeoutSeconds;
             foreach (var descriptor in parameters)
@@ -59,7 +60,7 @@ public sealed partial class SqlDatabaseExecutor
             }
             await DocView.Application.ManagementOperationSpan.RunAsync(management, operationName, "DatabaseOpen", async () => { await connection.OpenAsync(deadline.Token).ConfigureAwait(false); return true; }).ConfigureAwait(false);
             connected = true;
-            observation = ObserveCommand(operationName, procedureName, CommandType.StoredProcedure, command);
+            observation = ObserveCommand(operationName, procedureName, CommandType.StoredProcedure, command, rawConnection: actualConfiguration);
             dispatchAttempted = true;
             reader = await command.ExecuteReaderAsync(CommandBehavior.SequentialAccess, deadline.Token).ConfigureAwait(false);
             var rows = new List<T>(Math.Min(maximumRows, 128)); bool mapped = false;

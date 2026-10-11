@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
+using Microsoft.Win32.SafeHandles;
 
 namespace DocView.Infrastructure;
 
@@ -8,6 +9,7 @@ namespace DocView.Infrastructure;
 public sealed class ManagementTerminalSession : IDisposable
 {
     private bool attached;
+    private SafeFileHandle? ownedInput, ownedOutput;
     /// <summary>Redirected standard streams remain usable; no WPF or resident window is created.</summary>
     public ManagementTerminalSession(bool dedicatedWindow = false)
     {
@@ -15,12 +17,21 @@ public sealed class ManagementTerminalSession : IDisposable
         {
             // The observer owns a terminal even when its GUI inherited redirected handles.
             // Detaching this child never detaches or cancels the resident process.
-            if (GetConsoleWindow() != IntPtr.Zero) FreeConsole();
+            // A CREATE_NO_WINDOW console can still be attached while its HWND is
+            // zero. FreeConsole detaches this process only, also in that case.
+            FreeConsole();
             attached = AllocConsole();
             if (!attached) throw new IOException("ManagementTerminalAllocationFailed");
+            // STARTF_USESTDHANDLES can preserve inherited pipes/invalid handles even
+            // after AllocConsole. Bind this observer to its actual owned terminal.
+            ownedInput = CreateFile("CONIN$", 0xC0000000, 3, IntPtr.Zero, 3, 0, IntPtr.Zero);
+            ownedOutput = CreateFile("CONOUT$", 0xC0000000, 3, IntPtr.Zero, 3, 0, IntPtr.Zero);
+            if (ownedInput.IsInvalid || ownedOutput.IsInvalid || !SetStdHandle(-10, ownedInput.DangerousGetHandle())
+                || !SetStdHandle(-11, ownedOutput.DangerousGetHandle()) || !SetStdHandle(-12, ownedOutput.DangerousGetHandle()))
+            { Dispose(); throw new IOException("ManagementTerminalHandlesUnavailable"); }
             Console.SetIn(new StreamReader(Console.OpenStandardInput()));
-            Console.SetOut(new StreamWriter(Console.OpenStandardOutput()) { AutoFlush = true });
-            Console.SetError(new StreamWriter(Console.OpenStandardError()) { AutoFlush = true });
+            var writer = new StreamWriter(Console.OpenStandardOutput()) { AutoFlush = true };
+            Console.SetOut(writer); Console.SetError(writer);
             return;
         }
         if (GetConsoleWindow() != IntPtr.Zero) return;
@@ -29,11 +40,15 @@ public sealed class ManagementTerminalSession : IDisposable
         attached = dedicatedWindow ? AllocConsole() : AttachConsole(unchecked((uint)-1)) || AllocConsole();
     }
     /// <inheritdoc />
-    public void Dispose() { if (attached) { FreeConsole(); attached = false; } }
+    public void Dispose()
+    { if (attached) { FreeConsole(); attached = false; } ownedInput?.Dispose(); ownedOutput?.Dispose(); ownedInput = ownedOutput = null; }
     [DllImport("kernel32.dll")] private static extern IntPtr GetConsoleWindow();
     [DllImport("kernel32.dll")] private static extern IntPtr GetStdHandle(int id);
     [DllImport("kernel32.dll")] private static extern uint GetFileType(IntPtr handle);
     [DllImport("kernel32.dll", SetLastError = true)] private static extern bool AttachConsole(uint processId);
     [DllImport("kernel32.dll", SetLastError = true)] private static extern bool AllocConsole();
     [DllImport("kernel32.dll")] private static extern bool FreeConsole();
+    [DllImport("kernel32.dll", SetLastError = true)] private static extern bool SetStdHandle(int id, IntPtr handle);
+    [DllImport("kernel32.dll", EntryPoint = "CreateFileW", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern SafeFileHandle CreateFile(string path, uint access, uint share, IntPtr security, uint disposition, uint flags, IntPtr template);
 }

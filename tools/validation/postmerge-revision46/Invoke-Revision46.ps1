@@ -1,6 +1,6 @@
 #requires -Version 5.1
 [CmdletBinding()]
-param([Parameter(Mandatory)][ValidateSet('BuildRunner','Console','Route')][string]$Case,
+param([Parameter(Mandatory)][ValidateSet('BuildRunner','Console','Filters','Route')][string]$Case,
  [Parameter(Mandatory)][string]$ArtifactDirectory,[string]$Route,[string]$NativePrinter,[ValidateRange(30,900)][int]$DeadlineSeconds=180)
 $ErrorActionPreference='Stop'
 $root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))
@@ -13,10 +13,10 @@ $package=Join-Path $root 'src/DocView.Presentation.Wpf/bin/tiff/Managed/Release/
 $admission=Join-Path $artifact 'admitted'
 if($Case -eq 'BuildRunner'){
  $start=[Diagnostics.ProcessStartInfo]::new('dotnet','build tools/validation/gui-profiling-01/Runner/Runner.csproj -c Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -v:minimal')
-}elseif($Case -eq 'Console'){
+}elseif($Case -in @('Console','Filters')){
  $exe=Join-Path $root 'tools/validation/console-integration-02/Proof/bin/tiff/Managed/Release/net10.0-windows/DocView.Console02.Proof.exe'
  $worker=Join-Path $package 'ImagingWorker/DocView.Imaging.Worker.exe'
- $start=[Diagnostics.ProcessStartInfo]::new($exe,('Console "'+$artifact+'" "'+$worker+'" '+(Get-FileHash -LiteralPath $worker).Hash))
+ $start=[Diagnostics.ProcessStartInfo]::new($exe,($Case+' "'+$artifact+'" "'+$worker+'" '+(Get-FileHash -LiteralPath $worker).Hash))
 }else{
  $exe=Join-Path $root 'tools/validation/gui-profiling-01/Runner/bin/tiff/Managed/Release/net10.0-windows/Runner.exe'
  if(!$Route -or $Route.Contains('"')){throw 'EXACT_ROUTE_REQUIRED'}

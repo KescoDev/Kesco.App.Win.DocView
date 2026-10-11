@@ -24,7 +24,8 @@ public sealed partial class SqlDatabaseExecutor : IOriginalStampSqlExecutor
                 throw new ArgumentException("Invalid original stamp command.");
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(commandTimeoutSeconds));
         Guid operation = Guid.NewGuid(); bool dispatched = false;
-        await using var connection = new SqlConnection(await GetConnectionStringAsync(deadline.Token).ConfigureAwait(false));
+        string actualConfiguration = await GetConnectionStringAsync(deadline.Token).ConfigureAwait(false);
+        await using var connection = new SqlConnection(actualConfiguration);
         SqlTransaction? batch = null;
         try
         {
@@ -41,7 +42,7 @@ public sealed partial class SqlDatabaseExecutor : IOriginalStampSqlExecutor
                 }
                 if (!statement.Stamp.IsDefault) command.Parameters.Add(new SqlParameter("@Stamp", SqlDbType.Image) { Value = statement.Stamp.ToArray() });
                 deadline.Token.ThrowIfCancellationRequested(); dispatched = true;
-                var observation = ObserveCommand("Stamp.CatalogAdministration", statement.Sql, CommandType.Text, command);
+                var observation = ObserveCommand("Stamp.CatalogAdministration", statement.Sql, CommandType.Text, command, rawConnection: actualConfiguration);
                 try
                 {
                     if (transaction || !scalarResult) scalar = await command.ExecuteNonQueryAsync(deadline.Token).ConfigureAwait(false);

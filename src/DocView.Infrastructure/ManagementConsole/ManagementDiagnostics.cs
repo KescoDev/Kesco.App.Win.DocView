@@ -30,7 +30,7 @@ public sealed class ManagementDiagnostics(JsonFileLoggerProvider provider, ILogg
             { if (active.Count < 1024 || active.ContainsKey(operation.OperationId)) { active[operation.OperationId] = operation; observedAt[operation.OperationId] = clock.GetTimestamp(); } }
             else { active.Remove(operation.OperationId); observedAt.Remove(operation.OperationId); }
         }
-        logger.LogInformation(new EventId(3100, "OperationObservation"),
+        logger.Log(operation.Outcome is OperationOutcome.Error or OperationOutcome.Timeout ? LogLevel.Error : LogLevel.Information, new EventId(3100, "OperationObservation"),
             "Operation {Operation} {OperationId} parent {ParentId}, stage {Stage}, outcome {Outcome}, elapsed {ElapsedMs}, bytes {Bytes}, pages {Pages}",
             operation.Operation, operation.OperationId, operation.ParentId, operation.Stage, operation.Outcome,
             operation.Elapsed.TotalMilliseconds, operation.Bytes, operation.Pages);
@@ -41,10 +41,15 @@ public sealed class ManagementDiagnostics(JsonFileLoggerProvider provider, ILogg
         if (command.DatabaseKey is not ("DS_doc" or "DS_user" or "DS_person" or "DS_buh") ||
             !Name.IsMatch(command.Operation) || command.CommandType is not ("Text" or "StoredProcedure")) return;
         string text = SafeSql(command);
-        logger.LogInformation(new EventId(3101, "SqlCommandObservation"),
-            "SQL {DatabaseKey} {Operation} {CommandId} {OperationId}, {CommandType}: {SafeCommand}; {Outcome}, client {ElapsedMs} ms, rows {RowCount}, metadata {TypeMetadata}, error {DiagnosticReason}; parameters {ParameterValues}",
+        logger.Log(command.Outcome is OperationOutcome.Error or OperationOutcome.Timeout ? LogLevel.Error : LogLevel.Information, new EventId(3101, "SqlCommandObservation"),
+            "SQL {DatabaseKey} {Operation} {CommandId} {OperationId}, {CommandType}; connection {ConnectionIdentity} {ConnectionStatus} {ConnectionServer} {ConnectionDatabase} {ConnectionString}; {Outcome}, client {ElapsedMs} ms, rows {RowCount}; started {StartTick} {Frequency}; SQL: {SafeCommand}; metadata {TypeMetadata}, error {DiagnosticReason}; parameters {ParameterValues}",
             command.DatabaseKey, command.Operation, command.CommandId, command.OperationId, command.CommandType,
-            new ConsoleDiagnosticValue(command.RawCommandText ?? command.SafeCommandText ?? "[NOT_INSTRUMENTED]", text), command.Outcome, command.ClientDuration?.TotalMilliseconds, command.AffectedRows,
+            command.Connection?.Id, command.Connection?.Status ?? "NotProvided",
+            new ConsoleDiagnosticValue(command.Connection?.Server ?? "[NOT_INSTRUMENTED]", "[RAW_UNAVAILABLE]"),
+            new ConsoleDiagnosticValue(command.Connection?.Database ?? "[NOT_INSTRUMENTED]", "[RAW_UNAVAILABLE]"),
+            new ConsoleDiagnosticValue(command.Connection?.Raw ?? "[NOT_INSTRUMENTED]", "[REDACTED]"),
+            command.Outcome, command.ClientDuration?.TotalMilliseconds, command.AffectedRows, command.StartTick, command.Frequency,
+            new ConsoleDiagnosticValue(command.RawCommandText ?? command.SafeCommandText ?? "[NOT_INSTRUMENTED]", text),
             string.Join(", ", command.ParameterTypes.Take(64).Where(x => Name.IsMatch(x.Key.TrimStart('@')) && Name.IsMatch(x.Value))
                 .Select(x => x.Key + ":" + x.Value)), new ConsoleDiagnosticValue(command.RawError ?? command.SafeError ?? "", DiagnosticText.Protect(command.SafeError)),
                 new ConsoleDiagnosticValue(command.ParameterValues is { } values ? string.Join("; ", values.Take(64).Select(x => x.Key

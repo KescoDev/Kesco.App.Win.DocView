@@ -16,6 +16,8 @@ internal static partial class Program
     {
         if (args.Length == 4 && args[0] == "Sql") return await SqlAsync(args[1]);
         if (args.Length == 4 && args[0] == "Console") return await ConsoleAsync(args);
+        if (args.Length == 4 && args[0] == "Filters") return await FiltersAsync(args);
+        if (args.Length == 3 && args[0] == "FilterObserver") return await FilterObserverAsync(args);
         if (args.Length != 4 || args[0] != "Worker") return 2;
         string root = Path.GetFullPath(args[1]), executable = Path.GetFullPath(args[2]);
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(90));

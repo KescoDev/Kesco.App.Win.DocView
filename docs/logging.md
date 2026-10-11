@@ -1,4 +1,15 @@
-> **Политика 10.10.2026, revision38 / CONSOLE-RAW-01:** полный защищённый файл Trace..Critical; исходные данные обычной управляющей консоли на этапе отладки; защищённые export/email. Startup/producer wiring принадлежит А, компоненты консоли/общего логирования — Б. Старые отчёты подтверждают только собственные SHA.
+> **Revision46 / CONSOLE-RAW-01:** полный защищённый файл Trace..Critical; исходные данные обычной управляющей консоли на этапе отладки; защищённые export/email. А владеет текущими console/SQL diagnostic edits. Старые отчёты подтверждают только собственные SHA.
+
+Управляющая консоль имеет [единый экран фильтров](features/management-console/filters.md).
+`2 Логи → F → 2` показывает все ошибки. `F → 5 → K → T → Q → Enter` задаёт пересечение
+SQL-ошибок, фактического подключения, строгого `>N` клиентского времени и подстроки
+SQL/имени процедуры. Набор7 — медленные завершённые SQL. Source/importance/presentation
+независимы, условия идут до свёртки; R сохраняет только формат. Raw search не пишется
+в version2 settings или именованные наборы. Connection identity — opaque GUID от
+DS/effective provider configuration до password redaction, без изменений Persist
+Security Info/registry/SQL patterns. Error/Timeout producer теперь пишет Error,
+Cancelled — Information. SQL source включает command3101 и existing failure1095
+без выдуманных текстов/метрик при отказе до dispatch. Фильтры observer не уменьшают файл.
 
 # Общий движок логирования DocView
 

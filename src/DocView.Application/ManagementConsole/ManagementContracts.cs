@@ -14,7 +14,7 @@ public enum OperationOutcome { Active, Success, Error, Cancelled, Timeout }
 /// <summary>Detached live-console values plus a protected projection for file/export. Never pass provider objects.</summary>
 public sealed record ManagementEvent(long Sequence, DateTimeOffset Timestamp, string Level, int EventId,
     string Component, string Operation, Guid? OperationId, string Message,
-    IReadOnlyDictionary<string, string> Properties, ManagementEvent? ProtectedProjection = null);
+    IReadOnlyDictionary<string, string> Properties, ManagementEvent? ProtectedProjection = null, bool Readback = false);
 
 /// <summary>Client-side measured command. Raw fields are live-console only; safe template and type metadata serve file/export.</summary>
 public sealed record SqlCommandObservation(Guid CommandId, Guid? OperationId, string DatabaseKey,
@@ -22,7 +22,11 @@ public sealed record SqlCommandObservation(Guid CommandId, Guid? OperationId, st
     IReadOnlyDictionary<string, string> ParameterTypes, OperationOutcome Outcome,
     TimeSpan? ClientDuration = null, long? AffectedRows = null, string? SafeError = null,
     string? RawCommandText = null, IReadOnlyDictionary<string, string>? ParameterValues = null,
-    string? RawError = null, IReadOnlyDictionary<string, string>? ParameterDirections = null);
+    string? RawError = null, IReadOnlyDictionary<string, string>? ParameterDirections = null,
+    SqlConnectionObservation? Connection = null, long? StartTick = null, long? Frequency = null);
+
+/// <summary>Actual command-time configuration. Raw/server/database are live-only; Id is opaque in files/settings.</summary>
+public sealed record SqlConnectionObservation(Guid? Id, string Status, string Server = "", string Database = "", string? Raw = null);
 
 public sealed record OperationObservation(Guid OperationId, Guid? ParentId, string Operation, string Stage,
     OperationOutcome Outcome, TimeSpan Elapsed, long? Bytes = null, int? Pages = null);

@@ -8,8 +8,8 @@ using DocView.Presentation.Core;
 namespace DocView.Presentation.Wpf;
 
 /// <summary>Auxiliary terminal mode. Construction creates no WPF window, SQL connection or business runtime.</summary>
-public sealed class ManagementConsoleEntryPoint(string logDirectory, IManagementConnectionEditor connections,
-    string? isolatedTestNamespace = null, Action<string>? interactionObserver = null) : IManagementConsoleEntryPoint
+public sealed partial class ManagementConsoleEntryPoint(string logDirectory, IManagementConnectionEditor connections,
+    string? isolatedTestNamespace = null, Action<string>? interactionObserver = null, string? initialDisplayLevel = null) : IManagementConsoleEntryPoint
 {
     private readonly ManagementView view = new();
     private readonly OperationStatistics statistics = new();
@@ -27,7 +27,7 @@ public sealed class ManagementConsoleEntryPoint(string logDirectory, IManagement
     private DateTimeOffset nextRefresh;
     private readonly ManagementScreenBuffer screenBuffer = new();
     private List<string>? drawing;
-    private static readonly string[] Menu = ["Состояние", "Логи", "Операции Torch", "Подключения к БД", "Настройки отображения", "Сохранить отчёт", "Выход"];
+    private static readonly string[] Menu = ["Состояние", "Логи", "Операции Torch", "Подключения к БД", "Настройки отображения", "Сохранить отчёт", "Фильтры", "Выход"];
     private static readonly string[] Presets = ["Кратко", "Обычно", "Подробно", "Всё", "Только SQL-команды"];
     private string SettingsPath => isolatedTestNamespace is not null
         ? Path.Combine(logDirectory, "console-observer.json")
@@ -41,10 +41,11 @@ public sealed class ManagementConsoleEntryPoint(string logDirectory, IManagement
         Console.CancelKeyPress += cancel;
         try
         {
-            Console.OutputEncoding = Encoding.UTF8; LoadSettings();
+            Console.OutputEncoding = Encoding.UTF8; LoadSettings(); ApplyInitialDisplayLevel();
             await RefreshAsync(owned.Token);
             if (Console.IsInputRedirected || Console.IsOutputRedirected)
             { WriteStatus(); Write("Неинтерактивный режим: конечный безопасный snapshot; SQL не выполняется."); return 0; }
+            try { interactionObserver?.Invoke("Ready=True"); } catch { }
             while (!exit && !owned.IsCancellationRequested)
             {
                 if (DateTimeOffset.UtcNow >= nextRefresh) await RefreshAsync(owned.Token);
@@ -116,20 +117,31 @@ public sealed class ManagementConsoleEntryPoint(string logDirectory, IManagement
         Write($"DocView — обслуживание | {(online ? "подключён" : "офлайн")} | {Presets[(int)view.Preset]}{(view.Paused ? " | ПАУЗА ЭКРАНА" : "")}");
         Write(notice);
         if (screen == 0)
-        { for (int i = 0; i < Menu.Length; i++) Write($"{(i == selection ? ">" : " ")} {(i == 6 ? 0 : i + 1)}. {Menu[i]}"); Write("↑↓ Enter / цифры; Esc — запрос выхода."); return; }
+        { for (int i = 0; i < Menu.Length; i++) Write($"{(i == selection ? ">" : " ")} {(i == Menu.Length - 1 ? 0 : i + 1)}. {Menu[i]}"); Write("↑↓ Enter / цифры; Esc — запрос выхода."); return; }
+        if (screen == 8) { DrawFilters(); return; }
         Write("Esc — назад; F1..F5 — пресет; P — пауза; / — поиск; R — сброс; L — к последним.");
         if (screen == 1) WriteStatus();
         else if (screen == 2)
         {
-            var rows = view.Rows();
+            var projection = view.Project(); var rows = projection.Rows;
             if (selectedSequence is { } anchor && Array.FindIndex(rows, x => x.Sequence == anchor) is >= 0 and var index)
                 scroll = rows.Length - index - 1;
-            int height = Math.Max(3, SafeHeight() - 9);
+            scroll = Math.Clamp(scroll, 0, Math.Max(0, rows.Length - 1));
+            Write($"{SourceNames[(int)view.Filters.Source]} · {ImportanceNames[(int)view.Filters.Importance]}");
+            Write($"Формат: {Presets[(int)view.Preset]} · {QuickNames[(int)view.Filters.Quick]}");
+            if (view.Filters.HasSqlConditions || view.Filters.Source == ManagementSource.Components || view.Filters.Search.Length > 0
+                || view.Filters.OperationId is not null || view.Filters.Since is not null || view.Filters.Until is not null || view.Filters.State != ManagementExecutionState.All)
+                Write(FilterSummary(view.Filters));
+            Write($"Видно {rows.Length}; условия {projection.HiddenByConditions}; формат {projection.HiddenByPresentation}");
+            Write($"Свёртка {projection.Folded}; start/end {projection.CoalescedLifecycle}; без времени {projection.MissingDuration}");
+            Write($"История {projection.Collected}/4096; сбор {view.Count}; retired {view.Retired}; gap {gap}");
+            Write($"Файл: lost={resident?.Collector.FileDropped.ToString() ?? "не измерено"}; IO={resident?.Collector.WriteFailures.ToString() ?? "не измерено"}; drain={(resident is null ? "?" : resident.Collector.ShutdownTimedOut ? "timeout" : "ok")}");
+            if (resident?.Collector is { } health && (health.FileDropped != 0 || health.WriteFailures != 0 || health.ShutdownTimedOut)) Write("DEGRADED: файловый журнал неполный, независимо от фильтров.");
+            Write("F — фильтры; Enter — детали; P — пауза; R — сброс; L — последние; S — saved.");
+            if (rows.Length == 0) Write("Нет совпадений. F — условия, R — сбросить фильтры.");
+            int height = Math.Max(1, SafeHeight() - (drawing?.Count ?? 8) - 1);
             int start = Math.Max(0, rows.Length - height - scroll);
             foreach (var item in rows.Skip(start).Take(height)) Write((item == rows.Reverse().Skip(scroll).FirstOrDefault() ? "> " : "  ") + FormatRow(item));
-            Write($"Собрано {view.Count}, показано {rows.Length}, скрыто/свёрнуто {view.Count - rows.Length}; observer gap {gap}, retired {view.Retired}.");
-            WriteDetail($"Filters: search={view.Search}; DS={view.DatabaseKey}; component={view.Component}; operation={view.OperationId}; since={view.Since:O}; level={view.MinimumLevel}; errors={view.ErrorsOnly}; active={view.ActiveOnly}; duration={view.MinimumDuration}");
-            Write("Enter — detail; S — saved; E — errors; A — active; D — DS; T — duration; C — component; O — OperationId; I — interval; V — level.");
         }
         else if (screen == 3)
         {
@@ -156,19 +168,20 @@ public sealed class ManagementConsoleEntryPoint(string logDirectory, IManagement
     private async Task HandleAsync(ConsoleKeyInfo key, CancellationToken token)
     {
         // Optional bounded fixture observer contains navigation keys only, never draft/search input.
-        try { interactionObserver?.Invoke($"Screen={screen};Key={key.Key};Preset={view.Preset}"); } catch { }
+        try { interactionObserver?.Invoke($"Screen={screen};Key={key.Key};Preset={view.Preset};Source={view.Filters.Source};Importance={view.Filters.Importance};Quick={view.Filters.Quick};Visible={view.Rows().Length};Paused={view.Paused};Collected={view.Count}"); } catch { }
+        if (screen == 8) { await HandleFiltersAsync(key, token); return; }
         if (key.Key >= ConsoleKey.F1 && key.Key <= ConsoleKey.F5) { view.Preset = (ManagementPreset)(key.Key - ConsoleKey.F1); SaveSettings(); return; }
         if (key.Key == ConsoleKey.Escape)
         { if (screen != 0) { screen = 0; return; } Write("Выйти только из консоли? Y/N"); exit = (await ReadKeyAsync(token)).Key == ConsoleKey.Y; return; }
         if (screen == 0)
         {
-            if (key.Key == ConsoleKey.UpArrow) selection = (selection + 6) % 7;
-            else if (key.Key == ConsoleKey.DownArrow) selection = (selection + 1) % 7;
-            else if (key.Key == ConsoleKey.Enter || key.KeyChar is >= '0' and <= '6')
+            if (key.Key == ConsoleKey.UpArrow) selection = (selection + Menu.Length - 1) % Menu.Length;
+            else if (key.Key == ConsoleKey.DownArrow) selection = (selection + 1) % Menu.Length;
+            else if (key.Key == ConsoleKey.Enter || key.KeyChar is >= '0' and <= '7')
             {
-                int choice = key.Key == ConsoleKey.Enter ? (selection == 6 ? 0 : selection + 1) : key.KeyChar - '0';
+                int choice = key.Key == ConsoleKey.Enter ? (selection == Menu.Length - 1 ? 0 : selection + 1) : key.KeyChar - '0';
                 if (choice == 0) { Write("Выйти только из консоли? Y/N"); exit = (await ReadKeyAsync(token)).Key == ConsoleKey.Y; }
-                else if (choice == 6) await ExportAsync(token); else screen = choice;
+                else if (choice == 6) await ExportAsync(token); else if (choice == 7) OpenFilters(); else screen = choice;
             }
             return;
         }
@@ -176,22 +189,16 @@ public sealed class ManagementConsoleEntryPoint(string logDirectory, IManagement
         if (key.Key == ConsoleKey.P) view.TogglePause();
         else if (screen == 3 && key.Key == ConsoleKey.I)
         { if (double.TryParse(await PromptAsync("Statistics interval, minutes (1..1440):", false, token), out var value) && value is >= 1 and <= 1440) statistics.Interval = TimeSpan.FromMinutes(value); }
-        else if (key.Key == ConsoleKey.R) { if (screen == 3) statistics.Reset(); else view.ResetFilters(); }
-        else if (key.KeyChar == '/') { view.Search = await PromptAsync("Поиск (plain text):", false, token); SaveSettings(); }
+        else if (key.Key == ConsoleKey.R) { if (screen == 3) statistics.Reset(); else { view.ResetFilters(); SaveSettings(); } }
+        else if (key.KeyChar == '/') { var query = await PromptAsync("Поиск (plain text):", false, token); if (!promptCancelled) view.Search = query; SaveSettings(); }
         else if (screen == 2)
         {
             if (key.Key == ConsoleKey.UpArrow) SelectRow(-1);
             else if (key.Key == ConsoleKey.DownArrow) SelectRow(1);
             else if (key.Key == ConsoleKey.L) { scroll = 0; selectedSequence = null; }
-            else if (key.Key == ConsoleKey.E) view.ErrorsOnly = !view.ErrorsOnly;
-            else if (key.Key == ConsoleKey.A) view.ActiveOnly = !view.ActiveOnly;
-            else if (key.Key == ConsoleKey.D) view.DatabaseKey = await PromptAsync("DS_* (пусто — все):", false, token);
-            else if (key.Key == ConsoleKey.C) view.Component = await PromptAsync("Компонент (пусто — все):", false, token);
-            else if (key.Key == ConsoleKey.O) view.OperationId = Guid.TryParse(await PromptAsync("OperationId (пусто — все):", false, token), out var operationId) ? operationId : null;
-            else if (key.Key == ConsoleKey.I) view.Since = double.TryParse(await PromptAsync("Последние минуты (пусто — весь буфер):", false, token), out var minutes) && minutes is > 0 and < 525600 ? DateTimeOffset.UtcNow.AddMinutes(-minutes) : null;
-            else if (key.Key == ConsoleKey.V)
-            { var level = await PromptAsync("Verbose / Debug / Information / Warning / Error / Fatal:", false, token); view.MinimumLevel = new[] { "Verbose", "Debug", "Information", "Warning", "Error", "Fatal" }.FirstOrDefault(x => x.Equals(level, StringComparison.OrdinalIgnoreCase)) ?? "Verbose"; }
-            else if (key.Key == ConsoleKey.T) view.MinimumDuration = double.TryParse(await PromptAsync("Длительность больше, мс:", false, token), out var ms) && double.IsFinite(ms) && ms >= 0 ? ms : null;
+            else if (key.Key == ConsoleKey.E) { view.ErrorsOnly = !view.ErrorsOnly; SaveSettings(); }
+            else if (key.Key == ConsoleKey.A) { view.ActiveOnly = !view.ActiveOnly; SaveSettings(); }
+            else if (key.Key is ConsoleKey.F or ConsoleKey.D or ConsoleKey.C or ConsoleKey.O or ConsoleKey.I or ConsoleKey.V or ConsoleKey.T) OpenFilters();
             else if (key.Key == ConsoleKey.S) { view.Add(ReadSaved(token)); notice = "Сохранённые безопасные события загружены (bounded readback)."; }
             else if (key.Key == ConsoleKey.Enter && view.Rows().Reverse().Skip(scroll).FirstOrDefault() is { } item)
             { WriteDetail(item.Message); foreach (var field in item.Properties) WriteDetail(field.Key + ": " + field.Value); if (ManagementView.Field(item, "TechnicalTruncation") == "True") WriteDetail("TECHNICALLY TRUNCATED: bounded producer capture; omitted suffix was not captured."); foreach (var related in view.Related(item.OperationId)) WriteDetail("RELATED " + FormatRow(related)); Write("Любая клавиша — назад"); await ReadKeyAsync(token); }
@@ -303,14 +310,14 @@ public sealed class ManagementConsoleEntryPoint(string logDirectory, IManagement
                     item = new(++count, root.GetProperty("Timestamp").GetDateTimeOffset(), root.GetProperty("Level").GetString() ?? "", id,
                         fields.GetValueOrDefault("SourceContext", ""), fields.GetValueOrDefault("Operation", ""),
                         Guid.TryParse(fields.GetValueOrDefault("OperationId"), out var operation) ? operation : null,
-                        root.GetProperty("MessageTemplate").GetString() ?? "", fields);
+                        root.GetProperty("MessageTemplate").GetString() ?? "", fields, Readback: true);
                 }
                 catch (Exception error) when (error is JsonException or InvalidOperationException or KeyNotFoundException or FormatException) { }
                 if (item is not null) yield return item;
         }
     }
     private async Task<ConsoleKeyInfo> ReadKeyAsync(CancellationToken token)
-    { while (!Console.KeyAvailable) await Task.Delay(50, token); return NavigationKey(Console.ReadKey(true)); }
+    { while (!Console.KeyAvailable) { if (DateTimeOffset.UtcNow >= nextRefresh) await RefreshAsync(token); await Task.Delay(50, token); } return NavigationKey(Console.ReadKey(true)); }
     private static ConsoleKeyInfo NavigationKey(ConsoleKeyInfo key)
     {
         // ConPTY can provide printable input with Key=None. Ordinary terminals also retain KeyChar.
@@ -320,21 +327,25 @@ public sealed class ManagementConsoleEntryPoint(string logDirectory, IManagement
     }
     private async Task<string> PromptAsync(string caption, bool secret, CancellationToken token)
     {
-        promptCancelled = false; Write(caption); var text = new StringBuilder();
+        promptCancelled = false; Write(caption + " (макс.16384 символа; Shift+Enter — перенос)"); var text = new StringBuilder(); bool warned = false;
         while (true)
         {
             var key = await ReadKeyAsync(token);
+            if (key.Key == ConsoleKey.Enter && key.Modifiers.HasFlag(ConsoleModifiers.Shift) && !secret && text.Length < ManagementFilters.MaximumQueryLength)
+            { text.Append('\n'); Console.Write("\\u000A"); continue; }
             if (key.Key == ConsoleKey.Enter) { Console.WriteLine(); return text.ToString(); }
             if (key.Key == ConsoleKey.Escape) { promptCancelled = true; Console.WriteLine(); return ""; }
             if (key.Key == ConsoleKey.Backspace && text.Length > 0) { text.Length--; Console.Write("\b \b"); }
-            else if (!char.IsControl(key.KeyChar) && text.Length < 16384) { text.Append(key.KeyChar); Console.Write(secret ? "*" : ConsoleText.Escape(key.KeyChar.ToString())); }
+            else if (!char.IsControl(key.KeyChar) && text.Length < ManagementFilters.MaximumQueryLength) { text.Append(key.KeyChar); Console.Write(secret ? "*" : ConsoleText.Escape(key.KeyChar.ToString())); }
+            else if (!char.IsControl(key.KeyChar) && !warned) { Write("Достигнут лимит16384: лишние символы не приняты; Backspace/Enter/Esc."); warned = true; }
         }
     }
     private static int SafeHeight() { try { return Console.WindowHeight; } catch { return 25; } }
     private static int SafeWidth() { try { return Console.WindowWidth; } catch { return 80; } }
     private static string FormatRow(ManagementEvent item)
     {
-        if (ManagementView.IsSql(item)) return $"{item.Timestamp:HH:mm:ss.fff} {ManagementView.Field(item, "DatabaseKey")} {ManagementView.Field(item, "Outcome")} {ManagementView.Field(item, "ElapsedMs")} ms {ManagementView.Field(item, "SafeCommand")}";
+        if (ManagementView.IsSqlDiagnostic(item)) return $"{item.Timestamp:HH:mm:ss.fff} {ManagementView.Field(item, "DatabaseKey")} {ManagementView.Field(item, "FailureKind")} {item.Operation}: {ManagementView.Field(item, "DiagnosticReason")} [длительность/текст не переданы]";
+        if (ManagementView.IsSqlCommand(item)) return $"{item.Timestamp:HH:mm:ss.fff} {ManagementView.Field(item, "DatabaseKey")} {ManagementView.Field(item, "Outcome")} {(ManagementView.Field(item, "ElapsedMs") is { Length: > 0 } elapsed && elapsed != "null" ? elapsed + " ms" : "Не измерено")} {ManagementView.Field(item, "SafeCommand")}";
         if (item.EventId == 3100) return $"{item.Timestamp:HH:mm:ss.fff} {item.Operation}: {ManagementView.Field(item, "Stage")} {ManagementView.Field(item, "Outcome")} {ManagementView.Field(item, "ElapsedMs")} ms";
         return $"{item.Timestamp:HH:mm:ss.fff} {item.Level} {item.Message} {(ManagementView.Field(item, "RepeatCount") is { Length: > 0 } repeats ? "[x" + repeats + "]" : "")}";
     }
@@ -352,32 +363,4 @@ public sealed class ManagementConsoleEntryPoint(string logDirectory, IManagement
         if (drawing is not null) drawing.Add(text);
         else { screenBuffer.Invalidate(); drawnMenu = null; Console.WriteLine(text); }
     }
-    private void LoadSettings()
-    {
-        try
-        {
-            if (!File.Exists(SettingsPath) || new FileInfo(SettingsPath).Length > 4096) return;
-            var value = JsonSerializer.Deserialize<DisplaySettings>(File.ReadAllText(SettingsPath));
-            if (value is not null && Enum.IsDefined(value.Preset))
-            {
-                view.Preset = value.Preset;
-                view.ErrorsOnly = value.ErrorsOnly; view.ActiveOnly = value.ActiveOnly;
-                view.DatabaseKey = value.DatabaseKey is "DS_user" or "DS_doc" or "DS_person" or "DS_buh" ? value.DatabaseKey : "";
-                view.MinimumDuration = value.MinimumDuration is >= 0 and < double.PositiveInfinity ? value.MinimumDuration : null;
-                view.OperationId = value.OperationId; view.Since = value.Since;
-                view.MinimumLevel = value.MinimumLevel is "Verbose" or "Debug" or "Information" or "Warning" or "Error" or "Fatal" ? value.MinimumLevel : "Verbose";
-            }
-        }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException) { notice = "Настройки консоли не загружены."; }
-    }
-    private void SaveSettings()
-    {
-        // Free-form search, component and draft values may contain raw secrets. Persist only bounded structured choices.
-        try { Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!); File.WriteAllText(SettingsPath, JsonSerializer.Serialize(new DisplaySettings(view.Preset, view.ErrorsOnly, view.ActiveOnly,
-            view.DatabaseKey is "DS_user" or "DS_doc" or "DS_person" or "DS_buh" ? view.DatabaseKey : "", view.MinimumDuration, view.OperationId, view.Since, view.MinimumLevel))); }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { notice = "Настройки консоли не сохранены."; }
-    }
-    private sealed record DisplaySettings(ManagementPreset Preset, bool ErrorsOnly = false, bool ActiveOnly = false,
-        string DatabaseKey = "", double? MinimumDuration = null, Guid? OperationId = null, DateTimeOffset? Since = null,
-        string MinimumLevel = "Verbose");
 }

@@ -3845,3 +3845,19 @@ Both preview hosts and the editor use one thumbnail style and tile panel. Verify
 actual WPF layout at narrow/wide widths, final-page scrolling, hide/restore,
 selection/edit thumbnail retention and complete owned-process shutdown. No SQL,
 codec, archive-save policy or full-page-cache default change.
+
+## DIV-170 — independent semantic console filters
+
+Source: user requests for real-time errors and the coordinator's revision46
+`agent-a-postmerge-console-filters-2026-10-11.md`. Legacy debug output does not
+provide this observer filter editor; this is an authorized diagnostic extension.
+Decision before implementation: one immutable condition model for live/readback,
+AND between source/importance/SQL/time/operation/search and OR within selected
+components/connections; presentation folding follows those conditions. Typed
+Error/Timeout is an effective error, ordinary cancellation is not. Duration is
+strictly greater than a finite nonnegative threshold. SQL identity is captured
+from the actual configured string before provider redaction without changing SQL
+queries, Persist Security Info, connection lifetime or registry. Free-form queries
+remain session-only; versioned per-user named settings persist safe selectors.
+Files/export keep protected full-stream policy. Verify intersections, lifecycle,
+draft cancellation, migration, raw-data isolation, actual TUI and bounded overhead.

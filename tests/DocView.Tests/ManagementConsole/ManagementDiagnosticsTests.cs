@@ -98,7 +98,8 @@ public sealed class ManagementDiagnosticsTests
         var view = new ManagementView(); view.Add(events);
         foreach (var preset in Enum.GetValues<ManagementPreset>()) { view.Preset = preset; view.TogglePause(); _ = view.Rows(); view.TogglePause(); }
         view.Preset = ManagementPreset.SqlOnly;
-        Assert.Equal(3, view.Rows().Length); Assert.All(view.Rows(), x => Assert.True(ManagementView.IsSql(x)));
+        Assert.Equal(3, view.Rows().Count(ManagementView.IsSqlCommand)); Assert.All(view.Rows(), x => Assert.True(ManagementView.IsSql(x)));
+        Assert.Contains(view.Rows(), ManagementView.IsSqlDiagnostic);
         await provider.DisposeAsync();
         string text = string.Join("\n", directory.Lines);
         Assert.Equal(6, directory.Lines.Count(x => x.Contains("Level witness", StringComparison.Ordinal)));
