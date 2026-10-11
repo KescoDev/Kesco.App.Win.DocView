@@ -15,4 +15,4 @@ $files=Get-ChildItem -LiteralPath $destination -Recurse -File|ForEach-Object {[p
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $zip=$destination+'.zip'
 [IO.Compression.ZipFile]::CreateFromDirectory($destination,$zip,[IO.Compression.CompressionLevel]::Optimal,$false)
-[pscustomobject]@{Directory=$destination;Zip=$zip;Sha256=(Get-FileHash -LiteralPath $zip).Hash;DomainRequiresSdk=$false;IncludesDocView=$false;IncludesDocumentsOrCredentials=$false}
+[pscustomobject]@{Directory=$destination;Zip=$zip;Sha256=(Get-FileHash -LiteralPath $zip).Hash;DomainRequiresSdk=$false;IncludesDocView=$false;IncludesExactSourceMenuTestHost=[bool]$NativeMenuGuardDirectory;IncludesDocumentsOrCredentials=$false}

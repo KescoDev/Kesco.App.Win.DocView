@@ -10,5 +10,6 @@
   </ItemGroup>
   <Target Name="ExcludeUnexecutedSchemaGuardHosts" AfterTargets="ComputeFilesToPublish">
     <ItemGroup><ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(ResolvedFileToPublish.RelativePath)' == 'DocView.SchemaGuard.exe' or '%(ResolvedFileToPublish.RelativePath)' == 'DocView.SchemaGuard.deps.json' or '%(ResolvedFileToPublish.RelativePath)' == 'DocView.SchemaGuard.runtimeconfig.json'" /></ItemGroup>
+    <ItemGroup><ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="$([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').EndsWith('.exe')) and '%(ResolvedFileToPublish.RelativePath)' != 'NativeMenuGuardProof.exe' and '%(ResolvedFileToPublish.RelativePath)' != 'createdump.exe'" /></ItemGroup>
   </Target>
 </Project>
