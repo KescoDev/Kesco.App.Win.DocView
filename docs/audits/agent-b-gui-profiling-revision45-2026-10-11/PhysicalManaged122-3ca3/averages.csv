@@ -1,0 +1,8 @@
+﻿"Action","Document","Occurrence","Run1","Run2","Run3","MeanMilliseconds","ObservedMeanMilliseconds","ComparableAllRuns","Outcomes"
+"physical-final-frame-identity","122","1",,,,,,"False","MISSING"
+"document-close","122","1",,,,,,"False","MISSING"
+"primary-close","stand","1",,,,,,"False","MISSING"
+"preview-mouse-resize-release-cancel","122","1","9977.2115",,,,,"False","ERROR"
+"startup","stand","1","4545.6054",,,,,"False","PASS"
+"startup-news-close","stand","1","1142.1773",,,,,"False","PASS"
+"physical-window-placement","122","1","102.8731",,,,,"False","PASS"

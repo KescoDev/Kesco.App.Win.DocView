@@ -20,11 +20,25 @@ internal static class OwnedMouseGesture
         if(NativeWindows.Foreground()!=window)throw new SetupBlockedException($"PhysicalForegroundNotAdmitted; expected={window.ToInt64()}; actual={NativeWindows.Foreground().ToInt64()}; ownPid={owner.Id}; session={owner.SessionId}; no press sent");
         if(!GetCursorPos(out var saved))throw new InvalidOperationException("CursorSnapshotFailed");
         void CheckHit(Point point){var target=WindowFromPoint(new PointNative{X=(int)Math.Round(point.X),Y=(int)Math.Round(point.Y)});var top=GetAncestor(target,2);NativeWindows.GetWindowThreadProcessId(target,out uint pid);if(target==IntPtr.Zero||pid!=owner.Id||top!=window)throw new InvalidOperationException($"InputHitTestTargetMismatch; x={point.X:F2}; y={point.Y:F2}; hit={target.ToInt64()}; root={top.ToInt64()}; expected={window.ToInt64()}; hitOwnProcess={pid==owner.Id}");}
-        bool held=false;long began=0,released=0;int deltas=0;var phases=new List<InputPhaseEvidence>();
+        bool held=false;long began=0,released=0;int deltas=0;var phases=new List<InputPhaseEvidence>();var deliveries=new List<InputDeliveryEvidence>();
+        async Task Delivered(string phase,Point point){
+            var timer=Stopwatch.StartNew();int x=(int)Math.Round(point.X),y=(int)Math.Round(point.Y);PointNative actual=default;bool known=false;double? stableSince=null;int reversals=0;
+            do{
+                OwnedInput.Check(owner,start,window,true);
+                known=GetCursorPos(out actual);
+                if(known&&actual.X==x&&actual.Y==y){
+                    stableSince??=timer.Elapsed.TotalMilliseconds;
+                    if(timer.Elapsed.TotalMilliseconds-stableSince>=100){deliveries.Add(new(phase,x,y,actual.X,actual.Y,timer.Elapsed.TotalMilliseconds,true,100,reversals));return;}
+                }else{if(stableSince is not null)reversals++;stableSince=null;}
+                await Task.Delay(10);
+            }while(timer.ElapsedMilliseconds<1500);
+            deliveries.Add(new(phase,x,y,known?actual.X:null,known?actual.Y:null,timer.Elapsed.TotalMilliseconds,false,100,reversals));
+            throw new SetupBlockedException("InjectedCursorPositionNotDelivered:"+phase+"; no input resend");
+        }
         try
         {
             phases.Add(InputEvidence.Read("Admission",owner,start,window,from,focusTarget));
-            CheckHit(from);Move(from);OwnedInput.Check(owner,start,window,true);CheckHit(from);
+            CheckHit(from);Move(from);await Delivered("PositionBeforePress",from);OwnedInput.Check(owner,start,window,true);CheckHit(from);
             if(focusTarget is not null){
                 var expected=focusTarget.GetRuntimeId();var hit=AutomationElement.FromPoint(from);var current=hit;bool matched=false;
                 for(int depth=0;current is not null&&depth<32;depth++){
@@ -55,7 +69,10 @@ internal static class OwnedMouseGesture
                 var capture=InputEvidence.Read("BeforeDelta"+i,owner,start,window,from,focusTarget);
                 if(!HasCapture(capture,focusTarget is not null)){phases.Add(capture);throw new InvalidOperationException("AdmittedGestureLostCaptureOrTargetFocusBeforeMove");}
                 var point=new Point(from.X+(to.X-from.X)*i/12,from.Y+(to.Y-from.Y)*i/12);
-                CheckHit(point);Move(point);deltas++;await Task.Delay(25);
+                // SendInput acknowledges insertion, not cursor delivery. On the real
+                // stand a fixed 25ms delay left the cursor one delta behind at release.
+                // Observe this one injected move arriving; never resend or compensate.
+                CheckHit(point);Move(point);deltas++;await Delivered("Delta"+i,point);await Task.Delay(25);
                 phases.Add(InputEvidence.Read("Delta"+i,owner,start,window,point,focusTarget));
             }
             if(cancel){OwnedInput.Check(owner,start,window,true);phases.Add(InputEvidence.Read("BeforeEscape",owner,start,window,to,focusTarget));Escape();await Task.Delay(50);phases.Add(InputEvidence.Read("AfterEscape",owner,start,window,to,focusTarget));}
@@ -66,9 +83,9 @@ internal static class OwnedMouseGesture
             do{ended=InputEvidence.Read("Released",owner,start,window,to,focusTarget);if(ended.Known&&ended.Capture==0)break;await Task.Delay(25);}while(drain.ElapsedMilliseconds<1500);
             phases.Add(ended);if(!ended.Known||ended.Capture!=0)throw new InvalidOperationException("OwnedMouseReleaseDidNotDrainCapture");
             drain.Stop();
-            return new(began,released,Stopwatch.Frequency,Stopwatch.GetElapsedTime(began,released).TotalMilliseconds,deltas,cancel,"Absolute virtual-desktop SendInput; exact owned target hit then capture/focus admitted before first delta; owned topmost restored; no re-press retries",phases,holdMs,admission.Elapsed.TotalMilliseconds,drain.Elapsed.TotalMilliseconds);
+            return new(began,released,Stopwatch.Frequency,Stopwatch.GetElapsedTime(began,released).TotalMilliseconds,deltas,cancel,"Absolute virtual-desktop SendInput; each injected coordinate observed delivered before next move/release; exact owned capture/focus admitted; no input resends",phases,holdMs,admission.Elapsed.TotalMilliseconds,drain.Elapsed.TotalMilliseconds,deliveries);
         }
-        catch(Exception error){phases.Add(InputEvidence.Read("Interrupted",owner,start,window,to,focusTarget));throw new GestureFailureException(error,new(began,released,Stopwatch.Frequency,began==0?0:Stopwatch.GetElapsedTime(began).TotalMilliseconds,deltas,cancel,"Interrupted physical gesture; HoldStartTicks=0 means no button press; release is guaranteed in finally",phases));}
+        catch(Exception error){phases.Add(InputEvidence.Read("Interrupted",owner,start,window,to,focusTarget));throw new GestureFailureException(error,new(began,released,Stopwatch.Frequency,began==0?0:Stopwatch.GetElapsedTime(began).TotalMilliseconds,deltas,cancel,"Interrupted physical gesture; HoldStartTicks=0 means no button press; release is guaranteed in finally",phases,InputDelivery:deliveries));}
         finally
         {
             // Release only the button we pressed even after ownership loss. Never issue a new click/move to a foreign window.
@@ -98,5 +115,6 @@ internal static class OwnedMouseGesture
     [DllImport("user32.dll")]static extern IntPtr GetAncestor(IntPtr window,uint flags);
     [DllImport("user32.dll")]static extern int GetSystemMetrics(int index);
 }
-internal sealed record GestureReceipt(long HoldStartTicks,long ReleaseTicks,long Frequency,double HoldMilliseconds,int Deltas,bool Canceled,string InputMethod,IReadOnlyList<InputPhaseEvidence>? Phases=null,int? IntentionalHoldMilliseconds=null,double? CaptureAdmissionMilliseconds=null,double? ReleaseDrainMilliseconds=null);
+internal sealed record GestureReceipt(long HoldStartTicks,long ReleaseTicks,long Frequency,double HoldMilliseconds,int Deltas,bool Canceled,string InputMethod,IReadOnlyList<InputPhaseEvidence>? Phases=null,int? IntentionalHoldMilliseconds=null,double? CaptureAdmissionMilliseconds=null,double? ReleaseDrainMilliseconds=null,IReadOnlyList<InputDeliveryEvidence>? InputDelivery=null);
+internal sealed record InputDeliveryEvidence(string Phase,int RequestedX,int RequestedY,int? ActualX,int? ActualY,double WaitMilliseconds,bool Delivered,int StableMilliseconds,int ObservedReversals);
 internal sealed class GestureFailureException(Exception inner,GestureReceipt receipt):Exception(inner.GetType().Name+":"+inner.Message,inner){internal GestureReceipt Receipt {get;}=receipt;}
