@@ -9,6 +9,7 @@ internal static class OwnedMouseGesture
     {
         // UIA activation can be asynchronous. Wait for the exact owned HWND before any physical input.
         OwnedInput.Check(owner,start,window,false);
+        using var elevation=new OwnedWindowElevation(owner,start,window);
         var focus=focusTarget??AutomationElement.FromHandle(window);
         if(focus.Current.ProcessId!=owner.Id)throw new InvalidOperationException("InputFocusOwnerMismatch");
         focus.SetFocus();
@@ -31,7 +32,7 @@ internal static class OwnedMouseGesture
             }
             if(cancel){OwnedInput.Check(owner,start,window,true);NativeWindows.Key(window,0x1b);await Task.Delay(50);}
             OwnedInput.Check(owner,start,window,true);Button(0x0004);held=false;released=Stopwatch.GetTimestamp();
-            return new(began,released,Stopwatch.Frequency,Stopwatch.GetElapsedTime(began,released).TotalMilliseconds,deltas,cancel,"Physical cursor movement and SendInput mouse; checked exact PID/start/session/window/foreground before each input");
+            return new(began,released,Stopwatch.Frequency,Stopwatch.GetElapsedTime(began,released).TotalMilliseconds,deltas,cancel,"Physical cursor movement and SendInput mouse; checked exact PID/start/session/window/foreground before each input; owned HWND temporarily topmost, original style restored on scope exit");
         }
         catch(Exception error){throw new GestureFailureException(error,new(began,released,Stopwatch.Frequency,began==0?0:Stopwatch.GetElapsedTime(began).TotalMilliseconds,deltas,cancel,"Interrupted physical gesture; HoldStartTicks=0 means no button press; release is guaranteed in finally"));}
         finally
