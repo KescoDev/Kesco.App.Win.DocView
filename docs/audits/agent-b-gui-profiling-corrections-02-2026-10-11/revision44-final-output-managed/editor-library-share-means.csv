@@ -1,0 +1,4 @@
+﻿"Action","Document","ComparableAllRuns","MeanWallMilliseconds","MeanLibraryActivityMilliseconds","MeanLibraryActivityPercent","MeanRemainingWallMilliseconds","Interpretation"
+"editor-open","125","False",,,,,"Remaining time includes application/WPF/SQL/SMB/IPC/queue/observer work; not WPF CPU"
+"editor-page-selection","125","False",,,,,"Remaining time includes application/WPF/SQL/SMB/IPC/queue/observer work; not WPF CPU"
+"editor-return","125","False",,,,,"Remaining time includes application/WPF/SQL/SMB/IPC/queue/observer work; not WPF CPU"

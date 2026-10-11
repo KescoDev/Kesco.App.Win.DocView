@@ -1,0 +1,4 @@
+﻿"Iteration","Action","Document","Outcome","WallMilliseconds","LibraryActivityMilliseconds","LibraryActivityPercent","RemainingWallMilliseconds","Libraries","Measured","Interpretation"
+"1","editor-open","125","PASS","706.367",,,,"","False","UNKNOWN_PURE_LIBRARY_SPANS_NOT_CAPTURED"
+"1","editor-page-selection","125","PASS","259.5015",,,,"","False","UNKNOWN_PURE_LIBRARY_SPANS_NOT_CAPTURED"
+"1","editor-return","125","PASS","2911.7735",,,,"","False","UNKNOWN_PURE_LIBRARY_SPANS_NOT_CAPTURED"
