@@ -34,9 +34,9 @@ if(route.Module=="CoreGui"&&route.MouseResize)throw new InvalidDataException("Co
 if(route.Module=="PhysicalResize"&&(route.Documents.Length!=1||!route.MouseResize||route.PhysicalSurface is not ("Preview" or "Editor")))throw new InvalidDataException("PhysicalPilotRequiresOneDocumentAndDeclaredSurface");
 if((route.Module is "OutputMenus" or "OutputGuards")&&(route.Documents.Length!=1||route.MouseResize||route.Documents[0].Pages<2))throw new InvalidDataException("OutputPilotRequiresOneMultipageDocumentAndSeparatePhysicalInvocation");
 var expectedActions=AcceptanceManifest.Build(route,!string.IsNullOrWhiteSpace(thousand));Write("expected-actions.json",expectedActions);
-if(route.Module is "OutputMenus" or "OutputGuards")Write("native-menu-proof-admission.json",SourceMenuGuardProof.Admit(route.RevisionGuardEvidence,package));
 try
 {
+    if(route.Module is "OutputMenus" or "OutputGuards")Write("native-menu-proof-admission.json",SourceMenuGuardProof.Admit(route.RevisionGuardEvidence,package));
     int ownSession = Process.GetCurrentProcess().SessionId;
     foreach (var existing in Process.GetProcessesByName("DocView"))
         using (existing) if (existing.SessionId == ownSession) throw new InvalidOperationException("ExistingResidentNotOwned");

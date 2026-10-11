@@ -9,6 +9,7 @@ param(
     [string]$SourceIntegrityManifest,
     [ValidateSet('Unknown','Managed','Native')][string]$RequestedBackend='Unknown',
     [switch]$Pilot,
+    [switch]$StopOnFailure,
     [ValidateRange(30,3600)][int]$RunDeadlineSeconds=900
 )
 $ErrorActionPreference='Stop'
@@ -93,9 +94,10 @@ foreach($iteration in 1..$count){
         $results+=[pscustomobject]@{Iteration=$iteration;ExitCode=$(if($process.HasExited){$process.ExitCode}else{$null});Timeout=$timeout;Result=$result;Output=$output}
     }finally{if(-not $process.HasExited -and $process.StartTime.ToUniversalTime().Ticks -eq $start){$process.Kill();$null=$process.WaitForExit(5000)};$process.Dispose()}
     $results|ConvertTo-Json -Depth 8|Set-Content (Join-Path $series 'runs.json') -Encoding UTF8
+    if($StopOnFailure -and ($timeout -or -not $result -or -not $result.Passed -or -not $result.AllRequiredActionsPassed -or -not $result.Comparable -or -not $result.OwnedPrimaryExited)){break}
 }
-$success=$count -eq 3 -and @($results|Where-Object {$_.Timeout -or -not $_.Result.Passed -or -not $_.Result.AllRequiredActionsPassed -or -not $_.Result.Comparable -or -not $_.Result.OwnedPrimaryExited}).Count -eq 0
-$fullAttempts=$count -eq 3 -and @($results|Where-Object {$_.Timeout -or -not $_.Result -or -not $_.Result.CompletedRoute -or -not $_.Result.OwnedPrimaryExited}).Count -eq 0
+$success=$count -eq 3 -and @($results).Count -eq $count -and @($results|Where-Object {$_.Timeout -or -not $_.Result.Passed -or -not $_.Result.AllRequiredActionsPassed -or -not $_.Result.Comparable -or -not $_.Result.OwnedPrimaryExited}).Count -eq 0
+$fullAttempts=$count -eq 3 -and @($results).Count -eq $count -and @($results|Where-Object {$_.Timeout -or -not $_.Result -or -not $_.Result.CompletedRoute -or -not $_.Result.OwnedPrimaryExited}).Count -eq 0
 [pscustomobject]@{Runs=$count;CompletedBaseline=$success;AllFullAttempts=$fullAttempts;FullScenarioMeanMilliseconds=$(if($success){($results|ForEach-Object {$_.Result.ScenarioMilliseconds}|Measure-Object -Average).Average}else{$null});ObservedFullAttemptMeanMilliseconds=$(if($fullAttempts){($results|ForEach-Object {$_.Result.ScenarioMilliseconds}|Measure-Object -Average).Average}else{$null});FailuresRetained=$true}|ConvertTo-Json|Set-Content (Join-Path $series 'summary.json') -Encoding UTF8
 if($incoming -and (Get-FileHash -LiteralPath $incoming -Algorithm SHA256).Hash -ne $incomingHash){throw 'Incoming source changed; retain series for investigation'}
 if((Get-FileHash -LiteralPath $runnerAssembly).Hash -ne $assemblyHash){throw 'Runner assembly changed during series; reject comparison'}
