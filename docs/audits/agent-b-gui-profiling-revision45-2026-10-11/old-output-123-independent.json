@@ -1,0 +1,28 @@
+{
+  "Schema": "DOCVIEW-INDEPENDENT-TIFF-PDF-v1",
+  "Status": "PASS",
+  "Reason": "Exact embedded pixels and physical geometry preserved",
+  "SourceSha256": "C5E43582D3740F7C6B72FD62B17E3B0ED34A5CC49E88784AE98303F28ED948DC",
+  "PdfSha256": "AA7D6BEE88BFA74D84E1E71FB4344D79EB12262975DB36A3A253A055FA78AA40",
+  "Pages": [
+    {
+      "Page": 1,
+      "Width": 2400,
+      "Height": 3200,
+      "SourceDpiX": 300,
+      "SourceDpiY": 300,
+      "MediaWidthPoints": 576,
+      "MediaHeightPoints": 768,
+      "ImageWidthSamples": 2400,
+      "ImageHeightSamples": 3200,
+      "SourceBgraSha256": "69F73B4A78DCD2B6546D1194E818E9BBEAFB7CB8DD2A39C8427593BED51F2BA9",
+      "EmbeddedBgraSha256": "69F73B4A78DCD2B6546D1194E818E9BBEAFB7CB8DD2A39C8427593BED51F2BA9",
+      "DifferentPixels": 0,
+      "MaxChannelDelta": 0,
+      "PhysicalTolerancePoints": 0.0001,
+      "PixelTolerance": 0,
+      "Layers": "Declared absent; unexpected output layers rejected"
+    }
+  ],
+  "Scope": "Independent PdfPig PDF object decoding \u002B Windows WIC TIFF/PNG pixels. Exact embedded RGB samples and physical placement for unedited orientation1/profile-free/layer-free TIFF; not displayed-WPF/render fidelity, annotations, arbitrary PDF or codec speed."
+}

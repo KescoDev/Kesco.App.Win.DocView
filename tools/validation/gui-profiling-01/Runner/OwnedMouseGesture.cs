@@ -13,10 +13,11 @@ internal static class OwnedMouseGesture
         var focus=focusTarget??AutomationElement.FromHandle(window);
         if(focus.Current.ProcessId!=owner.Id)throw new InvalidOperationException("InputFocusOwnerMismatch");
         focus.SetFocus();
+        NativeWindows.RequestOwnedActivation(owner,start,window);
         var activation=Stopwatch.StartNew();
         while(NativeWindows.Foreground()!=window&&activation.ElapsedMilliseconds<1500){OwnedInput.Check(owner,start,window,false);await Task.Delay(25);}
-        NativeWindows.ActivateOwned(owner,start,window);
-        OwnedInput.Check(owner,start,window,true);
+        OwnedInput.Check(owner,start,window,false);
+        if(NativeWindows.Foreground()!=window)throw new SetupBlockedException($"PhysicalForegroundNotAdmitted; expected={window.ToInt64()}; actual={NativeWindows.Foreground().ToInt64()}; ownPid={owner.Id}; session={owner.SessionId}; no press sent");
         if(!GetCursorPos(out var saved))throw new InvalidOperationException("CursorSnapshotFailed");
         void CheckHit(Point point){var target=WindowFromPoint(new PointNative{X=(int)Math.Round(point.X),Y=(int)Math.Round(point.Y)});var top=GetAncestor(target,2);NativeWindows.GetWindowThreadProcessId(target,out uint pid);if(target==IntPtr.Zero||pid!=owner.Id||top!=window)throw new InvalidOperationException($"InputHitTestTargetMismatch; x={point.X:F2}; y={point.Y:F2}; hit={target.ToInt64()}; root={top.ToInt64()}; expected={window.ToInt64()}; hitOwnProcess={pid==owner.Id}");}
         bool held=false;long began=0,released=0;int deltas=0;var phases=new List<InputPhaseEvidence>();

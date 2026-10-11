@@ -14,8 +14,11 @@ if(args.Length==1&&args[0]=="--self-test-thumbnail-state")return ThumbnailStateS
 if(args.Length==1&&args[0]=="--self-test-thumbnail-realization")return await ThumbnailStateRegression.Run();
 if(args.Length==1&&args[0]=="--self-test-resize-failure-receipt")return ResizeFailureEvidence.SelfTest();
 if(args.Length==1&&args[0]=="--self-test-physical-gestures")return await PhysicalGestureRegression.Run();
+if(args.Length==1&&args[0]=="--self-test-aligned-render")return RenderedReferenceComparison.SelfTest();
+if(args.Length==7&&args[0]=="--independent-conversion"){await IndependentConversionProof.Verify(Path.GetFullPath(args[1]),Path.GetFullPath(args[2]),Path.GetFullPath(args[3]),args[4]=="all",int.Parse(args[5]),Path.GetFullPath(args[6]));return 0;}
 if(args.Length==1&&args[0]=="--self-test-owned-output-menus"){try{return await OwnedEditorMenuRegression.Run();}catch(Exception error){Console.Error.WriteLine(error);return 1;}}
 if(args.Length==3&&args[0]=="--source-menu-guard")return await SourceMenuGuardProof.Run(Path.GetFullPath(args[1]),Path.GetFullPath(args[2]));
+if(args.Length==4&&args[0]=="--displayed-pdf-proof")return await ExternalSourceProof.Run(Path.GetFullPath(args[1]),Path.GetFullPath(args[2]),Path.GetFullPath(args[3]));
 if(args.Length==3&&args[0]=="--probe-backend")return await BackendIdentityProbe.Run(Path.GetFullPath(args[1]),Path.GetFullPath(args[2]));
 if(args.Length==8&&args[0]=="--content-probe"){
     try{
@@ -301,7 +304,8 @@ async Task TemporaryExport(AutomationElement editor,RouteDocument document,bool 
         bool samples=sourceFrame.Samples.SequenceEqual(convertedFrame.Samples);
         string outputHash;using(var stream=File.OpenRead(file))outputHash=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(stream));
         Write("temporary-content-"+document.Id+"-"+surface+"-"+(selected?"Selected":"All")+".json",new{Source=sourceFrame,Converted=convertedFrame,SelectedScope=selected,ExpectedOutputPages=selected?1:document.Pages,GeometryMatches=geometry,SampledPixelsMatch=samples,RenderedHashMatches=sourceFrame.PixelsSha256==convertedFrame.PixelsSha256,OutputSha256=outputHash,NoArchiveOverwrite=true,Validation="Separate actual worker renders; not pure codec time or proof of every page"});
-        if(!geometry||!samples||sourceFrame.PixelsSha256!=convertedFrame.PixelsSha256)throw new InvalidDataException("ConvertedPageGeometryOrientationOrRenderedPixelsDiffer; exact bounded-frame equality required until an approved conversion tolerance is supplied");
+        if(document.Format is "TIF" or "TIFF")await IndependentConversionProof.Verify(package,document.SourceFile,file,!selected,selected?1:document.Pages,directory);
+        else if(!geometry||!samples||sourceFrame.PixelsSha256!=convertedFrame.PixelsSha256)throw new InvalidDataException("ConvertedPageGeometryOrientationOrRenderedPixelsDiffer; same-format PDF strict equality required");
         await Relay(file);await Wait(()=>Find(root!,"B17.Status")?.Current.Name.Contains("Предпросмотр подготовлен",StringComparison.Ordinal)==true,"reopen-owned-export-preview",30000);
     }catch(Exception e){primary=e.GetType().Name+":"+e.Message;throw;}
     finally{

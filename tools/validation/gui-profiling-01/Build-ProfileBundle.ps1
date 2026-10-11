@@ -1,8 +1,12 @@
 ﻿[CmdletBinding()]
-param([string]$ArtifactDirectory=$env:TEMP,[string]$NativeMenuGuardDirectory)
+param([string]$ArtifactDirectory=$env:TEMP,[string]$NativeMenuGuardDirectory,[string]$DisplayedPdfProofDirectory)
 $ErrorActionPreference='Stop'
 $destination=Join-Path ([IO.Path]::GetFullPath($ArtifactDirectory)) ('DocView-GuiProfile-Automation-'+[guid]::NewGuid().ToString('N'))
 $null=[IO.Directory]::CreateDirectory($destination)
+if($DisplayedPdfProofDirectory){
+    if(!(Test-Path -LiteralPath (Join-Path $DisplayedPdfProofDirectory 'source-contract.json'))){throw 'Exact-source displayed PDF contract required'}
+    Copy-Item -LiteralPath $DisplayedPdfProofDirectory -Destination (Join-Path $destination 'DisplayedPdfProof') -Recurse
+}
 if($NativeMenuGuardDirectory){
     if(!(Test-Path -LiteralPath (Join-Path $NativeMenuGuardDirectory 'source-contract.json'))){throw 'Exact-source native menu guard contract required'}
     Copy-Item -LiteralPath $NativeMenuGuardDirectory -Destination (Join-Path $destination 'NativeMenuGuard') -Recurse
@@ -18,4 +22,4 @@ $files=Get-ChildItem -LiteralPath $destination -Recurse -File|ForEach-Object {[p
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $zip=$destination+'.zip'
 [IO.Compression.ZipFile]::CreateFromDirectory($destination,$zip,[IO.Compression.CompressionLevel]::Optimal,$false)
-[pscustomobject]@{Directory=$destination;Zip=$zip;Sha256=(Get-FileHash -LiteralPath $zip).Hash;DomainRequiresSdk=$false;IncludesDocView=$false;IncludesExactSourceMenuTestHost=[bool]$NativeMenuGuardDirectory;IncludesDocumentsOrCredentials=$false}
+[pscustomobject]@{Directory=$destination;Zip=$zip;Sha256=(Get-FileHash -LiteralPath $zip).Hash;DomainRequiresSdk=$false;IncludesDocView=$false;IncludesIndependentConversionOracle=$true;IncludesExactSourceMenuTestHost=[bool]$NativeMenuGuardDirectory;IncludesExactSourceDisplayedProof=[bool]$DisplayedPdfProofDirectory;IncludesDocumentsOrCredentials=$false}

@@ -62,3 +62,9 @@ Reverse width restoration has separate receipts with before/after selection and 
 `GestureSequence` explicitly runs the existing long GUI document/gesture order without submitting exports while a known export defect is being corrected. Require MouseResize=true and TemporaryExport=false. Its results never give Full acceptance. Full now also explicitly refuses TemporaryExport=false. Only the complete original Full route including exports can satisfy the final three-run gate.
 
 The bundle includes independent `ConversionOracle\ConversionOracle.exe` and its `REFERENCE-CONTRACT.md`. It compares encoded PDF images and physical boxes against source TIFF using PdfPig/WIC, independently of product PDFium/libtiff. Run the oracle's `--self-test <unique-directory>` for preset negative controls. This is separate stored-data evidence; it does not silently replace displayed/rendered fidelity. Unsupported reference capabilities fail closed.
+
+## Revision45 reference and source proof
+
+TIFF exports require bundled independent stored-data comparison and an aligned common-renderer comparison against an independently authored reference. Fixed criteria and limitations: ConversionOracle/REFERENCE-CONTRACT.md. Historical raw preview hashes remain diagnostics. Stored-page and displayed/first-rendered-page scopes differ.
+
+Build-DisplayedPdfProof.ps1 -PinnedSource <clean-checkout> -ExpectedCommit <sha> -ArtifactDirectory <directory> builds the optional actual-WPF analytical PDF/text host. Include with Build-ProfileBundle.ps1 -DisplayedPdfProofDirectory <host-directory>. Invoke Runner/published/Runner.exe --displayed-pdf-proof <host.exe> <unique-evidence-directory> <published-ImagingWorker.exe>. Synthetic metadata/authorization, actual product WPF source/worker, no SDK at execution. Separate from real-domain GUI acceptance.
