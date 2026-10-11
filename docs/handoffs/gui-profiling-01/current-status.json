@@ -2,7 +2,7 @@
     "Schema":  "DOCVIEW-B-CANONICAL-STATUS-v2",
     "Date":  "2026-10-11",
     "CoordinatorRevision":  45,
-    "Status":  "IN_PROGRESS_TARGETED_AFTER_CAUSAL_RUNNER_FIX",
+    "Status":  "FULL_MANAGED_RUNNING_AFTER_TARGETED_PASS",
     "VerificationHandoffComplete":  false,
     "OverallTaskDone":  false,
     "MergeRecommendation":  "HOLD_REQUIRED_GATES",
@@ -49,7 +49,7 @@
     "HistoricalRevision44":  "revision44-final.md and original immutable receipts",
     "SourceMenuGuard":  "PASS_EXACT_5639573D_SOURCE_SIMULATED_PORTS",
     "DisplayedPdf":  "PASS_MANAGED_NATIVE_WORKERS_ACTUAL_WPF_ANALYTIC_TEXT_MARKER_PAN_UNDO_SCOPED",
-    "FullMatrix":  "NOT_STARTED_NEW_PAIR",
+    "FullMatrix":  "MANAGED_THREE_RUN_SERIES_RUNNING; NATIVE_NOT_STARTED",
     "OtherOpenGates":  [
                            "Targeted published main TIFF export and physical long-order routes",
                            "Three successful comparable Full runs per backend after targeted pass",
@@ -64,9 +64,9 @@
     "ProtectedHostBlob":  "abf9a00dd0f61be53ee2f8530d805368d6b83e76",
     "Stand":  "OWNED_MANAGED_TARGETED_PILOT_ACTIVE_NO_SHARED_GUARD",
     "LatestEvidence":  {
-                           "ManagedExport":  "5/6 actual main exports PASS at9a77; mega failed pre-submission disabled-field input; load admission corrected3ca3",
-                           "Physical":  "Managed124/121 pass3ca3; preview122 reproduces transient cursor rollback; framework causal repro and stable-input correction6d093347",
-                           "NativeExport":  "RUNNING_3ca3_with_output_load_admission",
-                           "Full":  "NOT_STARTED_NEW_PAIR_TARGETED_PENDING"
+                           "ManagedExport":  "PASS_ALL_SIX_TARGETED_CASES: five at9a77 plus corrected mega6d09; failures retained",
+                           "Physical":  "PASS_ALL_EIGHT_MAIN_PILOTS_6d093347; single reversals; original failures retained",
+                           "NativeExport":  "PASS_ALL_SIX_MAIN_GUI_3ca3",
+                           "Full":  "MANAGED_THREE_RUN_SERIES_RUNNING; NATIVE_NOT_STARTED"
                        }
 }

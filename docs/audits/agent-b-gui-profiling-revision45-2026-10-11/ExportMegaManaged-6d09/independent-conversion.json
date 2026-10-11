@@ -1,0 +1,1891 @@
+{
+  "StoredData": {
+    "Schema": "DOCVIEW-INDEPENDENT-TIFF-PDF-v2",
+    "Status": "PASS",
+    "Reason": "Exact embedded pixels and physical geometry preserved",
+    "SourceSha256": "35CEE15E338EBF74D47FB929DB297515483133CC355DC20767B32EB0E9526B5D",
+    "PdfSha256": "8C9BF965AFA11BC5A4ECC806F02B1A75F79498352F14E40D3385656595B1C056",
+    "Pages": [
+      {
+        "Page": 1,
+        "Width": 12000,
+        "Height": 16000,
+        "SourceDpiX": 150,
+        "SourceDpiY": 150,
+        "MediaWidthPoints": 5760,
+        "MediaHeightPoints": 7680,
+        "ImageCount": 184,
+        "Bands": [
+          {
+            "FirstSourceRow": 0,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 7638.24,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 87,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 7596.48,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 174,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 7554.72,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 261,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 7512.96,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 348,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 7471.2,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 435,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 7429.44,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 522,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 7387.68,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 609,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 7345.92,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 696,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 7304.16,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 783,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 7262.4,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 870,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 7220.64,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 957,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 7178.88,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 1044,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 7137.12,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 1131,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 7095.36,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 1218,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 7053.6,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 1305,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 7011.84,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 1392,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 6970.08,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 1479,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 6928.32,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 1566,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 6886.56,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 1653,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 6844.8,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 1740,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 6803.04,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 1827,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 6761.28,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 1914,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 6719.52,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 2001,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 6677.76,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 2088,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 6636,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 2175,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 6594.24,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 2262,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 6552.48,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 2349,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 6510.72,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 2436,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 6468.96,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 2523,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 6427.2,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 2610,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 6385.44,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 2697,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 6343.68,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 2784,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 6301.92,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 2871,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 6260.16,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 2958,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 6218.4,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 3045,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 6176.64,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 3132,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 6134.88,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 3219,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 6093.12,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 3306,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 6051.36,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 3393,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 6009.6,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 3480,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 5967.84,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 3567,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 5926.08,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 3654,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 5884.32,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 3741,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 5842.56,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 3828,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 5800.8,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 3915,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 5759.04,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 4002,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 5717.28,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 4089,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 5675.52,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 4176,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 5633.76,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 4263,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 5592,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 4350,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 5550.24,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 4437,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 5508.48,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 4524,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 5466.72,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 4611,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 5424.96,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 4698,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 5383.2,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 4785,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 5341.44,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 4872,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 5299.68,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 4959,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 5257.92,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 5046,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 5216.16,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 5133,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 5174.4,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 5220,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 5132.64,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 5307,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 5090.88,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 5394,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 5049.12,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 5481,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 5007.36,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 5568,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 4965.6,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 5655,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 4923.84,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 5742,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 4882.08,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 5829,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 4840.32,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 5916,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 4798.56,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 6003,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 4756.8,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 6090,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 4715.04,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 6177,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 4673.28,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 6264,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 4631.52,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 6351,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 4589.76,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 6438,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 4548,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 6525,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 4506.24,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 6612,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 4464.48,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 6699,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 4422.72,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 6786,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 4380.96,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 6873,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 4339.2,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 6960,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 4297.44,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 7047,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 4255.68,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 7134,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 4213.92,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 7221,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 4172.16,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 7308,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 4130.4,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 7395,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 4088.64,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 7482,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 4046.88,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 7569,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 4005.12,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 7656,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 3963.36,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 7743,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 3921.6,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 7830,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 3879.84,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 7917,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 3838.08,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 8004,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 3796.32,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 8091,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 3754.56,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 8178,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 3712.8,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 8265,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 3671.04,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 8352,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 3629.28,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 8439,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 3587.52,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 8526,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 3545.76,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 8613,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 3504,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 8700,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 3462.24,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 8787,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 3420.48,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 8874,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 3378.72,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 8961,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 3336.96,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 9048,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 3295.2,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 9135,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 3253.44,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 9222,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 3211.68,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 9309,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 3169.92,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 9396,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 3128.16,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 9483,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 3086.4,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 9570,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 3044.64,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 9657,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 3002.88,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 9744,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 2961.12,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 9831,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 2919.36,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 9918,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 2877.6,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 10005,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 2835.84,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 10092,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 2794.08,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 10179,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 2752.32,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 10266,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 2710.56,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 10353,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 2668.8,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 10440,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 2627.04,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 10527,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 2585.28,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 10614,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 2543.52,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 10701,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 2501.76,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 10788,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 2460,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 10875,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 2418.24,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 10962,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 2376.48,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 11049,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 2334.72,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 11136,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 2292.96,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 11223,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 2251.2,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 11310,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 2209.44,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 11397,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 2167.68,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 11484,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 2125.92,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 11571,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 2084.16,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 11658,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 2042.4,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 11745,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 2000.64,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 11832,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 1958.88,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 11919,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 1917.12,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 12006,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 1875.36,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 12093,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 1833.6,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 12180,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 1791.84,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 12267,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 1750.08,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 12354,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 1708.32,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 12441,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 1666.56,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 12528,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 1624.8,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 12615,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 1583.04,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 12702,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 1541.28,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 12789,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 1499.52,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 12876,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 1457.76,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 12963,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 1416,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 13050,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 1374.24,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 13137,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 1332.48,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 13224,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 1290.72,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 13311,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 1248.96,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 13398,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 1207.2,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 13485,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 1165.44,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 13572,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 1123.68,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 13659,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 1081.92,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 13746,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 1040.16,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 13833,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 998.4,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 13920,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 956.64,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 14007,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 914.88,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 14094,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 873.12,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 14181,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 831.36,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 14268,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 789.6,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 14355,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 747.84,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 14442,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 706.08,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 14529,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 664.32,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 14616,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 622.56,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 14703,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 580.8,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 14790,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 539.04,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 14877,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 497.28,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 14964,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 455.52,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 15051,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 413.76,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 15138,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 372,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 15225,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 330.24,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 15312,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 288.48,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 15399,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 246.72,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 15486,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 204.96,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 15573,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 163.2,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 15660,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 121.44,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 15747,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 79.68,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 15834,
+            "Width": 12000,
+            "Height": 87,
+            "BottomPoints": 37.92,
+            "HeightPoints": 41.76,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          },
+          {
+            "FirstSourceRow": 15921,
+            "Width": 12000,
+            "Height": 79,
+            "BottomPoints": 0,
+            "HeightPoints": 37.92,
+            "BitsPerComponent": 8,
+            "Interpolate": false
+          }
+        ],
+        "DescriptiveMetadata": [],
+        "SourceBgraSha256": "E88A01036359AEE5BE311978A654018139190EC13811918829D08BA6B6C70142",
+        "EmbeddedBgraSha256": "E88A01036359AEE5BE311978A654018139190EC13811918829D08BA6B6C70142",
+        "DifferentPixels": 0,
+        "MaxChannelDelta": 0,
+        "PhysicalTolerancePoints": 0.0001,
+        "PixelTolerance": 0,
+        "Layers": "Declared absent; unexpected output layers rejected"
+      }
+    ],
+    "Scope": "Independent PdfPig PDF object decoding \u002B Windows WIC TIFF/PNG pixels. Exact embedded RGB samples and physical placement for unedited orientation1/profile-free/layer-free TIFF; not displayed-WPF/render fidelity, annotations, arbitrary PDF or codec speed."
+  },
+  "RenderedReference": {
+    "PageCount": 1,
+    "Width": 384,
+    "Height": 512,
+    "PixelsSha256": "46D37D65064472269C27C9C8F6EFA24F271AC5AF018A10D87C7A357030DA23D0",
+    "Samples": [
+      245,
+      245,
+      245,
+      245,
+      245,
+      245,
+      245,
+      245,
+      245,
+      244,
+      244,
+      244,
+      244,
+      244,
+      244,
+      245,
+      245,
+      245,
+      245,
+      245,
+      245,
+      245,
+      245,
+      245,
+      245,
+      245,
+      245
+    ],
+    "NativeGeometry": {
+      "Page": {
+        "Width": 3600,
+        "Height": 4800,
+        "DpiX": 45,
+        "DpiY": 45
+      },
+      "PageToFrame": {
+        "XX": 0.10666666666666667,
+        "XY": 0,
+        "YX": 0,
+        "YY": 0.10666666666666667,
+        "X": 0,
+        "Y": 0
+      },
+      "PageIndex": 0,
+      "QuarterTurns": 0
+    },
+    "OwnedResources": {
+      "SampleIntervalMs": 25,
+      "UnavailableObservations": 1,
+      "UnavailableJobIdentityObservations": 0,
+      "JobAccounting": {
+        "Available": true,
+        "CpuMilliseconds": 1453.125,
+        "TotalProcesses": 2,
+        "ActiveProcessesAtReceipt": 0,
+        "PeakJobCommittedBytes": 761450496,
+        "PeakProcessCommittedBytes": 760233984,
+        "Scope": "Own job accounting includes active and terminated assigned processes; startup/IPC/console and runtime included; committed memory is not working set; not codec CPU"
+      },
+      "Scope": "Owned job members only; sampled CPU delta excludes work before first sample; observed peaks may miss short-lived children; not codec CPU; first worker observation includes executable hashing overhead",
+      "Processes": [
+        {
+          "Id": 14492,
+          "StartUtcTicks": 639273409605709566,
+          "Name": "DocView.Imaging.Worker",
+          "Samples": 39,
+          "ExecutableSha256": "D2B59FD1545AD303CF33464F9B4AD918AA66DAE93294D1759AF68EC9198E7BF5",
+          "IdentityUnknownReason": null,
+          "FirstCpuMilliseconds": 0,
+          "LastCpuMilliseconds": 1437.5,
+          "ObservedCpuMilliseconds": 1437.5,
+          "PeakWorkingSetBytes": 782835712,
+          "PeakHandles": 251
+        },
+        {
+          "Id": 4072,
+          "StartUtcTicks": 639273409605805945,
+          "Name": "conhost",
+          "Samples": 37,
+          "ExecutableSha256": null,
+          "IdentityUnknownReason": null,
+          "FirstCpuMilliseconds": 15.625,
+          "LastCpuMilliseconds": 15.625,
+          "ObservedCpuMilliseconds": 0,
+          "PeakWorkingSetBytes": 7479296,
+          "PeakHandles": 98
+        }
+      ]
+    }
+  },
+  "RenderedOutput": {
+    "PageCount": 1,
+    "Width": 384,
+    "Height": 512,
+    "PixelsSha256": "46D37D65064472269C27C9C8F6EFA24F271AC5AF018A10D87C7A357030DA23D0",
+    "Samples": [
+      245,
+      245,
+      245,
+      245,
+      245,
+      245,
+      245,
+      245,
+      245,
+      244,
+      244,
+      244,
+      244,
+      244,
+      244,
+      245,
+      245,
+      245,
+      245,
+      245,
+      245,
+      245,
+      245,
+      245,
+      245,
+      245,
+      245
+    ],
+    "NativeGeometry": {
+      "Page": {
+        "Width": 3600,
+        "Height": 4800,
+        "DpiX": 45,
+        "DpiY": 45
+      },
+      "PageToFrame": {
+        "XX": 0.10666666666666667,
+        "XY": 0,
+        "YX": 0,
+        "YY": 0.10666666666666667,
+        "X": 0,
+        "Y": 0
+      },
+      "PageIndex": 0,
+      "QuarterTurns": 0
+    },
+    "OwnedResources": {
+      "SampleIntervalMs": 25,
+      "UnavailableObservations": 0,
+      "UnavailableJobIdentityObservations": 0,
+      "JobAccounting": {
+        "Available": true,
+        "CpuMilliseconds": 968.75,
+        "TotalProcesses": 2,
+        "ActiveProcessesAtReceipt": 0,
+        "PeakJobCommittedBytes": 266637312,
+        "PeakProcessCommittedBytes": 265408512,
+        "Scope": "Own job accounting includes active and terminated assigned processes; startup/IPC/console and runtime included; committed memory is not working set; not codec CPU"
+      },
+      "Scope": "Owned job members only; sampled CPU delta excludes work before first sample; observed peaks may miss short-lived children; not codec CPU; first worker observation includes executable hashing overhead",
+      "Processes": [
+        {
+          "Id": 16636,
+          "StartUtcTicks": 639273409620531499,
+          "Name": "DocView.Imaging.Worker",
+          "Samples": 30,
+          "ExecutableSha256": "D2B59FD1545AD303CF33464F9B4AD918AA66DAE93294D1759AF68EC9198E7BF5",
+          "IdentityUnknownReason": null,
+          "FirstCpuMilliseconds": 0,
+          "LastCpuMilliseconds": 937.5,
+          "ObservedCpuMilliseconds": 937.5,
+          "PeakWorkingSetBytes": 289034240,
+          "PeakHandles": 251
+        },
+        {
+          "Id": 10900,
+          "StartUtcTicks": 639273409620584041,
+          "Name": "conhost",
+          "Samples": 30,
+          "ExecutableSha256": null,
+          "IdentityUnknownReason": null,
+          "FirstCpuMilliseconds": 0,
+          "LastCpuMilliseconds": 0,
+          "ObservedCpuMilliseconds": 0,
+          "PeakWorkingSetBytes": 7483392,
+          "PeakHandles": 98
+        }
+      ]
+    }
+  },
+  "Comparison": {
+    "Passed": true,
+    "GeometryMatches": true,
+    "DifferentBeyondTolerance": 0,
+    "MaxChannelDelta": 0,
+    "FixedChannelTolerance": 1
+  },
+  "ReferenceMilliseconds": 11265.6873,
+  "RenderComparisonMilliseconds": 2475.5948,
+  "Reference": "Independent WIC source samples -\u003E lossless RGB reference with the admitted single/banded physical representation; both reference and actual PDF rendered by the exact same published worker/dimensions. Fixed max channel delta1; no differing geometry, alpha, omitted pixels or edge mask. Stored-data tolerance0 independently detects gray bias1. Single-image-vs-bands renderer phase difference is separately reproduced without the product writer; original failures retained.",
+  "Scope": "All selected stored pages; first rendered page only. Common renderer consistency, not independent PDF renderer or actual displayed-WPF proof."
+}
