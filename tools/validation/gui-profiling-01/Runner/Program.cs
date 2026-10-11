@@ -11,6 +11,7 @@ if(args.Length==1&&args[0]=="--self-test-acceptance")return AcceptanceManifest.S
 if(args.Length==1&&args[0]=="--self-test-window-elevation")return OwnedWindowElevation.SelfTest();
 if(args.Length==1&&args[0]=="--self-test-thumbnail-state")return ThumbnailStateSnapshot.SelfTest();
 if(args.Length==1&&args[0]=="--self-test-thumbnail-realization")return await ThumbnailStateRegression.Run();
+if(args.Length==1&&args[0]=="--self-test-resize-failure-receipt")return ResizeFailureEvidence.SelfTest();
 if(args.Length==3&&args[0]=="--probe-backend")return await BackendIdentityProbe.Run(Path.GetFullPath(args[1]),Path.GetFullPath(args[2]));
 if(args.Length==8&&args[0]=="--content-probe"){
     try{
@@ -322,7 +323,7 @@ async Task MouseLane(AutomationElement window,string laneId,string document)
             }
             await Wait(()=>stateBefore.Matches(ThumbnailStateSnapshot.Read(lane)),"physical-lane-selection-scroll-restored:"+laneId,5000);
         }catch(Exception e){cleanup=e.GetType().Name+":"+e.Message;comparable=false;passed=false;}
-        Write("mouse-"+laneId+"-"+document+".json",new{Gesture=receipt,ReleaseToReadyMilliseconds=releaseReadyMs,OriginalWidth=original.Width,FinalWidth=lane.Current.BoundingRectangle.Width,Primary=primary,StateAssertions=stateAssertions,Restore=cleanup,ExpensiveResizeRequests="UNKNOWN_UNTIL_PRODUCT_CORRELATED_LIFECYCLE_TELEMETRY",StateBefore=stateBefore,StateAfterCommit=stateAfterCommit,StateAfterGeometryRestoreBeforeCompensation=stateAfterGeometryRestore,StateAfterCleanup=ThumbnailStateSnapshot.Read(lane)});
+        Write("mouse-"+laneId+"-"+document+".json",new{Gesture=receipt,ReleaseToReadyMilliseconds=releaseReadyMs,OriginalWidth=original.Width,FinalWidth=lane.Current.BoundingRectangle.Width,Primary=primary,StateAssertions=stateAssertions,Restore=cleanup,Failures=ResizeFailureEvidence.Capture(primary,stateAssertions,cleanup),ExpensiveResizeRequests="UNKNOWN_UNTIL_PRODUCT_CORRELATED_LIFECYCLE_TELEMETRY",StateBefore=stateBefore,StateAfterCommit=stateAfterCommit,StateAfterGeometryRestoreBeforeCompensation=stateAfterGeometryRestore,StateAfterCleanup=ThumbnailStateSnapshot.Read(lane)});
         if(cleanup.Length>0)throw new RestoreFailedException(primary,cleanup);
     }
     if(primary.Length>0)throw new InvalidOperationException(primary);
