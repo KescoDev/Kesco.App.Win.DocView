@@ -27,13 +27,15 @@ internal sealed record ThumbnailStateSnapshot(bool Known, string Reason, string[
     {
         if (!Known) throw new InvalidOperationException("UnknownThumbnailStateCannotRestore");
         var selection = (SelectionPattern)lane.GetCurrentPattern(SelectionPattern.Pattern);
-        foreach (var item in selection.Current.GetSelection())
-            ((SelectionItemPattern)item.GetCurrentPattern(SelectionItemPattern.Pattern)).RemoveFromSelection();
-        foreach (var id in SelectedIds)
+        if (SelectedIds.Length == 0)
+            foreach (var item in selection.Current.GetSelection())
+                ((SelectionItemPattern)item.GetCurrentPattern(SelectionItemPattern.Pattern)).RemoveFromSelection();
+        for (int index = 0; index < SelectedIds.Length; index++)
         {
-            var item = lane.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.AutomationIdProperty, id))
+            var item = lane.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.AutomationIdProperty, SelectedIds[index]))
                 ?? throw new InvalidOperationException("OriginalThumbnailSelectionUnavailable");
-            ((SelectionItemPattern)item.GetCurrentPattern(SelectionItemPattern.Pattern)).AddToSelection();
+            var pattern = (SelectionItemPattern)item.GetCurrentPattern(SelectionItemPattern.Pattern);
+            if (index == 0) pattern.Select(); else pattern.AddToSelection();
         }
         if (lane.TryGetCurrentPattern(ScrollPattern.Pattern, out var scroll))
             ((ScrollPattern)scroll).SetScrollPercent(HorizontalScroll, VerticalScroll);
