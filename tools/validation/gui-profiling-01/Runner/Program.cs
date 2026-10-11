@@ -299,7 +299,7 @@ async Task MouseLane(AutomationElement window,string laneId,string document)
     if(primary.Length>0)throw new InvalidOperationException(primary);
     var cancelStart=splitter.Current.BoundingRectangle;var cancelFrom=new Point(cancelStart.Left+cancelStart.Width/2,cancelStart.Top+cancelStart.Height/2);
     GestureReceipt? canceled=null;string cancelIssue="",cancelRestore="";
-    try{canceled=await OwnedMouseGesture.Run(main!,startTicks,new IntPtr(handle),cancelFrom,new Point(cancelFrom.X+60,cancelFrom.Y),true);
+    try{canceled=await OwnedMouseGesture.Run(main!,startTicks,new IntPtr(handle),cancelFrom,new Point(cancelFrom.X+60,cancelFrom.Y),true,focusTarget:splitter);
         await Wait(()=>Math.Abs(lane.Current.BoundingRectangle.Width-original.Width)<3,"physical-lane-escape-restored:"+laneId,5000);
     }catch(Exception e){cancelIssue=e.GetType().Name+":"+e.Message;throw;}
     finally{
