@@ -38,6 +38,8 @@ try
             new PropertyCondition(AutomationElement.ProcessIdProperty, main.Id), new PropertyCondition(AutomationElement.AutomationIdProperty, "DocView.MainWindow"))); return root is not null; });
         if(root!.TryGetCurrentPattern(WindowPattern.Pattern,out var mainWindow))((WindowPattern)mainWindow).SetWindowVisualState(WindowVisualState.Normal);
         if (root!.TryGetCurrentPattern(TransformPattern.Pattern, out var transform) && ((TransformPattern)transform).Current.CanResize) ((TransformPattern)transform).Resize(1600, 960);
+        if (root!.TryGetCurrentPattern(TransformPattern.Pattern, out var placement) && ((TransformPattern)placement).Current.CanMove) ((TransformPattern)placement).Move(20,20);
+        Write("main-window-geometry.json",new{Actual=root.Current.BoundingRectangle,InputCoordinates="UIA physical screen coordinates; owned main placed at 20,20 before route"});
         await Ready(route.Documents[0], 1);
     });
     if (main is null || root is null) throw new InvalidOperationException("PrimaryUnavailable");
