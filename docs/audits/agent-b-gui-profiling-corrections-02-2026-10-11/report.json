@@ -1,0 +1,201 @@
+﻿{
+    "Schema":  "DOCVIEW-B-CORRECTIONS-02-FINAL-SCOPED-v1",
+    "Status":  "DELIVERED_WITH_FAILED_ACCEPTANCE_GATES",
+    "OverallRevision41Revision42":  "NOT_DONE",
+    "Series":  [
+                   {
+                       "Backend":  "Managed",
+                       "Series":  {
+                                      "SeriesId":  "DocView-GuiProfile-2fdd26d3fa5f4ce68cf968aba709130b",
+                                      "Kind":  "THREE_RUN_BASELINE",
+                                      "Runs":  3,
+                                      "PackageSource":  "8ddc8aa09a3b87a355f65acb995b1d7df30431ee",
+                                      "PackageTree":  "4d8e3d180ad6918e867795586703248431570fb4",
+                                      "ManifestHash":  "B8A43C59B7C251E8C4B7EB8659FB27036DA6A5BFCF718E5C9EB246391A6DA73C",
+                                      "RunnerHash":  "968936430B475FE9C42763330C7CAE2C1889F1D24C9FFD7B7CE72D0B0592C639",
+                                      "RunnerAssemblyHash":  "1CFE1D66EFBEDDC97FD611C0834F45C031991E9BECA6C255668DD6064BED9200",
+                                      "EntryScriptHash":  "9208C146970005956F5229A97C162C94BB319648011191F6F8F1D50C4AC1C6D9",
+                                      "RouteHash":  "7C414BBAA061D89264BDA66E7A31944A428069630543CF3D12FC17E30DC8E1A3",
+                                      "IncomingHash":  null,
+                                      "ExistingCorpusOnly":  true,
+                                      "OsCacheReset":  false,
+                                      "FullPageCache":  false,
+                                      "ConsoleObserver":  false,
+                                      "OuterDeadlineSeconds":  900,
+                                      "RunnerSelection":  "VERIFIED_BUNDLE",
+                                      "ResponsivenessProbe":  "WM_NULL every 100ms with 250ms timeout; external observer overhead"
+                                  },
+                       "Runs":  [
+                                    {
+                                        "Iteration":  1,
+                                        "Passed":  false,
+                                        "AllRequiredActionsPassed":  false,
+                                        "Comparable":  true,
+                                        "CompletedRoute":  true,
+                                        "ScenarioMilliseconds":  708004.0969,
+                                        "OwnedPrimaryExited":  true,
+                                        "MainPeakWorkingSetBytes":  932188160,
+                                        "PixelsParity":  "UNINSTRUMENTED_UIA_CHECKS_METADATA_AND_GEOMETRY_ONLY",
+                                        "NestedStages":  "UNKNOWN_NO_CLOCK_SUBTRACTION",
+                                        "Cache":  "OFF",
+                                        "Backend":  "UNKNOWN_UNTIL_CORRELATED_RUNTIME_IDENTITY"
+                                    },
+                                    {
+                                        "Iteration":  2,
+                                        "Passed":  false,
+                                        "AllRequiredActionsPassed":  false,
+                                        "Comparable":  true,
+                                        "CompletedRoute":  true,
+                                        "ScenarioMilliseconds":  739309.1877,
+                                        "OwnedPrimaryExited":  true,
+                                        "MainPeakWorkingSetBytes":  887316480,
+                                        "PixelsParity":  "UNINSTRUMENTED_UIA_CHECKS_METADATA_AND_GEOMETRY_ONLY",
+                                        "NestedStages":  "UNKNOWN_NO_CLOCK_SUBTRACTION",
+                                        "Cache":  "OFF",
+                                        "Backend":  "UNKNOWN_UNTIL_CORRELATED_RUNTIME_IDENTITY"
+                                    },
+                                    {
+                                        "Iteration":  3,
+                                        "Passed":  false,
+                                        "AllRequiredActionsPassed":  false,
+                                        "Comparable":  false,
+                                        "CompletedRoute":  false,
+                                        "ScenarioMilliseconds":  200001.4964,
+                                        "OwnedPrimaryExited":  true,
+                                        "MainPeakWorkingSetBytes":  532746240,
+                                        "PixelsParity":  "UNINSTRUMENTED_UIA_CHECKS_METADATA_AND_GEOMETRY_ONLY",
+                                        "NestedStages":  "UNKNOWN_NO_CLOCK_SUBTRACTION",
+                                        "Cache":  "OFF",
+                                        "Backend":  "UNKNOWN_UNTIL_CORRELATED_RUNTIME_IDENTITY"
+                                    }
+                                ],
+                       "CleanupReceipts":  253,
+                       "OriginalUnverified":  3,
+                       "PostmortemUnverified":  0,
+                       "SourceIntegrity":  {
+                                               "FilesChecked":  11,
+                                               "BeforeAfterUnchanged":  true,
+                                               "Scope":  "Explicit private source manifest"
+                                           }
+                   },
+                   {
+                       "Backend":  "Native",
+                       "Series":  {
+                                      "SeriesId":  "DocView-GuiProfile-dfdb2be973084b64b914a407cbfb2464",
+                                      "Kind":  "THREE_RUN_BASELINE",
+                                      "Runs":  3,
+                                      "PackageSource":  "8ddc8aa09a3b87a355f65acb995b1d7df30431ee",
+                                      "PackageTree":  "4d8e3d180ad6918e867795586703248431570fb4",
+                                      "ManifestHash":  "3BC313D8F68296C36D741C4FCED768C645A0095A460FF98E4F1C71423EDEF500",
+                                      "RunnerHash":  "968936430B475FE9C42763330C7CAE2C1889F1D24C9FFD7B7CE72D0B0592C639",
+                                      "RunnerAssemblyHash":  "1CFE1D66EFBEDDC97FD611C0834F45C031991E9BECA6C255668DD6064BED9200",
+                                      "EntryScriptHash":  "9208C146970005956F5229A97C162C94BB319648011191F6F8F1D50C4AC1C6D9",
+                                      "RouteHash":  "7C414BBAA061D89264BDA66E7A31944A428069630543CF3D12FC17E30DC8E1A3",
+                                      "IncomingHash":  null,
+                                      "ExistingCorpusOnly":  true,
+                                      "OsCacheReset":  false,
+                                      "FullPageCache":  false,
+                                      "ConsoleObserver":  false,
+                                      "OuterDeadlineSeconds":  900,
+                                      "RunnerSelection":  "VERIFIED_BUNDLE",
+                                      "ResponsivenessProbe":  "WM_NULL every 100ms with 250ms timeout; external observer overhead"
+                                  },
+                       "Runs":  [
+                                    {
+                                        "Iteration":  1,
+                                        "Passed":  false,
+                                        "AllRequiredActionsPassed":  false,
+                                        "Comparable":  true,
+                                        "CompletedRoute":  true,
+                                        "ScenarioMilliseconds":  668534.0032,
+                                        "OwnedPrimaryExited":  true,
+                                        "MainPeakWorkingSetBytes":  829239296,
+                                        "PixelsParity":  "UNINSTRUMENTED_UIA_CHECKS_METADATA_AND_GEOMETRY_ONLY",
+                                        "NestedStages":  "UNKNOWN_NO_CLOCK_SUBTRACTION",
+                                        "Cache":  "OFF",
+                                        "Backend":  "UNKNOWN_UNTIL_CORRELATED_RUNTIME_IDENTITY"
+                                    },
+                                    {
+                                        "Iteration":  2,
+                                        "Passed":  false,
+                                        "AllRequiredActionsPassed":  false,
+                                        "Comparable":  true,
+                                        "CompletedRoute":  true,
+                                        "ScenarioMilliseconds":  680095.1536,
+                                        "OwnedPrimaryExited":  true,
+                                        "MainPeakWorkingSetBytes":  827891712,
+                                        "PixelsParity":  "UNINSTRUMENTED_UIA_CHECKS_METADATA_AND_GEOMETRY_ONLY",
+                                        "NestedStages":  "UNKNOWN_NO_CLOCK_SUBTRACTION",
+                                        "Cache":  "OFF",
+                                        "Backend":  "UNKNOWN_UNTIL_CORRELATED_RUNTIME_IDENTITY"
+                                    },
+                                    {
+                                        "Iteration":  3,
+                                        "Passed":  false,
+                                        "AllRequiredActionsPassed":  false,
+                                        "Comparable":  true,
+                                        "CompletedRoute":  true,
+                                        "ScenarioMilliseconds":  684298.3212,
+                                        "OwnedPrimaryExited":  true,
+                                        "MainPeakWorkingSetBytes":  944480256,
+                                        "PixelsParity":  "UNINSTRUMENTED_UIA_CHECKS_METADATA_AND_GEOMETRY_ONLY",
+                                        "NestedStages":  "UNKNOWN_NO_CLOCK_SUBTRACTION",
+                                        "Cache":  "OFF",
+                                        "Backend":  "UNKNOWN_UNTIL_CORRELATED_RUNTIME_IDENTITY"
+                                    }
+                                ],
+                       "CleanupReceipts":  311,
+                       "OriginalUnverified":  0,
+                       "PostmortemUnverified":  0,
+                       "SourceIntegrity":  {
+                                               "FilesChecked":  11,
+                                               "BeforeAfterUnchanged":  true,
+                                               "Scope":  "Explicit private source manifest"
+                                           }
+                   }
+               ],
+    "LatestRunner":  "06441b37",
+    "LatestBundle":  {
+                         "Directory":  "C:\\docView_migration\\artifacts\\AgentB-GuiProfile\\Corrections02\\DocView-GuiProfile-Automation-7866dd6102de4694b29b37310753b694",
+                         "Zip":  "C:\\docView_migration\\artifacts\\AgentB-GuiProfile\\Corrections02\\DocView-GuiProfile-Automation-7866dd6102de4694b29b37310753b694.zip",
+                         "Sha256":  "C61B9A3F862B0A4CB547502CAEAA1FD86E8BF8C960D4B132107CDB6929AC41FC",
+                         "DomainRequiresSdk":  false,
+                         "IncludesDocView":  false,
+                         "IncludesDocumentsOrCredentials":  false
+                     },
+    "LatestPilot":  {
+                        "Iteration":  1,
+                        "Passed":  false,
+                        "AllRequiredActionsPassed":  false,
+                        "Comparable":  true,
+                        "CompletedRoute":  true,
+                        "ScenarioMilliseconds":  89716.5923,
+                        "OwnedPrimaryExited":  true,
+                        "MainPeakWorkingSetBytes":  433803264,
+                        "PixelsParity":  "UNINSTRUMENTED_UIA_CHECKS_METADATA_AND_GEOMETRY_ONLY",
+                        "NestedStages":  "UNKNOWN_NO_CLOCK_SUBTRACTION",
+                        "Cache":  "OFF",
+                        "Backend":  "UNKNOWN_UNTIL_CORRELATED_RUNTIME_IDENTITY"
+                    },
+    "PinnedSourceBuild":  {
+                              "Product":  "8ddc8aa09a3b87a355f65acb995b1d7df30431ee",
+                              "Runner":  "06441b37",
+                              "Passed":  true,
+                              "AssemblySha256":  "AF077B1687E6BEAE3B5495A57F96B9C40D88509731AF1287EF504445C24D84C7",
+                              "ExecutableSha256":  "0C2D616F29C4A07B29A7C556DD5BFF34CF387894D24EC4141EF4BCD7E4729D9A"
+                          },
+    "LibraryShare":  "UNKNOWN",
+    "LiveOwnedProcessesAtHandoff":  [
+
+                                    ],
+    "Gates":  [
+                  "FAILED_REQUIRED_GUI_ASSERTIONS",
+                  "INCOMPLETE_MANAGED_THIRD_ROUTE",
+                  "LATEST_FULL_PHYSICAL_MATRIX_UNVERIFIED",
+                  "ANNOTATION_CROP_STAMP_COMPATIBILITY_GAPS",
+                  "INDEPENDENT_VECTOR_TEXT_ATOMIC_EXPORT_GAPS",
+                  "WAITING_FINAL_REVISION42_PACKAGES_AND_DISPLAYED_PUBLICATION_CONTRACT",
+                  "USER_DEFERRED_REAL_DOMAIN_AND_EQUIPMENT"
+              ],
+    "CleanupScope":  "Original terminal cleanup/postmortem receipts establish own process exit; later unreadable or reused PID metadata is not new ownership evidence"
+}

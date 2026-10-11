@@ -1,0 +1,450 @@
+﻿{
+    "Schema":  "DOCVIEW-GUI-CORRECTION-REPORT-v1",
+    "Series":  {
+                   "SeriesId":  "DocView-GuiProfile-2fdd26d3fa5f4ce68cf968aba709130b",
+                   "Kind":  "THREE_RUN_BASELINE",
+                   "Runs":  3,
+                   "PackageSource":  "8ddc8aa09a3b87a355f65acb995b1d7df30431ee",
+                   "PackageTree":  "4d8e3d180ad6918e867795586703248431570fb4",
+                   "ManifestHash":  "B8A43C59B7C251E8C4B7EB8659FB27036DA6A5BFCF718E5C9EB246391A6DA73C",
+                   "RunnerHash":  "968936430B475FE9C42763330C7CAE2C1889F1D24C9FFD7B7CE72D0B0592C639",
+                   "RunnerAssemblyHash":  "1CFE1D66EFBEDDC97FD611C0834F45C031991E9BECA6C255668DD6064BED9200",
+                   "EntryScriptHash":  "9208C146970005956F5229A97C162C94BB319648011191F6F8F1D50C4AC1C6D9",
+                   "RouteHash":  "7C414BBAA061D89264BDA66E7A31944A428069630543CF3D12FC17E30DC8E1A3",
+                   "IncomingHash":  null,
+                   "ExistingCorpusOnly":  true,
+                   "OsCacheReset":  false,
+                   "FullPageCache":  false,
+                   "ConsoleObserver":  false,
+                   "OuterDeadlineSeconds":  900,
+                   "RunnerSelection":  "VERIFIED_BUNDLE",
+                   "ResponsivenessProbe":  "WM_NULL every 100ms with 250ms timeout; external observer overhead"
+               },
+    "Status":  "INCOMPLETE_OR_FAILED_RETAINED",
+    "BackendComparison":  "NOT_ACCEPTED_WITHOUT_PINNED_PAIR_AND_CORRELATED_GUI_IDENTITY",
+    "Runs":  [
+                 {
+                     "Iteration":  1,
+                     "Timeout":  false,
+                     "CompletedRoute":  true,
+                     "Comparable":  true,
+                     "AllRequiredActionsPassed":  false,
+                     "Outcomes":  [
+                                      {
+                                          "Outcome":  "PASS",
+                                          "Count":  253
+                                      },
+                                      {
+                                          "Outcome":  "TIMEOUT",
+                                          "Count":  16
+                                      },
+                                      {
+                                          "Outcome":  "ERROR",
+                                          "Count":  9
+                                      }
+                                  ],
+                     "Missing":  [
+
+                                 ],
+                     "Failed":  [
+                                    "temporary-convert-reopen-content/119:ERROR",
+                                    "preview-mouse-resize-release-cancel/119:TIMEOUT",
+                                    "editor-mouse-resize-release-cancel/119:TIMEOUT",
+                                    "preview-mouse-resize-release-cancel/124:ERROR",
+                                    "editor-mouse-resize-release-cancel/124:TIMEOUT",
+                                    "temporary-convert-reopen-content/123:ERROR",
+                                    "preview-mouse-resize-release-cancel/123:TIMEOUT",
+                                    "editor-mouse-resize-release-cancel/123:TIMEOUT",
+                                    "temporary-convert-reopen-content/121:ERROR",
+                                    "preview-mouse-resize-release-cancel/121:TIMEOUT",
+                                    "editor-mouse-resize-release-cancel/121:TIMEOUT",
+                                    "preview-mouse-resize-release-cancel/125:TIMEOUT",
+                                    "editor-mouse-resize-release-cancel/125:TIMEOUT",
+                                    "temporary-convert-reopen-content/37314:ERROR",
+                                    "preview-mouse-resize-release-cancel/37314:TIMEOUT",
+                                    "temporary-convert-reopen-content/37315:ERROR",
+                                    "preview-mouse-resize-release-cancel/37315:TIMEOUT",
+                                    "editor-mouse-resize-release-cancel/37315:TIMEOUT",
+                                    "preview-mouse-resize-release-cancel/37316:ERROR",
+                                    "editor-mouse-resize-release-cancel/37316:TIMEOUT",
+                                    "preview-mouse-resize-release-cancel/37317:TIMEOUT",
+                                    "editor-mouse-resize-release-cancel/37317:TIMEOUT",
+                                    "temporary-convert-reopen-content/122:ERROR",
+                                    "preview-mouse-resize-release-cancel/122:ERROR",
+                                    "editor-mouse-resize-release-cancel/122:TIMEOUT"
+                                ],
+                     "Unexpected":  [
+
+                                    ]
+                 },
+                 {
+                     "Iteration":  2,
+                     "Timeout":  false,
+                     "CompletedRoute":  true,
+                     "Comparable":  true,
+                     "AllRequiredActionsPassed":  false,
+                     "Outcomes":  [
+                                      {
+                                          "Outcome":  "PASS",
+                                          "Count":  250
+                                      },
+                                      {
+                                          "Outcome":  "ERROR",
+                                          "Count":  13
+                                      },
+                                      {
+                                          "Outcome":  "TIMEOUT",
+                                          "Count":  15
+                                      }
+                                  ],
+                     "Missing":  [
+
+                                 ],
+                     "Failed":  [
+                                    "temporary-convert-reopen-content/119:ERROR",
+                                    "preview-mouse-resize-release-cancel/119:ERROR",
+                                    "editor-mouse-resize-release-cancel/119:TIMEOUT",
+                                    "preview-mouse-resize-release-cancel/124:ERROR",
+                                    "editor-mouse-resize-release-cancel/124:TIMEOUT",
+                                    "temporary-convert-reopen-content/123:ERROR",
+                                    "preview-mouse-resize-release-cancel/123:TIMEOUT",
+                                    "editor-mouse-resize-release-cancel/123:TIMEOUT",
+                                    "temporary-convert-reopen-content/121:ERROR",
+                                    "preview-mouse-resize-release-cancel/121:ERROR",
+                                    "editor-mouse-resize-release-cancel/121:TIMEOUT",
+                                    "viewport-resize-restore/125:TIMEOUT",
+                                    "preview-mouse-resize-release-cancel/125:ERROR",
+                                    "editor-mouse-resize-release-cancel/125:TIMEOUT",
+                                    "document-frame-mouse-resize/125:TIMEOUT",
+                                    "temporary-convert-reopen-content/37314:ERROR",
+                                    "preview-mouse-resize-release-cancel/37314:ERROR",
+                                    "editor-mouse-resize-release-cancel/37314:TIMEOUT",
+                                    "temporary-convert-reopen-content/37315:ERROR",
+                                    "preview-mouse-resize-release-cancel/37315:TIMEOUT",
+                                    "editor-mouse-resize-release-cancel/37315:TIMEOUT",
+                                    "preview-mouse-resize-release-cancel/37316:TIMEOUT",
+                                    "editor-mouse-resize-release-cancel/37316:TIMEOUT",
+                                    "preview-mouse-resize-release-cancel/37317:ERROR",
+                                    "editor-mouse-resize-release-cancel/37317:TIMEOUT",
+                                    "temporary-convert-reopen-content/122:ERROR",
+                                    "preview-mouse-resize-release-cancel/122:ERROR",
+                                    "editor-mouse-resize-release-cancel/122:TIMEOUT"
+                                ],
+                     "Unexpected":  [
+
+                                    ]
+                 },
+                 {
+                     "Iteration":  3,
+                     "Timeout":  false,
+                     "CompletedRoute":  false,
+                     "Comparable":  false,
+                     "AllRequiredActionsPassed":  false,
+                     "Outcomes":  [
+                                      {
+                                          "Outcome":  "PASS",
+                                          "Count":  89
+                                      },
+                                      {
+                                          "Outcome":  "ERROR",
+                                          "Count":  5
+                                      },
+                                      {
+                                          "Outcome":  "TIMEOUT",
+                                          "Count":  3
+                                      }
+                                  ],
+                     "Missing":  [
+                                     "properties-read-cancel/121",
+                                     "viewport-resize-restore/121",
+                                     "last-page/121",
+                                     "middle-page/121",
+                                     "first-page/121",
+                                     "zoom-in/121",
+                                     "zoom-out/121",
+                                     "rotate-restore/121",
+                                     "thumbnails-scroll/121",
+                                     "thumbnail-grid-width-reflow-scroll-restore/121",
+                                     "editor-open/121",
+                                     "editor-page-selection/121",
+                                     "editor-flip-undo-redo/121",
+                                     "editor-color-change-undo/121",
+                                     "editor-download-chooser-cancel/121",
+                                     "editor-print-chooser-cancel/121",
+                                     "editor-return/121",
+                                     "close-during-page-load/121",
+                                     "document-reopen-after-cancel/121",
+                                     "document-close/121",
+                                     "temporary-convert-reopen-content/121",
+                                     "editor-mouse-resize-release-cancel/121",
+                                     "document-frame-mouse-resize/121",
+                                     "open/125",
+                                     "window-size/125",
+                                     "properties-read-cancel/125",
+                                     "viewport-resize-restore/125",
+                                     "last-page/125",
+                                     "middle-page/125",
+                                     "first-page/125",
+                                     "zoom-in/125",
+                                     "zoom-out/125",
+                                     "rotate-restore/125",
+                                     "thumbnails-scroll/125",
+                                     "thumbnail-grid-width-reflow-scroll-restore/125",
+                                     "editor-open/125",
+                                     "editor-page-selection/125",
+                                     "editor-flip-undo-redo/125",
+                                     "editor-color-change-undo/125",
+                                     "editor-download-chooser-cancel/125",
+                                     "editor-print-chooser-cancel/125",
+                                     "editor-return/125",
+                                     "close-during-page-load/125",
+                                     "document-reopen-after-cancel/125",
+                                     "document-close/125",
+                                     "temporary-convert-reopen-content/125",
+                                     "preview-mouse-resize-release-cancel/125",
+                                     "editor-mouse-resize-release-cancel/125",
+                                     "document-frame-mouse-resize/125",
+                                     "open/37314",
+                                     "window-size/37314",
+                                     "properties-read-cancel/37314",
+                                     "viewport-resize-restore/37314",
+                                     "last-page/37314",
+                                     "middle-page/37314",
+                                     "first-page/37314",
+                                     "zoom-in/37314",
+                                     "zoom-out/37314",
+                                     "rotate-restore/37314",
+                                     "thumbnails-scroll/37314",
+                                     "thumbnail-grid-width-reflow-scroll-restore/37314",
+                                     "editor-open/37314",
+                                     "editor-page-selection/37314",
+                                     "editor-flip-undo-redo/37314",
+                                     "editor-color-change-undo/37314",
+                                     "editor-download-chooser-cancel/37314",
+                                     "editor-print-chooser-cancel/37314",
+                                     "editor-return/37314",
+                                     "close-during-page-load/37314",
+                                     "document-reopen-after-cancel/37314",
+                                     "document-close/37314",
+                                     "temporary-convert-reopen-content/37314",
+                                     "preview-mouse-resize-release-cancel/37314",
+                                     "editor-mouse-resize-release-cancel/37314",
+                                     "document-frame-mouse-resize/37314",
+                                     "open/37315",
+                                     "window-size/37315",
+                                     "properties-read-cancel/37315",
+                                     "viewport-resize-restore/37315",
+                                     "last-page/37315",
+                                     "middle-page/37315",
+                                     "first-page/37315",
+                                     "zoom-in/37315",
+                                     "zoom-out/37315",
+                                     "rotate-restore/37315",
+                                     "thumbnails-scroll/37315",
+                                     "thumbnail-grid-width-reflow-scroll-restore/37315",
+                                     "editor-open/37315",
+                                     "editor-page-selection/37315",
+                                     "editor-flip-undo-redo/37315",
+                                     "editor-color-change-undo/37315",
+                                     "editor-download-chooser-cancel/37315",
+                                     "editor-print-chooser-cancel/37315",
+                                     "editor-return/37315",
+                                     "close-during-page-load/37315",
+                                     "document-reopen-after-cancel/37315",
+                                     "document-close/37315",
+                                     "temporary-convert-reopen-content/37315",
+                                     "preview-mouse-resize-release-cancel/37315",
+                                     "editor-mouse-resize-release-cancel/37315",
+                                     "document-frame-mouse-resize/37315",
+                                     "open/37316",
+                                     "window-size/37316",
+                                     "properties-read-cancel/37316",
+                                     "viewport-resize-restore/37316",
+                                     "last-page/37316",
+                                     "middle-page/37316",
+                                     "first-page/37316",
+                                     "zoom-in/37316",
+                                     "zoom-out/37316",
+                                     "rotate-restore/37316",
+                                     "thumbnails-scroll/37316",
+                                     "thumbnail-grid-width-reflow-scroll-restore/37316",
+                                     "editor-open/37316",
+                                     "editor-page-selection/37316",
+                                     "editor-flip-undo-redo/37316",
+                                     "editor-color-change-undo/37316",
+                                     "editor-download-chooser-cancel/37316",
+                                     "editor-print-chooser-cancel/37316",
+                                     "editor-return/37316",
+                                     "close-during-page-load/37316",
+                                     "document-reopen-after-cancel/37316",
+                                     "document-close/37316",
+                                     "temporary-convert-reopen-content/37316",
+                                     "preview-mouse-resize-release-cancel/37316",
+                                     "editor-mouse-resize-release-cancel/37316",
+                                     "document-frame-mouse-resize/37316",
+                                     "open/37317",
+                                     "window-size/37317",
+                                     "properties-read-cancel/37317",
+                                     "viewport-resize-restore/37317",
+                                     "last-page/37317",
+                                     "middle-page/37317",
+                                     "first-page/37317",
+                                     "zoom-in/37317",
+                                     "zoom-out/37317",
+                                     "rotate-restore/37317",
+                                     "thumbnails-scroll/37317",
+                                     "thumbnail-grid-width-reflow-scroll-restore/37317",
+                                     "editor-open/37317",
+                                     "editor-page-selection/37317",
+                                     "editor-flip-undo-redo/37317",
+                                     "editor-color-change-undo/37317",
+                                     "editor-download-chooser-cancel/37317",
+                                     "editor-print-chooser-cancel/37317",
+                                     "editor-return/37317",
+                                     "close-during-page-load/37317",
+                                     "document-reopen-after-cancel/37317",
+                                     "document-close/37317",
+                                     "temporary-convert-reopen-content/37317",
+                                     "preview-mouse-resize-release-cancel/37317",
+                                     "editor-mouse-resize-release-cancel/37317",
+                                     "document-frame-mouse-resize/37317",
+                                     "open/122",
+                                     "window-size/122",
+                                     "properties-read-cancel/122",
+                                     "viewport-resize-restore/122",
+                                     "last-page/122",
+                                     "middle-page/122",
+                                     "first-page/122",
+                                     "zoom-in/122",
+                                     "zoom-out/122",
+                                     "rotate-restore/122",
+                                     "thumbnails-scroll/122",
+                                     "thumbnail-grid-width-reflow-scroll-restore/122",
+                                     "editor-open/122",
+                                     "editor-page-selection/122",
+                                     "editor-flip-undo-redo/122",
+                                     "editor-color-change-undo/122",
+                                     "editor-download-chooser-cancel/122",
+                                     "editor-print-chooser-cancel/122",
+                                     "editor-return/122",
+                                     "close-during-page-load/122",
+                                     "document-reopen-after-cancel/122",
+                                     "document-close/122",
+                                     "temporary-convert-reopen-content/122",
+                                     "preview-mouse-resize-release-cancel/122",
+                                     "editor-mouse-resize-release-cancel/122",
+                                     "document-frame-mouse-resize/122",
+                                     "invalid-source-refusal/120",
+                                     "primary-close/stand"
+                                 ],
+                     "Failed":  [
+                                    "temporary-convert-reopen-content/119:ERROR",
+                                    "preview-mouse-resize-release-cancel/119:ERROR",
+                                    "preview-mouse-resize-release-cancel/124:TIMEOUT",
+                                    "editor-mouse-resize-release-cancel/124:TIMEOUT",
+                                    "temporary-convert-reopen-content/123:ERROR",
+                                    "preview-mouse-resize-release-cancel/123:ERROR",
+                                    "editor-mouse-resize-release-cancel/123:TIMEOUT",
+                                    "preview-mouse-resize-release-cancel/121:ERROR"
+                                ],
+                     "Unexpected":  [
+
+                                    ]
+                 }
+             ],
+    "RawReceipts":  [
+                        {
+                            "Iteration":  1,
+                            "Name":  "steps.json",
+                            "Sha256":  "D17D6DF2C72C880EFA6AF81E35132631D8540751085C08C59B5724E15154FED4"
+                        },
+                        {
+                            "Iteration":  1,
+                            "Name":  "result.json",
+                            "Sha256":  "1FBE8F112802F251368C2FA680B73DE71E5E16866C071BFCCBFFD9D17E36CA27"
+                        },
+                        {
+                            "Iteration":  1,
+                            "Name":  "expected-actions.json",
+                            "Sha256":  "08D646F95B136B33AD69961478B194D94559B78B5EFF60675415BB1EEF3CDD0A"
+                        },
+                        {
+                            "Iteration":  1,
+                            "Name":  "acceptance.json",
+                            "Sha256":  "FB77630ECE5B82C28F621232E8A49ECD2FF35AA63E723E31AE9FC55070E83C35"
+                        },
+                        {
+                            "Iteration":  1,
+                            "Name":  "owned-resources.json",
+                            "Sha256":  "4531007ACF55B6520915E72D058F166C2B9C580D8D1AEC1368D27BE3452076B9"
+                        },
+                        {
+                            "Iteration":  1,
+                            "Name":  "owned-cleanup.json",
+                            "Sha256":  "A8F724A1724CE05DDA27A3A0E7476FF00292F78E3857DB4B742CDBC2A2EC6B1A"
+                        },
+                        {
+                            "Iteration":  2,
+                            "Name":  "steps.json",
+                            "Sha256":  "3B6F04FEBBC9B7BEF56D2553B540D0CBA21CEF37B1507B6E462C400CDCD168FD"
+                        },
+                        {
+                            "Iteration":  2,
+                            "Name":  "result.json",
+                            "Sha256":  "B81F0FE5202BAF6FE766775469E6AB687F5FFEFC2447368974DC5F3F8B6A3F41"
+                        },
+                        {
+                            "Iteration":  2,
+                            "Name":  "expected-actions.json",
+                            "Sha256":  "08D646F95B136B33AD69961478B194D94559B78B5EFF60675415BB1EEF3CDD0A"
+                        },
+                        {
+                            "Iteration":  2,
+                            "Name":  "acceptance.json",
+                            "Sha256":  "B5C6E9CCDF585E72457AA46D3239ABF26B59545DF241F841FD831D9A86500784"
+                        },
+                        {
+                            "Iteration":  2,
+                            "Name":  "owned-resources.json",
+                            "Sha256":  "96DB94A7179394353A5888B8B5C6348FD9B1D392D1FB5DC896C3A11C5DEE7C69"
+                        },
+                        {
+                            "Iteration":  2,
+                            "Name":  "owned-cleanup.json",
+                            "Sha256":  "6738E453C375C20F76FD40FB78C3FBE803A30367B819376E9431210FF4A6F68A"
+                        },
+                        {
+                            "Iteration":  3,
+                            "Name":  "steps.json",
+                            "Sha256":  "3B8B2DF3F8D7B8A343427524029CD13D45DABCB0F2C13CFC7BB5F9913824801F"
+                        },
+                        {
+                            "Iteration":  3,
+                            "Name":  "result.json",
+                            "Sha256":  "F075744F38E720A13938FAEF8F777A57CA2E259B0CCBC6CFBBA623D32AD578DF"
+                        },
+                        {
+                            "Iteration":  3,
+                            "Name":  "expected-actions.json",
+                            "Sha256":  "08D646F95B136B33AD69961478B194D94559B78B5EFF60675415BB1EEF3CDD0A"
+                        },
+                        {
+                            "Iteration":  3,
+                            "Name":  "acceptance.json",
+                            "Sha256":  "66DE0DFED8293C0BF0F56ED92967EFE7675D605AD8907132014FC180921A9185"
+                        },
+                        {
+                            "Iteration":  3,
+                            "Name":  "owned-resources.json",
+                            "Sha256":  "73C22A318D4D5C148FAB290761E5F1D9A30D28D8B654EFA8ED8069E734132002"
+                        },
+                        {
+                            "Iteration":  3,
+                            "Name":  "owned-cleanup.json",
+                            "Sha256":  "8DC9193BE1273EEA6DE9983DEB6E83D079432697F2F70973D19E95F54ED20B59"
+                        }
+                    ],
+    "AveragesCsvSha256":  "E2B5AEF3EA6A2FAA1BF588899C84D4A6841686E945F3DD52AA644F937A053DFB",
+    "LibraryShare":  "UNKNOWN_UNLESS_COMPLETE_CORRELATED_INTERVAL_RECEIPTS",
+    "WallClock":  "Use gui-route-summary.json; supervisor duration is separate"
+}
