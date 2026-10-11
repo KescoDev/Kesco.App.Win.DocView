@@ -13,6 +13,36 @@ namespace DocView.Tests.Imaging.TiffBackends;
 public sealed class TiffPrivateSessionTests
 {
     [Fact]
+    public async Task UnconfirmedTerminationStateRejectsReplacementUntilOwnedWorkerIsDrained()
+    {
+        string root = Path.Combine(Path.GetTempPath(), "DocView-UnconfirmedSession-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        try
+        {
+            string source = Path.Combine(root, "small.tif"); FixtureCorpus.WriteTiff(source, 64, 96, 1);
+            await using var renderer = new ProcessPageRenderer(Path.Combine(AppContext.BaseDirectory, "Worker", "DocView.Imaging.Worker.exe"),
+                NullLogger<ProcessPageRenderer>.Instance);
+            await renderer.RenderPrivateAsync(new(source, 0, 48, 72, ExpectedBytes: new FileInfo(source).Length,
+                ExpectedFormat: "TIF", ExpectedPages: 1), default);
+            var type = typeof(ProcessPageRenderer);
+            var field = type.GetField("process", BindingFlags.Instance | BindingFlags.NonPublic)!;
+            var owned = (Process)field.GetValue(renderer)!;
+            using var observer = Process.GetProcessById(owned.Id);
+            Assert.Equal(owned.StartTime.ToUniversalTime().Ticks, observer.StartTime.ToUniversalTime().Ticks);
+            // Inject the cleanup outcome state, not an OS Kill failure or a foreign process.
+            type.GetField("terminationUnconfirmed", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(renderer, true);
+            var refusal = Assert.Throws<TargetInvocationException>(() =>
+                type.GetMethod("EnsureStarted", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(renderer, null));
+            Assert.IsType<IOException>(refusal.InnerException);
+            Assert.Same(owned, field.GetValue(renderer)); Assert.False(observer.HasExited);
+            await renderer.DisposeAsync();
+            await observer.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(5)); Assert.True(observer.HasExited);
+            using var exclusive = File.Open(source, FileMode.Open, FileAccess.Read, FileShare.None);
+        }
+        finally { Directory.Delete(root, true); }
+    }
+
+    [Fact]
     public async Task ActiveOwnedTransportCrashHasDefinedFailureAndNextRequestRestarts()
     {
         string root = Path.Combine(Path.GetTempPath(), "DocView-ActiveSessionCrash-" + Guid.NewGuid().ToString("N"));

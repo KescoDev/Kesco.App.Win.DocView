@@ -9,6 +9,27 @@ namespace DocView.Tests;
 
 public sealed class PreviewDetailTests
 {
+    [Fact]
+    public async Task IdleDetailConsumerDoesNotRetainClearedOverviewPixels()
+    {
+        var image = DocumentViewerContentTests.Image();
+        var store = new SimulatedDocumentContent((_, _, _) => Task.FromResult(true));
+        store.Set(new(1, image.ImageId, false, [image]));
+        await using var renderer = new RegionalRenderer("PdfPoints");
+        await using var preview = new PreviewViewModel(new DocumentContentCatalog(store, store, renderer, NullLogger<DocumentContentCatalog>.Instance));
+        var weak = await CaptureAndClearAsync(preview);
+        GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect();
+        Assert.False(weak.TryGetTarget(out _));
+    }
+    private static async Task<WeakReference<byte[]>> CaptureAndClearAsync(PreviewViewModel preview)
+    {
+        await preview.SelectContextAsync(DocumentViewerContentTests.Scope, DocumentViewerContentTests.Details());
+        var weak = new WeakReference<byte[]>(preview.Frame!.Pixels);
+        preview.SetDetailViewport(preview.CalculateDetailViewport(1200, 1600, new(400, 500), 0, 0));
+        await Until(() => preview.DetailFrame is not null);
+        preview.Clear(); await Task.Delay(20);
+        return weak;
+    }
     [Theory]
     [InlineData("Pixels", "TIF")]
     [InlineData("PdfPoints", "PDF")]

@@ -147,9 +147,9 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
             }
             throw new PreviewException("Файл изображения отсутствует в доступных копиях архива.");
         }
-        catch (OperationCanceledException) when (linked.IsCancellationRequested)
+        catch (OperationCanceledException error) when (linked.IsCancellationRequested)
         {
-            if (acquired) await StopAsync().ConfigureAwait(false);
+            if (acquired) await StopAfterFailureAsync(error).ConfigureAwait(false);
             if (cancellationToken.IsCancellationRequested || lifetime.IsCancellationRequested) throw;
             if (!acquired) throw new PreviewException("Рабочий процесс просмотра занят. Повторите открытие страницы.");
             throw new PreviewTransportFailureException();
@@ -158,7 +158,7 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
         catch (PreviewException) { throw; }
         catch (Exception error)
         {
-            if (acquired) await StopAsync().ConfigureAwait(false);
+            if (acquired) await StopAfterFailureAsync(error).ConfigureAwait(false);
             logger.LogError(error, "Decoder transport failed: {ExceptionType}", error.GetType().Name);
             if (error is IOException) throw new PreviewTransportFailureException();
             throw new PreviewException("Рабочий процесс просмотра завершился с ошибкой. Повторите открытие документа.");
@@ -204,16 +204,16 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
             bool same = reply.SourceStamp is { IsValid: true } stamp && stamp == expected;
             logger.LogDebug("Full-page cache source validated: image {ImageId}, match {Matches}", image.ImageId, same); return same;
         }
-        catch (OperationCanceledException) when (linked.IsCancellationRequested)
+        catch (OperationCanceledException error) when (linked.IsCancellationRequested)
         {
-            if (acquired) await StopAsync().ConfigureAwait(false);
+            if (acquired) await StopAfterFailureAsync(error).ConfigureAwait(false);
             if (cancellationToken.IsCancellationRequested || lifetime.IsCancellationRequested) throw;
             throw new PreviewException("Проверка исходного файла превысила время ожидания.");
         }
         catch (PreviewException) { throw; }
         catch (Exception error)
         {
-            if (acquired) await StopAsync().ConfigureAwait(false);
+            if (acquired) await StopAfterFailureAsync(error).ConfigureAwait(false);
             logger.LogWarning("Full-page cache source probe failed with {ExceptionType}", error.GetType().Name);
             throw new PreviewException("Не удалось проверить кэш страницы. Повторите открытие документа.");
         }
@@ -242,6 +242,17 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
     }
 
     /// <summary>Closes the job and observes child exit without masking the original request error; caller holds the request gate.</summary>
+    /// <summary>Preserves the original request outcome; uncertain cleanup retains ownership and blocks restart.</summary>
+    private async Task StopAfterFailureAsync(Exception original)
+    {
+        try { await StopAsync().ConfigureAwait(false); }
+        catch (IOException cleanup)
+        {
+            original.Data["DecoderCleanupFailureType"] = cleanup.GetType().Name;
+            try { logger.LogWarning("Decoder cleanup remains unconfirmed after {OriginalFailureType}: {CleanupFailureType}",
+                original.GetType().Name, cleanup.GetType().Name); } catch { }
+        }
+    }
     private async Task StopAsync()
     {
         if (process is null) return;

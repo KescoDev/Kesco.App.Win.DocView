@@ -11,6 +11,8 @@ public sealed partial class DocumentEditorViewModel
     private EditorDetailViewport? requestedDetail, publishedDetail;
     private long detailFilterRevision;
     private string detailError = "";
+    /// <summary>View-local detail intent generation, for optional diagnostics only.</summary>
+    public long DetailGeneration { get; private set; }
     /// <summary>Visible failure of the current source-detail intent; the overview remains available.</summary>
     public string DetailError => detailError;
     /// <summary>Current matching source detail only; stale/closed/revoked frames are never returned.</summary>
@@ -25,6 +27,7 @@ public sealed partial class DocumentEditorViewModel
     public void SetDetailViewport(EditorDetailViewport? viewport)
     {
         if (requestedDetail == viewport) return;
+        DetailGeneration++;
         detailSlot.Cancel(); requestedDetail = viewport; detailPage = null; publishedDetail = null; detailError = ""; Changed();
     }
     /// <summary>Observed owner-queue request with existing fresh authority checks and isolated ROI rendering.</summary>
@@ -61,5 +64,5 @@ public sealed partial class DocumentEditorViewModel
         }, _ => { }, linked.Token);
     }
     private void InvalidateDetail()
-    { detailSlot.Cancel(); detailPage = null; publishedDetail = null; requestedDetail = null; detailError = ""; }
+    { DetailGeneration++; detailSlot.Cancel(); detailPage = null; publishedDetail = null; requestedDetail = null; detailError = ""; }
 }

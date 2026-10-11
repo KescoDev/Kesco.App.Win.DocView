@@ -15,6 +15,8 @@ public sealed partial class PreviewViewModel
     private EditorDetailViewport? detailIntent, detailPublished;
     private PageFrame? detailFrame, detailOverview;
     private string detailStatus = "";
+    /// <summary>View-local intent generation for optional publication correlation, never an authorization receipt.</summary>
+    public long DetailGeneration { get; private set; }
     /// <summary>One current bounded source-detail frame; never substitutes for the overview's identity.</summary>
     public PageFrame? DetailFrame => !detailLifetime.IsCancellationRequested && resources?.Lease.Lifetime.IsCancellationRequested != true &&
         ReferenceEquals(detailOverview, Frame) && detailIntent == detailPublished ? detailFrame : null;
@@ -45,6 +47,7 @@ public sealed partial class PreviewViewModel
     public void SetDetailViewport(EditorDetailViewport? viewport)
     {
         if (detailLifetime.IsCancellationRequested || detailIntent == viewport) return;
+        DetailGeneration++;
         activeDetail?.Cancel(); detailIntent = viewport; detailFrame = null; detailPublished = null; detailStatus = "";
         if (viewport is not null && thumbnails?.IsBusy == true) thumbnails.CancelPending();
         PropertyChanged?.Invoke(this, new(nameof(DetailFrame)));
@@ -53,6 +56,7 @@ public sealed partial class PreviewViewModel
     }
     private void InvalidatePreviewDetail()
     {
+        DetailGeneration++;
         activeDetail?.Cancel(); detailIntent = detailPublished = null; detailFrame = detailOverview = null; detailStatus = "";
     }
     private async Task ConsumeDetailsAsync()

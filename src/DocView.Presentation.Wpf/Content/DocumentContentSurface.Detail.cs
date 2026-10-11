@@ -44,6 +44,9 @@ internal sealed partial class DocumentContentSurface
             {
                 var bitmap = BitmapSource.Create(detail.Width, detail.Height, 96, 96, PixelFormats.Bgra32, null, detail.Pixels, detail.Width * 4);
                 bitmap.Freeze(); sourceDetailImage.Source = bitmap;
+                if (viewport is not null) DetailPublicationDiagnostics.Write(logger, "Main", new
+                { preview.SelectedVariant, preview.PageIndex, preview.QuarterTurns, preview.DetailGeneration, detail.SourceGeometry, detail.SourceEvidence },
+                    bitmap, viewport, VisualTreeHelper.GetDpi(this));
             }
         }
         if (viewport is not null && preview.Frame is { } frame)

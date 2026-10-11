@@ -82,7 +82,7 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         this.nativeSelectionSave = nativeSelectionSave; this.nativeStampMaintenance = nativeStampMaintenance;
         this.editor = editor; this.registerImport = registerImport; this.createGroups = createGroups; logger = logging.CreateLogger<DocumentEditorSurface>(); DataContext = editor; Background = SystemColors.ControlBrush;
         AutomationProperties.SetAutomationId(this, "Editor.Surface");
-        page = new(editor); thumbnails = new(editor);
+        page = new(editor, logger); thumbnails = new(editor);
         scroll = new ScrollViewer { Content = page, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Background = Brushes.AliceBlue, BorderBrush = SystemColors.ControlDarkBrush, BorderThickness = new Thickness(1) };
         AutomationProperties.SetAutomationId(scroll, "Editor.PageScroll");
 

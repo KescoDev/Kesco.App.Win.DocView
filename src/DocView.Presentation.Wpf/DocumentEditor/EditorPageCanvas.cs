@@ -9,6 +9,8 @@ using System.Windows.Shapes;
 using DocView.Domain;
 using DocView.Imaging.Contracts;
 using DocView.Presentation.Core;
+using Microsoft.Extensions.Logging;
+using System.Windows.Media.Imaging;
 
 namespace DocView.Presentation.Wpf;
 
@@ -29,6 +31,7 @@ internal sealed class EditorPageCanvas : Grid, IDisposable
         protected override bool IsContentElementCore() => true;
     }
     private readonly DocumentEditorViewModel editor;
+    private readonly ILogger logger;
     private readonly Image image = new() { Stretch = Stretch.Fill, IsHitTestVisible = false };
     private readonly Image detailImage = new() { Stretch = Stretch.Fill, IsHitTestVisible = false };
     private readonly Canvas detailLayer = new() { IsHitTestVisible = false };
@@ -42,9 +45,9 @@ internal sealed class EditorPageCanvas : Grid, IDisposable
     internal bool FragmentMode { get; set; }
     internal event EventHandler? SelectionCompleted;
 
-    internal EditorPageCanvas(DocumentEditorViewModel editor)
+    internal EditorPageCanvas(DocumentEditorViewModel editor, ILogger logger)
     {
-        this.editor = editor; Selection = new(editor); Annotations = new(editor);
+        this.editor = editor; this.logger = logger; Selection = new(editor); Annotations = new(editor);
         HorizontalAlignment = HorizontalAlignment.Left; VerticalAlignment = VerticalAlignment.Top; Background = Brushes.White; Focusable = true; ClipToBounds = true;
         AutomationProperties.SetAutomationId(this, "Editor.Page");
         Children.Add(image); Children.Add(detailLayer); detailLayer.Children.Add(detailImage);
@@ -67,7 +70,15 @@ internal sealed class EditorPageCanvas : Grid, IDisposable
         if (!ReferenceEquals(displayed, frame)) { displayed = frame; image.Source = frame is null ? null : EditorFrameImage.Create(frame); }
         var detail = layout is null ? null : editor.CurrentRenderedDetail?.Frame;
         if (!ReferenceEquals(displayedDetail, detail))
-        { displayedDetail = detail; detailImage.Source = detail is null ? null : EditorFrameImage.Create(detail); }
+        {
+            displayedDetail = detail; detailImage.Source = detail is null ? null : EditorFrameImage.Create(detail);
+            if (detailImage.Source is BitmapSource bitmap && editor.CurrentDetailViewport is { } receiptViewport)
+                DetailPublicationDiagnostics.Write(logger, "Editor", new
+                { editor.ArchiveKey, Page = editor.ActivePage?.Id, Revision = editor.State?.Graph.Revision, editor.DetailGeneration,
+                    editor.AnnotationView, editor.DisplayMode, editor.DisplayScale, editor.DisplayScrollX, editor.DisplayScrollY,
+                    Crop = editor.ActivePage?.Crop, Transform = editor.ActivePage?.Transform },
+                    bitmap, receiptViewport, VisualTreeHelper.GetDpi(this));
+        }
         if (editor.CurrentDetailViewport is { } viewport)
         {
             Canvas.SetLeft(detailImage, viewport.Placement.X); Canvas.SetTop(detailImage, viewport.Placement.Y);

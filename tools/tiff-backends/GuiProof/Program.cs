@@ -49,6 +49,8 @@ internal static class Program
     private static async Task Check(Window window, string root, string worker, List<string> checks, ExistingFixture? existing)
     {
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(100)); var token = deadline.Token;
+        using var publicationLogger = new PublicationReceiptLogger(root);
+        await using var memory = new OwnedMemorySampler(root);
         int pages = existing?.Pages ?? 16, imageId = existing?.ImageId ?? 10;
         string archive = existing?.ArchiveRoot ?? Path.Combine(root, "archive");
         if (existing is null) Directory.CreateDirectory(Path.Combine(archive, "0000"));
@@ -60,6 +62,8 @@ internal static class Program
         if (existing is not null && (pages < 2 || original != existing.Sha256)) throw new InvalidOperationException("ExistingFixtureMismatch");
         var at = new DateTime(2026, 10, 1);
         var image = new DocumentImageMetadata(imageId, 1, at, 1, at, 1, 1, at, 1, format, pages, new FileInfo(source).Length, null, "");
+        if (format == "TIF" && Environment.GetEnvironmentVariable("DOCVIEW_SESSION_LIFECYCLE_PROOF") == "1")
+            await SessionCancellationProof.CheckAsync(worker, source, pages, checks, token);
         var store = new SimulatedDocumentContent((_, _, ct) => { ct.ThrowIfCancellationRequested(); return Task.FromResult(true); });
         store.Set(new(1, imageId, false, [image])); var locations = new Copies(archive);
         await using var renderer = new ProcessPageRenderer(worker, NullLogger<ProcessPageRenderer>.Instance, 1251);
@@ -90,7 +94,7 @@ internal static class Program
         finally { await ((IAsyncDisposable)lane).DisposeAsync(); window.Content = null; }
 
         if (Environment.GetEnvironmentVariable("DOCVIEW_QUALITY_DETAIL_PROOF") == "1")
-            await MainDetailQualityProof.CheckAsync(window, preview, checks, token);
+            await MainDetailQualityProof.CheckAsync(window, preview, source, format, checks, token, publicationLogger);
 
         var fixtureType = typeof(DocView.Tests.DocumentEditorViewModelTests).Assembly.GetType("DocView.Tests.EditingFixture", true)!;
         var fixture = Activator.CreateInstance(fixtureType, BindingFlags.NonPublic | BindingFlags.Instance, null, [null], null)!;
@@ -108,7 +112,7 @@ internal static class Program
         await using var editor = new DocumentEditorViewModel(lease, NullLogger<DocumentEditorViewModel>.Instance);
         var editorType = laneType.Assembly.GetType("DocView.Presentation.Wpf.DocumentEditorSurface", true)!;
         var surface = (FrameworkElement)editorType.GetConstructors(BindingFlags.NonPublic | BindingFlags.Instance).Single()
-            .Invoke([editor, NullLoggerFactory.Instance, null, null, null, null, null, null, null, null, null]);
+            .Invoke([editor, publicationLogger, null, null, null, null, null, null, null, null, null]);
         window.Width = 1050; window.Content = surface;
         try
         {
@@ -135,6 +139,8 @@ internal static class Program
                 await PhysicalResizeProof.CheckAsync(window, surface, column, checks);
         }
         finally { await ((IAsyncDisposable)surface).DisposeAsync(); window.Content = null; }
+        if (Environment.GetEnvironmentVariable("DOCVIEW_DETAIL_PUBLICATION_DIAGNOSTICS") == "1")
+        { publicationLogger.VerifyAndSave(); checks.Add("ActualMainAndEditorPublicationReceiptsThroughExistingLogger"); }
         if (Hash(source) != original) throw new InvalidOperationException("SourceChanged");
         checks.Add("ReadOnlySourcePreservedAndOwnedClose");
         async Task Ready(Func<bool> ready) { while (!ready()) { token.ThrowIfCancellationRequested(); await Task.Delay(50, token); } await Layout(); }

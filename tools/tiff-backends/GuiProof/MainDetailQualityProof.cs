@@ -5,14 +5,15 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using DocView.Presentation.Core;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Logging;
 
 internal static class MainDetailQualityProof
 {
-    internal static async Task CheckAsync(Window window, PreviewViewModel preview, List<string> checks, CancellationToken token)
+    internal static async Task CheckAsync(Window window, PreviewViewModel preview, string source, string format, List<string> checks, CancellationToken token, ILogger logger)
     {
         var type = typeof(DocView.Presentation.Wpf.ManagementConsoleEntryPoint).Assembly.GetType("DocView.Presentation.Wpf.DocumentContentSurface", true)!;
         var surface = (FrameworkElement)type.GetConstructors(BindingFlags.NonPublic | BindingFlags.Instance).Single()
-            .Invoke([preview, NullLogger.Instance, null, null, null, false, null, null, null, null, false]);
+            .Invoke([preview, logger, null, null, null, false, null, null, null, null, false]);
         window.Width = 1800; window.Content = surface;
         try
         {
@@ -25,6 +26,8 @@ internal static class MainDetailQualityProof
                 bitmap.PixelWidth == detail.Width && bitmap.PixelHeight == detail.Height && bitmap.IsFrozen);
             if (image is null) throw new InvalidOperationException("MainDetailNotPublishedToWpf");
             checks.Add("MainSourceGeometryAndDetailPublishedToWpf");
+            if (format == "TIF")
+            { await Task.Run(() => GrayDetailReference.Check(source, detail, first), token); checks.Add("MainDetailMatchesIndependentGrayCoverage"); }
             var scroll = Descendants<ScrollViewer>(surface).First(item => item.GetValue(System.Windows.Automation.AutomationProperties.AutomationIdProperty) as string == "Preview.ImageViewport");
             scroll.ScrollToVerticalOffset(Math.Min(scroll.ScrollableHeight, scroll.VerticalOffset + 127));
             await Ready(() => preview.DetailFrame is not null && preview.DetailViewport?.Source != first.Source);
@@ -33,6 +36,12 @@ internal static class MainDetailQualityProof
             await preview.RotateAsync();
             await Ready(() => preview.DetailFrame is not null && preview.DetailFrame.SourceGeometry?.QuarterTurns == preview.Frame?.SourceGeometry?.QuarterTurns);
             checks.Add("MainSourceDetailRotationAndFreshPublication");
+            if (format == "TIF")
+            {
+                var rotated = preview.DetailFrame!; var rotatedViewport = preview.DetailViewport!;
+                await Task.Run(() => GrayDetailReference.Check(source, rotated, rotatedViewport), token);
+                checks.Add("MainRotatedDetailMatchesIndependentGrayCoverage");
+            }
             preview.Clear();
             if (preview.DetailFrame is not null) throw new InvalidOperationException("MainDetailSurvivedClear");
             checks.Add("MainDetailInvalidatedOnDocumentClear");
