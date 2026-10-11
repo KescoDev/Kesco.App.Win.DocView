@@ -49,20 +49,49 @@ internal static class ImageResizeGesture
     {
         Guid operation = Guid.Empty;
         long generation = 0;
+        Window? window = null;
+        bool active = false;
         thumb.DragStarted += (_, _) =>
         {
-            Begin(owner); operation = Operation(owner); generation = Generation(owner); Log("Begin");
+            active = true; Begin(owner); operation = Operation(owner); generation = Generation(owner); Log("Begin");
         };
         thumb.DragCompleted += (_, args) =>
         {
+            // Thumb.CancelDrag can reenter through LostMouseCapture before clearing IsDragging.
+            // Consume only one completed outcome for this owned gesture.
+            if (!active) return;
+            active = false;
             try { End(owner); }
             finally { Log(args.Canceled ? "Cancel" : "Commit"); }
         };
-        owner.Unloaded += (_, _) => { if (thumb.IsDragging) thumb.CancelDrag(); else End(owner); };
-        owner.PreviewKeyDown += (_, args) =>
+        void Cancel()
         {
-            if (args.Key == Key.Escape && thumb.IsDragging) { thumb.CancelDrag(); args.Handled = true; }
+            if (thumb is CancelablePreviewGridSplitter splitter) splitter.CancelActiveResize();
+            else if (thumb.IsDragging) thumb.CancelDrag();
+            End(owner);
+        }
+        owner.Unloaded += (_, _) => { Cancel(); DetachWindow(); };
+        // Visibility changes synchronously when a subtree is detached, before WPF's
+        // later Unloaded/layout pass can remove its preview adorner from the layer.
+        owner.IsVisibleChanged += (_, args) => { if (args.NewValue is false) Cancel(); };
+        // A focused GridSplitter gets its normal KeyDown first; the bubbling owner fallback
+        // handles Escape when focus is on a different child without consuming preview input.
+        owner.KeyDown += (_, args) =>
+        {
+            if (args.Key != Key.Escape || !thumb.IsDragging) return;
+            Cancel(); args.Handled = true;
         };
+        owner.Loaded += (_, _) =>
+        {
+            DetachWindow(); window = Window.GetWindow(owner);
+            if (window is not null) window.Closing += Closing;
+        };
+        void Closing(object? sender, System.ComponentModel.CancelEventArgs args) => Cancel();
+        void DetachWindow()
+        {
+            if (window is not null) window.Closing -= Closing;
+            window = null;
+        }
         void Log(string outcome)
         {
             try { logger.LogDebug("Image resize {Outcome}: {OperationId}, generation {Generation}, action {Action}", outcome, operation, generation, action); }

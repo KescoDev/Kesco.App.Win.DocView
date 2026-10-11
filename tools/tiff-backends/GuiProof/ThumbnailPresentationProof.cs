@@ -58,6 +58,11 @@ internal static class ThumbnailPresentationProof
                 preview.ToggleThumbnailsCommand.Execute(null); await preview.ToggleThumbnailsCommand.ExecutionTask; await Layout();
                 await Ready(() => list.IsVisible && preview.Thumbnails!.Visible.All(row => row.Frame is not null));
                 checks.Add(main ? "MainThumbnailHideRestore" : "DocumentThumbnailHideRestore");
+                if (Environment.GetEnvironmentVariable("DOCVIEW_CORRECTIONS_RESIZE_PROOF") == "1")
+                    await PhysicalResizeProof.CheckAsync(window, surface, area.ColumnDefinitions[0], checks, main ? "Main" : "DocumentWindow");
+                if (Environment.GetEnvironmentVariable("DOCVIEW_RESIZE_CANCEL_SEQUENCE_PROOF") == "1")
+                    await ResizeCancellationProof.SurfaceAsync(window, surface, area.ColumnDefinitions[0], checks,
+                        main ? "Main" : "DocumentWindow", () => preview.PageIndex, () => (preview.DetailGeneration, preview.Frame));
             }
             finally { await ((IAsyncDisposable)surface).DisposeAsync(); window.Content = null; }
         }

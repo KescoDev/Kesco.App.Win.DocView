@@ -43,7 +43,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
     private readonly ThumbnailLane thumbnails;
     private readonly Grid imageArea = new();
     private GridLength thumbnailWidth = new(ThumbnailVisuals.InitialWidth);
-    private readonly GridSplitter thumbnailSplitter;
+    private readonly CancelablePreviewGridSplitter thumbnailSplitter;
     private readonly ContentControl web = new();
     private readonly Button? requestCopy;
     private readonly ElectronicFormViewModel? electronic;
@@ -167,7 +167,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
         imageArea.ColumnDefinitions.Add(new() { Width = new GridLength(ThumbnailVisuals.InitialWidth) }); imageArea.ColumnDefinitions.Add(new() { Width = new GridLength(5) });
         imageArea.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
         thumbnails = new(preview, logger); imageArea.Children.Add(thumbnails);
-        thumbnailSplitter = new GridSplitter
+        thumbnailSplitter = new CancelablePreviewGridSplitter
         {
             Width = 5,
             HorizontalAlignment = HorizontalAlignment.Stretch,

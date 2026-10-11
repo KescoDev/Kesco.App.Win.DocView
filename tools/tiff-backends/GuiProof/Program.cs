@@ -36,6 +36,10 @@ internal static class Program
             catch (Exception error) { failure = error.ToString(); }
             finally
             {
+                if (Environment.GetEnvironmentVariable("DOCVIEW_RESIZE_CANCEL_SEQUENCE_PROOF") == "1")
+                    File.WriteAllText(Path.Combine(root, "r44-resize-sequences.json"), JsonSerializer.Serialize(new
+                    { WpfRuntime = typeof(GridSplitter).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion,
+                        PhysicalInput = false, Receipts = ResizeCancellationProof.Receipts }));
                 File.WriteAllText(Path.Combine(root, "gui-correctness.json"), JsonSerializer.Serialize(new { Success = code == 0, Failure = failure,
                     BackendRequested = args[3], WorkerSha256 = Hash(worker), Checks = checks, RealWorker = true, ActualWpf = true,
                     Corpus = fixture?.Name ?? "16 small generated codec regression pages; not the existing benchmark corpus",
@@ -172,6 +176,11 @@ internal static class Program
                 await DetailQualityProof.CheckAsync(editor, surface, source, format, checks, token);
             if (Environment.GetEnvironmentVariable("DOCVIEW_CORRECTIONS_RESIZE_PROOF") == "1")
                 await PhysicalResizeProof.CheckAsync(window, surface, column, checks);
+            if (Environment.GetEnvironmentVariable("DOCVIEW_RESIZE_CANCEL_SEQUENCE_PROOF") == "1")
+            {
+                await ResizeCancellationProof.SurfaceAsync(window, surface, column, checks, "Editor", () => editor.ActivePage?.Id, () => (editor.DetailGeneration, editor.Frame));
+                await ResizeCancellationProof.LifecycleAsync(checks);
+            }
         }
         finally { await ((IAsyncDisposable)surface).DisposeAsync(); window.Content = null; }
         if (Environment.GetEnvironmentVariable("DOCVIEW_DETAIL_PUBLICATION_DIAGNOSTICS") == "1")

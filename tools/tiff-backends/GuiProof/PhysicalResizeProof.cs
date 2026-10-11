@@ -9,11 +9,11 @@ using DocView.Presentation.Core;
 
 internal static class PhysicalResizeProof
 {
-    internal static async Task CheckAsync(Window window, FrameworkElement surface, ColumnDefinition column, List<string> checks)
+    internal static async Task CheckAsync(Window window, FrameworkElement surface, ColumnDefinition column, List<string> checks, string name = "Editor")
     {
         var type = surface.GetType();
         var splitter = (GridSplitter)type.GetField("thumbnailSplitter", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(surface)!;
-        var viewport = (EditorViewportLoadCoordinator)type.GetField("viewport", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(surface)!;
+        var viewport = type.GetField("viewport", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(surface) as EditorViewportLoadCoordinator;
         window.Left = 20; window.Top = 20;
         var handle = new WindowInteropHelper(window).Handle;
         window.Activate();
@@ -26,31 +26,31 @@ internal static class PhysicalResizeProof
             double before = column.Width.Value;
             await Drag(70, null, async () =>
             {
-                if (!splitter.IsDragging || column.Width.Value != before || viewport.IsWorking)
-                    throw new InvalidOperationException("EditorResizeWorkDuringMouseHold");
+                if (!splitter.IsDragging || column.Width.Value != before || viewport?.IsWorking == true)
+                    throw new InvalidOperationException(name + "ResizeWorkDuringMouseHold");
                 await Task.CompletedTask;
             });
             await Settle();
-            if (column.Width.Value <= before + 20) throw new InvalidOperationException("EditorResizeDidNotCommit");
+            if (column.Width.Value <= before + 20) throw new InvalidOperationException(name + "ResizeDidNotCommit");
         }
-        checks.Add("EditorPhysicalMouseHoldThreeCommits");
+        checks.Add(name + "PhysicalMouseHoldThreeCommits");
         double original = column.Width.Value;
         await Drag(-70, () => Key(handle, 0x1B), null);
         await Settle();
-        if (column.Width.Value != original || splitter.IsDragging) throw new InvalidOperationException("EditorResizeEscapeDidNotCancel");
-        checks.Add("EditorPhysicalResizeEscape");
+        if (column.Width.Value != original || splitter.IsDragging) throw new InvalidOperationException(name + "ResizeEscapeDidNotCancel");
+        checks.Add(name + "PhysicalResizeEscape");
         await Drag(-70, () => System.Windows.Input.Mouse.Capture(null), null);
         await Settle();
-        if (column.Width.Value != original || splitter.IsDragging) throw new InvalidOperationException("EditorResizeLostCaptureDidNotCancel");
-        checks.Add("EditorPhysicalResizeLostCapture");
+        if (column.Width.Value != original || splitter.IsDragging) throw new InvalidOperationException(name + "ResizeLostCaptureDidNotCancel");
+        checks.Add(name + "PhysicalResizeLostCapture");
         splitter.Focus(); Key(handle, 0x25); await Settle();
-        if (column.Width.Value == original) throw new InvalidOperationException("EditorResizeKeyboardUnavailable");
-        checks.Add("EditorResizeKeyboardAfterCancellation");
+        if (column.Width.Value == original) throw new InvalidOperationException(name + "ResizeKeyboardUnavailable");
+        checks.Add(name + "ResizeKeyboardAfterCancellation");
 
         async Task Settle()
         {
             var timer = Stopwatch.StartNew();
-            while (viewport.IsWorking || timer.ElapsedMilliseconds < 100)
+            while (viewport?.IsWorking == true || timer.ElapsedMilliseconds < 100)
             { if (timer.Elapsed.TotalSeconds > 30) throw new TimeoutException("ResizeViewportDidNotDrain"); await Task.Delay(30); }
         }
         async Task Drag(int delta, Action? cancel, Func<Task>? held)

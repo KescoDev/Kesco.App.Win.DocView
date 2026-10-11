@@ -1,0 +1,58 @@
+{
+  "Status": "IMPLEMENTED_SCOPED_WPF_PASS_PHYSICAL_PENDING",
+  "Task": "R44-1",
+  "CodeBase": "c72a1beaaaf36c797e3ecec72b174a180adf60af",
+  "DocumentationParent": "fde5cc97b1bb788b058f986975da99c924f82914",
+  "FinalSourceProofs": [
+    {
+      "Path": "C:\\Users\\Nick\\AppData\\Local\\Temp\\docview-r44-pinned-managed-c48f7488015649b5a8feea2a1996986f",
+      "Success": true,
+      "Checks": 49,
+      "Backend": "Managed",
+      "Corpus": "Existing scan-1000.tif, 1000 actual TIFF pages",
+      "Pages": 1000,
+      "WorkerSha256": "8EFECF36DA83B4FACF25B6416C952339778217325BA8960D4D3D61D1DFBFD6B5",
+      "WorkerPin": "Immutable previous Quality03 worker; imaging source unchanged",
+      "ActualWpf": true,
+      "PhysicalInput": false,
+      "WpfRuntime": "10.0.12-servicing.26422.108+95017c711e6afc1085133d440e42b4bd78155701",
+      "NormalExit": true,
+      "WholeTreeProven": true,
+      "MutexReturned": true
+    },
+    {
+      "Path": "C:\\Users\\Nick\\AppData\\Local\\Temp\\docview-r44-pinned-native-2fa4be8ca0694f20abb113517f5de257",
+      "Success": true,
+      "Checks": 49,
+      "Backend": "Native",
+      "Corpus": "Existing vector-1000.pdf, 1000 actual PDF pages",
+      "Pages": 1000,
+      "WorkerSha256": "6FC12AD208FD0BDCC5846F0A703DD0D397066A22CCAF77CDD602A74AAEF8EFC9",
+      "WorkerPin": "Immutable previous Quality03 worker; imaging source unchanged",
+      "ActualWpf": true,
+      "PhysicalInput": false,
+      "WpfRuntime": "10.0.12-servicing.26422.108+95017c711e6afc1085133d440e42b4bd78155701",
+      "NormalExit": true,
+      "WholeTreeProven": true,
+      "MutexReturned": true
+    }
+  ],
+  "PhysicalPilot": {
+    "Status": "BLOCKED_OWNED_FOREGROUND",
+    "Evidence": "C:\\Users\\Nick\\AppData\\Local\\Temp\\docview-r44-physical-a9e49cfadf734b1b889c43dcf0bbe5e6",
+    "OverallSuccess": false,
+    "Failure": "OWNED_PHYSICAL_INPUT_UNAVAILABLE before SendInput"
+  },
+  "Packages": {
+    "Status": "PENDING_CLEAN_SOURCE_PAIR",
+    "FinalHandoff": "packages.json"
+  },
+  "Limitations": [
+    "Metadata/authorization simulated; no SQL/save/mail/printer production acceptance",
+    "B targeted physical preview/editor and new menu-route proof pending",
+    "R44-2/coordinator review/merge open",
+    "Full/heavy/independent PDF/Wang/atomic-output and domain/equipment gates unchanged"
+  ],
+  "UnchangedSuites": "No unchanged unit/codec suite repeated. Prior source/binary contracts retain their original pins.",
+  "EarlierAttempts": "Original Temp docview-r44-build/proof-build/sequence roots preserved, including compiler/probe/candidate unload ordering failures and a wrapper sharing-violation retry."
+}

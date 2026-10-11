@@ -32,7 +32,7 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
     private readonly EditorDisplayObserver? display;
     private readonly ColumnDefinition thumbnailColumn = new() { Width = new GridLength(ThumbnailVisuals.InitialWidth) };
     private readonly ColumnDefinition splitterColumn = new() { Width = new GridLength(5) };
-    private readonly GridSplitter thumbnailSplitter = new() { Width = 5, HorizontalAlignment = HorizontalAlignment.Stretch, ShowsPreview = true, ResizeDirection = GridResizeDirection.Columns, ResizeBehavior = GridResizeBehavior.PreviousAndNext };
+    private readonly CancelablePreviewGridSplitter thumbnailSplitter = new() { Width = 5, HorizontalAlignment = HorizontalAlignment.Stretch, ShowsPreview = true, ResizeDirection = GridResizeDirection.Columns, ResizeBehavior = GridResizeBehavior.PreviousAndNext };
     private double thumbnailWidth = ThumbnailVisuals.InitialWidth;
     private readonly ToggleButton showThumbnails = new() { IsChecked = true };
     private readonly TextBlock status = new() { TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4) };
@@ -155,7 +155,8 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         PreviewKeyDown += (_, args) =>
         {
             if (args.Handled || args.Key != Key.Escape) return;
-            if (thumbnailSplitter.IsDragging) { thumbnailSplitter.CancelDrag(); args.Handled = true; return; }
+            // Let GridSplitter receive Escape before any Thumb completion. Track handles focus elsewhere.
+            if (thumbnailSplitter.IsDragging) return;
             if (!CloseEditorPopup(this)) page.CancelGesture();
             args.Handled = true;
         };
