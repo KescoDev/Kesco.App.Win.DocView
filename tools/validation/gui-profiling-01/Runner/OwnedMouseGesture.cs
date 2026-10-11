@@ -17,7 +17,7 @@ internal static class OwnedMouseGesture
         NativeWindows.ActivateOwned(owner,start,window);
         OwnedInput.Check(owner,start,window,true);
         if(!GetCursorPos(out var saved))throw new InvalidOperationException("CursorSnapshotFailed");
-        void CheckHit(Point point){var target=WindowFromPoint(new PointNative{X=(int)Math.Round(point.X),Y=(int)Math.Round(point.Y)});var top=GetAncestor(target,2);NativeWindows.GetWindowThreadProcessId(target,out uint pid);if(target==IntPtr.Zero||pid!=owner.Id||top!=window)throw new InvalidOperationException("InputHitTestTargetMismatch");}
+        void CheckHit(Point point){var target=WindowFromPoint(new PointNative{X=(int)Math.Round(point.X),Y=(int)Math.Round(point.Y)});var top=GetAncestor(target,2);NativeWindows.GetWindowThreadProcessId(target,out uint pid);if(target==IntPtr.Zero||pid!=owner.Id||top!=window)throw new InvalidOperationException($"InputHitTestTargetMismatch; x={point.X:F2}; y={point.Y:F2}; hit={target.ToInt64()}; root={top.ToInt64()}; expected={window.ToInt64()}; hitOwnProcess={pid==owner.Id}");}
         bool held=false;long began=0,released=0;int deltas=0;
         try
         {

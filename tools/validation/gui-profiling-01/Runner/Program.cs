@@ -288,7 +288,7 @@ async Task MouseLane(AutomationElement window,string laneId,string document)
         await Wait(()=>Math.Abs(lane.Current.BoundingRectangle.Width-original.Width)<3,"physical-lane-escape-restored:"+laneId,5000);
     }catch(Exception e){cancelIssue=e.GetType().Name+":"+e.Message;throw;}
     finally{
-        try{if(Math.Abs(lane.Current.BoundingRectangle.Width-original.Width)>=3){var r=splitter.Current.BoundingRectangle;var fromRestore=new Point(r.Left+r.Width/2,r.Top+r.Height/2);await OwnedMouseGesture.Run(main!,startTicks,new IntPtr(handle),fromRestore,new Point(fromRestore.X+original.Width-lane.Current.BoundingRectangle.Width,fromRestore.Y),false,100);}
+        try{for(int correction=0;correction<3&&Math.Abs(lane.Current.BoundingRectangle.Width-original.Width)>=3;correction++){var r=splitter.Current.BoundingRectangle;var fromRestore=new Point(r.Left+r.Width/2,r.Top+r.Height/2);await OwnedMouseGesture.Run(main!,startTicks,new IntPtr(handle),fromRestore,new Point(fromRestore.X+original.Width-lane.Current.BoundingRectangle.Width,fromRestore.Y),false,100,splitter);await Task.Delay(100);}
             await Wait(()=>Math.Abs(lane.Current.BoundingRectangle.Width-original.Width)<3,"cancel-finally-geometry-restored:"+laneId,5000);
             await Wait(()=>stateBefore.Matches(ThumbnailStateSnapshot.Read(lane)),"cancel-finally-selection-scroll-restored:"+laneId,5000);
         }catch(Exception e){cancelRestore=e.GetType().Name+":"+e.Message;comparable=false;passed=false;}
