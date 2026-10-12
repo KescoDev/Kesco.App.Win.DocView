@@ -1,0 +1,151 @@
+{
+  "source_commit": "7bbb304cf63c0959a4eda119d3ebc7adfe93745b",
+  "source": "docs/audits/agent-a-premerge-corrections-53-2026-10-12/inventory-review.json",
+  "scope": "18 candidate declarations / 10 files; classify first; fax excluded",
+  "rows": [
+    {
+      "Path": "src/DocView.Persistence.SqlServer/SqlSharedFolderStore/SqlSharedFolderStore.Memberships.cs",
+      "OriginalLine": 65,
+      "Declaration": "using var receipt = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+      "OriginalDisposition": "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+      "A53Decision": "REVIEW_REQUIRED_SQL_RECEIPT_OWNER",
+      "Reason": "Potential SQL-bearing receipt/observation timer outside the60-file/A52 seam whitelist. Exact owner review needed; central120 alone does not suspend an unregistered CTS."
+    },
+    {
+      "Path": "src/DocView.Persistence.SqlServer/SqlSharedFolderStore/SqlSharedFolderStore.Grants.cs",
+      "OriginalLine": 90,
+      "Declaration": "using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+      "OriginalDisposition": "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+      "A53Decision": "REVIEW_REQUIRED_SQL_RECEIPT_OWNER",
+      "Reason": "Potential SQL-bearing receipt/observation timer outside the60-file/A52 seam whitelist. Exact owner review needed; central120 alone does not suspend an unregistered CTS."
+    },
+    {
+      "Path": "src/DocView.Persistence.SqlServer/SqlSharedFolderStore/SqlSharedFolderStore.Grants.cs",
+      "OriginalLine": 97,
+      "Declaration": "using var completion = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+      "OriginalDisposition": "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+      "A53Decision": "REVIEW_REQUIRED_SQL_RECEIPT_OWNER",
+      "Reason": "Potential SQL-bearing receipt/observation timer outside the60-file/A52 seam whitelist. Exact owner review needed; central120 alone does not suspend an unregistered CTS."
+    },
+    {
+      "Path": "src/DocView.Persistence.SqlServer/SqlFolderRuleStore/SqlFolderRuleStore.OriginalCrud.cs",
+      "OriginalLine": 40,
+      "Declaration": "using var receipt = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+      "OriginalDisposition": "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+      "A53Decision": "REVIEW_REQUIRED_SQL_RECEIPT_OWNER",
+      "Reason": "Potential SQL-bearing receipt/observation timer outside the60-file/A52 seam whitelist. Exact owner review needed; central120 alone does not suspend an unregistered CTS."
+    },
+    {
+      "Path": "src/DocView.Persistence.SqlServer/SqlFolderRuleStore/SqlFolderRuleStore.OriginalCrud.cs",
+      "OriginalLine": 79,
+      "Declaration": "using var receipt = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+      "OriginalDisposition": "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+      "A53Decision": "REVIEW_REQUIRED_SQL_RECEIPT_OWNER",
+      "Reason": "Potential SQL-bearing receipt/observation timer outside the60-file/A52 seam whitelist. Exact owner review needed; central120 alone does not suspend an unregistered CTS."
+    },
+    {
+      "Path": "src/DocView.Persistence.SqlServer/SqlFolderRuleStore/SqlFolderRuleStore.OriginalCrud.cs",
+      "OriginalLine": 84,
+      "Declaration": "using var completion = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+      "OriginalDisposition": "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+      "A53Decision": "REVIEW_REQUIRED_SQL_RECEIPT_OWNER",
+      "Reason": "Potential SQL-bearing receipt/observation timer outside the60-file/A52 seam whitelist. Exact owner review needed; central120 alone does not suspend an unregistered CTS."
+    },
+    {
+      "Path": "src/DocView.Persistence.SqlServer/SqlCatalogStore/SqlCatalogStore.OriginalResolve.cs",
+      "OriginalLine": 46,
+      "Declaration": "using var receipt = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+      "OriginalDisposition": "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+      "A53Decision": "REVIEW_REQUIRED_SQL_RECEIPT_OWNER",
+      "Reason": "Potential SQL-bearing receipt/observation timer outside the60-file/A52 seam whitelist. Exact owner review needed; central120 alone does not suspend an unregistered CTS."
+    },
+    {
+      "Path": "src/DocView.Persistence.SqlServer/Signatures/SqlDocumentSignatureStore.cs",
+      "OriginalLine": 189,
+      "Declaration": "using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+      "OriginalDisposition": "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+      "A53Decision": "REVIEW_REQUIRED_SQL_RECEIPT_OWNER",
+      "Reason": "Potential SQL-bearing receipt/observation timer outside the60-file/A52 seam whitelist. Exact owner review needed; central120 alone does not suspend an unregistered CTS."
+    },
+    {
+      "Path": "src/DocView.Persistence.SqlServer/DocumentProperties/SqlDocumentPropertyStore.cs",
+      "OriginalLine": 133,
+      "Declaration": "using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+      "OriginalDisposition": "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+      "A53Decision": "REVIEW_REQUIRED_SQL_RECEIPT_OWNER",
+      "Reason": "Potential SQL-bearing receipt/observation timer outside the60-file/A52 seam whitelist. Exact owner review needed; central120 alone does not suspend an unregistered CTS."
+    },
+    {
+      "Path": "src/DocView.Persistence.SqlServer/DocumentSave/SqlDocumentSaveFinalizationStore.cs",
+      "OriginalLine": 40,
+      "Declaration": "using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+      "OriginalDisposition": "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+      "A53Decision": "REVIEW_REQUIRED_SQL_RECEIPT_OWNER",
+      "Reason": "Potential SQL-bearing receipt/observation timer outside the60-file/A52 seam whitelist. Exact owner review needed; central120 alone does not suspend an unregistered CTS."
+    },
+    {
+      "Path": "src/DocView.Persistence.SqlServer/DocumentSave/SqlDocumentSaveFinalizationStore.cs",
+      "OriginalLine": 78,
+      "Declaration": "using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+      "OriginalDisposition": "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+      "A53Decision": "REVIEW_REQUIRED_SQL_RECEIPT_OWNER",
+      "Reason": "Potential SQL-bearing receipt/observation timer outside the60-file/A52 seam whitelist. Exact owner review needed; central120 alone does not suspend an unregistered CTS."
+    },
+    {
+      "Path": "src/DocView.Persistence.SqlServer/DocumentSave/SqlDocumentSaveFinalizationStore.cs",
+      "OriginalLine": 120,
+      "Declaration": "using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+      "OriginalDisposition": "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+      "A53Decision": "REVIEW_REQUIRED_SQL_RECEIPT_OWNER",
+      "Reason": "Potential SQL-bearing receipt/observation timer outside the60-file/A52 seam whitelist. Exact owner review needed; central120 alone does not suspend an unregistered CTS."
+    },
+    {
+      "Path": "src/DocView.Persistence.SqlServer/DocumentLinks/SqlDocumentLinkStore.cs",
+      "OriginalLine": 69,
+      "Declaration": "using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+      "OriginalDisposition": "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+      "A53Decision": "REVIEW_REQUIRED_SQL_RECEIPT_OWNER",
+      "Reason": "Potential SQL-bearing receipt/observation timer outside the60-file/A52 seam whitelist. Exact owner review needed; central120 alone does not suspend an unregistered CTS."
+    },
+    {
+      "Path": "src/DocView.Infrastructure/DocumentSave/NativeArchiveMutationBoundary.cs",
+      "OriginalLine": 67,
+      "Declaration": "using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+      "OriginalDisposition": "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+      "A53Decision": "REVIEW_REQUIRED_SQL_RECEIPT_OWNER",
+      "Reason": "Potential SQL-bearing receipt/observation timer outside the60-file/A52 seam whitelist. Exact owner review needed; central120 alone does not suspend an unregistered CTS."
+    },
+    {
+      "Path": "src/DocView.Infrastructure/DocumentSave/NativeArchiveMutationBoundary.cs",
+      "OriginalLine": 76,
+      "Declaration": "using var receiptDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(15));",
+      "OriginalDisposition": "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+      "A53Decision": "REVIEW_REQUIRED_SQL_RECEIPT_OWNER",
+      "Reason": "Potential SQL-bearing receipt/observation timer outside the60-file/A52 seam whitelist. Exact owner review needed; central120 alone does not suspend an unregistered CTS."
+    },
+    {
+      "Path": "src/DocView.Infrastructure/DocumentSave/NativeArchiveMutationBoundary.cs",
+      "OriginalLine": 132,
+      "Declaration": "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+      "OriginalDisposition": "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+      "A53Decision": "REVIEW_REQUIRED_SQL_RECEIPT_OWNER",
+      "Reason": "Potential SQL-bearing receipt/observation timer outside the60-file/A52 seam whitelist. Exact owner review needed; central120 alone does not suspend an unregistered CTS."
+    },
+    {
+      "Path": "src/DocView.Infrastructure/DocumentSave/NativeImageDeletionBoundary.cs",
+      "OriginalLine": 65,
+      "Declaration": "using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+      "OriginalDisposition": "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+      "A53Decision": "REVIEW_REQUIRED_SQL_RECEIPT_OWNER",
+      "Reason": "Potential SQL-bearing receipt/observation timer outside the60-file/A52 seam whitelist. Exact owner review needed; central120 alone does not suspend an unregistered CTS."
+    },
+    {
+      "Path": "src/DocView.Infrastructure/DocumentSave/NativeImageDeletionBoundary.cs",
+      "OriginalLine": 76,
+      "Declaration": "using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(15));",
+      "OriginalDisposition": "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+      "A53Decision": "REVIEW_REQUIRED_SQL_RECEIPT_OWNER",
+      "Reason": "Potential SQL-bearing receipt/observation timer outside the60-file/A52 seam whitelist. Exact owner review needed; central120 alone does not suspend an unregistered CTS."
+    }
+  ]
+}
