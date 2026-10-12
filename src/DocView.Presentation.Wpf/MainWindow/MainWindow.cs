@@ -44,6 +44,17 @@ internal sealed partial class MainWindow : Window
     private readonly DesktopWebSelectionRuntime? webSelections;
     private readonly ArchiveCopyEvents? copyEvents;
     private bool closing, allowClose;
+    private bool fatalShutdown;
+    internal bool FatalPageLoading => contentSurface?.IsMainDocumentLoading == true;
+    internal string FatalContext => $"Document={model.Preview?.ContentDocumentId};Variant={model.Preview?.SelectedVariant};Page={model.Preview?.PageIndex};Closing={closing};Fatal={fatalShutdown}";
+    internal void RequestFatalShutdown()
+    {
+        Dispatcher.VerifyAccess(); if (fatalShutdown) return;
+        fatalShutdown = true; ShutdownExitCode = 1;
+        startupLifetime.Cancel(); externalOpenCancellation?.Cancel(); workspace.Cancel();
+        model.ReadMarks?.CancelPendingWrites(); IsEnabled = false;
+        Close();
+    }
     private readonly FolderViewModel folderViewModel;
     private readonly Button renameFolder, createFolder, deleteFolder, moveFolder;
     private Window? folderEditor;
@@ -829,33 +840,33 @@ internal sealed partial class MainWindow : Window
             using var externalCloseLimit = new CancellationTokenSource(TimeSpan.FromMinutes(2));
             externalOpenCancellation?.Cancel();
             await ExternalFileOpenDrain.WaitAsync(externalOpenTask, externalCloseLimit.Token);
-            if (!await CloseExternalFileAsync(externalCloseLimit.Token)) { closing = false; IsEnabled = true; UpdateState(); return; }
+            if (!await CloseExternalFileAsync(externalCloseLimit.Token)) { if (fatalShutdown) return; closing = false; IsEnabled = true; UpdateState(); return; }
             if (externalFolder is not null) { await externalFolder.DisposeAsync(); externalFolder = null; }
         }
         catch (Exception error)
-        { logger.LogWarning("External file close failed: {ExceptionType}", error.GetType().Name); closing = false; IsEnabled = true; UpdateState(); return; }
+        { logger.LogWarning("External file close failed: {ExceptionType}", error.GetType().Name); if (fatalShutdown) return; closing = false; IsEnabled = true; UpdateState(); return; }
         if (nativeSave is not null)
         {
             try { await nativeSave.CloseWindowsAsync(); }
             catch (Exception error)
             {
                 logger.LogWarning("Native save window drain requires retry: {ExceptionType}", error.GetType().Name);
-                closing = false; IsEnabled = true; UpdateState(); return;
+                if (fatalShutdown) return; closing = false; IsEnabled = true; UpdateState(); return;
             }
         }
         // Dirty Cancel must happen before cancelling the workspace, transports or any reusable child resources.
-        if (editingResources is DocumentEditingRuntime editorRuntime)
+        if (!fatalShutdown && editingResources is DocumentEditingRuntime editorRuntime)
         {
             try
             {
                 using var reviewDeadline = new CancellationTokenSource(TimeSpan.FromMinutes(3));
                 var decision = await editorRuntime.PrepareShutdownAsync(reviewDeadline.Token);
-                if (!decision.Allowed) { closing = false; IsEnabled = true; UpdateState(); return; }
+                if (!decision.Allowed) { if (fatalShutdown) return; closing = false; IsEnabled = true; UpdateState(); return; }
             }
             catch (Exception error)
             {
                 logger.LogWarning("Editor shutdown review failed with {ExceptionType}", error.GetType().Name);
-                closing = false; IsEnabled = true; UpdateState(); return;
+                if (fatalShutdown) return; closing = false; IsEnabled = true; UpdateState(); return;
             }
         }
         // Keep the parent alive if local output still owns quarantined native resources.
@@ -865,14 +876,14 @@ internal sealed partial class MainWindow : Window
             catch (Exception error)
             {
                 logger.LogWarning("Local output shutdown requires retry: {ExceptionType}", error.GetType().Name);
-                closing = false; IsEnabled = true; UpdateState(); return;
+                if (fatalShutdown) return; closing = false; IsEnabled = true; UpdateState(); return;
             }
         }
         try { await CloseFeatureWindowsAsync(); }
         catch (Exception error)
         {
             logger.LogWarning("Feature shutdown requires retry: {ExceptionType}", error.GetType().Name);
-            closing = false; IsEnabled = true; UpdateState(); return;
+            if (fatalShutdown) return; closing = false; IsEnabled = true; UpdateState(); return;
         }
         launches?.BeginShutdown();
         shell.UpdateViewState(new(Closing: true)); startupLifetime.Cancel(); workspace.Cancel();

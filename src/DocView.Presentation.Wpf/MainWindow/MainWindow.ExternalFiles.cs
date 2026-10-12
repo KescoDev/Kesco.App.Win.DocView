@@ -134,7 +134,7 @@ internal sealed partial class MainWindow
             if (archiveList is not null) archiveList.Visibility = Visibility.Visible;
             return true;
         }
-        if (!await editor.PrepareLeaveAsync(EditingLeaveReason.Navigation, token)) return false;
+        if (!fatalShutdown && !await editor.PrepareLeaveAsync(EditingLeaveReason.Navigation, token)) return false;
         if (externalEditorSurface is { } visual) await visual.DisposeAsync();
         await editor.DisposeAsync();
         externalFolderVisible = false;

@@ -1,6 +1,6 @@
 #requires -Version 5.1
 [CmdletBinding()]
-param([ValidateSet('Build','BuildFolders','Folders','Tests','Browser','BrowserDiagnostic','Focus','Visuals')][string]$Mode='Build',
+param([ValidateSet('Build','BuildFolders','Folders','Tests','Browser','BrowserDiagnostic','Focus','Visuals','Desktop52','Fatal52','Fallback52','FocusPreflight52','FocusRoutes52')][string]$Mode='Build',
  [Parameter(Mandatory)][string]$ArtifactDirectory,[ValidateRange(5,610)][int]$Seconds=30,[string]$AdmissionFile,[string]$PackageDirectory)
 $ErrorActionPreference='Stop'
 $root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))

@@ -11,5 +11,7 @@
   <Target Name="CopyOwnedLegacyBrowser" AfterTargets="Build">
     <ItemGroup><OwnedLegacyBrowser Include="../../../../src/DocView.Browser.LegacyHost/bin/tiff/Managed/$(Configuration)/net10.0-windows/win-x64/**/*" /></ItemGroup>
     <Copy SourceFiles="@(OwnedLegacyBrowser)" DestinationFiles="@(OwnedLegacyBrowser->'$(OutDir)LegacyBrowserHost/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <ItemGroup><OwnedWorker Include="../../../../src/DocView.Imaging.Worker/bin/tiff/Managed/$(Configuration)/net10.0/win-x64/**/*" /></ItemGroup>
+    <Copy SourceFiles="@(OwnedWorker)" DestinationFiles="@(OwnedWorker->'$(OutDir)ImagingWorker/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
   </Target>
 </Project>

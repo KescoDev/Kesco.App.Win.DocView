@@ -19,7 +19,8 @@ internal static partial class Program
 {
     [STAThread]
     private static int Main(string[] args) => args[1] switch
-    { "Browser" => Browser(args[0]), "BrowserDiagnostic" => Browser(args[0], true), "Focus" => Focus(args[0]), "Visuals" => Visuals(args[0]), _ => 2 };
+    { "Browser" => Browser(args[0]), "BrowserDiagnostic" => Browser(args[0], true), "Focus" => Focus(args[0]), "Visuals" => Visuals(args[0]),
+      "Desktop52" => Desktop52(args[0], false), "Fatal52" => Desktop52(args[0], true), "Fallback52" => Fallback52(args[0]), "FocusPreflight52" => FocusPreflight52(args[0]), "FocusRoutes52" => Desktop52(args[0], false, true), _ => 2 };
     private static int Browser(string root, bool diagnosticOnly = false)
     {
         var application = new System.Windows.Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };

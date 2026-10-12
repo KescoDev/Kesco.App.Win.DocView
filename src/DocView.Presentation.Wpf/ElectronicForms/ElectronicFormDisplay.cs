@@ -27,6 +27,8 @@ internal sealed class ElectronicFormDisplay(ContentControl surface, string execu
     {
         surface.Dispatcher.VerifyAccess(); token.ThrowIfCancellationRequested();
         await ClearAsync(token); token.ThrowIfCancellationRequested();
+        using var pageLoading = await DatabaseWaitCursor.EnterPageLoadingAsync(surface.Dispatcher);
+        using var pageObservation = DesktopPageLoadObservation.Enter(surfaceIdentity);
         var policy = routing ?? BrowserCompatibilityConfiguration.Parse(null, origins);
         var allowed = new HashSet<string>(origins, StringComparer.Ordinal);
         if (authorizedDocument) allowed.Add(BrowserOrigins.Origin(address));

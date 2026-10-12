@@ -100,6 +100,16 @@ public sealed class NativeBrowserView : HwndHost, IAsyncDisposable
         if (parent == IntPtr.Zero) throw new InvalidOperationException("Cannot create browser parent.");
         CaptureViewport(false); parentReady.TrySetResult(parent); return new(this, parent);
     }
+
+    /// <summary>Native child cursor queries retain the dispatcher's common busy ownership.</summary>
+    protected override IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (msg == 0x20 && Mouse.OverrideCursor == Cursors.Wait)
+        {
+            SetCursor(LoadCursorW(IntPtr.Zero, new IntPtr(32514))); handled = true; return new IntPtr(1);
+        }
+        return base.WndProc(hwnd, msg, wParam, lParam, ref handled);
+    }
     /// <summary>Emergency native-lifetime guard; ordinary owners await DisposeAsync before removing the visual.</summary>
     protected override void DestroyWindowCore(HandleRef hwnd)
     {
@@ -191,4 +201,6 @@ public sealed class NativeBrowserView : HwndHost, IAsyncDisposable
     private static extern IntPtr CreateWindowExW(
         uint exStyle, string className, string? name, uint style, int x, int y, int width, int height, IntPtr parent, IntPtr menu, IntPtr instance, IntPtr parameter);
     [DllImport("user32.dll", SetLastError = true)] private static extern bool DestroyWindow(IntPtr handle);
+    [DllImport("user32.dll")] private static extern IntPtr SetCursor(IntPtr cursor);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr LoadCursorW(IntPtr instance, IntPtr name);
 }

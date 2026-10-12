@@ -28,6 +28,7 @@ namespace DocView.Presentation.Wpf;
 /// Close drains thumbnails/forms and detaches events before the owning window disposes its preview lease.</remarks>
 internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposable
 {
+    internal bool IsMainDocumentLoading => electronic?.IsLoading == true;
     private readonly PreviewViewModel preview;
     private readonly ILogger logger;
     // Keep one caption line plus WPF's horizontal scrollbar readable when the window is at its minimum width.

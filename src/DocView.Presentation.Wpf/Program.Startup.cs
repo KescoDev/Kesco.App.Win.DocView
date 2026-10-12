@@ -12,6 +12,12 @@ namespace DocView.Presentation.Wpf;
 
 internal static partial class Program
 {
+    // StartAsync alone owns the common sink/factory through closed-window and cursor release diagnostics.
+    private sealed class BorrowedDesktopLogs : IAsyncDisposable
+    {
+        internal static readonly BorrowedDesktopLogs Instance = new();
+        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+    }
     private static int RunInteractive(StartupCommandLine startup, LegacyLaunchDispatcher? launches, Action<MainWindow> setLaunchOwner, bool showSplash,
         Action<ILoggerFactory> attachLogging, bool openConsole)
     {
@@ -44,6 +50,7 @@ internal static partial class Program
                 var options = await Task.Run(() => startup.Apply(DocViewLoggingOptions.Load(Path.Combine(AppContext.BaseDirectory, "appsettings.json"))), lifetime.Token);
                 sink = await Task.Run(() => new JsonFileLoggerProvider(options), lifetime.Token);
                 logging = DocViewLoggingComposition.CreateFactory(sink);
+                databaseWaitCursor.AttachLogger(logging.CreateLogger<DatabaseWaitCursor>());
                 attachLogging(logging);
                 var logger = logging.CreateLogger("DocView.ApplicationLifetime");
                 lifetimeLogger = logger;
@@ -106,6 +113,8 @@ internal static partial class Program
                 heartbeat?.Stop();
                 if (management is not null) await management.DisposeAsync();
                 sql?.Dispose();
+                await application.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.Background);
+                databaseWaitCursor.AttachLogger(null);
                 if (sink is not null) await sink.DisposeAsync();
                 logging?.Dispose();
                 // Queue Shutdown after this task is completed, retaining a running
