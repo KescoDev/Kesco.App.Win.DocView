@@ -39,7 +39,7 @@ public sealed class DocumentPropertyPersonsService(IDocumentPropertyPersonsReade
         foreach (int person in draft.EditablePersonIds) retained.TryAdd(person, new(person, 0, false));
         if (retained.Count > 1024) throw new ArgumentException("Property person viewport capacity exceeded.");
         var ids = retained.Values.OrderBy(x => x.PersonId).ToImmutableArray();
-        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(15));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
         var watch = Stopwatch.StartNew(); string outcome = "Failed"; var operationId = Guid.NewGuid();
         using var scope = logger.BeginScope(new Dictionary<string, object?>

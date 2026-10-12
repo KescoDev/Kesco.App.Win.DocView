@@ -9,6 +9,54 @@ namespace DocView.Tests;
 /// <summary>Exercises the shared allocation budget with deterministic blocked decoders, independent of native codec speed.</summary>
 public sealed class DocumentSessionBudgetTests
 {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task RegistryThumbnailRoutingRefusesUnsupportedAndLayeredAck(bool supports)
+    {
+        var fixture = new Fixture();
+        await using var registry = new DocumentSessionRegistry(fixture.Store, fixture.Store,
+            () => supports ? new WrongThumbnailAck() : new ProbeRenderer(new DecodeProbe()), NullLogger<DocumentContentCatalog>.Instance);
+        await using var lease = await registry.AcquireAsync(new(Scope, 1), default);
+        Task<PageFrame> Request() => lease.Content.RenderAsync(Scope, Image(), 0, 240, 320, 0, default, DocumentRenderPurpose.Thumbnail);
+        if (supports) await Assert.ThrowsAsync<InvalidDataException>(Request);
+        else await Assert.ThrowsAsync<DocumentContentException>(Request);
+    }
+
+    [Fact]
+    public async Task RegistryThumbnailSharesBudgetAndReleasesCapacityOnQueuedCancel()
+    {
+        var fixture = new Fixture(); var budget = new DecodeProbe();
+        await using var registry = new DocumentSessionRegistry(fixture.Store, fixture.Store,
+            () => new ThumbnailProbe(budget), NullLogger<DocumentContentCatalog>.Instance, maximumActiveDecoders: 1);
+        await using var lease = await registry.AcquireAsync(new(Scope, 1), default);
+        Task<PageFrame> Thumbnail(CancellationToken token) => lease.Content.RenderAsync(Scope, Image(), 0, 240, 320, 0, token, DocumentRenderPurpose.Thumbnail);
+        var first = Thumbnail(lease.Lifetime); await budget.FirstEntered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        using var cancel = new CancellationTokenSource(); var queued = Thumbnail(cancel.Token);
+        await cancel.CancelAsync(); await Assert.ThrowsAnyAsync<OperationCanceledException>(() => queued);
+        Assert.Equal(1, budget.Calls); budget.Release.TrySetResult(); Assert.Equal(PageRenderPurpose.Thumbnail, (await first).Purpose);
+        Assert.Equal(PageRenderPurpose.Thumbnail, (await Thumbnail(lease.Lifetime)).Purpose);
+        Assert.Equal(1, budget.MaximumActive); Assert.Equal(0, budget.Active); Assert.Equal(2, budget.Calls);
+    }
+
+    private sealed class WrongThumbnailAck : IImagePageRenderer, IThumbnailImagePageRenderer
+    {
+        public Task<PageFrame> RenderAsync(DocumentImage image, int page, int width, int height, int rotation, CancellationToken token)
+            => throw new InvalidOperationException("Thumbnail must never fall back to full rendering.");
+        public Task<PageFrame> RenderThumbnailAsync(DocumentImage image, int page, int width, int height, int rotation, CancellationToken token)
+            => Task.FromResult(new PageFrame(image.DeclaredPages, 1, 1, [0, 0, 0, 255], 0));
+        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+    }
+    private sealed class ThumbnailProbe(DecodeProbe probe) : IImagePageRenderer, IThumbnailImagePageRenderer
+    {
+        private readonly ProbeRenderer renderer = new(probe);
+        public Task<PageFrame> RenderAsync(DocumentImage image, int page, int width, int height, int rotation, CancellationToken token)
+            => renderer.RenderAsync(image, page, width, height, rotation, token);
+        public async Task<PageFrame> RenderThumbnailAsync(DocumentImage image, int page, int width, int height, int rotation, CancellationToken token)
+            => (await renderer.RenderAsync(image, page, width, height, rotation, token)) with { Purpose = PageRenderPurpose.Thumbnail };
+        public ValueTask DisposeAsync() => renderer.DisposeAsync();
+    }
+
     [Fact]
     public async Task TwoDecodersAcrossOriginsRemainActiveWhenQueuedRequestIsCancelled()
     {

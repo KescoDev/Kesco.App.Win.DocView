@@ -1,0 +1,181 @@
+{
+    "task":  "B53/R53-02",
+    "branch":  "codex/agent-b-found-tiff-2026-10-12",
+    "status":  "READY_FOR_SCOPED_REVIEW",
+    "product_commit":  "b2b49c042382938e54ecf095816426d684bca809",
+    "product_tree":  "db39f2256eace69a80adbdd995b3e34a0d1d5c84",
+    "coordinator_base":  "f3ba98fb",
+    "failing_before":  {
+                           "test":  "TerminalEditorThumbnailFailureSurvivesFiftyDemandsAndScrollAwayBack",
+                           "passed":  0,
+                           "failed":  1,
+                           "expected_failed_page_calls":  1,
+                           "actual_failed_page_calls":  52,
+                           "source":  "Pre-fix B52 core thumbnail pump plus new regression; working-tree evidence, not an exact committed build",
+                           "evidence":  "C:\\docView_migration\\artifacts\\AgentB-B53\\b53-before.trx"
+                       },
+    "passing_after":  [
+                          {
+                              "backend":  "Managed",
+                              "source":  "b2b49c042382938e54ecf095816426d684bca809",
+                              "build_errors":  0,
+                              "build_warnings":  320,
+                              "tests":  {
+                                            "total":  79,
+                                            "passed":  79,
+                                            "failed":  0,
+                                            "skipped":  0
+                                        },
+                              "actual_editor":  true,
+                              "actual_viewer_run":  false,
+                              "worker_exe_sha256":  "6E656FAA9B80C4E1EB2B21A0FDA6497D39EC541372129756FC26DB517E0C48CE",
+                              "worker_dll_sha256":  "BDB89B6569D9AE4F409261C5B4BBC38AC5792544988F9687F323EBFE5BEC5065",
+                              "receipts":  [
+                                               {
+                                                   "Route":  "ACTUAL_EDITOR",
+                                                   "Phase":  "B53-terminal-admission",
+                                                   "ControlledPostDecodeRefusal":  true,
+                                                   "NativeWorkerActuallyUsed":  true,
+                                                   "FirstFailedAttempts":  1,
+                                                   "GeometryAlternations":  50,
+                                                   "AdditionalExecuteUnchanged":  0,
+                                                   "AdditionalDecodeUnchanged":  0,
+                                                   "ScrollAndFilterExtraFailedAttempts":  0,
+                                                   "ExplicitRefreshAttempts":  1,
+                                                   "HealthyBitmapRetained":  true,
+                                                   "NewPhysicalIdentityRecovered":  true,
+                                                   "Suppressed":  52
+                                               },
+                                               {
+                                                   "Phase":  "B53-source-immutable",
+                                                   "Sha256":  "7F9E6E1F8ECEEAFC1738BC617CD6E11BD4DDA0E9B0FDAF9B83D99AF8B66E0426"
+                                               }
+                                           ],
+                              "metadata_and_authority":  "Controlled ports",
+                              "sql_used":  false,
+                              "failure_seam":  "Controlled typed PageRange after actual successful process-worker base decode; not a native decoder defect",
+                              "failure_admission_events":  2,
+                              "failure_codes":  [
+                                                    "PageRange",
+                                                    "PageRange"
+                                                ],
+                              "pump_drain_events":  59,
+                              "max_admitted_pump_delta":  5,
+                              "evidence":  "C:\\docView_migration\\artifacts\\AgentB-B53\\editor-final-Managed\\proof.json",
+                              "log_evidence":  "C:\\docView_migration\\artifacts\\AgentB-B53\\editor-final-Managed\\logs\\2026-10-12\\004624339ee540c5ae335755c407184c\\docview.jsonl",
+                              "cleanup":  "STAND_RELEASED: owned root/captured PID/starttime/session children verified exited"
+                          },
+                          {
+                              "backend":  "Native",
+                              "source":  "b2b49c042382938e54ecf095816426d684bca809",
+                              "build_errors":  0,
+                              "build_warnings":  320,
+                              "tests":  {
+                                            "total":  79,
+                                            "passed":  79,
+                                            "failed":  0,
+                                            "skipped":  0
+                                        },
+                              "actual_editor":  true,
+                              "actual_viewer_run":  false,
+                              "worker_exe_sha256":  "6E656FAA9B80C4E1EB2B21A0FDA6497D39EC541372129756FC26DB517E0C48CE",
+                              "worker_dll_sha256":  "0D8A5A4538800A734AAE1CE6547EDEB30C8640062D19FBCFD97755A05A66F6AB",
+                              "receipts":  [
+                                               {
+                                                   "Route":  "ACTUAL_EDITOR",
+                                                   "Phase":  "B53-terminal-admission",
+                                                   "ControlledPostDecodeRefusal":  true,
+                                                   "NativeWorkerActuallyUsed":  true,
+                                                   "FirstFailedAttempts":  1,
+                                                   "GeometryAlternations":  50,
+                                                   "AdditionalExecuteUnchanged":  0,
+                                                   "AdditionalDecodeUnchanged":  0,
+                                                   "ScrollAndFilterExtraFailedAttempts":  0,
+                                                   "ExplicitRefreshAttempts":  1,
+                                                   "HealthyBitmapRetained":  true,
+                                                   "NewPhysicalIdentityRecovered":  true,
+                                                   "Suppressed":  52
+                                               },
+                                               {
+                                                   "Phase":  "B53-source-immutable",
+                                                   "Sha256":  "7F9E6E1F8ECEEAFC1738BC617CD6E11BD4DDA0E9B0FDAF9B83D99AF8B66E0426"
+                                               }
+                                           ],
+                              "metadata_and_authority":  "Controlled ports",
+                              "sql_used":  false,
+                              "failure_seam":  "Controlled typed PageRange after actual successful process-worker base decode; not a native decoder defect",
+                              "failure_admission_events":  2,
+                              "failure_codes":  [
+                                                    "PageRange",
+                                                    "PageRange"
+                                                ],
+                              "pump_drain_events":  59,
+                              "max_admitted_pump_delta":  5,
+                              "evidence":  "C:\\docView_migration\\artifacts\\AgentB-B53\\editor-final-Native\\proof.json",
+                              "log_evidence":  "C:\\docView_migration\\artifacts\\AgentB-B53\\editor-final-Native\\logs\\2026-10-12\\8853cb60ecf64101a586d70827399f3b\\docview.jsonl",
+                              "cleanup":  "STAND_RELEASED: owned root/captured PID/starttime/session children verified exited"
+                          }
+                      ],
+    "focused_filter":  "FullyQualifiedName~DocumentEditorViewModelTests|FullyQualifiedName~DocumentEditingSessionTests|FullyQualifiedName~EditingRendition|FullyQualifiedName~Thumbnail",
+    "new_regressions":  [
+                            "TerminalEditorThumbnailFailureSurvivesFiftyDemandsAndScrollAwayBack",
+                            "TransientEditorThumbnailRetriesOnlyAfterCooldownAndNewDemand",
+                            "ArtifactIntegrityFailureRetiresHealthySiblingAndSurvivesPhysicalEdit",
+                            "CancelledEditorThumbnailDoesNotBecomePersistentRefusal"
+                        ],
+    "admission":  {
+                      "owner_boundary":  "DocumentEditorViewModel/owned draft",
+                      "source_identity":  "Sealed owned ArtifactId",
+                      "page_identity":  "stable page id + source page + geometry/transform/crop/inclusion/color",
+                      "page_failure_entries":  256,
+                      "artifact_failure_entries":  128,
+                      "eviction":  "Oldest entries at finite capacity; not an unbounded permanent blacklist",
+                      "transient_cooldown_seconds":  10,
+                      "automatic_retry_timer":  false,
+                      "terminal_retries":  "Explicit refresh or new physical/page identity; artifact-wide integrity requires refresh or new artifact",
+                      "caller_cancellation_persisted":  false
+                  },
+    "common_log_event_ids":  [
+                                 2157,
+                                 2158,
+                                 2159
+                             ],
+    "preserved":  {
+                      "sql_policy_frozen_blob":  "966cc3136a6c3f035500450e807e2a56a926107d",
+                      "sql_policy_unchanged":  true,
+                      "frozen_cursor_api_unchanged":  true,
+                      "protected_host_not_read_edited_hashed":  true,
+                      "untracked_experiments_preserved":  true,
+                      "full_page_cache_default":  "OFF",
+                      "purpose_ack_authority_source_seals_preserved":  true,
+                      "no_a_owned_product_edits":  true,
+                      "codec_semantics_unchanged":  true,
+                      "full_or_corpus_run":  false
+                  },
+    "post_merge_layout":  {
+                              "pages":  48,
+                              "status":  "POST_MERGE_SCOPED_VALIDATION_PENDING",
+                              "original_a_receipts":  "DEADLINE_FAILED 180/210s; not diagnosed by this package",
+                              "compatible_merged_source_available":  false,
+                              "run_performed":  false,
+                              "prepared_phase_events":  [
+                                                            "archive/source preparation",
+                                                            "main full render/annotations",
+                                                            "thumbnail admission 2157",
+                                                            "refusal 2158",
+                                                            "drain elapsed/admitted delta 2159",
+                                                            "worker decode",
+                                                            "close"
+                                                        ],
+                              "plan":  "docs/handoffs/agent-b-premerge-corrections-53/integration-request.md"
+                          },
+    "remaining":  [
+                      "R53-01 A SQL outer cancellation corrections remain A responsibility",
+                      "One scoped compatible merged 48-page MainWindow/local-editor phase check pending",
+                      "Original dispatcher cause UNKNOWN_CAUSE; foreground ENVIRONMENT_BLOCKED",
+                      "Original ten TIFF incidents and original mismatch cause REAL_NOT_VERIFIED"
+                  ],
+    "no_production_acceptance":  true,
+    "guard":  "No shared guard; finite owned cleanup",
+    "raw_logs_or_pixels_committed":  false
+}

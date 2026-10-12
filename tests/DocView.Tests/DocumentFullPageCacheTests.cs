@@ -13,7 +13,7 @@ public sealed class DocumentFullPageCacheTests
     private static DocumentImageMetadata Image => DocumentViewerContentTests.Image();
     private static PageFrame Frame(byte value = 0) => new(3, 1, 1, [value, 0, 0, 255], 0,
         new(Guid.Parse("fa821958-57a5-4aee-b599-a73ff476d55b"), new(1000, 1, 1)));
-    private sealed class Renderer : IImagePageRenderer, IImagePageCacheValidator
+    private sealed class Renderer : IImagePageRenderer, IImagePageCacheValidator, IThumbnailImagePageRenderer
     {
         internal int Renders, Probes;
         internal bool SourceCurrent = true, EvidenceAvailable = true;
@@ -25,6 +25,8 @@ public sealed class DocumentFullPageCacheTests
         }
         public async Task<bool> IsSourceCurrentAsync(DocumentImage image, PageFrame cached, CancellationToken token)
         { Probes++; if (BeforeProbe is not null) await BeforeProbe(); token.ThrowIfCancellationRequested(); return SourceCurrent; }
+        public async Task<PageFrame> RenderThumbnailAsync(DocumentImage image, int page, int width, int height, int rotation, CancellationToken token)
+            => (await RenderAsync(image, page, width, height, rotation, token)) with { Purpose = PageRenderPurpose.Thumbnail };
         public ValueTask DisposeAsync() => ValueTask.CompletedTask;
     }
     private sealed class Fixture

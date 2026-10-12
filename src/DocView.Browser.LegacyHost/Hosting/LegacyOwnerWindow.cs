@@ -15,12 +15,17 @@ internal sealed class LegacyOwnerWindow : Form
     private BrowserBootstrap? selectionSession;
     private bool selectionPublished;
     private Guid pendingNavigation;
+    private Guid activeNavigation;
+    private HtmlWindow? errorWindow;
+    private int diagnostics;
+    private int droppedDiagnostics;
     protected override void WndProc(ref Message message)
     {
         // MSHTML may direct its close request to the containing native child window.
-        if (message.Msg == 0x10 && !Disposing && selectionSession is not null)
+        if (message.Msg == 0x10 && !Disposing && !IsDisposed)
         {
-            ReadCookieReply(this, EventArgs.Empty);
+            if (selectionSession is not null) ReadCookieReply(this, EventArgs.Empty);
+            Observe("NativeWindowCloseRequested", browser.Url?.AbsoluteUri, true, "EmbeddedChildRetainedForDesktopOwner");
             // Keep the document/transport alive until Application receives and validates the cookie result.
             // Actual owner Close/disposal still releases the native window normally.
             message.Result = IntPtr.Zero; return;
@@ -48,13 +53,37 @@ internal sealed class LegacyOwnerWindow : Form
             AllowWebBrowserDrop = false,
             IsWebBrowserContextMenuEnabled = false,
             WebBrowserShortcutsEnabled = false,
+            // Preserve legacy native-dialog behavior. Errors are observed separately,
+            // including MSHTML's DOM onerror event which is independent of this flag.
             ScriptErrorsSuppressed = true
         };
         browser.Navigating += DenyNavigation;
         browser.NewWindow += DenyNewWindow;
         browser.PageClosing += ReadCookieReply;
         browser.DocumentCompleted += NavigationCompleted;
+        browser.Navigated += AttachScriptDiagnostics;
+        browser.NavigationError += NavigationError;
+        browser.CursorQuery += CursorQueried;
+        browser.ScriptCloseRequested += ScriptCloseRequested;
         Controls.Add(browser);
+        ObserveEngineConfiguration();
+    }
+    private void ObserveEngineConfiguration()
+    {
+        string? engineVersion = null, emulation = null, availability = null;
+        try
+        {
+            engineVersion = System.Diagnostics.FileVersionInfo.GetVersionInfo(Path.Combine(Environment.SystemDirectory, "mshtml.dll")).FileVersion;
+            string key = @"Software\Microsoft\Internet Explorer\Main\FeatureControl\FEATURE_BROWSER_EMULATION";
+            string name = Path.GetFileName(Environment.ProcessPath);
+            using var user = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(key);
+            using var machine = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(key);
+            emulation = Convert.ToString(user?.GetValue(name) ?? machine?.GetValue(name));
+            availability = string.IsNullOrEmpty(emulation) ? "EmulationNotConfigured;ActualModeReportedAfterLoad" : "EmulationRegistryReadOnly;ActualModeReportedAfterLoad";
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        { availability = error.GetType().Name; }
+        Observe("EngineConfiguration", reason: "Legacy;MSHTML=" + engineVersion + ";Emulation=" + emulation, availability: availability);
     }
 
     protected override bool ShowWithoutActivation => true;
@@ -109,6 +138,10 @@ internal sealed class LegacyOwnerWindow : Form
     {
         switch (command.Kind)
         {
+            case BrowserCommandKind.DesktopCursor:
+                browser.SetDesktopWait(command.DesktopWaiting!.Value);
+                Observe("DesktopCursor", reason: command.DesktopWaiting.Value ? "Wait" : "Default");
+                return new(BrowserProtocol.Version, command.Id, BrowserState.Ready);
             case BrowserCommandKind.Navigate:
                 selectionSession = null; selectionPublished = false;
                 if (command.Bootstrap is { } captured)
@@ -122,8 +155,11 @@ internal sealed class LegacyOwnerWindow : Form
                 if (!BrowserOrigins.AllowsNavigation(command.Address!, origins))
                     return new(BrowserProtocol.Version, command.Id, BrowserState.Blocked, "OriginDenied");
                 pendingNavigation = command.Id;
+                activeNavigation = command.Id; diagnostics = 0; droppedDiagnostics = 0;
+                browser.IsLoading = true;
                 browser.Navigate(command.Address!);
-                return new(BrowserProtocol.Version, Guid.Empty, BrowserState.Starting);
+                Observe("MainDocumentStart", command.Address, true);
+                return new(BrowserProtocol.Version, command.Id, BrowserState.Ready, "NavigationAccepted");
             case BrowserCommandKind.SelectionReply:
                 // Application acknowledgement only; there is no page-facing JavaScript acknowledgement bridge.
                 return new(BrowserProtocol.Version, command.Id, BrowserState.Ready);
@@ -139,10 +175,76 @@ internal sealed class LegacyOwnerWindow : Form
 
     private void NavigationCompleted(object? sender, WebBrowserDocumentCompletedEventArgs args)
     {
+        browser.AttachCursorWindows();
+        Observe("DocumentCompleted", args.Url?.AbsoluteUri, args.Url == browser.Url,
+            "ReadyState=" + browser.ReadyState + ";Pending=" + (pendingNavigation != Guid.Empty));
         if (initializing || pendingNavigation == Guid.Empty || browser.ReadyState != WebBrowserReadyState.Complete
             || args.Url != browser.Url) return;
         var command = pendingNavigation; pendingNavigation = Guid.Empty;
-        publish(new(BrowserProtocol.Version, command, BrowserState.Loaded));
+        browser.IsLoading = false;
+        publish(new(BrowserProtocol.Version, Guid.Empty, BrowserState.Loaded, NavigationId: command));
+        AttachScriptDiagnostics(sender, new WebBrowserNavigatedEventArgs(args.Url));
+        string? mode = null, compatibility = null, availability = null;
+        try
+        {
+            object? document = browser.Document?.DomDocument;
+            if (document is not null)
+            {
+                mode = Convert.ToString(document.GetType().InvokeMember("documentMode", System.Reflection.BindingFlags.GetProperty, null, document, null));
+                compatibility = Convert.ToString(document.GetType().InvokeMember("compatMode", System.Reflection.BindingFlags.GetProperty, null, document, null));
+            }
+        }
+        catch (Exception error) when (error is COMException or System.Reflection.TargetInvocationException or MissingMemberException or InvalidCastException)
+        { availability = error.GetType().Name; }
+        Observe("MainDocumentLoaded", args.Url?.AbsoluteUri, true, documentMode: mode, compatMode: compatibility,
+            availability: availability ?? "HTTPStatusUnavailable;SignalRTransportNotObservable;ResourceFailuresUnavailable");
+    }
+
+    private void AttachScriptDiagnostics(object? sender, WebBrowserNavigatedEventArgs args)
+    {
+        browser.AttachCursorWindows();
+        if (initializing) return;
+        Observe("DocumentNavigated", args.Url?.AbsoluteUri, browser.Url == args.Url);
+        if (browser.Url != args.Url || browser.Document?.Window is not { } window) return;
+        if (window == errorWindow) return;
+        errorWindow?.DetachEventHandler("onerror", DomScriptError);
+        if (errorWindow is not null) errorWindow.Error -= ManagedScriptError;
+        errorWindow = window;
+        window.Error += ManagedScriptError;
+        window.AttachEventHandler("onerror", DomScriptError);
+        Observe("ScriptDiagnosticsAttached", args.Url?.AbsoluteUri, true);
+    }
+    private void DomScriptError(object? sender, EventArgs args) =>
+        Observe("ScriptError", browser.Url?.AbsoluteUri, true, "NativeWindowErrorEvent",
+            availability: "NativeDomEventDescriptionLineUnavailable");
+    private void ManagedScriptError(object? sender, HtmlElementErrorEventArgs args)
+    { args.Handled = true; ScriptError(args.Description, args.Url?.AbsoluteUri ?? "", args.LineNumber); }
+    private void ScriptError(string description, string address, int line)
+    {
+        Observe("ScriptError", address, true, description, line: line,
+            availability: "ColumnStackCodeUnavailable");
+    }
+    private void NavigationError(string address, bool main, int status)
+    {
+        Observe("NavigationError", address, main, status: status);
+        if (main && pendingNavigation != Guid.Empty)
+        {
+            var command = pendingNavigation; pendingNavigation = Guid.Empty;
+            browser.IsLoading = false;
+            publish(new(BrowserProtocol.Version, Guid.Empty, BrowserState.Failed, "NavigationFailed", NavigationId: command));
+        }
+    }
+    private void CursorQueried(bool waiting, bool actualWait) =>
+        Observe("NativeCursorQuery", reason: "requestedWait=" + waiting + ";actualWait=" + actualWait, availability: "ActualOwnedNativeWM_SETCURSOR");
+    private void ScriptCloseRequested(bool child) => Observe("ScriptCloseRequested", browser.Url?.AbsoluteUri, !child,
+        selectionSession is null ? "EmbeddedDocumentCloseRetainedForDesktopOwner" : "CookieReplyReadBeforeOwnerClose");
+    private void Observe(string action, string? address = null, bool? main = null, string? reason = null,
+        int? status = null, int? line = null, string? documentMode = null, string? compatMode = null, string? availability = null)
+    {
+        if (++diagnostics > 64 && action is "ScriptError" or "FrameNavigation") { droppedDiagnostics++; return; }
+        publish(new(BrowserProtocol.Version, Guid.Empty, BrowserState.Ready, Diagnostic: new(action, activeNavigation,
+            BrowserDiagnostic.Bound(address, 4096), main, BrowserDiagnostic.Bound(reason, 2048), status, line,
+            DocumentMode: documentMode, CompatMode: compatMode, Availability: availability)));
     }
 
     private void ReadCookieReply(object? sender, EventArgs args)
@@ -164,10 +266,14 @@ internal sealed class LegacyOwnerWindow : Form
         }
     }
 
-    private void DenyNavigation(object? sender, WebBrowserNavigatingEventArgs e) =>
+    private void DenyNavigation(object? sender, WebBrowserNavigatingEventArgs e)
+    {
         e.Cancel = initializing ? e.Url?.AbsoluteUri != "about:blank" :
             e.Url is null || !BrowserOrigins.AllowsNavigation(e.Url.AbsoluteUri, origins);
-    private static void DenyNewWindow(object? sender, System.ComponentModel.CancelEventArgs e) => e.Cancel = true;
+        if (!initializing) Observe("FrameNavigation", e.Url?.AbsoluteUri, string.IsNullOrEmpty(e.TargetFrameName), e.Cancel ? "Denied" : "Allowed");
+    }
+    private void DenyNewWindow(object? sender, System.ComponentModel.CancelEventArgs e)
+    { e.Cancel = true; Observe("PopupDenied", availability: "PopupAddressUnavailableInNewWindowEvent"); }
 
     private static void ValidateOwner(BrowserCommand command)
     {
@@ -207,6 +313,14 @@ internal sealed class LegacyOwnerWindow : Form
             browser.NewWindow -= DenyNewWindow;
             browser.PageClosing -= ReadCookieReply;
             browser.DocumentCompleted -= NavigationCompleted;
+            browser.Navigated -= AttachScriptDiagnostics;
+            browser.NavigationError -= NavigationError;
+            browser.CursorQuery -= CursorQueried;
+            browser.ScriptCloseRequested -= ScriptCloseRequested;
+            errorWindow?.DetachEventHandler("onerror", DomScriptError);
+            if (errorWindow is not null) errorWindow.Error -= ManagedScriptError;
+            errorWindow = null;
+            Observe("Detach", reason: "OwnerDispose;DroppedDiagnostics=" + droppedDiagnostics);
             selectionSession = null;
         }
         base.Dispose(disposing);

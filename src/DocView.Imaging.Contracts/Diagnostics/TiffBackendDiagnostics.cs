@@ -13,6 +13,8 @@ public sealed record TiffRequestDiagnostics(int Version, string OperationId, lon
 {
     /// <summary>Opt-in bounded direct selected-TIFF API intervals; null means capture was not enabled.</summary>
     public TiffLibraryCapture? LibraryCalls { get; init; }
+    /// <summary>Actual bounded structure captured from the request-owned read handle.</summary>
+    public TiffStructureDiagnostic? Structure { get; init; }
 }
 
 /// <summary>One actual API/shim call wall interval, including library-owned IO callbacks; never exclusive CPU.</summary>

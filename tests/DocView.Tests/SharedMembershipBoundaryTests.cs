@@ -8,7 +8,7 @@ using DocView.Persistence.SqlServer;
 namespace DocView.Tests;
 
 /// <summary>Original shared membership view/independent dispatch and partial-prefix behavior, without granting the fake server new rights.</summary>
-public sealed class SharedMembershipBoundaryTests
+public sealed partial class SharedMembershipBoundaryTests
 {
     private static readonly SharedFolderKey Folder = new(2, 10);
 
@@ -63,10 +63,14 @@ public sealed class SharedMembershipBoundaryTests
         internal bool Cancel { get; init; }
         internal bool Refuse { get; init; }
         internal bool Denied { get; init; }
+        internal Action<CancellationToken>? AfterDispatchRead { get; init; }
+        internal Action? AfterWrite { get; init; }
         public Task<IReadOnlyList<T>> QueryAsync<T>(string name, string sql, object? parameters,
             CancellationToken token, CommandType type = CommandType.Text)
         {
             Assert.Equal("Shared.MembershipObservation", name);
+            token.ThrowIfCancellationRequested();
+            if (Dispatches.Count > 0) AfterDispatchRead?.Invoke(token);
             Assert.DoesNotContain("HOLDLOCK", sql); Assert.DoesNotContain("UPDLOCK", sql);
             var values = Assert.IsType<Dictionary<string, object?>>(parameters);
             int id = Assert.IsType<int>(values["DocumentId"]);
@@ -105,6 +109,7 @@ public sealed class SharedMembershipBoundaryTests
             {
                 if (parameters is Dictionary<string, object?>) Memberships.Add(id); else Memberships.Remove(id);
             }
+            AfterWrite?.Invoke();
             return Task.FromResult<IReadOnlyList<T>>([(T)(object)1]);
         }
     }

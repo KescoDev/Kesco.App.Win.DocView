@@ -110,7 +110,7 @@ public sealed class FoundSearchService(IFoundSearchStore store, ILogger<FoundSea
     /// <summary>Owns the dependency deadline and records safe terminal outcome; never retries a mutation.</summary>
     private async Task<T> RunAsync<T>(string operation, Func<CancellationToken, Task<T>> action, CancellationToken token)
     {
-        using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));
+        using var deadline = new DocView.Application.DatabaseAwareDeadline(timeout ?? TimeSpan.FromSeconds(30));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
         using var scope = logger.BeginScope(new Dictionary<string, object> { ["OperationId"] = Guid.NewGuid(), ["Operation"] = operation, ["Provider"] = store.GetType().Name });
         var watch = Stopwatch.StartNew(); string outcome = "Failed"; logger.LogInformation("Found operation started");

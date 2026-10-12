@@ -28,10 +28,11 @@ namespace DocView.Presentation.Wpf;
 /// Close drains thumbnails/forms and detaches events before the owning window disposes its preview lease.</remarks>
 internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposable
 {
+    internal bool IsMainDocumentLoading => electronic?.IsLoading == true;
     private readonly PreviewViewModel preview;
     private readonly ILogger logger;
     // Keep one caption line plus WPF's horizontal scrollbar readable when the window is at its minimum width.
-    private readonly ListBox variants = new() { Height = 36, BorderThickness = new Thickness(0), SelectionMode = SelectionMode.Single };
+    private readonly ListView variants = new() { MinHeight = 40, MaxHeight = 100, BorderThickness = new Thickness(1), BorderBrush = SystemColors.ControlDarkBrush, Background = SystemColors.WindowBrush, SelectionMode = SelectionMode.Single };
     private readonly Image page = new() { Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top };
     private readonly Grid pageVisual = new() { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top };
     private StampPlacementVisual? pointer;
@@ -84,14 +85,14 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
         }
         stamps = stampEntryFactory?.Invoke(this);
         AutomationProperties.SetAutomationId(this, "Preview.Surface"); AutomationProperties.SetAutomationId(variants, "Preview.Variants");
-        variants.SetValue(ScrollViewer.HorizontalScrollBarVisibilityProperty, ScrollBarVisibility.Auto);
-        variants.SetValue(ScrollViewer.VerticalScrollBarVisibilityProperty, ScrollBarVisibility.Disabled);
+        variants.SetValue(ScrollViewer.HorizontalScrollBarVisibilityProperty, ScrollBarVisibility.Disabled);
+        variants.SetValue(ScrollViewer.VerticalScrollBarVisibilityProperty, ScrollBarVisibility.Auto);
         VirtualizingPanel.SetIsVirtualizing(variants, true); VirtualizingPanel.SetVirtualizationMode(variants, VirtualizationMode.Recycling);
         VirtualizingPanel.SetCacheLength(variants, new VirtualizationCacheLength(0));
-        var factory = new FrameworkElementFactory(typeof(VirtualizingStackPanel)); factory.SetValue(VirtualizingStackPanel.OrientationProperty, Orientation.Horizontal);
-        variants.ItemsPanel = new ItemsPanelTemplate(factory); variants.DisplayMemberPath = nameof(DocumentVariantChoice.Caption);
+        var factory = new FrameworkElementFactory(typeof(VariantTilePanel));
+        variants.ItemsPanel = new ItemsPanelTemplate(factory); variants.ItemTemplate = VariantTileTemplate.Create();
         variants.SetBinding(IsEnabledProperty, new Binding(nameof(preview.CanSelectVariant)));
-        var variantStyle = new Style(typeof(ListBoxItem)); variantStyle.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, new Binding(nameof(DocumentVariantChoice.AutomationId))));
+        var variantStyle = new Style(typeof(ListViewItem)); variantStyle.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, new Binding(nameof(DocumentVariantChoice.AutomationId))));
         variants.ItemContainerStyle = variantStyle;
         variants.SelectionChanged += async (_, _) =>
         {
@@ -100,6 +101,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
         };
         // DocControl's fixed upper section places variants beside signatures, independently of the image body.
         contentHeader.ColumnDefinitions.Add(new() { Width = new GridLength(2, GridUnitType.Star) });
+        contentHeader.ColumnDefinitions.Add(new() { Width = new GridLength(0) });
         contentHeader.ColumnDefinitions.Add(new() { Width = new GridLength(0) });
         variants.VerticalAlignment = VerticalAlignment.Top; contentHeader.Children.Add(variants);
         AutomationProperties.SetAutomationId(contentHeader, "Preview.ContentHeader");
@@ -144,6 +146,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
         number.InputBindings.Add(new KeyBinding(preview.GoCommand, Key.Enter, ModifierKeys.None));
         Add("Следующая страница", "Preview.Next", preview.NextCommand);
         Add("Повернуть", "Preview.Rotate", preview.RotateCommand); Add("−", "Preview.ZoomOut", preview.ZoomOutCommand); Add("+", "Preview.ZoomIn", preview.ZoomInCommand);
+        AddPreviewScaleChoice();
         if (editingEntry is not null)
         { Add("Редактировать изображение…", "Preview.Edit", editingEntry.OpenCommand); editingEntry.PropertyChanged += Changed; }
         if (stamps is not null)
@@ -164,8 +167,12 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
         if (signaturePanel is not null)
         {
             signatures = new(signaturePanel) { VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(3, 0, 0, 0) };
-            contentHeader.ColumnDefinitions[1].Width = new GridLength(1, GridUnitType.Star);
-            Grid.SetColumn(signatures, 1); contentHeader.Children.Add(signatures);
+            contentHeader.ColumnDefinitions[1].Width = new GridLength(4);
+            contentHeader.ColumnDefinitions[2].Width = new GridLength(2, GridUnitType.Star);
+            var divider = new GridSplitter { Width = 4, HorizontalAlignment = HorizontalAlignment.Stretch,
+                ResizeDirection = GridResizeDirection.Columns, ResizeBehavior = GridResizeBehavior.PreviousAndNext, ShowsPreview = true };
+            Grid.SetColumn(divider, 1); contentHeader.Children.Add(divider);
+            Grid.SetColumn(signatures, 2); contentHeader.Children.Add(signatures);
         }
         SizeChanged += (_, _) => FitContentHeader(); FitContentHeader();
         imageArea.ColumnDefinitions.Add(new() { Width = new GridLength(ThumbnailVisuals.InitialWidth) }); imageArea.ColumnDefinitions.Add(new() { Width = new GridLength(5) });
@@ -184,6 +191,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
         pageVisual.Children.Add(page);
         sourceDetailLayer.Children.Add(sourceDetailImage); pageVisual.Children.Add(sourceDetailLayer);
         scroll = new() { Content = pageVisual, Background = Brushes.WhiteSmoke, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+        WirePreviewZoomScroll();
         AutomationProperties.SetAutomationId(page, "Preview.Page"); AutomationProperties.SetAutomationId(scroll, "Preview.ImageViewport");
         scroll.ScrollChanged += (_, args) => { if (capturingScroll && (args.HorizontalChange != 0 || args.VerticalChange != 0)) CaptureScroll(); QueueSourceDetail(); };
         scroll.SizeChanged += (_, _) => UpdateWidth(); Grid.SetColumn(scroll, 2); imageArea.Children.Add(scroll);
@@ -219,6 +227,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
             if (pageCount != displayedPageCount) { displayedPageCount = pageCount; number.ItemsSource = new PreviewPageNumbers(pageCount); }
             if (!number.IsKeyboardFocusWithin) number.SelectedItem = pageCount > 0 ? preview.PageIndex + 1 : null;
             web.Visibility = isWeb && !editing ? Visibility.Visible : Visibility.Collapsed; imageArea.Visibility = isWeb || editing ? Visibility.Collapsed : Visibility.Visible;
+            web.Cursor = electronic?.IsLoading == true ? Cursors.Wait : null;
             bool showThumbnails = preview.ThumbnailsVisible && preview.HasImageContext;
             if (!showThumbnails && imageArea.ColumnDefinitions[0].Width.Value > 0)
             { thumbnailWidth = imageArea.ColumnDefinitions[0].Width; imageArea.ColumnDefinitions[0].Width = new(0); }
@@ -258,7 +267,11 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
     private void UpdateWidth()
     {
         if (preview.Frame is not { } frame) return;
-        double width = Math.Min(frame.Width, Math.Max(100, scroll.ActualWidth - 24)) * preview.Resolution / 1600d;
+        var dpi = VisualTreeHelper.GetDpi(this);
+        var layout = preview.CalculateDisplayLayout(new(Math.Max(1, scroll.ViewportWidth > 0 ? scroll.ViewportWidth : scroll.ActualWidth - 24),
+            Math.Max(1, scroll.ViewportHeight > 0 ? scroll.ViewportHeight : scroll.ActualHeight - 24), dpi.DpiScaleX, dpi.DpiScaleY));
+        if (layout is null) return;
+        double width = layout.Width;
         if (pointer is not null && width != page.Width) pointer.Cancel();
         page.Width = width;
         QueueSourceDetail();
@@ -275,6 +288,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
     {
         Dispatcher.VerifyAccess(); if (disposal is not null) return new(disposal);
         closing = true; IsEnabled = toolbar.IsEnabled = false; restoreScroll?.Abort(); detailMeasure?.Abort(); preview.SetDetailViewport(null); preview.PropertyChanged -= Changed;
+        preview.PropertyChanged -= UpdateZoom;
         if (electronic is not null) electronic.PropertyChanged -= Changed;
         if (editingEntry is not null) editingEntry.PropertyChanged -= Changed;
         if (inlineEditor is not null) inlineEditor.PropertyChanged -= Changed;

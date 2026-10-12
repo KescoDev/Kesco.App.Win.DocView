@@ -19,7 +19,7 @@ public sealed class MessageBrowser(IMessageReader reader, ILogger<MessageBrowser
     public async Task<MessagePage?> LoadInContextAsync(DocumentReadContext context, int documentId, PageRequest page, CancellationToken cancellationToken)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(documentId);
-        using var timer = new CancellationTokenSource(deadline);
+        using var timer = new DocView.Application.DatabaseAwareDeadline(deadline);
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timer.Token);
         using var scope = logger.BeginScope(new Dictionary<string, object> { ["OperationId"] = Guid.NewGuid(), ["Operation"] = "Messages.Read", ["DocumentId"] = documentId, ["Provider"] = reader.GetType().Name });
         var watch = Stopwatch.StartNew(); string outcome = "Failed";

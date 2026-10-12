@@ -1,21 +1,25 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
 /// <summary>Visible filesystem navigation identity only; it grants no archive/SQL authority.</summary>
-public sealed class LocalFileNavigationNode(string fullPath, bool directory) : INotifyPropertyChanged
+public sealed class LocalFileNavigationNode(string fullPath, bool directory, bool root = false) : INotifyPropertyChanged
 {
     /// <summary>Normalized directory/file identity; no archive access is granted.</summary>
     public string FullPath { get; } = fullPath;
     /// <summary>Whether the node groups explicitly opened files.</summary>
     public bool IsDirectory { get; } = directory;
+    public IncomingFile? File { get; set; }
     /// <summary>Legacy-shaped directory path or leaf filename.</summary>
-    public string Caption => IsDirectory ? FullPath : Path.GetFileName(FullPath);
+    public string Caption => root ? FullPath : Path.GetFileName(FullPath);
     /// <summary>Stable automation role.</summary>
     public string AutomationId => IsDirectory ? "External.FileDirectory" : "External.File";
     /// <summary>Opened file leaves, never an eager disk scan.</summary>
     public ObservableCollection<LocalFileNavigationNode> Children { get; } = [];
+    /// <summary>Files belong to the main list; only directories appear in the navigation tree.</summary>
+    public ObservableCollection<LocalFileNavigationNode> Files { get; } = [];
     /// <summary>Filesystem roots initially expose the selected file.</summary>
     public bool IsExpanded { get; set; } = true;
     private bool selected;
@@ -35,9 +39,6 @@ public sealed partial class ArchiveWorkspaceViewModel
     {
         if (closed || !Path.IsPathFullyQualified(path)) throw new InvalidOperationException("External file context unavailable.");
         path = Path.GetFullPath(path);
-        if (!fileRoots.SelectMany(n => n.Children).Any(n => string.Equals(n.FullPath, path, StringComparison.OrdinalIgnoreCase))
-            && fileRoots.Sum(n => n.Children.Count) >= 32)
-            throw new InvalidOperationException("External file navigation capacity reached.");
     }
     /// <summary>Adds/reuses an explicitly opened file's directory and selects its leaf without fabricating a document.</summary>
     public LocalFileNavigationNode ShowExternalFile(string path)
@@ -45,24 +46,57 @@ public sealed partial class ArchiveWorkspaceViewModel
         ValidateExternalFileNavigation(path);
         path = Path.GetFullPath(path);
         string directory = Path.GetDirectoryName(path) ?? throw new ArgumentException("File directory required.");
-        var existing = fileRoots.SelectMany(n => n.Children).FirstOrDefault(n => string.Equals(n.FullPath, path, StringComparison.OrdinalIgnoreCase));
+        var existing = FileNodes().FirstOrDefault(n => !n.IsDirectory && string.Equals(n.FullPath, path, StringComparison.OrdinalIgnoreCase));
         if (existing is null)
         {
-            if (fileRoots.Sum(n => n.Children.Count) >= 32) throw new InvalidOperationException("External file navigation capacity reached.");
-            var root = fileRoots.FirstOrDefault(n => string.Equals(n.FullPath, directory, StringComparison.OrdinalIgnoreCase));
-            if (root is null) { root = new(directory, true); fileRoots.Add(root); }
-            existing = new(path, false); root.Children.Add(existing); workRoots = null;
+            var root = FileNodes().FirstOrDefault(n => n.IsDirectory && string.Equals(n.FullPath, directory, StringComparison.OrdinalIgnoreCase));
+            if (root is null) { root = new(directory, true, true); fileRoots.Add(root); }
+            existing = new(path, false); root.Files.Add(existing); workRoots = null;
         }
         IsExternalFile = true; IsShared = false; IsSearch = false; IsCatalog = false;
         work.DeactivateReadContext(); Catalog.Cancel(); Search?.Cancel(); Shared?.Cancel();
         selectionRevision++; selection.Clear(); Documents = []; selectionError = ""; HasDocumentLinks = false; linkCapability.Cancel();
-        foreach (var node in fileRoots.SelectMany(n => n.Children)) node.IsSelected = ReferenceEquals(existing, node);
+        foreach (var node in FileNodes()) node.IsSelected = ReferenceEquals(existing, node);
+        var selectedFolder = FileNodes().First(node => node.IsDirectory && string.Equals(node.FullPath, directory, StringComparison.OrdinalIgnoreCase));
+        selectedFolder.IsSelected = true;
         Publish(); return existing;
     }
     /// <summary>Preserves connected filesystem roots while returning visual selection to the archive.</summary>
     public void ClearExternalFileSelection()
-    { foreach (var node in fileRoots.SelectMany(n => n.Children)) node.IsSelected = false; }
+    { foreach (var node in FileNodes()) node.IsSelected = false; }
     /// <summary>Opened files in the same directory; metadata only, no synchronous directory scan.</summary>
-    public IReadOnlyList<LocalFileNavigationNode> ExternalFilesInDirectory(string path) => fileRoots
-        .FirstOrDefault(n => string.Equals(n.FullPath, Path.GetDirectoryName(path), StringComparison.OrdinalIgnoreCase))?.Children.ToArray() ?? [];
+    public IReadOnlyList<LocalFileNavigationNode> ExternalFilesInDirectory(string path) => FileNodes()
+        .FirstOrDefault(n => n.IsDirectory && string.Equals(n.FullPath, Path.GetDirectoryName(path), StringComparison.OrdinalIgnoreCase))?.Files.ToArray() ?? [];
+    public LocalFileNavigationNode ShowExternalDirectory(string path, IReadOnlyList<LocalFileNavigationNode> entries)
+    {
+        ValidateExternalFileNavigation(path);
+        path = Path.GetFullPath(path);
+        var root = FileNodes().FirstOrDefault(row => row.IsDirectory && string.Equals(row.FullPath, path, StringComparison.OrdinalIgnoreCase));
+        if (root is null) { root = new(path, true, true); fileRoots.Add(root); workRoots = null; }
+        var previous = root.Children.Concat(root.Files).ToDictionary(row => row.FullPath, StringComparer.OrdinalIgnoreCase);
+        var reconciled = entries.Select(entry =>
+        {
+            if (!previous.TryGetValue(entry.FullPath, out var existing) || existing.IsDirectory != entry.IsDirectory) return entry;
+            existing.File = entry.File; return existing;
+        }).ToArray();
+        root.Children.Clear(); root.Files.Clear();
+        foreach (var entry in reconciled) { if (entry.IsDirectory) root.Children.Add(entry); else root.Files.Add(entry); }
+        foreach (var node in FileNodes().Where(node => node.IsDirectory)) node.IsSelected = ReferenceEquals(node, root);
+        IsExternalFile = true; IsShared = false; IsSearch = false; IsCatalog = false;
+        work.DeactivateReadContext(); Catalog.Cancel(); Search?.Cancel(); Shared?.Cancel();
+        selectionRevision++; selection.Clear(); Documents = []; selectionError = ""; HasDocumentLinks = false; linkCapability.Cancel();
+        Publish(); return root;
+    }
+    private IEnumerable<LocalFileNavigationNode> FileNodes()
+    {
+        var pending = new Stack<LocalFileNavigationNode>(fileRoots);
+        var visited = new HashSet<LocalFileNavigationNode>();
+        while (pending.TryPop(out var node))
+        {
+            if (!visited.Add(node)) continue;
+            yield return node;
+            foreach (var child in node.Children) pending.Push(child);
+            foreach (var file in node.Files) pending.Push(file);
+        }
+    }
 }

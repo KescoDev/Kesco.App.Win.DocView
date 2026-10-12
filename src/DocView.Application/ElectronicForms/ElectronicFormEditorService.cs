@@ -72,7 +72,7 @@ public sealed class ElectronicFormEditorService(DocumentPropertyService properti
     private async Task<T> Run<T>(string operation, int documentId, Func<CancellationToken, Task<T>> action, CancellationToken token)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(documentId);
-        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(15));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
         var watch = Stopwatch.StartNew(); string outcome = "Failed";
         using var scope = logger.BeginScope(new Dictionary<string, object?>

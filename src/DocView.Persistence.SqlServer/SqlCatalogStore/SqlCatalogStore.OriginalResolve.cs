@@ -19,7 +19,7 @@ public sealed partial class SqlCatalogStore : ICatalogOriginalPathResolver
         return new CatalogResolution(result.Route[^1], null, result.Route) { ReconciledSession = session };
     });
 
-    /// <summary>Runs one original path RPC and observes source settings through an independent finite read after normal completion.</summary>
+    /// <summary>Runs one original path RPC and independently observes source settings under the central SQL timeout after normal completion.</summary>
     /// <remarks>Kod0 is source saved-path restoration, not an invented document identity. Original matching,
     /// unordered person choice and date reset remain server-owned. No client transaction/settings write/retry.
     /// Caller owns the task; receipt token survives late caller cancellation. A failed receipt cannot undo the RPC.</remarks>
@@ -43,8 +43,8 @@ public sealed partial class SqlCatalogStore : ICatalogOriginalPathResolver
             var valid = response.Outputs.Single(x => x.Name == "@ValidKod").Value;
             if (full is not string text || valid is not byte flag || flag > 1) throw new InvalidDataException("Invalid original path output types.");
             var route = DecodeOriginalRoute(text, preferences);
-            using var receipt = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-            var session = await ReadCurrentSessionAsync(receipt.Token).ConfigureAwait(false);
+            // Independent SQL confirmation uses the executor timeout, surviving late caller cancellation.
+            var session = await ReadCurrentSessionAsync(CancellationToken.None).ConfigureAwait(false);
             if (session?.EmployeeId != actor || session.Preferences is not { } current) throw new InvalidDataException("Original path session unavailable.");
             var reset = new CatalogPreferences(preferences.CurrentOrganizationId, preferences.Grouping, preferences.IncludeSublevels, 0, preferences.ArchiveDateFilter);
             if (current != preferences && !(hint.CatalogPath is null && documentId > 0 && preferences.DocumentDateFilter > 0 && current == reset))

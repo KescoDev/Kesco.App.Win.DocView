@@ -10,7 +10,7 @@ namespace DocView.Persistence.SqlServer;
 
 /// <summary>B11 exact-origin property persistence; DataAccess alone owns connections, readers, transactions and SQL diagnostics.</summary>
 /// <remarks>SQL2008R2 syntax and original vwДокументы/vwЛицаДокументов write targets. Full-revision/rights checks are
-/// read-only preflights, followed by separate original autocommit commands and independent ten-second receipts.
+/// read-only preflights, followed by separate original autocommit commands and independent receipts under the central SQL timeout.
 /// Server triggers own normalization/audit/rights. Partial effects are retained in safe exceptions; no outer
 /// transaction, set-based person insertion or retry. Production SQL2008R2 runtime remains a separate gate.</remarks>
 public sealed class SqlDocumentPropertyStore(INonTransactionalDatabaseExecutor database) : IDocumentPropertyStore
@@ -130,10 +130,10 @@ public sealed class SqlDocumentPropertyStore(INonTransactionalDatabaseExecutor d
     /// <summary>Observes normal original completion independently of late caller cancellation; no raw write response is canonical proof.</summary>
     private async Task<DocumentPropertySnapshot> ObserveAsync(DocumentReadContext origin, int id, int actorId, string operation)
     {
-        using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        // Independent SQL confirmation uses the executor timeout, surviving late caller cancellation.
         var values = Parameters(origin, id, out var prelude, out var filter);
         var rows = await database.QueryAsync<PropertyRow>(operation, DocumentPropertySql.Actor + prelude +
-            "DECLARE @PropertyOutcome int=1;" + DocumentPropertySql.Snapshot(origin, filter), values, observation.Token).ConfigureAwait(false);
+            "DECLARE @PropertyOutcome int=1;" + DocumentPropertySql.Snapshot(origin, filter), values, CancellationToken.None).ConfigureAwait(false);
         var after = Snapshot(rows, id);
         return after is not null && after.ActorId == actorId && after.AllowedFields == DocumentPropertyFields.All ? after :
             throw new InvalidDataException("Original property operation lacks an authorized receipt.");

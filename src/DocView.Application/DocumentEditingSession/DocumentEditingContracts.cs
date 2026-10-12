@@ -90,6 +90,8 @@ public sealed record RenderEditingPage(Guid Page, long ExpectedRevision, int Max
 {
     /// <summary>Optional source-native detail crop inside the graph crop; does not mutate page state or output.</summary>
     public EditingRectangle? SourceRegion { get; init; }
+    /// <summary>Explicit user refresh bypasses rendition reuse without weakening source checks.</summary>
+    public bool ForceRefresh { get; init; }
 }
 /// <summary>Physical quarter-turn batch, distinct from preview view rotation.</summary>
 public sealed record RotateEditingPages(ImmutableArray<Guid> Pages, int ClockwiseQuarterTurns) : EditingRequest;
@@ -168,6 +170,8 @@ public sealed record DocumentEditingViewSnapshot(DocumentEditingSnapshot Graph, 
 public sealed record EditingRequestResult(EditingRequestOutcome Outcome, DocumentEditingViewSnapshot? State = null, string? Error = null,
     long StateVersion = 0, EditingRenderedPage? Rendered = null, EditingPreparedOutput? Prepared = null)
 {
+    /// <summary>Bounded thumbnail admission facts; private completion only, never graph notifications.</summary>
+    public EditingThumbnailFailure? ThumbnailFailure { get; init; }
     /// <summary>Complete private metadata-only group read; null means unavailable/unrequested, never an empty successful catalog.</summary>
     /// <remarks>Labels are document content and never enter state broadcasts, operational logs or write permission decisions.</remarks>
     public ImmutableHashSet<string>? AnnotationGroups { get; init; }
@@ -179,6 +183,20 @@ public sealed record EditingRequestResult(EditingRequestOutcome Outcome, Documen
     internal byte[]? StampCrop { get; init; }
     /// <summary>Closed internal preparation failure, never a raw provider message or changed SQL error contract.</summary>
     internal DocumentSaveIssue? SaveIssue { get; init; }
+}
+
+/// <summary>Safe retry policy, without decoder text, paths or original pixels.</summary>
+public sealed record EditingThumbnailFailure(string Code, bool Terminal, bool ArtifactWide)
+{
+    /// <summary>Classifies only stable typed refusals. Unknown/transport failures remain transient.</summary>
+    public static EditingThumbnailFailure Classify(Exception error) => error switch
+    {
+        ThumbnailRenderException { Code: "IntegrityViolation" or "AccessDenied" } value => new(value.Code, true, true),
+        ThumbnailRenderException { Code: "UnsupportedContent" or "Unsupported" or "PageRange" } value => new(value.Code, true, false),
+        InvalidDataException => new("InvalidFrameOrAcknowledgement", true, true),
+        NotSupportedException => new("UnsupportedRenderer", true, true),
+        _ => new("TransientFailure", false, false)
+    };
 }
 
 /// <summary>One authorized draft preview, bound to stable page identity and exact local graph revision.</summary>

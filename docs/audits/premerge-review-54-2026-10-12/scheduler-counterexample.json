@@ -1,0 +1,58 @@
+{
+  "kind": "DETERMINISTIC_SCHEDULER_MODEL_NOT_DOTNET_RUNTIME",
+  "externalDemands": 1,
+  "cooldownSeconds": 10,
+  "failureDurationSeconds": 12,
+  "trace": [
+    {
+      "page": "A",
+      "start": 0,
+      "ended": 12,
+      "outcome": "TransientFailure"
+    },
+    {
+      "page": "B",
+      "start": 12,
+      "ended": 24,
+      "outcome": "TransientFailure"
+    },
+    {
+      "page": "A",
+      "start": 24,
+      "ended": 36,
+      "outcome": "TransientFailure"
+    },
+    {
+      "page": "B",
+      "start": 36,
+      "ended": 48,
+      "outcome": "TransientFailure"
+    },
+    {
+      "page": "A",
+      "start": 48,
+      "ended": 60,
+      "outcome": "TransientFailure"
+    },
+    {
+      "page": "B",
+      "start": 60,
+      "ended": 72,
+      "outcome": "TransientFailure"
+    },
+    {
+      "page": "A",
+      "start": 72,
+      "ended": 84,
+      "outcome": "TransientFailure"
+    },
+    {
+      "page": "B",
+      "start": 84,
+      "ended": 96,
+      "outcome": "TransientFailure"
+    }
+  ],
+  "healthyThirdReached": false,
+  "settled": false
+}

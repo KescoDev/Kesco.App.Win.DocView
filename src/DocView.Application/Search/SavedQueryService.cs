@@ -108,7 +108,7 @@ public sealed class SavedQueryService(ISavedQueryStore store, ILegacySearchXmlAd
         if (Interlocked.Increment(ref waiting) > 17)
         { Interlocked.Decrement(ref waiting); throw new SavedQueryException(Guid.NewGuid(), false); }
         bool entered = false;
-        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(30));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
         IDisposable? scope = null; var watch = Stopwatch.StartNew(); string outcome = "Failed";
         try

@@ -23,8 +23,9 @@ internal static class TiffPageDecoder
         // Read the selected raw tag with a byte limit before typed decoding; no global tag extender
         // or native GetField allocation of an unchecked annotation payload.
         using var tagSource = File.Open(request.FilePath, FileMode.Open, FileAccess.Read, FileShare.Read);
+        TiffDiagnostics.CaptureStructure(tagSource, request.PageIndex, file.CurrentDirOffset());
         byte[]? annotationTag;
-        try { annotationTag = preview?.Mode == "Hidden" ? null : WangTiffTagReader.ReadDirectory(tagSource, file.CurrentDirOffset()); }
+        try { annotationTag = request.Purpose == PageRenderPurpose.Thumbnail || preview?.Mode == "Hidden" ? null : WangTiffTagReader.ReadDirectory(tagSource, file.CurrentDirOffset()); }
         catch (InvalidDataException error)
         {
             if (error.Data[PageFailureDiagnostic.ExceptionDataKey] is not PageFailureDiagnostic)
@@ -32,7 +33,7 @@ internal static class TiffPageDecoder
             throw;
         }
         WangAnnotationValues? annotations = null;
-        if (preview?.Mode != "Hidden" && (annotationTag is not null || preview is { HasModifiedLayers: true }))
+        if (request.Purpose != PageRenderPurpose.Thumbnail && preview?.Mode != "Hidden" && (annotationTag is not null || preview is { HasModifiedLayers: true }))
         {
             if (annotationRasterizer is null) throw WangReadFailure.Refuse("TiffAnnotations", "RasterizerUnavailable");
             annotations = WangAnnotationValueReader.Read(WangAnnotationEnvelope.TakeOwnership(annotationTag ?? []), request.SourceCodePage ?? 0);

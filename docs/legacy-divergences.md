@@ -3959,3 +3959,27 @@ for this process session as legacy does. Production composition does not read
 environment selector/fallback/port overrides; those remain explicit demo settings.
 New/child URI policies also honor optional rather than mandatory navigation lists.
 No SQL writes/schema changes or invented remote endpoints are involved.
+
+## DIV-178 — separate native browser command admission from main document completion
+
+Source: L49-02/08/09 and revision50. Legacy navigation is asynchronous; the rewrite incorrectly used its 20-second IPC command deadline as the document load deadline. Both hosts now acknowledge accepted navigation immediately; main-frame completion has a distinct correlated event and finite 40-second load budget within the existing 65-second view budget. Resize/focus acknowledgements never complete a document load. Background SignalR is independent of both budgets.
+
+Bounded native diagnostics and stderr enter the existing local logging pipeline. JS error observation uses native engine events, not an ObjectForScripting bridge or injected application script. No emulation/zone/TLS/registry change is made. Real domain form behavior remains separately unverified until actual evidence. Verification: slow main-frame load, late exit, cancellation, JS/native errors, idle and correlated JSONL fixture checks; previous cookie selector and command transport regressions.
+## DIV-179 — read-only preview zoom uses shared source-grid display geometry
+
+Source: L49-06; legacy DocumentImageEditorControl scale choices and the existing editor's EditorDisplayGeometry. The former preview +/- changed decode resolution and therefore had no correct percentage/fit contract. Preview now uses the same native pixel/PDF geometry mapper and modes as the editor. A zoom changes only view geometry; bounded overview and viewport-detail rendering stay independent of saved pixels/DPI. Percentage entry is culture-aware, finite 1–10000%; invalid input preserves the view. The ordinary fit-width default remains. Tests cover native raster/PDF sizing, fit modes, invalid input and no decode on zoom.
+## DIV-180 — system/scanner directories use the main workspace and existing bounded acquisition readers
+
+Source: L49-05 and legacy SystemFolderNode.LoadSubNodes/LoadDocs, DocGrid.LoadDiskImages. Connected directories now expose their actual immediate folders and supported files in the main tree/list, with keyset pages from the existing local/isolated-UNC source (100 entries per source page), metadata/date and watcher invalidation. This supersedes the rewrite-only 32 explicitly-opened-file limit. No recursive whole-disk scan, SQL identity fabrication or source write occurs. Scanner paths resolve through the existing authorized ExternalFolderCatalog. Shared.Roots remains hidden. Local Save does not gain permission to overwrite an original or bypass the existing artifact/save contract; unresolved safe Save remains separately reported.
+
+## DIV-181 — signature employee links open an owned read-only profile view
+
+Source: legacy SignDocumentPanel.AddSimpleSurnameRow/AddCustomSurnameRow and URLsDALC.UsersURL=60. Each employee-for/actual-actor link retains its own ID. The existing URLs reader resolves key60 and legacy concatenation appends the ID, without a new SQL pattern or invented URL. The rewrite opens the resolved profile in an owned native browser window rather than an uncontrolled external browser; cancel/owner close drains its exact host before destroying the child HWND. Missing configuration refuses navigation. No profile/account mutation is performed by the client. Verify ID routing, cancellation, original URL query and owned cleanup; actual domain profile remains separately unverified.
+
+## DIV-182 — one terminal fatal-desktop shutdown, with a finite owned-process fallback
+
+Source: A52-02 and the repeated dispatcher-paused incident. The first unhandled UI exception makes the desktop terminal; later exceptions are recorded as repeats of that first failure and cannot initiate another Close. Close is queued outside the exception callback. Fatal shutdown cancels owned loads and bypasses interactive dirty-review prompts without committing or overwriting sources; normal user closure retains its existing dirty guards. The first exception/inner chain and shutdown phase are retained in bounded scalar diagnostics. If normal owned teardown cannot finish within 30 seconds, the common log sink is drained with a separate five-second bound, then only this application process exits nonzero. This is an emergency outcome, not evidence that all resources drained or that the original dispatcher cause is fixed. Verify first/repeated injection, active load/resize, normal drain and isolated fallback; report original cause separately.
+
+## DIV-183 — base-only thumbnails, explicit user decision B51
+
+Source: user instruction 12.10.2026 15:29–15:32, B51 task and B handoff at 65bd17202baab049b58a4ec9799bb747519ffe77. All viewer/editor thumbnails omit separate database stamps, TIFF/Wang/PDF annotations and draft annotation overlays. Baked pixels and ordinary PDF page contents remain. This does not strip/flatten documents and does not change full-view, layer editing, print, export or save semantics. The implementation owner is B; this ledger entry records the already authorized decision, not A implementation/acceptance. Verify production viewer/editor ports, distinct cache purpose, retained visible frames and incremental resize/scroll through B52 evidence.

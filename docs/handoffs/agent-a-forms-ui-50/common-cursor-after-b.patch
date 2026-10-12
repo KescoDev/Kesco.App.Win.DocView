@@ -1,0 +1,18 @@
+diff --git a/src/DocView.Presentation.Wpf/Program.Startup.cs b/src/DocView.Presentation.Wpf/Program.Startup.cs
+--- a/src/DocView.Presentation.Wpf/Program.Startup.cs
++++ b/src/DocView.Presentation.Wpf/Program.Startup.cs
+@@ -46,2 +46,3 @@
+                 logging = DocViewLoggingComposition.CreateFactory(sink);
++                databaseWaitCursor.AttachLogger(logging.CreateLogger<DatabaseWaitCursor>());
+                 attachLogging(logging);
+@@ -109,2 +110,3 @@
++                databaseWaitCursor.AttachLogger(null);
+                 if (sink is not null) await sink.DisposeAsync();
+                 logging?.Dispose();
+diff --git a/src/DocView.Presentation.Wpf/ElectronicForms/ElectronicFormDisplay.cs b/src/DocView.Presentation.Wpf/ElectronicForms/ElectronicFormDisplay.cs
+--- a/src/DocView.Presentation.Wpf/ElectronicForms/ElectronicFormDisplay.cs
++++ b/src/DocView.Presentation.Wpf/ElectronicForms/ElectronicFormDisplay.cs
+@@ -28,2 +28,3 @@
+         await ClearAsync(token); token.ThrowIfCancellationRequested();
++        using var pageLoading = await DatabaseWaitCursor.EnterPageLoadingAsync(surface.Dispatcher);
+         var policy = routing ?? BrowserCompatibilityConfiguration.Parse(null, origins);

@@ -9,6 +9,24 @@ public sealed class DatabaseActivityCollection { }
 public sealed class DatabaseActivityTests
 {
     [Fact]
+    public async Task DetailedEventsJoinEachBeginToOneEndWithoutLosingParallelOwnership()
+    {
+        var changes = new System.Collections.Concurrent.ConcurrentQueue<DatabaseActivityChange>();
+        using var observer = DatabaseActivity.ObserveChanges(change => { changes.Enqueue(change); return Task.CompletedTask; });
+        var first = await DatabaseActivity.EnterAsync();
+        var second = await DatabaseActivity.EnterAsync();
+        second.Dispose(); second.Dispose(); first.Dispose();
+        var events = changes.ToArray();
+        Assert.Equal(4, events.Length);
+        Assert.Equal(new[] { 1, 2, 1, 0 }, events.Select(change => change.ActiveCount));
+        Assert.Equal(new[] { true, true, false, false }, events.Select(change => change.Entering));
+        Assert.Equal(events[0].ScopeId, events[3].ScopeId);
+        Assert.Equal(events[1].ScopeId, events[2].ScopeId);
+        Assert.NotEqual(events[0].ScopeId, events[1].ScopeId);
+        Assert.True(events.Zip(events.Skip(1)).All(pair => pair.First.Version < pair.Second.Version));
+        Assert.Equal(0, DatabaseActivity.ActiveCount);
+    }
+    [Fact]
     public async Task NestedParallelOwnersAndDuplicateDisposeCannotReleaseOtherOperations()
     {
         Assert.Equal(0, DatabaseActivity.ActiveCount);

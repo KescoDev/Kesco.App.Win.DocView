@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Collections.Immutable;
 using System.Text;
+using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
@@ -54,6 +55,8 @@ public sealed class WangAnnotationEnvelope
     private readonly HashSet<WangAnnotationBlock> records;
     /// <summary>Complete framing result; None does not claim that typed annotation contents were understood.</summary>
     public WangAnnotationEnvelopeIssue Issue { get; }
+    /// <summary>Numeric parser position and the failed bounds rule; never borrowed payload.</summary>
+    public WangBoundsDiagnostic? FailureBounds { get; private init; }
     /// <summary>Source prefix value, or null when the prefix is incomplete/absent.</summary>
     public uint? Header { get; }
     /// <summary>Source integer-width marker; only 1 is interpreted by this verified envelope implementation.</summary>
@@ -87,35 +90,45 @@ public sealed class WangAnnotationEnvelope
         if (owned.Length > MaximumBytes) throw new UnsupportedDocumentFeaturesException();
         var blocks = ImmutableArray.CreateBuilder<WangAnnotationBlock>();
         if (owned.Length == 0) return new(owned, null, null, [], WangAnnotationEnvelopeIssue.None);
-        if (owned.Length < 8) return new(owned, null, null, [], WangAnnotationEnvelopeIssue.TruncatedHeader);
+        if (owned.Length < 8) return new(owned, null, null, [], WangAnnotationEnvelopeIssue.TruncatedHeader)
+            { FailureBounds = new(0, owned.Length, null, null, null, 0, "EnvelopeHeaderRequires8Bytes") };
         uint header = BinaryPrimitives.ReadUInt32LittleEndian(owned), width = BinaryPrimitives.ReadUInt32LittleEndian(owned.AsSpan(4));
-        if (header != SupportedHeader) return new(owned, header, width, [], WangAnnotationEnvelopeIssue.UnsupportedHeader);
-        if (width != 1) return new(owned, header, width, [], WangAnnotationEnvelopeIssue.UnsupportedIntegerWidth);
+        if (header != SupportedHeader) return new(owned, header, width, [], WangAnnotationEnvelopeIssue.UnsupportedHeader)
+            { FailureBounds = new(0, owned.Length, null, null, null, 0, "EnvelopeHeaderVariantUnsupported") };
+        if (width != 1) return new(owned, header, width, [], WangAnnotationEnvelopeIssue.UnsupportedIntegerWidth)
+            { FailureBounds = new(4, owned.Length - 4, null, null, null, 0, "EnvelopeIntegerWidthRequires1") };
         int offset = 8, mark = -1; var issue = WangAnnotationEnvelopeIssue.None;
+        int? lastKind = null, lastDescriptor = null, lastDataLength = null;
+        string rule = "None";
         while (offset < owned.Length)
         {
             int remaining = owned.Length - offset;
-            if (blocks.Count >= MaximumRecords) { issue = WangAnnotationEnvelopeIssue.TooManyRecords; break; }
-            if (remaining < 8) { issue = WangAnnotationEnvelopeIssue.TruncatedRecord; break; }
+            lastKind = null; lastDescriptor = null; lastDataLength = null;
+            if (blocks.Count >= MaximumRecords) { rule = "ParsedRecordsBelowBudget"; issue = WangAnnotationEnvelopeIssue.TooManyRecords; break; }
+            if (remaining < 8) { rule = "RecordHeaderAtLeast8Bytes"; issue = WangAnnotationEnvelopeIssue.TruncatedRecord; break; }
             int kind = BinaryPrimitives.ReadInt32LittleEndian(owned.AsSpan(offset));
             int descriptor = BinaryPrimitives.ReadInt32LittleEndian(owned.AsSpan(offset + 4));
-            if (descriptor <= 0 || descriptor > remaining - 8) { issue = WangAnnotationEnvelopeIssue.InvalidLength; break; }
-            if (kind is not (2 or 5 or 6)) { issue = WangAnnotationEnvelopeIssue.UnsupportedRecord; break; }
+            lastKind = kind; lastDescriptor = descriptor;
+            if (descriptor <= 0 || descriptor > remaining - 8) { rule = "DescriptorPositiveAndWithinRemainingMinus8"; issue = WangAnnotationEnvelopeIssue.InvalidLength; break; }
+            if (kind is not (2 or 5 or 6)) { rule = "RecordKind2Or5Or6"; issue = WangAnnotationEnvelopeIssue.UnsupportedRecord; break; }
             if (kind == 5)
             {
                 mark++; blocks.Add(new(kind, offset, 8 + descriptor, descriptor, null, offset + 8, descriptor, mark));
                 offset += 8 + descriptor; continue;
             }
-            if (descriptor < 12) { issue = WangAnnotationEnvelopeIssue.InvalidLength; break; }
-            if (kind == 6 && mark < 0) { issue = WangAnnotationEnvelopeIssue.MissingMark; break; }
+            if (descriptor < 12) { rule = "NamedDescriptorAtLeast12Bytes"; issue = WangAnnotationEnvelopeIssue.InvalidLength; break; }
+            if (kind == 6 && mark < 0) { rule = "MarkRecordBeforeMarkNamedBlock"; issue = WangAnnotationEnvelopeIssue.MissingMark; break; }
             int length = BinaryPrimitives.ReadInt32LittleEndian(owned.AsSpan(offset + 16));
-            if (length < 0 || length > remaining - 8 - descriptor) { issue = WangAnnotationEnvelopeIssue.InvalidLength; break; }
+            lastDataLength = length;
+            if (length < 0 || length > remaining - 8 - descriptor) { rule = "DataNonnegativeAndWithinRemainingMinus8MinusDescriptor"; issue = WangAnnotationEnvelopeIssue.InvalidLength; break; }
             int recordLength = 8 + descriptor + length;
             string? name = AsciiName(owned.AsSpan(offset + 8, 8));
             blocks.Add(new(kind, offset, recordLength, descriptor, name, offset + 8 + descriptor, length, kind == 6 ? mark : null));
             offset += recordLength;
         }
-        return new(owned, header, width, blocks.ToImmutable(), issue);
+        return new(owned, header, width, blocks.ToImmutable(), issue)
+        { FailureBounds = issue == WangAnnotationEnvelopeIssue.None ? null : new(offset, owned.Length - offset,
+            lastKind, lastDescriptor, lastDataLength, blocks.Count, rule) };
     }
 
     /// <summary>Borrows a record payload from the immutable original buffer; the caller must not mutate underlying storage.</summary>

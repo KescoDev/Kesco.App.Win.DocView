@@ -39,7 +39,7 @@ public sealed class DocumentSavePreferencesService(IDocumentSavePreferencesStore
         if (Interlocked.Increment(ref waiting) > 17)
         { Interlocked.Decrement(ref waiting); throw new DocumentSaveOperationException(DocumentSaveIssue.Busy); }
         bool entered = false; Guid operationId = Guid.NewGuid(); var watch = Stopwatch.StartNew(); string outcome = "Failed";
-        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(30));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
         try
         {

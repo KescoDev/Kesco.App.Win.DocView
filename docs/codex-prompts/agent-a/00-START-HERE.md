@@ -1,3 +1,29 @@
+# А — ACTIVE A54: SQL confirmation receipts
+
+[Задание A54](../../tasks/agent-a-sql-receipts-54-2026-10-12.md). Прежний WAIT снят. Продолжить свою текущую ветку,10files non-fax scope и targeted tests. Новая работа отдельна от принятого A53; незавершённые commits не должны задерживать следующий merge принятого A53+B54. Подробности pins/границ в задании, Б не трогать.
+
+---
+
+# А — A53 принят scoped; ожидать review Б54
+
+[Review54](../../audits/premerge-review-54-2026-10-12/coordinator-review.md). R53-01 закрыт в назначенном scope. Новых product задач нет, не начинать широкое расследование; сохранить local/untracked. После исправления Б и coordinator merge будет отдельная постпроверка. Integration/main не менять.
+
+---
+
+# Агент A — review53: исправления перед merge
+
+[Текущее задание53](../../tasks/agent-a-premerge-corrections-53-2026-10-12.md) и [review](../../audits/premerge-review-53-2026-10-12/coordinator-review.md) выше исторических указаний. Работать в своей прежней ветке, сохранить local/untracked, после scoped исправления и отчёта остановиться для review. Merge выполняет координатор при снятии блоков.
+
+---
+
+# Агент А — revision52, работа возобновлена в прежней ветке
+
+[Новое задание A52](../../tasks/agent-a-desktop-completion-52-2026-10-12.md) и [общая карта владения52](../../tasks/parallel-completion-52-2026-10-12.md) обязательны. Ветка **codex/agent-a-forms-ui-2026-10-12**, продолжить свой текущий product; новые branches не создавать. Сохранить local/untracked, обычный push только своей ветки, no merge. Получить новые документы до начала.
+Подключить common cursor через разрешённый exact двухфайловый prerequisite Б; исследовать новый fatal WPF и проверить возврат фокуса.
+Ожидаемый отчёт: docs/audits/agent-a-desktop-completion-52-2026-10-12/report.md и report.json. После сдачи ждать review; старый WAIT завершён этим назначением. Ниже история, при конфликте действует52.
+
+---
+
 # Агент А — A-FORMS-UI-50
 
 **Рабочая ветка: codex/agent-a-forms-ui-2026-10-12.** Перейти безопасно с сохранением local/untracked/experiments. В codex/docview-rewrite больше не писать.

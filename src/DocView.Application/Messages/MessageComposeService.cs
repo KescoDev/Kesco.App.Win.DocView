@@ -9,7 +9,7 @@ public sealed class MessageComposeService(IMessageComposeReader reader)
     {
         var ids=documents.ToArray();
         if(ids.Length is 0 or >100 || ids.Any(id=>id<=0) || ids.Distinct().Count()!=ids.Length)throw new ArgumentException("Invalid compose selection.");
-        using var deadline=new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        using var deadline=new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(30));
         using var linked=CancellationTokenSource.CreateLinkedTokenSource(token,deadline.Token);
         try
         {

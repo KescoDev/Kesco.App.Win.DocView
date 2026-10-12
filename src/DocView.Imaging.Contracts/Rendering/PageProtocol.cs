@@ -1,5 +1,14 @@
 namespace DocView.Imaging.Contracts;
 
+/// <summary>Explicit rendition policy; thumbnail excludes separate layers, never baked-in source content.</summary>
+public enum PageRenderPurpose
+{
+    /// <summary>Normal page preview, including separately stored layers.</summary>
+    Page,
+    /// <summary>Base content only; separate layers are skipped before decoding.</summary>
+    Thumbnail
+}
+
 /// <summary>Bounded render request passed only between the file adapter and its owned decoder process.</summary>
 /// <remarks>PageIndex is zero-based; rotation is clockwise quarter turns. FilePath is never logged.
 /// Optional expected size/format and positive expected page count revalidate an authorized catalog's file facts.
@@ -7,7 +16,7 @@ namespace DocView.Imaging.Contracts;
 /// SourceCodePage is an explicit Wang text profile; null means unknown and never infers process encoding.</remarks>
 public sealed record PageRequest(string FilePath, int PageIndex, int MaxWidth, int MaxHeight, int QuarterTurns = 0,
     long? ExpectedBytes = null, string? ExpectedFormat = null, int ExpectedPages = 0, PageRenderRegion? Region = null, bool ProbeOnly = false,
-    NativePixelColor Color = NativePixelColor.Preserve, int? SourceCodePage = null);
+    NativePixelColor Color = NativePixelColor.Preserve, int? SourceCodePage = null, PageRenderPurpose Purpose = PageRenderPurpose.Page);
 
 /// <summary>Native top-left crop and original-axis flips, normalized after the file's own orientation.</summary>
 /// <remarks>TIFF uses integral pixels, PDF native points. QuarterTurns in PageRequest follows these flips.
@@ -29,6 +38,8 @@ public sealed record PageReply(int PageCount, int Width, int Height, int ByteCou
     PageFileStamp? SourceStamp = null, StampPageView? StampView = null, PreviewAccelerationOutcome Acceleration = PreviewAccelerationOutcome.NotAttempted,
     TiffRequestDiagnostics? TiffDiagnostics = null)
 {
+    /// <summary>Worker acknowledgement prevents an older layered frame entering thumbnail cache.</summary>
+    public PageRenderPurpose Purpose { get; init; }
     /// <summary>Actual source dimensions from this render; never inferred from the stamp raster grid.</summary>
     public RenderSourceGeometry? SourceGeometry { get; init; }
     /// <summary>Additive technical error detail; older workers may omit it. Never carries pixel/content data.</summary>
@@ -40,6 +51,8 @@ public sealed record PageReply(int PageCount, int Width, int Height, int ByteCou
 public sealed record PageFrame(int PageCount, int Width, int Height, byte[] Pixels, long DecodeMilliseconds,
     PageSourceEvidence? SourceEvidence = null, StampPageView? StampView = null)
 {
+    /// <summary>Actual layer policy, retained across transport and display caches.</summary>
+    public PageRenderPurpose Purpose { get; init; }
     /// <summary>Source-native page geometry associated with these pixels, not authority or cache evidence.</summary>
     public RenderSourceGeometry? SourceGeometry { get; init; }
 }
@@ -82,7 +95,7 @@ public static class PageProtocol
         if (string.IsNullOrWhiteSpace(request.FilePath) || request.FilePath.Length > 2048 || request.PageIndex < 0 ||
             request.MaxWidth is < 1 or > MaxDimension || request.MaxHeight is < 1 or > MaxDimension ||
             request.QuarterTurns is < 0 or > 3 || request.ExpectedBytes is <= 0 || request.ExpectedPages < 0 ||
-            request.ExpectedFormat is { } format && !NativeSourceFormat.IsSupported(format) || !Enum.IsDefined(request.Color) || request.SourceCodePage is <= 0)
+            request.ExpectedFormat is { } format && !NativeSourceFormat.IsSupported(format) || !Enum.IsDefined(request.Color) || !Enum.IsDefined(request.Purpose) || request.SourceCodePage is <= 0)
             throw new ArgumentException("Invalid render request.");
         request.Region?.ValidateWithin(double.MaxValue, double.MaxValue, integralPixels: false);
     }

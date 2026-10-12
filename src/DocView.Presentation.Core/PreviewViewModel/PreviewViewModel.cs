@@ -98,7 +98,7 @@ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDis
     /// <summary>Rotates the rendition clockwise without changing file data or database state.</summary>
     public Task RotateAsync() => Frame is not null ? LoadAsync(PageIndex, (quarterTurns + 1) % 4, resolution) : Task.CompletedTask;
     /// <summary>Changes rendition detail within explicit limits; UI scrolling exposes the larger page.</summary>
-    public Task ZoomAsync(int delta) => Frame is not null ? LoadAsync(PageIndex, quarterTurns, Math.Clamp(resolution + delta * 400, 800, 3200)) : Task.CompletedTask;
+    public Task ZoomAsync(int delta) => ZoomDisplayAsync(delta);
     /// <summary>Cancels the decoder operation and clears its potentially outdated page.</summary>
     public void Cancel() { contentLoading.Cancel(); loading.Cancel(); Frame = null; Status = "Загрузка страницы отменена."; }
     /// <summary>Cancels and awaits owned requests before the renderer process is disposed.</summary>

@@ -162,7 +162,7 @@ public sealed class DocumentSaveCompletionViewModel : INotifyPropertyChanged, IA
     /// <summary>Owns deadline/prompt/provider task and safe errors; no review data is sent to the logging engine.</summary>
     private async Task RunAsync(DocumentSaveDialogState state, string status, Func<CancellationToken, Task> action, CancellationToken token)
     {
-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));
+        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(5));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token); active = linked;
         HasCurrentResult = false; Set(state, status);
         try { await action(linked.Token); }

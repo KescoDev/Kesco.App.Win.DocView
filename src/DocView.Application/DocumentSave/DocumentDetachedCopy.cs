@@ -72,7 +72,7 @@ public sealed class DocumentDetachedCopy : IAsyncDisposable
 
     private async Task<PageFrame> RenderOwnedAsync(int pageIndex, int width, int height, CancellationToken token, TaskCompletionSource completion)
     {
-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(2));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token, deadline.Token);
         bool acquired = false; string outcome = "Failed"; var watch = Stopwatch.StartNew();
         try

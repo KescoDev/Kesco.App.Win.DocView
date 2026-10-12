@@ -94,7 +94,7 @@ public sealed class SimulatedDocumentContent(Func<DocumentReadContext, int, Canc
 /// <summary>Bounded CPU-only synthetic renderer used explicitly in demo GUI; does not claim PDF/TIFF fidelity.</summary>
 /// <remarks>Composition owns/disposes it after view requests drain. Pixels transfer to the caller. One active computation,
 /// cancellable queued requests and owned CPU tasks prevent blocking the UI or unbounded parallel buffer allocation.</remarks>
-public sealed class SimulatedContentRenderer : IImagePageRenderer
+public sealed class SimulatedContentRenderer : IImagePageRenderer, IThumbnailImagePageRenderer
 {
     private readonly bool holdRenderingUntilCancelled;
     private readonly Action? renderingHeld;
@@ -107,6 +107,9 @@ public sealed class SimulatedContentRenderer : IImagePageRenderer
     private readonly SemaphoreSlim gate = new(1, 1);
     private readonly CancellationTokenSource lifetime = new();
     private bool disposed;
+    /// <inheritdoc />
+    public async Task<PageFrame> RenderThumbnailAsync(DocumentImage image, int pageIndex, int maxWidth, int maxHeight, int quarterTurns, CancellationToken token)
+        => (await RenderAsync(image, pageIndex, maxWidth, maxHeight, quarterTurns, token).ConfigureAwait(false)) with { Purpose = PageRenderPurpose.Thumbnail };
     /// <inheritdoc />
     public async Task<PageFrame> RenderAsync(DocumentImage image, int pageIndex, int maxWidth, int maxHeight, int quarterTurns, CancellationToken token)
     {

@@ -58,6 +58,7 @@ public sealed class ElectronicFormViewModel : INotifyPropertyChanged, IAsyncDisp
     private string status = "";
     /// <summary>Safe form capability/loading/error text, without URI or page contents.</summary>
     public string Status => status;
+    public bool IsLoading { get; private set; }
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -96,6 +97,9 @@ public sealed class ElectronicFormViewModel : INotifyPropertyChanged, IAsyncDisp
     {
         if (closed || intent.Generation != generation) return;
         using var source = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token); request = source;
+        IsLoading = intent.Key is not null; PropertyChanged?.Invoke(this, new(nameof(IsLoading)));
+        using var operation = logger.BeginScope(new Dictionary<string, object?>
+        { ["DocumentId"] = intent.Key?.Value, ["FormGeneration"] = intent.Generation, ["ParentOperationId"] = Guid.NewGuid() });
         try
         {
             await display.ClearAsync(source.Token);
@@ -116,7 +120,11 @@ public sealed class ElectronicFormViewModel : INotifyPropertyChanged, IAsyncDisp
             try { await display.ClearAsync(CancellationToken.None); }
             catch (Exception cleanup) { logger.LogWarning("Electronic form cleanup failed: {ExceptionType}", cleanup.GetType().Name); }
         }
-        finally { if (ReferenceEquals(request, source)) request = null; }
+        finally
+        {
+            if (ReferenceEquals(request, source)) request = null;
+            IsLoading = false; PropertyChanged?.Invoke(this, new(nameof(IsLoading)));
+        }
     }
     private void SetStatus(string value) { status = value; PropertyChanged?.Invoke(this, new(nameof(Status))); }
     /// <summary>Reports late Chromium failure without retrying navigation or launching work from an IPC callback.</summary>

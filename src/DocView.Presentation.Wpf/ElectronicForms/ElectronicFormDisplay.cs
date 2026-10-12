@@ -1,6 +1,4 @@
 using System.Windows.Controls;
-using System.Diagnostics;
-using System.Runtime.InteropServices;
 using DocView.Browser.Wpf;
 using DocView.Browser.Contracts;
 using DocView.Presentation.Core;
@@ -21,6 +19,8 @@ internal sealed class ElectronicFormDisplay(ContentControl surface, string execu
     private NativeBrowserView? current;
     private CancellationTokenSource? exitLifetime;
     private Task? exitObservation;
+    private NativeBrowserWaitProjection? waitProjection;
+    private readonly Guid surfaceIdentity = Guid.NewGuid();
     public event Action<ElectronicFormDisplayState>? StateChanged;
     public Task ShowAsync(Uri address, CancellationToken token) => ShowCoreAsync(address, false, token);
     public Task ShowDocumentAsync(Uri address, CancellationToken token) => ShowCoreAsync(address, true, token);
@@ -28,14 +28,19 @@ internal sealed class ElectronicFormDisplay(ContentControl surface, string execu
     {
         surface.Dispatcher.VerifyAccess(); token.ThrowIfCancellationRequested();
         await ClearAsync(token); token.ThrowIfCancellationRequested();
+        using var pageObservation = DesktopPageLoadObservation.Enter(surfaceIdentity);
+        using var pageLoading = await DatabaseWaitCursor.EnterPageLoadingAsync(surface.Dispatcher);
         var policy = routing ?? BrowserCompatibilityConfiguration.Parse(null, origins);
         var allowed = new HashSet<string>(origins, StringComparer.Ordinal);
         if (authorizedDocument) allowed.Add(BrowserOrigins.Origin(address));
         if (allowed.Count > 16) throw new DocView.Application.DocumentContentException("Для этой формы настроено слишком много адресов перенаправления (не более 16).");
         var selected = authorizedDocument ? policy.SelectDocumentExecutable(address, executable) : policy.SelectExecutable(address, executable);
+        using var scope = logger.BeginScope(new Dictionary<string, object?>
+        { ["FormSurfaceId"] = surfaceIdentity, ["BrowserEngine"] = authorizedDocument ? policy.EngineForDocument(address) : policy.EngineFor(address) });
         logger.LogInformation("Electronic form browser selected: {BrowserEngine}, address source {AddressSource}",
             authorizedDocument ? policy.EngineForDocument(address) : policy.EngineFor(address), authorizedDocument ? "AuthorizedDocumentType" : "ConfiguredWorkflow");
         var browser = new NativeBrowserView(selected, logger); current = browser; browser.StateChanged += Changed; surface.Content = browser;
+        waitProjection = new(browser);
         try
         {
             await browser.ShowAsync(address, allowed, null, token);
@@ -54,6 +59,7 @@ internal sealed class ElectronicFormDisplay(ContentControl surface, string execu
         if (exitObservation is { } observation) await observation;
         exitObservation = null; exitLifetime?.Dispose(); exitLifetime = null;
         browser.StateChanged -= Changed;
+        waitProjection?.Dispose(); waitProjection = null;
         await browser.DisposeAsync();
         if (ReferenceEquals(current, browser)) current = null;
         if (ReferenceEquals(surface.Content, browser)) surface.Content = null;
@@ -62,23 +68,13 @@ internal sealed class ElectronicFormDisplay(ContentControl surface, string execu
     // independently so an already accepted form still reports a late exit. This never terminates a PID.
     private async Task ObserveExitAsync(NativeBrowserView browser, CancellationToken token)
     {
-        var ids = new HashSet<int>();
-        EnumChildWindows(browser.Handle, (handle, _) =>
-        {
-            GetWindowThreadProcessId(handle, out uint id);
-            if (id != 0 && id != Environment.ProcessId) ids.Add(checked((int)id));
-            return true;
-        }, IntPtr.Zero);
-        if (ids.Count != 1) { Report(); return; }
         try
         {
-            using var native = Process.GetProcessById(ids.Single());
-            // Pin this actual lifetime before awaiting; PID reuse cannot turn the observation into a new process.
-            _ = native.Handle;
-            using var owner = Process.GetCurrentProcess();
-            if (native.SessionId != owner.SessionId) { Report(); return; }
-            await native.WaitForExitAsync(token);
-            if (!token.IsCancellationRequested) Report();
+            int code = await browser.WaitForExitAsync(token);
+            if (!token.IsCancellationRequested)
+            {
+                logger.LogError("Electronic form host exited after load; exit {BrowserExitCode}", code); Report();
+            }
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         catch (Exception error)
@@ -95,9 +91,6 @@ internal sealed class ElectronicFormDisplay(ContentControl surface, string execu
                 StateChanged?.Invoke(ElectronicFormDisplayState.Failed);
         }
     }
-    private delegate bool EnumCallback(IntPtr handle, IntPtr parameter);
-    [DllImport("user32.dll")] private static extern bool EnumChildWindows(IntPtr handle, EnumCallback callback, IntPtr parameter);
-    [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr handle, out uint processId);
     private void Changed(object? sender, BrowserNotice notice)
     {
         if (!ReferenceEquals(sender, current)) return;

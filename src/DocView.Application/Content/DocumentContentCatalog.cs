@@ -62,6 +62,8 @@ public sealed class DocumentContentCatalog(IDocumentContentReader reader, IArchi
     IImagePageRenderer renderer, ILogger<DocumentContentCatalog> logger, DocumentFullPageCache? fullPages = null,
     IDocumentPageOverlayComposer? overlays = null, IManagementDiagnostics? management = null)
 {
+    /// <summary>Borrowed common diagnostic sink for this catalog's window-local thumbnail admission; no second logger is created.</summary>
+    public ILogger ThumbnailDiagnostics => logger;
     /// <summary>Upper catalog bound, checked without silently truncating old versions.</summary>
     public const int MaximumVariants = 1024;
     /// <summary>Maximum copy roots passed to the bounded decoder.</summary>
@@ -113,7 +115,7 @@ public sealed class DocumentContentCatalog(IDocumentContentReader reader, IArchi
             ct => overlays.ComposeAsync(context, expected, pageIndex, viewQuarterTurns, expectedStoredQuarterTurns, source, ct), token);
 
     /// <summary>Returns only the authorized file rendition for bounded base caches/prefetch; it is not the complete visible page.</summary>
-    /// <remarks>Thumbnail owners must call ComposePageAsync before display. Full-page RenderAsync performs that
+    /// <remarks>Thumbnail purpose is base-only and never composes overlays. Full-page RenderAsync performs that
     /// step itself; cached file pixels remain independent of DB stamp changes. No source or DB write occurs.</remarks>
     public Task<PageFrame> RenderSourceAsync(DocumentReadContext context, DocumentImageMetadata expected, int pageIndex,
         int width, int height, int viewQuarterTurns, CancellationToken token, DocumentRenderPurpose purpose = DocumentRenderPurpose.Page)
@@ -161,7 +163,11 @@ public sealed class DocumentContentCatalog(IDocumentContentReader reader, IArchi
                 hit = await ((IImagePageCacheValidator)renderer).IsSourceCurrentAsync(image, cached!, ct).ConfigureAwait(false);
                 if (hit) frame = cached; else fullPages.Remove(cacheKey);
             }
-            frame ??= region is null ? await renderer.RenderAsync(image, pageIndex, width, height, effectiveRotation, ct).ConfigureAwait(false)
+            frame ??= purpose == DocumentRenderPurpose.Thumbnail
+                ? renderer is IThumbnailImagePageRenderer thumbnailRenderer
+                    ? await thumbnailRenderer.RenderThumbnailAsync(image, pageIndex, width, height, effectiveRotation, ct).ConfigureAwait(false)
+                    : throw new DocumentContentException("Адаптер не поддерживает базовые миниатюры.")
+                : region is null ? await renderer.RenderAsync(image, pageIndex, width, height, effectiveRotation, ct).ConfigureAwait(false)
                 : renderer is IImageRegionRenderer regional ? await regional.RenderRegionAsync(image, pageIndex, width, height, effectiveRotation, region, ct).ConfigureAwait(false)
                 : throw new DocumentContentException("Просмотр исходных деталей недоступен для этого адаптера.");
             ct.ThrowIfCancellationRequested();
@@ -172,6 +178,8 @@ public sealed class DocumentContentCatalog(IDocumentContentReader reader, IArchi
             if (frame.PageCount <= pageIndex || frame.Width < 1 || frame.Height < 1 || frame.Width > width || frame.Height > height
                 || (long)frame.Width * frame.Height > PageProtocol.MaxPixels || frame.Pixels.LongLength != (long)frame.Width * frame.Height * 4)
                 throw new InvalidDataException("Invalid content frame.");
+            if (purpose == DocumentRenderPurpose.Thumbnail && frame.Purpose != PageRenderPurpose.Thumbnail)
+                throw new InvalidDataException("Layered frame cannot enter a base-only thumbnail path.");
             if (frame.SourceGeometry is { } geometry)
             {
                 geometry.Validate();
@@ -182,7 +190,7 @@ public sealed class DocumentContentCatalog(IDocumentContentReader reader, IArchi
             ct.ThrowIfCancellationRequested();
             if (eligible && !hit) fullPages!.Put(cacheKey, frame, generation);
             logger.LogDebug("Content full-page cache outcome {CacheOutcome}; page {PageIndex}", eligible ? hit ? "Hit" : "Miss" : "DisabledOrUnsupported", pageIndex);
-            return compose && overlays is not null ? await overlays.ComposeAsync(context, expected, pageIndex, viewQuarterTurns,
+            return compose && purpose == DocumentRenderPurpose.Page && overlays is not null ? await overlays.ComposeAsync(context, expected, pageIndex, viewQuarterTurns,
                 current.StoredQuarterTurns, frame, ct).ConfigureAwait(false) : frame;
         }, token);
     }
@@ -206,7 +214,7 @@ public sealed class DocumentContentCatalog(IDocumentContentReader reader, IArchi
     /// <summary>Owns finite dependency cancellation and safe operation timing; callbacks never require a UI Dispatcher.</summary>
     private async Task<T> Run<T>(string operation, Func<CancellationToken, Task<T>> action, CancellationToken token)
     {
-        token.ThrowIfCancellationRequested(); using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        token.ThrowIfCancellationRequested(); using var deadline = new DatabaseAwareDeadline(TimeSpan.FromSeconds(30));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
         using var measured = new ManagementOperationSpan(management, operation, "ContentPipeline");
         using var scope = logger.BeginScope(new Dictionary<string, object> { ["OperationId"] = ManagementOperationSpan.CurrentId!.Value, ["Operation"] = operation });

@@ -91,7 +91,7 @@ public sealed class MessageSendService(IMessageSendStore store, WorkBatchService
     /// <summary>Owns one I/O deadline; preserves confirmed receipts even if cancellation arrives after completion.</summary>
     private async Task<T> RunAsync<T>(Func<CancellationToken, Task<T>> action, CancellationToken token)
     {
-        using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));
+        using var deadline = new DocView.Application.DatabaseAwareDeadline(timeout ?? TimeSpan.FromSeconds(30));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
         try { linked.Token.ThrowIfCancellationRequested(); return await action(linked.Token).ConfigureAwait(false); }
         catch (OperationCanceledException) when (!token.IsCancellationRequested && deadline.IsCancellationRequested)

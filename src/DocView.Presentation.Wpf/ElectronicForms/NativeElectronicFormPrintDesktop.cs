@@ -33,8 +33,7 @@ public sealed class NativeElectronicFormPrintDesktop(IElectronicFormPrintFactsRe
     /// <summary>Reads the native source and constructs an owned chooser; no renderer, printer or audit runs during construction.</summary>
     public async Task<Window> CreateAsync(Window owner, DocumentReadContext origin, int documentId, int actorId, CancellationToken token)
     {
-        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(30));
-        var facts = await reader.ReadAsync(origin, documentId, actorId, deadline.Token) ?? throw new DeliveryRefusalException(DeliveryIssue.Denied);
+        var facts = await reader.ReadAsync(origin, documentId, actorId, token) ?? throw new DeliveryRefusalException(DeliveryIssue.Denied);
         facts.Validate(); if (facts.Origin != origin || facts.Document.DocumentId != documentId || facts.Document.ActorId != actorId)
             throw new DeliveryRefusalException(DeliveryIssue.Denied);
         token.ThrowIfCancellationRequested(); return new FormPrintWindow(owner, facts, this);

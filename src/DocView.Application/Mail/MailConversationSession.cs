@@ -44,7 +44,8 @@ public sealed class MailConversationSession(IMailConversationSource source, int 
     public async ValueTask<MailConversationPage> ReadAsync(int imageId, string? continuation, CancellationToken token)
     {
         if (closed || actorId <= 0 || imageId <= 0 || continuation?.Length > 2048) throw new DeliveryRefusalException(DeliveryIssue.Invalid);
-        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(20));
+        using var budget = new DatabaseAwareDeadline(TimeSpan.FromSeconds(20));
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token, budget.Token);
         var page = await source.ReadAsync(actorId, imageId, continuation, deadline.Token).ConfigureAwait(false);
         if (page is null || page.Items.IsDefault || page.Items.Length > 100 || page.Continuation?.Length > 2048 ||
             page.Items.Any(x => x is null || string.IsNullOrWhiteSpace(x.ItemId) || string.IsNullOrWhiteSpace(x.ConversationId)))
@@ -55,7 +56,8 @@ public sealed class MailConversationSession(IMailConversationSource source, int 
     /// <summary>Explicit reconnect drains the previous subscription before installing one replacement.</summary>
     public async Task ReconnectAsync(CancellationToken token)
     {
-        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(20));
+        using var budget = new DatabaseAwareDeadline(TimeSpan.FromSeconds(20));
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token, budget.Token);
         await gate.WaitAsync(deadline.Token).ConfigureAwait(false);
         try
         {
@@ -72,7 +74,8 @@ public sealed class MailConversationSession(IMailConversationSource source, int 
         if (closed || actorId <= 0 || imageId <= 0 || selection is null ||
             selection.ItemId is not { Length: > 0 and <= 2048 } || selection.ConversationId is not { Length: > 0 and <= 2048 })
             throw new DeliveryRefusalException(DeliveryIssue.Invalid);
-        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(20));
+        using var budget = new DatabaseAwareDeadline(TimeSpan.FromSeconds(20));
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token, budget.Token);
         var value = await source.ReadMessageAsync(actorId, imageId, selection, deadline.Token).ConfigureAwait(false);
         if (value is null || value.ItemId != selection.ItemId || value.ConversationId != selection.ConversationId ||
             value.Subject is not { Length: <= 998 } || value.HtmlBody is not { Length: <= 2097152 } ||
@@ -90,8 +93,8 @@ public sealed class MailConversationSession(IMailConversationSource source, int 
         var message = await ReadMessageAsync(imageId, selection, token).ConfigureAwait(false);
         var attachment = message.Attachments.SingleOrDefault(x => x.Id == attachmentId)
             ?? throw new DeliveryRefusalException(DeliveryIssue.Denied);
-        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
-        deadline.CancelAfter(TimeSpan.FromSeconds(60));
+        using var budget = new DatabaseAwareDeadline(TimeSpan.FromSeconds(60));
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token, budget.Token);
         long length = await source.CopyAttachmentAsync(actorId, imageId, selection, attachment.Id, destination, deadline.Token).ConfigureAwait(false);
         // Bound decoded content independently; the publisher verifies the actual copied byte count before publication.
         if (length is < 0 or > 104857600) throw new DeliveryRefusalException(DeliveryIssue.Capacity);

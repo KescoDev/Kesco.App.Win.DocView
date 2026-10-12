@@ -28,7 +28,7 @@ public sealed class DocumentCreationTypeService(IDocumentCreationTypeReader read
         if (Interlocked.Increment(ref waiting) > 17)
         { Interlocked.Decrement(ref waiting); throw new DocumentSaveOperationException(DocumentSaveIssue.Busy); }
         Guid operationId = Guid.NewGuid(); bool entered = false; var watch = Stopwatch.StartNew(); string outcome = "Failed";
-        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(30));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
         try
         {

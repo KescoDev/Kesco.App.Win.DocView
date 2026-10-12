@@ -11,17 +11,25 @@ internal sealed partial class MainWindow
     private readonly Dictionary<string, (Window View, Task Closed)> featureWindows = [];
     private readonly Dictionary<string, Task> featureConstructions = [];
     private readonly Dictionary<string, CancellationTokenSource> featureAdmission = [];
-    private Task OpenExternalFoldersAsync(DocView.Application.LegacyWorkspaceContext kind, string? path = null)
+    private async Task OpenExternalFoldersAsync(DocView.Application.LegacyWorkspaceContext kind, string? path = null)
     {
-        if (closing || featureEntries?.ExternalFolders is not { } factory) return Task.CompletedTask;
+        if (closing) return;
+        if (kind == DocView.Application.LegacyWorkspaceContext.Scaner && featureEntries?.ResolveScannerFolder is { } scanner)
+        {
+            path ??= await scanner(startupLifetime.Token);
+            await OpenExternalDirectoryAsync(path, DocView.Domain.IncomingFolderKind.Scanner); return;
+        }
         if (kind == DocView.Application.LegacyWorkspaceContext.SystemFolder && path is null)
         {
             var picker = new Microsoft.Win32.OpenFolderDialog { Title = "Папка документов", Multiselect = false };
-            if (picker.ShowDialog(this) != true) return Task.CompletedTask;
+            if (picker.ShowDialog(this) != true) return;
             path = picker.FolderName;
         }
+        if (kind == DocView.Application.LegacyWorkspaceContext.SystemFolder && path is not null)
+        { await OpenExternalDirectoryAsync(path, DocView.Domain.IncomingFolderKind.SystemFolder); return; }
+        if (featureEntries?.ExternalFolders is not { } factory) return;
         string? captured = path;
-        return OpenCapturedFeatureAsync("External" + kind + ":" + captured, token => factory(this, kind, captured, token));
+        await OpenCapturedFeatureAsync("External" + kind + ":" + captured, token => factory(this, kind, captured, token));
     }
     private Task OpenIncomingFileAsync(string path) => OpenExternalFileAsync(path, startupLifetime.Token);
     private Task OpenNativeFaxAsync(DocView.Domain.FaxDirection direction) => featureEntries?.ExternalFolders is not null
@@ -120,12 +128,18 @@ internal sealed partial class MainWindow
         if (featureWindows.TryGetValue(key, out var current)) { current.View.Activate(); return Task.CompletedTask; }
         if (featureConstructions.TryGetValue(key, out var pending) && !pending.IsCompleted) return pending;
         if (featureWindows.Count + featureConstructions.Count(entry => !entry.Value.IsCompleted) >= 6) return Task.CompletedTask;
-        var deadline = CancellationTokenSource.CreateLinkedTokenSource(startupLifetime.Token);
-        deadline.CancelAfter(TimeSpan.FromMinutes(1)); featureAdmission.Add(key, deadline);
+        // Activate only inside the construction task: no ambient scope leaks into unrelated UI commands.
+        bool deferredFax = key.StartsWith("Fax", StringComparison.Ordinal) || key.StartsWith("ExternalFax", StringComparison.Ordinal);
+        var budget = deferredFax ? null : new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(1), activate: false);
+        var deadline = budget is null ? CancellationTokenSource.CreateLinkedTokenSource(startupLifetime.Token) :
+            CancellationTokenSource.CreateLinkedTokenSource(startupLifetime.Token, budget.Token);
+        if (deferredFax) deadline.CancelAfter(TimeSpan.FromMinutes(1));
+        featureAdmission.Add(key, deadline);
         var construction = OpenAsync(); featureConstructions[key] = construction; return construction;
         async Task OpenAsync()
         {
             await Task.Yield();
+            using var activation = budget?.Activate();
             try
             {
                 deadline.Token.ThrowIfCancellationRequested();
@@ -142,7 +156,7 @@ internal sealed partial class MainWindow
                     catch { window.Close(); await closed.Task.WaitAsync(TimeSpan.FromMinutes(3)); throw; }
                 }
             }
-            finally { featureAdmission.Remove(key); featureConstructions.Remove(key); deadline.Dispose(); }
+            finally { featureAdmission.Remove(key); featureConstructions.Remove(key); deadline.Dispose(); budget?.Dispose(); }
         }
     }
     private Task OpenFeatureAsync(string key, Func<Window, Window>? factory)

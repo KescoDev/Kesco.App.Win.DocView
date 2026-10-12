@@ -1,0 +1,438 @@
+diff --git a/src/DocView.Application/Work/WorkBatchService.cs b/src/DocView.Application/Work/WorkBatchService.cs
+--- a/src/DocView.Application/Work/WorkBatchService.cs
++++ b/src/DocView.Application/Work/WorkBatchService.cs
+@@ -108,1 +108,1 @@
+-        using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(timeout ?? TimeSpan.FromSeconds(30));
+diff --git a/src/DocView.Application/Work/DocumentWorkService.cs b/src/DocView.Application/Work/DocumentWorkService.cs
+--- a/src/DocView.Application/Work/DocumentWorkService.cs
++++ b/src/DocView.Application/Work/DocumentWorkService.cs
+@@ -63,1 +63,1 @@
+-        using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(timeout ?? TimeSpan.FromSeconds(30));
+diff --git a/src/DocView.Application/Signatures/SignaturePreferencesService.cs b/src/DocView.Application/Signatures/SignaturePreferencesService.cs
+--- a/src/DocView.Application/Signatures/SignaturePreferencesService.cs
++++ b/src/DocView.Application/Signatures/SignaturePreferencesService.cs
+@@ -35,1 +35,1 @@
+-        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(5));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(5));
+diff --git a/src/DocView.Application/Signatures/DocumentStampPlacementService.cs b/src/DocView.Application/Signatures/DocumentStampPlacementService.cs
+--- a/src/DocView.Application/Signatures/DocumentStampPlacementService.cs
++++ b/src/DocView.Application/Signatures/DocumentStampPlacementService.cs
+@@ -83,1 +83,1 @@
+-        token.ThrowIfCancellationRequested(); using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(30));
++        token.ThrowIfCancellationRequested(); using var limit = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(30));
+diff --git a/src/DocView.Application/Signatures/DocumentStampPageComposer.cs b/src/DocView.Application/Signatures/DocumentStampPageComposer.cs
+--- a/src/DocView.Application/Signatures/DocumentStampPageComposer.cs
++++ b/src/DocView.Application/Signatures/DocumentStampPageComposer.cs
+@@ -21,1 +21,1 @@
+-        using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(30));
++        using var limit = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(30));
+diff --git a/src/DocView.Application/Signatures/DocumentStampOverlayService.cs b/src/DocView.Application/Signatures/DocumentStampOverlayService.cs
+--- a/src/DocView.Application/Signatures/DocumentStampOverlayService.cs
++++ b/src/DocView.Application/Signatures/DocumentStampOverlayService.cs
+@@ -140,1 +140,1 @@
+-        token.ThrowIfCancellationRequested(); using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(30));
++        token.ThrowIfCancellationRequested(); using var limit = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(30));
+diff --git a/src/DocView.Application/Signatures/DocumentStampCommitService.History.cs b/src/DocView.Application/Signatures/DocumentStampCommitService.History.cs
+--- a/src/DocView.Application/Signatures/DocumentStampCommitService.History.cs
++++ b/src/DocView.Application/Signatures/DocumentStampCommitService.History.cs
+@@ -21,1 +21,1 @@
+-        using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(30));
++        using var limit = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(30));
+diff --git a/src/DocView.Application/Signatures/DocumentStampCommitService.cs b/src/DocView.Application/Signatures/DocumentStampCommitService.cs
+--- a/src/DocView.Application/Signatures/DocumentStampCommitService.cs
++++ b/src/DocView.Application/Signatures/DocumentStampCommitService.cs
+@@ -69,1 +69,1 @@
+-        using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(30));
++        using var limit = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(30));
+diff --git a/src/DocView.Application/Signatures/DocumentStampCatalogService.cs b/src/DocView.Application/Signatures/DocumentStampCatalogService.cs
+--- a/src/DocView.Application/Signatures/DocumentStampCatalogService.cs
++++ b/src/DocView.Application/Signatures/DocumentStampCatalogService.cs
+@@ -72,1 +72,1 @@
+-        using var limit = new CancellationTokenSource(deadline);
++        using var limit = new DocView.Application.DatabaseAwareDeadline(deadline);
+@@ -127,1 +127,1 @@
+-        token.ThrowIfCancellationRequested(); using var limit = new CancellationTokenSource(deadline);
++        token.ThrowIfCancellationRequested(); using var limit = new DocView.Application.DatabaseAwareDeadline(deadline);
+diff --git a/src/DocView.Application/Signatures/DocumentSignatureService.cs b/src/DocView.Application/Signatures/DocumentSignatureService.cs
+--- a/src/DocView.Application/Signatures/DocumentSignatureService.cs
++++ b/src/DocView.Application/Signatures/DocumentSignatureService.cs
+@@ -161,1 +161,1 @@
+-        using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(timeout ?? TimeSpan.FromSeconds(30));
+diff --git a/src/DocView.Application/Search/SearchResultsBrowser.cs b/src/DocView.Application/Search/SearchResultsBrowser.cs
+--- a/src/DocView.Application/Search/SearchResultsBrowser.cs
++++ b/src/DocView.Application/Search/SearchResultsBrowser.cs
+@@ -79,1 +79,1 @@
+-        using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(timeout ?? TimeSpan.FromSeconds(30));
+diff --git a/src/DocView.Application/Search/SavedQueryService.cs b/src/DocView.Application/Search/SavedQueryService.cs
+--- a/src/DocView.Application/Search/SavedQueryService.cs
++++ b/src/DocView.Application/Search/SavedQueryService.cs
+@@ -111,1 +111,1 @@
+-        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(30));
+diff --git a/src/DocView.Application/Search/FoundSearchService.cs b/src/DocView.Application/Search/FoundSearchService.cs
+--- a/src/DocView.Application/Search/FoundSearchService.cs
++++ b/src/DocView.Application/Search/FoundSearchService.cs
+@@ -113,1 +113,1 @@
+-        using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(timeout ?? TimeSpan.FromSeconds(30));
+diff --git a/src/DocView.Application/Notifications/NotificationSubscriptionSession.cs b/src/DocView.Application/Notifications/NotificationSubscriptionSession.cs
+--- a/src/DocView.Application/Notifications/NotificationSubscriptionSession.cs
++++ b/src/DocView.Application/Notifications/NotificationSubscriptionSession.cs
+@@ -180,1 +180,1 @@
+-            using var cleanup = new CancellationTokenSource(TimeSpan.FromSeconds(5));
++            using var cleanup = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(5));
+diff --git a/src/DocView.Application/DocumentProperties/DocumentPropertyService.cs b/src/DocView.Application/DocumentProperties/DocumentPropertyService.cs
+--- a/src/DocView.Application/DocumentProperties/DocumentPropertyService.cs
++++ b/src/DocView.Application/DocumentProperties/DocumentPropertyService.cs
+@@ -152,1 +152,1 @@
+-        using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(timeout ?? TimeSpan.FromSeconds(30));
+diff --git a/src/DocView.Application/DocumentProperties/DocumentPropertyPersonsService.cs b/src/DocView.Application/DocumentProperties/DocumentPropertyPersonsService.cs
+--- a/src/DocView.Application/DocumentProperties/DocumentPropertyPersonsService.cs
++++ b/src/DocView.Application/DocumentProperties/DocumentPropertyPersonsService.cs
+@@ -42,1 +42,1 @@
+-        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(15));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(15));
+diff --git a/src/DocView.Application/Messages/MessageSendService.cs b/src/DocView.Application/Messages/MessageSendService.cs
+--- a/src/DocView.Application/Messages/MessageSendService.cs
++++ b/src/DocView.Application/Messages/MessageSendService.cs
+@@ -94,1 +94,1 @@
+-        using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(timeout ?? TimeSpan.FromSeconds(30));
+diff --git a/src/DocView.Application/Messages/MessageReadService.cs b/src/DocView.Application/Messages/MessageReadService.cs
+--- a/src/DocView.Application/Messages/MessageReadService.cs
++++ b/src/DocView.Application/Messages/MessageReadService.cs
+@@ -62,1 +62,1 @@
+-        using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(timeout ?? TimeSpan.FromSeconds(30));
+diff --git a/src/DocView.Application/Messages/MessageComposeService.cs b/src/DocView.Application/Messages/MessageComposeService.cs
+--- a/src/DocView.Application/Messages/MessageComposeService.cs
++++ b/src/DocView.Application/Messages/MessageComposeService.cs
+@@ -12,1 +12,1 @@
+-        using var deadline=new CancellationTokenSource(TimeSpan.FromSeconds(30));
++        using var deadline=new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(30));
+diff --git a/src/DocView.Application/Messages/MessageBrowser.cs b/src/DocView.Application/Messages/MessageBrowser.cs
+--- a/src/DocView.Application/Messages/MessageBrowser.cs
++++ b/src/DocView.Application/Messages/MessageBrowser.cs
+@@ -22,1 +22,1 @@
+-        using var timer = new CancellationTokenSource(deadline);
++        using var timer = new DocView.Application.DatabaseAwareDeadline(deadline);
+diff --git a/src/DocView.Application/Messages/MailingListService.cs b/src/DocView.Application/Messages/MailingListService.cs
+--- a/src/DocView.Application/Messages/MailingListService.cs
++++ b/src/DocView.Application/Messages/MailingListService.cs
+@@ -64,1 +64,1 @@
+-        using var deadline=new CancellationTokenSource(timeout??TimeSpan.FromSeconds(30));
++        using var deadline=new DocView.Application.DatabaseAwareDeadline(timeout??TimeSpan.FromSeconds(30));
+diff --git a/src/DocView.Application/DocumentEditingSession/DocumentEditingAccessService.cs b/src/DocView.Application/DocumentEditingSession/DocumentEditingAccessService.cs
+--- a/src/DocView.Application/DocumentEditingSession/DocumentEditingAccessService.cs
++++ b/src/DocView.Application/DocumentEditingSession/DocumentEditingAccessService.cs
+@@ -61,1 +61,1 @@
+-        token.ThrowIfCancellationRequested(); using var limit = new CancellationTokenSource(deadline);
++        token.ThrowIfCancellationRequested(); using var limit = new DocView.Application.DatabaseAwareDeadline(deadline);
+diff --git a/src/DocView.Application/Archive/ArchiveBrowser.cs b/src/DocView.Application/Archive/ArchiveBrowser.cs
+--- a/src/DocView.Application/Archive/ArchiveBrowser.cs
++++ b/src/DocView.Application/Archive/ArchiveBrowser.cs
+@@ -50,1 +50,1 @@
+-        using var timer = new CancellationTokenSource(deadline);
++        using var timer = new DocView.Application.DatabaseAwareDeadline(deadline);
+diff --git a/src/DocView.Application/DocumentEditingSession/DocumentAcquisitionEditingSessionFactory.cs b/src/DocView.Application/DocumentEditingSession/DocumentAcquisitionEditingSessionFactory.cs
+--- a/src/DocView.Application/DocumentEditingSession/DocumentAcquisitionEditingSessionFactory.cs
++++ b/src/DocView.Application/DocumentEditingSession/DocumentAcquisitionEditingSessionFactory.cs
+@@ -46,1 +46,1 @@
+-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(2));
+diff --git a/src/DocView.Application/Archive/ArchiveCopyWorkflow.cs b/src/DocView.Application/Archive/ArchiveCopyWorkflow.cs
+--- a/src/DocView.Application/Archive/ArchiveCopyWorkflow.cs
++++ b/src/DocView.Application/Archive/ArchiveCopyWorkflow.cs
+@@ -37,1 +37,1 @@
+-        token.ThrowIfCancellationRequested();using var limit=new CancellationTokenSource(deadline);
++        token.ThrowIfCancellationRequested();using var limit=new DocView.Application.DatabaseAwareDeadline(deadline);
+diff --git a/src/DocView.Application/DocumentLinks/SimilarDocumentService.cs b/src/DocView.Application/DocumentLinks/SimilarDocumentService.cs
+--- a/src/DocView.Application/DocumentLinks/SimilarDocumentService.cs
++++ b/src/DocView.Application/DocumentLinks/SimilarDocumentService.cs
+@@ -31,1 +31,1 @@
+-        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(30));
+diff --git a/src/DocView.Application/DocumentEditingSession/DocumentAcquisitionEditingOwners.cs b/src/DocView.Application/DocumentEditingSession/DocumentAcquisitionEditingOwners.cs
+--- a/src/DocView.Application/DocumentEditingSession/DocumentAcquisitionEditingOwners.cs
++++ b/src/DocView.Application/DocumentEditingSession/DocumentAcquisitionEditingOwners.cs
+@@ -140,1 +140,1 @@
+-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(5));
+@@ -168,1 +168,1 @@
+-            using var deadline = new CancellationTokenSource(remaining);
++            using var deadline = new DocView.Application.DatabaseAwareDeadline(remaining);
+diff --git a/src/DocView.Application/DocumentLinks/DocumentLinkService.cs b/src/DocView.Application/DocumentLinks/DocumentLinkService.cs
+--- a/src/DocView.Application/DocumentLinks/DocumentLinkService.cs
++++ b/src/DocView.Application/DocumentLinks/DocumentLinkService.cs
+@@ -153,1 +153,1 @@
+-        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(30));
+diff --git a/src/DocView.Application/DocumentEditingSession/DocumentEditingSessionFactory.cs b/src/DocView.Application/DocumentEditingSession/DocumentEditingSessionFactory.cs
+--- a/src/DocView.Application/DocumentEditingSession/DocumentEditingSessionFactory.cs
++++ b/src/DocView.Application/DocumentEditingSession/DocumentEditingSessionFactory.cs
+@@ -32,1 +32,1 @@
+-        token.ThrowIfCancellationRequested(); using var limit = new CancellationTokenSource(TimeSpan.FromMinutes(2));
++        token.ThrowIfCancellationRequested(); using var limit = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(2));
+diff --git a/src/DocView.Application/ElectronicForms/ElectronicFormCreationService.cs b/src/DocView.Application/ElectronicForms/ElectronicFormCreationService.cs
+--- a/src/DocView.Application/ElectronicForms/ElectronicFormCreationService.cs
++++ b/src/DocView.Application/ElectronicForms/ElectronicFormCreationService.cs
+@@ -177,1 +177,1 @@
+-        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(15));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(15));
+diff --git a/src/DocView.Application/DocumentSave/DocumentCreationReviewService.cs b/src/DocView.Application/DocumentSave/DocumentCreationReviewService.cs
+--- a/src/DocView.Application/DocumentSave/DocumentCreationReviewService.cs
++++ b/src/DocView.Application/DocumentSave/DocumentCreationReviewService.cs
+@@ -117,1 +117,1 @@
+-        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(30));
+diff --git a/src/DocView.Application/Mail/DeliveryCoordinator.cs b/src/DocView.Application/Mail/DeliveryCoordinator.cs
+--- a/src/DocView.Application/Mail/DeliveryCoordinator.cs
++++ b/src/DocView.Application/Mail/DeliveryCoordinator.cs
+@@ -33,1 +33,1 @@
+-            using var deadline = new CancellationTokenSource(limit);
++            using var deadline = new DocView.Application.DatabaseAwareDeadline(limit);
+@@ -62,1 +62,1 @@
+-                using var completion = new CancellationTokenSource(TimeSpan.FromSeconds(5));
++                using var completion = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(5));
+@@ -86,1 +86,1 @@
+-        using var deadline = new CancellationTokenSource(limit);
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(limit);
+@@ -113,1 +113,1 @@
+-        using var deadline = new CancellationTokenSource(limit);
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(limit);
+@@ -167,1 +167,1 @@
+-        using var cleanup = new CancellationTokenSource(TimeSpan.FromSeconds(5));
++        using var cleanup = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(5));
+diff --git a/src/DocView.Application/DocumentSave/DocumentCreationTypeService.cs b/src/DocView.Application/DocumentSave/DocumentCreationTypeService.cs
+--- a/src/DocView.Application/DocumentSave/DocumentCreationTypeService.cs
++++ b/src/DocView.Application/DocumentSave/DocumentCreationTypeService.cs
+@@ -31,1 +31,1 @@
+-        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(30));
+diff --git a/src/DocView.Application/DocumentSave/DocumentCreationSimilarService.cs b/src/DocView.Application/DocumentSave/DocumentCreationSimilarService.cs
+--- a/src/DocView.Application/DocumentSave/DocumentCreationSimilarService.cs
++++ b/src/DocView.Application/DocumentSave/DocumentCreationSimilarService.cs
+@@ -40,1 +40,1 @@
+-        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(30));
+diff --git a/src/DocView.Application/Folders/FolderRuleService.cs b/src/DocView.Application/Folders/FolderRuleService.cs
+--- a/src/DocView.Application/Folders/FolderRuleService.cs
++++ b/src/DocView.Application/Folders/FolderRuleService.cs
+@@ -125,1 +125,1 @@
+-        using var limit = new CancellationTokenSource(deadline);
++        using var limit = new DocView.Application.DatabaseAwareDeadline(deadline);
+diff --git a/src/DocView.Application/Folders/FolderRenamer.cs b/src/DocView.Application/Folders/FolderRenamer.cs
+--- a/src/DocView.Application/Folders/FolderRenamer.cs
++++ b/src/DocView.Application/Folders/FolderRenamer.cs
+@@ -39,1 +39,1 @@
+-        using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(timeout ?? TimeSpan.FromSeconds(30));
+diff --git a/src/DocView.Application/DocumentSave/DocumentFaxSaveCapture.cs b/src/DocView.Application/DocumentSave/DocumentFaxSaveCapture.cs
+--- a/src/DocView.Application/DocumentSave/DocumentFaxSaveCapture.cs
++++ b/src/DocView.Application/DocumentSave/DocumentFaxSaveCapture.cs
+@@ -77,1 +77,1 @@
+-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(2));
+diff --git a/src/DocView.Application/Folders/FolderMover.cs b/src/DocView.Application/Folders/FolderMover.cs
+--- a/src/DocView.Application/Folders/FolderMover.cs
++++ b/src/DocView.Application/Folders/FolderMover.cs
+@@ -30,1 +30,1 @@
+-        using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(timeout ?? TimeSpan.FromSeconds(30));
+diff --git a/src/DocView.Application/DocumentSave/DocumentDetachedCopy.cs b/src/DocView.Application/DocumentSave/DocumentDetachedCopy.cs
+--- a/src/DocView.Application/DocumentSave/DocumentDetachedCopy.cs
++++ b/src/DocView.Application/DocumentSave/DocumentDetachedCopy.cs
+@@ -75,1 +75,1 @@
+-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(2));
+diff --git a/src/DocView.Application/Folders/FolderDeleter.cs b/src/DocView.Application/Folders/FolderDeleter.cs
+--- a/src/DocView.Application/Folders/FolderDeleter.cs
++++ b/src/DocView.Application/Folders/FolderDeleter.cs
+@@ -38,1 +38,1 @@
+-        using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(timeout ?? TimeSpan.FromSeconds(30));
+diff --git a/src/DocView.Application/ElectronicForms/ElectronicFormEditorService.cs b/src/DocView.Application/ElectronicForms/ElectronicFormEditorService.cs
+--- a/src/DocView.Application/ElectronicForms/ElectronicFormEditorService.cs
++++ b/src/DocView.Application/ElectronicForms/ElectronicFormEditorService.cs
+@@ -75,1 +75,1 @@
+-        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(15));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(15));
+diff --git a/src/DocView.Application/Folders/FolderCreator.cs b/src/DocView.Application/Folders/FolderCreator.cs
+--- a/src/DocView.Application/Folders/FolderCreator.cs
++++ b/src/DocView.Application/Folders/FolderCreator.cs
+@@ -31,1 +31,1 @@
+-        using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(timeout ?? TimeSpan.FromSeconds(30));
+diff --git a/src/DocView.Application/DocumentSave/DocumentSaveFollowUps.cs b/src/DocView.Application/DocumentSave/DocumentSaveFollowUps.cs
+--- a/src/DocView.Application/DocumentSave/DocumentSaveFollowUps.cs
++++ b/src/DocView.Application/DocumentSave/DocumentSaveFollowUps.cs
+@@ -89,1 +89,1 @@
+-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(2));
+diff --git a/src/DocView.Application/DocumentSave/DocumentSaveFinalization.cs b/src/DocView.Application/DocumentSave/DocumentSaveFinalization.cs
+--- a/src/DocView.Application/DocumentSave/DocumentSaveFinalization.cs
++++ b/src/DocView.Application/DocumentSave/DocumentSaveFinalization.cs
+@@ -87,1 +87,1 @@
+-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(2));
+diff --git a/src/DocView.Application/DocumentSave/DocumentSaveCoordinator.Recovery.cs b/src/DocView.Application/DocumentSave/DocumentSaveCoordinator.Recovery.cs
+--- a/src/DocView.Application/DocumentSave/DocumentSaveCoordinator.Recovery.cs
++++ b/src/DocView.Application/DocumentSave/DocumentSaveCoordinator.Recovery.cs
+@@ -33,1 +33,1 @@
+-            using (var recordDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(10)))
++            using (var recordDeadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(10)))
+@@ -69,1 +69,1 @@
+-            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
++            using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(10));
+diff --git a/src/DocView.Application/DocumentSave/NativeDocumentSaveCompletion.cs b/src/DocView.Application/DocumentSave/NativeDocumentSaveCompletion.cs
+--- a/src/DocView.Application/DocumentSave/NativeDocumentSaveCompletion.cs
++++ b/src/DocView.Application/DocumentSave/NativeDocumentSaveCompletion.cs
+@@ -118,1 +118,1 @@
+-        using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));
++        using var observation = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(10));
+diff --git a/src/DocView.Application/DocumentSave/DocumentSaveCoordinator.cs b/src/DocView.Application/DocumentSave/DocumentSaveCoordinator.cs
+--- a/src/DocView.Application/DocumentSave/DocumentSaveCoordinator.cs
++++ b/src/DocView.Application/DocumentSave/DocumentSaveCoordinator.cs
+@@ -147,1 +147,1 @@
+-            using var deadline = new CancellationTokenSource(remaining);
++            using var deadline = new DocView.Application.DatabaseAwareDeadline(remaining);
+@@ -241,1 +241,1 @@
+-            using (var recordDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(10)))
++            using (var recordDeadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(10)))
+@@ -254,1 +254,1 @@
+-                using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));
++                using var observation = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(10));
+@@ -267,1 +267,1 @@
+-                        using var partialDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
++                        using var partialDeadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(10));
+@@ -284,1 +284,1 @@
+-                using var recordDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
++                using var recordDeadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(10));
+@@ -318,1 +318,1 @@
+-                    using var recordDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
++                    using var recordDeadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(10));
+@@ -361,1 +361,1 @@
+-            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
++            using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(10));
+@@ -381,1 +381,1 @@
+-            try { using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10)); await release(deadline.Token).ConfigureAwait(false); }
++            try { using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(10)); await release(deadline.Token).ConfigureAwait(false); }
+diff --git a/src/DocView.Application/DocumentSave/DocumentSaveCoordinator.CompletionContinuation.cs b/src/DocView.Application/DocumentSave/DocumentSaveCoordinator.CompletionContinuation.cs
+--- a/src/DocView.Application/DocumentSave/DocumentSaveCoordinator.CompletionContinuation.cs
++++ b/src/DocView.Application/DocumentSave/DocumentSaveCoordinator.CompletionContinuation.cs
+@@ -17,1 +17,1 @@
+-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(2));
+@@ -50,1 +50,1 @@
+-            using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));
++            using var observation = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(10));
+@@ -61,1 +61,1 @@
+-                    using var recordDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
++                    using var recordDeadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(10));
+@@ -73,1 +73,1 @@
+-        using var observationDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
++        using var observationDeadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(10));
+diff --git a/src/DocView.Application/DocumentSave/DocumentSaveRemainders.cs b/src/DocView.Application/DocumentSave/DocumentSaveRemainders.cs
+--- a/src/DocView.Application/DocumentSave/DocumentSaveRemainders.cs
++++ b/src/DocView.Application/DocumentSave/DocumentSaveRemainders.cs
+@@ -243,1 +243,1 @@
+-        using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromMinutes(2));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(timeout ?? TimeSpan.FromMinutes(2));
+diff --git a/src/DocView.Application/DocumentSave/DocumentSavePreparation.cs b/src/DocView.Application/DocumentSave/DocumentSavePreparation.cs
+--- a/src/DocView.Application/DocumentSave/DocumentSavePreparation.cs
++++ b/src/DocView.Application/DocumentSave/DocumentSavePreparation.cs
+@@ -108,1 +108,1 @@
+-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(2));
+diff --git a/src/DocView.Application/DocumentSave/DocumentSavePreferencesService.cs b/src/DocView.Application/DocumentSave/DocumentSavePreferencesService.cs
+--- a/src/DocView.Application/DocumentSave/DocumentSavePreferencesService.cs
++++ b/src/DocView.Application/DocumentSave/DocumentSavePreferencesService.cs
+@@ -42,1 +42,1 @@
+-        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(30));
+diff --git a/src/DocView.Presentation.Core/DocumentSave/DocumentSaveCompletionViewModel.cs b/src/DocView.Presentation.Core/DocumentSave/DocumentSaveCompletionViewModel.cs
+--- a/src/DocView.Presentation.Core/DocumentSave/DocumentSaveCompletionViewModel.cs
++++ b/src/DocView.Presentation.Core/DocumentSave/DocumentSaveCompletionViewModel.cs
+@@ -165,1 +165,1 @@
+-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(5));
+diff --git a/src/DocView.Presentation.Core/DocumentSave/DocumentRenditionSaveViewModel.cs b/src/DocView.Presentation.Core/DocumentSave/DocumentRenditionSaveViewModel.cs
+--- a/src/DocView.Presentation.Core/DocumentSave/DocumentRenditionSaveViewModel.cs
++++ b/src/DocView.Presentation.Core/DocumentSave/DocumentRenditionSaveViewModel.cs
+@@ -122,1 +122,1 @@
+-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(5));
+@@ -169,1 +169,1 @@
+-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(5));
+diff --git a/src/DocView.Presentation.Core/DocumentSave/DocumentSaveViewModel.Defaults.cs b/src/DocView.Presentation.Core/DocumentSave/DocumentSaveViewModel.Defaults.cs
+--- a/src/DocView.Presentation.Core/DocumentSave/DocumentSaveViewModel.Defaults.cs
++++ b/src/DocView.Presentation.Core/DocumentSave/DocumentSaveViewModel.Defaults.cs
+@@ -67,1 +67,1 @@
+-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(1));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(1));
+@@ -92,1 +92,1 @@
+-        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(30));
+@@ -110,1 +110,1 @@
+-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(2));
+@@ -149,1 +149,1 @@
+-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(1));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(1));
+diff --git a/src/DocView.Presentation.Core/DocumentSave/DocumentSaveViewModel.cs b/src/DocView.Presentation.Core/DocumentSave/DocumentSaveViewModel.cs
+--- a/src/DocView.Presentation.Core/DocumentSave/DocumentSaveViewModel.cs
++++ b/src/DocView.Presentation.Core/DocumentSave/DocumentSaveViewModel.cs
+@@ -176,1 +176,1 @@
+-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(2));
+@@ -208,1 +208,1 @@
+-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(5));
+@@ -271,1 +271,1 @@
+-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(5));
+diff --git a/src/DocView.Presentation.Core/DocumentSave/DocumentMergeSelectionViewModel.cs b/src/DocView.Presentation.Core/DocumentSave/DocumentMergeSelectionViewModel.cs
+--- a/src/DocView.Presentation.Core/DocumentSave/DocumentMergeSelectionViewModel.cs
++++ b/src/DocView.Presentation.Core/DocumentSave/DocumentMergeSelectionViewModel.cs
+@@ -106,1 +106,1 @@
+-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(2));
+diff --git a/src/DocView.Presentation.Core/DocumentSave/DocumentImageDeletionViewModel.cs b/src/DocView.Presentation.Core/DocumentSave/DocumentImageDeletionViewModel.cs
+--- a/src/DocView.Presentation.Core/DocumentSave/DocumentImageDeletionViewModel.cs
++++ b/src/DocView.Presentation.Core/DocumentSave/DocumentImageDeletionViewModel.cs
+@@ -82,1 +82,1 @@
+-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(2));
+@@ -106,1 +106,1 @@
+-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(2));
+diff --git a/src/DocView.Presentation.Core/DocumentSave/DocumentSaveTargetViewModel.cs b/src/DocView.Presentation.Core/DocumentSave/DocumentSaveTargetViewModel.cs
+--- a/src/DocView.Presentation.Core/DocumentSave/DocumentSaveTargetViewModel.cs
++++ b/src/DocView.Presentation.Core/DocumentSave/DocumentSaveTargetViewModel.cs
+@@ -125,1 +125,1 @@
+-        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(30));
+diff --git a/src/DocView.Presentation.Core/DocumentSave/DocumentSaveRemainderViewModel.cs b/src/DocView.Presentation.Core/DocumentSave/DocumentSaveRemainderViewModel.cs
+--- a/src/DocView.Presentation.Core/DocumentSave/DocumentSaveRemainderViewModel.cs
++++ b/src/DocView.Presentation.Core/DocumentSave/DocumentSaveRemainderViewModel.cs
+@@ -164,1 +164,1 @@
+-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(5));
+@@ -222,1 +222,1 @@
+-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(5));
+diff --git a/src/DocView.Presentation.Core/DocumentSave/DocumentSaveStandViewModel.cs b/src/DocView.Presentation.Core/DocumentSave/DocumentSaveStandViewModel.cs
+--- a/src/DocView.Presentation.Core/DocumentSave/DocumentSaveStandViewModel.cs
++++ b/src/DocView.Presentation.Core/DocumentSave/DocumentSaveStandViewModel.cs
+@@ -210,1 +210,1 @@
+-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(15));
++        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(15));
+@@ -266,1 +266,1 @@
+-            using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));
++            using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(5));

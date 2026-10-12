@@ -22,9 +22,11 @@ internal sealed class BrowserOwnerWindow:Window
     // Protects the pending load identity/bootstrap shared between STA commands and CEF callback threads.
     private readonly object navigationLock=new();
     private BrowserCommand? navigation;
+    private Guid activeNavigation;
     private BrowserBootstrap? bootstrap;
     private readonly HashSet<Guid> pendingSelections=[];
     private bool disposed;
+    private readonly NativeWaitDisplayHandler desktopCursor = new();
 
     internal BrowserOwnerWindow(BrowserCommand open,Action<BrowserNotice> publish)
     {
@@ -36,6 +38,7 @@ internal sealed class BrowserOwnerWindow:Window
             RequestHandler=new RestrictedRequestHandler(origins,GetBootstrap,NoticeBlocked),
             LifeSpanHandler=new RestrictedLifeSpanHandler(NoticeBlocked),
             DownloadHandler=new RestrictedDownloadHandler(),
+            DisplayHandler=desktopCursor,
             BrowserSettings=new BrowserSettings{Javascript=CefState.Enabled}
         };
         Content=browser;
@@ -43,6 +46,7 @@ internal sealed class BrowserOwnerWindow:Window
         {if(browser.IsBrowserInitialized)publish(new(BrowserProtocol.Version,open.Id,BrowserState.Ready));};
         browser.FrameLoadEnd+=OnFrameLoadEnd;
         browser.LoadError+=OnLoadError;
+        browser.ConsoleMessage += OnConsoleMessage;
         browser.JavascriptMessageReceived+=OnJavascriptMessage;
         SourceInitialized+=(_,_)=>Embed();
     }
@@ -77,10 +81,15 @@ internal sealed class BrowserOwnerWindow:Window
                     (!origins.Contains(command.Bootstrap.Origin)||
                      BrowserOrigins.Origin(new Uri(command.Address!))!=command.Bootstrap.Origin))
                 {publish(new(BrowserProtocol.Version,command.Id,BrowserState.Blocked,"OriginDenied"));return;}
-                lock(navigationLock){navigation=command;bootstrap=command.Bootstrap;pendingSelections.Clear();}
-                browser.Address=command.Address;break;
+                lock(navigationLock){navigation=command;activeNavigation=command.Id;bootstrap=command.Bootstrap;pendingSelections.Clear();}
+                browser.Address=command.Address;
+                publish(new(BrowserProtocol.Version,command.Id,BrowserState.Ready,"NavigationAccepted"));break;
             case BrowserCommandKind.Resize:
                 Resize(command.Width,command.Height);publish(new(BrowserProtocol.Version,command.Id,BrowserState.Ready));break;
+            case BrowserCommandKind.DesktopCursor:
+                desktopCursor.SetWaiting(command.DesktopWaiting!.Value);
+                Observe("DesktopCursor", null, null, command.DesktopWaiting.Value ? "Wait" : "Default");
+                publish(new(BrowserProtocol.Version,command.Id,BrowserState.Ready));break;
             case BrowserCommandKind.Focus:
                 browser.Focus();publish(new(BrowserProtocol.Version,command.Id,BrowserState.Ready));break;
             case BrowserCommandKind.SelectionReply:
@@ -102,28 +111,38 @@ internal sealed class BrowserOwnerWindow:Window
     /// <summary>Bootstraps only the exact main-frame origin; fixed postMessage script contains no executable page input.</summary>
     private void OnFrameLoadEnd(object? sender,FrameLoadEndEventArgs args)
     {
+        Observe("FrameLoaded", args.Frame.Url, args.Frame.IsMain, status: args.HttpStatusCode);
         if(!args.Frame.IsMain||args.Frame.Url=="about:blank")return;
         BrowserCommand? command;lock(navigationLock){command=navigation;navigation=null;}
         if(command is null)return;
         if(!BrowserOrigins.AllowsNavigation(args.Frame.Url,origins)||args.HttpStatusCode>=400)
-        {publish(new(BrowserProtocol.Version,command.Id,BrowserState.Failed,"NavigationFailed"));return;}
+        {publish(new(BrowserProtocol.Version,Guid.Empty,BrowserState.Failed,"NavigationFailed",NavigationId:command.Id));return;}
         if(command.Bootstrap is { } selected)
         {
             if(BrowserOrigins.Origin(new Uri(args.Frame.Url))!=selected.Origin)
-            {publish(new(BrowserProtocol.Version,command.Id,BrowserState.Blocked,"BootstrapOriginDenied"));return;}
+            {publish(new(BrowserProtocol.Version,Guid.Empty,BrowserState.Blocked,"BootstrapOriginDenied",NavigationId:command.Id));return;}
             string payload=JsonSerializer.Serialize(new{type="docview-bootstrap",version=1,sessionId=selected.SessionId,
                 callbackUrl=selected.CallbackUri,capability=selected.Capability,intent=selected.Intent is {} intent?
                     new{kind=intent.Kind,multiple=intent.Multiple,query=intent.Query,messageParties=intent.MessageParties,secondList=intent.SecondList}:null,
                 transports=new[]{"http","embedded-stdio"}});
             args.Frame.ExecuteJavaScriptAsync($"window.postMessage({payload},{JsonSerializer.Serialize(selected.Origin)});");
         }
-        publish(new(BrowserProtocol.Version,command.Id,BrowserState.Loaded));
+        publish(new(BrowserProtocol.Version,Guid.Empty,BrowserState.Loaded,NavigationId:command.Id));
     }
     private void OnLoadError(object? sender,LoadErrorEventArgs args)
     {
+        Observe("ResourceError", args.FailedUrl, args.Frame.IsMain, args.ErrorText, (int)args.ErrorCode);
         if(!args.Frame.IsMain||args.ErrorCode==CefErrorCode.Aborted)return;
         BrowserCommand? command;lock(navigationLock){command=navigation;navigation=null;}
-        publish(new(BrowserProtocol.Version,command?.Id??Guid.Empty,BrowserState.Failed,"NavigationFailed"));
+        publish(new(BrowserProtocol.Version,Guid.Empty,BrowserState.Failed,"NavigationFailed",NavigationId:command?.Id??Guid.Empty));
+    }
+    private void OnConsoleMessage(object? sender,ConsoleMessageEventArgs args) =>
+        Observe("ScriptConsole", args.Source, null, args.Message, line: args.Line);
+    private void Observe(string action, string? address, bool? main, string? reason = null, int? status = null, int? line = null)
+    {
+        Guid id; lock(navigationLock) id = activeNavigation;
+        publish(new(BrowserProtocol.Version,Guid.Empty,BrowserState.Ready,Diagnostic:new(action,id,
+            BrowserDiagnostic.Bound(address,4096),main,BrowserDiagnostic.Bound(reason,2048),status,line)));
     }
 
     /// <summary>Accepts only bounded JSON from the actual trusted main frame; routes both channels to the same desktop session.</summary>
@@ -167,6 +186,7 @@ internal sealed class BrowserOwnerWindow:Window
     {
         if(disposed)return;disposed=true;
         browser.FrameLoadEnd-=OnFrameLoadEnd;browser.LoadError-=OnLoadError;
+        browser.ConsoleMessage -= OnConsoleMessage;
         browser.JavascriptMessageReceived-=OnJavascriptMessage;
         lock(navigationLock){navigation=null;bootstrap=null;pendingSelections.Clear();}
         browser.Dispose();Content=null;

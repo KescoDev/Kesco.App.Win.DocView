@@ -1,0 +1,354 @@
+{
+    "task":  "B52+B52-RETRY+B52-SQL120",
+    "branch":  "codex/agent-b-found-tiff-2026-10-12",
+    "status":  "READY_FOR_SCOPED_REVIEW_WITH_A_SQL_HANDOFF",
+    "product_commit":  "92ceb0e311b147275598c29fa488d653f7b4f869",
+    "product_tree":  "1b282ed3c48a62e92f31a9160afc1cac2b2c031b",
+    "coordinator_base":  "a864e6d5",
+    "acceptance":  {
+                       "SOURCE":  "PASS_SCOPED",
+                       "WORKER":  "PASS_SCOPED",
+                       "ACTUAL_VIEWER":  "PASS_SCOPED",
+                       "ACTUAL_EDITOR":  "PASS_SCOPED",
+                       "REAL_DOCUMENT":  "REAL_NOT_VERIFIED",
+                       "B52_RETRY":  "PASS_SCOPED",
+                       "SQL120_CENTRAL_AND_B_OWNED":  "PASS_SCOPED",
+                       "SQL120_PROJECT_WIDE":  "INTEGRATION_PENDING_A_SQL_BUDGETS"
+                   },
+    "backends":  [
+                     {
+                         "backend":  "Managed",
+                         "source":  "92ceb0e311b147275598c29fa488d653f7b4f869",
+                         "build_errors":  0,
+                         "build_warnings":  320,
+                         "tests":  {
+                                       "total":  148,
+                                       "executed":  148,
+                                       "passed":  148,
+                                       "failed":  0,
+                                       "skipped":  0
+                                   },
+                         "worker_exe_sha256":  "B3F6E21972894E0E99274137A86937BA803419A4428CEDBD199C0187C1063E91",
+                         "worker_dll_sha256":  "BA4B2EE58E3D3F18AE39DD6E2133DCB134A5F61736F3D13078E80E2BDFDAB099",
+                         "worker_ipc_pass":  true,
+                         "compiled_backend_checked":  true,
+                         "worker_assertions":  11,
+                         "surface_pass":  true,
+                         "actual_viewer_via_registry":  true,
+                         "actual_editor":  true,
+                         "surface_receipt_count":  11,
+                         "surface_receipts":  [
+                                                  {
+                                                      "Phase":  "old-worker-ack-negative",
+                                                      "ActualStdioPeer":  true,
+                                                      "ViewerRefused":  true,
+                                                      "EditorTransportRefused":  true,
+                                                      "OldPeerIsSynthetic":  true
+                                                  },
+                                                  {
+                                                      "Route":  "ACTUAL_VIEWER",
+                                                      "Format":  "TIF",
+                                                      "Phase":  "layers-and-resize",
+                                                      "BaseThumbnails":  7,
+                                                      "MainCompositionsBeforeResize":  1,
+                                                      "AdditionalThumbnailDecodes":  0,
+                                                      "UnchangedBitmapReferences":  5,
+                                                      "ThumbnailSignatureRead":  0,
+                                                      "ThumbnailStampPage":  0,
+                                                      "ThumbnailOverlayAppearance":  0,
+                                                      "Counters":  "Controlled ports, NOT SQL evidence"
+                                                  },
+                                                  {
+                                                      "Route":  "ACTUAL_VIEWER",
+                                                      "Format":  "TIF",
+                                                      "Phase":  "real-lane-scroll-back-and-selection",
+                                                      "Thumbnails":  8,
+                                                      "Full":  2
+                                                  },
+                                                  {
+                                                      "Route":  "ACTUAL_EDITOR",
+                                                      "Format":  "TIF",
+                                                      "Phase":  "layers-resize-filter",
+                                                      "ThumbnailCalls":  5,
+                                                      "AdditionalThumbnailCalls":  0,
+                                                      "StableRows":  5,
+                                                      "StableBitmapReferences":  5,
+                                                      "ThumbnailComposition":  0,
+                                                      "FullCompositions":  5
+                                                  },
+                                                  {
+                                                      "Route":  "ACTUAL_EDITOR",
+                                                      "Format":  "TIF",
+                                                      "Phase":  "real-scroll-physical-rotation-undo",
+                                                      "OnlyChangedThumbnail":  true,
+                                                      "Thumbnails":  9
+                                                  },
+                                                  {
+                                                      "Route":  "ACTUAL_EDITOR",
+                                                      "Format":  "TIF",
+                                                      "Phase":  "crop-exclude-restore-explicit-refresh",
+                                                      "OnlyCroppedThumbnail":  true,
+                                                      "ExcludedMetadataOnly":  true,
+                                                      "ExplicitRefreshDecodes":  5
+                                                  },
+                                                  {
+                                                      "Format":  "TIF",
+                                                      "Phase":  "closed-source-immutable",
+                                                      "Sha256":  "7F9E6E1F8ECEEAFC1738BC617CD6E11BD4DDA0E9B0FDAF9B83D99AF8B66E0426"
+                                                  },
+                                                  {
+                                                      "Route":  "ACTUAL_VIEWER",
+                                                      "Format":  "PDF",
+                                                      "Phase":  "layers-and-resize",
+                                                      "BaseThumbnails":  1,
+                                                      "MainCompositionsBeforeResize":  1,
+                                                      "AdditionalThumbnailDecodes":  0,
+                                                      "UnchangedBitmapReferences":  1,
+                                                      "ThumbnailSignatureRead":  0,
+                                                      "ThumbnailStampPage":  0,
+                                                      "ThumbnailOverlayAppearance":  0,
+                                                      "Counters":  "Controlled ports, NOT SQL evidence"
+                                                  },
+                                                  {
+                                                      "Route":  "ACTUAL_EDITOR",
+                                                      "Format":  "PDF",
+                                                      "Phase":  "layers-resize-filter",
+                                                      "ThumbnailCalls":  1,
+                                                      "AdditionalThumbnailCalls":  0,
+                                                      "StableRows":  1,
+                                                      "StableBitmapReferences":  1,
+                                                      "ThumbnailComposition":  0,
+                                                      "FullCompositions":  5
+                                                  },
+                                                  {
+                                                      "Format":  "PDF",
+                                                      "Phase":  "closed-source-immutable",
+                                                      "Sha256":  "D91B1AF20BCCD9E2374C417B2112B177F8F9BA144E6A3AECAA71A490E0137F14"
+                                                  },
+                                                  {
+                                                      "Route":  "ACTUAL_VIEWER",
+                                                      "Phase":  "B52-RETRY",
+                                                      "ExpectedPages":  5,
+                                                      "ActualPages":  4,
+                                                      "FocusAndLayoutAlternations":  50,
+                                                      "AfterFirstFailureAdditionalThumbnailDecode":  0,
+                                                      "AdditionalMetadataReads":  0,
+                                                      "ExplicitRefreshAttempts":  1,
+                                                      "Suppressed":  458,
+                                                      "ErrorRemainedVisible":  true,
+                                                      "CorrectedControlledMetadataRecovered":  true,
+                                                      "OriginalDocumentMismatchCause":  "NOT_VERIFIED: synthetic metadata correction is not a proposed real DB fix",
+                                                      "SourceUnchanged":  true
+                                                  }
+                                              ],
+                         "controlled_metadata_authorization":  true,
+                         "actual_surface_sql":  false,
+                         "thumbnail_sql_counters_measured":  false,
+                         "thumbnail_sql_zero_fields":  "Controlled composition-route bypass placeholders; not live SQL counts",
+                         "retry_failure_admission_events":  2,
+                         "retry_admission_events":  114,
+                         "surface_evidence":  "C:\\docView_migration\\artifacts\\AgentB-B52\\surfaces-final-Managed\\proof.json",
+                         "worker_evidence":  "C:\\docView_migration\\artifacts\\AgentB-B52\\worker-final-Managed\\worker-proof.json",
+                         "cleanup":  "STAND_RELEASED: wrapper root/captured child identity verified"
+                     },
+                     {
+                         "backend":  "Native",
+                         "source":  "92ceb0e311b147275598c29fa488d653f7b4f869",
+                         "build_errors":  0,
+                         "build_warnings":  320,
+                         "tests":  {
+                                       "total":  148,
+                                       "executed":  148,
+                                       "passed":  148,
+                                       "failed":  0,
+                                       "skipped":  0
+                                   },
+                         "worker_exe_sha256":  "B3F6E21972894E0E99274137A86937BA803419A4428CEDBD199C0187C1063E91",
+                         "worker_dll_sha256":  "A078AD576F0023B2FD3B41B970CA3A54746BF6531CAB7E6146902C9231D87ADE",
+                         "worker_ipc_pass":  true,
+                         "compiled_backend_checked":  true,
+                         "worker_assertions":  11,
+                         "surface_pass":  true,
+                         "actual_viewer_via_registry":  true,
+                         "actual_editor":  true,
+                         "surface_receipt_count":  11,
+                         "surface_receipts":  [
+                                                  {
+                                                      "Phase":  "old-worker-ack-negative",
+                                                      "ActualStdioPeer":  true,
+                                                      "ViewerRefused":  true,
+                                                      "EditorTransportRefused":  true,
+                                                      "OldPeerIsSynthetic":  true
+                                                  },
+                                                  {
+                                                      "Route":  "ACTUAL_VIEWER",
+                                                      "Format":  "TIF",
+                                                      "Phase":  "layers-and-resize",
+                                                      "BaseThumbnails":  7,
+                                                      "MainCompositionsBeforeResize":  1,
+                                                      "AdditionalThumbnailDecodes":  0,
+                                                      "UnchangedBitmapReferences":  5,
+                                                      "ThumbnailSignatureRead":  0,
+                                                      "ThumbnailStampPage":  0,
+                                                      "ThumbnailOverlayAppearance":  0,
+                                                      "Counters":  "Controlled ports, NOT SQL evidence"
+                                                  },
+                                                  {
+                                                      "Route":  "ACTUAL_VIEWER",
+                                                      "Format":  "TIF",
+                                                      "Phase":  "real-lane-scroll-back-and-selection",
+                                                      "Thumbnails":  8,
+                                                      "Full":  2
+                                                  },
+                                                  {
+                                                      "Route":  "ACTUAL_EDITOR",
+                                                      "Format":  "TIF",
+                                                      "Phase":  "layers-resize-filter",
+                                                      "ThumbnailCalls":  5,
+                                                      "AdditionalThumbnailCalls":  0,
+                                                      "StableRows":  5,
+                                                      "StableBitmapReferences":  5,
+                                                      "ThumbnailComposition":  0,
+                                                      "FullCompositions":  5
+                                                  },
+                                                  {
+                                                      "Route":  "ACTUAL_EDITOR",
+                                                      "Format":  "TIF",
+                                                      "Phase":  "real-scroll-physical-rotation-undo",
+                                                      "OnlyChangedThumbnail":  true,
+                                                      "Thumbnails":  9
+                                                  },
+                                                  {
+                                                      "Route":  "ACTUAL_EDITOR",
+                                                      "Format":  "TIF",
+                                                      "Phase":  "crop-exclude-restore-explicit-refresh",
+                                                      "OnlyCroppedThumbnail":  true,
+                                                      "ExcludedMetadataOnly":  true,
+                                                      "ExplicitRefreshDecodes":  5
+                                                  },
+                                                  {
+                                                      "Format":  "TIF",
+                                                      "Phase":  "closed-source-immutable",
+                                                      "Sha256":  "7F9E6E1F8ECEEAFC1738BC617CD6E11BD4DDA0E9B0FDAF9B83D99AF8B66E0426"
+                                                  },
+                                                  {
+                                                      "Route":  "ACTUAL_VIEWER",
+                                                      "Format":  "PDF",
+                                                      "Phase":  "layers-and-resize",
+                                                      "BaseThumbnails":  1,
+                                                      "MainCompositionsBeforeResize":  1,
+                                                      "AdditionalThumbnailDecodes":  0,
+                                                      "UnchangedBitmapReferences":  1,
+                                                      "ThumbnailSignatureRead":  0,
+                                                      "ThumbnailStampPage":  0,
+                                                      "ThumbnailOverlayAppearance":  0,
+                                                      "Counters":  "Controlled ports, NOT SQL evidence"
+                                                  },
+                                                  {
+                                                      "Route":  "ACTUAL_EDITOR",
+                                                      "Format":  "PDF",
+                                                      "Phase":  "layers-resize-filter",
+                                                      "ThumbnailCalls":  1,
+                                                      "AdditionalThumbnailCalls":  0,
+                                                      "StableRows":  1,
+                                                      "StableBitmapReferences":  1,
+                                                      "ThumbnailComposition":  0,
+                                                      "FullCompositions":  5
+                                                  },
+                                                  {
+                                                      "Format":  "PDF",
+                                                      "Phase":  "closed-source-immutable",
+                                                      "Sha256":  "D91B1AF20BCCD9E2374C417B2112B177F8F9BA144E6A3AECAA71A490E0137F14"
+                                                  },
+                                                  {
+                                                      "Route":  "ACTUAL_VIEWER",
+                                                      "Phase":  "B52-RETRY",
+                                                      "ExpectedPages":  5,
+                                                      "ActualPages":  4,
+                                                      "FocusAndLayoutAlternations":  50,
+                                                      "AfterFirstFailureAdditionalThumbnailDecode":  0,
+                                                      "AdditionalMetadataReads":  0,
+                                                      "ExplicitRefreshAttempts":  1,
+                                                      "Suppressed":  458,
+                                                      "ErrorRemainedVisible":  true,
+                                                      "CorrectedControlledMetadataRecovered":  true,
+                                                      "OriginalDocumentMismatchCause":  "NOT_VERIFIED: synthetic metadata correction is not a proposed real DB fix",
+                                                      "SourceUnchanged":  true
+                                                  }
+                                              ],
+                         "controlled_metadata_authorization":  true,
+                         "actual_surface_sql":  false,
+                         "thumbnail_sql_counters_measured":  false,
+                         "thumbnail_sql_zero_fields":  "Controlled composition-route bypass placeholders; not live SQL counts",
+                         "retry_failure_admission_events":  2,
+                         "retry_admission_events":  114,
+                         "surface_evidence":  "C:\\docView_migration\\artifacts\\AgentB-B52\\surfaces-final-Native\\proof.json",
+                         "worker_evidence":  "C:\\docView_migration\\artifacts\\AgentB-B52\\worker-final-Native\\worker-proof.json",
+                         "cleanup":  "STAND_RELEASED: wrapper root/captured child identity verified"
+                     }
+                 ],
+    "focused_test_filter":  "FullyQualifiedName~DatabaseAwareDeadlineTests|FullyQualifiedName~LegacyDatabaseConfigurationTests|FullyQualifiedName~DatabaseActivityTests|FullyQualifiedName~TiffDiagnosticForwardingTests|FullyQualifiedName~DocumentViewerContentTests|FullyQualifiedName~Thumbnail|FullyQualifiedName~DocumentSessionBudgetTests|FullyQualifiedName~DocumentEditorViewModelTests|FullyQualifiedName~DocumentEditingSessionTests|FullyQualifiedName~EditingRendition|FullyQualifiedName~SqlProducerDiagnosticTests|FullyQualifiedName~SqlDiagnosticSessionTests|FullyQualifiedName~SqlClientWorkstationTests|FullyQualifiedName~StampCatalogSqlContractTests|FullyQualifiedName~RuntimeDatabaseRolesTests",
+    "real_readonly_sql":  {
+                              "proof":  {
+                                            "Passed":  true,
+                                            "AppliedCommandTimeoutSeconds":  120,
+                                            "ReadOnly":  true,
+                                            "WaitSeconds":  35,
+                                            "OuterNonSqlBudgetSeconds":  30,
+                                            "CallerCancellationConfirmed":  true,
+                                            "ElapsedMs":  36438,
+                                            "Failure":  null,
+                                            "ConnectionValuesPublished":  false
+                                        },
+                              "evidence":  "C:\\docView_migration\\artifacts\\AgentB-B52\\sql-readonly\\sql-proof.json",
+                              "source_identity":  "Pre-pin working tree SQL120 implementation; final validation/cancellation-callback changes covered by pinned unit tests",
+                              "actual_command_timeout_log_event":  2415,
+                              "sql_mutations":  false,
+                              "repeat_performed":  false
+                          },
+    "sql_a_handoff":  {
+                          "patch_files":  60,
+                          "patch_check":  "git apply --check --unidiff-zero: PASS",
+                          "applied_to_a_source":  false,
+                          "inventory_rows":  329,
+                          "critical_routes":  [
+                                                  "DocumentEditingAccessService.ReadCoreAsync 10s",
+                                                  "DocumentEditingSessionFactory.OpenAsync 2min",
+                                                  "DocumentPropertyService.Run 30s"
+                                              ],
+                          "status":  "INTEGRATION_PENDING_A_SQL_BUDGETS",
+                          "path":  "docs/handoffs/agent-b-thumbnail-completion-52/sql120-a-handoff.md"
+                      },
+    "preserved":  {
+                      "b50_source_evidence_and_tiff_diagnostics":  true,
+                      "found_presentation":  true,
+                      "frozen_database_activity_wait_cursor_unchanged":  true,
+                      "protected_host_not_read_edited_hashed":  true,
+                      "untracked_experiments_preserved":  true,
+                      "full_size_cache_default":  "OFF",
+                      "wang_codepage_policy_unchanged":  true,
+                      "prior_corpus_files":  73,
+                      "prior_corpus_pages_per_backend":  479,
+                      "corpus_repeated":  false
+                  },
+    "limits":  {
+                   "visible_thumbnail_rows":  128,
+                   "retained_thumbnail_bytes":  16777216,
+                   "editor_parallel_pumps":  1,
+                   "editor_prefetch":  0,
+                   "viewer_prefetch":  2,
+                   "transient_failure_cooldown_seconds":  10,
+                   "actual_probe_internal_seconds":  240,
+                   "wrapper_outer_seconds":  300
+               },
+    "remaining":  [
+                      "A-owned automatic DB-route budgets require exact handoff implementation/review; no whole-project SQL120 PASS",
+                      "Original ten TIFF incidents and original PageCountMismatch cause REAL_NOT_VERIFIED",
+                      "Actual domain SQL stamp/signature workload not measured by controlled WPF surfaces",
+                      "A dispatcher-paused crash remains A task; no claim of full incident repair",
+                      "Real endpoints/domain/production acceptance deferred"
+                  ],
+    "guard":  "No shared guard; finite owned PID/starttime/session cleanup",
+    "integration_request":  "docs/handoffs/agent-b-thumbnail-completion-52/integration-request.md",
+    "raw_artifacts_in_git":  false
+}

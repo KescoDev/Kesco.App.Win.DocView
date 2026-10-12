@@ -6,17 +6,38 @@ namespace DocView.Infrastructure;
 /// <summary>Forwards bounded worker-owned timing facts through the existing structured logger.</summary>
 internal static class TiffDiagnosticLogging
 {
-    internal static void Write(ILogger logger, TiffRequestDiagnostics? diagnostics)
+    internal static void Write(ILogger logger, TiffRequestDiagnostics? diagnostics, bool targetedFailure = false)
     {
-        if (diagnostics is null || diagnostics.Version != 1 || !logger.IsEnabled(LogLevel.Debug)) return;
+        if (diagnostics is null || diagnostics.Version != 1) return;
+        if (!targetedFailure && !logger.IsEnabled(LogLevel.Debug)) return;
         if (!Guid.TryParseExact(diagnostics.OperationId, "N", out _) || diagnostics.Frequency <= 0 ||
             diagnostics.Identity is null || diagnostics.Identity.Backend is not ("Managed" or "Native") ||
             diagnostics.Identity.LibraryVersion.Length > 2048 || diagnostics.Stages is null || diagnostics.Stages.Length > 16 ||
             diagnostics.Stages.Any(stage => stage.Stage.Length > 64 || stage.StartTick < 0 || stage.DurationTicks < 0 || stage.Calls < 1))
             throw new InvalidDataException("Invalid optional worker diagnostics.");
-        logger.LogDebug(new EventId(2104, "TiffBackendDiagnostics"),
-            "Worker codec diagnostics {WorkerOperationId} {TiffBackend} {@TiffDiagnostics}",
-            diagnostics.OperationId, diagnostics.Identity.Backend, diagnostics);
+        logger.LogInformation(new EventId(2104, "TiffBackendDiagnostics"),
+            "Worker codec {WorkerOperationId}, backend {TiffBackend}, library {LibraryVersion}, ABI {NativeAbi}, BigTIFF {BigTiff}, codecs {AvailableCodecs}, missing {MissingStages}",
+            diagnostics.OperationId, diagnostics.Identity.Backend, diagnostics.Identity.LibraryVersion,
+            diagnostics.Identity.NativeAbi, diagnostics.Identity.BigTiff,
+            string.Join(",", diagnostics.Identity.AvailableCodecs.Take(32)).Substring(0, Math.Min(1024, string.Join(",", diagnostics.Identity.AvailableCodecs.Take(32)).Length)),
+            string.Join(",", diagnostics.Missing.Take(16)));
+        if (diagnostics.Structure is { } structure)
+        {
+            if (structure.Tags.Length > 16) throw new InvalidDataException("Oversized TIFF structure diagnostic.");
+            logger.LogInformation(new EventId(2112, "TiffStructure"),
+                "TIFF structure {WorkerOperationId}: bytes {FileBytes}, order {ByteOrder}, magic {Magic}, BigTIFF {BigTiff}, first IFD {FirstIfd}, page {PageIndex}, selected {SelectedIfd}, entries {EntryCount}, captured {CapturedEntries}, omitted {OmittedEntries}, truncated {Truncated}, status {Status}",
+                diagnostics.OperationId, structure.FileBytes, structure.ByteOrder, structure.Magic, structure.BigTiff,
+                structure.FirstIfd, structure.PageIndex, structure.SelectedIfd, structure.EntryCount, structure.CapturedEntries,
+                structure.OmittedEntries, structure.Truncated, structure.Status);
+            foreach (var tag in structure.Tags)
+            {
+                if (tag.Values.Length > 4) throw new InvalidDataException("Oversized TIFF tag diagnostic.");
+                logger.LogInformation(new EventId(2113, "TiffTechnicalTag"),
+                    "TIFF tag {WorkerOperationId}: id {TagId}, type {TagType}, count {TagCount}, value or offset {ValueOrOffset}, numeric values {NumericValues}",
+                    diagnostics.OperationId, tag.Id, tag.Type, tag.Count, tag.ValueOrOffset, string.Join(",", tag.Values));
+            }
+        }
+        if (!logger.IsEnabled(LogLevel.Debug)) return;
         // Primitive bounded projections survive the existing protected file policy. The
         // worker CommandId joins these stages to the parent's inherited RequestId/OperationId.
         foreach (var stage in diagnostics.Stages)
@@ -40,6 +61,37 @@ internal static class TiffDiagnosticLogging
                     "Direct-library call {CommandId}: {Provider}, start {StartTick}, duration {DurationTicks}, frequency {Frequency}, outcome {Outcome}",
                     Guid.ParseExact(diagnostics.OperationId, "N"), span.Library, span.StartTick, span.DurationTicks,
                     diagnostics.Frequency, span.Outcome);
+        }
+    }
+    internal static void Failure(ILogger logger, PageFailureDiagnostic? failure)
+    {
+        if (failure is null) return;
+        failure.Validate();
+        logger.LogWarning(new EventId(2114, "PageStructuralFailure"),
+            "Page refusal: stage {Stage}, reason {Reason}, feature {Feature}, expected {Expected}, actual {Actual}, mark {MarkOrdinal}, kind {MarkKind}, codepage {CodePage}, backend {Backend}, HRESULT {HResult}",
+            failure.Stage, failure.Reason, failure.Feature, failure.Expected, failure.Actual, failure.MarkOrdinal,
+            failure.MarkKind, failure.CodePage, failure.Backend, failure.HResult);
+        if (failure.WangBounds is { } bounds)
+            logger.LogWarning(new EventId(2115, "WangParserBounds"),
+                "Wang refusal rule {Rule}: position {ParserOffset}, remaining {RemainingBytes}, kind {RecordKind}, descriptor {DescriptorBytes}, data {DataBytes}, parsed {ParsedRecords}",
+                bounds.Rule, bounds.Offset, bounds.Remaining, bounds.Kind, bounds.DescriptorBytes, bounds.DataBytes, bounds.ParsedRecords);
+        if (failure.CodePage is not null)
+            logger.LogWarning(new EventId(2116, "WangEncodingAdmission"),
+                "Wang encoding: codepage {CodePage}, source {CodePageSource}, field {EncodingField}, encoded bytes {EncodedFieldBytes}",
+                failure.CodePage, failure.CodePageSource ?? (failure.CodePage > 0 ? "ExplicitArchiveProfile" : "Unknown"), failure.EncodingField, failure.EncodedFieldBytes);
+        if (failure.WangHeader is not null || failure.SourceObjectKind is not null)
+            logger.LogWarning(new EventId(2117, "SourceFramingIdentity"),
+                "Source refusal identity: Wang header {WangHeader}, integer width {WangIntegerWidth}, object {SourceObjectKind}, OS code {NativeErrorCode}",
+                failure.WangHeader, failure.WangIntegerWidth, failure.SourceObjectKind, failure.HResult is { } code ? code & 65535 : null);
+    }
+    internal static void BinaryIdentity(ILogger logger, string executable)
+    {
+        foreach (var binary in new[] { (Path: executable, Role: "WorkerExe"), (Path: Path.ChangeExtension(executable, ".dll"), Role: "WorkerAssembly") })
+        {
+            string hash;
+            try { using var input = File.OpenRead(binary.Path); hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(input)); }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException) { hash = "Unavailable"; }
+            logger.LogWarning(new EventId(2118, "WorkerBinaryIdentity"), "Worker binary {Provider}: {DiagnosticFingerprint}", binary.Role, hash);
         }
     }
 }

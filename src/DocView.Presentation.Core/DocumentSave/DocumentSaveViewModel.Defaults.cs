@@ -64,7 +64,7 @@ public sealed partial class DocumentSaveViewModel
     /// <summary>Loads source settings on dialog entry; failure leaves initialization retryable and input untouched.</summary>
     private async Task LoadDefaultsAsync(CancellationToken token)
     {
-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(1));
+        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(1));
         using var request = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token); active = request;
         Set(DocumentSaveDialogState.LoadingDefaults, "Загрузка параметров сохранения…");
         try
@@ -89,7 +89,7 @@ public sealed partial class DocumentSaveViewModel
     private async Task RefreshTypeAsync(CancellationToken token)
     {
         int typeId = Input.Values.TypeId;
-        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(30));
         using var request = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token); active = request;
         Set(DocumentSaveDialogState.LoadingDefaults, "Загрузка типа документа…"); TypeOptions = null;
         try
@@ -107,7 +107,7 @@ public sealed partial class DocumentSaveViewModel
     private async Task ReviewRequisitesAsync(CancellationToken token)
     {
         var input = Input; Guid operation = Guid.NewGuid();
-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(2));
         using var request = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token); active = request;
         Set(DocumentSaveDialogState.Reviewing, "Проверка реквизитов…"); ClearRequisites();
         try
@@ -146,7 +146,7 @@ public sealed partial class DocumentSaveViewModel
     {
         if (defaults.Similar is not { } service) return;
         var input = Input; var mode = SimilarMode; SimilarResults = null;
-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(1));
+        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(1));
         using var request = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token); active = request;
         Set(DocumentSaveDialogState.FindingSimilar, "Поиск похожих документов…");
         try

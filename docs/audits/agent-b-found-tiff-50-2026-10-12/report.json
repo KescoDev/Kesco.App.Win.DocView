@@ -1,0 +1,215 @@
+{
+    "task":  "B50+B51",
+    "branch":  "codex/agent-b-found-tiff-2026-10-12",
+    "status":  "PARTIAL_NOT_READY_FOR_PRODUCT_ACCEPTANCE",
+    "product_commit":  "54e51e8e00897fc2c8911786708f6bcf9ef020f9",
+    "product_tree":  "0c674fb1b05dbb3506f0972f675dec1724a41807",
+    "workers":  [
+                    {
+                        "backend":  "Managed",
+                        "source":  "65385ff50db55a3226259fece7585e5b0619dc5d",
+                        "exe_sha256":  "37EC69AAC581D2B0DB686DA4D3C17DC9A4D51955616F085100F19B3405EB7D66",
+                        "dll_sha256":  "C0A9C30DC2BB336F0398200E65B44C5F108A8A017D2EA00D692EFE555EF6E726",
+                        "worker_ipc_pass":  true,
+                        "assertion_count":  11
+                    },
+                    {
+                        "backend":  "Native",
+                        "source":  "65385ff50db55a3226259fece7585e5b0619dc5d",
+                        "exe_sha256":  "37EC69AAC581D2B0DB686DA4D3C17DC9A4D51955616F085100F19B3405EB7D66",
+                        "dll_sha256":  "2D77E1C71BFF4E1D2EE32AAEC329A40CFE9A5ED8FD0023BE4AF10AD6E6ABD5E1",
+                        "worker_ipc_pass":  true,
+                        "assertion_count":  11
+                    }
+                ],
+    "targeted_tests":  {
+                           "failed":  3,
+                           "failures":  [
+                                            "ThumbnailViewportLoadsOnlyRequestedIncludedPages",
+                                            "SelectionHydrationAndSinglePageEditRetainOtherThumbnailPixels",
+                                            "ExplicitThumbnailRefreshDoesNotReusePreviousPixels"
+                                        ],
+                           "skipped":  0,
+                           "total":  39,
+                           "passed":  36
+                       },
+    "actual_gui":  {
+                       "standalone_layer_display_both_backends_pass":  true,
+                       "integrated_editor_surface":  "NOT_RUN",
+                       "cursor_scope_checks":  11,
+                       "actual_sql":  false,
+                       "harness_cursor_writes":  0,
+                       "native_dpi150":  "NOT_RUN",
+                       "found_existing_profile_pass":  true,
+                       "found_clean_pass":  true
+                   },
+    "corpus":  {
+                   "explicit_profile_evidence":  "C:/docView_migration/artifacts/AgentB-B50/additional-corpus-fa3e28456aa942ef86dac1395cf89895",
+                   "loaded_files_per_backend":  58,
+                   "source_mutated":  false,
+                   "source_code_page_default":  "Unknown",
+                   "rendered_pages_per_backend":  479,
+                   "full_evidence":  "C:/docView_migration/artifacts/AgentB-B50/additional-corpus-1c253fb4c8fa4ec19dd6ccb0b5f4d82c",
+                   "csv_per_backend":  true,
+                   "files":  73,
+                   "bytes":  97119394,
+                   "explicit1251_font72_both_backends_pass":  true,
+                   "unsupported_per_backend":  13,
+                   "refused_tiff_per_backend":  2
+               },
+    "incidents":  [
+                      {
+                          "image_id":  11300,
+                          "status":  [
+                                         "DIAGNOSTICS_READY",
+                                         "REAL_NOT_VERIFIED"
+                                     ]
+                      },
+                      {
+                          "image_id":  11522,
+                          "status":  [
+                                         "DIAGNOSTICS_READY",
+                                         "REAL_NOT_VERIFIED"
+                                     ]
+                      },
+                      {
+                          "image_id":  11424,
+                          "status":  [
+                                         "DIAGNOSTICS_READY",
+                                         "STRUCTURAL_FIXTURE_PASS",
+                                         "REAL_NOT_VERIFIED"
+                                     ]
+                      },
+                      {
+                          "image_id":  11381,
+                          "status":  [
+                                         "DATA_OR_ACCESS_ISSUE",
+                                         "DIAGNOSTICS_READY",
+                                         "REAL_NOT_VERIFIED"
+                                     ]
+                      },
+                      {
+                          "image_id":  4744,
+                          "status":  [
+                                         "DATA_OR_ACCESS_ISSUE",
+                                         "DIAGNOSTICS_READY",
+                                         "REAL_NOT_VERIFIED"
+                                     ]
+                      },
+                      {
+                          "image_id":  11260,
+                          "status":  [
+                                         "DATA_OR_ACCESS_ISSUE",
+                                         "DIAGNOSTICS_READY",
+                                         "REAL_NOT_VERIFIED"
+                                     ]
+                      },
+                      {
+                          "image_id":  7907,
+                          "status":  [
+                                         "DATA_OR_ACCESS_ISSUE",
+                                         "DIAGNOSTICS_READY",
+                                         "REAL_NOT_VERIFIED"
+                                     ]
+                      },
+                      {
+                          "image_id":  7999,
+                          "status":  [
+                                         "DATA_OR_ACCESS_ISSUE",
+                                         "DIAGNOSTICS_READY",
+                                         "REAL_NOT_VERIFIED"
+                                     ]
+                      },
+                      {
+                          "image_id":  11389,
+                          "status":  [
+                                         "SOURCE_FIXED",
+                                         "STRUCTURAL_FIXTURE_PASS",
+                                         "REAL_NOT_VERIFIED"
+                                     ]
+                      },
+                      {
+                          "image_id":  10103,
+                          "status":  [
+                                         "SOURCE_FIXED",
+                                         "STRUCTURAL_FIXTURE_PASS",
+                                         "REAL_NOT_VERIFIED"
+                                     ]
+                      }
+                  ],
+    "integration_requests":  [
+                                 "Application DocumentEditingSession purpose routing/ack",
+                                 "Application EditingRenditionCache base identity",
+                                 "Application DocumentSessionRegistry.BoundedRenderer thumbnail capability",
+                                 "StandDocumentPageRenderer thumbnail forwarding",
+                                 "SimulatedContentRenderer explicit demo acknowledgement",
+                                 "Editor annotation-filter-only retention",
+                                 "EditorViewportLoadCoordinator pending overlap retention",
+                                 "A startup common cursor logger",
+                                 "A page-loading ownership scopes"
+                             ],
+    "changed_paths":  [
+                          "AGENTS.md",
+                          "docs/handoffs/agent-b-found-tiff-50/b51-contract-request.md",
+                          "docs/handoffs/agent-b-found-tiff-50/integration-request.md",
+                          "docs/tasks/agent-b-found-tiff-50-2026-10-12.md",
+                          "docs/tasks/agent-b-thumbnails-base-only-51-2026-10-12.md",
+                          "docs/tasks/parallel-forms-found-tiff-2026-10-12.md",
+                          "src/DocView.Application/Content/DocumentContentCatalog.cs",
+                          "src/DocView.Application/Content/DocumentRenditionCache.cs",
+                          "src/DocView.Application/Content/ThumbnailRenderingContracts.cs",
+                          "src/DocView.Application/Diagnostics/DatabaseActivity.cs",
+                          "src/DocView.Imaging.Contracts/Diagnostics/TiffBackendDiagnostics.cs",
+                          "src/DocView.Imaging.Contracts/Diagnostics/TiffStructureDiagnostic.cs",
+                          "src/DocView.Imaging.Contracts/Rendering/PageFailureDiagnostic.cs",
+                          "src/DocView.Imaging.Contracts/Rendering/PageProtocol.cs",
+                          "src/DocView.Imaging.Worker/Annotations/AnnotationRenderHost.cs",
+                          "src/DocView.Imaging.Worker/Program.cs",
+                          "src/DocView.Imaging/Rendering/PageDecoder.cs",
+                          "src/DocView.Imaging/Tiff/TiffPageDecoder.cs",
+                          "src/DocView.Imaging/Tiff/TiffStructureReader.cs",
+                          "src/DocView.Imaging/TiffCodec/TiffDiagnostics.cs",
+                          "src/DocView.Imaging/Wang/WangAnnotationEnvelope.cs",
+                          "src/DocView.Imaging/Wang/WangAnnotationRasterSource.cs",
+                          "src/DocView.Imaging/Wang/WangAnnotationValueReader.cs",
+                          "src/DocView.Infrastructure/Content/ProcessPageRenderer.cs",
+                          "src/DocView.Infrastructure/Content/TiffDiagnosticLogging.cs",
+                          "src/DocView.Infrastructure/EditingWorkerTransport/EditingWorkerTransport.StampComposition.cs",
+                          "src/DocView.Infrastructure/EditingWorkerTransport/EditingWorkerTransport.cs",
+                          "src/DocView.Infrastructure/Logging/SafeDiagnosticFields.cs",
+                          "src/DocView.Infrastructure/ProcessEditingArtifactProvider/ProcessEditingArtifactProvider.Thumbnails.cs",
+                          "src/DocView.Infrastructure/ProcessEditingArtifactProvider/ProcessEditingArtifactProvider.cs",
+                          "src/DocView.Presentation.Core/Content/ViewportThumbnailViewModel.cs",
+                          "src/DocView.Presentation.Core/DocumentEditorViewModel/DocumentEditorViewModel.Thumbnails.cs",
+                          "src/DocView.Presentation.Core/DocumentEditorViewModel/EditingPageThumbnail.cs",
+                          "src/DocView.Presentation.Wpf/Content/ThumbnailLane.cs",
+                          "src/DocView.Presentation.Wpf/MainWindow/MainWindow.Display.cs",
+                          "src/DocView.Presentation.Wpf/Startup/DatabaseWaitCursor.cs",
+                          "src/DocView.Presentation.Wpf/Workspace/DocumentGridPresentation.cs",
+                          "tests/DocView.Tests/DatabaseActivityTests.cs",
+                          "tests/DocView.Tests/DocumentFullPageCacheTests.cs",
+                          "tests/DocView.Tests/DocumentViewerContentTests.cs",
+                          "tests/DocView.Tests/Imaging/TiffBackends/TiffDiagnosticForwardingTests.cs",
+                          "tools/validation/found-tiff-50/Corpus/Corpus.csproj",
+                          "tools/validation/found-tiff-50/Corpus/Program.cs",
+                          "tools/validation/found-tiff-50/DisplayProof/DisplayProof.csproj",
+                          "tools/validation/found-tiff-50/DisplayProof/Program.cs",
+                          "tools/validation/found-tiff-50/FoundProof/FoundProof.csproj",
+                          "tools/validation/found-tiff-50/FoundProof/Program.cs",
+                          "tools/validation/found-tiff-50/Proof/FoundTiff50.Proof.csproj",
+                          "tools/validation/found-tiff-50/Proof/Program.cs",
+                          "tools/validation/found-tiff-50/Test-AdditionalCorpus.ps1",
+                          "tools/validation/found-tiff-50/WorkerProof/Program.cs",
+                          "tools/validation/found-tiff-50/WorkerProof/WorkerProof.csproj"
+                      ],
+    "limitations":  [
+                        "Original incident TIFF unavailable; no REAL_PASS",
+                        "Actual ordinary-user SQL counters not measured",
+                        "No original user package runtime reproduced",
+                        "Shared ownership requests remain unapplied"
+                    ],
+    "protected_host_changed":  false,
+    "user_experiments_modified":  false,
+    "shared_guard_acquired":  false,
+    "source_payloads_committed":  false
+}

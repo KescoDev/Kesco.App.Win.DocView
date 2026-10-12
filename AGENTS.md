@@ -1,7 +1,45 @@
+# Параллельная работа А54/Б54 — 12.10.2026 21:18 МСК
+
+По поручению пользователя **А ACTIVE [SQL receipts A54](docs/tasks/agent-a-sql-receipts-54-2026-10-12.md)** в прежней ветке:10 явно перечисленных файлов,18 кандидатов, non-fax подтверждение результата после записи и targeted tests. Прежний WAIT А отменён для этого scope. **Б продолжает только B54 thumbnail transient retry**; A54 paths ему не менять. Central SQL120 и frozen policy/cursor прежние.
+A53 принят отдельно: pin7bbb304cf63c0959a4eda119d3ebc7adfe93745b. A54 не становится автоматическим блоком ближайшего merge: координатор может объединить этот принятый pin с reviewed B54, оставив незавершённый A54 в его ветке. А работает отдельными commits; не merge/rebase/integration/main. Полная ownership/проверки/отчёт в задаче. Факсы/close122 paused, protected host не читать/менять, local/untracked сохранить. Публикация не запускает процессы.
+
+---
+
+# Review54 — А принят scoped, Б исправляет transient retry, 12.10.2026
+
+[Review A53/B53](docs/audits/premerge-review-54-2026-10-12/coordinator-review.md): прежние R53 исправлены scoped, найден новый R54-01 — медленные transient ошибки повторяются внутри одного demand и могут не дать завершиться thumbnail pump. **Б ACTIVE [B54](docs/tasks/agent-b-transient-thumbnail-corrections-54-2026-10-12.md)** в прежней ветке; **А WAIT_FOR_B54_REVIEW**, новых product задач нет. Merge пока не выполнен; integration не менять. Прежние stop/assign53 заменены только этим порядком. SQL120 только central, frozen зависимости/ownership сохраняются, факсы/close122 paused, protected host не читать/менять. Не повторять Full/GUI48/corpus; публикация не запускает процессы.
+
+---
+
+# Review53 — два исправления перед merge, 12.10.2026
+
+SQL120 задаётся только централизованно в общем исполнителе БД; R53-01 исправляет внешнюю преждевременную отмену, не добавляет120 в сервисы/формы. Уточнение пользователя20:10 включено в review/A53.
+
+[Результат review A52/B52](docs/audits/premerge-review-53-2026-10-12/coordinator-review.md): MERGE_BLOCKED. А — [SQL120 outer budgets](docs/tasks/agent-a-premerge-corrections-53-2026-10-12.md), Б — [editor thumbnail retry state](docs/tasks/agent-b-premerge-corrections-53-2026-10-12.md). Работа возобновлена в тех же ветках, прежний stop-after-report снят только для этих исправлений. А разрешён один неизменённый pinned import DatabaseAwareDeadline.cs по заданию53; owner Б, policy/API frozen. Остальной ownership52 сохраняется. Не merge и не писать integration/main. Факсы/close122 paused, protected host не читать/менять. Старые original dispatcher/foreground/domain gates не переобъявлены PASS и не запускают новое широкое расследование. Публикация заданий не запускает процессы.
+
+---
+
+# Дополнение B52-RETRY — цикл миниатюр, 12.10.2026
+
+Б: приоритет P1 в текущей ветке — [разбор нового лога и обязательное исправление retry/layout цикла](docs/audits/thumbnail-focus-loop-2026-10-12/triage.md). 49 одинаковых PageCountMismatch за5s, viewport4↔5. Дополнение включено в B52; ownership, SQL120, frozen зависимости и остальные задания сохраняются. Причину исходного расхождения числа страниц не считать установленной. Product исправление и actual GUI проверка ещё предстоят.
+
+---
+
 # Общее требование DB-SQL-TIMEOUT-120 — 12.10.2026 18:01 МСК
 
 **Timeout выполнения всех SQL-команд по умолчанию —120 секунд (CommandTimeout).** Включая текстовые запросы/batches и хранимые процедуры, reader/scalar/nonquery и транзакционные пути. [Полный контракт, внешние deadlines, владелец и проверки](docs/tasks/database-command-timeout-120-2026-10-12.md).
 Б реализует общий default в DataAccess и аудит внешних20/30s ограничений дополнительно к B52; А применяет нужные изменения в своих owned маршрутах через exact handoff. Случайный короткий outer timeout не должен обесценивать120s; user cancellation/close сохраняются. Connect Timeout отдельный, изменения только его недостаточно. Frozen cursor API и прочие ограничения52 неизменны.
+
+---
+
+# Текущие задания revision52 — 12.10.2026 17:41 МСК
+
+Пользователь поручил выдать новые задания в **тех же ветках** после review. [Общий план52 и точное владение](docs/tasks/parallel-completion-52-2026-10-12.md) выше прежних assignment/WAIT.
+- А: [A52 desktop completion](docs/tasks/agent-a-desktop-completion-52-2026-10-12.md), codex/agent-a-forms-ui-2026-10-12: общий page/DB cursor wiring, новый WPF dispatcher-paused incident, фактический child foreground.
+- Б: [B52 thumbnail completion](docs/tasks/agent-b-thumbnail-completion-52-2026-10-12.md), codex/agent-b-found-tiff-2026-10-12: полный production viewer/editor маршрут base-only миниатюр, session/cache/filter/scheduler, три failing tests и actual GUI.
+Известные B51 стыки прямо переданы Б — не ждать повторного ownership разрешения. А разрешён только неизменённый pinned перенос двух B cursor files из65bd17202baab049b58a4ec9799bb747519ffe77 по плану; owner Б, API frozen. Иные чужие product files/moving branches не импортировать. Все paths и gates — в плане.
+Обычный push каждого в своей текущей ветке; merge/main/integration запрещены агентам. Protected host не читать/не менять, local/untracked сохранить, факсы и старый close122 paused. Новый WPF incident А52 — отдельный scope. [Review](docs/audits/parallel-completion-52-2026-10-12/coordinator-review.md) не объявляет runtime PASS. После новых отчётов остановиться до review; публикация документов не запускает процессы.
+Ниже история: при конфликте действует revision52.
 
 ---
 

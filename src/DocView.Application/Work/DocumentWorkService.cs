@@ -60,7 +60,7 @@ public sealed class DocumentWorkService(IDocumentWorkStore store, ILogger<Docume
     /// <summary>Owns one deadline and observes failures without logging private provider messages.</summary>
     private async Task<T> RunAsync<T>(string operation, int documentId, Func<CancellationToken, Task<T>> action, CancellationToken token)
     {
-        using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));
+        using var deadline = new DocView.Application.DatabaseAwareDeadline(timeout ?? TimeSpan.FromSeconds(30));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
         using var scope = logger.BeginScope(new Dictionary<string, object>
         {

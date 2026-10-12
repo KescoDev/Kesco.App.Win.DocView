@@ -81,6 +81,41 @@ public sealed class PreviewTests
         Assert.Null(model.Frame); Assert.False(model.IsBusy); Assert.Equal(0, model.PageIndex);
     }
 
+    [Fact]
+    public async Task PreviewScaleUsesSourceGeometryAndDoesNotDecodeOrAlterFrame()
+    {
+        var catalog = new Catalog(); await using var renderer = new Renderer
+        { Current = Frame with { SourceGeometry = new(1000, 2000, "Pixels", 0, 0) } };
+        await using var model = new PreviewViewModel(UseCase(catalog, renderer));
+        await model.SelectDocumentAsync(new(1), Details(10));
+        var original = model.Frame;
+        var fitted = model.CalculateDisplayLayout(new(400, 300))!;
+        Assert.Equal(400, fitted.Width); Assert.Equal(800, fitted.Height);
+        await model.ZoomAsync(1);
+        Assert.Equal(.5, model.DisplayScale, 8);
+        Assert.True(model.SetDisplayPercent("25,5%", System.Globalization.CultureInfo.GetCultureInfo("ru-RU")));
+        Assert.Equal(255, model.CalculateDisplayLayout(new(400, 300))!.Width, 8);
+        Assert.False(model.SetDisplayPercent("NaN", System.Globalization.CultureInfo.InvariantCulture));
+        Assert.False(model.SetDisplayPercent("0%", System.Globalization.CultureInfo.InvariantCulture));
+        Assert.False(model.SetDisplayPercent("10001%", System.Globalization.CultureInfo.InvariantCulture));
+        model.SetDisplayMode(EditorDisplayMode.FitPage);
+        var whole = model.CalculateDisplayLayout(new(400, 300))!;
+        Assert.Equal(150, whole.Width); Assert.Equal(300, whole.Height);
+        Assert.Same(original, model.Frame); Assert.Single(renderer.Requests); Assert.Equal(1600, model.Resolution);
+    }
+    [Fact]
+    public async Task PdfPercentageUsesSharedLegacyPdfGridAndViewRotation()
+    {
+        var catalog = new Catalog(); await using var renderer = new Renderer
+        { Current = Frame with { SourceGeometry = new(612, 792, "PdfPoints", 0, 1) } };
+        await using var model = new PreviewViewModel(UseCase(catalog, renderer));
+        await model.SelectDocumentAsync(new(1), Details(10));
+        Assert.True(model.SetDisplayScale(1));
+        var grid = StampGeometry.PdfPageSpace(612, 792);
+        var layout = model.CalculateDisplayLayout(new(400, 300))!;
+        Assert.Equal(grid.Height, layout.Width); Assert.Equal(grid.Width, layout.Height);
+        Assert.Single(renderer.Requests);
+    }
     private sealed class Catalog : IDocumentImageCatalog
     {
         internal int Calls; internal bool Visible = true;
@@ -91,8 +126,9 @@ public sealed class PreviewTests
     {
         internal readonly List<(int Page, int Rotation)> Requests = []; internal bool Error;
         internal TaskCompletionSource<PageFrame>? Pending;
+        internal PageFrame Current = Frame;
         public Task<PageFrame> RenderAsync(DocumentImage image, int pageIndex, int maxWidth, int maxHeight, int quarterTurns, CancellationToken cancellationToken)
-        { Requests.Add((pageIndex, quarterTurns)); return Error ? Task.FromException<PageFrame>(new PreviewException("Synthetic safe error")) : Pending?.Task ?? Task.FromResult(Frame); }
+        { Requests.Add((pageIndex, quarterTurns)); return Error ? Task.FromException<PageFrame>(new PreviewException("Synthetic safe error")) : Pending?.Task ?? Task.FromResult(Current); }
         public ValueTask DisposeAsync() => ValueTask.CompletedTask;
     }
 }

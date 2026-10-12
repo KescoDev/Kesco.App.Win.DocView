@@ -13,7 +13,7 @@ public sealed record DocViewLoggingOptions
     /// <summary>Local directory beside the host executable, including single-file deployments; CLI/env may override.</summary>
     public string Directory { get; init; } = Path.Combine(AppContext.BaseDirectory, "logs");
     /// <summary>Size rotation within each dated directory; null explicitly keeps one unlimited daily file.</summary>
-    public long? FileSizeLimitBytes { get; init; } = 16 * 1024 * 1024;
+    public long? FileSizeLimitBytes { get; init; } = 10 * 1024 * 1024;
     /// <summary>Optional advanced per-day part limit; null retains every part throughout the configured days.</summary>
     public int? RetainedFileCount { get; init; }
     /// <summary>Retained local calendar days including today, cleaned on open/day change without a timer.</summary>
@@ -151,7 +151,7 @@ public sealed record DocViewLoggingOptions
     private sealed record Settings
     {
         public Dictionary<string, string> LogLevel { get; init; } = new() { { "Default", "Information" } };
-        public long? FileSizeLimitBytes { get; init; } = 16 * 1024 * 1024;
+        public long? FileSizeLimitBytes { get; init; } = 10 * 1024 * 1024;
         public int? RetainedFileCount { get; init; }
         public int RetentionDays { get; init; } = 3;
         public bool DisableAnonymization { get; init; } = true;

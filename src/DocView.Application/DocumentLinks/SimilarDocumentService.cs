@@ -28,7 +28,7 @@ public sealed class SimilarDocumentService(ISimilarDocumentReader reader, ILogge
         if (people.Length is < 1 or > 1024 || people.Any(x => x <= 0)) throw new ArgumentException("Invalid similarity person selection.");
         var values = review.Validation.Candidate;
         var query = new SimilarDocumentQuery(review.Context, review.Original.DocumentId, values.TypeId, values.Number, values.Date, people, mode);
-        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(30));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
         var id = Guid.NewGuid().ToString("N"); var watch = Stopwatch.StartNew(); string outcome = "Failed";
         using var scope = logger.BeginScope(new Dictionary<string, object>

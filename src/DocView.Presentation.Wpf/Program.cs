@@ -97,7 +97,7 @@ internal static partial class Program
                 throw new ArgumentException("Standalone save entry requires one explicit non-native scope.");
             var standWindow = new DocumentSaveStandWindow(args.Contains("--demo-save-unc", StringComparer.OrdinalIgnoreCase), sink, logging,
                 args.Contains("--demo-save-recovery", StringComparer.OrdinalIgnoreCase));
-            using var standExceptions = new DesktopExceptionObserver(application, standWindow, logging.CreateLogger<DesktopExceptionObserver>());
+            using var standExceptions = new DesktopExceptionObserver(application, standWindow, logging.CreateLogger<DesktopExceptionObserver>(), drainLogs: () => sink.DisposeAsync().AsTask());
             await ShowAndJoinAsync(application, standWindow, null, startupToken);
             return standExceptions.ExitCode;
         }
@@ -329,7 +329,12 @@ internal static partial class Program
                 new DocumentSignatureInteractions(() => owner, signaturePreferences!,
                     (id, text, token) => main!.OpenSignatureMessageAsync(employee, id, text, owner, token), logging),
                 history, scope, employee, logging.CreateLogger<DocumentSignaturesViewModel>()),
-                logging.CreateLogger<DocumentSignaturePanelViewModel>(), id => main!.PublishDocumentMutation(id));
+                logging.CreateLogger<DocumentSignaturePanelViewModel>(), id => main!.PublishDocumentMutation(id),
+                webAddresses is null ? null : async (employee, token) =>
+                {
+                    var address = await new EmployeeProfileNavigation(webAddresses).ResolveAsync(employee, token);
+                    await EmployeeProfileWindow.ShowAsync(owner, address, employee, logging.CreateLogger<EmployeeProfileWindow>(), token);
+                });
         DocumentPropertiesWindow CreateProperties(DocumentReadContext context, int id, System.Windows.Window owner)
         {
             DocumentPropertiesWindow? window = null;
@@ -520,7 +525,8 @@ internal static partial class Program
                     (parent, folder, root, cancellation) => NativeFaxDesktop.CreateAsync(parent, main!.NativeFeatureActor, folder.Id, folder.Direction,
                         database, nativeSave, editingRuntime!.Artifacts, logging, cancellation, nativeFaxMail, subscriptionFactory, sqlCatalog, externalFolders, root, externalProfiles),
                     (parent, root, kind) => new NativeIncomingDesktop(root, main!.NativeFeatureActor, nativeSave, editingRuntime!.Artifacts, parent,
-                        logging: logging, kind: kind, profiles: externalProfiles).CreateWindow(), logging.CreateLogger<NativeExternalFolders>(), token)
+                        logging: logging, kind: kind, profiles: externalProfiles).CreateWindow(), logging.CreateLogger<NativeExternalFolders>(), token),
+                ResolveScannerFolder = token => externalFolders.ResolveScannerAsync(main!.NativeFeatureActor, incomingRoot, token)
             };
         }
         Task<(IPrintAdapter Adapter, IsolatedWindowsPrintAdapter Catalog, bool Enabled, string Printer)> CreateNativePrintAdapterAsync(int actor, DocumentImageMetadata image, CancellationToken token) =>
@@ -651,7 +657,7 @@ internal static partial class Program
                     (response, cancellation) => { cancellation.ThrowIfCancellationRequested(); return main!.OpenNativeMailResponseAsync(origin, image, response); }, token)
             };
         }
-        main = new MainWindow(model, demo, sink, logging.CreateLogger<MainWindow>(), documentSessions, renamer, creator, deleter, mover,
+        main = new MainWindow(model, demo, BorrowedDesktopLogs.Instance, logging.CreateLogger<MainWindow>(), documentSessions, renamer, creator, deleter, mover,
             employee => new DocumentWorkViewModel(employee, work, browser, creator, history),
             (source, ids, ending) => new WorkBatchViewModel(source.EmployeeId, ids, ending, batch, browser, creator, history), history,
             () => new MailingListViewModel(mailingService),
@@ -674,7 +680,7 @@ internal static partial class Program
             database is null ? null : CreateArchiveOutput,
             capture => new MessageSendViewModel(capture, new(composeService, ReadContentDetails), composeService, sendService, mailingService, catalogBrowser.SearchEmployeeNamesAsync),
             new(composeService, ReadContentDetails), operatorLanguage);
-        using var errors = new DesktopExceptionObserver(application, main, logging.CreateLogger<DesktopExceptionObserver>());
+        using var errors = new DesktopExceptionObserver(application, main, logging.CreateLogger<DesktopExceptionObserver>(), main.RequestFatalShutdown, () => sink.DisposeAsync().AsTask());
         using var sqlNotificationsPresenter = new SqlErrorNotificationPresenter(main, sqlDiagnostics, () => operatorLanguage.UiLanguage);
         if (launches is not null)
         {

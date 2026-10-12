@@ -137,7 +137,7 @@ public sealed partial class DocumentStampOverlayService(IDocumentStampOverlayRea
     /// <summary>Owns one operation deadline and records safe scope/timing only; private geometry/bytes/captions never enter logs.</summary>
     private async Task<T> Run<T>(string operation, DocumentSignatureScope target, Func<CancellationToken, Task<T>> action, CancellationToken token)
     {
-        token.ThrowIfCancellationRequested(); using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        token.ThrowIfCancellationRequested(); using var limit = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(30));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, limit.Token);
         var watch = Stopwatch.StartNew(); string outcome = "Failed";
         using var scope = logger.BeginScope(new Dictionary<string, object>

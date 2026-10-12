@@ -34,6 +34,14 @@ public sealed class OwnedBrowserProcess : IAsyncDisposable
     private TaskCompletionSource<BrowserNotice>? pending;
     private Guid pendingId;
     private Guid profileId;
+    private readonly Guid browserSessionId = Guid.NewGuid();
+    private Guid navigationId;
+    private TaskCompletionSource<BrowserNotice>? documentLoaded;
+    private string? abortReason;
+    private bool closeRequested;
+    private Task<int>? exitObservation;
+    public Task<int> WaitForExitAsync(CancellationToken token) =>
+        (exitObservation ?? throw new InvalidOperationException("Browser has not started.")).WaitAsync(token);
     private bool slotHeld, closing;
 
     /// <summary>Supplies the local host executable and owned asynchronous callbacks; never pass page input as an executable path.</summary>
@@ -81,13 +89,40 @@ public sealed class OwnedBrowserProcess : IAsyncDisposable
     }
 
     /// <summary>Loads a trusted form; page/bootstrap data travel only through inherited private pipes, not arguments/logs.</summary>
-    public Task NavigateAsync(Uri address, BrowserBootstrap? bootstrap, CancellationToken token) =>
-        SendAsync(new(BrowserProtocol.Version, Guid.NewGuid(), BrowserCommandKind.Navigate, Address: address.AbsoluteUri, Bootstrap: bootstrap), token);
+    public async Task NavigateAsync(Uri address, BrowserBootstrap? bootstrap, CancellationToken token)
+    {
+        var command = new BrowserCommand(BrowserProtocol.Version, Guid.NewGuid(), BrowserCommandKind.Navigate, Address: address.AbsoluteUri, Bootstrap: bootstrap);
+        var completion = new TaskCompletionSource<BrowserNotice>(TaskCreationOptions.RunContinuationsAsynchronously);
+        lock (sync) { navigationId = command.Id; documentLoaded = completion; }
+        using var loadDeadline = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token);
+        loadDeadline.CancelAfter(TimeSpan.FromSeconds(40));
+        var elapsed = Stopwatch.StartNew();
+        LogLifecycle("NavigationStart", command.Id, address.AbsoluteUri);
+        try
+        {
+            // The command deadline measures host admission, not remote document/network latency.
+            await SendAsync(command, token).ConfigureAwait(false);
+            var result = await completion.Task.WaitAsync(loadDeadline.Token).ConfigureAwait(false);
+            if (result.State != BrowserState.Loaded) throw new BrowserProcessException("Не удалось загрузить основную страницу электронной формы.");
+            LogLifecycle("NavigationEnd", command.Id, "Loaded", elapsed.ElapsedMilliseconds);
+        }
+        catch (Exception error)
+        {
+            string reason = token.IsCancellationRequested ? "CallerCancellation" : lifetime.IsCancellationRequested ? abortReason ?? "TransportFailure" :
+                loadDeadline.IsCancellationRequested ? "MainDocumentDeadline40s" : "NavigationFailure";
+            LogLifecycle("NavigationEnd", command.Id, reason + ": " + error.Message, elapsed.ElapsedMilliseconds);
+            Abort(reason);
+            if (token.IsCancellationRequested) throw new OperationCanceledException(token);
+            throw;
+        }
+        finally { lock (sync) { if (ReferenceEquals(documentLoaded, completion)) documentLoaded = null; } }
+    }
     /// <summary>Applies a coalesced physical viewport update; callers serialize or coalesce size events before this boundary.</summary>
     public Task ResizeAsync(int width, int height, CancellationToken token) =>
         SendAsync(new(BrowserProtocol.Version, Guid.NewGuid(), BrowserCommandKind.Resize, Width: width, Height: height), token);
     /// <summary>Transfers keyboard focus using an acknowledged host command, without a synchronous cross-process UI wait.</summary>
     public Task FocusAsync(CancellationToken token) => SendAsync(new(BrowserProtocol.Version, Guid.NewGuid(), BrowserCommandKind.Focus), token);
+    public Task SetDesktopWaitAsync(bool waiting, CancellationToken token) => SendAsync(new(BrowserProtocol.Version, Guid.NewGuid(), BrowserCommandKind.DesktopCursor, DesktopWaiting: waiting), token);
 
     /// <summary>Only one request may await an acknowledgement; cancellation quarantines rather than reusing a partial frame.</summary>
     private async Task SendAsync(BrowserCommand command, CancellationToken token)
@@ -109,7 +144,7 @@ public sealed class OwnedBrowserProcess : IAsyncDisposable
         }
         catch (Exception error)
         {
-            Abort(); logger.LogWarning("Browser command {Command} failed: {ExceptionType}, elapsed {ElapsedMs} ms",
+            Abort(token.IsCancellationRequested ? "CommandCallerCancellation" : deadline.IsCancellationRequested ? "CommandDeadline" : "CommandFailure"); logger.LogWarning("Browser command {Command} failed: {ExceptionType}, elapsed {ElapsedMs} ms",
                 command.Kind, error.GetType().Name, watch.ElapsedMilliseconds);
             if (token.IsCancellationRequested) throw new OperationCanceledException(token);
             if (error is BrowserProcessException) throw;
@@ -141,6 +176,20 @@ public sealed class OwnedBrowserProcess : IAsyncDisposable
             {
                 var notice = await BrowserProtocol.ReadAsync<BrowserNotice>(process!.StandardOutput.BaseStream, lifetime.Token).ConfigureAwait(false);
                 if (notice is null) throw new EndOfStreamException(); notice.Validate();
+                if (notice.Diagnostic is { } diagnostic)
+                {
+                    logger.LogInformation("Browser diagnostic {BrowserEvent}; session {BrowserSessionId}, navigation {NavigationId}, app {AppProcessId}, host {BrowserProcessId}; address {BrowserAddress}, main {MainFrame}, reason {BrowserReason}, status {HttpStatus}, native {NativeErrorCode}, line {ScriptLine}, column {ScriptColumn}, mode {DocumentMode}, compatibility {CompatMode}, availability {Availability}",
+                        diagnostic.Event, browserSessionId, diagnostic.NavigationId, Environment.ProcessId, process.Id,
+                        diagnostic.Address, diagnostic.MainFrame, diagnostic.Reason, diagnostic.Status is >= 100 and <= 599 ? diagnostic.Status : null,
+                        diagnostic.Status is not null and not (>= 100 and <= 599) ? diagnostic.Status : null, diagnostic.Line,
+                        diagnostic.Column, diagnostic.DocumentMode, diagnostic.CompatMode, diagnostic.Availability);
+                    continue;
+                }
+                lock (sync)
+                {
+                    if (notice.NavigationId == navigationId && notice.State is BrowserState.Loaded or BrowserState.Failed or BrowserState.Blocked)
+                        documentLoaded?.TrySetResult(notice);
+                }
                 // Only validated state/code are diagnostic; bootstrap, URI, proposals and capabilities never enter the log.
                 if (notice.Selection is null)
                     logger.Log(notice.State is BrowserState.Starting or BrowserState.Loaded or BrowserState.Blocked or BrowserState.Failed ? LogLevel.Information : LogLevel.Debug,
@@ -160,10 +209,12 @@ public sealed class OwnedBrowserProcess : IAsyncDisposable
         {
             if (!lifetime.IsCancellationRequested)
             {
-                logger.LogWarning("Browser transport stopped: {ExceptionType}", error.GetType().Name);
+                if (closeRequested && error is EndOfStreamException) { LogLifecycle("ExpectedEof", navigationId, "ParentClose"); return; }
+                logger.LogError(error, "Browser transport stopped unexpectedly; session {BrowserSessionId}, navigation {NavigationId}, app {AppProcessId}, host {BrowserProcessId}; reason {BrowserReason}",
+                    browserSessionId, navigationId, Environment.ProcessId, process?.Id, error.Message);
                 lock (sync) { pending?.TrySetResult(new(BrowserProtocol.Version, pendingId, BrowserState.Failed, "TransportFailure")); }
                 notices.Writer.TryWrite(new(BrowserProtocol.Version, Guid.Empty, BrowserState.Failed, "TransportFailure"));
-                Abort();
+                Abort("UnexpectedTransportFailure");
             }
         }
         finally { notices.Writer.TryComplete(); }
@@ -217,20 +268,63 @@ public sealed class OwnedBrowserProcess : IAsyncDisposable
         start.Environment.Clear(); foreach (var entry in environment) start.Environment[entry.Key] = entry.Value;
         start.ArgumentList.Add("--stdio");
         process = Process.Start(start) ?? throw new InvalidOperationException("Browser host did not start.");
+        try
+        {
+            var version = FileVersionInfo.GetVersionInfo(executable);
+            using var file = File.OpenRead(executable);
+            var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(file));
+            logger.LogInformation("Browser runtime identity; session {BrowserSessionId}, host {BrowserProcessId}, executable {BrowserExecutable}, version {BrowserVersion}, sha256 {BrowserSha256}, contracts {BrowserContractsVersion}, protocol {BrowserProtocolVersion}",
+                browserSessionId, process.Id, executable, version.FileVersion, hash, typeof(BrowserProtocol).Assembly.ManifestModule.ModuleVersionId, BrowserProtocol.Version);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
+        { logger.LogWarning("Browser runtime identity unavailable: {ExceptionType}", error.GetType().Name); }
+        exitObservation = ObserveProcessExitAsync(process);
         logger.LogInformation("Browser process launched: {ProcessId}, elapsed {ElapsedMs} ms", process.Id, elapsed.ElapsedMilliseconds);
         try { job = new BrowserProcessJob(process); }
         catch { try { process.Kill(entireProcessTree: true); } catch (InvalidOperationException) { } throw; }
     }
+    private async Task<int> ObserveProcessExitAsync(Process owned)
+    {
+        var started = owned.StartTime.ToUniversalTime(); int id = owned.Id;
+        await owned.WaitForExitAsync().ConfigureAwait(false);
+        int code = owned.ExitCode;
+        logger.Log(closeRequested || lifetime.IsCancellationRequested ? LogLevel.Information : LogLevel.Error,
+            "Browser process exit; session {BrowserSessionId}, navigation {NavigationId}, app {AppProcessId}, host {BrowserProcessId}, start {BrowserStartTime}, code {BrowserExitCode}, requested {CloseRequested}, abort {BrowserReason}",
+            browserSessionId, navigationId, Environment.ProcessId, id, started, code, closeRequested, abortReason);
+        return code;
+    }
     private async Task DrainStderrAsync()
     {
-        // Dependency diagnostics may contain page data: drain with a fixed buffer, never forward or retain their contents.
-        byte[] buffer = new byte[1024];
-        try { while (await process!.StandardError.BaseStream.ReadAsync(buffer, lifetime.Token).ConfigureAwait(false) != 0) { } }
+        // Drain continuously even after the capture allowance is exhausted. Never ReadLine on unbounded native text.
+        char[] buffer = new char[1024]; long total = 0, captured = 0;
+        try
+        {
+            int read;
+            while ((read = await process!.StandardError.ReadAsync(buffer.AsMemory(), CancellationToken.None).ConfigureAwait(false)) != 0)
+            {
+                total += read; int take = (int)Math.Min(read, Math.Max(0, 16384 - captured));
+                if (take > 0)
+                {
+                    logger.LogWarning("Browser native stderr; session {BrowserSessionId}, navigation {NavigationId}, host {BrowserProcessId}, text {BrowserStderr}",
+                        browserSessionId, navigationId, process.Id, new string(buffer, 0, take));
+                    captured += take;
+                }
+            }
+        }
         catch (Exception error) when (lifetime.IsCancellationRequested || error is IOException or ObjectDisposedException) { }
+        finally { LogLifecycle("StderrDrain", navigationId, $"Captured={captured};Discarded={total - captured}"); }
     }
 
     /// <summary>Signals cancellation and closes only the owned job immediately; safe to call before destroying the parent's HWND.</summary>
-    public void Abort() { lifetime.Cancel(); Interlocked.Exchange(ref job, null)?.Dispose(); }
+    public void Abort() => Abort("OwnerAbort");
+    private void Abort(string reason)
+    {
+        if (Interlocked.CompareExchange(ref abortReason, reason, null) is null) LogLifecycle("Abort", navigationId, reason);
+        lifetime.Cancel(); Interlocked.Exchange(ref job, null)?.Dispose();
+    }
+    private void LogLifecycle(string action, Guid navigation, string? reason, long? elapsed = null) =>
+        logger.LogInformation("Browser lifecycle {BrowserEvent}; session {BrowserSessionId}, navigation {NavigationId}, app {AppProcessId}, host {BrowserProcessId}, reason {BrowserReason}, elapsed {ElapsedMs}",
+            action, browserSessionId, navigation, Environment.ProcessId, process?.Id, BrowserDiagnostic.Bound(reason, 4096), elapsed);
 
     /// <summary>Shares one observed teardown task; callers must await it before destroying their native parent view.</summary>
     public ValueTask DisposeAsync()
@@ -239,6 +333,7 @@ public sealed class OwnedBrowserProcess : IAsyncDisposable
     }
     private async Task DisposeCoreAsync()
     {
+        closeRequested = true; LogLifecycle("Dispose", navigationId, "OwnerDispose");
         if (startTask?.IsCompletedSuccessfully == true && process is not null && !lifetime.IsCancellationRequested)
         {
             using var closeDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(5));
@@ -259,13 +354,14 @@ public sealed class OwnedBrowserProcess : IAsyncDisposable
             {
                 if (!owned.HasExited) owned.Kill(entireProcessTree: true);
                 await owned.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false);
+                LogLifecycle("ProcessExit", navigationId, $"Code={owned.ExitCode};Requested={closeRequested};Abort={abortReason};Started={owned.StartTime.ToUniversalTime():O}");
             }
             catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception or TimeoutException)
             { logger.LogWarning("Browser cleanup failed: {ExceptionType}", error.GetType().Name); }
-            finally { owned.StandardInput.Dispose(); owned.StandardOutput.Dispose(); owned.StandardError.Dispose(); }
         }
         notices.Writer.TryComplete();
-        foreach (var task in new[] { readerTask, consumerTask, stderrTask }) if (task is not null) try { await task.ConfigureAwait(false); } catch { }
+        foreach (var task in new Task?[] { readerTask, consumerTask, stderrTask, exitObservation }) if (task is not null) try { await task.ConfigureAwait(false); } catch { }
+        if (process is { } drained) { drained.StandardInput.Dispose(); drained.StandardOutput.Dispose(); drained.StandardError.Dispose(); }
         process?.Dispose(); process = null; if (slotHeld) { slotHeld = false; HostSlots.Release(); }
         CleanupProfile();
         logger.LogDebug("Owned browser resources released");

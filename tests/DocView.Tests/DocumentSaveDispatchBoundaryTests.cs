@@ -121,6 +121,7 @@ public sealed partial class DocumentSaveDispatchBoundaryTests
         public bool CancelDispatch, HoldDispatch, RejectSecondAdmission, FailRelease;
         public int Dispatches, Preparations, Releases, Finalizations, Admissions;
         public Action<string>? Observe;
+        public Func<CancellationToken, Task>? BeforeJournalRead;
         public TaskCompletionSource Entered = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public TaskCompletionSource Release = new(TaskCreationOptions.RunContinuationsAsynchronously);
         private DocumentSaveJournalEntry? entry;
@@ -133,7 +134,8 @@ public sealed partial class DocumentSaveDispatchBoundaryTests
         { Observe?.Invoke("Prepare"); Preparations++; return Task.FromResult(artifact); }
         public Task ReleaseAsync(Guid operationId, CancellationToken token) { Releases++; if (FailRelease) throw new IOException("Injected cleanup refusal."); return Task.CompletedTask; }
         public Task<DocumentSaveStage> StageAsync(Guid operationId, int archiveId, DocumentSaveArtifact value, CancellationToken token) => Task.FromResult(new DocumentSaveStage(Guid.NewGuid(), archiveId, value));
-        public Task<DocumentSaveJournalEntry?> ReadAsync(Guid operationId, CancellationToken token) => Task.FromResult(entry);
+        public async Task<DocumentSaveJournalEntry?> ReadAsync(Guid operationId, CancellationToken token)
+        { if (BeforeJournalRead is not null) await BeforeJournalRead(token); return entry; }
         public Task<ImmutableArray<DocumentSaveJournalEntry>> ReadPendingAsync(int maximum, CancellationToken token) => Task.FromResult(entry is null ? ImmutableArray<DocumentSaveJournalEntry>.Empty : [entry]);
         public Task WriteAsync(DocumentSaveJournalEntry value, long? expectedRevision, CancellationToken token)
         {

@@ -105,7 +105,7 @@ public sealed class DocumentSavePreparation(IEditingArtifactProvider artifacts, 
     public async Task TransferStandSubsetsForShutdownAsync(IDocumentSaveJournal journal, IDocumentSaveStageVerifier staging, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(journal); ArgumentNullException.ThrowIfNull(staging);
-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(2));
         using var requestScope = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
         var transferToken = requestScope.Token;
         Entry[] retained;
@@ -150,8 +150,8 @@ public sealed class DocumentSavePreparation(IEditingArtifactProvider artifacts, 
     public async Task TransferNativeForShutdownAsync(IDocumentSaveJournal journal, IDurableDocumentSaveArtifactVerifier durable, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(journal); ArgumentNullException.ThrowIfNull(durable);
-        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
-        deadline.CancelAfter(TimeSpan.FromMinutes(2));
+        using var budget = new DatabaseAwareDeadline(TimeSpan.FromMinutes(2));
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token, budget.Token);
         Entry[] retained;
         lock (sync) retained = entries.Values.Where(entry => entry.Request.DestinationOrigin is not SimulatorDocumentContext &&
             entry.Request.Source.CapturedEditingBaseline()?.Origin is not SimulatorDocumentContext).ToArray();

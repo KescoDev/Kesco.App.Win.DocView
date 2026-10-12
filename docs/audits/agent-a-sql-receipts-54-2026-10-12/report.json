@@ -1,0 +1,602 @@
+{
+    "task":  "A54",
+    "status":  "IMPLEMENTED_AND_CONTROLLED_VALIDATED_READY_FOR_SCOPED_REVIEW",
+    "branch":  "codex/agent-a-forms-ui-2026-10-12",
+    "task_head":  "6c2750ec8392cfbb828849528e29a073ae4320d4",
+    "product":  "39501501be6a4366bd685b50f2fabe0b422a4efb",
+    "tree":  "e2acb3735fb2ac0fad3d5a0e2bbbda65caf83e60",
+    "groups":  [
+                   "06e4f728",
+                   "a120cfa2",
+                   "39501501"
+               ],
+    "a53_accepted_report_pin":  "7bbb304cf63c0959a4eda119d3ebc7adfe93745b",
+    "a54_blocks_immediate_a53_b54_merge":  false,
+    "inventory_dispositions":  [
+                                   {
+                                       "id":  1,
+                                       "path":  "src/DocView.Persistence.SqlServer/SqlSharedFolderStore/SqlSharedFolderStore.Memberships.cs",
+                                       "original_line":  65,
+                                       "original_declaration":  "using var receipt = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+                                       "method":  "ChangeOriginalMembershipsAsync",
+                                       "call_chain":  "Shared.MembershipObservation",
+                                       "classification":  "PURE_SQL_CENTRAL_TIMEOUT",
+                                       "old_cancellation_owner":  "independent CTS after normal write response; not linked to caller",
+                                       "new_cancellation_owner":  "CancellationToken.None for SQL confirmation; executor command timeout",
+                                       "write_dispatched_boundary":  "Shared.Membership normal response before Present verification",
+                                       "on_failure":  "MayHaveCommitted and ConfirmedCount; no next write"
+                                   },
+                                   {
+                                       "id":  2,
+                                       "path":  "src/DocView.Persistence.SqlServer/SqlSharedFolderStore/SqlSharedFolderStore.Grants.cs",
+                                       "original_line":  90,
+                                       "original_declaration":  "using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+                                       "method":  "EditOriginalAsync individual",
+                                       "call_chain":  "Shared.GrantReceipt",
+                                       "classification":  "PURE_SQL_CENTRAL_TIMEOUT",
+                                       "old_cancellation_owner":  "independent CTS after normal write response; not linked to caller",
+                                       "new_cancellation_owner":  "CancellationToken.None for SQL confirmation; executor command timeout",
+                                       "write_dispatched_boundary":  "Shared.GrantAdd/Rights/Remove normal response",
+                                       "on_failure":  "MayHaveCommitted and confirmed prefix"
+                                   },
+                                   {
+                                       "id":  3,
+                                       "path":  "src/DocView.Persistence.SqlServer/SqlSharedFolderStore/SqlSharedFolderStore.Grants.cs",
+                                       "original_line":  97,
+                                       "original_declaration":  "using var completion = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+                                       "method":  "EditOriginalAsync completion",
+                                       "call_chain":  "Shared.Grants",
+                                       "classification":  "PURE_SQL_CENTRAL_TIMEOUT",
+                                       "old_cancellation_owner":  "independent CTS after normal write response; not linked to caller",
+                                       "new_cancellation_owner":  "CancellationToken.None for SQL confirmation; executor command timeout",
+                                       "write_dispatched_boundary":  "All original grant writes returned and individual receipts verified",
+                                       "on_failure":  "MayHaveCommitted; retained prefix, no complete success"
+                                   },
+                                   {
+                                       "id":  4,
+                                       "path":  "src/DocView.Persistence.SqlServer/SqlFolderRuleStore/SqlFolderRuleStore.OriginalCrud.cs",
+                                       "original_line":  40,
+                                       "original_declaration":  "using var receipt = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+                                       "method":  "SaveOriginalAsync",
+                                       "call_chain":  "FolderRule.Crud.Receipt",
+                                       "classification":  "PURE_SQL_CENTRAL_TIMEOUT",
+                                       "old_cancellation_owner":  "independent CTS after normal write response; not linked to caller",
+                                       "new_cancellation_owner":  "CancellationToken.None for SQL confirmation; executor command timeout",
+                                       "write_dispatched_boundary":  "FolderRule.Save normal response before candidate state verification",
+                                       "on_failure":  "MayHaveChangedRules"
+                                   },
+                                   {
+                                       "id":  5,
+                                       "path":  "src/DocView.Persistence.SqlServer/SqlFolderRuleStore/SqlFolderRuleStore.OriginalCrud.cs",
+                                       "original_line":  79,
+                                       "original_declaration":  "using var receipt = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+                                       "method":  "DeleteOriginalAsync individual",
+                                       "call_chain":  "FolderRule.Crud.Receipt",
+                                       "classification":  "PURE_SQL_CENTRAL_TIMEOUT",
+                                       "old_cancellation_owner":  "independent CTS after normal write response; not linked to caller",
+                                       "new_cancellation_owner":  "CancellationToken.None for SQL confirmation; executor command timeout",
+                                       "write_dispatched_boundary":  "FolderRule.Delete normal response before authorized absence proof",
+                                       "on_failure":  "MayHaveChangedRules/VerifiedDeleted; no next write"
+                                   },
+                                   {
+                                       "id":  6,
+                                       "path":  "src/DocView.Persistence.SqlServer/SqlFolderRuleStore/SqlFolderRuleStore.OriginalCrud.cs",
+                                       "original_line":  84,
+                                       "original_declaration":  "using var completion = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+                                       "method":  "DeleteOriginalAsync completion",
+                                       "call_chain":  "FolderRule.Delete.Receipt",
+                                       "classification":  "PURE_SQL_CENTRAL_TIMEOUT",
+                                       "old_cancellation_owner":  "independent CTS after normal write response; not linked to caller",
+                                       "new_cancellation_owner":  "CancellationToken.None for SQL confirmation; executor command timeout",
+                                       "write_dispatched_boundary":  "All original deletes individually verified",
+                                       "on_failure":  "MayHaveChangedRules; full verified count retained"
+                                   },
+                                   {
+                                       "id":  7,
+                                       "path":  "src/DocView.Persistence.SqlServer/SqlCatalogStore/SqlCatalogStore.OriginalResolve.cs",
+                                       "original_line":  46,
+                                       "original_declaration":  "using var receipt = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+                                       "method":  "OriginalFullPathAsync",
+                                       "call_chain":  "Catalog.Session",
+                                       "classification":  "PURE_SQL_CENTRAL_TIMEOUT",
+                                       "old_cancellation_owner":  "independent CTS after normal write response; not linked to caller",
+                                       "new_cancellation_owner":  "CancellationToken.None for SQL confirmation; executor command timeout",
+                                       "write_dispatched_boundary":  "Catalog.Resolve/sp_DocFullPath complete normal outputs",
+                                       "on_failure":  "CommitOutcomeUnknown; no RPC replay"
+                                   },
+                                   {
+                                       "id":  8,
+                                       "path":  "src/DocView.Persistence.SqlServer/Signatures/SqlDocumentSignatureStore.cs",
+                                       "original_line":  189,
+                                       "original_declaration":  "using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+                                       "method":  "ReadReceiptAsync",
+                                       "call_chain":  "Signature.Receipt or Signature.FinancialReceipt",
+                                       "classification":  "PURE_SQL_CENTRAL_TIMEOUT",
+                                       "old_cancellation_owner":  "independent CTS after normal write response; not linked to caller",
+                                       "new_cancellation_owner":  "CancellationToken.None for SQL confirmation; executor command timeout",
+                                       "write_dispatched_boundary":  "Original add/remove/financial command normal response",
+                                       "on_failure":  "MayHaveCommitted/RemovedConfirmationTransactions"
+                                   },
+                                   {
+                                       "id":  9,
+                                       "path":  "src/DocView.Persistence.SqlServer/DocumentProperties/SqlDocumentPropertyStore.cs",
+                                       "original_line":  133,
+                                       "original_declaration":  "using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+                                       "method":  "ObserveAsync",
+                                       "call_chain":  "Properties.Metadata.Receipt or Properties.Persons.Receipt",
+                                       "classification":  "PURE_SQL_CENTRAL_TIMEOUT",
+                                       "old_cancellation_owner":  "independent CTS after normal write response; not linked to caller",
+                                       "new_cancellation_owner":  "CancellationToken.None for SQL confirmation; executor command timeout",
+                                       "write_dispatched_boundary":  "Original metadata/persons normal response",
+                                       "on_failure":  "MayHaveCommitted/ConfirmedSteps; next write stopped"
+                                   },
+                                   {
+                                       "id":  10,
+                                       "path":  "src/DocView.Persistence.SqlServer/DocumentSave/SqlDocumentSaveFinalizationStore.cs",
+                                       "original_line":  40,
+                                       "original_declaration":  "using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+                                       "method":  "SetPersonsAsync",
+                                       "call_chain":  "Save.Finalize.Current",
+                                       "classification":  "PURE_SQL_CENTRAL_TIMEOUT",
+                                       "old_cancellation_owner":  "independent CTS after normal write response; not linked to caller",
+                                       "new_cancellation_owner":  "CancellationToken.None for SQL confirmation; executor command timeout",
+                                       "write_dispatched_boundary":  "Save.Finalize.Persons normal response",
+                                       "on_failure":  "InvalidReceipt or exception; no success step"
+                                   },
+                                   {
+                                       "id":  11,
+                                       "path":  "src/DocView.Persistence.SqlServer/DocumentSave/SqlDocumentSaveFinalizationStore.cs",
+                                       "original_line":  78,
+                                       "original_declaration":  "using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+                                       "method":  "EnsureLinkAsync",
+                                       "call_chain":  "Save.Finalize.LinkExists then Save.Finalize.Current",
+                                       "classification":  "PURE_SQL_CENTRAL_TIMEOUT",
+                                       "old_cancellation_owner":  "independent CTS after normal write response; not linked to caller",
+                                       "new_cancellation_owner":  "CancellationToken.None for SQL confirmation; executor command timeout",
+                                       "write_dispatched_boundary":  "Save.Finalize.Link/sp_MakeDocsLink normal response",
+                                       "on_failure":  "InvalidReceipt or exception; no success step"
+                                   },
+                                   {
+                                       "id":  12,
+                                       "path":  "src/DocView.Persistence.SqlServer/DocumentSave/SqlDocumentSaveFinalizationStore.cs",
+                                       "original_line":  120,
+                                       "original_declaration":  "using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+                                       "method":  "AssociateFaxAsync",
+                                       "call_chain":  "Save.Finalize.FaxImages/Current",
+                                       "classification":  "USER_DEFERRED_FAX",
+                                       "old_cancellation_owner":  "independent CTS after normal write response; not linked to caller",
+                                       "new_cancellation_owner":  "Unchanged",
+                                       "write_dispatched_boundary":  "UNCHANGED",
+                                       "on_failure":  "UNCHANGED"
+                                   },
+                                   {
+                                       "id":  13,
+                                       "path":  "src/DocView.Persistence.SqlServer/DocumentLinks/SqlDocumentLinkStore.cs",
+                                       "original_line":  69,
+                                       "original_declaration":  "using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+                                       "method":  "AddAsync",
+                                       "call_chain":  "Links.Add.Receipt",
+                                       "classification":  "PURE_SQL_CENTRAL_TIMEOUT",
+                                       "old_cancellation_owner":  "independent CTS after normal write response; not linked to caller",
+                                       "new_cancellation_owner":  "CancellationToken.None for SQL confirmation; executor command timeout",
+                                       "write_dispatched_boundary":  "Links.Add/sp_MakeDocsLink actual return identity",
+                                       "on_failure":  "MayHaveCommitted; no replay"
+                                   },
+                                   {
+                                       "id":  14,
+                                       "path":  "src/DocView.Infrastructure/DocumentSave/NativeArchiveMutationBoundary.cs",
+                                       "original_line":  67,
+                                       "original_declaration":  "using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+                                       "method":  "ExecuteCoreAsync abort",
+                                       "call_chain":  "ProcessDocumentSaveJournal.WriteMutationAsync Aborted",
+                                       "classification":  "RETAINED_LOCAL_IO_10S",
+                                       "old_cancellation_owner":  "independent local journal CTS10s before SQL dispatch",
+                                       "new_cancellation_owner":  "Unchanged",
+                                       "write_dispatched_boundary":  "Accepted journal exists; second guard refused BEFORE repository.ExecuteAsync",
+                                       "on_failure":  "No durable Aborted invented; Rejected on error"
+                                   },
+                                   {
+                                       "id":  15,
+                                       "path":  "src/DocView.Infrastructure/DocumentSave/NativeArchiveMutationBoundary.cs",
+                                       "original_line":  76,
+                                       "original_declaration":  "using var receiptDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(15));",
+                                       "method":  "ExecuteCoreAsync receipt",
+                                       "call_chain":  "SqlNativeArchiveMutationRepository.ReadAsync then ProcessDocumentSaveJournal.WriteMutationAsync Confirmed",
+                                       "classification":  "SPLIT_SQL_AND_LOCAL_IO",
+                                       "old_cancellation_owner":  "independent CTS after normal write response; not linked to caller",
+                                       "new_cancellation_owner":  "CancellationToken.None for SQL; separate independent CTS15s only after proof validation for local journal",
+                                       "write_dispatched_boundary":  "DispatchIntent durable then repository.ExecuteAsync normal response",
+                                       "on_failure":  "Unknown and DispatchIntent; no durable success/replay"
+                                   },
+                                   {
+                                       "id":  16,
+                                       "path":  "src/DocView.Infrastructure/DocumentSave/NativeArchiveMutationBoundary.cs",
+                                       "original_line":  132,
+                                       "original_declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+                                       "method":  "OwnedAsync",
+                                       "call_chain":  "gate/admission/journal plus repository SQL",
+                                       "classification":  "DATABASE_AWARE_NON_SQL_2MIN",
+                                       "old_cancellation_owner":  "caller + lifetime + independent CTS2min",
+                                       "new_cancellation_owner":  "caller + lifetime + DatabaseAwareDeadline2min; suspend only across executor SQL",
+                                       "write_dispatched_boundary":  "Lifetime scope spans dispatch; effects tracked separately",
+                                       "on_failure":  "Caller/lifetime cancellation retained; pending drained; uncertainty unchanged"
+                                   },
+                                   {
+                                       "id":  17,
+                                       "path":  "src/DocView.Infrastructure/DocumentSave/NativeImageDeletionBoundary.cs",
+                                       "original_line":  65,
+                                       "original_declaration":  "using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+                                       "method":  "DeleteImageOnceAsync abort",
+                                       "call_chain":  "ProcessDocumentSaveJournal.WriteImageDeletionAsync Aborted",
+                                       "classification":  "RETAINED_LOCAL_IO_10S",
+                                       "old_cancellation_owner":  "independent local journal CTS10s before SQL dispatch",
+                                       "new_cancellation_owner":  "Unchanged",
+                                       "write_dispatched_boundary":  "Accepted journal exists; second guard refused BEFORE repository.DeleteAsync",
+                                       "on_failure":  "Exception; finally releases gate; no durable Aborted invented"
+                                   },
+                                   {
+                                       "id":  18,
+                                       "path":  "src/DocView.Infrastructure/DocumentSave/NativeImageDeletionBoundary.cs",
+                                       "original_line":  76,
+                                       "original_declaration":  "using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(15));",
+                                       "method":  "DeleteImageOnceAsync receipt",
+                                       "call_chain":  "SqlNativeImageDeletionRepository.ReadAsync then ProcessDocumentSaveJournal.WriteImageDeletionAsync Confirmed",
+                                       "classification":  "SPLIT_SQL_AND_LOCAL_IO",
+                                       "old_cancellation_owner":  "independent CTS after normal write response; not linked to caller",
+                                       "new_cancellation_owner":  "CancellationToken.None for SQL; separate independent CTS15s only after proof validation for local journal",
+                                       "write_dispatched_boundary":  "DispatchIntent durable then repository.DeleteAsync normal response",
+                                       "on_failure":  "OutcomeUnknown and DispatchIntent; no durable success/replay"
+                                   }
+                               ],
+    "disposition_counts":  {
+                               "retained_local_io":  2,
+                               "pure_sql_central_timeout":  12,
+                               "user_deferred_fax":  1,
+                               "mixed_sql_local_split":  2,
+                               "database_aware_non_sql_owner":  1
+                           },
+    "tests":  {
+                  "filter":  "SqlReceiptBudget54Tests|SharedMembershipBoundaryTests|NativeArchiveMutationTests|NativeImageDeletionTests|FolderRulePartialDeletionTests|DocumentLinkPatternTests|CatalogSettingsBoundaryTests|DocumentPropertyServiceTests|DocumentSignatureServiceTests|SqlNativeArchiveMutationTests|SqlNativeDocumentSaveRepositoryTests",
+                  "total":  131,
+                  "passed":  131,
+                  "failed":  0,
+                  "skipped":  0,
+                  "new_a54":  36,
+                  "related_existing":  95,
+                  "duration_seconds":  27,
+                  "sql_model_seconds_per_receipt":  35,
+                  "actual_token_path":  true,
+                  "controlled_suspend_for_database":  true,
+                  "real_sql_timeout_acceptance":  false,
+                  "new_cases":  [
+                                    {
+                                        "testName":  "DocView.Tests.NativeImageDeletionTests.Receipt54ImageSqlFailureRetainsFenceAndReleasesOwnedGate",
+                                        "outcome":  "Passed"
+                                    },
+                                    {
+                                        "testName":  "DocView.Tests.NativeArchiveMutationTests.Receipt54SqlAndLocalJournalHaveSeparateBudgetsAfterLateCancel(kind: Merge)",
+                                        "outcome":  "Passed"
+                                    },
+                                    {
+                                        "testName":  "DocView.Tests.SqlReceiptBudget54Tests.NonFaxFinalizationConfirmsSqlAfterLateCancel(link: False, fail: True)",
+                                        "outcome":  "Passed"
+                                    },
+                                    {
+                                        "testName":  "DocView.Tests.SqlReceiptBudget54Tests.SequentialDeletionRetainsConfirmedPrefixAndStopsNextDispatch(fault: \"cancel\", writes: 1, confirmed: 1)",
+                                        "outcome":  "Passed"
+                                    },
+                                    {
+                                        "testName":  "DocView.Tests.SqlReceiptBudget54Tests.MetadataAndPersonsReceiptUseIndependentSqlPolicy(persons: False, fail: False)",
+                                        "outcome":  "Passed"
+                                    },
+                                    {
+                                        "testName":  "DocView.Tests.SqlReceiptBudget54Tests.MetadataAndPersonsReceiptUseIndependentSqlPolicy(persons: True, fail: False)",
+                                        "outcome":  "Passed"
+                                    },
+                                    {
+                                        "testName":  "DocView.Tests.SqlReceiptBudget54Tests.SignatureReceiptRetainsOriginalIdentityAndUncertainFailures(fail: True)",
+                                        "outcome":  "Passed"
+                                    },
+                                    {
+                                        "testName":  "DocView.Tests.NativeArchiveMutationTests.Receipt54LocalJournalHangIsFiniteAndOwnerDrains(abort: True)",
+                                        "outcome":  "Passed"
+                                    },
+                                    {
+                                        "testName":  "DocView.Tests.SqlReceiptBudget54Tests.MetadataAndPersonsReceiptUseIndependentSqlPolicy(persons: True, fail: True)",
+                                        "outcome":  "Passed"
+                                    },
+                                    {
+                                        "testName":  "DocView.Tests.SharedMembershipBoundaryTests.Receipt54NormalMembershipResponseSurvivesLateCancelAnd35SecondSql",
+                                        "outcome":  "Passed"
+                                    },
+                                    {
+                                        "testName":  "DocView.Tests.SqlReceiptBudget54Tests.FinancialPrefixReceiptSurvivesCancelWithoutDispatchingSignatureDeletion",
+                                        "outcome":  "Passed"
+                                    },
+                                    {
+                                        "testName":  "DocView.Tests.SqlReceiptBudget54Tests.OriginalCatalogRpcKeepsIndependentSessionReceipt(receiptFailure: True)",
+                                        "outcome":  "Passed"
+                                    },
+                                    {
+                                        "testName":  "DocView.Tests.SqlReceiptBudget54Tests.RuleReceiptOrResponseFailureNeverRetriesOrClaimsRollback(responseFailure: False)",
+                                        "outcome":  "Passed"
+                                    },
+                                    {
+                                        "testName":  "DocView.Tests.SqlReceiptBudget54Tests.SequentialDeletionRetainsConfirmedPrefixAndStopsNextDispatch(fault: \"receipt\", writes: 2, confirmed: 1)",
+                                        "outcome":  "Passed"
+                                    },
+                                    {
+                                        "testName":  "DocView.Tests.SqlReceiptBudget54Tests.NonFaxFinalizationConfirmsSqlAfterLateCancel(link: True, fail: False)",
+                                        "outcome":  "Passed"
+                                    },
+                                    {
+                                        "testName":  "DocView.Tests.SqlReceiptBudget54Tests.RuleSaveConfirms35SecondSqlAfterNormalResponseAndLateCancel",
+                                        "outcome":  "Passed"
+                                    },
+                                    {
+                                        "testName":  "DocView.Tests.SqlReceiptBudget54Tests.SignatureReceiptRetainsOriginalIdentityAndUncertainFailures(fail: False)",
+                                        "outcome":  "Passed"
+                                    },
+                                    {
+                                        "testName":  "DocView.Tests.SqlReceiptBudget54Tests.NonFaxFinalizationConfirmsSqlAfterLateCancel(link: True, fail: True)",
+                                        "outcome":  "Passed"
+                                    },
+                                    {
+                                        "testName":  "DocView.Tests.NativeImageDeletionTests.Receipt54ImageSqlConfirmationSurvivesLateCancelBeforeBoundedJournal",
+                                        "outcome":  "Passed"
+                                    },
+                                    {
+                                        "testName":  "DocView.Tests.SqlReceiptBudget54Tests.CanceledRuleSaveHasNoDispatch",
+                                        "outcome":  "Passed"
+                                    },
+                                    {
+                                        "testName":  "DocView.Tests.SqlReceiptBudget54Tests.SequentialDeletionRetainsConfirmedPrefixAndStopsNextDispatch(fault: \"final\", writes: 3, confirmed: 3)",
+                                        "outcome":  "Passed"
+                                    },
+                                    {
+                                        "testName":  "DocView.Tests.SqlReceiptBudget54Tests.NonFaxFinalizationConfirmsSqlAfterLateCancel(link: False, fail: False)",
+                                        "outcome":  "Passed"
+                                    },
+                                    {
+                                        "testName":  "DocView.Tests.NativeArchiveMutationTests.Receipt54OwnerCloseDrainsIndependentPendingConfirmation",
+                                        "outcome":  "Passed"
+                                    },
+                                    {
+                                        "testName":  "DocView.Tests.SqlReceiptBudget54Tests.GeneralLinkRpcKeepsActualIdentityAfterLateCancel(receiptFailure: True)",
+                                        "outcome":  "Passed"
+                                    },
+                                    {
+                                        "testName":  "DocView.Tests.NativeImageDeletionTests.Receipt54ImageAbortLocalJournalHangIsFiniteAndGateIsReleased",
+                                        "outcome":  "Passed"
+                                    },
+                                    {
+                                        "testName":  "DocView.Tests.SqlReceiptBudget54Tests.SharedGrantIndividualAndFinalReceiptsSurviveLateCancel",
+                                        "outcome":  "Passed"
+                                    },
+                                    {
+                                        "testName":  "DocView.Tests.SqlReceiptBudget54Tests.RuleReceiptOrResponseFailureNeverRetriesOrClaimsRollback(responseFailure: True)",
+                                        "outcome":  "Passed"
+                                    },
+                                    {
+                                        "testName":  "DocView.Tests.NativeArchiveMutationTests.Receipt54SqlAndLocalJournalHaveSeparateBudgetsAfterLateCancel(kind: ElectronicFormDelete)",
+                                        "outcome":  "Passed"
+                                    },
+                                    {
+                                        "testName":  "DocView.Tests.SqlReceiptBudget54Tests.GeneralLinkRpcKeepsActualIdentityAfterLateCancel(receiptFailure: False)",
+                                        "outcome":  "Passed"
+                                    },
+                                    {
+                                        "testName":  "DocView.Tests.NativeArchiveMutationTests.Receipt54LocalJournalHangIsFiniteAndOwnerDrains(abort: False)",
+                                        "outcome":  "Passed"
+                                    },
+                                    {
+                                        "testName":  "DocView.Tests.NativeArchiveMutationTests.Receipt54SqlFailureKeepsDispatchFenceAndDoesNotReplay",
+                                        "outcome":  "Passed"
+                                    },
+                                    {
+                                        "testName":  "DocView.Tests.SqlReceiptBudget54Tests.ConfirmedMetadataPrefixSurvivesCancelBeforePersonsDispatch",
+                                        "outcome":  "Passed"
+                                    },
+                                    {
+                                        "testName":  "DocView.Tests.NativeArchiveMutationTests.Receipt54SqlAndLocalJournalHaveSeparateBudgetsAfterLateCancel(kind: DocumentDelete)",
+                                        "outcome":  "Passed"
+                                    },
+                                    {
+                                        "testName":  "DocView.Tests.SqlReceiptBudget54Tests.OriginalCatalogRpcKeepsIndependentSessionReceipt(receiptFailure: False)",
+                                        "outcome":  "Passed"
+                                    },
+                                    {
+                                        "testName":  "DocView.Tests.SqlReceiptBudget54Tests.SequentialDeletionRetainsConfirmedPrefixAndStopsNextDispatch(fault: \"normal\", writes: 3, confirmed: 3)",
+                                        "outcome":  "Passed"
+                                    },
+                                    {
+                                        "testName":  "DocView.Tests.SqlReceiptBudget54Tests.MetadataAndPersonsReceiptUseIndependentSqlPolicy(persons: False, fail: True)",
+                                        "outcome":  "Passed"
+                                    }
+                                ]
+              },
+    "counters":  [
+                     {
+                         "scenario":  "rule normal late cancel",
+                         "receipts":  1,
+                         "writes":  1,
+                         "confirmed":  1
+                     },
+                     {
+                         "scenario":  "rule pre-canceled",
+                         "receipts":  0,
+                         "writes":  0,
+                         "confirmed":  0
+                     },
+                     {
+                         "scenario":  "rule lost response",
+                         "receipts":  0,
+                         "uncertain":  true,
+                         "writes":  1,
+                         "confirmed":  0
+                     },
+                     {
+                         "scenario":  "rule receipt failure",
+                         "receipts":  1,
+                         "uncertain":  true,
+                         "writes":  1,
+                         "confirmed":  0
+                     },
+                     {
+                         "scenario":  "delete normal",
+                         "receipts":  4,
+                         "writes":  3,
+                         "confirmed":  3
+                     },
+                     {
+                         "scenario":  "delete second receipt failure",
+                         "receipts":  2,
+                         "uncertain":  true,
+                         "writes":  2,
+                         "confirmed":  1
+                     },
+                     {
+                         "scenario":  "delete late cancel after first",
+                         "receipts":  1,
+                         "uncertain":  true,
+                         "writes":  1,
+                         "confirmed":  1
+                     },
+                     {
+                         "scenario":  "delete final receipt failure",
+                         "receipts":  4,
+                         "uncertain":  true,
+                         "writes":  3,
+                         "confirmed":  3
+                     },
+                     {
+                         "scenario":  "grant normal late cancel",
+                         "receipts":  2,
+                         "writes":  1,
+                         "confirmed":  1
+                     },
+                     {
+                         "scenario":  "catalog/link/metadata/persons/signature normal or receipt failure",
+                         "receipts":  1,
+                         "repeat_writes":  0,
+                         "writes":  1
+                     },
+                     {
+                         "scenario":  "nonfax persons",
+                         "receipts":  1,
+                         "writes":  1
+                     },
+                     {
+                         "scenario":  "nonfax link normal",
+                         "receipts":  2,
+                         "writes":  1
+                     },
+                     {
+                         "scenario":  "metadata then cancel before persons",
+                         "persons_writes":  0,
+                         "receipts":  1,
+                         "writes":  1,
+                         "confirmed":  "Metadata"
+                     },
+                     {
+                         "scenario":  "financial prefix then cancel",
+                         "receipts":  1,
+                         "confirmed_financial":  1,
+                         "writes":  1,
+                         "signature_deletes":  0
+                     },
+                     {
+                         "scenario":  "native normal late cancel",
+                         "durable_confirmed":  1,
+                         "sql_receipts_merge":  2,
+                         "sql_receipts_single":  1,
+                         "writes":  1
+                     },
+                     {
+                         "scenario":  "native SQL or confirmed journal failure",
+                         "durable_confirmed":  0,
+                         "phase":  "DispatchIntent",
+                         "repeat_writes":  0,
+                         "writes":  1
+                     },
+                     {
+                         "scenario":  "native abort local journal hang",
+                         "durable_aborted":  0,
+                         "phase":  "Accepted",
+                         "writes":  0,
+                         "finite_local_seconds":  10
+                     }
+                 ],
+    "build":  {
+                  "projects":  [
+                                   "tools/validation/forms-ui-50/Proof/Forms50.Proof.csproj",
+                                   "src/DocView.Browser.Host/DocView.Browser.Host.csproj"
+                               ],
+                  "configuration":  "Release",
+                  "errors":  0,
+                  "warnings":  [
+                                   3,
+                                   0
+                               ],
+                  "test_build_includes_imaging_worker":  true
+              },
+    "preservation":  {
+                         "protected_host_index_blob":  "abf9a00dd0f61be53ee2f8530d805368d6b83e76",
+                         "fax_suffix_normalized_unchanged":  true,
+                         "production_mutations":  false,
+                         "moving_product_refs_imported":  false,
+                         "sql_parameters_order_transaction_boundaries_unchanged":  true,
+                         "all_string_literals_10_files_unchanged":  true,
+                         "registry_deployment_changes":  false,
+                         "diff_check":  "PASS",
+                         "untracked_preserved":  true,
+                         "frozen_helper_index_blob":  "966cc3136a6c3f035500450e807e2a56a926107d",
+                         "host_content_accessed":  false
+                     },
+    "supervision":  {
+                        "tests_release":  {
+                                              "MutexReturned":  true,
+                                              "SharedAdmission":  false
+                                          },
+                        "build_release":  {
+                                              "MutexReturned":  true,
+                                              "SharedAdmission":  false
+                                          },
+                        "build":  {
+                                      "Success":  true,
+                                      "NativeExitCode":  0,
+                                      "NormalExit":  true,
+                                      "ForcedCleanup":  false,
+                                      "DeadlineSeconds":  610,
+                                      "WholeTreeProven":  true,
+                                      "RetainedSubsetProven":  true,
+                                      "PipesDrained":  true,
+                                      "ObservedOwnProcesses":  13,
+                                      "FailureType":  null
+                                  },
+                        "tests":  {
+                                      "Success":  true,
+                                      "NativeExitCode":  0,
+                                      "NormalExit":  true,
+                                      "ForcedCleanup":  false,
+                                      "DeadlineSeconds":  610,
+                                      "WholeTreeProven":  true,
+                                      "RetainedSubsetProven":  true,
+                                      "PipesDrained":  true,
+                                      "ObservedOwnProcesses":  43,
+                                      "FailureType":  null
+                                  }
+                    },
+    "private_evidence":  {
+                             "initial_attempts":  "Compile fixture errors and four fixture Finalize.Current mapping failures; repaired before final full filtered PASS",
+                             "final_build":  "build",
+                             "invocation_directory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\docview-a54-471c6a2d9a6440f28bb0f9fc5f864af3",
+                             "final_trx":  "focused3/sql-budgets53.trx"
+                         },
+    "remaining":  [
+                      "Coordinator scoped review and separate A54 merge",
+                      "B-owned executor integration: central120/suspension not proved against real SQL by A checkout",
+                      "SQL2008R2/domain/production acceptance outside this controlled report",
+                      "USER_DEFERRED_FAX and paused close122 unchanged"
+                  ]
+}

@@ -70,7 +70,7 @@ internal static class Program
                     renderer.BeginRequest();
                     frame = decoder.Render(request);
                     reply = new(frame.PageCount, frame.Width, frame.Height, frame.Pixels.Length, null, frame.DecodeMilliseconds, frame.SourceEvidence?.Stamp, frame.StampView, renderer.Outcome)
-                    { SourceGeometry = frame.SourceGeometry };
+                    { SourceGeometry = frame.SourceGeometry, Purpose = frame.Purpose };
                 }
             }
             catch (Exception error)
@@ -99,7 +99,8 @@ internal static class Program
                 reply = new(0, 0, 0, 0, code, 0) { Failure = detail };
             }
             // Identity is probed separately if DLL loading itself failed; never mask a finite DecodeFailed reply.
-            if (reply.Error is null) reply = reply with { TiffDiagnostics = measurement.Snapshot() };
+            try { reply = reply with { TiffDiagnostics = measurement.Snapshot() }; }
+            catch when (reply.Error is not null) { /* A missing codec must not mask the original refusal. */ }
             json = JsonSerializer.SerializeToUtf8Bytes(reply);
             BinaryPrimitives.WriteInt32LittleEndian(prefix, json.Length); output.Write(prefix); output.Write(json);
             if (frame is not null) output.Write(frame.Pixels);

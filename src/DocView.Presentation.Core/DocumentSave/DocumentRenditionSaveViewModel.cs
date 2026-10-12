@@ -119,7 +119,7 @@ public sealed class DocumentRenditionSaveViewModel : INotifyPropertyChanged, IAs
 
     private async Task SaveAsync(CancellationToken token)
     {
-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));
+        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(5));
         using var request = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token); active = request;
         Set(DocumentSaveDialogState.Reviewing, "Проверка условий сохранения…");
         try
@@ -166,7 +166,7 @@ public sealed class DocumentRenditionSaveViewModel : INotifyPropertyChanged, IAs
 
     private async Task RecoverAsync(CancellationToken token)
     {
-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));
+        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(5));
         using var request = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token); active = request;
         Set(DocumentSaveDialogState.Recovering, "Проверка результата сохранения…");
         try { Accept(await saves.RecoverAsync(Captured.OperationId, request.Token)); }

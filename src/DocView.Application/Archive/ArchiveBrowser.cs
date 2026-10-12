@@ -47,7 +47,7 @@ public sealed class ArchiveBrowser(IArchiveReader reader, ILogger<ArchiveBrowser
     /// <summary>Owns the request deadline and diagnostics; preserves caller cancellation and separates dependency timeout.</summary>
     private async Task<T> RunAsync<T>(string operation, Func<CancellationToken, Task<T>> action, CancellationToken cancellationToken)
     {
-        using var timer = new CancellationTokenSource(deadline);
+        using var timer = new DocView.Application.DatabaseAwareDeadline(deadline);
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timer.Token);
         using var measurement = new ManagementOperationSpan(management, operation, "ArchiveRead");
         using var scope = logger.BeginScope(new Dictionary<string, object> { ["OperationId"] = ManagementOperationSpan.CurrentId!.Value, ["Operation"] = operation, ["Provider"] = reader.GetType().Name });

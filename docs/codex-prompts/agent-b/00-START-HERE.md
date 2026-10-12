@@ -1,3 +1,23 @@
+# Б — B54: устранить transient retry внутри одного demand
+
+[Задание54](../../tasks/agent-b-transient-thumbnail-corrections-54-2026-10-12.md), [review](../../audits/premerge-review-54-2026-10-12/coordinator-review.md). В той же ветке; один узкий defect и regression, без Full/GUI48/corpus. После ordinary push остановиться для review. А ждёт.
+
+---
+
+# Агент B — review53: исправления перед merge
+
+[Текущее задание53](../../tasks/agent-b-premerge-corrections-53-2026-10-12.md) и [review](../../audits/premerge-review-53-2026-10-12/coordinator-review.md) выше исторических указаний. Работать в своей прежней ветке, сохранить local/untracked, после scoped исправления и отчёта остановиться для review. Merge выполняет координатор при снятии блоков.
+
+---
+
+# Агент Б — revision52, работа возобновлена в прежней ветке
+
+[Новое задание B52](../../tasks/agent-b-thumbnail-completion-52-2026-10-12.md) и [общая карта владения52](../../tasks/parallel-completion-52-2026-10-12.md) обязательны. Ветка **codex/agent-b-found-tiff-2026-10-12**, продолжить свой текущий product; новые branches не создавать. Сохранить local/untracked, обычный push только своей ветки, no merge. Получить новые документы до начала.
+Исправить полную цепочку base-only миниатюр: session wrappers/editor render/cache/filter/scheduler теперь прямо ваши. Закрыть три failing tests и actual viewer/editor acceptance.
+Ожидаемый отчёт: docs/audits/agent-b-thumbnail-completion-52-2026-10-12/report.md и report.json. После сдачи ждать review; старый WAIT завершён этим назначением. Ниже история, при конфликте действует52.
+
+---
+
 # Агент Б — B-FOUND-TIFF-50, работа возобновлена
 
 **Рабочая ветка: codex/agent-b-found-tiff-2026-10-12.** Перейти безопасно, сохранив local/untracked/evidence.

@@ -78,8 +78,8 @@ public sealed class NotificationSubscriptionSession : IAsyncDisposable
 
     private async Task ReconcileAsync(NotificationBatch _, CancellationToken lifetime)
     {
-        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(lifetime);
-        deadline.CancelAfter(TimeSpan.FromSeconds(30));
+        using var budget = new DatabaseAwareDeadline(TimeSpan.FromSeconds(30));
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(lifetime, budget.Token);
         var token = deadline.Token;
         var context = await store.GetContextAsync(token).ConfigureAwait(false);
         if (context is null || !context.HasSender)
@@ -177,7 +177,7 @@ public sealed class NotificationSubscriptionSession : IAsyncDisposable
         try
         {
             if (registration.Running is not null) await registration.Running.ConfigureAwait(false);
-            using var cleanup = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            using var cleanup = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(5));
             await store.RemoveAsync(registration.Request, cleanup.Token).ConfigureAwait(false);
         }
         catch (Exception error) { logger.LogWarning("Notification cleanup not confirmed ({ErrorType}); server trust expiry remains the fallback", error.GetType().Name); }

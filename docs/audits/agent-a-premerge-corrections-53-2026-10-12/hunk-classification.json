@@ -1,0 +1,604 @@
+[
+    {
+        "Path":  "src/DocView.Application/Work/WorkBatchService.cs",
+        "Hunk":  "@@ -108,1 +108,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Work providers exclude SQL; bounded whole-selection/state/receipt validation retains the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Application/Work/DocumentWorkService.cs",
+        "Hunk":  "@@ -63,1 +63,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Work providers exclude SQL; bounded whole-selection/state/receipt validation retains the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Application/Signatures/SignaturePreferencesService.cs",
+        "Hunk":  "@@ -35,1 +35,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(5));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Signature/stamp provider reads/writes exclude SQL; bounded capability/revision/row/bitmap validation and any decoder/artwork/owner preparation keep the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Application/Signatures/DocumentStampPlacementService.cs",
+        "Hunk":  "@@ -83,1 +83,1 @@",
+        "Old":  "        token.ThrowIfCancellationRequested(); using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(30));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Signature/stamp provider reads/writes exclude SQL; bounded capability/revision/row/bitmap validation and any decoder/artwork/owner preparation keep the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Application/Signatures/DocumentStampPageComposer.cs",
+        "Hunk":  "@@ -21,1 +21,1 @@",
+        "Old":  "        using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(30));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Signature/stamp provider reads/writes exclude SQL; bounded capability/revision/row/bitmap validation and any decoder/artwork/owner preparation keep the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Application/Signatures/DocumentStampOverlayService.cs",
+        "Hunk":  "@@ -140,1 +140,1 @@",
+        "Old":  "        token.ThrowIfCancellationRequested(); using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(30));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Signature/stamp provider reads/writes exclude SQL; bounded capability/revision/row/bitmap validation and any decoder/artwork/owner preparation keep the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Application/Signatures/DocumentStampCommitService.History.cs",
+        "Hunk":  "@@ -21,1 +21,1 @@",
+        "Old":  "        using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(30));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Signature/stamp provider reads/writes exclude SQL; bounded capability/revision/row/bitmap validation and any decoder/artwork/owner preparation keep the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Application/Signatures/DocumentStampCommitService.cs",
+        "Hunk":  "@@ -69,1 +69,1 @@",
+        "Old":  "        using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(30));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Signature/stamp provider reads/writes exclude SQL; bounded capability/revision/row/bitmap validation and any decoder/artwork/owner preparation keep the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Application/Signatures/DocumentStampCatalogService.cs",
+        "Hunk":  "@@ -72,1 +72,1 @@",
+        "Old":  "        using var limit = new CancellationTokenSource(deadline);",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Signature/stamp provider reads/writes exclude SQL; bounded capability/revision/row/bitmap validation and any decoder/artwork/owner preparation keep the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Application/Signatures/DocumentStampCatalogService.cs",
+        "Hunk":  "@@ -127,1 +127,1 @@",
+        "Old":  "        token.ThrowIfCancellationRequested(); using var limit = new CancellationTokenSource(deadline);",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Signature/stamp provider reads/writes exclude SQL; bounded capability/revision/row/bitmap validation and any decoder/artwork/owner preparation keep the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Application/Signatures/DocumentSignatureService.cs",
+        "Hunk":  "@@ -161,1 +161,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Signature/stamp provider reads/writes exclude SQL; bounded capability/revision/row/bitmap validation and any decoder/artwork/owner preparation keep the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Application/Search/SearchResultsBrowser.cs",
+        "Hunk":  "@@ -79,1 +79,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Query/page providers exclude SQL; bounded result validation and XML parsing/serialization or gate waiting retain the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Application/Search/SavedQueryService.cs",
+        "Hunk":  "@@ -111,1 +111,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Query/page providers exclude SQL; bounded result validation and XML parsing/serialization or gate waiting retain the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Application/Search/FoundSearchService.cs",
+        "Hunk":  "@@ -113,1 +113,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Query/page providers exclude SQL; bounded result validation and XML parsing/serialization or gate waiting retain the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Application/Notifications/NotificationSubscriptionSession.cs",
+        "Hunk":  "@@ -180,1 +180,1 @@",
+        "Old":  "            using var cleanup = new CancellationTokenSource(TimeSpan.FromSeconds(5));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Registration store cleanup excludes SQL; receiver cleanup retains its own shutdown timeout."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentProperties/DocumentPropertyService.cs",
+        "Hunk":  "@@ -152,1 +152,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Property/person providers exclude SQL; bounded immutable revision/fact/rule validation retains the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentProperties/DocumentPropertyPersonsService.cs",
+        "Hunk":  "@@ -42,1 +42,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(15));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Property/person providers exclude SQL; bounded immutable revision/fact/rule validation retains the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Application/Messages/MessageSendService.cs",
+        "Hunk":  "@@ -94,1 +94,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Message/work/list providers exclude SQL; bounded identity/receipt validation and local captured-data processing retain the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Application/Messages/MessageReadService.cs",
+        "Hunk":  "@@ -62,1 +62,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Message/work/list providers exclude SQL; bounded identity/receipt validation and local captured-data processing retain the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Application/Messages/MessageComposeService.cs",
+        "Hunk":  "@@ -12,1 +12,1 @@",
+        "Old":  "        using var deadline=new CancellationTokenSource(TimeSpan.FromSeconds(30));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Message/work/list providers exclude SQL; bounded identity/receipt validation and local captured-data processing retain the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Application/Messages/MessageBrowser.cs",
+        "Hunk":  "@@ -22,1 +22,1 @@",
+        "Old":  "        using var timer = new CancellationTokenSource(deadline);",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Message/work/list providers exclude SQL; bounded identity/receipt validation and local captured-data processing retain the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Application/Messages/MailingListService.cs",
+        "Hunk":  "@@ -64,1 +64,1 @@",
+        "Old":  "        using var deadline=new CancellationTokenSource(timeout??TimeSpan.FromSeconds(30));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Message/work/list providers exclude SQL; bounded identity/receipt validation and local captured-data processing retain the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentEditingSession/DocumentEditingAccessService.cs",
+        "Hunk":  "@@ -61,1 +61,1 @@",
+        "Old":  "        token.ThrowIfCancellationRequested(); using var limit = new CancellationTokenSource(deadline);",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Access/property/catalog checks use SQL; source copy/inspection and revision validation keep their existing finite non-SQL budget."
+    },
+    {
+        "Path":  "src/DocView.Application/Archive/ArchiveBrowser.cs",
+        "Hunk":  "@@ -50,1 +50,1 @@",
+        "Old":  "        using var timer = new CancellationTokenSource(deadline);",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Archive membership/catalog queries exclude SQL; bounded validation and notification-driven copy completion waiting retain the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentEditingSession/DocumentAcquisitionEditingSessionFactory.cs",
+        "Hunk":  "@@ -46,1 +46,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "Decision":  "USER_DEFERRED_FAX",
+        "Reason":  "USER_DEFERRED_FAX"
+    },
+    {
+        "Path":  "src/DocView.Application/Archive/ArchiveCopyWorkflow.cs",
+        "Hunk":  "@@ -37,1 +37,1 @@",
+        "Old":  "        token.ThrowIfCancellationRequested();using var limit=new CancellationTokenSource(deadline);",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Archive membership/catalog queries exclude SQL; bounded validation and notification-driven copy completion waiting retain the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentLinks/SimilarDocumentService.cs",
+        "Hunk":  "@@ -31,1 +31,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Mixed presentation flow: SQL-bearing review/admission/recovery excludes SQL; user confirmation, local preparation and serialized ownership retain their budget."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentEditingSession/DocumentAcquisitionEditingOwners.cs",
+        "Hunk":  "@@ -140,1 +140,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));",
+        "Decision":  "USER_DEFERRED_FAX",
+        "Reason":  "USER_DEFERRED_FAX"
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentEditingSession/DocumentAcquisitionEditingOwners.cs",
+        "Hunk":  "@@ -168,1 +168,1 @@",
+        "Old":  "            using var deadline = new CancellationTokenSource(remaining);",
+        "Decision":  "USER_DEFERRED_FAX",
+        "Reason":  "USER_DEFERRED_FAX"
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentLinks/DocumentLinkService.cs",
+        "Hunk":  "@@ -153,1 +153,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Mixed presentation flow: SQL-bearing review/admission/recovery excludes SQL; user confirmation, local preparation and serialized ownership retain their budget."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentEditingSession/DocumentEditingSessionFactory.cs",
+        "Hunk":  "@@ -32,1 +32,1 @@",
+        "Old":  "        token.ThrowIfCancellationRequested(); using var limit = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Access/property/catalog checks use SQL; source copy/inspection and revision validation keep their existing finite non-SQL budget."
+    },
+    {
+        "Path":  "src/DocView.Application/ElectronicForms/ElectronicFormCreationService.cs",
+        "Hunk":  "@@ -177,1 +177,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(15));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Authorized metadata/type/contract provider queries exclude SQL; pure URI/metadata/revision validation retains the existing budget. No browser HTTP timeout is changed."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentCreationReviewService.cs",
+        "Hunk":  "@@ -117,1 +117,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Application/Mail/DeliveryCoordinator.cs",
+        "Hunk":  "@@ -33,1 +33,1 @@",
+        "Old":  "            using var deadline = new CancellationTokenSource(limit);",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Delivery journal and source authority reads exclude SQL; external delivery/reconciliation and artifact ownership retain their independent non-SQL budget."
+    },
+    {
+        "Path":  "src/DocView.Application/Mail/DeliveryCoordinator.cs",
+        "Hunk":  "@@ -62,1 +62,1 @@",
+        "Old":  "                using var completion = new CancellationTokenSource(TimeSpan.FromSeconds(5));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Delivery journal and source authority reads exclude SQL; external delivery/reconciliation and artifact ownership retain their independent non-SQL budget."
+    },
+    {
+        "Path":  "src/DocView.Application/Mail/DeliveryCoordinator.cs",
+        "Hunk":  "@@ -86,1 +86,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(limit);",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Delivery journal and source authority reads exclude SQL; external delivery/reconciliation and artifact ownership retain their independent non-SQL budget."
+    },
+    {
+        "Path":  "src/DocView.Application/Mail/DeliveryCoordinator.cs",
+        "Hunk":  "@@ -113,1 +113,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(limit);",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Delivery journal and source authority reads exclude SQL; external delivery/reconciliation and artifact ownership retain their independent non-SQL budget."
+    },
+    {
+        "Path":  "src/DocView.Application/Mail/DeliveryCoordinator.cs",
+        "Hunk":  "@@ -167,1 +167,1 @@",
+        "Old":  "        using var cleanup = new CancellationTokenSource(TimeSpan.FromSeconds(5));",
+        "Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Owned artifact release, no SQL"
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentCreationTypeService.cs",
+        "Hunk":  "@@ -31,1 +31,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentCreationSimilarService.cs",
+        "Hunk":  "@@ -40,1 +40,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Application/Folders/FolderRuleService.cs",
+        "Hunk":  "@@ -125,1 +125,1 @@",
+        "Old":  "        using var limit = new CancellationTokenSource(deadline);",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Folder providers exclude SQL; local hierarchy/rule/receipt validation retains the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Application/Folders/FolderRenamer.cs",
+        "Hunk":  "@@ -39,1 +39,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Folder providers exclude SQL; local hierarchy/rule/receipt validation retains the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentFaxSaveCapture.cs",
+        "Hunk":  "@@ -77,1 +77,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "Decision":  "USER_DEFERRED_FAX",
+        "Reason":  "USER_DEFERRED_FAX"
+    },
+    {
+        "Path":  "src/DocView.Application/Folders/FolderMover.cs",
+        "Hunk":  "@@ -30,1 +30,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Folder providers exclude SQL; local hierarchy/rule/receipt validation retains the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentDetachedCopy.cs",
+        "Hunk":  "@@ -75,1 +75,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Application/Folders/FolderDeleter.cs",
+        "Hunk":  "@@ -38,1 +38,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Folder providers exclude SQL; local hierarchy/rule/receipt validation retains the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Application/ElectronicForms/ElectronicFormEditorService.cs",
+        "Hunk":  "@@ -75,1 +75,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(15));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Authorized metadata/type/contract provider queries exclude SQL; pure URI/metadata/revision validation retains the existing budget. No browser HTTP timeout is changed."
+    },
+    {
+        "Path":  "src/DocView.Application/Folders/FolderCreator.cs",
+        "Hunk":  "@@ -31,1 +31,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Folder providers exclude SQL; local hierarchy/rule/receipt validation retains the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentSaveFollowUps.cs",
+        "Hunk":  "@@ -89,1 +89,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentSaveFinalization.cs",
+        "Hunk":  "@@ -87,1 +87,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentSaveCoordinator.Recovery.cs",
+        "Hunk":  "@@ -33,1 +33,1 @@",
+        "Old":  "            using (var recordDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(10)))",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentSaveCoordinator.Recovery.cs",
+        "Hunk":  "@@ -69,1 +69,1 @@",
+        "Old":  "            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/NativeDocumentSaveCompletion.cs",
+        "Hunk":  "@@ -118,1 +118,1 @@",
+        "Old":  "        using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentSaveCoordinator.cs",
+        "Hunk":  "@@ -147,1 +147,1 @@",
+        "Old":  "            using var deadline = new CancellationTokenSource(remaining);",
+        "Decision":  "APPLIED_QUEUE_HANDOFF",
+        "Reason":  "Capture caller scopes at admission; activate the same scope in consumer"
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentSaveCoordinator.cs",
+        "Hunk":  "@@ -241,1 +241,1 @@",
+        "Old":  "            using (var recordDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(10)))",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentSaveCoordinator.cs",
+        "Hunk":  "@@ -254,1 +254,1 @@",
+        "Old":  "                using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentSaveCoordinator.cs",
+        "Hunk":  "@@ -267,1 +267,1 @@",
+        "Old":  "                        using var partialDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentSaveCoordinator.cs",
+        "Hunk":  "@@ -284,1 +284,1 @@",
+        "Old":  "                using var recordDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentSaveCoordinator.cs",
+        "Hunk":  "@@ -318,1 +318,1 @@",
+        "Old":  "                    using var recordDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentSaveCoordinator.cs",
+        "Hunk":  "@@ -361,1 +361,1 @@",
+        "Old":  "            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentSaveCoordinator.cs",
+        "Hunk":  "@@ -381,1 +381,1 @@",
+        "Old":  "            try { using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10)); await release(deadline.Token).ConfigureAwait(false); }",
+        "Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Owned staging/preparation release"
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentSaveCoordinator.CompletionContinuation.cs",
+        "Hunk":  "@@ -17,1 +17,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentSaveCoordinator.CompletionContinuation.cs",
+        "Hunk":  "@@ -50,1 +50,1 @@",
+        "Old":  "            using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentSaveCoordinator.CompletionContinuation.cs",
+        "Hunk":  "@@ -61,1 +61,1 @@",
+        "Old":  "                    using var recordDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentSaveCoordinator.CompletionContinuation.cs",
+        "Hunk":  "@@ -73,1 +73,1 @@",
+        "Old":  "        using var observationDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentSaveRemainders.cs",
+        "Hunk":  "@@ -243,1 +243,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromMinutes(2));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentSavePreparation.cs",
+        "Hunk":  "@@ -108,1 +108,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentSavePreferencesService.cs",
+        "Hunk":  "@@ -42,1 +42,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/DocumentSave/DocumentSaveCompletionViewModel.cs",
+        "Hunk":  "@@ -165,1 +165,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/DocumentSave/DocumentRenditionSaveViewModel.cs",
+        "Hunk":  "@@ -122,1 +122,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/DocumentSave/DocumentRenditionSaveViewModel.cs",
+        "Hunk":  "@@ -169,1 +169,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/DocumentSave/DocumentSaveViewModel.Defaults.cs",
+        "Hunk":  "@@ -67,1 +67,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(1));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/DocumentSave/DocumentSaveViewModel.Defaults.cs",
+        "Hunk":  "@@ -92,1 +92,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/DocumentSave/DocumentSaveViewModel.Defaults.cs",
+        "Hunk":  "@@ -110,1 +110,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/DocumentSave/DocumentSaveViewModel.Defaults.cs",
+        "Hunk":  "@@ -149,1 +149,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(1));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/DocumentSave/DocumentSaveViewModel.cs",
+        "Hunk":  "@@ -176,1 +176,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "Decision":  "RETAINED_NON_SQL",
+        "Reason":  "File picker or explicit confirmation only; no SQL is called in this scope."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/DocumentSave/DocumentSaveViewModel.cs",
+        "Hunk":  "@@ -208,1 +208,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/DocumentSave/DocumentSaveViewModel.cs",
+        "Hunk":  "@@ -271,1 +271,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/DocumentSave/DocumentMergeSelectionViewModel.cs",
+        "Hunk":  "@@ -106,1 +106,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "Decision":  "RETAINED_NON_SQL",
+        "Reason":  "File picker or explicit confirmation only; no SQL is called in this scope."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/DocumentSave/DocumentImageDeletionViewModel.cs",
+        "Hunk":  "@@ -82,1 +82,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/DocumentSave/DocumentImageDeletionViewModel.cs",
+        "Hunk":  "@@ -106,1 +106,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/DocumentSave/DocumentSaveTargetViewModel.cs",
+        "Hunk":  "@@ -125,1 +125,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/DocumentSave/DocumentSaveRemainderViewModel.cs",
+        "Hunk":  "@@ -164,1 +164,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/DocumentSave/DocumentSaveRemainderViewModel.cs",
+        "Hunk":  "@@ -222,1 +222,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));",
+        "Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/DocumentSave/DocumentSaveStandViewModel.cs",
+        "Hunk":  "@@ -210,1 +210,1 @@",
+        "Old":  "        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(15));",
+        "Decision":  "REVIEW_REQUIRED_SHARED_FAX_SHUTDOWN",
+        "Reason":  "REVIEW_REQUIRED_SHARED_FAX_SHUTDOWN"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/DocumentSave/DocumentSaveStandViewModel.cs",
+        "Hunk":  "@@ -266,1 +266,1 @@",
+        "Old":  "            using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));",
+        "Decision":  "REVIEW_REQUIRED_SHARED_FAX_SHUTDOWN",
+        "Reason":  "REVIEW_REQUIRED_SHARED_FAX_SHUTDOWN"
+    }
+]

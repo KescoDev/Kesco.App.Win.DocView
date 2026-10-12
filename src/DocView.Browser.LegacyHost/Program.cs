@@ -13,6 +13,7 @@ internal static class Program
     private static int Main(string[] args)
     {
         if (args is not ["--stdio"]) return 2;
+        Console.OutputEncoding = new System.Text.UTF8Encoding(false);
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
         Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
         using var dispatcher = new Control();
@@ -28,7 +29,7 @@ internal static class Program
         };
         Application.Idle += initialize;
         try { Application.Run(); return run?.IsCompleted == true ? exit : 1; }
-        catch { return 1; }
+        catch (Exception error) { ReportFailure("MessageLoop", error); return 1; }
         finally { Application.Idle -= initialize; }
     }
 
@@ -40,12 +41,24 @@ internal static class Program
         using var output = Console.OpenStandardOutput();
         var notices = Channel.CreateBounded<BrowserNotice>(new BoundedChannelOptions(32)
         { SingleReader = true, SingleWriter = false, FullMode = BoundedChannelFullMode.Wait });
-        Task writer = WriteAsync(output, notices.Reader, lifetime);
+        int queuedDiagnostics = 0, droppedDiagnostics = 0;
+        Task writer = WriteAsync(output, notices.Reader, lifetime, () => Interlocked.Decrement(ref queuedDiagnostics));
         LegacyOwnerWindow? window = null;
         nint previousDpiContext = 0;
         int exit = 1;
-        void Publish(BrowserNotice notice) { if (!notices.Writer.TryWrite(notice)) lifetime.Cancel(); }
-        void OwnerClosed(object? sender, FormClosedEventArgs args) => lifetime.Cancel();
+        void Publish(BrowserNotice notice)
+        {
+            if (notice.Diagnostic is not null)
+            {
+                if (Interlocked.Increment(ref queuedDiagnostics) > 8)
+                { Interlocked.Decrement(ref queuedDiagnostics); Interlocked.Increment(ref droppedDiagnostics); return; }
+                if (!notices.Writer.TryWrite(notice)) { Interlocked.Decrement(ref queuedDiagnostics); Interlocked.Increment(ref droppedDiagnostics); }
+                return;
+            }
+            if (!notices.Writer.TryWrite(notice)) { Console.Error.WriteLine("AcknowledgementQueueOverflow"); lifetime.Cancel(); }
+        }
+        void OwnerClosed(object? sender, FormClosedEventArgs args)
+        { Console.Error.WriteLine("Legacy owner closed: " + args.CloseReason); lifetime.Cancel(); }
         try
         {
             using var startup = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
@@ -80,6 +93,7 @@ internal static class Program
         }
         catch (Exception error) when (error is not OutOfMemoryException and not StackOverflowException)
         {
+            ReportFailure("CommandLoop", error);
             string code = "LegacyHostFailure_" + error.GetType().Name;
             Publish(new(BrowserProtocol.Version, Guid.Empty, BrowserState.Failed, code[..Math.Min(code.Length, 64)]));
         }
@@ -89,18 +103,22 @@ internal static class Program
             if (previousDpiContext != 0) LegacyOwnerWindow.RestoreDpi(previousDpiContext);
             notices.Writer.TryComplete();
             try { await writer; } catch { exit = 1; }
+            if (droppedDiagnostics > 0) Console.Error.WriteLine("DroppedBrowserDiagnostics=" + droppedDiagnostics);
             lifetime.Cancel();
             finish(exit);
         }
     }
+    private static void ReportFailure(string stage, Exception error) =>
+        Console.Error.WriteLine($"LegacyHost {stage}: {error.GetType().FullName}; HResult={error.HResult:X8}; {error.Message[..Math.Min(error.Message.Length, 2048)]}");
 
     /// <summary>One stdout writer; blocked pipes/queue saturation cannot leave an unbounded hidden host.</summary>
-    private static async Task WriteAsync(Stream output, ChannelReader<BrowserNotice> notices, CancellationTokenSource lifetime)
+    private static async Task WriteAsync(Stream output, ChannelReader<BrowserNotice> notices, CancellationTokenSource lifetime, Action diagnosticRead)
     {
         try
         {
             await foreach (var notice in notices.ReadAllAsync(lifetime.Token).ConfigureAwait(false))
             {
+                if (notice.Diagnostic is not null) diagnosticRead();
                 using var deadline = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
                 deadline.CancelAfter(TimeSpan.FromSeconds(5));
                 await BrowserProtocol.WriteAsync(output, notice, deadline.Token).ConfigureAwait(false);

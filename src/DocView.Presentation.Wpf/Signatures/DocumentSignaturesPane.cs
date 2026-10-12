@@ -4,79 +4,138 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Media;
 using DocView.Domain;
 using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Source signature region in the upper section beside variants, using a lazy expandable virtualized modern list.</summary>
-/// <remarks>Owns its panel ViewModel; commands/options/receipt/history remain portable. Collapsed visual performs
-/// no signature name read. Changing the actual content cancels/drains its prior command owner through Core.</remarks>
-internal sealed class DocumentSignaturesPane : Expander, IAsyncDisposable
+/// <summary>Legacy signDocumentPanel: visible compact rows, link actions and per-row removal.</summary>
+internal sealed class DocumentSignaturesPane : Border, IAsyncDisposable
 {
     private readonly DocumentSignaturePanelViewModel viewModel;
-    private readonly DockPanel panel;
-    private readonly ScrollViewer scroll;
-    private readonly TextBlock status;
+    private readonly DockPanel panel = new();
+    private readonly ListView rows = new() { BorderThickness = new Thickness(0), SelectionMode = SelectionMode.Single };
+    private readonly TextBlock status = new() { TextWrapping = TextWrapping.Wrap };
+    private readonly TextBlock target = new() { FontWeight = FontWeights.Bold, Margin = new Thickness(2) };
     private bool closing;
+    public AsyncUiCommand OpenEmployeeCommand => viewModel.OpenEmployeeCommand;
     internal DocumentSignaturesPane(DocumentSignaturePanelViewModel viewModel)
     {
-        this.viewModel = viewModel; Header = "Подписи"; IsExpanded = false; Margin = new Thickness(0, 3, 0, 0);
-        Background = SystemColors.WindowBrush; BorderBrush = SystemColors.ControlLightBrush; BorderThickness = new Thickness(1);
+        this.viewModel = viewModel; Background = SystemColors.WindowBrush; BorderBrush = SystemColors.ControlDarkBrush;
+        BorderThickness = new Thickness(1); Child = panel;
         AutomationProperties.SetAutomationId(this, "Signatures.Panel");
-        panel = new DockPanel { MaxHeight = 150 };
-        scroll = new ScrollViewer { Content = panel, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
-        Content = scroll;
-        var actions = new WrapPanel { Orientation = Orientation.Horizontal }; DockPanel.SetDock(actions, Dock.Bottom); panel.Children.Add(actions);
-        void Action(string caption, string id, string command, object? parameter = null)
-        { var button = new Button { Content = caption, Height = 23, Padding = new Thickness(5, 1, 5, 1), Margin = new Thickness(0, 2, 4, 2), CommandParameter = parameter }; button.SetBinding(Button.CommandProperty, new Binding(command)); AutomationProperties.SetAutomationId(button, id); actions.Children.Add(button); }
-        Action("Подписать", "Signatures.Add.Primary", nameof(DocumentSignaturesViewModel.AddCommand), DocumentSignatureKind.Primary);
-        Action("Завершить", "Signatures.Add.Final", nameof(DocumentSignaturesViewModel.AddCommand), DocumentSignatureKind.Final);
-        Action("Аннулировать", "Signatures.Add.Annul", nameof(DocumentSignaturesViewModel.AddCommand), DocumentSignatureKind.Annul);
-        Action("Обновить", "Signatures.Reload", nameof(DocumentSignaturesViewModel.LoadCommand));
-        var grid = new DataGrid
+        AutomationProperties.SetAutomationId(rows, "Signatures.Rows");
+        DockPanel.SetDock(target, Dock.Top); panel.Children.Add(target);
+        DockPanel.SetDock(status, Dock.Bottom); panel.Children.Add(status);
+        status.SetBinding(TextBlock.TextProperty, new Binding(nameof(DocumentSignaturePanelViewModel.DisplayStatus)) { Source = viewModel });
+        var actions = new WrapPanel(); DockPanel.SetDock(actions, Dock.Bottom); panel.Children.Add(actions);
+        void Action(string caption, string id, DocumentSignatureKind kind)
         {
-            IsReadOnly = true,
-            AutoGenerateColumns = false,
-            CanUserAddRows = false,
-            CanUserDeleteRows = false,
-            CanUserSortColumns = false,
-            EnableRowVirtualization = true,
-            EnableColumnVirtualization = true,
-            SelectionMode = DataGridSelectionMode.Single,
-            HeadersVisibility = DataGridHeadersVisibility.Column
+            var button = new Button { Content = new TextBlock { Text = caption, TextDecorations = TextDecorations.Underline },
+                BorderThickness = new Thickness(0), Background = Brushes.Transparent, Foreground = Brushes.CornflowerBlue,
+                Padding = new Thickness(2), Margin = new Thickness(0, 0, 4, 0), CommandParameter = kind };
+            button.SetBinding(Button.CommandProperty, new Binding(nameof(DocumentSignaturesViewModel.AddCommand)));
+            button.SetBinding(VisibilityProperty, new Binding("Snapshot") { Converter = new ActionVisibility(kind) });
+            AutomationProperties.SetAutomationId(button, id); DialogCaptions.Name(button, caption); actions.Children.Add(button);
+        }
+        Action("подписать", "Signatures.Add.Primary", DocumentSignatureKind.Primary);
+        Action("выполнено — работа завершена", "Signatures.Add.Final", DocumentSignatureKind.Final);
+        Action("аннулировать", "Signatures.Add.Annul", DocumentSignatureKind.Annul);
+        var reload = new Button { Content = CommandIcons.Content("Document.Refresh", "Обновить подписи", iconOnly: true),
+            ToolTip = "Обновить подписи", BorderThickness = new Thickness(0), Background = Brushes.Transparent };
+        reload.SetBinding(Button.CommandProperty, new Binding(nameof(DocumentSignaturesViewModel.LoadCommand)));
+        AutomationProperties.SetAutomationId(reload, "Signatures.Reload"); actions.Children.Add(reload);
+        var view = new GridView();
+        view.Columns.Add(new GridViewColumn { Width = 110, DisplayMemberBinding = new Binding(nameof(DocumentSignatureRow.Caption)) });
+        view.Columns.Add(new GridViewColumn { Width = 155, CellTemplate = EmployeeTemplate() });
+        view.Columns.Add(new GridViewColumn { Width = 125, DisplayMemberBinding = new Binding(nameof(DocumentSignatureRow.At)) { Converter = new LocalDate() } });
+        var remove = new FrameworkElementFactory(typeof(Button));
+        var removeImage = new FrameworkElementFactory(typeof(Image));
+        removeImage.SetValue(Image.SourceProperty, CommandIcons.Create("Signatures.Remove")!.Source);
+        removeImage.SetValue(WidthProperty, 16d); removeImage.SetValue(HeightProperty, 16d);
+        removeImage.SetValue(IsHitTestVisibleProperty, false); remove.AppendChild(removeImage);
+        remove.SetValue(FrameworkElement.ToolTipProperty, "Снять подпись");
+        remove.SetValue(Control.BorderThicknessProperty, new Thickness(0)); remove.SetValue(Control.BackgroundProperty, Brushes.Transparent);
+        remove.SetBinding(Button.CommandProperty, new Binding("DataContext.RemoveCommand") { RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(ListView), 1) });
+        remove.SetBinding(Button.CommandParameterProperty, new Binding(nameof(DocumentSignatureRow.Id)));
+        remove.SetBinding(VisibilityProperty, new Binding(nameof(DocumentSignatureRow.CanRemove)) { Converter = new BooleanToVisibilityConverter() });
+        remove.SetBinding(AutomationProperties.AutomationIdProperty, new Binding(nameof(DocumentSignatureRow.Id)) { StringFormat = "Signatures.Remove.{0}" });
+        remove.SetValue(AutomationProperties.NameProperty, "Снять подпись");
+        view.Columns.Add(new GridViewColumn { Width = 23, CellTemplate = new DataTemplate { VisualTree = remove } });
+        SizeChanged += (_, _) =>
+        {
+            view.Columns[0].Width = 76;
+            view.Columns[1].Width = Math.Max(80, ActualWidth - 76 - 125 - 23 - 10);
         };
-        AutomationProperties.SetAutomationId(grid, "Signatures.Rows"); TypeSelectionWindow.Virtualize(grid);
-        // Exact persisted identities keep automation/accessibility selection independent of localized row captions.
-        var rowStyle = new Style(typeof(DataGridRow));
-        rowStyle.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, new Binding(nameof(DocumentSignatureRow.Id)) { StringFormat = "Signatures.Row.{0}" }));
-        grid.RowStyle = rowStyle;
-        void Column(string title, string path, double width) => grid.Columns.Add(new DataGridTextColumn { Header = title, Binding = new Binding(path), Width = width });
-        Column("Действие", nameof(DocumentSignatureRow.Caption), 150); Column("За сотрудника", nameof(DocumentSignatureRow.EmployeeForCaption), 160); Column("Подписал", nameof(DocumentSignatureRow.ActorCaption), 160);
-        grid.Columns.Add(DialogCaptions.Static(new DataGridTextColumn { Header = "Дата", Binding = new Binding(nameof(DocumentSignatureRow.At)) { Converter = new LocalDate() }, Width = 135 }, System.Windows.Controls.DataGridColumn.HeaderProperty));
-        grid.SetBinding(ItemsControl.ItemsSourceProperty, new Binding("Snapshot.Rows")); panel.Children.Add(grid);
-        var remove = DialogCaptions.Static(new Button { Content = "Снять подпись", Height = 23, Padding = new Thickness(5, 1, 5, 1), Margin = new Thickness(0, 2, 0, 2) }, ContentControl.ContentProperty); remove.SetBinding(Button.CommandProperty, new Binding(nameof(DocumentSignaturesViewModel.RemoveCommand)));
-        remove.SetBinding(Button.CommandParameterProperty, new Binding("SelectedItem.Id") { Source = grid }); AutomationProperties.SetAutomationId(remove, "Signatures.Remove"); actions.Children.Add(remove);
-        status = new TextBlock { TextWrapping = TextWrapping.Wrap }; AutomationProperties.SetAutomationId(status, "Signatures.Status"); DockPanel.SetDock(status, Dock.Top); panel.Children.Insert(0, status);
-        Expanded += (_, _) => { if (!closing) viewModel.SetVisible(true); }; Collapsed += (_, _) => { if (!closing) viewModel.SetVisible(false); };
-        viewModel.PropertyChanged += Changed; Changed(this, new(null));
+        var header = new Style(typeof(GridViewColumnHeader)); header.Setters.Add(new Setter(HeightProperty, 0d));
+        view.ColumnHeaderContainerStyle = header; rows.View = view;
+        VirtualizingPanel.SetIsVirtualizing(rows, true); VirtualizingPanel.SetVirtualizationMode(rows, VirtualizationMode.Recycling);
+        rows.SetBinding(ItemsControl.ItemsSourceProperty, new Binding("Snapshot.Rows"));
+        var style = new Style(typeof(ListViewItem));
+        style.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, new Binding(nameof(DocumentSignatureRow.Id)) { StringFormat = "Signatures.Row.{0}" }));
+        style.Setters.Add(new Setter(ToolTipProperty, new Binding(".") { Converter = new Signer() })); rows.ItemContainerStyle = style;
+        panel.Children.Add(rows);
+        Loaded += (_, _) => viewModel.SetVisible(IsVisible);
+        IsVisibleChanged += (_, _) => { if (!closing) viewModel.SetVisible(IsVisible); };
+        viewModel.PropertyChanged += Changed; Changed(null, new(null));
     }
     private void Changed(object? sender, PropertyChangedEventArgs args)
     {
-        if (closing) return; panel.DataContext = viewModel.Active;
-        status.DataContext = viewModel.Active; status.SetBinding(TextBlock.TextProperty, new Binding(nameof(DocumentSignaturesViewModel.Status)) { FallbackValue = viewModel.Status });
-    }
-    /// <summary>Called by this window's header fitting; all actions/rows remain reachable within the finite visual budget.</summary>
-    internal void SetHeightBudget(double height)
-    {
         if (closing) return;
-        MaxHeight = height; scroll.MaxHeight = Math.Max(24, height - 24);
+        panel.DataContext = viewModel.Active;
+        target.Text = viewModel.Active?.Scope.ImageId is { } id ? "Подписи изображения №" + id : "Подписи документа";
     }
-    /// <summary>Detaches input and drains the portable active owner/queue before the surrounding content surface closes.</summary>
-    public async ValueTask DisposeAsync() { if (closing) return; closing = true; viewModel.PropertyChanged -= Changed; await viewModel.DisposeAsync(); panel.DataContext = null; }
+    internal void SetHeightBudget(double height) { if (!closing) MaxHeight = height; }
+    public async ValueTask DisposeAsync()
+    { if (closing) return; closing = true; viewModel.PropertyChanged -= Changed; await viewModel.DisposeAsync(); panel.DataContext = null; }
+    private static DataTemplate EmployeeTemplate()
+    {
+        var group = new FrameworkElementFactory(typeof(StackPanel)); group.SetValue(StackPanel.OrientationProperty, Orientation.Horizontal);
+        void Link(string caption, string identity, bool represented)
+        {
+            var link = new FrameworkElementFactory(typeof(Button));
+            var text = new FrameworkElementFactory(typeof(TextBlock)); text.SetBinding(TextBlock.TextProperty, new Binding(caption));
+            text.SetValue(TextBlock.TextDecorationsProperty, TextDecorations.Underline); text.SetValue(TextBlock.TextTrimmingProperty, TextTrimming.CharacterEllipsis);
+            text.SetValue(MaxWidthProperty, 110d); link.AppendChild(text);
+            link.SetValue(Control.BackgroundProperty, Brushes.Transparent); link.SetValue(Control.BorderThicknessProperty, new Thickness(0));
+            link.SetValue(Control.PaddingProperty, new Thickness(0)); link.SetValue(Control.ForegroundProperty, Brushes.CornflowerBlue);
+            link.SetBinding(ToolTipProperty, new Binding(caption)); link.SetBinding(AutomationProperties.NameProperty, new Binding(caption));
+            link.SetBinding(AutomationProperties.AutomationIdProperty, new Binding(identity) { StringFormat = "Signatures.Employee.{0}" });
+            link.SetBinding(Button.CommandProperty, new Binding(nameof(OpenEmployeeCommand)) { RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(DocumentSignaturesPane), 1) });
+            link.SetBinding(Button.CommandParameterProperty, new Binding(identity));
+            if (represented) link.SetBinding(VisibilityProperty, new Binding(".") { Converter = new DifferentEmployee() });
+            group.AppendChild(link);
+        }
+        Link(nameof(DocumentSignatureRow.EmployeeForCaption), nameof(DocumentSignatureRow.EmployeeForId), true);
+        var slash = new FrameworkElementFactory(typeof(TextBlock)); slash.SetValue(TextBlock.TextProperty, " / ");
+        slash.SetBinding(VisibilityProperty, new Binding(".") { Converter = new DifferentEmployee() }); group.AppendChild(slash);
+        Link(nameof(DocumentSignatureRow.ActorCaption), nameof(DocumentSignatureRow.ActorId), false);
+        return new DataTemplate { VisualTree = group };
+    }
+    private sealed class DifferentEmployee : IValueConverter
+    {
+        public object Convert(object value, Type target, object parameter, CultureInfo culture) =>
+            value is DocumentSignatureRow row && row.EmployeeForId != row.ActorId ? Visibility.Visible : Visibility.Collapsed;
+        public object ConvertBack(object value, Type target, object parameter, CultureInfo culture) => Binding.DoNothing;
+    }
+    private sealed class Signer : IValueConverter
+    {
+        public object Convert(object value, Type target, object parameter, CultureInfo culture) => value is DocumentSignatureRow row
+            ? row.EmployeeForId == row.ActorId ? row.ActorCaption : row.EmployeeForCaption + " / " + row.ActorCaption : "";
+        public object ConvertBack(object value, Type target, object parameter, CultureInfo culture) => Binding.DoNothing;
+    }
     private sealed class LocalDate : IValueConverter
     {
-        public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => value is DateTime date ? DateTime.SpecifyKind(date, DateTimeKind.Utc).ToLocalTime().ToString("g", culture) : "";
-        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => Binding.DoNothing;
+        public object Convert(object value, Type target, object parameter, CultureInfo culture) => value is DateTime date
+            ? (date.Kind == DateTimeKind.Utc ? date.ToLocalTime() : date).ToString("dd.MM.yyyy HH:mm:ss", culture) : "";
+        public object ConvertBack(object value, Type target, object parameter, CultureInfo culture) => Binding.DoNothing;
+    }
+    private sealed class ActionVisibility(DocumentSignatureKind kind) : IValueConverter
+    {
+        public object Convert(object value, Type target, object parameter, CultureInfo culture) =>
+            value is DocumentSignatureSnapshot snapshot && snapshot.CanAdd(kind) ? Visibility.Visible : Visibility.Collapsed;
+        public object ConvertBack(object value, Type target, object parameter, CultureInfo culture) => Binding.DoNothing;
     }
 }

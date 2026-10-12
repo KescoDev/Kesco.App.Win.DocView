@@ -28,7 +28,7 @@ public sealed class DocumentViewerContentTests
             Catalog = new(Store, Store, Render, NullLogger<DocumentContentCatalog>.Instance);
         }
     }
-    internal sealed class Renderer : IImagePageRenderer
+    internal sealed class Renderer : IImagePageRenderer, IThumbnailImagePageRenderer
     {
         internal readonly List<(DocumentImage Image, int Page, int Rotation)> Requests = [];
         internal Func<CancellationToken, Task>? BeforeReturn;
@@ -39,7 +39,70 @@ public sealed class DocumentViewerContentTests
             Requests.Add((image, pageIndex, quarterTurns)); if (BeforeReturn is not null) await BeforeReturn(token);
             return new(image.DeclaredPages, 1, 1, [0, 0, 0, 255], 0);
         }
+        public async Task<PageFrame> RenderThumbnailAsync(DocumentImage image, int pageIndex, int maxWidth, int maxHeight, int quarterTurns, CancellationToken token)
+            => (await RenderAsync(image, pageIndex, maxWidth, maxHeight, quarterTurns, token)) with { Purpose = PageRenderPurpose.Thumbnail };
         public async ValueTask DisposeAsync() { Disposals++; if (OnDispose is not null) await OnDispose(); }
+    }
+    [Fact]
+    public async Task TransientThumbnailFailureRetriesOnlyNewDemandAfterCooldown()
+    {
+        var fixture = new Fixture(); var clock = new DatabaseAwareDeadlineTests.Clock();
+        fixture.Render.BeforeReturn = _ => throw new IOException("Controlled sharing failure");
+        await using var thumbnails = new ViewportThumbnailViewModel(fixture.Catalog, timeProvider: clock);
+        await thumbnails.SetViewportAsync(Scope, Image(), [0]); Assert.Equal(1, fixture.Render.Requests.Count);
+        await thumbnails.SetViewportAsync(Scope, Image(), [0]); Assert.Equal(1, fixture.Render.Requests.Count);
+        clock.Advance(11); Assert.Equal(1, fixture.Render.Requests.Count); // No automatic retry.
+        fixture.Render.BeforeReturn = null; await thumbnails.SetViewportAsync(Scope, Image(), [0]);
+        Assert.Equal(2, fixture.Render.Requests.Count); Assert.NotNull(Assert.Single(thumbnails.Visible).Frame);
+    }
+
+    [Fact]
+    public async Task TerminalImageFailureCannotRetryFromAlternatingLayoutButRefreshCan()
+    {
+        var fixture = new Fixture();
+        fixture.Render.BeforeReturn = _ => throw new ThumbnailRenderException("IntegrityViolation", new("SourceMetadata", "PageCountMismatch", Expected: 5, Actual: 4), "Controlled refusal");
+        await using var thumbnails = new ViewportThumbnailViewModel(fixture.Catalog);
+        fixture.Store.Set(new(1, 10, false, [Image(pages: 5)]));
+        await thumbnails.SetViewportAsync(Scope, Image(pages: 5), [0, 1, 2, 3, 4]);
+        int renders = fixture.Render.Requests.Count, reads = fixture.AuthorizationCalls;
+        for (int i = 0; i < 50; i++) await thumbnails.SetViewportAsync(Scope, Image(pages: 5), i % 2 == 0 ? [0, 1, 2, 3] : [0, 1, 2, 3, 4]);
+        thumbnails.CancelPending(); await thumbnails.SetViewportAsync(Scope, Image(pages: 5), [0, 1, 2, 3, 4]);
+        Assert.Equal(renders, fixture.Render.Requests.Count); Assert.Equal(reads, fixture.AuthorizationCalls);
+        Assert.NotEmpty(thumbnails.Error); Assert.All(thumbnails.Visible, row => { Assert.Null(row.Frame); Assert.NotEmpty(row.Error); });
+        Assert.True(thumbnails.RetrySuppressedCount >= 200);
+        await thumbnails.SetViewportAsync(Scope, Image(pages: 5), [0, 1, 2, 3, 4], forceRefresh: true);
+        Assert.Equal(renders + 1, fixture.Render.Requests.Count);
+        fixture.Render.BeforeReturn = null; fixture.Store.Set(new(1, 10, false, [Image(pages: 4)]));
+        await thumbnails.SetViewportAsync(Scope, Image(pages: 4), [0, 1, 2, 3]);
+        Assert.All(thumbnails.Visible, row => Assert.NotNull(row.Frame)); Assert.Empty(thumbnails.Error);
+    }
+
+    [Fact]
+    public async Task PageLocalTerminalFailureKeepsHealthyFrameAndDoesNotRetryFailedPage()
+    {
+        var fixture = new Fixture(); await using var thumbnails = new ViewportThumbnailViewModel(fixture.Catalog);
+        await thumbnails.SetViewportAsync(Scope, Image(), [0]); var healthy = thumbnails.Visible[0].Frame;
+        fixture.Render.BeforeReturn = _ => throw new ThumbnailRenderException("Unsupported", new("Decode", "UnsupportedCompression"), "Controlled page refusal");
+        await thumbnails.SetViewportAsync(Scope, Image(), [0, 1]); int calls = fixture.Render.Requests.Count;
+        await thumbnails.SetViewportAsync(Scope, Image(), [0]); await thumbnails.SetViewportAsync(Scope, Image(), [0, 1]);
+        Assert.Same(healthy, thumbnails.Visible[0].Frame); Assert.NotEmpty(thumbnails.Visible[1].Error); Assert.Equal(calls, fixture.Render.Requests.Count);
+    }
+
+    [Fact]
+    public async Task ThumbnailBypassesOverlayPortWhileFullViewStillComposes()
+    {
+        var fixture = new Fixture(); var overlay = new CountingOverlay();
+        var catalog = new DocumentContentCatalog(fixture.Store, fixture.Store, fixture.Render, NullLogger<DocumentContentCatalog>.Instance, overlays: overlay);
+        var thumbnail = await catalog.RenderAsync(Scope, Image(), 0, 240, 320, 0, CancellationToken.None, DocumentRenderPurpose.Thumbnail);
+        Assert.Equal(PageRenderPurpose.Thumbnail, thumbnail.Purpose); Assert.Equal(0, overlay.Calls);
+        await catalog.RenderAsync(Scope, Image(), 0, 800, 800, 0, CancellationToken.None);
+        Assert.Equal(1, overlay.Calls);
+    }
+    private sealed class CountingOverlay : IDocumentPageOverlayComposer
+    {
+        internal int Calls;
+        public Task<PageFrame> ComposeAsync(DocumentReadContext context, DocumentImageMetadata expected, int pageIndex, int viewQuarterTurns, int expectedStoredQuarterTurns, PageFrame frame, CancellationToken token)
+        { token.ThrowIfCancellationRequested(); Calls++; return Task.FromResult(frame); }
     }
     [Fact]
     public async Task ImageContextUsesMetadataDuringPendingDecodeAndClearsForDataOnly()
@@ -143,15 +206,36 @@ public sealed class DocumentViewerContentTests
         Assert.Equal(2, preview.ContentDocumentId); Assert.Equal(new DocumentContentKey(ContentVariantKind.Image, 20), preview.SelectedVariant);
     }
     [Fact]
-    public async Task ThumbnailVisibleFirstPrefetchAndCacheHitStillRecheckAuthorization()
+    public async Task ThumbnailViewportRetainsReadyRowsAndRevocationNotificationClearsAuthority()
     {
         var fixture = new Fixture(); fixture.Store.Set(new(1, 10, false, [Image(pages: 200)])); await using var thumbnails = new ViewportThumbnailViewModel(fixture.Catalog);
         await thumbnails.SetViewportAsync(Scope, Image(pages: 200), [8, 9], prefetch: [10, 11]);
         Assert.Equal(new[] { 8, 9, 10, 11 }, fixture.Render.Requests.Select(x => x.Page)); Assert.Equal(2, thumbnails.Visible.Count);
+        var retained = thumbnails.Visible[1]; var frame = retained.Frame;
         int reads = fixture.AuthorizationCalls; await thumbnails.SetViewportAsync(Scope, Image(pages: 200), [9]);
-        Assert.Equal(4, fixture.Render.Requests.Count); Assert.True(fixture.AuthorizationCalls > reads);
-        fixture.Authorized = false; await thumbnails.SetViewportAsync(Scope, Image(pages: 200), [9]);
+        Assert.Equal(4, fixture.Render.Requests.Count); Assert.Equal(reads, fixture.AuthorizationCalls);
+        Assert.Same(retained, Assert.Single(thumbnails.Visible)); Assert.Same(frame, retained.Frame);
+        fixture.Authorized = false; thumbnails.Clear(); await thumbnails.SetViewportAsync(Scope, Image(pages: 200), [9]);
         Assert.All(thumbnails.Visible, row => Assert.Null(row.Frame)); Assert.Equal(0, thumbnails.CachedBytes); Assert.NotEmpty(thumbnails.Error);
+    }
+    [Fact]
+    public async Task AddedPageDoesNotCancelRetainedPendingDecodeOrRegenerateReadyPages()
+    {
+        var fixture = new Fixture(); var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        CancellationToken decoding = default;
+        fixture.Render.BeforeReturn = token => { decoding = token; entered.TrySetResult(); return release.Task; };
+        await using var thumbnails = new ViewportThumbnailViewModel(fixture.Catalog);
+        Task first = thumbnails.SetViewportAsync(Scope, Image(), [0]); await entered.Task;
+        var row = Assert.Single(thumbnails.Visible);
+        Task second = thumbnails.SetViewportAsync(Scope, Image(), [0, 1]);
+        Assert.False(decoding.IsCancellationRequested); Assert.Same(row, thumbnails.Visible[0]);
+        release.SetResult(); await Task.WhenAll(first, second);
+        Assert.Equal(new[] { 0, 1 }, fixture.Render.Requests.Select(request => request.Page));
+        int reads = fixture.AuthorizationCalls; var frames = thumbnails.Visible.Select(value => value.Frame).ToArray();
+        await thumbnails.SetViewportAsync(Scope, Image(), [0, 1]);
+        Assert.Equal(reads, fixture.AuthorizationCalls); Assert.Equal(2, fixture.Render.Requests.Count);
+        Assert.Same(frames[0], thumbnails.Visible[0].Frame); Assert.Same(frames[1], thumbnails.Visible[1].Frame);
     }
     [Fact]
     public async Task SupersededThumbnailViewportReleasesOffscreenRowsAndIgnoresLateFrame()

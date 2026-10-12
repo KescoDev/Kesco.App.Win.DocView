@@ -45,6 +45,7 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
     private DispatcherOperation? layout;
     private long resizeSuppressed;
     private Guid resizeOperation;
+    private string viewportCause = "Selection";
     internal void ResizeStateChanged(bool deferred)
     {
         if (closed) return;
@@ -52,7 +53,7 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
         else
         {
             try { logger.LogDebug("Thumbnail resize released {ParentId}: suppressed {SuppressedCount}, generation {Generation}", resizeOperation, resizeSuppressed, generation); } catch { }
-            ScheduleViewport();
+            ScheduleViewport("ResizeRelease");
         }
     }
 
@@ -71,8 +72,8 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
             catch (Exception error) { logger.LogWarning("Thumbnail page action failed: {ExceptionType}", error.GetType().Name); }
         };
         pages.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler(Scrolled), true);
-        Loaded += (_, _) => ScheduleViewport();
-        SizeChanged += (_, _) => ScheduleViewport(); IsVisibleChanged += (_, _) => ScheduleViewport();
+        Loaded += (_, _) => ScheduleViewport("Loaded");
+        SizeChanged += (_, _) => ScheduleViewport("Resize"); IsVisibleChanged += (_, _) => ScheduleViewport("Visibility");
         consumer = ConsumeAsync();
     }
     /// <summary>Adopts the currently borrowed controller and metadata count without fetching or decoding offscreen pages.</summary>
@@ -92,7 +93,7 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
         if (next == 0 && preview.SelectedImage is not null) next = preview.Frame?.PageCount ?? 0;
         if (next != count) { count = next; pages.ItemsSource = new PageIndices(count); wanted = null; }
         SynchronizeCurrentPage();
-        status.Text = controller?.Error ?? ""; QueueViewport();
+        status.Text = controller?.Error ?? ""; viewportCause = "SelectionOrContentUpdate"; QueueViewport();
     }
 
     /// <summary>Follows successful toolbar/page-number navigation and document replacement in the lazy thumbnail lane.</summary>
@@ -112,9 +113,10 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
         finally { synchronizingSelection = false; }
     }
     private void Scrolled(object sender, ScrollChangedEventArgs args)
-    { if (args.VerticalChange != 0 || args.ViewportHeightChange != 0 || args.ExtentHeightChange != 0 || args.ViewportWidthChange != 0) ScheduleViewport(); }
-    private void ScheduleViewport()
+    { if (args.VerticalChange != 0 || args.ViewportHeightChange != 0 || args.ExtentHeightChange != 0 || args.ViewportWidthChange != 0) ScheduleViewport(args.VerticalChange != 0 ? "Scroll" : "LayoutGeometry"); }
+    private void ScheduleViewport(string cause = "ContainerLayout")
     {
+        viewportCause = cause;
         if (ImageResizeGesture.IsDeferred(this)) { resizeSuppressed++; return; }
         if (closed || layout is { Status: DispatcherOperationStatus.Pending }) return;
         layout = Dispatcher.InvokeAsync(() => { layout = null; QueueViewport(); }, DispatcherPriority.Loaded);
@@ -144,17 +146,25 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
             .OrderBy(row => row.Index).Take(128).Select(row => row.Index).ToArray() : [];
         var image = preview.IsContentBusy ? null : preview.SelectedImage; var scope = preview.ContentContext; int rotation = preview.QuarterTurns;
         if (wanted is { } previous && previous.Image == image && previous.Context == scope && previous.Rotation == rotation && previous.Pages.SequenceEqual(visible)) return;
-        request?.Cancel(); wanted = new(scope, image, rotation, visible, ++generation, origin); changes.Writer.TryWrite(wanted);
-        logger.LogDebug("Thumbnail viewport queued: generation {Generation}, image {ImageId}, visible {VisibleCount}", generation, image?.ImageId, visible.Length);
+        if (wanted is { } old && (old.Image != image || old.Context != scope || old.Rotation != rotation)) request?.Cancel();
+        wanted = new(scope, image, rotation, visible, ++generation, origin); changes.Writer.TryWrite(wanted);
+        logger.LogDebug("Thumbnail viewport queued: generation {Generation}, image {ImageId}, visible {VisibleCount}, pages {VisiblePages}, viewport {ViewportWidth}x{ViewportHeight}, status height {StatusHeight}, status error {HasError}, cause {ViewportCause}",
+            generation, image?.ImageId, visible.Length, string.Join(',', visible), pages.ActualWidth, pages.ActualHeight, status.ActualHeight, !string.IsNullOrEmpty(controller?.Error), viewportCause);
     }
     private async Task ConsumeAsync()
     {
+        Task previous = Task.CompletedTask;
         try
         {
             await foreach (var viewport in changes.Reader.ReadAllAsync(lifetime.Token).ConfigureAwait(false))
-                await (await Dispatcher.InvokeAsync(() => ApplyViewportAsync(viewport))).ConfigureAwait(false);
+            {
+                // Update the desired set while a retained page is loading; Core completes the superseded demand.
+                Task next = await Dispatcher.InvokeAsync(() => ApplyViewportAsync(viewport));
+                await previous.ConfigureAwait(false); previous = next;
+            }
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
+        finally { await previous.ConfigureAwait(false); }
     }
     private async Task ApplyViewportAsync(ViewportRequest viewport)
     {

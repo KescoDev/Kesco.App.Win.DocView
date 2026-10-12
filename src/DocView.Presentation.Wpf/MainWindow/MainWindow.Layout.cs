@@ -248,7 +248,7 @@ internal sealed partial class MainWindow
         var links = Group("Связать…", "Menu.Link");
         Item(links, "Выбрать документ…", "Menu.LinkDocument", linkEditorFactory is null ? null : () => OpenLinksCoreAsync(true));
         Item(links, "Создать дочернюю эл. форму…", "Menu.ChildForm", formWorkflowFactory is null ? null : () => OpenFormWorkflowAsync(ElectronicFormEntryKind.Child));
-        var folderMenu = Group("Папка", "Menu.Folder"); Item(folderMenu, "Подключить папку на диске…", "Menu.DiskFolder", featureEntries?.ExternalFolders is not null ? () => OpenExternalFoldersAsync(DocView.Application.LegacyWorkspaceContext.SystemFolder) : featureEntries?.Incoming is null ? null : () => OpenFeatureAsync("Incoming", featureEntries.Incoming));
+        var folderMenu = Group("Папка", "Menu.Folder"); Item(folderMenu, "Подключить папку на диске…", "Menu.DiskFolder", () => OpenExternalFoldersAsync(DocView.Application.LegacyWorkspaceContext.SystemFolder));
         Item(folderMenu, "Добавить файлы из папки в текущий документ…", "Menu.IncomingAdd", featureEntries?.IncomingAdd is null ? null : OpenIncomingAddAsync);
         var help = Group("?", "Menu.Help");
         Item(help, "Справка…", "Menu.LegacyHelp", featureEntries?.NativeHelp is null ? null : OpenNativeHelpAsync);

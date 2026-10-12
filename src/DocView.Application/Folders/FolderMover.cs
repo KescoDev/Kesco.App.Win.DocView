@@ -27,7 +27,7 @@ public sealed class FolderMover(IFolderMover provider, ILogger<FolderMover> logg
     public async Task<WorkFolder?> MoveAsync(FolderMove move, CancellationToken cancellationToken)
     {
         if (!move.HasValidIdentities) throw new ArgumentException("Invalid folder move identities.", nameof(move));
-        using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));
+        using var deadline = new DocView.Application.DatabaseAwareDeadline(timeout ?? TimeSpan.FromSeconds(30));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, deadline.Token);
         using var scope = logger.BeginScope(new Dictionary<string, object>
         {

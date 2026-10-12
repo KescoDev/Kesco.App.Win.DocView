@@ -33,12 +33,22 @@ public sealed class NativeBrowserView : HwndHost, IAsyncDisposable
     private OwnedBrowserProcess? process;
     private WebSelectionEndpoint? endpoint;
     private int wantedWidth = 1, wantedHeight = 1;
-    private bool wantedFocus, disposed, browserReady;
+    private bool wantedFocus, wantedWait, disposed, browserReady;
+    public void SetDesktopWait(bool waiting)
+    {
+        Dispatcher.VerifyAccess();
+        lock (sync) { if (disposed || wantedWait == waiting) return; wantedWait = waiting; }
+        updates.Writer.TryWrite(true);
+    }
     private IntPtr parent;
     private Task? disposeTask;
 
     /// <summary>Reports safe browser states on the owning Dispatcher; page captions, URI and capabilities are omitted.</summary>
     public event EventHandler<BrowserNotice>? StateChanged;
+    public Task<int> WaitForExitAsync(CancellationToken token)
+    {
+        lock (sync) return (process ?? throw new InvalidOperationException("No attached browser.")).WaitForExitAsync(token);
+    }
     /// <summary>Creates the adapter with an explicitly configured local host and operational logger.</summary>
     public NativeBrowserView(string hostExecutable, ILogger logger)
     {
@@ -96,6 +106,16 @@ public sealed class NativeBrowserView : HwndHost, IAsyncDisposable
         if (parent == IntPtr.Zero) throw new InvalidOperationException("Cannot create browser parent.");
         CaptureViewport(false); parentReady.TrySetResult(parent); return new(this, parent);
     }
+
+    /// <summary>Native child cursor queries retain the dispatcher's common busy ownership.</summary>
+    protected override IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (msg == 0x20 && Mouse.OverrideCursor == Cursors.Wait)
+        {
+            SetCursor(LoadCursorW(IntPtr.Zero, new IntPtr(32514))); handled = true; return new IntPtr(1);
+        }
+        return base.WndProc(hwnd, msg, wParam, lParam, ref handled);
+    }
     /// <summary>Emergency native-lifetime guard; ordinary owners await DisposeAsync before removing the visual.</summary>
     protected override void DestroyWindowCore(HandleRef hwnd)
     {
@@ -121,20 +141,23 @@ public sealed class NativeBrowserView : HwndHost, IAsyncDisposable
     /// <summary>Capacity-one update consumer retains the latest extent/focus; no timer or task per size event exists.</summary>
     private async Task ConsumeUpdatesAsync()
     {
+        OwnedBrowserProcess? appliedProcess = null; bool? appliedWait = null;
         try
         {
             await foreach (bool _ in updates.Reader.ReadAllAsync(lifetime.Token).ConfigureAwait(false))
             {
-                OwnedBrowserProcess? current; int width, height; bool focus;
+                OwnedBrowserProcess? current; int width, height; bool focus, wait;
                 lock (sync)
                 {
-                    current = browserReady ? process : null; width = wantedWidth; height = wantedHeight; focus = wantedFocus;
+                    current = browserReady ? process : null; width = wantedWidth; height = wantedHeight; focus = wantedFocus; wait = wantedWait;
                     if (current is not null) wantedFocus = false;
                 }
                 if (current is null) continue;
                 try
                 {
                     await current.ResizeAsync(width, height, lifetime.Token).ConfigureAwait(false);
+                    if (!ReferenceEquals(appliedProcess, current)) { appliedProcess = current; appliedWait = null; }
+                    if (appliedWait != wait) { await current.SetDesktopWaitAsync(wait, lifetime.Token).ConfigureAwait(false); appliedWait = wait; }
                     if (focus) await current.FocusAsync(lifetime.Token).ConfigureAwait(false);
                 }
                 catch (Exception error) when (!lifetime.IsCancellationRequested)
@@ -187,4 +210,6 @@ public sealed class NativeBrowserView : HwndHost, IAsyncDisposable
     private static extern IntPtr CreateWindowExW(
         uint exStyle, string className, string? name, uint style, int x, int y, int width, int height, IntPtr parent, IntPtr menu, IntPtr instance, IntPtr parameter);
     [DllImport("user32.dll", SetLastError = true)] private static extern bool DestroyWindow(IntPtr handle);
+    [DllImport("user32.dll")] private static extern IntPtr SetCursor(IntPtr cursor);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr LoadCursorW(IntPtr instance, IntPtr name);
 }

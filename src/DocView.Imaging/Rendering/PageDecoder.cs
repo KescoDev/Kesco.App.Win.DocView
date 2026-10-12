@@ -28,13 +28,17 @@ public sealed class PageDecoder : IDisposable
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         PageProtocol.Validate(request);
+        if (!Enum.IsDefined(request.Purpose)) throw new ArgumentException("Invalid render purpose.");
         if (annotations is not null)
         {
             AnnotationRenderProtocol.Validate(annotations);
             if (annotations.Request != request) throw new ArgumentException("Annotation viewport request mismatch.");
         }
+        if (request.Purpose == PageRenderPurpose.Thumbnail) annotations = null;
         // File access stays inside the disposable worker and reports missing/access-denied separately.
         using var sourceLease = OpenSource(request.FilePath);
+        if (Path.GetExtension(request.FilePath).ToUpperInvariant() is ".TIF" or ".TIFF")
+            TiffDiagnostics.CaptureStructure(sourceLease, request.PageIndex);
         ValidateMetadata(sourceLease, request);
         var watch = Stopwatch.StartNew();
         var result = Path.GetExtension(request.FilePath).ToUpperInvariant() switch
@@ -47,7 +51,7 @@ public sealed class PageDecoder : IDisposable
         if (request.ExpectedPages > 0 && result.PageCount != request.ExpectedPages) throw new FileMetadataMismatchException()
             { Diagnostic = new("SourceMetadata", "PageCountMismatch", Expected: request.ExpectedPages, Actual: result.PageCount) };
         var evidence = CaptureStamp(sourceLease);
-        return result with { DecodeMilliseconds = watch.ElapsedMilliseconds, SourceEvidence = evidence is null ? null : new(Guid.Empty, evidence) };
+        return result with { Purpose = request.Purpose, DecodeMilliseconds = watch.ElapsedMilliseconds, SourceEvidence = evidence is null ? null : new(Guid.Empty, evidence) };
     }
 
     /// <summary>Validates current source header/size and reads bounded handle metadata without decoding any page.</summary>
@@ -67,7 +71,11 @@ public sealed class PageDecoder : IDisposable
             string reason = error is FileNotFoundException or DirectoryNotFoundException ? "SourceMissing" :
                 error is UnauthorizedAccessException ? "AccessDenied" : error.HResult == unchecked((int)0x80070020) ? "SharingViolation" :
                 error.HResult == unchecked((int)0x80070021) ? "LockViolation" : "ReadLeaseOpenFailed";
-            error.Data[PageFailureDiagnostic.ExceptionDataKey] = new PageFailureDiagnostic("SourceOpen", reason, error.GetType().Name);
+            string kind = "Unknown";
+            try { kind = (File.GetAttributes(path) & FileAttributes.Directory) != 0 ? "Directory" : "File"; }
+            catch (Exception metadataError) when (metadataError is IOException or UnauthorizedAccessException)
+            { if (metadataError is FileNotFoundException or DirectoryNotFoundException) kind = "Missing"; }
+            error.Data[PageFailureDiagnostic.ExceptionDataKey] = new PageFailureDiagnostic("SourceOpen", reason, error.GetType().Name) { SourceObjectKind = kind };
             throw;
         }
     }
@@ -193,7 +201,7 @@ public sealed class PageDecoder : IDisposable
                         fpdfview.FPDFBitmapFillRect(bitmap, 0, 0, bitmapWidth, bitmapHeight, 0xFFFFFFFF);
                         // Render printable annotations. Interactive forms/XFA and editing are outside this read-only preview.
                         fpdfview.FPDF_RenderPageBitmap(bitmap, page, left, top, fullWidth, fullHeight, region is null ? request.QuarterTurns : 0,
-                            annotations?.Mode == "Hidden" ? 0 : 1);
+                            request.Purpose == PageRenderPurpose.Thumbnail || annotations?.Mode == "Hidden" ? 0 : 1);
                     }
                     finally { fpdfview.FPDFBitmapDestroy(bitmap); }
                 }

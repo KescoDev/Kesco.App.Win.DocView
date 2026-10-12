@@ -122,7 +122,7 @@ public sealed class FolderRuleService(IFolderRuleReader reader, IFolderRuleWrite
     /// <summary>Observes cancellation and failures with safe type-only logging; never turns a cancelled post-commit receipt into a retry.</summary>
     private async Task<T> RunAsync<T>(string action, Func<CancellationToken, Task<T>> operation, CancellationToken token)
     {
-        using var limit = new CancellationTokenSource(deadline);
+        using var limit = new DocView.Application.DatabaseAwareDeadline(deadline);
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, limit.Token);
         using var scope = logger.BeginScope(new Dictionary<string, object>
         {

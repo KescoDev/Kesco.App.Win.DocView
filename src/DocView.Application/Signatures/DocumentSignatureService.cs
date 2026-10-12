@@ -158,7 +158,7 @@ public sealed class DocumentSignatureService(IDocumentSignatureStore store, ILog
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(target.DocumentId);
         if (target.ImageId is <= 0) throw new ArgumentOutOfRangeException(nameof(target));
-        using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));
+        using var deadline = new DocView.Application.DatabaseAwareDeadline(timeout ?? TimeSpan.FromSeconds(30));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
         string id = Guid.NewGuid().ToString("N"), outcome = "Failed"; var watch = Stopwatch.StartNew();
         using var scope = logger.BeginScope(new Dictionary<string, object?>

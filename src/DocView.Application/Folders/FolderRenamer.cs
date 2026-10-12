@@ -36,7 +36,7 @@ public sealed class FolderRenamer(IFolderWriter writer, ILogger<FolderRenamer> l
     {
         if (folder.FolderId is null) throw new ArgumentException("Рабочий корень нельзя переименовать.", nameof(folder));
         string name = FolderName.ForRename(input);
-        using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));
+        using var deadline = new DocView.Application.DatabaseAwareDeadline(timeout ?? TimeSpan.FromSeconds(30));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, deadline.Token);
         using var scope = logger.BeginScope(new Dictionary<string, object> { ["OperationId"] = Guid.NewGuid(),
             ["Operation"] = "Folder.Rename", ["EmployeeId"] = folder.EmployeeId, ["FolderId"] = folder.FolderId.Value });

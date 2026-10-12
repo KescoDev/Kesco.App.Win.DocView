@@ -150,7 +150,7 @@ public sealed class DocumentLinkService(IDocumentLinkStore store, DocumentProper
     private async Task<T> Run<T>(string operation, DocumentLinkScope target, bool write, Func<CancellationToken, Task<T>> action, CancellationToken token)
     {
         DocumentLinkRules.Validate(target);
-        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(30));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
         string id = Guid.NewGuid().ToString("N"), outcome = "Failed"; var watch = Stopwatch.StartNew();
         using var scope = logger.BeginScope(new Dictionary<string, object?>

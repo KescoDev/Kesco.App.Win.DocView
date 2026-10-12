@@ -14,6 +14,9 @@ public sealed class TiffDiagnostics : IDisposable
     private readonly List<TiffLibraryInterval>? libraryCalls;
     private int directCalls, droppedCalls;
     private int libraryDepth;
+    private TiffStructureDiagnostic? structure;
+    internal static void CaptureStructure(Stream source, int pageIndex, long? directory = null)
+    { if (current is { } owner) owner.structure = TiffStructureReader.Read(source, pageIndex, directory); }
     private long libraryFirstStart, libraryRootStart, libraryUnionTicks;
     private TiffDiagnostics(bool captureLibraryCalls)
     { previous = current; current = this; libraryCalls = captureLibraryCalls ? [] : null; }
@@ -37,11 +40,23 @@ public sealed class TiffDiagnostics : IDisposable
         string[] required = ["MetadataDirectory", "ReadDecodeCombined", "TransformResampleWithDecode", "AnnotationComposition", "Encode"];
         var missing = required.Where(name => !stages.ContainsKey(name)).ToList();
         if (libraryDepth != 0) missing.Add("SelectedLibraryApiUnionActiveCall");
-        return new(1, operationId, Stopwatch.Frequency, identity, measured.ToArray(), missing.ToArray())
+        var result = new TiffRequestDiagnostics(1, operationId, Stopwatch.Frequency, identity, measured.ToArray(), missing.ToArray())
         {
+            Structure = structure,
             LibraryCalls = libraryCalls is null ? null : new("Stopwatch", libraryCalls.ToArray(), directCalls, droppedCalls,
                 droppedCalls == 0, "SelectedTiffApiUntilSnapshotIncludingIoCallbacks.NotWholeAction")
         };
+        // Share the existing 8 KiB reply with failure/geometry fields; optional capture never breaks IPC.
+        while (System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(result).Length > 4096)
+        {
+            if (result.LibraryCalls is { Intervals.Length: > 0 } calls)
+                result = result with { LibraryCalls = calls with { Intervals = calls.Intervals[..^1], DroppedEvents = calls.DroppedEvents + 1, Complete = false } };
+            else if (result.Structure is { Tags.Length: > 0 } passport)
+                result = result with { Structure = passport with { Tags = passport.Tags[..^1], CapturedEntries = passport.CapturedEntries - 1,
+                    OmittedEntries = passport.OmittedEntries + 1, Truncated = true } };
+            else throw new InvalidDataException("TIFF identity/stage diagnostics exceed bounded protocol budget.");
+        }
+        return result;
     }
     /// <summary>Restores the previous measurement context.</summary>
     public void Dispose() => current = previous;

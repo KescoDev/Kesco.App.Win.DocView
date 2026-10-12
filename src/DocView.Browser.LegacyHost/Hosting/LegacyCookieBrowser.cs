@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+
 namespace DocView.Browser.LegacyHost;
 
 /// <summary>Intercepts the native page-close event before MSHTML destroys its document.</summary>
@@ -6,12 +8,111 @@ namespace DocView.Browser.LegacyHost;
 internal sealed class LegacyCookieBrowser : WebBrowser
 {
     internal event EventHandler? PageClosing;
+    internal event Action<string, bool, int>? NavigationError;
+    internal event Action<bool>? ScriptCloseRequested;
+    internal bool IsLoading;
+    internal bool IsDesktopWaiting;
+    internal event Action<bool, bool>? CursorQuery;
+    private bool? lastCursorWait;
+    private readonly List<CursorWindow> cursorWindows = [];
+    internal void AttachCursorWindows()
+    {
+        if (!IsHandleCreated || Disposing || IsDisposed) return;
+        foreach (var stale in cursorWindows.Where(x => x.Handle == IntPtr.Zero || !IsWindow(x.Handle)).ToArray())
+        { stale.ReleaseHandle(); cursorWindows.Remove(stale); }
+        int visited = 0;
+        EnumChildWindows(Handle, (child, _) =>
+        {
+            if (++visited > 256 || cursorWindows.Count >= 32) return false;
+            uint thread = GetWindowThreadProcessId(child, out uint process);
+            if (process != Environment.ProcessId || thread != GetCurrentThreadId() || cursorWindows.Any(x => x.Handle == child)) return true;
+            var name = new System.Text.StringBuilder(128); GetClassName(child, name, name.Capacity);
+            if (name.ToString() == "Internet Explorer_Server") cursorWindows.Add(new CursorWindow(this, child));
+            return true;
+        }, IntPtr.Zero);
+    }
+    private sealed class CursorWindow : NativeWindow
+    {
+        private readonly LegacyCookieBrowser owner;
+        internal CursorWindow(LegacyCookieBrowser owner, IntPtr handle)
+        { this.owner = owner; AssignHandle(handle); }
+        protected override void WndProc(ref Message message)
+        {
+            if (message.Msg == 0x20)
+            {
+                bool wait = owner.IsLoading || owner.IsDesktopWaiting;
+                if (wait) { SetCursor(Cursors.WaitCursor.Handle); message.Result = new IntPtr(1); }
+                else base.WndProc(ref message);
+                owner.ReportCursor(wait); return;
+            }
+            base.WndProc(ref message);
+        }
+    }
+    private void ReportCursor(bool wait)
+    {
+        if (lastCursorWait == wait) return;
+        lastCursorWait = wait; CursorQuery?.Invoke(wait, GetCursor() == Cursors.WaitCursor.Handle);
+    }
+    internal void SetDesktopWait(bool waiting)
+    {
+        IsDesktopWaiting = waiting; SetCursor(waiting || IsLoading ? Cursors.WaitCursor.Handle : Cursors.Default.Handle);
+    }
+    private AxHost.ConnectionPointCookie? nativeCookie;
+    protected override void CreateSink()
+    {
+        base.CreateSink();
+        nativeCookie = new AxHost.ConnectionPointCookie(ActiveXInstance!, new NativeEvents(this), typeof(INativeEvents));
+    }
+    protected override void DetachSink() { nativeCookie?.Disconnect(); nativeCookie = null; base.DetachSink(); }
+    [ComImport, Guid("34A715A0-6587-11D0-924A-0020AFC7AC4D"), InterfaceType(ComInterfaceType.InterfaceIsIDispatch)]
+    private interface INativeEvents
+    {
+        [DispId(271)] void NavigateError([In, MarshalAs(UnmanagedType.IDispatch)] object dispatch,
+            [In] ref object url, [In] ref object frame, [In] ref object status, [In, Out] ref bool cancel);
+        [DispId(263)] void WindowClosing([In, MarshalAs(UnmanagedType.VariantBool)] bool child,
+            [In, Out, MarshalAs(UnmanagedType.VariantBool)] ref bool cancel);
+    }
+    [ComVisible(true), ClassInterface(ClassInterfaceType.None)]
+    private sealed class NativeEvents(LegacyCookieBrowser owner) : StandardOleMarshalObject, INativeEvents
+    {
+        public void NavigateError(object dispatch, ref object url, ref object frame, ref object status, ref bool cancel) =>
+            owner.NavigationError?.Invoke(Convert.ToString(url) ?? "", ReferenceEquals(dispatch, owner.ActiveXInstance), Convert.ToInt32(status));
+        public void WindowClosing(bool child, ref bool cancel)
+        {
+            owner.ScriptCloseRequested?.Invoke(child);
+            // The embedded host belongs to the desktop, not to a frame. Cookie close is read before teardown.
+            owner.PageClosing?.Invoke(owner, EventArgs.Empty); cancel = true;
+        }
+    }
     protected override void WndProc(ref Message message)
     {
+        // WebBrowser deliberately rejects Control.UseWaitCursor. Keep this cursor local
+        // to the embedded native view, without changing the application's DB cursor.
+        if (message.Msg == 0x20)
+        {
+            bool wait = IsLoading || IsDesktopWaiting;
+            if (wait) { SetCursor(Cursors.WaitCursor.Handle); message.Result = new IntPtr(1); }
+            else base.WndProc(ref message);
+            ReportCursor(wait);
+            return;
+        }
         // Exact ExtendedBrowserControl.WndProc/WBWantsToClose source path.
         // Read Document.Cookie before forwarding the native destroy notification.
         if (!Disposing && !IsDisposed && message.Msg == 0x210 && (message.WParam.ToInt64() & 0xffff) == 2)
             PageClosing?.Invoke(this, EventArgs.Empty);
         base.WndProc(ref message);
     }
+    [DllImport("user32.dll")] private static extern IntPtr SetCursor(IntPtr cursor);
+    [DllImport("user32.dll")] private static extern IntPtr GetCursor();
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing) { foreach (var child in cursorWindows) child.ReleaseHandle(); cursorWindows.Clear(); CursorQuery = null; }
+        base.Dispose(disposing);
+    }
+    private delegate bool ChildWindowVisitor(IntPtr hwnd, IntPtr argument);
+    [DllImport("user32.dll")] private static extern bool EnumChildWindows(IntPtr parent, ChildWindowVisitor visit, IntPtr argument);
+    [DllImport("user32.dll")] private static extern bool IsWindow(IntPtr hwnd);
+    [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint process);
+    [DllImport("kernel32.dll")] private static extern uint GetCurrentThreadId();
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetClassName(IntPtr hwnd, System.Text.StringBuilder name, int maximum);
 }
