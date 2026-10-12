@@ -1,3 +1,5 @@
+> **Revision50, 12.10.2026 14:39:** распределение и ветки изменены: [общий план](parallel-forms-found-tiff-2026-10-12.md). А выполняет L49-01…06/08/09 в codex/agent-a-forms-ui-2026-10-12; L49-07/TIFF/stamp read-render передан Б в codex/agent-b-found-tiff-2026-10-12. Общий DB cursor/Found — Б. Старые разрешения integration push/WAIT/единственного A ownership ниже отменены в этих частях. Исходные TIFF недоступны, новые требования диагностики — в задании Б.
+
 # A-LEGACY-INTERACTION-49 — дополнение 12.10.2026 14:22–14:25 МСК
 
 Обязательно вместе с [основным заданием](agent-a-legacy-interaction-2026-10-12.md); А продолжает **codex/docview-rewrite**, Б WAIT. Новых веток/параллельного владельца нет.

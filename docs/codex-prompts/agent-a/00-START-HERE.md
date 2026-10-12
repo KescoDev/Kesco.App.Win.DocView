@@ -1,3 +1,15 @@
+# Агент А — A-FORMS-UI-50
+
+**Рабочая ветка: codex/agent-a-forms-ui-2026-10-12.** Перейти безопасно с сохранением local/untracked/experiments. В codex/docview-rewrite больше не писать.
+1. Прочитать [своё задание](../../tasks/agent-a-forms-ui-50-2026-10-12.md).
+2. Прочитать [общую карту владения/стыков](../../tasks/parallel-forms-found-tiff-2026-10-12.md) и верхний AGENTS.
+3. Продолжить L49-01…06/08/09: формы/скрипты/late exit/logging, child foreground, legacy variants/signatures/file folders, viewer zoom и cursor загрузки страницы.
+**L49-07/TIFF/stamp-render, Found list и общий DB wait переданы Б.** Уже начатое в этом scope сохранить и передать точным handoff, не продолжать параллельно.
+SignalR самостоятельный post-load и не влияет на wait. Б активен в своей ветке; не менять его файлы. Ordinary push только сюда, no merge. Отчёт docs/audits/agent-a-forms-ui-50-2026-10-12/report.md/json.
+Факсы/close122 paused, остальные постоянные правила действуют. После handoff ждать review. Все назначения ниже исторические.
+
+---
+
 # Срочное дополнение L49-06…09, 12.10.2026 14:22–14:25 МСК
 
 До продолжения прочитать [новые требования](../../tasks/agent-a-legacy-interaction-followup-2026-10-12.md) и [разбор журналов](../../audits/electronic-forms-tiff-2026-10-12/triage.md).

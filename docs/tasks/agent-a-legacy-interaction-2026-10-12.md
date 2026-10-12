@@ -1,3 +1,5 @@
+> **Revision50, 12.10.2026 14:39:** распределение и ветки изменены: [общий план](parallel-forms-found-tiff-2026-10-12.md). А выполняет L49-01…06/08/09 в codex/agent-a-forms-ui-2026-10-12; L49-07/TIFF/stamp read-render передан Б в codex/agent-b-found-tiff-2026-10-12. Общий DB cursor/Found — Б. Старые разрешения integration push/WAIT/единственного A ownership ниже отменены в этих частях. Исходные TIFF недоступны, новые требования диагностики — в задании Б.
+
 > **Дополнение 12.10.2026 14:22–14:25 обязательно:** [L49-06…09, формы/SignalR, TIFF и диагностика](agent-a-legacy-interaction-followup-2026-10-12.md). Оно расширяет scope и приёмку ниже; прежние пять пунктов не отменены. В частности, узкие TIFF/stamp read/render fixes теперь разрешены А.
 
 # A-LEGACY-INTERACTION-49 — панели документа, файловые папки, фокус и скрипты

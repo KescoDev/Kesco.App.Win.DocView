@@ -1,3 +1,21 @@
+# Текущая работа — revision50, две отдельные ветки, 12.10.2026 14:39 МСК
+
+Пользователь поручил разделить агентов. [Общий plan и исключительное владение](docs/tasks/parallel-forms-found-tiff-2026-10-12.md) выше всех прежних назначений.
+**А — A-FORMS-UI-50**, ветка **codex/agent-a-forms-ui-2026-10-12**, [задание](docs/tasks/agent-a-forms-ui-50-2026-10-12.md): L49-01…06/08/09, browser/forms/focus/legacy panels/external folders/zoom.
+**Б — B-FOUND-TIFF-50**, ветка **codex/agent-b-found-tiff-2026-10-12**, [задание](docs/tasks/agent-b-found-tiff-50-2026-10-12.md): общий вид Found списка, stuck wait cursor, TIFF/Wang/stamp read-render и достаточная диагностика без исходных TIFF.
+Обе от source **8b1832f3f1c735c121bb5319a9e088c21e20da5f**. Прежний WAIT Б отменён в этом scope. Прежнее разрешение А писать product в codex/docview-rewrite **прекращено**. Ordinary push только в своей новой ветке; merge/integration остаются координатору.
+
+L49-07 полностью передан Б. Общие DatabaseActivity/DatabaseWaitCursor и Found profiles — только Б. MainWindow.cs, browser/form/child lifecycle, UI подписей и file-folder workspace — А; точные исключения/стыки перечислены в плане. Один физический файл — один владелец, чужие файлы через exact integration request; не делать параллельные версии общего файла. Уже начатую работу/local/untracked/experiments сохранить, не reset/clean/rebase; безопасный worktree при необходимости.
+
+**Исходные TIFF предоставить невозможно.** Б не требует их и не ждёт как gate: исправляет доказанный SourceEvidence defect, добавляет structural scalar диагностику и synthetic regressions; реальная приёмка остаётся REAL_NOT_VERIFIED до подтверждения новыми логами. Не копировать пользовательский документ в base64/hex/annotation-text dumps под видом логирования. Raw console/local-file policy сохраняется.
+SignalR подключается страницей после load и никак не связан с курсором. А — page loading scope, Б — общий DB/global waiting mechanism; не создавать независимые глобальные resetters.
+
+Целевые GUI/build/worker проверки разрешены по заданиям, без Full/profiler/soak/shared stand lock/чужого cleanup. Факсы paused, close122 отложен. Protected host blob abf9a00dd0f61be53ee2f8530d805368d6b83e76, SQL2008R2/legacy patterns/schemaOFF, default Managed/cacheOFF, независимые DS, SingleInstance и DB-WAIT-CURSOR-01 сохраняются. No production writes/ACL/registry/deployment, no force/reset/clean/rebase/main/legacy/submodule/tag changes.
+Свои reports/handoffs разрешены, AGENTS/START/общий state — координатору. После сдачи остановиться до review. Публикация веток/заданий не запускает внешние процессы.
+Ниже исторические назначения; при конфликте действуют этот блок и revision50.
+
+---
+
 # Дополнение пользователя 12.10.2026 14:22–14:25 МСК — L49-06…09 и формы
 
 А обязательно выполняет [дополнение к текущему заданию](docs/tasks/agent-a-legacy-interaction-followup-2026-10-12.md) по [двум новым журналам](docs/audits/electronic-forms-tiff-2026-10-12/triage.md), в той же **codex/docview-rewrite**; Б WAIT.

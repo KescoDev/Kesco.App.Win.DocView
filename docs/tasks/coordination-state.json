@@ -1,54 +1,60 @@
 {
   "schema_version": 4,
   "repository": "KescoDev/Kesco.App.Win.DocView",
-  "updated_at": "2026-10-12T14:25:55+03:00",
+  "updated_at": "2026-10-12T14:39:44+03:00",
   "owner": "ChatGPT coordinator",
-  "phase": "LEGACY_INTERACTION49_USER_LOG_FOLLOWUP",
+  "phase": "PARALLEL_FORMS_FOUND_TIFF50_ASSIGNED",
   "integration_branch": "codex/docview-rewrite",
-  "integration_source_sha": "226297956c4ca73a895bbc35055750811e5dc09a",
-  "integration_source_tree": "4c89f5a6a9477847f6d23273eb90e898c6c302de",
+  "integration_source_sha": "8b1832f3f1c735c121bb5319a9e088c21e20da5f",
+  "integration_source_tree": "491b4f1a47d7afe0197e13bad98c6299af9a9c29",
   "last_review": "docs/audits/merge-incident48-2026-10-12/coordinator-followup-2026-10-12.md",
   "last_review_outcome": "ACCEPTED_MERGE_NON_GUI_SCOPED_WITH_EXPORT_FINDING",
   "guard_priority_sha": null,
   "guard_manifest": null,
-  "agent_a_branch": "codex/docview-rewrite",
-  "agent_b_branch": "codex/agent-b-image-fidelity-2026-10-12",
+  "agent_a_branch": "codex/agent-a-forms-ui-2026-10-12",
+  "agent_b_branch": "codex/agent-b-found-tiff-2026-10-12",
   "agents": {
     "A": {
       "status": "ASSIGNED",
-      "task_id": "A-LEGACY-INTERACTION-49",
-      "task": "docs/tasks/agent-a-legacy-interaction-2026-10-12.md",
-      "branch": "codex/docview-rewrite",
-      "source_base": "226297956c4ca73a895bbc35055750811e5dc09a",
-      "product_base": "226297956c4ca73a895bbc35055750811e5dc09a",
-      "allowed_integration_push": true,
-      "push_scope": "L49-01..09 including scoped TIFF read/render/Wang/stamp fixes, browser diagnostics and focused tests/report; expires after handoff",
+      "task_id": "A-FORMS-UI-50",
+      "task": "docs/tasks/agent-a-forms-ui-50-2026-10-12.md",
+      "branch": "codex/agent-a-forms-ui-2026-10-12",
+      "source_base": "8b1832f3f1c735c121bb5319a9e088c21e20da5f",
+      "product_base": "8b1832f3f1c735c121bb5319a9e088c21e20da5f",
+      "allowed_integration_push": false,
+      "allowed_own_branch_push": true,
       "gui_allowed": true,
-      "gui_scope": "Targeted five L49 acceptance routes only; no Full/soak/profiler",
       "autostart": false,
       "process_started": false,
-      "expected_handoff": "docs/audits/legacy-interaction-49-2026-10-12/report.md",
-      "expected_receipt": "docs/audits/legacy-interaction-49-2026-10-12/report.json",
-      "supplement": "docs/tasks/agent-a-legacy-interaction-followup-2026-10-12.md",
-      "log_triage": "docs/audits/electronic-forms-tiff-2026-10-12/triage.md"
+      "expected_handoff": "docs/audits/agent-a-forms-ui-50-2026-10-12/report.md",
+      "expected_receipt": "docs/audits/agent-a-forms-ui-50-2026-10-12/report.json"
     },
     "B": {
-      "status": "WAIT_LEGACY_INTERACTION49",
-      "branch": "codex/agent-b-image-fidelity-2026-10-12",
-      "accepted_partial_checkpoint": "986ae8bf1aa81d2a199ba7a2b9f97bf6c2f67f12",
-      "product_source_read_only": true,
+      "status": "ASSIGNED",
+      "task_id": "B-FOUND-TIFF-50",
+      "task": "docs/tasks/agent-b-found-tiff-50-2026-10-12.md",
+      "branch": "codex/agent-b-found-tiff-2026-10-12",
+      "source_base": "8b1832f3f1c735c121bb5319a9e088c21e20da5f",
+      "product_base": "8b1832f3f1c735c121bb5319a9e088c21e20da5f",
       "allowed_integration_push": false,
+      "allowed_own_branch_push": true,
+      "product_source_read_only": false,
+      "gui_allowed": true,
       "autostart": false,
-      "process_started": false
+      "process_started": false,
+      "original_tiff_files_available": false,
+      "expected_handoff": "docs/audits/agent-b-found-tiff-50-2026-10-12/report.md",
+      "expected_receipt": "docs/audits/agent-b-found-tiff-50-2026-10-12/report.json"
     }
   },
   "ownership": {
-    "current_task": "docs/tasks/agent-a-legacy-interaction-2026-10-12.md",
-    "A": "L49 UI/browser/owned window lifecycle/local file and scanner folder navigation; bounded supporting services/tests per task; extended to the exact L49-07 TIFF/Wang/stamp read-render failures and diagnostic projections",
-    "B": "WAIT; no concurrent changes",
+    "current_task": "docs/tasks/parallel-forms-found-tiff-2026-10-12.md",
+    "A": "L49 forms/browser/focus/variants/signature UI/external folders/zoom/page-load cursor; exact plan exclusions",
+    "B": "Found visual profiles; global DB wait; TIFF/Wang/stamp read-render and diagnostics; exact plan",
+    "shared_file_policy": "One physical file owner; exact integration request, owner implements; no moving branch merge",
     "protected_host_blob": "abf9a00dd0f61be53ee2f8530d805368d6b83e76"
   },
-  "ownership_revision": "LEGACY_INTERACTION49_LOG_FOLLOWUP",
+  "ownership_revision": "PARALLEL50",
   "merge_plan": {
     "status": "MERGED_PARTIAL",
     "merge_commit": "a5a30042281f5bee84a4ed264a7a8f772d6e0204",
@@ -82,8 +88,8 @@
     },
     {
       "id": "INC48-STAMP-TRANSPORT",
-      "status": "USER_RUNTIME_CONFIRMED_ASSIGNED_L49_07",
-      "owner": "A"
+      "status": "ASSIGNED_B50",
+      "owner": "B"
     },
     {
       "id": "INC48-STAMP-DIAGNOSTICS",
@@ -143,8 +149,8 @@
     },
     {
       "id": "L49-07",
-      "status": "ASSIGNED_NOT_STARTED",
-      "owner": "A"
+      "status": "ASSIGNED_B50",
+      "owner": "B"
     },
     {
       "id": "L49-08",
@@ -155,6 +161,26 @@
       "id": "L49-09",
       "status": "ASSIGNED_NOT_STARTED",
       "owner": "A"
+    },
+    {
+      "id": "B50-FOUND",
+      "status": "ASSIGNED_NOT_STARTED",
+      "owner": "B"
+    },
+    {
+      "id": "B50-WAIT",
+      "status": "ASSIGNED_NOT_STARTED",
+      "owner": "B"
+    },
+    {
+      "id": "B50-TIFF",
+      "status": "ASSIGNED_NOT_STARTED",
+      "owner": "B"
+    },
+    {
+      "id": "B50-TIFF-DIAG",
+      "status": "ASSIGNED_NOT_STARTED",
+      "owner": "B"
     }
   ],
   "old_branches_deleted": [
@@ -167,18 +193,17 @@
   "browser_change_approved": true,
   "browser_change_scope": "IE_POC_default_Chromium_Legacy_navigation_blocked_no_production_acceptance",
   "validation_policy": {
-    "historical_policy_text": "A targeted TIFF correctness; B one existing-document GUI route with five full repetitions and arithmetic mean, per backend for same-source comparison. No required new corpus/30 repeats/p95/soak; finite owned supervision and schema checks OFF retained.",
-    "current_task": "A-LEGACY-INTERACTION-49",
+    "current_task": "PARALLEL50",
     "gui_allowed": true,
-    "allow": "Focused build/unit/integration/owned GUI/browser routes for L49 only",
-    "gui_status": "PENDING",
+    "scope": "Focused per-agent scenarios only; no Full/soak/profiler",
     "production_acceptance": false,
-    "no_full_soak_profiler": true,
-    "current_supplement": "docs/tasks/agent-a-legacy-interaction-followup-2026-10-12.md"
+    "original_tiff_files_available": false,
+    "real_tiff_acceptance": "UNVERIFIED_UNTIL_USER_LOG_CONFIRMATION",
+    "shared_stand_lock": false
   },
   "shared_stand_review_rule": "No shared lock even within one session; unique invocation mutex, own PID/starttime/SessionId/descendants and synthetic fixtures; bounded supervisor, owned cleanup only.",
   "integration_evidence_policy": "exclude_all_B_screenshots_and_embedded_bundles_and_agent_a_desktop_evidence_directory_from_final_tree_preserve_pinned_review_links",
-  "latest_user_direction": "12.10.2026 14:22–14:25 MSK: restore viewer zoom selector; fix TIFF failures and form load/late exit; audit attached logs and extend browser logging; waiting cursor is only page loading, wholly independent of page-owned post-load SignalR.",
+  "latest_user_direction": "12.10.2026 14:39 MSK: create separate agent branches; A keeps forms/UI; B fixes Found visual parity, stuck wait cursor, TIFF stamps/annotations and diagnostics without original TIFF files.",
   "audit_ownership": {
     "owner": "COORDINATOR",
     "task": "REVIEW_REV40_HANDOFFS",
@@ -1392,5 +1417,6 @@
     },
     "notice": "Historical state had lagged behind AGENTS; see current incident reports."
   },
-  "last_user_log_review": "docs/audits/electronic-forms-tiff-2026-10-12/triage.md"
+  "last_user_log_review": "docs/audits/electronic-forms-tiff-2026-10-12/triage.md",
+  "current_merge_status": "HOLD_UNTIL_SEPARATE_REVIEW"
 }

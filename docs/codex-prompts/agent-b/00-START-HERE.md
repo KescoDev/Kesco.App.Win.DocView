@@ -1,3 +1,17 @@
+# Агент Б — B-FOUND-TIFF-50, работа возобновлена
+
+**Рабочая ветка: codex/agent-b-found-tiff-2026-10-12.** Перейти безопасно, сохранив local/untracked/evidence.
+1. [Задание Б](../../tasks/agent-b-found-tiff-50-2026-10-12.md).
+2. [Общий plan/ownership](../../tasks/parallel-forms-found-tiff-2026-10-12.md), верхний AGENTS.
+3. [Разбор журналов](../../audits/electronic-forms-tiff-2026-10-12/triage.md).
+
+Исправить вид Found списка, зависающий cursor после перехода/загрузки Found, отображение TIFF со штампами/аннотациями. L49-07 целиком ваш; сначала конкретный SourceEvidence defect, затем Wang и достаточная структурная диагностика. **Исходные TIFF недоступны; не ждать/не требовать их**, использовать source/structural fixtures/новые логи с честным REAL_NOT_VERIFIED.
+Общий DatabaseActivity/DatabaseWaitCursor — ваш; browser/forms/focus/signature UI/MainWindow.cs — А. Стыки через exact handoff, не менять один файл вдвоём. Ordinary push только своей ветки, no merge.
+Отчёт docs/audits/agent-b-found-tiff-50-2026-10-12/report.md/json; после handoff ждать review. Факсы/close122/Full paused.
+Прежний WAIT и assignments ниже исторические и не ограничивают новое B50 в его scope.
+
+---
+
 # Агент Б — WAIT_LEGACY_INTERACTION49
 
 Пять новых пользовательских исправлений назначены **А в codex/docview-rewrite**: [задание](../../tasks/agent-a-legacy-interaction-2026-10-12.md).
