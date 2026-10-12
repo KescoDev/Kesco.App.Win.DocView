@@ -1,3 +1,5 @@
+> **Дополнение пользователя 12.10.2026 18:01 МСК — B52-SQL120:** реализовать [общий timeout SQL-команд120s](database-command-timeout-120-2026-10-12.md), включая DataAccess defaults, Dapper/ADO.NET entry points и внешние cancellation budgets. Narrow ownership расширен контрактом; frozen cursor API не меняется. Добавить результат в этот отчёт B52.
+
 # B52 — закончить base-only миниатюры во всём приложении
 Ветка **codex/agent-b-found-tiff-2026-10-12**. Продолжить HEAD **65bd17202baab049b58a4ec9799bb747519ffe77**; новая ветка не нужна.
 Обязателен [общий план revision52](parallel-completion-52-2026-10-12.md). Все известные B51 стыки ниже **теперь назначены вам**. Старые INTEGRATION_PENDING из-за списка файлов не являются причиной остановки.
