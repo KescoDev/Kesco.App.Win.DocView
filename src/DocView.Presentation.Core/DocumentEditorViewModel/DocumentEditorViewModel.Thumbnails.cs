@@ -34,6 +34,13 @@ public sealed partial class DocumentEditorViewModel
     /// <remarks>At most128 realized pages, no editor prefetch. Each read has a30-second deadline and owner lifetime.
     /// Authority and physical identity precede publication. Superseded callers no longer own retained work.</remarks>
     public Task SetThumbnailViewportAsync(IReadOnlyList<Guid> pages, CancellationToken token = default, bool forceRefresh = false)
+        => SetThumbnailViewportCore(pages, token, forceRefresh, newExternalDemand: true);
+
+    // Projection/notification reconciliation updates rows but cannot manufacture a new retry pass.
+    internal Task ReconcileThumbnailViewportAsync(IReadOnlyList<Guid> pages, CancellationToken token, bool forceRefresh, bool newExternalDemand)
+        => SetThumbnailViewportCore(pages, token, forceRefresh, newExternalDemand);
+
+    private Task SetThumbnailViewportCore(IReadOnlyList<Guid> pages, CancellationToken token, bool forceRefresh, bool newExternalDemand)
     {
         ArgumentNullException.ThrowIfNull(pages); token.ThrowIfCancellationRequested();
         if (pages.Count > 128 || pages.Any(id => id == Guid.Empty) || pages.Distinct().Count() != pages.Count)
@@ -65,7 +72,7 @@ public sealed partial class DocumentEditorViewModel
         try { logger.LogDebug(new EventId(2157, "EditorThumbnailAdmission"),
             "Editor thumbnail viewport {VisiblePages}, refresh {ExplicitRefresh}, suppressed {SuppressedCount}, executions {ExecuteCount}",
             string.Join(',', pages), forceRefresh, ThumbnailRetrySuppressedCount, ThumbnailExecuteCount); } catch { }
-        return thumbnailSlot.Set(rows, forceRefresh, token);
+        return thumbnailSlot.Set(rows, forceRefresh, token, newExternalDemand);
     }
     private ThumbnailRefusal? ThumbnailFailureFor(EditingPage page)
     {
@@ -133,10 +140,28 @@ public sealed partial class DocumentEditorViewModel
         private bool running, closed, demand;
         private long refresh;
         private readonly HashSet<Guid> refreshPages = [];
+        // One physical identity per visible page, at most128 entries; retained reads also count for newer overlapping demand.
+        private readonly Dictionary<Guid, EditingPage> attempted = [];
 
-        internal Task Set(IReadOnlyList<EditingPageThumbnail> rows, bool force, CancellationToken token)
+        internal Task Set(IReadOnlyList<EditingPageThumbnail> rows, bool force, CancellationToken token, bool newExternalDemand)
         {
             ObjectDisposedException.ThrowIf(closed, this);
+            if (force || newExternalDemand)
+            {
+                attempted.Clear();
+                if (!force && reading is { IsCancellationRequested: false } && activePage is { } retained &&
+                    rows.Any(row => row.Page == retained.Id) && owner.IsThumbnailPageCurrent(retained))
+                    attempted[retained.Id] = retained;
+            }
+            foreach (var id in attempted.Keys.Where(id => !rows.Any(row => row.Page == id) ||
+                !BasePageEquals(attempted[id], owner.view.Subscription.Current.State.Graph.Pages.FirstOrDefault(page => page.Id == id))).ToArray()) attempted.Remove(id);
+            // Eligibility is sampled at demand admission: cooldown expiring during a neighbor read cannot reopen this pass.
+            foreach (var row in rows)
+            {
+                var page = owner.view.Subscription.Current.State.Graph.Pages.FirstOrDefault(page => page.Id == row.Page);
+                if (page is not null && owner.ThumbnailFailureFor(page) is { } refusal && !owner.CanRetryThumbnail(refusal))
+                    attempted[page.Id] = page;
+            }
             if (force) { refresh++; reading?.Cancel(); refreshPages.Clear(); foreach (var row in rows) refreshPages.Add(row.Page); }
             else refreshPages.IntersectWith(rows.Select(row => row.Page));
             completion?.TrySetResult(); var request = completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -158,7 +183,12 @@ public sealed partial class DocumentEditorViewModel
         {
             if (activePage is { } page && (!demand || !owner.visibleThumbnails.Any(row => row.Page == page.Id) || !owner.IsThumbnailPageCurrent(page))) reading?.Cancel();
         }
-        internal void Clear() { demand = false; refresh++; reading?.Cancel(); completion?.TrySetResult(); refreshPages.Clear(); }
+        internal void Clear() { demand = false; refresh++; reading?.Cancel(); completion?.TrySetResult(); refreshPages.Clear(); attempted.Clear(); }
+        private bool CanAttempt(Guid id)
+        {
+            var page = owner.view.Subscription.Current.State.Graph.Pages.FirstOrDefault(page => page.Id == id);
+            return page is not null && (!attempted.TryGetValue(id, out var previous) || !BasePageEquals(previous, page));
+        }
         private async Task PumpAsync()
         {
             long started = System.Diagnostics.Stopwatch.GetTimestamp(); long before = owner.ThumbnailExecuteCount;
@@ -167,7 +197,7 @@ public sealed partial class DocumentEditorViewModel
                 while (!closed && demand)
                 {
                     if (caller.IsCancellationRequested) { completion?.TrySetCanceled(caller); break; }
-                    var row = owner.visibleThumbnails.FirstOrDefault(row => row.IsIncluded && row.Frame is null && owner.CanLoadThumbnail(row.Page));
+                    var row = owner.visibleThumbnails.FirstOrDefault(row => row.IsIncluded && row.Frame is null && CanAttempt(row.Page) && owner.CanLoadThumbnail(row.Page));
                     if (row is null) { completion?.TrySetResult(); break; }
                     var published = owner.view.Subscription.Current;
                     var page = published.State.Graph.Pages.FirstOrDefault(page => page.Id == row.Page);
@@ -176,7 +206,7 @@ public sealed partial class DocumentEditorViewModel
                     long epoch = refresh;
                     using var deadline = new DatabaseAwareDeadline(TimeSpan.FromSeconds(30));
                     using var source = CancellationTokenSource.CreateLinkedTokenSource(owner.lifetime.Token, owner.view.DraftOwner.Lifetime, deadline.Token);
-                    reading = source; activePage = page;
+                    reading = source; activePage = page; attempted[page.Id] = page;
                     try
                     {
                         var request = new RenderEditingPage(page.Id, published.State.Graph.Revision, 240, 320,
