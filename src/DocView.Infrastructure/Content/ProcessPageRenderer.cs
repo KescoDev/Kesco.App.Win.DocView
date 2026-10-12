@@ -135,6 +135,8 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
                     if (imageId == 0) throw new PrivatePageDecodeFailureException(reply.Error is "MissingFile" or "AccessDenied" or "UnsupportedContent" or
                         "Unsupported" or "PageRange" or "IntegrityViolation" ? reply.Error : "DecodeFailed");
                     if (reply.Error == "MissingFile") continue;
+                    if (request.Purpose == PageRenderPurpose.Thumbnail)
+                        throw new ThumbnailRenderException(reply.Error, reply.Failure, "Не удалось загрузить миниатюры. Обновите документ и проверьте архивную копию.");
                     throw new PreviewException(reply.Error switch
                     {
                         "IntegrityViolation" => "Файл изображения не соответствует его данным в БД. Обновите документ и проверьте архивную копию.",
@@ -178,6 +180,7 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
             throw new PreviewTransportFailureException();
         }
         catch (PrivatePageDecodeFailureException) { throw; }
+        catch (ThumbnailRenderException) { throw; }
         catch (PreviewException) { throw; }
         catch (Exception error)
         {

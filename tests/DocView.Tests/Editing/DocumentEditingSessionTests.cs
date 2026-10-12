@@ -1,10 +1,37 @@
 using DocView.Application;
+using DocView.Imaging.Contracts;
 using DocView.Domain;
 
 namespace DocView.Tests;
 
 public sealed class DocumentEditingSessionTests
 {
+    [Fact]
+    public async Task ThumbnailSessionChecksAckBeforeCacheAndPreservesQueueAfterRefusal()
+    {
+        var fixture = new EditingFixture { CacheSourceCurrent = true, WrongThumbnailAck = true };
+        await using var owner = await fixture.OpenAsync(); var state = await EditingFixture.State(owner);
+        var request = new RenderEditingPage(state.Pages[0].Id, state.Revision, 240, 320, Purpose: DocumentRenderPurpose.Thumbnail);
+        var bad = await owner.ExecuteAsync(request, default); Assert.Equal(EditingRequestOutcome.Failed, bad.Outcome); Assert.Null(bad.Rendered);
+        fixture.WrongThumbnailAck = false; var good = await owner.ExecuteAsync(request, default);
+        Assert.Equal(PageRenderPurpose.Thumbnail, good.Rendered!.Frame.Purpose); Assert.Equal(2, fixture.RenderCalls);
+        Assert.Same(good.Rendered.Frame, (await owner.ExecuteAsync(request, default)).Rendered!.Frame); Assert.Equal(2, fixture.RenderCalls);
+    }
+
+    [Fact]
+    public async Task ThumbnailSessionCacheRetainsPhysicalPageAcrossReorderAndOtherPageEditButRechecksAuthority()
+    {
+        var fixture = new EditingFixture { CacheSourceCurrent = true }; await using var owner = await fixture.OpenAsync(); var state = await EditingFixture.State(owner);
+        Guid page = state.Pages[0].Id, other = state.Pages[1].Id;
+        async Task<EditingRequestResult> Thumbnail(bool force = false) { var current = await EditingFixture.State(owner); return await owner.ExecuteAsync(new RenderEditingPage(page, current.Revision, 240, 320, new(), DocumentRenderPurpose.Thumbnail) { ForceRefresh = force }, default); }
+        var frame = (await Thumbnail()).Rendered!.Frame;
+        await owner.ExecuteAsync(new ShiftEditingPage(page, 1), default); Assert.Same(frame, (await Thumbnail()).Rendered!.Frame);
+        await owner.ExecuteAsync(new RotateEditingPages([other], 1), default); Assert.Same(frame, (await Thumbnail()).Rendered!.Frame); Assert.Equal(1, fixture.RenderCalls);
+        await owner.ExecuteAsync(new RotateEditingPages([page], 1), default); Assert.NotSame(frame, (await Thumbnail()).Rendered!.Frame); Assert.Equal(2, fixture.RenderCalls);
+        await Thumbnail(true); Assert.Equal(3, fixture.RenderCalls);
+        fixture.Properties.Denied = true; var refused = await Thumbnail(); Assert.Null(refused.Rendered); Assert.Equal(EditingRequestOutcome.Unavailable, refused.Outcome); Assert.Equal(3, fixture.RenderCalls);
+    }
+
     [Fact]
     public async Task DeniedSourceDoesNotPrepareAWorkingCopy()
     {

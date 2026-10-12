@@ -62,6 +62,8 @@ public sealed class DocumentContentCatalog(IDocumentContentReader reader, IArchi
     IImagePageRenderer renderer, ILogger<DocumentContentCatalog> logger, DocumentFullPageCache? fullPages = null,
     IDocumentPageOverlayComposer? overlays = null, IManagementDiagnostics? management = null)
 {
+    /// <summary>Borrowed common diagnostic sink for this catalog's window-local thumbnail admission; no second logger is created.</summary>
+    public ILogger ThumbnailDiagnostics => logger;
     /// <summary>Upper catalog bound, checked without silently truncating old versions.</summary>
     public const int MaximumVariants = 1024;
     /// <summary>Maximum copy roots passed to the bounded decoder.</summary>
@@ -212,7 +214,7 @@ public sealed class DocumentContentCatalog(IDocumentContentReader reader, IArchi
     /// <summary>Owns finite dependency cancellation and safe operation timing; callbacks never require a UI Dispatcher.</summary>
     private async Task<T> Run<T>(string operation, Func<CancellationToken, Task<T>> action, CancellationToken token)
     {
-        token.ThrowIfCancellationRequested(); using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        token.ThrowIfCancellationRequested(); using var deadline = new DatabaseAwareDeadline(TimeSpan.FromSeconds(30));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
         using var measured = new ManagementOperationSpan(management, operation, "ContentPipeline");
         using var scope = logger.BeginScope(new Dictionary<string, object> { ["OperationId"] = ManagementOperationSpan.CurrentId!.Value, ["Operation"] = operation });

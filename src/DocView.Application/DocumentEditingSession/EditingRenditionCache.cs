@@ -7,13 +7,15 @@ namespace DocView.Application;
 /// <summary>Factory-owned bounded draft pixels shared across owners, with independent full-page and thumbnail budgets.</summary>
 /// <remarks>Session consumers serialize their own actions; the bucket locks coordinate different owners.
 /// Keys retain only opaque identities, never annotation strings/history. View snapshots are immutable and
-/// weakly identified: a newly allocated equivalent snapshot can miss safely. Put transfers an immutable
+/// weakly identified for full pages only. Base thumbnails use physical source/page identity, independent of layers and global revision. Put transfers an immutable
 /// frame reference; callers borrow and must not modify Pixels. No permissions, IO, prefetch or timer lives
-/// here. Sessions validate their source seal/authority and retire entries on revision/availability/close.</remarks>
+/// here. Sessions validate their source seal/authority; full entries retire on revision, both buckets on availability/close.</remarks>
 internal sealed class EditingRenditionCache
 {
     internal readonly record struct Key(Guid Owner, Guid Page, long Revision, Guid View, int Width, int Height, DocumentRenderPurpose Purpose,
-        EditingRectangle? SourceRegion = null);
+        EditingRectangle? SourceRegion = null, BaseIdentity? Base = null);
+    internal sealed record BaseIdentity(Guid Artifact, int SourcePage, EditingPageGeometry Geometry, EditingPageTransform Transform,
+        EditingRectangle Crop, bool Included, EditingColorMode Color);
     private sealed class ViewIdentity { internal Guid Id { get; } = Guid.NewGuid(); }
     private readonly ConditionalWeakTable<EditingAnnotationView, ViewIdentity> views = new();
     private readonly Bucket pages;
@@ -29,16 +31,23 @@ internal sealed class EditingRenditionCache
     }
 
     /// <summary>Captures only exact immutable view identity; disabled full-page mode does not populate even the weak identity map.</summary>
-    internal Key? Capture(Guid owner, RenderEditingPage request, EditingAnnotationView view) =>
+    internal Key? Capture(Guid owner, RenderEditingPage request, EditingAnnotationView view, EditingPage page) =>
         request.Purpose == DocumentRenderPurpose.Page && !Enabled ? null :
-            new(owner, request.Page, request.ExpectedRevision, views.GetValue(view, static _ => new()).Id, request.MaxWidth, request.MaxHeight, request.Purpose, request.SourceRegion);
+            request.Purpose == DocumentRenderPurpose.Thumbnail
+                ? new(owner, request.Page, 0, Guid.Empty, request.MaxWidth, request.MaxHeight, request.Purpose, Base: new(page.ArtifactId, page.SourcePageIndex, page.Geometry, page.Transform, page.Crop, page.IsIncluded, page.Color))
+                : new(owner, request.Page, request.ExpectedRevision, views.GetValue(view, static _ => new()).Id, request.MaxWidth, request.MaxHeight, request.Purpose, request.SourceRegion);
 
     internal bool TryGet(Key key, out PageFrame? frame) => Select(key.Purpose).TryGet(key, out frame);
-    internal void Put(Key key, PageFrame frame) => Select(key.Purpose).Put(key, frame);
+    internal void Put(Key key, PageFrame frame)
+    {
+        if (key.Purpose == DocumentRenderPurpose.Thumbnail && frame.Purpose != PageRenderPurpose.Thumbnail) throw new InvalidDataException("Layered frame cannot populate thumbnail cache.");
+        Select(key.Purpose).Put(key, frame);
+    }
     internal void Remove(Key key) => Select(key.Purpose).Remove(key);
     internal (long Bytes, int Count) Stats(DocumentRenderPurpose purpose) => Select(purpose).Stats;
     /// <summary>Releases only one owner's stale/private frames; independent open documents remain cached.</summary>
     internal void RemoveOwner(Guid owner) { pages.RemoveOwner(owner); thumbnails.RemoveOwner(owner); }
+    internal void RemoveFullPages(Guid owner) => pages.RemoveOwner(owner);
     private Bucket Select(DocumentRenderPurpose purpose) => purpose switch
     {
         DocumentRenderPurpose.Page => pages,

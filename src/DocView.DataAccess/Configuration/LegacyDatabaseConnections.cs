@@ -67,7 +67,7 @@ public sealed class LegacyDatabaseConnection
     public SqlDatabaseExecutor CreateExecutor(ILogger<SqlDatabaseExecutor> logger, bool readOnlyMetadataProbe = false, ISqlDiagnosticPublisher? diagnostics = null, IManagementDiagnostics? management = null)
     {
         string value = RequiredValue(); var builder = new SqlConnectionStringBuilder(value);
-        int timeout = readOnlyMetadataProbe ? 5 : builder.ShouldSerialize("Command Timeout") ? builder.CommandTimeout : 25;
+        int timeout = builder.ShouldSerialize("Command Timeout") ? builder.CommandTimeout : DatabaseAwareDeadline.CommandTimeoutSeconds;
         if (timeout is < 1 or > 120) throw new DatabaseConfigurationException(Key, "CommandTimeoutInvalid");
         return new(value, logger, commandTimeoutSeconds: timeout,
             resolveLegacyWorkstation: Role == LegacyDatabaseRole.Documents && !readOnlyMetadataProbe, diagnostics: diagnostics, databaseKey: Key, management: management);

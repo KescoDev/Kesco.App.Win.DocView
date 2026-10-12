@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace DocView.Tests;
 
 /// <summary>Deterministic B12 ports with real Application authorization/queue and observable borrowed-resource lifetimes.</summary>
-internal sealed partial class EditingFixture : IEditingArtifactProvider, IEditingArtifactRenderer, IEditingArtifactOutputPreparer,
+internal sealed partial class EditingFixture : IEditingArtifactProvider, IEditingArtifactRenderer, IEditingArtifactOutputPreparer, IEditingThumbnailArtifactRenderer, IEditingArtifactCacheValidator,
     IEditingArtifactAnnotationReader, IEditingAnnotationAuthorReader
 {
     internal readonly DocumentPropertyServiceTests.Store Properties = new();
@@ -21,6 +21,7 @@ internal sealed partial class EditingFixture : IEditingArtifactProvider, IEditin
     internal Action? AfterOutputPrepared;
     internal int SourceCalls, RenderCalls, AnnotationCalls;
     internal EditingPage? LastRenderedPage;
+    internal bool CacheSourceCurrent, WrongThumbnailAck;
     internal readonly DocumentEditingSessionFactory Factory;
 
     internal EditingFixture(TimeSpan? timeout = null)
@@ -69,6 +70,10 @@ internal sealed partial class EditingFixture : IEditingArtifactProvider, IEditin
     }
     public Task<EditingAnnotationInspection> ReadAnnotationsAsync(IEditingArtifactLease source, EditingPage page, CancellationToken token)
     { AnnotationCalls++; token.ThrowIfCancellationRequested(); return Task.FromResult(new EditingAnnotationInspection([])); }
+    public async Task<PageFrame> RenderThumbnailAsync(IEditingArtifactLease source, EditingPage page, int width, int height, CancellationToken token)
+        => (await RenderAsync(source, page, null, new(), width, height, token)) with { Purpose = WrongThumbnailAck ? PageRenderPurpose.Page : PageRenderPurpose.Thumbnail };
+    public Task<bool> IsCacheSourceCurrentAsync(IEditingArtifactLease source, CancellationToken token)
+    { token.ThrowIfCancellationRequested(); return Task.FromResult(CacheSourceCurrent); }
     public Task<EditingAnnotationAuthor?> ReadCurrentAnnotationAuthorAsync(CancellationToken token)
     { token.ThrowIfCancellationRequested(); return Task.FromResult<EditingAnnotationAuthor?>(new(1, "synthetic-author")); }
 

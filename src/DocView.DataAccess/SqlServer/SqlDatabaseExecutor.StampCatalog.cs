@@ -23,7 +23,8 @@ public sealed partial class SqlDatabaseExecutor : IOriginalStampSqlExecutor
                 !statement.Stamp.IsDefault && statement.Stamp.Length is < 54 or > 8 * 1024 * 1024)
                 throw new ArgumentException("Invalid original stamp command.");
         using var databaseActivity = await DocView.Application.DatabaseActivity.EnterAsync().ConfigureAwait(false);
-        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(commandTimeoutSeconds));
+        using var outerBudget = DocView.Application.DatabaseAwareDeadline.SuspendForDatabase();
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
         Guid operation = Guid.NewGuid(); bool dispatched = false;
         string actualConfiguration = await GetConnectionStringAsync(deadline.Token).ConfigureAwait(false);
         await using var connection = new SqlConnection(actualConfiguration);
@@ -35,7 +36,8 @@ public sealed partial class SqlDatabaseExecutor : IOriginalStampSqlExecutor
             object? scalar = null;
             foreach (var statement in commands)
             {
-                await using var command = connection.CreateCommand(); command.CommandText = statement.Sql; command.CommandTimeout = commandTimeoutSeconds; command.Transaction = batch;
+                deadline.CancelAfter(TimeSpan.FromSeconds(commandTimeoutSeconds)); // Execution budget starts after open/begin, independently for every statement.
+                await using var command = connection.CreateCommand(); command.CommandText = statement.Sql; command.CommandType = CommandType.Text; ApplyCommandBudget(command, "Stamp.CatalogAdministration"); command.Transaction = batch;
                 foreach (var descriptor in statement.Parameters)
                 {
                     var parameter = new SqlParameter(descriptor.Name, descriptor.Type) { Value = descriptor.Value };
@@ -57,7 +59,7 @@ public sealed partial class SqlDatabaseExecutor : IOriginalStampSqlExecutor
                     throw;
                 }
             }
-            if (batch is not null) await batch.CommitAsync(deadline.Token).ConfigureAwait(false);
+            if (batch is not null) { deadline.CancelAfter(TimeSpan.FromSeconds(commandTimeoutSeconds)); await batch.CommitAsync(deadline.Token).ConfigureAwait(false); }
             return scalar;
         }
         catch (Exception error)

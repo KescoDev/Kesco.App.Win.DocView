@@ -90,6 +90,8 @@ public sealed record RenderEditingPage(Guid Page, long ExpectedRevision, int Max
 {
     /// <summary>Optional source-native detail crop inside the graph crop; does not mutate page state or output.</summary>
     public EditingRectangle? SourceRegion { get; init; }
+    /// <summary>Explicit user refresh bypasses rendition reuse without weakening source checks.</summary>
+    public bool ForceRefresh { get; init; }
 }
 /// <summary>Physical quarter-turn batch, distinct from preview view rotation.</summary>
 public sealed record RotateEditingPages(ImmutableArray<Guid> Pages, int ClockwiseQuarterTurns) : EditingRequest;

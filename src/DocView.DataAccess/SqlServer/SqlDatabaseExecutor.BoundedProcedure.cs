@@ -39,18 +39,18 @@ public sealed partial class SqlDatabaseExecutor
             throw new ArgumentException("Invalid original read parameters.");
         if (Transaction.Current is not null) throw new InvalidOperationException("Original read RPC cannot enlist in an ambient transaction.");
         token.ThrowIfCancellationRequested();
+        using var outerBudget = DocView.Application.DatabaseAwareDeadline.SuspendForDatabase();
         using var databaseActivity = await DocView.Application.DatabaseActivity.EnterAsync().ConfigureAwait(false);
         Guid id = Guid.NewGuid(); var watch = Stopwatch.StartNew(); string outcome = "Failed"; IDisposable? scope = null; bool dispatchAttempted = false, connected = false;
         CommandObservation? observation = null;
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
-        deadline.CancelAfter(TimeSpan.FromSeconds(commandTimeoutSeconds));
         var connection = new SqlConnection(); var command = connection.CreateCommand(); SqlDataReader? reader = null;
         try
         {
             string actualConfiguration = await GetConnectionStringAsync(deadline.Token).ConfigureAwait(false);
             connection.ConnectionString = actualConfiguration;
             try { scope = logger.BeginScope(new Dictionary<string, object> { ["DatabaseOperationId"] = id, ["Query"] = operationName, ["Provider"] = "SqlServer" }); } catch { }
-            command.CommandText = procedureName; command.CommandType = CommandType.StoredProcedure; command.CommandTimeout = commandTimeoutSeconds;
+            command.CommandText = procedureName; command.CommandType = CommandType.StoredProcedure; ApplyCommandBudget(command, operationName);
             foreach (var descriptor in parameters)
             {
                 var parameter = new SqlParameter(descriptor.Name, descriptor.Type) { Direction = descriptor.Direction, Value = descriptor.Value };
@@ -61,6 +61,7 @@ public sealed partial class SqlDatabaseExecutor
             }
             await DocView.Application.ManagementOperationSpan.RunAsync(management, operationName, "DatabaseOpen", async () => { await connection.OpenAsync(deadline.Token).ConfigureAwait(false); return true; }).ConfigureAwait(false);
             connected = true;
+            deadline.CancelAfter(TimeSpan.FromSeconds(commandTimeoutSeconds));
             observation = ObserveCommand(operationName, procedureName, CommandType.StoredProcedure, command, rawConnection: actualConfiguration);
             dispatchAttempted = true;
             reader = await command.ExecuteReaderAsync(CommandBehavior.SequentialAccess, deadline.Token).ConfigureAwait(false);

@@ -4,9 +4,9 @@ using DocView.Imaging.Contracts;
 namespace DocView.Presentation.Core;
 
 /// <summary>One realized editor thumbnail bound to stable draft identity, never a source file or save receipt.</summary>
-/// <remarks>The owning editor creates at most 32 rows for a viewport. Pixels are borrowed immutable data;
+/// <remarks>The owning editor creates at most128 rows for a viewport. Pixels are borrowed immutable data;
 /// the View owns its WPF/Avalonia display copy. Offscreen/invalidation releases the reference. The current
-/// predicate also rejects a newer shared revision before its notification reaches this presentation context.</remarks>
+/// predicate rejects physical page changes and authority loss before their notification reaches this presentation context.</remarks>
 public sealed class EditingPageThumbnail : INotifyPropertyChanged
 {
     private Func<bool> current;

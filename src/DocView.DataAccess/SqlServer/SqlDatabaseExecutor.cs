@@ -28,7 +28,7 @@ public sealed partial class SqlDatabaseExecutor : ITransactionalDatabaseExecutor
     private readonly IManagementDiagnostics? management;
 
     /// <summary>Creates an executor; the caller supplies configuration but never logs the connection string.</summary>
-    public SqlDatabaseExecutor(string connectionString, ILogger<SqlDatabaseExecutor> logger, int commandTimeoutSeconds = 25,
+    public SqlDatabaseExecutor(string connectionString, ILogger<SqlDatabaseExecutor> logger, int commandTimeoutSeconds = DatabaseAwareDeadline.CommandTimeoutSeconds,
         bool resolveLegacyWorkstation = false, ISqlDiagnosticPublisher? diagnostics = null, string databaseKey = "DS_doc", IManagementDiagnostics? management = null)
     {
         if (commandTimeoutSeconds is < 1 or > 120) throw new ArgumentOutOfRangeException(nameof(commandTimeoutSeconds));
@@ -62,10 +62,11 @@ public sealed partial class SqlDatabaseExecutor : ITransactionalDatabaseExecutor
         if (nonAtomicWrite && System.Transactions.Transaction.Current is not null)
             throw new InvalidOperationException("Original autocommit command cannot enlist in an ambient transaction.");
         cancellationToken.ThrowIfCancellationRequested();
+        using var outerBudget = DatabaseAwareDeadline.SuspendForDatabase();
         using var databaseActivity = await DatabaseActivity.EnterAsync().ConfigureAwait(false);
         Guid id = Guid.NewGuid();
         var watch = Stopwatch.StartNew();
-        using var scope = logger.BeginScope(new Dictionary<string, object> { ["DatabaseOperationId"] = id, ["Query"] = operationName, ["Provider"] = "SqlServer" });
+        using var scope = logger.BeginScope(new Dictionary<string, object> { ["DatabaseOperationId"] = id, ["Query"] = operationName, ["Provider"] = "SqlServer", ["CommandTimeoutSeconds"] = commandTimeoutSeconds });
         string outcome = "Failed";
         bool committing = false;
         bool connected = false;
@@ -80,7 +81,7 @@ public sealed partial class SqlDatabaseExecutor : ITransactionalDatabaseExecutor
             await using var transaction = write
                 ? (SqlTransaction)await connection.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken).ConfigureAwait(false) : null;
             observation = ObserveCommand(operationName, sql, commandType, parameters, deferred: true, rawConnection: actualConfiguration);
-            var command = new CommandDefinition(sql, observation is null ? parameters : new ObservedDapperParameters(parameters, observation), transaction, commandTimeout: commandTimeoutSeconds,
+            var command = new CommandDefinition(sql, new ObservedDapperParameters(parameters, observation, actual => ApplyCommandBudget(actual, operationName)), transaction, commandTimeout: commandTimeoutSeconds,
                 commandType: commandType, cancellationToken: cancellationToken);
             if (nonAtomicWrite) committing = true; // Any statement may commit; later failure cannot establish rollback.
 

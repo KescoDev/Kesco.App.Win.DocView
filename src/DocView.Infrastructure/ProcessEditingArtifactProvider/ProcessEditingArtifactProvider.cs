@@ -273,7 +273,7 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
         }
         return Task.Run(async () =>
         {
-            using var limit = new CancellationTokenSource(TimeSpan.FromMinutes(nativeOutput ? 5 : 2));
+            using var limit = new DatabaseAwareDeadline(TimeSpan.FromMinutes(nativeOutput ? 5 : 2));
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetimeToken, limit.Token);
             var watch = Stopwatch.StartNew(); string outcome = "Failed"; bool acquired = false;
             using var scope = logger.BeginScope(new Dictionary<string, object?>

@@ -129,7 +129,7 @@ public sealed partial class DocumentEditorViewModel
         value.Validate();
         if (IsClosed || resolving) return;
         annotationView = value with { Groups = value.Groups?.WithComparer(StringComparer.Ordinal) };
-        annotationViewRevision++; InvalidateRenderedPage(); InvalidateThumbnails();
+        annotationViewRevision++; InvalidateRenderedPage();
         if (SelectedAnnotation is null) selectedAnnotation = null;
         Changed();
     }

@@ -3,6 +3,15 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Application;
 
+/// <summary>Bounded worker refusal facts used for thumbnail retry admission, without raw paths or native messages.</summary>
+public sealed class ThumbnailRenderException(string code, PageFailureDiagnostic? diagnostic, string message) : Exception(message)
+{
+    /// <summary>Validated protocol outcome, separate from user-facing text.</summary>
+    public string Code { get; } = code;
+    /// <summary>Validated scalar source/page refusal; never original content.</summary>
+    public PageFailureDiagnostic? Diagnostic { get; } = diagnostic;
+}
+
 /// <summary>Explicit base-only renderer; absence must not silently call the full layered renderer.</summary>
 public interface IThumbnailImagePageRenderer
 {

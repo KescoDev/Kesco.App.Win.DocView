@@ -5,151 +5,154 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Viewport-only draft renditions; a shared Application cache owns reuse independently of the full-page setting.</summary>
+/// <summary>Incremental base-only editor thumbnails, serialized on the borrowed presentation context.</summary>
 public sealed partial class DocumentEditorViewModel
 {
-    private readonly LatestOperation thumbnailSlot = new();
+    private EditorThumbnailWork? thumbnailWork;
+    private EditorThumbnailWork thumbnailSlot => thumbnailWork ??= new(this);
     private IReadOnlyList<EditingPageThumbnail> visibleThumbnails = [];
-    private long thumbnailGeneration;
     private bool loadingThumbnails;
     private string thumbnailError = "";
-    private Dictionary<Guid, (EditingPage Page, EditingPageAnnotations? Layers, PageFrame Frame, long Filter)> thumbnailPixels = [];
-
-    /// <summary>Only realized viewport rows in caller order; the full document remains metadata-only in Pages.</summary>
+    private Dictionary<Guid, (EditingPage Page, PageFrame Frame)> thumbnailPixels = [];
+    /// <summary>Only realized viewport rows, in current caller order.</summary>
     public IReadOnlyList<EditingPageThumbnail> VisibleThumbnails => visibleThumbnails;
-    /// <summary>Whether this view's current bounded viewport request is still running.</summary>
+    /// <summary>Whether the single bounded consumer has unsettled demand.</summary>
     public bool IsLoadingThumbnails => loadingThumbnails;
-    /// <summary>Safe viewport-wide failure; ordinary render failures are attached to their page row.</summary>
+    /// <summary>Safe request-wide failure; page errors remain on their stable rows.</summary>
     public string ThumbnailError => thumbnailError;
+    internal bool IsThumbnailProjectionReady => !resolving && !projecting && projection is not null;
 
-    /// <summary>Loads at most 128 visible stable pages sequentially; scrolling replaces and cancels the previous generation.</summary>
-    /// <remarks>The View calls and awaits this on its serialized presentation context. No prefetch, timer,
-    /// native work or separate pixel cache runs here. Requests go through the same bounded shared owner queue
-    /// as edits, with its authority checks and finite deadline. One 30-second viewport deadline also
-    /// bounds cumulative queue/decode time; caller/view/owner cancellation is linked.
-    /// graph/filter/viewport generations reject late pixels even before queued notifications reach the View.
-    /// Excluded rows request no pixels. Disposal drains this slot before releasing the view's resources.</remarks>
+    /// <summary>Retains ready rows and still-needed pending pages; one sequential worker loads missing base renditions.</summary>
+    /// <remarks>At most128 realized pages, no editor prefetch. Each read has a30-second deadline and owner lifetime.
+    /// Authority and physical identity precede publication. Superseded callers no longer own retained work.</remarks>
     public Task SetThumbnailViewportAsync(IReadOnlyList<Guid> pages, CancellationToken token = default, bool forceRefresh = false)
     {
         ArgumentNullException.ThrowIfNull(pages); token.ThrowIfCancellationRequested();
         if (pages.Count > 128 || pages.Any(id => id == Guid.Empty) || pages.Distinct().Count() != pages.Count)
             throw new ArgumentException("Invalid editor thumbnail viewport.", nameof(pages));
-        if (IsClosed || resolving || projecting || projection is not { } captured ||
-            captured.Change.State.Availability != DocumentEditingAvailability.Available)
+        if (IsClosed || State?.Availability != DocumentEditingAvailability.Available)
         { InvalidateThumbnails(); Changed(); return Task.CompletedTask; }
-        if (pages.Any(id => !captured.Indices.ContainsKey(id)))
-            throw new ArgumentException("Unknown editor thumbnail page.", nameof(pages));
-        var retained = forceRefresh ? new Dictionary<Guid, (EditingPage Page, EditingPageAnnotations? Layers, PageFrame Frame, long Filter)>() :
+        // Transient indexing/commands do not revoke physically current base pixels.
+        if (resolving || projecting || projection is not { } captured) return Task.CompletedTask;
+        if (pages.Any(id => !captured.Indices.ContainsKey(id))) throw new ArgumentException("Unknown editor thumbnail page.", nameof(pages));
+        var retained = forceRefresh ? new Dictionary<Guid, (EditingPage Page, PageFrame Frame)>() :
             thumbnailPixels.Where(pair => pages.Contains(pair.Key) && BasePageEquals(pair.Value.Page, captured.Page(pair.Key))).ToDictionary(pair => pair.Key, pair => pair.Value);
-        thumbnailGeneration++; thumbnailSlot.Cancel(); thumbnailPixels = retained;
-        long generation = thumbnailGeneration, revision = captured.Change.State.Graph.Revision, filterRevision = annotationViewRevision;
-        var capturedView = new EditingAnnotationView { Mode = EditingAnnotationViewMode.Hidden };
-        bool Current() => IsThumbnailViewportCurrent(generation, revision, filterRevision);
-        var oldRows = visibleThumbnails.ToDictionary(row => row.Page);
+        var previous = visibleThumbnails.ToDictionary(row => row.Page);
         var rows = pages.Select(id =>
         {
-            Func<bool> current = () => IsThumbnailPageCurrent(generation, filterRevision, captured.Page(id)!, captured.Indices[id], null);
-            var row = oldRows.GetValueOrDefault(id) ?? new EditingPageThumbnail(id, captured.Indices[id] + 1, captured.Page(id)!.IsIncluded, current);
-            row.Rebind(captured.Indices[id] + 1, captured.Page(id)!.IsIncluded, current); return row;
+            var page = captured.Page(id)!;
+            Func<bool> current = () => IsThumbnailPageCurrent(page);
+            var row = previous.GetValueOrDefault(id) ?? new EditingPageThumbnail(id, captured.Indices[id] + 1, page.IsIncluded, current);
+            row.Rebind(captured.Indices[id] + 1, page.IsIncluded, current);
+            row.Apply(retained.TryGetValue(id, out var pixels) ? pixels.Frame : null); return row;
         }).ToArray();
         foreach (var removed in visibleThumbnails.Except(rows)) removed.Apply(null);
-        foreach (var row in rows) if (retained.TryGetValue(row.Page, out var pixels)) row.Apply(pixels.Frame); else row.Apply(null);
-        visibleThumbnails = rows; Changed();
-        return LoadAsync();
-
-        async Task LoadAsync()
-        {
-            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
-            using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token, view.DraftOwner.Lifetime, deadline.Token);
-            await thumbnailSlot.RunAsync(async ct =>
-            {
-                foreach (var row in rows)
-                {
-                    ct.ThrowIfCancellationRequested();
-                    if (!Current()) return false;
-                    if (!row.IsIncluded) continue;
-                    if (row.Frame is not null) continue;
-                    var result = await view.DraftOwner.ExecuteAsync(new RenderEditingPage(row.Page, revision, 240, 320,
-                        capturedView, DocumentRenderPurpose.Thumbnail), ct);
-                    if (result.State is not null && !IsClosed)
-                        await ApplyAsync(new(result.StateVersion, result.State, result.Outcome == EditingRequestOutcome.Closed));
-                    ct.ThrowIfCancellationRequested();
-                    if (!Current()) return false;
-                    if (result.Outcome == EditingRequestOutcome.Unchanged && result.Rendered is { } rendered &&
-                        rendered.Page == row.Page && rendered.GraphRevision == revision)
-                    {
-                        if (rendered.Frame.Purpose != PageRenderPurpose.Thumbnail)
-                        { row.Apply(null, "Адаптер не подтвердил базовую миниатюру."); continue; }
-                        thumbnailPixels[row.Page] = (captured.Page(row.Page)!, ThumbnailLayers(captured.Change.State.Graph, row.Page), rendered.Frame, filterRevision);
-                        row.Apply(rendered.Frame);
-                    }
-                    else
-                    {
-                        row.Apply(null, result.Outcome switch
-                        {
-                            EditingRequestOutcome.TimedOut => "Превышено время загрузки миниатюры.",
-                            EditingRequestOutcome.Busy => "Редактор занят. Повторите загрузку миниатюры.",
-                            EditingRequestOutcome.Cancelled => "Загрузка миниатюры отменена.",
-                            _ => "Не удалось отобразить миниатюру. Черновик сохранён."
-                        });
-                        if (result.Outcome is EditingRequestOutcome.StateChanged or EditingRequestOutcome.Unavailable or EditingRequestOutcome.Closed)
-                            return false;
-                    }
-                }
-                return true;
-            }, complete =>
-            {
-                if (!complete && generation == thumbnailGeneration)
-                { foreach (var row in rows.Where(row => row.Frame is null)) row.Apply(null, "Миниатюра устарела."); thumbnailError = "Состояние редактора изменилось. Обновите миниатюры."; }
-                Changed();
-            }, error =>
-            {
-                foreach (var row in rows) row.Apply(null, "Не удалось загрузить миниатюру.");
-                thumbnailError = "Не удалось загрузить миниатюры. Черновик сохранён.";
-                try { logger.LogWarning("Editor thumbnail request failed with {ExceptionType}", error.GetType().Name); } catch { }
-                Changed();
-            }, value => { loadingThumbnails = value; Changed(); }, linked.Token);
-            if (Current() && linked.IsCancellationRequested && rows.Any(row => row.IsIncluded && row.Frame is null && row.Error.Length == 0))
-            {
-                string reason = deadline.IsCancellationRequested && !token.IsCancellationRequested
-                    ? "Превышено время загрузки миниатюр." : "Загрузка миниатюр отменена.";
-                foreach (var row in rows.Where(row => row.IsIncluded && row.Frame is null && row.Error.Length == 0)) row.Apply(null, reason);
-                thumbnailError = reason; Changed();
-            }
-        }
+        thumbnailPixels = retained; visibleThumbnails = rows; thumbnailError = "";
+        return thumbnailSlot.Set(rows, forceRefresh, token);
     }
-
-    /// <summary>Checks both window-local generation and the owner's current publication, not just delayed projected metadata.</summary>
-    private bool IsThumbnailViewportCurrent(long generation, long revision, long filterRevision)
+    private bool IsThumbnailPageCurrent(EditingPage page)
     {
-        if (generation != thumbnailGeneration || filterRevision != annotationViewRevision || IsClosed ||
-            lifetime.IsCancellationRequested || view.DraftOwner.Lifetime.IsCancellationRequested ||
-            State is not { Availability: DocumentEditingAvailability.Available } state || state.Graph.Revision != revision) return false;
+        if (IsClosed || lifetime.IsCancellationRequested || view.DraftOwner.Lifetime.IsCancellationRequested) return false;
         var published = view.Subscription.Current;
-        return !published.IsClosed && published.State.Availability == DocumentEditingAvailability.Available && published.State.Graph.Revision == revision;
-    }
-
-    private static EditingPageAnnotations? ThumbnailLayers(DocumentEditingSnapshot graph, Guid page) => graph.Annotations?.GetValueOrDefault(page);
-
-    private bool IsThumbnailPageCurrent(long generation, long filter, EditingPage page, int index, EditingPageAnnotations? layers)
-    {
-        if (IsClosed ||
-            lifetime.IsCancellationRequested || view.DraftOwner.Lifetime.IsCancellationRequested) return false;
-        var current = view.Subscription.Current;
-        return !current.IsClosed && current.State.Availability == DocumentEditingAvailability.Available &&
-            index >= 0 && index < current.State.Graph.Pages.Length && BasePageEquals(current.State.Graph.Pages[index], page);
+        return !published.IsClosed && published.State.Availability == DocumentEditingAvailability.Available &&
+            BasePageEquals(published.State.Graph.Pages.FirstOrDefault(value => value.Id == page.Id), page);
     }
     private static bool BasePageEquals(EditingPage? left, EditingPage? right) => left is not null && right is not null &&
         left.Id == right.Id && left.ArtifactId == right.ArtifactId && left.SourcePageIndex == right.SourcePageIndex &&
         left.Geometry == right.Geometry && left.Transform == right.Transform && left.Crop == right.Crop &&
         left.IsIncluded == right.IsIncluded && left.Color == right.Color;
-
-    /// <summary>Retires the viewport immediately; cached pixels remain bounded by their independent Application owner.</summary>
     private void InvalidateThumbnails()
     {
-        thumbnailGeneration++; thumbnailSlot.Cancel();
-        foreach (var row in visibleThumbnails) row.Apply(null);
-        visibleThumbnails = []; thumbnailError = "";
-        thumbnailPixels.Clear();
+        thumbnailSlot.Clear(); foreach (var row in visibleThumbnails) row.Apply(null);
+        visibleThumbnails = []; thumbnailPixels.Clear(); thumbnailError = "";
+    }
+
+    /// <summary>One finite owned consumer; graph notifications cancel only a physically obsolete page.</summary>
+    private sealed class EditorThumbnailWork(DocumentEditorViewModel owner) : IAsyncDisposable
+    {
+        private CancellationTokenSource? reading;
+        private EditingPage? activePage;
+        private Task pump = Task.CompletedTask;
+        private TaskCompletionSource? completion;
+        private CancellationToken caller;
+        private bool running, closed, demand;
+        private long refresh;
+        private readonly HashSet<Guid> refreshPages = [];
+
+        internal Task Set(IReadOnlyList<EditingPageThumbnail> rows, bool force, CancellationToken token)
+        {
+            ObjectDisposedException.ThrowIf(closed, this);
+            if (force) { refresh++; reading?.Cancel(); refreshPages.Clear(); foreach (var row in rows) refreshPages.Add(row.Page); }
+            else refreshPages.IntersectWith(rows.Select(row => row.Page));
+            completion?.TrySetResult(); var request = completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            caller = token; demand = true; Cancel();
+            if (!running) { running = true; owner.loadingThumbnails = true; pump = PumpAsync(); }
+            owner.Changed(); return AwaitAsync(request, token);
+        }
+        private async Task AwaitAsync(TaskCompletionSource request, CancellationToken token)
+        {
+            using var registration = token.Register(() =>
+            {
+                if (ReferenceEquals(completion, request)) { try { reading?.Cancel(); } catch (ObjectDisposedException) { } }
+                request.TrySetCanceled(token);
+            });
+            await request.Task;
+        }
+        // Existing graph projection seam calls this; annotation-only revision is not base invalidation.
+        internal void Cancel()
+        {
+            if (activePage is { } page && (!demand || !owner.visibleThumbnails.Any(row => row.Page == page.Id) || !owner.IsThumbnailPageCurrent(page))) reading?.Cancel();
+        }
+        internal void Clear() { demand = false; refresh++; reading?.Cancel(); completion?.TrySetResult(); refreshPages.Clear(); }
+        private async Task PumpAsync()
+        {
+            try
+            {
+                while (!closed && demand)
+                {
+                    if (caller.IsCancellationRequested) { completion?.TrySetCanceled(caller); break; }
+                    var row = owner.visibleThumbnails.FirstOrDefault(row => row.IsIncluded && row.Frame is null && row.Error.Length == 0);
+                    if (row is null) { completion?.TrySetResult(); break; }
+                    var published = owner.view.Subscription.Current;
+                    var page = published.State.Graph.Pages.FirstOrDefault(page => page.Id == row.Page);
+                    if (published.IsClosed || published.State.Availability != DocumentEditingAvailability.Available) { owner.InvalidateThumbnails(); break; }
+                    if (page is null || !page.IsIncluded) { row.Apply(null, "Страница недоступна."); continue; }
+                    long epoch = refresh;
+                    using var deadline = new DatabaseAwareDeadline(TimeSpan.FromSeconds(30));
+                    using var source = CancellationTokenSource.CreateLinkedTokenSource(owner.lifetime.Token, owner.view.DraftOwner.Lifetime, deadline.Token);
+                    reading = source; activePage = page;
+                    try
+                    {
+                        var request = new RenderEditingPage(page.Id, published.State.Graph.Revision, 240, 320,
+                            new() { Mode = EditingAnnotationViewMode.Hidden }, DocumentRenderPurpose.Thumbnail) { ForceRefresh = refreshPages.Contains(page.Id) };
+                        var result = await owner.view.DraftOwner.ExecuteAsync(request, source.Token);
+                        if (result.State is not null && !owner.IsClosed) await owner.ApplyAsync(new(result.StateVersion, result.State, result.Outcome == EditingRequestOutcome.Closed));
+                        if (closed || !demand || epoch != refresh || source.IsCancellationRequested || !owner.IsThumbnailPageCurrent(page)) continue;
+                        var currentRow = owner.visibleThumbnails.FirstOrDefault(value => value.Page == page.Id);
+                        if (currentRow is null) continue;
+                        if (result.Outcome == EditingRequestOutcome.Unchanged && result.Rendered is { } rendered && rendered.Page == page.Id && rendered.Frame.Purpose == PageRenderPurpose.Thumbnail)
+                        {
+                            owner.thumbnailPixels[page.Id] = (page, rendered.Frame); refreshPages.Remove(page.Id); currentRow.Apply(rendered.Frame);
+                        }
+                        else currentRow.Apply(null, "Не удалось загрузить базовую миниатюру. Повторите загрузку.");
+                    }
+                    catch (OperationCanceledException) when (source.IsCancellationRequested)
+                    {
+                        if (deadline.IsCancellationRequested && epoch == refresh && owner.IsThumbnailPageCurrent(page))
+                            owner.visibleThumbnails.FirstOrDefault(value => value.Page == page.Id)?.Apply(null, "Превышено время загрузки миниатюры.");
+                    }
+                    catch (Exception error)
+                    {
+                        if (epoch == refresh && owner.IsThumbnailPageCurrent(page))
+                            owner.visibleThumbnails.FirstOrDefault(value => value.Page == page.Id)?.Apply(null, "Не удалось загрузить миниатюру.");
+                        try { owner.logger.LogWarning("Editor thumbnail request failed with {ExceptionType}", error.GetType().Name); } catch { }
+                    }
+                    finally { if (ReferenceEquals(reading, source)) { reading = null; activePage = null; } }
+                }
+                completion?.TrySetResult();
+            }
+            finally { running = false; owner.loadingThumbnails = false; owner.Changed(); }
+        }
+        public async ValueTask DisposeAsync() { if (closed) return; closed = true; Clear(); await pump; }
     }
 }

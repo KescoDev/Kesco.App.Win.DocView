@@ -24,6 +24,9 @@ public sealed class EditorViewportLoadCoordinator : INotifyPropertyChanged, IAsy
     private Demand? desired, processing;
     private PageKey? publishedPage, refusedPage;
     private ThumbnailKey? attemptedThumbnails;
+    private Task thumbnailTask = Task.CompletedTask;
+    private long thumbnailDemand;
+    private bool thumbnailPending;
     private EditorDetailViewport? detail;
     private DetailKey? attemptedDetail;
     private ImmutableArray<Guid> visible = [];
@@ -43,7 +46,7 @@ public sealed class EditorViewportLoadCoordinator : INotifyPropertyChanged, IAsy
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
     /// <summary>One owned inspection/render/thumbnail operation is active; queued coalesced demand is not parallel work.</summary>
-    public bool IsWorking => active is not null;
+    public bool IsWorking => active is not null || thumbnailPending;
     /// <summary>Safe failure text, cleared by a changed demand or explicit refresh; no automatic retry loop.</summary>
     public string Status { get; private set; } = "";
 
@@ -87,8 +90,16 @@ public sealed class EditorViewportLoadCoordinator : INotifyPropertyChanged, IAsy
             desired = next; Status = ""; Changed();
         }
         if (active is not null && (next is null || editor.IsCommandRunning || processing?.Page != next.Page ||
-            phase == Phase.Thumbnails && (!Same(processing?.Thumbnails, next.Thumbnails) || processing?.Detail != next.Detail) ||
             phase == Phase.Detail && processing?.Detail != next.Detail)) active.Cancel();
+        if (next is not null && Ready && (HasPublishedFrame(next.Page) || refusedPage == next.Page) && !Same(attemptedThumbnails, next.Thumbnails))
+            QueueThumbnails(next.Thumbnails);
+        // Excluded active rows have no full-page demand, but their metadata and the remaining base thumbnails still update.
+        if (next is null && Ready && editor.State is { Availability: DocView.Application.DocumentEditingAvailability.Available } state &&
+            visible.All(id => state.Graph.Pages.Any(page => page.Id == id)))
+        {
+            var thumbnails = new ThumbnailKey(state.Graph.Revision, 0, visible, refresh);
+            if (!Same(attemptedThumbnails, thumbnails)) QueueThumbnails(thumbnails);
+        }
         if (next is not null && (changed || active is null && Ready && NeedsWork(next))) wakeups.Writer.TryWrite(true);
     }
     private bool Ready => editor.CanEdit;
@@ -98,7 +109,7 @@ public sealed class EditorViewportLoadCoordinator : INotifyPropertyChanged, IAsy
         if (width == 0 || editor.ActivePage is not { IsIncluded: true } page || editor.State is not { } state ||
             !editor.IsCurrentPageIntent(page.Id, state.Graph.Revision)) return null;
         var pageKey = new PageKey(page.Id, state.Graph.Revision, editor.AnnotationViewRevision, width, height, refresh);
-        var thumbnails = new ThumbnailKey(state.Graph.Revision, editor.AnnotationViewRevision, visible, refresh);
+        var thumbnails = new ThumbnailKey(state.Graph.Revision, 0, visible, refresh);
         return new(pageKey, thumbnails, Detail: detail is null ? null : new(pageKey, detail));
     }
     private bool NeedsPage(PageKey target) => refusedPage != target && !HasPublishedFrame(target);
@@ -106,7 +117,29 @@ public sealed class EditorViewportLoadCoordinator : INotifyPropertyChanged, IAsy
     private bool HasPublishedFrame(PageKey target) => publishedPage == target &&
         editor.CurrentRenderedPage is { } frame && frame.Page == target.Page && frame.GraphRevision == target.Revision;
     private bool NeedsDetail(Demand target) => target.Detail is not null && attemptedDetail != target.Detail;
-    private bool NeedsWork(Demand target) => NeedsPage(target.Page) || NeedsDetail(target) || !Same(attemptedThumbnails, target.Thumbnails);
+    private bool NeedsWork(Demand target) => NeedsPage(target.Page) || NeedsDetail(target);
+
+    /// <summary>Separate bounded base demand; main-page cancellation cannot cancel retained thumbnail pages.</summary>
+    private void QueueThumbnails(ThumbnailKey target)
+    {
+        if (!editor.IsThumbnailProjectionReady) return; // A transient index must not settle demand before its real publication.
+        bool force = attemptedThumbnails is { } previous && previous.Refresh != target.Refresh;
+        attemptedThumbnails = target; long generation = ++thumbnailDemand; thumbnailPending = true;
+        Task previousTask = thumbnailTask;
+        var request = editor.SetThumbnailViewportAsync(target.Pages, lifetime.Token, force);
+        thumbnailTask = ObserveAsync();
+        async Task ObserveAsync()
+        {
+            try { await previousTask; await request; }
+            catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
+            catch (Exception error)
+            {
+                Status = "Не удалось обновить миниатюры. Повторите загрузку.";
+                try { logger.LogWarning("Editor thumbnails failed with {ExceptionType}", error.GetType().Name); } catch { }
+            }
+            finally { if (generation == thumbnailDemand) thumbnailPending = false; Changed(); }
+        }
+    }
 
     /// <summary>Owns every returned task; metadata first, active frame before thumbnails, no retry unless demand changed.</summary>
     private async Task ConsumeAsync()
@@ -127,7 +160,7 @@ public sealed class EditorViewportLoadCoordinator : INotifyPropertyChanged, IAsy
                         if (!await editor.LoadActiveAnnotationsAsync(cancellation.Token))
                         {
                             cancellation.Token.ThrowIfCancellationRequested();
-                            refusedPage = target.Page; attemptedThumbnails = target.Thumbnails;
+                            refusedPage = target.Page;
                             Status = "Не удалось загрузить заметки страницы. Повторите загрузку."; continue;
                         }
                         cancellation.Token.ThrowIfCancellationRequested();
@@ -153,21 +186,13 @@ public sealed class EditorViewportLoadCoordinator : INotifyPropertyChanged, IAsy
                     }
                     if (desired is not { } settled || settled.Page != target.Page || !Ready) continue;
                     latest = settled;
-                    if (!Same(attemptedThumbnails, latest.Thumbnails))
-                    {
-                        processing = latest; phase = Phase.Thumbnails;
-                        await editor.SetThumbnailViewportAsync(latest.Thumbnails.Pages, cancellation.Token,
-                            forceRefresh: attemptedThumbnails?.Refresh != latest.Thumbnails.Refresh);
-                        cancellation.Token.ThrowIfCancellationRequested();
-                        attemptedThumbnails = latest.Thumbnails;
-                    }
+                    if (!Same(attemptedThumbnails, latest.Thumbnails)) QueueThumbnails(latest.Thumbnails);
                 }
                 catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
                 catch (Exception error)
                 {
                     // Record the failed demand to prevent PropertyChanged/error callbacks from causing retry spin.
                     if (!cancellation.IsCancellationRequested && desired?.Page == target.Page) refusedPage = target.Page;
-                    attemptedThumbnails = (processing ?? target).Thumbnails;
                     Status = "Не удалось обновить область редактора. Повторите загрузку.";
                     try { logger.LogWarning("Editor viewport {Phase} failed with {ExceptionType}", phase, error.GetType().Name); } catch { }
                 }
@@ -193,10 +218,10 @@ public sealed class EditorViewportLoadCoordinator : INotifyPropertyChanged, IAsy
     {
         stopping = true; editor.PropertyChanged -= EditorChanged;
         wakeups.Writer.TryComplete(); lifetime.Cancel(); active?.Cancel();
-        await consumer; desired = null; visible = []; lifetime.Dispose(); Changed();
+        await consumer; await thumbnailTask; desired = null; visible = []; lifetime.Dispose(); Changed();
     }
 
-    private enum Phase { None, Metadata, Page, Detail, Thumbnails }
+    private enum Phase { None, Metadata, Page, Detail }
     /// <summary>Metadata identity for the active rendition; current display pixels can be reused when only the thumbnail viewport scrolls.</summary>
     private sealed record PageKey(Guid Page, long Revision, long FilterRevision, int Width, int Height, long Refresh);
     /// <summary>Bounded viewport identity; sequence equality is at most 128 IDs, independent of total page count.</summary>

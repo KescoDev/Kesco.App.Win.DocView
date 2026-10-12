@@ -164,8 +164,22 @@ public sealed class DocumentSessionRegistry : IAsyncDisposable
     }
 
     /// <summary>Owns one renderer while borrowing the registry-wide allocation budget and lifetime token.</summary>
-    private sealed class BoundedRenderer(IImagePageRenderer inner, SemaphoreSlim capacity, CancellationToken lifetime) : IImagePageRenderer, IImagePageCacheValidator, IImageRegionRenderer
+    private sealed class BoundedRenderer(IImagePageRenderer inner, SemaphoreSlim capacity, CancellationToken lifetime) : IImagePageRenderer, IImagePageCacheValidator, IImageRegionRenderer, IThumbnailImagePageRenderer
     {
+        public async Task<PageFrame> RenderThumbnailAsync(DocumentImage image, int pageIndex, int maxWidth, int maxHeight, int quarterTurns, CancellationToken token)
+        {
+            if (inner is not IThumbnailImagePageRenderer thumbnails) throw new DocumentContentException("Адаптер не поддерживает базовые миниатюры.");
+            using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime);
+            await capacity.WaitAsync(linked.Token).ConfigureAwait(false);
+            try
+            {
+                linked.Token.ThrowIfCancellationRequested();
+                var frame = await thumbnails.RenderThumbnailAsync(image, pageIndex, maxWidth, maxHeight, quarterTurns, linked.Token).ConfigureAwait(false);
+                if (frame.Purpose != PageRenderPurpose.Thumbnail) throw new InvalidDataException("Thumbnail layer policy was not acknowledged.");
+                return frame;
+            }
+            finally { capacity.Release(); }
+        }
         public async Task<PageFrame> RenderAsync(DocumentImage image, int pageIndex, int maxWidth, int maxHeight, int quarterTurns, CancellationToken token)
         {
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime);

@@ -13,12 +13,12 @@ public sealed partial class SqlDatabaseExecutor
         => management is null ? null : new(management, databaseKey, operation, text, type, parameters, deferred,
             SqlConnectionIdentity.Capture(databaseKey, rawConnection));
 
-    private sealed class ObservedDapperParameters(object? original, CommandObservation observation)
+    private sealed class ObservedDapperParameters(object? original, CommandObservation? observation, Action<IDbCommand> applyBudget)
         : SqlMapper.IDynamicParameters, SqlMapper.IParameterCallbacks
     {
         private readonly SqlMapper.IDynamicParameters parameters = original as SqlMapper.IDynamicParameters ?? new DynamicParameters(original);
         public void AddParameters(IDbCommand command, SqlMapper.Identity identity)
-        { parameters.AddParameters(command, identity); observation.Bind((SqlCommand)command); }
+        { parameters.AddParameters(command, identity); applyBudget(command); observation?.Bind((SqlCommand)command); }
         public void OnCompleted() { if (parameters is SqlMapper.IParameterCallbacks callbacks) callbacks.OnCompleted(); }
     }
 

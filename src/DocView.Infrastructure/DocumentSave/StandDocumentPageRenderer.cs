@@ -11,7 +11,7 @@ namespace DocView.Infrastructure;
 /// job/time bounds. No full-page pixel cache, SQL, replication or canonical deletion. Each request independently
 /// checks current rights/image/property/pointer facts around its guarded page render. Caller owns the BGRA frame.</remarks>
 public sealed class StandDocumentPageRenderer(StandDocumentSaveBoundary owner, SimulatorDocumentContext origin,
-    ProcessEditingArtifactProvider artifacts, ILogger<StandDocumentPageRenderer> logger) : IImagePageRenderer
+    ProcessEditingArtifactProvider artifacts, ILogger<StandDocumentPageRenderer> logger) : IImagePageRenderer, IThumbnailImagePageRenderer
 {
     // One consumer owns source replacement and page tasks; disposal first cancels/drains this consumer.
     private readonly SemaphoreSlim gate = new(1, 1);
@@ -25,8 +25,15 @@ public sealed class StandDocumentPageRenderer(StandDocumentSaveBoundary owner, S
     private Task? shutdown;
 
     /// <inheritdoc />
-    public async Task<PageFrame> RenderAsync(DocumentImage image, int pageIndex, int maxWidth, int maxHeight,
+    public Task<PageFrame> RenderAsync(DocumentImage image, int pageIndex, int maxWidth, int maxHeight,
         int quarterTurns, CancellationToken cancellationToken)
+        => RenderAsync(image, pageIndex, maxWidth, maxHeight, quarterTurns, cancellationToken, false);
+    /// <inheritdoc />
+    public Task<PageFrame> RenderThumbnailAsync(DocumentImage image, int pageIndex, int maxWidth, int maxHeight,
+        int quarterTurns, CancellationToken cancellationToken)
+        => RenderAsync(image, pageIndex, maxWidth, maxHeight, quarterTurns, cancellationToken, true);
+    private async Task<PageFrame> RenderAsync(DocumentImage image, int pageIndex, int maxWidth, int maxHeight,
+        int quarterTurns, CancellationToken cancellationToken, bool thumbnail)
     {
         ArgumentNullException.ThrowIfNull(image);
         if (image.ReadOrigin is not SimulatorDocumentContext capturedOrigin || capturedOrigin != origin)
@@ -37,7 +44,7 @@ public sealed class StandDocumentPageRenderer(StandDocumentSaveBoundary owner, S
         if (Interlocked.Increment(ref waiting) > 9)
         { Interlocked.Decrement(ref waiting); throw new PreviewException("Очередь просмотра стенда заполнена."); }
         bool entered = false;
-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+        using var deadline = new DatabaseAwareDeadline(TimeSpan.FromMinutes(2));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, lifetime.Token, deadline.Token);
         try
         {
@@ -75,7 +82,9 @@ public sealed class StandDocumentPageRenderer(StandDocumentSaveBoundary owner, S
                 throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
             var geometry = source.NativePages[pageIndex];
             var page = new EditingPage(Guid.NewGuid(), source.Id, pageIndex, geometry, new(quarterTurns), geometry.Bounds);
-            var frame = await artifacts.RenderAsync(source, page, null, new EditingAnnotationView(), maxWidth, maxHeight, linked.Token).ConfigureAwait(false);
+            var frame = thumbnail
+                ? await artifacts.RenderThumbnailAsync(source, page, maxWidth, maxHeight, linked.Token).ConfigureAwait(false)
+                : await artifacts.RenderAsync(source, page, null, new EditingAnnotationView(), maxWidth, maxHeight, linked.Token).ConfigureAwait(false);
             if (!await owner.RecheckEditingSourceAsync(access, binding!, linked.Token).ConfigureAwait(false))
                 throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
             linked.Token.ThrowIfCancellationRequested(); return frame;

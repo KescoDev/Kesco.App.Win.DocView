@@ -154,6 +154,7 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
     /// <summary>Rechecks permission, applies a complete validated domain delta, then retires unreferenced imported sources.</summary>
     private async Task<EditingRequestResult> ProcessAsync(Pending pending)
     {
+        using var activeDeadline = pending.ActivateDeadline();
         var watch = Stopwatch.StartNew(); var operationId = Guid.NewGuid(); string outcome = "Failed";
         var scopeValues = new Dictionary<string, object>
         {
@@ -301,25 +302,30 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
             throw new ArgumentException("Detail region is outside the current page crop.");
         var renditionPage = request.SourceRegion is { } sourceRegion ? page with { Crop = sourceRegion } : page;
         var annotationView = request.AnnotationView ?? AllAnnotations; annotationView.Validate();
-        var key = renditionCache.Capture(renditionOwner, request, annotationView);
+        var key = renditionCache.Capture(renditionOwner, request, annotationView, renditionPage);
         bool reusable = key is not null && renderer is IEditingArtifactCacheValidator validator &&
             await validator.IsCacheSourceCurrentAsync(artifact, token).ConfigureAwait(false);
         token.ThrowIfCancellationRequested();
         PageFrame? frame = null; string cacheOutcome = key is null ? "Disabled" : reusable ? "Miss" : "UnsupportedEvidence";
         if (key is { } captured)
         {
-            if (reusable && renditionCache.TryGet(captured, out frame)) cacheOutcome = "Hit";
+            if (reusable && !request.ForceRefresh && renditionCache.TryGet(captured, out frame)) cacheOutcome = "Hit";
             if (!reusable) renditionCache.Remove(captured);
         }
-        frame ??= await renderer.RenderAsync(artifact, renditionPage, current.Annotations?.GetValueOrDefault(page.Id), annotationView,
-            request.MaxWidth, request.MaxHeight, token).ConfigureAwait(false);
+        frame ??= request.Purpose == DocumentRenderPurpose.Thumbnail
+            ? renderer is IEditingThumbnailArtifactRenderer thumbnails
+                ? await thumbnails.RenderThumbnailAsync(artifact, renditionPage, request.MaxWidth, request.MaxHeight, token).ConfigureAwait(false)
+                : throw new NotSupportedException("Base-only thumbnail rendering is unavailable.")
+            : await renderer.RenderAsync(artifact, renditionPage, current.Annotations?.GetValueOrDefault(page.Id), annotationView,
+                request.MaxWidth, request.MaxHeight, token).ConfigureAwait(false);
         token.ThrowIfCancellationRequested();
         var confirmed = await sourceAuthority.RecheckAsync(token).ConfigureAwait(false); token.ThrowIfCancellationRequested();
         if (confirmed != DocumentEditingAvailability.Available)
         { availability = confirmed; renditionCache.RemoveOwner(renditionOwner); return null; }
         if (frame is null || frame.Width < 1 || frame.Height < 1 || frame.Width > request.MaxWidth || frame.Height > request.MaxHeight ||
             (long)frame.Width * frame.Height > PageProtocol.MaxPixels || frame.Pixels is null || frame.Pixels.Length != (long)frame.Width * frame.Height * 4 ||
-            frame.PageCount != artifact.NativePages.Length) throw new InvalidDataException("Invalid editing frame.");
+            frame.PageCount != artifact.NativePages.Length || request.Purpose == DocumentRenderPurpose.Thumbnail && frame.Purpose != PageRenderPurpose.Thumbnail)
+            throw new InvalidDataException("Invalid editing frame or layer policy.");
         if (reusable && key is { } accepted && cacheOutcome != "Hit") renditionCache.Put(accepted, frame);
         var stats = renditionCache.Stats(request.Purpose);
         EditingRenderEvents.Cache(logger, cacheOutcome, request.Purpose.ToString(), request.MaxWidth, request.MaxHeight, stats.Count, stats.Bytes);
@@ -418,7 +424,7 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
     private DocumentEditingViewSnapshot Capture()
     {
         if (capturedGraph is null || capturedGraph.Revision != graph.Revision)
-        { renditionCache.RemoveOwner(renditionOwner); capturedGraph = graph.Snapshot(); }
+        { renditionCache.RemoveFullPages(renditionOwner); capturedGraph = graph.Snapshot(); }
         if (availability != DocumentEditingAvailability.Available || Volatile.Read(ref closing) != 0) renditionCache.RemoveOwner(renditionOwner);
         return new(capturedGraph, availability);
     }
@@ -456,13 +462,15 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
     /// <summary>Owns one finite request cancellation scope and asynchronous completion until its consumer finishes.</summary>
     private sealed class Pending : IDisposable
     {
-        private readonly CancellationTokenSource limit, linked;
+        private readonly DatabaseAwareDeadline limit;
+        private readonly CancellationTokenSource linked;
         internal EditingRequest Request { get; }
         internal CancellationToken Caller { get; }
         internal CancellationToken Token => linked.Token;
         internal TaskCompletionSource<EditingRequestResult> Completion { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         internal Pending(EditingRequest request, CancellationToken caller, CancellationToken lifetime, TimeSpan timeout)
-        { Request = request; Caller = caller; limit = new(timeout); linked = CancellationTokenSource.CreateLinkedTokenSource(caller, lifetime, limit.Token); }
+        { Request = request; Caller = caller; limit = new(timeout, activate: false); linked = CancellationTokenSource.CreateLinkedTokenSource(caller, lifetime, limit.Token); }
+        internal IDisposable ActivateDeadline() => limit.Activate();
         public void Dispose() { linked.Dispose(); limit.Dispose(); }
     }
 }
