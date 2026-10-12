@@ -12,30 +12,52 @@ using DocView.Application;
 using DocView.Domain;
 using DocView.Presentation.Core;
 using DocView.Simulation;
+using DocView.Infrastructure;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
 internal static class Program
 {
     static readonly BindingFlags Instance = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
     static readonly List<string> Passed = [];
+    static ILoggerFactory Logs = NullLoggerFactory.Instance;
+    static string Evidence = "", Phase = "Starting";
+    static readonly System.Diagnostics.Stopwatch Clock = System.Diagnostics.Stopwatch.StartNew();
+    static void Trace(string phase, Window? window = null)
+    {
+        Phase = phase;
+        var editor = window is null ? null : Field(window, "externalEditor") as DocumentEditorViewModel;
+        string value = JsonSerializer.Serialize(new { Phase, ElapsedMs = Clock.ElapsedMilliseconds,
+            Pages = editor?.Pages.Count, editor?.CurrentPageNumber, FullFrameReady = editor?.Frame is not null,
+            editor?.CanEdit, editor?.IsLoadingThumbnails, editor?.ThumbnailExecuteCount, editor?.ThumbnailRetrySuppressedCount,
+            VisibleThumbnails = editor?.VisibleThumbnails.Count, ReadyThumbnails = editor?.VisibleThumbnails.Count(row => row.Frame is not null),
+            FailedThumbnails = editor?.VisibleThumbnails.Count(row => row.Error.Length > 0) });
+        File.WriteAllText(Path.Combine(Evidence, "phase-state.json"), value);
+        File.AppendAllText(Path.Combine(Evidence, "phase-trace.jsonl"), value + Environment.NewLine);
+    }
     static object Field(object target, string name) => target.GetType().GetField(name, Instance)!.GetValue(target)!;
     static Task Call(object target, string name, params object[] args) => (Task)target.GetType().GetMethod(name, Instance)!.Invoke(target, args)!;
     static void Check(bool condition, string name) { if (!condition) throw new InvalidOperationException(name); Passed.Add(name); }
     [STAThread]
     static int Main(string[] args)
     {
-        string root = Path.GetFullPath(args[0]); Directory.CreateDirectory(root);
+        string root = Path.GetFullPath(args[0]); Directory.CreateDirectory(root); Evidence = root;
+        var sink = new JsonFileLoggerProvider(new DocViewLoggingOptions { Directory = Path.Combine(root, "phase-logs"), Levels = new Dictionary<string, LogLevel> { ["Default"] = LogLevel.Debug } });
+        using var logs = DocViewLoggingComposition.CreateFactory(sink); Logs = logs;
         var app = new System.Windows.Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         int code = 1; string? failure = null;
         app.Startup += async (_, _) =>
         {
             Window? window = null;
-            try { window = CreateMain(); window.Show(); if(args.Length > 2 && args[2] == "Layout53") await RunLayout(window, root); else await Run(window, root); code = 0; }
+            var heartbeat = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
+            heartbeat.Tick += (_, _) => Trace(Phase, window);
+            try { Trace("MainConstruction"); window = CreateMain(); window.Show(); heartbeat.Start(); Trace("MainOpened", window); if(args.Length > 2 && args[2] == "Layout53") await RunLayout(window, root); else await Run(window, root); code = 0; }
             catch (Exception error) { failure = error.ToString(); Console.Error.WriteLine(failure); }
             finally
             {
                 if (window is not null)
                 {
+                    Trace("CloseBegin", window);
                     window.Close();
                     var watch = System.Diagnostics.Stopwatch.StartNew();
                     while (window.IsVisible && watch.Elapsed < TimeSpan.FromSeconds(30))
@@ -46,6 +68,7 @@ internal static class Program
                         await Task.Delay(30);
                     }
                     if (window.IsVisible) { failure += "\nOwned main close did not drain."; code = 1; }
+                    Trace("CloseEnd", window);
                 }
                 using var process = System.Diagnostics.Process.GetCurrentProcess();
                 File.WriteAllText(Path.Combine(root, "external-file-proof.json"), JsonSerializer.Serialize(new
@@ -55,7 +78,7 @@ internal static class Program
                     WpfSha256 = Hash(Assembly.Load("DocView.Presentation.Wpf").Location),
                     WorkerAssemblySha256 = Hash(Path.Combine(AppContext.BaseDirectory, "ImagingWorker", "DocView.Imaging.Worker.dll"))
                 }, new JsonSerializerOptions { WriteIndented = true }));
-                app.Shutdown(code);
+                heartbeat.Stop(); await sink.DisposeAsync(); app.Shutdown(code);
             }
         };
         app.Run(); return code;
@@ -70,12 +93,12 @@ internal static class Program
         var content = new SimulatedDocumentContent((_, _, _) => Task.FromResult(false));
         var runtimeType = assembly.GetType("DocView.Presentation.Wpf.DocumentEditingRuntime", true)!;
         var runtime = Activator.CreateInstance(runtimeType, Instance, null,
-            [null, null, null, content, content, new Authors(), NullLoggerFactory.Instance, new DocumentFullPageCacheOptions(false), 1251], null)!;
+            [null, null, null, content, content, new Authors(), Logs, new DocumentFullPageCacheOptions(false), 1251], null)!;
         var shared = new SimulatedSharedFolderStore(archiveReader);
         var constructor = assembly.GetType("DocView.Presentation.Wpf.MainWindow", true)!.GetConstructors(Instance).Single();
         var parameters = constructor.GetParameters(); var values = parameters.Select(p => p.HasDefaultValue ? p.DefaultValue : null).ToArray();
         void Set(string name, object value) => values[Array.FindIndex(parameters, p => p.Name == name)] = value;
-        Set("model", work); Set("demo", true); Set("logs", new Lifetime()); Set("logger", NullLogger.Instance);
+        Set("model", work); Set("demo", true); Set("logs", new Lifetime()); Set("logger", Logs.CreateLogger("MainWindow.Proof55"));
         Set("catalog", new CatalogViewModel(browser));
         Set("lookupFactory", (Func<LookupKind, string, LookupValueFormat, bool, LookupViewModel>)((kind, text, format, multiple) => new(browser, kind, text, format, multiple)));
         Set("editingResources", runtime); Set("sharedFolderService", new SharedFolderService(shared, shared, NullLogger<SharedFolderService>.Instance));
@@ -191,15 +214,35 @@ internal static class Program
     static string Hash(string path) => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)));
     static async Task RunLayout(Window window, string root)
     {
+        Trace("WorkspaceReadyWait", window);
         await Wait(() => !(bool)Field(window, "initializingWorkspace"), TimeSpan.FromSeconds(30));
         string path = Path.Combine(root, "owned-layout-48pages.tif"); WriteTiff(path, 48); string original = Hash(path);
+        Trace("OpenFileBegin", window);
         await Call(window, "OpenExternalFileAsync", path, CancellationToken.None);
+        Trace("OpenFileEndFullRenderWait", window);
         var editor = (DocumentEditorViewModel)Field(window, "externalEditor");
         await Wait(() => editor.Pages.Count == 48 && editor.Frame is not null && editor.CanEdit, TimeSpan.FromSeconds(30));
         Check(true, "ActualMainEditor48PagesReady");
+        Trace("FullRenderReady", window);
         var lane = Visuals(window).OfType<ListBox>().Single(x => AutomationProperties.GetAutomationId(x) == "Editor.Thumbnails");
         await Wait(() => Visuals(lane).OfType<ScrollViewer>().Any(), TimeSpan.FromSeconds(10));
         var scroll = Visuals(lane).OfType<ScrollViewer>().First();
+        Trace("ThumbnailInitialDrain", window);
+        await Wait(() => !editor.IsLoadingThumbnails, TimeSpan.FromSeconds(30));
+        var visible = editor.VisibleThumbnails.Select(row => row.Page).ToArray();
+        long executions = editor.ThumbnailExecuteCount;
+        await editor.SetThumbnailViewportAsync(visible).WaitAsync(TimeSpan.FromSeconds(30));
+        Check(editor.ThumbnailExecuteCount == executions, "UnchangedVisiblePagesDoNotDecodeAgain");
+        Trace("UnchangedViewportResizeBegin", window);
+        var frames = editor.VisibleThumbnails.ToDictionary(row => row.Page, row => row.Frame);
+        var bitmaps = Visuals(lane).OfType<Image>().Select(image => image.Source).ToArray();
+        lane.Width = lane.ActualWidth; window.Width += 1;
+        await window.Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        await Task.Delay(100);
+        await editor.SetThumbnailViewportAsync(visible).WaitAsync(TimeSpan.FromSeconds(30));
+        Check(editor.ThumbnailExecuteCount == executions && editor.VisibleThumbnails.All(row => frames.TryGetValue(row.Page, out var frame) && ReferenceEquals(frame, row.Frame)), "UnchangedViewportResizeRetainsFramesWithoutDecode");
+        Check(bitmaps.SequenceEqual(Visuals(lane).OfType<Image>().Select(image => image.Source)), "UnchangedViewportResizeRetainsWpfBitmaps");
+        Trace("UnchangedViewportResizeEnd", window);
         int failures = 0;
         System.Windows.Threading.DispatcherUnhandledExceptionEventHandler failed = (_, args) => { failures++; args.Handled = true; };
         System.Windows.Application.Current.DispatcherUnhandledException += failed;
@@ -208,6 +251,7 @@ internal static class Program
             window.WindowState = WindowState.Normal;
             for (int step = 0; step < 6; step++)
             {
+                Trace("ResizeScrollNavigateBegin:" + step, window);
                 window.Width = 740 + step % 4 * 160; window.Height = 600 + step % 3 * 80;
                 lane.Width = 185 + step % 4 * 185;
                 scroll.ScrollToVerticalOffset(step % 2 == 0 ? scroll.ScrollableHeight : 0);
@@ -215,6 +259,7 @@ internal static class Program
                 await window.Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
                 await Task.Delay(50);
                 if (failures != 0) throw new InvalidOperationException("Actual layout route raised dispatcher failure");
+                Trace("ResizeScrollNavigateEnd:" + step, window);
             }
             Check(true, "ActualEditor6ResizeScrollPageCompletionStepsWithoutDispatcherFailure");
             Check(Hash(path) == original, "LayoutOriginalSourceUnchanged");
