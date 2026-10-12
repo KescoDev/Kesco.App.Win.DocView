@@ -217,6 +217,7 @@ internal sealed partial class MainWindow : Window
             {
                 if (e.NewValue is LocalFileNavigationNode fileNode)
                 {
+                    if (fileNode.IsDirectory) await RunAsync(() => OpenExternalDirectoryAsync(fileNode.FullPath, externalFolderKind));
                     if (!fileNode.IsDirectory)
                     {
                         await RunAsync(() => OpenExternalFileAsync(fileNode.FullPath, startupLifetime.Token));
@@ -829,6 +830,7 @@ internal sealed partial class MainWindow : Window
             externalOpenCancellation?.Cancel();
             await ExternalFileOpenDrain.WaitAsync(externalOpenTask, externalCloseLimit.Token);
             if (!await CloseExternalFileAsync(externalCloseLimit.Token)) { closing = false; IsEnabled = true; UpdateState(); return; }
+            if (externalFolder is not null) { await externalFolder.DisposeAsync(); externalFolder = null; }
         }
         catch (Exception error)
         { logger.LogWarning("External file close failed: {ExceptionType}", error.GetType().Name); closing = false; IsEnabled = true; UpdateState(); return; }

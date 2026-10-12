@@ -21,7 +21,7 @@ public sealed class ExternalFileWorkspaceTests
         Assert.Null(workspace.ReadContext); Assert.Null(workspace.Details); Assert.Empty(workspace.Documents);
         Assert.False(work.SelectedFolder!.IsSelected); Assert.Empty(work.SelectedWorkItemIds);
         var root = Assert.Single(workspace.Folders.OfType<LocalFileNavigationNode>());
-        Assert.Equal(Path.GetDirectoryName(path), root.Caption); Assert.Same(leaf, Assert.Single(root.Children));
+        Assert.Equal(Path.GetDirectoryName(path), root.Caption); Assert.Empty(root.Children); Assert.Same(leaf, Assert.Single(root.Files));
         Assert.True(leaf.IsSelected); Assert.Equal("one.tif", leaf.Caption);
         Assert.Same(leaf, workspace.ShowExternalFile(path));
         await workspace.RefreshAsync(); Assert.True(workspace.IsExternalFile); Assert.True(leaf.IsSelected);
@@ -48,16 +48,34 @@ public sealed class ExternalFileWorkspaceTests
     }
 
     [Fact]
-    public async Task CapacityIsCheckedBeforeChangingCurrentSelectionAndDuplicatesReuseIdentity()
+    public async Task NestedFolderReconciliationPreservesDirectoryAndSelectedFileIdentityWithoutFileTreeLeaves()
+    {
+        await using var work = new ArchiveViewModel(new(new SimulatedArchiveReader(), NullLogger<ArchiveBrowser>.Instance));
+        using var catalog = CatalogWorkflowTests.Store();
+        await using var workspace = new ArchiveWorkspaceViewModel(work, new(CatalogWorkflowTests.Browser(catalog)));
+        string directory = Path.Combine(Path.GetTempPath(), "DocView.External"), nested = Path.Combine(directory, "вложенная");
+        var child = new LocalFileNavigationNode(nested, true);
+        var root = workspace.ShowExternalDirectory(directory, [child, new(Path.Combine(directory, "same.tif"), false)]);
+        Assert.Same(child, Assert.Single(root.Children)); Assert.Equal("вложенная", child.Caption);
+        string file = Path.Combine(nested, "same.tif");
+        Assert.Same(child, workspace.ShowExternalDirectory(nested, [new(file, false)]));
+        var selected = workspace.ShowExternalFile(file);
+        workspace.ShowExternalDirectory(nested, [new(file, false)]);
+        Assert.Same(selected, Assert.Single(child.Files)); Assert.True(selected.IsSelected);
+        Assert.Empty(child.Children); Assert.Same(root, Assert.Single(workspace.Folders.OfType<LocalFileNavigationNode>()));
+        Assert.Null(workspace.ReadContext); Assert.Empty(workspace.Documents);
+    }
+    [Fact]
+    public async Task DirectoryListingIsNotLimitedTo32ExplicitFilesAndDuplicatesReuseIdentity()
     {
         await using var work = new ArchiveViewModel(new(new SimulatedArchiveReader(), NullLogger<ArchiveBrowser>.Instance));
         using var catalog = CatalogWorkflowTests.Store();
         await using var workspace = new ArchiveWorkspaceViewModel(work, new(CatalogWorkflowTests.Browser(catalog)));
         string directory = Path.Combine(Path.GetTempPath(), "DocView.External");
         LocalFileNavigationNode? last = null;
-        for (int i = 0; i < 32; i++) last = workspace.ShowExternalFile(Path.Combine(directory, $"{i}.tif"));
-        Assert.Throws<InvalidOperationException>(() => workspace.ValidateExternalFileNavigation(Path.Combine(directory, "overflow.tif")));
-        Assert.True(last!.IsSelected); Assert.Equal(32, workspace.ExternalFilesInDirectory(last.FullPath).Count);
+        for (int i = 0; i < 100; i++) last = workspace.ShowExternalFile(Path.Combine(directory, $"{i}.tif"));
+        workspace.ValidateExternalFileNavigation(Path.Combine(directory, "next.tif"));
+        Assert.True(last!.IsSelected); Assert.Equal(100, workspace.ExternalFilesInDirectory(last.FullPath).Count);
         Assert.Same(last, workspace.ShowExternalFile(last.FullPath));
     }
 }

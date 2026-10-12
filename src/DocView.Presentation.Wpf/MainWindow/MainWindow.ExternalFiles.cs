@@ -63,6 +63,7 @@ internal sealed partial class MainWindow
             if (!await workspace.PrepareNavigationAsync(limit.Token)) return;
             limit.Token.ThrowIfCancellationRequested();
             if (closing) return;
+            await EnsureExternalDirectoryAsync(path, limit.Token);
             var panel = new DockPanel();
             var caption = new TextBox { Text = path, IsReadOnly = true, BorderThickness = new Thickness(0),
                 ToolTip = path, Padding = new Thickness(4), HorizontalScrollBarVisibility = ScrollBarVisibility.Auto };
@@ -76,7 +77,7 @@ internal sealed partial class MainWindow
             externalViewer = panel; externalEditor = prepared; externalEditorSurface = visual; externalFilePath = path;
             prepared = null; visual = null;
             externalViewerHost.Children.Add(panel); archiveViewer!.Visibility = Visibility.Collapsed;
-            if (!externalListHost.Children.Contains(externalFileList)) externalListHost.Children.Add(externalFileList);
+            ShowFolderList(); UpdateFolderList();
             externalFileList.Visibility = Visibility.Visible; archiveList!.Visibility = Visibility.Collapsed;
             logger.LogInformation("External file editor opened {Outcome} {SourcePath}", "Opened", path);
             UpdateState();
@@ -100,15 +101,19 @@ internal sealed partial class MainWindow
         var grid = new DataGrid { AutoGenerateColumns = false, IsReadOnly = true, SelectionMode = DataGridSelectionMode.Single };
         grid.Columns.Add(new DataGridTextColumn { Header = "Файл", Binding = new System.Windows.Data.Binding(nameof(LocalFileNavigationNode.Caption)) });
         grid.Columns.Add(new DataGridTextColumn { Header = "Полный путь", Binding = new System.Windows.Data.Binding(nameof(LocalFileNavigationNode.FullPath)) });
+        grid.Columns.Add(new DataGridTextColumn { Header = "Размер", Binding = new System.Windows.Data.Binding("File.Length") });
+        grid.Columns.Add(new DataGridTextColumn { Header = "Дата", Binding = new System.Windows.Data.Binding("File.DisplayDate") { StringFormat = "dd.MM.yyyy HH:mm" } });
+        grid.CanUserAddRows = false; grid.CanUserDeleteRows = false; grid.EnableRowVirtualization = true;
         AutomationProperties.SetAutomationId(grid, "External.Files");
         grid.SelectionChanged += async (_, _) =>
         {
             if (updatingExternalSelection || externalOpening || grid.SelectedItem is not LocalFileNavigationNode node) return;
+            if (node.IsDirectory) { await RunAsync(() => OpenExternalDirectoryAsync(node.FullPath, externalFolderKind)); return; }
             await RunAsync(() => OpenExternalFileAsync(node.FullPath, startupLifetime.Token));
             if (externalFilePath is not null)
             {
                 updatingExternalSelection = true;
-                try { grid.SelectedItem = workspace.ExternalFilesInDirectory(externalFilePath).FirstOrDefault(n => string.Equals(n.FullPath, externalFilePath, StringComparison.OrdinalIgnoreCase)); }
+                try { grid.SelectedItem = externalFolder?.Entries.FirstOrDefault(n => string.Equals(n.FullPath, externalFilePath, StringComparison.OrdinalIgnoreCase)); }
                 finally { updatingExternalSelection = false; }
             }
         };
@@ -122,12 +127,20 @@ internal sealed partial class MainWindow
     }
     private async Task<bool> CloseExternalFileAsync(CancellationToken token)
     {
-        if (externalEditor is not { } editor) return true;
+        if (externalEditor is not { } editor)
+        {
+            externalFolderVisible = false;
+            if (externalListPanel is not null) externalListPanel.Visibility = Visibility.Collapsed;
+            if (archiveList is not null) archiveList.Visibility = Visibility.Visible;
+            return true;
+        }
         if (!await editor.PrepareLeaveAsync(EditingLeaveReason.Navigation, token)) return false;
         if (externalEditorSurface is { } visual) await visual.DisposeAsync();
         await editor.DisposeAsync();
+        externalFolderVisible = false;
         if (externalViewer is not null) externalViewerHost.Children.Remove(externalViewer);
         if (externalFileList is not null) externalFileList.Visibility = Visibility.Collapsed;
+        if (externalListPanel is not null) externalListPanel.Visibility = Visibility.Collapsed;
         if (archiveViewer is not null) archiveViewer.Visibility = Visibility.Visible;
         if (archiveList is not null) archiveList.Visibility = Visibility.Visible;
         externalEditor = null; externalEditorSurface = null; externalViewer = null; externalFilePath = null;

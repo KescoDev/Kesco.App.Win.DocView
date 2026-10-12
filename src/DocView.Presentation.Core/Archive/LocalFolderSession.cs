@@ -1,0 +1,102 @@
+using System.Threading.Channels;
+using DocView.Application;
+using DocView.Domain;
+
+namespace DocView.Presentation.Core;
+
+/// <summary>One bounded folder read/watch owner; never imports, writes or deletes a file.</summary>
+public sealed class LocalFolderSession : IAsyncDisposable
+{
+    private readonly IIncomingFileSource source;
+    private readonly Func<Func<Task>, Task> dispatch;
+    private readonly Action changed;
+    private readonly CancellationTokenSource lifetime = new();
+    private readonly SemaphoreSlim gate = new(1, 1);
+    private readonly Channel<bool> invalidations = Channel.CreateBounded<bool>(new BoundedChannelOptions(1)
+    { SingleReader = true, SingleWriter = false, FullMode = BoundedChannelFullMode.DropOldest });
+    private readonly Task watch, consumer;
+    private string? filesContinuation, directoriesContinuation;
+    private string? selectedRelativeName;
+    public string Directory { get; }
+    public IReadOnlyList<LocalFileNavigationNode> Entries { get; private set; } = [];
+    public string Error { get; private set; } = "";
+    public bool HasMore => filesContinuation is not null || directoriesContinuation is not null;
+    public LocalFolderSession(string directory, IIncomingFileSource source, Func<Func<Task>, Task> dispatch, Action changed)
+    {
+        Directory = Path.GetFullPath(directory); this.source = source; this.dispatch = dispatch; this.changed = changed;
+        watch = WatchAsync(); consumer = ConsumeAsync();
+    }
+    public Task RefreshAsync(CancellationToken token) => ReadAsync(false, token);
+    /// <summary>Retains the explicitly opened file even when it falls beyond the first bounded page.</summary>
+    public async Task SelectFileAsync(string relativeName, CancellationToken token)
+    {
+        if (Path.GetFileName(relativeName) != relativeName) throw new ArgumentException("Immediate filename required.", nameof(relativeName));
+        selectedRelativeName = relativeName;
+        await ReadAsync(true, token, readPages: false);
+    }
+    public Task NextAsync(CancellationToken token) => HasMore ? ReadAsync(true, token) : Task.CompletedTask;
+    private async Task ReadAsync(bool append, CancellationToken token, bool readPages = true)
+    {
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token);
+        linked.CancelAfter(TimeSpan.FromSeconds(30));
+        await gate.WaitAsync(linked.Token);
+        try
+        {
+            var rows = append ? Entries.ToList() : new List<LocalFileNavigationNode>();
+            string? nextFiles = filesContinuation, nextDirectories = directoriesContinuation;
+            if (readPages && (!append || filesContinuation is not null))
+            {
+                var page = await source.ListAsync(append ? filesContinuation : null, linked.Token);
+                rows.AddRange(page.Items.Select(file => new LocalFileNavigationNode(Path.Combine(Directory, file.RelativeName), false) { File = file }));
+                nextFiles = page.Continuation;
+            }
+            if (readPages && source is IIncomingFolderBrowser folders && (!append || directoriesContinuation is not null))
+            {
+                var page = await folders.ReadDirectoriesAsync(append ? directoriesContinuation : null, linked.Token);
+                rows.AddRange(page.Items.Select(folder => new LocalFileNavigationNode(Path.Combine(Directory, folder.Name), true)));
+                nextDirectories = page.Continuation;
+            }
+            if (selectedRelativeName is { } selected && !rows.Any(row => string.Equals(Path.GetFileName(row.FullPath), selected, StringComparison.OrdinalIgnoreCase)))
+            {
+                var file = await source.FindAsync(selected, linked.Token);
+                if (file is not null) rows.Add(new LocalFileNavigationNode(Path.Combine(Directory, file.RelativeName), false) { File = file });
+            }
+            linked.Token.ThrowIfCancellationRequested();
+            Entries = rows.DistinctBy(row => row.FullPath, StringComparer.OrdinalIgnoreCase).OrderByDescending(row => row.IsDirectory)
+                .ThenByDescending(row => row.File?.DisplayDate).ThenBy(row => row.Caption, StringComparer.OrdinalIgnoreCase).ToArray();
+            filesContinuation = nextFiles; directoriesContinuation = nextDirectories; Error = ""; changed();
+        }
+        finally { gate.Release(); }
+    }
+    private async Task WatchAsync()
+    {
+        try
+        {
+            await foreach (var _ in source.ChangesAsync(lifetime.Token).ConfigureAwait(false)) invalidations.Writer.TryWrite(true);
+        }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
+        catch { invalidations.Writer.TryWrite(true); }
+    }
+    private async Task ConsumeAsync()
+    {
+        try
+        {
+            await foreach (var _ in invalidations.Reader.ReadAllAsync(lifetime.Token).ConfigureAwait(false))
+                await dispatch(async () =>
+                {
+                    try { await RefreshAsync(lifetime.Token); }
+                    catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
+                    catch { Entries = []; Error = "Папка недоступна. Обновите после восстановления доступа."; changed(); }
+                }).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
+    }
+    public async ValueTask DisposeAsync()
+    {
+        lifetime.Cancel(); invalidations.Writer.TryComplete();
+        await Task.WhenAll(watch, consumer);
+        await gate.WaitAsync();
+        try { await source.DisposeAsync(); Entries = []; }
+        finally { gate.Release(); lifetime.Dispose(); }
+    }
+}

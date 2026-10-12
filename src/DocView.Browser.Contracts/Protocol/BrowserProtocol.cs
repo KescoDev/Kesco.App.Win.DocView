@@ -12,7 +12,7 @@ public static class BrowserProtocol
     // sixfold; the same strict byte/depth limits still apply. Browser JavaScript uses a separate safe serializer.
     private static readonly JsonSerializerOptions WriteOptions = new() { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
     /// <summary>Wire version independent of the public desktop/web callback version.</summary>
-    public const int Version = 1;
+    public const int Version = 2;
     /// <summary>Maximum serialized bootstrap/command/event, excluding its four-byte little-endian prefix.</summary>
     public const int MaxBytes = 16 * 1024;
     /// <summary>Reads one frame, returning null only for clean EOF before its header.</summary>
@@ -159,7 +159,8 @@ public sealed record BrowserCommand(int Version, Guid Id, BrowserCommandKind Kin
 }
 
 /// <summary>Host acknowledgement or state event. Empty command ID denotes an unsolicited, safe state event.</summary>
-public sealed record BrowserNotice(int Version, Guid CommandId, BrowserState State, string? Code = null, EmbeddedSelectionProposal? Selection = null)
+public sealed record BrowserNotice(int Version, Guid CommandId, BrowserState State, string? Code = null, EmbeddedSelectionProposal? Selection = null,
+    Guid NavigationId = default, BrowserDiagnostic? Diagnostic = null)
 {
     /// <summary>Rejects unknown versions/states and unbounded diagnostic text before presentation.</summary>
     public void Validate()
@@ -168,6 +169,7 @@ public sealed record BrowserNotice(int Version, Guid CommandId, BrowserState Sta
             Code is not null && !Code.All(x => char.IsAsciiLetterOrDigit(x) || x is '_' or '-'))
             throw new InvalidDataException("Invalid browser notice.");
         Selection?.Validate();
+        Diagnostic?.Validate();
     }
     /// <summary>Diagnostic text deliberately omits proposal capability and selected values.</summary>
     public override string ToString() => $"BrowserNotice({CommandId}, {State}, {Code})";

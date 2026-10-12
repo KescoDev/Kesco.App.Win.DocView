@@ -16,6 +16,7 @@ internal static partial class Program
         Action<ILoggerFactory> attachLogging, bool openConsole)
     {
         var application = new System.Windows.Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        OwnedSearchActivation.Install();
         using var databaseWaitCursor = new DatabaseWaitCursor(application.Dispatcher);
         using var lifetime = new CancellationTokenSource();
         application.SessionEnding += (_, _) => lifetime.Cancel();

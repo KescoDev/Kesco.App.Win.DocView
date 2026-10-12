@@ -4,12 +4,30 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Threading;
+using System.Runtime.CompilerServices;
 
 namespace DocView.Presentation.Wpf;
 
 /// <summary>Returns a closing search to its live owner once, unless the user supplied newer input during the drain.</summary>
 internal sealed class OwnedSearchActivation(Window child)
 {
+    private static readonly ConditionalWeakTable<Window, OwnedSearchActivation> owners = new();
+    private static bool installed;
+    internal static void Install()
+    {
+        if (installed) return; installed = true;
+        EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent, new RoutedEventHandler((sender, args) =>
+        {
+            if (sender is not Window window || window is SourceSearchWindow || !ReferenceEquals(args.OriginalSource, window) || window.Owner is null) return;
+            _ = owners.GetValue(window, child =>
+            {
+                var activation = new OwnedSearchActivation(child);
+                child.Closing += (_, _) => activation.Capture();
+                child.Closed += (_, _) => activation.ReturnAfterClosed();
+                return activation;
+            });
+        }));
+    }
     private Window? owner;
     private IInputElement? focus;
     private uint inputTick;
@@ -22,28 +40,61 @@ internal sealed class OwnedSearchActivation(Window child)
         focus = FocusManager.GetFocusedElement(owner);
         inputTick = LastInput(); foregroundWasOwned = OwnsForeground(child, GetForegroundWindow());
         owner.Closing += OwnerClosing;
+        // A canceled close is not a lifetime handoff. Re-arm after all Closing handlers have decided.
+        _ = child.Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, () =>
+        {
+            if (!child.IsLoaded || !child.IsVisible) return;
+            if (owner is not null) owner.Closing -= OwnerClosing;
+            captured = false; owner = null;
+        });
     }
 
     internal void ReturnAfterClosed()
     {
         if (owner is null) return;
-        if (owner.Dispatcher.HasShutdownStarted) { owner.Closing -= OwnerClosing; return; }
+        var returningOwner = owner;
+        if (returningOwner.Dispatcher.HasShutdownStarted) { returningOwner.Closing -= OwnerClosing; return; }
         // Allow the awaiting workflow to release its busy state first. One queued
         // action, no retry/timer, no Topmost/AttachThreadInput/SendKeys.
-        _ = owner.Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, () =>
+        _ = returningOwner.Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, () =>
         {
-            owner.Closing -= OwnerClosing;
-            if (!foregroundWasOwned || inputTick == uint.MaxValue || ownerClosing || !owner.IsVisible || !owner.IsLoaded || !owner.IsEnabled ||
-                owner.Dispatcher.HasShutdownStarted || owner.WindowState == WindowState.Minimized) return;
-            var foreground = GetForegroundWindow();
-            if (!OwnsForeground(owner, foreground) && LastInput() != inputTick) return;
-            if (!owner.Activate()) return;
-            if (focus is UIElement { IsVisible: true, IsEnabled: true, Focusable: true } element &&
-                ReferenceEquals(Window.GetWindow(element), owner)) Keyboard.Focus(element);
+            returningOwner.Closing -= OwnerClosing;
+            if (!foregroundWasOwned || inputTick == uint.MaxValue || ownerClosing || !returningOwner.IsVisible || !returningOwner.IsLoaded ||
+                returningOwner.Dispatcher.HasShutdownStarted || returningOwner.WindowState == WindowState.Minimized) return;
+            if (!returningOwner.IsEnabled)
+            {
+                // An async Closed handler may still own the owner's busy state.
+                // One lifetime-bound notification replaces activation retries/timers.
+                returningOwner.IsEnabledChanged += Enabled;
+                returningOwner.Closed += Finished;
+                returningOwner.Closing += OwnerClosing;
+                return;
+            }
+            Restore();
         });
+        void Finished(object? sender, EventArgs args)
+        { returningOwner.IsEnabledChanged -= Enabled; returningOwner.Closed -= Finished; returningOwner.Closing -= OwnerClosing; }
+        void Enabled(object sender, DependencyPropertyChangedEventArgs args)
+        {
+            if (args.NewValue is not true) return;
+            Finished(null, EventArgs.Empty);
+            _ = returningOwner.Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, Restore);
+        }
+        void Restore()
+        {
+            if (ownerClosing || LastInput() != inputTick || !returningOwner.IsVisible || !returningOwner.IsLoaded || !returningOwner.IsEnabled ||
+                returningOwner.Dispatcher.HasShutdownStarted || returningOwner.WindowState == WindowState.Minimized) return;
+            if (!returningOwner.Activate()) return;
+            if (focus is UIElement { IsVisible: true, IsEnabled: true, Focusable: true } element &&
+                ReferenceEquals(Window.GetWindow(element), returningOwner)) Keyboard.Focus(element);
+        }
     }
 
-    private void OwnerClosing(object? sender, CancelEventArgs args) => ownerClosing = true;
+    private void OwnerClosing(object? sender, CancelEventArgs args)
+    {
+        ownerClosing = true;
+        _ = child.Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, () => ownerClosing = !args.Cancel);
+    }
     private static bool OwnsForeground(Window view, IntPtr foreground) =>
         foreground != IntPtr.Zero && (new WindowInteropHelper(view).Handle == foreground ||
             view.OwnedWindows.Cast<Window>().Any(x => OwnsForeground(x, foreground)));

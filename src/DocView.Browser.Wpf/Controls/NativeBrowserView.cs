@@ -39,6 +39,10 @@ public sealed class NativeBrowserView : HwndHost, IAsyncDisposable
 
     /// <summary>Reports safe browser states on the owning Dispatcher; page captions, URI and capabilities are omitted.</summary>
     public event EventHandler<BrowserNotice>? StateChanged;
+    public Task<int> WaitForExitAsync(CancellationToken token)
+    {
+        lock (sync) return (process ?? throw new InvalidOperationException("No attached browser.")).WaitForExitAsync(token);
+    }
     /// <summary>Creates the adapter with an explicitly configured local host and operational logger.</summary>
     public NativeBrowserView(string hostExecutable, ILogger logger)
     {

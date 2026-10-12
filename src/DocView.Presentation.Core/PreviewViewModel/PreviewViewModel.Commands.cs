@@ -70,8 +70,8 @@ public sealed partial class PreviewViewModel
         NextCommand = Add(_ => ChangePageAsync(1), () => IsImageReady && PageIndex + 1 < Frame!.PageCount);
         LastCommand = Add(_ => GoToBoundaryAsync(true), () => IsImageReady && PageIndex + 1 < Frame!.PageCount);
         RotateCommand = Add(_ => RotateAsync(), () => IsImageReady);
-        ZoomOutCommand = Add(_ => ZoomAsync(-1), () => IsImageReady && Resolution > 800);
-        ZoomInCommand = Add(_ => ZoomAsync(1), () => IsImageReady && Resolution < 3200);
+        ZoomOutCommand = Add(_ => ZoomAsync(-1), () => IsImageReady);
+        ZoomInCommand = Add(_ => ZoomAsync(1), () => IsImageReady);
         ToggleThumbnailsCommand = Add(_ => { ThumbnailsVisible = !ThumbnailsVisible; return Task.CompletedTask; }, () => IsImageReady);
         RequestCopyCommand = Add(RequestArchiveCopyAsync, () => CanRequestCopy && !IsCopyBusy && !IsContentBusy && !IsTransitionBusy && SelectedImage is not null);
         SelectVariantCommand = new((value, token) => SelectVariantAsync(value is DocumentVariantChoice choice ? choice.Variant.Key : (DocumentContentKey)value!, token),

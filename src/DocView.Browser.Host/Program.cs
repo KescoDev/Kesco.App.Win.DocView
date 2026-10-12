@@ -16,6 +16,7 @@ internal static class Program
     private static int Main(string[] args)
     {
         if (args.Length != 1 || args[0] != "--stdio") return 2;
+        Console.OutputEncoding = new System.Text.UTF8Encoding(false);
         ConfigurePrivateSubprocessRuntime();
         CefSharpSettings.ShutdownOnExit = false;
         var app = new System.Windows.Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
@@ -46,10 +47,18 @@ internal static class Program
         using var input = Console.OpenStandardInput(); using var output = Console.OpenStandardOutput();
         var notices = Channel.CreateBounded<BrowserNotice>(new BoundedChannelOptions(32)
         { SingleReader = true, SingleWriter = false, FullMode = BoundedChannelFullMode.Wait });
-        Task writer = WriteAsync(output, notices.Reader, lifetime);
+        int queuedDiagnostics = 0, droppedDiagnostics = 0;
+        Task writer = WriteAsync(output, notices.Reader, lifetime, () => Interlocked.Decrement(ref queuedDiagnostics));
         BrowserOwnerWindow? window = null;
         void Publish(BrowserNotice notice)
         {
+            if (notice.Diagnostic is not null)
+            {
+                if (Interlocked.Increment(ref queuedDiagnostics) > 8)
+                { Interlocked.Decrement(ref queuedDiagnostics); Interlocked.Increment(ref droppedDiagnostics); return; }
+                if (!notices.Writer.TryWrite(notice)) { Interlocked.Decrement(ref queuedDiagnostics); Interlocked.Increment(ref droppedDiagnostics); }
+                return;
+            }
             if (!notices.Writer.TryWrite(notice)) lifetime.Cancel();
         }
         try
@@ -89,6 +98,7 @@ internal static class Program
         }
         catch (Exception error) when (error is not StackOverflowException and not OutOfMemoryException)
         {
+            Console.Error.WriteLine($"BrowserHost command loop: {error.GetType().FullName}; HResult={error.HResult:X8}; {error.Message[..Math.Min(error.Message.Length,2048)]}");
             state.ExitCode = 1; string code = "HostFailure_" + error.GetType().Name;
             code = new string(code.Where(x => char.IsAsciiLetterOrDigit(x) || x == '_').Take(64).ToArray());
             Publish(new(BrowserProtocol.Version, Guid.Empty, BrowserState.Failed, code));
@@ -98,17 +108,19 @@ internal static class Program
             // Native disposal may stall, but only the parent-owned process can be affected.
             window?.DisposeBrowser(); window?.Close(); notices.Writer.TryComplete();
             try { await writer; } catch { state.ExitCode = 1; }
+            if (droppedDiagnostics > 0) Console.Error.WriteLine("DroppedBrowserDiagnostics=" + droppedDiagnostics);
             lifetime.Cancel(); app.Shutdown(state.ExitCode);
         }
     }
 
     /// <summary>Single stdout owner with five-second writes; producer overload aborts the host rather than dropping acknowledgements.</summary>
-    private static async Task WriteAsync(Stream output, ChannelReader<BrowserNotice> notices, CancellationTokenSource lifetime)
+    private static async Task WriteAsync(Stream output, ChannelReader<BrowserNotice> notices, CancellationTokenSource lifetime, Action diagnosticRead)
     {
         try
         {
             await foreach (var notice in notices.ReadAllAsync(lifetime.Token).ConfigureAwait(false))
             {
+                if (notice.Diagnostic is not null) diagnosticRead();
                 using var deadline = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
                 deadline.CancelAfter(TimeSpan.FromSeconds(5));
                 await BrowserProtocol.WriteAsync(output, notice, deadline.Token).ConfigureAwait(false);

@@ -28,6 +28,7 @@ internal static class CommandIcons
         ["DiskOutput.Save"] = "action-download.png",
         ["ArchiveOutput.Save"] = "action-download.png",
         ["Document.Refresh"] = "toolbar-01.png",
+        ["Signatures.Remove"] = "signature-remove.png",
         ["Document.Properties"] = "toolbar-39.png",
         ["Document.SendMessage"] = "toolbar-14.png",
         ["Preview.ShowWeb"] = "toolbar-40.png",

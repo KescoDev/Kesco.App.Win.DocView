@@ -11,17 +11,25 @@ internal sealed partial class MainWindow
     private readonly Dictionary<string, (Window View, Task Closed)> featureWindows = [];
     private readonly Dictionary<string, Task> featureConstructions = [];
     private readonly Dictionary<string, CancellationTokenSource> featureAdmission = [];
-    private Task OpenExternalFoldersAsync(DocView.Application.LegacyWorkspaceContext kind, string? path = null)
+    private async Task OpenExternalFoldersAsync(DocView.Application.LegacyWorkspaceContext kind, string? path = null)
     {
-        if (closing || featureEntries?.ExternalFolders is not { } factory) return Task.CompletedTask;
+        if (closing) return;
+        if (kind == DocView.Application.LegacyWorkspaceContext.Scaner && featureEntries?.ResolveScannerFolder is { } scanner)
+        {
+            path ??= await scanner(startupLifetime.Token);
+            await OpenExternalDirectoryAsync(path, DocView.Domain.IncomingFolderKind.Scanner); return;
+        }
         if (kind == DocView.Application.LegacyWorkspaceContext.SystemFolder && path is null)
         {
             var picker = new Microsoft.Win32.OpenFolderDialog { Title = "Папка документов", Multiselect = false };
-            if (picker.ShowDialog(this) != true) return Task.CompletedTask;
+            if (picker.ShowDialog(this) != true) return;
             path = picker.FolderName;
         }
+        if (kind == DocView.Application.LegacyWorkspaceContext.SystemFolder && path is not null)
+        { await OpenExternalDirectoryAsync(path, DocView.Domain.IncomingFolderKind.SystemFolder); return; }
+        if (featureEntries?.ExternalFolders is not { } factory) return;
         string? captured = path;
-        return OpenCapturedFeatureAsync("External" + kind + ":" + captured, token => factory(this, kind, captured, token));
+        await OpenCapturedFeatureAsync("External" + kind + ":" + captured, token => factory(this, kind, captured, token));
     }
     private Task OpenIncomingFileAsync(string path) => OpenExternalFileAsync(path, startupLifetime.Token);
     private Task OpenNativeFaxAsync(DocView.Domain.FaxDirection direction) => featureEntries?.ExternalFolders is not null

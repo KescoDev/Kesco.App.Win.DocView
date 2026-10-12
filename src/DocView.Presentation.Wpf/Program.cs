@@ -520,7 +520,8 @@ internal static partial class Program
                     (parent, folder, root, cancellation) => NativeFaxDesktop.CreateAsync(parent, main!.NativeFeatureActor, folder.Id, folder.Direction,
                         database, nativeSave, editingRuntime!.Artifacts, logging, cancellation, nativeFaxMail, subscriptionFactory, sqlCatalog, externalFolders, root, externalProfiles),
                     (parent, root, kind) => new NativeIncomingDesktop(root, main!.NativeFeatureActor, nativeSave, editingRuntime!.Artifacts, parent,
-                        logging: logging, kind: kind, profiles: externalProfiles).CreateWindow(), logging.CreateLogger<NativeExternalFolders>(), token)
+                        logging: logging, kind: kind, profiles: externalProfiles).CreateWindow(), logging.CreateLogger<NativeExternalFolders>(), token),
+                ResolveScannerFolder = token => externalFolders.ResolveScannerAsync(main!.NativeFeatureActor, incomingRoot, token)
             };
         }
         Task<(IPrintAdapter Adapter, IsolatedWindowsPrintAdapter Catalog, bool Enabled, string Printer)> CreateNativePrintAdapterAsync(int actor, DocumentImageMetadata image, CancellationToken token) =>

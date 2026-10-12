@@ -1,0 +1,118 @@
+{
+    "Source":  "Kesco.Lib.Win.Document/Controls/DocControl.resx",
+    "Resource":  "varImageList.ImageStream",
+    "MappingSource":  "Kesco.Lib.Win.Document/Items/VarListItem/VariantType.cs",
+    "DeserializedObjects":  false,
+    "Images":  [
+                   {
+                       "File":  "variant-00.png",
+                       "Index":  0,
+                       "Sha256":  "09D5B63A0B57C27FB127A47A00FF95E9C5F09B37BCB6307CF02E2186DB207169"
+                   },
+                   {
+                       "File":  "variant-01.png",
+                       "Index":  1,
+                       "Sha256":  "4843B5D679580BDE3C827779E56F93EE16E145BB33113779A3F2B55B566D2280"
+                   },
+                   {
+                       "File":  "variant-02.png",
+                       "Index":  2,
+                       "Sha256":  "6DCE44E0CA6197810DC213965BAD6C7A9D40D99686A630A85D372585AF58721D"
+                   },
+                   {
+                       "File":  "variant-03.png",
+                       "Index":  3,
+                       "Sha256":  "428599DCFF64C15A3A87F16DF5C7BF4D913D6B203E205712249C6C55793F30F1"
+                   },
+                   {
+                       "File":  "variant-04.png",
+                       "Index":  4,
+                       "Sha256":  "8F1C01375327E2AE98756CAAE1F4A3BAE5D180FB0D88177441D24A2250FFCA58"
+                   },
+                   {
+                       "File":  "variant-05.png",
+                       "Index":  5,
+                       "Sha256":  "4A29E5E348DB7D730FFAEF5AF26835079D20174C072C196D830DF13991DFB149"
+                   },
+                   {
+                       "File":  "variant-06.png",
+                       "Index":  6,
+                       "Sha256":  "015EBDA1F58CAC04DC96AF7B4DCD8897660F67CA0304C4F30851320C6A820908"
+                   },
+                   {
+                       "File":  "variant-07.png",
+                       "Index":  7,
+                       "Sha256":  "F3A5D8B8E0E5CCAAD098BD99EF21B80719D94806DD165D271B0E7143A5ABF2E4"
+                   },
+                   {
+                       "File":  "variant-08.png",
+                       "Index":  8,
+                       "Sha256":  "29B9BE4FFC8CFB3CF35EBEA9E9E80F6C2BAE1582D42BE73B58D6B54BBCAAF7D2"
+                   },
+                   {
+                       "File":  "variant-09.png",
+                       "Index":  9,
+                       "Sha256":  "6353DCE5386FFF872B9989C49BF5B96C4F51C731443431439CC950D55536DC65"
+                   },
+                   {
+                       "File":  "variant-10.png",
+                       "Index":  10,
+                       "Sha256":  "011D6184F2028B82DC2135B2E9DE6DA3E63B9474F33E98E0A4619BCE204358E5"
+                   },
+                   {
+                       "File":  "variant-11.png",
+                       "Index":  11,
+                       "Sha256":  "49DED8946BAFD56EC7E2865480E04D28EDC1F4C44E0085D964AB9EC397154E55"
+                   },
+                   {
+                       "File":  "variant-12.png",
+                       "Index":  12,
+                       "Sha256":  "A4243B05F9D06A0741A5B4FDE473C123FA729DA4B5148427742A7335C3A2CA13"
+                   },
+                   {
+                       "File":  "variant-13.png",
+                       "Index":  13,
+                       "Sha256":  "6F0361B083C7AFA507701719B2BB03110FAD0B226DC72BA83C0885CD84A50E80"
+                   },
+                   {
+                       "File":  "variant-14.png",
+                       "Index":  14,
+                       "Sha256":  "AA32379FC47DC917BE8AC892EFEC86CF11E2CDF7426596E99CF61C96AF3EE491"
+                   },
+                   {
+                       "File":  "variant-15.png",
+                       "Index":  15,
+                       "Sha256":  "E87A4F3EA06971FDD743E55CB419E1EB3A35356A475B9C8EFDD94FC5A3582462"
+                   },
+                   {
+                       "File":  "variant-16.png",
+                       "Index":  16,
+                       "Sha256":  "0B2AE13FB2E98D3CD8D34AB5FAAC4A6E3006A155021EE521DCCE007D49D4BE9C"
+                   },
+                   {
+                       "File":  "variant-17.png",
+                       "Index":  17,
+                       "Sha256":  "2C102493850D22A84006029FBE7C65083185404D722B254943DB745070449C88"
+                   },
+                   {
+                       "File":  "variant-18.png",
+                       "Index":  18,
+                       "Sha256":  "F4A70BD35861DE875603149461C99187E099FA5B80F07694520E07FECD9B9FC0"
+                   },
+                   {
+                       "File":  "variant-19.png",
+                       "Index":  19,
+                       "Sha256":  "B19FFA028FDFE8F2CC9F0A1E1C3CFBB73D017463711FE64FF7C3C016A1C69D15"
+                   },
+                   {
+                       "File":  "variant-20.png",
+                       "Index":  20,
+                       "Sha256":  "2298CD21A422BA1B941A0C62E88CCDAA05320E3C52F107EBF215A70F24770B47"
+                   },
+                   {
+                       "File":  "variant-21.png",
+                       "Index":  21,
+                       "Sha256":  "41F2162958263DBFE19AB5D280E6AC659B79C2847834F0C8C3F2B77130069CC3"
+                   }
+               ]
+}
