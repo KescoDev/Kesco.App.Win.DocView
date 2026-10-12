@@ -1,0 +1,116 @@
+{
+    "Source":  "7bec2b232781ef5ed1d73cafd2fdb0c7312673b0",
+    "SourceTree":  "5fcce44d72a67ad3371b7601e08f917f0bbd0d67",
+    "Branch":  "codex/rewrite",
+    "PackageDirectory":  "C:\\docView_migration\\publish\\DocView-Native-20261012-085722",
+    "Executable":  "C:\\docView_migration\\publish\\DocView-Native-20261012-085722\\DocView.exe",
+    "Archive":  "C:\\docView_migration\\publish\\DocView-Native-20261012-085722.zip",
+    "ArchiveSha256":  "8FFEAA542983BD1330A9CE2D641B6AB5E9D9C2391E11D0477B203D9498126FC7",
+    "PackageManifestSha256":  "AD0ABBE05EC7AE807EF205994CC0D009FB0BAE7EB7980EEE5B5489E5F8A6F3CA",
+    "Backend":  "Native",
+    "RuntimeVersion":  "10.0.12",
+    "PrivateSharedRuntime":  true,
+    "MainSingleFile":  true,
+    "WorkerSingleFile":  true,
+    "BrowserHostSingleFile":  true,
+    "LegacyHostSingleFile":  true,
+    "CefPhysicalAssets":  true,
+    "DeploymentProbeIncluded":  false,
+    "RawLocalLogsByDefault":  true,
+    "DefaultLogDirectory":  "logs/\u003cdate\u003e/\u003crun\u003e",
+    "RootDateDirectories":  0,
+    "LogsDirectoryPresent":  true,
+    "TestsPassed":  111,
+    "TestsFailed":  0,
+    "GuiChecks":  32,
+    "GuiNormalExit":  true,
+    "WorkerChecks":  [
+                         "TiffShippedWorkerImportAndInspect",
+                         "TiffShippedWorkerRender96",
+                         "TiffShippedWorkerRender768",
+                         "TiffShippedWorkerNativePreparationPreservesSource",
+                         "TiffShippedWorkerOwnedArtifactDrain",
+                         "PdfShippedWorkerImportAndInspect",
+                         "PdfShippedWorkerRender96",
+                         "PdfShippedWorkerRender768",
+                         "PdfShippedWorkerNativePreparationPreservesSource",
+                         "PdfShippedWorkerOwnedArtifactDrain"
+                     ],
+    "WorkerSuccess":  true,
+    "SourceFixturesUnchanged":  true,
+    "Components":  {
+                       "value":  [
+                                     {
+                                         "Component":  "ImagingWorker/DocView.Imaging.Worker.exe",
+                                         "SharedPrivateRuntime":  true,
+                                         "NormalExit":  true,
+                                         "OwnerEofOnly":  true,
+                                         "BrowserNavigation":  false
+                                     },
+                                     {
+                                         "Component":  "BrowserHost/DocView.Browser.Host.exe",
+                                         "SharedPrivateRuntime":  true,
+                                         "NormalExit":  true,
+                                         "OwnerEofOnly":  true,
+                                         "BrowserNavigation":  false
+                                     },
+                                     {
+                                         "Component":  "LegacyBrowserHost/DocView.Browser.LegacyHost.exe",
+                                         "SharedPrivateRuntime":  true,
+                                         "NormalExit":  true,
+                                         "OwnerEofOnly":  true,
+                                         "BrowserNavigation":  false
+                                     }
+                                 ],
+                       "Count":  3
+                   },
+    "SmokeScope":  "Owned synthetic GUI and TIFF/PDF; component runtime/startup/owner EOF; no browser navigation or production acceptance claim",
+    "Evidence":  [
+                     {
+                         "ArtifactName":  "DocView-A-RawLogs-gui-33e5a673d715469595457a9e53ea9e00",
+                         "Harness":  {
+                                         "Success":  true,
+                                         "NativeExitCode":  0,
+                                         "NormalExit":  true,
+                                         "ForcedCleanup":  false,
+                                         "DeadlineSeconds":  180,
+                                         "WholeTreeProven":  true,
+                                         "RetainedSubsetProven":  true,
+                                         "PipesDrained":  true,
+                                         "ObservedOwnProcesses":  3,
+                                         "FailureType":  null
+                                     }
+                     },
+                     {
+                         "ArtifactName":  "DocView-A-RawLogs-components4-3c7bd0f096a942d089a6c702a2be2d51",
+                         "Harness":  {
+                                         "Success":  true,
+                                         "NativeExitCode":  0,
+                                         "NormalExit":  true,
+                                         "ForcedCleanup":  false,
+                                         "DeadlineSeconds":  150,
+                                         "WholeTreeProven":  true,
+                                         "RetainedSubsetProven":  true,
+                                         "PipesDrained":  true,
+                                         "ObservedOwnProcesses":  26,
+                                         "FailureType":  null
+                                     }
+                     },
+                     {
+                         "ArtifactName":  "DocView-A-RawLogs-tests2-792fb466a1264a499c977dfde3351897",
+                         "Harness":  {
+                                         "Success":  true,
+                                         "NativeExitCode":  0,
+                                         "NormalExit":  true,
+                                         "ForcedCleanup":  false,
+                                         "DeadlineSeconds":  180,
+                                         "WholeTreeProven":  true,
+                                         "RetainedSubsetProven":  true,
+                                         "PipesDrained":  true,
+                                         "ObservedOwnProcesses":  25,
+                                         "FailureType":  null
+                                     }
+                     }
+                 ],
+    "NegativeAttempts":  "Original GUI smoke lacked isolated invocation; first component harness lacked JSON helper and then omitted browser --stdio. Receipts retained in private TEMP. Final finite checks pass; no product failure relabelled."
+}
