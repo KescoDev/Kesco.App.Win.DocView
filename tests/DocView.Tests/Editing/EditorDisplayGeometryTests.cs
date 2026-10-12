@@ -7,6 +7,22 @@ namespace DocView.Tests;
 public sealed class EditorDisplayGeometryTests
 {
     [Fact]
+    public void FitScrollbarThresholdIsDecidedWithoutPreviousViewportFeedback()
+    {
+        var page = DocumentEditingStateTests.Page() with { Geometry = new(EditingCoordinateSpace.RasterPixels, 8, 8, 96, 96), Crop = new(0, 0, 8, 8) };
+        var panel = new EditorViewportMetrics(376, 369);
+        var policy = EditorScrollBarPolicy.For(page, EditorDisplayMode.FitWidth, panel);
+        Assert.Equal(new EditorScrollBarPolicy(false, true), policy);
+        // Once the vertical track is reserved, this page fits vertically. The decision
+        // still comes from the same outer panel, instead of removing the bar and cycling.
+        Assert.True(EditorDisplayGeometry.For(page, EditorDisplayMode.FitWidth, 1, new(359, 369)).Height < panel.Height);
+        Assert.Equal(policy, EditorScrollBarPolicy.For(page, EditorDisplayMode.FitWidth, panel));
+        Assert.Equal(new EditorScrollBarPolicy(false, false), EditorScrollBarPolicy.For(page, EditorDisplayMode.FitWidth, new(376, 400)));
+        Assert.Equal(new EditorScrollBarPolicy(true, false), EditorScrollBarPolicy.For(page, EditorDisplayMode.FitHeight, new(369, 376)));
+        Assert.Equal(new EditorScrollBarPolicy(false, false), EditorScrollBarPolicy.For(page, EditorDisplayMode.FitPage, panel));
+        Assert.Equal(new EditorScrollBarPolicy(null, null), EditorScrollBarPolicy.For(page, EditorDisplayMode.PixelPercent, panel));
+    }
+    [Fact]
     public void PhysicalSizeUsesIndependentSourceAndMonitorAxesAfterRotation()
     {
         var page = DocumentEditingStateTests.Page() with { Transform = new(1) };

@@ -262,6 +262,15 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         {
             display?.RequestRead();
             var dpi = VisualTreeHelper.GetDpi(scroll);
+            if (editor.ActivePage is { IsIncluded: true } current)
+            {
+                var policy = EditorScrollBarPolicy.For(current, editor.DisplayMode,
+                    new(Math.Max(1, scroll.ActualWidth - scroll.BorderThickness.Left - scroll.BorderThickness.Right - scroll.Padding.Left - scroll.Padding.Right),
+                        Math.Max(1, scroll.ActualHeight - scroll.BorderThickness.Top - scroll.BorderThickness.Bottom - scroll.Padding.Top - scroll.Padding.Bottom), dpi.DpiScaleX, dpi.DpiScaleY));
+                static ScrollBarVisibility Visibility(bool? visible) => visible is null ? ScrollBarVisibility.Auto : visible.Value ? ScrollBarVisibility.Visible : ScrollBarVisibility.Disabled;
+                scroll.HorizontalScrollBarVisibility = Visibility(policy.HorizontalVisible);
+                scroll.VerticalScrollBarVisibility = Visibility(policy.VerticalVisible);
+            }
             var density = display?.Density;
             editor.SetDisplayMetrics(new(Math.Max(1, scroll.ViewportWidth), Math.Max(1, scroll.ViewportHeight), dpi.DpiScaleX, dpi.DpiScaleY,
                 density?.PixelsPerInchX, density?.PixelsPerInchY));
