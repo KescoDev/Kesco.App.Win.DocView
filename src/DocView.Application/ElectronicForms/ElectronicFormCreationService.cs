@@ -174,7 +174,7 @@ public sealed class ElectronicFormCreationService(IElectronicFormCreationReader 
     private async Task<T> Run<T>(string operation, int? documentId, Func<CancellationToken, Task<T>> action, CancellationToken token)
     {
         if (documentId is <= 0) throw new ArgumentOutOfRangeException(nameof(documentId));
-        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(15));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
         var watch = Stopwatch.StartNew(); string outcome = "Failed";
         using var scope = logger.BeginScope(new Dictionary<string, object?>

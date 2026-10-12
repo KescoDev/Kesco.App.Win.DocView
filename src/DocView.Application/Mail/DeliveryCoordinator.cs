@@ -30,7 +30,7 @@ public sealed class DeliveryCoordinator(IDeliveryAttemptStore store, TimeSpan? t
         if (!await gate.WaitAsync(0, CancellationToken.None).ConfigureAwait(false)) return new(id, DeliveryState.NotStarted, DeliveryIssue.Busy);
         try
         {
-            using var deadline = new CancellationTokenSource(limit);
+            using var deadline = new DocView.Application.DatabaseAwareDeadline(limit);
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token, deadline.Token);
             DeliveryAttempt? attempt = null; bool dispatched = false; DeliveryReceipt result;
             try
@@ -59,7 +59,7 @@ public sealed class DeliveryCoordinator(IDeliveryAttemptStore store, TimeSpan? t
             catch
             { result = new(id, dispatched ? DeliveryState.Unknown : DeliveryState.NotStarted, dispatched ? DeliveryIssue.Unconfirmed : DeliveryIssue.Unavailable); }
             {
-                using var completion = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+                using var completion = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(5));
                 if (attempt is not null)
                 {
                     try
@@ -83,7 +83,7 @@ public sealed class DeliveryCoordinator(IDeliveryAttemptStore store, TimeSpan? t
     {
         if (id == Guid.Empty) return new(id, DeliveryState.NotStarted, DeliveryIssue.Invalid);
         if (!await gate.WaitAsync(0, CancellationToken.None).ConfigureAwait(false)) return new(id, DeliveryState.Unknown, DeliveryIssue.Busy);
-        using var deadline = new CancellationTokenSource(limit);
+        using var deadline = new DocView.Application.DatabaseAwareDeadline(limit);
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token, deadline.Token);
         try
         {
@@ -110,7 +110,7 @@ public sealed class DeliveryCoordinator(IDeliveryAttemptStore store, TimeSpan? t
         if (id == Guid.Empty || fingerprint is null || fingerprint.Length != 64 || !fingerprint.All(char.IsAsciiHexDigit))
             return new(id, DeliveryState.Unknown, DeliveryIssue.Unconfirmed);
         if (!await gate.WaitAsync(0, CancellationToken.None).ConfigureAwait(false)) return new(id, DeliveryState.Unknown, DeliveryIssue.Busy);
-        using var deadline = new CancellationTokenSource(limit);
+        using var deadline = new DocView.Application.DatabaseAwareDeadline(limit);
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token, deadline.Token);
         try
         {

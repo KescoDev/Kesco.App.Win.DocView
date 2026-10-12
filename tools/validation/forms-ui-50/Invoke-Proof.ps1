@@ -1,6 +1,6 @@
 #requires -Version 5.1
 [CmdletBinding()]
-param([ValidateSet('Build','BuildFolders','Folders','Layout53','Logging53','Tests','Browser','BrowserDiagnostic','Focus','Visuals','Desktop52','Fatal52','Fallback52','Paused53','FocusPreflight52','FocusRoutes52')][string]$Mode='Build',
+param([ValidateSet('Build','BuildFolders','Folders','Layout53','Logging53','SqlBudgets53','Tests','Browser','BrowserDiagnostic','Focus','Visuals','Desktop52','Fatal52','Fallback52','Paused53','FocusPreflight52','FocusRoutes52')][string]$Mode='Build',
  [Parameter(Mandatory)][string]$ArtifactDirectory,[ValidateRange(5,610)][int]$Seconds=30,[string]$AdmissionFile,[string]$PackageDirectory)
 $ErrorActionPreference='Stop'
 $root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))
@@ -22,6 +22,9 @@ if($AdmissionFile){
   & (Join-Path $PSScriptRoot 'FolderProof/bin/tiff/Managed/Release/net10.0-windows/Forms50.FolderProof.exe') $artifact Managed Layout53
  }elseif($Mode -eq 'Logging53'){
   & dotnet test tests/DocView.Tests/DocView.Tests.csproj -c Release -m:1 --disable-build-servers -p:UseSharedCompilation=false --filter 'LoggingTests|LoggingPolicy2026Tests|ComplianceLoggingTests' --logger 'trx;LogFileName=logging53.trx' --results-directory $artifact -v:minimal
+ }elseif($Mode -eq 'SqlBudgets53'){
+  $env:DOCVIEW_BROWSER_ENFORCE_ORIGINS='true'
+  & dotnet test tests/DocView.Tests/DocView.Tests.csproj -c Release -m:1 --disable-build-servers -p:UseSharedCompilation=false --filter 'SqlBudget53Tests|EmployeeProfileNavigationTests|ElectronicFormNavigationTests|DocumentPropertyServiceTests|ArchiveCopyWorkflowTests|DocumentSaveDispatchBoundaryTests|DocumentSaveOwnershipTests|DocumentEditingSessionTests|DocumentSavePreferencesTests|DeliveryCoordinatorTests|ElectronicFormCreationTests|ElectronicFormEditorTests|MessageSettingsTests|WorkflowSettingsTests|OperatorLanguageTests|SearchEmployeeInputTests|DocumentArchiveReviewTests|DocumentStampMaintenanceTests|MailConversationSourceTests|ElectronicFormPrintTests|NotificationSubscriptionTests|FolderCreatorTests|FolderDeleterTests|FolderMoverTests|FolderRenamerTests|FolderRuleTests|DocumentWorkTests|WorkBatchTests|DocumentSignatureServiceTests|DocumentStampCatalogTests|DocumentStampOverlayTests|DocumentStampPlacementTests|FoundSearchTests|SavedQueryServiceTests|SearchResultsBrowserTests|MessageComposeTests|MessageReadTests|MessageSendTests|MailingListTests' --logger 'trx;LogFileName=sql-budgets53.trx' --results-directory $artifact -v:minimal
  }elseif($Mode -eq 'Tests'){
   $env:DOCVIEW_BROWSER_ENFORCE_ORIGINS='true'
   & dotnet test tests/DocView.Tests/DocView.Tests.csproj -c Release -m:1 --disable-build-servers -p:UseSharedCompilation=false --filter 'DatabaseActivityTests|SignatureEmployeeLinkTests|EmployeeProfileNavigationTests|LocalFolderSessionTests|Forms50ProtocolTests|LegacyCookieSelectionTests|Incident48ElectronicFormTests|ElectronicFormNavigationTests|ElectronicFormHandoffTests|LegacyBrowserConfigurationTests|PreviewTests|DocumentSignatureServiceTests|DocumentSignatureRulesTests|SignatureEmployeeChoiceTests|DocumentLazyPanelTests|DocumentActionViewModelTests|ExternalFileWorkspaceTests|OwnedWindowLifetimeTests' --logger 'trx;LogFileName=forms50.trx' --results-directory $artifact -v:minimal

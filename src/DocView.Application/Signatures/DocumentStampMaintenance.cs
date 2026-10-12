@@ -53,7 +53,8 @@ public sealed class DocumentStampMaintenanceService(IDocumentStampMaintenanceSto
         string identity = $"{actorId}:{replaceId}:{name.Length}:{name}:{nameEn.Length}:{nameEn}:{Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bmp))}";
         if (Interlocked.Increment(ref waiting) > 9) { Interlocked.Decrement(ref waiting); throw new InvalidOperationException("Stamp maintenance is busy."); }
         bool entered = false;
-        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromMinutes(5));
+        using var budget = new DatabaseAwareDeadline(TimeSpan.FromMinutes(5));
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token, budget.Token);
         var result = new StampMaintenanceResult(intent, replaceId, StampMaintenanceStage.None, StampMaintenanceOutcome.Refused);
         bool dispatch = false;
         try

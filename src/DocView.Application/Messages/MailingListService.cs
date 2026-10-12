@@ -61,7 +61,7 @@ public sealed class MailingListService(IMailingListStore store, ILogger<MailingL
     /// <summary>Owns per-call deadline/diagnostics. Errors remain sanitized and are observed by the awaiting controller.</summary>
     private async Task<T> RunAsync<T>(string operation,Func<CancellationToken,Task<T>> action,CancellationToken token)
     {
-        using var deadline=new CancellationTokenSource(timeout??TimeSpan.FromSeconds(30));
+        using var deadline=new DocView.Application.DatabaseAwareDeadline(timeout??TimeSpan.FromSeconds(30));
         using var linked=CancellationTokenSource.CreateLinkedTokenSource(token,deadline.Token);
         using var scope=logger.BeginScope(new Dictionary<string,object>{{"OperationId",Guid.NewGuid()},{"Operation","MailingList."+operation},{"Provider",store.GetType().Name}});
         var watch=Stopwatch.StartNew();string outcome="Failed";logger.LogInformation("Mailing list operation started");

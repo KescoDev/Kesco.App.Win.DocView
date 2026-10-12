@@ -14,7 +14,7 @@ public sealed partial class DocumentSaveCoordinator
             if (closing) throw new DocumentSaveOperationException(DocumentSaveIssue.Cancelled);
         if (finalization is not IDocumentSaveCompletionContinuation continuation)
             throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(2));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token, deadline.Token);
         var entry = await journal.ReadAsync(operationId, linked.Token).ConfigureAwait(false);
         if (entry is null) throw new DocumentSaveOperationException(DocumentSaveIssue.ReconciliationRequired);
@@ -47,7 +47,7 @@ public sealed partial class DocumentSaveCoordinator
         catch (Exception error) { DiagnosticFailure(entry.OperationId, entry.Phase, error); issue = DocumentSaveIssue.DependencyFailed; }
         if (finalization is IDocumentSaveCompletionRetention)
         {
-            using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            using var observation = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(10));
             entry = await RefreshCompletionFenceAsync(entry, observation.Token).ConfigureAwait(false);
         }
         if (observedCompleted is { } completed)
@@ -58,7 +58,7 @@ public sealed partial class DocumentSaveCoordinator
             {
                 try
                 {
-                    using var recordDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+                    using var recordDeadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(10));
                     entry = await AdvanceAsync(entry, entry with { Completed = completed }, recordDeadline.Token).ConfigureAwait(false);
                 }
                 catch (Exception error)
@@ -70,7 +70,7 @@ public sealed partial class DocumentSaveCoordinator
         }
         // A late cancel must not erase an already committed private group. This finite observation section
         // performs only existing exact recovery/journal work; no group, file or optional action is replayed.
-        using var observationDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        using var observationDeadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(10));
         var result = await RecoverCoreAsync(entry.OperationId, observationDeadline.Token).ConfigureAwait(false);
         if (observedCompleted is { } prefix && (prefix & ~result.Completed) != 0)
             return result with { Completed = result.Completed | prefix, Outcome = DocumentSaveOutcome.OutcomeUnknown };

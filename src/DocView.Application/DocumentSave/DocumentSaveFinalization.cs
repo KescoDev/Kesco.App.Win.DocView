@@ -84,7 +84,7 @@ public sealed class DocumentSaveFinalization(IDocumentSaveFinalizationStore stor
         { Interlocked.Decrement(ref waiting); throw new DocumentSaveFinalizationException(completed, DocumentSaveIssue.Busy); }
         bool entered = false; var watch = Stopwatch.StartNew(); var issue = DocumentSaveIssue.None;
         using var correlation = DiagnosticOperationScope.Begin(logger, request.OperationId);
-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(2));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
         var current = content.Properties;
         try

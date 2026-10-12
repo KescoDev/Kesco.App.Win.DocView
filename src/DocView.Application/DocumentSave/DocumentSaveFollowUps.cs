@@ -86,7 +86,7 @@ public sealed class DocumentSaveFollowUps(DocumentSaveTemplateSession templates,
         { Interlocked.Decrement(ref waiting); return [DocumentSaveIssue.Busy]; }
         bool entered = false; var watch = Stopwatch.StartNew();
         var issues = ImmutableArray.CreateBuilder<DocumentSaveIssue>();
-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(2));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
         var identities = completion.Identities!;
         try

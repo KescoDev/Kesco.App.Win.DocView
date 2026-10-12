@@ -7,7 +7,7 @@ namespace DocView.Presentation.Core;
 /// <summary>Source-position employee input with bounded asynchronous suggestions and explicit DIV-048 confirmation.</summary>
 /// <remarks>Typing never edits the selected list. Enter applies a fully unambiguous multi-expression result in
 /// one callback; an explicit popup choice applies one employee. One latest slot cancels stale input; at most
-/// 32 sequential expression reads share a 30-second deadline. View owns tasks and disposes this controller.</remarks>
+/// 32 sequential expression reads share a 30-second non-SQL budget. View owns tasks and disposes this controller.</remarks>
 public sealed class SearchEmployeeInputViewModel(CatalogBrowser browser, Action<IReadOnlyList<LookupEntry>> apply) : INotifyPropertyChanged, IAsyncDisposable
 {
     private readonly LatestOperation load = new();
@@ -32,7 +32,8 @@ public sealed class SearchEmployeeInputViewModel(CatalogBrowser browser, Action<
         {
             if (text.Length > 4000 || expressions.Length > 32 || expressions.Any(x => x.Length > 200)) throw new ArgumentException("Слишком длинный список поиска сотрудников.");
             if (string.IsNullOrWhiteSpace(text)) return (Candidates: Array.Empty<LookupEntry>(), Unique: Array.Empty<LookupEntry>(), More: false, Complete: false);
-            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(30));
+            using var budget = new DatabaseAwareDeadline(TimeSpan.FromSeconds(30));
+            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token, budget.Token);
             var candidates = new Dictionary<int, LookupEntry>(); var unique = new List<LookupEntry>(); bool complete = true, more = false;
             foreach (string expression in expressions)
             {

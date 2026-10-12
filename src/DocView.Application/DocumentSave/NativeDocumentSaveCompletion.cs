@@ -115,7 +115,7 @@ public sealed class NativeDocumentSaveCompletion(IDocumentSaveFinalization origi
     }
     private async Task CloseAsync(DocumentSaveJournalEntry entry, DocumentSaveRequiredSteps completed)
     {
-        using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        using var observation = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(10));
         if ((entry.Completed & ~completed) != 0 || (completed & ~entry.Required) != 0)
             throw new DocumentSaveFinalizationException(entry.Completed, DocumentSaveIssue.InvalidReceipt);
         try { await journal.WriteAsync(entry with { Revision = checked(entry.Revision + 1), Completed = completed, CompletionAttemptClosed = true }, entry.Revision, observation.Token).ConfigureAwait(false); }

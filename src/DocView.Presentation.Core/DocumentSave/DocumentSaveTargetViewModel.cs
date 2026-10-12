@@ -122,7 +122,7 @@ public sealed class DocumentSaveTargetViewModel : INotifyPropertyChanged, IAsync
     private AsyncUiCommand Command(Func<CancellationToken, Task> action, Func<bool> allowed) => new(async (_, token) =>
     {
         var operation = Guid.NewGuid(); var watch = Stopwatch.StartNew(); string outcome = "Completed";
-        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(30));
         using var request = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token); active = request; Notify();
         try { logger.LogInformation("Stand target observation {OperationId} started", operation); } catch { }
         try { await action(request.Token); }

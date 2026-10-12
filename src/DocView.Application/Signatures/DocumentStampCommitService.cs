@@ -66,7 +66,7 @@ public sealed partial class DocumentStampCommitService(DocumentEditingOwnerRegis
     /// <summary>Owns finite admission/write completion for both initial placement and history; records no private geometry/bytes.</summary>
     private async Task<DocumentStampCommitResult> RunAsync(DocumentStampWriteRequest request, CancellationToken token)
     {
-        using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        using var limit = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(30));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, limit.Token);
         var watch = Stopwatch.StartNew(); var outcome = DocumentStampCommitOutcome.Failed;
         var operationId = Guid.NewGuid();

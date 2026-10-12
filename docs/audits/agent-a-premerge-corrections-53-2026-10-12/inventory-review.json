@@ -1,0 +1,2634 @@
+[
+    {
+        "Path":  "src/DocView.DataAccess/SqlServer/SqlDatabaseExecutor.Timeout.cs",
+        "OriginalLine":  10,
+        "Declaration":  "command.CommandTimeout = commandTimeoutSeconds;",
+        "OriginalDisposition":  "IMPLEMENTED: SQL120 command boundary and execution phase",
+        "A53Decision":  "B_PIN_REQUIRED",
+        "Reason":  "B reports implementation at pinned92ceb0e; only the frozen helper was imported into A. Combined runtime pending."
+    },
+    {
+        "Path":  "src/DocView.DataAccess/SqlServer/SqlDatabaseExecutor.Timeout.cs",
+        "OriginalLine":  14,
+        "Declaration":  "\"SQL command {CommandId} operation {Operation} database {DatabaseKey} type {CommandType} applied timeout {CommandTimeoutSeconds}; policy {TimeoutPolicy}\",",
+        "OriginalDisposition":  "IMPLEMENTED: SQL120 command boundary and execution phase",
+        "A53Decision":  "B_PIN_REQUIRED",
+        "Reason":  "B reports implementation at pinned92ceb0e; only the frozen helper was imported into A. Combined runtime pending."
+    },
+    {
+        "Path":  "src/DocView.DataAccess/SqlServer/SqlDatabaseExecutor.Timeout.cs",
+        "OriginalLine":  15,
+        "Declaration":  "Guid.NewGuid(), operation, databaseKey, command.CommandType.ToString(), command.CommandTimeout,",
+        "OriginalDisposition":  "IMPLEMENTED: SQL120 command boundary and execution phase",
+        "A53Decision":  "B_PIN_REQUIRED",
+        "Reason":  "B reports implementation at pinned92ceb0e; only the frozen helper was imported into A. Combined runtime pending."
+    },
+    {
+        "Path":  "src/DocView.DataAccess/SqlServer/SqlDatabaseExecutor.Timeout.cs",
+        "OriginalLine":  16,
+        "Declaration":  "command.CommandTimeout == DocView.Application.DatabaseAwareDeadline.CommandTimeoutSeconds ? \"Default120\" : \"ExplicitOverride\");",
+        "OriginalDisposition":  "IMPLEMENTED: SQL120 command boundary and execution phase",
+        "A53Decision":  "B_PIN_REQUIRED",
+        "Reason":  "B reports implementation at pinned92ceb0e; only the frozen helper was imported into A. Combined runtime pending."
+    },
+    {
+        "Path":  "src/DocView.DataAccess/SqlServer/SqlDatabaseExecutor.StampCatalog.cs",
+        "OriginalLine":  39,
+        "Declaration":  "deadline.CancelAfter(TimeSpan.FromSeconds(commandTimeoutSeconds)); // Execution budget starts after open/begin, independently for every statement.",
+        "OriginalDisposition":  "IMPLEMENTED: SQL120 command boundary and execution phase",
+        "A53Decision":  "B_PIN_REQUIRED",
+        "Reason":  "B reports implementation at pinned92ceb0e; only the frozen helper was imported into A. Combined runtime pending."
+    },
+    {
+        "Path":  "src/DocView.DataAccess/SqlServer/SqlDatabaseExecutor.StampCatalog.cs",
+        "OriginalLine":  62,
+        "Declaration":  "if (batch is not null) { deadline.CancelAfter(TimeSpan.FromSeconds(commandTimeoutSeconds)); await batch.CommitAsync(deadline.Token).ConfigureAwait(false); }",
+        "OriginalDisposition":  "IMPLEMENTED: SQL120 command boundary and execution phase",
+        "A53Decision":  "B_PIN_REQUIRED",
+        "Reason":  "B reports implementation at pinned92ceb0e; only the frozen helper was imported into A. Combined runtime pending."
+    },
+    {
+        "Path":  "src/DocView.DataAccess/SqlServer/SqlDatabaseExecutor.StampCatalog.cs",
+        "OriginalLine":  67,
+        "Declaration":  "if (batch is not null) try { using var rollback = new CancellationTokenSource(TimeSpan.FromSeconds(5)); await batch.RollbackAsync(rollback.Token).ConfigureAwait(false); } catch { }",
+        "OriginalDisposition":  "IMPLEMENTED: SQL120 command boundary and execution phase",
+        "A53Decision":  "B_PIN_REQUIRED",
+        "Reason":  "B reports implementation at pinned92ceb0e; only the frozen helper was imported into A. Combined runtime pending."
+    },
+    {
+        "Path":  "src/DocView.DataAccess/SqlServer/SqlDatabaseExecutor.NonQuery.cs",
+        "OriginalLine":  65,
+        "Declaration":  "deadline.CancelAfter(TimeSpan.FromSeconds(commandTimeoutSeconds));",
+        "OriginalDisposition":  "IMPLEMENTED: SQL120 command boundary and execution phase",
+        "A53Decision":  "B_PIN_REQUIRED",
+        "Reason":  "B reports implementation at pinned92ceb0e; only the frozen helper was imported into A. Combined runtime pending."
+    },
+    {
+        "Path":  "src/DocView.DataAccess/SqlServer/SqlDatabaseExecutor.cs",
+        "OriginalLine":  22,
+        "Declaration":  "private readonly int commandTimeoutSeconds;",
+        "OriginalDisposition":  "IMPLEMENTED: SQL120 command boundary and execution phase",
+        "A53Decision":  "B_PIN_REQUIRED",
+        "Reason":  "B reports implementation at pinned92ceb0e; only the frozen helper was imported into A. Combined runtime pending."
+    },
+    {
+        "Path":  "src/DocView.DataAccess/SqlServer/SqlDatabaseExecutor.cs",
+        "OriginalLine":  31,
+        "Declaration":  "public SqlDatabaseExecutor(string connectionString, ILogger\u003cSqlDatabaseExecutor\u003e logger, int commandTimeoutSeconds = DatabaseAwareDeadline.CommandTimeoutSeconds,",
+        "OriginalDisposition":  "IMPLEMENTED: SQL120 command boundary and execution phase",
+        "A53Decision":  "B_PIN_REQUIRED",
+        "Reason":  "B reports implementation at pinned92ceb0e; only the frozen helper was imported into A. Combined runtime pending."
+    },
+    {
+        "Path":  "src/DocView.DataAccess/SqlServer/SqlDatabaseExecutor.cs",
+        "OriginalLine":  34,
+        "Declaration":  "if (commandTimeoutSeconds is \u003c 1 or \u003e 120) throw new ArgumentOutOfRangeException(nameof(commandTimeoutSeconds));",
+        "OriginalDisposition":  "IMPLEMENTED: SQL120 command boundary and execution phase",
+        "A53Decision":  "B_PIN_REQUIRED",
+        "Reason":  "B reports implementation at pinned92ceb0e; only the frozen helper was imported into A. Combined runtime pending."
+    },
+    {
+        "Path":  "src/DocView.DataAccess/SqlServer/SqlDatabaseExecutor.cs",
+        "OriginalLine":  37,
+        "Declaration":  "this.commandTimeoutSeconds = commandTimeoutSeconds;",
+        "OriginalDisposition":  "IMPLEMENTED: SQL120 command boundary and execution phase",
+        "A53Decision":  "B_PIN_REQUIRED",
+        "Reason":  "B reports implementation at pinned92ceb0e; only the frozen helper was imported into A. Combined runtime pending."
+    },
+    {
+        "Path":  "src/DocView.DataAccess/SqlServer/SqlDatabaseExecutor.cs",
+        "OriginalLine":  69,
+        "Declaration":  "using var scope = logger.BeginScope(new Dictionary\u003cstring, object\u003e { [\"DatabaseOperationId\"] = id, [\"Query\"] = operationName, [\"Provider\"] = \"SqlServer\", [\"CommandTimeoutSeconds\"] = commandTimeoutSeconds });",
+        "OriginalDisposition":  "IMPLEMENTED: SQL120 command boundary and execution phase",
+        "A53Decision":  "B_PIN_REQUIRED",
+        "Reason":  "B reports implementation at pinned92ceb0e; only the frozen helper was imported into A. Combined runtime pending."
+    },
+    {
+        "Path":  "src/DocView.DataAccess/SqlServer/SqlDatabaseExecutor.cs",
+        "OriginalLine":  84,
+        "Declaration":  "var command = new CommandDefinition(sql, new ObservedDapperParameters(parameters, observation, actual =\u003e ApplyCommandBudget(actual, operationName)), transaction, commandTimeout: commandTimeoutSeconds,",
+        "OriginalDisposition":  "IMPLEMENTED: SQL120 command boundary and execution phase",
+        "A53Decision":  "B_PIN_REQUIRED",
+        "Reason":  "B reports implementation at pinned92ceb0e; only the frozen helper was imported into A. Combined runtime pending."
+    },
+    {
+        "Path":  "src/DocView.DataAccess/SqlServer/SqlDatabaseExecutor.BoundedProcedure.cs",
+        "OriginalLine":  64,
+        "Declaration":  "deadline.CancelAfter(TimeSpan.FromSeconds(commandTimeoutSeconds));",
+        "OriginalDisposition":  "IMPLEMENTED: SQL120 command boundary and execution phase",
+        "A53Decision":  "B_PIN_REQUIRED",
+        "Reason":  "B reports implementation at pinned92ceb0e; only the frozen helper was imported into A. Combined runtime pending."
+    },
+    {
+        "Path":  "src/DocView.DataAccess/ManagementConsole/ManagementConnectionEditor.cs",
+        "OriginalLine":  77,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(5));",
+        "OriginalDisposition":  "EXPLICIT_CONNECTION_OR_HEALTH_PROBE: not ordinary SQL execution budget",
+        "A53Decision":  "RETAINED_CONNECTION_HEALTH",
+        "Reason":  "Independent connection/health-probe policy; not ordinary SQL command budget."
+    },
+    {
+        "Path":  "src/DocView.Browser.LegacyHost/Program.cs",
+        "OriginalLine":  38,
+        "Declaration":  "using var lifetime = new CancellationTokenSource();",
+        "OriginalDisposition":  "NO_AUTOMATIC_DEADLINE: linked caller/lifetime cancellation only",
+        "A53Decision":  "RETAINED_CALLER_LIFETIME",
+        "Reason":  "Cancellation linkage, no independent automatic timer."
+    },
+    {
+        "Path":  "src/DocView.Browser.LegacyHost/Program.cs",
+        "OriginalLine":  52,
+        "Declaration":  "startup.CancelAfter(TimeSpan.FromSeconds(40));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Independent browser startup/load/IPC or local-file preparation deadline; not a SQL default."
+    },
+    {
+        "Path":  "src/DocView.Browser.LegacyHost/Program.cs",
+        "OriginalLine":  105,
+        "Declaration":  "deadline.CancelAfter(TimeSpan.FromSeconds(5));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Independent browser startup/load/IPC or local-file preparation deadline; not a SQL default."
+    },
+    {
+        "Path":  "src/DocView.Browser.Host/Program.cs",
+        "OriginalLine":  45,
+        "Declaration":  "using var lifetime = new CancellationTokenSource();",
+        "OriginalDisposition":  "NO_AUTOMATIC_DEADLINE: linked caller/lifetime cancellation only",
+        "A53Decision":  "RETAINED_CALLER_LIFETIME",
+        "Reason":  "Cancellation linkage, no independent automatic timer."
+    },
+    {
+        "Path":  "src/DocView.Browser.Host/Program.cs",
+        "OriginalLine":  58,
+        "Declaration":  "startup.CancelAfter(TimeSpan.FromSeconds(40));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Independent browser startup/load/IPC or local-file preparation deadline; not a SQL default."
+    },
+    {
+        "Path":  "src/DocView.Browser.Host/Program.cs",
+        "OriginalLine":  113,
+        "Declaration":  "deadline.CancelAfter(TimeSpan.FromSeconds(5));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Independent browser startup/load/IPC or local-file preparation deadline; not a SQL default."
+    },
+    {
+        "Path":  "src/DocView.DataAccess/Configuration/SqlClientWorkstation.cs",
+        "OriginalLine":  26,
+        "Declaration":  "deadline.CancelAfter(TimeSpan.FromSeconds(15));",
+        "OriginalDisposition":  "EXPLICIT_CONNECTION_OR_HEALTH_PROBE: not ordinary SQL execution budget",
+        "A53Decision":  "RETAINED_CONNECTION_HEALTH",
+        "Reason":  "Independent connection/health-probe policy; not ordinary SQL command budget."
+    },
+    {
+        "Path":  "src/DocView.DataAccess/Configuration/LegacyDatabaseConnections.cs",
+        "OriginalLine":  70,
+        "Declaration":  "int timeout = builder.ShouldSerialize(\"Command Timeout\") ? builder.CommandTimeout : DatabaseAwareDeadline.CommandTimeoutSeconds;",
+        "OriginalDisposition":  "IMPLEMENTED: central policy/default",
+        "A53Decision":  "B_PIN_REQUIRED",
+        "Reason":  "B reports implementation at pinned92ceb0e; only the frozen helper was imported into A. Combined runtime pending."
+    },
+    {
+        "Path":  "src/DocView.DataAccess/Configuration/LegacyDatabaseConnections.cs",
+        "OriginalLine":  71,
+        "Declaration":  "if (timeout is \u003c 1 or \u003e 120) throw new DatabaseConfigurationException(Key, \"CommandTimeoutInvalid\");",
+        "OriginalDisposition":  "IMPLEMENTED: central policy/default",
+        "A53Decision":  "B_PIN_REQUIRED",
+        "Reason":  "B reports implementation at pinned92ceb0e; only the frozen helper was imported into A. Combined runtime pending."
+    },
+    {
+        "Path":  "src/DocView.DataAccess/Configuration/LegacyDatabaseConnections.cs",
+        "OriginalLine":  72,
+        "Declaration":  "return new(value, logger, commandTimeoutSeconds: timeout,",
+        "OriginalDisposition":  "IMPLEMENTED: central policy/default",
+        "A53Decision":  "B_PIN_REQUIRED",
+        "Reason":  "B reports implementation at pinned92ceb0e; only the frozen helper was imported into A. Combined runtime pending."
+    },
+    {
+        "Path":  "src/DocView.Browser.Wpf/Controls/NativeBrowserView.cs",
+        "OriginalLine":  62,
+        "Declaration":  "linked.CancelAfter(TimeSpan.FromSeconds(65));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Independent browser startup/load/IPC or local-file preparation deadline; not a SQL default."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/Signatures/DocumentStampEntryViewModel.cs",
+        "OriginalLine":  32,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Application/Work/WorkBatchService.cs",
+        "OriginalLine":  108,
+        "Declaration":  "using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Work providers exclude SQL; bounded whole-selection/state/receipt validation retains the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Application/Work/DocumentWorkService.cs",
+        "OriginalLine":  63,
+        "Declaration":  "using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Work providers exclude SQL; bounded whole-selection/state/receipt validation retains the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Application/WebSelection/WebSelectionSession.cs",
+        "OriginalLine":  165,
+        "Declaration":  "using var deadline=new CancellationTokenSource(TimeSpan.FromSeconds(10),time);",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Browser/IPC/selection/device/file/user-interaction or bounded owner teardown; no automatic SQL extension."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/Search/SearchEmployeeInputViewModel.cs",
+        "OriginalLine":  35,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "A53_SEAM_REVIEWED",
+        "Reason":  "Method-specific SQL-only or mixed scope correction; see report seam table. Cleanup/browser-only declarations remain unchanged."
+    },
+    {
+        "Path":  "src/DocView.Application/Signatures/SignaturePreferencesService.cs",
+        "OriginalLine":  35,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(5));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Signature/stamp provider reads/writes exclude SQL; bounded capability/revision/row/bitmap validation and any decoder/artwork/owner preparation keep the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Application/Signatures/DocumentStampPlacementService.cs",
+        "OriginalLine":  83,
+        "Declaration":  "token.ThrowIfCancellationRequested(); using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Signature/stamp provider reads/writes exclude SQL; bounded capability/revision/row/bitmap validation and any decoder/artwork/owner preparation keep the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/ElectronicForms/ElectronicFormEditorViewModel.cs",
+        "OriginalLine":  150,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Browser/IPC/selection/device/file/user-interaction or bounded owner teardown; no automatic SQL extension."
+    },
+    {
+        "Path":  "src/DocView.Application/Signatures/DocumentStampPageComposer.cs",
+        "OriginalLine":  21,
+        "Declaration":  "using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Signature/stamp provider reads/writes exclude SQL; bounded capability/revision/row/bitmap validation and any decoder/artwork/owner preparation keep the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/ElectronicForms/ElectronicFormCreationViewModel.cs",
+        "OriginalLine":  212,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Browser/IPC/selection/device/file/user-interaction or bounded owner teardown; no automatic SQL extension."
+    },
+    {
+        "Path":  "src/DocView.Application/Signatures/DocumentStampOverlayService.cs",
+        "OriginalLine":  140,
+        "Declaration":  "token.ThrowIfCancellationRequested(); using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Signature/stamp provider reads/writes exclude SQL; bounded capability/revision/row/bitmap validation and any decoder/artwork/owner preparation keep the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Application/Signatures/DocumentStampMaintenance.cs",
+        "OriginalLine":  56,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromMinutes(5));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "A53_SEAM_REVIEWED",
+        "Reason":  "Method-specific SQL-only or mixed scope correction; see report seam table. Cleanup/browser-only declarations remain unchanged."
+    },
+    {
+        "Path":  "src/DocView.Application/Signatures/DocumentStampCommitService.History.cs",
+        "OriginalLine":  21,
+        "Declaration":  "using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Signature/stamp provider reads/writes exclude SQL; bounded capability/revision/row/bitmap validation and any decoder/artwork/owner preparation keep the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Application/Signatures/DocumentStampCommitService.cs",
+        "OriginalLine":  69,
+        "Declaration":  "using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Signature/stamp provider reads/writes exclude SQL; bounded capability/revision/row/bitmap validation and any decoder/artwork/owner preparation keep the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Application/Signatures/DocumentStampCatalogService.cs",
+        "OriginalLine":  72,
+        "Declaration":  "using var limit = new CancellationTokenSource(deadline);",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Signature/stamp provider reads/writes exclude SQL; bounded capability/revision/row/bitmap validation and any decoder/artwork/owner preparation keep the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Application/Signatures/DocumentStampCatalogService.cs",
+        "OriginalLine":  127,
+        "Declaration":  "token.ThrowIfCancellationRequested(); using var limit = new CancellationTokenSource(deadline);",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Signature/stamp provider reads/writes exclude SQL; bounded capability/revision/row/bitmap validation and any decoder/artwork/owner preparation keep the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Application/Signatures/DocumentSignatureService.cs",
+        "OriginalLine":  161,
+        "Declaration":  "using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Signature/stamp provider reads/writes exclude SQL; bounded capability/revision/row/bitmap validation and any decoder/artwork/owner preparation keep the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/Catalog/StoragePickerViewModel.cs",
+        "OriginalLine":  63,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/DocumentSave/DocumentSaveCompletionViewModel.cs",
+        "OriginalLine":  165,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Application/Search/SearchResultsBrowser.cs",
+        "OriginalLine":  79,
+        "Declaration":  "using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Query/page providers exclude SQL; bounded result validation and XML parsing/serialization or gate waiting retain the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/DocumentSave/DocumentRenditionSaveViewModel.cs",
+        "OriginalLine":  122,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/DocumentSave/DocumentRenditionSaveViewModel.cs",
+        "OriginalLine":  169,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/DocumentOutput/LocalImageDiskOutputViewModel.cs",
+        "OriginalLine":  81,
+        "Declaration":  "request.CancelAfter(TimeSpan.FromMinutes(5)); active = request; Changed();",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_B_EDITOR_OUTPUT_BOUNDARY",
+        "Reason":  "Session/editor/output or worker/artifact seam outside A53 correction whitelist. Preserve codec/IPC/file deadlines; exact owner must identify any SQL-bearing phase."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/DocumentSave/DocumentMergeSelectionViewModel.cs",
+        "OriginalLine":  106,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "File picker or explicit confirmation only; no SQL is called in this scope."
+    },
+    {
+        "Path":  "src/DocView.Application/Search/SavedQueryService.cs",
+        "OriginalLine":  111,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Query/page providers exclude SQL; bounded result validation and XML parsing/serialization or gate waiting retain the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/DocumentSave/DocumentImageDeletionViewModel.cs",
+        "OriginalLine":  82,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/DocumentSave/DocumentImageDeletionViewModel.cs",
+        "OriginalLine":  106,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Application/Search/FoundSearchService.cs",
+        "OriginalLine":  113,
+        "Declaration":  "using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Query/page providers exclude SQL; bounded result validation and XML parsing/serialization or gate waiting retain the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/DocumentSave/DocumentArchiveReviewViewModel.cs",
+        "OriginalLine":  123,
+        "Declaration":  "request.CancelAfter(TimeSpan.FromMinutes(3));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "A53_SEAM_REVIEWED",
+        "Reason":  "Method-specific SQL-only or mixed scope correction; see report seam table. Cleanup/browser-only declarations remain unchanged."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/DocumentSave/DocumentArchiveReviewViewModel.cs",
+        "OriginalLine":  170,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(10));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "A53_SEAM_REVIEWED",
+        "Reason":  "Method-specific SQL-only or mixed scope correction; see report seam table. Cleanup/browser-only declarations remain unchanged."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/DocumentSave/DocumentArchiveReviewViewModel.cs",
+        "OriginalLine":  179,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token); deadline.CancelAfter(TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "A53_SEAM_REVIEWED",
+        "Reason":  "Method-specific SQL-only or mixed scope correction; see report seam table. Cleanup/browser-only declarations remain unchanged."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/Preferences/WorkflowSettingsViewModel.cs",
+        "OriginalLine":  68,
+        "Declaration":  "{ var value = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token); value.CancelAfter(TimeSpan.FromSeconds(30)); return value; }",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "A53_SEAM_REVIEWED",
+        "Reason":  "Method-specific SQL-only or mixed scope correction; see report seam table. Cleanup/browser-only declarations remain unchanged."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/DocumentSave/DocumentSaveViewModel.Defaults.cs",
+        "OriginalLine":  67,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(1));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/DocumentSave/DocumentSaveViewModel.Defaults.cs",
+        "OriginalLine":  92,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/DocumentSave/DocumentSaveViewModel.Defaults.cs",
+        "OriginalLine":  110,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/DocumentSave/DocumentSaveViewModel.Defaults.cs",
+        "OriginalLine":  149,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(1));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/DocumentSave/DocumentSaveViewModel.cs",
+        "OriginalLine":  176,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "File picker or explicit confirmation only; no SQL is called in this scope."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/DocumentSave/DocumentSaveViewModel.cs",
+        "OriginalLine":  208,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/DocumentSave/DocumentSaveViewModel.cs",
+        "OriginalLine":  271,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/Archive/WorkspaceDisplayViewModel.cs",
+        "OriginalLine":  99,
+        "Declaration":  "closed = true; queue.Writer.TryComplete(); loading?.Cancel(); lifetime.CancelAfter(TimeSpan.FromSeconds(6));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Browser/IPC/selection/device/file/user-interaction or bounded owner teardown; no automatic SQL extension."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/DocumentSave/DocumentSaveTargetViewModel.cs",
+        "OriginalLine":  125,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Application/Printing/UdcReturnWorkflow.cs",
+        "OriginalLine":  57,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token); deadline.CancelAfter(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/Preferences/OperatorLanguageViewModel.cs",
+        "OriginalLine":  53,
+        "Declaration":  "deadline.CancelAfter(TimeSpan.FromSeconds(30)); Issue = \"\";",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "A53_SEAM_REVIEWED",
+        "Reason":  "Method-specific SQL-only or mixed scope correction; see report seam table. Cleanup/browser-only declarations remain unchanged."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/Preferences/OperatorLanguageViewModel.cs",
+        "OriginalLine":  80,
+        "Declaration":  "deadline.CancelAfter(TimeSpan.FromSeconds(30)); Issue = \"\";",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "A53_SEAM_REVIEWED",
+        "Reason":  "Method-specific SQL-only or mixed scope correction; see report seam table. Cleanup/browser-only declarations remain unchanged."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/DocumentSave/DocumentSaveStandViewModel.cs",
+        "OriginalLine":  210,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(15));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "REVIEW_REQUIRED_SHARED_FAX_SHUTDOWN",
+        "Reason":  "REVIEW_REQUIRED_SHARED_FAX_SHUTDOWN"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/DocumentSave/DocumentSaveStandViewModel.cs",
+        "OriginalLine":  266,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "REVIEW_REQUIRED_SHARED_FAX_SHUTDOWN",
+        "Reason":  "REVIEW_REQUIRED_SHARED_FAX_SHUTDOWN"
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Signatures/DocumentStampInteraction.cs",
+        "OriginalLine":  19,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Browser/IPC/selection/device/file/user-interaction or bounded owner teardown; no automatic SQL extension."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Signatures/DocumentStampInteraction.cs",
+        "OriginalLine":  31,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Browser/IPC/selection/device/file/user-interaction or bounded owner teardown; no automatic SQL extension."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/Preferences/MessageSettingsViewModel.cs",
+        "OriginalLine":  70,
+        "Declaration":  "{ var value = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token); value.CancelAfter(TimeSpan.FromSeconds(30)); return value; }",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "A53_SEAM_REVIEWED",
+        "Reason":  "Method-specific SQL-only or mixed scope correction; see report seam table. Cleanup/browser-only declarations remain unchanged."
+    },
+    {
+        "Path":  "src/DocView.Application/Printing/PrintWorkflow.cs",
+        "OriginalLine":  76,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(20));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Application/Printing/PrintWorkflow.cs",
+        "OriginalLine":  92,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(20));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/DocumentSave/DocumentSaveRemainderViewModel.cs",
+        "OriginalLine":  164,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/DocumentSave/DocumentSaveRemainderViewModel.cs",
+        "OriginalLine":  222,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/Preferences/FaxSettingsViewModel.cs",
+        "OriginalLine":  52,
+        "Declaration":  "{ var value = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token); value.CancelAfter(TimeSpan.FromSeconds(30)); return value; }",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "USER_DEFERRED_FAX",
+        "Reason":  "Fax code untouched; not an end-to-end SQL120 claim."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/Archive/ArchiveWorkspaceViewModel.Navigation.cs",
+        "OriginalLine":  44,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/Mail/OwnedFeatureViewModel.cs",
+        "OriginalLine":  31,
+        "Declaration":  "operation.CancelAfter(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/DocumentEditorViewModel/DocumentEditorPaneViewModel.cs",
+        "OriginalLine":  115,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_B_EDITOR_OUTPUT_BOUNDARY",
+        "Reason":  "Session/editor/output or worker/artifact seam outside A53 correction whitelist. Preserve codec/IPC/file deadlines; exact owner must identify any SQL-bearing phase."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/DocumentEditorViewModel/DocumentEditorEntryViewModel.cs",
+        "OriginalLine":  26,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_B_EDITOR_OUTPUT_BOUNDARY",
+        "Reason":  "Session/editor/output or worker/artifact seam outside A53 correction whitelist. Preserve codec/IPC/file deadlines; exact owner must identify any SQL-bearing phase."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/Messages/MessageSendViewModel.cs",
+        "OriginalLine":  118,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/Content/ViewportThumbnailViewModel.cs",
+        "OriginalLine":  171,
+        "Declaration":  "using var limit = new DatabaseAwareDeadline(TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "IMPLEMENTED: non-SQL timer pauses across actual SQL",
+        "A53Decision":  "B_PIN_REQUIRED",
+        "Reason":  "B reports implementation at pinned92ceb0e; only the frozen helper was imported into A. Combined runtime pending."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/Messages/MessageDocumentSelectionController.cs",
+        "OriginalLine":  13,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Application/Notifications/NotificationSubscriptionSession.cs",
+        "OriginalLine":  82,
+        "Declaration":  "deadline.CancelAfter(TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "RETAINED_CALLER_LIFETIME",
+        "Reason":  "Linked caller/lifetime token of an individually classified patch scope."
+    },
+    {
+        "Path":  "src/DocView.Application/Notifications/NotificationSubscriptionSession.cs",
+        "OriginalLine":  180,
+        "Declaration":  "using var cleanup = new CancellationTokenSource(TimeSpan.FromSeconds(5));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Registration store cleanup excludes SQL; receiver cleanup retains its own shutdown timeout."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/DocumentEditorViewModel/EditorAnnotationGroupsViewModel.cs",
+        "OriginalLine":  46,
+        "Declaration":  "error = \"\"; author = null; using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_B_EDITOR_OUTPUT_BOUNDARY",
+        "Reason":  "Session/editor/output or worker/artifact seam outside A53 correction whitelist. Preserve codec/IPC/file deadlines; exact owner must identify any SQL-bearing phase."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/DocumentEditorViewModel/EditorAnnotationGroupsViewModel.cs",
+        "OriginalLine":  50,
+        "Declaration":  "using (var authorDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(30)))",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_B_EDITOR_OUTPUT_BOUNDARY",
+        "Reason":  "Session/editor/output or worker/artifact seam outside A53 correction whitelist. Preserve codec/IPC/file deadlines; exact owner must identify any SQL-bearing phase."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Core/DocumentEditorViewModel/DocumentEditorViewModel.Thumbnails.cs",
+        "OriginalLine":  121,
+        "Declaration":  "using var deadline = new DatabaseAwareDeadline(TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "IMPLEMENTED: non-SQL timer pauses across actual SQL",
+        "A53Decision":  "B_PIN_REQUIRED",
+        "Reason":  "B reports implementation at pinned92ceb0e; only the frozen helper was imported into A. Combined runtime pending."
+    },
+    {
+        "Path":  "src/DocView.Application/Messages/MessageSendService.cs",
+        "OriginalLine":  94,
+        "Declaration":  "using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Message/work/list providers exclude SQL; bounded identity/receipt validation and local captured-data processing retain the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Persistence.SqlServer/SqlSharedFolderStore/SqlSharedFolderStore.Memberships.cs",
+        "OriginalLine":  65,
+        "Declaration":  "using var receipt = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_SQL_RECEIPT_OWNER",
+        "Reason":  "Potential SQL-bearing receipt/observation timer outside the60-file/A52 seam whitelist. Exact owner review needed; central120 alone does not suspend an unregistered CTS."
+    },
+    {
+        "Path":  "src/DocView.Application/Messages/MessageReadService.cs",
+        "OriginalLine":  62,
+        "Declaration":  "using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Message/work/list providers exclude SQL; bounded identity/receipt validation and local captured-data processing retain the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Persistence.SqlServer/SqlSharedFolderStore/SqlSharedFolderStore.Grants.cs",
+        "OriginalLine":  90,
+        "Declaration":  "using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_SQL_RECEIPT_OWNER",
+        "Reason":  "Potential SQL-bearing receipt/observation timer outside the60-file/A52 seam whitelist. Exact owner review needed; central120 alone does not suspend an unregistered CTS."
+    },
+    {
+        "Path":  "src/DocView.Persistence.SqlServer/SqlSharedFolderStore/SqlSharedFolderStore.Grants.cs",
+        "OriginalLine":  97,
+        "Declaration":  "using var completion = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_SQL_RECEIPT_OWNER",
+        "Reason":  "Potential SQL-bearing receipt/observation timer outside the60-file/A52 seam whitelist. Exact owner review needed; central120 alone does not suspend an unregistered CTS."
+    },
+    {
+        "Path":  "src/DocView.Application/Messages/MessageComposeService.cs",
+        "OriginalLine":  12,
+        "Declaration":  "using var deadline=new CancellationTokenSource(TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Message/work/list providers exclude SQL; bounded identity/receipt validation and local captured-data processing retain the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Preferences/StartupNewsWindow.cs",
+        "OriginalLine":  40,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token); deadline.CancelAfter(TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Application/Messages/MessageBrowser.cs",
+        "OriginalLine":  22,
+        "Declaration":  "using var timer = new CancellationTokenSource(deadline);",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Message/work/list providers exclude SQL; bounded identity/receipt validation and local captured-data processing retain the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Application/Messages/MailingListService.cs",
+        "OriginalLine":  64,
+        "Declaration":  "using var deadline=new CancellationTokenSource(timeout??TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Message/work/list providers exclude SQL; bounded identity/receipt validation and local captured-data processing retain the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Persistence.SqlServer/SqlFolderRuleStore/SqlFolderRuleStore.OriginalCrud.cs",
+        "OriginalLine":  40,
+        "Declaration":  "using var receipt = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_SQL_RECEIPT_OWNER",
+        "Reason":  "Potential SQL-bearing receipt/observation timer outside the60-file/A52 seam whitelist. Exact owner review needed; central120 alone does not suspend an unregistered CTS."
+    },
+    {
+        "Path":  "src/DocView.Persistence.SqlServer/SqlFolderRuleStore/SqlFolderRuleStore.OriginalCrud.cs",
+        "OriginalLine":  79,
+        "Declaration":  "using var receipt = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_SQL_RECEIPT_OWNER",
+        "Reason":  "Potential SQL-bearing receipt/observation timer outside the60-file/A52 seam whitelist. Exact owner review needed; central120 alone does not suspend an unregistered CTS."
+    },
+    {
+        "Path":  "src/DocView.Persistence.SqlServer/SqlFolderRuleStore/SqlFolderRuleStore.OriginalCrud.cs",
+        "OriginalLine":  84,
+        "Declaration":  "using var completion = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_SQL_RECEIPT_OWNER",
+        "Reason":  "Potential SQL-bearing receipt/observation timer outside the60-file/A52 seam whitelist. Exact owner review needed; central120 alone does not suspend an unregistered CTS."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Program.Startup.cs",
+        "OriginalLine":  20,
+        "Declaration":  "using var lifetime = new CancellationTokenSource();",
+        "OriginalDisposition":  "NO_AUTOMATIC_DEADLINE: linked caller/lifetime cancellation only",
+        "A53Decision":  "RETAINED_CALLER_LIFETIME",
+        "Reason":  "Cancellation linkage, no independent automatic timer."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentProperties/DocumentPropertyService.cs",
+        "OriginalLine":  152,
+        "Declaration":  "using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Property/person providers exclude SQL; bounded immutable revision/fact/rule validation retains the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentProperties/DocumentPropertyPersonsService.cs",
+        "OriginalLine":  42,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(15));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Property/person providers exclude SQL; bounded immutable revision/fact/rule validation retains the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Controls/FilesystemPathField.cs",
+        "OriginalLine":  21,
+        "Declaration":  "using var lifetime = new CancellationTokenSource();",
+        "OriginalDisposition":  "NO_AUTOMATIC_DEADLINE: linked caller/lifetime cancellation only",
+        "A53Decision":  "RETAINED_CALLER_LIFETIME",
+        "Reason":  "Cancellation linkage, no independent automatic timer."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/Mail/NativeMailDesktop.cs",
+        "OriginalLine":  72,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromMinutes(1));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.cs",
+        "OriginalLine":  197,
+        "Declaration":  "error = \"\"; using var deadline = new CancellationTokenSource(finiteAction ? TimeSpan.FromMinutes(2) : Timeout.InfiniteTimeSpan);",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_B_EDITOR_OUTPUT_BOUNDARY",
+        "Reason":  "Session/editor/output or worker/artifact seam outside A53 correction whitelist. Preserve codec/IPC/file deadlines; exact owner must identify any SQL-bearing phase."
+    },
+    {
+        "Path":  "src/DocView.Application/Mail/MailConversationSession.cs",
+        "OriginalLine":  47,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(20));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "A53_SEAM_REVIEWED",
+        "Reason":  "Method-specific SQL-only or mixed scope correction; see report seam table. Cleanup/browser-only declarations remain unchanged."
+    },
+    {
+        "Path":  "src/DocView.Application/Mail/MailConversationSession.cs",
+        "OriginalLine":  58,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(20));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "A53_SEAM_REVIEWED",
+        "Reason":  "Method-specific SQL-only or mixed scope correction; see report seam table. Cleanup/browser-only declarations remain unchanged."
+    },
+    {
+        "Path":  "src/DocView.Application/Mail/MailConversationSession.cs",
+        "OriginalLine":  75,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(20));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "A53_SEAM_REVIEWED",
+        "Reason":  "Method-specific SQL-only or mixed scope correction; see report seam table. Cleanup/browser-only declarations remain unchanged."
+    },
+    {
+        "Path":  "src/DocView.Application/Mail/MailConversationSession.cs",
+        "OriginalLine":  94,
+        "Declaration":  "deadline.CancelAfter(TimeSpan.FromSeconds(60));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "A53_SEAM_REVIEWED",
+        "Reason":  "Method-specific SQL-only or mixed scope correction; see report seam table. Cleanup/browser-only declarations remain unchanged."
+    },
+    {
+        "Path":  "src/DocView.Persistence.SqlServer/SqlCatalogStore/SqlCatalogStore.OriginalResolve.cs",
+        "OriginalLine":  46,
+        "Declaration":  "using var receipt = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_SQL_RECEIPT_OWNER",
+        "Reason":  "Potential SQL-bearing receipt/observation timer outside the60-file/A52 seam whitelist. Exact owner review needed; central120 alone does not suspend an unregistered CTS."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorWindow.cs",
+        "OriginalLine":  71,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(3));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_B_EDITOR_OUTPUT_BOUNDARY",
+        "Reason":  "Session/editor/output or worker/artifact seam outside A53 correction whitelist. Preserve codec/IPC/file deadlines; exact owner must identify any SQL-bearing phase."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentOutput/DiskOutputWorkflow.cs",
+        "OriginalLine":  63,
+        "Declaration":  "deadline.CancelAfter(operationTimeout);",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_B_EDITOR_OUTPUT_BOUNDARY",
+        "Reason":  "Session/editor/output or worker/artifact seam outside A53 correction whitelist. Preserve codec/IPC/file deadlines; exact owner must identify any SQL-bearing phase."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentOutput/DiskOutputWorkflow.cs",
+        "OriginalLine":  254,
+        "Declaration":  "using var deadline = new CancellationTokenSource(cleanupTimeout);",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_B_EDITOR_OUTPUT_BOUNDARY",
+        "Reason":  "Session/editor/output or worker/artifact seam outside A53 correction whitelist. Preserve codec/IPC/file deadlines; exact owner must identify any SQL-bearing phase."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/DocumentEditor/EditorDisplayObserver.cs",
+        "OriginalLine":  101,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(3));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Browser/IPC/selection/device/file/user-interaction or bounded owner teardown; no automatic SQL extension."
+    },
+    {
+        "Path":  "src/DocView.Application/Mail/DeliveryCoordinator.cs",
+        "OriginalLine":  33,
+        "Declaration":  "using var deadline = new CancellationTokenSource(limit);",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Delivery journal and source authority reads exclude SQL; external delivery/reconciliation and artifact ownership retain their independent non-SQL budget."
+    },
+    {
+        "Path":  "src/DocView.Application/Mail/DeliveryCoordinator.cs",
+        "OriginalLine":  62,
+        "Declaration":  "using var completion = new CancellationTokenSource(TimeSpan.FromSeconds(5));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Delivery journal and source authority reads exclude SQL; external delivery/reconciliation and artifact ownership retain their independent non-SQL budget."
+    },
+    {
+        "Path":  "src/DocView.Application/Mail/DeliveryCoordinator.cs",
+        "OriginalLine":  86,
+        "Declaration":  "using var deadline = new CancellationTokenSource(limit);",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Delivery journal and source authority reads exclude SQL; external delivery/reconciliation and artifact ownership retain their independent non-SQL budget."
+    },
+    {
+        "Path":  "src/DocView.Application/Mail/DeliveryCoordinator.cs",
+        "OriginalLine":  113,
+        "Declaration":  "using var deadline = new CancellationTokenSource(limit);",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Delivery journal and source authority reads exclude SQL; external delivery/reconciliation and artifact ownership retain their independent non-SQL budget."
+    },
+    {
+        "Path":  "src/DocView.Application/Mail/DeliveryCoordinator.cs",
+        "OriginalLine":  167,
+        "Declaration":  "using var cleanup = new CancellationTokenSource(TimeSpan.FromSeconds(5));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Owned artifact release, no SQL"
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentLinks/SimilarDocumentService.cs",
+        "OriginalLine":  31,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Mixed presentation flow: SQL-bearing review/admission/recovery excludes SQL; user confirmation, local preparation and serialized ownership retain their budget."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentLinks/DocumentLinkService.cs",
+        "OriginalLine":  153,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Mixed presentation flow: SQL-bearing review/admission/recovery excludes SQL; user confirmation, local preparation and serialized ownership retain their budget."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/MainWindow/ExternalListProfileBinding.cs",
+        "OriginalLine":  100,
+        "Declaration":  "closed = true; pending.Writer.TryComplete(); lifetime.CancelAfter(TimeSpan.FromSeconds(6));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Browser/IPC/selection/device/file/user-interaction or bounded owner teardown; no automatic SQL extension."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.cs",
+        "OriginalLine":  828,
+        "Declaration":  "using var externalCloseLimit = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "USER_DEFERRED_CLOSE122",
+        "Reason":  "Historical close122 scope is paused by coordinator; no new close investigation or change."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.cs",
+        "OriginalLine":  849,
+        "Declaration":  "using var reviewDeadline = new CancellationTokenSource(TimeSpan.FromMinutes(3));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "USER_DEFERRED_CLOSE122",
+        "Reason":  "Historical close122 scope is paused by coordinator; no new close investigation or change."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.ExternalFiles.cs",
+        "OriginalLine":  55,
+        "Declaration":  "limit.CancelAfter(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Independent browser startup/load/IPC or local-file preparation deadline; not a SQL default."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.ElectronicForms.cs",
+        "OriginalLine":  45,
+        "Declaration":  "deadline.CancelAfter(TimeSpan.FromSeconds(90));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "A53_SEAM_REVIEWED",
+        "Reason":  "Method-specific SQL-only or mixed scope correction; see report seam table. Cleanup/browser-only declarations remain unchanged."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentEditingSession/DocumentAcquisitionEditingOwners.cs",
+        "OriginalLine":  140,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "USER_DEFERRED_FAX",
+        "Reason":  "Fax code untouched; not an end-to-end SQL120 claim."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentEditingSession/DocumentAcquisitionEditingOwners.cs",
+        "OriginalLine":  168,
+        "Declaration":  "using var deadline = new CancellationTokenSource(remaining);",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "USER_DEFERRED_FAX",
+        "Reason":  "Fax code untouched; not an end-to-end SQL120 claim."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.Features.cs",
+        "OriginalLine":  124,
+        "Declaration":  "deadline.CancelAfter(TimeSpan.FromMinutes(1)); featureAdmission.Add(key, deadline);",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "A53_SEAM_REVIEWED",
+        "Reason":  "Method-specific SQL-only or mixed scope correction; see report seam table. Cleanup/browser-only declarations remain unchanged."
+    },
+    {
+        "Path":  "src/DocView.Application/Folders/SharedFolderService.cs",
+        "OriginalLine":  130,
+        "Declaration":  "using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30)); using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);",
+        "OriginalDisposition":  "NO_AUTOMATIC_DEADLINE: linked caller/lifetime cancellation only",
+        "A53Decision":  "RETAINED_CALLER_LIFETIME",
+        "Reason":  "Cancellation linkage, no independent automatic timer."
+    },
+    {
+        "Path":  "src/DocView.Persistence.SqlServer/Signatures/SqlDocumentSignatureStore.cs",
+        "OriginalLine":  189,
+        "Declaration":  "using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_SQL_RECEIPT_OWNER",
+        "Reason":  "Potential SQL-bearing receipt/observation timer outside the60-file/A52 seam whitelist. Exact owner review needed; central120 alone does not suspend an unregistered CTS."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/ElectronicForms/NativeElectronicFormPrintDesktop.cs",
+        "OriginalLine":  36,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "A53_SEAM_REVIEWED",
+        "Reason":  "Method-specific SQL-only or mixed scope correction; see report seam table. Cleanup/browser-only declarations remain unchanged."
+    },
+    {
+        "Path":  "src/DocView.Application/Folders/FolderRuleService.cs",
+        "OriginalLine":  125,
+        "Declaration":  "using var limit = new CancellationTokenSource(deadline);",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Folder providers exclude SQL; local hierarchy/rule/receipt validation retains the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/ElectronicForms/ElectronicFormWorkflowWindow.cs",
+        "OriginalLine":  171,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(70));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentArchiveMutations/DocumentImageDeletionService.cs",
+        "OriginalLine":  189,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_B_EDITOR_OUTPUT_BOUNDARY",
+        "Reason":  "Session/editor/output or worker/artifact seam outside A53 correction whitelist. Preserve codec/IPC/file deadlines; exact owner must identify any SQL-bearing phase."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/ElectronicForms/ElectronicFormPrintWorker.cs",
+        "OriginalLine":  36,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(75));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Application/Folders/FolderRenamer.cs",
+        "OriginalLine":  39,
+        "Declaration":  "using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Folder providers exclude SQL; local hierarchy/rule/receipt validation retains the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Application/Folders/FolderMover.cs",
+        "OriginalLine":  30,
+        "Declaration":  "using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Folder providers exclude SQL; local hierarchy/rule/receipt validation retains the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Application/Folders/FolderDeleter.cs",
+        "OriginalLine":  38,
+        "Declaration":  "using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Folder providers exclude SQL; local hierarchy/rule/receipt validation retains the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Application/Folders/FolderCreator.cs",
+        "OriginalLine":  31,
+        "Declaration":  "using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Folder providers exclude SQL; local hierarchy/rule/receipt validation retains the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Application/Archive/ArchiveCopyWorkflow.cs",
+        "OriginalLine":  37,
+        "Declaration":  "token.ThrowIfCancellationRequested();using var limit=new CancellationTokenSource(deadline);",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Archive membership/catalog queries exclude SQL; bounded validation and notification-driven copy completion waiting retain the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.LegacyCallbacks.cs",
+        "OriginalLine":  60,
+        "Declaration":  "using var bounded=CancellationTokenSource.CreateLinkedTokenSource(cancellation);bounded.CancelAfter(TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "A53_SEAM_REVIEWED",
+        "Reason":  "Method-specific SQL-only or mixed scope correction; see report seam table. Cleanup/browser-only declarations remain unchanged."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.LegacyCallbacks.cs",
+        "OriginalLine":  66,
+        "Declaration":  "using var bounded=CancellationTokenSource.CreateLinkedTokenSource(cancellation);bounded.CancelAfter(TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "A53_SEAM_REVIEWED",
+        "Reason":  "Method-specific SQL-only or mixed scope correction; see report seam table. Cleanup/browser-only declarations remain unchanged."
+    },
+    {
+        "Path":  "src/DocView.Application/Diagnostics/DatabaseAwareDeadline.cs",
+        "OriginalLine":  10,
+        "Declaration":  "public const int CommandTimeoutSeconds = 120;",
+        "OriginalDisposition":  "IMPLEMENTED: central policy/default",
+        "A53Decision":  "B_PIN_REQUIRED",
+        "Reason":  "B reports implementation at pinned92ceb0e; only the frozen helper was imported into A. Combined runtime pending."
+    },
+    {
+        "Path":  "src/DocView.Application/Archive/ArchiveBrowser.cs",
+        "OriginalLine":  50,
+        "Declaration":  "using var timer = new CancellationTokenSource(deadline);",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Archive membership/catalog queries exclude SQL; bounded validation and notification-driven copy completion waiting retain the existing budget."
+    },
+    {
+        "Path":  "src/DocView.Application/Fax/FaxWorkspaceService.cs",
+        "OriginalLine":  53,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(20));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "USER_DEFERRED_FAX",
+        "Reason":  "Fax code untouched; not an end-to-end SQL120 claim."
+    },
+    {
+        "Path":  "src/DocView.Application/Fax/FaxWorkspaceService.cs",
+        "OriginalLine":  66,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(20));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "USER_DEFERRED_FAX",
+        "Reason":  "Fax code untouched; not an end-to-end SQL120 claim."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentEditingSession/DocumentEditingSessionFactory.cs",
+        "OriginalLine":  32,
+        "Declaration":  "token.ThrowIfCancellationRequested(); using var limit = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Access/property/catalog checks use SQL; source copy/inspection and revision validation keep their existing finite non-SQL budget."
+    },
+    {
+        "Path":  "src/DocView.Application/Fax/FaxSaveWorkflow.cs",
+        "OriginalLine":  18,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "USER_DEFERRED_FAX",
+        "Reason":  "Fax code untouched; not an end-to-end SQL120 claim."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentEditingSession/DocumentEditingAccessService.cs",
+        "OriginalLine":  61,
+        "Declaration":  "token.ThrowIfCancellationRequested(); using var limit = new CancellationTokenSource(deadline);",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Access/property/catalog checks use SQL; source copy/inspection and revision validation keep their existing finite non-SQL budget."
+    },
+    {
+        "Path":  "src/DocView.Application/ElectronicForms/ElectronicFormCreationService.cs",
+        "OriginalLine":  177,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(15));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Authorized metadata/type/contract provider queries exclude SQL; pure URI/metadata/revision validation retains the existing budget. No browser HTTP timeout is changed."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentEditingSession/DocumentAcquisitionEditingSessionFactory.cs",
+        "OriginalLine":  46,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "USER_DEFERRED_FAX",
+        "Reason":  "Fax code untouched; not an end-to-end SQL120 claim."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentRights/DocumentRightsService.cs",
+        "OriginalLine":  31,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Application/Content/DocumentContentCatalog.cs",
+        "OriginalLine":  217,
+        "Declaration":  "token.ThrowIfCancellationRequested(); using var deadline = new DatabaseAwareDeadline(TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "IMPLEMENTED: non-SQL timer pauses across actual SQL",
+        "A53Decision":  "B_PIN_REQUIRED",
+        "Reason":  "B reports implementation at pinned92ceb0e; only the frozen helper was imported into A. Combined runtime pending."
+    },
+    {
+        "Path":  "src/DocView.Application/ElectronicForms/ElectronicFormEditorService.cs",
+        "OriginalLine":  75,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(15));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Authorized metadata/type/contract provider queries exclude SQL; pure URI/metadata/revision validation retains the existing budget. No browser HTTP timeout is changed."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentCreationReviewService.cs",
+        "OriginalLine":  117,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentCreationTypeService.cs",
+        "OriginalLine":  31,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentRelease/DocumentReleaseAdmission.cs",
+        "OriginalLine":  55,
+        "Declaration":  "using var deadline = new CancellationTokenSource(timeout);",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentRelease/DocumentReleaseAdmission.cs",
+        "OriginalLine":  103,
+        "Declaration":  "using var deadline = new CancellationTokenSource(timeout);",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentCreationSimilarService.cs",
+        "OriginalLine":  40,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Application/ElectronicForms/ElectronicFormNavigationService.cs",
+        "OriginalLine":  21,
+        "Declaration":  "using var deadline=CancellationTokenSource.CreateLinkedTokenSource(token);deadline.CancelAfter(TimeSpan.FromSeconds(10));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "A53_SEAM_REVIEWED",
+        "Reason":  "Method-specific SQL-only or mixed scope correction; see report seam table. Cleanup/browser-only declarations remain unchanged."
+    },
+    {
+        "Path":  "src/DocView.Application/Content/DocumentPreview.cs",
+        "OriginalLine":  65,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentFaxSaveCapture.cs",
+        "OriginalLine":  77,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "USER_DEFERRED_FAX",
+        "Reason":  "Fax code untouched; not an end-to-end SQL120 claim."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentDetachedCopy.cs",
+        "OriginalLine":  75,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentSaveCoordinator.CompletionContinuation.cs",
+        "OriginalLine":  17,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentSaveCoordinator.CompletionContinuation.cs",
+        "OriginalLine":  50,
+        "Declaration":  "using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentSaveCoordinator.CompletionContinuation.cs",
+        "OriginalLine":  61,
+        "Declaration":  "using var recordDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentSaveCoordinator.CompletionContinuation.cs",
+        "OriginalLine":  73,
+        "Declaration":  "using var observationDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentSaveCoordinator.cs",
+        "OriginalLine":  147,
+        "Declaration":  "using var deadline = new CancellationTokenSource(remaining);",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_QUEUE_HANDOFF",
+        "Reason":  "Capture caller scopes at admission; activate the same scope in consumer"
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentSaveCoordinator.cs",
+        "OriginalLine":  241,
+        "Declaration":  "using (var recordDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(10)))",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentSaveCoordinator.cs",
+        "OriginalLine":  254,
+        "Declaration":  "using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentSaveCoordinator.cs",
+        "OriginalLine":  267,
+        "Declaration":  "using var partialDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentSaveCoordinator.cs",
+        "OriginalLine":  284,
+        "Declaration":  "using var recordDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentSaveCoordinator.cs",
+        "OriginalLine":  318,
+        "Declaration":  "using var recordDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentSaveCoordinator.cs",
+        "OriginalLine":  361,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentSaveCoordinator.cs",
+        "OriginalLine":  381,
+        "Declaration":  "try { using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10)); await release(deadline.Token).ConfigureAwait(false); }",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Owned staging/preparation release"
+    },
+    {
+        "Path":  "src/DocView.Persistence.SqlServer/DocumentProperties/SqlDocumentPropertyStore.cs",
+        "OriginalLine":  133,
+        "Declaration":  "using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_SQL_RECEIPT_OWNER",
+        "Reason":  "Potential SQL-bearing receipt/observation timer outside the60-file/A52 seam whitelist. Exact owner review needed; central120 alone does not suspend an unregistered CTS."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/DocumentSave/NativeDocumentSaveDesktop.Remainders.cs",
+        "OriginalLine":  42,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromMinutes(3));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/NativeDocumentSaveCompletion.cs",
+        "OriginalLine":  118,
+        "Declaration":  "using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/DocumentSave/NativeDocumentSaveDesktop.Recovery.cs",
+        "OriginalLine":  16,
+        "Declaration":  "deadline.CancelAfter(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Persistence.SqlServer/DocumentSave/SqlDocumentSaveFinalizationStore.cs",
+        "OriginalLine":  40,
+        "Declaration":  "using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_SQL_RECEIPT_OWNER",
+        "Reason":  "Potential SQL-bearing receipt/observation timer outside the60-file/A52 seam whitelist. Exact owner review needed; central120 alone does not suspend an unregistered CTS."
+    },
+    {
+        "Path":  "src/DocView.Persistence.SqlServer/DocumentSave/SqlDocumentSaveFinalizationStore.cs",
+        "OriginalLine":  78,
+        "Declaration":  "using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_SQL_RECEIPT_OWNER",
+        "Reason":  "Potential SQL-bearing receipt/observation timer outside the60-file/A52 seam whitelist. Exact owner review needed; central120 alone does not suspend an unregistered CTS."
+    },
+    {
+        "Path":  "src/DocView.Persistence.SqlServer/DocumentSave/SqlDocumentSaveFinalizationStore.cs",
+        "OriginalLine":  120,
+        "Declaration":  "using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_SQL_RECEIPT_OWNER",
+        "Reason":  "Potential SQL-bearing receipt/observation timer outside the60-file/A52 seam whitelist. Exact owner review needed; central120 alone does not suspend an unregistered CTS."
+    },
+    {
+        "Path":  "src/DocView.Persistence.SqlServer/DocumentLinks/SqlDocumentLinkStore.cs",
+        "OriginalLine":  69,
+        "Declaration":  "using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_SQL_RECEIPT_OWNER",
+        "Reason":  "Potential SQL-bearing receipt/observation timer outside the60-file/A52 seam whitelist. Exact owner review needed; central120 alone does not suspend an unregistered CTS."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/DocumentSave/NativeDocumentSaveDesktop.cs",
+        "OriginalLine":  125,
+        "Declaration":  "discovery.CancelAfter(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/DocumentSave/NativeDocumentSaveDesktop.cs",
+        "OriginalLine":  196,
+        "Declaration":  "deadline.CancelAfter(TimeSpan.FromMinutes(1));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Application/CatalogBrowser/CatalogBrowser.cs",
+        "OriginalLine":  256,
+        "Declaration":  "using var timer = new CancellationTokenSource(deadline); using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, timer.Token);",
+        "OriginalDisposition":  "NO_AUTOMATIC_DEADLINE: linked caller/lifetime cancellation only",
+        "A53Decision":  "RETAINED_CALLER_LIFETIME",
+        "Reason":  "Cancellation linkage, no independent automatic timer."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentSaveRemainders.cs",
+        "OriginalLine":  243,
+        "Declaration":  "using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/DocumentSave/NativeDocumentSaveDesktop.Acquisition.cs",
+        "OriginalLine":  24,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromMinutes(1));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentSaveFollowUps.cs",
+        "OriginalLine":  89,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentSaveCoordinator.Recovery.cs",
+        "OriginalLine":  33,
+        "Declaration":  "using (var recordDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(10)))",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentSaveCoordinator.Recovery.cs",
+        "OriginalLine":  69,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentSaveFinalization.cs",
+        "OriginalLine":  87,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentSavePreparation.cs",
+        "OriginalLine":  108,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentSavePreparation.cs",
+        "OriginalLine":  154,
+        "Declaration":  "deadline.CancelAfter(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "RETAINED_CALLER_LIFETIME",
+        "Reason":  "Linked caller/lifetime token of an individually classified patch scope."
+    },
+    {
+        "Path":  "src/DocView.Application/DocumentSave/DocumentSavePreferencesService.cs",
+        "OriginalLine":  42,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "APPLIED_PHASE_BUDGET",
+        "Reason":  "Save/recovery/admission combines provider or journal reads with serialization, files, confirmation or cleanup. SQL alone is excluded; existing non-SQL duration and linked cancellation are retained."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/WebSelection/LoopbackWebSelectionListener.cs",
+        "OriginalLine":  179,
+        "Declaration":  "using(var deadline=new CancellationTokenSource(TimeSpan.FromSeconds(5)))",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/WebSelection/LoopbackWebSelectionListener.cs",
+        "OriginalLine":  224,
+        "Declaration":  "using var deadline=new CancellationTokenSource(TimeSpan.FromSeconds(5));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveStandDesktop.Subset.cs",
+        "OriginalLine":  142,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveStandDesktop.Subset.cs",
+        "OriginalLine":  196,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveStandDesktop.Subset.cs",
+        "OriginalLine":  217,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(3));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveCompletionInteraction.cs",
+        "OriginalLine":  21,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/Startup/WindowsLaunchIpc.cs",
+        "OriginalLine":  74,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(timeout ?? TimeSpan.FromSeconds(10));",
+        "OriginalDisposition":  "UNCHANGED_NON_SQL: codec/IPC/LDAP/EWS/SMB/local files/lifetime",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Explicit codec/IPC/LDAP/EWS/SMB/file/lifetime candidate; no blanket extension."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/Startup/WindowsLaunchIpc.cs",
+        "OriginalLine":  109,
+        "Declaration":  "using var requestDeadline = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token); requestDeadline.CancelAfter(TimeSpan.FromSeconds(10));",
+        "OriginalDisposition":  "UNCHANGED_NON_SQL: codec/IPC/LDAP/EWS/SMB/local files/lifetime",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Explicit codec/IPC/LDAP/EWS/SMB/file/lifetime candidate; no blanket extension."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/DocumentSave/DemoIncomingDesktop.cs",
+        "OriginalLine":  58,
+        "Declaration":  "deadline.CancelAfter(TimeSpan.FromMinutes(1));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveStandDesktop.Renditions.cs",
+        "OriginalLine":  34,
+        "Declaration":  "using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveStandDesktop.Renditions.cs",
+        "OriginalLine":  121,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/Startup/LegacyCallbackReply.cs",
+        "OriginalLine":  53,
+        "Declaration":  "using var deadline=CancellationTokenSource.CreateLinkedTokenSource(token);deadline.CancelAfter(TimeSpan.FromSeconds(5));",
+        "OriginalDisposition":  "UNCHANGED_NON_SQL: codec/IPC/LDAP/EWS/SMB/local files/lifetime",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Explicit codec/IPC/LDAP/EWS/SMB/file/lifetime candidate; no blanket extension."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveMessageHost.cs",
+        "OriginalLine":  31,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveStandDesktop.cs",
+        "OriginalLine":  121,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveStandDesktop.ArchiveReview.cs",
+        "OriginalLine":  24,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromMinutes(5));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveStandDesktop.ImageWorkflow.cs",
+        "OriginalLine":  47,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveStandDesktop.ImageWorkflow.cs",
+        "OriginalLine":  77,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveStandDesktop.ImageWorkflow.cs",
+        "OriginalLine":  149,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentOutput/ArchivePrintPreparation.cs",
+        "OriginalLine":  73,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromMinutes(1));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_B_EDITOR_OUTPUT_BOUNDARY",
+        "Reason":  "Session/editor/output or worker/artifact seam outside A53 correction whitelist. Preserve codec/IPC/file deadlines; exact owner must identify any SQL-bearing phase."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentOutput/ArchivePrintPreparation.cs",
+        "OriginalLine":  106,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(20));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_B_EDITOR_OUTPUT_BOUNDARY",
+        "Reason":  "Session/editor/output or worker/artifact seam outside A53 correction whitelist. Preserve codec/IPC/file deadlines; exact owner must identify any SQL-bearing phase."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentOutput/ArchivePrintPreparation.cs",
+        "OriginalLine":  139,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromMinutes(1));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_B_EDITOR_OUTPUT_BOUNDARY",
+        "Reason":  "Session/editor/output or worker/artifact seam outside A53 correction whitelist. Preserve codec/IPC/file deadlines; exact owner must identify any SQL-bearing phase."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentOutput/ArchivePrintPreparation.cs",
+        "OriginalLine":  191,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_B_EDITOR_OUTPUT_BOUNDARY",
+        "Reason":  "Session/editor/output or worker/artifact seam outside A53 correction whitelist. Preserve codec/IPC/file deadlines; exact owner must identify any SQL-bearing phase."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentOutput/ArchivePrintPreparation.cs",
+        "OriginalLine":  258,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(1));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_B_EDITOR_OUTPUT_BOUNDARY",
+        "Reason":  "Session/editor/output or worker/artifact seam outside A53 correction whitelist. Preserve codec/IPC/file deadlines; exact owner must identify any SQL-bearing phase."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveInteraction.cs",
+        "OriginalLine":  28,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Browser/IPC/selection/device/file/user-interaction or bounded owner teardown; no automatic SQL extension."
+    },
+    {
+        "Path":  "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveInteraction.cs",
+        "OriginalLine":  60,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Browser/IPC/selection/device/file/user-interaction or bounded owner teardown; no automatic SQL extension."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentOutput/ArchiveImageDiskOutput.cs",
+        "OriginalLine":  38,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_B_EDITOR_OUTPUT_BOUNDARY",
+        "Reason":  "Session/editor/output or worker/artifact seam outside A53 correction whitelist. Preserve codec/IPC/file deadlines; exact owner must identify any SQL-bearing phase."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentOutput/ArchiveImageDiskOutput.cs",
+        "OriginalLine":  85,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromMinutes(5));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_B_EDITOR_OUTPUT_BOUNDARY",
+        "Reason":  "Session/editor/output or worker/artifact seam outside A53 correction whitelist. Preserve codec/IPC/file deadlines; exact owner must identify any SQL-bearing phase."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentOutput/ArchiveMailPreparation.cs",
+        "OriginalLine":  56,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromMinutes(1));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_B_EDITOR_OUTPUT_BOUNDARY",
+        "Reason":  "Session/editor/output or worker/artifact seam outside A53 correction whitelist. Preserve codec/IPC/file deadlines; exact owner must identify any SQL-bearing phase."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentOutput/ArchiveMailPreparation.cs",
+        "OriginalLine":  104,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(20));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_B_EDITOR_OUTPUT_BOUNDARY",
+        "Reason":  "Session/editor/output or worker/artifact seam outside A53 correction whitelist. Preserve codec/IPC/file deadlines; exact owner must identify any SQL-bearing phase."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentOutput/ArchiveMailPreparation.cs",
+        "OriginalLine":  140,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromMinutes(5));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_B_EDITOR_OUTPUT_BOUNDARY",
+        "Reason":  "Session/editor/output or worker/artifact seam outside A53 correction whitelist. Preserve codec/IPC/file deadlines; exact owner must identify any SQL-bearing phase."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentOutput/ArchiveMailPreparation.cs",
+        "OriginalLine":  192,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(6)); await gate.WaitAsync(deadline.Token).ConfigureAwait(false);",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_B_EDITOR_OUTPUT_BOUNDARY",
+        "Reason":  "Session/editor/output or worker/artifact seam outside A53 correction whitelist. Preserve codec/IPC/file deadlines; exact owner must identify any SQL-bearing phase."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentOutput/ArchiveDiskReleaseFacts.cs",
+        "OriginalLine":  56,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken); deadline.CancelAfter(TimeSpan.FromSeconds(10));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_B_EDITOR_OUTPUT_BOUNDARY",
+        "Reason":  "Session/editor/output or worker/artifact seam outside A53 correction whitelist. Preserve codec/IPC/file deadlines; exact owner must identify any SQL-bearing phase."
+    },
+    {
+        "Path":  "src/DocView.Persistence.SqlServer/Fax/SqlFaxMailResendMarker.cs",
+        "OriginalLine":  22,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(20));",
+        "OriginalDisposition":  "A_HANDOFF_REQUIRED: DB-backed outer budget; use DatabaseAwareDeadline, retain caller token",
+        "A53Decision":  "USER_DEFERRED_FAX",
+        "Reason":  "Fax code untouched; not an end-to-end SQL120 claim."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentOutput/EditorPrintPreparation.cs",
+        "OriginalLine":  41,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromMinutes(1));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_B_EDITOR_OUTPUT_BOUNDARY",
+        "Reason":  "Session/editor/output or worker/artifact seam outside A53 correction whitelist. Preserve codec/IPC/file deadlines; exact owner must identify any SQL-bearing phase."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentOutput/EditorPrintPreparation.cs",
+        "OriginalLine":  85,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_B_EDITOR_OUTPUT_BOUNDARY",
+        "Reason":  "Session/editor/output or worker/artifact seam outside A53 correction whitelist. Preserve codec/IPC/file deadlines; exact owner must identify any SQL-bearing phase."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentOutput/EditorPrintPreparation.cs",
+        "OriginalLine":  131,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(1)); await gate.WaitAsync(deadline.Token).ConfigureAwait(false);",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_B_EDITOR_OUTPUT_BOUNDARY",
+        "Reason":  "Session/editor/output or worker/artifact seam outside A53 correction whitelist. Preserve codec/IPC/file deadlines; exact owner must identify any SQL-bearing phase."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentOutput/ArchiveImageDiskOutput.Related.cs",
+        "OriginalLine":  16,
+        "Declaration":  "deadline.CancelAfter(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_B_EDITOR_OUTPUT_BOUNDARY",
+        "Reason":  "Session/editor/output or worker/artifact seam outside A53 correction whitelist. Preserve codec/IPC/file deadlines; exact owner must identify any SQL-bearing phase."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentOutput/EditorOutputFactsOwner.cs",
+        "OriginalLine":  57,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromMinutes(5));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_B_EDITOR_OUTPUT_BOUNDARY",
+        "Reason":  "Session/editor/output or worker/artifact seam outside A53 correction whitelist. Preserve codec/IPC/file deadlines; exact owner must identify any SQL-bearing phase."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentOutput/EditorOutputFactsOwner.cs",
+        "OriginalLine":  92,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_B_EDITOR_OUTPUT_BOUNDARY",
+        "Reason":  "Session/editor/output or worker/artifact seam outside A53 correction whitelist. Preserve codec/IPC/file deadlines; exact owner must identify any SQL-bearing phase."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentOutput/BoundedDiskOutputExecutor.cs",
+        "OriginalLine":  39,
+        "Declaration":  "deadline.CancelAfter(jobTimeout);",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_B_EDITOR_OUTPUT_BOUNDARY",
+        "Reason":  "Session/editor/output or worker/artifact seam outside A53 correction whitelist. Preserve codec/IPC/file deadlines; exact owner must identify any SQL-bearing phase."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentOutput/EditorMailPreparation.cs",
+        "OriginalLine":  36,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromMinutes(5));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_B_EDITOR_OUTPUT_BOUNDARY",
+        "Reason":  "Session/editor/output or worker/artifact seam outside A53 correction whitelist. Preserve codec/IPC/file deadlines; exact owner must identify any SQL-bearing phase."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentOutput/EditorMailPreparation.cs",
+        "OriginalLine":  77,
+        "Declaration":  "closing = true; using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(6));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_B_EDITOR_OUTPUT_BOUNDARY",
+        "Reason":  "Session/editor/output or worker/artifact seam outside A53 correction whitelist. Preserve codec/IPC/file deadlines; exact owner must identify any SQL-bearing phase."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentOutput/AuditedArchiveDiskOutputSource.cs",
+        "OriginalLine":  66,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, lifetime.Token); deadline.CancelAfter(TimeSpan.FromMinutes(5));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_B_EDITOR_OUTPUT_BOUNDARY",
+        "Reason":  "Session/editor/output or worker/artifact seam outside A53 correction whitelist. Preserve codec/IPC/file deadlines; exact owner must identify any SQL-bearing phase."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentOutput/AuditedArchiveDiskOutputSource.cs",
+        "OriginalLine":  139,
+        "Declaration":  "using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(15));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_B_EDITOR_OUTPUT_BOUNDARY",
+        "Reason":  "Session/editor/output or worker/artifact seam outside A53 correction whitelist. Preserve codec/IPC/file deadlines; exact owner must identify any SQL-bearing phase."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentOutput/LocalImageDiskOutput.cs",
+        "OriginalLine":  157,
+        "Declaration":  "deadline.CancelAfter(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_B_EDITOR_OUTPUT_BOUNDARY",
+        "Reason":  "Session/editor/output or worker/artifact seam outside A53 correction whitelist. Preserve codec/IPC/file deadlines; exact owner must identify any SQL-bearing phase."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentOutput/LocalImageDiskOutput.cs",
+        "OriginalLine":  188,
+        "Declaration":  "result.CancelAfter(TimeSpan.FromMinutes(5)); return result;",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_B_EDITOR_OUTPUT_BOUNDARY",
+        "Reason":  "Session/editor/output or worker/artifact seam outside A53 correction whitelist. Preserve codec/IPC/file deadlines; exact owner must identify any SQL-bearing phase."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentOutput/NetworkDiskOutputWorker.cs",
+        "OriginalLine":  22,
+        "Declaration":  "using var lifetime = new CancellationTokenSource(TimeSpan.FromMinutes(3));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Browser/IPC/selection/device/file/user-interaction or bounded owner teardown; no automatic SQL extension."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentOutput/NativeFaxMailPreparation.cs",
+        "OriginalLine":  32,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "USER_DEFERRED_FAX",
+        "Reason":  "Fax code untouched; not an end-to-end SQL120 claim."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentOutput/NativeFaxMailPreparation.cs",
+        "OriginalLine":  77,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(20));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "USER_DEFERRED_FAX",
+        "Reason":  "Fax code untouched; not an end-to-end SQL120 claim."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentOutput/NativeFaxMailPreparation.cs",
+        "OriginalLine":  97,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromMinutes(5));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "USER_DEFERRED_FAX",
+        "Reason":  "Fax code untouched; not an end-to-end SQL120 claim."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentOutput/NativeFaxMailPreparation.cs",
+        "OriginalLine":  143,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(6)); await gate.WaitAsync(deadline.Token).ConfigureAwait(false);",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "USER_DEFERRED_FAX",
+        "Reason":  "Fax code untouched; not an end-to-end SQL120 claim."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/Content/SelectedImageFileObserver.cs",
+        "OriginalLine":  60,
+        "Declaration":  "tokenSource.CancelAfter(TimeSpan.FromSeconds(10));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Browser/IPC/selection/device/file/user-interaction or bounded owner teardown; no automatic SQL extension."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentOutput/NetworkDiskOutputPublisher.cs",
+        "OriginalLine":  234,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Browser/IPC/selection/device/file/user-interaction or bounded owner teardown; no automatic SQL extension."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentOutput/NetworkDiskOutputPublisher.cs",
+        "OriginalLine":  236,
+        "Declaration":  "catch { job?.Dispose(); job = null; if (!process.HasExited) process.Kill(true); using var killed = new CancellationTokenSource(TimeSpan.FromSeconds(10)); await process.WaitForExitAsync(killed.Token); throw new DiskOutputFilesystemException(DiskOutputIssue.CleanupRequired); }",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Browser/IPC/selection/device/file/user-interaction or bounded owner teardown; no automatic SQL extension."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/Content/ProcessPageRenderer.cs",
+        "OriginalLine":  89,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(20));",
+        "OriginalDisposition":  "UNCHANGED_NON_SQL: codec/IPC/LDAP/EWS/SMB/local files/lifetime",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Explicit codec/IPC/LDAP/EWS/SMB/file/lifetime candidate; no blanket extension."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/Content/ProcessPageRenderer.cs",
+        "OriginalLine":  207,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(20));",
+        "OriginalDisposition":  "UNCHANGED_NON_SQL: codec/IPC/LDAP/EWS/SMB/local files/lifetime",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Explicit codec/IPC/LDAP/EWS/SMB/file/lifetime candidate; no blanket extension."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentSave/HeldUdcSaveRequestFactory.cs",
+        "OriginalLine":  66,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token); deadline.CancelAfter(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentSave/HeldUdcSaveRequestFactory.cs",
+        "OriginalLine":  146,
+        "Declaration":  "if (!holdReleased) { try { using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(10)); await release(limit.Token).ConfigureAwait(false); holdReleased = true; } catch (Exception error) { failed = true; failure(\"ReleaseHeldArtifact\", error); } }",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentSave/NativeArchiveMutationBoundary.cs",
+        "OriginalLine":  67,
+        "Declaration":  "using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_SQL_RECEIPT_OWNER",
+        "Reason":  "Potential SQL-bearing receipt/observation timer outside the60-file/A52 seam whitelist. Exact owner review needed; central120 alone does not suspend an unregistered CTS."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentSave/NativeArchiveMutationBoundary.cs",
+        "OriginalLine":  76,
+        "Declaration":  "using var receiptDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(15));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_SQL_RECEIPT_OWNER",
+        "Reason":  "Potential SQL-bearing receipt/observation timer outside the60-file/A52 seam whitelist. Exact owner review needed; central120 alone does not suspend an unregistered CTS."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentSave/NativeArchiveMutationBoundary.cs",
+        "OriginalLine":  132,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_SQL_RECEIPT_OWNER",
+        "Reason":  "Potential SQL-bearing receipt/observation timer outside the60-file/A52 seam whitelist. Exact owner review needed; central120 alone does not suspend an unregistered CTS."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentSave/NativeDocumentSaveStaging.cs",
+        "OriginalLine":  127,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(3));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentSave/NativeDocumentSaveRemainderPersistence.cs",
+        "OriginalLine":  164,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/ElectronicForms/IsolatedElectronicFormPrintRenderer.cs",
+        "OriginalLine":  23,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Independent browser startup/load/IPC or local-file preparation deadline; not a SQL default."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentSave/NativeImageDeletionBoundary.cs",
+        "OriginalLine":  65,
+        "Declaration":  "using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_SQL_RECEIPT_OWNER",
+        "Reason":  "Potential SQL-bearing receipt/observation timer outside the60-file/A52 seam whitelist. Exact owner review needed; central120 alone does not suspend an unregistered CTS."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentSave/NativeImageDeletionBoundary.cs",
+        "OriginalLine":  76,
+        "Declaration":  "using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(15));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_SQL_RECEIPT_OWNER",
+        "Reason":  "Potential SQL-bearing receipt/observation timer outside the60-file/A52 seam whitelist. Exact owner review needed; central120 alone does not suspend an unregistered CTS."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/ProcessEditingArtifactProvider/ProcessEditingArtifactProvider.Stamps.cs",
+        "OriginalLine":  49,
+        "Declaration":  "using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_B_EDITOR_OUTPUT_BOUNDARY",
+        "Reason":  "Session/editor/output or worker/artifact seam outside A53 correction whitelist. Preserve codec/IPC/file deadlines; exact owner must identify any SQL-bearing phase."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/Mail/FileMailAuditIntentStore.cs",
+        "OriginalLine":  50,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromMinutes(1));",
+        "OriginalDisposition":  "UNCHANGED_NON_SQL: codec/IPC/LDAP/EWS/SMB/local files/lifetime",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Explicit codec/IPC/LDAP/EWS/SMB/file/lifetime candidate; no blanket extension."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/Mail/FileMailAuditIntentStore.cs",
+        "OriginalLine":  87,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(20));",
+        "OriginalDisposition":  "UNCHANGED_NON_SQL: codec/IPC/LDAP/EWS/SMB/local files/lifetime",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Explicit codec/IPC/LDAP/EWS/SMB/file/lifetime candidate; no blanket extension."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/Mail/FileMailAuditIntentStore.cs",
+        "OriginalLine":  102,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(20));",
+        "OriginalDisposition":  "UNCHANGED_NON_SQL: codec/IPC/LDAP/EWS/SMB/local files/lifetime",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Explicit codec/IPC/LDAP/EWS/SMB/file/lifetime candidate; no blanket extension."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/Mail/FileMailAuditIntentStore.cs",
+        "OriginalLine":  117,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromMinutes(1));",
+        "OriginalDisposition":  "UNCHANGED_NON_SQL: codec/IPC/LDAP/EWS/SMB/local files/lifetime",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Explicit codec/IPC/LDAP/EWS/SMB/file/lifetime candidate; no blanket extension."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentSave/NativeFaxSourceRegistry.cs",
+        "OriginalLine":  57,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "USER_DEFERRED_FAX",
+        "Reason":  "Fax code untouched; not an end-to-end SQL120 claim."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentSave/NativeFaxSourceRegistry.cs",
+        "OriginalLine":  101,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "USER_DEFERRED_FAX",
+        "Reason":  "Fax code untouched; not an end-to-end SQL120 claim."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentSave/NativeFaxSourceRegistry.cs",
+        "OriginalLine":  150,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(3));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "USER_DEFERRED_FAX",
+        "Reason":  "Fax code untouched; not an end-to-end SQL120 claim."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/ElectronicForms/ElectronicFormPrintPreparation.cs",
+        "OriginalLine":  56,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromMinutes(3));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "A53_SEAM_REVIEWED",
+        "Reason":  "Method-specific SQL-only or mixed scope correction; see report seam table. Cleanup/browser-only declarations remain unchanged."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/ElectronicForms/ElectronicFormPrintPreparation.cs",
+        "OriginalLine":  87,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(20));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "A53_SEAM_REVIEWED",
+        "Reason":  "Method-specific SQL-only or mixed scope correction; see report seam table. Cleanup/browser-only declarations remain unchanged."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/ElectronicForms/ElectronicFormPrintPreparation.cs",
+        "OriginalLine":  102,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(45));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "A53_SEAM_REVIEWED",
+        "Reason":  "Method-specific SQL-only or mixed scope correction; see report seam table. Cleanup/browser-only declarations remain unchanged."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/ElectronicForms/ElectronicFormPrintPreparation.cs",
+        "OriginalLine":  150,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "A53_SEAM_REVIEWED",
+        "Reason":  "Method-specific SQL-only or mixed scope correction; see report seam table. Cleanup/browser-only declarations remain unchanged."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/ElectronicForms/ElectronicFormPrintPreparation.cs",
+        "OriginalLine":  185,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(45)); await gate.WaitAsync(deadline.Token).ConfigureAwait(false);",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "A53_SEAM_REVIEWED",
+        "Reason":  "Method-specific SQL-only or mixed scope correction; see report seam table. Cleanup/browser-only declarations remain unchanged."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/ProcessEditingArtifactProvider/ProcessEditingArtifactProvider.Save.cs",
+        "OriginalLine":  34,
+        "Declaration":  "using var limit = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_B_EDITOR_OUTPUT_BOUNDARY",
+        "Reason":  "Session/editor/output or worker/artifact seam outside A53 correction whitelist. Preserve codec/IPC/file deadlines; exact owner must identify any SQL-bearing phase."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/Browser/OwnedBrowserProcess.cs",
+        "OriginalLine":  60,
+        "Declaration":  "deadline.CancelAfter(TimeSpan.FromSeconds(40));",
+        "OriginalDisposition":  "UNCHANGED_NON_SQL: codec/IPC/LDAP/EWS/SMB/local files/lifetime",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Browser/IPC/selection/device/file/user-interaction or bounded owner teardown; no automatic SQL extension."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/Browser/OwnedBrowserProcess.cs",
+        "OriginalLine":  98,
+        "Declaration":  "deadline.CancelAfter(TimeSpan.FromSeconds(command.Kind == BrowserCommandKind.Open ? 40 : 20));",
+        "OriginalDisposition":  "UNCHANGED_NON_SQL: codec/IPC/LDAP/EWS/SMB/local files/lifetime",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Browser/IPC/selection/device/file/user-interaction or bounded owner teardown; no automatic SQL extension."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/Browser/OwnedBrowserProcess.cs",
+        "OriginalLine":  183,
+        "Declaration":  "deadline.CancelAfter(TimeSpan.FromSeconds(15));",
+        "OriginalDisposition":  "UNCHANGED_NON_SQL: codec/IPC/LDAP/EWS/SMB/local files/lifetime",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Browser/IPC/selection/device/file/user-interaction or bounded owner teardown; no automatic SQL extension."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/Browser/OwnedBrowserProcess.cs",
+        "OriginalLine":  244,
+        "Declaration":  "using var closeDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(5));",
+        "OriginalDisposition":  "UNCHANGED_NON_SQL: codec/IPC/LDAP/EWS/SMB/local files/lifetime",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Browser/IPC/selection/device/file/user-interaction or bounded owner teardown; no automatic SQL extension."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentSave/ProcessDocumentSaveArtifactStore.cs",
+        "OriginalLine":  105,
+        "Declaration":  "using var limit = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/Mail/EwsMailboxClient.Subscription.cs",
+        "OriginalLine":  87,
+        "Declaration":  "deadline.CancelAfter(TimeSpan.FromSeconds(75));",
+        "OriginalDisposition":  "UNCHANGED_NON_SQL: codec/IPC/LDAP/EWS/SMB/local files/lifetime",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Explicit codec/IPC/LDAP/EWS/SMB/file/lifetime candidate; no blanket extension."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/Mail/EwsMailboxClient.Subscription.cs",
+        "OriginalLine":  155,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+        "OriginalDisposition":  "UNCHANGED_NON_SQL: codec/IPC/LDAP/EWS/SMB/local files/lifetime",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Explicit codec/IPC/LDAP/EWS/SMB/file/lifetime candidate; no blanket extension."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentSave/ProcessDocumentSaveJournal.cs",
+        "OriginalLine":  95,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(20));",
+        "OriginalDisposition":  "UNCHANGED_NON_SQL: codec/IPC/LDAP/EWS/SMB/local files/lifetime",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Explicit codec/IPC/LDAP/EWS/SMB/file/lifetime candidate; no blanket extension."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/Mail/EwsMailboxClient.Attachment.cs",
+        "OriginalLine":  24,
+        "Declaration":  "deadline.CancelAfter(TimeSpan.FromSeconds(60));",
+        "OriginalDisposition":  "UNCHANGED_NON_SQL: codec/IPC/LDAP/EWS/SMB/local files/lifetime",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Explicit codec/IPC/LDAP/EWS/SMB/file/lifetime candidate; no blanket extension."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/ProcessEditingArtifactProvider/ProcessEditingArtifactProvider.Groups.cs",
+        "OriginalLine":  48,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_B_EDITOR_OUTPUT_BOUNDARY",
+        "Reason":  "Session/editor/output or worker/artifact seam outside A53 correction whitelist. Preserve codec/IPC/file deadlines; exact owner must identify any SQL-bearing phase."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/ProcessEditingArtifactProvider/ProcessEditingArtifactProvider.cs",
+        "OriginalLine":  205,
+        "Declaration":  "using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_B_EDITOR_OUTPUT_BOUNDARY",
+        "Reason":  "Session/editor/output or worker/artifact seam outside A53 correction whitelist. Preserve codec/IPC/file deadlines; exact owner must identify any SQL-bearing phase."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/ProcessEditingArtifactProvider/ProcessEditingArtifactProvider.cs",
+        "OriginalLine":  276,
+        "Declaration":  "using var limit = new DatabaseAwareDeadline(TimeSpan.FromMinutes(nativeOutput ? 5 : 2));",
+        "OriginalDisposition":  "IMPLEMENTED: non-SQL timer pauses across actual SQL",
+        "A53Decision":  "B_PIN_REQUIRED",
+        "Reason":  "B reports implementation at pinned92ceb0e; only the frozen helper was imported into A. Combined runtime pending."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/Mail/EwsMailboxClient.cs",
+        "OriginalLine":  62,
+        "Declaration":  "deadline.CancelAfter(TimeSpan.FromSeconds(60));",
+        "OriginalDisposition":  "UNCHANGED_NON_SQL: codec/IPC/LDAP/EWS/SMB/local files/lifetime",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Explicit codec/IPC/LDAP/EWS/SMB/file/lifetime candidate; no blanket extension."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/ManagementConsole/ManagementPipe.cs",
+        "OriginalLine":  119,
+        "Declaration":  "deadline.CancelAfter(TimeSpan.FromSeconds(5));",
+        "OriginalDisposition":  "UNCHANGED_NON_SQL: codec/IPC/LDAP/EWS/SMB/local files/lifetime",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Explicit codec/IPC/LDAP/EWS/SMB/file/lifetime candidate; no blanket extension."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/ManagementConsole/ManagementPipe.cs",
+        "OriginalLine":  189,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(3));",
+        "OriginalDisposition":  "UNCHANGED_NON_SQL: codec/IPC/LDAP/EWS/SMB/local files/lifetime",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Explicit codec/IPC/LDAP/EWS/SMB/file/lifetime candidate; no blanket extension."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/ProcessEditingArtifactProvider/ProcessEditingArtifactProvider.Borrow.cs",
+        "OriginalLine":  57,
+        "Declaration":  "using var limit = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_B_EDITOR_OUTPUT_BOUNDARY",
+        "Reason":  "Session/editor/output or worker/artifact seam outside A53 correction whitelist. Preserve codec/IPC/file deadlines; exact owner must identify any SQL-bearing phase."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/ProcessEditingArtifactProvider/ProcessEditingArtifactProvider.Annotations.cs",
+        "OriginalLine":  41,
+        "Declaration":  "using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_B_EDITOR_OUTPUT_BOUNDARY",
+        "Reason":  "Session/editor/output or worker/artifact seam outside A53 correction whitelist. Preserve codec/IPC/file deadlines; exact owner must identify any SQL-bearing phase."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/Acquisition/ExternalDirectoryAccess.cs",
+        "OriginalLine":  13,
+        "Declaration":  "deadline.CancelAfter(TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "UNCHANGED_NON_SQL: codec/IPC/LDAP/EWS/SMB/local files/lifetime",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Explicit codec/IPC/LDAP/EWS/SMB/file/lifetime candidate; no blanket extension."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/Acquisition/IsolatedNetworkIncomingFileSource.cs",
+        "OriginalLine":  77,
+        "Declaration":  "deadline.CancelAfter(TimeSpan.FromSeconds(90));",
+        "OriginalDisposition":  "UNCHANGED_NON_SQL: codec/IPC/LDAP/EWS/SMB/local files/lifetime",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Explicit codec/IPC/LDAP/EWS/SMB/file/lifetime candidate; no blanket extension."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/Acquisition/IsolatedNetworkIncomingFileSource.cs",
+        "OriginalLine":  106,
+        "Declaration":  "deadline.CancelAfter(TimeSpan.FromSeconds(90));",
+        "OriginalDisposition":  "UNCHANGED_NON_SQL: codec/IPC/LDAP/EWS/SMB/local files/lifetime",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Explicit codec/IPC/LDAP/EWS/SMB/file/lifetime candidate; no blanket extension."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/Acquisition/IsolatedNetworkIncomingFileSource.cs",
+        "OriginalLine":  181,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+        "OriginalDisposition":  "UNCHANGED_NON_SQL: codec/IPC/LDAP/EWS/SMB/local files/lifetime",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Explicit codec/IPC/LDAP/EWS/SMB/file/lifetime candidate; no blanket extension."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/Acquisition/IsolatedNetworkIncomingFileSource.cs",
+        "OriginalLine":  202,
+        "Declaration":  "using var drain = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+        "OriginalDisposition":  "UNCHANGED_NON_SQL: codec/IPC/LDAP/EWS/SMB/local files/lifetime",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Explicit codec/IPC/LDAP/EWS/SMB/file/lifetime candidate; no blanket extension."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/Acquisition/IsolatedNetworkIncomingFileSource.cs",
+        "OriginalLine":  218,
+        "Declaration":  "using var closeDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+        "OriginalDisposition":  "UNCHANGED_NON_SQL: codec/IPC/LDAP/EWS/SMB/local files/lifetime",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Explicit codec/IPC/LDAP/EWS/SMB/file/lifetime candidate; no blanket extension."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/Acquisition/IncomingFileWorker.cs",
+        "OriginalLine":  32,
+        "Declaration":  "using var lifetime = new CancellationTokenSource();",
+        "OriginalDisposition":  "NO_AUTOMATIC_DEADLINE: linked caller/lifetime cancellation only",
+        "A53Decision":  "RETAINED_CALLER_LIFETIME",
+        "Reason":  "Cancellation linkage, no independent automatic timer."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/EditingWorkerTransport/EditingWorkerTransport.cs",
+        "OriginalLine":  176,
+        "Declaration":  "using var limit = new CancellationTokenSource(timeout); using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, limit.Token);",
+        "OriginalDisposition":  "NO_AUTOMATIC_DEADLINE: linked caller/lifetime cancellation only",
+        "A53Decision":  "RETAINED_CALLER_LIFETIME",
+        "Reason":  "Cancellation linkage, no independent automatic timer."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/Preferences/JsonWorkspaceDisplayStore.cs",
+        "OriginalLine":  22,
+        "Declaration":  "using var deadline=CancellationTokenSource.CreateLinkedTokenSource(token);deadline.CancelAfter(TimeSpan.FromSeconds(5));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Browser/IPC/selection/device/file/user-interaction or bounded owner teardown; no automatic SQL extension."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/Preferences/JsonWorkspaceDisplayStore.cs",
+        "OriginalLine":  45,
+        "Declaration":  "preferences.Validate();using var deadline=CancellationTokenSource.CreateLinkedTokenSource(token);deadline.CancelAfter(TimeSpan.FromSeconds(5));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Browser/IPC/selection/device/file/user-interaction or bounded owner teardown; no automatic SQL extension."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/Printing/UdcCallbackInspector.cs",
+        "OriginalLine":  57,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(90));",
+        "OriginalDisposition":  "UNCHANGED_NON_SQL: codec/IPC/LDAP/EWS/SMB/local files/lifetime",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Explicit codec/IPC/LDAP/EWS/SMB/file/lifetime candidate; no blanket extension."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/Printing/Pdf24PrintAdapter.cs",
+        "OriginalLine":  36,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(90));",
+        "OriginalDisposition":  "UNCHANGED_NON_SQL: codec/IPC/LDAP/EWS/SMB/local files/lifetime",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Explicit codec/IPC/LDAP/EWS/SMB/file/lifetime candidate; no blanket extension."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/Printing/Pdf24PrintAdapter.cs",
+        "OriginalLine":  89,
+        "Declaration":  "using var drain = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+        "OriginalDisposition":  "UNCHANGED_NON_SQL: codec/IPC/LDAP/EWS/SMB/local files/lifetime",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Explicit codec/IPC/LDAP/EWS/SMB/file/lifetime candidate; no blanket extension."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/Preferences/JsonExternalListProfileStore.cs",
+        "OriginalLine":  16,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(5));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Browser/IPC/selection/device/file/user-interaction or bounded owner teardown; no automatic SQL extension."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/Preferences/JsonExternalListProfileStore.cs",
+        "OriginalLine":  35,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(5));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Browser/IPC/selection/device/file/user-interaction or bounded owner teardown; no automatic SQL extension."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/Printing/NativePrintProcess.cs",
+        "OriginalLine":  61,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(90));",
+        "OriginalDisposition":  "UNCHANGED_NON_SQL: codec/IPC/LDAP/EWS/SMB/local files/lifetime",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Explicit codec/IPC/LDAP/EWS/SMB/file/lifetime candidate; no blanket extension."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/Printing/NativePrintProcess.cs",
+        "OriginalLine":  101,
+        "Declaration":  "using var drain = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+        "OriginalDisposition":  "UNCHANGED_NON_SQL: codec/IPC/LDAP/EWS/SMB/local files/lifetime",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Explicit codec/IPC/LDAP/EWS/SMB/file/lifetime candidate; no blanket extension."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/Logging/ProductionErrorEmailQueue.cs",
+        "OriginalLine":  76,
+        "Declaration":  "using var deadline=CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);deadline.CancelAfter(sendDeadline);",
+        "OriginalDisposition":  "UNCHANGED_NON_SQL: codec/IPC/LDAP/EWS/SMB/local files/lifetime",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Explicit codec/IPC/LDAP/EWS/SMB/file/lifetime candidate; no blanket extension."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/Logging/ProductionErrorEmailQueue.cs",
+        "OriginalLine":  110,
+        "Declaration":  "Interlocked.Exchange(ref stopped,1);reports.Writer.TryComplete();lifetime.CancelAfter(shutdownDeadline);",
+        "OriginalDisposition":  "UNCHANGED_NON_SQL: codec/IPC/LDAP/EWS/SMB/local files/lifetime",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Explicit codec/IPC/LDAP/EWS/SMB/file/lifetime candidate; no blanket extension."
+    },
+    {
+        "Path":  "src/DocView.Imaging.Worker/Rendering/DomainAdministratorHost.cs",
+        "OriginalLine":  43,
+        "Declaration":  "((dynamic)command!).ActiveConnection = connection; ((dynamic)command).CommandTimeout = 20;",
+        "OriginalDisposition":  "UNCHANGED_NON_SQL: codec/IPC/LDAP/EWS/SMB/local files/lifetime",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Explicit codec/IPC/LDAP/EWS/SMB/file/lifetime candidate; no blanket extension."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/Fax/DirectoryFaxFileLocator.cs",
+        "OriginalLine":  16,
+        "Declaration":  "using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(20));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "USER_DEFERRED_FAX",
+        "Reason":  "Fax code untouched; not an end-to-end SQL120 claim."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentSave/ProcessStandSaveCatalog.cs",
+        "OriginalLine":  58,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));",
+        "OriginalDisposition":  "UNCHANGED_NON_SQL: codec/IPC/LDAP/EWS/SMB/local files/lifetime",
+        "A53Decision":  "RETAINED_NON_SQL",
+        "Reason":  "Explicit codec/IPC/LDAP/EWS/SMB/file/lifetime candidate; no blanket extension."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentSave/StandDocumentPageRenderer.cs",
+        "OriginalLine":  47,
+        "Declaration":  "using var deadline = new DatabaseAwareDeadline(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "IMPLEMENTED: non-SQL timer pauses across actual SQL",
+        "A53Decision":  "B_PIN_REQUIRED",
+        "Reason":  "B reports implementation at pinned92ceb0e; only the frozen helper was imported into A. Combined runtime pending."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentSave/StandDocumentPageRenderer.cs",
+        "OriginalLine":  125,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentSave/StandDocumentSaveBoundary.cs",
+        "OriginalLine":  247,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentSave/StandDocumentSaveFiles.cs",
+        "OriginalLine":  92,
+        "Declaration":  "using var limit = new CancellationTokenSource(timeout);",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentSave/StandDocumentSaveRuntime.cs",
+        "OriginalLine":  86,
+        "Declaration":  "using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(1));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentSave/StandFaxAcquisitionFixtures.cs",
+        "OriginalLine":  70,
+        "Declaration":  "using var deadline = new CancellationTokenSource(remaining);",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "USER_DEFERRED_FAX",
+        "Reason":  "Fax code untouched; not an end-to-end SQL120 claim."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentSave/StandDocumentSaveStaging.cs",
+        "OriginalLine":  101,
+        "Declaration":  "using var limit = new CancellationTokenSource(timeout);",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    },
+    {
+        "Path":  "src/DocView.Infrastructure/DocumentSave/StandSaveCatalogRepository.cs",
+        "OriginalLine":  44,
+        "Declaration":  "using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));",
+        "OriginalDisposition":  "REVIEW_REQUIRED: mixed operation; preserve user/lifetime/teardown cancellation",
+        "A53Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+        "Reason":  "Exact original candidate retained for owner review; no project-wide SQL120 PASS inferred."
+    }
+]

@@ -205,7 +205,7 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
         if (!HasSource) return;
         var input = Input; var format = Format; var options = PostSave; var links = Links; var storage = OriginalStorageId;
         Guid operation = defaults.CaptureSource?.OperationId ?? defaults.CaptureFaxOperationId ?? Guid.NewGuid(); bool submitted = false;
-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));
+        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(5));
         using var request = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token); active = request;
         Set(DocumentSaveDialogState.Reviewing, "Проверка реквизитов…");
         try
@@ -268,7 +268,7 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
     private async Task RecoverAsync(CancellationToken token)
     {
         if (Result is not { } previous) return;
-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));
+        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(5));
         using var request = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token); active = request;
         Set(DocumentSaveDialogState.Recovering, "Проверка результата сохранения…");
         try { Accept(await saves.RecoverAsync(previous.OperationId, request.Token)); }

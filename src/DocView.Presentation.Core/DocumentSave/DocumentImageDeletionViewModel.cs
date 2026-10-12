@@ -79,7 +79,7 @@ public sealed class DocumentImageDeletionViewModel : INotifyPropertyChanged, IAs
     /// <summary>Freezes the exact target before interaction; changed facts require closing and making a fresh capture.</summary>
     private async Task DeleteAsync(CancellationToken token)
     {
-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(2));
         using var request = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token); active = request;
         try
         {
@@ -103,7 +103,7 @@ public sealed class DocumentImageDeletionViewModel : INotifyPropertyChanged, IAs
     /// <summary>Reads historical exact evidence only; a missing record keeps the original target/operation pinned.</summary>
     private async Task RecoverAsync(CancellationToken token)
     {
-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(2));
         using var request = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token); active = request;
         Set(DocumentSaveDialogState.Recovering, "Проверка исхода удаления…");
         try { Apply(await service.RecoverAsync(Request.Original.Origin, Request.OperationId, Request.Original.Properties.DocumentId, Request.ImageId, request.Token)); }

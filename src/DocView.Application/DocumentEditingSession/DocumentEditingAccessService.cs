@@ -58,7 +58,7 @@ public sealed class DocumentEditingAccessService(DocumentPropertyService propert
         ArgumentNullException.ThrowIfNull(origin); ArgumentNullException.ThrowIfNull(expected);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(expected.DocumentId); ArgumentOutOfRangeException.ThrowIfNegativeOrZero(expected.ImageId);
         if (expected.Pages <= 0 || expected.Bytes <= 0 || expected.Format is not ("PDF" or "TIF")) throw new ArgumentException("Invalid editing source metadata.", nameof(expected));
-        token.ThrowIfCancellationRequested(); using var limit = new CancellationTokenSource(deadline);
+        token.ThrowIfCancellationRequested(); using var limit = new DocView.Application.DatabaseAwareDeadline(deadline);
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, limit.Token);
         var operation = Guid.NewGuid(); var watch = Stopwatch.StartNew(); string outcome = "Failed";
         using var scope = logger.BeginScope(new Dictionary<string, object>

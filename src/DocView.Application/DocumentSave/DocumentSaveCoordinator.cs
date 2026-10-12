@@ -108,7 +108,13 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
             }
             if (closing || job.Token.IsCancellationRequested)
                 return Task.FromResult(Unobserved(job, DocumentSaveIssue.Cancelled));
-            if (!queue.Writer.TryWrite(job)) return Task.FromResult(Unobserved(job, DocumentSaveIssue.Busy));
+            // Capture the submitting owner's phase scopes before crossing the consumer's execution context.
+            job.Budget = new DatabaseAwareDeadline(timeout, activate: false);
+            if (!queue.Writer.TryWrite(job))
+            {
+                job.Budget.Dispose();
+                return Task.FromResult(Unobserved(job, DocumentSaveIssue.Busy));
+            }
             known[job.Id] = job;
             foreach (var id in known.Where(pair => pair.Key != job.Id && pair.Value.Completion.Task.IsCompleted)
                 .Take(Math.Max(0, known.Count - 128)).Select(pair => pair.Key).ToArray()) known.Remove(id);
@@ -130,8 +136,9 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
                 job.Continuation is not null ? "ContinueCompletion" : "Recover", job.Request?.Intent.Mode.ToString() ?? "FromJournal");
             }
             catch { }
-            var remaining = timeout - Stopwatch.GetElapsedTime(job.AcceptedAt);
-            if (remaining <= TimeSpan.Zero)
+            using var deadline = job.Budget!;
+            using var activation = deadline.Activate();
+            if (deadline.IsCancellationRequested)
             {
                 var expired = Unobserved(job, DocumentSaveIssue.TimedOut);
                 try
@@ -144,7 +151,6 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
                 job.Completion.TrySetResult(expired);
                 continue;
             }
-            using var deadline = new CancellationTokenSource(remaining);
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(job.Token, lifetime.Token, deadline.Token);
             var watch = Stopwatch.StartNew(); DocumentSaveResult result;
             try
@@ -238,7 +244,7 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
             if (returned.Identities is null) return FromEntry(entry, DocumentSaveIssue.ReconciliationRequired);
             returned.Identities.Validate();
             // Preserve actual IDs after a response even if the caller cancelled while it was delivered.
-            using (var recordDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(10)))
+            using (var recordDeadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(10)))
                 entry = await AdvanceAsync(entry, entry with { Identities = returned.Identities, Phase = DocumentSavePhase.ServerReturned },
                     recordDeadline.Token).ConfigureAwait(false);
             var probe = await server.ProbeAsync(entry, token).ConfigureAwait(false);
@@ -251,7 +257,7 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
             { completed = partial.Completed; finalizationIssue = partial.Issue; }
             if (finalization is IDocumentSaveCompletionRetention)
             {
-                using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+                using var observation = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(10));
                 entry = await RefreshCompletionFenceAsync(entry, observation.Token).ConfigureAwait(false);
             }
             if ((completed & ~entry.Required) != 0 || (completed & entry.Completed) != entry.Completed)
@@ -264,7 +270,7 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
                 {
                     try
                     {
-                        using var partialDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+                        using var partialDeadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(10));
                         entry = await AdvanceAsync(entry, entry with { Completed = completed }, partialDeadline.Token).ConfigureAwait(false);
                     }
                     catch (Exception recordError)
@@ -281,7 +287,7 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
             }
             try
             {
-                using var recordDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+                using var recordDeadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(10));
                 entry = await AdvanceAsync(entry, entry with { Completed = completed, Phase = DocumentSavePhase.Finalized }, recordDeadline.Token).ConfigureAwait(false);
                 entry = await AdvanceAsync(entry, entry with { Phase = DocumentSavePhase.Completed }, recordDeadline.Token).ConfigureAwait(false);
             }
@@ -315,7 +321,7 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
                 // them without auto-finalization, success, cleanup or a second dispatch, even if recording fails.
                 try
                 {
-                    using var recordDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+                    using var recordDeadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(10));
                     entry = await AdvanceAsync(entry, entry with { Identities = failed.Identities, Phase = DocumentSavePhase.ServerReturned },
                         recordDeadline.Token).ConfigureAwait(false);
                 }
@@ -358,7 +364,7 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
         bool cleanupRequired = true;
         try
         {
-            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(10));
             var durable = await journal.ReadAsync(entry.OperationId, deadline.Token).ConfigureAwait(false);
             if (durable is null) throw new InvalidDataException("Owned save journal disappeared.");
             DocumentSaveJournalRules.Validate(durable);
@@ -435,6 +441,8 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
     /// <summary>One bounded queue item; the coordinator owns completion and the caller supplies cancellation only.</summary>
     private sealed record Job(Guid Id, DocumentSaveRequest? Request, CancellationToken Token)
     {
+        /// <summary>Admission owns this budget until the consumer disposes it, including expired queued jobs.</summary>
+        internal DatabaseAwareDeadline? Budget { get; set; }
         internal AcquisitionRecoveryCapture? AcquisitionRecovery { get; init; }
         /// <summary>Explicit user-approved missing-group action; recovery jobs leave this null.</summary>
         internal DocumentSaveCompletionApproval? Continuation { get; init; }

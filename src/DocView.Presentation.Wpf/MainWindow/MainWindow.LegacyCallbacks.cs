@@ -57,13 +57,13 @@ internal sealed partial class MainWindow
             ImmutableArray<SimilarDocument> snapshot=default;
             var choice=new LegacyLaunchChoiceViewModel(async(offset,cancellation)=>
             {
-                using var bounded=CancellationTokenSource.CreateLinkedTokenSource(cancellation);bounded.CancelAfter(TimeSpan.FromSeconds(30));
+                using var bounded=CancellationTokenSource.CreateLinkedTokenSource(cancellation);
                 if(snapshot.IsDefault)snapshot=await callbackSimilar.ReadAsync(request,mode,russian,bounded.Token);
                 bounded.Token.ThrowIfCancellationRequested();
                 return new(snapshot.Skip(offset).Take(100).Select(x=>new LegacyLaunchCandidate(x.DocumentId,x.Name,x.TypeName,x.Number,x.Date,x.HasElectronicData)).ToArray(),snapshot.Length>offset+100);
             },async(candidate,cancellation)=>
             {
-                using var bounded=CancellationTokenSource.CreateLinkedTokenSource(cancellation);bounded.CancelAfter(TimeSpan.FromSeconds(30));
+                using var bounded=CancellationTokenSource.CreateLinkedTokenSource(cancellation);
                 var current=await callbackSimilar.ReadAsync(request,mode,russian,bounded.Token);
                 bounded.Token.ThrowIfCancellationRequested();
                 return current.Any(x=>x.DocumentId==candidate.DocumentId &&(request.ReturnElectronicForm || !x.HasElectronicData));

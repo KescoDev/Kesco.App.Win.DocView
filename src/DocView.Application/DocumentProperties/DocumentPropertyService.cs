@@ -149,7 +149,7 @@ public sealed class DocumentPropertyService(IDocumentPropertyStore store, ILogge
     private async Task<T> RunAsync<T>(string operation, int documentId, bool write, Func<CancellationToken, Task<T>> action, CancellationToken token)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(documentId);
-        using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));
+        using var deadline = new DocView.Application.DatabaseAwareDeadline(timeout ?? TimeSpan.FromSeconds(30), clock);
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
         string reference = Guid.NewGuid().ToString("N"), outcome = "Failed"; var watch = Stopwatch.StartNew();
         using var scope = logger.BeginScope(new Dictionary<string, object>

@@ -161,7 +161,7 @@ public sealed class DocumentSaveRemainderViewModel : INotifyPropertyChanged, IAs
     }
     private async Task ApplyAsync(CancellationToken token)
     {
-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));
+        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(5));
         using var request = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token); active = request;
         try
         {
@@ -219,7 +219,7 @@ public sealed class DocumentSaveRemainderViewModel : INotifyPropertyChanged, IAs
     }
     private async Task CompleteSecondAsync(CancellationToken token)
     {
-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));
+        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(5));
         using var request = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token); active = request;
         try
         {

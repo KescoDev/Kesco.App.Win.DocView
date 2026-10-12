@@ -8,9 +8,7 @@ public sealed class EmployeeProfileNavigation(IWebFormAddressReader reader)
     public async Task<Uri> ResolveAsync(int employeeId, CancellationToken token)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(employeeId);
-        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
-        deadline.CancelAfter(TimeSpan.FromSeconds(30));
-        var prefix = await reader.ReadAsync(WebFormAddressKind.EmployeeProfile, deadline.Token);
+        var prefix = await reader.ReadAsync(WebFormAddressKind.EmployeeProfile, token);
         token.ThrowIfCancellationRequested();
         if (prefix is null) throw new DocumentContentException("Адрес карточки сотрудника не настроен.");
         string address = prefix.AbsoluteUri + employeeId.ToString(CultureInfo.InvariantCulture);

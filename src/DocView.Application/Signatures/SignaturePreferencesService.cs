@@ -32,7 +32,7 @@ public sealed class SignaturePreferencesService(ISignaturePreferencesStore store
     { await store.WriteMessageOnEndSignAsync(value, ct).ConfigureAwait(false); return true; }, token);
     private async Task<T> Run<T>(string operation, Func<CancellationToken, Task<T>> action, CancellationToken token)
     {
-        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(5));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
         using var scope = logger.BeginScope(new Dictionary<string, object?> { ["OperationId"] = Guid.NewGuid(), ["Operation"] = operation, ["Provider"] = store.GetType().Name });
         var watch = Stopwatch.StartNew(); string outcome = "Failed";

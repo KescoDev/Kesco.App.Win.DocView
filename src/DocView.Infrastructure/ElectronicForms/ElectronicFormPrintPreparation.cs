@@ -53,7 +53,8 @@ public sealed class ElectronicFormPrintPreparation : IPrintPreparation, IAsyncDi
         IPrinterCatalog printers, bool submissionEnabled, CancellationToken token, ILogger? logger = null)
     {
         facts.Validate(); template.Validate(); if (!facts.Templates.Contains(template)) throw new DeliveryRefusalException(DeliveryIssue.Denied);
-        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromMinutes(3));
+        using var budget = new DatabaseAwareDeadline(TimeSpan.FromMinutes(3));
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token, budget.Token);
         await RequireSourceAsync(facts, template, reader, deadline.Token).ConfigureAwait(false);
         var artifact = await producer.RenderAsync(facts, template, deadline.Token).ConfigureAwait(false);
         try
@@ -84,8 +85,7 @@ public sealed class ElectronicFormPrintPreparation : IPrintPreparation, IAsyncDi
     public async ValueTask<OutputFactsReadResult> ReadFactsAsync(PrintRequest request, CancellationToken token)
     {
         if (!Matches(request)) return OutputFactsReadResult.Unavailable();
-        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(20));
-        await RequireSourceAsync(facts, template, reader, deadline.Token).ConfigureAwait(false);
+        await RequireSourceAsync(facts, template, reader, token).ConfigureAwait(false);
         return OutputFactsReadResult.Completed([Selection.Items[0].CapturedFacts]);
     }
     private async Task RequireAsync(PrintRequest request, CancellationToken token)
@@ -99,7 +99,8 @@ public sealed class ElectronicFormPrintPreparation : IPrintPreparation, IAsyncDi
         if (!await gate.WaitAsync(0, token).ConfigureAwait(false)) throw new DeliveryRefusalException(DeliveryIssue.Busy);
         try
         {
-            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(45));
+            using var budget = new DatabaseAwareDeadline(TimeSpan.FromSeconds(45));
+            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token, budget.Token);
             await RequireAsync(request, deadline.Token).ConfigureAwait(false);
             if (!enabled) throw new DeliveryRefusalException(DeliveryIssue.Unavailable);
             if (!SourcePageSettings.IsDefaultOrEmpty && SourceMargins is null) throw new DeliveryRefusalException(DeliveryIssue.Unavailable);
@@ -147,7 +148,8 @@ public sealed class ElectronicFormPrintPreparation : IPrintPreparation, IAsyncDi
     }
     private async ValueTask<PrintRasterPage> RenderAsync(PrintRequest request, int index, int dpiX, int dpiY, CancellationToken token)
     {
-        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(30));
+        using var budget = new DatabaseAwareDeadline(TimeSpan.FromSeconds(30));
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token, budget.Token);
         await RequireAsync(request, deadline.Token).ConfigureAwait(false);
         if (index < 0 || index >= Pages.Length) throw new DeliveryRefusalException(DeliveryIssue.Invalid);
         var page = Pages[index]; var dimensions = Dimensions(page, dpiX, dpiY);

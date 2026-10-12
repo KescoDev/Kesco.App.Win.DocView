@@ -119,8 +119,8 @@ public sealed class DocumentArchiveReviewViewModel : INotifyPropertyChanged, IAs
 
     private async Task ConfirmAsync(CancellationToken token)
     {
-        using var request = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token);
-        request.CancelAfter(TimeSpan.FromMinutes(3));
+        using var budget = new DatabaseAwareDeadline(TimeSpan.FromMinutes(3));
+        using var request = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token, budget.Token);
         try
         {
             if (!await CurrentAsync(request.Token)) { Finish(DocumentArchiveReviewOutcome.Conflict); return; }
@@ -167,7 +167,7 @@ public sealed class DocumentArchiveReviewViewModel : INotifyPropertyChanged, IAs
     {
         foreach (var captured in Second is null ? new[] { First } : new[] { First, Second })
         {
-            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(10));
+            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); // SQL uses the executor timeout.
             var current = native is not null ? await native.ReadAsync(captured.Origin, captured.Properties.DocumentId, deadline.Token)
                 : await catalog!.ReadTargetAsync(captured.Origin, captured.Properties.DocumentId, deadline.Token);
             if (current is null || !captured.HasSameRevision(current)) return false;
@@ -176,7 +176,8 @@ public sealed class DocumentArchiveReviewViewModel : INotifyPropertyChanged, IAs
     }
     private async Task RecoverAsync(CancellationToken token)
     {
-        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token); deadline.CancelAfter(TimeSpan.FromSeconds(30));
+        using var budget = new DatabaseAwareDeadline(TimeSpan.FromSeconds(30));
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token, budget.Token);
         try { if (submitted is not null && native is not null && await native.RecoverAsync(submitted.OperationId, deadline.Token) is { } observation) Apply(observation); }
         catch (Exception error) { try { logger.LogWarning("Native mutation recovery {OperationId} failed with {ExceptionType}", submitted?.OperationId, error.GetType().Name); } catch { } }
     }

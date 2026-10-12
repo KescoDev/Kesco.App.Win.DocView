@@ -240,7 +240,7 @@ public sealed partial class DocumentSaveRemainders(IDocumentSaveJournal journal,
             { Interlocked.Decrement(ref admitted); throw new ObjectDisposedException(nameof(DocumentSaveRemainders)); }
             completion = new(TaskCreationOptions.RunContinuationsAsynchronously); observations.Add(completion.Task);
         }
-        using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromMinutes(2));
+        using var deadline = new DocView.Application.DatabaseAwareDeadline(timeout ?? TimeSpan.FromMinutes(2));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token, lifetime.Token);
         bool acquired = false; var watch = Stopwatch.StartNew(); string outcome = "Failed";
         try

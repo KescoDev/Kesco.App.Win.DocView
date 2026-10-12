@@ -11,7 +11,7 @@ public sealed record DocumentEditingOpenResult(DocumentEditingAvailability Avail
 /// <summary>Prepares the exact archive source and creates a private editing owner after a second authorization check.</summary>
 /// <remarks>Presentation/session registry calls this on any context and owns the returned task/owner. Source copying
 /// and inspection belong to a technical adapter; pure large graph construction is explicitly offloaded as CPU work.
-/// A two-minute preparation deadline includes copy/inspection/recheck. No overlap for one source is permitted by
+/// A two-minute non-SQL preparation budget includes copy/inspection; SQL rechecks use the executor's timeout. No overlap for one source is permitted by
 /// the composition registry, not by this factory. Cancellation/failure releases its own untransferred lease.
 /// Opening never writes to the database/archive or marks a temporary output as saved.</remarks>
 public sealed class DocumentEditingSessionFactory(DocumentEditingAccessService authorization, IEditingArtifactProvider provider, IEditingArtifactRenderer renderer,
@@ -29,7 +29,7 @@ public sealed class DocumentEditingSessionFactory(DocumentEditingAccessService a
     public async Task<DocumentEditingOpenResult> OpenAsync(DocumentReadContext origin, DocumentImageMetadata expected, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(origin); ArgumentNullException.ThrowIfNull(expected);
-        token.ThrowIfCancellationRequested(); using var limit = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+        token.ThrowIfCancellationRequested(); using var limit = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(2));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, limit.Token);
         var watch = Stopwatch.StartNew(); string outcome = "Failed"; IEditingArtifactLease? prepared = null;
         using var scope = logger.BeginScope(new Dictionary<string, object>

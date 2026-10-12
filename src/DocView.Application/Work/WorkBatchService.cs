@@ -105,7 +105,7 @@ public sealed class WorkBatchService(IWorkBatchStore store, ILogger<WorkBatchSer
     /// <summary>Owns deadline and structured outcome; provider diagnostics remain behind the safe error boundary.</summary>
     private async Task<T> RunAsync<T>(string operation, int count, Func<CancellationToken, Task<T>> action, CancellationToken token)
     {
-        using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));
+        using var deadline = new DocView.Application.DatabaseAwareDeadline(timeout ?? TimeSpan.FromSeconds(30));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
         using var scope = logger.BeginScope(new Dictionary<string, object>
         {

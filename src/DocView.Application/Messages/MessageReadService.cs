@@ -59,7 +59,7 @@ public sealed class MessageReadService(IMessageReadStore store, ILogger<MessageR
     /// <summary>Owns one deadline and safe diagnostics; confirmed writes are returned even if cancellation races their completion.</summary>
     private async Task<T> RunAsync<T>(string operation, Func<CancellationToken, Task<T>> action, CancellationToken token)
     {
-        using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));
+        using var deadline = new DocView.Application.DatabaseAwareDeadline(timeout ?? TimeSpan.FromSeconds(30));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
         using var scope = logger.BeginScope(new Dictionary<string, object> { ["OperationId"] = Guid.NewGuid(), ["Operation"] = "MessageRead." + operation, ["Provider"] = store.GetType().Name });
         var watch = Stopwatch.StartNew(); string outcome = "Failed"; logger.LogInformation("Message operation started");

@@ -28,7 +28,7 @@ public sealed class FolderCreator(IFolderCreator provider, ILogger<FolderCreator
     public async Task<WorkFolder?> CreateAsync(WorkFolderKey parent, string input, CancellationToken cancellationToken)
     {
         string name = FolderName.ForCreation(input);
-        using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));
+        using var deadline = new DocView.Application.DatabaseAwareDeadline(timeout ?? TimeSpan.FromSeconds(30));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, deadline.Token);
         using var scope = logger.BeginScope(new Dictionary<string, object> { ["OperationId"] = Guid.NewGuid(),
             ["Operation"] = "Folder.Create", ["EmployeeId"] = parent.EmployeeId, ["ParentFolderId"] = parent.FolderId ?? 0,

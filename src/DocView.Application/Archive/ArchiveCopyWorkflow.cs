@@ -34,7 +34,7 @@ public sealed class ArchiveCopyWorkflow(IDocumentContentReader reader,IArchiveLo
         ArgumentNullException.ThrowIfNull(context);ArgumentNullException.ThrowIfNull(expected);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(destinationArchiveId);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(expected.DocumentId);ArgumentOutOfRangeException.ThrowIfNegativeOrZero(expected.ImageId);
-        token.ThrowIfCancellationRequested();using var limit=new CancellationTokenSource(deadline);
+        token.ThrowIfCancellationRequested();using var limit=new DocView.Application.DatabaseAwareDeadline(deadline);
         using var linked=CancellationTokenSource.CreateLinkedTokenSource(token,limit.Token);
         using var subscription=events.Subscribe(context,expected.DocumentId,expected.ImageId);
         var started=Stopwatch.StartNew();var operation=Guid.NewGuid();string outcome="Failed";

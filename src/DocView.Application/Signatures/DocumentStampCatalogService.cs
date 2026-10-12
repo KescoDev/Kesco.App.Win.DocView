@@ -69,7 +69,7 @@ public sealed class DocumentStampCatalogService(DocumentSignatureService signatu
         ArgumentNullException.ThrowIfNull(expected);
         if (expected.Scope.ImageId is not > 0 || expected.Scope.DocumentId <= 0) throw new ArgumentException("A stored image is required.", nameof(expected));
         token.ThrowIfCancellationRequested();
-        using var limit = new CancellationTokenSource(deadline);
+        using var limit = new DocView.Application.DatabaseAwareDeadline(deadline);
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, limit.Token);
         var watch = Stopwatch.StartNew(); string outcome = "Failed"; int count = 0;
         using var scope = logger.BeginScope(new Dictionary<string, object>
@@ -124,7 +124,7 @@ public sealed class DocumentStampCatalogService(DocumentSignatureService signatu
             expected.Definitions.Any(item => !ValidDefinition(item)) || expected.Definitions.Select(item => item.Id).Distinct().Count() != expected.Definitions.Length)
             throw new ArgumentException("Invalid stamp choice review.", nameof(expected));
         var selected = expected.Definitions.SingleOrDefault(item => item.Id == stampId);
-        token.ThrowIfCancellationRequested(); using var limit = new CancellationTokenSource(deadline);
+        token.ThrowIfCancellationRequested(); using var limit = new DocView.Application.DatabaseAwareDeadline(deadline);
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, limit.Token);
         var watch = Stopwatch.StartNew(); string outcome = "Failed"; int bytes = 0;
         using var scope = logger.BeginScope(new Dictionary<string, object>

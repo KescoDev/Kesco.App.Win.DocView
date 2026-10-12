@@ -35,7 +35,7 @@ public sealed class FolderDeleter(IFolderDeleter provider, ILogger<FolderDeleter
     public async Task<FolderDeletion?> DeleteAsync(WorkFolderKey folder, CancellationToken cancellationToken)
     {
         if (folder.FolderId is null) throw new ArgumentException("An employee root cannot be deleted.", nameof(folder));
-        using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(30));
+        using var deadline = new DocView.Application.DatabaseAwareDeadline(timeout ?? TimeSpan.FromSeconds(30));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, deadline.Token);
         using var scope = logger.BeginScope(new Dictionary<string, object>
         {

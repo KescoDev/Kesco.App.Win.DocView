@@ -50,7 +50,7 @@ public sealed class OperatorLanguageViewModel(IOperatorLanguageStore store, ILog
     {
         await Task.Yield(); // Install ownership before synchronous ports/subscriptions can request close.
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
-        deadline.CancelAfter(TimeSpan.FromSeconds(30)); Issue = "";
+        Issue = "";
         try
         {
             var options = await store.ReadOptionsAsync(deadline.Token);
@@ -77,7 +77,7 @@ public sealed class OperatorLanguageViewModel(IOperatorLanguageStore store, ILog
     {
         await Task.Yield();
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
-        deadline.CancelAfter(TimeSpan.FromSeconds(30)); Issue = "";
+        Issue = "";
         try
         {
             if (!await store.SaveAsync(code, deadline.Token)) { RequiresReload = true; Issue = "Language.MappingUnavailable"; return false; }

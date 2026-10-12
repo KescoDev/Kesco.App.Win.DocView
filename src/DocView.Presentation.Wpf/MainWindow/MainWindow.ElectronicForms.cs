@@ -42,7 +42,7 @@ internal sealed partial class MainWindow
             if (window is null) return new(handoff, false, new(ElectronicFormRouteState.Unavailable));
             registered = true;
             using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token, startupLifetime.Token);
-            deadline.CancelAfter(TimeSpan.FromSeconds(90));
+            // Child SQL/browser phases own their deadlines; this waiter retains caller/close cancellation.
             route = await window.WaitForInitialRouteAsync(deadline.Token);
             if (existing.View is ElectronicFormWorkflowWindow && route.Accepted)
                 route = await window.RecheckRouteAsync(deadline.Token);

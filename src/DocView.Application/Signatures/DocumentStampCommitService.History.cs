@@ -18,7 +18,7 @@ public sealed partial class DocumentStampCommitService
             (removed.Kind == 100 ? removed.StampId is not > 0 : removed.StampId is not null))
             return new(DocumentStampCommitOutcome.Denied);
         if (expected.Properties.Signatures.Any(x => x.Id == removed.Id)) return new(DocumentStampCommitOutcome.Conflict);
-        using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        using var limit = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(30));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, limit.Token);
         var watch = Stopwatch.StartNew(); var outcome = DocumentStampCommitOutcome.Failed;
         try

@@ -30,7 +30,7 @@ public sealed partial class DocumentSaveCoordinator
                 return FromEntry(entry, DocumentSaveIssue.InvalidReceipt, DocumentSaveOutcome.OutcomeUnknown);
             // Exact probe observations survive late caller cancellation. This finite journal-only section
             // never replays SQL/file/finalization actions or guesses private candidate values after restart.
-            using (var recordDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(10)))
+            using (var recordDeadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(10)))
             {
                 if (entry.Phase == DocumentSavePhase.ServerReturned ||
                     entry.Phase == DocumentSavePhase.ContentConfirmed && probe!.Completed != entry.Completed)
@@ -66,7 +66,7 @@ public sealed partial class DocumentSaveCoordinator
         if (!entry.CleanupPending) return (entry, false);
         try
         {
-            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(10));
             return (await AdvanceAsync(entry, entry with { CleanupPending = false }, deadline.Token).ConfigureAwait(false), false);
         }
         catch (Exception error) { DiagnosticFailure(entry.OperationId, entry.Phase, error); return (entry, true); }

@@ -67,7 +67,7 @@ public sealed class MessageSettingsViewModel(IMessagePreferenceStore store, ILog
         finally { IsBusy = false; Notify(); }
     }
     private CancellationTokenSource Deadline()
-    { var value = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token); value.CancelAfter(TimeSpan.FromSeconds(30)); return value; }
+    { var value = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);  return value; }
     private void Fail(Exception error, string issue)
     {
         if (!closed) Issue = issue;
