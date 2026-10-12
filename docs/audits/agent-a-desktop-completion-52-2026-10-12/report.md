@@ -1,5 +1,7 @@
 # A52 — desktop completion, scoped handoff
 
+Дополнение по новому поручению пользователя: [dispatcher-followup.md](dispatcher-followup.md). Оно исправляет ошибочное прежнее утверждение о полноте chunks4096 в общем logger и добавляет before-unwind origin capture, новые evidence и порог логов10 MiB. Статусы и pins ниже — исторический handoff e7065182; итог исходного incident по-прежнему UNKNOWN_CAUSE.
+
 Ветка `codex/agent-a-forms-ui-2026-10-12`. Product **cfbd48faddf9f6b144f8639f342cde8125f54bd9**, tree **6b4e75e868ff9cbe5597e6c48e379ada6f2b3042**. Итог: реализация и доступные focused проверки завершены; полная domain/foreground acceptance не заявлена. Машиночитаемые receipts, hashes и gates — [report.json](report.json).
 
 ## A52-01 — общий cursor: IMPLEMENTED_SCOPED_GUI_SQL_PASS

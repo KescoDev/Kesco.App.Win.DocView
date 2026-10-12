@@ -6,6 +6,8 @@ Common cursor wiring is now applied, not merely proposed: AttachLogger in produc
 
 ## SQL120 — exact A-owned budgets for B phase-budget handoff
 
+Update after the user's dispatcher follow-up: pinned B report **3ceb83a4e7cade3ac4cbe7a2f72c3c21279c5cf1**, product **92ceb0e311b147275598c29fa488d653f7b4f869**, now supplies DatabaseAwareDeadline and sql120-a-direct-budgets.patch. Read-only inspected, no B source imported. Current status **HANDOFF_AVAILABLE_NOT_APPLIED**, superseding the earlier unavailable handoff below. Dispatcher investigation and user-requested 10MiB log rotation are in [dispatcher-followup](../../audits/agent-a-desktop-completion-52-2026-10-12/dispatcher-followup.md).
+
 Coordinator SQL120 docs **41f1841a35bb1c0af72dcf42899c74035a24899d** inspected. Default executor and budget-policy implementation belong to B. No SQL/Dapper/config source imported or changed by A. Please supply the agreed phase-aware hunk/API for these owned routes; an arbitrary outer120s would still cut connection/queue time from the command budget:
 
 - `src/DocView.Application/ElectronicForms/ElectronicFormNavigationService.cs`: ResolveAsync starts `CancelAfter(10s)` before ReadFormAsync and optional dbo.URLs read, both using deadline.Token. This can truncate real SQL120, including sequential reads. Caller cancellation and late-context checks must remain. The unrelated browser main-document40s budget starts later in WPF and must remain unchanged.
@@ -17,6 +19,8 @@ Coordinator SQL120 docs **41f1841a35bb1c0af72dcf42899c74035a24899d** inspected. 
 Known SQL120 outer-budget seams are **INTEGRATION_PENDING**, not PASS. There is no permission to duplicate B's policy in these files. Local folder40s deadline is filesystem-only; readonly zoom and native load/IPC deadlines are unrelated and retained.
 
 ## B51 decision
+
+New layout observation for coordinator/B review: current A product **4a166133409d8e64eeb6c89c1d6a824917ed7d96** has an owned tiny48-page TIFF MainWindow/local-editor reproducer: `Invoke-Proof.ps1 -Mode Layout53 -ArtifactDirectory <new private TEMP> -Seconds150`. Six width/thumbnail-width/scroll/First-Last transitions did not finish within210s,164 own process observations; prior24-step attempt exceeded180s,132 observations. Both owned trees cleaned and mutex returned. No original paused-dispatcher trace captured, no phase trace proving the exact stalled step, and these process counts include conhosts; do not label this original-cause proof or renderer fix. Reproducer uses pre-B52 A runtime; compare only after scoped pinned integration if it remains relevant. A did not modify B lane/worker/cache files. Never use user documents for this proof.
 
 DIV-183 records the already approved base-only thumbnail decision from B's `docs/handoffs/agent-b-found-tiff-50/b51-contract-request.md` at the pinned B commit. No thumbnail/TIFF/Found implementation changed by A. The newly assigned B retry loop remains B scope.
 

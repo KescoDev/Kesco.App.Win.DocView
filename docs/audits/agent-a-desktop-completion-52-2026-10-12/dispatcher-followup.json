@@ -1,0 +1,438 @@
+{
+    "Product":  "4a166133409d8e64eeb6c89c1d6a824917ed7d96",
+    "Tree":  "5ed87eea84db7634a24bce61d1ed2e80914cfde6",
+    "Branch":  "codex/agent-a-forms-ui-2026-10-12",
+    "OriginalIncident":  "UNKNOWN_CAUSE_REAL_REPRO_REQUIRED",
+    "DiagnosticStatus":  "REAL_FRAMEWORK_THROW_ORIGIN_ROUNDTRIP_PASS",
+    "SourceFix":  "Chunk1024 matches common string bound; first chance captures caller before native unwind",
+    "PausedProof":  {
+                        "Passed":  true,
+                        "AppExit":  1,
+                        "CloseRequests":  1,
+                        "Origins":  1,
+                        "Fatal":  2,
+                        "OriginLength":  4134,
+                        "RecoveredOriginLength":  4134,
+                        "CompleteOriginRoundtrip":  true,
+                        "InitiatingMeasureCallerCaptured":  true,
+                        "ActualFrameworkWndProcThrow":  true,
+                        "OriginalIncidentReproduced":  false,
+                        "SyntheticNativeReentry":  true,
+                        "ForeignHandlesTouched":  false,
+                        "Failure":  null
+                    },
+    "Fatal":  {
+                  "Fatal":  10,
+                  "First":  1,
+                  "Close":  1,
+                  "Closed":  1,
+                  "ResourcesDrained":  1,
+                  "UnrelatedOriginCaptures":  0,
+                  "ExceptionRoundtrips":  [
+                                              {
+                                                  "Failure":  1,
+                                                  "Expected":  734,
+                                                  "Recovered":  734,
+                                                  "Exact":  true
+                                              },
+                                              {
+                                                  "Failure":  2,
+                                                  "Expected":  734,
+                                                  "Recovered":  734,
+                                                  "Exact":  true
+                                              },
+                                              {
+                                                  "Failure":  3,
+                                                  "Expected":  734,
+                                                  "Recovered":  734,
+                                                  "Exact":  true
+                                              },
+                                              {
+                                                  "Failure":  4,
+                                                  "Expected":  734,
+                                                  "Recovered":  734,
+                                                  "Exact":  true
+                                              },
+                                              {
+                                                  "Failure":  5,
+                                                  "Expected":  734,
+                                                  "Recovered":  734,
+                                                  "Exact":  true
+                                              },
+                                              {
+                                                  "Failure":  6,
+                                                  "Expected":  734,
+                                                  "Recovered":  734,
+                                                  "Exact":  true
+                                              },
+                                              {
+                                                  "Failure":  7,
+                                                  "Expected":  734,
+                                                  "Recovered":  734,
+                                                  "Exact":  true
+                                              },
+                                              {
+                                                  "Failure":  8,
+                                                  "Expected":  734,
+                                                  "Recovered":  734,
+                                                  "Exact":  true
+                                              },
+                                              {
+                                                  "Failure":  9,
+                                                  "Expected":  734,
+                                                  "Recovered":  734,
+                                                  "Exact":  true
+                                              },
+                                              {
+                                                  "Failure":  10,
+                                                  "Expected":  734,
+                                                  "Recovered":  734,
+                                                  "Exact":  true
+                                              }
+                                          ]
+              },
+    "LogSizeBytes":  10485760,
+    "LoggingTests":  {
+                         "Passed":  58,
+                         "Failed":  0
+                     },
+    "Layout24":  "DEADLINE_FAILED_180S_132_OWN_PROCESS_OBSERVATIONS",
+    "Layout6":  "DEADLINE_FAILED_210S_164_OWN_PROCESS_OBSERVATIONS",
+    "LayoutCausalLink":  "NOT_ESTABLISHED",
+    "BReadOnlyReport":  "3ceb83a4e7cade3ac4cbe7a2f72c3c21279c5cf1",
+    "BSql120":  "HANDOFF_AVAILABLE_NOT_APPLIED",
+    "BProductNotImported":  "92ceb0e311b147275598c29fa488d653f7b4f869",
+    "RuntimeComponents":  [
+                              {
+                                  "Path":  "C:\\docView_migration\\docView\\tools\\validation\\forms-ui-50\\Proof\\bin\\tiff\\Managed\\Release\\net10.0-windows\\DocView.Presentation.Wpf.dll",
+                                  "Sha256":  "6F308E79786AA516F53280A766B79F916CEFC218151EB0654BA68D0FBA6201DE"
+                              },
+                              {
+                                  "Path":  "C:\\docView_migration\\docView\\tools\\validation\\forms-ui-50\\Proof\\bin\\tiff\\Managed\\Release\\net10.0-windows\\DocView.Infrastructure.dll",
+                                  "Sha256":  "AC22D3323485740DE7316E9BD116B0C3CACAA8E8BD287158C01829D38DEF2EC3"
+                              },
+                              {
+                                  "Path":  "C:\\docView_migration\\docView\\tools\\validation\\forms-ui-50\\Proof\\bin\\tiff\\Managed\\Release\\net10.0-windows\\Forms50.Proof.exe",
+                                  "Sha256":  "5256EBD3C7753EF1686251D72D719D469D81827CA6D1623D62388FD4D6146630"
+                              },
+                              {
+                                  "Path":  "C:\\docView_migration\\docView\\tools\\validation\\forms-ui-50\\Proof\\bin\\tiff\\Managed\\Release\\net10.0-windows\\DocView.Browser.Contracts.dll",
+                                  "Sha256":  "FF3578618B6A55CB85FD7A680C1F5665B5DC5CC73850C64180C32C40447BF88E"
+                              },
+                              {
+                                  "Path":  "C:\\docView_migration\\docView\\tools\\validation\\forms-ui-50\\Proof\\bin\\tiff\\Managed\\Release\\net10.0-windows\\LegacyBrowserHost\\DocView.Browser.LegacyHost.dll",
+                                  "Sha256":  "F2492A252E47CB730BFEC953C458B3B950EDF4F87B3829C260B95D6A3C82D102"
+                              }
+                          ],
+    "Receipts":  [
+                     {
+                         "Name":  "BuildFinal",
+                         "Artifact":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A53-BuildFinal-49585b29b173419793d9b0bbefcb8d44",
+                         "Harness":  {
+                                         "Success":  true,
+                                         "NativeExitCode":  0,
+                                         "NormalExit":  true,
+                                         "ForcedCleanup":  false,
+                                         "DeadlineSeconds":  210,
+                                         "WholeTreeProven":  true,
+                                         "RetainedSubsetProven":  true,
+                                         "PipesDrained":  true,
+                                         "ObservedOwnProcesses":  37,
+                                         "FailureType":  null
+                                     },
+                         "Release":  {
+                                         "MutexReturned":  true,
+                                         "SharedAdmission":  false
+                                     },
+                         "Files":  [
+                                       {
+                                           "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A53-BuildFinal-49585b29b173419793d9b0bbefcb8d44\\harness-result.json",
+                                           "Sha256":  "1566B98E6BD247B859140F79A0E03C501FF95592F7130C7B2D368D6F8CB62A8D"
+                                       },
+                                       {
+                                           "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A53-BuildFinal-49585b29b173419793d9b0bbefcb8d44\\invocation-release.json",
+                                           "Sha256":  "A1E7EC5405DABF3A81A40AC10BBED6739664783522B7CF69B34685544F97ECF9"
+                                       },
+                                       {
+                                           "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A53-BuildFinal-49585b29b173419793d9b0bbefcb8d44\\owned-runtime-identities.json",
+                                           "Sha256":  "89A8F97A3AB3E6548E96782814ED834B507BFDE06ED65839B430233D015A395A"
+                                       },
+                                       {
+                                           "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A53-BuildFinal-49585b29b173419793d9b0bbefcb8d44\\owned-exit-observations.json",
+                                           "Sha256":  "CD75D0066D9D9E58D8D66649725F4C6F4C5B4BF6CDD2E9B08C357244A5635FE5"
+                                       }
+                                   ],
+                         "PrivateLogs":  [
+
+                                         ]
+                     },
+                     {
+                         "Name":  "PausedFinal",
+                         "Artifact":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A53-PausedFinal-2cb47e4f16174573bcd6f6a6efcdf45d",
+                         "Harness":  {
+                                         "Success":  true,
+                                         "NativeExitCode":  0,
+                                         "NormalExit":  true,
+                                         "ForcedCleanup":  false,
+                                         "DeadlineSeconds":  210,
+                                         "WholeTreeProven":  true,
+                                         "RetainedSubsetProven":  true,
+                                         "PipesDrained":  true,
+                                         "ObservedOwnProcesses":  3,
+                                         "FailureType":  null
+                                     },
+                         "Release":  {
+                                         "MutexReturned":  true,
+                                         "SharedAdmission":  false
+                                     },
+                         "Files":  [
+                                       {
+                                           "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A53-PausedFinal-2cb47e4f16174573bcd6f6a6efcdf45d\\harness-result.json",
+                                           "Sha256":  "DF78BF017B41FDF1E36A574CAE969FF2BB0BA74495BEB300FE4D499B4509CCB2"
+                                       },
+                                       {
+                                           "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A53-PausedFinal-2cb47e4f16174573bcd6f6a6efcdf45d\\invocation-release.json",
+                                           "Sha256":  "A1E7EC5405DABF3A81A40AC10BBED6739664783522B7CF69B34685544F97ECF9"
+                                       },
+                                       {
+                                           "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A53-PausedFinal-2cb47e4f16174573bcd6f6a6efcdf45d\\owned-runtime-identities.json",
+                                           "Sha256":  "AD734CB330257B78F16F84BE9B68CE3592F45F2D4387C9D5F37F64EDC3BA1ADC"
+                                       },
+                                       {
+                                           "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A53-PausedFinal-2cb47e4f16174573bcd6f6a6efcdf45d\\owned-exit-observations.json",
+                                           "Sha256":  "866411E5472EECC39C84F4E6E9B40FBFB87B54EB3A107B46AB78CB82180F80E3"
+                                       },
+                                       {
+                                           "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A53-PausedFinal-2cb47e4f16174573bcd6f6a6efcdf45d\\paused53.json",
+                                           "Sha256":  "7B4DA16801DEC2297ED787F1B7EBB10E5BD09B8D4B1F07C6BF2A78856344F755"
+                                       }
+                                   ],
+                         "PrivateLogs":  [
+                                             {
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A53-PausedFinal-2cb47e4f16174573bcd6f6a6efcdf45d\\logs\\2026-10-12\\466205d278644b81a20e4ce3727bfdac\\docview.jsonl",
+                                                 "Sha256":  "F5959B1F2536413829F8ECACC7B891513C68EE14C1C94C4C0CCAA71062B2CB8B"
+                                             }
+                                         ]
+                     },
+                     {
+                         "Name":  "FatalFinal",
+                         "Artifact":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A53-FatalFinal-c8816c46f3e541a1af59c6a74150e50c",
+                         "Harness":  {
+                                         "Success":  true,
+                                         "NativeExitCode":  0,
+                                         "NormalExit":  true,
+                                         "ForcedCleanup":  false,
+                                         "DeadlineSeconds":  210,
+                                         "WholeTreeProven":  true,
+                                         "RetainedSubsetProven":  true,
+                                         "PipesDrained":  true,
+                                         "ObservedOwnProcesses":  4,
+                                         "FailureType":  null
+                                     },
+                         "Release":  {
+                                         "MutexReturned":  true,
+                                         "SharedAdmission":  false
+                                     },
+                         "Files":  [
+                                       {
+                                           "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A53-FatalFinal-c8816c46f3e541a1af59c6a74150e50c\\harness-result.json",
+                                           "Sha256":  "FBF71BC9897BEB7FAFDD2C6292388761ADAF00B40967076761616CF0022EC985"
+                                       },
+                                       {
+                                           "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A53-FatalFinal-c8816c46f3e541a1af59c6a74150e50c\\invocation-release.json",
+                                           "Sha256":  "A1E7EC5405DABF3A81A40AC10BBED6739664783522B7CF69B34685544F97ECF9"
+                                       },
+                                       {
+                                           "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A53-FatalFinal-c8816c46f3e541a1af59c6a74150e50c\\owned-runtime-identities.json",
+                                           "Sha256":  "B61D54510723296E89A73A0C80FD9CA883DCCA6A9DD32A103B8DA73672AA33E7"
+                                       },
+                                       {
+                                           "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A53-FatalFinal-c8816c46f3e541a1af59c6a74150e50c\\owned-exit-observations.json",
+                                           "Sha256":  "5A5AA9D3B5D466F6DEB76CB7B2940FBC0F8D18F304D623BBCCC861900CC2352C"
+                                       },
+                                       {
+                                           "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A53-FatalFinal-c8816c46f3e541a1af59c6a74150e50c\\desktop52.json",
+                                           "Sha256":  "B11C97F63BE095B04BF329B70C9281A6FAACC6F65FA39A789171F738C74821FD"
+                                       }
+                                   ],
+                         "PrivateLogs":  [
+                                             {
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A53-FatalFinal-c8816c46f3e541a1af59c6a74150e50c\\logs\\2026-10-12\\e6f1cc3dc02b4c07acf8fb8f61764383\\docview.jsonl",
+                                                 "Sha256":  "177DF43580F11E0A54D0D475C4F4D1B44EA72F838E2D46D3123F9F32D58F61EC"
+                                             }
+                                         ]
+                     },
+                     {
+                         "Name":  "BuildFoldersFinal",
+                         "Artifact":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A53-BuildFoldersFinal-194fb9ce2c004defa96514f7282ed95a",
+                         "Harness":  {
+                                         "Success":  true,
+                                         "NativeExitCode":  0,
+                                         "NormalExit":  true,
+                                         "ForcedCleanup":  false,
+                                         "DeadlineSeconds":  210,
+                                         "WholeTreeProven":  true,
+                                         "RetainedSubsetProven":  true,
+                                         "PipesDrained":  true,
+                                         "ObservedOwnProcesses":  5,
+                                         "FailureType":  null
+                                     },
+                         "Release":  {
+                                         "MutexReturned":  true,
+                                         "SharedAdmission":  false
+                                     },
+                         "Files":  [
+                                       {
+                                           "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A53-BuildFoldersFinal-194fb9ce2c004defa96514f7282ed95a\\harness-result.json",
+                                           "Sha256":  "9B3F14DB43FBACE690E7CEA0AC986571FC2B2645617DEB7660311B92BDE5C703"
+                                       },
+                                       {
+                                           "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A53-BuildFoldersFinal-194fb9ce2c004defa96514f7282ed95a\\invocation-release.json",
+                                           "Sha256":  "A1E7EC5405DABF3A81A40AC10BBED6739664783522B7CF69B34685544F97ECF9"
+                                       },
+                                       {
+                                           "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A53-BuildFoldersFinal-194fb9ce2c004defa96514f7282ed95a\\owned-runtime-identities.json",
+                                           "Sha256":  "9862B695B8176489FBC0012E46D66A2A00F7499806131FC5ED38D0439987A24E"
+                                       },
+                                       {
+                                           "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A53-BuildFoldersFinal-194fb9ce2c004defa96514f7282ed95a\\owned-exit-observations.json",
+                                           "Sha256":  "41DF969716FDD09A8CA23834812DE0E6176CAA355F424A173DBF212B0369FE0B"
+                                       }
+                                   ],
+                         "PrivateLogs":  [
+
+                                         ]
+                     },
+                     {
+                         "Name":  "Layout",
+                         "Artifact":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A53-Layout-43422b7769be40038e475239880eac35",
+                         "Harness":  {
+                                         "Success":  false,
+                                         "NativeExitCode":  null,
+                                         "NormalExit":  false,
+                                         "ForcedCleanup":  true,
+                                         "DeadlineSeconds":  180,
+                                         "WholeTreeProven":  true,
+                                         "RetainedSubsetProven":  true,
+                                         "PipesDrained":  true,
+                                         "ObservedOwnProcesses":  132,
+                                         "FailureType":  "RuntimeException"
+                                     },
+                         "Release":  {
+                                         "MutexReturned":  true,
+                                         "SharedAdmission":  false
+                                     },
+                         "Files":  [
+                                       {
+                                           "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A53-Layout-43422b7769be40038e475239880eac35\\harness-result.json",
+                                           "Sha256":  "26D6E496050A43379B640AF5AC4D2EDA9549790B757CD0C9356ECF2EECA3D6ED"
+                                       },
+                                       {
+                                           "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A53-Layout-43422b7769be40038e475239880eac35\\invocation-release.json",
+                                           "Sha256":  "A1E7EC5405DABF3A81A40AC10BBED6739664783522B7CF69B34685544F97ECF9"
+                                       },
+                                       {
+                                           "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A53-Layout-43422b7769be40038e475239880eac35\\owned-runtime-identities.json",
+                                           "Sha256":  "A2ED7E3965594AEA1F46A84CE32C4A2540C5AE1466C7FD6354D911C6A5A5FD34"
+                                       },
+                                       {
+                                           "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A53-Layout-43422b7769be40038e475239880eac35\\owned-exit-observations.json",
+                                           "Sha256":  "B4E3AC5C841EF809DE7F317705C046E271F790FF7DEDF117072E7F92EF17849C"
+                                       }
+                                   ],
+                         "PrivateLogs":  [
+
+                                         ]
+                     },
+                     {
+                         "Name":  "LayoutFinal",
+                         "Artifact":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A53-LayoutFinal-7a7c2bd6eca84daab627787eecb59067",
+                         "Harness":  {
+                                         "Success":  false,
+                                         "NativeExitCode":  null,
+                                         "NormalExit":  false,
+                                         "ForcedCleanup":  true,
+                                         "DeadlineSeconds":  210,
+                                         "WholeTreeProven":  true,
+                                         "RetainedSubsetProven":  true,
+                                         "PipesDrained":  true,
+                                         "ObservedOwnProcesses":  164,
+                                         "FailureType":  "RuntimeException"
+                                     },
+                         "Release":  {
+                                         "MutexReturned":  true,
+                                         "SharedAdmission":  false
+                                     },
+                         "Files":  [
+                                       {
+                                           "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A53-LayoutFinal-7a7c2bd6eca84daab627787eecb59067\\harness-result.json",
+                                           "Sha256":  "6C0737C6F7985C099E396E318AB9ECBBA1A758BAA7778D45818420B9A25299DA"
+                                       },
+                                       {
+                                           "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A53-LayoutFinal-7a7c2bd6eca84daab627787eecb59067\\invocation-release.json",
+                                           "Sha256":  "A1E7EC5405DABF3A81A40AC10BBED6739664783522B7CF69B34685544F97ECF9"
+                                       },
+                                       {
+                                           "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A53-LayoutFinal-7a7c2bd6eca84daab627787eecb59067\\owned-runtime-identities.json",
+                                           "Sha256":  "32D4258C5925DD9425CF3CD173D3A8E079F6EAA384BCA114A5B160EFA0A831B4"
+                                       },
+                                       {
+                                           "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A53-LayoutFinal-7a7c2bd6eca84daab627787eecb59067\\owned-exit-observations.json",
+                                           "Sha256":  "6387C6DAC40DB2857069F25EF65E7542D102FA9BB4DCCDC66D15B69D81F82114"
+                                       }
+                                   ],
+                         "PrivateLogs":  [
+
+                                         ]
+                     },
+                     {
+                         "Name":  "Logging",
+                         "Artifact":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A53-Logging-ee9ca3f11ef94073a9cc1de442af586a",
+                         "Harness":  {
+                                         "Success":  true,
+                                         "NativeExitCode":  0,
+                                         "NormalExit":  true,
+                                         "ForcedCleanup":  false,
+                                         "DeadlineSeconds":  210,
+                                         "WholeTreeProven":  true,
+                                         "RetainedSubsetProven":  true,
+                                         "PipesDrained":  true,
+                                         "ObservedOwnProcesses":  13,
+                                         "FailureType":  null
+                                     },
+                         "Release":  {
+                                         "MutexReturned":  true,
+                                         "SharedAdmission":  false
+                                     },
+                         "Files":  [
+                                       {
+                                           "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A53-Logging-ee9ca3f11ef94073a9cc1de442af586a\\harness-result.json",
+                                           "Sha256":  "33D71DA7CC68ECE48A9CC638D624CBFA2E86E422ECB743025A01C063BA17ED95"
+                                       },
+                                       {
+                                           "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A53-Logging-ee9ca3f11ef94073a9cc1de442af586a\\invocation-release.json",
+                                           "Sha256":  "A1E7EC5405DABF3A81A40AC10BBED6739664783522B7CF69B34685544F97ECF9"
+                                       },
+                                       {
+                                           "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A53-Logging-ee9ca3f11ef94073a9cc1de442af586a\\owned-runtime-identities.json",
+                                           "Sha256":  "2A08023A485FAB7BC220E59CE8DD857CD14F3A7BBA6A2B03B05C43E0D61D8C51"
+                                       },
+                                       {
+                                           "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A53-Logging-ee9ca3f11ef94073a9cc1de442af586a\\owned-exit-observations.json",
+                                           "Sha256":  "4FEB00B61F32BFC6FEA1C40B2623DE574FAFDDD518E5582BEE9BED3405D7A905"
+                                       },
+                                       {
+                                           "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A53-Logging-ee9ca3f11ef94073a9cc1de442af586a\\logging53.trx",
+                                           "Sha256":  "31F28DDB4F1CA6E10DFF59471BF21100B02DB3FB5C7601595137522119927DCD"
+                                       }
+                                   ],
+                         "PrivateLogs":  [
+
+                                         ]
+                     }
+                 ],
+    "AllOwnGuardsReleased":  true,
+    "ForeignProcessesTerminated":  false,
+    "Publication":  false,
+    "ProtectedHost":  "Git metadata only, unchanged abf9a00dd0f61be53ee2f8530d805368d6b83e76"
+}
