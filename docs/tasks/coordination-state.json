@@ -1,9 +1,9 @@
 {
   "schema_version": 4,
   "repository": "KescoDev/Kesco.App.Win.DocView",
-  "updated_at": "2026-10-12T19:16:29Z",
+  "updated_at": "2026-10-12T19:25:02Z",
   "owner": "ChatGPT coordinator",
-  "phase": "MERGED55_POSTMERGE_VALIDATION_ASSIGNED",
+  "phase": "POSTMERGE55_VALIDATION_WITH_A56_THUMBNAIL_SQL",
   "integration_branch": "codex/docview-rewrite",
   "integration_source_sha": "fc66573c4af99e7753f2eff55d845eb6f3038084",
   "integration_source_tree": "85da904829ae2a9b478c4f4ed61ced8e54908d57",
@@ -28,7 +28,15 @@
       "process_started": false,
       "expected_handoff": "docs/audits/agent-a-postmerge-55-2026-10-12/report.md",
       "expected_receipt": "docs/audits/agent-a-postmerge-55-2026-10-12/report.json",
-      "next_task": "docs/tasks/agent-a-sql-optimization-56-2026-10-12.md"
+      "supplemental_tasks": [
+        {
+          "task_id": "A-THUMBNAIL-SQL-56",
+          "task": "docs/tasks/agent-a-thumbnail-sql-56-2026-10-12.md",
+          "status": "ASSIGNED_ACTIVE_WITH_A55",
+          "expected_handoff": "docs/audits/agent-a-thumbnail-sql-56-2026-10-12/report.md",
+          "expected_receipt": "docs/audits/agent-a-thumbnail-sql-56-2026-10-12/report.json"
+        }
+      ]
     },
     "B": {
       "status": "WAIT_POSTMERGE55",
@@ -45,17 +53,17 @@
       "process_started": false,
       "expected_handoff": "docs/audits/agent-b-transient-thumbnail-corrections-54-2026-10-12/report.md",
       "expected_receipt": "docs/audits/agent-b-transient-thumbnail-corrections-54-2026-10-12/report.json",
-      "next_task": "docs/tasks/agent-b-thumbnail-sql-56-2026-10-12.md"
+      "next_task": "docs/tasks/agent-b-sql-optimization-56-2026-10-12.md"
     }
   },
   "ownership": {
-    "current_task": "docs/tasks/parallel-completion-52-2026-10-12.md",
-    "A": "Desktop/browser/foreground/fatal lifecycle + own composition. Exact pinned two-file dependency import only; shared cursor implementation remains B.",
-    "B": "End-to-end B51 viewer/editor/session/cache/filter/scheduler ownership expanded by plan; B50 narrow scopes retained.",
-    "shared_file_policy": "One physical implementation owner. Only two frozen cursor files may be copied unchanged by A from pin65bd172; no moving branch imports.",
+    "current_task": "docs/tasks/parallel-sql-optimization-56-2026-10-12.md",
+    "A": "A55 validation plus complete A-THUMBNAIL-SQL-56 implementation/wiring/tests directly in integration; protected host excluded; frozen central timeout/cursor APIs unchanged.",
+    "B": "WAIT; later B-SQL-OPTIMIZATION-56 in a separate branch after review.",
+    "shared_file_policy": "A sole current product owner for A55+A56. B starts only after review and branch assignment. Coordinator owns shared task/state docs.",
     "protected_host_blob": "abf9a00dd0f61be53ee2f8530d805368d6b83e76"
   },
-  "ownership_revision": "POSTMERGE55_A_ONLY_MINIMAL_CORRECTIONS",
+  "ownership_revision": "POSTMERGE55_WITH_A56_THUMBNAIL_SQL",
   "merge_plan": {
     "status": "MERGED",
     "merge_commit": "fc66573c4af99e7753f2eff55d845eb6f3038084",
@@ -65,7 +73,7 @@
       "df1c8444ee85021021608bfbbbbaec1a8605edaa",
       "eaabdce64a919e072f535027da3d1a0b6961dbe5"
     ],
-    "next_gate": "A55 scoped integrated validation",
+    "next_gate": "A55 combined validation plus A-THUMBNAIL-SQL-56 implementation and evidence, coordinator review; then B branch",
     "agents_may_merge": false
   },
   "historical_state_commit": "438ee5392d9394294ae77020039fe8a1b55f81d8",
@@ -201,7 +209,7 @@
   },
   "shared_stand_review_rule": "No shared lock even within one session; unique invocation mutex, own PID/starttime/SessionId/descendants and synthetic fixtures; bounded supervisor, owned cleanup only.",
   "integration_evidence_policy": "exclude_all_B_screenshots_and_embedded_bundles_and_agent_a_desktop_evidence_directory_from_final_tree_preserve_pinned_review_links",
-  "latest_user_direction": "2026-10-12 22:16 MSK: queue B thumbnail DB corrections after accepted merge validation and separate branch; queue DB access analysis/optimization after branch split.",
+  "latest_user_direction": "2026-10-12 22:25 MSK: transfer thumbnail SQL corrections to A now during merge validation in integration; transfer general DB analysis/optimization to B after accepted merged state and own branch.",
   "audit_ownership": {
     "owner": "COORDINATOR",
     "task": "REVIEW_REV40_HANDOFFS",
@@ -426,25 +434,26 @@
     "report": "docs/audits/merge-incident48-2026-10-12/coordinator-review.md"
   },
   "future_parallel_assignment": {
-    "status": "QUEUED_AFTER_A55_REVIEW_AND_BRANCH_SPLIT",
+    "status": "SUPERSEDED_BY_REVISION56_2_SEQUENTIAL_ASSIGNMENT",
     "plan": "docs/tasks/parallel-sql-optimization-56-2026-10-12.md",
-    "activation_requires": [
-      "Coordinator accepts A55 report/fixes",
-      "Two separate branches from one accepted integration commit",
-      "Record actual refs/base and activate START/state"
-    ],
     "branches_created": false,
     "base_sha": null,
-    "A": {
-      "task_id": "A-SQL-OPTIMIZATION-56",
-      "task": "docs/tasks/agent-a-sql-optimization-56-2026-10-12.md",
-      "planned_branch": "codex/agent-a-sql-optimization-56"
-    },
+    "A": null,
     "B": {
-      "task_id": "B-THUMBNAIL-SQL-56",
-      "task": "docs/tasks/agent-b-thumbnail-sql-56-2026-10-12.md",
-      "planned_branch": "codex/agent-b-thumbnail-sql-56"
-    }
+      "task_id": "B-SQL-OPTIMIZATION-56",
+      "task": "docs/tasks/agent-b-sql-optimization-56-2026-10-12.md",
+      "status": "QUEUED_AFTER_A55_A56_REVIEW_AND_OWN_BRANCH",
+      "planned_branch": "codex/agent-b-sql-optimization-56"
+    },
+    "activation_requires": [
+      "Coordinator accepts A55 including A-THUMBNAIL-SQL-56 fixes",
+      "Create B separate branch from accepted integration SHA",
+      "Activate B START/state"
+    ],
+    "superseded_planned_branches": [
+      "codex/agent-a-sql-optimization-56",
+      "codex/agent-b-thumbnail-sql-56"
+    ]
   },
   "previous_follow_up_automation": {
     "id": "6ac40c9624f08191a4e5b20240a56125",
@@ -1657,11 +1666,12 @@
     }
   },
   "thumbnail_database_contract": {
-    "status": "USER_APPROVED_QUEUED_IMPLEMENTATION",
-    "task": "docs/tasks/agent-b-thumbnail-sql-56-2026-10-12.md",
+    "status": "USER_APPROVED_ASSIGNED_A_WITH_POSTMERGE55",
+    "task": "docs/tasks/agent-a-thumbnail-sql-56-2026-10-12.md",
     "authority_revision_copies": "Image load only; no per-thumbnail or per-viewport-group revalidation",
     "rotations": "One bounded batch for missing visible pages; reuse within image-load session",
     "thumbnail_render_sql": 0,
-    "scope": "Viewer/editor thumbnails only; writes/receipts/full-view unchanged"
+    "scope": "Viewer/editor thumbnails only; writes/receipts/full-view unchanged",
+    "owner": "A"
   }
 }

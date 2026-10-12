@@ -1,28 +1,3 @@
-# Б56 — миниатюры без повторных проверок БД
-Статус: QUEUED_AFTER_A55_REVIEW_AND_BRANCH_SPLIT. Начать только после принятия A55 координатором и назначения отдельной ветки из [плана56](parallel-sql-optimization-56-2026-10-12.md). До этого Б сохраняет WAIT_POSTMERGE55. Все границы плана обязательны.
+# Переназначено агенту А — 12.10.2026 22:25 МСК
 
-## Цель и основание
-Пользователь12.10.2026 22:09 МСК прямо определил: доступ к документу в выбранном разделе, актуальность изображения и архивные копии проверяются только при загрузке изображения, не при отрисовке миниатюр. Получать сведения для группы видимых миниатюр.
-На source84e93f8e7d52db8dae8baad60ec4d3a3733c4fa3 успешный viewport cache miss проходит outer Revalidate → inner ReadPage → Copies → inner ReadPage → outer Revalidate. Это четыре Content.ImagePage плюс один Content.Copies; cache hit всё ещё вызывает Revalidate. Source count, не runtime benchmark. Старые логи до merge не использовать как актуальный baseline. Вариант «пять запросов заменить тремя на страницу» НЕ является целью.
-
-## Реализация
-1. Проследить фактический production путь обычного viewer и редактора, включая wrappers/local/external images. При загрузке выбранного изображения сформировать image-load snapshot с уже разрешённым контекстом, metadata/version и копиями. Miniature renderer получает подготовленный source descriptor, а не заново вызывает generic guarded full-page маршрут.
-2. Убрать из thumbnail cache-hit/miss/render/publish повторные DB проверки доступа, metadata/version и копий. Не переносить их в иной wrapper/фоновый task/проверку каждой видимой группы. Данные одного image-load переиспользуются до явной инвалидации. Проверки перед записью и другие нетронутые контракты сохраняются.
-3. Через Application port и Persistence provider читать повороты недостающих видимых страниц одной параметризованной ограниченной SQL выборкой на группу. Не N individual SELECT в одном batch и не цикл ReadPageAsync. Для обычной видимой группы — одно исполнение; при пределе размера допустимы ограниченные chunks с объяснённой границей. Только SQL2008R2-compatible средства, существующие таблицы/views, без DDL/изменения SP. Номера/идентичности нормализовать, дедуплицировать и ограничить до SQL. Не добавлять в этот read повторное чтение access/version/copies; существующая защита DB connection/views остаётся.
-4. Хранить полученные rotations в image-load session; отсутствие записи значит default0 только после успешно завершённой полной выборки, но не при error/cancel/частичном результате. При overlap viewport объединять недостающие страницы, не запускать одинаковые in-flight reads. Не грузить метаданные всех1000страниц без необходимости. Никакого опроса БД при каждом layout/focus/paint.
-5. Rotation снапшот связывать с физической страницей/поколением источника, учитывать editor reorder/delete/insert/собственный поворот и draft transform. Local unsaved image/страницы без DB identity работают без искусственного SQL. Отмена/поздний ответ старого поколения не обновляют новое изображение или кэш.
-6. Известные изменения после save/rotation/copy, существующие уведомления и explicit refresh инвалидируют только необходимые сведения/кадры; access revocation/удаление через существующие события очищают старую сессию. Новый image load снова выполняет проверки. Не придумывать дополнительный per-thumbnail recheck для потерянного уведомления, новый polling или transport. Ограничения доставки уведомлений отдельно описать.
-7. Miniatures base-only: DB stamps, TIFF/Wang/PDF/draft overlay annotations не читать/не накладывать. Baked pixels сохраняются. Full view/print/export/save/правила проверки этих операций не ломать.
-8. Resize с неизменным набором страниц — только layout, без SQL/decode/замены готовых bitmap. Для вновь видимых страниц читать только отсутствующие rotations, затем render. Сохранить B52–B54 terminal/transient admission, конечные retries по external demand, cancellation/drain, bounded memory, отсутствие viewport/error feedback.
-
-## Проверка и критерии
-- Чётко раздельные счётчики: image-load SQL, rotation-batch SQL, thumbnail SQL, decode/cache outcomes; actual viewer и editor wiring, а не только fake renderer.
-- После загрузки изображения и получения rotations render/cache-hit/повторная видимость уже подготовленных страниц: 0 SQL; resize неизменной группы: 0 SQL/0 decode/0 bitmap replacements.
-- Для новой группы без rotations: 1 batch read в обычном bounded случае, 0 per-page Content.ImagePage/Content.Copies; число access/version/copy checks не растёт с количеством миниатюр.
-- Focus/rapid scroll/overlap, source switch during read, cancel/close, zero/mixed rotations, explicit refresh, own edit/rotation, terminal/transient decode failure, local images. Не объявлять default0 при SQL error.
-- Отдельно проверить, что full view и write confirmation остались прежними; существующие meaningful regression filters без Full/corpus/soak.
-- Сравнить одинаковые короткие viewer/editor действия на baseline и fixed package: по5повторов, SQL counts, среднее и максимум elapsed, cancellations/errors; cold/warm результаты разделить. Само число round trips недостаточно для обещания ускорения. Finite supervisor/own cleanup; недоступный GUI/SQL честно BLOCKED, не заменять source proof.
-- Не менять central120, cursor или deadline policy. Actual batch показывает wait cursor с восстановлением после cleanup.
-
-## Сдача
-docs/audits/agent-b-thumbnail-sql-56-2026-10-12/report.md и report.json: exact base/head/tree/build/backend, pipeline до/после общими блоками без исходного кода, затронутые контракты, схема инвалидации, counters5runs, tests, ограничения, residual findings. Никаких исходных пользовательских файлов/сырых журналов/credentials в Git. После публикации обычным push только своей новой ветки остановиться для review.
+Этот бывший B56 пакет передан А и выполняется сейчас вместе с A55 непосредственно в codex/docview-rewrite. Действующее задание: [A-THUMBNAIL-SQL-56](agent-a-thumbnail-sql-56-2026-10-12.md). Прежнее ожидание отдельной ветки для миниатюр отменено. Б этот пакет не выполняет.
