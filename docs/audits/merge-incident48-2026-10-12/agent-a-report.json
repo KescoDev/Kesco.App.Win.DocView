@@ -1,0 +1,578 @@
+﻿{
+    "Task":  "A-POSTMERGE-INC48-NOGUI",
+    "Status":  "PASS_MERGE_NON_GUI_SCOPED",
+    "Merge":  "a5a30042281f5bee84a4ed264a7a8f772d6e0204",
+    "MergeTree":  "97ecf5cece5d00b59d8cecbd52a2ca722fde8c00",
+    "MergeParents":  [
+                         "27dcf19ee2535faf8cec56d0e73108db272dea06",
+                         "986ae8bf1aa81d2a199ba7a2b9f97bf6c2f67f12"
+                     ],
+    "TestedSource":  "bfc27059ee5d3c48a10cb7551a1b694c531a9dad",
+    "TestedTree":  "363d958149e715ec63f4879d90a9f5ca34cf7a0e",
+    "CoordinatorDocs":  "e0fd450fabd0cd4d9f9810cb40117c522a978b88",
+    "ProtectedBlobMetadata":  "abf9a00dd0f61be53ee2f8530d805368d6b83e76",
+    "ProtectedContentsInspected":  false,
+    "GuiStatus":  "NOT_RUN_BY_USER_REQUEST",
+    "RealDomain":  "NOT_RUN",
+    "ProductionWrites":  "NOT_RUN",
+    "NewMergeDefects":  {
+                            "M48_01":  "CLOSED_SOURCE_PORTABLE_TESTS",
+                            "Gui":  "NOT_RUN_BY_USER_REQUEST",
+                            "M48_02":  "CLOSED_SOURCE_PORTABLE_TESTS_PARENT_B_DEFECT"
+                        },
+    "Builds":  [
+                   "WPF+Worker Managed PASS",
+                   "WPF+Worker Native PASS",
+                   "Browser.Contracts/Wpf/Host/LegacyHost PASS"
+               ],
+    "PortableTests":  {
+                          "Failed":  0,
+                          "Skipped":  0,
+                          "Total":  157,
+                          "Passed":  157
+                      },
+    "Headless":  {
+                     "PublishedNative":  12,
+                     "Gui":  false,
+                     "Native":  12,
+                     "Managed":  12,
+                     "Database":  false
+                 },
+    "ExecutionCommands":  [
+                              "Invoke-Check.ps1 -Mode Managed",
+                              "Invoke-Check.ps1 -Mode Native",
+                              "Invoke-Check.ps1 -Mode Browser",
+                              "Invoke-Check.ps1 -Mode Tests",
+                              "Invoke-Check.ps1 -Mode Headless",
+                              "Invoke-Check.ps1 -Mode Publish -Destination \u003crecorded\u003e -ExpectedSourceCommit \u003crecorded\u003e",
+                              "Test-PublishedWorker.ps1 -PackageDirectory \u003crecorded\u003e"
+                          ],
+    "Binaries":  [
+                     {
+                         "Path":  "src/DocView.Presentation.Wpf/bin/tiff/Managed/Release/net10.0-windows/DocView.Presentation.Wpf.dll",
+                         "Sha256":  "3E162BE3CE35BDB018275C208E9E7B30CA8604C633E2245AD9956913AE9120E6"
+                     },
+                     {
+                         "Path":  "src/DocView.Presentation.Wpf/bin/tiff/Native/Release/net10.0-windows/DocView.Presentation.Wpf.dll",
+                         "Sha256":  "D7ED85AFFC5A56B279D6183DD9C5CC84A0F366CB02A0C9E907FCB7198518ADD6"
+                     },
+                     {
+                         "Path":  "src/DocView.Imaging.Worker/bin/tiff/Managed/Release/net10.0/win-x64/DocView.Imaging.Worker.exe",
+                         "Sha256":  "2739B175F8953C477431F0FFD047433ACDABEFC769B2DFCFF94588A0E3BEC963"
+                     },
+                     {
+                         "Path":  "src/DocView.Imaging.Worker/bin/tiff/Native/Release/net10.0/win-x64/DocView.Imaging.Worker.exe",
+                         "Sha256":  "2739B175F8953C477431F0FFD047433ACDABEFC769B2DFCFF94588A0E3BEC963"
+                     },
+                     {
+                         "Path":  "src/DocView.Browser.Host/bin/tiff/Managed/Release/net10.0-windows/win-x64/DocView.Browser.Host.dll",
+                         "Sha256":  "D30D1D2A82A2970073E5F48741B6E709E1F4B420E8231A621ABC8BC8466639C9"
+                     },
+                     {
+                         "Path":  "src/DocView.Browser.LegacyHost/bin/tiff/Managed/Release/net10.0-windows/win-x64/DocView.Browser.LegacyHost.dll",
+                         "Sha256":  "CF9D67479FB716FDAE84E80120A485398C4F6F43D0A53D82ED344244DA8DBC25"
+                     },
+                     {
+                         "Path":  "src/DocView.Imaging.Worker/bin/tiff/Managed/Release/net10.0/win-x64/DocView.Imaging.Worker.dll",
+                         "Sha256":  "7B26079B88AEA21F6FB1ED9DB73A65A1D32AC5E5DE40B1F4DC1A0AACD560C84B"
+                     },
+                     {
+                         "Path":  "src/DocView.Imaging.Worker/bin/tiff/Native/Release/net10.0/win-x64/DocView.Imaging.Worker.dll",
+                         "Sha256":  "422F388158B0C0DB4EB79ED51BC029673DE96D19A162EF59C2AE4D61FF608BA7"
+                     },
+                     {
+                         "Path":  "src/DocView.Browser.Host/bin/tiff/Managed/Release/net10.0-windows/win-x64/DocView.Browser.Contracts.dll",
+                         "Sha256":  "4108C7186BAAA65EA0297D52988497D7C363401ABBD29B7ABA657A1873750D5D"
+                     },
+                     {
+                         "Path":  "src/DocView.Browser.LegacyHost/bin/tiff/Managed/Release/net10.0-windows/win-x64/DocView.Browser.Contracts.dll",
+                         "Sha256":  "4108C7186BAAA65EA0297D52988497D7C363401ABBD29B7ABA657A1873750D5D"
+                     }
+                 ],
+    "Publication":  {
+                        "PackageMiB":  630.3,
+                        "ExecutableHashes":  [
+                                                 {
+                                                     "Path":  "DocView.exe",
+                                                     "Bytes":  32196148,
+                                                     "Sha256":  "C326796C84C0EBC831BA19C9AB7CF26A4629848F354799587E52B1F1A3AA7F77"
+                                                 },
+                                                 {
+                                                     "Path":  "ImagingWorker/DocView.Imaging.Worker.exe",
+                                                     "Bytes":  4195258,
+                                                     "Sha256":  "A877C0184FAF9B0402853A0CC76FDADA74BBAF7677844B3533A6F0F3A5F0063E"
+                                                 },
+                                                 {
+                                                     "Path":  "BrowserHost/DocView.Browser.Host.exe",
+                                                     "Bytes":  265259,
+                                                     "Sha256":  "203DFF18EA81833E7C1A1872AB991DAB082F7618AA897EEBBB8E8781E8DC8C10"
+                                                 },
+                                                 {
+                                                     "Path":  "LegacyBrowserHost/DocView.Browser.LegacyHost.exe",
+                                                     "Bytes":  247546,
+                                                     "Sha256":  "DD9EEA4E09A030AF9B525FC2FE620D0EA06DACCC1F65567FC2264C264D8B864B"
+                                                 }
+                                             ],
+                        "ManifestVerified":  true,
+                        "LoggingFixCommitsImported":  false,
+                        "ZipHashVerified":  true,
+                        "DeploymentProbe":  false,
+                        "GuiSmoke":  "NOT_RUN_BY_USER_REQUEST",
+                        "ActualPublishedHeadlessWorkerPassed":  true,
+                        "CoreClrCopies":  1,
+                        "ManifestSha256":  "129246516F809512B745F9E794E996EBF21C60B010033792BCDDA112DFE51ED7",
+                        "Zip":  "C:\\docView_migration\\publish\\DocView-Native-20261012-133531.zip",
+                        "Directory":  "C:\\docView_migration\\publish\\DocView-Native-20261012-133531",
+                        "PrivateSharedRuntime":  true,
+                        "Source":  "bfc27059ee5d3c48a10cb7551a1b694c531a9dad",
+                        "ZipSha256":  "6C22827B5456A1C70E4CE12CCA457A1BFC4987DE587553295A1508D10D8BB6B9",
+                        "ZipMiB":  269.4,
+                        "Runtime":  "10.0.12",
+                        "Backend":  "Native"
+                    },
+    "RemainingBacklog":  [
+                             "Archive replacement ADR and three native paths",
+                             "Stamp SourceEvidence contradiction and typed compositor stage/layer IPC",
+                             "Original crash/PDF/user TIFF cases and deployment identity",
+                             "Full fidelity/roundtrip/output faults",
+                             "Real remote domain/IWA/form persistence",
+                             "GUI focus/DPI/navigation/cursor and compound mutation acceptance",
+                             "External local Save not implemented",
+                             "Separate logging commits 7bec2b23/274cbefe not imported",
+                             "Fax paused; close122 deferred"
+                         ],
+    "Evidence":  [
+                     {
+                         "Mode":  "Managed",
+                         "Directory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Merge48-managed-2ff95f19038b4794838b8e97c9c5aaa4",
+                         "Supervision":  {
+                                             "Success":  true,
+                                             "NativeExitCode":  0,
+                                             "NormalExit":  true,
+                                             "ForcedCleanup":  false,
+                                             "DeadlineSeconds":  300,
+                                             "WholeTreeProven":  true,
+                                             "RetainedSubsetProven":  true,
+                                             "PipesDrained":  true,
+                                             "ObservedOwnProcesses":  31,
+                                             "FailureType":  null
+                                         },
+                         "Files":  [
+                                       {
+                                           "Name":  "admitted",
+                                           "Bytes":  8,
+                                           "Sha256":  "52563F898870E6CE7817B3FFBD430DF2104719A74FC408CBE24EB9F481078CE4"
+                                       },
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Bytes":  298,
+                                           "Sha256":  "F74DA598AA500007CC274FB6300950B03ACD9E280EBA3DBDB86D9F947F8EF1A6"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Bytes":  94,
+                                           "Sha256":  "8CA994AF7B98949E12680EFC81BD7A4D4D42B27FD6ACFE97D9210B03924FE6AC"
+                                       },
+                                       {
+                                           "Name":  "launcher.stderr.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "launcher.stdout.txt",
+                                           "Bytes":  213181,
+                                           "Sha256":  "AB8EA8686F65D2896B803E738E722C621F870AD1B87641ACACBF9092DCFD8618"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Bytes":  10045,
+                                           "Sha256":  "B233E578771D72CC6B12F4E66AB8E30DB0F6E2476D03C031D03F5C45DCB409A2"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Bytes":  6120,
+                                           "Sha256":  "0A5EAAEC3F3EEE39DDF5CDB7373E3277D73BC4F3023FD51367EB5D86802E2873"
+                                       }
+                                   ]
+                     },
+                     {
+                         "Mode":  "Managed2",
+                         "Directory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Merge48-managed2-d35be0ecdbd9440bb14eda579259cac8",
+                         "Supervision":  {
+                                             "Success":  true,
+                                             "NativeExitCode":  0,
+                                             "NormalExit":  true,
+                                             "ForcedCleanup":  false,
+                                             "DeadlineSeconds":  300,
+                                             "WholeTreeProven":  true,
+                                             "RetainedSubsetProven":  true,
+                                             "PipesDrained":  true,
+                                             "ObservedOwnProcesses":  31,
+                                             "FailureType":  null
+                                         },
+                         "Files":  [
+                                       {
+                                           "Name":  "admitted",
+                                           "Bytes":  8,
+                                           "Sha256":  "52563F898870E6CE7817B3FFBD430DF2104719A74FC408CBE24EB9F481078CE4"
+                                       },
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Bytes":  298,
+                                           "Sha256":  "F74DA598AA500007CC274FB6300950B03ACD9E280EBA3DBDB86D9F947F8EF1A6"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Bytes":  94,
+                                           "Sha256":  "8CA994AF7B98949E12680EFC81BD7A4D4D42B27FD6ACFE97D9210B03924FE6AC"
+                                       },
+                                       {
+                                           "Name":  "launcher.stderr.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "launcher.stdout.txt",
+                                           "Bytes":  213181,
+                                           "Sha256":  "A5192D30A53AEC4769538DB79ED1460FC4F1A5BF1F40F35C4515D2C367BDD217"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Bytes":  9494,
+                                           "Sha256":  "2F12CAE20C5D81472FAFF64AC0A5DC88820B288A62FC04CA6D58FA0B0390C6BF"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Bytes":  6116,
+                                           "Sha256":  "16A64D54FFD193EA169F7FFB6E85BB9ADC3E0FE7FC679B5D3F4B5D81C9F2D3EC"
+                                       }
+                                   ]
+                     },
+                     {
+                         "Mode":  "Native",
+                         "Directory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Merge48-native-4cf91e5548b54569b26589ae558eca55",
+                         "Supervision":  {
+                                             "Success":  true,
+                                             "NativeExitCode":  0,
+                                             "NormalExit":  true,
+                                             "ForcedCleanup":  false,
+                                             "DeadlineSeconds":  300,
+                                             "WholeTreeProven":  true,
+                                             "RetainedSubsetProven":  true,
+                                             "PipesDrained":  true,
+                                             "ObservedOwnProcesses":  46,
+                                             "FailureType":  null
+                                         },
+                         "Files":  [
+                                       {
+                                           "Name":  "admitted",
+                                           "Bytes":  8,
+                                           "Sha256":  "52563F898870E6CE7817B3FFBD430DF2104719A74FC408CBE24EB9F481078CE4"
+                                       },
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Bytes":  298,
+                                           "Sha256":  "0018EB00EA9B880A0EC025F9847DA44C1E0A07AE8BC28D71AB95B28D77D3AEC3"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Bytes":  94,
+                                           "Sha256":  "8CA994AF7B98949E12680EFC81BD7A4D4D42B27FD6ACFE97D9210B03924FE6AC"
+                                       },
+                                       {
+                                           "Name":  "launcher.stderr.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "launcher.stdout.txt",
+                                           "Bytes":  221394,
+                                           "Sha256":  "7E71319478567FBE3892585164860FC6B99177E791492E708667B4EAD6916D93"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Bytes":  13948,
+                                           "Sha256":  "EF65E9E863A4AF3987EE81CE61908FD44EE21B6AAE2ADB8F304ED6C63EF76949"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Bytes":  9675,
+                                           "Sha256":  "86D29766A0EFD332C0FBDB4F06F6801E224C1762BB9153A60DDB9B647EEE7D3C"
+                                       }
+                                   ]
+                     },
+                     {
+                         "Mode":  "Browser",
+                         "Directory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Merge48-browser-ae430063b7524d35a1e5b2968ad698e7",
+                         "Supervision":  {
+                                             "Success":  true,
+                                             "NativeExitCode":  0,
+                                             "NormalExit":  true,
+                                             "ForcedCleanup":  false,
+                                             "DeadlineSeconds":  300,
+                                             "WholeTreeProven":  true,
+                                             "RetainedSubsetProven":  true,
+                                             "PipesDrained":  true,
+                                             "ObservedOwnProcesses":  9,
+                                             "FailureType":  null
+                                         },
+                         "Files":  [
+                                       {
+                                           "Name":  "admitted",
+                                           "Bytes":  8,
+                                           "Sha256":  "52563F898870E6CE7817B3FFBD430DF2104719A74FC408CBE24EB9F481078CE4"
+                                       },
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Bytes":  297,
+                                           "Sha256":  "EF297397CAE05F93CA63725921CC1B6715A5972C60CDD611C5418BB2975CDF92"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Bytes":  94,
+                                           "Sha256":  "8CA994AF7B98949E12680EFC81BD7A4D4D42B27FD6ACFE97D9210B03924FE6AC"
+                                       },
+                                       {
+                                           "Name":  "launcher.stderr.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "launcher.stdout.txt",
+                                           "Bytes":  2904,
+                                           "Sha256":  "8DB1410B534ADA71C2B5AEA64A7293A32970803526BDEA49E3983EFE517A03B1"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Bytes":  2969,
+                                           "Sha256":  "B607E5DD816BA1BBB3BE036AFB446E116542924BA7F8A49E2300A4FE40F30D2F"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Bytes":  1743,
+                                           "Sha256":  "AC6E323BF8C8B28263C6CF30A4DCDB76217F7F5BFA65B401D9721C79E9F2D707"
+                                       }
+                                   ]
+                     },
+                     {
+                         "Mode":  "Tests",
+                         "Directory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Merge48-tests-6579f6465adc4ab5a2480b9e5f1e4b32",
+                         "Supervision":  {
+                                             "Success":  true,
+                                             "NativeExitCode":  0,
+                                             "NormalExit":  true,
+                                             "ForcedCleanup":  false,
+                                             "DeadlineSeconds":  300,
+                                             "WholeTreeProven":  true,
+                                             "RetainedSubsetProven":  true,
+                                             "PipesDrained":  true,
+                                             "ObservedOwnProcesses":  348,
+                                             "FailureType":  null
+                                         },
+                         "Files":  [
+                                       {
+                                           "Name":  "admitted",
+                                           "Bytes":  8,
+                                           "Sha256":  "52563F898870E6CE7817B3FFBD430DF2104719A74FC408CBE24EB9F481078CE4"
+                                       },
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Bytes":  299,
+                                           "Sha256":  "B461582EC6E30568AF2CC0212C2D049DB326B0B44C574FE906F9794783D848BF"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Bytes":  94,
+                                           "Sha256":  "8CA994AF7B98949E12680EFC81BD7A4D4D42B27FD6ACFE97D9210B03924FE6AC"
+                                       },
+                                       {
+                                           "Name":  "launcher.stderr.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "launcher.stdout.txt",
+                                           "Bytes":  16263,
+                                           "Sha256":  "62C4056DC8C48F6C3BBDB9E368DFD0FD9CFB7C244D2BD89BDDE1680818055C5C"
+                                       },
+                                       {
+                                           "Name":  "merge.trx",
+                                           "Bytes":  225302,
+                                           "Sha256":  "61F7B8A4CACD0D3602F92A5ABA2918041006C9E44EFE1FE97B93514788699D95"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Bytes":  119427,
+                                           "Sha256":  "1F12339EE04EA31F58E26A5E7E3DC0D02A3A5EF56B7147F8EED44FF0DFDBF8DB"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Bytes":  78970,
+                                           "Sha256":  "76D9DA44FC6CC6EB159D9BD39608CBD4C24B3D2D94C7F5722EC8789BF2C60101"
+                                       }
+                                   ]
+                     },
+                     {
+                         "Mode":  "Headless",
+                         "Directory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Merge48-headless-72d52012586f470492f39e8e14a6b261",
+                         "Supervision":  {
+                                             "Success":  true,
+                                             "NativeExitCode":  0,
+                                             "NormalExit":  true,
+                                             "ForcedCleanup":  false,
+                                             "DeadlineSeconds":  300,
+                                             "WholeTreeProven":  true,
+                                             "RetainedSubsetProven":  true,
+                                             "PipesDrained":  true,
+                                             "ObservedOwnProcesses":  40,
+                                             "FailureType":  null
+                                         },
+                         "Files":  [
+                                       {
+                                           "Name":  "admitted",
+                                           "Bytes":  8,
+                                           "Sha256":  "52563F898870E6CE7817B3FFBD430DF2104719A74FC408CBE24EB9F481078CE4"
+                                       },
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Bytes":  298,
+                                           "Sha256":  "F060DEE105581CD59DC079492E068B0F39FDACFB4BE3B144F2B39E12535B1677"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Bytes":  94,
+                                           "Sha256":  "8CA994AF7B98949E12680EFC81BD7A4D4D42B27FD6ACFE97D9210B03924FE6AC"
+                                       },
+                                       {
+                                           "Name":  "launcher.stderr.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "launcher.stdout.txt",
+                                           "Bytes":  1801,
+                                           "Sha256":  "164BFC2AAC73D3E6DE015243FFCF3EB393BA48A074DEA78655ECDC7A2C6558C8"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Bytes":  12155,
+                                           "Sha256":  "A30EED7BD2168DFEB94F422AEF42F6A776353AA74D98C45C033FEE23A2019D54"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Bytes":  9147,
+                                           "Sha256":  "F1F558F22B3044048EB4624BE18B74CC8627207C956750FC211B4563DF2474DD"
+                                       }
+                                   ]
+                     },
+                     {
+                         "Mode":  "Publish",
+                         "Directory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Merge48-publish-d42f751129474a5b94f237a645c632a9",
+                         "Supervision":  {
+                                             "Success":  true,
+                                             "NativeExitCode":  0,
+                                             "NormalExit":  true,
+                                             "ForcedCleanup":  false,
+                                             "DeadlineSeconds":  900,
+                                             "WholeTreeProven":  true,
+                                             "RetainedSubsetProven":  true,
+                                             "PipesDrained":  true,
+                                             "ObservedOwnProcesses":  57,
+                                             "FailureType":  null
+                                         },
+                         "Files":  [
+                                       {
+                                           "Name":  "admitted",
+                                           "Bytes":  8,
+                                           "Sha256":  "52563F898870E6CE7817B3FFBD430DF2104719A74FC408CBE24EB9F481078CE4"
+                                       },
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Bytes":  298,
+                                           "Sha256":  "650FF14951DF6E03EF498D418B7756B8702702D20BA259F3346B4E72D404FC6A"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Bytes":  94,
+                                           "Sha256":  "8CA994AF7B98949E12680EFC81BD7A4D4D42B27FD6ACFE97D9210B03924FE6AC"
+                                       },
+                                       {
+                                           "Name":  "launcher.stderr.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "launcher.stdout.txt",
+                                           "Bytes":  18656,
+                                           "Sha256":  "F1FD93DE45776D8CA46D4B951A4FEBD92CD06BD97F7D6C00C224427184EBA08E"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Bytes":  18854,
+                                           "Sha256":  "25D4F66898837C584B820523E05ACE3482625C864B99C407EEC0819911B41220"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Bytes":  11827,
+                                           "Sha256":  "06EC87C6B0BA9C792F81C7FE5C55D5E82E9AB666ADCCB5C7DAA1E3DC6AB0D001"
+                                       }
+                                   ]
+                     },
+                     {
+                         "Mode":  "PublishedWorker",
+                         "Directory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Merge48-publishedworker-b8f4e5b1dacf4fbaab4fa56c15244bb7",
+                         "Supervision":  {
+                                             "Success":  true,
+                                             "NativeExitCode":  0,
+                                             "NormalExit":  true,
+                                             "ForcedCleanup":  false,
+                                             "DeadlineSeconds":  180,
+                                             "WholeTreeProven":  true,
+                                             "RetainedSubsetProven":  true,
+                                             "PipesDrained":  true,
+                                             "ObservedOwnProcesses":  19,
+                                             "FailureType":  null
+                                         },
+                         "Files":  [
+                                       {
+                                           "Name":  "admitted",
+                                           "Bytes":  8,
+                                           "Sha256":  "52563F898870E6CE7817B3FFBD430DF2104719A74FC408CBE24EB9F481078CE4"
+                                       },
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Bytes":  298,
+                                           "Sha256":  "3918F6FC8787FF9E749551771C87F4C23EF2A459A2161D073D8951AE261B6E88"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Bytes":  62,
+                                           "Sha256":  "DD4B5DF4935B6F89873CFD488956D3DD523001A10E231BC1B84F89AF1F6B36EF"
+                                       },
+                                       {
+                                           "Name":  "launcher.stderr.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "launcher.stdout.txt",
+                                           "Bytes":  216,
+                                           "Sha256":  "98E81EE8EE9082F819520337952A72827BBF7280997C903D38CE14951609C642"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Bytes":  5937,
+                                           "Sha256":  "32BB81CD4E2D55095C47B26B6A65EC94079C54D08961AAB194BCA85AAD299065"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Bytes":  4169,
+                                           "Sha256":  "59DF98914D7B7D132ED5B11B176FC2772A4B20555AFBACFFEA4219BD69518BA1"
+                                       }
+                                   ]
+                     }
+                 ],
+    "ForeignCleanup":  false,
+    "AllOwnGuardsReturned":  true,
+    "TrackedSourceCleanDuringPublication":  true
+}
