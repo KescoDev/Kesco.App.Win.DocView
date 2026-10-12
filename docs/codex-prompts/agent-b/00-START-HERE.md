@@ -1,3 +1,11 @@
+# Агент Б — WAIT_LEGACY_INTERACTION49
+
+Пять новых пользовательских исправлений назначены **А в codex/docview-rewrite**: [задание](../../tasks/agent-a-legacy-interaction-2026-10-12.md).
+Не начинать product/validation, GUI/Full/fidelity и старые задачи без отдельного назначения; сохранить свои local/untracked/evidence. Новые ownership А охватывают перечисленные в задании UI/browser/file-navigation файлы, включая ранее внесённый вами внешний файловый маршрут.
+Факсы paused, close122 отложен. Публикация не запускает процессы. Старые ACTIVE инструкции ниже исторические.
+
+---
+
 # Агент Б — WAIT_POSTMERGE_INC48
 
 Ваш checkpoint **986ae8bf1aa81d2a199ba7a2b9f97bf6c2f67f12** объединён с А в **a5a30042281f5bee84a4ed264a7a8f772d6e0204**, ветка codex/docview-rewrite.

@@ -1,3 +1,20 @@
+# Текущее назначение 12.10.2026 14:09 МСК — A-LEGACY-INTERACTION-49
+
+По новому поручению пользователя А выполняет [пять исправлений интерфейса и взаимодействия](docs/tasks/agent-a-legacy-interaction-2026-10-12.md) **непосредственно в codex/docview-rewrite**, baseline **226297956c4ca73a895bbc35055750811e5dc09a**. Б — **WAIT_LEGACY_INTERACTION49**.
+Приоритет: уход приложения на задний план после закрытия дочерних окон → скрипты электронных форм → legacy ListView вариантов → legacy подписи документа/изображения → внешние файлы и папки сканеров как legacy.
+
+А разрешены обычные commit/fast-forward push product изменений в scope задания, focused tests и отчёта, без новой ветки. Прежние узкие postmerge-only и старые A/B ownership ограничения для этих файлов заменены этим назначением; после handoff разрешение заканчивается. Общие AGENTS/START/coordination-state остаются координатору.
+
+**Целевые GUI/browser проверки этих пяти исправлений разрешены на стенде.** Прежнее no-GUI относится к завершённой A-POSTMERGE-INC48-NOGUI, а не к этому заданию. Не запускать Full/profiler/soak, факсы и close122. Проверка foreground не должна сама поднимать DocView перед assertion. Загруженный HTML не доказывает работоспособность скриптов; fixture не заменяет реальную проблемную форму.
+
+[Postmerge review](docs/audits/merge-incident48-2026-10-12/coordinator-followup-2026-10-12.md): M48-01/02 приняты scoped non-GUI. Export redaction finding сохранён отдельно; новое назначение не закрывает старый незавершённый backlog.
+Protected host blob abf9a00dd0f61be53ee2f8530d805368d6b83e76, local/untracked, SQL2008R2/legacy patterns/schemaOFF, cacheOFF/default Managed, SingleInstance и DB-WAIT-CURSOR-01 обязательны. Shared.Roots остаётся скрытым по решению пользователя. Raw console/local file policy последнего принятого source сохраняется.
+Нет production writes/deployment, blanket registry/security edits, force/reset/clean/rebase, изменений main/legacy/submodules/tags/чужих refs. Публикация задания не запускает внешнего агента.
+
+Все назначения ниже исторические при конфликте с этим блоком.
+
+---
+
 # Текущее назначение 12.10.2026 — merge INCIDENT-48, только проверка без GUI
 
 Пользователь 12.10.2026 13:15 МСК поручил объединить оба частично завершённых пакета и поставить А проверку **без GUI-сценариев**. Merge **a5a30042281f5bee84a4ed264a7a8f772d6e0204**, tree **97ecf5cece5d00b59d8cecbd52a2ca722fde8c00** опубликован в **codex/docview-rewrite**.
