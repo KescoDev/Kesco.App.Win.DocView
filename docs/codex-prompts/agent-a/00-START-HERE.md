@@ -1,3 +1,11 @@
+# Агент А — текущее задание A-POSTMERGE-INC48-NOGUI
+
+Перейти безопасно в **codex/docview-rewrite** и выполнить [проверку merge без GUI](../../tasks/agent-a-postmerge-incident48-nogui-2026-10-12.md). Exact merge **a5a30042281f5bee84a4ed264a7a8f772d6e0204**.
+Обычный push в integration разрешён только для узких merge corrections/tests/отчёта. Новую ветку не создавать. GUI/DocView/--console/browser windows/profiler/Full/soak не запускать. Сохранить незавершённые parent tasks и все local/untracked; не возобновлять revision47 автоматически.
+Полные границы — верхний AGENTS и [review](../../audits/merge-incident48-2026-10-12/coordinator-review.md). Отчёт в docs/audits/merge-incident48-2026-10-12/agent-a-report.md/json, затем ожидать назначения.
+
+---
+
 # Обязательное общее правило — DB-WAIT-CURSOR-01
 
 В верхнем блоке AGENTS.md добавлено требование пользователя: **каждая операция с обращением к БД сопровождается курсором ожидания**. Реализовать общий механизм и desktop integration в текущем пакете до сдачи, с корректным восстановлением и учётом параллельных операций; критерии и границы описаны в AGENTS.md. Сохранить приоритет устранения падения и отказов, не создавать отдельную ветку.

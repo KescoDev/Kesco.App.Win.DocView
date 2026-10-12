@@ -1,3 +1,18 @@
+# Текущее назначение 12.10.2026 — merge INCIDENT-48, только проверка без GUI
+
+Пользователь 12.10.2026 13:15 МСК поручил объединить оба частично завершённых пакета и поставить А проверку **без GUI-сценариев**. Merge **a5a30042281f5bee84a4ed264a7a8f772d6e0204**, tree **97ecf5cece5d00b59d8cecbd52a2ca722fde8c00** опубликован в **codex/docview-rewrite**.
+Статус **MERGED_PARTIAL / NON_GUI_POSTMERGE_VALIDATION_PENDING**, не полная приёмка. [Review](docs/audits/merge-incident48-2026-10-12/coordinator-review.md).
+
+**А — A-POSTMERGE-INC48-NOGUI**, [задание](docs/tasks/agent-a-postmerge-incident48-nogui-2026-10-12.md), работает **непосредственно в codex/docview-rewrite**. Разрешены ordinary commit/fast-forward push только minimal merge corrections, focused non-GUI tests и отчёт; новая ветка не требуется. После handoff это разрешение заканчивается.
+**Б — WAIT_POSTMERGE_INC48**, текущий пакет сдан частично; новые product/validation изменения до следующего назначения не начинать.
+
+GUI не запускать: DocView/--console, браузерные окна, UIA/FlaUI, ручные/автоматические GUI-сценарии, profiler/Full/soak/benchmark и screenshot/DPI/foreground проверки исключены. WPF/browser build, portable unit tests и headless worker/IPC checks разрешены. Существующие GUI acceptance criteria не считаются выполненными, их статус NOT_RUN_BY_USER_REQUEST.
+Прежние ACTIVE/revision47/merge hold/свои отдельные ветки ниже для этого этапа исторические. Незавершённые функции и старые stamp/replacement/fidelity defects сохраняются в backlog, автоматически не реализуются.
+
+Факсы paused, close122 отложен, protected host blob abf9a00dd0f61be53ee2f8530d805368d6b83e76 не менять. SQL/schema/cache/SingleInstance/console policies и сохранение local/untracked/experiments обязательны. Main/submodules/tags/чужие refs не менять, no force/reset/clean/rebase. Реальные DB writes/registry changes/deployment не входят в проверку. Публикация задания не означает автоматического запуска внешнего агента.
+
+---
+
 # Общее требование пользователя 12.10.2026 12:07 МСК — DB-WAIT-CURSOR-01
 
 **Каждая операция, использующая обращение к БД, должна сопровождаться курсором ожидания в DocView.** Это обязательное общее требование для существующих и новых путей: чтение, запись, процедуры, поиск, справочники, загрузка/обновление, сохранение, фоновые запросы. Асинхронность и короткая длительность запроса не являются исключениями.
