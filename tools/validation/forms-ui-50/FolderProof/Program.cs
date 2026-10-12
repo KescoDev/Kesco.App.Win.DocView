@@ -51,7 +51,11 @@ internal static class Program
             Window? window = null;
             var heartbeat = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
             heartbeat.Tick += (_, _) => Trace(Phase, window);
-            try { Trace("MainConstruction"); window = CreateMain(); window.Show(); heartbeat.Start(); Trace("MainOpened", window); if(args.Length > 2 && args[2] == "Layout53") await RunLayout(window, root); else await Run(window, root); code = 0; }
+            try
+            {
+                if (args.Length > 2 && args[2] == "Sql56") { await SqlThumbnailProof56.Run(root, Logs); code = 0; }
+                else { Trace("MainConstruction"); window = CreateMain(); window.Show(); heartbeat.Start(); Trace("MainOpened", window); if(args.Length > 2 && args[2] == "Layout53") await RunLayout(window, root); else await Run(window, root); code = 0; }
+            }
             catch (Exception error) { failure = error.ToString(); Console.Error.WriteLine(failure); }
             finally
             {

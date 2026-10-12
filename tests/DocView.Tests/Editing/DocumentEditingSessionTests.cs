@@ -19,7 +19,7 @@ public sealed class DocumentEditingSessionTests
     }
 
     [Fact]
-    public async Task ThumbnailSessionCacheRetainsPhysicalPageAcrossReorderAndOtherPageEditButRechecksAuthority()
+    public async Task ThumbnailSessionCacheRetainsPhysicalPageAndExplicitRevalidationClearsRevokedAuthority()
     {
         var fixture = new EditingFixture { CacheSourceCurrent = true }; await using var owner = await fixture.OpenAsync(); var state = await EditingFixture.State(owner);
         Guid page = state.Pages[0].Id, other = state.Pages[1].Id;
@@ -29,7 +29,10 @@ public sealed class DocumentEditingSessionTests
         await owner.ExecuteAsync(new RotateEditingPages([other], 1), default); Assert.Same(frame, (await Thumbnail()).Rendered!.Frame); Assert.Equal(1, fixture.RenderCalls);
         await owner.ExecuteAsync(new RotateEditingPages([page], 1), default); Assert.NotSame(frame, (await Thumbnail()).Rendered!.Frame); Assert.Equal(2, fixture.RenderCalls);
         await Thumbnail(true); Assert.Equal(3, fixture.RenderCalls);
-        fixture.Properties.Denied = true; var refused = await Thumbnail(); Assert.Null(refused.Rendered); Assert.Equal(EditingRequestOutcome.Unavailable, refused.Outcome); Assert.Equal(3, fixture.RenderCalls);
+        fixture.Properties.Denied = true;
+        Assert.NotNull((await Thumbnail()).Rendered); // No implicit per-thumbnail polling.
+        Assert.Equal(EditingRequestOutcome.Unavailable, (await owner.ExecuteAsync(new RevalidateEditing(), default)).Outcome);
+        var refused = await Thumbnail(); Assert.Null(refused.Rendered); Assert.Equal(EditingRequestOutcome.Unavailable, refused.Outcome); Assert.Equal(3, fixture.RenderCalls);
     }
 
     [Fact]

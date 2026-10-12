@@ -20,6 +20,13 @@ internal interface IDocumentEditingSourceAuthority
     AcquiredFaxDocumentSaveSource? Acquisition { get; }
     /// <summary>Returns current availability for this capture without changing graph/resource ownership.</summary>
     Task<DocumentEditingAvailability> RecheckAsync(CancellationToken token);
+    /// <summary>Rotations of the captured physical source, without a new authority/catalog read.</summary>
+    Task<IReadOnlyDictionary<int, int>> ReadThumbnailRotationsAsync(IReadOnlyList<int> pages, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (ArchiveAccess is not null) throw new NotSupportedException("Archive rotation batch provider is required.");
+        return Task.FromResult<IReadOnlyDictionary<int, int>>(new Dictionary<int, int>());
+    }
 }
 
 /// <summary>Preserves original archive access/signature/full-revision checks for established B12/B13 sessions.</summary>
@@ -28,6 +35,8 @@ internal sealed class ArchivedEditingSourceAuthority(DocumentEditingAccess acces
 {
     public DocumentEditingAccess ArchiveAccess { get; } = access ?? throw new ArgumentNullException(nameof(access));
     public AcquiredFaxDocumentSaveSource? Acquisition => null;
+    public Task<IReadOnlyDictionary<int, int>> ReadThumbnailRotationsAsync(IReadOnlyList<int> pages, CancellationToken token)
+        => authorization.ReadThumbnailRotationsAsync(ArchiveAccess, pages, token);
     public async Task<DocumentEditingAvailability> RecheckAsync(CancellationToken token) =>
         (await authorization.RecheckAsync(ArchiveAccess, token).ConfigureAwait(false)).Availability;
 }

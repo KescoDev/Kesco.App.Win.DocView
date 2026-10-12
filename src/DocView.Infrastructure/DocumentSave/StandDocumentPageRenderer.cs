@@ -8,8 +8,8 @@ namespace DocView.Infrastructure;
 /// <summary>Lazy read-only viewer for operation-named standalone content with one owned immutable working source.</summary>
 /// <remarks>Composition pins the explicit catalog context and owns this renderer before its borrowed B12 provider.
 /// One active/eight waiting calls, two-minute overall deadline with caller cancellation; workers retain existing
-/// job/time bounds. No full-page pixel cache, SQL, replication or canonical deletion. Each request independently
-/// checks current rights/image/property/pointer facts around its guarded page render. Caller owns the BGRA frame.</remarks>
+/// job/time bounds. No full-page pixel cache, SQL, replication or canonical deletion. Full-page requests independently
+/// check rights/image/property/pointer facts; thumbnails reuse the prepared immutable source. Caller owns the BGRA frame.</remarks>
 public sealed class StandDocumentPageRenderer(StandDocumentSaveBoundary owner, SimulatorDocumentContext origin,
     ProcessEditingArtifactProvider artifacts, ILogger<StandDocumentPageRenderer> logger) : IImagePageRenderer, IThumbnailImagePageRenderer
 {
@@ -50,6 +50,15 @@ public sealed class StandDocumentPageRenderer(StandDocumentSaveBoundary owner, S
         {
             await gate.WaitAsync(linked.Token).ConfigureAwait(false); entered = true;
             ObjectDisposedException.ThrowIf(Volatile.Read(ref closing) != 0, this);
+            if (thumbnail && source is not null && sourceImage is { } loaded && loaded.ImageId == image.ImageId &&
+                loaded.DocumentId == image.DocumentId && loaded.Pages == image.DeclaredPages && loaded.Bytes == image.DeclaredBytes && loaded.Format == image.Format)
+            {
+                // This immutable working lease was prepared during this image load. Thumbnail decode does not
+                // reenter the generic guarded full-page path or poll stand metadata for every visible page.
+                var native = source.NativePages[pageIndex];
+                var preparedPage = new EditingPage(Guid.NewGuid(), source.Id, pageIndex, native, new(quarterTurns), native.Bounds);
+                return await artifacts.RenderThumbnailAsync(source, preparedPage, maxWidth, maxHeight, linked.Token).ConfigureAwait(false);
+            }
             var properties = await owner.ReadPropertiesAsync(origin, image.DocumentId, linked.Token).ConfigureAwait(false);
             var actual = await owner.ReadPageAsync(origin, image.DocumentId, image.ImageId, pageIndex, linked.Token).ConfigureAwait(false);
             if (properties is null || actual is null) throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);

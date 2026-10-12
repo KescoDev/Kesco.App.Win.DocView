@@ -9,7 +9,7 @@ namespace DocView.Persistence.SqlServer;
 /// Does not execute local discovery/replication procedures. Local machine matching is an explicit stand policy;
 /// remaining copies use their configured network root. SQL uses features available in SQL2008R2, not runtime-verified there.
 /// DataAccess owns every connection/reader; methods may overlap and caller owns their cancellable tasks.</remarks>
-public sealed class SqlDocumentContentReader(IDatabaseExecutor database,string machineName):IDocumentContentReader,IArchiveLocationProvider,IElectronicFormReader
+public sealed partial class SqlDocumentContentReader(IDatabaseExecutor database,string machineName):IDocumentContentReader,IArchiveLocationProvider,IElectronicFormReader,IDocumentPageRotationReader
 {
     /// <inheritdoc />
     public async Task<DocumentContentSnapshot?> ReadAsync(DocumentReadContext context,int documentId,CancellationToken token)

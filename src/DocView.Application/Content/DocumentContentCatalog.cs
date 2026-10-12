@@ -56,9 +56,10 @@ public sealed class DocumentContentException(string message) : Exception(message
 
 /// <summary>Coordinates complete variant metadata and exact-image rendering without WPF, filesystem or SQL dependencies.</summary>
 /// <remarks>Called by content/viewport ViewModels on any context. Each caller owns its task, with propagated cancellation
-/// and a 30-second deadline. Reader/location ports recheck authority per call; no implicit replication or write retry.
+/// and a 30-second deadline. Full-page reader/location ports recheck authority per call; thumbnails borrow an image-load snapshot.
+/// No implicit replication or write retry.
 /// Renderer lifetime belongs to its composition/session owner. A returned BGRA frame transfers ownership to the caller.</remarks>
-public sealed class DocumentContentCatalog(IDocumentContentReader reader, IArchiveLocationProvider locations,
+public sealed partial class DocumentContentCatalog(IDocumentContentReader reader, IArchiveLocationProvider locations,
     IImagePageRenderer renderer, ILogger<DocumentContentCatalog> logger, DocumentFullPageCache? fullPages = null,
     IDocumentPageOverlayComposer? overlays = null, IManagementDiagnostics? management = null)
 {

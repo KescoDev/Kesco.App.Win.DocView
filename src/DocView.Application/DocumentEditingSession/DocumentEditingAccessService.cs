@@ -33,6 +33,10 @@ public sealed class DocumentEditingAccessService(DocumentPropertyService propert
     ILogger<DocumentEditingAccessService> logger, TimeSpan? timeout = null)
 {
     private readonly TimeSpan deadline = Valid(timeout ?? TimeSpan.FromSeconds(10));
+    /// <summary>Reads sparse rotations without repeating the already captured edit authorization.</summary>
+    internal Task<IReadOnlyDictionary<int, int>> ReadThumbnailRotationsAsync(DocumentEditingAccess access, IReadOnlyList<int> pages, CancellationToken token)
+        => content is IDocumentPageRotationReader rotations ? rotations.ReadRotationsAsync(access.Image.ImageId, pages, token)
+            : throw new NotSupportedException("Batch rotation provider is required.");
     private static TimeSpan Valid(TimeSpan value) => value > TimeSpan.Zero && value <= TimeSpan.FromMinutes(2)
         ? value : throw new ArgumentOutOfRangeException(nameof(value));
 

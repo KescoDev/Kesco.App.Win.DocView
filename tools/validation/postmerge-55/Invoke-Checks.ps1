@@ -1,6 +1,6 @@
 #requires -Version 5.1
 [CmdletBinding()]
-param([ValidateSet('Build','BuildGui','Tests','Sql','Gui48','Publish','PublishedWorker')][string]$Mode,
+param([ValidateSet('Build','BuildGui','Tests','ThumbnailTests','Sql','ThumbnailMeasure','Gui48','Publish','PublishedWorker')][string]$Mode,
  [ValidateSet('Managed','Native')][string]$Backend='Managed',
  [Parameter(Mandatory)][string]$ArtifactDirectory,[string]$AdmissionFile,[string]$PackageDirectory,
  [ValidateRange(30,900)][int]$DeadlineSeconds=610)
@@ -30,8 +30,12 @@ if($AdmissionFile){
    $filter='SqlBudget53Tests|DocumentSaveDispatchBoundaryTests|SqlReceiptBudget54Tests|SharedMembershipBoundaryTests|NativeArchiveMutationTests|NativeImageDeletionTests|FolderRulePartialDeletionTests|DocumentLinkPatternTests|CatalogSettingsBoundaryTests|DocumentPropertyServiceTests|DocumentSignatureServiceTests|SqlNativeArchiveMutationTests|SqlNativeDocumentSaveRepositoryTests|DatabaseAwareDeadlineTests|DatabaseActivityTests|DocumentEditorViewModelTests|DocumentEditingSessionTests|EditingRenditionThumbnailTests|DocumentSessionRegistryTests|DocumentRenditionDesktopTests|DocumentSessionBudgetTests|Forms50ProtocolTests|LegacyCookieSelectionTests|LoggingPolicy2026Tests'
    & dotnet test tests/DocView.Tests/DocView.Tests.csproj @common --filter $filter --logger 'trx;LogFileName=merge55.trx' --results-directory $artifact
   }
+  'ThumbnailTests'{
+   & dotnet test tests/DocView.Tests/DocView.Tests.csproj @common -p:DocViewSkipPublishedWorkers=true --filter 'ThumbnailSql56Tests|DocumentViewerContentTests|DocumentEditorViewModelTests|DocumentEditingSessionTests|EditingRenditionThumbnailTests|DocumentSessionRegistryTests|DocumentSessionBudgetTests|DocumentSaveDispatchBoundaryTests|SqlReceiptBudget54Tests' --logger 'trx;LogFileName=thumbnail56.trx' --results-directory $artifact
+  }
   'Sql'{ & (Join-Path $root "tools/validation/found-tiff-52/SqlProbe/bin/tiff/$Backend/Release/net10.0-windows/SqlProbe.exe") $artifact }
   'Gui48'{ & (Join-Path $root "tools/validation/forms-ui-50/FolderProof/bin/tiff/$Backend/Release/net10.0-windows/Forms50.FolderProof.exe") $artifact $Backend Layout53 }
+  'ThumbnailMeasure'{ & (Join-Path $root "tools/validation/forms-ui-50/FolderProof/bin/tiff/$Backend/Release/net10.0-windows/Forms50.FolderProof.exe") $artifact $Backend Sql56 }
   'Publish'{ & (Join-Path $root 'tools/Publish-DocViewStand.ps1') -Destination $PackageDirectory -SharedRuntime -DocViewTiffBackend Native -ExpectedSourceCommit ((& git rev-parse HEAD).Trim()); if($LASTEXITCODE){exit $LASTEXITCODE}; exit 0 }
   'PublishedWorker'{ & dotnet run --no-build --project tests/DocView.Incident48.Imaging.Tests/DocView.Incident48.Imaging.Tests.csproj -c Release ("-p:DocViewTiffBackend="+$Backend) -- Native (Join-Path $PackageDirectory 'ImagingWorker/DocView.Imaging.Worker.exe') }
  }

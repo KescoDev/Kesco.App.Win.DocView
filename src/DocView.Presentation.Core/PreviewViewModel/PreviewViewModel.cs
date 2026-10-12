@@ -117,7 +117,10 @@ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDis
         {
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, resource?.Lease.Lifetime ?? CancellationToken.None);
             if (catalog is not null && selectedImage is not null)
+            {
+                if (thumbnails is { } lane) await lane.PrepareImageAsync(key, selectedImage, linked.Token);
                 return await catalog.RenderAsync(key, selectedImage, page, detail, detail, rotation, linked.Token);
+            }
             if (preview is not null) return await preview.LoadInContextAsync(key, id, page, detail, detail, rotation, linked.Token);
             throw new DocumentContentException("Выберите доступный вариант изображения.");
         }, result =>

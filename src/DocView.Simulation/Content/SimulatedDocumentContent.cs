@@ -9,7 +9,7 @@ namespace DocView.Simulation;
 /// The fixture owns only immutable metadata and virtual copy roots. CompleteCopy is an explicit test event,
 /// never a timer or claim of production replication compatibility.</remarks>
 public sealed class SimulatedDocumentContent(Func<DocumentReadContext, int, CancellationToken, Task<bool>> authorize)
-    : IDocumentContentReader, IArchiveLocationProvider, IArchiveCopyRequester, IElectronicFormReader
+    : IDocumentContentReader, IArchiveLocationProvider, IArchiveCopyRequester, IElectronicFormReader, IDocumentPageRotationReader
 {
     // Protects fixture revisions, rotations and explicit copy-completion publication as one snapshot.
     private readonly object sync = new();
@@ -17,6 +17,14 @@ public sealed class SimulatedDocumentContent(Func<DocumentReadContext, int, Canc
     private readonly Dictionary<(int Image, int Page), int> rotations = [];
     private readonly HashSet<int> completedCopies = [];
     private readonly HashSet<int> pendingCopies = [];
+
+    /// <inheritdoc />
+    public Task<IReadOnlyDictionary<int, int>> ReadRotationsAsync(int imageId, IReadOnlyList<int> pages, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (imageId <= 0 || pages.Count > ThumbnailImageLoad.MaximumBatch || pages.Any(x => x < 0)) throw new ArgumentException("Invalid rotation batch.");
+        lock (sync) return Task.FromResult<IReadOnlyDictionary<int, int>>(pages.Distinct().ToDictionary(x => x, x => rotations.GetValueOrDefault((imageId, x))));
+    }
 
     /// <summary>Overrides a synthetic document's metadata without bypassing the independent authorization callback.</summary>
     public void Set(DocumentContentSnapshot snapshot)

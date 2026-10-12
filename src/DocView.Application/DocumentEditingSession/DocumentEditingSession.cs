@@ -88,6 +88,7 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
         lifetimeToken = lifetime.Token;
         graph = new(CreatePages(source, Enumerable.Range(0, source.NativePages.Length)), source.PreferredOutput);
         artifacts.Add(source.Id, source); InitialState = Capture();
+        thumbnailSource = source.Id;
         notifications = new(InitialState);
         // This owned worker offloads potentially large metadata batches and then awaits genuinely asynchronous ports.
         consumer = Task.Run(ConsumeAsync);
@@ -135,7 +136,14 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
                 finally
                 {
                     // Even a faulty publication/log sink cannot strand this already accepted producer task.
-                    try { result = notifications.Publish(result, Volatile.Read(ref closing) != 0); }
+                    try
+                    {
+                        var current = notifications.Current;
+                        bool passiveThumbnail = pending.Request is PrepareEditingThumbnails or RenderEditingPage { Purpose: DocumentRenderPurpose.Thumbnail };
+                        result = passiveThumbnail && result.State == current.State && !current.IsClosed && Volatile.Read(ref closing) == 0
+                            ? result with { StateVersion = current.Version }
+                            : notifications.Publish(result, Volatile.Read(ref closing) != 0);
+                    }
                     finally { pending.Completion.TrySetResult(result); pending.Dispose(); }
                 }
             }
@@ -194,7 +202,14 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
             }
             if (availability != DocumentEditingAvailability.Available)
             { await InvalidatePreparedOutputAsync().ConfigureAwait(false); outcome = "Unavailable"; return new(EditingRequestOutcome.Unavailable, Capture(), AvailabilityMessage()); }
-            var check = await sourceAuthority.RecheckAsync(pending.Token).ConfigureAwait(false);
+            if (pending.Request is PrepareEditingThumbnails preparing)
+            {
+                await PrepareThumbnailRotationsAsync(preparing, pending.Token).ConfigureAwait(false);
+                outcome = "ThumbnailPrepared"; return new(EditingRequestOutcome.Unchanged, Capture());
+            }
+            bool thumbnail = pending.Request is RenderEditingPage { Purpose: DocumentRenderPurpose.Thumbnail };
+            if (pending.Request is RevalidateEditing) { thumbnailRotations.Clear(); renditionCache.RemoveOwner(renditionOwner); }
+            var check = thumbnail ? availability : await sourceAuthority.RecheckAsync(pending.Token).ConfigureAwait(false);
             pending.Token.ThrowIfCancellationRequested();
             if (check != DocumentEditingAvailability.Available)
             {
@@ -311,6 +326,7 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
             !page.Geometry.AllowsCrop(region) || region.Intersect(page.Crop) != region))
             throw new ArgumentException("Detail region is outside the current page crop.");
         var renditionPage = request.SourceRegion is { } sourceRegion ? page with { Crop = sourceRegion } : page;
+        if (request.Purpose == DocumentRenderPurpose.Thumbnail) renditionPage = await ThumbnailRenditionAsync(renditionPage, current.Revision, token).ConfigureAwait(false);
         var annotationView = request.AnnotationView ?? AllAnnotations; annotationView.Validate();
         var key = renditionCache.Capture(renditionOwner, request, annotationView, renditionPage);
         bool reusable = key is not null && renderer is IEditingArtifactCacheValidator validator &&
@@ -329,7 +345,7 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
             : await renderer.RenderAsync(artifact, renditionPage, current.Annotations?.GetValueOrDefault(page.Id), annotationView,
                 request.MaxWidth, request.MaxHeight, token).ConfigureAwait(false);
         token.ThrowIfCancellationRequested();
-        var confirmed = await sourceAuthority.RecheckAsync(token).ConfigureAwait(false); token.ThrowIfCancellationRequested();
+        var confirmed = request.Purpose == DocumentRenderPurpose.Thumbnail ? availability : await sourceAuthority.RecheckAsync(token).ConfigureAwait(false); token.ThrowIfCancellationRequested();
         if (confirmed != DocumentEditingAvailability.Available)
         { availability = confirmed; renditionCache.RemoveOwner(renditionOwner); return null; }
         if (frame is null || frame.Width < 1 || frame.Height < 1 || frame.Width > request.MaxWidth || frame.Height > request.MaxHeight ||

@@ -30,8 +30,8 @@ public sealed class PageThumbnail : INotifyPropertyChanged
 /// <summary>Window-owned serialized viewport work: visible pages first, bounded optional prefetch and managed-pixel cache.</summary>
 /// <remarks>The View calls/awaits SetViewportAsync on its presentation context. One incremental consumer retains
 /// overlapping work and cancels obsolete sources/pages; at most128 visible and two prefetch pages are requested.
-/// It does not queue every document page or create a polling timer. Every hit rechecks the exact authorized
-/// revision/rotation when new pixels are requested. Only immutable base-only thumbnail pixels are cached/displayed.
+/// It does not queue every document page or create a polling timer. A selected-image load prepares authority,
+/// revision/copies once; sparse rotation batches precede base-only decoding. Cache hits do no database work.
 /// Retained ready rows do no IO on geometry changes; content/revocation notifications Clear them.
 /// One owned pump loads sequentially and only cancels an in-flight page removed from visible/prefetch demand.
 /// Image-wide integrity failures clear pixels and remain settled until source change/explicit refresh. Page-local
@@ -41,10 +41,41 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
     private readonly TimeProvider clock = timeProvider ?? TimeProvider.System;
     private readonly ILogger diagnostics = logger ?? content.ThumbnailDiagnostics;
     private sealed record Failure(string Message, string Classification, bool Terminal, long At);
+    private sealed class RotationBatchFailure(Exception inner, int[] pages) : Exception("Thumbnail rotation batch failed.", inner)
+    { internal int[] Pages { get; } = pages; }
     private readonly Dictionary<int, Failure> failures = [];
     private Failure? imageFailure;
     private sealed record SourceKey(DocumentReadContext Context, DocumentImageMetadata Image, int Rotation);
     private SourceKey? source;
+    private ThumbnailImageLoad? loadedImage;
+    private Task<ThumbnailImageLoad>? imagePreparation;
+    private long imageGeneration;
+    /// <summary>Prepares the source at selection time, independently of the number of visible thumbnails.</summary>
+    public async Task PrepareImageAsync(DocumentReadContext context, DocumentImageMetadata image, CancellationToken token)
+    {
+        ObjectDisposedException.ThrowIf(closed, this);
+        if (source?.Context != context || source.Image != image) { Clear(); source = new(context, image, 0); sourceIdentity = Guid.NewGuid(); }
+        await EnsureImageAsync(context, image, token);
+    }
+    private async Task<ThumbnailImageLoad> EnsureImageAsync(DocumentReadContext context, DocumentImageMetadata image, CancellationToken token)
+    {
+        if (loadedImage is { } existing) return existing;
+        long epoch = imageGeneration;
+        var pending = imagePreparation ??= content.PrepareThumbnailsAsync(context, image, token);
+        try
+        {
+            var prepared = await pending;
+            token.ThrowIfCancellationRequested();
+            if (closed || epoch != imageGeneration) throw new OperationCanceledException("Thumbnail image load was superseded.");
+            if (loadedImage is null) { loadedImage = prepared; ImageLoadCount++; }
+            return prepared;
+        }
+        catch { if (ReferenceEquals(imagePreparation, pending)) imagePreparation = null; throw; }
+    }
+    /// <summary>Actual prepared source loads, independent of visible page count.</summary>
+    public long ImageLoadCount { get; private set; }
+    /// <summary>Actual base decodes; cache hits and unchanged layouts do not increment this.</summary>
+    public long DecodeCount { get; private set; }
     private Guid sourceIdentity;
     private long suppressed;
     /// <summary>Admission counter; suppressed geometry demands do not read metadata or decode.</summary>
@@ -83,6 +114,7 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
             throw new ArgumentException("Invalid thumbnail viewport.");
         token.ThrowIfCancellationRequested();
         var nextSource = new SourceKey(context, image, viewQuarterTurns);
+        if (source?.Context != context || source.Image != image || forceRefresh) { loadedImage = null; imagePreparation = null; imageGeneration++; }
         bool sameSource = source == nextSource; source = nextSource;
         if (!sameSource || forceRefresh) sourceIdentity = Guid.NewGuid();
         if (!sameSource || forceRefresh) { generation++; currentRead?.Cancel(); foreach (var row in visible) row.Apply(null); cache.Clear(); prefetched.Clear(); failures.Clear(); imageFailure = null; error = ""; }
@@ -136,6 +168,17 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
                 currentRead = reading; currentPage = page;
                 try
                 {
+                    var prepared = loadedImage;
+                    if (prepared is null)
+                    {
+                        prepared = await EnsureImageAsync(captured.Context, captured.Image, reading.Token);
+                        reading.Token.ThrowIfCancellationRequested();
+                        if (sourceGeneration != generation) continue;
+                    }
+                    var group = visible.Where(value => value.Frame is null && value.Error.Length == 0).Select(value => value.PageIndex).Concat(captured.Ahead).Distinct().ToArray();
+                    try { await content.PrepareThumbnailRotationsAsync(prepared, group, reading.Token); }
+                    catch (Exception failure) when (failure is not OperationCanceledException) { throw new RotationBatchFailure(failure, group); }
+                    reading.Token.ThrowIfCancellationRequested();
                     var frame = await Load(captured.Context, captured.Image, page, captured.Rotation, reading.Token);
                     if (!closed && sourceGeneration == generation && !reading.IsCancellationRequested)
                     {
@@ -153,7 +196,14 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
                         bool wholeImage = failure is DocumentContentException || failure is ThumbnailRenderException { Code: "IntegrityViolation" or "AccessDenied" };
                         var admitted = new Failure(error, failure is ThumbnailRenderException refusal ? refusal.Code + "/" + refusal.Diagnostic?.Reason : failure.GetType().Name, terminal, clock.GetTimestamp());
                         if (wholeImage) { imageFailure = admitted; cache.Clear(); foreach (var value in visible) value.Apply(null, error); }
-                        else { if (failures.Count >= 256) failures.Remove(failures.Keys.First()); failures[page] = admitted; visible.FirstOrDefault(value => value.PageIndex == page)?.Apply(null, error); }
+                        else
+                        {
+                            foreach (var failedPage in failure is RotationBatchFailure batch ? batch.Pages : [page])
+                            {
+                                if (failures.Count >= 256 && !failures.ContainsKey(failedPage)) failures.Remove(failures.Keys.First());
+                                failures[failedPage] = admitted; visible.FirstOrDefault(value => value.PageIndex == failedPage)?.Apply(null, error);
+                            }
+                        }
                         try { diagnostics.LogWarning(new EventId(2156, "ThumbnailFailureAdmission"), "Thumbnail failure image {ImageId}, page {PageIndex}, generation {Generation}, class {FailureClassification}, scope {FailureScope}, retry {RetryDecision}", captured.Image.ImageId, page, generation, admitted.Classification, wholeImage ? "Image" : "Page", terminal ? "ExplicitRefreshOrSourceChange" : "DemandAfterCooldown"); } catch { }
                         if (wholeImage) { completion?.TrySetResult(); break; }
                     }
@@ -171,14 +221,13 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
         using var limit = new DatabaseAwareDeadline(TimeSpan.FromSeconds(30));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(caller, limit.Token);
         var token = linked.Token;
-        var current = await content.RevalidatePageAsync(context, image, page, token);
-        token.ThrowIfCancellationRequested(); var key = new DocumentRenditionKey(context, image, page, 240, 320, (rotation + current.StoredQuarterTurns) % 4, DocumentRenderPurpose.Thumbnail);
+        var prepared = loadedImage ?? throw new InvalidOperationException("Image source was not prepared.");
+        token.ThrowIfCancellationRequested(); var key = new DocumentRenditionKey(context, image, page, 240, 320, (rotation + prepared.Rotation(page)) % 4, DocumentRenderPurpose.Thumbnail);
         if (!cache.TryGet(key, out var frame))
         {
-            frame = await content.RenderSourceAsync(context, image, page, 240, 320, rotation, token, DocumentRenderPurpose.Thumbnail);
-            var confirmed = await content.RevalidatePageAsync(context, image, page, token);
+            DecodeCount++;
+            frame = await content.RenderThumbnailAsync(prepared, page, rotation, token);
             token.ThrowIfCancellationRequested();
-            if (confirmed.StoredQuarterTurns != current.StoredQuarterTurns) throw new DocumentContentException("Поворот страницы изменился. Обновите миниатюры.");
             cache.Put(key, frame);
         }
         // The cache holds only file pixels: signatures/artwork can change without a new image revision.
@@ -187,7 +236,7 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
     /// <summary>Preempts pending decode/prefetch while retaining already authorized visible/cache frames.</summary>
     public void CancelPending() { generation++; currentRead?.Cancel(); demand = null; completion?.TrySetResult(); }
     /// <summary>Clears old authority's display/cache immediately, before any new selection can complete.</summary>
-    public void Clear() { CancelPending(); foreach (var row in visible) row.Apply(null); visible = []; cache.Clear(); prefetched.Clear(); failures.Clear(); imageFailure = null; source = null; error = ""; Changed(); }
+    public void Clear() { CancelPending(); foreach (var row in visible) row.Apply(null); visible = []; cache.Clear(); prefetched.Clear(); failures.Clear(); imageFailure = null; source = null; loadedImage = null; imagePreparation = null; imageGeneration++; error = ""; Changed(); }
     /// <summary>Cancels and observes every owned operation before releasing cached pixels.</summary>
     public async ValueTask DisposeAsync() { if (closed) return; closed = true; Clear(); await lifetime.CancelAsync(); try { await pump; } finally { lifetime.Dispose(); } }
     private void Changed() { PropertyChanged?.Invoke(this, new(nameof(Visible))); PropertyChanged?.Invoke(this, new(nameof(IsBusy))); PropertyChanged?.Invoke(this, new(nameof(Error))); PropertyChanged?.Invoke(this, new(nameof(CachedBytes))); }

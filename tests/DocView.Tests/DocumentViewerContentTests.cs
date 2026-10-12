@@ -182,7 +182,8 @@ public sealed class DocumentViewerContentTests
         await preview.SelectContextAsync(Scope, Details()); await preview.SelectVariantAsync(Image(11).Key);
         await preview.GoToPageAsync("3"); await preview.RotateAsync(); await preview.ZoomAsync(1); preview.CaptureScroll(new(.25, .75));
         await preview.SelectVariantAsync(Image(10).Key); Assert.Equal(0, preview.PageIndex);
-        await preview.SelectVariantAsync(Image(11).Key); Assert.Equal(2, preview.PageIndex); Assert.Equal(1, preview.QuarterTurns); Assert.Equal(2000, preview.Resolution);
+        await preview.SelectVariantAsync(Image(11).Key); Assert.Equal(2, preview.PageIndex); Assert.Equal(1, preview.QuarterTurns); Assert.Equal(1600, preview.Resolution);
+        Assert.Equal(1.25, preview.DisplayScale); // Display zoom has not changed the decode resolution since the merged display policy.
         Assert.Equal(new ViewportScrollPosition(.25, .75), preview.ScrollPosition);
         await preview.RefreshContextAsync(Scope, Details()); Assert.Equal(2, preview.PageIndex); Assert.Equal(Image(11).Key, preview.SelectedVariant);
         fixture.Authorized = false; await preview.RefreshContextAsync(Scope, Details()); Assert.Null(preview.Frame); Assert.Empty(preview.Variants);

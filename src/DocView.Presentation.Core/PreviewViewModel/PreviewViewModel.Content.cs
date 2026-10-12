@@ -85,6 +85,7 @@ public sealed partial class PreviewViewModel
     /// <remarks>Called on the presentation context; transfers no native resources and starts no rendering or database work.</remarks>
     private void InstallVariant(DocumentContentVariant variant)
     {
+        if (SelectedVariant != variant.Key) thumbnails?.Clear();
         KeepOnlyCurrentCopy(variant.Key); RememberVariantViewport(); loading.Cancel(); Frame = null;
         SelectedVariant = variant.Key; selectedMetadata = variant.Image; PropertyChanged?.Invoke(this, new(nameof(SelectedImage))); PropertyChanged?.Invoke(this, new(nameof(HasImageContext)));
     }

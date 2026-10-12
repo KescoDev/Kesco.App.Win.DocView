@@ -1,4 +1,5 @@
 using DocView.Application;
+using System.Collections.Immutable;
 using DocView.Domain;
 using DocView.Imaging.Contracts;
 using Microsoft.Extensions.Logging;
@@ -139,6 +140,7 @@ public sealed partial class DocumentEditorViewModel
         private CancellationToken caller;
         private bool running, closed, demand;
         private long refresh;
+        private long rotationsRefreshed;
         private readonly HashSet<Guid> refreshPages = [];
         // One physical identity per visible page, at most128 entries; retained reads also count for newer overlapping demand.
         private readonly Dictionary<Guid, EditingPage> attempted = [];
@@ -209,6 +211,22 @@ public sealed partial class DocumentEditorViewModel
                     reading = source; activePage = page; attempted[page.Id] = page;
                     try
                     {
+                        var missing = owner.visibleThumbnails.Where(value => value.IsIncluded && value.Frame is null && owner.CanLoadThumbnail(value.Page)).Select(value => value.Page).ToImmutableArray();
+                        var prepared = await owner.view.DraftOwner.ExecuteAsync(new PrepareEditingThumbnails(missing, published.State.Graph.Revision,
+                            epoch != rotationsRefreshed), source.Token);
+                        if (prepared.Outcome != EditingRequestOutcome.Unchanged)
+                        {
+                            if (prepared.Outcome is EditingRequestOutcome.StateChanged or EditingRequestOutcome.Busy) continue;
+                            if (prepared.Outcome is EditingRequestOutcome.Cancelled or EditingRequestOutcome.Closed) break;
+                            foreach (var id in missing)
+                            {
+                                var failed = published.State.Graph.Pages.First(value => value.Id == id);
+                                attempted[id] = failed; owner.RecordThumbnailFailure(failed, new("TransientFailure", false, false));
+                            }
+                            continue;
+                        }
+                        if (closed || !demand || epoch != refresh || source.IsCancellationRequested || !owner.IsThumbnailPageCurrent(page)) continue;
+                        rotationsRefreshed = epoch;
                         var request = new RenderEditingPage(page.Id, published.State.Graph.Revision, 240, 320,
                             new() { Mode = EditingAnnotationViewMode.Hidden }, DocumentRenderPurpose.Thumbnail) { ForceRefresh = refreshPages.Contains(page.Id) };
                         owner.ThumbnailExecuteCount++;

@@ -315,6 +315,8 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
         if (view.IsReleased || resolving) return;
         var result = await view.DraftOwner.ExecuteAsync(new RevalidateEditing(), token);
         if (result.State is not null) await ApplyAsync(new(result.StateVersion, result.State, result.Outcome == EditingRequestOutcome.Closed));
+        if (result.State?.Availability == DocumentEditingAvailability.Available && visibleThumbnails.Count > 0)
+            await SetThumbnailViewportAsync(visibleThumbnails.Select(row => row.Page).ToArray(), token, forceRefresh: true);
     }
     /// <summary>Notifies state/binding/command observers on the owning presentation context.</summary>
     private void Changed()

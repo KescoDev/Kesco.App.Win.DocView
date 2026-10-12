@@ -82,6 +82,8 @@ public interface IEditingArtifactCacheValidator
 public abstract record EditingRequest;
 /// <summary>Reads private graph state without fetching pixels or granting current permissions.</summary>
 public sealed record ReadEditingState : EditingRequest;
+/// <summary>Prepares only visible physical page rotations in the same owned serial queue.</summary>
+public sealed record PrepareEditingThumbnails(ImmutableArray<Guid> Pages, long ExpectedRevision, bool Refresh = false) : EditingRequest, IEditingRevisionRequest;
 /// <summary>Checks for revocation/external changes without mutating the page graph.</summary>
 public sealed record RevalidateEditing : EditingRequest;
 /// <summary>Exact graph/page preview; a changed revision is rejected before pixels can be published.</summary>

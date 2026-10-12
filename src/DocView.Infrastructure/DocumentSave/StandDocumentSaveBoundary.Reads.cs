@@ -4,8 +4,16 @@ using DocView.Domain;
 
 namespace DocView.Infrastructure;
 
-public sealed partial class StandDocumentSaveBoundary
+public sealed partial class StandDocumentSaveBoundary : IDocumentPageRotationReader
 {
+    /// <inheritdoc />
+    public Task<IReadOnlyDictionary<int, int>> ReadRotationsAsync(int imageId, IReadOnlyList<int> pages, CancellationToken token)
+    {
+        // Stand images have physical baked rotations only; this fixture has no separate stored view rotation.
+        token.ThrowIfCancellationRequested();
+        if (imageId <= 0 || pages.Count > ThumbnailImageLoad.MaximumBatch || pages.Any(x => x < 0)) throw new ArgumentException("Invalid rotation batch.");
+        return Task.FromResult<IReadOnlyDictionary<int, int>>(pages.Distinct().ToDictionary(x => x, _ => 0));
+    }
     /// <summary>Reads a bounded private document list for the explicit stand browser; no document bytes or thumbnails.</summary>
     public Task<ImmutableArray<DocumentPropertySnapshot>> ReadDocumentsAsync(SimulatorDocumentContext origin, CancellationToken token) =>
         OwnedAsync("ReadDocuments", Guid.Empty, async ct =>
