@@ -21,6 +21,7 @@ public sealed class EditorDisplayGeometryTests
         Assert.Equal(new EditorScrollBarPolicy(true, false), EditorScrollBarPolicy.For(page, EditorDisplayMode.FitHeight, new(369, 376)));
         Assert.Equal(new EditorScrollBarPolicy(false, false), EditorScrollBarPolicy.For(page, EditorDisplayMode.FitPage, panel));
         Assert.Equal(new EditorScrollBarPolicy(null, null), EditorScrollBarPolicy.For(page, EditorDisplayMode.PixelPercent, panel));
+        Assert.Equal(policy, EditorScrollBarPolicy.For(EditorDisplayMode.FitWidth, EditorDisplayGeometry.For(page, EditorDisplayMode.FitWidth, 1, panel), panel));
     }
     [Fact]
     public void PhysicalSizeUsesIndependentSourceAndMonitorAxesAfterRotation()

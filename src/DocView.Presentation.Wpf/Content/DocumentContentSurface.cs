@@ -193,7 +193,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
         scroll = new() { Content = pageVisual, Background = Brushes.WhiteSmoke, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         WirePreviewZoomScroll();
         AutomationProperties.SetAutomationId(page, "Preview.Page"); AutomationProperties.SetAutomationId(scroll, "Preview.ImageViewport");
-        scroll.ScrollChanged += (_, args) => { if (capturingScroll && (args.HorizontalChange != 0 || args.VerticalChange != 0)) CaptureScroll(); QueueSourceDetail(); };
+        scroll.ScrollChanged += (_, args) => { if (capturingScroll && (args.HorizontalChange != 0 || args.VerticalChange != 0)) CaptureScroll(); if (args.ViewportWidthChange != 0 || args.ViewportHeightChange != 0) UpdateWidth(); QueueSourceDetail(); };
         scroll.SizeChanged += (_, _) => UpdateWidth(); Grid.SetColumn(scroll, 2); imageArea.Children.Add(scroll);
         var body = new Grid(); body.Children.Add(imageArea); body.Children.Add(web); body.Children.Add(editingBody); Children.Add(body);
         if (forms is not null && origins is not null)
@@ -268,6 +268,15 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
     {
         if (preview.Frame is not { } frame) return;
         var dpi = VisualTreeHelper.GetDpi(this);
+        var panel = new EditorViewportMetrics(Math.Max(1, scroll.ActualWidth - scroll.BorderThickness.Left - scroll.BorderThickness.Right - scroll.Padding.Left - scroll.Padding.Right),
+            Math.Max(1, scroll.ActualHeight - scroll.BorderThickness.Top - scroll.BorderThickness.Bottom - scroll.Padding.Top - scroll.Padding.Bottom), dpi.DpiScaleX, dpi.DpiScaleY);
+        if (preview.CalculateDisplayLayout(panel) is { } panelLayout)
+        {
+            var policy = EditorScrollBarPolicy.For(preview.DisplayMode, panelLayout, panel);
+            static ScrollBarVisibility Visibility(bool? visible) => visible is null ? ScrollBarVisibility.Auto : visible.Value ? ScrollBarVisibility.Visible : ScrollBarVisibility.Disabled;
+            scroll.HorizontalScrollBarVisibility = Visibility(policy.HorizontalVisible);
+            scroll.VerticalScrollBarVisibility = Visibility(policy.VerticalVisible);
+        }
         var layout = preview.CalculateDisplayLayout(new(Math.Max(1, scroll.ViewportWidth > 0 ? scroll.ViewportWidth : scroll.ActualWidth - 24),
             Math.Max(1, scroll.ViewportHeight > 0 ? scroll.ViewportHeight : scroll.ActualHeight - 24), dpi.DpiScaleX, dpi.DpiScaleY));
         if (layout is null) return;
