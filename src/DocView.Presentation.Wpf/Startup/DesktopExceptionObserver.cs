@@ -45,10 +45,9 @@ internal sealed class DesktopExceptionObserver : IDisposable
     {
         application.Dispatcher.VerifyAccess();
         int number = Interlocked.Increment(ref failures); ExitCode = 1;
-        if (number == 1) { FirstException = error; phase = "Requested"; }
+        if (number == 1) { FirstException = error; phase = "Requested"; fallback = FallbackAsync(); }
         LogFailure(error, number);
         if (number != 1) return;
-        fallback = FallbackAsync();
         _ = application.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
         {
             if (lifetime.IsCancellationRequested) return;
@@ -63,7 +62,10 @@ internal sealed class DesktopExceptionObserver : IDisposable
     }
     private void LogFailure(Exception error, int number)
     {
-        string chain = error.ToString(); bool truncated = chain.Length > 65536;
+        string chain;
+        try { chain = error.ToString(); }
+        catch { chain = error.GetType().FullName + ": Exception.ToString unavailable"; }
+        bool truncated = chain.Length > 65536;
         if (truncated) chain = chain[..65536];
         try
         {
