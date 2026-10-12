@@ -105,7 +105,7 @@ public sealed class ManagementDiagnosticsTests
         Assert.Equal(6, directory.Lines.Count(x => x.Contains("Level witness", StringComparison.Ordinal)));
         Assert.Equal(4, directory.Lines.Count(x => x.Contains("SqlCommandObservation", StringComparison.Ordinal)));
         Assert.Equal(2, directory.Lines.Count(x => x.Contains("SqlDiagnostic", StringComparison.Ordinal)));
-        Assert.Contains(command.SafeCommandText!, text); Assert.DoesNotContain("secret-marker", text);
+        Assert.Contains(command.SafeCommandText!, text); Assert.Contains("secret-marker", text);
         Assert.Equal(0, provider.DroppedCount);
     }
 
@@ -176,7 +176,7 @@ public sealed class ManagementDiagnosticsTests
     [Fact]
     public async Task OrdinaryConsoleRetainsRawSqlSecretsAndExceptionsWhileFileAndExportStayProtected()
     {
-        using var directory = new LoggingTests.TemporaryLogs(); await using var provider = new JsonFileLoggerProvider(directory.Path);
+        using var directory = new LoggingTests.TemporaryLogs(); await using var provider = new JsonFileLoggerProvider(new DocViewLoggingOptions { Directory = directory.Path, DisableAnonymization = false });
         using var factory = DocViewLoggingComposition.CreateFactory(provider); var logger = factory.CreateLogger("RawConsole");
         logger.LogError(new InvalidOperationException("password=raw-error-marker"), "Raw settings {Password} {Cookie} {ConnectionString}",
             "raw-password-marker", "raw-cookie-marker", "Server=Synthetic;Database=D;User ID=U;Password=raw-connection-marker");

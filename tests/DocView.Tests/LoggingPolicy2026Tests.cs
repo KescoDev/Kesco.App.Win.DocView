@@ -14,7 +14,7 @@ public sealed partial class LoggingPolicy2026Tests
 {
     [Theory]
     [InlineData(true)] [InlineData(false)]
-    public async Task SelectedModeReachesActualFileAndProtectsCredentialsInStateAndException(bool readable)
+    public async Task SelectedModeReachesActualFileAndMailRemainsProtected(bool readable)
     {
         using var directory = new LoggingTests.TemporaryLogs();
         var terminal = new CaptureSink(); var mail = new CaptureMail();
@@ -25,7 +25,7 @@ public sealed partial class LoggingPolicy2026Tests
         logger.LogError(new IOException("SyntheticTable at C:/synthetic/operator; pwd=synthetic-secret"),
             "Failure {FilePath} {UserName} {Password} {ConnectionString}","C:/synthetic/operator","Synthetic Operator","synthetic-secret","Server=x;Database=y;Password=synthetic-secret");
         await provider.DisposeAsync(); string line=Assert.Single(directory.Lines,x=>x.Contains("Failure {FilePath}"));
-        Assert.DoesNotContain("synthetic-secret",line); Assert.Equal(readable,line.Contains("Synthetic Operator",StringComparison.Ordinal));
+        Assert.Equal(readable,line.Contains("synthetic-secret",StringComparison.Ordinal)); Assert.Equal(readable,line.Contains("Synthetic Operator",StringComparison.Ordinal));
         Assert.Equal(readable,line.Contains("SyntheticTable",StringComparison.Ordinal));
         using var record=JsonDocument.Parse(line); Assert.Equal(provider.ApplicationInstanceId,record.RootElement.GetProperty("Properties").GetProperty("ApplicationInstanceId").GetGuid());
         Assert.Contains(provider.ApplicationInstanceId.ToString("N"),provider.FilePath);
@@ -38,8 +38,8 @@ public sealed partial class LoggingPolicy2026Tests
         string console = string.Join("\n",terminal.Events.Select(value=>value.RenderMessage()+string.Join(" ",value.Properties.Values)));
         string html = string.Join("\n",mail.Reports.Select(value=>value.ToHtml()));
         Assert.Equal(readable,console.Contains("Synthetic Operator",StringComparison.Ordinal));
-        Assert.Equal(readable,html.Contains("Synthetic Operator",StringComparison.Ordinal));
-        Assert.DoesNotContain("synthetic-secret",console); Assert.DoesNotContain("synthetic-secret",html); Assert.NotEmpty(mail.Reports);
+        Assert.DoesNotContain("Synthetic Operator",html);
+        Assert.Equal(readable,console.Contains("synthetic-secret",StringComparison.Ordinal)); Assert.DoesNotContain("synthetic-secret",html); Assert.NotEmpty(mail.Reports);
     }
     [Theory]
     [InlineData(1)] [InlineData(3)]
@@ -105,9 +105,9 @@ public sealed partial class LoggingPolicy2026Tests
     }
     [Theory]
     [InlineData("Pwd")] [InlineData("Cookie")] [InlineData("AccessToken")] [InlineData("Passphrase")] [InlineData("PrivateKey")]
-    public async Task ReadableModeNeverAdmitsAuthenticationFieldValues(string key)
+    public async Task ExplicitProtectedModeNeverAdmitsAuthenticationFieldValues(string key)
     {
-        using var directory=new LoggingTests.TemporaryLogs(); await using var provider=new JsonFileLoggerProvider(directory.Path);
+        using var directory=new LoggingTests.TemporaryLogs(); await using var provider=new JsonFileLoggerProvider(new DocViewLoggingOptions { Directory=directory.Path,DisableAnonymization=false });
         using var scope=provider.CreateLogger("Authentication").BeginScope(new Dictionary<string,object?> { [key]="synthetic-auth-secret" });
         provider.CreateLogger("Authentication").LogError("Synthetic authentication failure"); await provider.DisposeAsync();
         Assert.DoesNotContain("synthetic-auth-secret",string.Join("\n",directory.Lines));

@@ -89,7 +89,8 @@ Readback без актуального монотонного измерения
 coalesced lifecycle, missing duration, retired и gap. View history4096,
 raw producer history1024. Вытеснение наблюдателя не равно потере файла;
 file lost/IO/drain и DEGRADED находятся вне фильтруемого списка. Экран обновляет
-только изменённые строки. S читает bounded защищённый журнал, raw не восстанавливает.
+только изменённые строки. S читает bounded журнал; доступный raw из локального
+файла показывается согласно режиму записи. Отсутствующие значения не восстанавливаются.
 
 Версия2: `%LOCALAPPDATA%\Kesco\DocView\console.json`, максимум64KiB и16 наборов.
 Last/N сохраняют уровни/формат, opaque selectors, порог, OperationId и время.
@@ -102,7 +103,9 @@ SQL source. CLI observer `--log-level`: Trace→Всё, Debug→Подробно
 
 Пункт6 открывает native save dialog для protected JSON результата. Файл по-прежнему
 полный Trace..Critical, не зависит от filters/pause/exit. Raw live console values
-не получают разрешение file/export/email/settings, скрытый raw-файл не создаётся.
+получают разрешение на локальный файл при DisableAnonymization=true (default);
+false включает защищённый режим. Логи находятся под logs рядом с EXE.
+Export/email/settings сохраняют защищённые границы; скрытый raw-файл не создаётся.
 Пункт4 — прежний явный редактор DS с отдельным Test/confirmed HKCU Save;
 K/D фильтров не открывают его и не меняют соединение GUI. Пункт5/E — прежний явный
 редактор переменной процесса resident, без system/user environment и сохранения values.
