@@ -16,6 +16,7 @@ internal static class AnnotationRenderHost
     {
         using var input = Console.OpenStandardInput(); using var output = Console.OpenStandardOutput(); Console.SetError(TextWriter.Null);
         byte[] prefix = new byte[4];
+        using var measurement = TiffDiagnostics.BeginRequest();
         try
         {
             var first = Read(input, prefix, "Begin", 0); var begin = first.Begin!; AnnotationRenderProtocol.Validate(begin);
@@ -38,13 +39,12 @@ internal static class AnnotationRenderHost
             var plan = new AnnotationRenderPlan(begin.Request, begin.HasModifiedLayers, edits.MoveToImmutable(), removed.MoveToImmutable(),
                 begin.Mode, begin.CurrentGroup, groups.MoveToImmutable());
             AnnotationRenderProtocol.Validate(plan);
-            using var measurement = TiffDiagnostics.BeginRequest();
             using var renderer = PreviewRenderingHost.Create();
             using var decoder = new PageDecoder(new SkiaAnnotationRasterizer(), new SkiaRasterPageDecoder(renderer), new SkiaPdfAnnotationAppearance(), renderer);
             var frame = decoder.Render(begin.Request, plan);
             Write(output, prefix, new(frame.PageCount, frame.Width, frame.Height, frame.Pixels.Length, null, frame.DecodeMilliseconds,
                 StampView: frame.StampView, Acceleration: renderer.Outcome, TiffDiagnostics: measurement.Snapshot())
-                { SourceGeometry = frame.SourceGeometry });
+                { SourceGeometry = frame.SourceGeometry, Purpose = frame.Purpose });
             output.Write(frame.Pixels); output.Flush(); return 0;
 
             void Charge(int count)
@@ -61,7 +61,18 @@ internal static class AnnotationRenderHost
                 ArgumentOutOfRangeException => "PageRange",
                 _ => "DecodeFailed"
             };
-            try { Write(output, prefix, new(0, 0, 0, 0, code, 0)); output.Flush(); } catch { /* Parent pipe closure owns cancellation. */ }
+            var detail = error is UnsupportedDocumentFeaturesException feature ? feature.Diagnostic :
+                error is FileMetadataMismatchException mismatch ? mismatch.Diagnostic : error.Data[PageFailureDiagnostic.ExceptionDataKey] as PageFailureDiagnostic;
+            detail ??= new("PageDecode", code, error.GetType().Name.Split('`')[0]);
+            detail = detail with { Backend = typeof(PageDecoder).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyMetadataAttribute), false)
+                .Cast<System.Reflection.AssemblyMetadataAttribute>().FirstOrDefault(a => a.Key == "DocViewTiffBackend")?.Value ?? "Unknown", HResult = error.HResult };
+            try
+            {
+                TiffRequestDiagnostics? diagnostics = null;
+                try { diagnostics = measurement.Snapshot(); } catch { }
+                Write(output, prefix, new(0, 0, 0, 0, code, 0) { Failure = detail, TiffDiagnostics = diagnostics }); output.Flush();
+            }
+            catch { /* Parent pipe closure owns cancellation. */ }
             return 4;
         }
     }

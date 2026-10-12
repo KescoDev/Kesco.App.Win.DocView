@@ -40,16 +40,20 @@ public sealed partial class DocumentEditorViewModel
         if (pages.Any(id => !captured.Indices.ContainsKey(id)))
             throw new ArgumentException("Unknown editor thumbnail page.", nameof(pages));
         var retained = forceRefresh ? new Dictionary<Guid, (EditingPage Page, EditingPageAnnotations? Layers, PageFrame Frame, long Filter)>() :
-            thumbnailPixels.Where(pair => pages.Contains(pair.Key) && pair.Value.Filter == annotationViewRevision &&
-                pair.Value.Page == captured.Page(pair.Key) && pair.Value.Layers == ThumbnailLayers(captured.Change.State.Graph, pair.Key)).ToDictionary(pair => pair.Key, pair => pair.Value);
+            thumbnailPixels.Where(pair => pages.Contains(pair.Key) && BasePageEquals(pair.Value.Page, captured.Page(pair.Key))).ToDictionary(pair => pair.Key, pair => pair.Value);
         thumbnailGeneration++; thumbnailSlot.Cancel(); thumbnailPixels = retained;
         long generation = thumbnailGeneration, revision = captured.Change.State.Graph.Revision, filterRevision = annotationViewRevision;
-        var capturedView = annotationView;
+        var capturedView = new EditingAnnotationView { Mode = EditingAnnotationViewMode.Hidden };
         bool Current() => IsThumbnailViewportCurrent(generation, revision, filterRevision);
-        var rows = pages.Select(id => new EditingPageThumbnail(id, captured.Indices[id] + 1,
-            captured.Page(id)!.IsIncluded, () => IsThumbnailPageCurrent(generation, filterRevision,
-                captured.Page(id)!, captured.Indices[id], ThumbnailLayers(captured.Change.State.Graph, id)))).ToArray();
-        foreach (var row in rows) if (retained.TryGetValue(row.Page, out var pixels)) row.Apply(pixels.Frame);
+        var oldRows = visibleThumbnails.ToDictionary(row => row.Page);
+        var rows = pages.Select(id =>
+        {
+            Func<bool> current = () => IsThumbnailPageCurrent(generation, filterRevision, captured.Page(id)!, captured.Indices[id], null);
+            var row = oldRows.GetValueOrDefault(id) ?? new EditingPageThumbnail(id, captured.Indices[id] + 1, captured.Page(id)!.IsIncluded, current);
+            row.Rebind(captured.Indices[id] + 1, captured.Page(id)!.IsIncluded, current); return row;
+        }).ToArray();
+        foreach (var removed in visibleThumbnails.Except(rows)) removed.Apply(null);
+        foreach (var row in rows) if (retained.TryGetValue(row.Page, out var pixels)) row.Apply(pixels.Frame); else row.Apply(null);
         visibleThumbnails = rows; Changed();
         return LoadAsync();
 
@@ -74,6 +78,8 @@ public sealed partial class DocumentEditorViewModel
                     if (result.Outcome == EditingRequestOutcome.Unchanged && result.Rendered is { } rendered &&
                         rendered.Page == row.Page && rendered.GraphRevision == revision)
                     {
+                        if (rendered.Frame.Purpose != PageRenderPurpose.Thumbnail)
+                        { row.Apply(null, "Адаптер не подтвердил базовую миниатюру."); continue; }
                         thumbnailPixels[row.Page] = (captured.Page(row.Page)!, ThumbnailLayers(captured.Change.State.Graph, row.Page), rendered.Frame, filterRevision);
                         row.Apply(rendered.Frame);
                     }
@@ -94,7 +100,7 @@ public sealed partial class DocumentEditorViewModel
             }, complete =>
             {
                 if (!complete && generation == thumbnailGeneration)
-                { foreach (var row in rows) row.Apply(null, "Миниатюра устарела."); thumbnailError = "Состояние редактора изменилось. Обновите миниатюры."; }
+                { foreach (var row in rows.Where(row => row.Frame is null)) row.Apply(null, "Миниатюра устарела."); thumbnailError = "Состояние редактора изменилось. Обновите миниатюры."; }
                 Changed();
             }, error =>
             {
@@ -127,12 +133,16 @@ public sealed partial class DocumentEditorViewModel
 
     private bool IsThumbnailPageCurrent(long generation, long filter, EditingPage page, int index, EditingPageAnnotations? layers)
     {
-        if (generation != thumbnailGeneration || filter != annotationViewRevision || IsClosed ||
+        if (IsClosed ||
             lifetime.IsCancellationRequested || view.DraftOwner.Lifetime.IsCancellationRequested) return false;
         var current = view.Subscription.Current;
         return !current.IsClosed && current.State.Availability == DocumentEditingAvailability.Available &&
-            index >= 0 && index < current.State.Graph.Pages.Length && current.State.Graph.Pages[index] == page && ThumbnailLayers(current.State.Graph, page.Id) == layers;
+            index >= 0 && index < current.State.Graph.Pages.Length && BasePageEquals(current.State.Graph.Pages[index], page);
     }
+    private static bool BasePageEquals(EditingPage? left, EditingPage? right) => left is not null && right is not null &&
+        left.Id == right.Id && left.ArtifactId == right.ArtifactId && left.SourcePageIndex == right.SourcePageIndex &&
+        left.Geometry == right.Geometry && left.Transform == right.Transform && left.Crop == right.Crop &&
+        left.IsIncluded == right.IsIncluded && left.Color == right.Color;
 
     /// <summary>Retires the viewport immediately; cached pixels remain bounded by their independent Application owner.</summary>
     private void InvalidateThumbnails()

@@ -99,6 +99,7 @@ internal sealed partial class MainWindow
     private void ApplyDisplayProfile()
     {
         if (documents is null || applyingDisplay) return;
+        DocumentGridPresentation.Apply(documents);
         var profile = display.Profile(workspace.ListStyle); applyingDisplay = true;
         try
         {

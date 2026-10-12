@@ -65,9 +65,11 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
     {
         var reply = await ReadAsync<PageReply>(output, PageProtocol.MaxHeaderBytes, ct).ConfigureAwait(false);
         PreviewAccelerationLogging.Write(logger, reply.Acceleration);
-        TiffDiagnosticLogging.Write(logger, reply.TiffDiagnostics);
+        TiffDiagnosticLogging.Write(logger, reply.TiffDiagnostics, reply.Error is not null);
+        TiffDiagnosticLogging.Failure(logger, reply.Failure);
         if (reply.Error is not null)
         {
+            TiffDiagnosticLogging.BinaryIdentity(logger, executable);
             if (reply.ByteCount != 0 || reply.Width != 0 || reply.Height != 0 || reply.PageCount != 0 || reply.DecodeMilliseconds != 0 || reply.StampView is not null || reply.SourceGeometry is not null ||
                 reply.Error is not ("MissingFile" or "AccessDenied" or "UnsupportedContent" or "Unsupported" or "PageRange" or "IntegrityViolation" or "DecodeFailed"))
                 throw new InvalidDataException("Malformed editing preview failure.");
@@ -78,6 +80,7 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
             reply.ByteCount != (long)reply.Width * reply.Height * 4 || reply.PageCount <= request.PageIndex ||
             reply.PageCount != request.ExpectedPages || reply.DecodeMilliseconds < 0)
             throw new InvalidDataException("Unbounded/inconsistent editing preview.");
+        if (reply.Purpose != request.Purpose) throw new InvalidDataException("Editing decoder layer policy acknowledgement mismatch.");
         reply.StampView?.Validate();
         if (reply.StampView is { } stampView && (stampView.PageIndex != request.PageIndex || stampView.QuarterTurns != request.QuarterTurns))
             throw new InvalidDataException("Stamp source geometry does not match rendered page.");
@@ -86,7 +89,7 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
         if (reply.SourceGeometry is { } geometry && (geometry.PageIndex != request.PageIndex || geometry.QuarterTurns != request.QuarterTurns))
             throw new InvalidDataException("Mismatched source render geometry.");
         return new(reply.PageCount, reply.Width, reply.Height, pixels, reply.DecodeMilliseconds, StampView: reply.StampView)
-        { SourceGeometry = reply.SourceGeometry };
+        { SourceGeometry = reply.SourceGeometry, Purpose = reply.Purpose };
     }
 
     /// <summary>Streams one captured view/authoring intent; old workers reject the distinct mode instead of silently ignoring changes.</summary>

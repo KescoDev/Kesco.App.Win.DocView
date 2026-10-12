@@ -167,6 +167,12 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
     /// <inheritdoc />
     public Task<PageFrame> RenderAsync(IEditingArtifactLease source, EditingPage page, EditingPageAnnotations? annotations, EditingAnnotationView annotationView,
         int maxWidth, int maxHeight, CancellationToken token)
+        => RenderAsync(source, page, annotations, annotationView, maxWidth, maxHeight, token, PageRenderPurpose.Page);
+    /// <summary>Explicit base-only thumbnail admission; original/draft layers are neither inspected nor rendered.</summary>
+    public Task<PageFrame> RenderThumbnailAsync(IEditingArtifactLease source, EditingPage page, int maxWidth, int maxHeight, CancellationToken token)
+        => RenderAsync(source, page, null, new(), maxWidth, maxHeight, token, PageRenderPurpose.Thumbnail);
+    private Task<PageFrame> RenderAsync(IEditingArtifactLease source, EditingPage page, EditingPageAnnotations? annotations, EditingAnnotationView annotationView,
+        int maxWidth, int maxHeight, CancellationToken token, PageRenderPurpose purpose)
     {
         ArgumentNullException.ThrowIfNull(source); ArgumentNullException.ThrowIfNull(page); page.Validate();
         ArgumentNullException.ThrowIfNull(annotationView); annotationView.Validate();
@@ -186,11 +192,11 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
             Interlocked.Decrement(ref admittedRenders);
             return Task.FromException<PageFrame>(new DocumentContentException("Очередь просмотра черновиков заполнена. Повторите загрузку страницы."));
         }
-        return RenderCoreAsync(artifact, target, page, annotations, annotationView, maxWidth, maxHeight, token);
+        return RenderCoreAsync(artifact, target, page, annotations, annotationView, maxWidth, maxHeight, token, purpose);
     }
     /// <summary>Owns one lease read registration and bounded native process through cancellation and actual exit.</summary>
     private async Task<PageFrame> RenderCoreAsync(ArtifactLease artifact, PrivateArtifactCleanupRequest target, EditingPage page,
-        EditingPageAnnotations? annotations, EditingAnnotationView annotationView, int maxWidth, int maxHeight, CancellationToken token)
+        EditingPageAnnotations? annotations, EditingAnnotationView annotationView, int maxWidth, int maxHeight, CancellationToken token, PageRenderPurpose purpose)
     {
         bool reading = false, rendering = false;
         using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(30));
@@ -204,14 +210,16 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
             var request = new DocView.Imaging.Contracts.PageRequest(PrivateArtifactCleanupProtocol.Resolve(target), page.SourcePageIndex, maxWidth, maxHeight,
                 page.Transform.QuarterTurns, artifact.Bytes, artifact.SourceFormat, artifact.NativePages.Length,
                 new(crop.X, crop.Y, crop.Width, crop.Height, page.Transform.FlipX, page.Transform.FlipY), Color: NativeColor(page.Color),
-                SourceCodePage: sourceCodePage);
+                SourceCodePage: sourceCodePage, Purpose: purpose);
             var edits = annotations is { IsModified: true } ? annotations.Marks.Where(mark => !mark.IsRemoved && mark.CanEdit).Select(NativeEdit).ToImmutableArray() : [];
             var removed = annotations is { IsModified: true } ? annotations.Marks.Where(mark => mark.IsRemoved && mark.SourceOrdinal is not null)
                 .Select(mark => mark.SourceOrdinal!.Value).ToImmutableArray() : [];
             var plan = new AnnotationRenderPlan(request, annotations?.IsModified == true, edits, removed, annotationView.Mode.ToString(),
                 annotationView.Mode == EditingAnnotationViewMode.CurrentGroup ? annotationView.CurrentGroup : null,
                 annotationView.Mode == EditingAnnotationViewMode.SelectedGroups ? annotationView.Groups?.Order(StringComparer.Ordinal).ToImmutableArray() ?? [] : []);
-            return await worker.RenderAnnotationsAsync(plan, linked.Token).ConfigureAwait(false);
+            return purpose == PageRenderPurpose.Thumbnail
+                ? await worker.RenderAsync(request, linked.Token).ConfigureAwait(false)
+                : await worker.RenderAnnotationsAsync(plan, linked.Token).ConfigureAwait(false);
         }
         catch (EditingPageRenderFailureException error)
         {

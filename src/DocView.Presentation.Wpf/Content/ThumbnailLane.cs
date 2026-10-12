@@ -144,17 +144,24 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
             .OrderBy(row => row.Index).Take(128).Select(row => row.Index).ToArray() : [];
         var image = preview.IsContentBusy ? null : preview.SelectedImage; var scope = preview.ContentContext; int rotation = preview.QuarterTurns;
         if (wanted is { } previous && previous.Image == image && previous.Context == scope && previous.Rotation == rotation && previous.Pages.SequenceEqual(visible)) return;
-        request?.Cancel(); wanted = new(scope, image, rotation, visible, ++generation, origin); changes.Writer.TryWrite(wanted);
+        if (wanted is { } old && (old.Image != image || old.Context != scope || old.Rotation != rotation)) request?.Cancel();
+        wanted = new(scope, image, rotation, visible, ++generation, origin); changes.Writer.TryWrite(wanted);
         logger.LogDebug("Thumbnail viewport queued: generation {Generation}, image {ImageId}, visible {VisibleCount}", generation, image?.ImageId, visible.Length);
     }
     private async Task ConsumeAsync()
     {
+        Task previous = Task.CompletedTask;
         try
         {
             await foreach (var viewport in changes.Reader.ReadAllAsync(lifetime.Token).ConfigureAwait(false))
-                await (await Dispatcher.InvokeAsync(() => ApplyViewportAsync(viewport))).ConfigureAwait(false);
+            {
+                // Update the desired set while a retained page is loading; Core completes the superseded demand.
+                Task next = await Dispatcher.InvokeAsync(() => ApplyViewportAsync(viewport));
+                await previous.ConfigureAwait(false); previous = next;
+            }
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
+        finally { await previous.ConfigureAwait(false); }
     }
     private async Task ApplyViewportAsync(ViewportRequest viewport)
     {

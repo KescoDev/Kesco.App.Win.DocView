@@ -4,7 +4,8 @@ using DocView.Imaging.Contracts;
 namespace DocView.Application;
 
 /// <summary>Complete rendition identity: authority origin, image revision, page, display size and effective rotation.</summary>
-public sealed record DocumentRenditionKey(DocumentReadContext Context, DocumentImageMetadata Revision, int PageIndex, int Width, int Height, int QuarterTurns);
+public sealed record DocumentRenditionKey(DocumentReadContext Context, DocumentImageMetadata Revision, int PageIndex, int Width, int Height, int QuarterTurns,
+    DocumentRenderPurpose Purpose = DocumentRenderPurpose.Page);
 
 /// <summary>Bounded managed-pixel LRU used by document viewport consumers, independent of codecs and UI framework.</summary>
 /// <remarks>Put transfers ownership of the immutable-by-contract frame into this cache; TryGet borrows it.
@@ -35,6 +36,8 @@ public sealed class DocumentRenditionCache(long maximumBytes = 16 * 1024 * 1024,
     public void Put(DocumentRenditionKey key, PageFrame frame)
     {
         if (maximumBytes <= 0 || maximumEntries <= 0) throw new InvalidOperationException("Invalid cache capacity.");
+        if (key.Purpose == DocumentRenderPurpose.Thumbnail && frame.Purpose != PageRenderPurpose.Thumbnail)
+            throw new InvalidDataException("Layered frame cannot enter a base-only thumbnail cache.");
         if (frame.Width <= 0 || frame.Height <= 0 || frame.Pixels.LongLength != (long)frame.Width * frame.Height * 4
             || (long)frame.Width * frame.Height > PageProtocol.MaxPixels) throw new InvalidDataException("Invalid cached frame.");
         lock (sync)

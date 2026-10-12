@@ -8,6 +8,33 @@ namespace DocView.Tests;
 public sealed class TiffDiagnosticForwardingTests
 {
     [Fact]
+    public async Task FailurePassportReachesProtectedInformationJsonAsScalarsWithoutDocumentPayload()
+    {
+        using var directory = new LoggingTests.TemporaryLogs();
+        await using var provider = new JsonFileLoggerProvider(new DocViewLoggingOptions { Directory = directory.Path, DisableAnonymization = false });
+        var logger = provider.CreateLogger("EditingWorkerTransport");
+        var diagnostics = new TiffRequestDiagnostics(1, Guid.NewGuid().ToString("N"), 10_000_000,
+            new("Native", "LIBTIFF Version test", 1, true, ["LZW"]), [], [])
+        {
+            Structure = new(1000, "LittleEndian", 42, false, 8, 0, 8, 2,
+                [new(256, 4, 1, 64, [64]), new(32932, 7, 24, 500, [])], 2, 0, false, "SelectedDirectoryCaptured")
+        };
+        TiffDiagnosticLogging.Write(logger, diagnostics, true);
+        TiffDiagnosticLogging.Failure(logger, new("WangEnvelope", "EnvelopeRejected", "InvalidLength", CodePage: 0)
+        { Backend = "Native", HResult = -1, CodePageSource = "Unknown", WangBounds = new(8, 24, 2, -1, null, 0, "DescriptorPositiveAndWithinRemainingMinus8") });
+        await provider.DisposeAsync();
+        using var structure = JsonDocument.Parse(Assert.Single(directory.Lines, line => line.Contains("TIFF structure", StringComparison.Ordinal)));
+        var fields = structure.RootElement.GetProperty("Properties");
+        Assert.Equal(1000, fields.GetProperty("FileBytes").GetInt64());
+        Assert.Equal("LittleEndian", fields.GetProperty("ByteOrder").GetString());
+        Assert.Equal(2, fields.GetProperty("CapturedEntries").GetInt32());
+        using var bounds = JsonDocument.Parse(Assert.Single(directory.Lines, line => line.Contains("Wang refusal rule", StringComparison.Ordinal)));
+        Assert.Equal(-1, bounds.RootElement.GetProperty("Properties").GetProperty("DescriptorBytes").GetInt32());
+        Assert.Contains(directory.Lines, line => line.Contains("DescriptorPositiveAndWithinRemainingMinus8"));
+        Assert.DoesNotContain(directory.Lines, line => line.Contains("[DocView.Imaging.Contracts."));
+        Assert.DoesNotContain(directory.Lines, line => line.Contains("pixels", StringComparison.OrdinalIgnoreCase));
+    }
+    [Fact]
     public async Task ProtectedFileRetainsWorkerClockAndParentRequestWithoutClaimingWholeActionCoverage()
     {
         using var directory = new LoggingTests.TemporaryLogs();

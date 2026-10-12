@@ -18,19 +18,28 @@ internal static class SafeDiagnosticFields
         "ElapsedMs","CodecMs","LifetimeSeconds","CacheBytes","CacheEntries","RetentionDays","MissingContentCount","SignatureWithoutFormCount",
         "PeakWorkingSetBytes","PeakCommittedBytes","CpuMs","Bytes","Pages","RowCount",
         "StartTick","DurationTicks","Frequency",
+        "ActiveCount","PageCount","AdapterCount","FileBytes","Magic","FirstIfd","SelectedIfd","EntryCount","CapturedEntries","OmittedEntries",
+        "TagId","TagType","TagCount","ValueOrOffset","ParserOffset","RemainingBytes","RecordKind","DescriptorBytes","DataBytes","ParsedRecords",
+        "CodePage","EncodedFieldBytes","NativeAbi","Expected","Actual","MarkOrdinal","MarkKind","HResult",
+        "WangHeader","WangIntegerWidth","NativeErrorCode",
         "WindowHandle","ProcessStartUtcTicks","MonotonicTicks" // Owned lifecycle identity and monotonic timing; no payload.
     };
     private static readonly HashSet<string> Flags = new(StringComparer.OrdinalIgnoreCase)
     {"Enabled","Matches","Reconcile","Degraded","SizeRolling","DebugConsole","ConsoleAvailable","MetricsAvailable",
-     "IsWrite","DispatchAttempted","Closing","AllowClose","Cancelled"}; // Closed lifecycle flags, never settings or parameter contents.
+     "IsWrite","DispatchAttempted","Closing","AllowClose","Cancelled","BigTiff","Truncated","Owned"}; // Closed lifecycle flags, never settings or parameter contents.
     private static readonly HashSet<string> Ids = new(StringComparer.OrdinalIgnoreCase)
-    {"OperationId","DatabaseOperationId","ClientConnectionId","ReportId","SessionId","ItemId","RequestId","CommandId","ParentId","LifecycleId","ConnectionIdentity"}; // Opaque GUIDs, never credentials.
+    {"OperationId","DatabaseOperationId","ClientConnectionId","ReportId","SessionId","ItemId","RequestId","CommandId","ParentId","LifecycleId","ConnectionIdentity","OwnerId","ScopeId","WorkerOperationId"}; // Opaque GUIDs, never credentials.
     private static readonly HashSet<string> Codes = new(StringComparer.OrdinalIgnoreCase)
     {"Operation","Provider","Query","Outcome","IssueCode","Version","ExceptionType","ExceptionTypeName","ErrorType","Action","Command","Kind","Availability","MinimumLevel","Mode","Status","Step","CacheOutcome","DatabaseKey","FailureKind","CommandType","Stage","DiagnosticFingerprint","Phase","ConnectionStatus"};
     private static readonly Regex Code = new(@"\A[A-Za-z0-9_.+`-]{1,160}\z", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
     /// <summary>Admits only reviewed field/type pairs; numeric/enum-looking strings do not acquire trust.</summary>
     internal static bool Allows(string name, object? value)
     {
+        if (name.Equals("LibraryVersion", StringComparison.OrdinalIgnoreCase)) return value is string library && library.Length <= 2048;
+        if (name.Equals("NumericValues", StringComparison.OrdinalIgnoreCase)) return value is string numbers && numbers.Length <= 96 && numbers.All(c => char.IsAsciiDigit(c) || c is ',' or '-');
+        if (name is "AvailableCodecs" or "MissingStages") return value is string codes && codes.Length <= 1024 && codes.All(c => char.IsAsciiLetterOrDigit(c) || c is ',' or '.' or '_');
+        if (name is "TiffBackend" or "Backend" or "ByteOrder" or "Reason" or "Feature" or "Rule" or "CodePageSource" or "EncodingField" or "Previous" or "ActualCursor" or "SourceObjectKind")
+            return value is string identifier && Code.IsMatch(identifier);
         // Worker capability is a closed, payload-free reason; arbitrary strings under this key are denied.
         if (name.Equals("OutputRefusal", StringComparison.OrdinalIgnoreCase))
             return value is DocView.Imaging.Contracts.NativeOutputRefusal reason && Enum.IsDefined(reason);

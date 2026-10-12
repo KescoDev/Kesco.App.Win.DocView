@@ -84,6 +84,13 @@ public static class WangAnnotationValueReader
         var encoding = (Encoding)source.Clone(); encoding.DecoderFallback = DecoderFallback.ExceptionFallback;
         encoding.EncoderFallback = EncoderFallback.ExceptionFallback; return encoding;
     }
+    internal static bool HasDecodingFailure(ReadOnlySpan<byte> bytes, int sourceCodePage)
+    {
+        if (bytes.IsEmpty || bytes.Length > MaximumLabelBytes) return false;
+        var encoding = EncodingFor(sourceCodePage); if (encoding is null) return true;
+        try { _ = encoding.GetCharCount(bytes); return false; }
+        catch (DecoderFallbackException) { return true; }
+    }
     /// <summary>Checks fixed offsets once; zero/negative timestamps never shift subsequent fields.</summary>
     private static WangMarkAttributes? Attributes(ReadOnlySpan<byte> data, Encoding? encoding, List<WangAnnotationValueIssue> issues)
     {

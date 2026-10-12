@@ -38,6 +38,6 @@ internal sealed partial class EditingWorkerTransport
         byte[] pixels = new byte[reply.ByteCount]; await output.ReadExactlyAsync(pixels, ct).ConfigureAwait(false);
         // A base file stamp does not describe DB overlays. Never forward base-only evidence into rendition reuse.
         return new PageFrame(frame.PageCount, frame.Width, frame.Height, pixels, checked(frame.DecodeMilliseconds + reply.ElapsedMilliseconds),
-            SourceEvidence: frame.SourceEvidence, StampView: frame.StampView) { SourceGeometry = frame.SourceGeometry };
+            SourceEvidence: null, StampView: frame.StampView) { SourceGeometry = frame.SourceGeometry };
     }, TimeSpan.FromSeconds(30), token);
 }

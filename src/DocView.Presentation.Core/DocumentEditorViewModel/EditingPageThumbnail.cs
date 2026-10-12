@@ -9,15 +9,15 @@ namespace DocView.Presentation.Core;
 /// predicate also rejects a newer shared revision before its notification reaches this presentation context.</remarks>
 public sealed class EditingPageThumbnail : INotifyPropertyChanged
 {
-    private readonly Func<bool> current;
+    private Func<bool> current;
     private PageFrame? frame;
     private string error = "";
     /// <summary>Stable draft page identity used for selection even after page reordering.</summary>
     public Guid Page { get; }
     /// <summary>One-based position in the captured editor graph, including excluded rows.</summary>
-    public int PageNumber { get; }
+    public int PageNumber { get; private set; }
     /// <summary>Excluded pages keep a selectable metadata row for restore, but request no pixels.</summary>
-    public bool IsIncluded { get; }
+    public bool IsIncluded { get; private set; }
     /// <summary>Borrowed immutable frame only while this viewport, revision and authority remain current.</summary>
     public PageFrame? Frame => current() ? frame : null;
     /// <summary>Safe per-page failure; never decoder messages, source paths or annotation contents.</summary>
@@ -30,8 +30,10 @@ public sealed class EditingPageThumbnail : INotifyPropertyChanged
 
     internal EditingPageThumbnail(Guid page, int pageNumber, bool included, Func<bool> current)
     { Page = page; PageNumber = pageNumber; IsIncluded = included; this.current = current; }
+    internal void Rebind(int number, bool included, Func<bool> isCurrent)
+    { PageNumber = number; IsIncluded = included; current = isCurrent; PropertyChanged?.Invoke(this, new(null)); }
 
     /// <summary>Called only on the editor's presentation context; null releases displayed pixels independently of cache eviction.</summary>
     internal void Apply(PageFrame? value, string failure = "")
-    { frame = value; error = failure; PropertyChanged?.Invoke(this, new(null)); }
+    { if (ReferenceEquals(frame, value) && error == failure) return; frame = value; error = failure; PropertyChanged?.Invoke(this, new(null)); }
 }

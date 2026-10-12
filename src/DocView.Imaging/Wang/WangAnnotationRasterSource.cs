@@ -14,11 +14,21 @@ internal static class WangAnnotationRasterSource
         AnnotationRenderPlan? plan, int pageWidth, int pageHeight, CancellationToken token)
     {
         if (values.Original.Issue != WangAnnotationEnvelopeIssue.None)
-            throw WangReadFailure.Refuse("WangEnvelope", "EnvelopeRejected", values.Original.Issue.ToString(),
-                codePage: values.SourceCodePage, expected: WangAnnotationEnvelope.SupportedHeader, actual: values.Original.Header);
+            throw new UnsupportedDocumentFeaturesException() { Diagnostic = new("WangEnvelope", "EnvelopeRejected",
+                values.Original.Issue.ToString(), Expected: values.Original.Issue == WangAnnotationEnvelopeIssue.UnsupportedHeader ? WangAnnotationEnvelope.SupportedHeader : null,
+                Actual: values.Original.Issue == WangAnnotationEnvelopeIssue.UnsupportedHeader ? values.Original.Header : values.Original.OriginalLength,
+                CodePage: values.SourceCodePage) { WangBounds = values.Original.FailureBounds,
+                    WangHeader = values.Original.Header, WangIntegerWidth = values.Original.IntegerSize } };
         if (values.Issues.Length != 0)
-            throw WangReadFailure.Refuse("WangValues", "DocumentValuesRejected", values.Issues[0].ToString(),
-                codePage: values.SourceCodePage, actual: values.Issues.Length);
+        {
+            var encodedField = values.Issues[0] == WangAnnotationValueIssue.UnsupportedEncoding
+                ? values.DocumentRecords.FirstOrDefault(block => block.Name is "OiGroup" or "OiIndex" &&
+                    WangAnnotationValueReader.HasDecodingFailure(values.Original.BorrowPayload(block).Span, values.SourceCodePage)) : null;
+            throw new UnsupportedDocumentFeaturesException() { Diagnostic = new("WangValues", "DocumentValuesRejected",
+                values.Issues[0].ToString(), Actual: values.Issues.Length, CodePage: values.SourceCodePage)
+                { CodePageSource = values.SourceCodePage > 0 ? "ExplicitArchiveProfile" : "Unknown",
+                  EncodingField = encodedField?.Name, EncodedFieldBytes = encodedField?.DataLength } };
+        }
         var removed = plan is null || plan.Removed.IsDefault ? [] : plan.Removed.ToHashSet();
         var edits = plan is null || plan.Edits.IsDefault ? [] : plan.Edits.Where(edit => edit.SourceOrdinal is not null).ToDictionary(edit => edit.SourceOrdinal!.Value);
         var originalOrdinals = values.Marks.Select(mark => mark.Ordinal).ToHashSet();

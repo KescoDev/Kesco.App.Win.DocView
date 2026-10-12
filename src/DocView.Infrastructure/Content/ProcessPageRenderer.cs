@@ -19,7 +19,7 @@ internal sealed class PrivatePageDecodeFailureException(string code) : Exception
 /// The optional archive codepage is captured once by startup configuration, shared with editing, and never
 /// inferred or changed during this renderer/cache lifetime. Null leaves unknown Wang text opaque.
 /// </remarks>
-public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRenderer> logger, int? sourceCodePage = null, IManagementDiagnostics? management = null) : IImagePageRenderer, IImagePageCacheValidator, IImageRegionRenderer
+public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRenderer> logger, int? sourceCodePage = null, IManagementDiagnostics? management = null) : IImagePageRenderer, IImagePageCacheValidator, IImageRegionRenderer, IThumbnailImagePageRenderer
 {
     // Protects the request/response pairing and process lifecycle from overlapping callers.
     private readonly SemaphoreSlim gate = new(1, 1);
@@ -40,17 +40,21 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
         => RenderRegionCoreAsync(image, pageIndex, maxWidth, maxHeight, quarterTurns, null, cancellationToken);
 
     /// <inheritdoc />
+    public Task<PageFrame> RenderThumbnailAsync(DocumentImage image, int pageIndex, int maxWidth, int maxHeight, int quarterTurns, CancellationToken token)
+        => RenderRegionCoreAsync(image, pageIndex, maxWidth, maxHeight, quarterTurns, null, token, PageRenderPurpose.Thumbnail);
+
+    /// <inheritdoc />
     public Task<PageFrame> RenderRegionAsync(DocumentImage image, int pageIndex, int width, int height, int quarterTurns,
         PageRenderRegion region, CancellationToken token)
         => RenderRegionCoreAsync(image, pageIndex, width, height, quarterTurns, region, token);
 
     private Task<PageFrame> RenderRegionCoreAsync(DocumentImage image, int pageIndex, int maxWidth, int maxHeight, int quarterTurns,
-        PageRenderRegion? region, CancellationToken cancellationToken)
+        PageRenderRegion? region, CancellationToken cancellationToken, PageRenderPurpose purpose = PageRenderPurpose.Page)
     {
         if (image.ReadOrigin is DocView.Domain.SimulatorDocumentContext)
             throw new PreviewException("Для документа стенда требуется отдельный просмотрщик сохранённых файлов.");
         var requests = image.ArchiveRoots.Take(16).Select(root => new PageRequest(ArchiveImagePath.Resolve(root, image.ImageId, image.Format),
-            pageIndex, maxWidth, maxHeight, quarterTurns, image.DeclaredBytes, image.Format, image.DeclaredPages, Region: region, SourceCodePage: annotationCodePage)).ToArray();
+            pageIndex, maxWidth, maxHeight, quarterTurns, image.DeclaredBytes, image.Format, image.DeclaredPages, Region: region, SourceCodePage: annotationCodePage, Purpose: purpose)).ToArray();
         return RenderWithFallbackAsync(requests, image.ImageId, cancellationToken);
     }
 
@@ -110,8 +114,10 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
                 json = new byte[length]; await output.ReadExactlyAsync(json, linked.Token).ConfigureAwait(false);
                 var reply = JsonSerializer.Deserialize<PageReply>(json) ?? throw new InvalidDataException("Missing decoder header.");
                 PreviewAccelerationLogging.Write(logger, reply.Acceleration);
+                if (reply.Error is not null) { TiffDiagnosticLogging.Write(logger, reply.TiffDiagnostics, true); TiffDiagnosticLogging.Failure(logger, reply.Failure); }
                 if (reply.Error is not null)
                 {
+                    TiffDiagnosticLogging.BinaryIdentity(logger, executable);
                     if (reply.ByteCount != 0 || reply.StampView is not null || reply.SourceGeometry is not null) throw new InvalidDataException("Invalid error frame.");
                     reply.Failure?.Validate();
                     logger.LogWarning(new EventId(2111, "PageFailureBackend"), "Decoder refusal backend {Backend}, HRESULT {HResult}",
@@ -140,6 +146,7 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
                     });
                 }
                 if (reply.Failure is not null) throw new InvalidDataException("Successful page response contains failure metadata.");
+                if (reply.Purpose != request.Purpose) throw new InvalidDataException("Decoder layer policy acknowledgement mismatch.");
                 if (reply.Width is < 1 or > PageProtocol.MaxDimension || reply.Height is < 1 or > PageProtocol.MaxDimension ||
                     (long)reply.Width * reply.Height > PageProtocol.MaxPixels || reply.Width > request.MaxWidth || reply.Height > request.MaxHeight ||
                     reply.ByteCount != (long)reply.Width * reply.Height * 4 || reply.PageCount <= request.PageIndex ||
@@ -159,7 +166,7 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
                 TiffDiagnosticLogging.Write(logger, reply.TiffDiagnostics);
                 return new(reply.PageCount, reply.Width, reply.Height, pixels, reply.DecodeMilliseconds,
                     reply.SourceStamp is { IsValid: true } stamp ? new(CopyIdentity(request.FilePath), stamp) : null, reply.StampView)
-                { SourceGeometry = reply.SourceGeometry };
+                { SourceGeometry = reply.SourceGeometry, Purpose = reply.Purpose };
             }
             throw new PreviewException("Файл изображения отсутствует в доступных копиях архива.");
         }
