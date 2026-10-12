@@ -234,7 +234,7 @@ internal static class Program
         var scroll = Visuals(lane).OfType<ScrollViewer>().First();
         using var layoutTrace = new LayoutTrace56(editor, Visuals(window).OfType<ScrollViewer>().Single(x => AutomationProperties.GetAutomationId(x) == "Editor.PageScroll"), root);
         Trace("ThumbnailInitialDrain", window);
-        await Wait(() => !editor.IsLoadingThumbnails, TimeSpan.FromSeconds(30));
+        await Wait(() => editor.VisibleThumbnails.Count > 0 && !editor.IsLoadingThumbnails && editor.VisibleThumbnails.All(row => row.Frame is not null), TimeSpan.FromSeconds(30));
         var visible = editor.VisibleThumbnails.Select(row => row.Page).ToArray();
         long executions = editor.ThumbnailExecuteCount;
         await editor.SetThumbnailViewportAsync(visible).WaitAsync(TimeSpan.FromSeconds(30));
