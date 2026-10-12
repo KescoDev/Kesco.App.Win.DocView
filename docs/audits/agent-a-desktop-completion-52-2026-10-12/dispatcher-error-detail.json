@@ -1,0 +1,186 @@
+{
+    "Product":  "202d0e9726a3419ee3933549bdc90865f3eb0697",
+    "Tree":  "c939b26268e8272db38a0a6ee8b0e2bffe3c5b85",
+    "NewEventLevels":  "Error only",
+    "NewEvents":  {
+                      "1018":  "DispatcherFailureWorkContext",
+                      "1017":  "DispatcherFailureContext",
+                      "1019":  "DispatcherFailureWindowContext"
+                  },
+    "OtherLevelsExpanded":  false,
+    "LogSizeBytes":  10485760,
+    "Paused":  {
+                   "Passed":  true,
+                   "AppExit":  1,
+                   "CloseRequests":  1,
+                   "Origins":  1,
+                   "Fatal":  2,
+                   "OriginLength":  4134,
+                   "RecoveredOriginLength":  4134,
+                   "CompleteOriginRoundtrip":  true,
+                   "InitiatingMeasureCallerCaptured":  true,
+                   "ActualFrameworkWndProcThrow":  true,
+                   "ErrorContextEvents":  9,
+                   "ErrorContextFieldsComplete":  true,
+                   "ExtraInformationDebugEvents":  0,
+                   "OriginalIncidentReproduced":  false,
+                   "SyntheticNativeReentry":  true,
+                   "ForeignHandlesTouched":  false,
+                   "Failure":  null
+               },
+    "Fatal":  {
+                  "Closed":  1,
+                  "ErrorContextEvents":  30,
+                  "TailFieldsVerified":  true,
+                  "ContextLevels":  "Error",
+                  "Failures":  10,
+                  "CloseRequests":  1,
+                  "ResourcesDrained":  1
+              },
+    "Runtime":  {
+                    "Sha256":  "EADB864F102EEBA725EF69A0D8DAE97671DB835F80483826F584D3F717DE0E18",
+                    "Path":  "C:\\docView_migration\\docView\\tools\\validation\\forms-ui-50\\Proof\\bin\\tiff\\Managed\\Release\\net10.0-windows\\DocView.Presentation.Wpf.dll"
+                },
+    "Receipts":  [
+                     {
+                         "Invocation":  "Build",
+                         "Directory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-DispatcherError-Build-ea9ecd5c08b547b7adaca6483e51fc9f",
+                         "Harness":  {
+                                         "Success":  true,
+                                         "NativeExitCode":  0,
+                                         "NormalExit":  true,
+                                         "ForcedCleanup":  false,
+                                         "DeadlineSeconds":  210,
+                                         "WholeTreeProven":  true,
+                                         "RetainedSubsetProven":  true,
+                                         "PipesDrained":  true,
+                                         "ObservedOwnProcesses":  39,
+                                         "FailureType":  null
+                                     },
+                         "Release":  {
+                                         "MutexReturned":  true,
+                                         "SharedAdmission":  false
+                                     },
+                         "Files":  [
+                                       {
+                                           "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-DispatcherError-Build-ea9ecd5c08b547b7adaca6483e51fc9f\\harness-result.json",
+                                           "Sha256":  "5E2DFF736FC412F4A4E195592D4723FA090F849067B6C51D33D04130F4806226"
+                                       },
+                                       {
+                                           "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-DispatcherError-Build-ea9ecd5c08b547b7adaca6483e51fc9f\\invocation-release.json",
+                                           "Sha256":  "A1E7EC5405DABF3A81A40AC10BBED6739664783522B7CF69B34685544F97ECF9"
+                                       },
+                                       {
+                                           "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-DispatcherError-Build-ea9ecd5c08b547b7adaca6483e51fc9f\\owned-runtime-identities.json",
+                                           "Sha256":  "EFDC05DC0DBBDDD399B1E689FB24C257F8CCB94E224250D17EAAF1AB1349876E"
+                                       },
+                                       {
+                                           "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-DispatcherError-Build-ea9ecd5c08b547b7adaca6483e51fc9f\\owned-exit-observations.json",
+                                           "Sha256":  "29D814A3CB864EE4F6D5E7D5DA022AE26F1115B8EFDAC76DF99449BF15BC22BE"
+                                       }
+                                   ],
+                         "PrivateJsonl":  [
+
+                                          ]
+                     },
+                     {
+                         "Invocation":  "Paused",
+                         "Directory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-DispatcherError-Paused-7cf137893aaa4954a0fd5dcb8eb98087",
+                         "Harness":  {
+                                         "Success":  true,
+                                         "NativeExitCode":  0,
+                                         "NormalExit":  true,
+                                         "ForcedCleanup":  false,
+                                         "DeadlineSeconds":  210,
+                                         "WholeTreeProven":  true,
+                                         "RetainedSubsetProven":  true,
+                                         "PipesDrained":  true,
+                                         "ObservedOwnProcesses":  3,
+                                         "FailureType":  null
+                                     },
+                         "Release":  {
+                                         "MutexReturned":  true,
+                                         "SharedAdmission":  false
+                                     },
+                         "Files":  [
+                                       {
+                                           "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-DispatcherError-Paused-7cf137893aaa4954a0fd5dcb8eb98087\\harness-result.json",
+                                           "Sha256":  "DF78BF017B41FDF1E36A574CAE969FF2BB0BA74495BEB300FE4D499B4509CCB2"
+                                       },
+                                       {
+                                           "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-DispatcherError-Paused-7cf137893aaa4954a0fd5dcb8eb98087\\invocation-release.json",
+                                           "Sha256":  "A1E7EC5405DABF3A81A40AC10BBED6739664783522B7CF69B34685544F97ECF9"
+                                       },
+                                       {
+                                           "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-DispatcherError-Paused-7cf137893aaa4954a0fd5dcb8eb98087\\owned-runtime-identities.json",
+                                           "Sha256":  "1A64C9CF05227A54C0DE624A990D9E353A16FBF6B5D7F018C835A08FE82B6321"
+                                       },
+                                       {
+                                           "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-DispatcherError-Paused-7cf137893aaa4954a0fd5dcb8eb98087\\owned-exit-observations.json",
+                                           "Sha256":  "AAB5D68934699DC14B430C73BA4DBF48561DB0CAC45B4D643E491241B152A376"
+                                       },
+                                       {
+                                           "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-DispatcherError-Paused-7cf137893aaa4954a0fd5dcb8eb98087\\paused53.json",
+                                           "Sha256":  "82C326F3014E494EC106E94CD57B00B8D302442732EC02901BC9375CF354FB9B"
+                                       }
+                                   ],
+                         "PrivateJsonl":  [
+                                              {
+                                                  "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-DispatcherError-Paused-7cf137893aaa4954a0fd5dcb8eb98087\\logs\\2026-10-12\\cf89ab29e89946dda674f45be2369f8a\\docview.jsonl",
+                                                  "Sha256":  "83AB65688B159E89F8CE6C7CD6D89B62D1B43CF645E8546DE0076D2385D31CF6"
+                                              }
+                                          ]
+                     },
+                     {
+                         "Invocation":  "Fatal",
+                         "Directory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-DispatcherError-Fatal-136ef08fa8084765bfccc47316c82a34",
+                         "Harness":  {
+                                         "Success":  true,
+                                         "NativeExitCode":  0,
+                                         "NormalExit":  true,
+                                         "ForcedCleanup":  false,
+                                         "DeadlineSeconds":  210,
+                                         "WholeTreeProven":  true,
+                                         "RetainedSubsetProven":  true,
+                                         "PipesDrained":  true,
+                                         "ObservedOwnProcesses":  4,
+                                         "FailureType":  null
+                                     },
+                         "Release":  {
+                                         "MutexReturned":  true,
+                                         "SharedAdmission":  false
+                                     },
+                         "Files":  [
+                                       {
+                                           "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-DispatcherError-Fatal-136ef08fa8084765bfccc47316c82a34\\harness-result.json",
+                                           "Sha256":  "FBF71BC9897BEB7FAFDD2C6292388761ADAF00B40967076761616CF0022EC985"
+                                       },
+                                       {
+                                           "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-DispatcherError-Fatal-136ef08fa8084765bfccc47316c82a34\\invocation-release.json",
+                                           "Sha256":  "A1E7EC5405DABF3A81A40AC10BBED6739664783522B7CF69B34685544F97ECF9"
+                                       },
+                                       {
+                                           "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-DispatcherError-Fatal-136ef08fa8084765bfccc47316c82a34\\owned-runtime-identities.json",
+                                           "Sha256":  "8474325E7954DA89DBA1375D4CDFDF33987241BDAB3B7AC8DA0D49680D65DE18"
+                                       },
+                                       {
+                                           "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-DispatcherError-Fatal-136ef08fa8084765bfccc47316c82a34\\owned-exit-observations.json",
+                                           "Sha256":  "290C7A1A7F662FD3C080BDDB30C450204B41EE4A03C10E2CCCC0DE494F0FE291"
+                                       },
+                                       {
+                                           "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-DispatcherError-Fatal-136ef08fa8084765bfccc47316c82a34\\desktop52.json",
+                                           "Sha256":  "B11C97F63BE095B04BF329B70C9281A6FAACC6F65FA39A789171F738C74821FD"
+                                       }
+                                   ],
+                         "PrivateJsonl":  [
+                                              {
+                                                  "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-DispatcherError-Fatal-136ef08fa8084765bfccc47316c82a34\\logs\\2026-10-12\\22fc5deadd104882a9ea3c0f7b847996\\docview.jsonl",
+                                                  "Sha256":  "1C41D711F52ABC2C7E74FFFD43AADF657191E2F7DD65C0E745E9FA75FAA7091B"
+                                              }
+                                          ]
+                     }
+                 ],
+    "OriginalIncident":  "UNKNOWN_CAUSE",
+    "SharedGuard":  false,
+    "Publication":  false
+}
