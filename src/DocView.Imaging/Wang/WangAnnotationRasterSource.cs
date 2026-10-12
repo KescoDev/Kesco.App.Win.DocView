@@ -13,13 +13,17 @@ internal static class WangAnnotationRasterSource
     internal static IEnumerable<AnnotationRasterLayer> Layers(WangAnnotationValues values, NativeAnnotationBounds visible,
         AnnotationRenderPlan? plan, int pageWidth, int pageHeight, CancellationToken token)
     {
-        if (values.Original.Issue != WangAnnotationEnvelopeIssue.None || values.Issues.Length != 0)
-            throw new UnsupportedDocumentFeaturesException();
+        if (values.Original.Issue != WangAnnotationEnvelopeIssue.None)
+            throw WangReadFailure.Refuse("WangEnvelope", "EnvelopeRejected", values.Original.Issue.ToString(),
+                codePage: values.SourceCodePage, expected: WangAnnotationEnvelope.SupportedHeader, actual: values.Original.Header);
+        if (values.Issues.Length != 0)
+            throw WangReadFailure.Refuse("WangValues", "DocumentValuesRejected", values.Issues[0].ToString(),
+                codePage: values.SourceCodePage, actual: values.Issues.Length);
         var removed = plan is null || plan.Removed.IsDefault ? [] : plan.Removed.ToHashSet();
         var edits = plan is null || plan.Edits.IsDefault ? [] : plan.Edits.Where(edit => edit.SourceOrdinal is not null).ToDictionary(edit => edit.SourceOrdinal!.Value);
         var originalOrdinals = values.Marks.Select(mark => mark.Ordinal).ToHashSet();
         if (removed.Any(ordinal => !originalOrdinals.Contains(ordinal)) || edits.Keys.Any(ordinal => !originalOrdinals.Contains(ordinal)))
-            throw new UnsupportedDocumentFeaturesException();
+            throw WangReadFailure.Refuse("WangRaster", "SourceOrdinalMismatch");
         var groups = plan is null || plan.Groups.IsDefault ? new HashSet<string>(StringComparer.Ordinal) : plan.Groups.ToHashSet(StringComparer.Ordinal);
         var selected = new List<(WangAnnotationMark? Source, NativeAnnotationEdit? Edit, string? Index, string? Group)>();
         foreach (var mark in values.Marks)
@@ -30,7 +34,7 @@ internal static class WangAnnotationRasterSource
             {
                 var projected = AnnotationInspectionDecoder.Project(mark, 1);
                 if (!projected.CanEdit || projected.Kind != edit.Kind || projected.IndexLabel != edit.IndexLabel ||
-                    projected.Group is not null && edit.Group is null) throw new UnsupportedDocumentFeaturesException();
+                    projected.Group is not null && edit.Group is null) throw WangReadFailure.Refuse("WangRaster", "EditProjectionMismatch", mark: mark);
                 if (edit.Bounds != projected.Bounds) Inside(edit.Bounds);
             }
             selected.Add((mark, edit, edit is null ? mark.Index : edit.IndexLabel, edit is null ? mark.Group : edit.Group));
@@ -38,14 +42,16 @@ internal static class WangAnnotationRasterSource
         if (plan is not null && !plan.Edits.IsDefault)
             foreach (var edit in plan.Edits.Where(edit => edit.SourceOrdinal is null))
             { token.ThrowIfCancellationRequested(); Inside(edit.Bounds); selected.Add((null, edit, edit.IndexLabel, edit.Group)); }
-        if (selected.Count > AnnotationInspectionProtocol.MaximumMarks) throw new UnsupportedDocumentFeaturesException();
+        if (selected.Count > AnnotationInspectionProtocol.MaximumMarks) throw WangReadFailure.Refuse("WangRaster", "MarkBudgetExceeded",
+            expected: AnnotationInspectionProtocol.MaximumMarks, actual: selected.Count);
         long characters = 0;
         foreach (var item in selected)
         {
             characters += (item.Index?.Length ?? 0) + (item.Group?.Length ?? 0) +
                 (item.Edit is { } edited ? (edited.Text?.Length ?? 0) + (edited.Style.Font?.Family.Length ?? 0) :
                     (item.Source?.Text?.Value?.Length ?? 0) + (item.Source?.Attributes?.Font.Face?.Length ?? 0));
-            if (characters > AnnotationInspectionProtocol.MaximumCharacters) throw new UnsupportedDocumentFeaturesException();
+            if (characters > AnnotationInspectionProtocol.MaximumCharacters) throw WangReadFailure.Refuse("WangRaster", "CharacterBudgetExceeded",
+                expected: AnnotationInspectionProtocol.MaximumCharacters, actual: characters);
         }
         foreach (var item in selected.OrderBy(item => int.TryParse(item.Index, NumberStyles.Integer, CultureInfo.InvariantCulture, out int value) ? value : int.MaxValue))
         {
@@ -57,25 +63,34 @@ internal static class WangAnnotationRasterSource
                 var added = item.Edit!;
                 yield return new(Kind(added.Kind), added.Bounds, added.Style, Text: added.Text); continue;
             }
-            if (mark.Issues.Length != 0 || mark.Attributes is not { } attributes) throw new UnsupportedDocumentFeaturesException();
+            if (mark.Issues.Length != 0) throw WangReadFailure.Refuse("WangValues", "MarkValuesRejected", mark.Issues[0].ToString(),
+                mark, values.SourceCodePage, actual: mark.Issues.Length);
+            if (mark.Attributes is not { } attributes) throw WangReadFailure.Refuse("WangValues", "MissingMarkAttributes", mark: mark);
             var raw = attributes.Bounds;
             var bounds = item.Edit?.Bounds ?? new NativeAnnotationBounds(raw.Left, raw.Top, (double)raw.Right - raw.Left, (double)raw.Bottom - raw.Top);
-            if (bounds.Width <= 0 || bounds.Height <= 0) throw new UnsupportedDocumentFeaturesException();
+            if (bounds.Width <= 0 || bounds.Height <= 0) throw WangReadFailure.Refuse("WangRaster", "InvalidMarkBounds", mark: mark);
             if (bounds.X >= visible.X + visible.Width || bounds.X + bounds.Width <= visible.X ||
                 bounds.Y >= visible.Y + visible.Height || bounds.Y + bounds.Height <= visible.Y) continue;
             int rotation = mark.Rotation?.Rotation ?? 1;
-            if (rotation is < 1 or > 8) throw new UnsupportedDocumentFeaturesException();
+            if (rotation is < 1 or > 8) throw WangReadFailure.Refuse("WangRaster", "UnsupportedMarkRotation", mark: mark, actual: rotation);
             var originalFont = attributes.Font;
             NativeAnnotationFont? font = null;
             if (!string.IsNullOrEmpty(originalFont.Face) && originalFont.Height is > 0 and <= 4096 && originalFont.Weight is >= 0 and <= 1000)
                 font = new(originalFont.Face, originalFont.Height, originalFont.Weight, originalFont.Italic == 1, originalFont.Underline == 1, originalFont.Strikeout == 1);
             uint kind = attributes.Kind is 1 or 2 or 5 or 6 or 7 or 10 ? attributes.Kind : 0;
-            if (kind is 7 or 10 && (font is null || mark.Text?.Value is null)) throw new UnsupportedDocumentFeaturesException();
+            if (kind is 7 or 10 && font is null) throw WangReadFailure.Refuse("WangRaster", "FontUnavailableOrOutOfBounds",
+                mark: mark, codePage: values.SourceCodePage, actual: originalFont.Height);
+            if (kind is 7 or 10 && mark.Text?.Value is null) throw WangReadFailure.Refuse("WangRaster", "TextUnavailable",
+                mark: mark, codePage: values.SourceCodePage);
             var dib = mark.NamedRecords.SingleOrDefault(record => record.Name == "OiDIB");
-            AnnotationRasterImage? image = dib is null ? null : WangDibDecoder.Decode(values.Original.BorrowPayload(dib), token);
+            AnnotationRasterImage? image = null;
+            if (dib is not null)
+                try { image = WangDibDecoder.Decode(values.Original.BorrowPayload(dib), token); }
+                catch (UnsupportedDocumentFeaturesException error) when (error.Diagnostic is not null)
+                { throw new UnsupportedDocumentFeaturesException() { Diagnostic = error.Diagnostic with { MarkOrdinal = mark.Ordinal, MarkKind = attributes.Kind, CodePage = values.SourceCodePage } }; }
             // Source draws the embedded DIB after the known primitive; known line/other branches have no
             // independent drawing in this legacy path. An image mark without embedded bytes is incomplete.
-            if (kind is 1 or 2 && image is null) throw new UnsupportedDocumentFeaturesException();
+            if (kind is 1 or 2 && image is null) throw WangReadFailure.Refuse("WangRaster", "EmbeddedDibMissing", mark: mark);
             yield return new(kind, bounds, item.Edit?.Style ?? new(attributes.PrimaryColor, attributes.SecondaryColor, attributes.LineWidth, font),
                 rotation, mark.Text?.Orientation ?? 0, item.Edit is null ? mark.Text?.Value : item.Edit.Text, image);
         }
@@ -83,7 +98,7 @@ internal static class WangAnnotationRasterSource
         void Inside(NativeAnnotationBounds bounds)
         {
             if (bounds.X < 0 || bounds.Y < 0 || bounds.Width <= 0 || bounds.Height <= 0 ||
-                bounds.X + bounds.Width > pageWidth || bounds.Y + bounds.Height > pageHeight) throw new UnsupportedDocumentFeaturesException();
+                bounds.X + bounds.Width > pageWidth || bounds.Y + bounds.Height > pageHeight) throw WangReadFailure.Refuse("WangRaster", "EditedBoundsOutsidePage");
         }
     }
     private static uint Kind(string value) => value switch

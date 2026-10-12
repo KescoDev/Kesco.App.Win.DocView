@@ -34,7 +34,7 @@ public sealed class PageDecoder : IDisposable
             if (annotations.Request != request) throw new ArgumentException("Annotation viewport request mismatch.");
         }
         // File access stays inside the disposable worker and reports missing/access-denied separately.
-        using var sourceLease = File.Open(request.FilePath, FileMode.Open, FileAccess.Read, FileShare.Read);
+        using var sourceLease = OpenSource(request.FilePath);
         ValidateMetadata(sourceLease, request);
         var watch = Stopwatch.StartNew();
         var result = Path.GetExtension(request.FilePath).ToUpperInvariant() switch
@@ -44,7 +44,8 @@ public sealed class PageDecoder : IDisposable
             ".JPG" or ".JPEG" or ".PNG" or ".BMP" => RenderRaster(request, annotations, sourceLease),
             _ => throw new NotSupportedException("Unsupported image format.")
         };
-        if (request.ExpectedPages > 0 && result.PageCount != request.ExpectedPages) throw new FileMetadataMismatchException();
+        if (request.ExpectedPages > 0 && result.PageCount != request.ExpectedPages) throw new FileMetadataMismatchException()
+            { Diagnostic = new("SourceMetadata", "PageCountMismatch", Expected: request.ExpectedPages, Actual: result.PageCount) };
         var evidence = CaptureStamp(sourceLease);
         return result with { DecodeMilliseconds = watch.ElapsedMilliseconds, SourceEvidence = evidence is null ? null : new(Guid.Empty, evidence) };
     }
@@ -55,8 +56,20 @@ public sealed class PageDecoder : IDisposable
     public PageFileStamp? Probe(PageRequest request)
     {
         ObjectDisposedException.ThrowIf(disposed, this); PageProtocol.Validate(request);
-        using var source = File.Open(request.FilePath, FileMode.Open, FileAccess.Read, FileShare.Read);
+        using var source = OpenSource(request.FilePath);
         ValidateMetadata(source, request); return CaptureStamp(source);
+    }
+    private static FileStream OpenSource(string path)
+    {
+        try { return File.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read); }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            string reason = error is FileNotFoundException or DirectoryNotFoundException ? "SourceMissing" :
+                error is UnauthorizedAccessException ? "AccessDenied" : error.HResult == unchecked((int)0x80070020) ? "SharingViolation" :
+                error.HResult == unchecked((int)0x80070021) ? "LockViolation" : "ReadLeaseOpenFailed";
+            error.Data[PageFailureDiagnostic.ExceptionDataKey] = new PageFailureDiagnostic("SourceOpen", reason, error.GetType().Name);
+            throw;
+        }
     }
     /// <summary>Captures metadata from the same protected handle; unavailable evidence disables caching, not valid fresh decoding.</summary>
     private static PageFileStamp? CaptureStamp(FileStream source)
@@ -74,11 +87,19 @@ public sealed class PageDecoder : IDisposable
     /// checksum. A mismatch never silently falls through to another archive copy. Native decoding remains the format parser.</remarks>
     private static void ValidateMetadata(FileStream source, PageRequest request)
     {
-        if (request.ExpectedBytes is { } bytes && source.Length != bytes) throw new FileMetadataMismatchException();
+        if (request.ExpectedBytes is { } bytes && source.Length != bytes) throw new FileMetadataMismatchException()
+            { Diagnostic = new("SourceMetadata", "ByteLengthMismatch", Expected: bytes, Actual: source.Length) };
         if (request.ExpectedFormat is null) return;
         Span<byte> header = stackalloc byte[1024]; int count = source.Read(header); header = header[..count];
         bool matches = NativeSourceFormat.Matches(request.ExpectedFormat, header);
-        if (!matches) throw new FileMetadataMismatchException();
+        if (!matches)
+        {
+            string actual = "Unknown";
+            foreach (string format in new[] { "TIF", "PDF", "JPG", "PNG", "BMP" })
+                if (NativeSourceFormat.Matches(format, header)) { actual = format; break; }
+            throw new FileMetadataMismatchException()
+                { Diagnostic = new("SourceMetadata", "FormatMagicMismatch", ExpectedFormat: request.ExpectedFormat, ActualFormat: actual) };
+        }
     }
 
     /// <summary>Local-raster draft layers use the common portable compositor; preview never grants native conversion/save capability.</summary>
@@ -117,7 +138,9 @@ public sealed class PageDecoder : IDisposable
         if (document is null) throw new InvalidDataException("PDF cannot be opened.");
         try
         {
-            if (fpdf_formfill.FPDF_GetFormType(document) != 0) throw new UnsupportedDocumentFeaturesException();
+            int formType = fpdf_formfill.FPDF_GetFormType(document);
+            if (formType != 0) throw new UnsupportedDocumentFeaturesException()
+                { Diagnostic = new("PdfFeatures", "InteractiveFormUnsupported", Actual: formType) };
             int count = fpdfview.FPDF_GetPageCount(document);
             if (request.PageIndex >= count) throw new ArgumentOutOfRangeException(nameof(request.PageIndex));
             var page = fpdfview.FPDF_LoadPage(document, request.PageIndex);

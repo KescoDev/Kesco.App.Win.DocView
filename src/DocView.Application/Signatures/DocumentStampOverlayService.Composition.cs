@@ -39,7 +39,7 @@ public sealed partial class DocumentStampOverlayService
             if (baseFrame.PageCount < expected.Page || baseFrame.Width is < 1 or > PageProtocol.MaxDimension ||
                 baseFrame.Height is < 1 or > PageProtocol.MaxDimension || (long)baseFrame.Width * baseFrame.Height > PageProtocol.MaxPixels ||
                 baseFrame.Pixels is null || baseFrame.Pixels.LongLength != (long)baseFrame.Width * baseFrame.Height * 4)
-                throw new InvalidDataException("Invalid stamp base page.");
+                throw DocumentStampReadDiagnostic.Invalid("StampBaseFrame", "InvalidDimensionsOrPixelLength", expected: (long)baseFrame.Width * baseFrame.Height * 4, actual: baseFrame.Pixels?.LongLength);
             PageFrame result;
             if (expected.Rows.IsEmpty) result = baseFrame with { SourceEvidence = null };
             else
@@ -51,9 +51,16 @@ public sealed partial class DocumentStampOverlayService
                 result = await compositor.ComposeStampsAsync(baseFrame, view.Page, view.PageToFrame, expected.Rows.Length,
                     ReadLayersAsync(expected, ct), ct).ConfigureAwait(false);
                 ct.ThrowIfCancellationRequested();
-                if (result.PageCount != baseFrame.PageCount || result.Width != baseFrame.Width || result.Height != baseFrame.Height ||
-                    result.Pixels is null || result.Pixels.Length != baseFrame.Pixels.Length || result.StampView != baseFrame.StampView ||
-                    result.SourceEvidence is not null) throw new InvalidDataException("Invalid composed stamp page.");
+                if (result.PageCount != baseFrame.PageCount)
+                    throw DocumentStampReadDiagnostic.Invalid("StampResult", "PageCountChanged", expected: baseFrame.PageCount, actual: result.PageCount);
+                if (result.Width != baseFrame.Width || result.Height != baseFrame.Height)
+                    throw DocumentStampReadDiagnostic.Invalid("StampResult", "DimensionsChanged");
+                if (result.Pixels is null || result.Pixels.Length != baseFrame.Pixels.Length)
+                    throw DocumentStampReadDiagnostic.Invalid("StampResult", "PixelLengthChanged", expected: baseFrame.Pixels.Length, actual: result.Pixels?.Length);
+                if (result.StampView != baseFrame.StampView)
+                    throw DocumentStampReadDiagnostic.Invalid("StampResult", "SourceCoordinatesChanged");
+                if (result.SourceEvidence is not null)
+                    throw DocumentStampReadDiagnostic.Invalid("StampResult", "BaseFileEvidenceRetainedAfterComposition");
             }
             var after = await ReadPageCoreAsync(expected.Baseline, expected.Page, ct).ConfigureAwait(false);
             if (after.Outcome != DocumentStampReviewOutcome.Available) return new(after.Outcome);
@@ -77,13 +84,16 @@ public sealed partial class DocumentStampOverlayService
             else
             {
                 var source = await reader.ReadAppearanceAsync(expected.Baseline.Scope, expected.Page, signature.Id, token).ConfigureAwait(false);
-                if (source is null || source.Overlay != row || source.Encoded is null || source.Encoded.LongLength != row.ImageBytes)
-                    throw new InvalidDataException("Stamp appearance changed during composition.");
+                if (source is null) throw DocumentStampReadDiagnostic.Invalid("StampArtwork", "AppearanceDisappeared", signature.Id);
+                if (source.Overlay != row) throw DocumentStampReadDiagnostic.Invalid("StampArtwork", "ProjectionChanged", signature.Id);
+                if (source.Encoded is null || source.Encoded.LongLength != row.ImageBytes)
+                    throw DocumentStampReadDiagnostic.Invalid("StampArtwork", "AppearanceLengthChanged", signature.Id, row.ImageBytes, source.Encoded?.LongLength);
                 encoded = source.Encoded;
             }
             token.ThrowIfCancellationRequested();
             if (encoded.Length is < 1 or > DocumentStampCatalogService.MaximumAppearanceBytes)
-                throw new InvalidDataException("Unavailable bounded stamp artwork.");
+                throw DocumentStampReadDiagnostic.Invalid("StampArtwork", "AppearanceOutsideByteBudget", signature.Id,
+                    DocumentStampCatalogService.MaximumAppearanceBytes, encoded.Length);
             yield return new(new(signature.X!.Value, signature.Y!.Value, expected.Rotation, signature.Rotation ?? 0), internalMark, encoded);
         }
     }

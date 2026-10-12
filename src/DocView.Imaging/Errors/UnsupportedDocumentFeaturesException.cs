@@ -6,4 +6,6 @@ public sealed class UnsupportedDocumentFeaturesException(DocView.Imaging.Contrac
 {
     /// <summary>Optional typed output admission reason, without document content.</summary>
     public DocView.Imaging.Contracts.NativeOutputRefusal Reason { get; } = reason;
+    /// <summary>Read/render-only technical reason, independent of output admission and source contents.</summary>
+    public DocView.Imaging.Contracts.PageFailureDiagnostic? Diagnostic { get; init; }
 }

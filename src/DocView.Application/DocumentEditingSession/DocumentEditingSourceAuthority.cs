@@ -13,6 +13,7 @@ public interface IFaxAcquisitionEditingAuthorityReader
 /// <summary>Session-bound authority; exactly one actual archive or acquisition capture accompanies the common page engine.</summary>
 internal interface IDocumentEditingSourceAuthority
 {
+    Guid? LocalSourceId => null;
     /// <summary>Actual archived baseline, absent for acquisitions; never synthesized from private draft IDs.</summary>
     DocumentEditingAccess? ArchiveAccess { get; }
     /// <summary>Actual registered unarchived source, absent for archived sessions.</summary>

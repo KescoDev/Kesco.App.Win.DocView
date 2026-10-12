@@ -85,7 +85,18 @@ internal static class Program
                     FileMetadataMismatchException => "IntegrityViolation",
                     _ => "DecodeFailed"
                 };
-                reply = new(0, 0, 0, 0, code, 0);
+                var detail = error switch
+                {
+                    UnsupportedDocumentFeaturesException feature => feature.Diagnostic ?? new("ContentAdmission", "UnsupportedFeature", feature.Reason.ToString()),
+                    FileMetadataMismatchException mismatch => mismatch.Diagnostic ?? new("SourceMetadata", "UnspecifiedIntegrityMismatch"),
+                    _ => error.Data[PageFailureDiagnostic.ExceptionDataKey] as PageFailureDiagnostic ??
+                        new PageFailureDiagnostic("PageDecode", code, error.GetType().Name.Split('`')[0])
+                };
+                string backend = typeof(PageDecoder).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyMetadataAttribute), false)
+                    .Cast<System.Reflection.AssemblyMetadataAttribute>().FirstOrDefault(a => a.Key == "DocViewTiffBackend")?.Value ?? "Unknown";
+                detail = detail with { Backend = backend, HResult = error.HResult };
+                detail.Validate();
+                reply = new(0, 0, 0, 0, code, 0) { Failure = detail };
             }
             // Identity is probed separately if DLL loading itself failed; never mask a finite DecodeFailed reply.
             if (reply.Error is null) reply = reply with { TiffDiagnostics = measurement.Snapshot() };

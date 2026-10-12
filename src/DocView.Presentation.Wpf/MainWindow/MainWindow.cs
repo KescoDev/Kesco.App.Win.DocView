@@ -215,6 +215,15 @@ internal sealed partial class MainWindow : Window
             long refusal = workspace.NavigationRefusalVersion; var origin = workspace.ReadContext;
             try
             {
+                if (e.NewValue is LocalFileNavigationNode fileNode)
+                {
+                    if (!fileNode.IsDirectory)
+                    {
+                        await RunAsync(() => OpenExternalFileAsync(fileNode.FullPath, startupLifetime.Token));
+                        if (!string.Equals(externalFilePath, fileNode.FullPath, StringComparison.OrdinalIgnoreCase)) RestoreTreeSelection(tree, e.OldValue, e.NewValue);
+                    }
+                    return;
+                }
                 if (e.NewValue is ExternalNavigationNode external)
                 {
                     try { await RunAsync(() => OpenExternalFoldersAsync(external.Kind)); }
@@ -330,7 +339,7 @@ internal sealed partial class MainWindow : Window
             messagePane = new MessagePane(messageViewModel, RunAsync);
             messageViewModel.PropertyChanged += ModelChanged;
         }
-        Content = CreateLegacyLayout(tree, list, CreatePreviewPane());
+        Content = CreateLegacyLayout(tree, WrapExternalList(list), WrapExternalViewer(CreatePreviewPane()));
         model.PropertyChanged += ModelChanged;
         workspace.PropertyChanged += ModelChanged;
         if (history is not null) history.PropertyChanged += ModelChanged;
@@ -342,6 +351,23 @@ internal sealed partial class MainWindow : Window
         PreviewKeyDown += async (_, e) =>
         {
             if (closing) return;
+            if (externalEditor is { } fileEditor)
+            {
+                if (e.Key == Key.Escape) return; // The full editor owns fragment/annotation cancellation.
+                if (e.Key == Key.F5) { e.Handled = true; await RunAsync(() => fileEditor.RevalidateAsync(startupLifetime.Token)); return; }
+                if (Keyboard.FocusedElement is not TextBoxBase)
+                {
+                    EditorPageNavigation? direction = (e.Key, Keyboard.Modifiers) switch
+                    {
+                        (Key.PageDown, ModifierKeys.None) or (Key.N, ModifierKeys.Control) => EditorPageNavigation.Next,
+                        (Key.PageUp, ModifierKeys.None) or (Key.B, ModifierKeys.Control) => EditorPageNavigation.Previous,
+                        _ => null
+                    };
+                    if (direction is { } page) { e.Handled = true; await fileEditor.NavigateCommand.ExecuteAsync(page); return; }
+                    if (Keyboard.Modifiers == ModifierKeys.Control && e.Key is Key.Z or Key.Y)
+                    { e.Handled = true; await (e.Key == Key.Y ? fileEditor.RedoCommand : fileEditor.UndoCommand).ExecuteAsync(); return; }
+                }
+            }
             if (contentSurface is { } surface && await surface.TryHandlePageNavigationAsync(e)) return;
             if (e.Key == Key.F1 && featureEntries?.NativeHelp is not null) { e.Handled = true; await RunAsync(OpenNativeHelpAsync); return; }
             if (e.Key == Key.F5) { e.Handled = true; await ((AsyncUiCommand)refresh.Command).ExecuteAsync(); }
@@ -473,12 +499,15 @@ internal sealed partial class MainWindow : Window
         foreach (var child in documentWindows.Values.ToArray()) child.SetMessageDisplayActor(closing ? null : shell.OwnEmployeeId);
         contentSurface?.InlineEditor?.SetInteractionBlocked(closing || workspace.IsPreparingNavigation ||
             workWindow is not null || nativeSaveBusy || NativeCommandIsOpen || catalogDialog is not null || folderEditor is not null || history?.IsBusy == true);
-        if (contentSurface is not null) contentSurface.IsEnabled = !nativeSaveBusy;
-        if (navigationTree is not null) navigationTree.IsEnabled = !initializingWorkspace && !workspace.IsPreparingNavigation;
-        if (documents is not null) documents.IsEnabled = !initializingWorkspace && !workspace.IsPreparingNavigation;
+        if (contentSurface is not null) contentSurface.IsEnabled = !nativeSaveBusy && !externalOpening;
+        if (externalEditorSurface is not null) externalEditorSurface.IsEnabled = !externalOpening;
+        if (navigationTree is not null) navigationTree.IsEnabled = !initializingWorkspace && !workspace.IsPreparingNavigation && !externalOpening;
+        if (archiveList is not null) archiveList.IsEnabled = !externalOpening;
+        if (externalFileList is not null) externalFileList.IsEnabled = !externalOpening;
+        if (documents is not null) documents.IsEnabled = !initializingWorkspace && !workspace.IsPreparingNavigation && !externalOpening;
         ApplyDisplayProfile();
         SyncVisibleSelection();
-        shell.UpdateViewState(new(closing, workWindow is not null || nativeSaveBusy || NativeCommandIsOpen, catalogDialog is not null, searchActionBusy,
+        shell.UpdateViewState(new(closing, workWindow is not null || nativeSaveBusy || NativeCommandIsOpen || externalOpening, catalogDialog is not null, searchActionBusy,
             Initializing: initializingWorkspace, NativeOperationOpen: NativeCommandIsOpen, NativeCopyReady: NativeCopyReady));
         UpdateMessageNoticeActor();
         notifications.SetAvailability(!closing && archiveLoaded && (RootCanReconcile || ActiveDocumentChild),
@@ -500,7 +529,8 @@ internal sealed partial class MainWindow : Window
         if (activeStatus is not null && workspace.Catalog.PinnedSettingsWarning.Length > 0) activeStatus.Text += " · " + workspace.Catalog.PinnedSettingsWarning;
         if (activeStatus is not null && workspace.SelectedCount > 0) activeStatus.Text += $" · Выбрано: {workspace.SelectedCount}";
         historyStatus.ToolTip = historyStatus.Text;
-        if (workspace.IsCardBusy) card.Text = "Загрузка реквизитов…";
+        if (externalFilePath is not null) card.Text = externalFilePath;
+        else if (workspace.IsCardBusy) card.Text = "Загрузка реквизитов…";
         else if (workspace.Details is { } d) card.Text = $"{d.Title} · {d.Number} · {d.DocumentDate:dd.MM.yyyy} · #{d.DocumentId}";
         else card.Text = "Выберите документ в списке слева.";
         if (lastMessageVisibility != model.Messages?.IsVisible)
@@ -511,15 +541,15 @@ internal sealed partial class MainWindow : Window
     /// <summary>Builds the page surface and view-only navigation; decoding stays behind the application port.</summary>
     private FrameworkElement CreatePreviewPane()
     {
-        if (model.Preview is null) return new TextBlock { Text = "Просмотр документа недоступен." };
+        if (model.Preview is null)
+        { workspace.ConfigureNavigationGuard(PrepareMainContentNavigationAsync, logger); return new TextBlock { Text = "Просмотр документа недоступен." }; }
         contentSurface = new(model.Preview, logger, electronicForms, webForms?.AllowedOrigins, webForms?.Fallback,
             mainWindow: true, signaturePanel: signaturePanelFactory?.Invoke(model.Preview, this),
             stampEntryFactory: editingResources is DocumentEditingRuntime editing ? surface => editing.CreateStampEntry(model.Preview, this, surface) : null,
             embeddedRuntime: editingResources as DocumentEditingRuntime, hostCommands: true);
         if (contentSurface.InlineEditor is { } pane)
-        { workspace.ConfigureNavigationGuard(token => nativeSaveBusy ? Task.FromResult(false) : pane.PrepareNavigationAsync(token), logger); pane.PropertyChanged += ModelChanged; }
-        else if (featureEntries?.NativeCopySource is not null)
-            workspace.ConfigureNavigationGuard(token => Task.FromResult(!nativeSaveBusy), logger);
+        { workspace.ConfigureNavigationGuard(PrepareMainContentNavigationAsync, logger); pane.PropertyChanged += ModelChanged; }
+        else workspace.ConfigureNavigationGuard(PrepareMainContentNavigationAsync, logger);
         return contentSurface;
     }
 
@@ -793,6 +823,16 @@ internal sealed partial class MainWindow : Window
         if (closing) return;
         FlushLayoutCapture();
         closing = true; IsEnabled = false;
+        try
+        {
+            using var externalCloseLimit = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+            externalOpenCancellation?.Cancel();
+            try { await externalOpenTask.WaitAsync(externalCloseLimit.Token); }
+            catch (OperationCanceledException) when (externalOpenTask.IsCompleted) { }
+            if (!await CloseExternalFileAsync(externalCloseLimit.Token)) { closing = false; IsEnabled = true; UpdateState(); return; }
+        }
+        catch (Exception error)
+        { logger.LogWarning("External file close failed: {ExceptionType}", error.GetType().Name); closing = false; IsEnabled = true; UpdateState(); return; }
         if (nativeSave is not null)
         {
             try { await nativeSave.CloseWindowsAsync(); }

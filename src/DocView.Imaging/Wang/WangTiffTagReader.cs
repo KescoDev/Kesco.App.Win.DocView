@@ -76,7 +76,7 @@ public static class WangTiffTagReader
         Span<byte> header = stackalloc byte[8]; ReadAt(source, 0, header);
         bool little = header[0] == (byte)'I' && header[1] == (byte)'I';
         if (!little && !(header[0] == (byte)'M' && header[1] == (byte)'M') || U16(header[2..], little) != 42)
-            throw new UnsupportedDocumentFeaturesException();
+            throw WangReadFailure.Refuse("TiffAnnotationTag", "TiffHeaderVariantUnsupported", actual: U16(header[2..], little));
         return (little, U32(header[4..], little));
     }
 
@@ -92,14 +92,18 @@ public static class WangTiffTagReader
             if ((entry & 255) == 0) token.ThrowIfCancellationRequested();
             ReadAt(source, directory + 2 + 12L * entry, buffer);
             if (U16(buffer, little) != 32932) continue;
-            if (found || U16(buffer[2..], little) is not (1 or 7)) throw new UnsupportedDocumentFeaturesException();
+            if (found) throw WangReadFailure.Refuse("TiffAnnotationTag", "DuplicateAnnotationTag");
+            if (U16(buffer[2..], little) is not (1 or 7))
+                throw WangReadFailure.Refuse("TiffAnnotationTag", "AnnotationTagTypeUnsupported", actual: U16(buffer[2..], little));
             found = true; bytes = U32(buffer[4..], little); offset = U32(buffer[8..], little);
-            if (bytes > WangAnnotationEnvelope.MaximumBytes) throw new UnsupportedDocumentFeaturesException();
+            if (bytes > WangAnnotationEnvelope.MaximumBytes)
+                throw WangReadFailure.Refuse("TiffAnnotationTag", "AnnotationTagByteBudgetExceeded", expected: WangAnnotationEnvelope.MaximumBytes, actual: bytes);
             if (bytes <= 4) inline = buffer.Slice(8, (int)bytes).ToArray();
         }
         if (!found) return null;
         if (inline is not null) return inline;
-        if (offset < 8 || bytes > source.Length - offset) throw new InvalidDataException("Truncated TIFF annotation tag.");
+        if (offset < 8 || bytes > source.Length - offset)
+            throw PageReadFailure.Invalid("TiffAnnotationTag", "AnnotationTagRangeOutsideFile", bytes, Math.Max(0, source.Length - offset));
         var result = new byte[(int)bytes]; ReadAt(source, offset, result); token.ThrowIfCancellationRequested(); return result;
     }
 

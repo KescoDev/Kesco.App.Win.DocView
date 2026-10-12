@@ -88,11 +88,10 @@ internal sealed partial class MainWindow
                 return Result(LegacyLaunchOutcome.Completed, "LaunchMessageComposerClosed");
             case PrintDocumentsLaunch: return Result(LegacyLaunchOutcome.NoAction, "LaunchOriginalPrintDocsNoOp");
             case OpenFileLaunch request:
-                string fileKey = "IncomingFile:" + request.Path;
-                if (!featureWindows.ContainsKey(fileKey) && featureWindows.Count + featureConstructions.Count(entry => !entry.Value.IsCompleted) >= 6)
-                    return Result(LegacyLaunchOutcome.Busy, "LaunchFileWindowCapacity");
-                await OpenIncomingFileAsync(request.Path);
-                if (!featureWindows.ContainsKey(fileKey)) return Result(LegacyLaunchOutcome.Refused, "LaunchFileViewUnavailable");
+                if (externalOpening) return Result(LegacyLaunchOutcome.Busy, "LaunchFileEditorBusy");
+                await OpenExternalFileAsync(request.Path, token);
+                if (externalEditor is null || !string.Equals(externalFilePath, System.IO.Path.GetFullPath(request.Path), StringComparison.OrdinalIgnoreCase))
+                    return Result(LegacyLaunchOutcome.Refused, "LaunchFileViewUnavailable");
                 return Result(LegacyLaunchOutcome.Completed, "LaunchFileViewOpened");
             case ConsoleLaunch request:
                 return Result(consoleSwitch is not null && await consoleSwitch(request.Enabled) ? LegacyLaunchOutcome.Completed : LegacyLaunchOutcome.Refused,"LaunchConsoleSwitch");

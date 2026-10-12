@@ -1,0 +1,62 @@
+{
+    "SchemaVersion":  1,
+    "Status":  "DIAGNOSTIC_CHECKPOINT_NOT_TASK_COMPLETE",
+    "SourceCommit":  "ca4c03ab1ab5dd82693d1ba910889fe14e6b11cd",
+    "SourceTree":  "e53a8107cf18dc943d4b9199817de6a23b341b31",
+    "CoordinatorCommit":  "601acad2ad473b2f43f375b97040d7e33f46c690",
+    "FidelityBaseline":  "d39c8cd35c4390089772b71376e85e2453d15c8a",
+    "ManagedChecks":  12,
+    "NativeChecks":  12,
+    "FailedChecks":  0,
+    "OriginalIncidentCases":  "NOT_REPRODUCED_USER_CANNOT_SUPPLY_IMAGES",
+    "StampTransport":  "EXACT_HANDOFF_PENDING",
+    "Fidelity47":  "PENDING",
+    "ProtectedBlob":  "abf9a00dd0f61be53ee2f8530d805368d6b83e76",
+    "WorkerInventory":  [
+                            {
+                                "Backend":  "Managed",
+                                "File":  "DocView.Imaging.Worker.exe",
+                                "Sha256":  "21166E8284C9B313079168A9E597D9BC8229147867B15A8DFE588F2777DE34A1"
+                            },
+                            {
+                                "Backend":  "Managed",
+                                "File":  "DocView.Imaging.Worker.dll",
+                                "Sha256":  "5977BC62FB03E762AF81667429766C9474C2D9004189208B24BF1F6A9845DC83"
+                            },
+                            {
+                                "Backend":  "Managed",
+                                "File":  "DocView.Imaging.dll",
+                                "Sha256":  "D611DD5E3D2BD8BF424CDE3C53AA46D7FD517F7A0EDD47D0E170A4DC5834C83C"
+                            },
+                            {
+                                "Backend":  "Managed",
+                                "File":  "DocView.Imaging.Contracts.dll",
+                                "Sha256":  "303F7D523B5CB7612922B3A9277CFFEBEA7DF94F7BF7AAFE167EFAC1AB1774C0"
+                            },
+                            {
+                                "Backend":  "Native",
+                                "File":  "DocView.Imaging.Worker.exe",
+                                "Sha256":  "21166E8284C9B313079168A9E597D9BC8229147867B15A8DFE588F2777DE34A1"
+                            },
+                            {
+                                "Backend":  "Native",
+                                "File":  "DocView.Imaging.Worker.dll",
+                                "Sha256":  "666AF95C84671FC503CF4A2FD4F7ED33AC786110FF3FD171B9A23AC862AC4AD2"
+                            },
+                            {
+                                "Backend":  "Native",
+                                "File":  "DocView.Imaging.dll",
+                                "Sha256":  "FD7E399B56DBC00060CEDE42EB8292EE848894754EF1B80EAA25E19048F3FE5E"
+                            },
+                            {
+                                "Backend":  "Native",
+                                "File":  "DocView.Imaging.Contracts.dll",
+                                "Sha256":  "2351C2780053EFCB5BAF109DE1F45305B16DA56DE3DB4D27E5BFBB83BDCE9E5F"
+                            },
+                            {
+                                "Backend":  "Native",
+                                "File":  "DocView.Tiff.Native.dll",
+                                "Sha256":  "982428AD3FDBA08B74EB0850F5D8CCEA9A4203F34CF813C606E36F4DD43ADBC7"
+                            }
+                        ]
+}

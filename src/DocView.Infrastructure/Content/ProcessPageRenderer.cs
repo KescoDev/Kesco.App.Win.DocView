@@ -93,6 +93,8 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
             if (Volatile.Read(ref forceCpu) != 0 && process is not null && !processUsesCpu) await StopAsync().ConfigureAwait(false);
             foreach (var request in requests)
             {
+                using var commandScope = logger.BeginScope(new Dictionary<string, object?> { ["CommandId"] = Guid.NewGuid().ToString("N") });
+                using var sourceScope = logger.BeginScope(new Dictionary<string, object?> { ["CopyId"] = CopyIdentity(request.FilePath) });
                 PageProtocol.Validate(request);
                 EnsureStarted();
                 byte[] json = JsonSerializer.SerializeToUtf8Bytes(request);
@@ -111,6 +113,19 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
                 if (reply.Error is not null)
                 {
                     if (reply.ByteCount != 0 || reply.StampView is not null || reply.SourceGeometry is not null) throw new InvalidDataException("Invalid error frame.");
+                    reply.Failure?.Validate();
+                    logger.LogWarning(new EventId(2111, "PageFailureBackend"), "Decoder refusal backend {Backend}, HRESULT {HResult}",
+                        reply.Failure?.Backend ?? "Unknown", reply.Failure?.HResult);
+                    string workerHash;
+                    try { using var binary = File.OpenRead(executable); workerHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(binary)); }
+                    catch (Exception error) when (error is IOException or UnauthorizedAccessException) { workerHash = "Unavailable"; }
+                    logger.LogWarning(new EventId(2110, "PageDecodeRefused"),
+                        "Decoder refused: image {ImageId}, page {PageIndex}, worker {WorkerId}, binary {DiagnosticFingerprint}, error {Outcome}, stage {Stage}, reason {Reason}, feature {Feature}, expected {Expected}, actual {Actual}, mark {MarkOrdinal}, kind {MarkKind}, codepage {CodePage}, orientation {Orientation}, bits {BitsPerSample}, compression {Compression}, expected format {ExpectedFormat}, actual format {ActualFormat}, requested bytes {Bytes}, requested pages {Pages}",
+                        imageId, request.PageIndex, process!.Id, workerHash, reply.Error,
+                        reply.Failure?.Stage ?? "LegacyWorker", reply.Failure?.Reason ?? "ReasonNotProvided", reply.Failure?.Feature,
+                        reply.Failure?.Expected, reply.Failure?.Actual, reply.Failure?.MarkOrdinal, reply.Failure?.MarkKind,
+                        reply.Failure?.CodePage, reply.Failure?.Orientation, reply.Failure?.BitsPerSample, reply.Failure?.Compression,
+                        reply.Failure?.ExpectedFormat, reply.Failure?.ActualFormat, request.ExpectedBytes, request.ExpectedPages);
                     if (imageId == 0) throw new PrivatePageDecodeFailureException(reply.Error is "MissingFile" or "AccessDenied" or "UnsupportedContent" or
                         "Unsupported" or "PageRange" or "IntegrityViolation" ? reply.Error : "DecodeFailed");
                     if (reply.Error == "MissingFile") continue;
@@ -124,6 +139,7 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
                         _ => "Не удалось прочитать страницу: файл повреждён, защищён паролем или имеет неподдерживаемые данные."
                     });
                 }
+                if (reply.Failure is not null) throw new InvalidDataException("Successful page response contains failure metadata.");
                 if (reply.Width is < 1 or > PageProtocol.MaxDimension || reply.Height is < 1 or > PageProtocol.MaxDimension ||
                     (long)reply.Width * reply.Height > PageProtocol.MaxPixels || reply.Width > request.MaxWidth || reply.Height > request.MaxHeight ||
                     reply.ByteCount != (long)reply.Width * reply.Height * 4 || reply.PageCount <= request.PageIndex ||

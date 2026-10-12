@@ -16,25 +16,33 @@ internal static class TiffPageDecoder
         IPreviewPixelAccelerator? accelerator = null)
     {
         using var timing = TiffDiagnostics.Measure("TransformResampleWithDecode", inclusive: true);
-        using var file = Tiff.Open(request.FilePath, "r") ?? throw new InvalidDataException("TIFF cannot be opened.");
+        using var file = Tiff.Open(request.FilePath, "r") ?? throw PageReadFailure.Invalid("TiffOpen", "CodecOpenRejected");
         int count = file.NumberOfDirectories();
         if (request.PageIndex >= count || request.PageIndex > short.MaxValue || !file.SetDirectory((short)request.PageIndex))
             throw new ArgumentOutOfRangeException(nameof(request.PageIndex));
         // Read the selected raw tag with a byte limit before typed decoding; no global tag extender
         // or native GetField allocation of an unchecked annotation payload.
         using var tagSource = File.Open(request.FilePath, FileMode.Open, FileAccess.Read, FileShare.Read);
-        byte[]? annotationTag = preview?.Mode == "Hidden" ? null : WangTiffTagReader.ReadDirectory(tagSource, file.CurrentDirOffset());
+        byte[]? annotationTag;
+        try { annotationTag = preview?.Mode == "Hidden" ? null : WangTiffTagReader.ReadDirectory(tagSource, file.CurrentDirOffset()); }
+        catch (InvalidDataException error)
+        {
+            if (error.Data[PageFailureDiagnostic.ExceptionDataKey] is not PageFailureDiagnostic)
+                error.Data[PageFailureDiagnostic.ExceptionDataKey] = new PageFailureDiagnostic("TiffAnnotationTag", "InvalidDirectoryOrTagBounds");
+            throw;
+        }
         WangAnnotationValues? annotations = null;
         if (preview?.Mode != "Hidden" && (annotationTag is not null || preview is { HasModifiedLayers: true }))
         {
-            if (annotationRasterizer is null) throw new UnsupportedDocumentFeaturesException();
+            if (annotationRasterizer is null) throw WangReadFailure.Refuse("TiffAnnotations", "RasterizerUnavailable");
             annotations = WangAnnotationValueReader.Read(WangAnnotationEnvelope.TakeOwnership(annotationTag ?? []), request.SourceCodePage ?? 0);
         }
         int width = file.GetField(TiffTag.IMAGEWIDTH)[0].ToInt(), height = file.GetField(TiffTag.IMAGELENGTH)[0].ToInt();
-        if (width is < 1 or > 200000 || height is < 1 or > 200000) throw new InvalidDataException("Invalid TIFF dimensions.");
+        if (width is < 1 or > 200000 || height is < 1 or > 200000) throw PageReadFailure.Invalid("TiffMetadata", "DimensionsOutsideLimit", 200000, Math.Max(width, height));
         int orientation = file.GetFieldDefaulted(TiffTag.ORIENTATION)[0].ToInt();
         if (orientation is < 1 or > 8) throw new NotSupportedException("Unsupported TIFF orientation.");
-        if (annotations is not null && orientation != 1) throw new UnsupportedDocumentFeaturesException();
+        if (annotations is not null && orientation != 1) throw new UnsupportedDocumentFeaturesException()
+            { Diagnostic = new("TiffAnnotations", "AnnotatedOrientationUnsupported", Orientation: orientation) };
         // Explicit colour conversions sample the same unsigned values as the writer before interpolation.
         // Borrowed codec stays owned by this outer request; per-page sample cache dies before that handle.
         using var monochrome = NativePixelColorConversion.IsMonochrome(request.Color) ? TiffNativeSamples.BorrowForMonochrome(file) : null;
@@ -216,7 +224,7 @@ internal static class TiffPageDecoder
                 }
                 int[] data = recycled ?? new int[blockWidth * blockHeight];
                 bool ok = tiled ? file.ReadRGBATile(key.X * blockWidth, key.Y * blockHeight, data) : file.ReadRGBAStrip(key.Y * blockHeight, data);
-                if (!ok) throw new InvalidDataException("TIFF block cannot be decoded.");
+                if (!ok) throw PageReadFailure.Invalid("TiffRaster", "BlockDecodeRejected");
                 block = (data, 0); bytes += required;
             }
             cache[key] = (block.Pixels, ++clock);

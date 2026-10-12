@@ -22,7 +22,7 @@ public sealed record EditorCropIntent(Guid Page, long Revision, EditingRectangle
 /// this state model alone does not constitute validated editor parity or a confirmed B13 save.</remarks>
 public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IAsyncDisposable, IContentTransitionGuard, ISignatureDocumentPreparation
 {
-    private readonly DocumentEditingViewLease view;
+    private readonly IEditorViewLifetime view;
     private readonly ILogger<DocumentEditorViewModel> logger;
     private readonly CancellationTokenSource lifetime = new();
     private readonly LatestOperation projectionSlot = new();
@@ -37,6 +37,9 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
     private Task? disposal;
     /// <summary>Creates owned portable commands and starts one presentation-context snapshot consumer.</summary>
     public DocumentEditorViewModel(DocumentEditingViewLease view, ILogger<DocumentEditorViewModel> logger)
+        : this(new HostedEditorViewLifetime(view), logger) { }
+    /// <summary>Creates the same page editor for an explicitly owned local file without fake archive metadata.</summary>
+    public DocumentEditorViewModel(IEditorViewLifetime view, ILogger<DocumentEditorViewModel> logger)
     {
         this.view = view ?? throw new ArgumentNullException(nameof(view)); this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
         RotateClockwiseCommand = Command(_ => new RotateEditingPages(Selected(), 1), _ => HasIncludedSelection);

@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><GenerateDocumentationFile>false</GenerateDocumentationFile></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/DocView.Imaging.Contracts/DocView.Imaging.Contracts.csproj" />
+    <ProjectReference Include="../../src/DocView.Application/DocView.Application.csproj" />
+    <ProjectReference Include="../../src/DocView.Infrastructure/DocView.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

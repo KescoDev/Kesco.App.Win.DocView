@@ -23,9 +23,7 @@ internal sealed partial class MainWindow
         string? captured = path;
         return OpenCapturedFeatureAsync("External" + kind + ":" + captured, token => factory(this, kind, captured, token));
     }
-    private Task OpenIncomingFileAsync(string path) => featureEntries?.NativeIncomingFile is not { } factory
-        ? Task.FromException(new DocView.Application.LegacyLaunchException("LaunchFileSourceUnavailable"))
-        : OpenCapturedFeatureAsync("IncomingFile:" + path, token => factory(this, path, token));
+    private Task OpenIncomingFileAsync(string path) => OpenExternalFileAsync(path, startupLifetime.Token);
     private Task OpenNativeFaxAsync(DocView.Domain.FaxDirection direction) => featureEntries?.ExternalFolders is not null
         ? OpenExternalFoldersAsync(direction == DocView.Domain.FaxDirection.Incoming ? DocView.Application.LegacyWorkspaceContext.FaxIn : DocView.Application.LegacyWorkspaceContext.FaxOut)
         : featureEntries?.NativeFax is not { } factory ? OpenFeatureAsync("Fax", featureEntries?.Fax)
