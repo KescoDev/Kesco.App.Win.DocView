@@ -1,14 +1,14 @@
 {
   "schema_version": 4,
   "repository": "KescoDev/Kesco.App.Win.DocView",
-  "updated_at": "2026-10-12T14:39:44+03:00",
+  "updated_at": "2026-10-12T17:41:43+03:00",
   "owner": "ChatGPT coordinator",
-  "phase": "PARALLEL_FORMS_FOUND_TIFF50_ASSIGNED",
+  "phase": "PARALLEL_COMPLETION52_ASSIGNED",
   "integration_branch": "codex/docview-rewrite",
   "integration_source_sha": "8b1832f3f1c735c121bb5319a9e088c21e20da5f",
   "integration_source_tree": "491b4f1a47d7afe0197e13bad98c6299af9a9c29",
-  "last_review": "docs/audits/merge-incident48-2026-10-12/coordinator-followup-2026-10-12.md",
-  "last_review_outcome": "ACCEPTED_MERGE_NON_GUI_SCOPED_WITH_EXPORT_FINDING",
+  "last_review": "docs/audits/parallel-completion-52-2026-10-12/coordinator-review.md",
+  "last_review_outcome": "MERGE_BLOCKED_PENDING_COMPLETION",
   "guard_priority_sha": null,
   "guard_manifest": null,
   "agent_a_branch": "codex/agent-a-forms-ui-2026-10-12",
@@ -16,63 +16,52 @@
   "agents": {
     "A": {
       "status": "ASSIGNED",
-      "task_id": "A-FORMS-UI-50",
-      "task": "docs/tasks/agent-a-forms-ui-50-2026-10-12.md",
+      "task_id": "A-DESKTOP-COMPLETION-52",
+      "task": "docs/tasks/agent-a-desktop-completion-52-2026-10-12.md",
       "branch": "codex/agent-a-forms-ui-2026-10-12",
-      "source_base": "8b1832f3f1c735c121bb5319a9e088c21e20da5f",
-      "product_base": "8b1832f3f1c735c121bb5319a9e088c21e20da5f",
-      "allowed_integration_push": false,
-      "allowed_own_branch_push": true,
-      "gui_allowed": true,
-      "autostart": false,
-      "process_started": false,
-      "expected_handoff": "docs/audits/agent-a-forms-ui-50-2026-10-12/report.md",
-      "expected_receipt": "docs/audits/agent-a-forms-ui-50-2026-10-12/report.json"
-    },
-    "B": {
-      "status": "ASSIGNED",
-      "task_id": "B-FOUND-TIFF-50",
-      "task": "docs/tasks/agent-b-found-tiff-50-2026-10-12.md",
-      "branch": "codex/agent-b-found-tiff-2026-10-12",
-      "source_base": "8b1832f3f1c735c121bb5319a9e088c21e20da5f",
-      "product_base": "8b1832f3f1c735c121bb5319a9e088c21e20da5f",
+      "source_base": "ad36c7f927f12d9bff086b6785b710f6f9c3b397",
+      "product_base": "624a395681937b1eacaa38e40238b5ff1b45da30",
       "allowed_integration_push": false,
       "allowed_own_branch_push": true,
       "product_source_read_only": false,
       "gui_allowed": true,
       "autostart": false,
       "process_started": false,
-      "original_tiff_files_available": false,
-      "expected_handoff": "docs/audits/agent-b-found-tiff-50-2026-10-12/report.md",
-      "expected_receipt": "docs/audits/agent-b-found-tiff-50-2026-10-12/report.json"
+      "expected_handoff": "docs/audits/agent-a-desktop-completion-52-2026-10-12/report.md",
+      "expected_receipt": "docs/audits/agent-a-desktop-completion-52-2026-10-12/report.json"
+    },
+    "B": {
+      "status": "ASSIGNED",
+      "task_id": "B-THUMBNAIL-COMPLETION-52",
+      "task": "docs/tasks/agent-b-thumbnail-completion-52-2026-10-12.md",
+      "branch": "codex/agent-b-found-tiff-2026-10-12",
+      "source_base": "65bd17202baab049b58a4ec9799bb747519ffe77",
+      "product_base": "54e51e8e00897fc2c8911786708f6bcf9ef020f9",
+      "allowed_integration_push": false,
+      "allowed_own_branch_push": true,
+      "product_source_read_only": false,
+      "gui_allowed": true,
+      "autostart": false,
+      "process_started": false,
+      "expected_handoff": "docs/audits/agent-b-thumbnail-completion-52-2026-10-12/report.md",
+      "expected_receipt": "docs/audits/agent-b-thumbnail-completion-52-2026-10-12/report.json"
     }
   },
   "ownership": {
-    "current_task": "docs/tasks/parallel-forms-found-tiff-2026-10-12.md",
-    "A": "L49 forms/browser/focus/variants/signature UI/external folders/zoom/page-load cursor; exact plan exclusions",
-    "B": "Found visual profiles; global DB wait; TIFF/Wang/stamp read-render and diagnostics; exact plan",
-    "shared_file_policy": "One physical file owner; exact integration request, owner implements; no moving branch merge",
+    "current_task": "docs/tasks/parallel-completion-52-2026-10-12.md",
+    "A": "Desktop/browser/foreground/fatal lifecycle + own composition. Exact pinned two-file dependency import only; shared cursor implementation remains B.",
+    "B": "End-to-end B51 viewer/editor/session/cache/filter/scheduler ownership expanded by plan; B50 narrow scopes retained.",
+    "shared_file_policy": "One physical implementation owner. Only two frozen cursor files may be copied unchanged by A from pin65bd172; no moving branch imports.",
     "protected_host_blob": "abf9a00dd0f61be53ee2f8530d805368d6b83e76"
   },
-  "ownership_revision": "PARALLEL50",
+  "ownership_revision": "PARALLEL52",
   "merge_plan": {
-    "status": "MERGED_PARTIAL",
-    "merge_commit": "a5a30042281f5bee84a4ed264a7a8f772d6e0204",
-    "merge_tree": "97ecf5cece5d00b59d8cecbd52a2ca722fde8c00",
-    "agent_a": "27dcf19ee2535faf8cec56d0e73108db272dea06",
-    "agent_b": "986ae8bf1aa81d2a199ba7a2b9f97bf6c2f67f12",
-    "history_preserved": true,
-    "verified_leaf_entries": 4481,
-    "overlapping_product_files": 2,
-    "conflicts": 0,
-    "post_merge_validation": {
-      "required": true,
-      "owner": "A",
-      "task_id": "A-POSTMERGE-INC48-NOGUI",
-      "gui_allowed": false,
-      "status": "ACCEPTED_NON_GUI_SCOPED",
-      "review": "docs/audits/merge-incident48-2026-10-12/coordinator-followup-2026-10-12.md"
-    }
+    "status": "HOLD_FOR_COMPLETION52",
+    "integration_head": "3ef242b387322eb7a7432715a248e8c7e7212715",
+    "reviewed_a": "ad36c7f927f12d9bff086b6785b710f6f9c3b397",
+    "reviewed_b": "65bd17202baab049b58a4ec9799bb747519ffe77",
+    "next_gate": "Review completed A52/B52 handoffs and targeted integrated validation",
+    "agents_may_merge": false
   },
   "historical_state_commit": "438ee5392d9394294ae77020039fe8a1b55f81d8",
   "pending_functional_findings": [
@@ -199,11 +188,15 @@
     "production_acceptance": false,
     "original_tiff_files_available": false,
     "real_tiff_acceptance": "UNVERIFIED_UNTIL_USER_LOG_CONFIRMATION",
-    "shared_stand_lock": false
+    "shared_stand_lock": false,
+    "current_assignment": "docs/tasks/parallel-completion-52-2026-10-12.md",
+    "gui_allowed_for_current_scope": true,
+    "full_profiler_soak_allowed": false,
+    "coordinator_runtime_rerun": false
   },
   "shared_stand_review_rule": "No shared lock even within one session; unique invocation mutex, own PID/starttime/SessionId/descendants and synthetic fixtures; bounded supervisor, owned cleanup only.",
   "integration_evidence_policy": "exclude_all_B_screenshots_and_embedded_bundles_and_agent_a_desktop_evidence_directory_from_final_tree_preserve_pinned_review_links",
-  "latest_user_direction": "12.10.2026 14:39 MSK: create separate agent branches; A keeps forms/UI; B fixes Found visual parity, stuck wait cursor, TIFF stamps/annotations and diagnostics without original TIFF files.",
+  "latest_user_direction": "Issue new assignments to both agents on the same existing branches; 2026-10-12 17:41 MSK.",
   "audit_ownership": {
     "owner": "COORDINATOR",
     "task": "REVIEW_REV40_HANDOFFS",
@@ -440,7 +433,7 @@
     "status": "COMPLETED_DISABLED",
     "is_enabled": false
   },
-  "integration_head_before_transition": "0bc6f6a351301a10ca8734d5de511b43cceeee89",
+  "integration_head_before_transition": "3ef242b387322eb7a7432715a248e8c7e7212715",
   "previous_merge_only_assignment": {
     "A": {
       "status": "READY_TO_RESUME",
@@ -550,12 +543,11 @@
     }
   },
   "current_transition": {
-    "id": "INCIDENT48_PARTIAL_MERGE_NON_GUI_CHECK",
-    "status": "MERGE_PUBLISHED_TASK_ASSIGNED",
-    "product_merge": "a5a30042281f5bee84a4ed264a7a8f772d6e0204",
-    "tree": "97ecf5cece5d00b59d8cecbd52a2ca722fde8c00",
+    "id": "FINISH_PARALLEL52_SAME_BRANCHES",
+    "status": "TASKS_ASSIGNED",
     "new_branches_created": false,
-    "processes_started": false
+    "processes_started": false,
+    "product_changes_by_coordinator": false
   },
   "previous_merge_only_07_assignment": {
     "A": {
@@ -628,7 +620,7 @@
       "autostart": false
     }
   },
-  "review_revision": "INCIDENT48_POSTMERGE_NOGUI",
+  "review_revision": "A50_B50_B51_REVIEW_TO_52",
   "parallel_08_review": {
     "report": "docs/audits/parallel-08-review-2026-10-10/coordinator-review.md",
     "heads": {
@@ -757,30 +749,40 @@
     "allowed_exception": "Minimum isolation/guard/dependency change only for reproducible non-fax blocker; record causal evidence and non-fax regression; no feature development."
   },
   "current_parallel_assignment": {
-    "status": "SUPERSEDED_BY_SINGLE_AGENT_NON_GUI_MERGE_VALIDATION",
+    "status": "ASSIGNED",
+    "revision": 52,
+    "plan": "docs/tasks/parallel-completion-52-2026-10-12.md",
     "A": {
       "status": "ASSIGNED",
-      "task_id": "A-POSTMERGE-INC48-NOGUI",
-      "task": "docs/tasks/agent-a-postmerge-incident48-nogui-2026-10-12.md",
-      "branch": "codex/docview-rewrite",
-      "source_base": "a5a30042281f5bee84a4ed264a7a8f772d6e0204",
-      "product_base": "a5a30042281f5bee84a4ed264a7a8f772d6e0204",
-      "allowed_integration_push": true,
-      "push_scope": "Minimal proven merge corrections, focused non-GUI tests, own report; expires after handoff",
-      "gui_allowed": false,
+      "task_id": "A-DESKTOP-COMPLETION-52",
+      "task": "docs/tasks/agent-a-desktop-completion-52-2026-10-12.md",
+      "branch": "codex/agent-a-forms-ui-2026-10-12",
+      "source_base": "ad36c7f927f12d9bff086b6785b710f6f9c3b397",
+      "product_base": "624a395681937b1eacaa38e40238b5ff1b45da30",
+      "allowed_integration_push": false,
+      "allowed_own_branch_push": true,
+      "product_source_read_only": false,
+      "gui_allowed": true,
       "autostart": false,
       "process_started": false,
-      "expected_handoff": "docs/audits/merge-incident48-2026-10-12/agent-a-report.md",
-      "expected_receipt": "docs/audits/merge-incident48-2026-10-12/agent-a-report.json"
+      "expected_handoff": "docs/audits/agent-a-desktop-completion-52-2026-10-12/report.md",
+      "expected_receipt": "docs/audits/agent-a-desktop-completion-52-2026-10-12/report.json"
     },
     "B": {
-      "status": "WAIT_POSTMERGE_INC48",
-      "branch": "codex/agent-b-image-fidelity-2026-10-12",
-      "accepted_partial_checkpoint": "986ae8bf1aa81d2a199ba7a2b9f97bf6c2f67f12",
-      "product_source_read_only": true,
+      "status": "ASSIGNED",
+      "task_id": "B-THUMBNAIL-COMPLETION-52",
+      "task": "docs/tasks/agent-b-thumbnail-completion-52-2026-10-12.md",
+      "branch": "codex/agent-b-found-tiff-2026-10-12",
+      "source_base": "65bd17202baab049b58a4ec9799bb747519ffe77",
+      "product_base": "54e51e8e00897fc2c8911786708f6bcf9ef020f9",
       "allowed_integration_push": false,
+      "allowed_own_branch_push": true,
+      "product_source_read_only": false,
+      "gui_allowed": true,
       "autostart": false,
-      "process_started": false
+      "process_started": false,
+      "expected_handoff": "docs/audits/agent-b-thumbnail-completion-52-2026-10-12/report.md",
+      "expected_receipt": "docs/audits/agent-b-thumbnail-completion-52-2026-10-12/report.json"
     }
   },
   "previous_parallel_09_assignment": {
@@ -936,8 +938,9 @@
     }
   },
   "merge_hold": {
-    "active": false,
-    "reason": "USER_EXPLICIT_MERGE_DESPITE_INCOMPLETE_TASKS_2026_10_12_1315_MSK"
+    "active": true,
+    "reason": "KNOWN_PRODUCTION_THUMBNAIL_ROUTING_AND_CURSOR_INTEGRATION_GATES",
+    "review": "docs/audits/parallel-completion-52-2026-10-12/coordinator-review.md"
   },
   "single_instance_contract": {
     "id": "DOCVIEW-SINGLE-INSTANCE-01",
@@ -1418,5 +1421,104 @@
     "notice": "Historical state had lagged behind AGENTS; see current incident reports."
   },
   "last_user_log_review": "docs/audits/electronic-forms-tiff-2026-10-12/triage.md",
-  "current_merge_status": "HOLD_UNTIL_SEPARATE_REVIEW"
+  "current_merge_status": "HOLD_UNTIL_COMPLETION52_REVIEW",
+  "previous_assignment_before_revision52": {
+    "agents": {
+      "A": {
+        "status": "ASSIGNED",
+        "task_id": "A-DESKTOP-COMPLETION-52",
+        "task": "docs/tasks/agent-a-desktop-completion-52-2026-10-12.md",
+        "branch": "codex/agent-a-forms-ui-2026-10-12",
+        "source_base": "ad36c7f927f12d9bff086b6785b710f6f9c3b397",
+        "product_base": "624a395681937b1eacaa38e40238b5ff1b45da30",
+        "allowed_integration_push": false,
+        "allowed_own_branch_push": true,
+        "product_source_read_only": false,
+        "gui_allowed": true,
+        "autostart": false,
+        "process_started": false,
+        "expected_handoff": "docs/audits/agent-a-desktop-completion-52-2026-10-12/report.md",
+        "expected_receipt": "docs/audits/agent-a-desktop-completion-52-2026-10-12/report.json"
+      },
+      "B": {
+        "status": "ASSIGNED",
+        "task_id": "B-THUMBNAIL-COMPLETION-52",
+        "task": "docs/tasks/agent-b-thumbnail-completion-52-2026-10-12.md",
+        "branch": "codex/agent-b-found-tiff-2026-10-12",
+        "source_base": "65bd17202baab049b58a4ec9799bb747519ffe77",
+        "product_base": "54e51e8e00897fc2c8911786708f6bcf9ef020f9",
+        "allowed_integration_push": false,
+        "allowed_own_branch_push": true,
+        "product_source_read_only": false,
+        "gui_allowed": true,
+        "autostart": false,
+        "process_started": false,
+        "expected_handoff": "docs/audits/agent-b-thumbnail-completion-52-2026-10-12/report.md",
+        "expected_receipt": "docs/audits/agent-b-thumbnail-completion-52-2026-10-12/report.json"
+      }
+    },
+    "ownership": {
+      "current_task": "docs/tasks/parallel-forms-found-tiff-2026-10-12.md",
+      "A": "L49 forms/browser/focus/variants/signature UI/external folders/zoom/page-load cursor; exact plan exclusions",
+      "B": "Found visual profiles; global DB wait; TIFF/Wang/stamp read-render and diagnostics; exact plan",
+      "shared_file_policy": "One physical file owner; exact integration request, owner implements; no moving branch merge",
+      "protected_host_blob": "abf9a00dd0f61be53ee2f8530d805368d6b83e76"
+    },
+    "merge_plan": {
+      "status": "MERGED_PARTIAL",
+      "merge_commit": "a5a30042281f5bee84a4ed264a7a8f772d6e0204",
+      "merge_tree": "97ecf5cece5d00b59d8cecbd52a2ca722fde8c00",
+      "agent_a": "27dcf19ee2535faf8cec56d0e73108db272dea06",
+      "agent_b": "986ae8bf1aa81d2a199ba7a2b9f97bf6c2f67f12",
+      "history_preserved": true,
+      "verified_leaf_entries": 4481,
+      "overlapping_product_files": 2,
+      "conflicts": 0,
+      "post_merge_validation": {
+        "required": true,
+        "owner": "A",
+        "task_id": "A-POSTMERGE-INC48-NOGUI",
+        "gui_allowed": false,
+        "status": "ACCEPTED_NON_GUI_SCOPED",
+        "review": "docs/audits/merge-incident48-2026-10-12/coordinator-followup-2026-10-12.md"
+      }
+    },
+    "current_transition": {
+      "id": "INCIDENT48_PARTIAL_MERGE_NON_GUI_CHECK",
+      "status": "MERGE_PUBLISHED_TASK_ASSIGNED",
+      "product_merge": "a5a30042281f5bee84a4ed264a7a8f772d6e0204",
+      "tree": "97ecf5cece5d00b59d8cecbd52a2ca722fde8c00",
+      "new_branches_created": false,
+      "processes_started": false
+    },
+    "current_parallel_assignment": {
+      "status": "SUPERSEDED_BY_SINGLE_AGENT_NON_GUI_MERGE_VALIDATION",
+      "A": {
+        "status": "ASSIGNED",
+        "task_id": "A-POSTMERGE-INC48-NOGUI",
+        "task": "docs/tasks/agent-a-postmerge-incident48-nogui-2026-10-12.md",
+        "branch": "codex/docview-rewrite",
+        "source_base": "a5a30042281f5bee84a4ed264a7a8f772d6e0204",
+        "product_base": "a5a30042281f5bee84a4ed264a7a8f772d6e0204",
+        "allowed_integration_push": true,
+        "push_scope": "Minimal proven merge corrections, focused non-GUI tests, own report; expires after handoff",
+        "gui_allowed": false,
+        "autostart": false,
+        "process_started": false,
+        "expected_handoff": "docs/audits/merge-incident48-2026-10-12/agent-a-report.md",
+        "expected_receipt": "docs/audits/merge-incident48-2026-10-12/agent-a-report.json"
+      },
+      "B": {
+        "status": "WAIT_POSTMERGE_INC48",
+        "branch": "codex/agent-b-image-fidelity-2026-10-12",
+        "accepted_partial_checkpoint": "986ae8bf1aa81d2a199ba7a2b9f97bf6c2f67f12",
+        "product_source_read_only": true,
+        "allowed_integration_push": false,
+        "autostart": false,
+        "process_started": false
+      }
+    },
+    "review_revision": "INCIDENT48_POSTMERGE_NOGUI",
+    "last_review": "docs/audits/merge-incident48-2026-10-12/coordinator-followup-2026-10-12.md"
+  }
 }

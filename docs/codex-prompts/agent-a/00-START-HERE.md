@@ -1,3 +1,11 @@
+# Агент А — revision52, работа возобновлена в прежней ветке
+
+[Новое задание A52](../../tasks/agent-a-desktop-completion-52-2026-10-12.md) и [общая карта владения52](../../tasks/parallel-completion-52-2026-10-12.md) обязательны. Ветка **codex/agent-a-forms-ui-2026-10-12**, продолжить свой текущий product; новые branches не создавать. Сохранить local/untracked, обычный push только своей ветки, no merge. Получить новые документы до начала.
+Подключить common cursor через разрешённый exact двухфайловый prerequisite Б; исследовать новый fatal WPF и проверить возврат фокуса.
+Ожидаемый отчёт: docs/audits/agent-a-desktop-completion-52-2026-10-12/report.md и report.json. После сдачи ждать review; старый WAIT завершён этим назначением. Ниже история, при конфликте действует52.
+
+---
+
 # Агент А — A-FORMS-UI-50
 
 **Рабочая ветка: codex/agent-a-forms-ui-2026-10-12.** Перейти безопасно с сохранением local/untracked/experiments. В codex/docview-rewrite больше не писать.
