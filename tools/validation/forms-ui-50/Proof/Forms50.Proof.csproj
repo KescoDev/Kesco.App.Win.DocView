@@ -8,4 +8,8 @@
     <ProjectReference Include="../../../../src/DocView.Presentation.Wpf/DocView.Presentation.Wpf.csproj" />
     <ProjectReference Include="../../../../src/DocView.Browser.LegacyHost/DocView.Browser.LegacyHost.csproj" />
   </ItemGroup>
+  <Target Name="CopyOwnedLegacyBrowser" AfterTargets="Build">
+    <ItemGroup><OwnedLegacyBrowser Include="../../../../src/DocView.Browser.LegacyHost/bin/tiff/Managed/$(Configuration)/net10.0-windows/win-x64/**/*" /></ItemGroup>
+    <Copy SourceFiles="@(OwnedLegacyBrowser)" DestinationFiles="@(OwnedLegacyBrowser->'$(OutDir)LegacyBrowserHost/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
 </Project>

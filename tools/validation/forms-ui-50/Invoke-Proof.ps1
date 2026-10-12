@@ -20,7 +20,7 @@ if($AdmissionFile){
   & (Join-Path $PSScriptRoot 'FolderProof/bin/tiff/Managed/Release/net10.0-windows/Forms50.FolderProof.exe') $artifact Managed
  }elseif($Mode -eq 'Tests'){
   $env:DOCVIEW_BROWSER_ENFORCE_ORIGINS='true'
-  & dotnet test tests/DocView.Tests/DocView.Tests.csproj -c Release -m:1 --disable-build-servers -p:UseSharedCompilation=false --filter 'LocalFolderSessionTests|Forms50ProtocolTests|LegacyCookieSelectionTests|Incident48ElectronicFormTests|ElectronicFormNavigationTests|ElectronicFormHandoffTests|LegacyBrowserConfigurationTests|PreviewTests|DocumentSignatureServiceTests|DocumentSignatureRulesTests|SignatureEmployeeChoiceTests|DocumentLazyPanelTests|DocumentActionViewModelTests|ExternalFileWorkspaceTests|OwnedWindowLifetimeTests' --logger 'trx;LogFileName=forms50.trx' --results-directory $artifact -v:minimal
+  & dotnet test tests/DocView.Tests/DocView.Tests.csproj -c Release -m:1 --disable-build-servers -p:UseSharedCompilation=false --filter 'SignatureEmployeeLinkTests|EmployeeProfileNavigationTests|LocalFolderSessionTests|Forms50ProtocolTests|LegacyCookieSelectionTests|Incident48ElectronicFormTests|ElectronicFormNavigationTests|ElectronicFormHandoffTests|LegacyBrowserConfigurationTests|PreviewTests|DocumentSignatureServiceTests|DocumentSignatureRulesTests|SignatureEmployeeChoiceTests|DocumentLazyPanelTests|DocumentActionViewModelTests|ExternalFileWorkspaceTests|OwnedWindowLifetimeTests' --logger 'trx;LogFileName=forms50.trx' --results-directory $artifact -v:minimal
  }else{
   if($PackageDirectory){$env:DOCVIEW_INCIDENT48_BROWSER_PACKAGE=$PackageDirectory}
   & (Join-Path $PSScriptRoot 'Proof/bin/tiff/Managed/Release/net10.0-windows/Forms50.Proof.exe') $artifact $Mode $Seconds

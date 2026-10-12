@@ -27,13 +27,21 @@ public sealed class DocumentSignaturePanelViewModel : INotifyPropertyChanged, IA
     public DocumentSignaturesViewModel? Active { get; private set; }
     /// <summary>Safe panel state; individual operation state remains in Active.</summary>
     public string Status { get; private set; } = "Раскройте панель подписей.";
+    public string DisplayStatus => Status.Length > 0 ? Status : Active?.Status ?? "";
+    public AsyncUiCommand OpenEmployeeCommand { get; }
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
     /// <summary>Captures portable factory/preview state but does not read signatures until explicitly made visible.</summary>
     public DocumentSignaturePanelViewModel(PreviewViewModel preview, Func<int?> workspaceEmployee,
         Func<DocumentSignatureScope, int, DocumentSignaturesViewModel> factory, ILogger<DocumentSignaturePanelViewModel> logger,
-        Action<int>? refresh = null)
-    { this.preview = preview; this.workspaceEmployee = workspaceEmployee; this.factory = factory; this.logger = logger; this.refresh = refresh; preview.PropertyChanged += PreviewChanged; }
+        Action<int>? refresh = null, Func<int, CancellationToken, Task>? openEmployee = null)
+    {
+        this.preview = preview; this.workspaceEmployee = workspaceEmployee; this.factory = factory; this.logger = logger; this.refresh = refresh;
+        OpenEmployeeCommand = new(async (value, token) => { Status = ""; Changed(); await openEmployee!((int)value!, token); }, logger,
+            value => !closing && openEmployee is not null && value is int id && id > 0 && Active?.Snapshot?.Rows.Any(row => row.ActorId == id || row.EmployeeForId == id) == true,
+            () => { Status = "Не удалось открыть карточку сотрудника."; Changed(); });
+        preview.PropertyChanged += PreviewChanged;
+    }
     /// <summary>UI visibility input; hiding rejects old scopes and drains their owned operations.</summary>
     public void SetVisible(bool value) { if (!closing) { visible = value; Capture(); } }
     private void PreviewChanged(object? sender, PropertyChangedEventArgs args)
@@ -74,7 +82,7 @@ public sealed class DocumentSignaturePanelViewModel : INotifyPropertyChanged, IA
                 if (target is null) { Status = visible ? "Выберите сохранённый вариант документа." : "Раскройте панель подписей."; Changed(); break; }
                 try
                 {
-                    var next = factory(target.Scope, target.EmployeeId); next.RefreshRequested += MutationCompleted; Active = next; installed = target;
+                    var next = factory(target.Scope, target.EmployeeId); next.RefreshRequested += MutationCompleted; next.PropertyChanged += ActiveChanged; Active = next; installed = target;
                     Status = ""; Changed(); await next.LoadCommand.ExecuteAsync();
                 }
                 catch (Exception error)
@@ -90,8 +98,10 @@ public sealed class DocumentSignaturePanelViewModel : INotifyPropertyChanged, IA
     {
         try { await owner.DisposeAsync(); }
         catch (Exception error) { Warn("Signature panel owner drain failed", error); }
-        finally { owner.RefreshRequested -= MutationCompleted; }
+        finally { owner.RefreshRequested -= MutationCompleted; owner.PropertyChanged -= ActiveChanged; }
     }
+    private void ActiveChanged(object? sender, PropertyChangedEventArgs args)
+    { OpenEmployeeCommand.NotifyCanExecuteChanged(); PropertyChanged?.Invoke(this, new(nameof(DisplayStatus))); }
     private void MutationCompleted(object? sender, EventArgs args)
     {
         if (closing || sender is not DocumentSignaturesViewModel current) return;
@@ -104,6 +114,7 @@ public sealed class DocumentSignaturePanelViewModel : INotifyPropertyChanged, IA
     private void Changed()
     {
         if (closing) return;
+        OpenEmployeeCommand.NotifyCanExecuteChanged();
         try { PropertyChanged?.Invoke(this, new(null)); }
         catch (Exception error) { try { logger.LogWarning("Signature panel notification failed: {ExceptionType}", error.GetType().Name); } catch { } }
     }
@@ -112,6 +123,7 @@ public sealed class DocumentSignaturePanelViewModel : INotifyPropertyChanged, IA
     private async Task StopAsync()
     {
         closing = true; preview.PropertyChanged -= PreviewChanged; desired = null; queue.Writer.TryComplete();
+        await OpenEmployeeCommand.DisposeAsync();
         if (Active is { } active) await DrainAsync(active);
         if (activeDrain is { } drain) await drain;
         if (consumer is not null) await consumer; Active = null; installed = null; PropertyChanged = null;

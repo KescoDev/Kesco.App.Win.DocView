@@ -44,6 +44,7 @@ internal static partial class Program
                 server.MapGet("/slow", async context =>
                 { await Task.Delay(TimeSpan.FromSeconds(22), context.RequestAborted); marks.TryAdd("slow-response", 1); context.Response.ContentType = "text/html"; await context.Response.WriteAsync(Html, context.RequestAborted); });
                 server.MapGet("/form", () => Results.Text(Html, "text/html"));
+                server.MapGet("/card.aspx", () => Results.Text("<!DOCTYPE html><html><body>Employee profile fixture</body></html>", "text/html"));
                 server.MapGet("/close", () => Results.Text(Html.Replace("setTimeout(signalr,300);", "setTimeout(function(){window.close();},500);setTimeout(signalr,300);"), "text/html"));
                 await server.StartAsync(lifetime.Token);
                 string address = server.Urls.Single();
@@ -63,12 +64,32 @@ internal static partial class Program
                 outcomes.Add(new { Case = "ActualSignalRWebSocketConnectReconnectAndIdle", Passed = true, Connections = ProofHub.Connects, IdleSeconds = diagnosticOnly ? 3 : 32,
                     Onload = marks.ContainsKey("onload"), ButtonHandler = marks.ContainsKey("click"), InputValidation = marks.ContainsKey("validated"), DiagnosticOnly = diagnosticOnly,
                     OtherTransports = "NOT_RUN" });
-                await host.DisposeAsync(); host = Create();
+                await host.DisposeAsync(); host = null;
+                var profileType = typeof(DocView.Presentation.Wpf.ElectronicFormPrintWorker).Assembly.GetType("DocView.Presentation.Wpf.EmployeeProfileWindow")!;
+                var profile = (Window)Activator.CreateInstance(profileType, BindingFlags.Instance | BindingFlags.NonPublic, null,
+                    [new Uri(address + "/card.aspx?id=42"), 42, logger], null)!;
+                profile.Owner = window; profile.Show();
+                await UntilAsync(() => marks.ContainsKey("request:/card.aspx"));
+                var profileStartup = (Task)profileType.GetField("startup", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(profile)!;
+                await profileStartup.WaitAsync(lifetime.Token);
+                profile.Close();
+                await ((Task)profileType.GetProperty("Completion", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(profile)!).WaitAsync(lifetime.Token);
+                outcomes.Add(new { Case = "OwnedEmployeeProfileMainDocumentAndClose", Passed = true, EmployeeId = 42, NativeWrites = false });
+                int slowBefore = marks.GetValueOrDefault("request:/slow");
+                var pendingProfile = (Window)Activator.CreateInstance(profileType, BindingFlags.Instance | BindingFlags.NonPublic, null,
+                    [new Uri(address + "/slow"), 43, logger], null)!;
+                pendingProfile.Owner = window; pendingProfile.Show();
+                await UntilAsync(() => marks.GetValueOrDefault("request:/slow") > slowBefore);
+                var closeWatch = Stopwatch.StartNew(); pendingProfile.Close();
+                await ((Task)profileType.GetProperty("Completion", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(pendingProfile)!).WaitAsync(lifetime.Token);
+                if (pendingProfile.IsVisible || closeWatch.Elapsed > TimeSpan.FromSeconds(10)) throw new InvalidOperationException("PendingEmployeeProfileCloseDidNotDrain");
+                outcomes.Add(new { Case = "OwnedEmployeeProfileCloseDuringMainDocumentLoad", Passed = true, ElapsedMs = closeWatch.ElapsedMilliseconds });
+                host = Create();
                 await host.StartAsync(new WindowInteropHelper(window).Handle, 570, 390, origin, lifetime.Token);
                 await host.NavigateAsync(new(address + "/close"), null, lifetime.Token);
                 await Task.Delay(TimeSpan.FromSeconds(3), lifetime.Token);
                 if (host.WaitForExitAsync(lifetime.Token).IsCompleted) throw new InvalidOperationException("PageClosedDesktopOwnedHost");
-                outcomes.Add(new { Case = "NativePageCloseRetainsDesktopOwnedHost", Passed = true });
+                outcomes.Add(new { Case = "PageScriptCloseAttemptDoesNotTerminateDesktopOwnedHost", Passed = true });
                 await host.DisposeAsync(); host = Create();
                 await host.StartAsync(new WindowInteropHelper(window).Handle, 570, 390, origin, lifetime.Token);
                 bool refused = false;

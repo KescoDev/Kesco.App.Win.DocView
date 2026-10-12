@@ -20,6 +20,7 @@ internal sealed class DocumentSignaturesPane : Border, IAsyncDisposable
     private readonly TextBlock status = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock target = new() { FontWeight = FontWeights.Bold, Margin = new Thickness(2) };
     private bool closing;
+    public AsyncUiCommand OpenEmployeeCommand => viewModel.OpenEmployeeCommand;
     internal DocumentSignaturesPane(DocumentSignaturePanelViewModel viewModel)
     {
         this.viewModel = viewModel; Background = SystemColors.WindowBrush; BorderBrush = SystemColors.ControlDarkBrush;
@@ -28,6 +29,7 @@ internal sealed class DocumentSignaturesPane : Border, IAsyncDisposable
         AutomationProperties.SetAutomationId(rows, "Signatures.Rows");
         DockPanel.SetDock(target, Dock.Top); panel.Children.Add(target);
         DockPanel.SetDock(status, Dock.Bottom); panel.Children.Add(status);
+        status.SetBinding(TextBlock.TextProperty, new Binding(nameof(DocumentSignaturePanelViewModel.DisplayStatus)) { Source = viewModel });
         var actions = new WrapPanel(); DockPanel.SetDock(actions, Dock.Bottom); panel.Children.Add(actions);
         void Action(string caption, string id, DocumentSignatureKind kind)
         {
@@ -47,7 +49,7 @@ internal sealed class DocumentSignaturesPane : Border, IAsyncDisposable
         AutomationProperties.SetAutomationId(reload, "Signatures.Reload"); actions.Children.Add(reload);
         var view = new GridView();
         view.Columns.Add(new GridViewColumn { Width = 110, DisplayMemberBinding = new Binding(nameof(DocumentSignatureRow.Caption)) });
-        view.Columns.Add(new GridViewColumn { Width = 155, DisplayMemberBinding = new Binding(".") { Converter = new Signer() } });
+        view.Columns.Add(new GridViewColumn { Width = 155, CellTemplate = EmployeeTemplate() });
         view.Columns.Add(new GridViewColumn { Width = 125, DisplayMemberBinding = new Binding(nameof(DocumentSignatureRow.At)) { Converter = new LocalDate() } });
         var remove = new FrameworkElementFactory(typeof(Button));
         var removeImage = new FrameworkElementFactory(typeof(Image));
@@ -84,11 +86,40 @@ internal sealed class DocumentSignaturesPane : Border, IAsyncDisposable
         if (closing) return;
         panel.DataContext = viewModel.Active;
         target.Text = viewModel.Active?.Scope.ImageId is { } id ? "Подписи изображения №" + id : "Подписи документа";
-        status.SetBinding(TextBlock.TextProperty, new Binding(nameof(DocumentSignaturesViewModel.Status)) { FallbackValue = viewModel.Status });
     }
     internal void SetHeightBudget(double height) { if (!closing) MaxHeight = height; }
     public async ValueTask DisposeAsync()
     { if (closing) return; closing = true; viewModel.PropertyChanged -= Changed; await viewModel.DisposeAsync(); panel.DataContext = null; }
+    private static DataTemplate EmployeeTemplate()
+    {
+        var group = new FrameworkElementFactory(typeof(StackPanel)); group.SetValue(StackPanel.OrientationProperty, Orientation.Horizontal);
+        void Link(string caption, string identity, bool represented)
+        {
+            var link = new FrameworkElementFactory(typeof(Button));
+            var text = new FrameworkElementFactory(typeof(TextBlock)); text.SetBinding(TextBlock.TextProperty, new Binding(caption));
+            text.SetValue(TextBlock.TextDecorationsProperty, TextDecorations.Underline); text.SetValue(TextBlock.TextTrimmingProperty, TextTrimming.CharacterEllipsis);
+            text.SetValue(MaxWidthProperty, 110d); link.AppendChild(text);
+            link.SetValue(Control.BackgroundProperty, Brushes.Transparent); link.SetValue(Control.BorderThicknessProperty, new Thickness(0));
+            link.SetValue(Control.PaddingProperty, new Thickness(0)); link.SetValue(Control.ForegroundProperty, Brushes.CornflowerBlue);
+            link.SetBinding(ToolTipProperty, new Binding(caption)); link.SetBinding(AutomationProperties.NameProperty, new Binding(caption));
+            link.SetBinding(AutomationProperties.AutomationIdProperty, new Binding(identity) { StringFormat = "Signatures.Employee.{0}" });
+            link.SetBinding(Button.CommandProperty, new Binding(nameof(OpenEmployeeCommand)) { RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(DocumentSignaturesPane), 1) });
+            link.SetBinding(Button.CommandParameterProperty, new Binding(identity));
+            if (represented) link.SetBinding(VisibilityProperty, new Binding(".") { Converter = new DifferentEmployee() });
+            group.AppendChild(link);
+        }
+        Link(nameof(DocumentSignatureRow.EmployeeForCaption), nameof(DocumentSignatureRow.EmployeeForId), true);
+        var slash = new FrameworkElementFactory(typeof(TextBlock)); slash.SetValue(TextBlock.TextProperty, " / ");
+        slash.SetBinding(VisibilityProperty, new Binding(".") { Converter = new DifferentEmployee() }); group.AppendChild(slash);
+        Link(nameof(DocumentSignatureRow.ActorCaption), nameof(DocumentSignatureRow.ActorId), false);
+        return new DataTemplate { VisualTree = group };
+    }
+    private sealed class DifferentEmployee : IValueConverter
+    {
+        public object Convert(object value, Type target, object parameter, CultureInfo culture) =>
+            value is DocumentSignatureRow row && row.EmployeeForId != row.ActorId ? Visibility.Visible : Visibility.Collapsed;
+        public object ConvertBack(object value, Type target, object parameter, CultureInfo culture) => Binding.DoNothing;
+    }
     private sealed class Signer : IValueConverter
     {
         public object Convert(object value, Type target, object parameter, CultureInfo culture) => value is DocumentSignatureRow row

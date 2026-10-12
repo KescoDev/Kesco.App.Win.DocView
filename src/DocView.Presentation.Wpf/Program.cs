@@ -329,7 +329,12 @@ internal static partial class Program
                 new DocumentSignatureInteractions(() => owner, signaturePreferences!,
                     (id, text, token) => main!.OpenSignatureMessageAsync(employee, id, text, owner, token), logging),
                 history, scope, employee, logging.CreateLogger<DocumentSignaturesViewModel>()),
-                logging.CreateLogger<DocumentSignaturePanelViewModel>(), id => main!.PublishDocumentMutation(id));
+                logging.CreateLogger<DocumentSignaturePanelViewModel>(), id => main!.PublishDocumentMutation(id),
+                webAddresses is null ? null : async (employee, token) =>
+                {
+                    var address = await new EmployeeProfileNavigation(webAddresses).ResolveAsync(employee, token);
+                    await EmployeeProfileWindow.ShowAsync(owner, address, employee, logging.CreateLogger<EmployeeProfileWindow>(), token);
+                });
         DocumentPropertiesWindow CreateProperties(DocumentReadContext context, int id, System.Windows.Window owner)
         {
             DocumentPropertiesWindow? window = null;

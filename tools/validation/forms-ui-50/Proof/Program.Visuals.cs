@@ -26,7 +26,9 @@ internal static partial class Program
         var renderer = new VisualRenderer();
         var preview = new PreviewViewModel(new DocumentContentCatalog(store, store, renderer, NullLogger<DocumentContentCatalog>.Instance));
         var signatureFixture = new SignatureFixture();
-        var signatures = new DocumentSignaturePanelViewModel(preview, () => 1, signatureFixture.Create, NullLogger<DocumentSignaturePanelViewModel>.Instance);
+        var profileIds = new List<int>();
+        var signatures = new DocumentSignaturePanelViewModel(preview, () => 1, signatureFixture.Create, NullLogger<DocumentSignaturePanelViewModel>.Instance,
+            openEmployee: (id, token) => { token.ThrowIfCancellationRequested(); profileIds.Add(id); return Task.CompletedTask; });
         object? surface = null; string? failure = null; var cases = new List<object>();
         window.Loaded += async (_, _) =>
         {
@@ -46,6 +48,14 @@ internal static partial class Program
                     var signatureRows = Descendants(window).OfType<ListView>().Single(view => AutomationProperties.GetAutomationId(view) == "Signatures.Rows");
                     if (signatures.Active?.Scope.ImageId != 10 || signatureRows.Items.Count != 3)
                         throw new InvalidOperationException($"ActualSignaturePaneScopeOrRowsMissing image={signatures.Active?.Scope.ImageId}, rows={signatureRows.Items.Count}, state={signatures.Active?.State}, status={signatures.Active?.Status}, panel={signatures.Status}");
+                    var signedRow = (DependencyObject)signatureRows.ItemContainerGenerator.ContainerFromItem(signatureRows.Items.Cast<DocumentSignatureRow>().Single(row => row.Id == 71));
+                    foreach (int id in new[] { 1, 2 })
+                    {
+                        var link = Descendants(signedRow).OfType<Button>().Single(button => AutomationProperties.GetAutomationId(button) == "Signatures.Employee." + id);
+                        if (!link.Command.CanExecute(link.CommandParameter)) throw new InvalidOperationException("EmployeeLinkDisabled");
+                        await ((AsyncUiCommand)link.Command).ExecuteAsync(link.CommandParameter);
+                        if (profileIds.Last() != id) throw new InvalidOperationException("EmployeeLinkIdentityChanged");
+                    }
                     if (variants.Items.Count != 101 || !zoom.IsEnabled) throw new InvalidOperationException("VariantsOrZoomMissing");
                     variants.ScrollIntoView(variants.Items[90]); window.UpdateLayout();
                     int realized = Descendants(variants).OfType<ListViewItem>().Count();
