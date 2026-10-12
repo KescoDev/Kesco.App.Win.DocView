@@ -1,3 +1,15 @@
+# Приоритет пользователя 12.10.2026 08:25 МСК — revision47, две отдельные ветки
+
+Пользователь назначил А пункт1 (замена архивного изображения), Б пункт6 (качество TIFF/PDF). [План и непересекающееся владение](docs/tasks/archive-replacement-image-fidelity-plan-2026-10-12.md).
+А работает **только в codex/agent-a-archive-replacement-2026-10-12**, [задание](docs/tasks/agent-a-archive-replacement-2026-10-12.md); Б **только в codex/agent-b-image-fidelity-2026-10-12**, [задание](docs/tasks/agent-b-image-fidelity-2026-10-12.md).
+Обоим разрешены обычные commit/push своей ветки. Revision46 завершена; прежняя запись А непосредственно в codex/docview-rewrite больше не назначена. Б возобновлён только для fidelity47, не Full campaign.
+Факсы paused. Close122 DEFERRED_BY_USER_TIMEBOX, диагностику не возобновлять. Product baseline d39c8cd35c4390089772b71376e85e2453d15c8a; Б проверяет его независимо от moving А.
+Product/save code только А в границах задания; Б только свои external validation roots. Protected host blob abf9a00dd0f61be53ee2f8530d805368d6b83e76 не менять.
+Нет merge/main/integration/чужих refs/tags/submodules, force/reset/clean/rebase. Не создавать master/baseline tags по историческому справочнику. Сохранять local/untracked; допускается отдельный worktree.
+SQL/schema/cache/SingleInstance/CONSOLE-RAW-01 ограничения сохраняются. Все старые ACTIVE/PAUSED/ownership ниже исторические, при конфликте действует этот блок и revision47 plan.
+
+---
+
 # Приоритет пользователя 11.10.2026 23:00 МСК — А работает прямо в codex/docview-rewrite
 
 **Единственная рабочая ветка агента А для revision46 — codex/docview-rewrite.** Пользователь прямо поручил в ней проверять merge, выполнять исправления и дорабатывать консоль. А разрешены обычные commits и fast-forward push непосредственно в эту ветку без дополнительного согласования; прежний запрет записи А в integration для этого этапа отменён. Main, чужие ветки, protected files, submodules/tags и запрет force/reset/clean/rebase остаются.
