@@ -69,6 +69,7 @@ internal sealed partial class MainWindow : Window
     private readonly DataGrid documents;
     private TreeView? navigationTree;
     private bool restoringTreeSelection;
+    private bool externalTreeNavigationActive;
     private IAsyncDisposable? workViewModel;
     private Window? workWindow;
     private readonly MessagePane? messagePane;
@@ -238,8 +239,19 @@ internal sealed partial class MainWindow : Window
                 }
                 if (e.NewValue is ExternalNavigationNode external)
                 {
-                    try { await RunAsync(() => OpenExternalFoldersAsync(external.Kind)); }
-                    finally { RestoreTreeSelection(tree, e.OldValue, e.NewValue); }
+                    if (externalTreeNavigationActive) return;
+                    externalTreeNavigationActive = true;
+                    try
+                    {
+                        // These nodes are commands. Restore selection before entering a modal picker or
+                        // replacing the filesystem projection; a later restore can select a stale node.
+                        await RunAsync(async () =>
+                        {
+                            RestoreTreeSelection(tree, e.OldValue, e.NewValue);
+                            await OpenExternalFoldersAsync(external.Kind);
+                        });
+                    }
+                    finally { externalTreeNavigationActive = false; }
                     return;
                 }
                 if (e.NewValue is SharedFolderNode shared && !shared.IsPlaceholder) { await RunAsync(() => workspace.SelectAsync(shared)); return; }
@@ -251,7 +263,7 @@ internal sealed partial class MainWindow : Window
             }
             finally
             {
-                if (workspace.NavigationRefusalVersion != refusal && origin == workspace.ReadContext)
+                if (e.NewValue is not ExternalNavigationNode && workspace.NavigationRefusalVersion != refusal && origin == workspace.ReadContext)
                     RestoreTreeSelection(tree, e.OldValue, e.NewValue);
             }
         };
@@ -265,6 +277,18 @@ internal sealed partial class MainWindow : Window
         tree.AddHandler(TreeViewItem.SelectedEvent, new RoutedEventHandler((_, e) => { if (e.OriginalSource is TreeViewItem item) item.BringIntoView(); }));
         tree.ContextMenuOpening += (_, e) =>
         {
+            if (tree.SelectedItem is LocalFileNavigationNode local)
+            {
+                tree.ContextMenu.Items.Clear();
+                if (workspace.Folders.OfType<LocalFileNavigationNode>().Contains(local))
+                {
+                    var disconnect = new MenuItem { Header = "Отключить папку", IsEnabled = !externalOpening };
+                    AutomationProperties.SetAutomationId(disconnect, "External.Directory.Disconnect");
+                    disconnect.Click += async (_, _) => await RunAsync(() => DisconnectExternalDirectoryAsync(local));
+                    tree.ContextMenu.Items.Add(disconnect);
+                }
+                e.Handled = tree.ContextMenu.Items.Count == 0; return;
+            }
             if (tree.SelectedItem is SharedFolderNode shared) { PrepareSharedFolderMenu(tree.ContextMenu, shared); e.Handled = tree.ContextMenu.Items.Count == 0; return; }
             if (tree.SelectedItem is SearchNavigationNode found && workspace.Search is { } search)
             {

@@ -55,9 +55,19 @@ public sealed class DocumentEditingAccessService(DocumentPropertyService propert
         return ReadCoreAsync(expected.Origin, expected.Image, expected.Properties, token);
     }
 
+    // Nonmutating inspection/render admission only. The session performs the full
+    // fresh recheck after the inspection/render before publishing any new result.
+    internal Task<DocumentEditingAccessCheck> RecheckForPreviewAsync(DocumentEditingAccess expected, CancellationToken token)
+        => ReadCoreAsync(expected.Origin, expected.Image, expected.Properties, token, confirmProperties: false);
+
+    // At publication, read content first and property/permission facts last. Together
+    // with preview admission this brackets all native work with two property reads.
+    internal Task<DocumentEditingAccessCheck> RecheckPreviewPublicationAsync(DocumentEditingAccess expected, CancellationToken token)
+        => ReadCoreAsync(expected.Origin, expected.Image, expected.Properties, token, confirmProperties: false, contentFirst: true);
+
     /// <summary>Reads independent authorization/content facts and checks their consistent identities before revealing an edit capability.</summary>
     private async Task<DocumentEditingAccessCheck> ReadCoreAsync(DocumentReadContext origin, DocumentImageMetadata expected,
-        DocumentPropertySnapshot? expectedProperties, CancellationToken token)
+        DocumentPropertySnapshot? expectedProperties, CancellationToken token, bool confirmProperties = true, bool contentFirst = false)
     {
         ArgumentNullException.ThrowIfNull(origin); ArgumentNullException.ThrowIfNull(expected);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(expected.DocumentId); ArgumentOutOfRangeException.ThrowIfNegativeOrZero(expected.ImageId);
@@ -75,7 +85,9 @@ public sealed class DocumentEditingAccessService(DocumentPropertyService propert
         logger.LogDebug("Editing access check started for document {DocumentId} image {ImageId}", expected.DocumentId, expected.ImageId);
         try
         {
+            var catalog = contentFirst ? await content.ReadAsync(origin, expected.DocumentId, linked.Token).ConfigureAwait(false) : null;
             var current = await properties.ReadAsync(origin, expected.DocumentId, linked.Token).ConfigureAwait(false);
+            linked.Token.ThrowIfCancellationRequested();
             if (current is null || current.AllowedFields != DocumentPropertyFields.All)
             { outcome = "Denied"; return new(DocumentEditingAvailability.Denied); }
             if (current.Signatures.Any(signature => signature.ImageId == expected.ImageId ||
@@ -83,7 +95,7 @@ public sealed class DocumentEditingAccessService(DocumentPropertyService propert
             { outcome = "SignedReadOnly"; return new(DocumentEditingAvailability.SignedReadOnly); }
             if (expectedProperties is not null && !expectedProperties.HasSameRevision(current))
             { outcome = "Conflict"; return new(DocumentEditingAvailability.Conflict); }
-            var catalog = await content.ReadAsync(origin, expected.DocumentId, linked.Token).ConfigureAwait(false);
+            if (!contentFirst) catalog = await content.ReadAsync(origin, expected.DocumentId, linked.Token).ConfigureAwait(false);
             linked.Token.ThrowIfCancellationRequested();
             if (catalog is null) { outcome = "Denied"; return new(DocumentEditingAvailability.Denied); }
             if (catalog.DocumentId != expected.DocumentId || catalog.Images.Count > DocumentContentCatalog.MaximumVariants ||
@@ -92,6 +104,8 @@ public sealed class DocumentEditingAccessService(DocumentPropertyService propert
                 throw new InvalidDataException("Inconsistent editing source catalog.");
             if (catalog.Images.SingleOrDefault(image => image.ImageId == expected.ImageId) != expected)
             { outcome = "Conflict"; return new(DocumentEditingAvailability.Conflict); }
+            if (!confirmProperties)
+            { outcome = "Available"; return new(DocumentEditingAvailability.Available, new(origin, expected, current)); }
             // A second independent facts read closes the inspection window for an already completed mutation.
             // B13 still needs its own atomic replacement capability for races after this check returns.
             var confirmed = await properties.ReadAsync(origin, expected.DocumentId, linked.Token).ConfigureAwait(false);

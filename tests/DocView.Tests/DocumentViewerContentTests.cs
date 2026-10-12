@@ -10,6 +10,26 @@ namespace DocView.Tests;
 /// <summary>B10 read-only content/viewport contracts; stand adapters never replace real codec or production parity tests.</summary>
 public sealed class DocumentViewerContentTests
 {
+    [Fact]
+    public async Task ToolbarNavigationRetainsFrameAndThumbnailDemandUntilNewPageIsReady()
+    {
+        var fixture = new Fixture(); await using var viewer = new PreviewViewModel(fixture.Catalog);
+        await viewer.SelectContextAsync(Scope, Details()); await viewer.LoadThumbnailsAsync([0, 1, 2]);
+        var displayed = viewer.Frame; var thumbnails = viewer.Thumbnails!.Visible.Select(row => row.Frame).ToArray();
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        fixture.Render.BeforeReturn = token => release.Task.WaitAsync(token);
+        int calls = fixture.Render.Requests.Count;
+        var next = viewer.NextCommand.ExecuteAsync();
+        Assert.True(viewer.IsBusy); Assert.Same(displayed, viewer.Frame); Assert.False(viewer.IsImageReady);
+        Assert.Equal(3, viewer.Thumbnails.Visible.Count); Assert.Equal(calls + 1, fixture.Render.Requests.Count);
+        Assert.Same(next, viewer.NextCommand.ExecuteAsync()); Assert.Equal(calls + 1, fixture.Render.Requests.Count);
+        release.TrySetResult(); await next.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.Equal(1, viewer.PageIndex); Assert.True(viewer.IsImageReady);
+        Assert.True(thumbnails.Zip(viewer.Thumbnails.Visible).All(pair => ReferenceEquals(pair.First, pair.Second.Frame)));
+        fixture.Render.BeforeReturn = _ => throw new IOException("Controlled full-page failure");
+        await viewer.NextCommand.ExecuteAsync(); Assert.Null(viewer.Frame);
+    }
+
     internal static readonly DocumentReadContext Scope = new WorkDocumentContext(new(1));
     internal static DocumentImageMetadata Image(int id = 10, int document = 1, int pages = 3, int? printed = null, int days = 0) =>
         new(id, document, new DateTime(2026, 10, 1).AddDays(days), 1, new DateTime(2026, 10, 1), 1, 1, new DateTime(2026, 10, 1), 1, "PDF", pages, 1000, printed, printed is null ? "" : "Printed");

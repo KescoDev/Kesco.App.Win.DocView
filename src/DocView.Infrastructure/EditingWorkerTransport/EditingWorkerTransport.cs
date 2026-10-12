@@ -56,6 +56,10 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
     internal Task<PageFrame> RenderAsync(PageRequest request, CancellationToken token)
     {
         PageProtocol.Validate(request);
+        // Base thumbnails use the same bounded persistent decoder as viewer pages. Starting a
+        // fresh codec process for every small frame dominated scrolling throughput in the editor.
+        if (request.Purpose == PageRenderPurpose.Thumbnail)
+            return RenderOriginalSessionAsync(request, token);
         string mode = request.Color is NativePixelColor.Grayscale or NativePixelColor.BlackWhite ? "--render-color-v2-stdio" : "--render-once-stdio";
         return RunPreviewWithFallbackAsync(() => RunAsync<PageFrame>(mode, request, (output, ct) => ReadRenderedFrameAsync(request, output, ct), TimeSpan.FromSeconds(30), token), token);
     }

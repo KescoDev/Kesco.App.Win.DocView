@@ -84,20 +84,29 @@ public sealed partial class DocumentStampOverlayService(IDocumentStampOverlayRea
         token.ThrowIfCancellationRequested();
         if (before is null) return new(DocumentStampReviewOutcome.Denied);
         if (!expected.HasSameRevision(before)) return new(DocumentStampReviewOutcome.Conflict);
-        var source = await reader.ReadPageAsync(expected.Scope, page, token).ConfigureAwait(false);
+        var pageResult = await ReadPageFromBaselineAsync(before, page, token).ConfigureAwait(false);
+        if (pageResult.Outcome != DocumentStampReviewOutcome.Available) return pageResult;
+        var after = await signatures.ReadAsync(expected.Scope, token).ConfigureAwait(false);
+        token.ThrowIfCancellationRequested();
+        if (after is null) return new(DocumentStampReviewOutcome.Denied);
+        if (!expected.HasSameRevision(after)) return new(DocumentStampReviewOutcome.Conflict);
+        return new(DocumentStampReviewOutcome.Available, pageResult.Review! with { Baseline = after });
+    }
+
+    // Used only inside one admitted composition. This is an operation-local baseline,
+    // never a cache or a reusable authority supplied by a view.
+    private async Task<DocumentStampPageResult> ReadPageFromBaselineAsync(DocumentSignatureSnapshot baseline, int page, CancellationToken token)
+    {
+        var source = await reader.ReadPageAsync(baseline.Scope, page, token).ConfigureAwait(false);
         token.ThrowIfCancellationRequested();
         if (source is null) return new(DocumentStampReviewOutcome.Denied);
         if (source.Page != page) throw DocumentStampReadDiagnostic.Invalid("PageMetadata", "ReturnedPageMismatch", expected: page, actual: source.Page);
         if (source.Rows is null) throw DocumentStampReadDiagnostic.Invalid("PageMetadata", "MissingRows");
         if (source.Rows.Count > MaximumStamps) throw DocumentStampReadDiagnostic.Invalid("PageMetadata", "RowBudgetExceeded", expected: MaximumStamps, actual: source.Rows.Count);
         var rows = source.Rows.ToImmutableArray();
-        ValidateRows(before, page, source.Rotation, rows);
+        ValidateRows(baseline, page, source.Rotation, rows);
         rows = rows.OrderBy(x => x.Signature.Id).ToImmutableArray();
-        var after = await signatures.ReadAsync(expected.Scope, token).ConfigureAwait(false);
-        token.ThrowIfCancellationRequested();
-        if (after is null) return new(DocumentStampReviewOutcome.Denied);
-        if (!expected.HasSameRevision(after)) return new(DocumentStampReviewOutcome.Conflict);
-        return new(DocumentStampReviewOutcome.Available, new(after, page, source.Rotation, rows));
+        return new(DocumentStampReviewOutcome.Available, new(baseline, page, source.Rotation, rows));
     }
 
     /// <summary>Accepts signed coordinates/angles but not incomplete geometry, duplicate identities or cross-image rows.</summary>

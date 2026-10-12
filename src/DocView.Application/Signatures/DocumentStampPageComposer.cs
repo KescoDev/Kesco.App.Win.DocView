@@ -10,13 +10,23 @@ namespace DocView.Application;
 /// overlays perform sequential lazy reads and bounded worker composition. Caller owns/cancels the task and
 /// rejects late viewport generations. One cumulative deadline includes metadata, signing and native work.</remarks>
 public sealed class DocumentStampPageComposer(IDocumentContentReader content, DocumentSignatureService signatures,
-    DocumentStampOverlayService overlays, ILogger<DocumentStampPageComposer> logger) : IDocumentPageOverlayComposer
+    DocumentStampOverlayService overlays, ILogger<DocumentStampPageComposer> logger) : IValidatedSourcePageOverlayComposer
 {
     /// <inheritdoc/>
-    public async Task<PageFrame> ComposeAsync(DocumentReadContext context, DocumentImageMetadata expected, int pageIndex,
+    public Task<PageFrame> ComposeAsync(DocumentReadContext context, DocumentImageMetadata expected, int pageIndex,
         int viewQuarterTurns, int expectedStoredQuarterTurns, PageFrame baseFrame, CancellationToken token)
+        => ComposeCoreAsync(context, expected, pageIndex, viewQuarterTurns, expectedStoredQuarterTurns, baseFrame, token);
+
+    /// <inheritdoc/>
+    public Task<PageFrame> ComposeValidatedSourceAsync(DocumentReadContext context, DocumentImagePage source, int pageIndex,
+        int viewQuarterTurns, PageFrame baseFrame, CancellationToken token)
+        => ComposeCoreAsync(context, source.Image, pageIndex, viewQuarterTurns, source.StoredQuarterTurns, baseFrame, token, source);
+
+    private async Task<PageFrame> ComposeCoreAsync(DocumentReadContext context, DocumentImageMetadata expected, int pageIndex,
+        int viewQuarterTurns, int expectedStoredQuarterTurns, PageFrame baseFrame, CancellationToken token, DocumentImagePage? reviewedSource = null)
     {
         ArgumentNullException.ThrowIfNull(context); ArgumentNullException.ThrowIfNull(expected); ArgumentNullException.ThrowIfNull(baseFrame);
+        ArgumentNullException.ThrowIfNull(signatures); // Retain the established composition constructor contract.
         if (pageIndex < 0 || viewQuarterTurns is < 0 or > 3 || expectedStoredQuarterTurns is < 0 or > 3) throw new ArgumentOutOfRangeException(nameof(pageIndex));
         using var limit = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(30));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, limit.Token);
@@ -25,16 +35,11 @@ public sealed class DocumentStampPageComposer(IDocumentContentReader content, Do
         { ["OperationId"] = Guid.NewGuid(), ["Operation"] = "Content.Stamps", ["DocumentId"] = expected.DocumentId, ["ImageId"] = expected.ImageId });
         try
         {
-            var before = await content.ReadPageAsync(context, expected.DocumentId, expected.ImageId, pageIndex, linked.Token).ConfigureAwait(false);
+            var before = reviewedSource ?? await content.ReadPageAsync(context, expected.DocumentId, expected.ImageId, pageIndex, linked.Token).ConfigureAwait(false);
             if (before is null || before.Image != expected || before.StoredQuarterTurns != expectedStoredQuarterTurns)
                 throw new DocumentContentException("Изображение изменилось или больше недоступно. Обновите документ.");
-            var baseline = await signatures.ReadAsync(new(context, expected.DocumentId, expected.ImageId), linked.Token).ConfigureAwait(false);
-            if (baseline is null) throw new DocumentContentException("Штампы изображения больше недоступны.");
-            var read = await overlays.ReadPageAsync(baseline, checked(pageIndex + 1), linked.Token).ConfigureAwait(false);
-            if (read.Outcome != DocumentStampReviewOutcome.Available || read.Review is not { } review ||
-                review.Rotation != before.StoredQuarterTurns * 90)
-                throw new DocumentContentException("Штампы или поворот страницы изменились. Обновите документ.");
-            var composed = await overlays.ComposeAsync(review, baseFrame, viewQuarterTurns, linked.Token).ConfigureAwait(false);
+            var composed = await overlays.ComposeCurrentPageAsync(new(context, expected.DocumentId, expected.ImageId),
+                checked(pageIndex + 1), before.StoredQuarterTurns, baseFrame, viewQuarterTurns, linked.Token).ConfigureAwait(false);
             if (composed.Outcome != DocumentStampReviewOutcome.Available || composed.Frame is not { } frame)
                 throw new DocumentContentException("Штампы страницы изменились или больше недоступны. Обновите документ.");
             var after = await content.ReadPageAsync(context, expected.DocumentId, expected.ImageId, pageIndex, linked.Token).ConfigureAwait(false);

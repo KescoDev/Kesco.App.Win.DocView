@@ -12,3 +12,12 @@ public interface IDocumentPageOverlayComposer
     Task<PageFrame> ComposeAsync(DocumentReadContext context, DocumentImageMetadata expected, int pageIndex,
         int viewQuarterTurns, int expectedStoredQuarterTurns, PageFrame baseFrame, CancellationToken token);
 }
+
+/// <summary>Shares the catalog's operation-local pre-render source review and owns the final source check.</summary>
+/// <remarks>Final exact-origin metadata/rotation validation must occur after all overlay work, before returning pixels.</remarks>
+public interface IValidatedSourcePageOverlayComposer : IDocumentPageOverlayComposer
+{
+    /// <summary>Uses the already validated pre-render source facts; never retains them for another request.</summary>
+    Task<PageFrame> ComposeValidatedSourceAsync(DocumentReadContext context, DocumentImagePage source, int pageIndex,
+        int viewQuarterTurns, PageFrame baseFrame, CancellationToken token);
+}

@@ -6,6 +6,8 @@ using System.Windows.Threading;
 using DocView.Application;
 using DocView.Domain;
 using DocView.Presentation.Core;
+using DocView.Infrastructure;
+using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
@@ -65,7 +67,16 @@ internal sealed partial class MainWindow
         if (closing || language?.WorkflowSettings is not { } settings) return;
         if (workflowSettingsWindow is { } existing) { existing.Activate(); return; }
         await settings.ReloadAsync(); if (closing) return;
-        var window = new WorkflowSettingsWindow(settings) { Owner = this }; workflowSettingsWindow = window;
+        var window = new WorkflowSettingsWindow(settings, async token =>
+        {
+            try
+            {
+                var result = await new NativePrintProcess(Environment.ProcessPath!).ExecuteAsync(new("list"), token);
+                if (result.Issue != DeliveryIssue.None || result.Printers is null) throw new DeliveryRefusalException(DeliveryIssue.Unavailable);
+                return result.Printers;
+            }
+            catch (Exception error) { logger.LogWarning(error, "Workflow printer catalog failed"); throw; }
+        }) { Owner = this }; workflowSettingsWindow = window;
         window.Closed += (_, _) => { if (ReferenceEquals(workflowSettingsWindow, window)) workflowSettingsWindow = null; };
         window.Show();
     }

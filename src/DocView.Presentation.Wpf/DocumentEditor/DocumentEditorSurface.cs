@@ -176,6 +176,7 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         var button = Add(parent, caption, id, command, parameter);
         button.Content = CommandIcons.Content(id, caption, iconOnly: true); button.Width = button.Content is Image ? 28 : double.NaN; button.Height = 26;
         button.Padding = new Thickness(3); button.BorderThickness = new Thickness(0); button.Background = Brushes.Transparent;
+        if (id is "Editor.Previous" or "Editor.Next" or "Editor.First" or "Editor.Last") StableNavigationButton.Apply(button);
         return button;
     }
     private void Choice<T>(Panel parent, string id, AsyncUiCommand command, Func<T?> current, Dictionary<T, string> choices, bool requireEdit = true) where T : struct, Enum

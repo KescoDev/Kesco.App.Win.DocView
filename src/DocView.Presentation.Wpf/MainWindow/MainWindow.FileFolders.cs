@@ -15,7 +15,7 @@ internal sealed partial class MainWindow
     private IncomingFolderKind externalFolderKind = IncomingFolderKind.SystemFolder;
     private DockPanel? externalListPanel;
     private TextBlock? externalFolderStatus;
-    private Button? moreExternalFiles;
+    private bool externalFolderPaging;
     private bool externalFolderVisible;
     private Task OpenExternalDirectoryAsync(string path, IncomingFolderKind kind)
     {
@@ -83,13 +83,26 @@ internal sealed partial class MainWindow
         externalFileList ??= CreateExternalFileList();
         if (externalListPanel is null)
         {
-            externalListPanel = new(); var commands = new WrapPanel();
-            var refresh = FeatureVisuals.Button("Обновить (F5)", "External.Files.Refresh", () => externalFolder?.RefreshAsync(startupLifetime.Token) ?? Task.CompletedTask);
-            moreExternalFiles = FeatureVisuals.Button("Следующие файлы и папки", "External.Files.More", () => externalFolder?.NextAsync(startupLifetime.Token) ?? Task.CompletedTask);
-            var up = FeatureVisuals.Button("Вверх", "External.Files.Up", () => externalFolder is { } folder && Path.GetDirectoryName(folder.Directory) is { } parent
-                ? OpenExternalDirectoryAsync(parent, externalFolderKind) : Task.CompletedTask);
-            commands.Children.Add(up); commands.Children.Add(refresh); commands.Children.Add(moreExternalFiles);
-            DockPanel.SetDock(commands, Dock.Top); externalListPanel.Children.Add(commands);
+            externalListPanel = new();
+            externalFileList.ContextMenu = new();
+            externalFileList.ContextMenuOpening += (_, _) =>
+            {
+                var menu = externalFileList.ContextMenu; menu.Items.Clear();
+                void Item(string caption, string id, Func<Task> action, bool enabled = true)
+                {
+                    var item = new MenuItem { Header = caption, IsEnabled = enabled };
+                    AutomationProperties.SetAutomationId(item, id); item.Click += async (_, _) => await RunAsync(action); menu.Items.Add(item);
+                }
+                Item("Обновить", "External.Files.Refresh", () => externalFolder?.RefreshAsync(startupLifetime.Token) ?? Task.CompletedTask);
+                Item("Следующие файлы и папки", "External.Files.More", ReadNextExternalFilesAsync, externalFolder?.HasMore == true && !externalFolderPaging);
+                Item("Вверх", "External.Files.Up", () => externalFolder is { } folder && Path.GetDirectoryName(folder.Directory) is { } parent
+                    ? OpenExternalDirectoryAsync(parent, externalFolderKind) : Task.CompletedTask, externalFolder is { } current && Path.GetDirectoryName(current.Directory) is not null);
+            };
+            externalFileList.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler(async (_, args) =>
+            {
+                if (args.VerticalChange > 0 && args.OriginalSource is ScrollViewer scroll && scroll.ScrollableHeight - scroll.VerticalOffset <= 2)
+                    await RunAsync(ReadNextExternalFilesAsync);
+            }));
             externalFolderStatus = new() { TextWrapping = TextWrapping.Wrap }; DockPanel.SetDock(externalFolderStatus, Dock.Bottom); externalListPanel.Children.Add(externalFolderStatus);
             externalListPanel.Children.Add(externalFileList);
             externalFileList.PreviewKeyDown += async (_, args) =>
@@ -113,8 +126,28 @@ internal sealed partial class MainWindow
             externalFileList.ItemsSource = folder.Entries;
             externalFileList.SelectedItem = folder.Entries.FirstOrDefault(row => string.Equals(row.FullPath, externalFilePath, StringComparison.OrdinalIgnoreCase));
             if (externalFolderStatus is not null) externalFolderStatus.Text = folder.Directory + (folder.Error.Length > 0 ? " · " + folder.Error : "");
-            if (moreExternalFiles is not null) moreExternalFiles.IsEnabled = folder.HasMore;
         }
         finally { updatingExternalSelection = false; }
+    }
+    private async Task ReadNextExternalFilesAsync()
+    {
+        if (externalFolderPaging || externalOpening || !externalFolderVisible || externalFolder is not { HasMore: true } folder) return;
+        externalFolderPaging = true;
+        try { await folder.NextAsync(startupLifetime.Token); }
+        finally { externalFolderPaging = false; }
+    }
+    private async Task DisconnectExternalDirectoryAsync(LocalFileNavigationNode root)
+    {
+        if (externalOpening || closing) return;
+        bool active = externalFolder is { } folder && (string.Equals(folder.Directory, root.FullPath, StringComparison.OrdinalIgnoreCase) ||
+            folder.Directory.StartsWith(root.FullPath.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase));
+        if (active)
+        {
+            if (!await CloseExternalFileAsync(startupLifetime.Token)) return;
+            var previous = externalFolder; externalFolder = null;
+            if (previous is not null) await previous.DisposeAsync();
+        }
+        workspace.DisconnectExternalDirectory(root);
+        if (active && model.Folders.FirstOrDefault() is { } work) await workspace.SelectAsync(work);
     }
 }

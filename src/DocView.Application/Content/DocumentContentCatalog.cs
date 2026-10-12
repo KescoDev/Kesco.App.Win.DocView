@@ -172,10 +172,14 @@ public sealed partial class DocumentContentCatalog(IDocumentContentReader reader
                 : renderer is IImageRegionRenderer regional ? await regional.RenderRegionAsync(image, pageIndex, width, height, effectiveRotation, region, ct).ConfigureAwait(false)
                 : throw new DocumentContentException("Просмотр исходных деталей недоступен для этого адаптера.");
             ct.ThrowIfCancellationRequested();
-            var confirmed = await reader.ReadPageAsync(context, expected.DocumentId, expected.ImageId, pageIndex, ct).ConfigureAwait(false);
-            if (confirmed is null) throw new DocumentContentException("Доступ к изображению отозван во время загрузки.");
-            if (confirmed.Image != expected || confirmed.StoredQuarterTurns != current.StoredQuarterTurns)
-                throw new DocumentContentException("Изображение или поворот страницы изменились во время загрузки. Обновите документ.");
+            bool overlayOwnsFinalSourceCheck = compose && purpose == DocumentRenderPurpose.Page && overlays is IValidatedSourcePageOverlayComposer;
+            if (!overlayOwnsFinalSourceCheck)
+            {
+                var confirmed = await reader.ReadPageAsync(context, expected.DocumentId, expected.ImageId, pageIndex, ct).ConfigureAwait(false);
+                if (confirmed is null) throw new DocumentContentException("Доступ к изображению отозван во время загрузки.");
+                if (confirmed.Image != expected || confirmed.StoredQuarterTurns != current.StoredQuarterTurns)
+                    throw new DocumentContentException("Изображение или поворот страницы изменились во время загрузки. Обновите документ.");
+            }
             if (frame.PageCount <= pageIndex || frame.Width < 1 || frame.Height < 1 || frame.Width > width || frame.Height > height
                 || (long)frame.Width * frame.Height > PageProtocol.MaxPixels || frame.Pixels.LongLength != (long)frame.Width * frame.Height * 4)
                 throw new InvalidDataException("Invalid content frame.");
@@ -189,10 +193,15 @@ public sealed partial class DocumentContentCatalog(IDocumentContentReader reader
                     throw new InvalidDataException("Invalid content source geometry.");
             }
             ct.ThrowIfCancellationRequested();
+            PageFrame result = frame;
+            if (overlayOwnsFinalSourceCheck)
+                result = await ((IValidatedSourcePageOverlayComposer)overlays!).ComposeValidatedSourceAsync(context, current, pageIndex, viewQuarterTurns, frame, ct).ConfigureAwait(false);
+            else if (compose && purpose == DocumentRenderPurpose.Page && overlays is not null)
+                result = await overlays.ComposeAsync(context, expected, pageIndex, viewQuarterTurns, current.StoredQuarterTurns, frame, ct).ConfigureAwait(false);
+            ct.ThrowIfCancellationRequested();
             if (eligible && !hit) fullPages!.Put(cacheKey, frame, generation);
             logger.LogDebug("Content full-page cache outcome {CacheOutcome}; page {PageIndex}", eligible ? hit ? "Hit" : "Miss" : "DisabledOrUnsupported", pageIndex);
-            return compose && purpose == DocumentRenderPurpose.Page && overlays is not null ? await overlays.ComposeAsync(context, expected, pageIndex, viewQuarterTurns,
-                current.StoredQuarterTurns, frame, ct).ConfigureAwait(false) : frame;
+            return result;
         }, token);
     }
 

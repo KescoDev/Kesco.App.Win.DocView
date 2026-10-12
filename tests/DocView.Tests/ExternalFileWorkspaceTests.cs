@@ -8,6 +8,22 @@ namespace DocView.Tests;
 public sealed class ExternalFileWorkspaceTests
 {
     [Fact]
+    public async Task DisconnectRootRemovesOnlyNavigationAndPreservesOtherConnectedDirectory()
+    {
+        await using var work = new ArchiveViewModel(new(new SimulatedArchiveReader(), NullLogger<ArchiveBrowser>.Instance));
+        using var catalog = CatalogWorkflowTests.Store();
+        await using var workspace = new ArchiveWorkspaceViewModel(work, new(CatalogWorkflowTests.Browser(catalog)));
+        var first = workspace.ShowExternalDirectory(Path.Combine(Path.GetTempPath(), "DocView.Detach", "one"), []);
+        var second = workspace.ShowExternalDirectory(Path.Combine(Path.GetTempPath(), "DocView.Detach", "two"), []);
+        workspace.DisconnectExternalDirectory(first);
+        Assert.Same(second, Assert.Single(workspace.Folders.OfType<LocalFileNavigationNode>())); Assert.True(workspace.IsExternalFile);
+        workspace.ClearExternalFileSelection(); // Main has already drained the editor before detach.
+        workspace.DisconnectExternalDirectory(second);
+        Assert.Empty(workspace.Folders.OfType<LocalFileNavigationNode>()); Assert.False(workspace.IsExternalFile);
+        workspace.DisconnectExternalDirectory(second); // A stale command is harmless.
+    }
+
+    [Fact]
     public async Task FilePathSelectionHasNoArchiveAuthorityAndSurvivesRefresh()
     {
         await using var work = new ArchiveViewModel(new(new SimulatedArchiveReader(), NullLogger<ArchiveBrowser>.Instance));

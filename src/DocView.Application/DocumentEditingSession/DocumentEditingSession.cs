@@ -209,7 +209,10 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
             }
             bool thumbnail = pending.Request is RenderEditingPage { Purpose: DocumentRenderPurpose.Thumbnail };
             if (pending.Request is RevalidateEditing { RefreshThumbnails: true }) { thumbnailRotations.Clear(); renditionCache.RemoveThumbnails(renditionOwner); }
-            var check = thumbnail ? availability : await sourceAuthority.RecheckAsync(pending.Token).ConfigureAwait(false);
+            bool previewRead = pending.Request is RenderEditingPage { Purpose: DocumentRenderPurpose.Page };
+            var check = thumbnail ? availability : previewRead
+                ? await sourceAuthority.RecheckForPreviewAsync(pending.Token).ConfigureAwait(false)
+                : await sourceAuthority.RecheckAsync(pending.Token).ConfigureAwait(false);
             pending.Token.ThrowIfCancellationRequested();
             if (check != DocumentEditingAvailability.Available)
             {
@@ -345,7 +348,7 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
             : await renderer.RenderAsync(artifact, renditionPage, current.Annotations?.GetValueOrDefault(page.Id), annotationView,
                 request.MaxWidth, request.MaxHeight, token).ConfigureAwait(false);
         token.ThrowIfCancellationRequested();
-        var confirmed = request.Purpose == DocumentRenderPurpose.Thumbnail ? availability : await sourceAuthority.RecheckAsync(token).ConfigureAwait(false); token.ThrowIfCancellationRequested();
+        var confirmed = request.Purpose == DocumentRenderPurpose.Thumbnail ? availability : await sourceAuthority.RecheckPreviewPublicationAsync(token).ConfigureAwait(false); token.ThrowIfCancellationRequested();
         if (confirmed != DocumentEditingAvailability.Available)
         { availability = confirmed; renditionCache.RemoveOwner(renditionOwner); return null; }
         if (frame is null || frame.Width < 1 || frame.Height < 1 || frame.Width > request.MaxWidth || frame.Height > request.MaxHeight ||

@@ -64,6 +64,16 @@ public sealed partial class ArchiveWorkspaceViewModel
     /// <summary>Preserves connected filesystem roots while returning visual selection to the archive.</summary>
     public void ClearExternalFileSelection()
     { foreach (var node in FileNodes()) node.IsSelected = false; }
+    /// <summary>Disconnects one explicitly connected root. Never deletes a directory or its files.</summary>
+    public void DisconnectExternalDirectory(LocalFileNavigationNode root)
+    {
+        if (closed || !fileRoots.Contains(root)) return;
+        bool active = FileNodes().Any(node => node.IsSelected && (ReferenceEquals(node, root) ||
+            node.FullPath.StartsWith(root.FullPath.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)));
+        fileRoots.Remove(root); workRoots = null;
+        if (active || fileRoots.Count == 0) IsExternalFile = false;
+        Publish();
+    }
     /// <summary>Opened files in the same directory; metadata only, no synchronous directory scan.</summary>
     public IReadOnlyList<LocalFileNavigationNode> ExternalFilesInDirectory(string path) => FileNodes()
         .FirstOrDefault(n => n.IsDirectory && string.Equals(n.FullPath, Path.GetDirectoryName(path), StringComparison.OrdinalIgnoreCase))?.Files.ToArray() ?? [];

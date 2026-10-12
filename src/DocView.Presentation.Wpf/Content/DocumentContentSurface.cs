@@ -100,7 +100,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
             CaptureScroll(); await preview.SelectVariantCommand.ExecuteAsync(selected);
         };
         // DocControl's fixed upper section places variants beside signatures, independently of the image body.
-        contentHeader.ColumnDefinitions.Add(new() { Width = new GridLength(2, GridUnitType.Star) });
+        contentHeader.ColumnDefinitions.Add(new() { Width = GridLength.Auto });
         contentHeader.ColumnDefinitions.Add(new() { Width = new GridLength(0) });
         contentHeader.ColumnDefinitions.Add(new() { Width = new GridLength(0) });
         variants.VerticalAlignment = VerticalAlignment.Top; contentHeader.Children.Add(variants);
@@ -121,6 +121,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
                 Background = Brushes.Transparent
             };
             AutomationProperties.SetAutomationId(button, id); AutomationProperties.SetName(button, caption);
+            if (id is "Preview.Previous" or "Preview.Next" or "Preview.First" or "Preview.Last") StableNavigationButton.Apply(button);
             button.Command = command; commands.Add(button); toolbar.Children.Add(button); return button;
         }
         Add("Миниатюры", "Preview.ShowThumbnails", preview.ToggleThumbnailsCommand);
@@ -218,7 +219,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
         try
         {
             if (!ReferenceEquals(displayedVariants, preview.VariantChoices))
-            { displayedVariants = preview.VariantChoices; variants.ItemsSource = displayedVariants; }
+            { displayedVariants = preview.VariantChoices; variants.ItemsSource = displayedVariants; FitContentHeader(); }
             variants.SelectedItem = variants.Items.Cast<DocumentVariantChoice>().FirstOrDefault(x => x.Variant.Key == preview.SelectedVariant);
             bool editing = RenderEmbeddedEditor();
             bool isWeb = preview.SelectedVariant is { Kind: ContentVariantKind.ElectronicData } && !preview.IsContentBusy;
@@ -291,6 +292,11 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
         if (closing) return;
         double budget = Math.Clamp(ActualHeight * 0.35, 48, 136);
         contentHeader.MaxHeight = budget; signatures?.SetHeightBudget(budget);
+        // One tile must not reserve half the header. Additional versions wrap within the
+        // available budget; signatures receive the remaining space rather than a fixed half.
+        double available = Math.Max(1, ActualWidth - (signatures is null ? 0 : 4));
+        variants.MaxWidth = Math.Min(Math.Max(1, variants.Items.Count) * 183d,
+            signatures is null ? available : Math.Max(1, available * 0.55));
     }
     /// <summary>Stops input, browser and thumbnail producers; owner then releases its portable preview/session lease.</summary>
     public ValueTask DisposeAsync()

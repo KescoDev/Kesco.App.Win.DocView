@@ -11,15 +11,27 @@ namespace DocView.Presentation.Wpf;
 /// <summary>Detached original operator choices; only explicit Apply writes changed fields.</summary>
 internal sealed class WorkflowSettingsWindow : Window
 {
-    internal async Task CloseOwnedAsync() { if (saving is not null) await saving; Close(); }
+    internal async Task CloseOwnedAsync()
+    {
+        printerLifetime.Cancel();
+        if (printerLoading is not null) await printerLoading;
+        if (saving is not null) await saving;
+        Close();
+    }
     private readonly WorkflowSettingsViewModel model;
     private readonly CultureInfo culture;
     private readonly CheckBox refresh, personal, barcode, news;
-    private readonly TextBox minutes, printer;
+    private readonly TextBox minutes;
+    private readonly ComboBox printer;
+    private readonly CancellationTokenSource printerLifetime = new();
+    private Task? printerLoading;
+    private string printerIssue = "";
+    private sealed record PrinterChoice(string Name, string Caption);
+    private string PrinterName => printer.SelectedValue as string ?? "";
     private readonly TextBlock status;
     private readonly Button apply, defaults, cancel;
     private Task? saving;
-    internal WorkflowSettingsWindow(WorkflowSettingsViewModel model)
+    internal WorkflowSettingsWindow(WorkflowSettingsViewModel model, Func<CancellationToken, Task<IReadOnlyList<string>>>? listPrinters = null)
     {
         this.model = model; culture = DesktopLanguagePresentation.Culture(Dispatcher);
         LegacyParityVisuals.Dialog(this); Title = "Дополнительно"; Width = 540; Height = 480; MinWidth = 450; MinHeight = 450;
@@ -56,21 +68,26 @@ internal sealed class WorkflowSettingsWindow : Window
         personal = Check("Личные списки рассылки показывать первыми", "PersonalListsFirst");
         barcode = Check("Открывать поиск по штрихкоду", "BarcodeSearch");
         news = Check("Показывать изменения при запуске", "ShowNews");
-        printer = Field("Принтер", "Printer");
+        printer = new ComboBox { MinWidth = 200, IsEditable = false, DisplayMemberPath = nameof(PrinterChoice.Caption), SelectedValuePath = nameof(PrinterChoice.Name) };
+        AutomationProperties.SetAutomationId(printer, "Settings.Workflow.Printer"); AutomationProperties.SetName(printer, "Принтер");
+        DesktopLanguagePresentation.Mark(printer, AutomationProperties.NameProperty);
+        var printerLabel = new Label { Content = "Принтер", Target = printer }; DesktopLanguagePresentation.Mark(printerLabel, ContentControl.ContentProperty);
+        body.Children.Add(printerLabel); body.Children.Add(printer);
+        SetPrinterChoices([], model.Current?.PersonPrinter ?? "");
         Restore(model.Current ?? new());
-        defaults.Click += (_, _) => { refresh.IsChecked = news.IsChecked = false; minutes.Text = 15.ToString(culture); personal.IsChecked = barcode.IsChecked = true; printer.Text = ""; Update(); };
+        defaults.Click += (_, _) => { refresh.IsChecked = news.IsChecked = false; minutes.Text = 15.ToString(culture); personal.IsChecked = barcode.IsChecked = true; printer.SelectedValue = ""; Update(); };
         cancel.Click += (_, _) => Close(); apply.Click += async (_, _) => { saving = SaveAsync(); await saving; };
         refresh.Checked += (_, _) => Update(); refresh.Unchecked += (_, _) => Update(); minutes.TextChanged += (_, _) => Update();
-        printer.TextChanged += (_, _) => Update();
-        model.PropertyChanged += Changed; Loaded += (_, _) => Update();
+        printer.SelectionChanged += (_, _) => Update();
+        model.PropertyChanged += Changed; Loaded += (_, _) => { Update(); if (listPrinters is not null && printerLoading is null) printerLoading = LoadPrintersAsync(listPrinters); };
         Closing += (_, e) => { if (saving is { IsCompleted: false }) e.Cancel = true; };
-        Closed += (_, _) => model.PropertyChanged -= Changed;
+        Closed += (_, _) => { model.PropertyChanged -= Changed; printerLifetime.Cancel(); };
     }
     private void Restore(WorkflowPreferences value)
     {
         refresh.IsChecked = value.FolderRefreshMinutes > 0;
         minutes.Text = (value.FolderRefreshMinutes is > 0 ? value.FolderRefreshMinutes.Value : 15).ToString(culture);
-        personal.IsChecked = value.PersonalMailingListsFirst; barcode.IsChecked = value.BarcodeMultipleDocuments; printer.Text = value.PersonPrinter;
+        personal.IsChecked = value.PersonalMailingListsFirst; barcode.IsChecked = value.BarcodeMultipleDocuments; printer.SelectedValue = value.PersonPrinter;
         news.IsChecked = value.ShowNews;
     }
     private void Changed(object? sender, PropertyChangedEventArgs args) => Update();
@@ -80,14 +97,33 @@ internal sealed class WorkflowSettingsWindow : Window
         bool ready = model.Current is not null && !model.IsBusy && !model.RequiresReload;
         refresh.IsEnabled = personal.IsEnabled = barcode.IsEnabled = news.IsEnabled = printer.IsEnabled = defaults.IsEnabled = ready;
         minutes.IsEnabled = ready && refresh.IsChecked == true; cancel.IsEnabled = !model.IsBusy;
-        apply.IsEnabled = ready && (refresh.IsChecked != true || ValidMinutes(out _)) && !printer.Text.Any(char.IsControl);
-        DesktopLanguagePresentation.SetStatic(status, TextBlock.TextProperty, model.RequiresReload ? "Настройки оператора недоступны. Закройте и откройте окно для повторного чтения." : "");
+        apply.IsEnabled = ready && (refresh.IsChecked != true || ValidMinutes(out _)) && !PrinterName.Any(char.IsControl);
+        DesktopLanguagePresentation.SetStatic(status, TextBlock.TextProperty, model.RequiresReload ? "Настройки оператора недоступны. Закройте и откройте окно для повторного чтения." : printerIssue);
     }
     private async Task SaveAsync()
     {
-        if (model.Current is not { } current || refresh.IsChecked == true && !ValidMinutes(out _) || printer.Text.Any(char.IsControl)) return;
+        if (model.Current is not { } current || refresh.IsChecked == true && !ValidMinutes(out _) || PrinterName.Any(char.IsControl)) return;
         byte? cadence = refresh.IsChecked == true ? byte.Parse(minutes.Text, culture) : current.FolderRefreshMinutes is > 0 ? (byte)0 : current.FolderRefreshMinutes;
-        if (await model.SaveAsync(current with { FolderRefreshMinutes = cadence, PersonalMailingListsFirst = personal.IsChecked == true, BarcodeMultipleDocuments = barcode.IsChecked == true, ShowNews = news.IsChecked == true, PersonPrinter = printer.Text }))
+        if (await model.SaveAsync(current with { FolderRefreshMinutes = cadence, PersonalMailingListsFirst = personal.IsChecked == true, BarcodeMultipleDocuments = barcode.IsChecked == true, ShowNews = news.IsChecked == true, PersonPrinter = PrinterName }))
         { saving = null; Close(); }
+    }
+    private void SetPrinterChoices(IReadOnlyList<string> names, string selected)
+    {
+        var choices = new List<PrinterChoice> { new("", "По умолчанию") };
+        choices.AddRange(names.Where(name => name.Length is > 0 and <= 512 && !name.Any(char.IsControl)).Distinct(StringComparer.OrdinalIgnoreCase)
+            .Order(StringComparer.CurrentCultureIgnoreCase).Take(128).Select(name => new PrinterChoice(name, name)));
+        if (selected.Length > 0 && !choices.Any(choice => choice.Name == selected)) choices.Add(new(selected, selected));
+        printer.ItemsSource = choices; printer.SelectedValue = selected;
+    }
+    private async Task LoadPrintersAsync(Func<CancellationToken, Task<IReadOnlyList<string>>> read)
+    {
+        try
+        {
+            var names = await read(printerLifetime.Token);
+            if (!printerLifetime.IsCancellationRequested) SetPrinterChoices(names, PrinterName);
+        }
+        catch (OperationCanceledException) when (printerLifetime.IsCancellationRequested) { }
+        catch (Exception) { if (!printerLifetime.IsCancellationRequested) printerIssue = "Не удалось получить список принтеров. Сохранённый выбор оставлен без изменений."; }
+        if (!printerLifetime.IsCancellationRequested) Update();
     }
 }

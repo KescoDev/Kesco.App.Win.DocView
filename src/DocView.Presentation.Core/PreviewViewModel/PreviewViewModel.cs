@@ -34,6 +34,9 @@ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDis
     // Preserve the user's latest requested viewport even when an external invalidation replaces an in-flight decode.
     private int requestedPage, requestedRotation, requestedResolution = 1600;
     private PageFrame? frame;
+    private DocumentReadContext? renderedContext;
+    private DocumentImageMetadata? renderedMetadata;
+    private int renderedDocumentId;
     private bool busy;
     private string status = "Выберите документ с изображением.";
     /// <inheritdoc />
@@ -111,8 +114,12 @@ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDis
         if (folder is null) return Task.CompletedTask;
         requestedPage = page; requestedRotation = rotation; requestedResolution = detail;
         var key = folder; int id = documentId;
-        Frame = null; Status = "Загрузка страницы…";
         var selectedImage = selectedMetadata; var catalog = content; var resource = resources;
+        // Retain pixels only for navigation within the same authorized image. Source changes
+        // clear them immediately; busy command guards prevent acting on the previous page.
+        if (renderedContext != key || renderedDocumentId != id || renderedMetadata != selectedImage) Frame = null;
+        else InvalidatePreviewDetail();
+        Status = "Загрузка страницы…";
         return loading.RunAsync(async token =>
         {
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, resource?.Lease.Lifetime ?? CancellationToken.None);
@@ -125,7 +132,12 @@ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDis
             throw new DocumentContentException("Выберите доступный вариант изображения.");
         }, result =>
         {
-            PageIndex = page; quarterTurns = rotation; resolution = detail; Frame = result;
+            PageIndex = page; quarterTurns = rotation; resolution = detail;
+            bool reusedFrame = result is not null && ReferenceEquals(Frame, result);
+            renderedContext = key; renderedDocumentId = id; renderedMetadata = selectedImage; Frame = result;
+            // A renderer may reuse its frame instance. Publish the newly committed page
+            // even then, so page selectors observe coherent page/frame state.
+            if (reusedFrame) PropertyChanged?.Invoke(this, new(nameof(Frame)));
             Status = result is null ? "Нет доступной локальной копии основного изображения." : $"Страница {page + 1} из {result.PageCount} · {result.Width} × {result.Height}";
         }, error => { Frame = null; Status = error is PreviewException or DocumentContentException ? error.Message : "Не удалось загрузить изображение. Повторите выбор документа."; }, value => IsBusy = value, cancellationToken);
     }
