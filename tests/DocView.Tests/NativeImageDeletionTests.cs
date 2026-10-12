@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace DocView.Tests;
 
 /// <summary>Native delete boundaries with real encrypted capture; SQL effects are controlled repository responses.</summary>
-public sealed class NativeImageDeletionTests
+public sealed partial class NativeImageDeletionTests
 {
     [Theory]
     [InlineData(DocumentSaveIssue.Conflict)]
@@ -152,24 +152,31 @@ public sealed class NativeImageDeletionTests
         internal NativeImageDeletionEntry? Entry; internal int Writes, Checks, FailingCheck;
         internal bool LoseResponse, InvalidAfter, FailConfirmation;
         internal DocumentSaveIssue Refusal;
+        internal Action<CancellationToken>? AfterDispatchRead;
+        internal Action? AfterWrite;
+        internal Action<string, CancellationToken>? JournalWrite;
+        internal Func<string, CancellationToken, Task>? JournalWait;
         internal DocumentImageDeletionRequest Request() => new(Guid.NewGuid(), Before, 13);
         internal NativeImageDeletionBoundary Boundary(INativeImageDeletionJournal? journal = null) => new(this, journal ?? this, 1, NullLogger<NativeImageDeletionBoundary>.Instance);
         public Task<DocumentMergeFacts?> ReadAsync(DocumentReadContext origin, int documentId, CancellationToken token)
         {
             token.ThrowIfCancellationRequested(); var after = Writes == 0 || InvalidAfter ? Before : DocumentImageWorkflowTests.CompletedDeletion(Guid.NewGuid(), Before).Receipt!.After;
+            if (Writes > 0) AfterDispatchRead?.Invoke(token);
             return Task.FromResult<DocumentMergeFacts?>(after);
         }
         public Task<DocumentSaveIssue> CheckAsync(DocumentImageDeletionRequest request, CancellationToken token)
         { token.ThrowIfCancellationRequested(); return Task.FromResult(++Checks == FailingCheck ? Refusal : DocumentSaveIssue.None); }
         public Task DeleteAsync(int imageId, CancellationToken token)
-        { token.ThrowIfCancellationRequested(); Assert.Equal(13, imageId); Writes++; if (LoseResponse) throw new IOException("Controlled missing acknowledgement"); return Task.CompletedTask; }
+        { token.ThrowIfCancellationRequested(); Assert.Equal(13, imageId); Writes++; if (LoseResponse) throw new IOException("Controlled missing acknowledgement"); AfterWrite?.Invoke(); return Task.CompletedTask; }
         public Task<NativeImageDeletionEntry?> ReadImageDeletionAsync(Guid operationId, CancellationToken token)
         { token.ThrowIfCancellationRequested(); return Task.FromResult(Entry); }
-        public Task WriteImageDeletionAsync(NativeImageDeletionEntry next, long? expectedRevision, CancellationToken token)
+        public async Task WriteImageDeletionAsync(NativeImageDeletionEntry next, long? expectedRevision, CancellationToken token)
         {
             token.ThrowIfCancellationRequested(); Assert.Equal(Entry?.Revision, expectedRevision); next.Validate();
+            JournalWrite?.Invoke(next.Phase, token);
+            if (JournalWait is not null) await JournalWait(next.Phase, token);
             if (next.Phase == "Confirmed" && FailConfirmation) throw new IOException("Controlled journal failure");
-            Entry = next; return Task.CompletedTask;
+            Entry = next;
         }
     }
 }

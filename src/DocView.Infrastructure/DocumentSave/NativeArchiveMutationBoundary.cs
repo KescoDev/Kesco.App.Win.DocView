@@ -73,18 +73,20 @@ public sealed class NativeArchiveMutationBoundary(INativeArchiveMutationReposito
         markEffects(true); // An uncertain durable dispatch fence must remain non-replayable.
         await journal.WriteMutationAsync(entry, 0, token).ConfigureAwait(false); Trace(request, "DispatchIntent");
         await repository.ExecuteAsync(request, token).ConfigureAwait(false);
-        using var receiptDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        // SQL confirmation survives late caller/owner cancellation and uses the central command timeout.
         DocumentMergeFacts? remaining;
         if (request.Kind == NativeArchiveMutationKind.Merge)
         {
             var survivor = request.Merge!.SurvivingDocumentId == request.First.Properties.DocumentId ? request.First : request.Second!;
             var removed = ReferenceEquals(survivor, request.First) ? request.Second! : request.First;
-            if (await repository.ReadAsync(removed.Origin, removed.Properties.DocumentId, receiptDeadline.Token).ConfigureAwait(false) is not null)
+            if (await repository.ReadAsync(removed.Origin, removed.Properties.DocumentId, CancellationToken.None).ConfigureAwait(false) is not null)
                 throw new InvalidDataException("Removed merge target still visible after original response.");
-            remaining = await repository.ReadAsync(survivor.Origin, survivor.Properties.DocumentId, receiptDeadline.Token).ConfigureAwait(false);
+            remaining = await repository.ReadAsync(survivor.Origin, survivor.Properties.DocumentId, CancellationToken.None).ConfigureAwait(false);
         }
-        else remaining = await repository.ReadAsync(request.First.Origin, request.First.Properties.DocumentId, receiptDeadline.Token).ConfigureAwait(false);
+        else remaining = await repository.ReadAsync(request.First.Origin, request.First.Properties.DocumentId, CancellationToken.None).ConfigureAwait(false);
         var receipt = new NativeArchiveMutationReceipt(request, remaining); receipt.Validate();
+        // Journal persistence is local worker IO: retain a separate finite budget, starting after SQL.
+        using var receiptDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(15));
         await journal.WriteMutationAsync(entry with { Revision = 2, Phase = "Confirmed", ProtectedState = ProtectedNativeMutationCapture.Protect(capture with { Receipt = receipt }) },
             entry.Revision, receiptDeadline.Token).ConfigureAwait(false);
         return Result(NativeArchiveMutationOutcome.ServerConfirmed, DocumentSaveIssue.None, receipt);
@@ -129,7 +131,7 @@ public sealed class NativeArchiveMutationBoundary(INativeArchiveMutationReposito
             if (pending.Count >= 17) throw new DocumentSaveOperationException(DocumentSaveIssue.Busy);
             pending.Add(done.Task);
         }
-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+        using var deadline = new DatabaseAwareDeadline(TimeSpan.FromMinutes(2));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token, lifetime.Token);
         bool entered = false;
         try { await gate.WaitAsync(linked.Token).ConfigureAwait(false); entered = true; return await action(linked.Token).ConfigureAwait(false); }

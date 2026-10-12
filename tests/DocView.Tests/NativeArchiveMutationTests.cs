@@ -10,7 +10,7 @@ using System.Text.Json;
 namespace DocView.Tests;
 
 /// <summary>Original native boundaries and actual protected journal with controlled SQL results, not external transfer acceptance.</summary>
-public sealed class NativeArchiveMutationTests
+public sealed partial class NativeArchiveMutationTests
 {
     [Fact]
     public async Task ReopenedAbortedMutationRetainsKnownPreDispatchRefusalWithoutWrite()
@@ -169,31 +169,37 @@ public sealed class NativeArchiveMutationTests
         internal DocumentMergeFacts Second;
         internal NativeArchiveMutationEntry? Entry; internal NativeArchiveMutationRequest? Last;
         internal int Writes, Checks, FailingCheck; internal bool LoseResponse, FailConfirmation, FailPreflight; internal DocumentSaveIssue Refusal;
+        internal Func<CancellationToken, Task>? AfterDispatchRead;
+        internal Action? AfterWrite;
+        internal Action<string, CancellationToken>? JournalWrite;
+        internal Func<string, CancellationToken, Task>? JournalWait;
         internal Ports()
         { Second = First with { Properties = First.Properties with { DocumentId = 21 }, Images = [.. First.Images.Select(image => image with { DocumentId = 21, ImageId = image.ImageId + 10 })], MainImageId = 22 }; }
         internal NativeArchiveMutationRequest Request(NativeArchiveMutationKind kind) => new(Guid.NewGuid(), kind, First,
             kind == NativeArchiveMutationKind.Merge ? Second : null, kind == NativeArchiveMutationKind.Merge ? DocumentMergeRules.Review(First, Second) : null);
         internal NativeArchiveMutationBoundary Service(INativeArchiveMutationJournal? journal = null) => new(this, journal ?? this, 1, NullLogger<NativeArchiveMutationBoundary>.Instance);
-        public Task<DocumentMergeFacts?> ReadAsync(DocumentReadContext origin, int documentId, CancellationToken token)
+        public async Task<DocumentMergeFacts?> ReadAsync(DocumentReadContext origin, int documentId, CancellationToken token)
         {
             token.ThrowIfCancellationRequested(); DocumentMergeFacts? facts = documentId == First.Properties.DocumentId ? First : Second;
             if (Writes > 0 && Last is { } request)
             {
+                if (AfterDispatchRead is not null) await AfterDispatchRead(token);
                 if (request.Kind == NativeArchiveMutationKind.Merge)
                     facts = documentId == request.Merge!.RemovedDocumentId ? null : Second with { Images = [.. Second.Images, .. First.Images.Select(image => image with { DocumentId = Second.Properties.DocumentId })] };
                 else if (request.DeletesWholeDocument) facts = null;
                 else facts = First with { Properties = First.Properties with { HasElectronicData = false } };
             }
-            return Task.FromResult(facts);
+            return facts;
         }
         public Task<DocumentSaveIssue> CheckAsync(NativeArchiveMutationRequest request, CancellationToken token)
         { token.ThrowIfCancellationRequested(); if (FailPreflight) throw new IOException("Controlled read failure before effects");
             return Task.FromResult(FailingCheck > 0 && ++Checks != FailingCheck ? DocumentSaveIssue.None : Refusal); }
         public Task ExecuteAsync(NativeArchiveMutationRequest request, CancellationToken token)
-        { token.ThrowIfCancellationRequested(); Last = request; Writes++; if (LoseResponse) throw new IOException("Controlled original boundary reply loss"); return Task.CompletedTask; }
+        { token.ThrowIfCancellationRequested(); Last = request; Writes++; if (LoseResponse) throw new IOException("Controlled original boundary reply loss"); AfterWrite?.Invoke(); return Task.CompletedTask; }
         public Task<NativeArchiveMutationEntry?> ReadMutationAsync(Guid operationId, CancellationToken token)
         { token.ThrowIfCancellationRequested(); return Task.FromResult(Entry); }
-        public Task WriteMutationAsync(NativeArchiveMutationEntry next, long? expectedRevision, CancellationToken token)
-        { token.ThrowIfCancellationRequested(); Assert.Equal(Entry?.Revision, expectedRevision); next.Validate(); if (FailConfirmation && next.Phase == "Confirmed") throw new IOException(); Entry = next; return Task.CompletedTask; }
+        public async Task WriteMutationAsync(NativeArchiveMutationEntry next, long? expectedRevision, CancellationToken token)
+        { token.ThrowIfCancellationRequested(); JournalWrite?.Invoke(next.Phase, token); if (JournalWait is not null) await JournalWait(next.Phase, token);
+            Assert.Equal(Entry?.Revision, expectedRevision); next.Validate(); if (FailConfirmation && next.Phase == "Confirmed") throw new IOException(); Entry = next; }
     }
 }

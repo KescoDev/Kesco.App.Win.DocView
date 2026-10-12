@@ -10,7 +10,7 @@ namespace DocView.Persistence.SqlServer;
 /// <remarks>Used by DocumentSaveFinalization only after independently confirmed native content. DataAccess owns all
 /// connections/commands/readers and finite deadlines. Read-only full-revision preflights are not atomic server CAS;
 /// no outer transaction, retry, client audit assignment, graph substitution or master/file action is introduced.
-/// Normal write responses are followed by an independent ten-second authorized receipt read, retaining confirmed
+/// Non-fax normal write responses are followed by an independent authorized SQL receipt read under the central timeout, retaining confirmed
 /// effects despite late caller cancellation. Errors leave earlier statements/steps potentially committed.</remarks>
 public sealed class SqlDocumentSaveFinalizationStore(INonTransactionalDatabaseExecutor database,
     INonQueryDatabaseExecutor procedures) : IDocumentSaveFinalizationStore
@@ -37,8 +37,8 @@ public sealed class SqlDocumentSaveFinalizationStore(INonTransactionalDatabaseEx
         var command = DocumentPersonSql.Build(identities.DocumentId, selected);
         var rows = await database.ExecuteNonAtomicAsync<Receipt>("Save.Finalize.Persons", command.Sql, command.Values, token).ConfigureAwait(false);
         RequireResponse(rows);
-        using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-        var after = await ReadCurrentAsync(scope, identities.DocumentId, observation.Token).ConfigureAwait(false);
+        // Independent SQL confirmation uses the executor timeout, surviving late caller cancellation.
+        var after = await ReadCurrentAsync(scope, identities.DocumentId, CancellationToken.None).ConfigureAwait(false);
         if (after is null || after.ActorId != request.ActorId || after.AllowedFields != DocumentPropertyFields.All ||
             !SameMetadata(current!, after) || !current!.Signatures.SequenceEqual(after.Signatures) ||
             selected.Any(id => !after.Persons.Any(person => person.PersonId == id)) ||
@@ -75,10 +75,10 @@ public sealed class SqlDocumentSaveFinalizationStore(INonTransactionalDatabaseEx
         await procedures.ExecuteProcedureAsync("Save.Finalize.Link", "sp_MakeDocsLink",
             [new("@ParentDocID", SqlDbType.Int, parentId), new("@ChildDocID", SqlDbType.Int, childId),
                 new("@FildID", SqlDbType.Int, DBNull.Value)], token).ConfigureAwait(false);
-        using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-        if (!await HasLinkAsync(parentId, childId, observation.Token, confirmedRead: true).ConfigureAwait(false))
+        // Independent SQL confirmation uses the executor timeout, surviving late caller cancellation.
+        if (!await HasLinkAsync(parentId, childId, CancellationToken.None, confirmedRead: true).ConfigureAwait(false))
             return new(DocumentSaveIssue.InvalidReceipt);
-        var after = await ReadCurrentAsync(scope, identities.DocumentId, observation.Token).ConfigureAwait(false);
+        var after = await ReadCurrentAsync(scope, identities.DocumentId, CancellationToken.None).ConfigureAwait(false);
         if (after is null || after.ActorId != request.ActorId || after.AllowedFields != DocumentPropertyFields.All)
             return new(DocumentSaveIssue.InvalidReceipt);
         return new(DocumentSaveIssue.None, after);
