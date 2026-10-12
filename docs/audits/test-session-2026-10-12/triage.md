@@ -42,3 +42,11 @@ DocumentStampOverlayService.Run пишет только type и заменяет
 
 Windows здесь не запускался; это разбор attached log и опубликованного source. Предыдущее ACCEPTED_SCOPED не было production acceptance; реальные failures выявили пробелы прежних synthetic/stand proofs. Приоритетное исправление и regression обязательны.
 Missing inputs для точного reproduction: deployed source/binary manifest, readonly copies проблемных TIFF, для формы один document/type example и наблюдаемый UI status/config. Сначала исполнители используют уже доступные им данные; при отсутствии доступа дают один конкретный запрос, не выдумывают файлы/URL/metadata. В Git только допустимые безопасные metadata/hashes/repro commands, без исходного лога/реальных документов/connection strings.
+
+
+## Дополнение пользователя 12.10.2026 10:42 МСК — INC48-6…9
+
+Пользователь сообщил отсутствие иконок главного дерева, избыток кнопок страниц, несохранение нового документа из PDF с диска и уход приложения за другие окна после закрытия поиска. Источник — сообщение пользователя; самостоятельный Windows repro не выполнен.
+image(9).png доступен и просмотрен, несмотря на исходное уведомление об ошибке чтения: это только фрагмент page toolbar. Код fa5cb966 подтверждает текстовый TreeViewItem.Header без icon template и пять page action buttons First/Previous/Go/Next/Last. Нельзя по фрагменту оценить остальное окно.
+В активном search пути Owner устанавливается, закрытие асинхронно отключает child и дожидается drain; явного возврата активации в просмотренном пути нет. Причина focus loss пока не установлена.
+В предыдущем docview.jsonl не найден коррелированный Save/Import/Acquisition/Output operation trace для нового PDF. Нельзя ни объяснить отказ, ни заключить, что сохранения не было. Нужен маршрут пользователя и лог соответствующего запуска/времени; сначала использовать доступные агентам fixtures. [Задание и непересекающийся scope](../../tasks/test-session-followup-2026-10-12.md).

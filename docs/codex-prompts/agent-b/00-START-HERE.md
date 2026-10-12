@@ -1,3 +1,9 @@
+# Уточнение INCIDENT-48/6…9
+
+[Новые UI/save замечания](../../tasks/test-session-followup-2026-10-12.md) назначены А. Продолжать ваши annotations/stamps/integrity; новые WPF tree/paging/search/save файлы не брать. Если А передаст воспроизводимый PDF decoder defect, сначала согласовать точный file scope через координатора.
+
+---
+
 # Агент Б — сначала INCIDENT-48
 
 Прочитать [приоритетное задание](../../tasks/test-session-priority-2026-10-12.md), [разбор лога](../../audits/test-session-2026-10-12/triage.md) и верхний блок AGENTS.md.

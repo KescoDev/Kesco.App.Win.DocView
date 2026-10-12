@@ -1,3 +1,9 @@
+# Дополнение 12.10.2026 10:42 МСК — INCIDENT-48/6…9
+
+[Новые замечания пользователя и назначение](docs/tasks/test-session-followup-2026-10-12.md) обязательны. Все четыре — А: новый документ из PDF (приоритет после crash), фокус после поиска, иконки дерева и компактная навигация страниц. Б продолжает TIFF/stamps/integrity; его файлы А не меняет. Порядок: crash → PDF save → electronic forms → search focus → tree/paging → revision47. Ветки прежние, merge нет. Остальные ограничения ниже сохраняются.
+
+---
+
 # Приоритет 12.10.2026 — INCIDENT-48, отказы пользовательского запуска
 
 Сначала выполнить [приоритетное задание INCIDENT-48](docs/tasks/test-session-priority-2026-10-12.md) по [разбору приложенного лога](docs/audits/test-session-2026-10-12/triage.md), затем вернуться к revision47. Ветки прежние: А — **codex/agent-a-archive-replacement-2026-10-12**, Б — **codex/agent-b-image-fidelity-2026-10-12**.
