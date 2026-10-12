@@ -257,10 +257,15 @@ internal static class Program
             {
                 Trace("ResizeScrollNavigateBegin:" + step, window);
                 window.Width = 740 + step % 4 * 160; window.Height = 600 + step % 3 * 80;
+                Trace("ResizeWindowAssigned:" + step, window);
                 lane.Width = 185 + step % 4 * 185;
+                Trace("ResizeLaneAssigned:" + step, window);
                 scroll.ScrollToVerticalOffset(step % 2 == 0 ? scroll.ScrollableHeight : 0);
+                Trace("ScrollAssigned:" + step, window);
                 await editor.NavigateCommand.ExecuteAsync(step % 2 == 0 ? EditorPageNavigation.Last : EditorPageNavigation.First).WaitAsync(TimeSpan.FromSeconds(20));
+                Trace("NavigationReturned:" + step, window);
                 await window.Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+                Trace("DispatcherIdleReturned:" + step, window);
                 await Task.Delay(50);
                 if (failures != 0) throw new InvalidOperationException("Actual layout route raised dispatcher failure");
                 Trace("ResizeScrollNavigateEnd:" + step, window);
