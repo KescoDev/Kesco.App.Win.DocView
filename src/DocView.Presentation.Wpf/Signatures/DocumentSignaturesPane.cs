@@ -98,7 +98,7 @@ internal sealed class DocumentSignaturesPane : Border, IAsyncDisposable
     private sealed class LocalDate : IValueConverter
     {
         public object Convert(object value, Type target, object parameter, CultureInfo culture) => value is DateTime date
-            ? DateTime.SpecifyKind(date, DateTimeKind.Utc).ToLocalTime().ToString("dd.MM.yyyy HH:mm:ss", culture) : "";
+            ? (date.Kind == DateTimeKind.Utc ? date.ToLocalTime() : date).ToString("dd.MM.yyyy HH:mm:ss", culture) : "";
         public object ConvertBack(object value, Type target, object parameter, CultureInfo culture) => Binding.DoNothing;
     }
     private sealed class ActionVisibility(DocumentSignatureKind kind) : IValueConverter

@@ -177,9 +177,10 @@ public sealed class OwnedBrowserProcess : IAsyncDisposable
                 if (notice is null) throw new EndOfStreamException(); notice.Validate();
                 if (notice.Diagnostic is { } diagnostic)
                 {
-                    logger.LogInformation("Browser diagnostic {BrowserEvent}; session {BrowserSessionId}, navigation {NavigationId}, app {AppProcessId}, host {BrowserProcessId}; address {BrowserAddress}, main {MainFrame}, reason {BrowserReason}, status {HttpStatus}, line {ScriptLine}, column {ScriptColumn}, mode {DocumentMode}, compatibility {CompatMode}, availability {Availability}",
+                    logger.LogInformation("Browser diagnostic {BrowserEvent}; session {BrowserSessionId}, navigation {NavigationId}, app {AppProcessId}, host {BrowserProcessId}; address {BrowserAddress}, main {MainFrame}, reason {BrowserReason}, status {HttpStatus}, native {NativeErrorCode}, line {ScriptLine}, column {ScriptColumn}, mode {DocumentMode}, compatibility {CompatMode}, availability {Availability}",
                         diagnostic.Event, browserSessionId, diagnostic.NavigationId, Environment.ProcessId, process.Id,
-                        diagnostic.Address, diagnostic.MainFrame, diagnostic.Reason, diagnostic.Status, diagnostic.Line,
+                        diagnostic.Address, diagnostic.MainFrame, diagnostic.Reason, diagnostic.Status is >= 100 and <= 599 ? diagnostic.Status : null,
+                        diagnostic.Status is not null and not (>= 100 and <= 599) ? diagnostic.Status : null, diagnostic.Line,
                         diagnostic.Column, diagnostic.DocumentMode, diagnostic.CompatMode, diagnostic.Availability);
                     continue;
                 }
