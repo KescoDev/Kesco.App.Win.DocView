@@ -152,6 +152,9 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
             foreach (var copy in copies.OrderByDescending(copy => copy.IsLocal).ThenBy(copy => copy.ArchiveId))
             {
                 ct.ThrowIfCancellationRequested();
+                using var copyScope = logger.BeginScope(new Dictionary<string, object> { ["ArchiveId"] = copy.ArchiveId });
+                logger.LogInformation("Editing source selection: image {ImageId}, archive {ArchiveId}, expected bytes {Expected}, expected pages {Pages}, reason {Reason}",
+                    image.ImageId, copy.ArchiveId, image.Bytes, image.Pages, "LocalThenArchiveId");
                 try
                 {
                     return await PrepareOneAsync(ArchiveImagePath.Resolve(copy.Root, image.ImageId, image.Format), image.Format,

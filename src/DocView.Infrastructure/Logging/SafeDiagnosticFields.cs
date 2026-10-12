@@ -22,11 +22,13 @@ internal static class SafeDiagnosticFields
         "TagId","TagType","TagCount","ValueOrOffset","ParserOffset","RemainingBytes","RecordKind","DescriptorBytes","DataBytes","ParsedRecords",
         "CodePage","EncodedFieldBytes","NativeAbi","Expected","Actual","MarkOrdinal","MarkKind","HResult",
         "WangHeader","WangIntegerWidth","NativeErrorCode",
+        "LayerCount","LayerIndex","StampX","StampY","SavedPageRotation","StampRotation","EncodedBytes","NativeWidth","NativeHeight","DpiX","DpiY",
         "WindowHandle","ProcessStartUtcTicks","MonotonicTicks" // Owned lifecycle identity and monotonic timing; no payload.
     };
     private static readonly HashSet<string> Flags = new(StringComparer.OrdinalIgnoreCase)
     {"Enabled","Matches","Reconcile","Degraded","SizeRolling","DebugConsole","ConsoleAvailable","MetricsAvailable",
-     "IsWrite","DispatchAttempted","Closing","AllowClose","Cancelled","BigTiff","Truncated","Owned"}; // Closed lifecycle flags, never settings or parameter contents.
+     "IsWrite","DispatchAttempted","Closing","AllowClose","Cancelled","BigTiff","Truncated","Owned",
+     "SourceEvidencePresent","SourceGeometryPresent","StampViewPresent","InternalMark"}; // Closed lifecycle flags, never settings or parameter contents.
     private static readonly HashSet<string> Ids = new(StringComparer.OrdinalIgnoreCase)
     {"OperationId","DatabaseOperationId","ClientConnectionId","ReportId","SessionId","ItemId","RequestId","CommandId","ParentId","LifecycleId","ConnectionIdentity","OwnerId","ScopeId","WorkerOperationId"}; // Opaque GUIDs, never credentials.
     private static readonly HashSet<string> Codes = new(StringComparer.OrdinalIgnoreCase)

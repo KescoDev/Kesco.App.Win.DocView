@@ -44,6 +44,22 @@ public sealed class DocumentViewerContentTests
         public async ValueTask DisposeAsync() { Disposals++; if (OnDispose is not null) await OnDispose(); }
     }
     [Fact]
+    public async Task ThumbnailBypassesOverlayPortWhileFullViewStillComposes()
+    {
+        var fixture = new Fixture(); var overlay = new CountingOverlay();
+        var catalog = new DocumentContentCatalog(fixture.Store, fixture.Store, fixture.Render, NullLogger<DocumentContentCatalog>.Instance, overlays: overlay);
+        var thumbnail = await catalog.RenderAsync(Scope, Image(), 0, 240, 320, 0, CancellationToken.None, DocumentRenderPurpose.Thumbnail);
+        Assert.Equal(PageRenderPurpose.Thumbnail, thumbnail.Purpose); Assert.Equal(0, overlay.Calls);
+        await catalog.RenderAsync(Scope, Image(), 0, 800, 800, 0, CancellationToken.None);
+        Assert.Equal(1, overlay.Calls);
+    }
+    private sealed class CountingOverlay : IDocumentPageOverlayComposer
+    {
+        internal int Calls;
+        public Task<PageFrame> ComposeAsync(DocumentReadContext context, DocumentImageMetadata expected, int pageIndex, int viewQuarterTurns, int expectedStoredQuarterTurns, PageFrame frame, CancellationToken token)
+        { token.ThrowIfCancellationRequested(); Calls++; return Task.FromResult(frame); }
+    }
+    [Fact]
     public async Task ImageContextUsesMetadataDuringPendingDecodeAndClearsForDataOnly()
     {
         var fixture = new Fixture(); await using var preview = new PreviewViewModel(fixture.Catalog);
