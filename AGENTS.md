@@ -1,3 +1,10 @@
+# Параллельная работа А54/Б54 — 12.10.2026 21:18 МСК
+
+По поручению пользователя **А ACTIVE [SQL receipts A54](docs/tasks/agent-a-sql-receipts-54-2026-10-12.md)** в прежней ветке:10 явно перечисленных файлов,18 кандидатов, non-fax подтверждение результата после записи и targeted tests. Прежний WAIT А отменён для этого scope. **Б продолжает только B54 thumbnail transient retry**; A54 paths ему не менять. Central SQL120 и frozen policy/cursor прежние.
+A53 принят отдельно: pin7bbb304cf63c0959a4eda119d3ebc7adfe93745b. A54 не становится автоматическим блоком ближайшего merge: координатор может объединить этот принятый pin с reviewed B54, оставив незавершённый A54 в его ветке. А работает отдельными commits; не merge/rebase/integration/main. Полная ownership/проверки/отчёт в задаче. Факсы/close122 paused, protected host не читать/менять, local/untracked сохранить. Публикация не запускает процессы.
+
+---
+
 # Review54 — А принят scoped, Б исправляет transient retry, 12.10.2026
 
 [Review A53/B53](docs/audits/premerge-review-54-2026-10-12/coordinator-review.md): прежние R53 исправлены scoped, найден новый R54-01 — медленные transient ошибки повторяются внутри одного demand и могут не дать завершиться thumbnail pump. **Б ACTIVE [B54](docs/tasks/agent-b-transient-thumbnail-corrections-54-2026-10-12.md)** в прежней ветке; **А WAIT_FOR_B54_REVIEW**, новых product задач нет. Merge пока не выполнен; integration не менять. Прежние stop/assign53 заменены только этим порядком. SQL120 только central, frozen зависимости/ownership сохраняются, факсы/close122 paused, protected host не читать/менять. Не повторять Full/GUI48/corpus; публикация не запускает процессы.
