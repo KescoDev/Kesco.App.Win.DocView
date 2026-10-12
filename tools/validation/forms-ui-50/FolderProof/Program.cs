@@ -232,6 +232,7 @@ internal static class Program
         var lane = Visuals(window).OfType<ListBox>().Single(x => AutomationProperties.GetAutomationId(x) == "Editor.Thumbnails");
         await Wait(() => Visuals(lane).OfType<ScrollViewer>().Any(), TimeSpan.FromSeconds(10));
         var scroll = Visuals(lane).OfType<ScrollViewer>().First();
+        using var layoutTrace = new LayoutTrace56(editor, Visuals(window).OfType<ScrollViewer>().Single(x => AutomationProperties.GetAutomationId(x) == "Editor.PageScroll"), root);
         Trace("ThumbnailInitialDrain", window);
         await Wait(() => !editor.IsLoadingThumbnails, TimeSpan.FromSeconds(30));
         var visible = editor.VisibleThumbnails.Select(row => row.Page).ToArray();
