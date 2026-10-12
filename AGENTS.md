@@ -1,3 +1,11 @@
+# Review53 — два исправления перед merge, 12.10.2026
+
+SQL120 задаётся только централизованно в общем исполнителе БД; R53-01 исправляет внешнюю преждевременную отмену, не добавляет120 в сервисы/формы. Уточнение пользователя20:10 включено в review/A53.
+
+[Результат review A52/B52](docs/audits/premerge-review-53-2026-10-12/coordinator-review.md): MERGE_BLOCKED. А — [SQL120 outer budgets](docs/tasks/agent-a-premerge-corrections-53-2026-10-12.md), Б — [editor thumbnail retry state](docs/tasks/agent-b-premerge-corrections-53-2026-10-12.md). Работа возобновлена в тех же ветках, прежний stop-after-report снят только для этих исправлений. А разрешён один неизменённый pinned import DatabaseAwareDeadline.cs по заданию53; owner Б, policy/API frozen. Остальной ownership52 сохраняется. Не merge и не писать integration/main. Факсы/close122 paused, protected host не читать/менять. Старые original dispatcher/foreground/domain gates не переобъявлены PASS и не запускают новое широкое расследование. Публикация заданий не запускает процессы.
+
+---
+
 # Дополнение B52-RETRY — цикл миниатюр, 12.10.2026
 
 Б: приоритет P1 в текущей ветке — [разбор нового лога и обязательное исправление retry/layout цикла](docs/audits/thumbnail-focus-loop-2026-10-12/triage.md). 49 одинаковых PageCountMismatch за5s, viewport4↔5. Дополнение включено в B52; ownership, SQL120, frozen зависимости и остальные задания сохраняются. Причину исходного расхождения числа страниц не считать установленной. Product исправление и actual GUI проверка ещё предстоят.

@@ -1,3 +1,9 @@
+# Агент B — review53: исправления перед merge
+
+[Текущее задание53](../../tasks/agent-b-premerge-corrections-53-2026-10-12.md) и [review](../../audits/premerge-review-53-2026-10-12/coordinator-review.md) выше исторических указаний. Работать в своей прежней ветке, сохранить local/untracked, после scoped исправления и отчёта остановиться для review. Merge выполняет координатор при снятии блоков.
+
+---
+
 # Агент Б — revision52, работа возобновлена в прежней ветке
 
 [Новое задание B52](../../tasks/agent-b-thumbnail-completion-52-2026-10-12.md) и [общая карта владения52](../../tasks/parallel-completion-52-2026-10-12.md) обязательны. Ветка **codex/agent-b-found-tiff-2026-10-12**, продолжить свой текущий product; новые branches не создавать. Сохранить local/untracked, обычный push только своей ветки, no merge. Получить новые документы до начала.
