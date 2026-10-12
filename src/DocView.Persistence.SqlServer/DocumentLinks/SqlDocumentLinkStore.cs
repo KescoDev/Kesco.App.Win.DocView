@@ -66,13 +66,13 @@ public sealed class SqlDocumentLinkStore(INonTransactionalDatabaseExecutor datab
                     new("@ReturnValue", SqlDbType.Int, null, ParameterDirection.ReturnValue)], token).ConfigureAwait(false);
             int actualId = ReturnValue(result);
             if (actualId <= 0) throw new DocumentLinkException(result.OperationId.ToString("N"), true);
-            using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            // Independent SQL confirmation uses the executor timeout, surviving late caller cancellation.
             var afterValues = ProposalValues(proposal); afterValues["ActualId"] = actualId;
             var rows = await database.QueryAsync<DocumentLinkRelation>("Links.Add.Receipt",
                 Header(proposal.Root, proposal.Target, afterValues) + $"""
                 SELECT {DocumentLinkSql.Columns} FROM dbo.vwСвязиДокументов link WHERE link.КодСвязиДокументов=@ActualId
                   AND link.КодДокументаОснования=@ParentId AND link.КодДокументаВытекающего=@ChildId AND link.КодПоляДокумента IS NULL;
-                """, afterValues, observation.Token).ConfigureAwait(false);
+                """, afterValues, CancellationToken.None).ConfigureAwait(false);
             if (rows.Count != 1 || rows[0].Id != actualId) throw new DocumentLinkException(result.OperationId.ToString("N"), true);
             return new(DocumentLinkOutcome.Committed, [new(null, rows[0])]);
         }

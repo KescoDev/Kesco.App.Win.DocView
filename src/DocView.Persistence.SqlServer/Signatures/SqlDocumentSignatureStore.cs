@@ -7,7 +7,7 @@ namespace DocView.Persistence.SqlServer;
 /// <summary>B11 signature adapter retaining original capability procedure, insert/delete triggers and financial writable view.</summary>
 /// <remarks>Read-only full revision/authority preflight, then original separate autocommit commands. No atomic CAS,
 /// outer transaction, new column writes or retry. Original dynamic insert/GETUTCDATE/@@IDENTITY and ID-only delete
-/// preserve source boundaries. Independent finite receipts retain normal late-cancel completion; financial-prefix
+/// preserve source boundaries. Independent receipts use the central SQL timeout and retain normal late-cancel completion; financial-prefix
 /// failures quarantine further writes instead of claiming rollback. SQL2008R2 runtime/production parity unverified.</remarks>
 public sealed partial class SqlDocumentSignatureStore(INonTransactionalDatabaseExecutor database) : IDocumentSignatureStore, IDocumentStampPlacementStore
 {
@@ -71,7 +71,7 @@ public sealed partial class SqlDocumentSignatureStore(INonTransactionalDatabaseE
 
     /// <summary>Preflights full captured facts, dispatches original independent commands once and observes exact authorized effects.</summary>
     /// <remarks>Producer owns the awaited task. Financial deletion precedes signature deletion and may survive its failure.
-    /// Receipts have independent ten-second deadlines; they do not turn preflight into atomic authorization.</remarks>
+    /// Receipts use the central SQL timeout independently of late caller cancellation; preflight is not atomic authorization.</remarks>
     private async Task<DocumentSignatureReceipt> Mutate(DocumentSignatureSnapshot expected, DocumentSignatureIntent? intent,
         int? removedId, bool removeFinancial, CancellationToken token, DocumentStampWriteGuard? stampGuard = null)
     {
@@ -186,9 +186,9 @@ public sealed partial class SqlDocumentSignatureStore(INonTransactionalDatabaseE
     /// <summary>Observes pinned authorized content after a normal response, preserving Work/Shared authority and original UI scope.</summary>
     private async Task<DocumentSignatureSnapshot?> ReadReceiptAsync(DocumentSignatureScope scope, bool financial = false)
     {
-        using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        // Independent SQL confirmation uses the executor timeout, surviving late caller cancellation.
         var origin = scope.Origin is CatalogDocumentContext or SearchResultsContext ? new DocumentNodeContext(scope.DocumentId) : scope.Origin;
-        var receipt = await ReadCoreAsync(scope with { Origin = origin }, financial ? "Signature.FinancialReceipt" : "Signature.Receipt", observation.Token).ConfigureAwait(false);
+        var receipt = await ReadCoreAsync(scope with { Origin = origin }, financial ? "Signature.FinancialReceipt" : "Signature.Receipt", CancellationToken.None).ConfigureAwait(false);
         return receipt is null ? null : receipt with { Scope = scope };
     }
 
