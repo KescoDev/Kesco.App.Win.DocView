@@ -1,3 +1,9 @@
+# А — A53 принят scoped; ожидать review Б54
+
+[Review54](../../audits/premerge-review-54-2026-10-12/coordinator-review.md). R53-01 закрыт в назначенном scope. Новых product задач нет, не начинать широкое расследование; сохранить local/untracked. После исправления Б и coordinator merge будет отдельная постпроверка. Integration/main не менять.
+
+---
+
 # Агент A — review53: исправления перед merge
 
 [Текущее задание53](../../tasks/agent-a-premerge-corrections-53-2026-10-12.md) и [review](../../audits/premerge-review-53-2026-10-12/coordinator-review.md) выше исторических указаний. Работать в своей прежней ветке, сохранить local/untracked, после scoped исправления и отчёта остановиться для review. Merge выполняет координатор при снятии блоков.
