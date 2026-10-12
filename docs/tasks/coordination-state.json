@@ -1,9 +1,9 @@
 {
   "schema_version": 4,
   "repository": "KescoDev/Kesco.App.Win.DocView",
-  "updated_at": "2026-10-12T14:09:40+03:00",
+  "updated_at": "2026-10-12T14:25:55+03:00",
   "owner": "ChatGPT coordinator",
-  "phase": "LEGACY_INTERACTION49_ASSIGNED",
+  "phase": "LEGACY_INTERACTION49_USER_LOG_FOLLOWUP",
   "integration_branch": "codex/docview-rewrite",
   "integration_source_sha": "226297956c4ca73a895bbc35055750811e5dc09a",
   "integration_source_tree": "4c89f5a6a9477847f6d23273eb90e898c6c302de",
@@ -22,13 +22,15 @@
       "source_base": "226297956c4ca73a895bbc35055750811e5dc09a",
       "product_base": "226297956c4ca73a895bbc35055750811e5dc09a",
       "allowed_integration_push": true,
-      "push_scope": "Five L49 product corrections, focused tests and report; expires after handoff",
+      "push_scope": "L49-01..09 including scoped TIFF read/render/Wang/stamp fixes, browser diagnostics and focused tests/report; expires after handoff",
       "gui_allowed": true,
       "gui_scope": "Targeted five L49 acceptance routes only; no Full/soak/profiler",
       "autostart": false,
       "process_started": false,
       "expected_handoff": "docs/audits/legacy-interaction-49-2026-10-12/report.md",
-      "expected_receipt": "docs/audits/legacy-interaction-49-2026-10-12/report.json"
+      "expected_receipt": "docs/audits/legacy-interaction-49-2026-10-12/report.json",
+      "supplement": "docs/tasks/agent-a-legacy-interaction-followup-2026-10-12.md",
+      "log_triage": "docs/audits/electronic-forms-tiff-2026-10-12/triage.md"
     },
     "B": {
       "status": "WAIT_LEGACY_INTERACTION49",
@@ -42,11 +44,11 @@
   },
   "ownership": {
     "current_task": "docs/tasks/agent-a-legacy-interaction-2026-10-12.md",
-    "A": "L49 UI/browser/owned window lifecycle/local file and scanner folder navigation; bounded supporting services/tests per task",
+    "A": "L49 UI/browser/owned window lifecycle/local file and scanner folder navigation; bounded supporting services/tests per task; extended to the exact L49-07 TIFF/Wang/stamp read-render failures and diagnostic projections",
     "B": "WAIT; no concurrent changes",
     "protected_host_blob": "abf9a00dd0f61be53ee2f8530d805368d6b83e76"
   },
-  "ownership_revision": "LEGACY_INTERACTION49",
+  "ownership_revision": "LEGACY_INTERACTION49_LOG_FOLLOWUP",
   "merge_plan": {
     "status": "MERGED_PARTIAL",
     "merge_commit": "a5a30042281f5bee84a4ed264a7a8f772d6e0204",
@@ -80,7 +82,8 @@
     },
     {
       "id": "INC48-STAMP-TRANSPORT",
-      "status": "PREEXISTING_OPEN_NOT_MERGE_FIX"
+      "status": "USER_RUNTIME_CONFIRMED_ASSIGNED_L49_07",
+      "owner": "A"
     },
     {
       "id": "INC48-STAMP-DIAGNOSTICS",
@@ -132,6 +135,26 @@
       "id": "L49-05",
       "status": "ASSIGNED_NOT_STARTED",
       "owner": "A"
+    },
+    {
+      "id": "L49-06",
+      "status": "ASSIGNED_NOT_STARTED",
+      "owner": "A"
+    },
+    {
+      "id": "L49-07",
+      "status": "ASSIGNED_NOT_STARTED",
+      "owner": "A"
+    },
+    {
+      "id": "L49-08",
+      "status": "ASSIGNED_NOT_STARTED",
+      "owner": "A"
+    },
+    {
+      "id": "L49-09",
+      "status": "ASSIGNED_NOT_STARTED",
+      "owner": "A"
     }
   ],
   "old_branches_deleted": [
@@ -150,11 +173,12 @@
     "allow": "Focused build/unit/integration/owned GUI/browser routes for L49 only",
     "gui_status": "PENDING",
     "production_acceptance": false,
-    "no_full_soak_profiler": true
+    "no_full_soak_profiler": true,
+    "current_supplement": "docs/tasks/agent-a-legacy-interaction-followup-2026-10-12.md"
   },
   "shared_stand_review_rule": "No shared lock even within one session; unique invocation mutex, own PID/starttime/SessionId/descendants and synthetic fixtures; bounded supervisor, owned cleanup only.",
   "integration_evidence_policy": "exclude_all_B_screenshots_and_embedded_bundles_and_agent_a_desktop_evidence_directory_from_final_tree_preserve_pinned_review_links",
-  "latest_user_direction": "12.10.2026 14:09 MSK: assign legacy variants ListView, document/image signatures, external/scanner folders, child-close foreground and electronic-form scripts.",
+  "latest_user_direction": "12.10.2026 14:22–14:25 MSK: restore viewer zoom selector; fix TIFF failures and form load/late exit; audit attached logs and extend browser logging; waiting cursor is only page loading, wholly independent of page-owned post-load SignalR.",
   "audit_ownership": {
     "owner": "COORDINATOR",
     "task": "REVIEW_REV40_HANDOFFS",
@@ -1367,5 +1391,6 @@
       "next_gate": "Review both new agent handoffs before merge"
     },
     "notice": "Historical state had lagged behind AGENTS; see current incident reports."
-  }
+  },
+  "last_user_log_review": "docs/audits/electronic-forms-tiff-2026-10-12/triage.md"
 }

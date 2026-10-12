@@ -1,3 +1,11 @@
+# Срочное дополнение L49-06…09, 12.10.2026 14:22–14:25 МСК
+
+До продолжения прочитать [новые требования](../../tasks/agent-a-legacy-interaction-followup-2026-10-12.md) и [разбор журналов](../../audits/electronic-forms-tiff-2026-10-12/triage.md).
+В той же codex/docview-rewrite: отказы форм/скриптов/late host exit и достаточная диагностика, отдельный loading cursor, реальные TIFF cases и поле масштаба просмотра. SignalR запускается самой формой после загрузки и никак не связан с waiting cursor. Первые пять пунктов L49 сохраняются.
+Scope расширен на перечисленные read/render/Wang/stamp failures; Б остаётся WAIT. Не возобновлять Full/fax/close122. Отчёт дополнить статусами L49-06…09 и диагностическим покрытием JSONL.
+
+---
+
 # Агент А — A-LEGACY-INTERACTION-49
 
 Работать **в codex/docview-rewrite**, исходный checkpoint **226297956c4ca73a895bbc35055750811e5dc09a**. Новую ветку не создавать.
