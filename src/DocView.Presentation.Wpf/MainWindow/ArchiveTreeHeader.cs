@@ -37,6 +37,7 @@ internal static class ArchiveTreeHeader
             int index = values[0] switch
             {
                 FolderNode node => node.Key.FolderId is null ? 6 : open ? 1 : 0,
+                LocalFileNavigationNode node => LocalFileTreeIcon.Index(node.IsDirectory, open),
                 SharedFolderNode { IsPlaceholder: true } => -1,
                 SharedFolderNode { Folder: null } => 9,
                 SharedFolderNode { Folder.Access: SharedFolderAccess.FullAccess } => open ? 11 : 10,

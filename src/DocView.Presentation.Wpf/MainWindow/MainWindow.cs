@@ -827,8 +827,7 @@ internal sealed partial class MainWindow : Window
         {
             using var externalCloseLimit = new CancellationTokenSource(TimeSpan.FromMinutes(2));
             externalOpenCancellation?.Cancel();
-            try { await externalOpenTask.WaitAsync(externalCloseLimit.Token); }
-            catch (OperationCanceledException) when (externalOpenTask.IsCompleted) { }
+            await ExternalFileOpenDrain.WaitAsync(externalOpenTask, externalCloseLimit.Token);
             if (!await CloseExternalFileAsync(externalCloseLimit.Token)) { closing = false; IsEnabled = true; UpdateState(); return; }
         }
         catch (Exception error)
