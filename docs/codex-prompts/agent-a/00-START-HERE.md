@@ -1,3 +1,9 @@
+# А — постпроверка merge55 в codex/docview-rewrite
+
+[Задание55](../../tasks/agent-a-postmerge-55-2026-10-12.md), [review](../../audits/merge-55-2026-10-12/coordinator-review.md). Merge fc66573c4af99e7753f2eff55d845eb6f3038084. Перейти безопасно, сохранить local/untracked; новая ветка не нужна. Обычные integration commits только minimal merge corrections/tests/report. Б WAIT. Прежние A53/A54 завершены.
+
+---
+
 # А — ACTIVE A54: SQL confirmation receipts
 
 [Задание A54](../../tasks/agent-a-sql-receipts-54-2026-10-12.md). Прежний WAIT снят. Продолжить свою текущую ветку,10files non-fax scope и targeted tests. Новая работа отдельна от принятого A53; незавершённые commits не должны задерживать следующий merge принятого A53+B54. Подробности pins/границ в задании, Б не трогать.

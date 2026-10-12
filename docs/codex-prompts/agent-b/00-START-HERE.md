@@ -1,3 +1,9 @@
+# Б — WAIT_POSTMERGE55
+
+[Review merge55](../../audits/merge-55-2026-10-12/coordinator-review.md): B54 принят и включён в fc66573c4af99e7753f2eff55d845eb6f3038084. Сейчас А проверяет integration. Новую product/validation работу не начинать до следующего задания; сохранить local/untracked. Старые ACTIVE ниже завершены.
+
+---
+
 # Б — B54: устранить transient retry внутри одного demand
 
 [Задание54](../../tasks/agent-b-transient-thumbnail-corrections-54-2026-10-12.md), [review](../../audits/premerge-review-54-2026-10-12/coordinator-review.md). В той же ветке; один узкий defect и regression, без Full/GUI48/corpus. После ordinary push остановиться для review. А ждёт.

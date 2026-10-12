@@ -1,3 +1,11 @@
+# Merge55 — А проверяет объединение, Б ожидает
+
+Merge **fc66573c4af99e7753f2eff55d845eb6f3038084**, tree **85da904829ae2a9b478c4f4ed61ced8e54908d57**, опубликован в codex/docview-rewrite вместе с актуальными coordinator docs. [Review](docs/audits/merge-55-2026-10-12/coordinator-review.md): прежние R53/R54 blockers закрыты scoped; общий runtime ещё требует проверки.
+**А ACTIVE [постпроверка55](docs/tasks/agent-a-postmerge-55-2026-10-12.md)** непосредственно в **codex/docview-rewrite**, без новой ветки: согласованная сборка, targeted tests/SQL и один конечный48-page combined scenario. Разрешены обычные commits только minimal integration corrections и отчёта; новые features/весь backlog не назначены. **Б WAIT_POSTMERGE55**. Старые agent branches больше не место новой product работы.
+Факсы/close122 paused, protected host не читать/менять, local/untracked сохранять. Central SQL120/frozen policy/cursor/default Managed/cacheOFF/console/SingleInstance прежние. No force/reset/clean/rebase/main/legacy/чужие refs. [State](docs/tasks/coordination-state.json). Старые назначения ниже исторические при конфликте; публикация не запускает процессы.
+
+---
+
 # Параллельная работа А54/Б54 — 12.10.2026 21:18 МСК
 
 По поручению пользователя **А ACTIVE [SQL receipts A54](docs/tasks/agent-a-sql-receipts-54-2026-10-12.md)** в прежней ветке:10 явно перечисленных файлов,18 кандидатов, non-fax подтверждение результата после записи и targeted tests. Прежний WAIT А отменён для этого scope. **Б продолжает только B54 thumbnail transient retry**; A54 paths ему не менять. Central SQL120 и frozen policy/cursor прежние.
