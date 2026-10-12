@@ -1,0 +1,53 @@
+{
+    "product_commit":  "788984335a84679645edf1ecfb4f0150ac31e484",
+    "product_tree":  "828a308b4f86eacb359fbf67ffb6c24e5323aeb3",
+    "base_commit":  "21f4e9f943deb7935cb6d528d26a43f48cd41567",
+    "tests":  {
+                  "Managed":  {
+                                  "total":  167,
+                                  "passed":  167,
+                                  "failed":  0,
+                                  "skipped":  0
+                              },
+                  "Native":  {
+                                 "total":  167,
+                                 "passed":  167,
+                                 "failed":  0,
+                                 "skipped":  0
+                             }
+              },
+    "wpf":  {
+                "Managed":  {
+                                "Passed":  true,
+                                "DialogCancellations":  3,
+                                "ScannerOpens":  4,
+                                "ScannerRefusalCalls":  1,
+                                "Failure":  null,
+                                "RealWpfMain":  true,
+                                "RealFolderDialog":  true,
+                                "Sql":  false,
+                                "VariantWidthNavigationAppearancePrinterCancelChecked":  true,
+                                "RealInstalledPrinterCatalog":  true
+                            },
+                "Native":  {
+                               "Passed":  true,
+                               "DialogCancellations":  3,
+                               "ScannerOpens":  4,
+                               "ScannerRefusalCalls":  1,
+                               "Failure":  null,
+                               "RealWpfMain":  true,
+                               "RealFolderDialog":  true,
+                               "Sql":  false,
+                               "VariantWidthNavigationAppearancePrinterCancelChecked":  true,
+                               "RealInstalledPrinterCatalog":  true
+                           }
+            },
+    "scope":  "Targeted regressions and actual WPF with synthetic document/folder sources; real read-only installed printer catalog",
+    "publication":  "A56 published directory unchanged; rebuild the product commit for user verification",
+    "owned_processes":  "Proof processes exited; worker-reuse regression verifies renderer disposal",
+    "remaining_confirmation":  [
+                                   "Actual document 121 end-to-end time after SQL review reduction",
+                                   "Original user cancel loop and scanner crash state",
+                                   "Real scanner/UDC TIFF acquisition"
+                               ]
+}
