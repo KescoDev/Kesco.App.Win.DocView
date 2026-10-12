@@ -120,11 +120,13 @@ public sealed class ThumbnailSql56Tests
         await editor.ExecuteAsync(new ShiftEditingPage(first, 1), default);
         Assert.Same(stable, (await Render(second)).Rendered!.Frame);
         await editor.ExecuteAsync(new RotateEditingPages([second], 1), default);
-        await Render(second); Assert.Equal(1, fixture.LastRenderedPage!.SourcePageIndex); Assert.Equal(0, fixture.LastRenderedPage.Transform.QuarterTurns);
+        var rotated = await Render(second); Assert.Equal(1, fixture.LastRenderedPage!.SourcePageIndex); Assert.Equal(0, fixture.LastRenderedPage.Transform.QuarterTurns);
+        Assert.Equal(400, rotated.Rendered!.Geometry.Width); Assert.Equal(700, rotated.Rendered.Geometry.Height);
         fixture.Content.SetRotation(10, 1, 2); await Render(second); Assert.Equal(0, fixture.LastRenderedPage.Transform.QuarterTurns);
         var current = await EditingFixture.State(editor);
         await editor.ExecuteAsync(new PrepareEditingThumbnails([second], current.Revision, Refresh: true), default);
-        await Render(second); Assert.Equal(3, fixture.LastRenderedPage.Transform.QuarterTurns);
+        var refreshed = await Render(second); Assert.Same(stable, refreshed.Rendered!.Frame);
+        Assert.Equal(700, refreshed.Rendered.Geometry.Width); Assert.Equal(400, refreshed.Rendered.Geometry.Height);
     }
 
     [Fact]

@@ -169,7 +169,9 @@ internal sealed partial class DocumentEditingRuntime
             var key = model.Key;
             var dependencies = DocumentNotificationDependencies.For(key.Origin, key.Image.DocumentId);
             if (batch.RequiresReconciliation || batch.Notifications.Any(value => value.DocumentId == 0 || dependencies.Contains(value.DocumentId)))
-                await model.RevalidateAsync(token);
+                await model.RevalidateAsync(token, refreshThumbnails: batch.RequiresReconciliation ||
+                    batch.Notifications.Any(value => value.Kind == DatabaseNotificationKind.Document &&
+                        (value.DocumentId == 0 || dependencies.Contains(value.DocumentId))));
         }
     }
 }

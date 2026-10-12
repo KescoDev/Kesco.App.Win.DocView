@@ -208,7 +208,7 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
                 outcome = "ThumbnailPrepared"; return new(EditingRequestOutcome.Unchanged, Capture());
             }
             bool thumbnail = pending.Request is RenderEditingPage { Purpose: DocumentRenderPurpose.Thumbnail };
-            if (pending.Request is RevalidateEditing) { thumbnailRotations.Clear(); renditionCache.RemoveOwner(renditionOwner); }
+            if (pending.Request is RevalidateEditing { RefreshThumbnails: true }) { thumbnailRotations.Clear(); renditionCache.RemoveOwner(renditionOwner); }
             var check = thumbnail ? availability : await sourceAuthority.RecheckAsync(pending.Token).ConfigureAwait(false);
             pending.Token.ThrowIfCancellationRequested();
             if (check != DocumentEditingAvailability.Available)
@@ -355,7 +355,8 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
         if (reusable && key is { } accepted && cacheOutcome != "Hit") renditionCache.Put(accepted, frame);
         var stats = renditionCache.Stats(request.Purpose);
         EditingRenderEvents.Cache(logger, cacheOutcome, request.Purpose.ToString(), request.MaxWidth, request.MaxHeight, stats.Count, stats.Bytes);
-        return new(page.Id, current.Revision, current.Pages.Count(value => value.IsIncluded), page.Transform.OutputGeometry(page.Geometry, page.Crop), frame)
+        return new(page.Id, current.Revision, current.Pages.Count(value => value.IsIncluded),
+            request.Purpose == DocumentRenderPurpose.Thumbnail ? renditionPage.Transform.OutputGeometry(renditionPage.Geometry, renditionPage.Crop) : page.Transform.OutputGeometry(page.Geometry, page.Crop), frame)
         { SourceRegion = request.SourceRegion };
     }
 

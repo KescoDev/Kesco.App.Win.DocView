@@ -310,12 +310,12 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
     // A command and the subscription can observe the same version. Both must join its actual projection.
     private Task pendingProjection = Task.CompletedTask;
     /// <summary>Explicitly refreshes/freeze-checks the same baseline; an external update never silently replaces the dirty owner.</summary>
-    public async Task RevalidateAsync(CancellationToken token)
+    public async Task RevalidateAsync(CancellationToken token, bool refreshThumbnails = true)
     {
         if (view.IsReleased || resolving) return;
-        var result = await view.DraftOwner.ExecuteAsync(new RevalidateEditing(), token);
+        var result = await view.DraftOwner.ExecuteAsync(new RevalidateEditing { RefreshThumbnails = refreshThumbnails }, token);
         if (result.State is not null) await ApplyAsync(new(result.StateVersion, result.State, result.Outcome == EditingRequestOutcome.Closed));
-        if (result.State?.Availability == DocumentEditingAvailability.Available && visibleThumbnails.Count > 0)
+        if (refreshThumbnails && result.State?.Availability == DocumentEditingAvailability.Available && visibleThumbnails.Count > 0)
             await SetThumbnailViewportAsync(visibleThumbnails.Select(row => row.Page).ToArray(), token, forceRefresh: true);
     }
     /// <summary>Notifies state/binding/command observers on the owning presentation context.</summary>

@@ -85,7 +85,11 @@ public sealed record ReadEditingState : EditingRequest;
 /// <summary>Prepares only visible physical page rotations in the same owned serial queue.</summary>
 public sealed record PrepareEditingThumbnails(ImmutableArray<Guid> Pages, long ExpectedRevision, bool Refresh = false) : EditingRequest, IEditingRevisionRequest;
 /// <summary>Checks for revocation/external changes without mutating the page graph.</summary>
-public sealed record RevalidateEditing : EditingRequest;
+public sealed record RevalidateEditing : EditingRequest
+{
+    /// <summary>Explicit refresh/document-content hints invalidate sparse rotations; message-only hints keep base pixels.</summary>
+    public bool RefreshThumbnails { get; init; } = true;
+}
 /// <summary>Exact graph/page preview; a changed revision is rejected before pixels can be published.</summary>
 public sealed record RenderEditingPage(Guid Page, long ExpectedRevision, int MaxWidth, int MaxHeight, EditingAnnotationView? AnnotationView = null,
     DocumentRenderPurpose Purpose = DocumentRenderPurpose.Page) : EditingRequest, IEditingRevisionRequest
