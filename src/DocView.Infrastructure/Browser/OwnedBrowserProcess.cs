@@ -122,6 +122,7 @@ public sealed class OwnedBrowserProcess : IAsyncDisposable
         SendAsync(new(BrowserProtocol.Version, Guid.NewGuid(), BrowserCommandKind.Resize, Width: width, Height: height), token);
     /// <summary>Transfers keyboard focus using an acknowledged host command, without a synchronous cross-process UI wait.</summary>
     public Task FocusAsync(CancellationToken token) => SendAsync(new(BrowserProtocol.Version, Guid.NewGuid(), BrowserCommandKind.Focus), token);
+    public Task SetDesktopWaitAsync(bool waiting, CancellationToken token) => SendAsync(new(BrowserProtocol.Version, Guid.NewGuid(), BrowserCommandKind.DesktopCursor, DesktopWaiting: waiting), token);
 
     /// <summary>Only one request may await an acknowledgement; cancellation quarantines rather than reusing a partial frame.</summary>
     private async Task SendAsync(BrowserCommand command, CancellationToken token)

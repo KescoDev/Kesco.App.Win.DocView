@@ -19,6 +19,7 @@ internal sealed class ElectronicFormDisplay(ContentControl surface, string execu
     private NativeBrowserView? current;
     private CancellationTokenSource? exitLifetime;
     private Task? exitObservation;
+    private NativeBrowserWaitProjection? waitProjection;
     private readonly Guid surfaceIdentity = Guid.NewGuid();
     public event Action<ElectronicFormDisplayState>? StateChanged;
     public Task ShowAsync(Uri address, CancellationToken token) => ShowCoreAsync(address, false, token);
@@ -27,8 +28,8 @@ internal sealed class ElectronicFormDisplay(ContentControl surface, string execu
     {
         surface.Dispatcher.VerifyAccess(); token.ThrowIfCancellationRequested();
         await ClearAsync(token); token.ThrowIfCancellationRequested();
-        using var pageLoading = await DatabaseWaitCursor.EnterPageLoadingAsync(surface.Dispatcher);
         using var pageObservation = DesktopPageLoadObservation.Enter(surfaceIdentity);
+        using var pageLoading = await DatabaseWaitCursor.EnterPageLoadingAsync(surface.Dispatcher);
         var policy = routing ?? BrowserCompatibilityConfiguration.Parse(null, origins);
         var allowed = new HashSet<string>(origins, StringComparer.Ordinal);
         if (authorizedDocument) allowed.Add(BrowserOrigins.Origin(address));
@@ -39,6 +40,7 @@ internal sealed class ElectronicFormDisplay(ContentControl surface, string execu
         logger.LogInformation("Electronic form browser selected: {BrowserEngine}, address source {AddressSource}",
             authorizedDocument ? policy.EngineForDocument(address) : policy.EngineFor(address), authorizedDocument ? "AuthorizedDocumentType" : "ConfiguredWorkflow");
         var browser = new NativeBrowserView(selected, logger); current = browser; browser.StateChanged += Changed; surface.Content = browser;
+        waitProjection = new(browser);
         try
         {
             await browser.ShowAsync(address, allowed, null, token);
@@ -57,6 +59,7 @@ internal sealed class ElectronicFormDisplay(ContentControl surface, string execu
         if (exitObservation is { } observation) await observation;
         exitObservation = null; exitLifetime?.Dispose(); exitLifetime = null;
         browser.StateChanged -= Changed;
+        waitProjection?.Dispose(); waitProjection = null;
         await browser.DisposeAsync();
         if (ReferenceEquals(current, browser)) current = null;
         if (ReferenceEquals(surface.Content, browser)) surface.Content = null;

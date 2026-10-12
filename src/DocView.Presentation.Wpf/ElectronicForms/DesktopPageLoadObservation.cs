@@ -6,15 +6,21 @@ namespace DocView.Presentation.Wpf;
 internal static class DesktopPageLoadObservation
 {
     private static readonly ConcurrentDictionary<Guid, Guid> scopes = new();
+    internal static event Action? Changed;
     internal static int Count => scopes.Count;
     internal static string ScopeIds => string.Join(",", scopes.Keys.Take(16));
     internal static IDisposable Enter(Guid surface)
     {
-        Guid id = Guid.NewGuid(); scopes[id] = surface; return new Lease(id);
+        Guid id = Guid.NewGuid(); scopes[id] = surface; Notify(); return new Lease(id);
+    }
+    private static void Notify()
+    {
+        if (Changed is not { } observers) return;
+        foreach (Action observer in observers.GetInvocationList()) try { observer(); } catch { /* Observation cannot retain a load lease. */ }
     }
     private sealed class Lease(Guid id) : IDisposable
     {
         private int released;
-        public void Dispose() { if (Interlocked.Exchange(ref released, 1) == 0) scopes.TryRemove(id, out _); }
+        public void Dispose() { if (Interlocked.Exchange(ref released, 1) == 0) { scopes.TryRemove(id, out _); Notify(); } }
     }
 }

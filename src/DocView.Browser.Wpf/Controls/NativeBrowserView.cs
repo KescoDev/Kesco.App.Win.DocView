@@ -33,7 +33,13 @@ public sealed class NativeBrowserView : HwndHost, IAsyncDisposable
     private OwnedBrowserProcess? process;
     private WebSelectionEndpoint? endpoint;
     private int wantedWidth = 1, wantedHeight = 1;
-    private bool wantedFocus, disposed, browserReady;
+    private bool wantedFocus, wantedWait, disposed, browserReady;
+    public void SetDesktopWait(bool waiting)
+    {
+        Dispatcher.VerifyAccess();
+        lock (sync) { if (disposed || wantedWait == waiting) return; wantedWait = waiting; }
+        updates.Writer.TryWrite(true);
+    }
     private IntPtr parent;
     private Task? disposeTask;
 
@@ -135,20 +141,23 @@ public sealed class NativeBrowserView : HwndHost, IAsyncDisposable
     /// <summary>Capacity-one update consumer retains the latest extent/focus; no timer or task per size event exists.</summary>
     private async Task ConsumeUpdatesAsync()
     {
+        OwnedBrowserProcess? appliedProcess = null; bool? appliedWait = null;
         try
         {
             await foreach (bool _ in updates.Reader.ReadAllAsync(lifetime.Token).ConfigureAwait(false))
             {
-                OwnedBrowserProcess? current; int width, height; bool focus;
+                OwnedBrowserProcess? current; int width, height; bool focus, wait;
                 lock (sync)
                 {
-                    current = browserReady ? process : null; width = wantedWidth; height = wantedHeight; focus = wantedFocus;
+                    current = browserReady ? process : null; width = wantedWidth; height = wantedHeight; focus = wantedFocus; wait = wantedWait;
                     if (current is not null) wantedFocus = false;
                 }
                 if (current is null) continue;
                 try
                 {
                     await current.ResizeAsync(width, height, lifetime.Token).ConfigureAwait(false);
+                    if (!ReferenceEquals(appliedProcess, current)) { appliedProcess = current; appliedWait = null; }
+                    if (appliedWait != wait) { await current.SetDesktopWaitAsync(wait, lifetime.Token).ConfigureAwait(false); appliedWait = wait; }
                     if (focus) await current.FocusAsync(lifetime.Token).ConfigureAwait(false);
                 }
                 catch (Exception error) when (!lifetime.IsCancellationRequested)

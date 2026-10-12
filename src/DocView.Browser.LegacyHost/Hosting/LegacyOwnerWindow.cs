@@ -63,6 +63,7 @@ internal sealed class LegacyOwnerWindow : Form
         browser.DocumentCompleted += NavigationCompleted;
         browser.Navigated += AttachScriptDiagnostics;
         browser.NavigationError += NavigationError;
+        browser.CursorQuery += CursorQueried;
         browser.ScriptCloseRequested += ScriptCloseRequested;
         Controls.Add(browser);
         ObserveEngineConfiguration();
@@ -137,6 +138,10 @@ internal sealed class LegacyOwnerWindow : Form
     {
         switch (command.Kind)
         {
+            case BrowserCommandKind.DesktopCursor:
+                browser.SetDesktopWait(command.DesktopWaiting!.Value);
+                Observe("DesktopCursor", reason: command.DesktopWaiting.Value ? "Wait" : "Default");
+                return new(BrowserProtocol.Version, command.Id, BrowserState.Ready);
             case BrowserCommandKind.Navigate:
                 selectionSession = null; selectionPublished = false;
                 if (command.Bootstrap is { } captured)
@@ -170,6 +175,7 @@ internal sealed class LegacyOwnerWindow : Form
 
     private void NavigationCompleted(object? sender, WebBrowserDocumentCompletedEventArgs args)
     {
+        browser.AttachCursorWindows();
         Observe("DocumentCompleted", args.Url?.AbsoluteUri, args.Url == browser.Url,
             "ReadyState=" + browser.ReadyState + ";Pending=" + (pendingNavigation != Guid.Empty));
         if (initializing || pendingNavigation == Guid.Empty || browser.ReadyState != WebBrowserReadyState.Complete
@@ -196,6 +202,7 @@ internal sealed class LegacyOwnerWindow : Form
 
     private void AttachScriptDiagnostics(object? sender, WebBrowserNavigatedEventArgs args)
     {
+        browser.AttachCursorWindows();
         if (initializing) return;
         Observe("DocumentNavigated", args.Url?.AbsoluteUri, browser.Url == args.Url);
         if (browser.Url != args.Url || browser.Document?.Window is not { } window) return;
@@ -227,6 +234,8 @@ internal sealed class LegacyOwnerWindow : Form
             publish(new(BrowserProtocol.Version, Guid.Empty, BrowserState.Failed, "NavigationFailed", NavigationId: command));
         }
     }
+    private void CursorQueried(bool waiting, bool actualWait) =>
+        Observe("NativeCursorQuery", reason: "requestedWait=" + waiting + ";actualWait=" + actualWait, availability: "ActualOwnedNativeWM_SETCURSOR");
     private void ScriptCloseRequested(bool child) => Observe("ScriptCloseRequested", browser.Url?.AbsoluteUri, !child,
         selectionSession is null ? "EmbeddedDocumentCloseRetainedForDesktopOwner" : "CookieReplyReadBeforeOwnerClose");
     private void Observe(string action, string? address = null, bool? main = null, string? reason = null,
@@ -306,6 +315,7 @@ internal sealed class LegacyOwnerWindow : Form
             browser.DocumentCompleted -= NavigationCompleted;
             browser.Navigated -= AttachScriptDiagnostics;
             browser.NavigationError -= NavigationError;
+            browser.CursorQuery -= CursorQueried;
             browser.ScriptCloseRequested -= ScriptCloseRequested;
             errorWindow?.DetachEventHandler("onerror", DomScriptError);
             if (errorWindow is not null) errorWindow.Error -= ManagedScriptError;

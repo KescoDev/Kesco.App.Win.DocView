@@ -26,6 +26,7 @@ internal sealed class BrowserOwnerWindow:Window
     private BrowserBootstrap? bootstrap;
     private readonly HashSet<Guid> pendingSelections=[];
     private bool disposed;
+    private readonly NativeWaitDisplayHandler desktopCursor = new();
 
     internal BrowserOwnerWindow(BrowserCommand open,Action<BrowserNotice> publish)
     {
@@ -37,6 +38,7 @@ internal sealed class BrowserOwnerWindow:Window
             RequestHandler=new RestrictedRequestHandler(origins,GetBootstrap,NoticeBlocked),
             LifeSpanHandler=new RestrictedLifeSpanHandler(NoticeBlocked),
             DownloadHandler=new RestrictedDownloadHandler(),
+            DisplayHandler=desktopCursor,
             BrowserSettings=new BrowserSettings{Javascript=CefState.Enabled}
         };
         Content=browser;
@@ -84,6 +86,10 @@ internal sealed class BrowserOwnerWindow:Window
                 publish(new(BrowserProtocol.Version,command.Id,BrowserState.Ready,"NavigationAccepted"));break;
             case BrowserCommandKind.Resize:
                 Resize(command.Width,command.Height);publish(new(BrowserProtocol.Version,command.Id,BrowserState.Ready));break;
+            case BrowserCommandKind.DesktopCursor:
+                desktopCursor.SetWaiting(command.DesktopWaiting!.Value);
+                Observe("DesktopCursor", null, null, command.DesktopWaiting.Value ? "Wait" : "Default");
+                publish(new(BrowserProtocol.Version,command.Id,BrowserState.Ready));break;
             case BrowserCommandKind.Focus:
                 browser.Focus();publish(new(BrowserProtocol.Version,command.Id,BrowserState.Ready));break;
             case BrowserCommandKind.SelectionReply:

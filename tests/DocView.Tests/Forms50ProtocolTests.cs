@@ -5,6 +5,16 @@ namespace DocView.Tests;
 public sealed class Forms50ProtocolTests
 {
     [Fact]
+    public async Task DesktopCursorHasNoNavigationAuthorityAndRoundTripsExplicitState()
+    {
+        var cursor = new BrowserCommand(BrowserProtocol.Version, Guid.NewGuid(), BrowserCommandKind.DesktopCursor, DesktopWaiting: true);
+        cursor.Validate();
+        using var pipe = new MemoryStream(); await BrowserProtocol.WriteAsync(pipe, cursor, default); pipe.Position = 0;
+        Assert.Equal(cursor, await BrowserProtocol.ReadAsync<BrowserCommand>(pipe, default));
+        Assert.Throws<InvalidDataException>(() => (cursor with { DesktopWaiting = null }).Validate());
+        Assert.Throws<InvalidDataException>(() => (cursor with { Kind = BrowserCommandKind.Focus }).Validate());
+    }
+    [Fact]
     public async Task NavigationAcceptanceAndDocumentCompletionRoundTripIndependently()
     {
         Guid navigation = Guid.NewGuid();

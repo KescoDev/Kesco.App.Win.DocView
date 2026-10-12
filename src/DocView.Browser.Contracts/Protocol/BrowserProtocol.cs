@@ -74,7 +74,9 @@ public enum BrowserCommandKind
     /// <summary>Delivers a safe Application selection acknowledgement without a recursive host acknowledgement.</summary>
     SelectionReply,
     /// <summary>Closes this owned view and drains its native resources.</summary>
-    Close
+    Close,
+    /// <summary>Projects the desktop's shared wait state into its owned native child, without changing navigation.</summary>
+    DesktopCursor
 }
 /// <summary>Finite native browser state; messages intentionally omit URLs, captions and page contents.</summary>
 public enum BrowserState
@@ -138,7 +140,7 @@ public sealed record BrowserLookupIntent(string Kind, bool Multiple, string Quer
 /// <summary>Transport request captured by the WPF adapter, never supplied by a web page.</summary>
 public sealed record BrowserCommand(int Version, Guid Id, BrowserCommandKind Kind, long ParentHandle = 0,
     int ParentProcessId = 0, int Width = 1, int Height = 1, string[]? Origins = null, string? Address = null,
-    BrowserBootstrap? Bootstrap = null, EmbeddedSelectionReply? SelectionReply = null)
+    BrowserBootstrap? Bootstrap = null, EmbeddedSelectionReply? SelectionReply = null, bool? DesktopWaiting = null)
 {
     /// <summary>Safe representation excludes navigation query and capability.</summary>
     public override string ToString() => $"BrowserCommand({Id}, {Kind})";
@@ -155,6 +157,7 @@ public sealed record BrowserCommand(int Version, Guid Id, BrowserCommandKind Kin
             throw new InvalidDataException("Invalid browser address.");
         Bootstrap?.Validate();
         if (Kind == BrowserCommandKind.SelectionReply) { if (SelectionReply is null) throw new InvalidDataException("Missing selection reply."); SelectionReply.Validate(); }
+        if ((Kind == BrowserCommandKind.DesktopCursor) != (DesktopWaiting is not null)) throw new InvalidDataException("Invalid desktop cursor projection.");
     }
 }
 

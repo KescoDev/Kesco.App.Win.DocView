@@ -95,10 +95,12 @@ internal static partial class Program
                     }
                     await Loaded(first); Check(Mouse.OverrideCursor == Cursors.Wait, "DatabaseOutlivesLoadedPage");
                     var native = GetField(GetField(first, "display"), "current");
+                    await Task.Delay(150, limit.Token);
                     Check(NativeCursorQuery(native), "ActualNativeParentPreservesDatabaseWait");
                     database.Dispose(); database = null;
                     await main.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
                     Check(Mouse.OverrideCursor is null, "AllOwnersReleaseToDefault");
+                    await Task.Delay(150, limit.Token); NativeCursorQuery(native);
                     var signalrLimit = Stopwatch.StartNew();
                     while (ProofHub.Connects == 0 && signalrLimit.Elapsed < TimeSpan.FromSeconds(10)) await Task.Delay(50, limit.Token);
                     Check(ProofHub.Connects > 0, "ProductionPageOwnSignalRConnectedAfterLoad");
@@ -173,6 +175,19 @@ internal static partial class Program
     private static bool NativeCursorQuery(object native)
     {
         var handle = ((HwndHost)native).Handle;
+        var process = (Process)GetField(GetField(native, "process"), "process");
+        if (process.HasExited) throw new InvalidOperationException("OwnedBrowserExitedBeforeCursorQuery");
+        IntPtr leaf = IntPtr.Zero;
+        EnumChildWindows(handle, (child, _) =>
+        {
+            GetWindowThreadProcessId(child, out uint pid);
+            if (pid != process.Id) return true;
+            var name = new System.Text.StringBuilder(128); GetClassName(child, name, name.Capacity);
+            if (name.ToString() == "Internet Explorer_Server") leaf = child;
+            return true;
+        }, IntPtr.Zero);
+        if (leaf == IntPtr.Zero) throw new InvalidOperationException("ActualOwnedMshtmlLeafNotFound");
+        handle = leaf;
         var result = SendMessageTimeout(handle, 0x20, handle, new IntPtr(1 | (0x200 << 16)), 2, 2000, out var response);
         return result != IntPtr.Zero && response == new IntPtr(1);
     }
@@ -281,4 +296,8 @@ internal static partial class Program
     [DllImport("user32.dll", SetLastError = true)] private static extern IntPtr OpenInputDesktop(uint flags, bool inherit, uint access);
     [DllImport("user32.dll")] private static extern bool CloseDesktop(IntPtr desktop);
     [DllImport("user32.dll", SetLastError = true)] private static extern IntPtr SendMessageTimeout(IntPtr hwnd, uint message, IntPtr wParam, IntPtr lParam, uint flags, uint timeout, out IntPtr result);
+    private delegate bool ChildWindowVisitor(IntPtr hwnd, IntPtr parameter);
+    [DllImport("user32.dll")] private static extern bool EnumChildWindows(IntPtr parent, ChildWindowVisitor visit, IntPtr parameter);
+    [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint process);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetClassName(IntPtr hwnd, System.Text.StringBuilder name, int maximum);
 }

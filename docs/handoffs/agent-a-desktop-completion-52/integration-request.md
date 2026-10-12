@@ -2,7 +2,7 @@
 
 A52 is in progress in codex/agent-a-forms-ui-2026-10-12. Frozen B dependencies were imported unchanged from **65bd17202baab049b58a4ec9799bb747519ffe77** in separate dependency commit **abc97af3**. Their owner remains B; no other B implementation is imported.
 
-Common cursor wiring is now applied, not merely proposed: AttachLogger in production startup, detach before the startup-owned sink/factory, page scope in ElectronicFormDisplay, native HwndHost cursor query preserves global Wait. MainWindow borrows a non-owning diagnostic lifetime; its close cannot stop the common sink before final observer/cursor records. Final evidence will be in the A52 report.
+Common cursor wiring is now applied, not merely proposed: AttachLogger in production startup, detach before the startup-owned sink/factory, page scope in ElectronicFormDisplay. NativeBrowserWaitProjection reads the sole shared writer's state and coalesces a scalar DesktopCursor command into the existing owned IPC queue; it never writes Mouse.OverrideCursor. MSHTML leaf cursor hooks are limited to this process/STA under its own browser subtree and released on disposal. CEF native DisplayHandler projects the same flag; its runtime acceptance remains separate. Private protocol version2 is retained, but all strict DTO components must be rebuilt together; old v2 assemblies with the former command shape must not be mixed. MainWindow borrows a non-owning diagnostic lifetime; its close cannot stop the common sink before final observer/cursor records. Final evidence will be in the A52 report.
 
 ## SQL120 — exact A-owned budgets for B phase-budget handoff
 
