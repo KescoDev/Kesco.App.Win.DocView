@@ -1,14 +1,14 @@
 {
   "schema_version": 4,
   "repository": "KescoDev/Kesco.App.Win.DocView",
-  "updated_at": "2026-10-12T17:41:43+03:00",
+  "updated_at": "2026-10-12T17:10:28.624Z",
   "owner": "ChatGPT coordinator",
-  "phase": "PARALLEL_COMPLETION52_ASSIGNED",
+  "phase": "PREMERGE_CORRECTIONS53_ASSIGNED",
   "integration_branch": "codex/docview-rewrite",
   "integration_source_sha": "8b1832f3f1c735c121bb5319a9e088c21e20da5f",
   "integration_source_tree": "491b4f1a47d7afe0197e13bad98c6299af9a9c29",
-  "last_review": "docs/audits/parallel-completion-52-2026-10-12/coordinator-review.md",
-  "last_review_outcome": "MERGE_BLOCKED_PENDING_COMPLETION",
+  "last_review": "docs/audits/premerge-review-53-2026-10-12/coordinator-review.md",
+  "last_review_outcome": "MERGE_BLOCKED_R53_01_R53_02",
   "guard_priority_sha": null,
   "guard_manifest": null,
   "agent_a_branch": "codex/agent-a-forms-ui-2026-10-12",
@@ -16,35 +16,35 @@
   "agents": {
     "A": {
       "status": "ASSIGNED",
-      "task_id": "A-DESKTOP-COMPLETION-52",
-      "task": "docs/tasks/agent-a-desktop-completion-52-2026-10-12.md",
+      "task_id": "A-PREMERGE-CORRECTIONS-53",
+      "task": "docs/tasks/agent-a-premerge-corrections-53-2026-10-12.md",
       "branch": "codex/agent-a-forms-ui-2026-10-12",
-      "source_base": "ad36c7f927f12d9bff086b6785b710f6f9c3b397",
-      "product_base": "624a395681937b1eacaa38e40238b5ff1b45da30",
+      "source_base": "4a0400501dfbe34c9dbf9b6836416a5dec446122",
+      "product_base": "202d0e9726a3419ee3933549bdc90865f3eb0697",
       "allowed_integration_push": false,
       "allowed_own_branch_push": true,
       "product_source_read_only": false,
       "gui_allowed": true,
       "autostart": false,
       "process_started": false,
-      "expected_handoff": "docs/audits/agent-a-desktop-completion-52-2026-10-12/report.md",
-      "expected_receipt": "docs/audits/agent-a-desktop-completion-52-2026-10-12/report.json"
+      "expected_handoff": "docs/audits/agent-a-premerge-corrections-53-2026-10-12/report.md",
+      "expected_receipt": "docs/audits/agent-a-premerge-corrections-53-2026-10-12/report.json"
     },
     "B": {
       "status": "ASSIGNED",
-      "task_id": "B-THUMBNAIL-COMPLETION-52",
-      "task": "docs/tasks/agent-b-thumbnail-completion-52-2026-10-12.md",
+      "task_id": "B-PREMERGE-CORRECTIONS-53",
+      "task": "docs/tasks/agent-b-premerge-corrections-53-2026-10-12.md",
       "branch": "codex/agent-b-found-tiff-2026-10-12",
-      "source_base": "65bd17202baab049b58a4ec9799bb747519ffe77",
-      "product_base": "54e51e8e00897fc2c8911786708f6bcf9ef020f9",
+      "source_base": "3ceb83a4e7cade3ac4cbe7a2f72c3c21279c5cf1",
+      "product_base": "92ceb0e311b147275598c29fa488d653f7b4f869",
       "allowed_integration_push": false,
       "allowed_own_branch_push": true,
       "product_source_read_only": false,
       "gui_allowed": true,
       "autostart": false,
       "process_started": false,
-      "expected_handoff": "docs/audits/agent-b-thumbnail-completion-52-2026-10-12/report.md",
-      "expected_receipt": "docs/audits/agent-b-thumbnail-completion-52-2026-10-12/report.json"
+      "expected_handoff": "docs/audits/agent-b-premerge-corrections-53-2026-10-12/report.md",
+      "expected_receipt": "docs/audits/agent-b-premerge-corrections-53-2026-10-12/report.json"
     }
   },
   "ownership": {
@@ -54,13 +54,13 @@
     "shared_file_policy": "One physical implementation owner. Only two frozen cursor files may be copied unchanged by A from pin65bd172; no moving branch imports.",
     "protected_host_blob": "abf9a00dd0f61be53ee2f8530d805368d6b83e76"
   },
-  "ownership_revision": "PARALLEL52",
+  "ownership_revision": "PARALLEL52_WITH_NARROW_REVIEW53_IMPORT",
   "merge_plan": {
-    "status": "HOLD_FOR_COMPLETION52",
-    "integration_head": "3ef242b387322eb7a7432715a248e8c7e7212715",
-    "reviewed_a": "ad36c7f927f12d9bff086b6785b710f6f9c3b397",
-    "reviewed_b": "65bd17202baab049b58a4ec9799bb747519ffe77",
-    "next_gate": "Review completed A52/B52 handoffs and targeted integrated validation",
+    "status": "HOLD_FOR_CORRECTIONS53",
+    "integration_head": "b2fc9f36ffb008d6a3dfbd3859a2051fb5434678",
+    "reviewed_a": "4a0400501dfbe34c9dbf9b6836416a5dec446122",
+    "reviewed_b": "3ceb83a4e7cade3ac4cbe7a2f72c3c21279c5cf1",
+    "next_gate": "Review R53-01/R53-02 fixes; then coordinator merge and scoped integrated verification",
     "agents_may_merge": false
   },
   "historical_state_commit": "438ee5392d9394294ae77020039fe8a1b55f81d8",
@@ -196,7 +196,7 @@
   },
   "shared_stand_review_rule": "No shared lock even within one session; unique invocation mutex, own PID/starttime/SessionId/descendants and synthetic fixtures; bounded supervisor, owned cleanup only.",
   "integration_evidence_policy": "exclude_all_B_screenshots_and_embedded_bundles_and_agent_a_desktop_evidence_directory_from_final_tree_preserve_pinned_review_links",
-  "latest_user_direction": "Issue new assignments to both agents on the same existing branches; 2026-10-12 17:41 MSK.",
+  "latest_user_direction": "2026-10-12: Review both agents; merge only if no blockers. Two source-confirmed blockers remain; integration unchanged. 20:10 MSK clarification: SQL CommandTimeout120 must be configured only at the common database execution point; remove conflicting outer auto-cancellation rather than duplicate SQL defaults.",
   "audit_ownership": {
     "owner": "COORDINATOR",
     "task": "REVIEW_REV40_HANDOFFS",
@@ -620,7 +620,7 @@
       "autostart": false
     }
   },
-  "review_revision": "A50_B50_B51_REVIEW_TO_52",
+  "review_revision": "A52_B52_REVIEW53",
   "parallel_08_review": {
     "report": "docs/audits/parallel-08-review-2026-10-10/coordinator-review.md",
     "heads": {
@@ -749,40 +749,40 @@
     "allowed_exception": "Minimum isolation/guard/dependency change only for reproducible non-fax blocker; record causal evidence and non-fax regression; no feature development."
   },
   "current_parallel_assignment": {
+    "revision": 53,
     "status": "ASSIGNED",
-    "revision": 52,
-    "plan": "docs/tasks/parallel-completion-52-2026-10-12.md",
+    "plan": "docs/audits/premerge-review-53-2026-10-12/coordinator-review.md",
     "A": {
       "status": "ASSIGNED",
-      "task_id": "A-DESKTOP-COMPLETION-52",
-      "task": "docs/tasks/agent-a-desktop-completion-52-2026-10-12.md",
+      "task_id": "A-PREMERGE-CORRECTIONS-53",
+      "task": "docs/tasks/agent-a-premerge-corrections-53-2026-10-12.md",
       "branch": "codex/agent-a-forms-ui-2026-10-12",
-      "source_base": "ad36c7f927f12d9bff086b6785b710f6f9c3b397",
-      "product_base": "624a395681937b1eacaa38e40238b5ff1b45da30",
+      "source_base": "4a0400501dfbe34c9dbf9b6836416a5dec446122",
+      "product_base": "202d0e9726a3419ee3933549bdc90865f3eb0697",
       "allowed_integration_push": false,
       "allowed_own_branch_push": true,
       "product_source_read_only": false,
       "gui_allowed": true,
       "autostart": false,
       "process_started": false,
-      "expected_handoff": "docs/audits/agent-a-desktop-completion-52-2026-10-12/report.md",
-      "expected_receipt": "docs/audits/agent-a-desktop-completion-52-2026-10-12/report.json"
+      "expected_handoff": "docs/audits/agent-a-premerge-corrections-53-2026-10-12/report.md",
+      "expected_receipt": "docs/audits/agent-a-premerge-corrections-53-2026-10-12/report.json"
     },
     "B": {
       "status": "ASSIGNED",
-      "task_id": "B-THUMBNAIL-COMPLETION-52",
-      "task": "docs/tasks/agent-b-thumbnail-completion-52-2026-10-12.md",
+      "task_id": "B-PREMERGE-CORRECTIONS-53",
+      "task": "docs/tasks/agent-b-premerge-corrections-53-2026-10-12.md",
       "branch": "codex/agent-b-found-tiff-2026-10-12",
-      "source_base": "65bd17202baab049b58a4ec9799bb747519ffe77",
-      "product_base": "54e51e8e00897fc2c8911786708f6bcf9ef020f9",
+      "source_base": "3ceb83a4e7cade3ac4cbe7a2f72c3c21279c5cf1",
+      "product_base": "92ceb0e311b147275598c29fa488d653f7b4f869",
       "allowed_integration_push": false,
       "allowed_own_branch_push": true,
       "product_source_read_only": false,
       "gui_allowed": true,
       "autostart": false,
       "process_started": false,
-      "expected_handoff": "docs/audits/agent-b-thumbnail-completion-52-2026-10-12/report.md",
-      "expected_receipt": "docs/audits/agent-b-thumbnail-completion-52-2026-10-12/report.json"
+      "expected_handoff": "docs/audits/agent-b-premerge-corrections-53-2026-10-12/report.md",
+      "expected_receipt": "docs/audits/agent-b-premerge-corrections-53-2026-10-12/report.json"
     }
   },
   "previous_parallel_09_assignment": {
@@ -939,8 +939,8 @@
   },
   "merge_hold": {
     "active": true,
-    "reason": "KNOWN_PRODUCTION_THUMBNAIL_ROUTING_AND_CURSOR_INTEGRATION_GATES",
-    "review": "docs/audits/parallel-completion-52-2026-10-12/coordinator-review.md"
+    "reason": "R53-01_SQL120_OUTER_CANCELLATION_AND_R53-02_EDITOR_THUMBNAIL_RETRY",
+    "review": "docs/audits/premerge-review-53-2026-10-12/coordinator-review.md"
   },
   "single_instance_contract": {
     "id": "DOCVIEW-SINGLE-INSTANCE-01",
@@ -1421,7 +1421,7 @@
     "notice": "Historical state had lagged behind AGENTS; see current incident reports."
   },
   "last_user_log_review": "docs/audits/electronic-forms-tiff-2026-10-12/triage.md",
-  "current_merge_status": "HOLD_UNTIL_COMPLETION52_REVIEW",
+  "current_merge_status": "HOLD_FOR_TWO_SOURCE_CONFIRMED_CORRECTIONS",
   "previous_assignment_before_revision52": {
     "agents": {
       "A": {
@@ -1520,5 +1520,42 @@
     },
     "review_revision": "INCIDENT48_POSTMERGE_NOGUI",
     "last_review": "docs/audits/merge-incident48-2026-10-12/coordinator-followup-2026-10-12.md"
+  },
+  "previous_assignment_before_revision53": {
+    "status": "ASSIGNED",
+    "revision": 52,
+    "plan": "docs/tasks/parallel-completion-52-2026-10-12.md",
+    "A": {
+      "status": "ASSIGNED",
+      "task_id": "A-DESKTOP-COMPLETION-52",
+      "task": "docs/tasks/agent-a-desktop-completion-52-2026-10-12.md",
+      "branch": "codex/agent-a-forms-ui-2026-10-12",
+      "source_base": "ad36c7f927f12d9bff086b6785b710f6f9c3b397",
+      "product_base": "624a395681937b1eacaa38e40238b5ff1b45da30",
+      "allowed_integration_push": false,
+      "allowed_own_branch_push": true,
+      "product_source_read_only": false,
+      "gui_allowed": true,
+      "autostart": false,
+      "process_started": false,
+      "expected_handoff": "docs/audits/agent-a-desktop-completion-52-2026-10-12/report.md",
+      "expected_receipt": "docs/audits/agent-a-desktop-completion-52-2026-10-12/report.json"
+    },
+    "B": {
+      "status": "ASSIGNED",
+      "task_id": "B-THUMBNAIL-COMPLETION-52",
+      "task": "docs/tasks/agent-b-thumbnail-completion-52-2026-10-12.md",
+      "branch": "codex/agent-b-found-tiff-2026-10-12",
+      "source_base": "65bd17202baab049b58a4ec9799bb747519ffe77",
+      "product_base": "54e51e8e00897fc2c8911786708f6bcf9ef020f9",
+      "allowed_integration_push": false,
+      "allowed_own_branch_push": true,
+      "product_source_read_only": false,
+      "gui_allowed": true,
+      "autostart": false,
+      "process_started": false,
+      "expected_handoff": "docs/audits/agent-b-thumbnail-completion-52-2026-10-12/report.md",
+      "expected_receipt": "docs/audits/agent-b-thumbnail-completion-52-2026-10-12/report.json"
+    }
   }
 }
