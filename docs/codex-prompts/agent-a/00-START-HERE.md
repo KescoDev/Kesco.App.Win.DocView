@@ -1,3 +1,9 @@
+# Следующее задание56 — пока не начинать
+
+Сейчас завершить A55 непосредственно в codex/docview-rewrite. После принятия проверки координатором и выделения отдельной ветки выполнить [A56 — анализ и оптимизация DB обращений](../../tasks/agent-a-sql-optimization-56-2026-10-12.md). [Общий план56/ownership](../../tasks/parallel-sql-optimization-56-2026-10-12.md). Новые ветки пока не созданы, старые feature branches для новых задач не использовать. Это очередь задач, не разрешение начать её в integration. Прочитать обновлённые START/state при активации.
+
+---
+
 # А — постпроверка merge55 в codex/docview-rewrite
 
 [Задание55](../../tasks/agent-a-postmerge-55-2026-10-12.md), [review](../../audits/merge-55-2026-10-12/coordinator-review.md). Merge fc66573c4af99e7753f2eff55d845eb6f3038084. Перейти безопасно, сохранить local/untracked; новая ветка не нужна. Обычные integration commits только minimal merge corrections/tests/report. Б WAIT. Прежние A53/A54 завершены.
