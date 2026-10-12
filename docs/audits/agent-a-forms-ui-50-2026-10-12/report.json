@@ -1,0 +1,1498 @@
+{
+    "Task":  "A-FORMS-UI-50",
+    "Branch":  "codex/agent-a-forms-ui-2026-10-12",
+    "Status":  "IMPLEMENTED_SCOPED_HANDOFF_PARTIAL_REAL_ACCEPTANCE",
+    "ProductCommit":  "624a395681937b1eacaa38e40238b5ff1b45da30",
+    "ProductTree":  "d1531d17a6b03bd128bd4c8c7c5607328fcf2b9d",
+    "TaskBaseline":  "8b1832f3f1c735c121bb5319a9e088c21e20da5f",
+    "CoordinatorDocs":  "3ef242b387322eb7a7432715a248e8c7e7212715",
+    "LegacyCommit":  "cda8bc4eb27e7c72189ed40781b1d10cbebf1537",
+    "BRequestInspectedAt":  "65bd17202baab049b58a4ec9799bb747519ffe77",
+    "ProtectedHostBlob":  "abf9a00dd0f61be53ee2f8530d805368d6b83e76",
+    "Tests":  {
+                  "Failed":  0,
+                  "Total":  179,
+                  "Passed":  179
+              },
+    "Items":  {
+                  "L49_01":  "PARTIAL_FOREGROUND_UNAVAILABLE",
+                  "L49_02":  "FIXTURE_PASS_REAL_PARTIAL",
+                  "L49_06":  "SCOPED_PASS_DPI_MATRIX_PARTIAL",
+                  "L49_09":  "LOCAL_IMPLEMENTED_COMMON_INTEGRATION_PENDING",
+                  "L49_04":  "SCOPED_PASS_DOMAIN_PARTIAL",
+                  "L49_07":  "NOT_OWNED_B",
+                  "L49_05":  "SCOPED_PASS_SAVE_AND_EXTERNAL_ACCEPTANCE_GATES",
+                  "L49_08":  "SCOPED_JSONL_PASS_NATIVE_FIELDS_PARTIAL",
+                  "L49_03":  "SCOPED_GUI_PASS"
+              },
+    "Browser":  {
+                    "Success":  true,
+                    "Failure":  null,
+                    "Cases":  [
+                                  {
+                                      "Case":  "SlowMainDocumentOver20Seconds",
+                                      "Passed":  true,
+                                      "ElapsedMs":  22106
+                                  },
+                                  {
+                                      "Case":  "ActualSignalRWebSocketConnectReconnectAndIdle",
+                                      "Passed":  true,
+                                      "Connections":  2,
+                                      "IdleSeconds":  32,
+                                      "Onload":  true,
+                                      "ButtonHandler":  true,
+                                      "InputValidation":  true,
+                                      "DiagnosticOnly":  false,
+                                      "OtherTransports":  "NOT_RUN"
+                                  },
+                                  {
+                                      "Case":  "OwnedEmployeeProfileMainDocumentAndClose",
+                                      "Passed":  true,
+                                      "EmployeeId":  42,
+                                      "NativeWrites":  false
+                                  },
+                                  {
+                                      "Case":  "OwnedEmployeeProfileCloseDuringMainDocumentLoad",
+                                      "Passed":  true,
+                                      "ElapsedMs":  12
+                                  },
+                                  {
+                                      "Case":  "PageScriptCloseAttemptDoesNotTerminateDesktopOwnedHost",
+                                      "Passed":  true
+                                  },
+                                  {
+                                      "Case":  "ActualMainDocument404",
+                                      "Passed":  true
+                                  },
+                                  {
+                                      "Case":  "UnexpectedExactOwnedHostExit",
+                                      "Passed":  true,
+                                      "ExitCode":  -1
+                                  },
+                                  {
+                                      "Case":  "CallerCancellation",
+                                      "Passed":  true
+                                  }
+                              ],
+                    "NativeScriptErrorInJsonl":  true,
+                    "NativeNavigationErrorInJsonl":  true,
+                    "Events":  [
+                                   "EngineConfiguration",
+                                   "DocumentCompleted",
+                                   "NavigationStart",
+                                   "MainDocumentStart",
+                                   "FrameNavigation",
+                                   "DocumentNavigated",
+                                   "ScriptDiagnosticsAttached",
+                                   "DocumentCompleted",
+                                   "NavigationEnd",
+                                   "DocumentNavigated",
+                                   "MainDocumentLoaded",
+                                   "ScriptError",
+                                   "Dispose",
+                                   "Detach",
+                                   "ExpectedEof",
+                                   "StderrDrain",
+                                   "Abort",
+                                   "ProcessExit",
+                                   "EngineConfiguration",
+                                   "DocumentCompleted",
+                                   "NavigationStart",
+                                   "MainDocumentStart",
+                                   "FrameNavigation",
+                                   "DocumentNavigated",
+                                   "ScriptDiagnosticsAttached",
+                                   "DocumentCompleted",
+                                   "NavigationEnd",
+                                   "DocumentNavigated",
+                                   "MainDocumentLoaded",
+                                   "Dispose",
+                                   "Detach",
+                                   "StderrDrain",
+                                   "ExpectedEof",
+                                   "Abort",
+                                   "ProcessExit",
+                                   "EngineConfiguration",
+                                   "DocumentCompleted",
+                                   "NavigationStart",
+                                   "MainDocumentStart",
+                                   "FrameNavigation",
+                                   "NavigationEnd",
+                                   "Abort",
+                                   "Dispose",
+                                   "ProcessExit",
+                                   "StderrDrain",
+                                   "EngineConfiguration",
+                                   "DocumentCompleted",
+                                   "NavigationStart",
+                                   "MainDocumentStart",
+                                   "FrameNavigation",
+                                   "DocumentNavigated",
+                                   "ScriptDiagnosticsAttached",
+                                   "DocumentCompleted",
+                                   "NavigationEnd",
+                                   "DocumentNavigated",
+                                   "MainDocumentLoaded",
+                                   "Dispose",
+                                   "Detach",
+                                   "StderrDrain",
+                                   "ExpectedEof",
+                                   "Abort",
+                                   "ProcessExit",
+                                   "EngineConfiguration",
+                                   "DocumentCompleted",
+                                   "NavigationStart",
+                                   "MainDocumentStart",
+                                   "FrameNavigation",
+                                   "NavigationError",
+                                   "NavigationEnd",
+                                   "Abort",
+                                   "Dispose",
+                                   "ProcessExit",
+                                   "StderrDrain",
+                                   "EngineConfiguration",
+                                   "DocumentCompleted",
+                                   "NavigationStart",
+                                   "MainDocumentStart",
+                                   "FrameNavigation",
+                                   "DocumentNavigated",
+                                   "ScriptDiagnosticsAttached",
+                                   "DocumentCompleted",
+                                   "NavigationEnd",
+                                   "DocumentNavigated",
+                                   "StderrDrain",
+                                   "Dispose",
+                                   "Abort",
+                                   "ProcessExit",
+                                   "EngineConfiguration",
+                                   "DocumentCompleted",
+                                   "NavigationStart",
+                                   "Abort",
+                                   "NavigationEnd",
+                                   "Dispose",
+                                   "ProcessExit",
+                                   "StderrDrain"
+                               ],
+                    "Marks":  {
+                                  "request:/mark/click":  2,
+                                  "request:/external.js":  3,
+                                  "script-failure-fired":  1,
+                                  "request:/missing":  1,
+                                  "request:/card.aspx":  1,
+                                  "request:/mark/onload":  2,
+                                  "request:/mark/script-failure-fired":  1,
+                                  "onload":  2,
+                                  "request:/missing-resource.png":  3,
+                                  "click":  2,
+                                  "slow-response":  1,
+                                  "validated":  2,
+                                  "request:/hub":  3,
+                                  "request:/slow":  2,
+                                  "request:/mark/validated":  2,
+                                  "request:/form":  1,
+                                  "request:/close":  1
+                              },
+                    "Engine":  "Legacy",
+                    "ActualHost":  true,
+                    "RealDomain":  false,
+                    "SignalRImplementedByFixturePage":  true
+                },
+    "Folders":  {
+                    "Passed":  true,
+                    "Failure":  null,
+                    "Checks":  [
+                                   "SharedFoldersHiddenOwnFoldersPreserved",
+                                   "ActualMainFolderUsesBoundedFirstPage",
+                                   "ActualMainFolderLists205FilesAndNestedDirectory",
+                                   "MainWatcherShowsAddedFile",
+                                   "ScannerEquivalentNestedEmptyFolderUsesMainWorkspace",
+                                   "LegacyFileLaunchUsesMainEditor",
+                                   "LocalFileHasNoArchiveOrFaxAuthority",
+                                   "TreeOnlyDirectoriesAndMainListSelectedFile",
+                                   "MainEditorShowsFullPath",
+                                   "FullEditorSurfaceInMainWindow",
+                                   "ActualWorkerFrameDisplayed",
+                                   "SecondPageNavigation",
+                                   "DistinctSecondPagePixelsDecoded",
+                                   "RotationCreatesDraft",
+                                   "CancelPreservesOriginalFileAndDraft",
+                                   "CancelFolderNavigationPreservesDraft",
+                                   "UndoRestoresCleanDraft",
+                                   "MissingFilePreservesVisibleEditor",
+                                   "SharingViolationPreservesVisibleEditor",
+                                   "DuplicatePathReusesEditorAndTreeLeaf",
+                                   "DiscardReturnsToArchiveAndReleasesFileEditor",
+                                   "OriginalSourceBytesUnchanged",
+                                   "FileCanReopenAfterArchiveNavigation",
+                                   "TwoPagePdfDecodedAndSourceUnchanged",
+                                   "RasterDecodedAndUnchanged.png",
+                                   "RasterDecodedAndUnchanged.jpg",
+                                   "RasterDecodedAndUnchanged.bmp",
+                                   "ChangedSourceFreezesEditingAndHidesStaleFrame",
+                                   "WindowCloseCancelsAndDrainsPendingImport"
+                               ],
+                    "Sql":  false,
+                    "ActualMainWindow":  true,
+                    "ActualWorker":  true,
+                    "Backend":  "Managed",
+                    "Pid":  19776,
+                    "SessionId":  2,
+                    "StartTimeUtc":  "2026-10-12T14:07:37.4231622Z",
+                    "WpfSha256":  "EB193F5EE3834C82799907E5FD24C70FC9787D0A221D3F6384FDA7C46501B033",
+                    "WorkerAssemblySha256":  "0DD3E2C1EDAA0D6906CD0A8199911C4E6DD5CC20CF96F5F818C9143644742039"
+                },
+    "Visuals":  {
+                    "Success":  true,
+                    "Failure":  null,
+                    "Cases":  [
+                                  {
+                                      "Width":  760,
+                                      "VariantCount":  101,
+                                      "RealizedVariants":  3,
+                                      "ZoomEnabled":  true,
+                                      "Scale":  0.5,
+                                      "SignatureRows":  3,
+                                      "SignatureImageId":  10,
+                                      "RasterScreenshot":  "preview-760.png"
+                                  },
+                                  {
+                                      "Width":  420,
+                                      "VariantCount":  101,
+                                      "RealizedVariants":  3,
+                                      "ZoomEnabled":  true,
+                                      "Scale":  0.5,
+                                      "SignatureRows":  3,
+                                      "SignatureImageId":  10,
+                                      "RasterScreenshot":  "preview-420.png"
+                                  },
+                                  {
+                                      "ElectronicSignatureScope":  1,
+                                      "WritesAfterCancel":  0
+                                  }
+                              ],
+                    "ActualReusableContentSurface":  true,
+                    "NativePerMonitorDpi":  "NOT_RUN",
+                    "SignatureNativeWrites":  false
+                },
+    "Focus":  {
+                  "AltTab":  "NOT_RUN",
+                  "SuccessfulRouteAssertions":  0,
+                  "RealProductionRoutes":  false,
+                  "ProbePassed":  false,
+                  "Reason":  "InteractiveChildForegroundUnavailable",
+                  "Status":  "PARTIAL"
+              },
+    "LoggingCoverage":  {
+                            "NativeEvents":  [
+                                                 "Abort",
+                                                 "Detach",
+                                                 "Dispose",
+                                                 "DocumentCompleted",
+                                                 "DocumentNavigated",
+                                                 "EngineConfiguration",
+                                                 "ExpectedEof",
+                                                 "FrameNavigation",
+                                                 "MainDocumentLoaded",
+                                                 "MainDocumentStart",
+                                                 "NavigationEnd",
+                                                 "NavigationError",
+                                                 "NavigationStart",
+                                                 "ProcessExit",
+                                                 "ScriptDiagnosticsAttached",
+                                                 "ScriptError",
+                                                 "StderrDrain"
+                                             ],
+                            "JsonlReceipts":  [
+                                                  {
+                                                      "Sha256":  "7767671456431B0D63EA84931E51D27457F568631D354CDE7D69329EB992FD76",
+                                                      "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-BrowserPinned-401db80cb7094de7a5b7b21ad0d083f1\\logs\\2026-10-12\\2596d7ee3e424c4f9d355b7228a0f0da\\docview.jsonl"
+                                                  }
+                                              ],
+                            "UnobservedFields":  [
+                                                     "MSHTML script message/line/column/stack",
+                                                     "per-resource HTTP status",
+                                                     "general production SignalR transport lifecycle"
+                                                 ],
+                            "Http404Recorded":  true,
+                            "NativeErrorCodeFieldPresent":  true,
+                            "ScriptErrorRecorded":  true
+                        },
+    "Runtime":  [
+                    {
+                        "Sha256":  "EB193F5EE3834C82799907E5FD24C70FC9787D0A221D3F6384FDA7C46501B033",
+                        "Path":  "C:\\docView_migration\\docView\\tools\\validation\\forms-ui-50\\Proof\\bin\\tiff\\Managed\\Release\\net10.0-windows\\DocView.Presentation.Wpf.dll"
+                    },
+                    {
+                        "Sha256":  "61E0C62C9C83E69A309C6B257F585ED7C39042C40C12276BE6B9A664F317C839",
+                        "Path":  "C:\\docView_migration\\docView\\tools\\validation\\forms-ui-50\\Proof\\bin\\tiff\\Managed\\Release\\net10.0-windows\\DocView.Presentation.Core.dll"
+                    },
+                    {
+                        "Sha256":  "2B10D2298AE79203A11E9E18961DAC8BB7ADF4045DFAA647F6F752594AC8291E",
+                        "Path":  "C:\\docView_migration\\docView\\tools\\validation\\forms-ui-50\\Proof\\bin\\tiff\\Managed\\Release\\net10.0-windows\\DocView.Infrastructure.dll"
+                    },
+                    {
+                        "Sha256":  "8F478B4A52689D03ADE557EEB127009BC0AAC1244E66BE57C378BF7D13070C6F",
+                        "Path":  "C:\\docView_migration\\docView\\tools\\validation\\forms-ui-50\\Proof\\bin\\tiff\\Managed\\Release\\net10.0-windows\\DocView.Browser.Contracts.dll"
+                    },
+                    {
+                        "Sha256":  "FE16572AF66BFE293158792929E22AA168ABF87FFCDF2B431EBA823C4C9D07A3",
+                        "Path":  "C:\\docView_migration\\docView\\tools\\validation\\forms-ui-50\\Proof\\bin\\tiff\\Managed\\Release\\net10.0-windows\\DocView.Browser.Wpf.dll"
+                    },
+                    {
+                        "Sha256":  "9C910023EE4EBCC0B31E01074E2313CFAA64190874F0807A33B2DEF5E3705DB5",
+                        "Path":  "C:\\docView_migration\\docView\\tools\\validation\\forms-ui-50\\Proof\\bin\\tiff\\Managed\\Release\\net10.0-windows\\LegacyBrowserHost\\DocView.Browser.LegacyHost.dll"
+                    },
+                    {
+                        "Sha256":  "98F3C1BA5FEAF599F8B4465A34FB6923CCAEDAE9CEFE48FD57639985381D14DD",
+                        "Path":  "C:\\docView_migration\\docView\\src\\DocView.Browser.LegacyHost\\bin\\tiff\\Managed\\Release\\net10.0-windows\\win-x64\\DocView.Browser.LegacyHost.exe"
+                    },
+                    {
+                        "Sha256":  "9C910023EE4EBCC0B31E01074E2313CFAA64190874F0807A33B2DEF5E3705DB5",
+                        "Path":  "C:\\docView_migration\\docView\\src\\DocView.Browser.LegacyHost\\bin\\tiff\\Managed\\Release\\net10.0-windows\\win-x64\\DocView.Browser.LegacyHost.dll"
+                    },
+                    {
+                        "Sha256":  "2C4523205821824D518B3A08A72FF6DEEC1C5C345BCD4867853247C2060E6A01",
+                        "Path":  "C:\\docView_migration\\docView\\src\\DocView.Browser.Host\\bin\\tiff\\Managed\\Release\\net10.0-windows\\win-x64\\DocView.Browser.Host.dll"
+                    }
+                ],
+    "Invocations":  [
+                        {
+                            "Harness":  {
+                                            "Success":  true,
+                                            "NativeExitCode":  0,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  180,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  37,
+                                            "FailureType":  null
+                                        },
+                            "Receipts":  [
+                                             {
+                                                 "Sha256":  "AE4352DF4E28C4C66A84CA56707561EE8E409D283991719873ED316DD90F7CDC",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-BuildPinned-7cc1cad95d0340128bd22737f44eb265\\harness-result.json"
+                                             },
+                                             {
+                                                 "Sha256":  "A1E7EC5405DABF3A81A40AC10BBED6739664783522B7CF69B34685544F97ECF9",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-BuildPinned-7cc1cad95d0340128bd22737f44eb265\\invocation-release.json"
+                                             },
+                                             {
+                                                 "Sha256":  "938960A8346A459A9946B58B7EEFAF8494B9813C668F29BE84EA28E089EFB3CA",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-BuildPinned-7cc1cad95d0340128bd22737f44eb265\\owned-exit-observations.json"
+                                             },
+                                             {
+                                                 "Sha256":  "B99C76E69723434C328AFCFBCD96664FDAA543DF4ED5B28A369FA6D4A6257E83",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-BuildPinned-7cc1cad95d0340128bd22737f44eb265\\owned-runtime-identities.json"
+                                             }
+                                         ],
+                            "Name":  "BuildPinned",
+                            "ArtifactDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-BuildPinned-7cc1cad95d0340128bd22737f44eb265",
+                            "Release":  {
+                                            "MutexReturned":  true,
+                                            "SharedAdmission":  false
+                                        }
+                        },
+                        {
+                            "Harness":  {
+                                            "Success":  true,
+                                            "NativeExitCode":  0,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  180,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  4,
+                                            "FailureType":  null
+                                        },
+                            "Receipts":  [
+                                             {
+                                                 "Sha256":  "D51F2A4DAE6A9B1F2865B3DAFC3CB5D022F261EEFA0CEDC4171FE2B4FBF5220B",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-BuildFoldersPinned-b0cb92dc58b84386a6a921a3b6ef4a70\\harness-result.json"
+                                             },
+                                             {
+                                                 "Sha256":  "A1E7EC5405DABF3A81A40AC10BBED6739664783522B7CF69B34685544F97ECF9",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-BuildFoldersPinned-b0cb92dc58b84386a6a921a3b6ef4a70\\invocation-release.json"
+                                             },
+                                             {
+                                                 "Sha256":  "59BE2714A7CADCFF0D812482F4550E94A22E2D015FBEE7BDC5C61AFA79DB4774",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-BuildFoldersPinned-b0cb92dc58b84386a6a921a3b6ef4a70\\owned-exit-observations.json"
+                                             },
+                                             {
+                                                 "Sha256":  "9110D0EECA082F26A21D5A2D19D65D059AD76FAAA74F45C9C4687EB33869D849",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-BuildFoldersPinned-b0cb92dc58b84386a6a921a3b6ef4a70\\owned-runtime-identities.json"
+                                             }
+                                         ],
+                            "Name":  "BuildFoldersPinned",
+                            "ArtifactDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-BuildFoldersPinned-b0cb92dc58b84386a6a921a3b6ef4a70",
+                            "Release":  {
+                                            "MutexReturned":  true,
+                                            "SharedAdmission":  false
+                                        }
+                        },
+                        {
+                            "Harness":  {
+                                            "Success":  true,
+                                            "NativeExitCode":  0,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  180,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  21,
+                                            "FailureType":  null
+                                        },
+                            "Receipts":  [
+                                             {
+                                                 "Sha256":  "5497FA58CA63A656463AEF9014331CE039C363BF91252BF9C6B3F7A744F605E1",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-TestsLinks-488a3f827af149398de008d92b1ecc7a\\forms50.trx"
+                                             },
+                                             {
+                                                 "Sha256":  "928ABDE99DF7A94D7C45949041F6FFFBA26BCEA561DE1C239B4F8C20265CABC5",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-TestsLinks-488a3f827af149398de008d92b1ecc7a\\harness-result.json"
+                                             },
+                                             {
+                                                 "Sha256":  "A1E7EC5405DABF3A81A40AC10BBED6739664783522B7CF69B34685544F97ECF9",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-TestsLinks-488a3f827af149398de008d92b1ecc7a\\invocation-release.json"
+                                             },
+                                             {
+                                                 "Sha256":  "DCA84C08956897AA336B93EF6E34B8443B71C2BD74BB917E94A7B8B1B9D534C3",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-TestsLinks-488a3f827af149398de008d92b1ecc7a\\owned-exit-observations.json"
+                                             },
+                                             {
+                                                 "Sha256":  "24076CC71F0F73BB1CE9439993B3B9F7E2D59A7E398ACE05C8B6AB9AD5AFD850",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-TestsLinks-488a3f827af149398de008d92b1ecc7a\\owned-runtime-identities.json"
+                                             }
+                                         ],
+                            "Name":  "TestsLinks",
+                            "ArtifactDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-TestsLinks-488a3f827af149398de008d92b1ecc7a",
+                            "Release":  {
+                                            "MutexReturned":  true,
+                                            "SharedAdmission":  false
+                                        }
+                        },
+                        {
+                            "Harness":  {
+                                            "Success":  true,
+                                            "NativeExitCode":  0,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  200,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  9,
+                                            "FailureType":  null
+                                        },
+                            "Receipts":  [
+                                             {
+                                                 "Sha256":  "FDB4AF1E26095E2D77329844C6D1A0ECD6DF381A4D42CBDB05B9BA86AD53B65C",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-BrowserPinned-401db80cb7094de7a5b7b21ad0d083f1\\browser.json"
+                                             },
+                                             {
+                                                 "Sha256":  "30B0C33B0C86D29E602BEEC9A70D18127F7DDDAE65666EB59DFF549CBB32E5FB",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-BrowserPinned-401db80cb7094de7a5b7b21ad0d083f1\\harness-result.json"
+                                             },
+                                             {
+                                                 "Sha256":  "A1E7EC5405DABF3A81A40AC10BBED6739664783522B7CF69B34685544F97ECF9",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-BrowserPinned-401db80cb7094de7a5b7b21ad0d083f1\\invocation-release.json"
+                                             },
+                                             {
+                                                 "Sha256":  "3394424C9BE0BECB713C3BC0CC6DDB6CAD4B5E5B290CC03D118ECC1A527A367C",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-BrowserPinned-401db80cb7094de7a5b7b21ad0d083f1\\owned-exit-observations.json"
+                                             },
+                                             {
+                                                 "Sha256":  "A0E7A79F10455E0EE87DC956311E82919A710AAD3AEE8C1647797E72B731C3CA",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-BrowserPinned-401db80cb7094de7a5b7b21ad0d083f1\\owned-runtime-identities.json"
+                                             }
+                                         ],
+                            "Name":  "BrowserPinned",
+                            "ArtifactDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-BrowserPinned-401db80cb7094de7a5b7b21ad0d083f1",
+                            "Release":  {
+                                            "MutexReturned":  true,
+                                            "SharedAdmission":  false
+                                        }
+                        },
+                        {
+                            "Harness":  {
+                                            "Success":  true,
+                                            "NativeExitCode":  0,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  210,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  52,
+                                            "FailureType":  null
+                                        },
+                            "Receipts":  [
+                                             {
+                                                 "Sha256":  "AB4948AC0D101E78E94CFC6A5DAE093FE132A538C8CD397F6B7497CAE1EA3CC0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\external-file-proof.json"
+                                             },
+                                             {
+                                                 "Sha256":  "ADC6F6146F6A84F39F3875962B8359FBB4AAD27C22769995F1E93743C30CA2FB",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\harness-result.json"
+                                             },
+                                             {
+                                                 "Sha256":  "A1E7EC5405DABF3A81A40AC10BBED6739664783522B7CF69B34685544F97ECF9",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\invocation-release.json"
+                                             },
+                                             {
+                                                 "Sha256":  "04D27E5A5C765CACE0A5D014443819F1256B307AAF724EC0F8C0A7BB62FCA91B",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\owned-exit-observations.json"
+                                             },
+                                             {
+                                                 "Sha256":  "24B734DC7C9BAC2BD7FA0EE0B8BBFA7EC9ACEBA9A628C8B6D98C8D2D9E8A5394",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\owned-runtime-identities.json"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-000.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-001.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-002.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-003.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-004.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-005.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-006.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-007.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-008.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-009.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-010.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-011.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-012.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-013.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-014.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-015.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-016.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-017.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-018.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-019.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-020.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-021.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-022.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-023.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-024.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-025.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-026.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-027.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-028.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-029.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-030.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-031.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-032.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-033.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-034.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-035.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-036.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-037.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-038.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-039.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-040.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-041.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-042.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-043.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-044.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-045.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-046.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-047.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-048.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-049.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-050.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-051.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-052.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-053.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-054.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-055.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-056.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-057.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-058.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-059.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-060.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-061.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-062.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-063.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-064.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-065.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-066.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-067.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-068.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-069.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-070.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-071.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-072.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-073.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-074.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-075.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-076.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-077.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-078.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-079.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-080.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-081.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-082.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-083.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-084.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-085.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-086.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-087.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-088.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-089.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-090.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-091.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-092.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-093.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-094.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-095.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-096.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-097.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-098.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-099.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-100.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-101.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-102.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-103.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-104.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-105.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-106.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-107.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-108.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-109.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-110.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-111.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-112.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-113.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-114.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-115.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-116.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-117.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-118.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-119.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-120.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-121.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-122.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-123.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-124.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-125.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-126.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-127.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-128.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-129.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-130.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-131.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-132.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-133.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-134.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-135.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-136.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-137.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-138.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-139.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-140.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-141.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-142.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-143.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-144.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-145.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-146.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-147.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-148.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-149.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-150.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-151.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-152.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-153.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-154.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-155.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-156.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-157.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-158.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-159.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-160.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-161.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-162.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-163.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-164.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-165.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-166.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-167.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-168.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-169.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-170.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-171.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-172.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-173.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-174.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-175.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-176.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-177.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-178.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-179.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-180.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-181.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-182.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-183.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-184.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-185.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-186.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-187.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-188.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-189.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-190.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-191.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-192.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-193.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-194.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-195.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-196.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-197.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-198.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-199.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-200.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-201.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-202.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-203.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\paged-204.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\single-page.png"
+                                             },
+                                             {
+                                                 "Sha256":  "9DA2CB979C90B085EC8335CAA887BB3FA023537AE3247927139FDCBE4149E7D0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88\\watch-added.png"
+                                             }
+                                         ],
+                            "Name":  "FoldersPinned",
+                            "ArtifactDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FoldersPinned-50ec8448a2c04bedaa7fc274dca70d88",
+                            "Release":  {
+                                            "MutexReturned":  true,
+                                            "SharedAdmission":  false
+                                        }
+                        },
+                        {
+                            "Harness":  {
+                                            "Success":  true,
+                                            "NativeExitCode":  0,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  180,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  2,
+                                            "FailureType":  null
+                                        },
+                            "Receipts":  [
+                                             {
+                                                 "Sha256":  "B15908FE3569119CE9E71E6D30F73DC8B2528274B3919229AAA5448AC898E760",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-VisualsPinned-28b6517eace84a85bfd3325ec4c2a5e6\\harness-result.json"
+                                             },
+                                             {
+                                                 "Sha256":  "A1E7EC5405DABF3A81A40AC10BBED6739664783522B7CF69B34685544F97ECF9",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-VisualsPinned-28b6517eace84a85bfd3325ec4c2a5e6\\invocation-release.json"
+                                             },
+                                             {
+                                                 "Sha256":  "83DD1DA2C855AB49E2157F354ADE91F4F521D21267B0AF1BC69E201096FE3658",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-VisualsPinned-28b6517eace84a85bfd3325ec4c2a5e6\\owned-exit-observations.json"
+                                             },
+                                             {
+                                                 "Sha256":  "61474987954B8DBA6EB652AEFF24649AA525E980A54A7F22B4D792B9C7920BF9",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-VisualsPinned-28b6517eace84a85bfd3325ec4c2a5e6\\owned-runtime-identities.json"
+                                             },
+                                             {
+                                                 "Sha256":  "BA31727F163ABDC97EE25FB281104D2F8A59072BA57F8CB8094695C487DA3790",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-VisualsPinned-28b6517eace84a85bfd3325ec4c2a5e6\\preview-420.png"
+                                             },
+                                             {
+                                                 "Sha256":  "4F5AB5D5820790A78149FF4AEE43683576FEFE00287865EFCD84FB3B5B44D06F",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-VisualsPinned-28b6517eace84a85bfd3325ec4c2a5e6\\preview-760.png"
+                                             },
+                                             {
+                                                 "Sha256":  "B3C3E3097EA48C6951AF5039CB44F305EB433456FB82FD022AA7FA7FDE1874E0",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-VisualsPinned-28b6517eace84a85bfd3325ec4c2a5e6\\visuals.json"
+                                             }
+                                         ],
+                            "Name":  "VisualsPinned",
+                            "ArtifactDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-VisualsPinned-28b6517eace84a85bfd3325ec4c2a5e6",
+                            "Release":  {
+                                            "MutexReturned":  true,
+                                            "SharedAdmission":  false
+                                        }
+                        },
+                        {
+                            "Harness":  {
+                                            "Success":  false,
+                                            "NativeExitCode":  1,
+                                            "NormalExit":  true,
+                                            "ForcedCleanup":  false,
+                                            "DeadlineSeconds":  180,
+                                            "WholeTreeProven":  true,
+                                            "RetainedSubsetProven":  true,
+                                            "PipesDrained":  true,
+                                            "ObservedOwnProcesses":  2,
+                                            "FailureType":  null
+                                        },
+                            "Receipts":  [
+                                             {
+                                                 "Sha256":  "77B99AF5AE2810D02A5175768F2BDC8973F0117B45046C5C2665BE0B1BBBFFBE",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FocusPinned-0a5cd3c44579426b8e8d1996aa6967e2\\focus.json"
+                                             },
+                                             {
+                                                 "Sha256":  "D84A3B9CF22D0F8F00B8A6494600F51BE1D04A61C92FA2F3A2EA2EFD76F56293",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FocusPinned-0a5cd3c44579426b8e8d1996aa6967e2\\harness-result.json"
+                                             },
+                                             {
+                                                 "Sha256":  "A1E7EC5405DABF3A81A40AC10BBED6739664783522B7CF69B34685544F97ECF9",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FocusPinned-0a5cd3c44579426b8e8d1996aa6967e2\\invocation-release.json"
+                                             },
+                                             {
+                                                 "Sha256":  "F4C181F9E63A77B371AD74F3115F9698366FD7F389677AA42F4B847EB745A957",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FocusPinned-0a5cd3c44579426b8e8d1996aa6967e2\\owned-exit-observations.json"
+                                             },
+                                             {
+                                                 "Sha256":  "E68AC7F06EC0D8471327F5126FD5BD70B289E650EB698461E047CB4CB8E5C1C1",
+                                                 "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FocusPinned-0a5cd3c44579426b8e8d1996aa6967e2\\owned-runtime-identities.json"
+                                             }
+                                         ],
+                            "Name":  "FocusPinned",
+                            "ArtifactDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Forms50-FocusPinned-0a5cd3c44579426b8e8d1996aa6967e2",
+                            "Release":  {
+                                            "MutexReturned":  true,
+                                            "SharedAdmission":  false
+                                        }
+                        }
+                    ],
+    "RemainingGates":  [
+                           "Interactive focus routes and AltTab",
+                           "Real problematic domain form and original EOF cause",
+                           "Combined B common cursor logger/page scope/native HWND parallel validation",
+                           "Safe local Save source-identity contract",
+                           "Real scanner/UNC inaccessible-path recovery/repeated SingleInstance delivery",
+                           "Native signature/profile/preference acceptance",
+                           "Per-monitor DPI/main-separate viewer matrix",
+                           "Native page close interception event"
+                       ],
+    "PublicationPerformed":  false,
+    "BSourceMerged":  false,
+    "ProductionSqlWrites":  false,
+    "RegistryWrites":  false,
+    "AllOwnMutexReturned":  true,
+    "AllFinalProcessesNormallyDrained":  true
+}
