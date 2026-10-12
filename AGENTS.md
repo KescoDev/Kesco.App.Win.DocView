@@ -1,3 +1,11 @@
+# Следующий этап56 — задания поставлены в очередь, 12.10.2026 22:16 МСК
+
+[План56 и границы](docs/tasks/parallel-sql-optimization-56-2026-10-12.md): **сначала принять A55, затем создать отдельные ветки от принятой integration базы, только затем начинать оптимизации**. Сейчас А продолжает A55 в codex/docview-rewrite, Б WAIT_POSTMERGE55; новые ветки пока не созданы.
+Б получает [B56](docs/tasks/agent-b-thumbnail-sql-56-2026-10-12.md): проверки доступа/версии/архивных копий только при загрузке изображения; rotations группой для недостающих видимых страниц; thumbnail render/cache-hit без SQL, resize без повторного decode. Это прямое уточнение пользователя выше прежних обязательных per-thumbnail DB rechecks, только в указанном scope.
+А после разделения получает [A56](docs/tasks/agent-a-sql-optimization-56-2026-10-12.md): анализ и оптимизация остальных DB обращений вне content/thumbnail ownership Б. Одни physical files не менять параллельно. Central120/cursor/receipt/write contracts, protected host и fax pause сохраняются. Публикация только docs; текущая проверка merge не завершена этим назначением.
+
+---
+
 # Merge55 — А проверяет объединение, Б ожидает
 
 Merge **fc66573c4af99e7753f2eff55d845eb6f3038084**, tree **85da904829ae2a9b478c4f4ed61ced8e54908d57**, опубликован в codex/docview-rewrite вместе с актуальными coordinator docs. [Review](docs/audits/merge-55-2026-10-12/coordinator-review.md): прежние R53/R54 blockers закрыты scoped; общий runtime ещё требует проверки.

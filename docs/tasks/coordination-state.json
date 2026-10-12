@@ -1,7 +1,7 @@
 {
   "schema_version": 4,
   "repository": "KescoDev/Kesco.App.Win.DocView",
-  "updated_at": "2026-10-12T18:55:13.854Z",
+  "updated_at": "2026-10-12T19:16:29Z",
   "owner": "ChatGPT coordinator",
   "phase": "MERGED55_POSTMERGE_VALIDATION_ASSIGNED",
   "integration_branch": "codex/docview-rewrite",
@@ -27,7 +27,8 @@
       "autostart": false,
       "process_started": false,
       "expected_handoff": "docs/audits/agent-a-postmerge-55-2026-10-12/report.md",
-      "expected_receipt": "docs/audits/agent-a-postmerge-55-2026-10-12/report.json"
+      "expected_receipt": "docs/audits/agent-a-postmerge-55-2026-10-12/report.json",
+      "next_task": "docs/tasks/agent-a-sql-optimization-56-2026-10-12.md"
     },
     "B": {
       "status": "WAIT_POSTMERGE55",
@@ -43,7 +44,8 @@
       "autostart": false,
       "process_started": false,
       "expected_handoff": "docs/audits/agent-b-transient-thumbnail-corrections-54-2026-10-12/report.md",
-      "expected_receipt": "docs/audits/agent-b-transient-thumbnail-corrections-54-2026-10-12/report.json"
+      "expected_receipt": "docs/audits/agent-b-transient-thumbnail-corrections-54-2026-10-12/report.json",
+      "next_task": "docs/tasks/agent-b-thumbnail-sql-56-2026-10-12.md"
     }
   },
   "ownership": {
@@ -199,7 +201,7 @@
   },
   "shared_stand_review_rule": "No shared lock even within one session; unique invocation mutex, own PID/starttime/SessionId/descendants and synthetic fixtures; bounded supervisor, owned cleanup only.",
   "integration_evidence_policy": "exclude_all_B_screenshots_and_embedded_bundles_and_agent_a_desktop_evidence_directory_from_final_tree_preserve_pinned_review_links",
-  "latest_user_direction": "2026-10-12 21:51 MSK: review both agents and merge if normal. A54/B54 accepted scoped, merged with exact parents; A assigned integrated verification.",
+  "latest_user_direction": "2026-10-12 22:16 MSK: queue B thumbnail DB corrections after accepted merge validation and separate branch; queue DB access analysis/optimization after branch split.",
   "audit_ownership": {
     "owner": "COORDINATOR",
     "task": "REVIEW_REV40_HANDOFFS",
@@ -424,8 +426,25 @@
     "report": "docs/audits/merge-incident48-2026-10-12/coordinator-review.md"
   },
   "future_parallel_assignment": {
-    "status": "SUPERSEDED_BY_REVISION35",
-    "previous_plan": "docs/tasks/parallel-completion-8h-plan-2026-10-10.md"
+    "status": "QUEUED_AFTER_A55_REVIEW_AND_BRANCH_SPLIT",
+    "plan": "docs/tasks/parallel-sql-optimization-56-2026-10-12.md",
+    "activation_requires": [
+      "Coordinator accepts A55 report/fixes",
+      "Two separate branches from one accepted integration commit",
+      "Record actual refs/base and activate START/state"
+    ],
+    "branches_created": false,
+    "base_sha": null,
+    "A": {
+      "task_id": "A-SQL-OPTIMIZATION-56",
+      "task": "docs/tasks/agent-a-sql-optimization-56-2026-10-12.md",
+      "planned_branch": "codex/agent-a-sql-optimization-56"
+    },
+    "B": {
+      "task_id": "B-THUMBNAIL-SQL-56",
+      "task": "docs/tasks/agent-b-thumbnail-sql-56-2026-10-12.md",
+      "planned_branch": "codex/agent-b-thumbnail-sql-56"
+    }
   },
   "previous_follow_up_automation": {
     "id": "6ac40c9624f08191a4e5b20240a56125",
@@ -1636,5 +1655,13 @@
       "expected_handoff": "docs/audits/agent-b-transient-thumbnail-corrections-54-2026-10-12/report.md",
       "expected_receipt": "docs/audits/agent-b-transient-thumbnail-corrections-54-2026-10-12/report.json"
     }
+  },
+  "thumbnail_database_contract": {
+    "status": "USER_APPROVED_QUEUED_IMPLEMENTATION",
+    "task": "docs/tasks/agent-b-thumbnail-sql-56-2026-10-12.md",
+    "authority_revision_copies": "Image load only; no per-thumbnail or per-viewport-group revalidation",
+    "rotations": "One bounded batch for missing visible pages; reuse within image-load session",
+    "thumbnail_render_sql": 0,
+    "scope": "Viewer/editor thumbnails only; writes/receipts/full-view unchanged"
   }
 }
