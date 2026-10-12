@@ -1,3 +1,14 @@
+# Текущие задания revision52 — 12.10.2026 17:41 МСК
+
+Пользователь поручил выдать новые задания в **тех же ветках** после review. [Общий план52 и точное владение](docs/tasks/parallel-completion-52-2026-10-12.md) выше прежних assignment/WAIT.
+- А: [A52 desktop completion](docs/tasks/agent-a-desktop-completion-52-2026-10-12.md), codex/agent-a-forms-ui-2026-10-12: общий page/DB cursor wiring, новый WPF dispatcher-paused incident, фактический child foreground.
+- Б: [B52 thumbnail completion](docs/tasks/agent-b-thumbnail-completion-52-2026-10-12.md), codex/agent-b-found-tiff-2026-10-12: полный production viewer/editor маршрут base-only миниатюр, session/cache/filter/scheduler, три failing tests и actual GUI.
+Известные B51 стыки прямо переданы Б — не ждать повторного ownership разрешения. А разрешён только неизменённый pinned перенос двух B cursor files из65bd17202baab049b58a4ec9799bb747519ffe77 по плану; owner Б, API frozen. Иные чужие product files/moving branches не импортировать. Все paths и gates — в плане.
+Обычный push каждого в своей текущей ветке; merge/main/integration запрещены агентам. Protected host не читать/не менять, local/untracked сохранить, факсы и старый close122 paused. Новый WPF incident А52 — отдельный scope. [Review](docs/audits/parallel-completion-52-2026-10-12/coordinator-review.md) не объявляет runtime PASS. После новых отчётов остановиться до review; публикация документов не запускает процессы.
+Ниже история: при конфликте действует revision52.
+
+---
+
 # Уточнение revision51 — миниатюры без слоёв, 12.10.2026 15:32 МСК
 
 [Задание B51](docs/tasks/agent-b-thumbnails-base-only-51-2026-10-12.md) обязательно дополнительно к B50. Пользователь утвердил исключение DB stamps и наложенных TIFF/Wang/PDF/draft annotations из миниатюр. Впечатанные отметки остаются частью базы. Full-view/редактирование слоёв/печать/export/save сохраняют слои. Б исправляет также полную перезагрузку миниатюр при resize; точные дополнительные owned paths перечислены в B51 и исключены из scope А. Другие назначения/ветки/ограничения revision50 сохраняются; при конфликте действует это новое уточнение. Координатор публикует только задания, product-реализация и её проверка ещё предстоят.

@@ -1,3 +1,11 @@
+# Агент Б — revision52, работа возобновлена в прежней ветке
+
+[Новое задание B52](../../tasks/agent-b-thumbnail-completion-52-2026-10-12.md) и [общая карта владения52](../../tasks/parallel-completion-52-2026-10-12.md) обязательны. Ветка **codex/agent-b-found-tiff-2026-10-12**, продолжить свой текущий product; новые branches не создавать. Сохранить local/untracked, обычный push только своей ветки, no merge. Получить новые документы до начала.
+Исправить полную цепочку base-only миниатюр: session wrappers/editor render/cache/filter/scheduler теперь прямо ваши. Закрыть три failing tests и actual viewer/editor acceptance.
+Ожидаемый отчёт: docs/audits/agent-b-thumbnail-completion-52-2026-10-12/report.md и report.json. После сдачи ждать review; старый WAIT завершён этим назначением. Ниже история, при конфликте действует52.
+
+---
+
 # Агент Б — B-FOUND-TIFF-50, работа возобновлена
 
 **Рабочая ветка: codex/agent-b-found-tiff-2026-10-12.** Перейти безопасно, сохранив local/untracked/evidence.
