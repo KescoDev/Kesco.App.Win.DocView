@@ -68,7 +68,8 @@ public sealed partial class DocumentStampOverlayService(IDocumentStampOverlayRea
             ct.ThrowIfCancellationRequested();
             if (source is null || source.Overlay != chosen) return new(DocumentStampReviewOutcome.Conflict);
             if (source.Encoded is not { Length: > 0 and <= DocumentStampCatalogService.MaximumAppearanceBytes } encoded ||
-                encoded.LongLength != chosen.ImageBytes) throw new InvalidDataException("Unavailable stamp appearance.");
+                encoded.LongLength != chosen.ImageBytes) throw DocumentStampReadDiagnostic.Invalid("AppearanceRead", "ArtworkUnavailableOrLengthMismatch",
+                    signatureId, chosen.ImageBytes, source.Encoded?.LongLength);
             var after = await ReadPageCoreAsync(expected.Baseline, expected.Page, ct).ConfigureAwait(false);
             if (after.Outcome != DocumentStampReviewOutcome.Available) return new(after.Outcome);
             if (!SamePage(expected, after.Review!)) return new(DocumentStampReviewOutcome.Conflict);
@@ -86,10 +87,12 @@ public sealed partial class DocumentStampOverlayService(IDocumentStampOverlayRea
         var source = await reader.ReadPageAsync(expected.Scope, page, token).ConfigureAwait(false);
         token.ThrowIfCancellationRequested();
         if (source is null) return new(DocumentStampReviewOutcome.Denied);
-        if (source.Page != page || source.Rows is null || source.Rows.Count > MaximumStamps)
-            throw new InvalidDataException("Invalid stamp page review.");
-        var rows = source.Rows.OrderBy(x => x.Signature.Id).ToImmutableArray();
+        if (source.Page != page) throw DocumentStampReadDiagnostic.Invalid("PageMetadata", "ReturnedPageMismatch", expected: page, actual: source.Page);
+        if (source.Rows is null) throw DocumentStampReadDiagnostic.Invalid("PageMetadata", "MissingRows");
+        if (source.Rows.Count > MaximumStamps) throw DocumentStampReadDiagnostic.Invalid("PageMetadata", "RowBudgetExceeded", expected: MaximumStamps, actual: source.Rows.Count);
+        var rows = source.Rows.ToImmutableArray();
         ValidateRows(before, page, source.Rotation, rows);
+        rows = rows.OrderBy(x => x.Signature.Id).ToImmutableArray();
         var after = await signatures.ReadAsync(expected.Scope, token).ConfigureAwait(false);
         token.ThrowIfCancellationRequested();
         if (after is null) return new(DocumentStampReviewOutcome.Denied);
@@ -100,16 +103,26 @@ public sealed partial class DocumentStampOverlayService(IDocumentStampOverlayRea
     /// <summary>Accepts signed coordinates/angles but not incomplete geometry, duplicate identities or cross-image rows.</summary>
     private static void ValidateRows(DocumentSignatureSnapshot baseline, int page, int rotation, ImmutableArray<DocumentStampOverlay> rows)
     {
-        if (rotation is not (0 or 90 or 180 or 270) || rows.IsDefault || rows.Length > MaximumStamps ||
-            rows.Any(x => x is null || x.Signature is not { Id: > 0, Page: > 0, X: not null, Y: not null, Zoom: > 0 } s ||
-                s.ImageId != baseline.Scope.ImageId || s.Page != page || s.Kind is not (100 or 101) ||
-                s.Kind == 100 && s.StampId is not > 0 || x.ImageBytes is < 0) ||
-            rows.Select(x => x.Signature.Id).Distinct().Count() != rows.Length)
-            throw new InvalidDataException("Invalid stamp page metadata.");
+        if (rotation is not (0 or 90 or 180 or 270)) throw DocumentStampReadDiagnostic.Invalid("PageMetadata", "InvalidPageRotation", actual: rotation);
+        if (rows.IsDefault) throw DocumentStampReadDiagnostic.Invalid("PageMetadata", "MissingRows");
+        if (rows.Length > MaximumStamps) throw DocumentStampReadDiagnostic.Invalid("PageMetadata", "RowBudgetExceeded", expected: MaximumStamps, actual: rows.Length);
+        foreach (var row in rows)
+        {
+            if (row?.Signature is not { Id: > 0 } s) throw DocumentStampReadDiagnostic.Invalid("PageMetadata", "MissingSignatureIdentity");
+            string? reason = s.Page is not > 0 ? "InvalidPage" : s.X is null ? "MissingX" : s.Y is null ? "MissingY" :
+                s.Zoom is not > 0 ? "ZoomNotPositive" : s.ImageId != baseline.Scope.ImageId ? "ImageIdentityMismatch" :
+                s.Page != page ? "PageIdentityMismatch" : s.Kind is not (100 or 101) ? "UnsupportedSignatureKind" :
+                s.Kind == 100 && s.StampId is not > 0 ? "MissingRegularStampIdentity" : row.ImageBytes is < 0 ? "NegativeArtworkLength" : null;
+            if (reason is not null) throw DocumentStampReadDiagnostic.Invalid("PageMetadata", reason, s.Id,
+                actual: reason == "ZoomNotPositive" ? s.Zoom : reason == "PageIdentityMismatch" ? s.Page : null);
+        }
+        if (rows.Select(x => x.Signature.Id).Distinct().Count() != rows.Length)
+            throw DocumentStampReadDiagnostic.Invalid("PageMetadata", "DuplicateSignatureIdentity");
         var actual = baseline.Properties.Signatures.Where(x => x.ImageId == baseline.Scope.ImageId && x.Page == page && x.Kind is 100 or 101)
             .OrderBy(x => x.Id);
         if (!rows.Select(x => x.Signature).OrderBy(x => x.Id).SequenceEqual(actual))
-            throw new InvalidDataException("Stamp page and signature review disagree.");
+            throw DocumentStampReadDiagnostic.Invalid("SignatureReview", "PageAndSignatureProjectionMismatch",
+                expected: actual.Count(), actual: rows.Length);
     }
 
     private static bool SamePage(DocumentStampPageReview left, DocumentStampPageReview right) =>
@@ -145,13 +158,30 @@ public sealed partial class DocumentStampOverlayService(IDocumentStampOverlayRea
         catch (OperationCanceledException) when (token.IsCancellationRequested) { outcome = "Cancelled"; throw; }
         catch (OperationCanceledException) when (limit.IsCancellationRequested)
         { outcome = "TimedOut"; throw new DocumentContentException("Превышено время загрузки штампов страницы."); }
-        catch (NotSupportedException)
-        { outcome = "Unsupported"; throw new DocumentContentException("Наложение штампов для геометрии этой страницы пока не поддерживается."); }
+        catch (NotSupportedException error)
+        { outcome = "Unsupported"; LogFailure(error); throw DocumentStampReadDiagnostic.Preserve("Наложение штампов для геометрии этой страницы пока не поддерживается.", error, operation); }
         catch (Exception error)
         {
-            logger.LogWarning("Existing stamp read failed with {ExceptionType}", error.GetType().Name);
-            throw new DocumentContentException("Не удалось загрузить штампы страницы. Обновите документ.");
+            LogFailure(error);
+            throw DocumentStampReadDiagnostic.Preserve("Не удалось загрузить штампы страницы. Обновите документ.", error, operation);
         }
         finally { logger.LogInformation("Existing stamp read ended {Outcome} in {ElapsedMs} ms", outcome, watch.ElapsedMilliseconds); }
+        void LogFailure(Exception error)
+        {
+            var detail = error.Data[DocumentStampReadDiagnostic.DiagnosticKey] as DocumentStampReadDiagnostic;
+            logger.LogWarning("Existing stamp read failed with {ExceptionType}: stage {Stage}, reason {Reason}, signature {ItemId}, expected {Expected}, actual {Actual}, inner type {InnerExceptionType}",
+                error.GetType().Name, detail?.Stage ?? operation, detail?.Reason ?? "UnclassifiedPrimaryFailure", detail?.SignatureId,
+                detail?.Expected, detail?.Actual, error.InnerException?.GetType().Name);
+            int depth = 0;
+            for (Exception? cause = error; cause is not null && depth < 8; cause = cause.InnerException, depth++)
+            {
+                // Method identities only: never exception messages, file paths, SQL text or parameter values.
+                var frames = new StackTrace(cause, false).GetFrames() ?? [];
+                string methods = string.Join(";", frames.Take(12).Select(f => f.GetMethod()).Where(m => m is not null)
+                    .Select(m => m!.DeclaringType?.FullName + "." + m.Name));
+                logger.LogWarning("Stamp primary chain {Count}: {ExceptionType}, HRESULT {HResult}, methods {TechnicalMethods}",
+                    depth, cause.GetType().FullName, cause.HResult, methods);
+            }
+        }
     }
 }

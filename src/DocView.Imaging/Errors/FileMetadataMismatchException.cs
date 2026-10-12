@@ -6,4 +6,6 @@ public sealed class FileMetadataMismatchException:Exception
 {
     /// <summary>Creates a content-integrity error without sensitive filesystem diagnostics.</summary>
     public FileMetadataMismatchException():base("Image file does not match its metadata."){}
+    /// <summary>Read/render mismatch facts from the protected source handle, without its path.</summary>
+    public DocView.Imaging.Contracts.PageFailureDiagnostic? Diagnostic { get; init; }
 }

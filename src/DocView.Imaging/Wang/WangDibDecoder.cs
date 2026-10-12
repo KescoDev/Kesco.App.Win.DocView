@@ -19,30 +19,37 @@ internal static class WangDibDecoder
     {
         if (transparentRgb is > 0xFFFFFF) throw new ArgumentOutOfRangeException(nameof(transparentRgb));
         var bytes = payload.Span; token.ThrowIfCancellationRequested();
-        if (bytes.Length < 40 || U32(bytes, 0) != 40 || U16(bytes, 12) != 1 || U32(bytes, 16) != 0)
-            throw new UnsupportedDocumentFeaturesException();
+        if (bytes.Length < 40) throw WangReadFailure.Refuse("WangDib", "TruncatedHeader", expected: 40, actual: bytes.Length);
+        if (U32(bytes, 0) != 40) throw WangReadFailure.Refuse("WangDib", "HeaderVariantUnsupported", expected: 40, actual: U32(bytes, 0));
+        if (U16(bytes, 12) != 1) throw WangReadFailure.Refuse("WangDib", "PlaneCountUnsupported", expected: 1, actual: U16(bytes, 12));
+        if (U32(bytes, 16) != 0) throw new UnsupportedDocumentFeaturesException()
+            { Diagnostic = new("WangDib", "CompressionUnsupported", Compression: U32(bytes, 16)) };
         int width = I32(bytes, 4), signedHeight = I32(bytes, 8); int bits = U16(bytes, 14);
         if (width is < 1 or > PageProtocol.MaxDimension || signedHeight is 0 or int.MinValue ||
             Math.Abs(signedHeight) > PageProtocol.MaxDimension || bits is not (1 or 4 or 8 or 16 or 24 or 32))
-            throw new UnsupportedDocumentFeaturesException();
+            throw new UnsupportedDocumentFeaturesException()
+                { Diagnostic = new("WangDib", "DimensionsOrBitDepthUnsupported", Expected: PageProtocol.MaxDimension,
+                    Actual: width, BitsPerSample: bits) };
         int height = Math.Abs(signedHeight);
-        if ((long)width * height > PageProtocol.MaxPixels) throw new UnsupportedDocumentFeaturesException();
+        if ((long)width * height > PageProtocol.MaxPixels) throw WangReadFailure.Refuse("WangDib", "PixelBudgetExceeded",
+            expected: PageProtocol.MaxPixels, actual: (long)width * height);
         uint used = U32(bytes, 32); int paletteCount;
         if (bits <= 8)
         {
             uint maximum = 1u << bits;
-            if (used > maximum) throw new UnsupportedDocumentFeaturesException();
+            if (used > maximum) throw WangReadFailure.Refuse("WangDib", "PaletteCountOutOfBounds", expected: maximum, actual: used);
             paletteCount = (int)(used == 0 ? maximum : used);
         }
         else
         {
-            if (used != 0) throw new UnsupportedDocumentFeaturesException();
+            if (used != 0) throw WangReadFailure.Refuse("WangDib", "TrueColorPaletteUnsupported", expected: 0, actual: used);
             paletteCount = 0;
         }
         int stride = checked((int)(((long)width * bits + 31) / 32 * 4)), start = checked(40 + paletteCount * 4);
         long rasterBytes = (long)stride * height; uint declared = U32(bytes, 20);
         if (start > bytes.Length || rasterBytes > bytes.Length - start || declared != 0 &&
-            (declared < rasterBytes || declared > bytes.Length - start)) throw new UnsupportedDocumentFeaturesException();
+            (declared < rasterBytes || declared > bytes.Length - start)) throw WangReadFailure.Refuse("WangDib", "RasterPayloadBoundsMismatch",
+                expected: rasterBytes, actual: bytes.Length - start);
         var pixels = new byte[checked(width * height * 4)];
         for (int y = 0; y < height; y++)
         {

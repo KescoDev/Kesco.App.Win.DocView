@@ -31,6 +31,8 @@ public sealed record PageReply(int PageCount, int Width, int Height, int ByteCou
 {
     /// <summary>Actual source dimensions from this render; never inferred from the stamp raster grid.</summary>
     public RenderSourceGeometry? SourceGeometry { get; init; }
+    /// <summary>Additive technical error detail; older workers may omit it. Never carries pixel/content data.</summary>
+    public PageFailureDiagnostic? Failure { get; init; }
 }
 
 /// <summary>One bounded preview frame; ownership of Pixels transfers to the caller, which must not mutate shared UI data.</summary>
