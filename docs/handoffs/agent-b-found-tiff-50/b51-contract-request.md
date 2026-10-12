@@ -45,3 +45,7 @@ Additional concrete adapter stitches found during end-to-end tracing:
 - `Infrastructure/DocumentSave/StandDocumentPageRenderer.cs`: implement the additive thumbnail port using `ProcessEditingArtifactProvider.RenderThumbnailAsync` under its existing stand-only source ownership. Explicit demo `Simulation/Content/SimulatedDocumentContent.cs::SimulatedContentRenderer` should acknowledge Thumbnail only for its existing synthetic base pixels.
 
 These files were not in B51's exact transferred list. No parallel edits made; requesting narrow ownership confirmation or owner-applied exact routing. Production viewer and editor integration cannot be declared complete until these stitches are applied.
+
+## Reviewable source checkpoint
+
+Implementation is now published in `65385ff5`, final narrow diagnostics/tests in `54e51e8e`. See [B50/B51 report](../../audits/agent-b-found-tiff-50-2026-10-12/report.md). Actual dual worker IPC, standalone WPF layer display and viewer retention pass. Final targeted matrix is36 PASS/3 FAIL/0 skip; the three existing editor thumbnail tests expose the unforwarded purpose/old cache+scheduler route. No failure is deleted or marked skip. Assigning/applying the listed exact stitches is required before B51 production acceptance; no product-wide PASS requested.
