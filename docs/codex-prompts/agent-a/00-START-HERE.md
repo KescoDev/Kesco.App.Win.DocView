@@ -1,3 +1,11 @@
+# Агент А — сначала INCIDENT-48
+
+Прочитать [приоритетное задание](../../tasks/test-session-priority-2026-10-12.md), [разбор лога](../../audits/test-session-2026-10-12/triage.md) и верхний блок AGENTS.md.
+Порядок: **INC48-1 UI crash → INC48-5 electronic forms → archive replacement47**. UI/формы/конфигурация и SQL form reader — ваш scope. Imaging/stamp исправления принадлежат Б.
+Рабочая ветка прежняя. После scoped исправлений и проверок продолжить revision47 ниже; эти исходные задачи не отменены. Новое назначение выше конфликтующих ограничений revision47 только в явно указанном scope. Не выполнять merge и не возобновлять факсы/close122.
+
+---
+
 # Агент А — A-ARCHIVE-REPLACEMENT-47
 
 Ветка **codex/agent-a-archive-replacement-2026-10-12**. Product baseline **d39c8cd35c4390089772b71376e85e2453d15c8a**.

@@ -1,3 +1,13 @@
+# Приоритет 12.10.2026 — INCIDENT-48, отказы пользовательского запуска
+
+Сначала выполнить [приоритетное задание INCIDENT-48](docs/tasks/test-session-priority-2026-10-12.md) по [разбору приложенного лога](docs/audits/test-session-2026-10-12/triage.md), затем вернуться к revision47. Ветки прежние: А — **codex/agent-a-archive-replacement-2026-10-12**, Б — **codex/agent-b-image-fidelity-2026-10-12**.
+А: UI crash DataGrid/UI Automation, затем электронные формы по фактическому URL из БД и legacy. Б: реальные TIFF annotations, DB stamps и IntegrityViolation.
+Для Б снимается прежний blanket product read-only **только в явно перечисленных imaging/read-render/stamp файлах INCIDENT-48**. А сохраняет UI/forms/Program/config/SQL form-reader и save scope; Б их не редактирует. Общие физические файлы передавать через координатора, не править параллельно.
+Перед изменениями получить актуальные документы своей ветки, сохранить уже сделанную работу; никаких reset/clean/rebase. Обычные commit/push только в своей ветке, merge не выполнять. Protected host, SQL2008R2/schema/rights, Managed/cache defaults, SingleInstance и console policies сохраняются. Факсы и close122 остаются отложенными.
+Source review/log triage не равны runtime PASS; установить точную пользовательскую сборку и воспроизвести реальные отказы. Исходный лог/connection strings/реальные файлы в Git не публиковать. При конфликте этот блок и INCIDENT-48 выше revision47 и исторических назначений.
+
+---
+
 # Приоритет пользователя 12.10.2026 08:25 МСК — revision47, две отдельные ветки
 
 Пользователь назначил А пункт1 (замена архивного изображения), Б пункт6 (качество TIFF/PDF). [План и непересекающееся владение](docs/tasks/archive-replacement-image-fidelity-plan-2026-10-12.md).
