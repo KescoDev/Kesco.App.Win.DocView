@@ -226,6 +226,8 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
         }
         catch (EditingPageRenderFailureException error)
         {
+            if (purpose == PageRenderPurpose.Thumbnail)
+                throw new ThumbnailRenderException(error.Code, null, "Не удалось прочитать базовую страницу рабочей копии.");
             throw new DocumentContentException(error.Code switch
             {
                 "UnsupportedContent" => "Просмотр этих слоёв или преобразование цвета этой страницы ещё не поддерживаются. Исходные данные сохранены.",

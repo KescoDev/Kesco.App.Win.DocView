@@ -269,6 +269,16 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
         }
         catch (DocumentSaveOperationException error)
         { outcome = "SavePreparationRejected"; return new(EditingRequestOutcome.Failed, Capture()) { SaveIssue = error.Issue }; }
+        catch (Exception error) when (pending.Request is RenderEditingPage { Purpose: DocumentRenderPurpose.Thumbnail } &&
+            error is ThumbnailRenderException or InvalidDataException or NotSupportedException)
+        {
+            outcome = "ThumbnailRefused";
+            var failure = EditingThumbnailFailure.Classify(error);
+            try { logger.LogWarning("Editing thumbnail refused with {FailureCode}, terminal {Terminal}, artifact wide {ArtifactWide}",
+                failure.Code, failure.Terminal, failure.ArtifactWide); } catch { }
+            if (failure.ArtifactWide) renditionCache.RemoveOwner(renditionOwner);
+            return new(EditingRequestOutcome.Failed, Capture(), "Не удалось загрузить базовую миниатюру.") { ThumbnailFailure = failure };
+        }
         catch (ArgumentException)
         { outcome = "Invalid"; return new(EditingRequestOutcome.Failed, Capture(), "Недопустимые параметры действия или страницы."); }
         catch (TimeoutException)

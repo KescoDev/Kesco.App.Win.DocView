@@ -14,6 +14,14 @@ public sealed partial class DocumentEditorViewModel
     private bool loadingThumbnails;
     private string thumbnailError = "";
     private Dictionary<Guid, (EditingPage Page, PageFrame Frame)> thumbnailPixels = [];
+    private sealed record ThumbnailRefusal(EditingThumbnailFailure Policy, long At);
+    private readonly Dictionary<Guid, (EditingPage Page, ThumbnailRefusal Failure)> thumbnailFailures = [];
+    private readonly Dictionary<Guid, ThumbnailRefusal> thumbnailArtifactFailures = [];
+    private TimeProvider thumbnailClock = TimeProvider.System;
+    /// <summary>Page candidates rejected by retained failure admission, not native calls.</summary>
+    public long ThumbnailRetrySuppressedCount { get; private set; }
+    /// <summary>Actual thumbnail ExecuteAsync admissions, separate from main-page requests.</summary>
+    public long ThumbnailExecuteCount { get; private set; }
     /// <summary>Only realized viewport rows, in current caller order.</summary>
     public IReadOnlyList<EditingPageThumbnail> VisibleThumbnails => visibleThumbnails;
     /// <summary>Whether the single bounded consumer has unsettled demand.</summary>
@@ -35,6 +43,8 @@ public sealed partial class DocumentEditorViewModel
         // Transient indexing/commands do not revoke physically current base pixels.
         if (resolving || projecting || projection is not { } captured) return Task.CompletedTask;
         if (pages.Any(id => !captured.Indices.ContainsKey(id))) throw new ArgumentException("Unknown editor thumbnail page.", nameof(pages));
+        if (forceRefresh)
+            foreach (var id in pages) { thumbnailFailures.Remove(id); thumbnailArtifactFailures.Remove(captured.Page(id)!.ArtifactId); }
         var retained = forceRefresh ? new Dictionary<Guid, (EditingPage Page, PageFrame Frame)>() :
             thumbnailPixels.Where(pair => pages.Contains(pair.Key) && BasePageEquals(pair.Value.Page, captured.Page(pair.Key))).ToDictionary(pair => pair.Key, pair => pair.Value);
         var previous = visibleThumbnails.ToDictionary(row => row.Page);
@@ -44,11 +54,56 @@ public sealed partial class DocumentEditorViewModel
             Func<bool> current = () => IsThumbnailPageCurrent(page);
             var row = previous.GetValueOrDefault(id) ?? new EditingPageThumbnail(id, captured.Indices[id] + 1, page.IsIncluded, current);
             row.Rebind(captured.Indices[id] + 1, page.IsIncluded, current);
-            row.Apply(retained.TryGetValue(id, out var pixels) ? pixels.Frame : null); return row;
+            var failure = ThumbnailFailureFor(page);
+            if (failure is not null && !CanRetryThumbnail(failure)) ThumbnailRetrySuppressedCount++;
+            row.Apply(failure is null && retained.TryGetValue(id, out var pixels) ? pixels.Frame : null,
+                failure is null ? "" : "Не удалось загрузить базовую миниатюру. Обновите явно или смените источник."); return row;
         }).ToArray();
         foreach (var removed in visibleThumbnails.Except(rows)) removed.Apply(null);
-        thumbnailPixels = retained; visibleThumbnails = rows; thumbnailError = "";
+        thumbnailPixels = retained; visibleThumbnails = rows;
+        thumbnailError = rows.Any(row => thumbnailArtifactFailures.ContainsKey(captured.Page(row.Page)!.ArtifactId)) ? "Источник миниатюр не прошёл проверку." : "";
+        try { logger.LogDebug(new EventId(2157, "EditorThumbnailAdmission"),
+            "Editor thumbnail viewport {VisiblePages}, refresh {ExplicitRefresh}, suppressed {SuppressedCount}, executions {ExecuteCount}",
+            string.Join(',', pages), forceRefresh, ThumbnailRetrySuppressedCount, ThumbnailExecuteCount); } catch { }
         return thumbnailSlot.Set(rows, forceRefresh, token);
+    }
+    private ThumbnailRefusal? ThumbnailFailureFor(EditingPage page)
+    {
+        if (thumbnailArtifactFailures.TryGetValue(page.ArtifactId, out var artifact)) return artifact;
+        if (!thumbnailFailures.TryGetValue(page.Id, out var failure)) return null;
+        if (BasePageEquals(failure.Page, page)) return failure.Failure;
+        thumbnailFailures.Remove(page.Id); return null;
+    }
+    private bool CanRetryThumbnail(ThumbnailRefusal failure) => !failure.Policy.Terminal &&
+        thumbnailClock.GetElapsedTime(failure.At) >= TimeSpan.FromSeconds(10);
+    private bool CanLoadThumbnail(Guid id)
+    {
+        var page = view.Subscription.Current.State.Graph.Pages.FirstOrDefault(page => page.Id == id);
+        return page is not null && (ThumbnailFailureFor(page) is not { } failure || CanRetryThumbnail(failure));
+    }
+    private void RecordThumbnailFailure(EditingPage page, EditingThumbnailFailure policy)
+    {
+        var failure = new ThumbnailRefusal(policy, thumbnailClock.GetTimestamp());
+        if (policy.ArtifactWide)
+        {
+            thumbnailArtifactFailures[page.ArtifactId] = failure;
+            foreach (var id in thumbnailPixels.Where(pair => pair.Value.Page.ArtifactId == page.ArtifactId).Select(pair => pair.Key).ToArray()) thumbnailPixels.Remove(id);
+            foreach (var row in visibleThumbnails)
+                if (view.Subscription.Current.State.Graph.Pages.FirstOrDefault(value => value.Id == row.Page)?.ArtifactId == page.ArtifactId)
+                    row.Apply(null, "Источник миниатюр не прошёл проверку. Обновите явно или смените источник.");
+            thumbnailError = "Источник миниатюр не прошёл проверку.";
+        }
+        else
+        {
+            thumbnailFailures[page.Id] = (page, failure); thumbnailPixels.Remove(page.Id);
+            visibleThumbnails.FirstOrDefault(row => row.Page == page.Id)?.Apply(null, "Не удалось загрузить базовую миниатюру. Обновите явно или смените источник.");
+        }
+        // No source resources are retained. Oldest detached identities are evicted at finite bounds.
+        while (thumbnailFailures.Count > 256) thumbnailFailures.Remove(thumbnailFailures.First().Key);
+        while (thumbnailArtifactFailures.Count > 128) thumbnailArtifactFailures.Remove(thumbnailArtifactFailures.First().Key);
+        try { logger.LogWarning(new EventId(2158, "EditorThumbnailFailureAdmission"),
+            "Editor thumbnail page {PageId}, artifact {ArtifactId}, source page {SourcePage}, classification {FailureCode}, terminal {Terminal}, artifact wide {ArtifactWide}, executions {ExecuteCount}",
+            page.Id, page.ArtifactId, page.SourcePageIndex, policy.Code, policy.Terminal, policy.ArtifactWide, ThumbnailExecuteCount); } catch { }
     }
     private bool IsThumbnailPageCurrent(EditingPage page)
     {
@@ -64,7 +119,7 @@ public sealed partial class DocumentEditorViewModel
     private void InvalidateThumbnails()
     {
         thumbnailSlot.Clear(); foreach (var row in visibleThumbnails) row.Apply(null);
-        visibleThumbnails = []; thumbnailPixels.Clear(); thumbnailError = "";
+        visibleThumbnails = []; thumbnailPixels.Clear(); thumbnailFailures.Clear(); thumbnailArtifactFailures.Clear(); thumbnailError = "";
     }
 
     /// <summary>One finite owned consumer; graph notifications cancel only a physically obsolete page.</summary>
@@ -106,12 +161,13 @@ public sealed partial class DocumentEditorViewModel
         internal void Clear() { demand = false; refresh++; reading?.Cancel(); completion?.TrySetResult(); refreshPages.Clear(); }
         private async Task PumpAsync()
         {
+            long started = System.Diagnostics.Stopwatch.GetTimestamp(); long before = owner.ThumbnailExecuteCount;
             try
             {
                 while (!closed && demand)
                 {
                     if (caller.IsCancellationRequested) { completion?.TrySetCanceled(caller); break; }
-                    var row = owner.visibleThumbnails.FirstOrDefault(row => row.IsIncluded && row.Frame is null && row.Error.Length == 0);
+                    var row = owner.visibleThumbnails.FirstOrDefault(row => row.IsIncluded && row.Frame is null && owner.CanLoadThumbnail(row.Page));
                     if (row is null) { completion?.TrySetResult(); break; }
                     var published = owner.view.Subscription.Current;
                     var page = published.State.Graph.Pages.FirstOrDefault(page => page.Id == row.Page);
@@ -125,6 +181,7 @@ public sealed partial class DocumentEditorViewModel
                     {
                         var request = new RenderEditingPage(page.Id, published.State.Graph.Revision, 240, 320,
                             new() { Mode = EditingAnnotationViewMode.Hidden }, DocumentRenderPurpose.Thumbnail) { ForceRefresh = refreshPages.Contains(page.Id) };
+                        owner.ThumbnailExecuteCount++;
                         var result = await owner.view.DraftOwner.ExecuteAsync(request, source.Token);
                         if (result.State is not null && !owner.IsClosed) await owner.ApplyAsync(new(result.StateVersion, result.State, result.Outcome == EditingRequestOutcome.Closed));
                         if (closed || !demand || epoch != refresh || source.IsCancellationRequested || !owner.IsThumbnailPageCurrent(page)) continue;
@@ -133,25 +190,35 @@ public sealed partial class DocumentEditorViewModel
                         if (result.Outcome == EditingRequestOutcome.Unchanged && result.Rendered is { } rendered && rendered.Page == page.Id && rendered.Frame.Purpose == PageRenderPurpose.Thumbnail)
                         {
                             owner.thumbnailPixels[page.Id] = (page, rendered.Frame); refreshPages.Remove(page.Id); currentRow.Apply(rendered.Frame);
+                            owner.thumbnailFailures.Remove(page.Id);
                         }
-                        else currentRow.Apply(null, "Не удалось загрузить базовую миниатюру. Повторите загрузку.");
+                        else if (result.Outcome is EditingRequestOutcome.Cancelled or EditingRequestOutcome.Closed) break;
+                        else { refreshPages.Remove(page.Id); owner.RecordThumbnailFailure(page, result.ThumbnailFailure ?? new("TransientFailure", false, false)); }
                     }
                     catch (OperationCanceledException) when (source.IsCancellationRequested)
                     {
                         if (deadline.IsCancellationRequested && epoch == refresh && owner.IsThumbnailPageCurrent(page))
-                            owner.visibleThumbnails.FirstOrDefault(value => value.Page == page.Id)?.Apply(null, "Превышено время загрузки миниатюры.");
+                            owner.RecordThumbnailFailure(page, new("TimedOut", false, false));
                     }
                     catch (Exception error)
                     {
                         if (epoch == refresh && owner.IsThumbnailPageCurrent(page))
-                            owner.visibleThumbnails.FirstOrDefault(value => value.Page == page.Id)?.Apply(null, "Не удалось загрузить миниатюру.");
+                            owner.RecordThumbnailFailure(page, EditingThumbnailFailure.Classify(error));
                         try { owner.logger.LogWarning("Editor thumbnail request failed with {ExceptionType}", error.GetType().Name); } catch { }
                     }
                     finally { if (ReferenceEquals(reading, source)) { reading = null; activePage = null; } }
                 }
                 completion?.TrySetResult();
             }
-            finally { running = false; owner.loadingThumbnails = false; owner.Changed(); }
+            finally
+            {
+                running = false; owner.loadingThumbnails = false;
+                try { owner.logger.LogDebug(new EventId(2159, "EditorThumbnailDrain"),
+                    "Editor thumbnail pump settled in {ElapsedMs} ms, admitted {ExecuteDelta}, suppressed {SuppressedCount}, visible {VisibleCount}, closed {Closed}",
+                    System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds, owner.ThumbnailExecuteCount - before,
+                    owner.ThumbnailRetrySuppressedCount, owner.visibleThumbnails.Count, closed); } catch { }
+                owner.Changed();
+            }
         }
         public async ValueTask DisposeAsync() { if (closed) return; closed = true; Clear(); await pump; }
     }

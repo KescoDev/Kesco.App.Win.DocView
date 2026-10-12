@@ -2,7 +2,8 @@ param(
     [ValidateSet('Managed','Native')][string]$Backend = 'Managed',
     [Parameter(Mandatory=$true)][string]$OutputDirectory,
     [string]$WorkerPath,
-    [int]$TimeoutSeconds = 300
+    [int]$TimeoutSeconds = 300,
+    [switch]$EditorRetryOnly
 )
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '../../..')).Path
@@ -15,6 +16,7 @@ $OutputDirectory = (Resolve-Path -LiteralPath $OutputDirectory).Path
 $info = New-Object System.Diagnostics.ProcessStartInfo
 $info.FileName = $probe
 $info.Arguments = '"' + $WorkerPath + '" "' + $OutputDirectory + '" ' + $Backend
+if ($EditorRetryOnly) { $info.Arguments += ' --editor-retry-only' }
 $info.UseShellExecute = $false
 $info.CreateNoWindow = $true
 $info.RedirectStandardOutput = $true

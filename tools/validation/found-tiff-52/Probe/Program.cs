@@ -27,7 +27,8 @@ internal static class Program
     [STAThread] static int Main(string[] args)
     {
         if (args.Length == 0 || args[0].StartsWith("--render", StringComparison.Ordinal)) return OldWorker(args.Length != 0);
-        if (args.Length != 3) return 2;
+        if (args.Length is not (3 or 4)) return 2;
+        bool editorRetryOnly = args.Length == 4 && args[3] == "--editor-retry-only";
         string worker = Path.GetFullPath(args[0]), root = Path.GetFullPath(args[1]); Directory.CreateDirectory(root);
         var app = new System.Windows.Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         var window = new Window { Title = "Agent B52 owned actual viewer/editor", Width = 1000, Height = 750 };
@@ -39,16 +40,19 @@ internal static class Program
                 using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(4)); token = deadline.Token;
                 await using var sink = new JsonFileLoggerProvider(new DocViewLoggingOptions { Directory = Path.Combine(root, "logs"), Levels = new Dictionary<string, LogLevel> { ["Default"] = LogLevel.Debug } });
                 using var logs = DocViewLoggingComposition.CreateFactory(sink);
+                if (editorRetryOnly) await EditorRetryFixture(window, worker, root, logs);
+                else {
                 await OldAcknowledgement(root, logs);
                 foreach (string format in new[] { "TIF", "PDF" }) await Run(window, worker, Path.Combine(root, format), format, logs);
                 await RetryLoop(window, worker, Path.Combine(root, "retry"), logs);
+                }
                 code = 0;
             }
             catch (Exception error) { failure = error.ToString(); }
             finally
             {
                 File.WriteAllText(Path.Combine(root, "proof.json"), JsonSerializer.Serialize(new { Passed = code == 0, Failure = failure, Backend = args[2],
-                    ActualViewerViaRegistry = true, ActualDocumentEditorSurface = true, ControlledMetadataAndAuthorization = true,
+                    ActualViewerViaRegistry = !editorRetryOnly, ActualDocumentEditorSurface = true, ControlledMetadataAndAuthorization = true,
                     ActualSql = false, OriginalIncidentFiles = false, WorkerExeSha256 = Hash(worker), WorkerDllSha256 = Hash(Path.ChangeExtension(worker, ".dll")), Receipts }, new JsonSerializerOptions { WriteIndented = true }));
                 window.Content = null; window.Close(); app.Shutdown(code);
             }
@@ -178,7 +182,15 @@ internal static class Program
         await Editor(window, worker, root, format, image, copies, logs);
         Assert(Hash(source) == original, "Source modified"); Receipts.Add(new { Format = format, Phase = "closed-source-immutable", Sha256 = original });
     }
-    static async Task Editor(Window window, string worker, string root, string format, DocumentImageMetadata image, Copies copies, ILoggerFactory logs)
+    static async Task EditorRetryFixture(Window window, string worker, string root, ILoggerFactory logs)
+    {
+        string archive = Path.Combine(root, "archive"), source = Path.Combine(archive, "0000", "00000010.tif"); Directory.CreateDirectory(Path.GetDirectoryName(source)!);
+        Assembly.Load("WorkerProof").GetType("Fixtures", true)!.GetMethod("VisibleWang", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, [source]); RepeatTiff(source, 8);
+        var at = new DateTime(2026, 10, 1); var image = new DocumentImageMetadata(10, 1, at, 1, at, 1, 1, at, 1, "TIF", 8, new FileInfo(source).Length, null, "");
+        string original = Hash(source); await Editor(window, worker, root, "TIF", image, new Copies(archive), logs, true);
+        Assert(Hash(source) == original, "B53 source modified"); Receipts.Add(new { Phase = "B53-source-immutable", Sha256 = original });
+    }
+    static async Task Editor(Window window, string worker, string root, string format, DocumentImageMetadata image, Copies copies, ILoggerFactory logs, bool retryOnly = false)
     {
         var fixtureType = typeof(DocView.Tests.DocumentEditorViewModelTests).Assembly.GetType("DocView.Tests.EditingFixture", true)!;
         var fixture = Activator.CreateInstance(fixtureType, Fields, null, [null], null)!;
@@ -197,6 +209,37 @@ internal static class Program
         {
             var main = (Image)Field(Field(surface, "page"), "image");
             await Until(window, () => editor.CanEdit && main.Source is BitmapSource && editor.VisibleThumbnails.Count > 0 && editor.VisibleThumbnails.Where(r => r.IsIncluded).All(r => r.Frame is not null));
+            if (retryOnly)
+            {
+                Guid failed = editor.Pages[0].Id, healthy = editor.Pages[1].Id;
+                renderer.RefuseSourcePage = 0;
+                await editor.SetThumbnailViewportAsync([failed, healthy], token, true); await Settle(window);
+                Assert(renderer.FailureCalls == 1, "Initial controlled refusal was not singular");
+                var healthyFrame = editor.VisibleThumbnails.Single(r => r.Page == healthy).Frame; Assert(healthyFrame is not null, "Healthy sibling missing");
+                long executions = editor.ThumbnailExecuteCount; int decodes = renderer.Thumbnails;
+                for (int i = 0; i < 50; i++)
+                {
+                    window.Height += i % 2 == 0 ? 1 : -1; window.Activate(); System.Windows.Input.Keyboard.Focus(window);
+                    await editor.SetThumbnailViewportAsync([failed, healthy], token); await Settle(window);
+                    Assert(ReferenceEquals(healthyFrame, editor.VisibleThumbnails.Single(r => r.Page == healthy).Frame), "Geometry replaced healthy sibling");
+                }
+                Assert(editor.ThumbnailExecuteCount == executions && renderer.Thumbnails == decodes, "Unchanged demand retried editor thumbnail");
+                await editor.SetThumbnailViewportAsync([healthy], token); await editor.SetThumbnailViewportAsync([failed, healthy], token);
+                editor.SetAnnotationView(new(EditingAnnotationViewMode.Hidden)); await Settle(window); await editor.SetThumbnailViewportAsync([failed, healthy], token);
+                Assert(renderer.FailureCalls == 1, "Scroll/filter cleared terminal error");
+                Assert(editor.VisibleThumbnails.Single(r => r.Page == failed).Error.Length > 0, "Failure disappeared after scroll/filter");
+                await editor.SetThumbnailViewportAsync([failed, healthy], token, true); await Settle(window);
+                Assert(renderer.FailureCalls == 2, "Explicit refresh did not permit exactly one failure attempt");
+                renderer.RefuseSourcePage = null;
+                editor.SetSelection([failed], failed); await editor.RotateClockwiseCommand.ExecuteAsync(); await Settle(window);
+                await editor.SetThumbnailViewportAsync([failed, healthy], token); await Settle(window);
+                Assert(editor.VisibleThumbnails.Single(r => r.Page == failed).Frame is not null, "New physical identity did not recover");
+                Receipts.Add(new { Route = "ACTUAL_EDITOR", Phase = "B53-terminal-admission", ControlledPostDecodeRefusal = true,
+                    NativeWorkerActuallyUsed = true, FirstFailedAttempts = 1, GeometryAlternations = 50, AdditionalExecuteUnchanged = 0,
+                    AdditionalDecodeUnchanged = 0, ScrollAndFilterExtraFailedAttempts = 0, ExplicitRefreshAttempts = 1,
+                    HealthyBitmapRetained = true, NewPhysicalIdentityRecovered = true, Suppressed = editor.ThumbnailRetrySuppressedCount });
+                return;
+            }
             CheckLayers((BitmapSource)main.Source!, true, format);
             foreach (var row in editor.VisibleThumbnails) CheckLayers(Bitmap(row.Frame!), false, format);
             var stableRows = editor.VisibleThumbnails.ToDictionary(r => r.Page); var stable = Snapshot(surface, "Editor.Thumbnail"); int thumbs = renderer.Thumbnails;
@@ -315,12 +358,18 @@ internal static class Program
     }
     sealed class EditingRenderer(ProcessEditingArtifactProvider inner, Overlay overlay) : IEditingArtifactRenderer, IEditingThumbnailArtifactRenderer, IEditingArtifactCacheValidator
     {
+        internal int? RefuseSourcePage; internal int FailureCalls;
         internal int Thumbnails; internal int ThumbnailCompositions => overlay.ThumbnailCalls; internal Overlay Overlay => overlay;
         public async Task<PageFrame> RenderAsync(IEditingArtifactLease source, EditingPage page, EditingPageAnnotations? annotations, EditingAnnotationView view, int width, int height, CancellationToken ct)
         {
             var frame = await inner.RenderAsync(source, page, annotations, view, width, height, ct); return await overlay.Compose(frame, ct);
         }
-        public Task<PageFrame> RenderThumbnailAsync(IEditingArtifactLease source, EditingPage page, int width, int height, CancellationToken ct) { Thumbnails++; return inner.RenderThumbnailAsync(source, page, width, height, ct); }
+        public async Task<PageFrame> RenderThumbnailAsync(IEditingArtifactLease source, EditingPage page, int width, int height, CancellationToken ct)
+        {
+            Thumbnails++; var frame = await inner.RenderThumbnailAsync(source, page, width, height, ct);
+            if (RefuseSourcePage == page.SourcePageIndex) { FailureCalls++; throw new ThumbnailRenderException("PageRange", null, "Controlled post-decode refusal"); }
+            return frame;
+        }
         public Task<bool> IsCacheSourceCurrentAsync(IEditingArtifactLease source, CancellationToken ct) => inner.IsCacheSourceCurrentAsync(source, ct);
     }
     sealed class Overlay(ProcessEditingArtifactProvider provider, string format) : IDocumentPageOverlayComposer
