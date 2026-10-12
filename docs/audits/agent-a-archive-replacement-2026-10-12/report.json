@@ -1,0 +1,76 @@
+﻿{
+    "Agent":  "A",
+    "Date":  "2026-10-12",
+    "Status":  "DECISION_REQUIRED_NATIVE_REPLACEMENT_INCOMPLETE",
+    "ProductCommit":  "f0da9b068d33957b8f4ba71022450195f45990a2",
+    "ProductTree":  "ac49e904d4d92c2daaa9b323ea6a3726dc718106",
+    "Paths":  [
+                  {
+                      "Path":  "ReplaceImage",
+                      "ExistingRefusal":  "ProvenNoEffects",
+                      "ImplementedNative":  false
+                  },
+                  {
+                      "Path":  "ExistingPrintedForm",
+                      "ExistingRefusal":  "ProvenNoEffects",
+                      "ImplementedNative":  false
+                  },
+                  {
+                      "FirstOperationMustNotRepeat":  true,
+                      "Path":  "PreparedRemainder",
+                      "RetentionExisting":  true,
+                      "ImplementedNative":  false
+                  }
+              ],
+    "OriginalContract":  {
+                             "ExpectedRevisionCAS":  false,
+                             "SchemaChanges":  false,
+                             "AutoRetry":  false,
+                             "OuterTransactionAdded":  false,
+                             "SqlCommitBeforeFile":  true,
+                             "IndependentLegacyWriterWindow":  true
+                         },
+    "Recommendation":  "Coordinator ADR0007 decision: accept original legacy-compatible replacement guarantees explicitly, then implement and validate the exact native contract",
+    "RecommendationApproved":  false,
+    "NativeWritesPerformed":  false,
+    "UserTargetsMutated":  false,
+    "FocusedTests":  {
+                         "ControlledOnlyForArchiveWrites":  true,
+                         "Skipped":  0,
+                         "Failed":  0,
+                         "Passed":  165
+                     },
+    "EvidenceReport":  "../agent-a-test-session-2026-10-12/report.json",
+    "RemainingGates":  [
+                           "ADR guarantee choice",
+                           "Implement three exact original replacement paths after decision",
+                           "Owned disposable native write/reopen fixture",
+                           "Concurrent writer/partial/lost acknowledgement/restart matrix"
+                       ],
+    "Binaries":  [
+                     {
+                         "Path":  "src/DocView.Presentation.Wpf/bin/tiff/Native/Release/net10.0-windows/DocView.exe",
+                         "Sha256":  "B8DDE35BFDAC02847BF7C41D84B82CB879E926813933C003C3145D016F2CE716"
+                     },
+                     {
+                         "Path":  "src/DocView.Presentation.Wpf/bin/tiff/Native/Release/net10.0-windows/DocView.Presentation.Wpf.dll",
+                         "Sha256":  "96E0A8D1A85FF050BD9A6522974E299A83B75AA81A23B0ED19C7F70494CA0220"
+                     },
+                     {
+                         "Path":  "tools/validation/test-session-ui-48/Proof/bin/tiff/Managed/Release/net10.0-windows/Incident48.Proof.dll",
+                         "Sha256":  "D1583E1453816D475FFDF5CB501DB206BB1F7ED1018B8C6B2E97AF5DA20392FC"
+                     },
+                     {
+                         "Path":  "tools/validation/test-session-ui-48/Proof/bin/tiff/Managed/Release/net10.0-windows/DocView.Presentation.Wpf.dll",
+                         "Sha256":  "073122960602DC999B11485E1DFCF519B113C47F9AFAC2D646B816D32B0503C9"
+                     },
+                     {
+                         "Path":  "src/DocView.Browser.LegacyHost/bin/tiff/Managed/Release/net10.0-windows/win-x64/DocView.Browser.LegacyHost.dll",
+                         "Sha256":  "34F59AA238D2FEF68255B4928F85E3528ED0F3D0083CE9B47D3039D08B24EAE9"
+                     },
+                     {
+                         "Path":  "src/DocView.Browser.LegacyHost/bin/tiff/Managed/Release/net10.0-windows/win-x64/DocView.Browser.Contracts.dll",
+                         "Sha256":  "9EABF90239E0E126A85D4107D8F3CB96F67A6E16F5F6A6F9FF3B7B03324288C8"
+                     }
+                 ]
+}

@@ -1,0 +1,1884 @@
+﻿{
+    "Agent":  "A",
+    "Date":  "2026-10-12",
+    "Branch":  "codex/agent-a-archive-replacement-2026-10-12",
+    "Status":  "SCOPED_IMPLEMENTATION_EXTERNAL_GATES_OPEN",
+    "ProductCommit":  "f0da9b068d33957b8f4ba71022450195f45990a2",
+    "ProductTree":  "ac49e904d4d92c2daaa9b323ea6a3726dc718106",
+    "CoordinatorAssignment":  "0bc6f6a351301a10ca8734d5de511b43cceeee89",
+    "OriginalUserDeployment":  "UNKNOWN",
+    "ProtectedSourceUntouched":  true,
+    "PublicationPerformed":  false,
+    "ProductionWrites":  false,
+    "FocusedTests":  {
+                         "Passed":  165,
+                         "TestedProductContentsMatchSourceCommit":  true,
+                         "Failed":  0,
+                         "ExecutedBeforeCommit":  true,
+                         "StrictOriginNegativeCoverage":  true,
+                         "Skipped":  0,
+                         "Mode":  "Tests8"
+                     },
+    "FinalBuildModes":  [
+                            "Build24",
+                            "NativeBuild4"
+                        ],
+    "FinalBrowser":  {
+                         "Success":  true,
+                         "Failure":  null,
+                         "Loaded":  true,
+                         "CookieAcrossSameOriginRedirect":  true,
+                         "HttpRequests":  3,
+                         "ActualNativeHost":  true,
+                         "Engine":  "Legacy",
+                         "HostSha256":  "295D02EB549C86946179B948029B8689C5840F0CDE9D6A80775DF54C3C95C9C7",
+                         "SelectorCookieResult":  true,
+                         "SelectedIds":  [
+                                             12,
+                                             25
+                                         ],
+                         "HttpOrJavaScriptCallbackUsed":  false,
+                         "NavigationAllowListEnforced":  false,
+                         "UnlistedAuthenticationRedirect":  true,
+                         "AuthorizedMetadataPort":  "Controlled",
+                         "EmptyEnvironmentOrigins":  true,
+                         "RealDatabaseUrl":  false,
+                         "ProductionEndpoint":  false
+                     },
+    "FinalCursor":  {
+                        "Success":  true,
+                        "Failure":  null,
+                        "ActualWpfAdapter":  true,
+                        "ActualMainAndChildWindows":  true,
+                        "ControlledActivityScopes":  true,
+                        "ActualSqlDispatch":  true,
+                        "ActualReadOnlySqlOutcomes":  [
+                                                          "success",
+                                                          "error",
+                                                          "timeout",
+                                                          "cancel"
+                                                      ],
+                        "ActualWriteDispatch":  false,
+                        "Checks":  [
+                                       "parallel-order-0",
+                                       "parallel-order-1",
+                                       "success-controlled-scope",
+                                       "error-controlled-scope",
+                                       "timeout-controlled-scope",
+                                       "cancel-controlled-scope",
+                                       "owner-close-then-drain"
+                                   ],
+                        "RemainingActivity":  0
+                    },
+    "DatabaseInventory":  {
+                              "Success":  true,
+                              "FailureCode":  null,
+                              "TypesWithUrls":  0,
+                              "AuthorizedDocumentsRead":  0,
+                              "ResolvedElectronicForms":  0,
+                              "Documents":  [
+
+                                            ],
+                              "DatabaseAddresses":  [
+                                                        {
+                                                            "Kind":  "ElectronicForm",
+                                                            "Key":  11,
+                                                            "Present":  false,
+                                                            "UriSha256":  null
+                                                        },
+                                                        {
+                                                            "Kind":  "PersonSelector",
+                                                            "Key":  21,
+                                                            "Present":  false,
+                                                            "UriSha256":  null
+                                                        },
+                                                        {
+                                                            "Kind":  "EmployeeSelector",
+                                                            "Key":  22,
+                                                            "Present":  false,
+                                                            "UriSha256":  null
+                                                        }
+                                                    ],
+                              "ReadOnly":  true,
+                              "ProductionWrites":  false,
+                              "EndpointNavigation":  false,
+                              "ActualRegistryConnection":  true
+                          },
+    "EarlierMainGui":  {
+                           "Success":  true,
+                           "Failure":  null,
+                           "Cycles":  944,
+                           "Selections":  500,
+                           "ReadActions":  81,
+                           "RowScans":  7128,
+                           "ToggleEvents":  223,
+                           "ElapsedSeconds":  611.4709021,
+                           "MainSha256":  "6EFA505B00ED10515FBDD8BE8F2C36D1E1C0F166515FD3657297BFCBCB59BC9B",
+                           "ManagedSha256":  "582087FDBA5B8D055DB792EB99484FC4BB2FBB05B4B2B83CC398512C865B641A",
+                           "ActualMainArchiveGui":  true,
+                           "ControlledDemo":  true,
+                           "NativeSql":  false,
+                           "ElectronicEndpoint":  false,
+                           "NormalExit":  true
+                       },
+    "EarlierMainGuiIsNotFinalExactBinaryProof":  true,
+    "Binaries":  [
+                     {
+                         "Path":  "src/DocView.Presentation.Wpf/bin/tiff/Native/Release/net10.0-windows/DocView.exe",
+                         "Sha256":  "B8DDE35BFDAC02847BF7C41D84B82CB879E926813933C003C3145D016F2CE716"
+                     },
+                     {
+                         "Path":  "src/DocView.Presentation.Wpf/bin/tiff/Native/Release/net10.0-windows/DocView.Presentation.Wpf.dll",
+                         "Sha256":  "96E0A8D1A85FF050BD9A6522974E299A83B75AA81A23B0ED19C7F70494CA0220"
+                     },
+                     {
+                         "Path":  "tools/validation/test-session-ui-48/Proof/bin/tiff/Managed/Release/net10.0-windows/Incident48.Proof.dll",
+                         "Sha256":  "D1583E1453816D475FFDF5CB501DB206BB1F7ED1018B8C6B2E97AF5DA20392FC"
+                     },
+                     {
+                         "Path":  "tools/validation/test-session-ui-48/Proof/bin/tiff/Managed/Release/net10.0-windows/DocView.Presentation.Wpf.dll",
+                         "Sha256":  "073122960602DC999B11485E1DFCF519B113C47F9AFAC2D646B816D32B0503C9"
+                     },
+                     {
+                         "Path":  "src/DocView.Browser.LegacyHost/bin/tiff/Managed/Release/net10.0-windows/win-x64/DocView.Browser.LegacyHost.dll",
+                         "Sha256":  "34F59AA238D2FEF68255B4928F85E3528ED0F3D0083CE9B47D3039D08B24EAE9"
+                     },
+                     {
+                         "Path":  "src/DocView.Browser.LegacyHost/bin/tiff/Managed/Release/net10.0-windows/win-x64/DocView.Browser.Contracts.dll",
+                         "Sha256":  "9EABF90239E0E126A85D4107D8F3CB96F67A6E16F5F6A6F9FF3B7B03324288C8"
+                     }
+                 ],
+    "ChangedFiles":  [
+                         "docs/adr/0007-document-save-protocol.md",
+                         "docs/adr/0011-temporary-legacy-ie-adapter.md",
+                         "docs/features/archive-replacement-47/decision.md",
+                         "docs/legacy-divergences.md",
+                         "src/DocView.Application/Diagnostics/DatabaseActivity.cs",
+                         "src/DocView.Application/ElectronicForms/ElectronicFormEditorService.cs",
+                         "src/DocView.Application/ElectronicForms/ElectronicFormNavigation.cs",
+                         "src/DocView.Application/ElectronicForms/ElectronicFormNavigationService.cs",
+                         "src/DocView.Application/ElectronicForms/IWebFormAddressReader.cs",
+                         "src/DocView.Browser.Contracts/Protocol/BrowserProtocol.cs",
+                         "src/DocView.Browser.Contracts/Protocol/LegacyCookieSelection.cs",
+                         "src/DocView.Browser.Host/Hosting/BrowserOwnerWindow.cs",
+                         "src/DocView.Browser.Host/Hosting/RestrictedHandlers.cs",
+                         "src/DocView.Browser.LegacyHost/Hosting/LegacyCookieBrowser.cs",
+                         "src/DocView.Browser.LegacyHost/Hosting/LegacyOwnerWindow.cs",
+                         "src/DocView.Browser.LegacyHost/Program.cs",
+                         "src/DocView.Browser.LegacyHost/README.md",
+                         "src/DocView.Browser.Wpf/Controls/NativeBrowserView.cs",
+                         "src/DocView.DataAccess/Configuration/SqlClientWorkstation.cs",
+                         "src/DocView.DataAccess/ManagementConsole/ManagementConnectionEditor.cs",
+                         "src/DocView.DataAccess/SqlServer/SqlDatabaseExecutor.BoundedProcedure.cs",
+                         "src/DocView.DataAccess/SqlServer/SqlDatabaseExecutor.NonQuery.cs",
+                         "src/DocView.DataAccess/SqlServer/SqlDatabaseExecutor.StampCatalog.cs",
+                         "src/DocView.DataAccess/SqlServer/SqlDatabaseExecutor.cs",
+                         "src/DocView.Infrastructure/Configuration/BrowserCompatibilityConfiguration.cs",
+                         "src/DocView.Infrastructure/Configuration/WebFormConfiguration.cs",
+                         "src/DocView.Infrastructure/ElectronicForms/ElectronicFormCreationPolicy.cs",
+                         "src/DocView.Infrastructure/ElectronicForms/ElectronicFormNavigationPolicy.cs",
+                         "src/DocView.Infrastructure/WebSelection/DesktopWebSelectionRuntime.cs",
+                         "src/DocView.Infrastructure/WebSelection/LoopbackWebSelectionListener.cs",
+                         "src/DocView.Persistence.SqlServer/ElectronicForms/SqlWebFormAddressReader.cs",
+                         "src/DocView.Presentation.Core/DocumentSave/DocumentSaveRemainderViewModel.cs",
+                         "src/DocView.Presentation.Core/ElectronicForms/ElectronicFormViewModel.cs",
+                         "src/DocView.Presentation.Wpf/Assets/Icons/tree-00.png",
+                         "src/DocView.Presentation.Wpf/Assets/Icons/tree-01.png",
+                         "src/DocView.Presentation.Wpf/Assets/Icons/tree-02.png",
+                         "src/DocView.Presentation.Wpf/Assets/Icons/tree-03.png",
+                         "src/DocView.Presentation.Wpf/Assets/Icons/tree-04.png",
+                         "src/DocView.Presentation.Wpf/Assets/Icons/tree-05.png",
+                         "src/DocView.Presentation.Wpf/Assets/Icons/tree-06.png",
+                         "src/DocView.Presentation.Wpf/Assets/Icons/tree-07.png",
+                         "src/DocView.Presentation.Wpf/Assets/Icons/tree-08.png",
+                         "src/DocView.Presentation.Wpf/Assets/Icons/tree-09.png",
+                         "src/DocView.Presentation.Wpf/Assets/Icons/tree-10.png",
+                         "src/DocView.Presentation.Wpf/Assets/Icons/tree-11.png",
+                         "src/DocView.Presentation.Wpf/Assets/Icons/tree-12.png",
+                         "src/DocView.Presentation.Wpf/Assets/Icons/tree-13.png",
+                         "src/DocView.Presentation.Wpf/Assets/Icons/tree-14.png",
+                         "src/DocView.Presentation.Wpf/Assets/Icons/tree-15.png",
+                         "src/DocView.Presentation.Wpf/Assets/Icons/tree-16.png",
+                         "src/DocView.Presentation.Wpf/Assets/Icons/tree-17.png",
+                         "src/DocView.Presentation.Wpf/Assets/Icons/tree-parity-manifest.json",
+                         "src/DocView.Presentation.Wpf/Content/DocumentContentSurface.cs",
+                         "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.Navigation.cs",
+                         "src/DocView.Presentation.Wpf/ElectronicForms/ElectronicFormDisplay.cs",
+                         "src/DocView.Presentation.Wpf/MainWindow/ArchiveReadStateColumn.cs",
+                         "src/DocView.Presentation.Wpf/MainWindow/ArchiveTreeHeader.cs",
+                         "src/DocView.Presentation.Wpf/MainWindow/MainWindow.Layout.cs",
+                         "src/DocView.Presentation.Wpf/MainWindow/MainWindow.cs",
+                         "src/DocView.Presentation.Wpf/Program.Startup.cs",
+                         "src/DocView.Presentation.Wpf/Program.cs",
+                         "src/DocView.Presentation.Wpf/Search/OwnedSearchActivation.cs",
+                         "src/DocView.Presentation.Wpf/Search/SourceSearchWindow.cs",
+                         "src/DocView.Presentation.Wpf/Startup/DatabaseWaitCursor.cs",
+                         "src/DocView.Presentation.Wpf/WebSelection/WebSelectionWindow.cs",
+                         "src/DocView.Presentation.Wpf/WebSelection/WebSelectionWorkflow.cs",
+                         "tests/DocView.Tests/DatabaseActivityTests.cs",
+                         "tests/DocView.Tests/Incident48DatabaseAddressTests.cs",
+                         "tests/DocView.Tests/Incident48ElectronicFormTests.cs",
+                         "tests/DocView.Tests/LegacyBrowserConfigurationTests.cs",
+                         "tests/DocView.Tests/LegacyCookieSelectionTests.cs",
+                         "tests/DocView.Tests/NativeDocumentSaveStagingTests.cs",
+                         "tools/validation/test-session-ui-48/Export-TreeIcons.ps1",
+                         "tools/validation/test-session-ui-48/Invoke-Proof.ps1",
+                         "tools/validation/test-session-ui-48/Proof/Incident48.Proof.csproj",
+                         "tools/validation/test-session-ui-48/Proof/Program.Browser.cs",
+                         "tools/validation/test-session-ui-48/Proof/Program.Cookies.cs",
+                         "tools/validation/test-session-ui-48/Proof/Program.DbCursor.cs",
+                         "tools/validation/test-session-ui-48/Proof/Program.Focus.cs",
+                         "tools/validation/test-session-ui-48/Proof/Program.Main.cs",
+                         "tools/validation/test-session-ui-48/Proof/Program.Sql.cs",
+                         "tools/validation/test-session-ui-48/Proof/Program.Visuals.cs",
+                         "tools/validation/test-session-ui-48/Proof/Program.cs"
+                     ],
+    "Gates":  [
+                  "Original intermittent crash not reproduced",
+                  "Actual disposable native PDF save/reopen and encrypted PDF",
+                  "Real remote domain URI navigation/IWA/forms persistence",
+                  "Native Alt-Tab/Esc/owner-shutdown focus matrix; final RDP foreground unavailable",
+                  "Actual per-monitor DPI",
+                  "Full viewer/editor boundary GUI matrix",
+                  "Native mutation and complete compound cursor acceptance",
+                  "Archive replacement ADR guarantee decision and native three-path implementation"
+              ],
+    "Evidence":  [
+                     {
+                         "Tag":  "Build18",
+                         "PrivateDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Incident48-build18-82c395b435a945faa036f5421ed53f6e",
+                         "Supervision":  {
+                                             "Success":  false,
+                                             "NativeExitCode":  1,
+                                             "NormalExit":  true,
+                                             "ForcedCleanup":  false,
+                                             "DeadlineSeconds":  180,
+                                             "WholeTreeProven":  true,
+                                             "RetainedSubsetProven":  true,
+                                             "PipesDrained":  true,
+                                             "ObservedOwnProcesses":  4,
+                                             "FailureType":  null
+                                         },
+                         "Files":  [
+                                       {
+                                           "Name":  "admitted",
+                                           "Bytes":  8,
+                                           "Sha256":  "52563F898870E6CE7817B3FFBD430DF2104719A74FC408CBE24EB9F481078CE4"
+                                       },
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Bytes":  298,
+                                           "Sha256":  "204DBA4BD45933173D936CBFEED583AEB7DD03E0B2C2AE89CEAAC7993FEE3B53"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Bytes":  67,
+                                           "Sha256":  "A1E7EC5405DABF3A81A40AC10BBED6739664783522B7CF69B34685544F97ECF9"
+                                       },
+                                       {
+                                           "Name":  "launcher.stderr.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "launcher.stdout.txt",
+                                           "Bytes":  4748,
+                                           "Sha256":  "6BE1ABB868BC0867D7644BDECD12FDC479BD48D6D016F8FC015B5758EF179164"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Bytes":  1485,
+                                           "Sha256":  "4F42800A0163E88E1ECFEC66FE290A40A980BB753E2461CD6403C414BED12EFA"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Bytes":  793,
+                                           "Sha256":  "079172A71D9019E93218CE81794E54B3EF83DC34673E72DECC431F6E6A1CBF3D"
+                                       }
+                                   ]
+                     },
+                     {
+                         "Tag":  "Build24",
+                         "PrivateDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Incident48-build24-68d592dd6ef74d4ea01cd9bdecfa9030",
+                         "Supervision":  {
+                                             "Success":  true,
+                                             "NativeExitCode":  0,
+                                             "NormalExit":  true,
+                                             "ForcedCleanup":  false,
+                                             "DeadlineSeconds":  180,
+                                             "WholeTreeProven":  true,
+                                             "RetainedSubsetProven":  true,
+                                             "PipesDrained":  true,
+                                             "ObservedOwnProcesses":  37,
+                                             "FailureType":  null
+                                         },
+                         "Files":  [
+                                       {
+                                           "Name":  "admitted",
+                                           "Bytes":  8,
+                                           "Sha256":  "52563F898870E6CE7817B3FFBD430DF2104719A74FC408CBE24EB9F481078CE4"
+                                       },
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Bytes":  298,
+                                           "Sha256":  "AE4352DF4E28C4C66A84CA56707561EE8E409D283991719873ED316DD90F7CDC"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Bytes":  67,
+                                           "Sha256":  "A1E7EC5405DABF3A81A40AC10BBED6739664783522B7CF69B34685544F97ECF9"
+                                       },
+                                       {
+                                           "Name":  "launcher.stderr.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "launcher.stdout.txt",
+                                           "Bytes":  213817,
+                                           "Sha256":  "351E4B3B5DB2E313301508107576A5D225E9D6C27F35232A861AE95F22D55ABA"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Bytes":  11823,
+                                           "Sha256":  "4F215F67E81D903AE79B40AEE9F5358B677EACB6A9728C787A1CA613BBC03D8A"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Bytes":  7304,
+                                           "Sha256":  "ECFF8315A149DC34BFF65AB66B45A2145966E83B532798407D8560B5F403F956"
+                                       }
+                                   ]
+                     },
+                     {
+                         "Tag":  "NativeBuild4",
+                         "PrivateDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Incident48-nativebuild4-f648b7e871c745c7887d400440a74798",
+                         "Supervision":  {
+                                             "Success":  true,
+                                             "NativeExitCode":  0,
+                                             "NormalExit":  true,
+                                             "ForcedCleanup":  false,
+                                             "DeadlineSeconds":  180,
+                                             "WholeTreeProven":  true,
+                                             "RetainedSubsetProven":  true,
+                                             "PipesDrained":  true,
+                                             "ObservedOwnProcesses":  24,
+                                             "FailureType":  null
+                                         },
+                         "Files":  [
+                                       {
+                                           "Name":  "admitted",
+                                           "Bytes":  8,
+                                           "Sha256":  "52563F898870E6CE7817B3FFBD430DF2104719A74FC408CBE24EB9F481078CE4"
+                                       },
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Bytes":  298,
+                                           "Sha256":  "90EA6D69FEC85D52FB7704B94C8131CF48D96F7AA16BFA04F16848F906C854F1"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Bytes":  67,
+                                           "Sha256":  "A1E7EC5405DABF3A81A40AC10BBED6739664783522B7CF69B34685544F97ECF9"
+                                       },
+                                       {
+                                           "Name":  "launcher.stderr.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "launcher.stdout.txt",
+                                           "Bytes":  201253,
+                                           "Sha256":  "A7C17ED8B8C80C37C33C84AECA625DED9291F3819B8743572B8FCD549102760F"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Bytes":  7412,
+                                           "Sha256":  "2F0A7FB5CB1415C8E46D5BA9D5514EA5B6F713F1473C03706F525A1A8C9E01E3"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Bytes":  4740,
+                                           "Sha256":  "5416E906C375CA4E7C55BF6484800AFAD8E92820D84CA3C9958C16A5D5ABECBE"
+                                       }
+                                   ]
+                     },
+                     {
+                         "Tag":  "Baseline",
+                         "PrivateDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Incident48-Baseline-46e44520972c45bdb27b7c5c9d20beaa",
+                         "Supervision":  {
+                                             "Success":  true,
+                                             "NativeExitCode":  0,
+                                             "NormalExit":  true,
+                                             "ForcedCleanup":  false,
+                                             "DeadlineSeconds":  180,
+                                             "WholeTreeProven":  true,
+                                             "RetainedSubsetProven":  true,
+                                             "PipesDrained":  true,
+                                             "ObservedOwnProcesses":  4,
+                                             "FailureType":  null
+                                         },
+                         "Files":  [
+                                       {
+                                           "Name":  "admitted",
+                                           "Bytes":  8,
+                                           "Sha256":  "52563F898870E6CE7817B3FFBD430DF2104719A74FC408CBE24EB9F481078CE4"
+                                       },
+                                       {
+                                           "Name":  "client.json",
+                                           "Bytes":  58,
+                                           "Sha256":  "F32545F7DA9B8FAB51F17F14E736FB6A061D9922380033425AFC363E07270AE6"
+                                       },
+                                       {
+                                           "Name":  "client.stop",
+                                           "Bytes":  4,
+                                           "Sha256":  "6C45CB72A36E63D522AA54ED8ADBD7A29A989474F2F77E0458AF8800564EF3CB"
+                                       },
+                                       {
+                                           "Name":  "grid.json",
+                                           "Bytes":  151,
+                                           "Sha256":  "36B093B558B51D16C7A233140C79B5A50AE449DAAC5C385548F9A8C934A0ABBF"
+                                       },
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Bytes":  297,
+                                           "Sha256":  "D51F2A4DAE6A9B1F2865B3DAFC3CB5D022F261EEFA0CEDC4171FE2B4FBF5220B"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Bytes":  67,
+                                           "Sha256":  "A1E7EC5405DABF3A81A40AC10BBED6739664783522B7CF69B34685544F97ECF9"
+                                       },
+                                       {
+                                           "Name":  "launcher.stderr.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "launcher.stdout.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Bytes":  1485,
+                                           "Sha256":  "A59CFAD7E8D3153D48914A9476671124D129EDEE639C3F3DB152B72EFFF9E8C7"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Bytes":  978,
+                                           "Sha256":  "C97E58A76CEC3ADCEF1CBE07BBCC3E23B67B079630842DE6F55C521F8B5541C7"
+                                       }
+                                   ]
+                     },
+                     {
+                         "Tag":  "Fixed",
+                         "PrivateDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Incident48-Fixed-5cf96387170c4618a5c68a89cff5a55e",
+                         "Supervision":  {
+                                             "Success":  true,
+                                             "NativeExitCode":  0,
+                                             "NormalExit":  true,
+                                             "ForcedCleanup":  false,
+                                             "DeadlineSeconds":  180,
+                                             "WholeTreeProven":  true,
+                                             "RetainedSubsetProven":  true,
+                                             "PipesDrained":  true,
+                                             "ObservedOwnProcesses":  4,
+                                             "FailureType":  null
+                                         },
+                         "Files":  [
+                                       {
+                                           "Name":  "admitted",
+                                           "Bytes":  8,
+                                           "Sha256":  "52563F898870E6CE7817B3FFBD430DF2104719A74FC408CBE24EB9F481078CE4"
+                                       },
+                                       {
+                                           "Name":  "client.json",
+                                           "Bytes":  56,
+                                           "Sha256":  "0734C2267EF5F6B2E3AE91055E9A840DF9B6EB98A597F40CF33414EB18137189"
+                                       },
+                                       {
+                                           "Name":  "client.stop",
+                                           "Bytes":  4,
+                                           "Sha256":  "6C45CB72A36E63D522AA54ED8ADBD7A29A989474F2F77E0458AF8800564EF3CB"
+                                       },
+                                       {
+                                           "Name":  "grid.json",
+                                           "Bytes":  152,
+                                           "Sha256":  "E82C3644CF824FA916A91DF87406BBD89F9675673276D068EFB3235E0AB58E18"
+                                       },
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Bytes":  297,
+                                           "Sha256":  "D51F2A4DAE6A9B1F2865B3DAFC3CB5D022F261EEFA0CEDC4171FE2B4FBF5220B"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Bytes":  67,
+                                           "Sha256":  "A1E7EC5405DABF3A81A40AC10BBED6739664783522B7CF69B34685544F97ECF9"
+                                       },
+                                       {
+                                           "Name":  "launcher.stderr.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "launcher.stdout.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Bytes":  1485,
+                                           "Sha256":  "B1BBD6148BD31E817E5F81D15F160B2EE30C2364E6621E1F94B63DF67DD6EEB2"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Bytes":  978,
+                                           "Sha256":  "47BE8B1503700EC45DE18A6289C0FDACF7DB7ADEFAE9CBF3087F36074322843E"
+                                       }
+                                   ]
+                     },
+                     {
+                         "Tag":  "Main2",
+                         "PrivateDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Incident48-Main-208eed8a699647c695422665bd8dcc72",
+                         "Supervision":  {
+                                             "Success":  false,
+                                             "NativeExitCode":  1,
+                                             "NormalExit":  true,
+                                             "ForcedCleanup":  false,
+                                             "DeadlineSeconds":  670,
+                                             "WholeTreeProven":  true,
+                                             "RetainedSubsetProven":  true,
+                                             "PipesDrained":  true,
+                                             "ObservedOwnProcesses":  3,
+                                             "FailureType":  null
+                                         },
+                         "Files":  [
+                                       {
+                                           "Name":  "admitted",
+                                           "Bytes":  8,
+                                           "Sha256":  "52563F898870E6CE7817B3FFBD430DF2104719A74FC408CBE24EB9F481078CE4"
+                                       },
+                                       {
+                                           "Name":  "display.json",
+                                           "Bytes":  666,
+                                           "Sha256":  "64D89DA8701DE9A1CEAA866A6574D84D0B43A4A49C0AC8CD9932BACA5478F929"
+                                       },
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Bytes":  298,
+                                           "Sha256":  "4526C02F4AB773CE4C6D0E33C527489DEF0E91EED9C24927EFAFB486E96D8CB5"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Bytes":  67,
+                                           "Sha256":  "A1E7EC5405DABF3A81A40AC10BBED6739664783522B7CF69B34685544F97ECF9"
+                                       },
+                                       {
+                                           "Name":  "launcher.stderr.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "launcher.stdout.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "main.json",
+                                           "Bytes":  640,
+                                           "Sha256":  "4B657DD2F8253013F7DE12850255AD87256A744F3454DB80F38D51747859BEB2"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Bytes":  1188,
+                                           "Sha256":  "BDB3636EE4135D7499AB31ABB8267FBE8E3350B8E6F9B703CD28AC6C64D5BFDB"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Bytes":  772,
+                                           "Sha256":  "E2DDE6613C049E9E3B0E5E996AB12FBD3444925475E8433C340411A06815A0B1"
+                                       }
+                                   ]
+                     },
+                     {
+                         "Tag":  "Main3",
+                         "PrivateDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Incident48-Main-5b0969f6e9474f3793c3f9d86abcaba2",
+                         "Supervision":  {
+                                             "Success":  false,
+                                             "NativeExitCode":  1,
+                                             "NormalExit":  true,
+                                             "ForcedCleanup":  false,
+                                             "DeadlineSeconds":  180,
+                                             "WholeTreeProven":  true,
+                                             "RetainedSubsetProven":  true,
+                                             "PipesDrained":  true,
+                                             "ObservedOwnProcesses":  3,
+                                             "FailureType":  null
+                                         },
+                         "Files":  [
+                                       {
+                                           "Name":  "admitted",
+                                           "Bytes":  8,
+                                           "Sha256":  "52563F898870E6CE7817B3FFBD430DF2104719A74FC408CBE24EB9F481078CE4"
+                                       },
+                                       {
+                                           "Name":  "display.json",
+                                           "Bytes":  485,
+                                           "Sha256":  "58051E7CED7C7EA37C3B182E4F6672F9ACA18C1371F4B94418207D33C18893CA"
+                                       },
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Bytes":  298,
+                                           "Sha256":  "8CDDCC45655456566582F6162F7F92BFF19CCDD323E74F13BFC34EA555CBC3DE"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Bytes":  67,
+                                           "Sha256":  "A1E7EC5405DABF3A81A40AC10BBED6739664783522B7CF69B34685544F97ECF9"
+                                       },
+                                       {
+                                           "Name":  "launcher.stderr.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "launcher.stdout.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "main.json",
+                                           "Bytes":  902,
+                                           "Sha256":  "AC781CEDE64E6C5488008427D9C0EB6289A998842F53093A3A98F0B812217D87"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Bytes":  1188,
+                                           "Sha256":  "B6DBE9F004C717DDA51FFCF173A9EE3EB22086E45753338409B23123771DD6A0"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Bytes":  772,
+                                           "Sha256":  "8D2CE899F990C86C87AA74D52EF4B9919A2BCABD8AE8BFAE659478A2A753923B"
+                                       }
+                                   ]
+                     },
+                     {
+                         "Tag":  "Main4",
+                         "PrivateDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Incident48-Main-7c1387d302044834bb98ac3356fffafa",
+                         "Supervision":  {
+                                             "Success":  true,
+                                             "NativeExitCode":  0,
+                                             "NormalExit":  true,
+                                             "ForcedCleanup":  false,
+                                             "DeadlineSeconds":  180,
+                                             "WholeTreeProven":  true,
+                                             "RetainedSubsetProven":  true,
+                                             "PipesDrained":  true,
+                                             "ObservedOwnProcesses":  3,
+                                             "FailureType":  null
+                                         },
+                         "Files":  [
+                                       {
+                                           "Name":  "admitted",
+                                           "Bytes":  8,
+                                           "Sha256":  "52563F898870E6CE7817B3FFBD430DF2104719A74FC408CBE24EB9F481078CE4"
+                                       },
+                                       {
+                                           "Name":  "display.json",
+                                           "Bytes":  666,
+                                           "Sha256":  "AD3DA1715A733F80191AC1658FF0E32E9A96CE7633943913E1679386D18A47EC"
+                                       },
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Bytes":  297,
+                                           "Sha256":  "CFF6A2A7442BF665CE9F3D8A1126792F580CAFB336E0133BDD6772F89E53F1C9"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Bytes":  67,
+                                           "Sha256":  "A1E7EC5405DABF3A81A40AC10BBED6739664783522B7CF69B34685544F97ECF9"
+                                       },
+                                       {
+                                           "Name":  "launcher.stderr.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "launcher.stdout.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "main.json",
+                                           "Bytes":  412,
+                                           "Sha256":  "E20D226B125110BFF60A7AF79C5FB3E425F3BF61C92807122F2A5AC66DA034B6"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Bytes":  1188,
+                                           "Sha256":  "8A4D46BDD90E046BB18E41A9C839B9E55E01D14B523A6ECAF1B2C5018BB4A02A"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Bytes":  772,
+                                           "Sha256":  "4731AF284F35297831241DCBB23339AD946DC0AE98003817E78F2B7B9182B57A"
+                                       }
+                                   ]
+                     },
+                     {
+                         "Tag":  "Main5",
+                         "PrivateDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Incident48-main5-bafa71f9965048388bb8a40a7f8cda38",
+                         "Supervision":  {
+                                             "Success":  true,
+                                             "NativeExitCode":  0,
+                                             "NormalExit":  true,
+                                             "ForcedCleanup":  false,
+                                             "DeadlineSeconds":  670,
+                                             "WholeTreeProven":  true,
+                                             "RetainedSubsetProven":  true,
+                                             "PipesDrained":  true,
+                                             "ObservedOwnProcesses":  3,
+                                             "FailureType":  null
+                                         },
+                         "Files":  [
+                                       {
+                                           "Name":  "admitted",
+                                           "Bytes":  8,
+                                           "Sha256":  "52563F898870E6CE7817B3FFBD430DF2104719A74FC408CBE24EB9F481078CE4"
+                                       },
+                                       {
+                                           "Name":  "display.json",
+                                           "Bytes":  666,
+                                           "Sha256":  "30A1CCB70DD0583AD2120746009D06120D5CA723014AC3425B003A782B67C818"
+                                       },
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Bytes":  297,
+                                           "Sha256":  "721BA844E6742EA6ABD8BF882E474DB3A52C75C643F595D52D9E4FF271D07A76"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Bytes":  67,
+                                           "Sha256":  "A1E7EC5405DABF3A81A40AC10BBED6739664783522B7CF69B34685544F97ECF9"
+                                       },
+                                       {
+                                           "Name":  "launcher.stderr.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "launcher.stdout.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "main.json",
+                                           "Bytes":  418,
+                                           "Sha256":  "233E26C80B95065F1147C3F6B42042DCCFEDE756D510D1B74E92E12815FC74A3"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Bytes":  1188,
+                                           "Sha256":  "E2351B89D5CA26BCEC3D4B0BB502139F9B80EBAF21C6C4D2D4214563C0E649B1"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Bytes":  772,
+                                           "Sha256":  "616F02FC12F82D41B7A9789421BBF1C586CF48282FA2980A88A0856CE7FB3800"
+                                       }
+                                   ]
+                     },
+                     {
+                         "Tag":  "Tests8",
+                         "PrivateDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Incident48-tests8-f1bf56ed582e4af4b40d7e5540b2303d",
+                         "Supervision":  {
+                                             "Success":  true,
+                                             "NativeExitCode":  0,
+                                             "NormalExit":  true,
+                                             "ForcedCleanup":  false,
+                                             "DeadlineSeconds":  180,
+                                             "WholeTreeProven":  true,
+                                             "RetainedSubsetProven":  true,
+                                             "PipesDrained":  true,
+                                             "ObservedOwnProcesses":  379,
+                                             "FailureType":  null
+                                         },
+                         "Files":  [
+                                       {
+                                           "Name":  "admitted",
+                                           "Bytes":  8,
+                                           "Sha256":  "52563F898870E6CE7817B3FFBD430DF2104719A74FC408CBE24EB9F481078CE4"
+                                       },
+                                       {
+                                           "Name":  "cookies-forms.trx",
+                                           "Bytes":  241082,
+                                           "Sha256":  "F6F1B8192EBBB05B24CBBA1503FBE6F1B531C6F589532B905E015571D0C826D3"
+                                       },
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Bytes":  299,
+                                           "Sha256":  "875CA269CDD6C55307C2E4AF350E9FA8A1A0ED54C53AB91A0C38AAF797C07BE7"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Bytes":  67,
+                                           "Sha256":  "A1E7EC5405DABF3A81A40AC10BBED6739664783522B7CF69B34685544F97ECF9"
+                                       },
+                                       {
+                                           "Name":  "launcher.stderr.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "launcher.stdout.txt",
+                                           "Bytes":  16275,
+                                           "Sha256":  "45B17C8165908223458DDE69B63606D2BEFBE5BAB44B8C90A42893C2D7431A62"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Bytes":  124676,
+                                           "Sha256":  "C63E6EB9C93E8A95824D6086593544232F90DB3F333C4C87ED346E8424D8BBF7"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Bytes":  86061,
+                                           "Sha256":  "453477515EBE7AA1A5FDE67DC20890A57E1B68A28AA2A56994B975A0BC529854"
+                                       }
+                                   ]
+                     },
+                     {
+                         "Tag":  "SQL2",
+                         "PrivateDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Incident48-Sql-e2f11beb50114c92ad6fdc4cfbd36879",
+                         "Supervision":  {
+                                             "Success":  true,
+                                             "NativeExitCode":  0,
+                                             "NormalExit":  true,
+                                             "ForcedCleanup":  false,
+                                             "DeadlineSeconds":  180,
+                                             "WholeTreeProven":  true,
+                                             "RetainedSubsetProven":  true,
+                                             "PipesDrained":  true,
+                                             "ObservedOwnProcesses":  2,
+                                             "FailureType":  null
+                                         },
+                         "Files":  [
+                                       {
+                                           "Name":  "admitted",
+                                           "Bytes":  8,
+                                           "Sha256":  "52563F898870E6CE7817B3FFBD430DF2104719A74FC408CBE24EB9F481078CE4"
+                                       },
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Bytes":  297,
+                                           "Sha256":  "B15908FE3569119CE9E71E6D30F73DC8B2528274B3919229AAA5448AC898E760"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Bytes":  67,
+                                           "Sha256":  "A1E7EC5405DABF3A81A40AC10BBED6739664783522B7CF69B34685544F97ECF9"
+                                       },
+                                       {
+                                           "Name":  "launcher.stderr.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "launcher.stdout.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Bytes":  892,
+                                           "Sha256":  "524FCD8F19A29B995E3CCB4A904AC12D7CEB884FAB44DC1455BB6AD873513C60"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Bytes":  505,
+                                           "Sha256":  "4CE86EC2E2EEBC54B3158EA1D44E28AA06B445C9FE1771EB6F2144B5DDA5DC3E"
+                                       },
+                                       {
+                                           "Name":  "sql.json",
+                                           "Bytes":  224,
+                                           "Sha256":  "0F6509279FA185021862A1D0D1B22E2B6DFA5EA9F8A16925631DC8255EAA329D"
+                                       }
+                                   ]
+                     },
+                     {
+                         "Tag":  "Sql3",
+                         "PrivateDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Incident48-sql3-aa850c3121bd4c359cafc2d999d8f5d0",
+                         "Supervision":  {
+                                             "Success":  true,
+                                             "NativeExitCode":  0,
+                                             "NormalExit":  true,
+                                             "ForcedCleanup":  false,
+                                             "DeadlineSeconds":  180,
+                                             "WholeTreeProven":  true,
+                                             "RetainedSubsetProven":  true,
+                                             "PipesDrained":  true,
+                                             "ObservedOwnProcesses":  2,
+                                             "FailureType":  null
+                                         },
+                         "Files":  [
+                                       {
+                                           "Name":  "admitted",
+                                           "Bytes":  8,
+                                           "Sha256":  "52563F898870E6CE7817B3FFBD430DF2104719A74FC408CBE24EB9F481078CE4"
+                                       },
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Bytes":  297,
+                                           "Sha256":  "B15908FE3569119CE9E71E6D30F73DC8B2528274B3919229AAA5448AC898E760"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Bytes":  67,
+                                           "Sha256":  "A1E7EC5405DABF3A81A40AC10BBED6739664783522B7CF69B34685544F97ECF9"
+                                       },
+                                       {
+                                           "Name":  "launcher.stderr.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "launcher.stdout.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Bytes":  892,
+                                           "Sha256":  "70056318FD690C005D02041EF0F242C25C5CC9C1E170F9C4A6C5466382A48198"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Bytes":  505,
+                                           "Sha256":  "A5A78A821896EE3CBA24C9A0A9D9FD59469B69D78D4B46301584A42C441F90DE"
+                                       },
+                                       {
+                                           "Name":  "sql.json",
+                                           "Bytes":  452,
+                                           "Sha256":  "59A58F4560B39A32BF02F085F3924478433EDA4C6BEEB09088A2A3BED98A21E8"
+                                       }
+                                   ]
+                     },
+                     {
+                         "Tag":  "Cookies1",
+                         "PrivateDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Incident48-cookies1-1dc5846d2df74d4abab7a32188d62a6a",
+                         "Supervision":  {
+                                             "Success":  false,
+                                             "NativeExitCode":  null,
+                                             "NormalExit":  false,
+                                             "ForcedCleanup":  true,
+                                             "DeadlineSeconds":  180,
+                                             "WholeTreeProven":  true,
+                                             "RetainedSubsetProven":  true,
+                                             "PipesDrained":  true,
+                                             "ObservedOwnProcesses":  2,
+                                             "FailureType":  "RuntimeException"
+                                         },
+                         "Files":  [
+                                       {
+                                           "Name":  "admitted",
+                                           "Bytes":  8,
+                                           "Sha256":  "52563F898870E6CE7817B3FFBD430DF2104719A74FC408CBE24EB9F481078CE4"
+                                       },
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Bytes":  315,
+                                           "Sha256":  "EA23E832C53072D8CFE6B93D4765BE3BBF3F7C51B16B4210625752651C80553D"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Bytes":  67,
+                                           "Sha256":  "A1E7EC5405DABF3A81A40AC10BBED6739664783522B7CF69B34685544F97ECF9"
+                                       },
+                                       {
+                                           "Name":  "launcher.stderr.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "launcher.stdout.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Bytes":  894,
+                                           "Sha256":  "4E9BBE35D2AFB6244F320A4D0A3F5D5EFB87DBE088899868C15E6C23849403C6"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Bytes":  506,
+                                           "Sha256":  "D8965E955812424F3F2E5DD18A9DF495D0DB3B2FF45E607025E0EFF3D3C753F3"
+                                       }
+                                   ]
+                     },
+                     {
+                         "Tag":  "Cookies2",
+                         "PrivateDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Incident48-cookies2-21ca20bd64cc4bbf8bd4c2511464a0d7",
+                         "Supervision":  {
+                                             "Success":  false,
+                                             "NativeExitCode":  1,
+                                             "NormalExit":  true,
+                                             "ForcedCleanup":  false,
+                                             "DeadlineSeconds":  180,
+                                             "WholeTreeProven":  true,
+                                             "RetainedSubsetProven":  true,
+                                             "PipesDrained":  true,
+                                             "ObservedOwnProcesses":  2,
+                                             "FailureType":  null
+                                         },
+                         "Files":  [
+                                       {
+                                           "Name":  "admitted",
+                                           "Bytes":  8,
+                                           "Sha256":  "52563F898870E6CE7817B3FFBD430DF2104719A74FC408CBE24EB9F481078CE4"
+                                       },
+                                       {
+                                           "Name":  "cookies.json",
+                                           "Bytes":  392,
+                                           "Sha256":  "142198E8C6637ED1B7EFBD9FFAAF467BA5A0871984B8CE8845B0E6792576E9A3"
+                                       },
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Bytes":  298,
+                                           "Sha256":  "D84A3B9CF22D0F8F00B8A6494600F51BE1D04A61C92FA2F3A2EA2EFD76F56293"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Bytes":  67,
+                                           "Sha256":  "A1E7EC5405DABF3A81A40AC10BBED6739664783522B7CF69B34685544F97ECF9"
+                                       },
+                                       {
+                                           "Name":  "launcher.stderr.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "launcher.stdout.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Bytes":  891,
+                                           "Sha256":  "ECA09371789A704F890246DEF944B2B010F8D7ADBD305982B4F318A2F24F18B0"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Bytes":  504,
+                                           "Sha256":  "336BD521EC2BC1C72C957772239BD36D2FF504FCD751B30C7DDF8C0BE3A8928C"
+                                       }
+                                   ]
+                     },
+                     {
+                         "Tag":  "Cookies3",
+                         "PrivateDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Incident48-cookies3-90a18620a95b43ab842c831d3675b248",
+                         "Supervision":  {
+                                             "Success":  false,
+                                             "NativeExitCode":  1,
+                                             "NormalExit":  true,
+                                             "ForcedCleanup":  false,
+                                             "DeadlineSeconds":  180,
+                                             "WholeTreeProven":  true,
+                                             "RetainedSubsetProven":  true,
+                                             "PipesDrained":  true,
+                                             "ObservedOwnProcesses":  2,
+                                             "FailureType":  null
+                                         },
+                         "Files":  [
+                                       {
+                                           "Name":  "admitted",
+                                           "Bytes":  8,
+                                           "Sha256":  "52563F898870E6CE7817B3FFBD430DF2104719A74FC408CBE24EB9F481078CE4"
+                                       },
+                                       {
+                                           "Name":  "cookies-loaded.json",
+                                           "Bytes":  30,
+                                           "Sha256":  "4B90A1AF94F1B12EBC68ADE1BFB4423E0A4EA4D160C3534ACB5684B034BA394C"
+                                       },
+                                       {
+                                           "Name":  "cookies.json",
+                                           "Bytes":  392,
+                                           "Sha256":  "42DA32919C26642AB5B1F292FED2E089AA7E60558E114673DEA7FF05BAE3FA0A"
+                                       },
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Bytes":  298,
+                                           "Sha256":  "D84A3B9CF22D0F8F00B8A6494600F51BE1D04A61C92FA2F3A2EA2EFD76F56293"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Bytes":  67,
+                                           "Sha256":  "A1E7EC5405DABF3A81A40AC10BBED6739664783522B7CF69B34685544F97ECF9"
+                                       },
+                                       {
+                                           "Name":  "launcher.stderr.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "launcher.stdout.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Bytes":  893,
+                                           "Sha256":  "122E17180243E8D3F07425F6A928E10426B4FE17BFFBEBC91EE4B4CD7A5D855C"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Bytes":  506,
+                                           "Sha256":  "0297AF36DCD238E0702E15C6F1F159902F1746C8215AA52C8FABA3E7313E89A4"
+                                       }
+                                   ]
+                     },
+                     {
+                         "Tag":  "Cookies4",
+                         "PrivateDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Incident48-cookies4-f6718ad656c341efb982dbda5bb0387b",
+                         "Supervision":  {
+                                             "Success":  false,
+                                             "NativeExitCode":  1,
+                                             "NormalExit":  true,
+                                             "ForcedCleanup":  false,
+                                             "DeadlineSeconds":  180,
+                                             "WholeTreeProven":  true,
+                                             "RetainedSubsetProven":  true,
+                                             "PipesDrained":  true,
+                                             "ObservedOwnProcesses":  2,
+                                             "FailureType":  null
+                                         },
+                         "Files":  [
+                                       {
+                                           "Name":  "admitted",
+                                           "Bytes":  8,
+                                           "Sha256":  "52563F898870E6CE7817B3FFBD430DF2104719A74FC408CBE24EB9F481078CE4"
+                                       },
+                                       {
+                                           "Name":  "cookies-loaded.json",
+                                           "Bytes":  30,
+                                           "Sha256":  "4B90A1AF94F1B12EBC68ADE1BFB4423E0A4EA4D160C3534ACB5684B034BA394C"
+                                       },
+                                       {
+                                           "Name":  "cookies.json",
+                                           "Bytes":  392,
+                                           "Sha256":  "CAC386A67BB62C875011C9024F65734B4551C47E4A6E3ACCF6DDCAC880064A73"
+                                       },
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Bytes":  298,
+                                           "Sha256":  "D84A3B9CF22D0F8F00B8A6494600F51BE1D04A61C92FA2F3A2EA2EFD76F56293"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Bytes":  67,
+                                           "Sha256":  "A1E7EC5405DABF3A81A40AC10BBED6739664783522B7CF69B34685544F97ECF9"
+                                       },
+                                       {
+                                           "Name":  "launcher.stderr.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "launcher.stdout.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Bytes":  893,
+                                           "Sha256":  "D00B1E5390A0772D21A09524357795F1E04C0A2AE84D75CFBDE2AE41F7BA2554"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Bytes":  506,
+                                           "Sha256":  "CDF012B23324D914B6A10D09C8E7410D606D4E674AD76CA5B46223208C95B9C6"
+                                       }
+                                   ]
+                     },
+                     {
+                         "Tag":  "Browser1",
+                         "PrivateDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Incident48-browser1-67994427469a4bc6bde248f896f3fa1c",
+                         "Supervision":  {
+                                             "Success":  false,
+                                             "NativeExitCode":  1,
+                                             "NormalExit":  true,
+                                             "ForcedCleanup":  false,
+                                             "DeadlineSeconds":  180,
+                                             "WholeTreeProven":  true,
+                                             "RetainedSubsetProven":  true,
+                                             "PipesDrained":  true,
+                                             "ObservedOwnProcesses":  3,
+                                             "FailureType":  null
+                                         },
+                         "Files":  [
+                                       {
+                                           "Name":  "admitted",
+                                           "Bytes":  8,
+                                           "Sha256":  "52563F898870E6CE7817B3FFBD430DF2104719A74FC408CBE24EB9F481078CE4"
+                                       },
+                                       {
+                                           "Name":  "browser.json",
+                                           "Bytes":  2195,
+                                           "Sha256":  "88AF86F2FFCA072DBF9F11A9894C66183C88CF78910B655D7CEE3BCDE2F343A4"
+                                       },
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Bytes":  298,
+                                           "Sha256":  "8CDDCC45655456566582F6162F7F92BFF19CCDD323E74F13BFC34EA555CBC3DE"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Bytes":  67,
+                                           "Sha256":  "A1E7EC5405DABF3A81A40AC10BBED6739664783522B7CF69B34685544F97ECF9"
+                                       },
+                                       {
+                                           "Name":  "launcher.stderr.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "launcher.stdout.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Bytes":  1189,
+                                           "Sha256":  "43EC9304C69D7E0DD0465DC034B6CF8B023B9C227F59E8D089C02C87066173C2"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Bytes":  809,
+                                           "Sha256":  "730D1FE2A2A634D570B57C9916D66D2812305F877E699CD9E01E445BEA0EA19E"
+                                       }
+                                   ]
+                     },
+                     {
+                         "Tag":  "Browser2",
+                         "PrivateDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Incident48-browser2-73139f1c83ad4c75baf2a0be89aa0268",
+                         "Supervision":  {
+                                             "Success":  false,
+                                             "NativeExitCode":  1,
+                                             "NormalExit":  true,
+                                             "ForcedCleanup":  false,
+                                             "DeadlineSeconds":  180,
+                                             "WholeTreeProven":  true,
+                                             "RetainedSubsetProven":  true,
+                                             "PipesDrained":  true,
+                                             "ObservedOwnProcesses":  3,
+                                             "FailureType":  null
+                                         },
+                         "Files":  [
+                                       {
+                                           "Name":  "admitted",
+                                           "Bytes":  8,
+                                           "Sha256":  "52563F898870E6CE7817B3FFBD430DF2104719A74FC408CBE24EB9F481078CE4"
+                                       },
+                                       {
+                                           "Name":  "browser.json",
+                                           "Bytes":  2195,
+                                           "Sha256":  "88AF86F2FFCA072DBF9F11A9894C66183C88CF78910B655D7CEE3BCDE2F343A4"
+                                       },
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Bytes":  298,
+                                           "Sha256":  "8CDDCC45655456566582F6162F7F92BFF19CCDD323E74F13BFC34EA555CBC3DE"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Bytes":  67,
+                                           "Sha256":  "A1E7EC5405DABF3A81A40AC10BBED6739664783522B7CF69B34685544F97ECF9"
+                                       },
+                                       {
+                                           "Name":  "launcher.stderr.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "launcher.stdout.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Bytes":  1188,
+                                           "Sha256":  "EB691470BCDEEF62566B7DD6ED6C109517193369CC1C5120AAF587C4999337ED"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Bytes":  808,
+                                           "Sha256":  "8610BE40696D8A4333D9ED098D94937F0EBEBCBDB0C4AF22DD3177CD75ECE089"
+                                       }
+                                   ]
+                     },
+                     {
+                         "Tag":  "BrowserCookies2",
+                         "PrivateDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Incident48-browsercookies2-f1995402e5ba493a9a77ad779b6ec8f1",
+                         "Supervision":  {
+                                             "Success":  true,
+                                             "NativeExitCode":  0,
+                                             "NormalExit":  true,
+                                             "ForcedCleanup":  false,
+                                             "DeadlineSeconds":  180,
+                                             "WholeTreeProven":  true,
+                                             "RetainedSubsetProven":  true,
+                                             "PipesDrained":  true,
+                                             "ObservedOwnProcesses":  3,
+                                             "FailureType":  null
+                                         },
+                         "Files":  [
+                                       {
+                                           "Name":  "admitted",
+                                           "Bytes":  8,
+                                           "Sha256":  "52563F898870E6CE7817B3FFBD430DF2104719A74FC408CBE24EB9F481078CE4"
+                                       },
+                                       {
+                                           "Name":  "browser.json",
+                                           "Bytes":  503,
+                                           "Sha256":  "1D1C6F6082D9BFBB9F784FD18D9BC75D6A2D0E478F648450FF969E546A3A537D"
+                                       },
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Bytes":  297,
+                                           "Sha256":  "CFF6A2A7442BF665CE9F3D8A1126792F580CAFB336E0133BDD6772F89E53F1C9"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Bytes":  67,
+                                           "Sha256":  "A1E7EC5405DABF3A81A40AC10BBED6739664783522B7CF69B34685544F97ECF9"
+                                       },
+                                       {
+                                           "Name":  "launcher.stderr.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "launcher.stdout.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Bytes":  1189,
+                                           "Sha256":  "85F4851ED2543CDE3DDDCD650F983B0C766F5D1ED99DB1E16D56B1DA956F7091"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Bytes":  809,
+                                           "Sha256":  "864F25186DCF43B501CCE1B8FCA94E48FB1D9FED277C39795239069F2049E000"
+                                       }
+                                   ]
+                     },
+                     {
+                         "Tag":  "BrowserCookies4",
+                         "PrivateDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Incident48-browsercookies4-e2a58f76d7474c6d969be470cbd4a244",
+                         "Supervision":  {
+                                             "Success":  true,
+                                             "NativeExitCode":  0,
+                                             "NormalExit":  true,
+                                             "ForcedCleanup":  false,
+                                             "DeadlineSeconds":  180,
+                                             "WholeTreeProven":  true,
+                                             "RetainedSubsetProven":  true,
+                                             "PipesDrained":  true,
+                                             "ObservedOwnProcesses":  3,
+                                             "FailureType":  null
+                                         },
+                         "Files":  [
+                                       {
+                                           "Name":  "admitted",
+                                           "Bytes":  8,
+                                           "Sha256":  "52563F898870E6CE7817B3FFBD430DF2104719A74FC408CBE24EB9F481078CE4"
+                                       },
+                                       {
+                                           "Name":  "browser.json",
+                                           "Bytes":  503,
+                                           "Sha256":  "85D2BE688C3B9FFF492187C474FB05C88D5D52D6D8C2816AA8B7CDB909D3FBE6"
+                                       },
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Bytes":  297,
+                                           "Sha256":  "CFF6A2A7442BF665CE9F3D8A1126792F580CAFB336E0133BDD6772F89E53F1C9"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Bytes":  67,
+                                           "Sha256":  "A1E7EC5405DABF3A81A40AC10BBED6739664783522B7CF69B34685544F97ECF9"
+                                       },
+                                       {
+                                           "Name":  "launcher.stderr.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "launcher.stdout.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Bytes":  1190,
+                                           "Sha256":  "C05236306670806884640884EC123227B4444A2B876873EB06737D0AF027D728"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Bytes":  810,
+                                           "Sha256":  "D74B273C34CE318D3B5B7BB886C670DBEBD2DFEEE67F391ABEBDB538183B0E17"
+                                       }
+                                   ]
+                     },
+                     {
+                         "Tag":  "Focus1",
+                         "PrivateDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Incident48-focus1-8b041ca21cee420b94a6014b55fe6df3",
+                         "Supervision":  {
+                                             "Success":  false,
+                                             "NativeExitCode":  1,
+                                             "NormalExit":  true,
+                                             "ForcedCleanup":  false,
+                                             "DeadlineSeconds":  180,
+                                             "WholeTreeProven":  true,
+                                             "RetainedSubsetProven":  true,
+                                             "PipesDrained":  true,
+                                             "ObservedOwnProcesses":  2,
+                                             "FailureType":  null
+                                         },
+                         "Files":  [
+                                       {
+                                           "Name":  "admitted",
+                                           "Bytes":  8,
+                                           "Sha256":  "52563F898870E6CE7817B3FFBD430DF2104719A74FC408CBE24EB9F481078CE4"
+                                       },
+                                       {
+                                           "Name":  "focus.json",
+                                           "Bytes":  518,
+                                           "Sha256":  "B2CAF681950D0552EBCFF6938163C67C59AEF79A59FAEE91A77476423B048EA4"
+                                       },
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Bytes":  298,
+                                           "Sha256":  "D84A3B9CF22D0F8F00B8A6494600F51BE1D04A61C92FA2F3A2EA2EFD76F56293"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Bytes":  67,
+                                           "Sha256":  "A1E7EC5405DABF3A81A40AC10BBED6739664783522B7CF69B34685544F97ECF9"
+                                       },
+                                       {
+                                           "Name":  "launcher.stderr.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "launcher.stdout.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Bytes":  891,
+                                           "Sha256":  "7FA1B1723FC9254045C2FFA0DB39594B58E5ADE1024E3CE4682397381102BC4D"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Bytes":  504,
+                                           "Sha256":  "E262B1F14B85DCDF5DCE1F05DAF7C01C25EACB5F6B1C7A51FB3198DB91F3AF54"
+                                       }
+                                   ]
+                     },
+                     {
+                         "Tag":  "Focus2",
+                         "PrivateDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Incident48-focus2-72c143fd303246ed977ed0b73b082997",
+                         "Supervision":  {
+                                             "Success":  true,
+                                             "NativeExitCode":  0,
+                                             "NormalExit":  true,
+                                             "ForcedCleanup":  false,
+                                             "DeadlineSeconds":  180,
+                                             "WholeTreeProven":  true,
+                                             "RetainedSubsetProven":  true,
+                                             "PipesDrained":  true,
+                                             "ObservedOwnProcesses":  2,
+                                             "FailureType":  null
+                                         },
+                         "Files":  [
+                                       {
+                                           "Name":  "admitted",
+                                           "Bytes":  8,
+                                           "Sha256":  "52563F898870E6CE7817B3FFBD430DF2104719A74FC408CBE24EB9F481078CE4"
+                                       },
+                                       {
+                                           "Name":  "focus.json",
+                                           "Bytes":  265,
+                                           "Sha256":  "7D8673E371204F29BD7F463C1E736FD038B120B084B9F928D04F68FA507D41EB"
+                                       },
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Bytes":  297,
+                                           "Sha256":  "B15908FE3569119CE9E71E6D30F73DC8B2528274B3919229AAA5448AC898E760"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Bytes":  67,
+                                           "Sha256":  "A1E7EC5405DABF3A81A40AC10BBED6739664783522B7CF69B34685544F97ECF9"
+                                       },
+                                       {
+                                           "Name":  "launcher.stderr.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "launcher.stdout.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Bytes":  892,
+                                           "Sha256":  "0CB1C10A79F0C60EADF18262CEB7DBDC76A77009768BBBF66F69A4E067C0C4EB"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Bytes":  505,
+                                           "Sha256":  "FFB44C3EB6EB29F39F596F12769226CEE8AE2DAFE99E5DEB7CFD28C464AB8A27"
+                                       }
+                                   ]
+                     },
+                     {
+                         "Tag":  "Focus3",
+                         "PrivateDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Incident48-focus3-1bfcaefc37db47bd8ef1812c7d2aaf13",
+                         "Supervision":  {
+                                             "Success":  false,
+                                             "NativeExitCode":  1,
+                                             "NormalExit":  true,
+                                             "ForcedCleanup":  false,
+                                             "DeadlineSeconds":  180,
+                                             "WholeTreeProven":  true,
+                                             "RetainedSubsetProven":  true,
+                                             "PipesDrained":  true,
+                                             "ObservedOwnProcesses":  2,
+                                             "FailureType":  null
+                                         },
+                         "Files":  [
+                                       {
+                                           "Name":  "admitted",
+                                           "Bytes":  8,
+                                           "Sha256":  "52563F898870E6CE7817B3FFBD430DF2104719A74FC408CBE24EB9F481078CE4"
+                                       },
+                                       {
+                                           "Name":  "focus.json",
+                                           "Bytes":  514,
+                                           "Sha256":  "4642F86E50F744C0B4736DF08546CB7DD4B810ECC42B2F6153B2ED86ADD13D5D"
+                                       },
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Bytes":  298,
+                                           "Sha256":  "D84A3B9CF22D0F8F00B8A6494600F51BE1D04A61C92FA2F3A2EA2EFD76F56293"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Bytes":  67,
+                                           "Sha256":  "A1E7EC5405DABF3A81A40AC10BBED6739664783522B7CF69B34685544F97ECF9"
+                                       },
+                                       {
+                                           "Name":  "launcher.stderr.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "launcher.stdout.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Bytes":  892,
+                                           "Sha256":  "46A17E6D5372ACB0749C32CFB0BB946FF8363C5A4223F238BE84DF51F825B88B"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Bytes":  505,
+                                           "Sha256":  "4B142A4238DB70E5D7A147850C9B35CEDA9247DE931EA8C2C7FEB3E34D8336A3"
+                                       }
+                                   ]
+                     },
+                     {
+                         "Tag":  "Visuals1",
+                         "PrivateDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Incident48-visuals1-915bb7d825be47878756e6539baf9d60",
+                         "Supervision":  {
+                                             "Success":  true,
+                                             "NativeExitCode":  0,
+                                             "NormalExit":  true,
+                                             "ForcedCleanup":  false,
+                                             "DeadlineSeconds":  180,
+                                             "WholeTreeProven":  true,
+                                             "RetainedSubsetProven":  true,
+                                             "PipesDrained":  true,
+                                             "ObservedOwnProcesses":  4,
+                                             "FailureType":  null
+                                         },
+                         "Files":  [
+                                       {
+                                           "Name":  "admitted",
+                                           "Bytes":  8,
+                                           "Sha256":  "52563F898870E6CE7817B3FFBD430DF2104719A74FC408CBE24EB9F481078CE4"
+                                       },
+                                       {
+                                           "Name":  "client.json",
+                                           "Bytes":  56,
+                                           "Sha256":  "35C531A430B13A4A0098C88FBE8D21CBC65848BE2684D7BA8B2A4346EC6A72B9"
+                                       },
+                                       {
+                                           "Name":  "client.stop",
+                                           "Bytes":  4,
+                                           "Sha256":  "6C45CB72A36E63D522AA54ED8ADBD7A29A989474F2F77E0458AF8800564EF3CB"
+                                       },
+                                       {
+                                           "Name":  "grid.json",
+                                           "Bytes":  152,
+                                           "Sha256":  "7CC75AA09C4B1E46B8A2837CF897F8D4685B494D0CE67DDA9E4F22FC500699E5"
+                                       },
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Bytes":  297,
+                                           "Sha256":  "D51F2A4DAE6A9B1F2865B3DAFC3CB5D022F261EEFA0CEDC4171FE2B4FBF5220B"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Bytes":  67,
+                                           "Sha256":  "A1E7EC5405DABF3A81A40AC10BBED6739664783522B7CF69B34685544F97ECF9"
+                                       },
+                                       {
+                                           "Name":  "launcher.stderr.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "launcher.stdout.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Bytes":  1486,
+                                           "Sha256":  "CCBBA200BBB439C94B3DD6412C07DDBECE1585A5E63AACAA81AAAE1E8742FDD9"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Bytes":  979,
+                                           "Sha256":  "813D89D98BE5A5939B596B57208CFBDCC22E5CFC2C22FC9379B3BC3E6796330E"
+                                       }
+                                   ]
+                     },
+                     {
+                         "Tag":  "Visuals2",
+                         "PrivateDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Incident48-visuals2-101752fc23cf4860baf083b1468e0c7c",
+                         "Supervision":  {
+                                             "Success":  true,
+                                             "NativeExitCode":  0,
+                                             "NormalExit":  true,
+                                             "ForcedCleanup":  false,
+                                             "DeadlineSeconds":  180,
+                                             "WholeTreeProven":  true,
+                                             "RetainedSubsetProven":  true,
+                                             "PipesDrained":  true,
+                                             "ObservedOwnProcesses":  2,
+                                             "FailureType":  null
+                                         },
+                         "Files":  [
+                                       {
+                                           "Name":  "admitted",
+                                           "Bytes":  8,
+                                           "Sha256":  "52563F898870E6CE7817B3FFBD430DF2104719A74FC408CBE24EB9F481078CE4"
+                                       },
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Bytes":  297,
+                                           "Sha256":  "B15908FE3569119CE9E71E6D30F73DC8B2528274B3919229AAA5448AC898E760"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Bytes":  67,
+                                           "Sha256":  "A1E7EC5405DABF3A81A40AC10BBED6739664783522B7CF69B34685544F97ECF9"
+                                       },
+                                       {
+                                           "Name":  "launcher.stderr.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "launcher.stdout.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Bytes":  893,
+                                           "Sha256":  "EEA223FF203EB68DDFFE6591FDF7EA0D32D2B019E4A8FC6D6301846E896F2514"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Bytes":  506,
+                                           "Sha256":  "587B45D3E3154D9F05F92B392449830E236B2836DF7815AD85A64BABD8028329"
+                                       },
+                                       {
+                                           "Name":  "tree-after-100.png",
+                                           "Bytes":  4682,
+                                           "Sha256":  "8070BE28C2A1632E24D096EF7D3D8539FA73329C337F32F2256140A48EF06B7F"
+                                       },
+                                       {
+                                           "Name":  "tree-after-150.png",
+                                           "Bytes":  9624,
+                                           "Sha256":  "6EDD42EEAB78060F6EE5645ABA0BC3CA6730C0E18F02B76ED93999FF1602523E"
+                                       },
+                                       {
+                                           "Name":  "tree-after-200.png",
+                                           "Bytes":  20500,
+                                           "Sha256":  "4782C0063B0478E3E5B542D4BC068FFF280F6BEAE097702152FA08B3AB29C425"
+                                       },
+                                       {
+                                           "Name":  "tree-before-100.png",
+                                           "Bytes":  3786,
+                                           "Sha256":  "36F47489FBF12653321163C6B53CB3A4A22A242AF7B9AEB6AA050936090FDD29"
+                                       },
+                                       {
+                                           "Name":  "tree-before-150.png",
+                                           "Bytes":  6496,
+                                           "Sha256":  "55E3595C7428934FB944C9F465BD2EE39DBAA3445FE1EB8C5A903648E54E61C8"
+                                       },
+                                       {
+                                           "Name":  "tree-before-200.png",
+                                           "Bytes":  16011,
+                                           "Sha256":  "D960827FAEC9F8FE7E97A2EDE1B04ACEDAD7B66FA588C99A2A31D4479CC1D2E3"
+                                       },
+                                       {
+                                           "Name":  "visuals.json",
+                                           "Bytes":  695,
+                                           "Sha256":  "8F0B32C33BD9EC5EB9F51737C247F512A87105C13354220947882ACCCFD83F3B"
+                                       }
+                                   ]
+                     },
+                     {
+                         "Tag":  "DbCursor1",
+                         "PrivateDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Incident48-dbcursor1-d776415badc946ccbd5a465dd99fdc82",
+                         "Supervision":  {
+                                             "Success":  true,
+                                             "NativeExitCode":  0,
+                                             "NormalExit":  true,
+                                             "ForcedCleanup":  false,
+                                             "DeadlineSeconds":  180,
+                                             "WholeTreeProven":  true,
+                                             "RetainedSubsetProven":  true,
+                                             "PipesDrained":  true,
+                                             "ObservedOwnProcesses":  2,
+                                             "FailureType":  null
+                                         },
+                         "Files":  [
+                                       {
+                                           "Name":  "admitted",
+                                           "Bytes":  8,
+                                           "Sha256":  "52563F898870E6CE7817B3FFBD430DF2104719A74FC408CBE24EB9F481078CE4"
+                                       },
+                                       {
+                                           "Name":  "db-cursor.json",
+                                           "Bytes":  382,
+                                           "Sha256":  "A60BFFD3150688A83C4D2D810AD1DB7A46505B0D5E3746D42B905ECCA215D304"
+                                       },
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Bytes":  297,
+                                           "Sha256":  "B15908FE3569119CE9E71E6D30F73DC8B2528274B3919229AAA5448AC898E760"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Bytes":  67,
+                                           "Sha256":  "A1E7EC5405DABF3A81A40AC10BBED6739664783522B7CF69B34685544F97ECF9"
+                                       },
+                                       {
+                                           "Name":  "launcher.stderr.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "launcher.stdout.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Bytes":  890,
+                                           "Sha256":  "C09F782157D8FB08FEDA3CADAB35CDEC7B6948691D33566E27645C604D2732F9"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Bytes":  503,
+                                           "Sha256":  "AF57060F3B02D32FA2890524125CD75A8BE03AADED0D1EC220C4B2FC8C9142C3"
+                                       }
+                                   ]
+                     },
+                     {
+                         "Tag":  "DbCursor3",
+                         "PrivateDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\DocView-A-Incident48-dbcursor3-95bc2e0c75e945ea87467dc4007970f5",
+                         "Supervision":  {
+                                             "Success":  true,
+                                             "NativeExitCode":  0,
+                                             "NormalExit":  true,
+                                             "ForcedCleanup":  false,
+                                             "DeadlineSeconds":  180,
+                                             "WholeTreeProven":  true,
+                                             "RetainedSubsetProven":  true,
+                                             "PipesDrained":  true,
+                                             "ObservedOwnProcesses":  2,
+                                             "FailureType":  null
+                                         },
+                         "Files":  [
+                                       {
+                                           "Name":  "admitted",
+                                           "Bytes":  8,
+                                           "Sha256":  "52563F898870E6CE7817B3FFBD430DF2104719A74FC408CBE24EB9F481078CE4"
+                                       },
+                                       {
+                                           "Name":  "db-cursor.json",
+                                           "Bytes":  441,
+                                           "Sha256":  "D36B617ADC1A96C3EB91D75B9F59206221457891BF27B6E034E37A4E080B678E"
+                                       },
+                                       {
+                                           "Name":  "harness-result.json",
+                                           "Bytes":  297,
+                                           "Sha256":  "B15908FE3569119CE9E71E6D30F73DC8B2528274B3919229AAA5448AC898E760"
+                                       },
+                                       {
+                                           "Name":  "invocation-release.json",
+                                           "Bytes":  67,
+                                           "Sha256":  "A1E7EC5405DABF3A81A40AC10BBED6739664783522B7CF69B34685544F97ECF9"
+                                       },
+                                       {
+                                           "Name":  "launcher.stderr.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "launcher.stdout.txt",
+                                           "Bytes":  0,
+                                           "Sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                                       },
+                                       {
+                                           "Name":  "owned-exit-observations.json",
+                                           "Bytes":  893,
+                                           "Sha256":  "ED3376AF6469ACF441F7268C5FE03BA4054CFBBE65F92E31165193B085039AB9"
+                                       },
+                                       {
+                                           "Name":  "owned-runtime-identities.json",
+                                           "Bytes":  506,
+                                           "Sha256":  "870942CE036575C79EB9B490FDF4E52F076037004F001A5A16A01B6A54C1DA95"
+                                       }
+                                   ]
+                     }
+                 ]
+}
