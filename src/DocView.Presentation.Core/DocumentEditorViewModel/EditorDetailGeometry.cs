@@ -19,6 +19,10 @@ public static class EditorDetailGeometry
         double densityX = layout.Width * viewport.PixelsPerUnitX / layout.RenderWidth;
         double densityY = layout.Height * viewport.PixelsPerUnitY / layout.RenderHeight;
         if (densityX <= 1.01 && densityY <= 1.01) return null;
+        // Enlarging a raster already rendered at native resolution cannot reveal
+        // additional source samples. Keep PDF vector detail and reduced raster ROI.
+        if (page.Geometry.Space != EditingCoordinateSpace.PdfPoints &&
+            layout.RenderWidth >= layout.Geometry.Width && layout.RenderHeight >= layout.Geometry.Height) return null;
         double left = Math.Min(scrollX, layout.Width), top = Math.Min(scrollY, layout.Height);
         double right = Math.Min(layout.Width, left + viewport.Width), bottom = Math.Min(layout.Height, top + viewport.Height);
         if (right <= left || bottom <= top) return null;

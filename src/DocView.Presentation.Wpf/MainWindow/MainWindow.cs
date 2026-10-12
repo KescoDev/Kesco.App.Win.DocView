@@ -221,6 +221,23 @@ internal sealed partial class MainWindow : Window
         treeStyle.Setters.Add(new Setter(TreeViewItem.IsSelectedProperty, new Binding(nameof(FolderNode.IsSelected)) { Mode = BindingMode.OneWay }));
         tree.Resources[typeof(TreeViewItem)] = treeStyle;
         VirtualizingPanel.SetIsVirtualizing(tree, true); VirtualizingPanel.SetVirtualizationMode(tree, VirtualizationMode.Recycling);
+        // External entries are commands, not selection-driven navigation. WPF binding/focus
+        // reconciliation may select a container again after a refusal; only explicit input
+        // is allowed to open a picker or resolve the scanner folder.
+        tree.PreviewMouseDown += async (_, e) =>
+        {
+            if (e.ChangedButton != MouseButton.Left || FindNavigationItem(e.OriginalSource as DependencyObject)?.DataContext is not ExternalNavigationNode external) return;
+            e.Handled = true;
+            await RunExternalTreeActionAsync(external);
+        };
+        tree.PreviewKeyDown += async (_, e) =>
+        {
+            if (e.Key is not (Key.Enter or Key.Space) ||
+                FindNavigationItem(Keyboard.FocusedElement as DependencyObject)?.DataContext is not ExternalNavigationNode external) return;
+            e.Handled = true;
+            if (e.IsRepeat) return;
+            await RunExternalTreeActionAsync(external);
+        };
         tree.SelectedItemChanged += async (_, e) =>
         {
             if (model.IsReconcilingSelection || workspace.IsApplyingState || restoringTreeSelection) return;
@@ -237,23 +254,7 @@ internal sealed partial class MainWindow : Window
                     }
                     return;
                 }
-                if (e.NewValue is ExternalNavigationNode external)
-                {
-                    if (externalTreeNavigationActive) return;
-                    externalTreeNavigationActive = true;
-                    try
-                    {
-                        // These nodes are commands. Restore selection before entering a modal picker or
-                        // replacing the filesystem projection; a later restore can select a stale node.
-                        await RunAsync(async () =>
-                        {
-                            RestoreTreeSelection(tree, e.OldValue, e.NewValue);
-                            await OpenExternalFoldersAsync(external.Kind);
-                        });
-                    }
-                    finally { externalTreeNavigationActive = false; }
-                    return;
-                }
+                if (e.NewValue is ExternalNavigationNode) return;
                 if (e.NewValue is SharedFolderNode shared && !shared.IsPlaceholder) { await RunAsync(() => workspace.SelectAsync(shared)); return; }
                 if (e.NewValue is SearchNavigationNode found && !found.IsPlaceholder && (!workspace.IsSearch || !ReferenceEquals(workspace.Search?.Selected, found)))
                 { await RunAsync(() => SelectSearchNodeAsync(found)); return; }

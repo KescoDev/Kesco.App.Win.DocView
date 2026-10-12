@@ -6,6 +6,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
+using System.Windows.Input;
 using DocView.Application;
 using DocView.Domain;
 using DocView.Presentation.Core;
@@ -46,22 +47,42 @@ internal static class Program
                 for (int i = 0; i < 3; i++)
                 {
                     var item = Find(tree, LegacyWorkspaceContext.SystemFolder);
-                    item.IsSelected = true; await Task.Delay(300);
+                    Click(item); await Task.Delay(300);
                     if (dialogs != i + 1) throw new InvalidOperationException($"Cancel {i}: dialog count {dialogs}");
                 }
                 for (int i = 0; i < 3; i++)
                 {
-                    Find(tree, LegacyWorkspaceContext.Scaner).IsSelected = true;
+                    Click(Find(tree, LegacyWorkspaceContext.Scaner));
                     await Wait(() => scans == i + 1 && !(bool)Field(main, "externalOpening"));
                     await main.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
                     if (((ArchiveWorkspaceViewModel)Field(main, "workspace")).Folders.OfType<LocalFileNavigationNode>().Count() != 1)
                         throw new InvalidOperationException("Scanner root was duplicated");
                 }
                 refuseScanner = true;
-                Find(tree, LegacyWorkspaceContext.Scaner).IsSelected = true;
+                Click(Find(tree, LegacyWorkspaceContext.Scaner));
                 await Task.Delay(300);
                 if (scans != 4 || !main.IsVisible)
                     throw new InvalidOperationException($"Scanner refusal reentered navigation: {scans} calls");
+                var scannerItem = Find(tree, LegacyWorkspaceContext.Scaner);
+                // Binding/focus changes must never replay the command. This is deliberately
+                // different from an explicit click and preserves the existing style binding.
+                for (int i = 0; i < 5; i++)
+                {
+                    scannerItem.SetCurrentValue(TreeViewItem.IsSelectedProperty, true);
+                    scannerItem.GetBindingExpression(TreeViewItem.IsSelectedProperty)?.UpdateTarget();
+                    var workRoot = Visuals(tree).OfType<TreeViewItem>().First(item => item.DataContext is FolderNode);
+                    Click(workRoot); await Task.Delay(50);
+                    await Wait(() => ((ArchiveWorkspaceViewModel)Field(main, "workspace")).IsWork);
+                }
+                if (scans != 4 || !main.IsVisible) throw new InvalidOperationException($"Scanner/root transition replayed scanner: {scans}");
+                foreach (var key in new[] { Key.Enter, Key.Space })
+                {
+                    scannerItem.Focus();
+                    scannerItem.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(main)!, Environment.TickCount, key)
+                    { RoutedEvent = Keyboard.PreviewKeyDownEvent });
+                    await Task.Delay(50);
+                }
+                if (scans != 6) throw new InvalidOperationException($"Explicit scanner keyboard actions did not run once each: {scans}");
                 refuseScanner = false;
                 if (Visuals(main).OfType<Button>().Any(button => System.Windows.Automation.AutomationProperties.GetAutomationId(button) is "External.Files.Up" or "External.Files.Refresh" or "External.Files.More"))
                     throw new InvalidOperationException("Non-legacy folder button strip remains visible");
@@ -70,7 +91,7 @@ internal static class Program
                 await (Task)main.GetType().GetMethod("DisconnectExternalDirectoryAsync", Flags)!.Invoke(main, [connected])!;
                 if (!File.Exists(marker) || !Directory.Exists(root) || ((ArchiveWorkspaceViewModel)Field(main, "workspace")).Folders.OfType<LocalFileNavigationNode>().Any())
                     throw new InvalidOperationException("Detach failed or deleted filesystem data");
-                await UiContracts.CheckAsync(main, args.Length > 1 ? args[1] : null);
+                await UiContracts.CheckAsync(main, args.Length > 1 ? args[1] : null, root);
                 code = 0;
             }
             catch (Exception error) { failure = error.ToString(); }
@@ -79,7 +100,8 @@ internal static class Program
                 cancel.Stop(); limit.Stop();
                 File.WriteAllText(Path.Combine(root, "proof.json"), JsonSerializer.Serialize(new { Passed = code == 0, DialogCancellations = dialogs, ScannerOpens = scans,
                     ScannerRefusalCalls = scans - 3, Failure = failure, RealWpfMain = true, RealFolderDialog = true, Sql = false,
-                    VariantWidthNavigationAppearancePrinterCancelChecked = code == 0, RealInstalledPrinterCatalog = args.Length > 1 }));
+                    LegacyPanelsNavigationAppearancePrinterCancelChecked = code == 0, ExplicitRoutedMouseInput = true,
+                    ScannerThenRootChecked = code == 0, BindingSelectionDoesNotLaunch = code == 0, RealInstalledPrinterCatalog = args.Length > 1 }));
                 main?.Close(); await Task.Delay(250); app.Shutdown(code);
             }
         };
@@ -109,6 +131,14 @@ internal static class Program
         return (Window)ctor.Invoke(values);
     }
     static object Field(object target, string name) => target.GetType().GetField(name, Flags)!.GetValue(target)!;
+    static void Click(TreeViewItem item)
+    {
+        item.BringIntoView(); main!.UpdateLayout();
+        var click = new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left)
+        { RoutedEvent = Mouse.PreviewMouseDownEvent };
+        item.RaiseEvent(click);
+        if (!click.Handled) item.SetCurrentValue(TreeViewItem.IsSelectedProperty, true);
+    }
     static async Task Wait(Func<bool> ready)
     { using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(5)); while (!ready()) await Task.Delay(25, limit.Token); }
     static TreeViewItem Find(DependencyObject root, LegacyWorkspaceContext kind)

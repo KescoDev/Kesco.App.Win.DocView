@@ -32,7 +32,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
     private readonly PreviewViewModel preview;
     private readonly ILogger logger;
     // Keep one caption line plus WPF's horizontal scrollbar readable when the window is at its minimum width.
-    private readonly ListView variants = new() { MinHeight = 40, MaxHeight = 100, BorderThickness = new Thickness(1), BorderBrush = SystemColors.ControlDarkBrush, Background = SystemColors.WindowBrush, SelectionMode = SelectionMode.Single };
+    private readonly ListView variants = new() { BorderThickness = new Thickness(1), BorderBrush = SystemColors.ControlDarkBrush, Background = SystemColors.WindowBrush, SelectionMode = SelectionMode.Single };
     private readonly Image page = new() { Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top };
     private readonly Grid pageVisual = new() { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top };
     private StampPlacementVisual? pointer;
@@ -50,6 +50,8 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
     private readonly ElectronicFormViewModel? electronic;
     private readonly DocumentSignaturesPane? signatures;
     private readonly Grid contentHeader = new();
+    private readonly Grid contentLayout = new();
+    private readonly DockPanel documentBody = new();
     private readonly DocumentEditorEntryViewModel? editingEntry;
     private readonly DocumentStampEntryViewModel? stamps;
     private PageFrame? displayed;
@@ -100,12 +102,24 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
             CaptureScroll(); await preview.SelectVariantCommand.ExecuteAsync(selected);
         };
         // DocControl's fixed upper section places variants beside signatures, independently of the image body.
-        contentHeader.ColumnDefinitions.Add(new() { Width = GridLength.Auto });
+        contentHeader.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
         contentHeader.ColumnDefinitions.Add(new() { Width = new GridLength(0) });
         contentHeader.ColumnDefinitions.Add(new() { Width = new GridLength(0) });
-        variants.VerticalAlignment = VerticalAlignment.Top; contentHeader.Children.Add(variants);
+        contentHeader.Children.Add(variants);
         AutomationProperties.SetAutomationId(contentHeader, "Preview.ContentHeader");
-        SetDock(contentHeader, Dock.Top); Children.Add(contentHeader);
+        // Legacy DocControl: a 50-pixel upper band, a horizontal splitter, and the
+        // document below. The right signature panel keeps its content width;
+        // the variants list fills the space on its left, even with one version.
+        contentLayout.RowDefinitions.Add(new() { Height = new GridLength(50), MinHeight = 32 });
+        contentLayout.RowDefinitions.Add(new() { Height = new GridLength(4) });
+        contentLayout.RowDefinitions.Add(new() { Height = new GridLength(1, GridUnitType.Star), MinHeight = 40 });
+        contentLayout.Children.Add(contentHeader);
+        var headerDivider = new GridSplitter { Height = 4, HorizontalAlignment = HorizontalAlignment.Stretch,
+            VerticalAlignment = VerticalAlignment.Stretch, ResizeDirection = GridResizeDirection.Rows,
+            ResizeBehavior = GridResizeBehavior.PreviousAndNext, ShowsPreview = true, Background = SystemColors.ControlBrush };
+        AutomationProperties.SetAutomationId(headerDivider, "Preview.HeaderSplitter");
+        Grid.SetRow(headerDivider, 1); contentLayout.Children.Add(headerDivider);
+        Grid.SetRow(documentBody, 2); contentLayout.Children.Add(documentBody); Children.Add(contentLayout);
         Button Add(string caption, string id, AsyncUiCommand command)
         {
             var button = new Button
@@ -163,13 +177,13 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
             DialogCaptions.Name(requestCopy, "Запросить копию");
             requestCopy.Command = preview.RequestCopyCommand;
         }
-        if (!hostCommands) { SetDock(toolbar, Dock.Top); Children.Add(toolbar); }
-        AutomationProperties.SetAutomationId(status, "Preview.Status"); SetDock(status, Dock.Bottom); Children.Add(status);
+        if (!hostCommands) { SetDock(toolbar, Dock.Top); documentBody.Children.Add(toolbar); }
+        AutomationProperties.SetAutomationId(status, "Preview.Status"); SetDock(status, Dock.Bottom); documentBody.Children.Add(status);
         if (signaturePanel is not null)
         {
-            signatures = new(signaturePanel) { VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(3, 0, 0, 0) };
+            signatures = new(signaturePanel);
             contentHeader.ColumnDefinitions[1].Width = new GridLength(4);
-            contentHeader.ColumnDefinitions[2].Width = new GridLength(2, GridUnitType.Star);
+            contentHeader.ColumnDefinitions[2].Width = GridLength.Auto;
             var divider = new GridSplitter { Width = 4, HorizontalAlignment = HorizontalAlignment.Stretch,
                 ResizeDirection = GridResizeDirection.Columns, ResizeBehavior = GridResizeBehavior.PreviousAndNext, ShowsPreview = true };
             Grid.SetColumn(divider, 1); contentHeader.Children.Add(divider);
@@ -196,7 +210,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
         AutomationProperties.SetAutomationId(page, "Preview.Page"); AutomationProperties.SetAutomationId(scroll, "Preview.ImageViewport");
         scroll.ScrollChanged += (_, args) => { if (capturingScroll && (args.HorizontalChange != 0 || args.VerticalChange != 0)) CaptureScroll(); if (args.ViewportWidthChange != 0 || args.ViewportHeightChange != 0) UpdateWidth(); QueueSourceDetail(); };
         scroll.SizeChanged += (_, _) => UpdateWidth(); Grid.SetColumn(scroll, 2); imageArea.Children.Add(scroll);
-        var body = new Grid(); body.Children.Add(imageArea); body.Children.Add(web); body.Children.Add(editingBody); Children.Add(body);
+        var body = new Grid(); body.Children.Add(imageArea); body.Children.Add(web); body.Children.Add(editingBody); documentBody.Children.Add(body);
         if (forms is not null && origins is not null)
         {
             var display = new ElectronicFormDisplay(web, Path.Combine(AppContext.BaseDirectory, "BrowserHost", "DocView.Browser.Host.exe"), origins, logger);
@@ -290,13 +304,11 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
     private void FitContentHeader()
     {
         if (closing) return;
-        double budget = Math.Clamp(ActualHeight * 0.35, 48, 136);
-        contentHeader.MaxHeight = budget; signatures?.SetHeightBudget(budget);
-        // One tile must not reserve half the header. Additional versions wrap within the
-        // available budget; signatures receive the remaining space rather than a fixed half.
+        double budget = Math.Max(32, ActualHeight - 80);
+        contentLayout.RowDefinitions[0].MaxHeight = budget;
         double available = Math.Max(1, ActualWidth - (signatures is null ? 0 : 4));
-        variants.MaxWidth = Math.Min(Math.Max(1, variants.Items.Count) * 183d,
-            signatures is null ? available : Math.Max(1, available * 0.55));
+        contentHeader.ColumnDefinitions[0].MinWidth = Math.Min(80, available);
+        if (signatures is not null) signatures.MaxWidth = Math.Max(1, available - Math.Min(80, available));
     }
     /// <summary>Stops input, browser and thumbnail producers; owner then releases its portable preview/session lease.</summary>
     public ValueTask DisposeAsync()

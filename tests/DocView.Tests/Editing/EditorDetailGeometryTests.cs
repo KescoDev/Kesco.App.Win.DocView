@@ -7,6 +7,21 @@ namespace DocView.Tests;
 public sealed class EditorDetailGeometryTests
 {
     [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void NativeRasterOverviewNeedsNoSecondDecodeWhenEnlarged(int turns)
+    {
+        var page = new EditingPage(Guid.NewGuid(), Guid.NewGuid(), 0, new(600, 800, 200, 200, EditingCoordinateSpace.Pixels),
+            new(turns, false, false), new(0, 0, 600, 800));
+        var metrics = new EditorViewportMetrics(900, 650, 1.5, 1.5);
+        var layout = EditorDisplayGeometry.For(page, EditorDisplayMode.PixelPercent, 2, metrics);
+        Assert.True(layout.RenderWidth >= layout.Geometry.Width);
+        Assert.True(layout.RenderHeight >= layout.Geometry.Height);
+        Assert.Null(EditorDetailGeometry.For(page, layout, metrics, 0, 0));
+        var reduced = layout with { RenderWidth = (int)layout.Geometry.Width / 2, RenderHeight = (int)layout.Geometry.Height / 2 };
+        Assert.NotNull(EditorDetailGeometry.For(page, reduced, metrics, 0, 0));
+    }
+    [Theory]
     [InlineData(0, false, false)]
     [InlineData(1, true, false)]
     [InlineData(2, false, true)]

@@ -5,6 +5,7 @@ using System.Windows.Threading;
 using DocView.Application;
 using DocView.Domain;
 using DocView.Presentation.Core;
+using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
@@ -16,6 +17,37 @@ internal sealed partial class MainWindow
     private DispatcherOperation? pendingLayoutCapture;
     private readonly HashSet<string> pendingLayoutTracks = [];
     private bool lastWindowMaximized = true;
+
+    private static TreeViewItem? FindNavigationItem(DependencyObject? source)
+    {
+        while (source is not null)
+        {
+            if (source is TreeViewItem item) return item;
+            source = source is System.Windows.Media.Visual
+                ? System.Windows.Media.VisualTreeHelper.GetParent(source)
+                : LogicalTreeHelper.GetParent(source);
+        }
+        return null;
+    }
+
+    private async Task RunExternalTreeActionAsync(ExternalNavigationNode node)
+    {
+        if (closing || externalTreeNavigationActive || externalOpening || initializingWorkspace || workspace.IsPreparingNavigation) return;
+        externalTreeNavigationActive = true;
+        try
+        {
+            await RunAsync(async () =>
+            {
+                try { await OpenExternalFoldersAsync(node.Kind); }
+                catch (DocView.Application.DeliveryRefusalException error)
+                {
+                    logger.LogWarning("External tree action refused: {Context}, {Issue}", node.Kind, error.Issue);
+                    model.ShowInteractionFailure();
+                }
+            });
+        }
+        finally { externalTreeNavigationActive = false; }
+    }
 
     /// <summary>Coalesces completed gestures into one owned capture after the new tracks have been arranged.</summary>
     /// <remarks>DragCompleted precedes WPF layout; reading ActualWidth synchronously can persist the previous size.

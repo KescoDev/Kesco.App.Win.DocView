@@ -10,6 +10,23 @@ namespace DocView.Tests;
 public sealed class PreviewDetailTests
 {
     [Fact]
+    public async Task RapidPageNavigationDecodesOnlyTheLatestSourceDetail()
+    {
+        var image = DocumentViewerContentTests.Image() with { Format = "TIF" };
+        var store = new SimulatedDocumentContent((_, _, _) => Task.FromResult(true));
+        store.Set(new(1, image.ImageId, false, [image]));
+        await using var renderer = new RegionalRenderer("Pixels");
+        await using var preview = new PreviewViewModel(new DocumentContentCatalog(store, store, renderer, NullLogger<DocumentContentCatalog>.Instance));
+        await preview.SelectContextAsync(DocumentViewerContentTests.Scope, DocumentViewerContentTests.Details());
+        preview.SetDetailViewport(preview.CalculateDetailViewport(1200, 1600, new(400, 500), 0, 0));
+        await preview.ChangePageAsync(1);
+        preview.SetDetailViewport(preview.CalculateDetailViewport(1200, 1600, new(400, 500), 0, 0));
+        await Until(() => preview.DetailFrame is not null);
+        Assert.Equal(1, renderer.RegionCalls);
+        Assert.Equal(1, renderer.LastRegionPage);
+        Assert.Equal(1, preview.PageIndex);
+    }
+    [Fact]
     public async Task IdleDetailConsumerDoesNotRetainClearedOverviewPixels()
     {
         var image = DocumentViewerContentTests.Image();
@@ -63,6 +80,7 @@ public sealed class PreviewDetailTests
     private sealed class RegionalRenderer(string space) : IImagePageRenderer, IImageRegionRenderer
     {
         internal PageRenderRegion? LastRegion;
+        internal int RegionCalls, LastRegionPage;
         internal Func<CancellationToken, Task>? BeforeRegion;
         private PageFrame Frame(DocumentImage image, int page, int turns) => new(image.DeclaredPages, 600, 800, new byte[600 * 800 * 4], 0)
         { SourceGeometry = new(12000, 16000, space, page, turns) };
@@ -70,6 +88,7 @@ public sealed class PreviewDetailTests
             => Task.FromResult(Frame(image, page, turns));
         public async Task<PageFrame> RenderRegionAsync(DocumentImage image, int page, int width, int height, int turns, PageRenderRegion region, CancellationToken token)
         {
+            RegionCalls++; LastRegionPage = page;
             LastRegion = region; if (BeforeRegion is not null) await BeforeRegion(token);
             return new(image.DeclaredPages, width, height, new byte[width * height * 4], 0)
             { SourceGeometry = new(12000, 16000, space, page, turns) };

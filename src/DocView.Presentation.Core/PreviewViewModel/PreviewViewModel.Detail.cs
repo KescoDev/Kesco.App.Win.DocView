@@ -73,6 +73,11 @@ public sealed partial class PreviewViewModel
                 activeDetail = cancellation;
                 try
                 {
+                    // The overview is already visible. Let rapid page/scroll/layout input
+                    // settle before another authorized SQL/read/decode cycle, rather than
+                    // starting an ROI that will cancel and restart the shared native worker.
+                    await Task.Delay(120, cancellation.Token);
+                    if (!Current()) continue;
                     var region = new PageRenderRegion(intent.Source.X, intent.Source.Y, intent.Source.Width, intent.Source.Height);
                     var result = await catalog.RenderRegionAsync(context, image, page, intent.Width, intent.Height, rotation, region, cancellation.Token);
                     cancellation.Token.ThrowIfCancellationRequested();
