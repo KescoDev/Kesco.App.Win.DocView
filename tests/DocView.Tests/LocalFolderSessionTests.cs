@@ -7,6 +7,32 @@ namespace DocView.Tests;
 public sealed class LocalFolderSessionTests
 {
     [Fact]
+    public async Task UnchangedMetadataAndUnrelatedFilesPreserveItemSourceWithoutUiNotification()
+    {
+        string directory = Path.Combine(Path.GetTempPath(), "DocView-Folders56-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        try
+        {
+            await File.WriteAllBytesAsync(Path.Combine(directory, "document.png"), [1]);
+            var source = new DirectoryIncomingFileSource(directory, IncomingFolderKind.SystemFolder, Guid.NewGuid());
+            int notifications = 0;
+            await using var session = new LocalFolderSession(directory, source, action => action(), () => Interlocked.Increment(ref notifications));
+            await session.RefreshAsync(default);
+            var entries = session.Entries;
+            var selected = Assert.Single(entries);
+            Assert.Equal(1, notifications);
+            for (int i = 0; i < 10; i++)
+            {
+                await File.WriteAllTextAsync(Path.Combine(directory, "unrelated.json"), i.ToString());
+                await session.RefreshAsync(default);
+                Assert.Same(entries, session.Entries);
+                Assert.Same(selected, Assert.Single(session.Entries));
+                Assert.Equal(1, Volatile.Read(ref notifications));
+            }
+        }
+        finally { Directory.Delete(directory, true); }
+    }
+    [Fact]
     public async Task ActualReaderPagesAllSupportedFilesAndImmediateFoldersWithoutArchiveIdentity()
     {
         string directory = Path.Combine(Path.GetTempPath(), "DocView-Folders50-" + Guid.NewGuid().ToString("N"));

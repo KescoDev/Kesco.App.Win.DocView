@@ -31,7 +31,7 @@ if($AdmissionFile){
    & dotnet test tests/DocView.Tests/DocView.Tests.csproj @common --filter $filter --logger 'trx;LogFileName=merge55.trx' --results-directory $artifact
   }
   'ThumbnailTests'{
-   & dotnet test tests/DocView.Tests/DocView.Tests.csproj @common -p:DocViewSkipPublishedWorkers=true --filter 'ThumbnailSql56Tests|DocumentViewerContentTests|DocumentEditorViewModelTests|DocumentEditingSessionTests|EditingRenditionThumbnailTests|DocumentSessionRegistryTests|DocumentSessionBudgetTests|DocumentSaveDispatchBoundaryTests|SqlReceiptBudget54Tests' --logger 'trx;LogFileName=thumbnail56.trx' --results-directory $artifact
+   & dotnet test tests/DocView.Tests/DocView.Tests.csproj @common -p:DocViewSkipPublishedWorkers=true --filter 'LocalFolderSessionTests|ThumbnailSql56Tests|DocumentViewerContentTests|DocumentEditorViewModelTests|DocumentEditingSessionTests|EditingRenditionThumbnailTests|DocumentSessionRegistryTests|DocumentSessionBudgetTests|DocumentSaveDispatchBoundaryTests|SqlReceiptBudget54Tests' --logger 'trx;LogFileName=thumbnail56.trx' --results-directory $artifact
   }
   'Sql'{ & (Join-Path $root "tools/validation/found-tiff-52/SqlProbe/bin/tiff/$Backend/Release/net10.0-windows/SqlProbe.exe") $artifact }
   'Gui48'{ & (Join-Path $root "tools/validation/forms-ui-50/FolderProof/bin/tiff/$Backend/Release/net10.0-windows/Forms50.FolderProof.exe") $artifact $Backend Layout53 }

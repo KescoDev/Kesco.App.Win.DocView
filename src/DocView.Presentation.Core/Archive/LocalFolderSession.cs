@@ -62,9 +62,18 @@ public sealed class LocalFolderSession : IAsyncDisposable
                 if (file is not null) rows.Add(new LocalFileNavigationNode(Path.Combine(Directory, file.RelativeName), false) { File = file });
             }
             linked.Token.ThrowIfCancellationRequested();
-            Entries = rows.DistinctBy(row => row.FullPath, StringComparer.OrdinalIgnoreCase).OrderByDescending(row => row.IsDirectory)
+            var nextEntries = rows.DistinctBy(row => row.FullPath, StringComparer.OrdinalIgnoreCase).OrderByDescending(row => row.IsDirectory)
                 .ThenByDescending(row => row.File?.DisplayDate).ThenBy(row => row.Caption, StringComparer.OrdinalIgnoreCase).ToArray();
-            filesContinuation = nextFiles; directoriesContinuation = nextDirectories; Error = ""; changed();
+            bool entriesChanged = nextEntries.Length != Entries.Count || nextEntries.Where((row, index) =>
+                index >= Entries.Count || row.IsDirectory != Entries[index].IsDirectory ||
+                !string.Equals(row.FullPath, Entries[index].FullPath, StringComparison.OrdinalIgnoreCase) ||
+                row.File != Entries[index].File).Any();
+            bool notify = entriesChanged || nextFiles != filesContinuation || nextDirectories != directoriesContinuation || Error.Length != 0;
+            // Watchers also report unrelated files. Keep the item source and selection stable
+            // when a complete metadata read finds no visible change.
+            if (entriesChanged) Entries = nextEntries;
+            filesContinuation = nextFiles; directoriesContinuation = nextDirectories; Error = "";
+            if (notify) changed();
         }
         finally { gate.Release(); }
     }

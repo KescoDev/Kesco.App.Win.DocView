@@ -220,7 +220,8 @@ internal static class Program
     {
         Trace("WorkspaceReadyWait", window);
         await Wait(() => !(bool)Field(window, "initializingWorkspace"), TimeSpan.FromSeconds(30));
-        string path = Path.Combine(root, "owned-layout-48pages.tif"); WriteTiff(path, 48); string original = Hash(path);
+        string fixtureDirectory = Path.Combine(root, "fixture"); Directory.CreateDirectory(fixtureDirectory);
+        string path = Path.Combine(fixtureDirectory, "owned-layout-48pages.tif"); WriteTiff(path, 48); string original = Hash(path);
         Trace("OpenFileBegin", window);
         await Call(window, "OpenExternalFileAsync", path, CancellationToken.None);
         Trace("OpenFileEndFullRenderWait", window);
