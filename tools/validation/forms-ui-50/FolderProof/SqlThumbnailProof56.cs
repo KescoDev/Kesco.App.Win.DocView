@@ -18,6 +18,18 @@ internal static class SqlThumbnailProof56
     {
         var configuration = LegacyDatabaseConnections.Resolve()[LegacyDatabaseRole.Documents];
         var database = new Counted(configuration.CreateExecutor(logs.CreateLogger<SqlDatabaseExecutor>(), readOnlyMetadataProbe: true));
+        var dispatcher = System.Windows.Application.Current.Dispatcher;
+        var priorCursor = System.Windows.Input.Mouse.OverrideCursor;
+        var cursorType = System.Reflection.Assembly.Load("DocView.Presentation.Wpf").GetType("DocView.Presentation.Wpf.DatabaseWaitCursor", true)!;
+        using var cursor = (IDisposable)Activator.CreateInstance(cursorType, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic,
+            null, [dispatcher], null)!;
+        bool rotationCursorObserved = false;
+        using var activity = DatabaseActivity.ObserveChanges(async change =>
+        {
+            if (change.Entering && database.RotationBatchActive)
+                await dispatcher.InvokeAsync(() => rotationCursorObserved |= System.Windows.Input.Mouse.OverrideCursor == System.Windows.Input.Cursors.Wait,
+                    System.Windows.Threading.DispatcherPriority.Background);
+        });
         var reader = new SqlDocumentContentReader(database, Environment.MachineName);
         var scope = new DocumentNodeContext(119);
         using var safety = new CancellationTokenSource(TimeSpan.FromSeconds(150));
@@ -79,9 +91,14 @@ internal static class SqlThumbnailProof56
             }
             finally { if (editor is not null) await editor.DisposeAsync(); }
         }
+        bool viewerSurfacePassed = await ViewerSurfaceProof56.Run(reader, logs, safety.Token);
         if (DatabaseActivity.ActiveCount != 0) throw new InvalidOperationException("SQL activity did not drain.");
+        await dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);
+        bool cursorRestored = System.Windows.Input.Mouse.OverrideCursor == priorCursor;
+        if (!rotationCursorObserved || !cursorRestored) throw new InvalidOperationException("Actual rotation batch wait cursor did not enter/restore.");
         File.WriteAllText(Path.Combine(root, "thumbnail-sql56.json"), JsonSerializer.Serialize(new { ReadOnly = true, ActualSql = true, ActualWorker = true,
-            ActualViewerAndEditorViewModels = true, MainWindowDbCompositionAcceptance = false, DatabaseDrained = true, Samples = samples }, new JsonSerializerOptions { WriteIndented = true }));
+            ActualViewerAndEditorViewModels = true, MainWindowDbCompositionAcceptance = false, ActualViewerSurfacePassed = viewerSurfacePassed,
+            RotationBatchWaitCursorObserved = rotationCursorObserved, WaitCursorRestored = cursorRestored, DatabaseDrained = true, Samples = samples }, new JsonSerializerOptions { WriteIndented = true }));
     }
     private static async Task Until(Func<bool> ready, CancellationToken token)
     { var watch = Stopwatch.StartNew(); while (!ready()) { if (watch.Elapsed > TimeSpan.FromSeconds(15)) throw new TimeoutException("Editor projection did not settle."); await Task.Delay(20, token); } }
@@ -109,9 +126,17 @@ internal static class SqlThumbnailProof56
     private sealed class Counted(INonTransactionalDatabaseExecutor inner) : INonTransactionalDatabaseExecutor
     {
         private readonly Dictionary<string, int> counts = [];
+        private int rotationBatchActive;
+        internal bool RotationBatchActive => Volatile.Read(ref rotationBatchActive) > 0;
         internal Dictionary<string, int> Snapshot() { lock (counts) return new(counts); }
-        public Task<IReadOnlyList<T>> QueryAsync<T>(string operation, string sql, object? parameters, CancellationToken token, CommandType type = CommandType.Text)
-        { lock (counts) counts[operation] = counts.GetValueOrDefault(operation) + 1; return inner.QueryAsync<T>(operation, sql, parameters, token, type); }
+        public async Task<IReadOnlyList<T>> QueryAsync<T>(string operation, string sql, object? parameters, CancellationToken token, CommandType type = CommandType.Text)
+        {
+            lock (counts) counts[operation] = counts.GetValueOrDefault(operation) + 1;
+            bool rotation = operation == "Content.ThumbnailRotations";
+            if (rotation) Interlocked.Increment(ref rotationBatchActive);
+            try { return await inner.QueryAsync<T>(operation, sql, parameters, token, type).ConfigureAwait(false); }
+            finally { if (rotation) Interlocked.Decrement(ref rotationBatchActive); }
+        }
         public Task<IReadOnlyList<T>> ExecuteNonAtomicAsync<T>(string operation, string sql, object? parameters, CancellationToken token, CommandType type = CommandType.Text)
             => throw new NotSupportedException("Read-only thumbnail measurements prohibit writes.");
     }
