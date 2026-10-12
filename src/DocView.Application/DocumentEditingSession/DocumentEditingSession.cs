@@ -78,7 +78,9 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
         ValidateArtifact(source);
         this.sourceAuthority = sourceAuthority ?? throw new ArgumentNullException(nameof(sourceAuthority));
         access = sourceAuthority.ArchiveAccess;
-        if ((access is null) == (sourceAuthority.Acquisition is null)) throw new ArgumentException("Exactly one actual editing authority is required.");
+        if ((access is not null ? 1 : 0) + (sourceAuthority.Acquisition is not null ? 1 : 0) +
+            (sourceAuthority.LocalSourceId is { } id && id != Guid.Empty ? 1 : 0) != 1)
+            throw new ArgumentException("Exactly one actual editing authority is required.");
         this.provider = provider; this.renderer = renderer;
         this.annotations = annotations; this.authors = authors; this.logger = logger;
         this.renditionCache = renditionCache;
@@ -160,7 +162,7 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
         };
         if (access is { } archived)
         { scopeValues["DocumentId"] = archived.Image.DocumentId; scopeValues["ImageId"] = archived.Image.ImageId; }
-        else scopeValues["SourceId"] = sourceAuthority.Acquisition!.SourceId;
+        else scopeValues["SourceId"] = sourceAuthority.LocalSourceId ?? sourceAuthority.Acquisition!.SourceId;
         using var scope = logger.BeginScope(scopeValues);
         logger.LogDebug("Editing action started: {Action}", pending.Request.GetType().Name);
         try

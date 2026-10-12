@@ -71,7 +71,7 @@ public sealed partial class ArchiveWorkspaceViewModel : INotifyPropertyChanged, 
     /// <summary>The shared grid currently displays a captured incoming shared-folder context.</summary>
     public bool IsShared { get; private set; }
     /// <summary>True only for Work; absence of Catalog is not a Work capability.</summary>
-    public bool IsWork => !IsCatalog && !IsSearch && !IsShared;
+    public bool IsWork => !IsCatalog && !IsSearch && !IsShared && !IsExternalFile;
     /// <summary>Shared grid currently displays Found or a saved query.</summary>
     public bool IsSearch { get; private set; }
     /// <summary>Catalog and work roots share the same legacy TreeView; collections are replaced only when identities change.</summary>
@@ -93,9 +93,9 @@ public sealed partial class ArchiveWorkspaceViewModel : INotifyPropertyChanged, 
     /// <summary>Source Links toolbar is available only after a rechecked direct-link presence read for the current single card.</summary>
     public bool HasDocumentLinks { get; private set; }
     /// <summary>Current authorized metadata for the common document surface.</summary>
-    public DocumentDetails? Details => IsShared ? Shared!.Details : IsSearch ? Search!.Details : IsCatalog ? Catalog.Details : work.Details;
+    public DocumentDetails? Details => IsExternalFile ? null : IsShared ? Shared!.Details : IsSearch ? Search!.Details : IsCatalog ? Catalog.Details : work.Details;
     /// <summary>Actual source context for an authorized shared-grid card, with no fabricated work membership.</summary>
-    public DocumentReadContext? ReadContext => IsShared ? Shared!.ReadContext : IsSearch ? Search!.ReadContext : IsCatalog ? Catalog.ReadContext : work.SelectedFolder is { } folder ? new WorkDocumentContext(folder.Key) : null;
+    public DocumentReadContext? ReadContext => IsExternalFile ? null : IsShared ? Shared!.ReadContext : IsSearch ? Search!.ReadContext : IsCatalog ? Catalog.ReadContext : work.SelectedFolder is { } folder ? new WorkDocumentContext(folder.Key) : null;
     /// <summary>Current navigation progress.</summary>
     public string Status => IsShared ? Shared!.Status : IsSearch ? Search!.Status : IsCatalog ? Catalog.Status : work.Status;
     /// <summary>Sanitized work errors; catalog reports safe errors in Status.</summary>
@@ -204,6 +204,7 @@ public sealed partial class ArchiveWorkspaceViewModel : INotifyPropertyChanged, 
     /// <summary>Refreshes only the active context; catalog initialization remains explicit through settings.</summary>
     public async Task RefreshAsync()
     {
+        if (IsExternalFile) { Publish(); return; }
         if (closed || Catalog.IsWriting || Search?.IsWriting == true) return;
         if (!await PrepareNavigationAsync()) return;
         var chosen = VisibleSelection; var oldRows = Documents;
@@ -247,6 +248,7 @@ public sealed partial class ArchiveWorkspaceViewModel : INotifyPropertyChanged, 
     /// No UDP hint is treated as a document snapshot or permission.</remarks>
     public async Task ReconcileExternalAsync(NotificationBatch batch, CancellationToken token)
     {
+        if (IsExternalFile) return;
         if (closed || IsBusy || IsCardBusy || token.IsCancellationRequested) return;
         long revision = selectionRevision;
         if (IsWork) { await work.ReconcileExternalAsync(batch, token); if (Shared?.Loaded == true) await Shared.RefreshAsync(token); if (!token.IsCancellationRequested && revision == selectionRevision) ReconcileSelection(); await LoadLinkCapabilityAsync(revision, token); return; }
@@ -320,7 +322,7 @@ public sealed partial class ArchiveWorkspaceViewModel : INotifyPropertyChanged, 
             await Task.WhenAll(Content(), LoadLinkCapabilityAsync(revision, cancellationToken));
         }
     }
-    private void Switch(bool catalog, bool search = false, bool shared = false) { selectionRevision++; selection.Clear(); selectionError = ""; ClearSurface(); if (!search) Search?.Cancel(); if (!shared) Shared?.Cancel(); IsCatalog = catalog; IsSearch = search; IsShared = shared; workPage = null; catalogPage = null; searchPage = null; sharedPage = null; Publish(); }
+    private void Switch(bool catalog, bool search = false, bool shared = false) { IsExternalFile = false; selectionRevision++; selection.Clear(); selectionError = ""; ClearSurface(); if (!search) Search?.Cancel(); if (!shared) Shared?.Cancel(); IsCatalog = catalog; IsSearch = search; IsShared = shared; workPage = null; catalogPage = null; searchPage = null; sharedPage = null; Publish(); }
     private void ClearSurface() { linkCapability.Cancel(); HasDocumentLinks = false; work.ReadMarks?.CancelAutomatic(); work.Preview?.Clear(); work.Messages?.Clear(); }
     /// <summary>A small presence read runs independently of media; cancellation and revision checks reject recycled-card results.</summary>
     private Task LoadLinkCapabilityAsync(long revision, CancellationToken cancellationToken = default)
@@ -365,8 +367,9 @@ public sealed partial class ArchiveWorkspaceViewModel : INotifyPropertyChanged, 
             if (!ReferenceEquals(sharedRoots, Shared?.Roots) || !ReferenceEquals(searchRoots, Search?.Roots) || !ReferenceEquals(workRoots, work.Folders) || !ReferenceEquals(catalogRoots, Catalog.Roots) || !ReferenceEquals(pinnedRoots, Catalog.PinnedNodes))
             {
                 sharedRoots = Shared?.Roots; searchRoots = Search?.Roots; workRoots = work.Folders; catalogRoots = Catalog.Roots; pinnedRoots = Catalog.PinnedNodes; Folders.Clear();
-                foreach (var node in work.Folders) Folders.Add(node); if (Shared is not null) foreach (var node in Shared.Roots) Folders.Add(node); if (Search is not null) foreach (var node in Search.Roots) Folders.Add(node); foreach (var node in Catalog.PinnedNodes) Folders.Add(node); foreach (var node in Catalog.Roots) Folders.Add(node);
+                foreach (var node in work.Folders) Folders.Add(node); if (Search is not null) foreach (var node in Search.Roots) Folders.Add(node); foreach (var node in Catalog.PinnedNodes) Folders.Add(node); foreach (var node in Catalog.Roots) Folders.Add(node);
                 foreach (var node in externalRoots) Folders.Add(node);
+                foreach (var node in fileRoots) Folders.Add(node);
             }
             if (IsShared && !ReferenceEquals(sharedPage, Shared!.Documents)) { sharedPage = Shared.Documents; Documents = Shared.Documents.Select(ArchiveDocumentRow.FromShared).ToArray(); }
             else if (IsSearch && !ReferenceEquals(searchPage, Search!.Documents)) { searchPage = Search.Documents; Documents = Search.Documents.Select(ArchiveDocumentRow.From).ToArray(); }

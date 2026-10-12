@@ -188,6 +188,7 @@ internal sealed partial class MainWindow
         }
         void Separator(MenuItem owner) => owner.Items.Add(new Separator());
         var doc = Group("Документ", "Menu.Document");
+        Item(doc, "Открыть файл…", "Menu.OpenFile", editingResources is DocumentEditingRuntime ? PickExternalFileAsync : null);
         Item(doc, "Создать новый документ по эл. форме…", "Menu.NewForm", formWorkflowFactory is null ? null : () => OpenFormWorkflowAsync(ElectronicFormEntryKind.New)); Item(doc, "Сканировать новый документ…", "Menu.Scan", null); Separator(doc);
         Item(doc, "Найти…", "Menu.Search", OpenSearchAsync, searchDocuments); Item(doc, "Найти по коду…", "Menu.FindDocument", OpenIdSearchAsync, findDocument); Separator(doc);
         Item(doc, "Сохранить…", "Menu.Save", nativeSave is null ? null : OpenNativeSaveAsync); Item(doc, "Добавить эл. форму текущему документу…", "Menu.AddForm", formWorkflowFactory is null ? null : () => OpenFormWorkflowAsync(ElectronicFormEntryKind.Existing)); Separator(doc);
