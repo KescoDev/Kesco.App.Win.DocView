@@ -163,6 +163,20 @@ public sealed class ThumbnailSql56Tests
     }
 
     [Fact]
+    public async Task MessageOnlyRevalidationRetainsBaseCacheButDocumentRefreshReloadsRotations()
+    {
+        var fixture = new EditingFixture { CacheSourceCurrent = true };
+        await using var editor = await fixture.OpenAsync(); var state = await EditingFixture.State(editor); var page = state.Pages[1].Id;
+        var request = new RenderEditingPage(page, state.Revision, 240, 320, Purpose: DocumentRenderPurpose.Thumbnail);
+        var initial = (await editor.ExecuteAsync(request, default)).Rendered!.Frame;
+        fixture.Content.SetRotation(10, 1, 1);
+        await editor.ExecuteAsync(new RevalidateEditing { RefreshThumbnails = false }, default);
+        Assert.Same(initial, (await editor.ExecuteAsync(request, default)).Rendered!.Frame); Assert.Equal(1, fixture.RenderCalls);
+        await editor.ExecuteAsync(new RevalidateEditing(), default);
+        Assert.NotSame(initial, (await editor.ExecuteAsync(request, default)).Rendered!.Frame); Assert.Equal(1, fixture.LastRenderedPage!.Transform.QuarterTurns);
+    }
+
+    [Fact]
     public async Task SqlRotationBatchIsOneParameterizedSetSelectAndValidatesBeforeExecution()
     {
         var database = new Executor(); var reader = new SqlDocumentContentReader(database, "fixture");

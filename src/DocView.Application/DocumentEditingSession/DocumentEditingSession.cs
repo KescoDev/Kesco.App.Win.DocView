@@ -208,7 +208,7 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
                 outcome = "ThumbnailPrepared"; return new(EditingRequestOutcome.Unchanged, Capture());
             }
             bool thumbnail = pending.Request is RenderEditingPage { Purpose: DocumentRenderPurpose.Thumbnail };
-            if (pending.Request is RevalidateEditing { RefreshThumbnails: true }) { thumbnailRotations.Clear(); renditionCache.RemoveOwner(renditionOwner); }
+            if (pending.Request is RevalidateEditing { RefreshThumbnails: true }) { thumbnailRotations.Clear(); renditionCache.RemoveThumbnails(renditionOwner); }
             var check = thumbnail ? availability : await sourceAuthority.RecheckAsync(pending.Token).ConfigureAwait(false);
             pending.Token.ThrowIfCancellationRequested();
             if (check != DocumentEditingAvailability.Available)

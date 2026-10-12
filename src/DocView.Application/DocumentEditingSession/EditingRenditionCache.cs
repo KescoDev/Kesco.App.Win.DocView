@@ -48,6 +48,7 @@ internal sealed class EditingRenditionCache
     /// <summary>Releases only one owner's stale/private frames; independent open documents remain cached.</summary>
     internal void RemoveOwner(Guid owner) { pages.RemoveOwner(owner); thumbnails.RemoveOwner(owner); }
     internal void RemoveFullPages(Guid owner) => pages.RemoveOwner(owner);
+    internal void RemoveThumbnails(Guid owner) => thumbnails.RemoveOwner(owner);
     private Bucket Select(DocumentRenderPurpose purpose) => purpose switch
     {
         DocumentRenderPurpose.Page => pages,
