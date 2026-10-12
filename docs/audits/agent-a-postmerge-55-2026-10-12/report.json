@@ -1,6 +1,6 @@
 {
     "task":  "A55_POSTMERGE_AND_NATIVE_PUBLICATION",
-    "status":  "READY_FOR_REVIEW_WITH_GUI48_BLOCKER",
+    "status":  "READY_FOR_REVIEW_SCOPED_A55_A56",
     "branch":  "codex/docview-rewrite",
     "merge":  "fc66573c4af99e7753f2eff55d845eb6f3038084",
     "merge_tree":  "85da904829ae2a9b478c4f4ed61ced8e54908d57",
@@ -12,16 +12,20 @@
     "docs_merge_commit":  "3881ffe150ab2d99b6601a930985fa7ee507005d",
     "docs_merge_tree":  "b9fe9d530159eb3e6fe2b48db26078e71572494c",
     "product_corrections":  [
-
+                                "A56 prepared image-load, bounded rotation reads and thumbnail cache/session seams",
+                                "LocalFolderSession unchanged metadata notification suppression",
+                                "DIV-184 viewer/editor fit-mode scrollbar feedback fix"
                             ],
-    "product_src_unchanged_from_merge":  true,
+    "product_src_unchanged_from_merge":  false,
     "gates":  {
-                  "BUILD":  "PASS_MANAGED_NATIVE",
-                  "NATIVE_PACKAGE":  "BUILT_WORKER_SMOKE_PASS_WITH_KNOWN_GUI48_GATE",
-                  "GUI48":  "DEADLINE_FAILED",
-                  "SQL":  "PASS_SCOPED_ACTUAL_A_SERVICE_CONTROLLED_READ_ADAPTER_REAL_SQL",
-                  "ORIGINAL_INCIDENT":  "UNKNOWN_CAUSE_NOT_REVALIDATED",
-                  "TEST":  "PASS_SELECTED_AVAILABLE_WITH_FOUR_SKIPS_PER_BACKEND"
+                  "selected_tests":  "PASS_NATIVE163_MANAGED163_NO_SKIPS",
+                  "real_sql_measurement":  "PASS_5_BASELINE_5_FIXED",
+                  "gui48":  "PASS_FINAL_NORMAL_CLOSE",
+                  "actual_viewer_surface":  "PASS_REAL_SQL_WORKER_FIT_MODES",
+                  "rotation_batch_cursor":  "PASS_WAIT_AND_RESTORE",
+                  "package":  "PASS_NATIVE_PRIVATE_SHARED_RUNTIME_WORKER12",
+                  "original_historical_incident":  "NOT_IDENTIFIED_AS_SAME_CAUSE",
+                  "mainwindow_domain_composition":  "NOT_ACCEPTED"
               },
     "tests":  {
                   "filter":  "SqlBudget53Tests|DocumentSaveDispatchBoundaryTests|SqlReceiptBudget54Tests|SharedMembershipBoundaryTests|NativeArchiveMutationTests|NativeImageDeletionTests|FolderRulePartialDeletionTests|DocumentLinkPatternTests|CatalogSettingsBoundaryTests|DocumentPropertyServiceTests|DocumentSignatureServiceTests|SqlNativeArchiveMutationTests|SqlNativeDocumentSaveRepositoryTests|DatabaseAwareDeadlineTests|DatabaseActivityTests|DocumentEditorViewModelTests|DocumentEditingSessionTests|EditingRenditionThumbnailTests|DocumentSessionRegistryTests|DocumentRenditionDesktopTests|DocumentSessionBudgetTests|Forms50ProtocolTests|LegacyCookieSelectionTests|LoggingPolicy2026Tests",
@@ -1248,22 +1252,22 @@
                                              "managed_contract_sha256":  "506CDE21B5FF5E86C75E6E9AB172D6997C1D6B433207EA19FE875DB345BC0B93"
                                          },
     "package":  {
-                    "manifest_sha256":  "4A1DE338F1BF2B2BFD90098E654F139CF72AB0F79973F5C6AEF814DCE9852BA5",
-                    "zip_sha256":  "1928E538F63287D9F1A0BF540110027A9249613FAB394FF325701E70DA7C5E1F",
-                    "identity_pid":  6080,
-                    "published_worker_checks":  12,
-                    "manifest_reverified_after_smoke":  true,
-                    "zip_bytes":  282616625,
-                    "published_worker_passed":  12,
-                    "native_backend_manifest_sha256":  "C68648AA276C28C62492B8FCAFA63460B12831F779CEDD651AFD303630F7F513",
+                    "directory":  "C:\\docView_migration\\publish\\DocView-Native-A56-b2569b95",
+                    "main":  "C:\\docView_migration\\publish\\DocView-Native-A56-b2569b95\\DocView.exe",
+                    "zip":  "C:\\docView_migration\\publish\\DocView-Native-A56-b2569b95.zip",
+                    "zip_bytes":  282634074,
+                    "zip_sha256":  "C95BACA0314A9F57A3855891DCC8FE25C675200E8536B6FC83CF6EB2B72F838A",
+                    "manifest_sha256":  "2268FE7B66F62B977228F4A3763F288381E271D37D9E18376C1F23E488127DE6",
+                    "backend_manifest_sha256":  "C99E0E38196C362EFAB13F09D70E74E940D5E0AD03CB452D09F6A827F58D4130",
+                    "native_dll_sha256":  "ADA275F3C33E383514C0C5EB61CDABC13F266E50057831B892DCBE24C53946A9",
                     "compiled_backend":  "Native",
-                    "directory":  "C:\\docView_migration\\publish\\DocView-Native-merge55-4fa7a8ee",
-                    "all_four_apphosts_single_file":  true,
+                    "native_abi":  1,
+                    "library_version":  "LIBTIFF, Version 4.7.2\nCopyright (c) 1988-1996 Sam Leffler\nCopyright (c) 1991-1996 Silicon Graphics, Inc.",
                     "receipt":  {
-                                    "BuiltAtUtc":  "2026-10-12T19:20:06.5457973Z",
+                                    "BuiltAtUtc":  "2026-10-12T20:51:14.0629914Z",
                                     "RuntimeIdentifier":  "win-x64",
-                                    "SourceBaselineCommit":  "4fa7a8ee77b02adfbe5f21d838fff2f57a64ef81",
-                                    "SourceTree":  "acebe7a207c5b82b7933e3ad699d9340b695b8ac",
+                                    "SourceBaselineCommit":  "b2569b9520ef19d2106c09d45bdd96bc196298ff",
+                                    "SourceTree":  "272c6132da51c0ec78d3429a60edbe4e00639954",
                                     "WorkingTreeDirty":  false,
                                     "SdkVersion":  "10.0.401",
                                     "RuntimeProvenance":  "Installed Microsoft .NET runtime; package hashes retained, upstream verification not claimed",
@@ -1281,22 +1285,20 @@
                                     "BrowserHostSingleFile":  true,
                                     "MainCompressed":  false,
                                     "VendorSymbolsIncluded":  false,
-                                    "MainBytes":  32422452,
-                                    "MainSha256":  "8FEF08BF2CCC5543C178156E3FFC4A8EB3FAB3293D043D759B731733B3488EBC",
-                                    "DistributionBytes":  661200749,
+                                    "MainBytes":  32455732,
+                                    "MainSha256":  "726D74CC9007ED91EBCA0C13B37EEEF9C4801A413C74A82C3A39D4CB2D09BE2F",
+                                    "DistributionBytes":  661234029,
                                     "FileCount":  810,
                                     "ProductionParity":  false,
                                     "SmokeTested":  false
                                 },
-                    "main_published_gui_smoke":  false,
-                    "zip":  "C:\\docView_migration\\publish\\DocView-Native-merge55-4fa7a8ee.zip",
+                    "published_worker_passed":  12,
+                    "published_worker_checks":  12,
                     "worker_smoke_stdout_sha256":  "98E81EE8EE9082F819520337952A72827BBF7280997C903D38CE14951609C642",
-                    "main":  "C:\\docView_migration\\publish\\DocView-Native-merge55-4fa7a8ee\\DocView.exe",
-                    "native_dll_sha256":  "ADA275F3C33E383514C0C5EB61CDABC13F266E50057831B892DCBE24C53946A9",
-                    "identity_start_utc_ticks":  639274296468492109,
-                    "library_version":  "LIBTIFF, Version 4.7.2\nCopyright (c) 1988-1996 Sam Leffler\nCopyright (c) 1991-1996 Silicon Graphics, Inc.",
-                    "whole_distribution_single_file":  false,
-                    "native_abi":  1
+                    "manifest_reverified_after_smoke":  true,
+                    "main_published_gui_smoke":  false,
+                    "all_four_apphosts_single_file":  true,
+                    "whole_distribution_single_file":  false
                 },
     "preservation":  {
                          "foreign_processes_touched":  false,
@@ -1548,10 +1550,178 @@
                               "free_ram_gib":  2.39
                           },
     "remaining":  [
-                      "GUI48 freeze at ResizeScrollNavigateBegin:4 / normal close not reached",
-                      "Original dispatcher UNKNOWN_CAUSE; foreground/domain/real TIFF not accepted",
-                      "Four standalone archive/worker opted-in cases per backend not executed",
+                      "Historical original dispatcher cause not equated with reproduced fit loop",
+                      "Remote domain/forms/foreground/mega-corpus acceptance not run",
+                      "Initial A55 four standalone archive/worker tests require explicit opt-in, exact reasons in A55",
                       "Fax and close122 paused",
-                      "A56/B56 only after coordinator accepts A55 and creates separate branches"
-                  ]
+                      "Published MainWindow EXE smoke not run; receipt SmokeTested=false",
+                      "Post-B20 full/production acceptance not claimed"
+                  ],
+    "initial_checkpoint_status":  "READY_FOR_REVIEW_WITH_GUI48_BLOCKER",
+    "initial_checkpoint_package":  {
+                                       "manifest_sha256":  "4A1DE338F1BF2B2BFD90098E654F139CF72AB0F79973F5C6AEF814DCE9852BA5",
+                                       "zip_sha256":  "1928E538F63287D9F1A0BF540110027A9249613FAB394FF325701E70DA7C5E1F",
+                                       "identity_pid":  6080,
+                                       "published_worker_checks":  12,
+                                       "manifest_reverified_after_smoke":  true,
+                                       "zip_bytes":  282616625,
+                                       "published_worker_passed":  12,
+                                       "native_backend_manifest_sha256":  "C68648AA276C28C62492B8FCAFA63460B12831F779CEDD651AFD303630F7F513",
+                                       "compiled_backend":  "Native",
+                                       "directory":  "C:\\docView_migration\\publish\\DocView-Native-merge55-4fa7a8ee",
+                                       "all_four_apphosts_single_file":  true,
+                                       "receipt":  {
+                                                       "BuiltAtUtc":  "2026-10-12T19:20:06.5457973Z",
+                                                       "RuntimeIdentifier":  "win-x64",
+                                                       "SourceBaselineCommit":  "4fa7a8ee77b02adfbe5f21d838fff2f57a64ef81",
+                                                       "SourceTree":  "acebe7a207c5b82b7933e3ad699d9340b695b8ac",
+                                                       "WorkingTreeDirty":  false,
+                                                       "SdkVersion":  "10.0.401",
+                                                       "RuntimeProvenance":  "Installed Microsoft .NET runtime; package hashes retained, upstream verification not claimed",
+                                                       "MainExecutable":  "DocView.exe",
+                                                       "MainSelfContained":  false,
+                                                       "MainSingleFile":  true,
+                                                       "DeploymentProbeIncluded":  false,
+                                                       "RequestedTiffBackend":  "Native",
+                                                       "HelpersSelfContained":  false,
+                                                       "WholeDistributionSingleFile":  false,
+                                                       "DistributionSelfContained":  true,
+                                                       "PrivateSharedRuntime":  true,
+                                                       "RuntimeVersion":  "10.0.12",
+                                                       "ImagingWorkerSingleFile":  true,
+                                                       "BrowserHostSingleFile":  true,
+                                                       "MainCompressed":  false,
+                                                       "VendorSymbolsIncluded":  false,
+                                                       "MainBytes":  32422452,
+                                                       "MainSha256":  "8FEF08BF2CCC5543C178156E3FFC4A8EB3FAB3293D043D759B731733B3488EBC",
+                                                       "DistributionBytes":  661200749,
+                                                       "FileCount":  810,
+                                                       "ProductionParity":  false,
+                                                       "SmokeTested":  false
+                                                   },
+                                       "main_published_gui_smoke":  false,
+                                       "zip":  "C:\\docView_migration\\publish\\DocView-Native-merge55-4fa7a8ee.zip",
+                                       "worker_smoke_stdout_sha256":  "98E81EE8EE9082F819520337952A72827BBF7280997C903D38CE14951609C642",
+                                       "main":  "C:\\docView_migration\\publish\\DocView-Native-merge55-4fa7a8ee\\DocView.exe",
+                                       "native_dll_sha256":  "ADA275F3C33E383514C0C5EB61CDABC13F266E50057831B892DCBE24C53946A9",
+                                       "identity_start_utc_ticks":  639274296468492109,
+                                       "library_version":  "LIBTIFF, Version 4.7.2\nCopyright (c) 1988-1996 Sam Leffler\nCopyright (c) 1991-1996 Silicon Graphics, Inc.",
+                                       "whole_distribution_single_file":  false,
+                                       "native_abi":  1
+                                   },
+    "initial_checkpoint_gates":  {
+                                     "BUILD":  "PASS_MANAGED_NATIVE",
+                                     "NATIVE_PACKAGE":  "BUILT_WORKER_SMOKE_PASS_WITH_KNOWN_GUI48_GATE",
+                                     "GUI48":  "DEADLINE_FAILED",
+                                     "SQL":  "PASS_SCOPED_ACTUAL_A_SERVICE_CONTROLLED_READ_ADAPTER_REAL_SQL",
+                                     "ORIGINAL_INCIDENT":  "UNKNOWN_CAUSE_NOT_REVALIDATED",
+                                     "TEST":  "PASS_SELECTED_AVAILABLE_WITH_FOUR_SKIPS_PER_BACKEND"
+                                 },
+    "final_a56_report":  "../agent-a-thumbnail-sql-56-2026-10-12/report.json",
+    "final_tested_source":  "b2569b9520ef19d2106c09d45bdd96bc196298ff",
+    "final_tested_tree":  "272c6132da51c0ec78d3429a60edbe4e00639954",
+    "final_a56_tests":  [
+                            {
+                                "backend":  "native",
+                                "source_commit":  "b746dabcef17d99fa43b89cabe8c3127afc3b70f",
+                                "total":  163,
+                                "passed":  163,
+                                "failed":  0,
+                                "skipped":  0,
+                                "trx_sha256":  "F0602FD00AACF4BB5AD91F3CECD805AE369B53DEB65FAE613D72542F128A635C",
+                                "private_evidence":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\docview-a56-final2-native-tests-a6e6671ac540468e97323c90e3625521",
+                                "harness":  {
+                                                "Success":  true,
+                                                "NativeExitCode":  0,
+                                                "NormalExit":  true,
+                                                "ForcedCleanup":  false,
+                                                "DeadlineSeconds":  300,
+                                                "WholeTreeProven":  true,
+                                                "RetainedSubsetProven":  true,
+                                                "PipesDrained":  true,
+                                                "ObservedOwnProcesses":  48,
+                                                "FailureType":  null
+                                            },
+                                "release":  {
+                                                "MutexReturned":  true,
+                                                "SharedAdmission":  false,
+                                                "Mode":  "ThumbnailTests",
+                                                "Backend":  "Native"
+                                            }
+                            },
+                            {
+                                "backend":  "managed",
+                                "source_commit":  "b2569b9520ef19d2106c09d45bdd96bc196298ff",
+                                "total":  163,
+                                "passed":  163,
+                                "failed":  0,
+                                "skipped":  0,
+                                "trx_sha256":  "19477AAF3ED014D256DC652F0900644A65F815B0AF539430BFC6B5C353FABDE5",
+                                "private_evidence":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\docview-a56-final2-managed-tests-7c4ef04b9c6642ddbc6305726ce487ca",
+                                "harness":  {
+                                                "Success":  true,
+                                                "NativeExitCode":  0,
+                                                "NormalExit":  true,
+                                                "ForcedCleanup":  false,
+                                                "DeadlineSeconds":  300,
+                                                "WholeTreeProven":  true,
+                                                "RetainedSubsetProven":  true,
+                                                "PipesDrained":  true,
+                                                "ObservedOwnProcesses":  35,
+                                                "FailureType":  null
+                                            },
+                                "release":  {
+                                                "MutexReturned":  true,
+                                                "SharedAdmission":  false,
+                                                "Mode":  "ThumbnailTests",
+                                                "Backend":  "Managed"
+                                            }
+                            }
+                        ],
+    "final_gui48":  {
+                        "private_directory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\docview-a56-final-pinned-native-gui-2b01270353cc4e8c958f0b2c26791e67",
+                        "proof":  {
+                                      "Passed":  true,
+                                      "Failure":  null,
+                                      "Checks":  [
+                                                     "ActualMainEditor48PagesReady",
+                                                     "UnchangedVisiblePagesDoNotDecodeAgain",
+                                                     "UnchangedViewportResizeRetainsFramesWithoutDecode",
+                                                     "UnchangedViewportResizeRetainsWpfBitmaps",
+                                                     "ActualEditor6ResizeScrollPageCompletionStepsWithoutDispatcherFailure",
+                                                     "FullPageAndVisibleThumbnailsSettleAfterRapidNavigation",
+                                                     "ScrollbarPolicyUpdatesAfterFitAndPercentageModeChanges",
+                                                     "LayoutOriginalSourceUnchanged",
+                                                     "LayoutDoesNotEditDocument"
+                                                 ],
+                                      "Sql":  false,
+                                      "ActualMainWindow":  true,
+                                      "ActualWorker":  true,
+                                      "Backend":  "Native",
+                                      "Pid":  19976,
+                                      "SessionId":  2,
+                                      "StartTimeUtc":  "2026-10-12T20:49:14.386524Z",
+                                      "WpfSha256":  "332B1B06AD99F366E6C6EBCA5E9D518454167050D6A7F84A992F0F1F0AF80FEF",
+                                      "WorkerAssemblySha256":  "7E7148821DC07150ED9E2D2CC199761FFE7781F901FABC66C14638F9029736C3"
+                                  },
+                        "harness":  {
+                                        "Success":  true,
+                                        "NativeExitCode":  0,
+                                        "NormalExit":  true,
+                                        "ForcedCleanup":  false,
+                                        "DeadlineSeconds":  120,
+                                        "WholeTreeProven":  true,
+                                        "RetainedSubsetProven":  true,
+                                        "PipesDrained":  true,
+                                        "ObservedOwnProcesses":  38,
+                                        "FailureType":  null
+                                    },
+                        "release":  {
+                                        "MutexReturned":  true,
+                                        "SharedAdmission":  false,
+                                        "Mode":  "Gui48",
+                                        "Backend":  "Native"
+                                    },
+                        "proof_sha256":  "0C527F3A836F5A3183A46AE5DFFF92CAC204E003C71FB3FB83B9E53DB93D51AE"
+                    }
 }

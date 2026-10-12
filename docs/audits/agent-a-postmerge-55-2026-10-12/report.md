@@ -1,6 +1,10 @@
 # A55 — проверка merge и Native поставка
 
-**READY_FOR_REVIEW_WITH_GUI48_BLOCKER.** BUILD и выбранные TEST/SQL проверки прошли; GUI48 завершён по deadline, общий runtime PASS не заявляется.
+**Итог A55+A56: READY_FOR_REVIEW_SCOPED.** [Финальный A56 отчёт](../agent-a-thumbnail-sql-56-2026-10-12/report.md): исправлен fit-mode scrollbar feedback и unnecessary folder UI refresh; Native GUI48 теперь PASS с normal close,163/163 selected tests на каждом backend, actual SQL/viewer/editor/wait-cursor proof. Проверенный source/package `b2569b9520ef19d2106c09d45bdd96bc196298ff`, tree `272c6132da51c0ec78d3429a60edbe4e00639954`. Поставка `C:\docView_migration\publish\DocView-Native-A56-b2569b95\DocView.exe`, adjacent ZIP, private shared runtime; published worker12/12 и manifest verification PASS. Original/domain/foreground и opt-in gates не закрыты.
+
+Ниже сохранён **исторический первоначальный checkpoint A55**, включая реальный DEADLINE_FAILED; его package/source/proof не выдаются за нынешнее итоговое состояние. Назначение A56 на той же ветке принято по5431406f/revision56/2.
+
+**Первоначальный checkpoint: READY_FOR_REVIEW_WITH_GUI48_BLOCKER.** BUILD и выбранные TEST/SQL проверки прошли; GUI48 завершён по deadline, общий runtime PASS не заявляется.
 
 Проверенный product merge: `fc66573c4af99e7753f2eff55d845eb6f3038084`, tree `85da904829ae2a9b478c4f4ed61ced8e54908d57`.
 Начальный checkout: `84e93f8e7d52db8dae8baad60ec4d3a3733c4fa3`, tree `943313f2ca4fd9a0fbf8cc2d24c62bdbc6b1701a` (coordinator docs поверх merge).
@@ -60,4 +64,4 @@ Private evidence: `C:\Users\Nick\AppData\Local\Temp\docview-postmerge55-fc0b2905
 `build-managed`, `build-gui`, `tests-managed/merge55.trx`, `sql/sql-proof.json`, `gui48`, `build-native`, `tests-native/merge55.trx`, `publication`, `published-worker`.
 Raw SQL/phase logs не перенесены в Git; опубликованы только scalar receipts/hashes. На старте свободно≈2.39GiB RAM/79GiB disk, операции шли последовательно, тяжёлый корпус не запускался.
 
-Осталось: **GUI48 freeze/normal close**, original dispatcher/domain/foreground/real TIFF acceptance, четыре standalone archive/worker opted-in cases, fax/close122 paused. Source merge и отдельные targeted PASS эти gates не закрывают. После обычного push отчёта — stop review; A56/B56 не начинать до принятия/разделения.
+Остатки первоначального checkpoint: GUI48 freeze/normal close, original dispatcher/domain/foreground/real TIFF acceptance, четыре standalone archive/worker opted-in cases, fax/close122 paused. **GUI48 закрыт новым exact A56 PASS**; остальные внешние/исторические gates сохранены. Прежнее «A56 не начинать» заменено assignment56/2: A56 выполнен на той же ветке. После итогового обычного push — stop for coordinator review; общий SQL optimization Б не начинать.
