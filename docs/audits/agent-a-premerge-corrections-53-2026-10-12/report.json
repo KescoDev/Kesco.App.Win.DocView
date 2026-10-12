@@ -1,0 +1,1324 @@
+{
+    "Task":  "A53/R53-01",
+    "Status":  "IMPLEMENTED_TESTED_SCOPED_AWAIT_COORDINATOR_REVIEW",
+    "Branch":  "codex/agent-a-forms-ui-2026-10-12",
+    "ProductCommit":  "163514b5b4c9db5a98e64b1cae64be842ade959f",
+    "ProductTree":  "31e1bd177ba3bb9cb9c1752c1ff7672e9ee444a7",
+    "CoordinatorTaskCommit":  "1abd77c58e406b3a74f1b7f1ae2bda313a4df8d4",
+    "PinnedBHandoff":  "3ceb83a4e7cade3ac4cbe7a2f72c3c21279c5cf1",
+    "PinnedBProduct":  "92ceb0e311b147275598c29fa488d653f7b4f869",
+    "FrozenDependencyCommit":  "8cc56ac306a651f671dc46c7cb63d5bab045de55",
+    "FrozenDependencyBlob":  "966cc3136a6c3f035500450e807e2a56a926107d",
+    "OtherBProductImported":  false,
+    "LocalSql120DefaultsAdded":  false,
+    "ActualSqlExecuted":  false,
+    "CombinedRuntimeExecuted":  false,
+    "Backend":  "Managed",
+    "NewCases":  7,
+    "FullSuite":  false,
+    "ProductionAllowListRequired":  false,
+    "OriginTestOptIn":  "Child test launcher only; no deployment/user/machine settings changed",
+    "PatchHunks":  86,
+    "PatchFiles":  60,
+    "PatchDecisions":  [
+                           {
+                               "Decision":  "APPLIED_PHASE_BUDGET",
+                               "Count":  75
+                           },
+                           {
+                               "Decision":  "USER_DEFERRED_FAX",
+                               "Count":  4
+                           },
+                           {
+                               "Decision":  "RETAINED_NON_SQL",
+                               "Count":  4
+                           },
+                           {
+                               "Decision":  "APPLIED_QUEUE_HANDOFF",
+                               "Count":  1
+                           },
+                           {
+                               "Decision":  "REVIEW_REQUIRED_SHARED_FAX_SHUTDOWN",
+                               "Count":  2
+                           }
+                       ],
+    "InventoryRows":  329,
+    "InventoryIsDefectList":  false,
+    "InventoryDecisions":  [
+                               {
+                                   "Decision":  "B_PIN_REQUIRED",
+                                   "Count":  24
+                               },
+                               {
+                                   "Decision":  "RETAINED_CONNECTION_HEALTH",
+                                   "Count":  2
+                               },
+                               {
+                                   "Decision":  "RETAINED_CALLER_LIFETIME",
+                                   "Count":  10
+                               },
+                               {
+                                   "Decision":  "RETAINED_NON_SQL",
+                                   "Count":  64
+                               },
+                               {
+                                   "Decision":  "REVIEW_REQUIRED_BOUNDARY_OWNERSHIP",
+                                   "Count":  48
+                               },
+                               {
+                                   "Decision":  "APPLIED_PHASE_BUDGET",
+                                   "Count":  75
+                               },
+                               {
+                                   "Decision":  "A53_SEAM_REVIEWED",
+                                   "Count":  24
+                               },
+                               {
+                                   "Decision":  "REVIEW_REQUIRED_B_EDITOR_OUTPUT_BOUNDARY",
+                                   "Count":  41
+                               },
+                               {
+                                   "Decision":  "REVIEW_REQUIRED_SHARED_FAX_SHUTDOWN",
+                                   "Count":  2
+                               },
+                               {
+                                   "Decision":  "USER_DEFERRED_FAX",
+                                   "Count":  18
+                               },
+                               {
+                                   "Decision":  "REVIEW_REQUIRED_SQL_RECEIPT_OWNER",
+                                   "Count":  18
+                               },
+                               {
+                                   "Decision":  "USER_DEFERRED_CLOSE122",
+                                   "Count":  2
+                               },
+                               {
+                                   "Decision":  "APPLIED_QUEUE_HANDOFF",
+                                   "Count":  1
+                               }
+                           ],
+    "Receipts":  [
+                     {
+                         "Kind":  "TestsInitial",
+                         "PrivateArtifactDirectory":  "DocView-A53-tests-1d1656e95fe04f56bfc93c9a1e77ac27",
+                         "Harness":  {
+                                         "Success":  false,
+                                         "NativeExitCode":  1,
+                                         "NormalExit":  true,
+                                         "ForcedCleanup":  false,
+                                         "DeadlineSeconds":  420,
+                                         "WholeTreeProven":  true,
+                                         "RetainedSubsetProven":  true,
+                                         "PipesDrained":  true,
+                                         "ObservedOwnProcesses":  35,
+                                         "FailureType":  null
+                                     },
+                         "MutexReturned":  true,
+                         "OwnExitProven":  true,
+                         "WholeTreeProven":  true,
+                         "PipesDrained":  true,
+                         "ForcedCleanup":  false,
+                         "Counters":  {
+                                          "total":  104,
+                                          "executed":  104,
+                                          "passed":  102,
+                                          "failed":  2,
+                                          "error":  0,
+                                          "timeout":  0,
+                                          "aborted":  0,
+                                          "inconclusive":  0,
+                                          "passedButRunAborted":  0,
+                                          "notRunnable":  0,
+                                          "notExecuted":  0,
+                                          "disconnected":  0,
+                                          "warning":  0,
+                                          "completed":  0,
+                                          "inProgress":  0,
+                                          "pending":  0
+                                      },
+                         "TrxSha256":  "92081D943F65BDE883C6C78C369F38E49ADD79CA643930B338AB1236516152E9"
+                     },
+                     {
+                         "Kind":  "Tests",
+                         "PrivateArtifactDirectory":  "DocView-A53-tests-3f26fd06c990428a9fb44cc8d33efe61",
+                         "Harness":  {
+                                         "Success":  true,
+                                         "NativeExitCode":  0,
+                                         "NormalExit":  true,
+                                         "ForcedCleanup":  false,
+                                         "DeadlineSeconds":  420,
+                                         "WholeTreeProven":  true,
+                                         "RetainedSubsetProven":  true,
+                                         "PipesDrained":  true,
+                                         "ObservedOwnProcesses":  23,
+                                         "FailureType":  null
+                                     },
+                         "MutexReturned":  true,
+                         "OwnExitProven":  true,
+                         "WholeTreeProven":  true,
+                         "PipesDrained":  true,
+                         "ForcedCleanup":  false,
+                         "Counters":  {
+                                          "total":  260,
+                                          "executed":  260,
+                                          "passed":  260,
+                                          "failed":  0,
+                                          "error":  0,
+                                          "timeout":  0,
+                                          "aborted":  0,
+                                          "inconclusive":  0,
+                                          "passedButRunAborted":  0,
+                                          "notRunnable":  0,
+                                          "notExecuted":  0,
+                                          "disconnected":  0,
+                                          "warning":  0,
+                                          "completed":  0,
+                                          "inProgress":  0,
+                                          "pending":  0
+                                      },
+                         "TrxSha256":  "426DF354F58E9A1455FCA9C837C7F64D2A50FED34083A6FBE24F487205F25FEA"
+                     },
+                     {
+                         "Kind":  "TestsFinal",
+                         "PrivateArtifactDirectory":  "DocView-A53-tests-final-ba75a207b4214d878a16e8f8f7435d72",
+                         "Harness":  {
+                                         "Success":  true,
+                                         "NativeExitCode":  0,
+                                         "NormalExit":  true,
+                                         "ForcedCleanup":  false,
+                                         "DeadlineSeconds":  420,
+                                         "WholeTreeProven":  true,
+                                         "RetainedSubsetProven":  true,
+                                         "PipesDrained":  true,
+                                         "ObservedOwnProcesses":  13,
+                                         "FailureType":  null
+                                     },
+                         "MutexReturned":  true,
+                         "OwnExitProven":  true,
+                         "WholeTreeProven":  true,
+                         "PipesDrained":  true,
+                         "ForcedCleanup":  false,
+                         "Counters":  {
+                                          "total":  260,
+                                          "executed":  260,
+                                          "passed":  260,
+                                          "failed":  0,
+                                          "error":  0,
+                                          "timeout":  0,
+                                          "aborted":  0,
+                                          "inconclusive":  0,
+                                          "passedButRunAborted":  0,
+                                          "notRunnable":  0,
+                                          "notExecuted":  0,
+                                          "disconnected":  0,
+                                          "warning":  0,
+                                          "completed":  0,
+                                          "inProgress":  0,
+                                          "pending":  0
+                                      },
+                         "TrxSha256":  "335FDDC1C8D172D3AD60A8FEC6ACB37585D7307212E77769D6AB45F1305ADE44",
+                         "Tests":  [
+                                       {
+                                           "Name":  "DocView.Tests.DocumentPropertyServiceTests.RevokedOriginOrFactsDenyWithoutCallingWrite(origin: True)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentSignatureServiceTests.MalformedCommittedReceiptIsUncertainAndIsNeverRetried(defect: \"scope\")",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentPropertyServiceTests.ForgedValidationDoesNotBypassRulesOrConfirmations",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentSignatureServiceTests.AbsentMessageTemplateUsesSemanticFallbackWithoutSending(kind: Final, expected: \"Работа завершена\")",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.ElectronicFormNavigationTests.OriginConfigurationRequiresCanonicalExactIdentity(origin: \"https://forms.example.test?q=1\", allowed: False)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.ElectronicFormPrintTests.RefusalBeforeOrAfterRendererDoesNotReachAnyPrinter(fault: \"revoked\")",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.MessageSettingsTests.Absent_or_unconfirmed_cardinality_is_not_a_confirmed_preference_change(rows: 0)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.ElectronicFormPrintTests.ReportCommandContainsActualIdsOriginalDtAndCapturedOrigin",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.WorkBatchTests.CreatingDestinationPreservesStagedChecksAndCapturedDocuments",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentStampMaintenanceTests.CallerCannotMutateCapturedPixelsWhileAuthorityIsPending",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentEditingSessionTests.ShutdownCancelsActiveWorkCompletesQueuedTasksAndDisposesLeaseOnce",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentPropertyServiceTests.LostOrMalformedReceiptIsUncertainAndNeverAutomaticallyRetried(transport: True)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.OperatorLanguageTests.Close_cancels_and_joins_only_its_own_operation",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.FolderRuleTests.AutomaticSenderIgnoresTextButReceiverUsesCurrentMessageAndRootFallback",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.NotificationSubscriptionTests.LostPacketsExpireTrustAndExplicitRecoveryRecreatesWithOriginalInsertEffect",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.OperatorLanguageTests.Unavailable_mapping_retains_last_confirmed_UI_culture_without_fallback_write",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentPropertyServiceTests.ChangedCountryFactsRequireAnotherReviewEvenIfCallerPreviouslyAcceptedAllIssues",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.FoundSearchTests.CancellationAtCommitBoundaryDoesNotPublishReplacement",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.MessageReadTests.PreservesDocumentOrderAcrossAllEmployeesAndYieldsBeforeNextWrite",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentArchiveReviewTests.ElectronicDataAndPrintedImageDeletionAreDistinctAndAbsentDataCannotBeConfirmed",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.OperatorLanguageTests.Formatting_is_explicit_and_does_not_change_wire_culture(code: \"en\", culture: \"en-GB\", date: \"31/12/2026\")",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.Mail.DeliveryCoordinatorTests.RealLocalJournalPersistsDispatchBarrierAndRefusesChangedTransition",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentArchiveReviewTests.ConfirmedMergeRechecksBothExactTargetsAndRejectsChangedFacts(change: \"description\")",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.NotificationSubscriptionTests.OpeningRenewingSwitchingAndClosingPreserveUsageAndEndpointOwnership",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentWorkTests.InvalidSnapshotAndDuplicatePlacementsAreRejected",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.NotificationSubscriptionTests.InvalidEndpointCannotReachPersistence(address: \"::1\", port: 10300)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.SqlBudget53Tests.NestedPropertyReadAndRecheckExcludeSequentialSqlButResumeNonSqlBudget",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentStampMaintenanceTests.FailureOrLostAcknowledgementPinsLastConfirmedStageAndCannotReplay(failure: \"en\", confirmed: RussianName)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentSignatureServiceTests.SyntheticAuditRowCannotBeRemoved",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.ElectronicFormNavigationTests.OriginConfigurationRequiresCanonicalExactIdentity(origin: \"https://*.example.test\", allowed: False)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.MessageSettingsTests.Absent_or_unconfirmed_cardinality_is_not_a_confirmed_preference_change(rows: -1)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentStampCatalogTests.RevocationOrChangedSourceAfterCatalogReadPublishesNoChoices(revoke: False)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentPropertyServiceTests.MissingNumberCannotBeApprovedIntoWriteWithoutExplicitNoNumberNewReview",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.MessageSettingsTests.Detached_defaults_cancel_and_noop_do_not_write_and_uncertain_save_requires_explicit_reread",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentStampMaintenanceTests.RealWorkerBmpPreservesNativeGridDensityAndBottomUpPixels",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentSaveDispatchBoundaryTests.ActualSaveQueueMeasuresPortsAndRetainsLostDispatchResponseWithoutRetry",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentArchiveReviewTests.DeniedDeletionNeverOpensConfirmation",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.ElectronicFormNavigationTests.UnsafeTemplateIsRejectedBeforeBrowserLaunch(template: \"/relative\")",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.MailingListTests.NonOwnerSharedListsStayReadOnlyAndSubstitutionOnlyChangesVisibility",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.OperatorLanguageTests.Column_locale_switch_keeps_detached_numeric_edits_visibility_order_and_field_identity",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentArchiveReviewTests.MergeShowsSourceSurvivorAndAcceptedChoiceRemainsUnavailable",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.WorkBatchTests.IncorrectSnapshotOrReceiptCannotBePublished",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentEditingSessionTests.TimedOutRenderingDoesNotPoisonOwnerOrMutateItsGraph",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.Mail.DeliveryCoordinatorTests.PreparationTimeoutNeverSubmitsAndPartialHoldsRemainOwnedForRetry",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.MessageReadTests.NoRangeSkipsHistoryAndDeadlineContinuesOtherTuplesWithoutRetry",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentStampCatalogTests.DuplicateDefinitionIdentityIsRejectedWithoutPartialCatalog",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.ElectronicFormNavigationTests.ExplicitFallbackUsesWindowAndImageSignPolicy(main: True, panel: True, images: True, docview: \"1\", noSign: False)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.FoundSearchTests.ReadUsesBoundedPagesAndIndependentOperatorsHaveIndependentSets",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.NotificationSubscriptionTests.UnavailableNativeSenderCreatesNoSocketAndNoRegistration",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentWorkTests.InvalidCodeClearsPreviousDocumentWithoutCallingProvider(input: \"\")",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentWorkTests.CapturedWriteRejectsOverlappingLookupAndCloseRetainsConfirmedCommit",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.ElectronicFormNavigationTests.ExplicitFallbackUsesWindowAndImageSignPolicy(main: False, panel: True, images: True, docview: \"2\", noSign: False)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.FolderRuleTests.ConditionsUseIndependentMessagesAndEffectiveSigners",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.FoundSearchTests.FailedOrCancelledReplacementRetainsOldSet",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentSaveDispatchBoundaryTests.Logic09RecoveryPreservesKnownAbortIssueAcrossRestartAndCleanup(failCleanup: False)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentArchiveReviewTests.CloseCancelsAndJoinsActualPromptAndRetainsCapturedInputs",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.FolderRuleTests.EmptyRuleUnsupportedFlagsAndBoundedTextAreRejected",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.WorkBatchTests.DeadlineAndPreCancellationObserveProviderAndNeverRetry",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.ElectronicFormPrintTests.PrintOnlyActualRenditionHasNoSyntheticImageOrBusinessAuditAndKeepsBorrowUntilRelease",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.NotificationSubscriptionTests.InvalidEndpointCannotReachPersistence(address: \"127.0.0.1\", port: 0)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentEditingSessionTests.CancelledQueuedMutationNeverAppliesAndDoesNotCancelActiveRender",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentWorkTests.UnknownAndForeignDocumentHaveNoActionableStateAndReadingDoesNotWrite",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentEditingSessionTests.EveryImageSignatureBlocksPhysicalEditing(kind: 100)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.WorkBatchTests.UnavailableMemberInvalidatesWholeSnapshotAndCancelDoesNotWrite",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.SqlBudget53Tests.EmployeeAddressExceedsOldThirtySecondsWithoutReplacingCallerToken",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.FolderRuleTests.InvalidConditionIdentityFailsBeforePersistence(id: 0)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentSaveDispatchBoundaryTests.AcquisitionRecoveryNeverSharesAnUnvalidatedInflightResult",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.Mail.DeliveryCoordinatorTests.AcceptedButLostReplyDoesNotSendAgainAcrossCoordinatorRestart",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentSignatureServiceTests.InconsistentDisplayRowsCannotExposeSigningCapability",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.OperatorLanguageTests.Presentation_observer_failure_does_not_turn_a_confirmed_write_into_a_retryable_failure",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.EmployeeProfileNavigationTests.MissingUrlAndCancellationNeverInventNavigation",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.ElectronicFormNavigationTests.UnsafeTemplateIsRejectedBeforeBrowserLaunch(template: \"javascript:alert(1)\")",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentSignatureServiceTests.MalformedCommittedReceiptIsUncertainAndIsNeverRetried(defect: \"kind\")",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentSignatureServiceTests.RevokedContentOrEmployeeCannotWrite(revokeContent: False)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.OperatorLanguageTests.Detached_choice_cancel_and_unchanged_language_never_write",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.OperatorLanguageTests.Formatting_is_explicit_and_does_not_change_wire_culture(code: \"et\", culture: \"et-EE\", date: \"31.12.2026\")",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.FolderRuleTests.ApplyCopiesNonRootAndDuplicateMembershipDoesNotBecomeHistory",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.SqlBudget53Tests.CallerOrOwnerCloseCancelsFormReadInsideSuspendedSql(employee: False)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.MailingListTests.EditorRequiresExplicitRemovalAndDeleteConfirmationAndPreservesSharing",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentSaveDispatchBoundaryTests.OriginalAbortedB13AuthorityPreservesNoEffectAcrossRepeatedCleanupAndDeliveryRestart",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentWorkTests.InvalidCodeClearsPreviousDocumentWithoutCallingProvider(input: \"1;DROP\")",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.MessageSettingsTests.Changed_fields_only_match_original_targets_and_parameter_types_without_new_workflow",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentSaveDispatchBoundaryTests.DuplicateSubmitJoinsOneDispatchAndCannotRetargetTheCapturedAction",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentPropertyServiceTests.RevokedOriginOrFactsDenyWithoutCallingWrite(origin: False)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentSignatureServiceTests.MalformedCommittedReceiptIsUncertainAndIsNeverRetried(defect: \"actor\")",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentSignatureServiceTests.CallerCancellationAndDependencyDeadlineHaveDistinctSafeOutcomes",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.ElectronicFormNavigationTests.UnsafeTemplateIsRejectedBeforeBrowserLaunch(template: \"https://forms.example.test.evil.test/form\")",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.MailingListTests.DuplicateSaveSharesAcceptedTaskAndLateConfirmationSurvivesEditorClose",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentEditingSessionTests.ChangedDocumentFactsFreezeDirtyDraftWithoutLosingIt",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentEditingSessionTests.FullPageCacheStaysOffAndMetadataReadsNeverRender",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.WorkBatchTests.ValidationBoundsChangesAndForbidsForeignDestinationsAndReadOutsideEndWork",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.OperatorLanguageTests.Unknown_backend_language_is_not_overwritten_with_default",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.FolderRuleTests.PositiveClosureKeepsDirectionsSeparateAndNegativeClosureTerminatesCycles",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.ElectronicFormPrintTests.UnsupportedHtmlOrTypeCannotActivateTheIePoc(type: 1, url: \"https://forms.test/template\")",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentStampMaintenanceTests.CreatePreservesOriginalSeparateBoundariesAndDuplicateIntentDoesNotWriteAgain",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentSaveDispatchBoundaryTests.SqlBudgets53QueueConsumerSuspendsSubmittingOwnersBudgetAndRestoresIt",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.FolderRuleTests.SubstitutionRulesAndMembershipsRemainSeparateAndRevocationIsRechecked",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.ElectronicFormNavigationTests.UnsafeTemplateIsRejectedBeforeBrowserLaunch(template: \"file:///C:/private.html\")",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.MessageSendTests.UnavailablePrepareOrDispatchStopsWithoutWorkRemoval(dispatch: False)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentArchiveReviewTests.TwoDescriptionsNeedExplicitChoiceBeforeTheUnavailableReview",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentArchiveReviewTests.DeletionConfirmsExactTargetButNeverReportsMutationSuccess(accept: False)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.ElectronicFormNavigationTests.UnsafeTemplateIsRejectedBeforeBrowserLaunch(template: \"https://name:secret@forms.example.test/form\")",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.MessageSendTests.LatePrepareCancellationKeepsReceiptAndDoesNotDispatchOrDelete",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentEditingSessionTests.EveryImageSignatureBlocksPhysicalEditing(kind: 0)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.NotificationSubscriptionTests.FullSessionUsesRealLoopbackReceiversAndKeepsRenewalOffTheReceiveCallback",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.MessageSendTests.EmptyNormalizedSendAndDeleteNeverCallsAnyWriter(body: \"\")",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.WorkBatchTests.LostResponseRequiresReadAndNeverAutomaticallyRetries",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.ElectronicFormPrintTests.RefusalBeforeOrAfterRendererDoesNotReachAnyPrinter(fault: \"stale\")",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentEditingSessionTests.StaleCapturedCropCannotOverwriteNewerAction",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.MessageSendTests.SuccessfulSendThenRemoveUsesCapturedFolderOrAllRootPlacements(root: True)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.OperatorLanguageTests.Changed_is_published_after_confirmed_write",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentEditingSessionTests.ImportUndoKeepsLeaseForRedoButBranchChangeRetiresIt",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.MessageSendTests.CapturesDraftAndPreservesPersonalBeforeCommonAndDocumentOrder",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentEditingSessionTests.QueueOverflowReturnsBusyAndAcceptedRequestsKeepTheirOrder",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentSaveOwnershipTests.CloseCancelsAndJoinsActiveCommandBeforeDisposingPlatformOwner",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.FoundSearchTests.ConcurrentAddsSerializeWithoutLostUpdates",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.ArchiveCopyWorkflowTests.CapabilityAndDenialRemainExplicitWithoutCompletionWait(response: Denied, expected: Denied)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.MailingListTests.EmployeeQueryPreservesLegacyVisualLetterNormalizationAndRejectsOversize",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.Mail.DeliveryCoordinatorTests.ConcurrentIntentIsBusyAndCancellationAfterDispatchIsUnknownWithIndependentCleanup",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.MessageSettingsTests.Missing_mapping_does_not_initialize_or_write_defaults_and_null_fields_use_legacy_defaults",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.ElectronicFormNavigationTests.OriginConfigurationRequiresCanonicalExactIdentity(origin: \"http://127.0.0.1:18080\", allowed: True)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.EmployeeProfileNavigationTests.UsesLegacyKey60AndExactIdConcatenation(prefix: \"https://fixture.invalid/users/\", expected: \"https://fixture.invalid/users/42\")",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.WorkBatchTests.QueueCapturesSelectionCoalescesDuplicatesAndDrainsLateCommitOnClose",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.ElectronicFormNavigationTests.OriginConfigurationRequiresCanonicalExactIdentity(origin: \"https://forms.example.test/\", allowed: False)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.ElectronicFormNavigationTests.LiteralPercentIsCanonicalizedOnceWithoutChangingItsValue",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.MessageSettingsTests.Duplicate_is_rejected_and_close_joins_the_accepted_operation_without_a_second_write",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.NotificationSubscriptionTests.InvalidEndpointCannotReachPersistence(address: \"localhost\", port: 10300)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentStampCatalogTests.MissingOrIncorrectLengthArtworkIsNotDecodedOrExposed",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.MessageSendTests.RejectsInvalidAndOversizedDraftBeforeAnySideEffect",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.ElectronicFormNavigationTests.OriginConfigurationRequiresCanonicalExactIdentity(origin: \"https://forms.example.test\", allowed: True)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentArchiveReviewTests.ConfirmedMergeRechecksBothExactTargetsAndRejectsChangedFacts(change: \"second\")",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.ElectronicFormNavigationTests.ExplicitFallbackUsesWindowAndImageSignPolicy(main: True, panel: False, images: True, docview: \"1\", noSign: True)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.MailingListTests.UnknownSaveDoesNotRetryAndRequiresExplicitRefreshAfterClosingDraft",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.FolderRuleTests.ControllerPreservesDraftOnConflictAndBlocksUnknownWriteUntilExplicitRead",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.EmployeeProfileNavigationTests.UsesLegacyKey60AndExactIdConcatenation(prefix: \"https://fixture.invalid/card.aspx?id=\", expected: \"https://fixture.invalid/card.aspx?id=42\")",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentEditingSessionTests.DeniedSourceDoesNotPrepareAWorkingCopy",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentWorkTests.MissingTargetAndReadFailureCannotLeaveOldDocumentWritable",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.OperatorLanguageTests.Failed_or_unconfirmed_write_retains_authoritative_language_without_retry(throws: True)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentWorkTests.LostResponseRequiresExplicitReadAndCannotRepeatWrite",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.ArchiveCopyWorkflowTests.CapabilityAndDenialRemainExplicitWithoutCompletionWait(response: Unsupported, expected: Unsupported)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.FoundSearchTests.RequestCapturesAndDeduplicatesIdentitiesAndRejectsInvalidTypedInput",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.ElectronicFormPrintTests.UnsupportedHtmlOrTypeCannotActivateTheIePoc(type: 2, url: \"https://forms.test/template\")",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentWorkTests.CreatesFolderThroughCapturedParentAndReloadsDestinationsBeforeAdd",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentStampMaintenanceTests.InitialDenialAndCancellationIssueNoWrites",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.NotificationSubscriptionTests.BurstSelectionKeepsOneLifecycleWriterAndClosesOldDocumentBeforeReplacement",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentEditingSessionTests.EveryImageSignatureBlocksPhysicalEditing(kind: 101)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentStampCatalogTests.OnlyAnAllowedSelectedAppearanceIsReadAndNoSignatureIsWritten",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.SqlBudget53Tests.CallerOrOwnerCloseCancelsFormReadInsideSuspendedSql(employee: True)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.WorkBatchTests.EndWorkPreservesArchiveAndReadsMessagesOnlyByExplicitChoice(read: False)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentStampCatalogTests.CatalogRetainsDisabledChoicesWithoutLoadingTheirPictures",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentEditingSessionTests.RevocationAfterNativeRenderPreventsPixelPublication",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.ElectronicFormNavigationTests.UnsafeTemplateIsRejectedBeforeBrowserLaunch(template: \"https://forms.example.test:8443/form\")",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.ElectronicFormPrintTests.OriginalHtmlPlaceholderAndPrintMarkersRemainBoundToActualDocument",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentWorkTests.IncorrectReceiptCannotBePublished(document: 2002, workId: 251, employee: 1, folder: null)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.SqlBudget53Tests.FormMetadataAndFallbackExceedOldTenSecondsAndRetainExactCallerToken",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentSignatureServiceTests.ChangedReviewNeverReachesMutation(change: \"content\")",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.FolderRuleTests.SimulatorPrecommitFaultAndCancellationPublishNothing",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.MailingListTests.NameAndMembersAreValidatedBeforeWriteWithNoNormalizationOrDuplicateIdentities",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.FoundSearchTests.DependencyDeadlineCancelsAndDoesNotRetry",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentSignatureServiceTests.ChangedReviewNeverReachesMutation(change: \"employee\")",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.ElectronicFormPrintTests.UnsupportedHtmlOrTypeCannotActivateTheIePoc(type: 3, url: \"https://forms.test/template\")",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.Mail.MailConversationSourceTests.EachMailboxPageUsesFreshCatalogAndRevokedMembershipNeverReadsBody",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.ArchiveCopyWorkflowTests.CancellationDrainsWaitAndUncertainFailureIsNotRetried",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentSignatureServiceTests.AbsentMessageTemplateUsesSemanticFallbackWithoutSending(kind: Primary, expected: \"Документ подписан\")",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.MessageReadTests.LateConfirmedWriteSurvivesCancellationAndLaterFailurePreservesEarlierReceipt",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentWorkTests.DeadlineCancelsProviderAndInvalidOrPrecancelledRequestsDoNotWrite",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.FolderRuleTests.InvalidConditionIdentityFailsBeforePersistence(id: -1)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.WorkBatchTests.InvalidOrDuplicateSelectionNeverCallsProvider(id: 1001)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.MessageSendTests.EmptyNormalizedSendAndDeleteNeverCallsAnyWriter(body: \" \")",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentWorkTests.IncorrectReceiptCannotBePublished(document: 2001, workId: 0, employee: 1, folder: null)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentStampMaintenanceTests.ReplaceNeverChangesRightsOrRules",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.NotificationSubscriptionTests.CancellationDuringUncertainOpenCleansUpBeforeReleasingSocket",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentSignatureServiceTests.RevokedContentOrEmployeeCannotWrite(revokeContent: True)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentWorkTests.InvalidCodeClearsPreviousDocumentWithoutCallingProvider(input: \"0\")",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.ElectronicFormNavigationTests.UnsafeTemplateIsRejectedBeforeBrowserLaunch(template: \"https://forms.example.test/form#unsafe\")",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentSaveDispatchBoundaryTests.PostCommitFinalizationFailureRetainsConfirmedPrefixAndSafeCauseWithoutTreatingTheSaveAsRolledBack(expected: False)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.WorkBatchTests.MixedUntouchedPreservesPartialAndExplicitChecksCopyMoveAndRootOnly",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentEditingSessionTests.ImportRevocationDisposesOnlyTheRejectedImportAndPreservesDraft",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.MessageSendTests.RevokedWorkContextAfterSuccessfulSendDoesNotLoseCommittedMessageIdentities",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.ElectronicFormPrintTests.ActualReportPaperCannotSilentlyBecomeDriverDefaultPaper",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.FolderRuleTests.ControllerRecordsOneWholeActionAndRequiresFreshPreviewAfterScopeChange",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.NotificationSubscriptionTests.InvalidEndpointCannotReachPersistence(address: \"127.1\", port: 10300)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.FolderRuleTests.CrudRetainsRawTextExcludesOwnIdAndRejectsLossyEncoding",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.MessageSendTests.FirstFailureStopsSubsequentMessagesAndRemovalAndKeepsKnownCommits(dispatchFailure: True)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.MessageSendTests.UnavailablePrepareOrDispatchStopsWithoutWorkRemoval(dispatch: True)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.ElectronicFormPrintTests.UnsupportedHtmlOrTypeCannotActivateTheIePoc(type: 0, url: \"https://forms.test/template\")",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.SqlBudget53Tests.PropertyNonSqlAdapterStillHasFiniteBudget",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.Mail.DeliveryCoordinatorTests.LateCancellationKeepsActualAcceptanceAndMalformedReceiptRemainsUnknown",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentPropertyServiceTests.CooperativeDeadlineTerminatesReadAsSafeKnownFailure",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentStampMaintenanceTests.FailureOrLostAcknowledgementPinsLastConfirmedStageAndCannotReplay(failure: \"ru\", confirmed: CreatorRule)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentSignatureServiceTests.ChangedReviewNeverReachesMutation(change: \"finance\")",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.Mail.DeliveryCoordinatorTests.DuplicateAndChangedCaptureDoNotLeakAdmissionOrRepeatPreparation",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.MessageSendTests.TextWithoutRecipientIsRejectedButPersonalMessageAllowsEmptyCommon",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentSignatureServiceTests.MalformedCommittedReceiptIsUncertainAndIsNeverRetried(defect: \"missing\")",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.MessageSendTests.PreCancellationAndDeadlineNeverContinueOrRetry",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.MessageReadTests.MixedHistoryReplaysMessageRangeAndWorkIndependentlyAndRetainsUnavailableEntry",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.OperatorLanguageTests.Native_update_preserves_original_field_SID_and_char_without_wrapper_or_transaction",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.NotificationSubscriptionTests.InvalidEndpointCannotReachPersistence(address: \"127.0.0.1\", port: 65536)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.FolderRuleTests.DirectionSwitchPreservesUnfinishedOtherConditionsAndDisablesOppositeParticipant",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentStampMaintenanceTests.FailureOrLostAcknowledgementPinsLastConfirmedStageAndCannotReplay(failure: \"create\", confirmed: None)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.OperatorLanguageTests.Formatting_is_explicit_and_does_not_change_wire_culture(code: \"ru\", culture: \"ru-RU\", date: \"31.12.2026\")",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentStampCatalogTests.CallerCancellationAndCatalogDeadlineDoNotTurnIntoEmptySuccess",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentPropertyServiceTests.ChangedFullBaselineWithSameTimestampCannotOverwriteAnotherEditor",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentPropertyServiceTests.ApprovedReviewSavesOnceAndReturnsActualProviderSnapshot",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.NotificationSubscriptionTests.NumericFaxFolderRegistrationRoutesOnlyItsOwnHintsAndCleansUpBoundSockets",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentWorkTests.IncorrectReceiptCannotBePublished(document: 2001, workId: 251, employee: 2, folder: null)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentWorkTests.InvalidCodeClearsPreviousDocumentWithoutCallingProvider(input: \"2147483648\")",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.ArchiveCopyWorkflowTests.EarlyCompletionHintIsRetainedAndRequiresDestinationReread",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentStampCatalogTests.AlreadyDeniedReviewNeverReadsDefinitionMetadata",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.Mail.MailConversationSourceTests.SqlCatalogRetainsOriginalOperatorImageScopeAndNeverLoadsBodiesOrWrites",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.WorkBatchTests.InvalidOrDuplicateSelectionNeverCallsProvider(id: -1)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentSaveDispatchBoundaryTests.SaveAndRecoveryShareOriginalCorrelationWithNestedProvidersWithoutAnotherDispatch",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.OperatorLanguageTests.Ui_resource_fallback_does_not_translate_arbitrary_document_values",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.MessageSendTests.EmptyNormalizedSendAndDeleteNeverCallsAnyWriter(body: \"\\t\\r\\n\")",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.ElectronicFormNavigationTests.ResolvingTemplatePreservesOtherValuesAndReplacesEveryIdentityParameter",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentSaveDispatchBoundaryTests.LostOrCancelledDispatchRetainsBarrierAndNeverResendsOnRecoveryOrRestart(cancel: False)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentArchiveReviewTests.ConfirmedMergeRechecksBothExactTargetsAndRejectsChangedFacts(change: \"rights\")",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentSignatureServiceTests.ActualActorEmployeeForAndServerIdentityAreRetainedThroughAddAndRemove",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.ArchiveCopyWorkflowTests.NoCompletionHasFiniteDeadlineAndNeverResubmits",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentSaveDispatchBoundaryTests.LostOrCancelledDispatchRetainsBarrierAndNeverResendsOnRecoveryOrRestart(cancel: True)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentStampCatalogTests.RevocationOrChangedSourceAfterCatalogReadPublishesNoChoices(revoke: True)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.OperatorLanguageTests.Failed_or_unconfirmed_write_retains_authoritative_language_without_retry(throws: False)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentSaveDispatchBoundaryTests.RejectionAfterPreparationAbortsBeforeDispatchAndReleasesOnlyOwnedArtifacts",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.ElectronicFormNavigationTests.ExplicitFallbackUsesWindowAndImageSignPolicy(main: True, panel: True, images: False, docview: \"1\", noSign: True)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.WorkBatchTests.InvalidOrDuplicateSelectionNeverCallsProvider(id: 0)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.ElectronicFormNavigationTests.OriginConfigurationRequiresCanonicalExactIdentity(origin: \"https://forms.example.test/path\", allowed: False)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentSaveOwnershipTests.RefusedDraftCloseKeepsOwnerAliveAndAllowsExplicitRetry",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.ArchiveCopyWorkflowTests.RevokedSourceCannotIssueRequestAndStaleRevisionCannotCopy",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.NotificationSubscriptionTests.UncertainOpeningIsNotRepeatedAsANewSessionAndCleanupStillRuns",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentArchiveReviewTests.DeletionConfirmsExactTargetButNeverReportsMutationSuccess(accept: True)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentWorkTests.InvalidCodeClearsPreviousDocumentWithoutCallingProvider(input: \"-1\")",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentStampCatalogTests.DefinitionChangedDuringAppearanceReadCannotPublishOldArtwork",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.ElectronicFormPrintTests.UnsupportedHtmlOrTypeCannotActivateTheIePoc(type: 4, url: \"/reports/test\")",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.MailingListTests.DeadlineAndShutdownCancelProviderAndNeverRepeatWrite",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentWorkTests.IncorrectReceiptCannotBePublished(document: 2001, workId: 251, employee: 1, folder: 11)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentPropertyServiceTests.LostOrMalformedReceiptIsUncertainAndNeverAutomaticallyRetried(transport: False)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.NotificationSubscriptionTests.InvalidEndpointCannotReachPersistence(address: \"0.0.0.0\", port: 10300)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.ElectronicFormNavigationTests.OriginConfigurationRequiresCanonicalExactIdentity(origin: \"https://user@forms.example.test\", allowed: False)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentSaveDispatchBoundaryTests.PostCommitFinalizationFailureRetainsConfirmedPrefixAndSafeCauseWithoutTreatingTheSaveAsRolledBack(expected: True)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentStampMaintenanceTests.FailureOrLostAcknowledgementPinsLastConfirmedStageAndCannotReplay(failure: \"rule\", confirmed: CreatorRights)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.MessageReadTests.InvalidSelectionEmployeesAndReceiptNeverReachFurtherWrites",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentSaveOwnershipTests.StartupRestorationReadsNamespaceWithoutInventingAnOperationOrDispatch",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentSaveDispatchBoundaryTests.Logic09RecoveryPreservesKnownAbortIssueAcrossRestartAndCleanup(failCleanup: True)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentSignatureServiceTests.ChangedReviewNeverReachesMutation(change: \"property\")",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentStampMaintenanceTests.FailureOrLostAcknowledgementPinsLastConfirmedStageAndCannotReplay(failure: \"rights\", confirmed: Catalog)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentPropertyServiceTests.CallerCancellationPropagatesAndDoesNotSubmitWrite",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentWorkTests.AddAndReadPreserveOtherMembershipsAndRejectMissingOrForeignDestinations",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.MessageSendTests.FirstFailureStopsSubsequentMessagesAndRemovalAndKeepsKnownCommits(dispatchFailure: False)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.ElectronicFormPrintTests.RefusalBeforeOrAfterRendererDoesNotReachAnyPrinter(fault: \"cancel\")",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentStampMaintenanceTests.RevokedAuthorityAfterInsertKeepsConfirmedIdentityWithoutRightsOrRetry",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.ElectronicFormPrintTests.RefusalBeforeOrAfterRendererDoesNotReachAnyPrinter(fault: \"wrong\")",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.ElectronicFormPrintTests.RevokedDuringRenderCannotReturnPixelsOrRepeatAttempt",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.MessageSendTests.SuccessfulSendThenRemoveUsesCapturedFolderOrAllRootPlacements(root: False)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentEditingSessionTests.PermissionRevokedDuringSourceCopyReleasesUntransferredLease",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.WorkBatchTests.EndWorkPreservesArchiveAndReadsMessagesOnlyByExplicitChoice(read: True)",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentSaveDispatchBoundaryTests.AbortedCleanupRemainsExplicitAndRecoveryRetriesBothOwnersWithoutDispatch",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.MessageSendTests.EmptyNormalizedSendAndDeleteNeverCallsAnyWriter(body: \" \")",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentArchiveReviewTests.MergeWarningNoRetainsChoiceAndPublishesNoAcceptedIntent",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.FoundSearchTests.ReplaceIntersectAndAddPreserveLegacySetSemanticsAndDeduplicate",
+                                           "Outcome":  "Passed"
+                                       },
+                                       {
+                                           "Name":  "DocView.Tests.DocumentSignatureServiceTests.AbsentMessageTemplateUsesSemanticFallbackWithoutSending(kind: Annul, expected: \"Изображение аннулировано\")",
+                                           "Outcome":  "Passed"
+                                       }
+                                   ]
+                     },
+                     {
+                         "Kind":  "Build",
+                         "PrivateArtifactDirectory":  "DocView-A53-build-cb378b7cb0c943129c9e58353fcdc817",
+                         "Harness":  {
+                                         "Success":  true,
+                                         "NativeExitCode":  0,
+                                         "NormalExit":  true,
+                                         "ForcedCleanup":  false,
+                                         "DeadlineSeconds":  420,
+                                         "WholeTreeProven":  true,
+                                         "RetainedSubsetProven":  true,
+                                         "PipesDrained":  true,
+                                         "ObservedOwnProcesses":  13,
+                                         "FailureType":  null
+                                     },
+                         "MutexReturned":  true,
+                         "OwnExitProven":  true,
+                         "WholeTreeProven":  true,
+                         "PipesDrained":  true,
+                         "ForcedCleanup":  false
+                     },
+                     {
+                         "Kind":  "BuildFinal",
+                         "PrivateArtifactDirectory":  "DocView-A53-build-final-77df4d09e1104cc59eb10145b4ea2c34",
+                         "Harness":  {
+                                         "Success":  true,
+                                         "NativeExitCode":  0,
+                                         "NormalExit":  true,
+                                         "ForcedCleanup":  false,
+                                         "DeadlineSeconds":  420,
+                                         "WholeTreeProven":  true,
+                                         "RetainedSubsetProven":  true,
+                                         "PipesDrained":  true,
+                                         "ObservedOwnProcesses":  37,
+                                         "FailureType":  null
+                                     },
+                         "MutexReturned":  true,
+                         "OwnExitProven":  true,
+                         "WholeTreeProven":  true,
+                         "PipesDrained":  true,
+                         "ForcedCleanup":  false
+                     }
+                 ],
+    "RemainingGates":  [
+                           "Coordinator review of A53 hunks/seams and exact outside-whitelist owner handoff in inventory-review.json",
+                           "Combined executor/B-owned catalog/session/artifact budgets and B R53-02 integration",
+                           "Real SQL through actual A callers after compatible build",
+                           "One finite48-page combined runtime with phase trace after merge",
+                           "USER_DEFERRED_FAX; shared stand command/shutdown boundaries review",
+                           "Original dispatcher UNKNOWN_CAUSE; foreground ENVIRONMENT_BLOCKED; domain/TIFF REAL_NOT_VERIFIED; close122 paused"
+                       ],
+    "ProjectWideSql120":  "NOT_VERIFIED; OUTSIDE_WHITELIST_OWNER_REVIEW_PENDING",
+    "ProtectedHostIndexBlob":  "abf9a00dd0f61be53ee2f8530d805368d6b83e76",
+    "ProtectedHostContentsRead":  false,
+    "IntegrationWritten":  false,
+    "PublicationCreated":  false,
+    "UntrackedPreserved":  [
+                               "DocumentEditingHostService.cs",
+                               "tools/validation/merge-only-09/"
+                           ]
+}
