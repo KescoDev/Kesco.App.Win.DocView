@@ -24,7 +24,7 @@ if($AdmissionFile){
  }elseif($Mode -eq 'Tests'){
   $env:DOCVIEW_BROWSER_ENFORCE_ORIGINS='true'
   foreach($variable in @('DOCVIEW_SQL_STAND_TESTS','DOCVIEW_NATIVE_SAVE_TESTS','DOCVIEW_STAMP_SQL_TESTS')){[Environment]::SetEnvironmentVariable($variable,$null,'Process')}
-  & dotnet test tests/DocView.Tests/DocView.Tests.csproj @common --filter 'Incident48MergeTests|DatabaseActivityTests|Incident48DatabaseAddressTests|Incident48ElectronicFormTests|LegacyBrowserConfigurationTests|LegacyCookieSelectionTests|NativeDocumentSaveStagingTests|LocalFileEditingTests|ExternalFileWorkspaceTests|DocumentEditorViewModelTests|DocumentEditingSessionTests|DocumentEditingHostTests|DocumentSaveDispatchBoundaryTests|DocumentSaveOwnershipTests' --logger 'trx;LogFileName=merge.trx' --results-directory $artifact
+  & dotnet test tests/DocView.Tests/DocView.Tests.csproj @common --filter 'RawFilePolicyTests|LoggingPolicy2026Tests|StartupLoggingTests|ManagementDiagnosticsTests|Incident48MergeTests|DatabaseActivityTests|Incident48DatabaseAddressTests|Incident48ElectronicFormTests|LegacyBrowserConfigurationTests|LegacyCookieSelectionTests|NativeDocumentSaveStagingTests|LocalFileEditingTests|ExternalFileWorkspaceTests|DocumentEditorViewModelTests|DocumentEditingSessionTests|DocumentEditingHostTests|DocumentSaveDispatchBoundaryTests|DocumentSaveOwnershipTests' --logger 'trx;LogFileName=merge.trx' --results-directory $artifact
  }elseif($Mode -eq 'Headless'){
   & dotnet build tests/DocView.Incident48.Imaging.Tests/DocView.Incident48.Imaging.Tests.csproj @common
   if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}

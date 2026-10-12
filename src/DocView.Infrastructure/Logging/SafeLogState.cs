@@ -7,11 +7,9 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Bounds/redacts Microsoft structured state before Serilog formatting, destructuring or disk collection.</summary>
-/// <remarks>Callers still need constant safe templates: arbitrary personal data embedded in a literal message
-/// cannot be identified here. Standard classified redaction runs in the common factory first. Closed field/type
-/// contracts deny unknown data; the name blacklist is only supplemental. No ToString()/reflection serialization
-/// of documents, credentials or SQL objects, and raw exception text is excluded.</remarks>
+/// <summary>Bounds structured state and applies the selected raw/protected policy before async disk collection.</summary>
+/// <remarks>Raw mode admits bounded scalar text and exception reasons. Protected mode uses closed field/type
+/// contracts. Neither mode serializes arbitrary documents or SQL objects through reflection/ToString.</remarks>
 internal sealed class SafeLogState : IReadOnlyList<KeyValuePair<string, object?>>
 {
     private static readonly string[] SensitiveNames = ["password","passwd","secret","token","authorization","connectionstring","sql","email","body","content","pixels","xml","caption","filename","filepath","url","uri","searchtext","querytext",
@@ -30,13 +28,13 @@ internal sealed class SafeLogState : IReadOnlyList<KeyValuePair<string, object?>
         if (error is not null)
         {
             fields["ExceptionType"] = error.GetType().FullName;
-            if (readable) fields["ExceptionMessage"] = Limit(DiagnosticText.Protect(error.Message), 2048);
+            if (readable) fields["ExceptionMessage"] = Limit(error.Message, 2048);
             var pending = new Queue<Exception>(); pending.Enqueue(error); var types = new List<string>();
             var codes = new List<string>(); var windows = new List<int>(); var reasons = new List<string>();
             while (pending.Count > 0 && types.Count < 16)
             {
                 var current = pending.Dequeue(); types.Add(current.GetType().FullName ?? "Exception");
-                if (readable) reasons.Add(Limit(DiagnosticText.Protect(current.Message), 512));
+                if (readable) reasons.Add(Limit(current.Message, 512));
                 codes.Add("0x" + current.HResult.ToString("X8", CultureInfo.InvariantCulture));
                 // Extract only actual numeric Win32 evidence. Arbitrary Message/Data/path values never enter logs.
                 int? native = current is Win32Exception win32 ? win32.NativeErrorCode :
@@ -76,12 +74,12 @@ internal sealed class SafeLogState : IReadOnlyList<KeyValuePair<string, object?>
     }
     private static object? Value(string key, object? value, bool readable)
     {
-        // Materialize only the protected projection before applying the ordinary closed file policy.
-        if (value is ConsoleDiagnosticValue projection) value = projection.Protected;
+        // The selected local-file policy also governs typed SQL projections.
+        if (value is ConsoleDiagnosticValue projection) value = readable ? projection.Raw : projection.Protected;
         string name = key.TrimStart('@', '$').Replace("_", "").Replace("-", "");
         string[] secrets = ["password", "passwd", "pwd", "passphrase", "secret", "token", "cookie", "authorization", "connectionstring", "credential", "apikey", "saskey", "privatekey", "capability"];
         string[] payload = ["body", "content", "pixels", "xml", "parameter", "messagetext", "querytext"];
-        if (secrets.Any(word => name.Contains(word, StringComparison.OrdinalIgnoreCase)) || payload.Any(word => name.Contains(word, StringComparison.OrdinalIgnoreCase))) return "[REDACTED]";
+        if (!readable && (secrets.Any(word => name.Contains(word, StringComparison.OrdinalIgnoreCase)) || payload.Any(word => name.Contains(word, StringComparison.OrdinalIgnoreCase)))) return "[REDACTED]";
         if (!readable && (SensitiveNames.Any(word => name.Contains(word, StringComparison.OrdinalIgnoreCase)) || !SafeDiagnosticFields.Allows(name, value))) return "[REDACTED]";
         // Microsoft.Telemetry defers classified-string formatting in a pooled internal wrapper.
         // Materialize only that exact framework type, before it is returned to its producer pool.
@@ -91,14 +89,14 @@ internal sealed class SafeLogState : IReadOnlyList<KeyValuePair<string, object?>
         {
             Span<char> buffer = stackalloc char[1024];
             return deferred.TryFormat(buffer, out int written, default, CultureInfo.InvariantCulture)
-                ? DiagnosticText.Protect(buffer[..written].ToString()) : "[DIAGNOSTIC_TOO_LONG]";
+                ? buffer[..written].ToString() : "[DIAGNOSTIC_TOO_LONG]";
         }
-        if (name.Equals("Query", StringComparison.OrdinalIgnoreCase) && value is string query &&
+        if (!readable && name.Equals("Query", StringComparison.OrdinalIgnoreCase) && value is string query &&
            (query.Length > 160 || !OperationName.IsMatch(query))) return "[REDACTED]";
         return value switch
         {
             null => null,
-            string text => DiagnosticText.Protect(text),
+            string text => readable ? text : DiagnosticText.Protect(text),
             bool or byte or sbyte or short or ushort or int or uint or long or ulong or float or double or decimal => value,
             Guid or DateTime or DateTimeOffset or TimeSpan or Enum => value,
             _ => $"[{value.GetType().FullName}]"

@@ -107,6 +107,7 @@ foreach($locale in @('ru','en-GB','et')){
     if(-not (Test-Path -LiteralPath (Join-Path $destinationPath ('BrowserHost/locales/'+$locale+'.pak')))){throw 'Required CEF locale absent.'}
 }
 $settings=Get-Content -LiteralPath (Join-Path $destinationPath 'appsettings.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$null=New-Item -ItemType Directory -Path (Join-Path $destinationPath 'logs') -Force
 if($settings.DocumentView.FullPageCacheEnabled -ne $false -or $settings.Logging.ErrorMail.Enabled -ne $false){throw 'Unsafe package defaults.'}
 if($settings.Logging.RetentionDays -ne 3 -or $settings.Logging.DisableAnonymization -ne $true -or $settings.SqlErrors.ShowNotifications -ne $true){throw 'LOG_SQL_DEFAULTS_REQUIRED'}
 $licensesTarget=Join-Path $destinationPath 'licenses';$null=New-Item -ItemType Directory -Path $licensesTarget -Force
@@ -148,7 +149,8 @@ No default server/catalog/authentication and no cross-role connection fallback.
 Preflight reports key/source only. Auth/TLS/provider options remain independent.
 Use the intended ordinary domain operator and verify actual legacy cross-database rights.
 Logging: Logging.DisableAnonymization=true, Logging.RetentionDays=3 (hard limit 1-3),
-SqlErrors.ShowNotifications=true. Secrets are always removed; logs are date/run isolated.
+SqlErrors.ShowNotifications=true. Local diagnostic values are unredacted by default.
+Logs: logs/<date>/<run>/docview.jsonl. Set Logging.DisableAnonymization=false for protected logging.
 Optional approved web origins: DOCVIEW_WEB_ALLOWED_ORIGINS (semicolon-separated).
 First run: deployment/test-domain-runbook.md; read-only preflight is separate
 from product startup and explicit writes. Keep the entire folder after extraction.

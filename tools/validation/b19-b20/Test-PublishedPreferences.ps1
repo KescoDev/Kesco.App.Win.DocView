@@ -210,7 +210,7 @@ try{
         Assert 'actual_pinned_developer_managed_image' ((Get-FileHash -LiteralPath (Join-Path $package 'DocView.Presentation.Wpf.dll')).Hash -eq $ExpectedManagedAssemblySha256)
     }
     $profile=Join-Path $artifact 'display.json';$log=Join-Path $artifact 'logs'
-    $start=[Diagnostics.ProcessStartInfo]::new((Join-Path $package $mainFileName),('--demo --full-page-cache false --demo-display-profile "'+$profile+'" --log-directory "'+$log+'"'))
+    $start=[Diagnostics.ProcessStartInfo]::new((Join-Path $package $mainFileName),('--demo --synthetic-invocation '+[guid]::NewGuid().ToString('N')+' --full-page-cache false --demo-display-profile "'+$profile+'" --log-directory "'+$log+'"'))
     if($DiagnosticUiCommands){$start.Arguments+=' --log-level Debug'}
     $start.UseShellExecute=$false;$start.WorkingDirectory=$artifact
     if(-not $DevelopmentBuild){
@@ -222,7 +222,7 @@ try{
     $start.EnvironmentVariables['DOTNET_BUNDLE_EXTRACT_BASE_DIR']=$bundleRoot
     $process=[Diagnostics.Process]::Start($start);$null=$process.Handle
     Write-DocViewScenarioJson (Join-Path $artifact 'owned-process.json') ([pscustomobject]@{Id=$process.Id;StartTimeUtcTicks=$process.StartTime.ToUniversalTime().Ticks;SessionId=$process.SessionId})
-    Wait 'main_created' {$process.Refresh();$process.MainWindowHandle -ne [IntPtr]::Zero}
+    Wait 'main_created' {$process.Refresh();-not $process.HasExited -and $null -ne $process.MainWindowHandle -and $process.MainWindowHandle -ne [IntPtr]::Zero}
     $script:main=[Windows.Automation.AutomationElement]::FromHandle($process.MainWindowHandle)
     Wait 'bounded_page_ready' {$null -ne (Find $main 'Archive.Refresh') -and (Find $main 'Archive.Refresh').Current.IsEnabled}
     Wait 'first_work_rows_ready' {$null -ne (Find $main 'Document.1') -or $null -ne (Find $main 'Document.125')}

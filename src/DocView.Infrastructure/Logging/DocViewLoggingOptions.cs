@@ -11,14 +11,14 @@ public sealed record DocViewLoggingOptions
     /// <summary>Default level and longest category-prefix overrides using standard Microsoft level names.</summary>
     public IReadOnlyDictionary<string, LogLevel> Levels { get; init; } = new Dictionary<string, LogLevel> { { "Default", LogLevel.Information } };
     /// <summary>Local directory beside the host executable, including single-file deployments; CLI/env may override.</summary>
-    public string Directory { get; init; } = AppContext.BaseDirectory;
+    public string Directory { get; init; } = Path.Combine(AppContext.BaseDirectory, "logs");
     /// <summary>Size rotation within each dated directory; null explicitly keeps one unlimited daily file.</summary>
     public long? FileSizeLimitBytes { get; init; } = 16 * 1024 * 1024;
     /// <summary>Optional advanced per-day part limit; null retains every part throughout the configured days.</summary>
     public int? RetainedFileCount { get; init; }
     /// <summary>Retained local calendar days including today, cleaned on open/day change without a timer.</summary>
     public int RetentionDays { get; init; } = 3;
-    /// <summary>Diagnostic values remain readable; authentication secrets are always removed.</summary>
+    /// <summary>Raw bounded local diagnostics by default; false explicitly selects protected file values.</summary>
     public bool DisableAnonymization { get; init; } = true;
     /// <summary>Independent UI flag; disabling notifications does not disable admitted error logging.</summary>
     public bool ShowSqlNotifications { get; init; } = true;

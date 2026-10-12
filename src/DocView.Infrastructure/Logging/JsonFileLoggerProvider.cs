@@ -14,7 +14,7 @@ namespace DocView.Infrastructure;
 /// <remarks>Composition injects ILogger throughout DocView. Shared size-rolled collections live in daily directories;
 /// ApplicationInstanceId/ProcessId distinguish them. Producers never wait for disk. Normal window close awaits
 /// off-Dispatcher drain before HWND closure. Overload/failure/deadline counters are observable and never mask
-/// an application exception. Raw exception messages/state objects never reach Serilog. No static logger, polling,
+/// an application exception. File policy controls bounded scalar/exception values; arbitrary state objects are not serialized. No static logger, polling,
 /// network collector or per-feature file. Policy is immutable for the process lifetime.</remarks>
 public sealed class JsonFileLoggerProvider : ILoggerProvider, ISupportExternalScope, IAsyncDisposable
 {
@@ -35,7 +35,7 @@ public sealed class JsonFileLoggerProvider : ILoggerProvider, ISupportExternalSc
     public Guid ApplicationInstanceId { get; }
     /// <summary>Independent bounded safe observer stream; retiring its history never drops file events.</summary>
     public DiagnosticEventBuffer Diagnostics { get; } = new();
-    /// <summary>Authorized current-debugging console stream; raw data remains in bounded memory only.</summary>
+    /// <summary>Bounded raw console stream with an independent protected export projection.</summary>
     public DiagnosticEventBuffer RawDiagnostics { get; } = new(1024);
     /// <summary>Common factory and final compatibility boundary use the same immutable redaction mode.</summary>
     public bool DisableAnonymization => options.DisableAnonymization;
@@ -155,9 +155,10 @@ public sealed class JsonFileLoggerProvider : ILoggerProvider, ISupportExternalSc
             try
             {
                 var safe = SafeLogState.Create(state, owner.scopes, exception, owner.options.DisableAnonymization);
-                if (!duringDrain) owner.RawDiagnostics.PublishRaw(category, level, eventId, state, exception, formatter, owner.scopes, safe);
+                var protectedState = owner.options.DisableAnonymization ? SafeLogState.Create(state, owner.scopes, exception, false) : safe;
+                if (!duringDrain) owner.RawDiagnostics.PublishRaw(category, level, eventId, state, exception, formatter, owner.scopes, protectedState);
                 target.Log(level, eventId, safe, null, (value, _) => value.ToString());
-                if (!duringDrain && minimum != LogLevel.None && level >= minimum) owner.mail?.Publish(category, level, eventId, safe, exception, owner.ApplicationInstanceId);
+                if (!duringDrain && minimum != LogLevel.None && level >= minimum) owner.mail?.Publish(category, level, eventId, protectedState, exception, owner.ApplicationInstanceId);
             }
             catch { Interlocked.Increment(ref owner.rejected); }
         }

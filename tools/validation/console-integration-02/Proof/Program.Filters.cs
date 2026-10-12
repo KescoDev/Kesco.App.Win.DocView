@@ -33,7 +33,7 @@ internal static partial class Program
         string identity = Guid.NewGuid().ToString("N"), rawConnection = "fixture-connection-" + Guid.NewGuid().ToString("N"), rawSql = "fixture-sql-" + Guid.NewGuid().ToString("N");
         string rawParameter = "fixture-parameter-" + Guid.NewGuid().ToString("N"), rawException = "fixture-error-" + Guid.NewGuid().ToString("N");
         var checks = new List<string>(); string? failure = null; Process? child = null;
-        await using var provider = new JsonFileLoggerProvider(new DocViewLoggingOptions { Directory = Path.Combine(root, "logs"), QueueCapacity = 4096 });
+        await using var provider = new JsonFileLoggerProvider(new DocViewLoggingOptions { Directory = Path.Combine(root, "logs"), QueueCapacity = 4096, DisableAnonymization = false });
         using var factory = DocViewLoggingComposition.CreateFactory(provider); var log = factory.CreateLogger("SyntheticConsoleFilters");
         await using var host = new ManagementDiagnosticHost(provider, log, identity); await host.StartAsync(token);
         var alpha = SqlConnectionIdentity.Capture("DS_doc", "Server=Alpha;Database=Fixture;User ID=U;Password=" + rawConnection);

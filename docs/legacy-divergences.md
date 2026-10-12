@@ -3846,6 +3846,19 @@ actual WPF layout at narrow/wide widths, final-page scrolling, hide/restore,
 selection/edit thumbnail retention and complete owned-process shutdown. No SQL,
 codec, archive-save policy or full-page-cache default change.
 
+## DIV-171 — raw local diagnostic logs by default and dedicated logs directory
+
+Source: explicit user instruction12.10.2026 after observing SQL placeholders in
+the Native publication: disable log redaction by default and keep dated folders
+under a separate logs directory. This supersedes the protected-file default in
+DIV170 for local diagnostic logging. DisableAnonymization=true now selects raw
+bounded scalar/SQL/parameter/connection/exception values; false retains the
+protected projection. Export, automatic mail and persisted console filters retain
+their protected boundaries. No object serialization, unbounded capture, new SQL
+queries or database changes. Default directory: AppContext.BaseDirectory/logs;
+explicit CLI/environment directories remain authoritative. Verify both modes
+with synthetic markers, export/mail exclusion and actual Native publication.
+
 ## DIV-170 — independent semantic console filters
 
 Source: user requests for real-time errors and the coordinator's revision46

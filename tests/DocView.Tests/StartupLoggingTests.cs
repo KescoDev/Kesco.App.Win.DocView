@@ -16,7 +16,7 @@ public sealed class StartupLoggingTests
     public void DefaultsUseExecutableDirectoryAndThreeDaySizedPartsPolicy()
     {
         var options = DocViewLoggingOptions.Load("absent.json", _ => null);
-        Assert.Equal(AppContext.BaseDirectory, options.Directory); Assert.Equal(16 * 1024 * 1024, options.FileSizeLimitBytes);
+        Assert.Equal(Path.Combine(AppContext.BaseDirectory, "logs"), options.Directory); Assert.Equal(16 * 1024 * 1024, options.FileSizeLimitBytes);
         Assert.Equal(3, options.RetentionDays); Assert.Null(options.RetainedFileCount); Assert.False(options.DebugConsole);
     }
     [Fact]
@@ -128,6 +128,7 @@ public sealed class StartupLoggingTests
         {
             Directory = directory.Path,
             DebugConsole = true,
+            DisableAnonymization = false,
             Levels = new Dictionary<string, LogLevel> { { "Default", LogLevel.Warning } }
         }, null, testConsoleSink: console);
         var log = provider.CreateLogger("Launch"); Assert.True(log.IsEnabled(LogLevel.Debug)); Assert.True(log.IsEnabled(LogLevel.Trace));
