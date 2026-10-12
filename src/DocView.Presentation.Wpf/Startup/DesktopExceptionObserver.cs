@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Threading;
+using System.Runtime.ExceptionServices;
 using DocView.Application;
 using Microsoft.Extensions.Logging;
 
@@ -18,6 +19,8 @@ internal sealed class DesktopExceptionObserver : IDisposable
     private readonly CancellationTokenSource lifetime = new();
     private readonly Guid incident = Guid.NewGuid();
     private int failures, disposed, closed;
+    private readonly int dispatcherThread = Environment.CurrentManagedThreadId;
+    private int capturedPausedOrigin;
     private string phase = "Running";
     private Task? fallback;
     internal int ExitCode { get; private set; }
@@ -32,9 +35,37 @@ internal sealed class DesktopExceptionObserver : IDisposable
         this.terminate = terminate ?? Environment.Exit;
         this.deadline = deadline ?? TimeSpan.FromSeconds(30);
         application.DispatcherUnhandledException += UiFailure;
+        AppDomain.CurrentDomain.FirstChanceException += FirstChance;
         AppDomain.CurrentDomain.UnhandledException += ProcessFailure;
         TaskScheduler.UnobservedTaskException += TaskFailure;
         main.Closed += Closed;
+    }
+    private void FirstChance(object? sender, FirstChanceExceptionEventArgs args)
+    {
+        // Capture the initiating managed caller before HwndSubclass catches/unwinds it.
+        // Only this UI thread and this exact framework throw qualify; never inspect user data.
+        if (Environment.CurrentManagedThreadId != dispatcherThread || Volatile.Read(ref disposed) != 0 ||
+            args.Exception is not InvalidOperationException error ||
+            error.TargetSite?.Name != "WndProcHook" ||
+            error.TargetSite.DeclaringType?.FullName != "System.Windows.Threading.Dispatcher" ||
+            Interlocked.CompareExchange(ref capturedPausedOrigin, 1, 0) != 0) return;
+        try
+        {
+            string origin = Environment.StackTrace;
+            bool truncated = origin.Length > 65536;
+            if (truncated) origin = origin[..65536];
+            logger.LogCritical(new EventId(1015, "DispatcherPausedOrigin"),
+                "Paused dispatcher origin {IncidentId}; UI thread {FailureThreadId}, HResult {FailureHResult}, stack length {OriginLength}, truncated {OriginTruncated}; DB {DatabaseActiveCount}, page scopes {ViewPageCount}; shutdown {DispatcherShutdownStarted}/{DispatcherShutdownFinished}",
+                incident, dispatcherThread, error.HResult, origin.Length, truncated, DatabaseActivity.ActiveCount,
+                DesktopPageLoadObservation.Count, application.Dispatcher.HasShutdownStarted, application.Dispatcher.HasShutdownFinished);
+            // SafeLogState caps each primitive string at 1024 characters, even in local JSONL.
+            int chunks = (origin.Length + 1023) / 1024;
+            for (int index = 0; index < chunks; index++)
+                logger.LogError(new EventId(1016, "DispatcherPausedOriginDetail"),
+                    "Paused dispatcher {IncidentId} origin chunk {ChunkIndex}/{ChunkCount}: {OriginDetail}", incident, index, chunks,
+                    origin.Substring(index * 1024, Math.Min(1024, origin.Length - index * 1024)));
+        }
+        catch { /* A first-chance observer must never change exception handling. */ }
     }
     private void UiFailure(object sender, DispatcherUnhandledExceptionEventArgs args)
     {
@@ -77,11 +108,11 @@ internal sealed class DesktopExceptionObserver : IDisposable
                 ImageResizeGesture.Operation(main), ImageResizeGesture.Generation(main), DatabaseActivity.ActiveCount,
                 (main as MainWindow)?.FatalPageLoading ?? false, DesktopPageLoadObservation.Count, DesktopPageLoadObservation.ScopeIds,
                 (main as MainWindow)?.FatalContext ?? "Unavailable");
-            // Explicit primitive chunks preserve stack/inner chain without exceeding the common 64KB event bound.
-            int chunks = (chain.Length + 4095) / 4096;
+            // Match the common primitive-string bound; larger chunks silently lose their middle.
+            int chunks = (chain.Length + 1023) / 1024;
             for (int index = 0; index < chunks; index++)
                 logger.LogError(new EventId(1008, "DesktopExceptionDetail"), "Desktop {IncidentId} failure {FailureNumber}, exception chunk {ChunkIndex}/{ChunkCount}: {ExceptionDetail}",
-                    incident, number, index, chunks, chain.Substring(index * 4096, Math.Min(4096, chain.Length - index * 4096)));
+                    incident, number, index, chunks, chain.Substring(index * 1024, Math.Min(1024, chain.Length - index * 1024)));
         }
         catch { /* Diagnostics cannot restart terminal shutdown or suppress its fallback. */ }
     }
@@ -112,6 +143,7 @@ internal sealed class DesktopExceptionObserver : IDisposable
         if (Interlocked.Exchange(ref disposed, 1) != 0) return;
         lifetime.Cancel();
         application.DispatcherUnhandledException -= UiFailure;
+        AppDomain.CurrentDomain.FirstChanceException -= FirstChance;
         AppDomain.CurrentDomain.UnhandledException -= ProcessFailure;
         TaskScheduler.UnobservedTaskException -= TaskFailure;
         main.Closed -= Closed;

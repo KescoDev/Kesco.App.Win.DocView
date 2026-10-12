@@ -30,7 +30,7 @@ internal static class Program
         app.Startup += async (_, _) =>
         {
             Window? window = null;
-            try { window = CreateMain(); window.Show(); await Run(window, root); code = 0; }
+            try { window = CreateMain(); window.Show(); if(args.Length > 2 && args[2] == "Layout53") await RunLayout(window, root); else await Run(window, root); code = 0; }
             catch (Exception error) { failure = error.ToString(); Console.Error.WriteLine(failure); }
             finally
             {
@@ -189,17 +189,50 @@ internal static class Program
     static IEnumerable<FrameworkElement> Visuals(DependencyObject node)
     { if (node is FrameworkElement element) yield return element; for (int i = 0; i < VisualTreeHelper.GetChildrenCount(node); i++) foreach (var child in Visuals(VisualTreeHelper.GetChild(node, i))) yield return child; }
     static string Hash(string path) => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)));
-    static void WriteTiff(string path)
+    static async Task RunLayout(Window window, string root)
+    {
+        await Wait(() => !(bool)Field(window, "initializingWorkspace"), TimeSpan.FromSeconds(30));
+        string path = Path.Combine(root, "owned-layout-48pages.tif"); WriteTiff(path, 48); string original = Hash(path);
+        await Call(window, "OpenExternalFileAsync", path, CancellationToken.None);
+        var editor = (DocumentEditorViewModel)Field(window, "externalEditor");
+        await Wait(() => editor.Pages.Count == 48 && editor.Frame is not null && editor.CanEdit, TimeSpan.FromSeconds(30));
+        Check(true, "ActualMainEditor48PagesReady");
+        var lane = Visuals(window).OfType<ListBox>().Single(x => AutomationProperties.GetAutomationId(x) == "Editor.Thumbnails");
+        await Wait(() => Visuals(lane).OfType<ScrollViewer>().Any(), TimeSpan.FromSeconds(10));
+        var scroll = Visuals(lane).OfType<ScrollViewer>().First();
+        int failures = 0;
+        System.Windows.Threading.DispatcherUnhandledExceptionEventHandler failed = (_, args) => { failures++; args.Handled = true; };
+        System.Windows.Application.Current.DispatcherUnhandledException += failed;
+        try
+        {
+            window.WindowState = WindowState.Normal;
+            for (int step = 0; step < 6; step++)
+            {
+                window.Width = 740 + step % 4 * 160; window.Height = 600 + step % 3 * 80;
+                lane.Width = 185 + step % 4 * 185;
+                scroll.ScrollToVerticalOffset(step % 2 == 0 ? scroll.ScrollableHeight : 0);
+                await editor.NavigateCommand.ExecuteAsync(step % 2 == 0 ? EditorPageNavigation.Last : EditorPageNavigation.First).WaitAsync(TimeSpan.FromSeconds(20));
+                await window.Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+                await Task.Delay(50);
+                if (failures != 0) throw new InvalidOperationException("Actual layout route raised dispatcher failure");
+            }
+            Check(true, "ActualEditor6ResizeScrollPageCompletionStepsWithoutDispatcherFailure");
+            Check(Hash(path) == original, "LayoutOriginalSourceUnchanged");
+            Check(!editor.IsDirty, "LayoutDoesNotEditDocument");
+        }
+        finally { System.Windows.Application.Current.DispatcherUnhandledException -= failed; }
+    }
+    static void WriteTiff(string path, int pageCount = 2)
     {
         using var writer = new BinaryWriter(File.Create(path));
         writer.Write((byte)'I'); writer.Write((byte)'I'); writer.Write((ushort)42); writer.Write(8u);
         // Two independent 8x8 grayscale pages, explicit IFD chain and different pixels.
-        for (int page = 0; page < 2; page++)
+        for (int page = 0; page < pageCount; page++)
         {
             uint start = (uint)(8 + page * 178), payload = start + 114; writer.Write((ushort)9);
             Entry(256, 3, 8); Entry(257, 3, 8); Entry(258, 3, 8); Entry(259, 3, 1); Entry(262, 3, 1);
             Entry(273, 4, payload); Entry(277, 3, 1); Entry(278, 4, 8); Entry(279, 4, 64);
-            writer.Write(page == 0 ? 186u : 0u); writer.Write(Enumerable.Repeat((byte)(page == 0 ? 255 : 80), 64).ToArray());
+            writer.Write(page + 1 < pageCount ? start + 178u : 0u); writer.Write(Enumerable.Repeat((byte)(page == 0 ? 255 : 80), 64).ToArray());
         }
         void Entry(ushort tag, ushort type, uint value) { writer.Write(tag); writer.Write(type); writer.Write(1u); writer.Write(value); }
     }

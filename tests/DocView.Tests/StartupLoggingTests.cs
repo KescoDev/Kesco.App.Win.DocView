@@ -16,7 +16,7 @@ public sealed class StartupLoggingTests
     public void DefaultsUseExecutableDirectoryAndThreeDaySizedPartsPolicy()
     {
         var options = DocViewLoggingOptions.Load("absent.json", _ => null);
-        Assert.Equal(Path.Combine(AppContext.BaseDirectory, "logs"), options.Directory); Assert.Equal(16 * 1024 * 1024, options.FileSizeLimitBytes);
+        Assert.Equal(Path.Combine(AppContext.BaseDirectory, "logs"), options.Directory); Assert.Equal(10 * 1024 * 1024, options.FileSizeLimitBytes);
         Assert.Equal(3, options.RetentionDays); Assert.Null(options.RetainedFileCount); Assert.False(options.DebugConsole);
     }
     [Fact]
