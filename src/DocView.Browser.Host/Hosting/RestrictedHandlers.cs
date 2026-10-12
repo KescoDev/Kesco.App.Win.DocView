@@ -13,7 +13,7 @@ internal sealed class RestrictedRequestHandler(IReadOnlySet<string> origins,Func
     protected override bool OnBeforeBrowse(IWebBrowser chromiumWebBrowser,IBrowser browser,IFrame frame,IRequest request,
         bool userGesture,bool isRedirect)
     {
-        bool denied=request.Url!="about:blank"&&!BrowserOrigins.Allows(request.Url,origins);
+        bool denied=request.Url!="about:blank"&&!BrowserOrigins.AllowsNavigation(request.Url,origins);
         if(denied)blocked("OriginDenied");return denied;
     }
     protected override bool OnOpenUrlFromTab(IWebBrowser chromiumWebBrowser,IBrowser browser,IFrame frame,string targetUrl,
@@ -32,9 +32,9 @@ internal sealed class RestrictedResources(IReadOnlySet<string> origins,Func<Brow
         IRequest request,IRequestCallback callback)
     {
         string address=request.Url;
-        bool allowed=BrowserOrigins.Allows(address,origins)||address=="about:blank"||
+        bool allowed=BrowserOrigins.AllowsNavigation(address,origins)||address=="about:blank"||
             address.StartsWith("data:",StringComparison.OrdinalIgnoreCase)||
-            address.StartsWith("blob:",StringComparison.OrdinalIgnoreCase)&&BrowserOrigins.Allows(address[5..],origins);
+            address.StartsWith("blob:",StringComparison.OrdinalIgnoreCase)&&BrowserOrigins.AllowsNavigation(address[5..],origins);
         if(!allowed&&bootstrap() is { } session&&Uri.TryCreate(address,UriKind.Absolute,out var uri))
         {
             var target=new Uri(session.CallbackUri);

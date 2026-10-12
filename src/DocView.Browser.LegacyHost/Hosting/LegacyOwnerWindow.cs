@@ -10,13 +10,30 @@ internal sealed class LegacyOwnerWindow : Form
 {
     private readonly BrowserCommand owner;
     private readonly HashSet<string> origins;
-    private readonly WebBrowser browser;
+    private readonly LegacyCookieBrowser browser;
+    private readonly Action<BrowserNotice> publish;
+    private BrowserBootstrap? selectionSession;
+    private bool selectionPublished;
+    private Guid pendingNavigation;
+    protected override void WndProc(ref Message message)
+    {
+        // MSHTML may direct its close request to the containing native child window.
+        if (message.Msg == 0x10 && !Disposing && selectionSession is not null)
+        {
+            ReadCookieReply(this, EventArgs.Empty);
+            // Keep the document/transport alive until Application receives and validates the cookie result.
+            // Actual owner Close/disposal still releases the native window normally.
+            message.Result = IntPtr.Zero; return;
+        }
+        base.WndProc(ref message);
+    }
     private bool initializing;
 
-    internal LegacyOwnerWindow(BrowserCommand owner)
+    internal LegacyOwnerWindow(BrowserCommand owner, Action<BrowserNotice> publish)
     {
         ValidateOwner(owner);
         this.owner = owner;
+        this.publish = publish;
         origins = new(owner.Origins!, StringComparer.Ordinal);
         // Form.Show otherwise reapplies top-level ownership after OnHandleCreated/SetParent.
         // WinForms must also know this is a child; setting only the native style is insufficient.
@@ -25,7 +42,7 @@ internal sealed class LegacyOwnerWindow : Form
         ShowInTaskbar = false;
         AutoScaleMode = AutoScaleMode.None;
         ClientSize = new(owner.Width, owner.Height);
-        browser = new WebBrowser
+        browser = new LegacyCookieBrowser
         {
             Dock = DockStyle.Fill,
             AllowWebBrowserDrop = false,
@@ -35,7 +52,8 @@ internal sealed class LegacyOwnerWindow : Form
         };
         browser.Navigating += DenyNavigation;
         browser.NewWindow += DenyNewWindow;
-        browser.FileDownload += DenyDownload;
+        browser.PageClosing += ReadCookieReply;
+        browser.DocumentCompleted += NavigationCompleted;
         Controls.Add(browser);
     }
 
@@ -86,16 +104,29 @@ internal sealed class LegacyOwnerWindow : Form
         ResizeNative(owner.Width, owner.Height);
     }
 
-    /// <summary>Rejects unsupported selector capabilities and all unverified resource-enabled navigation explicitly.</summary>
+    /// <summary>Starts native HTTP(S) navigation with optional host-private cookie selection context.</summary>
     internal BrowserNotice Apply(BrowserCommand command)
     {
-        if (command.Bootstrap is not null || command.Kind == BrowserCommandKind.SelectionReply || command.SelectionReply is not null)
-            return new(BrowserProtocol.Version, command.Id, BrowserState.Blocked, "LegacySelectionUnsupported");
         switch (command.Kind)
         {
             case BrowserCommandKind.Navigate:
-                return new(BrowserProtocol.Version, command.Id, BrowserState.Blocked,
-                    BrowserOrigins.Allows(command.Address!, origins) ? "LegacyResourcePolicyUnverified" : "OriginDenied");
+                selectionSession = null; selectionPublished = false;
+                if (command.Bootstrap is { } captured)
+                {
+                    if (!captured.CookieResponseOnly || captured.Intent is null || !origins.Contains(captured.Origin) ||
+                        BrowserOrigins.Origin(new Uri(command.Address!)) != captured.Origin)
+                        return new(BrowserProtocol.Version, command.Id, BrowserState.Blocked, "LegacyCookieSessionDenied");
+                    // Host-private session context. Never post this capability/callback to MSHTML.
+                    selectionSession = captured;
+                }
+                if (!BrowserOrigins.AllowsNavigation(command.Address!, origins))
+                    return new(BrowserProtocol.Version, command.Id, BrowserState.Blocked, "OriginDenied");
+                pendingNavigation = command.Id;
+                browser.Navigate(command.Address!);
+                return new(BrowserProtocol.Version, Guid.Empty, BrowserState.Starting);
+            case BrowserCommandKind.SelectionReply:
+                // Application acknowledgement only; there is no page-facing JavaScript acknowledgement bridge.
+                return new(BrowserProtocol.Version, command.Id, BrowserState.Ready);
             case BrowserCommandKind.Resize:
                 ResizeNative(command.Width, command.Height);
                 return new(BrowserProtocol.Version, command.Id, BrowserState.Ready);
@@ -106,10 +137,37 @@ internal sealed class LegacyOwnerWindow : Form
         }
     }
 
+    private void NavigationCompleted(object? sender, WebBrowserDocumentCompletedEventArgs args)
+    {
+        if (initializing || pendingNavigation == Guid.Empty || browser.ReadyState != WebBrowserReadyState.Complete
+            || args.Url != browser.Url) return;
+        var command = pendingNavigation; pendingNavigation = Guid.Empty;
+        publish(new(BrowserProtocol.Version, command, BrowserState.Loaded));
+    }
+
+    private void ReadCookieReply(object? sender, EventArgs args)
+    {
+        if (selectionPublished || selectionSession is not { } session) return;
+        try
+        {
+            if (browser.Url is not { } uri || !BrowserOrigins.IsHttp(uri) ||
+                BrowserOrigins.Origin(uri) != session.Origin)
+                throw new InvalidDataException("Legacy cookie origin mismatch.");
+            var proposal = LegacyCookieSelection.Read(browser.Document?.Cookie, session, BrowserOrigins.Origin(uri));
+            selectionPublished = true;
+            publish(new(BrowserProtocol.Version, Guid.Empty, BrowserState.Ready, Selection: proposal));
+        }
+        catch (Exception error) when (error is InvalidDataException or System.Text.RegularExpressions.RegexMatchTimeoutException
+            or COMException or InvalidOperationException)
+        {
+            publish(new(BrowserProtocol.Version, Guid.Empty, BrowserState.Blocked, "LegacyCookieReplyDenied"));
+        }
+    }
+
     private void DenyNavigation(object? sender, WebBrowserNavigatingEventArgs e) =>
-        e.Cancel = !initializing || e.Url?.AbsoluteUri != "about:blank";
+        e.Cancel = initializing ? e.Url?.AbsoluteUri != "about:blank" :
+            e.Url is null || !BrowserOrigins.AllowsNavigation(e.Url.AbsoluteUri, origins);
     private static void DenyNewWindow(object? sender, System.ComponentModel.CancelEventArgs e) => e.Cancel = true;
-    private static void DenyDownload(object? sender, EventArgs e) { if (sender is WebBrowser control) control.Stop(); }
 
     private static void ValidateOwner(BrowserCommand command)
     {
@@ -147,7 +205,9 @@ internal sealed class LegacyOwnerWindow : Form
         {
             browser.Navigating -= DenyNavigation;
             browser.NewWindow -= DenyNewWindow;
-            browser.FileDownload -= DenyDownload;
+            browser.PageClosing -= ReadCookieReply;
+            browser.DocumentCompleted -= NavigationCompleted;
+            selectionSession = null;
         }
         base.Dispose(disposing);
     }

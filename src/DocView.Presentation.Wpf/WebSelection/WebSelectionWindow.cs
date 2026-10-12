@@ -11,7 +11,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Owned modern web-selector window; the web page proposes IDs through HTTP or the private embedded bridge.</summary>
+/// <summary>Owned legacy web-selector window; page-close cookies propose IDs through the private stdio transport.</summary>
 /// <remarks>WebSelectionWorkflow opens this View for one captured search draft. The Application controller owns
 /// the finite session wait; this window owns its endpoint and native browser. Closing cancels selection immediately,
 /// drains startup/browser/endpoint and actually closes the HWND before DisposeAsync completes. No modal message
@@ -51,7 +51,7 @@ internal sealed class WebSelectionWindow : Window, IAsyncDisposable
         var cancel = LegacyParityVisuals.ActionButton(new Button { Content = "Отмена", Width = 90, Margin = new Thickness(6), IsCancel = true });
         AutomationProperties.SetAutomationId(cancel, "WebSelection.Cancel"); DockPanel.SetDock(cancel, Dock.Right); footer.Children.Add(cancel); footer.Children.Add(status);
         cancel.Click += (_, _) => Close(); DesktopLanguagePresentation.SetStatic(status, TextBlock.TextProperty, "Загрузка страницы выбора…");
-        browser = new(Path.Combine(AppContext.BaseDirectory, "BrowserHost", "DocView.Browser.Host.exe"), logger);
+        browser = new(Path.Combine(AppContext.BaseDirectory, "LegacyBrowserHost", "DocView.Browser.LegacyHost.exe"), logger);
         browser.StateChanged += BrowserChanged; root.Children.Add(browser); Content = root;
         Closing += OnClosing;
         Loaded += (_, _) =>

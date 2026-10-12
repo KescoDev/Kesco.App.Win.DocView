@@ -1,0 +1,36 @@
+using System.Globalization;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Data;
+using DocView.Presentation.Core;
+
+namespace DocView.Presentation.Wpf;
+
+/// <summary>Read-only read-state cell, with checkbox artwork and an accessible status rather than an editable toggle.</summary>
+internal static class ArchiveReadStateColumn
+{
+    internal static DataGridColumn Create()
+    {
+        // A read-only status does not use ToggleButton.IsChecked. WPF raises its
+        // toggle event synchronously during disconnected/recycled binding transfer,
+        // reentering the row generator before it has finished a page reset.
+        var status = new FrameworkElementFactory(typeof(TextBlock));
+        status.SetValue(TextBlock.FontFamilyProperty, new System.Windows.Media.FontFamily("Segoe UI Symbol"));
+        status.SetValue(TextBlock.FontSizeProperty, 16d);
+        status.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Center);
+        status.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
+        status.SetBinding(TextBlock.TextProperty, new Binding(nameof(ArchiveDocumentRow.IsRead)) { Converter = new ReadStateConverter(false) });
+        status.SetBinding(AutomationProperties.NameProperty, new Binding(nameof(ArchiveDocumentRow.IsRead)) { Converter = new ReadStateConverter(true) });
+        status.SetBinding(FrameworkElement.ToolTipProperty, new Binding(nameof(ArchiveDocumentRow.IsRead)) { Converter = new ReadStateConverter(true) });
+        return new DataGridTemplateColumn { Header = "Прочитан", SortMemberPath = nameof(DocView.Domain.DocumentSortField.IsRead),
+            Width = 65, CellTemplate = new DataTemplate { VisualTree = status }, IsReadOnly = true };
+    }
+
+    private sealed class ReadStateConverter(bool caption) : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
+            value is bool read ? caption ? read ? "Прочитан" : "Не прочитан" : read ? "☑" : "☐" : "";
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => Binding.DoNothing;
+    }
+}

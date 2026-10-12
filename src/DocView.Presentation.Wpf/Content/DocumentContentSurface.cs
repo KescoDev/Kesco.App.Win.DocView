@@ -122,9 +122,15 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
             button.Command = command; commands.Add(button); toolbar.Children.Add(button); return button;
         }
         Add("Миниатюры", "Preview.ShowThumbnails", preview.ToggleThumbnailsCommand);
-        Add("Первая страница", "Preview.First", preview.FirstCommand);
         Add("Предыдущая страница", "Preview.Previous", preview.PreviousCommand);
         AutomationProperties.SetAutomationId(number, "Preview.PageNumber"); DialogCaptions.Name(number, "Номер страницы"); toolbar.Children.Add(number);
+        var totalPages = new TextBlock { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(2, 0, 4, 0) };
+        totalPages.SetBinding(TextBlock.TextProperty, new Binding("Frame.PageCount") { StringFormat = "/ {0}", FallbackValue = "/ 0", TargetNullValue = "/ 0" });
+        toolbar.Children.Add(totalPages);
+        var pageMenu = new ContextMenu();
+        pageMenu.Items.Add(new MenuItem { Header = "Первая страница", Command = preview.FirstCommand });
+        pageMenu.Items.Add(new MenuItem { Header = "Последняя страница", Command = preview.LastCommand });
+        number.ContextMenu = pageMenu;
         number.SetBinding(ComboBox.TextProperty, new Binding(nameof(preview.PageNumber)) { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged });
         number.SetBinding(IsEnabledProperty, new Binding(nameof(preview.IsImageReady)));
         VirtualizingPanel.SetIsVirtualizing(number, true); VirtualizingPanel.SetVirtualizationMode(number, VirtualizationMode.Recycling);
@@ -136,9 +142,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
             preview.PageNumber = selected.ToString(CultureInfo.InvariantCulture); await preview.GoCommand.ExecuteAsync();
         };
         number.InputBindings.Add(new KeyBinding(preview.GoCommand, Key.Enter, ModifierKeys.None));
-        Add("Перейти", "Preview.Go", preview.GoCommand);
         Add("Следующая страница", "Preview.Next", preview.NextCommand);
-        Add("Последняя страница", "Preview.Last", preview.LastCommand);
         Add("Повернуть", "Preview.Rotate", preview.RotateCommand); Add("−", "Preview.ZoomOut", preview.ZoomOutCommand); Add("+", "Preview.ZoomIn", preview.ZoomInCommand);
         if (editingEntry is not null)
         { Add("Редактировать изображение…", "Preview.Edit", editingEntry.OpenCommand); editingEntry.PropertyChanged += Changed; }

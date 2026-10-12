@@ -56,7 +56,7 @@ public sealed class NativeBrowserView : HwndHost, IAsyncDisposable
         intent?.Validate();
         if (intent is not null && (selectionEndpoint is null || intent.Kind != selectionEndpoint.Session.Context.Kind.ToString().ToLowerInvariant() ||
             intent.Multiple != selectionEndpoint.Session.Context.Multiple)) throw new ArgumentException("Selector intent does not match its captured session.", nameof(intent));
-        if (!BrowserOrigins.Allows(address.AbsoluteUri, origins)) throw new BrowserProcessException("Адрес веб-формы не разрешён настройками.");
+        if (!BrowserOrigins.AllowsNavigation(address.AbsoluteUri, origins)) throw new BrowserProcessException("Адрес веб-формы не разрешён настройками.");
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token);
         // One overall navigation budget includes bounded cold startup and its subsequent command, while close stays cancellable.
         linked.CancelAfter(TimeSpan.FromSeconds(65));
@@ -70,9 +70,11 @@ public sealed class NativeBrowserView : HwndHost, IAsyncDisposable
             if (previous is not null) await previous.DisposeAsync();
             created = new(hostExecutable, logger, (notice, ct) => PublishForAsync(created, notice, ct), SelectAsync);
             int width, height; lock (sync) { width = wantedWidth; height = wantedHeight; process = created; endpoint = selectionEndpoint; }
-            await created.StartAsync(handle, width, height, origins, linked.Token);
+            var capturedOrigins = new HashSet<string>(origins, StringComparer.Ordinal) { BrowserOrigins.Origin(address) };
+            await created.StartAsync(handle, width, height, capturedOrigins, linked.Token);
             BrowserBootstrap? bootstrap = selectionEndpoint is null ? null : new(selectionEndpoint.Session.Id,
-                selectionEndpoint.CallbackUri.AbsoluteUri, selectionEndpoint.Capability, selectionEndpoint.Origin, intent);
+                selectionEndpoint.CookieResponseOnly ? "" : selectionEndpoint.CallbackUri.AbsoluteUri,
+                selectionEndpoint.Capability, selectionEndpoint.Origin, intent, selectionEndpoint.CookieResponseOnly);
             await created.NavigateAsync(address, bootstrap, linked.Token);
             lock (sync) { if (ReferenceEquals(process, created)) browserReady = true; }
             updates.Writer.TryWrite(true);

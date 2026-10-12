@@ -71,7 +71,9 @@ internal sealed class BrowserOwnerWindow:Window
         switch(command.Kind)
         {
             case BrowserCommandKind.Navigate:
-                if(!BrowserOrigins.Allows(command.Address!,origins)||command.Bootstrap is not null&&
+                if(command.Bootstrap?.CookieResponseOnly==true)
+                {publish(new(BrowserProtocol.Version,command.Id,BrowserState.Blocked,"CookieResponseRequiresLegacy"));return;}
+                if(!BrowserOrigins.AllowsNavigation(command.Address!,origins)||command.Bootstrap is not null&&
                     (!origins.Contains(command.Bootstrap.Origin)||
                      BrowserOrigins.Origin(new Uri(command.Address!))!=command.Bootstrap.Origin))
                 {publish(new(BrowserProtocol.Version,command.Id,BrowserState.Blocked,"OriginDenied"));return;}
@@ -103,7 +105,7 @@ internal sealed class BrowserOwnerWindow:Window
         if(!args.Frame.IsMain||args.Frame.Url=="about:blank")return;
         BrowserCommand? command;lock(navigationLock){command=navigation;navigation=null;}
         if(command is null)return;
-        if(!BrowserOrigins.Allows(args.Frame.Url,origins)||args.HttpStatusCode>=400)
+        if(!BrowserOrigins.AllowsNavigation(args.Frame.Url,origins)||args.HttpStatusCode>=400)
         {publish(new(BrowserProtocol.Version,command.Id,BrowserState.Failed,"NavigationFailed"));return;}
         if(command.Bootstrap is { } selected)
         {

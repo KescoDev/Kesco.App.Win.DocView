@@ -28,6 +28,7 @@ public sealed partial class SqlDatabaseExecutor
             throw new ArgumentException("Invalid original procedure parameter descriptors.", nameof(parameters));
         if (Transaction.Current is not null) throw new InvalidOperationException("Original nontransactional RPC cannot enlist in an ambient transaction.");
         token.ThrowIfCancellationRequested();
+        using var databaseActivity = await DocView.Application.DatabaseActivity.EnterAsync().ConfigureAwait(false);
         Guid id = Guid.NewGuid(); var watch = Stopwatch.StartNew(); bool dispatched = false, connected = false;
         string outcome = "Failed";
         CommandObservation? observation = null;

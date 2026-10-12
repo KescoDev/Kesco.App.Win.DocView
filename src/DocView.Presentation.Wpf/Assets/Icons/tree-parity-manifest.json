@@ -1,0 +1,98 @@
+{
+    "Source":  "Kesco.App.Win.DocView/Forms/MainFormDialog.resx",
+    "Resource":  "foldersList.ImageStream",
+    "MappingSource":  "Kesco.App.Win.DocView/FolderTree/FolderNodes/Images.cs",
+    "DeserializedObjects":  false,
+    "Images":  [
+                   {
+                       "File":  "tree-00.png",
+                       "Index":  0,
+                       "Sha256":  "6405ED197E64B8F40178BEEEDA67B948E114871189E89CA96F34DE884B223100"
+                   },
+                   {
+                       "File":  "tree-01.png",
+                       "Index":  1,
+                       "Sha256":  "1E82DAC4720DDCBAF7384AAAAB5D4FB5A31EEBC87AE1DDBDDAACFE2BE00A4D77"
+                   },
+                   {
+                       "File":  "tree-02.png",
+                       "Index":  2,
+                       "Sha256":  "F5590107BACC566F2E5F3844640AF5084053BFC469B5042210793394EB66D791"
+                   },
+                   {
+                       "File":  "tree-03.png",
+                       "Index":  3,
+                       "Sha256":  "D799B1F317F6631175D74EDDE72F10FD7EC2D9F735AB2D91CAB8B2230813950E"
+                   },
+                   {
+                       "File":  "tree-04.png",
+                       "Index":  4,
+                       "Sha256":  "CDA5F6139BA767EA2ECECAD4BF2242D81868F6199680BDEB520CF625CA5CBCCF"
+                   },
+                   {
+                       "File":  "tree-05.png",
+                       "Index":  5,
+                       "Sha256":  "458E44EBDF8467468E20F4A8573D0D20316032A6F03C9196FD627CA4BB4A5DED"
+                   },
+                   {
+                       "File":  "tree-06.png",
+                       "Index":  6,
+                       "Sha256":  "FF43C554D92569591107BBCE159C79827CFD2C939286BBFE176F5CE23480D134"
+                   },
+                   {
+                       "File":  "tree-07.png",
+                       "Index":  7,
+                       "Sha256":  "E113E36577860FC6905333C15E3D95B044614DD8C2A2D259C5854FB463A3220C"
+                   },
+                   {
+                       "File":  "tree-08.png",
+                       "Index":  8,
+                       "Sha256":  "E113E36577860FC6905333C15E3D95B044614DD8C2A2D259C5854FB463A3220C"
+                   },
+                   {
+                       "File":  "tree-09.png",
+                       "Index":  9,
+                       "Sha256":  "B90C65283EB6D9B247C1E318008F36F02E5675C754F13DB9DC55C0C988588C8A"
+                   },
+                   {
+                       "File":  "tree-10.png",
+                       "Index":  10,
+                       "Sha256":  "C59F037A2290EB2669AD6674F8C0D5282539259AA3E4807CF6C69E195A913636"
+                   },
+                   {
+                       "File":  "tree-11.png",
+                       "Index":  11,
+                       "Sha256":  "32DADC247A04D68832490F1914DE3503C4E167DECEB6494A1A32FDDE3B7A8A37"
+                   },
+                   {
+                       "File":  "tree-12.png",
+                       "Index":  12,
+                       "Sha256":  "24CA260890E0787C66BC9C737A852AC70741BE98E72193378E372119F114B9AA"
+                   },
+                   {
+                       "File":  "tree-13.png",
+                       "Index":  13,
+                       "Sha256":  "5275741ADAC490AE61C4B0EF8877DC127FF40B37FFDCEB777B77507F80C18BE6"
+                   },
+                   {
+                       "File":  "tree-14.png",
+                       "Index":  14,
+                       "Sha256":  "D9AFC88E798DC5A9C238F3B6D7425E0D83D7352871EE1DF1A497F202C5D1434B"
+                   },
+                   {
+                       "File":  "tree-15.png",
+                       "Index":  15,
+                       "Sha256":  "4D387B61AFB58322DF219198EFC2C65AAD9ECAA652A0074A44C249C45DA1A84F"
+                   },
+                   {
+                       "File":  "tree-16.png",
+                       "Index":  16,
+                       "Sha256":  "C60597B50C8FD8FC578E112FBB9B84BAC12166E59183826367F490DE416D1E6D"
+                   },
+                   {
+                       "File":  "tree-17.png",
+                       "Index":  17,
+                       "Sha256":  "138BEDC457145D6201D69283B3C1380FCDFB965F3A385A6716C128C3D9C74685"
+                   }
+               ]
+}

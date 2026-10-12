@@ -2,9 +2,9 @@ using DocView.Browser.Contracts;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Explicit, immutable electronic-form routing. Selectors always retain their separate Chromium path.</summary>
-/// <remarks>Composition reads the bounded environment mapping once. Routing cannot expand the captured origin
-/// allowlist, change engines during redirects, or accept executable paths from a page. Unknown values fail closed.</remarks>
+/// <summary>Immutable form routing; Legacy is the compatible stand default and Chromium remains an explicit override.</summary>
+/// <remarks>Composition reads the bounded environment engine mapping once. Optional strict origin checks,
+/// no engine changes during redirects and no executable paths accepted from a page. Unknown values fail closed.</remarks>
 public sealed class BrowserCompatibilityConfiguration
 {
     private readonly HashSet<string> allowedOrigins;
@@ -14,7 +14,7 @@ public sealed class BrowserCompatibilityConfiguration
         Dictionary<string, ElectronicFormBrowserEngine> engines)
     { this.allowedOrigins = allowedOrigins; this.engines = engines; }
 
-    /// <summary>Reads origin=Chromium or origin=Legacy entries, separated by semicolons; empty means Chromium.</summary>
+    /// <summary>Reads origin=Chromium or origin=Legacy entries, separated by semicolons; empty means Legacy.</summary>
     public static BrowserCompatibilityConfiguration FromEnvironment(IReadOnlySet<string> allowedOrigins) =>
         Parse(Environment.GetEnvironmentVariable("DOCVIEW_WEB_FORM_ENGINES"), allowedOrigins);
 
@@ -48,9 +48,9 @@ public sealed class BrowserCompatibilityConfiguration
     public ElectronicFormBrowserEngine EngineFor(Uri address)
     {
         ArgumentNullException.ThrowIfNull(address);
-        if (!BrowserOrigins.Allows(address.AbsoluteUri, allowedOrigins))
+        if (!BrowserOrigins.AllowsNavigation(address.AbsoluteUri, allowedOrigins))
             throw new BrowserProcessException("Адрес веб-формы не разрешён настройками.");
-        return engines.GetValueOrDefault(BrowserOrigins.Origin(address), ElectronicFormBrowserEngine.Chromium);
+        return engines.GetValueOrDefault(BrowserOrigins.Origin(address), ElectronicFormBrowserEngine.Legacy);
     }
 
     /// <summary>Chooses only installed sibling host paths from composition's trusted Chromium executable.</summary>
@@ -58,8 +58,25 @@ public sealed class BrowserCompatibilityConfiguration
     /// the chosen host is responsible for denying redirects/resources outside its captured origin set.</remarks>
     public string SelectExecutable(Uri address, string chromiumExecutable)
     {
+        return Executable(EngineFor(address), chromiumExecutable);
+    }
+
+    /// <summary>Routes a freshly authorized document template; unconfigured origins retain the legacy MSHTML engine.</summary>
+    public ElectronicFormBrowserEngine EngineForDocument(Uri address)
+    {
+        if (!BrowserOrigins.IsHttp(address) || address.AbsoluteUri.Length > 4096 ||
+            !BrowserOrigins.IsOrigin(BrowserOrigins.Origin(address)) || address.Fragment.Length != 0)
+            throw new BrowserProcessException("Некорректный адрес электронной формы.");
+        return engines.GetValueOrDefault(BrowserOrigins.Origin(address), ElectronicFormBrowserEngine.Legacy);
+    }
+
+    /// <summary>Selects installed hosts for the document-scoped route without expanding selector permissions.</summary>
+    public string SelectDocumentExecutable(Uri address, string chromiumExecutable) => Executable(EngineForDocument(address), chromiumExecutable);
+
+    private static string Executable(ElectronicFormBrowserEngine engine, string chromiumExecutable)
+    {
         string chromium = Path.GetFullPath(chromiumExecutable);
-        if (EngineFor(address) == ElectronicFormBrowserEngine.Chromium) return chromium;
+        if (engine == ElectronicFormBrowserEngine.Chromium) return chromium;
         string installedRoot = Directory.GetParent(Path.GetDirectoryName(chromium)!)?.FullName
             ?? throw new BrowserProcessException("Некорректная установка встроенного браузера.");
         string legacy = Path.Combine(installedRoot, "LegacyBrowserHost", "DocView.Browser.LegacyHost.exe");

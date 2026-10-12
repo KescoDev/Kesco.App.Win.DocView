@@ -151,6 +151,8 @@ public sealed class DocumentSaveRemainderViewModel : INotifyPropertyChanged, IAs
             if (replacement is not null)
             { SecondSubmitted = replacement.HasSubmitted(FirstOperationId); SecondResult = replacement.LastObserved(FirstOperationId); }
             Status = CanSave ? "Выбранные страницы сохранены. Выберите действие для остатка." :
+                Remainder.Backend == DocumentSaveBackend.NativeArchive ?
+                "Выбранные страницы сохранены. Исходное изображение в архиве не изменено. Замена остатком недоступна: серверный контракт не защищает от конкурентного изменения. Можно открыть копию или явно удалить только временный остаток." :
                 "Выбранные страницы сохранены. Сохранение остатка в источник пока недоступно.";
         }
         catch (OperationCanceledException) { Status = "Проверка отменена. Остаток сохранён для дальнейшей обработки."; }

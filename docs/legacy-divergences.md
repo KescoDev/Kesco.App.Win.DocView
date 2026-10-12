@@ -3861,3 +3861,88 @@ queries, Persist Security Info, connection lifetime or registry. Free-form queri
 remain session-only; versioned per-user named settings persist safe selectors.
 Files/export keep protected full-stream policy. Verify intersections, lifecycle,
 draft cancellation, migration, raw-data isolation, actual TUI and bounded overhead.
+
+## DIV-172 — document-scoped electronic form origin
+
+Source: INCIDENT-48 / INC48-5 and legacy DocControl.ShowHTMLDoc, which reads
+ТипыДокументов.URL for the current document before navigation. Decision before
+implementation: the authorized Content.ElectronicForm read can authorize only
+that template's exact HTTP(S) origin for viewing that document. Empty environment
+origins no longer prevent the read. Missing templates still require an explicitly
+allowed fallback. Configured origins permit explicit authentication redirects;
+no wildcard, TLS bypass, URL invention or trust transfer to selectors/callbacks.
+Document viewing uses the installed legacy host by default, matching the legacy
+MSHTML browser; an explicit exact-origin engine mapping can select Chromium.
+Creation/editor/selector permissions remain independently configured. Verify
+revocation, unsafe URLs, cancellation, origin isolation and actual browser proof;
+working endpoint/authentication acceptance remains a separate runtime gate.
+
+## DIV-173 — accessible read-only DataGrid read status
+
+Source: INC48-1 and WPF ItemsControlAutomationPeer.GetChildrenCore / recycling
+container lifecycle. Decision before implementation: retain standard DataGrid
+automation/row peers and replace the read-only ToggleButton with a checkbox-shaped
+status, exposing Прочитан / Не прочитан to accessibility. It has no editing/toggle
+action; read marking stays with existing commands. This removes synchronous toggle
+events during disconnected binding transfer, rather than swallowing exceptions
+or disabling UI Automation. Verify actual reset/read-state/recycling with clients,
+live status/selection; this alone does not prove the original user race.
+
+## DIV-174 — search owner activation after finite drain
+
+Source: INC48-9 / SourceSearchWindow modeless owned close. Capture the actual
+foreground owner chain and native last-input tick before disabling the search;
+return once after Closed/continuation cleanup only to a live enabled owner.
+New input plus foreign foreground vetoes restoration (intentional Alt+Tab), and
+owner closing vetoes it. No Topmost, focus timer or foreign input attachment.
+Keep the owner's remembered keyboard control when it is still attached.
+
+## DIV-175 — unambiguous save/export and compact navigation
+
+Source: INC48-6…8 follow-up. Label new archive creation explicitly and label the
+local output command as export from a file; command routing/SQL remain unchanged.
+Use previous | editable current / total | next in the viewer/editor. Enter/selection
+uses the existing Go command; first/last remain in the page context menu/keyboard.
+Page choices use the existing indexed lazy list, including the editor. Tree
+artwork comes from foldersList.ImageStream and the original Images/node mapping,
+not guessed toolbar images; expansion, captions, identity and rights are retained.
+
+## DIV-176 — LegacyHost cookie replies retain desktop reauthorization
+
+Source: explicit user instruction 12.10.2026, UrlBrowseDialog.webBrowser_HandleDestroyed,
+PersonDialog.BrowserClose/UserDialog.BrowserClose and Cookie.RecordSeparator/UnitSeparator.
+LegacyHost reads only Document.Cookie at native page close: DlgRez and RetVal,
+encoded %1E/%1F separators, original exact-case cookie names and invalid-ID record
+skip. No HTTP or JavaScript callback is an alternative answer source in this host.
+Selected positive IDs are normalized and bounded by the existing session contract;
+captions are freshly re-read by Application, never accepted from the cookie as
+authority. Native WM_PARENTNOTIFY/WM_CLOSE captures before destruction and defers actual
+teardown to the existing owner/session drain. Host-private bootstrap supplies
+correlation only and is not injected into the page. Verification includes actual
+MSHTML cookie writes/page-close, cancellation, malformed and foreign-origin replies.
+The later explicit stand override is recorded separately in DIV177 below.
+
+## DIV-177 — user-authorized domain-stand browser compatibility
+
+Source: user 12.10.2026 explicitly requests a working real remote domain stand
+without allow-list restrictions. Navigation origin enforcement is OFF by default;
+DOCVIEW_BROWSER_ENFORCE_ORIGINS=true restores the configured restriction.
+MSHTML navigation is enabled, including normal HTTP(S) authentication redirects
+and page resources. This supersedes the ADR0011 resource-policy activation gate
+for this authorized stand mode; it does not establish sandbox/resource isolation.
+All electronic-form routes default to the existing Legacy host; an explicit
+origin=Chromium mapping remains available for known compatible pages.
+TLS/Windows authentication remain native. Executable/file schemes, arbitrary
+script injection and foreign process ownership are not introduced. Selector
+session correlation, cookie-result source and fresh directory rights checks
+remain independent of navigation restrictions. Real domain endpoint execution
+must be reported separately from controlled loopback proof.
+
+Production address source clarification (user 12.10.2026): actual form URIs come
+from the database. Type-specific URI remains ТипыДокументов.URL; empty-type fallback
+uses dbo.URLs key 11; person/employee selectors use keys 21/22, matching URLsDALC.
+Read lazily through the documents DataAccess executor and cache successful values
+for this process session as legacy does. Production composition does not read
+environment selector/fallback/port overrides; those remain explicit demo settings.
+New/child URI policies also honor optional rather than mandatory navigation lists.
+No SQL writes/schema changes or invented remote endpoints are involved.

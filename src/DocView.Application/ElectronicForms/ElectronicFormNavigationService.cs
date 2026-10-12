@@ -8,7 +8,8 @@ namespace DocView.Application;
 /// <remarks>Document View calls and awaits this service after selecting ElectronicData. Reader and pure URI policy
 /// are borrowed; database/filesystem/browser objects never enter Application. Ten-second cooperative dependency
 /// deadline, caller cancellation, safe user errors and structured timing. Production form-save belongs to B11/B13.</remarks>
-public sealed class ElectronicFormNavigationService(IElectronicFormReader reader,IElectronicFormNavigationPolicy policy,ILogger logger)
+public sealed class ElectronicFormNavigationService(IElectronicFormReader reader,IElectronicFormNavigationPolicy policy,ILogger logger,
+    IWebFormAddressReader? databaseAddresses = null)
 {
     /// <summary>Returns a configured allowed URL only while electronic data still exists in the captured authorized context.</summary>
     public async Task<Uri> ResolveAsync(DocumentReadContext context,int documentId,Guid subscriptionId,bool mainWindow,
@@ -25,7 +26,13 @@ public sealed class ElectronicFormNavigationService(IElectronicFormReader reader
             deadline.Token.ThrowIfCancellationRequested();
             if(metadata is null||!metadata.HasElectronicData)throw new DocumentContentException("Электронная форма больше недоступна в выбранном контексте.");
             if(metadata.DocumentId!=documentId||metadata.TypeId<=0)throw new InvalidDataException("Invalid electronic form metadata.");
-            var uri=policy.Resolve(new(metadata,subscriptionId,mainWindow,showWebPanel,fallback,origins));
+            if(string.IsNullOrWhiteSpace(metadata.UrlTemplate) && databaseAddresses is not null)
+                fallback = await databaseAddresses.ReadAsync(WebFormAddressKind.ElectronicForm, deadline.Token).ConfigureAwait(false);
+            deadline.Token.ThrowIfCancellationRequested();
+            logger.LogDebug("Electronic form address source: {AddressSource}, template present {TemplatePresent}",
+                string.IsNullOrWhiteSpace(metadata.UrlTemplate)?"ConfiguredFallback":"AuthorizedDocumentType", !string.IsNullOrWhiteSpace(metadata.UrlTemplate));
+            var uri=policy.Resolve(new(metadata,subscriptionId,mainWindow,showWebPanel,fallback,origins)
+                { AuthorizeDocumentTypeOrigin = true });
             outcome="resolved";return uri;
         }
         catch(OperationCanceledException)when(!token.IsCancellationRequested)

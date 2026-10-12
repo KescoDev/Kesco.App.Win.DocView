@@ -15,6 +15,28 @@ namespace DocView.Tests;
 [Collection("Decoder processes")]
 public sealed class NativeDocumentSaveStagingTests
 {
+    [Theory]
+    [InlineData("обычный документ.pdf")]
+    [InlineData("source with spaces.pdf")]
+    public async Task LocalPdfNewDocumentStageAndReadbackPreserveSourceWithUnicodePaths(string sourceName)
+    {
+        await using var scope = new Scope(); await scope.InitializeAsync(true, sourceFileName: sourceName);
+        Assert.Equal(DocumentSaveMode.NewDocument, scope.Entry.Mode);
+        var stage = await scope.StageAsync();
+        await scope.Staging.VerifyAsync(scope.Entry.OperationId, stage, scope.Token);
+        string staged = PrivateArchiveStageProtocol.ResolveNative(scope.ArchiveRoot, stage.Token, scope.Descriptor);
+        string canonical = PrivateArchiveStageProtocol.ResolveNativeImage(scope.ArchiveRoot, 12345, scope.Descriptor);
+        Directory.CreateDirectory(Path.GetDirectoryName(canonical)!);
+        File.Move(staged, canonical); // Controlled port models a server move, not actual SQL/master execution.
+        await scope.AdvanceAsync(DocumentSavePhase.DispatchIntent);
+        await scope.AdvanceAsync(DocumentSavePhase.ServerReturned, new(71, 12345));
+        var observed = await scope.Boundary().ProbeAsync(scope.Entry, scope.Token);
+        Assert.NotNull(observed); Assert.True(observed.ContentConfirmed);
+        Assert.Equal(scope.Artifact.Pages, observed.Artifact.Pages);
+        Assert.Equal(scope.Artifact.Sha256, Hash(canonical));
+        Assert.Equal(scope.SourceHash, Hash(scope.Original));
+        Assert.Equal(0, scope.Repository.Dispatches);
+    }
     [Fact]
     public async Task LockedOwnedStageRetainsWindowsCauseAndReadOnlyVerificationCanResume()
     {
@@ -169,10 +191,10 @@ public sealed class NativeDocumentSaveStagingTests
         }
         internal NativeDocumentSaveBoundary Boundary() => new(Repository,
             new(Repository, durable, journal, worker, 1, NullLogger<NativeDocumentSaveStaging>.Instance), 1);
-        internal async Task InitializeAsync(bool pdf, bool prepare = false)
+        internal async Task InitializeAsync(bool pdf, bool prepare = false, string? sourceFileName = null)
         {
             Directory.CreateDirectory(Path.Combine(ArchiveRoot, "Temp")); File.WriteAllText(Foreign, "foreign synthetic file"); ForeignHash = Hash(Foreign);
-            Original = Path.Combine(root, pdf ? "original.pdf" : "original.tif");
+            Original = Path.Combine(root, sourceFileName ?? (pdf ? "original.pdf" : "original.tif"));
             if (pdf) FixtureCorpus.WritePdf(Original); else FixtureCorpus.WriteTiff(Original, 64, 96, 3);
             SourceHash = Hash(Original);
             Entry = new(Guid.NewGuid(), 0, 1, DocumentSaveMode.NewDocument, 1, null, null, DocumentSavePhase.Accepted, null, null, null,

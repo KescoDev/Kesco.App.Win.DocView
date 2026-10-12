@@ -197,7 +197,9 @@ internal sealed partial class MainWindow : Window
         AutomationProperties.SetAutomationId(tree, "Archive.Folders");
         tree.SetBinding(ItemsControl.ItemsSourceProperty, new Binding(nameof(workspace.Folders)));
         var treeStyle = new Style(typeof(TreeViewItem));
-        treeStyle.Setters.Add(new Setter(HeaderedItemsControl.HeaderProperty, new Binding(nameof(FolderNode.Caption))));
+        treeStyle.Setters.Add(new Setter(HeaderedItemsControl.HeaderProperty, new Binding(".")));
+        treeStyle.Setters.Add(new Setter(HeaderedItemsControl.HeaderTemplateProperty, ArchiveTreeHeader.Create()));
+        treeStyle.Setters.Add(new Setter(AutomationProperties.NameProperty, new Binding(nameof(FolderNode.Caption))));
         treeStyle.Setters.Add(new Setter(FontWeightProperty, FontWeights.Normal));
         var unreadFolder = new DataTrigger { Binding = new Binding(nameof(FolderNode.HasUnread)), Value = true };
         unreadFolder.Setters.Add(new Setter(FontWeightProperty, FontWeights.Bold)); treeStyle.Triggers.Add(unreadFolder);
@@ -389,7 +391,7 @@ internal sealed partial class MainWindow : Window
         VirtualizingPanel.SetVirtualizationMode(grid, VirtualizationMode.Recycling);
         VirtualizingPanel.SetCacheLength(grid, new VirtualizationCacheLength(0));
         grid.SetBinding(ItemsControl.ItemsSourceProperty, new Binding(nameof(workspace.Documents)));
-        grid.Columns.Add(new DataGridCheckBoxColumn { Header = "Прочитан", SortMemberPath = nameof(DocumentSortField.IsRead), Binding = new Binding(nameof(WorkDocument.IsRead)) { Mode = BindingMode.OneWay }, Width = 65 });
+        grid.Columns.Add(ArchiveReadStateColumn.Create());
         void Column(string header, string property, int width, string? format = null) => grid.Columns.Add(new DataGridTextColumn
         { Header = header, SortMemberPath = property, Binding = new Binding(property) { StringFormat = format }, Width = width });
         Column("Название", nameof(WorkDocument.Title), 210); Column("Тип", nameof(WorkDocument.TypeName), 110);

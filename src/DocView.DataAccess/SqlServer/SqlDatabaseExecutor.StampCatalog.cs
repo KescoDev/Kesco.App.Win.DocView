@@ -22,6 +22,7 @@ public sealed partial class SqlDatabaseExecutor : IOriginalStampSqlExecutor
                 statement.Parameters.Any(p => p.Name.Equals("@Stamp", StringComparison.OrdinalIgnoreCase)) ||
                 !statement.Stamp.IsDefault && statement.Stamp.Length is < 54 or > 8 * 1024 * 1024)
                 throw new ArgumentException("Invalid original stamp command.");
+        using var databaseActivity = await DocView.Application.DatabaseActivity.EnterAsync().ConfigureAwait(false);
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(commandTimeoutSeconds));
         Guid operation = Guid.NewGuid(); bool dispatched = false;
         string actualConfiguration = await GetConnectionStringAsync(deadline.Token).ConfigureAwait(false);

@@ -259,6 +259,7 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
     protected override async void OnClosing(CancelEventArgs args)
     {
         base.OnClosing(args); if (allowClose) return; args.Cancel = true; if (closing) return;
+        activationReturn ??= new(this); activationReturn.Capture();
         closing = true; IsEnabled = false; controller.Cancel();
         foreach (var child in OwnedWindows.Cast<Window>().ToArray())
         { if (child is IOwnedLookupWindow owned) await owned.CloseOwnedAsync(); else child.Close(); }
@@ -267,4 +268,7 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
     }
     /// <inheritdoc />
     public Task CloseOwnedAsync() { if (!closing) Close(); return completion.Task; }
+    private OwnedSearchActivation? activationReturn;
+    protected override void OnClosed(EventArgs args)
+    { base.OnClosed(args); activationReturn?.ReturnAfterClosed(); }
 }

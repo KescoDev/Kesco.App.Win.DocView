@@ -24,6 +24,8 @@ public interface IElectronicFormDisplay
     event Action<ElectronicFormDisplayState>? StateChanged;
     /// <summary>Displays the resolved allowed address; caller owns cancellation and awaits completion.</summary>
     Task ShowAsync(Uri address, CancellationToken token);
+    /// <summary>Displays an address resolved by a fresh authorized document read with its exact document-scoped origin.</summary>
+    Task ShowDocumentAsync(Uri address, CancellationToken token) => ShowAsync(address, token);
     /// <summary>Clears page pixels/capabilities and observes owned browser shutdown.</summary>
     Task ClearAsync(CancellationToken token);
 }
@@ -98,13 +100,12 @@ public sealed class ElectronicFormViewModel : INotifyPropertyChanged, IAsyncDisp
         {
             await display.ClearAsync(source.Token);
             if (intent.Context is null || intent.Key is null) { SetStatus(""); return; }
-            if (origins.Count == 0) { SetStatus("Адреса электронных форм не настроены для этого стенда."); return; }
             SetStatus("Загрузка электронной формы…");
             // Legacy uses docview=1/2 when no document subscription GUID exists. Do not fabricate a production subscription.
             var address = await navigation.ResolveAsync(intent.Context, intent.Key.Value.Value, Guid.Empty, mainWindow, false, fallback, origins, source.Token);
             source.Token.ThrowIfCancellationRequested();
             if (intent.Generation != generation) return;
-            await display.ShowAsync(address, source.Token); source.Token.ThrowIfCancellationRequested();
+            await display.ShowDocumentAsync(address, source.Token); source.Token.ThrowIfCancellationRequested();
             if (intent.Generation == generation) SetStatus("Электронная форма");
         }
         catch (OperationCanceledException) when (source.IsCancellationRequested) { }

@@ -28,11 +28,14 @@ internal sealed partial class DocumentEditorSurface
         int count = -1;
         refreshers.Add(() =>
         {
-            if (count != editor.IncludedPageCount) { count = editor.IncludedPageCount; number.ItemsSource = Enumerable.Range(1, count).ToArray(); }
+            if (count != editor.IncludedPageCount) { count = editor.IncludedPageCount; number.ItemsSource = new PreviewPageNumbers(count); }
             if (!number.IsKeyboardFocusWithin) number.SelectedItem = editor.CurrentPageNumber;
             number.IsEnabled = editor.GoToPageCommand.CanExecute(null);
         });
         parent.Children.Add(number);
+        var total = new TextBlock { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(2, 0, 4, 0) };
+        total.SetBinding(TextBlock.TextProperty, new Binding(nameof(editor.IncludedPageCount)) { Source = editor, StringFormat = "/ {0}" });
+        parent.Children.Add(total);
     }
 
     /// <summary>Combines fit modes and explicit percentages in the source toolbar's single scale selector.</summary>

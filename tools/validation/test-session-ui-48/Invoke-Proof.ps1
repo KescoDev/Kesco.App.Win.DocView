@@ -1,0 +1,41 @@
+#requires -Version 5.1
+[CmdletBinding()]
+param([ValidateSet('Build','NativeBuild','Tests','Baseline','Fixed','Main','Sql','Browser','BrowserCookies','Cookies','Focus','Visuals','DbCursor')][string]$Mode='Build',
+ [Parameter(Mandatory)][string]$ArtifactDirectory,[ValidateRange(5,610)][int]$Seconds=30,[string]$AdmissionFile,[string]$PackageDirectory)
+$ErrorActionPreference='Stop'
+$root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))
+$artifact=[IO.Path]::GetFullPath($ArtifactDirectory)
+if(-not $artifact.StartsWith([IO.Path]::GetTempPath().TrimEnd('\')+'\',[StringComparison]::OrdinalIgnoreCase)){throw 'PRIVATE_TEMP_REQUIRED'}
+if($AdmissionFile){
+ $timer=[Diagnostics.Stopwatch]::StartNew()
+ while(-not [IO.File]::Exists($AdmissionFile)){if($timer.Elapsed.TotalSeconds -gt 30){exit 2};Start-Sleep -Milliseconds 20}
+ Set-Location -LiteralPath $root
+ if($Mode -eq 'Build'){
+  & dotnet build tools/validation/test-session-ui-48/Proof/Incident48.Proof.csproj -c Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -v:minimal
+  if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+  & dotnet build src/DocView.Browser.Host/DocView.Browser.Host.csproj -c Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -v:minimal
+ }elseif($Mode -eq 'NativeBuild'){
+  & dotnet build src/DocView.Presentation.Wpf/DocView.Presentation.Wpf.csproj -c Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -p:DocViewSkipPublishedWorkers=true -p:DocViewTiffBackend=Native -v:minimal
+ }elseif($Mode -eq 'Tests'){
+  $env:DOCVIEW_BROWSER_ENFORCE_ORIGINS='true'
+  & dotnet test tests/DocView.Tests/DocView.Tests.csproj -c Release -m:1 --disable-build-servers -p:UseSharedCompilation=false --filter 'DatabaseActivityTests|LegacyCookieSelectionTests|Incident48DatabaseAddressTests|Incident48ElectronicFormTests|ElectronicFormNavigationTests|ElectronicFormHandoffTests|BrowserCompatibility|LegacyBrowserConfigurationTests|DesktopWebSelectionTests|SqlNativeDocumentSaveRepositoryTests|NativeDocumentSaveStagingTests|DocumentSaveDispatchBoundaryTests|DocumentSaveOwnershipTests|DocumentSaveUiChoiceTests|PreviewTests|EditingNativeWorkerTests.PdfPreparationRetainsDistinctBoxesRotationAndSourceSealAcrossReopenedPages|EditingNativeWorkerTests.MalformedPdfRefusesAndCleansPartialBeforeAnotherOrdinaryImport' --logger 'trx;LogFileName=cookies-forms.trx' --results-directory $artifact -v:minimal
+ }else{
+  if($PackageDirectory){$env:DOCVIEW_INCIDENT48_BROWSER_PACKAGE=$PackageDirectory}
+  & (Join-Path $PSScriptRoot 'Proof/bin/tiff/Managed/Release/net10.0-windows/Incident48.Proof.exe') $artifact $Mode $Seconds
+ }
+ exit $LASTEXITCODE
+}
+if(Test-Path -LiteralPath $artifact){throw 'NEW_PRIVATE_TEMP_REQUIRED'}
+$null=New-Item -ItemType Directory -Path $artifact
+. (Join-Path $root 'tools/validation/post-merge/OwnedProcessIdentity.ps1')
+. (Join-Path $root 'tools/Write-DocViewUiScenarioState.ps1')
+$admission=Join-Path $artifact 'admitted'
+foreach($literal in @($PSCommandPath,$artifact,$admission)){if($literal.Contains('"')){throw 'LITERAL_ARGUMENT_REQUIRED'}}
+$arguments='-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "'+$PSCommandPath+'" -Mode '+$Mode+' -ArtifactDirectory "'+$artifact+'" -Seconds '+$Seconds+' -AdmissionFile "'+$admission+'"'
+if($PackageDirectory){if($PackageDirectory.Contains('"')){throw 'LITERAL_PACKAGE_REQUIRED'};$arguments+=' -PackageDirectory "'+[IO.Path]::GetFullPath($PackageDirectory)+'"'}
+$start=[Diagnostics.ProcessStartInfo]::new((Join-Path $PSHOME 'powershell.exe'),$arguments)
+$start.UseShellExecute=$false;$start.CreateNoWindow=$true;$start.RedirectStandardOutput=$true;$start.RedirectStandardError=$true
+$mutex=[Threading.Mutex]::new($false,('Local\DocView.Incident48.'+[guid]::NewGuid().ToString('N')))
+$held=$false
+try{$held=$mutex.WaitOne(0);if(-not $held){throw 'OWN_MUTEX_UNAVAILABLE'};Invoke-DocViewOwnedProcess -StartInfo $start -ArtifactDirectory $artifact -AdmissionFile $admission -DeadlineSeconds ([Math]::Max(180,$Seconds+60))}
+finally{if($held){$mutex.ReleaseMutex()};$mutex.Dispose();Write-DocViewScenarioJson (Join-Path $artifact 'invocation-release.json') ([pscustomobject]@{MutexReturned=$held;SharedAdmission=$false})}

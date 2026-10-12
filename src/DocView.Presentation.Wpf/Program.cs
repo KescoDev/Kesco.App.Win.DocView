@@ -269,11 +269,13 @@ internal static partial class Program
             return view;
         }
         var preview = CreateContentPreview();
-        var webForms = WebFormConfiguration.FromEnvironment();
+        var webForms = WebFormConfiguration.FromEnvironment(readAddresses: database is null);
+        IWebFormAddressReader? webAddresses = database is null ? null : new SqlWebFormAddressReader(database);
+        if (webAddresses is not null) webForms = webForms with { Fallback = null, EmployeeSelector = null, PersonSelector = null };
         ElectronicFormBrowserComposition.Initialize(BrowserCompatibilityConfiguration.FromEnvironment(webForms.AllowedOrigins));
         IElectronicFormReader electronicReader = sqlContent is not null ? sqlContent : simulatedContent!;
         var electronicForms = new ElectronicFormNavigationService(electronicReader, new ElectronicFormNavigationPolicy(),
-            logging.CreateLogger<ElectronicFormNavigationService>());
+            logging.CreateLogger<ElectronicFormNavigationService>(), webAddresses);
         IWebSelectionValidator webValidator = database is null ? new SimulatedWebSelectionValidator([1, 2, 3], [1, 2, 3], async (context, token) =>
             context.DocumentContext is null || await AuthorizeContent(context.DocumentContext, context.DocumentId!.Value, token)) :
             new SqlWebSelectionValidator(database);
@@ -307,7 +309,7 @@ internal static partial class Program
         var propertyPersons = database is null ? null : new DocumentPropertyPersonsService(new SqlDocumentPropertyPersonsReader(database), logging.CreateLogger<DocumentPropertyPersonsService>());
         var documentRights = database is null ? null : new DocumentRightsService(new SqlDocumentRightsReader(database), logging.CreateLogger<DocumentRightsService>());
         var electronicEditor = database is null ? null : new ElectronicFormEditorService(propertyService!, electronicReader,
-            new ElectronicFormNavigationPolicy(), logging.CreateLogger<ElectronicFormEditorService>());
+            new ElectronicFormNavigationPolicy(), logging.CreateLogger<ElectronicFormEditorService>(), webAddresses);
         var electronicCreation = database is null ? null : new ElectronicFormCreationService(new SqlElectronicFormCreationReader(database),
             propertyService!, new ElectronicFormCreationPolicy(), logging.CreateLogger<ElectronicFormCreationService>());
         var historyInteractions = database is null ? null : new DocumentPropertyInteractions(() => main!, catalogBrowser, documentRights!,
@@ -373,7 +375,7 @@ internal static partial class Program
         FoundSearchViewModel CreateSearch() => new(foundService, new SearchXmlAnalyzer(new LegacySearchXmlAdapter()), savedQueries: savedQueries,
             criteriaEditor: new SearchCriteriaXmlEditor(new LegacySearchXmlAdapter()));
         PreviewViewModel CreateSearchPreview() => CreateContentPreview();
-        var webLookup = new WebSelectionWorkflow(webSelections, webForms, catalogBrowser, logging.CreateLogger<WebSelectionWorkflow>());
+        var webLookup = new WebSelectionWorkflow(webSelections, webForms, catalogBrowser, logging.CreateLogger<WebSelectionWorkflow>(), webAddresses);
         var searchWorkflow = new SourceSearchWorkflow(CreateSearch, new(new SearchCriteriaXmlEditor(new LegacySearchXmlAdapter())),
             catalogBrowser, searchBrowser, CreateSearchPreview, (context, id, token) => main!.OpenDocumentAsync(context, id, token),
             preview => new DocumentContentSurface(preview, logging.CreateLogger<DocumentContentSurface>(), electronicForms, webForms.AllowedOrigins, webForms.Fallback),

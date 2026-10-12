@@ -62,6 +62,7 @@ public sealed partial class SqlDatabaseExecutor : ITransactionalDatabaseExecutor
         if (nonAtomicWrite && System.Transactions.Transaction.Current is not null)
             throw new InvalidOperationException("Original autocommit command cannot enlist in an ambient transaction.");
         cancellationToken.ThrowIfCancellationRequested();
+        using var databaseActivity = await DatabaseActivity.EnterAsync().ConfigureAwait(false);
         Guid id = Guid.NewGuid();
         var watch = Stopwatch.StartNew();
         using var scope = logger.BeginScope(new Dictionary<string, object> { ["DatabaseOperationId"] = id, ["Query"] = operationName, ["Provider"] = "SqlServer" });

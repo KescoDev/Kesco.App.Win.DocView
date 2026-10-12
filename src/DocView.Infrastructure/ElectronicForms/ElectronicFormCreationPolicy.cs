@@ -1,10 +1,12 @@
 using System.Globalization;
 using DocView.Application;
+using DocView.Browser.Contracts;
 
 namespace DocView.Infrastructure;
 
 /// <summary>New/child editor URI adapter fixing source concatenation without giving the page any desktop mutation authority.</summary>
-/// <remarks>Only configured HTTP(S) origins, no credentials/fragments, bounded query and exact reserved keys.
+/// <remarks>Database HTTP(S) templates, no credentials/fragments, bounded query and exact reserved keys.
+/// Managed origin enforcement is optional in the user-authorized domain-stand compatibility mode.
 /// Used by B11 client handoffs; B13 separately validates an actual server-save result. No network/browser work or logging.</remarks>
 public sealed class ElectronicFormCreationPolicy : IElectronicFormCreationPolicy
 {
@@ -32,7 +34,7 @@ public sealed class ElectronicFormCreationPolicy : IElectronicFormCreationPolicy
     {
         if (!Uri.TryCreate(template.Trim(), UriKind.Absolute, out var source) || source.Scheme is not ("http" or "https") ||
             source.UserInfo.Length != 0 || source.Fragment.Length != 0 || source.AbsoluteUri.Length > 2048 ||
-            !origins.Contains(source.GetLeftPart(UriPartial.Authority)))
+            BrowserOrigins.EnforceNavigationOrigins && !origins.Contains(source.GetLeftPart(UriPartial.Authority)))
             throw new DocumentContentException("Адрес редактора электронной формы не настроен или не разрешён на этом стенде.");
         var query = new List<KeyValuePair<string, string>>();
         foreach (var part in source.Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))

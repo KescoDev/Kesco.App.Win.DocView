@@ -61,7 +61,7 @@ internal static class Program
                 return;
             }
             previousDpiContext = LegacyOwnerWindow.EnterOwnerDpi(open);
-            window = new LegacyOwnerWindow(open);
+            window = new LegacyOwnerWindow(open, Publish);
             window.FormClosed += OwnerClosed;
             window.Show();
             window.VerifyAttachment();

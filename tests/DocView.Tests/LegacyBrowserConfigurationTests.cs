@@ -7,16 +7,16 @@ namespace DocView.Tests;
 public sealed class LegacyBrowserConfigurationTests
 {
     [Fact]
-    public void Empty_mapping_retains_Chromium_for_every_allowed_origin()
+    public void Empty_mapping_uses_legacy_compatible_domain_stand_engine()
     {
         var policy = BrowserCompatibilityConfiguration.Parse(null, Origins("https://forms.example"));
-        Assert.Equal(ElectronicFormBrowserEngine.Chromium, policy.EngineFor(new("https://forms.example/editor?docid=1")));
+        Assert.Equal(ElectronicFormBrowserEngine.Legacy, policy.EngineFor(new("https://forms.example/editor?docid=1")));
     }
 
     [Fact]
     public void Explicit_mapping_uses_exact_origin_and_preserves_other_Chromium_forms()
     {
-        var policy = BrowserCompatibilityConfiguration.Parse("https://forms.example=Legacy", Origins("https://forms.example", "https://modern.example"));
+        var policy = BrowserCompatibilityConfiguration.Parse("https://forms.example=Legacy;https://modern.example=Chromium", Origins("https://forms.example", "https://modern.example"));
         Assert.Equal(ElectronicFormBrowserEngine.Legacy, policy.EngineFor(new("https://forms.example/editor")));
         Assert.Equal(ElectronicFormBrowserEngine.Chromium, policy.EngineFor(new("https://modern.example/editor")));
     }
@@ -39,7 +39,7 @@ public sealed class LegacyBrowserConfigurationTests
     {
         var policy = BrowserCompatibilityConfiguration.Parse("https://outside.example=Legacy", Origins("https://forms.example"));
         Assert.Throws<BrowserProcessException>(() => policy.EngineFor(new("https://outside.example/form")));
-        Assert.Equal(ElectronicFormBrowserEngine.Chromium, policy.EngineFor(new("https://forms.example/form")));
+        Assert.Equal(ElectronicFormBrowserEngine.Legacy, policy.EngineFor(new("https://forms.example/form")));
     }
 
     [Fact]
@@ -86,9 +86,9 @@ public sealed class LegacyBrowserConfigurationTests
     }
 
     [Fact]
-    public void Unmapped_navigation_retains_trusted_Chromium_path_without_touching_Legacy()
+    public void Explicit_Chromium_navigation_retains_trusted_Chromium_path_without_touching_Legacy()
     {
-        var policy = BrowserCompatibilityConfiguration.Parse("", Origins("https://forms.example"));
+        var policy = BrowserCompatibilityConfiguration.Parse("https://forms.example=Chromium", Origins("https://forms.example"));
         string chromium = Path.GetFullPath(Path.Combine("installation", "BrowserHost", "DocView.Browser.Host.exe"));
         Assert.Equal(chromium, policy.SelectExecutable(new("https://forms.example/form"), chromium));
     }

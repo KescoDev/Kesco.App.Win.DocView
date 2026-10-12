@@ -22,14 +22,23 @@ internal sealed class ElectronicFormDisplay(ContentControl surface, string execu
     private CancellationTokenSource? exitLifetime;
     private Task? exitObservation;
     public event Action<ElectronicFormDisplayState>? StateChanged;
-    public async Task ShowAsync(Uri address, CancellationToken token)
+    public Task ShowAsync(Uri address, CancellationToken token) => ShowCoreAsync(address, false, token);
+    public Task ShowDocumentAsync(Uri address, CancellationToken token) => ShowCoreAsync(address, true, token);
+    private async Task ShowCoreAsync(Uri address, bool authorizedDocument, CancellationToken token)
     {
         surface.Dispatcher.VerifyAccess(); token.ThrowIfCancellationRequested();
         await ClearAsync(token); token.ThrowIfCancellationRequested();
-        var browser = new NativeBrowserView(routing?.SelectExecutable(address, executable) ?? executable, logger); current = browser; browser.StateChanged += Changed; surface.Content = browser;
+        var policy = routing ?? BrowserCompatibilityConfiguration.Parse(null, origins);
+        var allowed = new HashSet<string>(origins, StringComparer.Ordinal);
+        if (authorizedDocument) allowed.Add(BrowserOrigins.Origin(address));
+        if (allowed.Count > 16) throw new DocView.Application.DocumentContentException("Для этой формы настроено слишком много адресов перенаправления (не более 16).");
+        var selected = authorizedDocument ? policy.SelectDocumentExecutable(address, executable) : policy.SelectExecutable(address, executable);
+        logger.LogInformation("Electronic form browser selected: {BrowserEngine}, address source {AddressSource}",
+            authorizedDocument ? policy.EngineForDocument(address) : policy.EngineFor(address), authorizedDocument ? "AuthorizedDocumentType" : "ConfiguredWorkflow");
+        var browser = new NativeBrowserView(selected, logger); current = browser; browser.StateChanged += Changed; surface.Content = browser;
         try
         {
-            await browser.ShowAsync(address, origins, null, token);
+            await browser.ShowAsync(address, allowed, null, token);
             token.ThrowIfCancellationRequested();
             exitLifetime = new(); exitObservation = ObserveExitAsync(browser, exitLifetime.Token);
         }

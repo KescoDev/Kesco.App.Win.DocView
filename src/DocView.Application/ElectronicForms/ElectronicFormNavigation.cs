@@ -15,7 +15,11 @@ public interface IElectronicFormReader
 /// <summary>Typed browser navigation intent built from trusted document metadata and owned presentation state.</summary>
 /// <remarks>No form saving or document signing is authorized by this request. Ports perform their independent business checks.</remarks>
 public sealed record ElectronicFormNavigation(ElectronicFormMetadata Metadata,Guid Subscription,bool IsMainWindow,
-    bool ShowWebPanel,Uri? SettingsFallback,IReadOnlySet<string> AllowedOrigins);
+    bool ShowWebPanel,Uri? SettingsFallback,IReadOnlySet<string> AllowedOrigins)
+{
+    /// <summary>Only an authorized document reader can grant its database template's exact origin; never grants fallback origins.</summary>
+    public bool AuthorizeDocumentTypeOrigin { get; init; }
+}
 
 /// <summary>Pure navigation adapter replacing legacy query-string replacement; it performs no network or UI work.</summary>
 public interface IElectronicFormNavigationPolicy

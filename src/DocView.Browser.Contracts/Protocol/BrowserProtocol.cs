@@ -94,13 +94,21 @@ public enum BrowserState
 }
 
 /// <summary>Capability bootstrap delivered only to the exact authorized main-frame origin.</summary>
-public sealed record BrowserBootstrap(Guid SessionId, string CallbackUri, string Capability, string Origin, BrowserLookupIntent? Intent = null)
+public sealed record BrowserBootstrap(Guid SessionId, string CallbackUri, string Capability, string Origin, BrowserLookupIntent? Intent = null,
+    bool CookieResponseOnly = false)
 {
     /// <summary>Prevents accidental diagnostic disclosure by generated record formatting.</summary>
     public override string ToString() => $"BrowserBootstrap({SessionId})";
     /// <summary>Validates the public listener route and capability shape without interpreting a database context.</summary>
     public void Validate()
     {
+        if (CookieResponseOnly)
+        {
+            if (SessionId == Guid.Empty || Capability is null || Capability.Length != 64 || !Capability.All(Uri.IsHexDigit)
+                || !BrowserOrigins.IsOrigin(Origin) || CallbackUri != "" || Intent is null)
+                throw new InvalidDataException("Invalid cookie selector session.");
+            Intent.Validate(); return;
+        }
         if (SessionId == Guid.Empty || Capability is null || Capability.Length != 64 || !Capability.All(Uri.IsHexDigit) ||
            !Uri.TryCreate(CallbackUri, UriKind.Absolute, out var callback) || callback.Scheme != "http" ||
            callback.Host != "127.0.0.1" || callback.Port is < 1024 or > 65535 || callback.UserInfo.Length != 0 ||
@@ -215,6 +223,13 @@ public sealed record EmbeddedSelectionReply(Guid MessageId, Guid SessionId, stri
 /// <summary>Pure origin policy shared by native host and its WPF client; it grants no document/database authority.</summary>
 public static class BrowserOrigins
 {
+    /// <summary>Optional configured navigation restriction; disabled for the user-authorized domain stand.</summary>
+    public static bool EnforceNavigationOrigins => string.Equals(
+        Environment.GetEnvironmentVariable("DOCVIEW_BROWSER_ENFORCE_ORIGINS"), "true", StringComparison.OrdinalIgnoreCase);
+    /// <summary>Allows normal HTTP(S) navigation without requiring an allow-list by default.</summary>
+    public static bool AllowsNavigation(string address, IReadOnlySet<string> origins) =>
+        Uri.TryCreate(address, UriKind.Absolute, out var uri) && IsHttp(uri) &&
+        (!EnforceNavigationOrigins || origins.Contains(Origin(uri)));
     /// <summary>HTTP(S) only, with no embedded credentials or fragment.</summary>
     public static bool IsHttp(Uri uri) => uri.IsAbsoluteUri && uri.Scheme is "http" or "https" && uri.UserInfo.Length == 0;
     /// <summary>Canonical scheme/host/port identity, excluding every path or query.</summary>

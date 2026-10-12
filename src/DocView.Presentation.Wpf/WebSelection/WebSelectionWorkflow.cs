@@ -12,9 +12,9 @@ namespace DocView.Presentation.Wpf;
 /// <remarks>The parent editor disables draft changes while awaiting this adapter and supplies its close token.
 /// Each invocation captures a new revision and returns only Application-validated IDs with authoritative directory
 /// captions, in page-supplied order. Empty configuration fails explicitly without opening production pages.
-/// Legacy query/message-party/list purpose is sent as non-authorizing bootstrap hints; real server adoption is deferred.</remarks>
+/// Legacy host keeps session/bootstrap private and accepts only page-close cookies; server callback adoption is unnecessary.</remarks>
 internal sealed class WebSelectionWorkflow(DesktopWebSelectionRuntime runtime, WebFormConfiguration configuration,
-    CatalogBrowser catalog, ILogger logger)
+    CatalogBrowser catalog, ILogger logger, IWebFormAddressReader? databaseAddresses = null)
 {
     private long revision;
     /// <summary>Preserves employee chooser purpose and returns a detached result for exactly the requesting first/second list.</summary>
@@ -27,6 +27,8 @@ internal sealed class WebSelectionWorkflow(DesktopWebSelectionRuntime runtime, W
     private async Task<IReadOnlyList<LookupEntry>?> ChooseAsync(Window owner, LookupKind kind, Uri? address, BrowserLookupIntent intent, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
+        if (databaseAddresses is not null)
+            address = await databaseAddresses.ReadAsync(kind == LookupKind.Employee ? WebFormAddressKind.EmployeeSelector : WebFormAddressKind.PersonSelector, token);
         if (address is null || !await runtime.StartAsync(token)) throw new NotSupportedException("Web selector configuration is deferred or unavailable.");
         intent.Validate(); IReadOnlyList<int>? accepted = null;
         await using var controller = new WebSelectionViewModel(runtime.Broker);

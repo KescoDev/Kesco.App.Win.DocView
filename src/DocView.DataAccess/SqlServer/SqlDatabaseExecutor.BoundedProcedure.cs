@@ -39,6 +39,7 @@ public sealed partial class SqlDatabaseExecutor
             throw new ArgumentException("Invalid original read parameters.");
         if (Transaction.Current is not null) throw new InvalidOperationException("Original read RPC cannot enlist in an ambient transaction.");
         token.ThrowIfCancellationRequested();
+        using var databaseActivity = await DocView.Application.DatabaseActivity.EnterAsync().ConfigureAwait(false);
         Guid id = Guid.NewGuid(); var watch = Stopwatch.StartNew(); string outcome = "Failed"; IDisposable? scope = null; bool dispatchAttempted = false, connected = false;
         CommandObservation? observation = null;
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);

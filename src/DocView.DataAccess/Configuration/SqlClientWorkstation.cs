@@ -21,6 +21,7 @@ internal static class SqlClientWorkstation
     internal static async Task<Result> TestConnectionAsync(string connectionString, CancellationToken token, Action<Exception>? failure = null)
     {
         string? address = null;
+        using var databaseActivity = await DocView.Application.DatabaseActivity.EnterAsync().ConfigureAwait(false);
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
         deadline.CancelAfter(TimeSpan.FromSeconds(15));
         try

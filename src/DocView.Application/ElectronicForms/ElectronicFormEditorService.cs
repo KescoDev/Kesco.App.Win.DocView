@@ -29,7 +29,7 @@ public sealed record ElectronicFormEditorPlan(ElectronicFormEditorAction Action,
 /// creation context and must not invent an existing document. Finite read deadline, cancellation, structured timing;
 /// URI/page contents are never logged. Production server forms remain deferred integration gates.</remarks>
 public sealed class ElectronicFormEditorService(DocumentPropertyService properties, IElectronicFormReader forms,
-    IElectronicFormNavigationPolicy policy, ILogger<ElectronicFormEditorService> logger)
+    IElectronicFormNavigationPolicy policy, ILogger<ElectronicFormEditorService> logger, IWebFormAddressReader? databaseAddresses = null)
 {
     /// <summary>Resolves the actual existing-form selection or allowed server-editor URL without creating data.</summary>
     public Task<ElectronicFormEditorPlan> PrepareAsync(DocumentReadContext context, int documentId, bool mainWindow,
@@ -44,6 +44,8 @@ public sealed class ElectronicFormEditorService(DocumentPropertyService properti
                 return new(ElectronicFormEditorAction.Conflict);
             if (metadata.HasElectronicData) return new(ElectronicFormEditorAction.SelectExisting, metadata);
             if (original.AllowedFields != DocumentPropertyFields.All) return new(ElectronicFormEditorAction.Denied);
+            if (string.IsNullOrWhiteSpace(metadata.UrlTemplate) && databaseAddresses is not null)
+                fallback = await databaseAddresses.ReadAsync(WebFormAddressKind.ElectronicForm, ct).ConfigureAwait(false);
             var address = policy.Resolve(new(metadata, subscription, mainWindow, showWebPanel, fallback, origins));
             var current = await properties.ReadAsync(context, documentId, ct).ConfigureAwait(false);
             if (current is null || current.AllowedFields != DocumentPropertyFields.All) return new(ElectronicFormEditorAction.Denied);

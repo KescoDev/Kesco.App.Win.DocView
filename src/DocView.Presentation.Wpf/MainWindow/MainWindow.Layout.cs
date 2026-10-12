@@ -190,8 +190,8 @@ internal sealed partial class MainWindow
         var doc = Group("Документ", "Menu.Document");
         Item(doc, "Создать новый документ по эл. форме…", "Menu.NewForm", formWorkflowFactory is null ? null : () => OpenFormWorkflowAsync(ElectronicFormEntryKind.New)); Item(doc, "Сканировать новый документ…", "Menu.Scan", null); Separator(doc);
         Item(doc, "Найти…", "Menu.Search", OpenSearchAsync, searchDocuments); Item(doc, "Найти по коду…", "Menu.FindDocument", OpenIdSearchAsync, findDocument); Separator(doc);
-        Item(doc, "Сохранить…", "Menu.Save", nativeSave is null ? null : OpenNativeSaveAsync); Item(doc, "Добавить эл. форму текущему документу…", "Menu.AddForm", formWorkflowFactory is null ? null : () => OpenFormWorkflowAsync(ElectronicFormEntryKind.Existing)); Separator(doc);
-        Item(doc, "Сохранить изображения с диска…", "Menu.LocalImageOutput", localOutputFactory is null ? null : OpenLocalOutputAsync);
+        Item(doc, "Сохранить новый документ в архив…", "Menu.Save", nativeSave is null ? null : OpenNativeSaveAsync); Item(doc, "Добавить эл. форму текущему документу…", "Menu.AddForm", formWorkflowFactory is null ? null : () => OpenFormWorkflowAsync(ElectronicFormEntryKind.Existing)); Separator(doc);
+        Item(doc, "Выгрузить изображения из файла…", "Menu.LocalImageOutput", localOutputFactory is null ? null : OpenLocalOutputAsync);
         Item(doc, "Сохранить выбранные изображения из архива…", "Menu.ArchiveImageOutput", archiveOutputFactory is null ? null : OpenArchiveOutputAsync);
         Item(doc, "Добавить изображение к текущему документу…", "Menu.NativeRendition", nativeSave is null ? null : OpenNativeRenditionAsync);
         Item(doc, "Сканировать в текущий документ…", "Menu.ScannerAdd", featureEntries?.ScannerAdd is null ? null : OpenNativeScannerAddAsync);

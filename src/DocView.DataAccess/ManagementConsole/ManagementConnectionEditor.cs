@@ -73,6 +73,7 @@ public sealed class ManagementConnectionEditor(IManagementConnectionWriter sourc
         public async Task<ConnectionEditResult> TestAsync(CancellationToken token = default)
         {
             var validation = Validate(); if (!validation.Success) return validation;
+            using var databaseActivity = await DocView.Application.DatabaseActivity.EnterAsync().ConfigureAwait(false);
             using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(5));
             var bounded = new SqlConnectionStringBuilder(builder.ConnectionString) { ConnectTimeout = 5, ConnectRetryCount = 0, Pooling = false };
             try { await using var connection = new SqlConnection(bounded.ConnectionString); await connection.OpenAsync(deadline.Token); return new(true, "Connected"); }

@@ -2,6 +2,15 @@
 
 07.10.2026. A-IE-01. Статус: controlled POC; реальная активация BLOCKED.
 
+12.10.2026: прямое указание пользователя временно снять allow-list/resource
+activation restrictions для рабочего **реального удалённого доменного стенда**
+заменяет прежний gate в compatibility mode (DIV177). LegacyHost HTTP(S)-навигация
+включена; origin enforcement по умолчанию OFF, восстановление через
+DOCVIEW_BROWSER_ENFORCE_ORIGINS=true. Это не приёмка native resource isolation.
+Ответ LegacyHost — только Document.Cookie/DlgRez/RetVal при закрытии, без
+HTTP/JavaScript callback. Cookie-only selector не требует HTTP.sys/порта/URL ACL.
+Исходные negative evidence и историческое решение ниже сохранены.
+
 ## Решение и измерение
 
 Chromium остаётся основным движком, включая employee/person selectors. Новый

@@ -14,7 +14,7 @@ namespace DocView.Infrastructure;
 /// through the configured browser bootstrap, never in a remote URI query. Session selection itself grants no permissions.</remarks>
 public sealed class WebSelectionEndpoint:IAsyncDisposable
 {
-    private readonly LoopbackWebSelectionListener owner;
+    private readonly Action<WebSelectionEndpoint> release;
     private readonly byte[] capability;
     private int released;
     /// <summary>Captured application session, owned until this endpoint closes.</summary>
@@ -25,8 +25,17 @@ public sealed class WebSelectionEndpoint:IAsyncDisposable
     public string Origin {get;}
     /// <summary>Secret capability delivered to the authorized page; must never enter logs, URLs or an arbitrary JS host object.</summary>
     public string Capability=>Convert.ToHexString(capability);
+    /// <summary>Legacy cookie-only endpoint; no HTTP listener or page-facing callback is required.</summary>
+    public bool CookieResponseOnly { get; }
     internal WebSelectionEndpoint(LoopbackWebSelectionListener owner,WebSelectionSession session,Uri callback,string origin)
-    {this.owner=owner;Session=session;CallbackUri=callback;Origin=origin;capability=RandomNumberGenerator.GetBytes(32);}
+    {release=owner.Release;Session=session;CallbackUri=callback;Origin=origin;capability=RandomNumberGenerator.GetBytes(32);}
+    internal WebSelectionEndpoint(WebSelectionSession session, string origin, Action<WebSelectionEndpoint> release)
+    {
+        if (!DocView.Browser.Contracts.BrowserOrigins.IsOrigin(origin) || session.State != WebSelectionState.Pending)
+            throw new ArgumentException("Invalid cookie selection origin/session.");
+        this.release=release;Session=session;Origin=origin;CookieResponseOnly=true;
+        CallbackUri=new("about:blank");capability=RandomNumberGenerator.GetBytes(32);
+    }
     internal bool Accepts(string? value)
     {
         if(value is null||value.Length!=64)return false;
@@ -51,7 +60,7 @@ public sealed class WebSelectionEndpoint:IAsyncDisposable
         return Session.SubmitAsync(kind,ids,token);
     }
     /// <summary>Removes the transport capability and cancels pending selection exactly once.</summary>
-    public async ValueTask DisposeAsync(){if(Interlocked.Exchange(ref released,1)!=0)return;owner.Release(this);
+    public async ValueTask DisposeAsync(){if(Interlocked.Exchange(ref released,1)!=0)return;release(this);
         await Session.DisposeAsync().ConfigureAwait(false);CryptographicOperations.ZeroMemory(capability);}
     /// <summary>Safe diagnostic representation deliberately omits the capability and page origin.</summary>
     public override string ToString()=>$"WebSelectionEndpoint({Session.Id})";

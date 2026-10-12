@@ -1,11 +1,13 @@
 using System.Globalization;
+using DocView.Browser.Contracts;
 using DocView.Application;
 
 namespace DocView.Infrastructure;
 
 /// <summary>URI/query adapter for DocControl.ShowHTMLDoc, preserving document/subscription/NoSign semantics without global string replacement.</summary>
-/// <remarks>Used before the Chromium adapter navigates. Trusted origins are explicit configuration, not inferred from
-/// database text. No file/credential/executable scheme, wildcard network fallback or production discovery is performed.
+/// <remarks>An authorized document reader may grant only its type template's exact origin (DIV-172).
+/// Stand navigation requires no allow-list by default; the configured restriction is an explicit environment opt-in.
+/// No file/credential/executable scheme is allowed.
 /// DIV-064 fixes ambiguous duplicate id/docview parameters; other template values remain semantically unchanged.</remarks>
 public sealed class ElectronicFormNavigationPolicy:IElectronicFormNavigationPolicy
 {
@@ -13,10 +15,12 @@ public sealed class ElectronicFormNavigationPolicy:IElectronicFormNavigationPoli
     public Uri Resolve(ElectronicFormNavigation navigation)
     {
         if(navigation.Metadata.DocumentId<=0||navigation.Metadata.TypeId<=0)throw new ArgumentException("Invalid form identity.");
-        var template=navigation.Metadata.UrlTemplate.Trim();Uri? source=template.Length==0?navigation.SettingsFallback:
+        var template=navigation.Metadata.UrlTemplate?.Trim()??"";Uri? source=template.Length==0?navigation.SettingsFallback:
             Uri.TryCreate(template,UriKind.Absolute,out var parsed)?parsed:null;
         if(source is null||!source.IsAbsoluteUri||source.Scheme is not("http" or "https")||source.UserInfo.Length!=0
-            ||source.Fragment.Length!=0||source.AbsoluteUri.Length>2048||!navigation.AllowedOrigins.Contains(source.GetLeftPart(UriPartial.Authority)))
+            ||source.Fragment.Length!=0||source.AbsoluteUri.Length>2048
+            ||BrowserOrigins.EnforceNavigationOrigins&&!(template.Length>0&&navigation.AuthorizeDocumentTypeOrigin)
+                &&!navigation.AllowedOrigins.Contains(source.GetLeftPart(UriPartial.Authority)))
             throw new DocumentContentException("Адрес электронной формы не настроен или не разрешён на этом стенде.");
         var query=new List<KeyValuePair<string,string>>();bool noSign=!navigation.ShowWebPanel||!navigation.Metadata.HasImages;
         foreach(var part in source.Query.TrimStart('?').Split('&',StringSplitOptions.RemoveEmptyEntries))
