@@ -52,6 +52,8 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
     private long? resizeRevision;
     private Guid? resizePage;
     private bool measuringViewport;
+    private EditingPage? scrollBarPage;
+    private EditorDisplayMode? scrollBarMode;
     internal void ResizeStateChanged(bool deferred)
     {
         if (closing) return;
@@ -227,6 +229,7 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
                 .FirstOrDefault(value => !string.IsNullOrEmpty(value)) ?? "";
             foreach (var command in localCommands) command.NotifyCanExecuteChanged();
             RestoreScroll();
+            if (scrollBarPage != editor.ActivePage || scrollBarMode != editor.DisplayMode) MeasureViewport();
             Demand();
         }
         finally { updating = false; }
@@ -264,6 +267,7 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
             var dpi = VisualTreeHelper.GetDpi(scroll);
             if (editor.ActivePage is { IsIncluded: true } current)
             {
+                scrollBarPage = current; scrollBarMode = editor.DisplayMode;
                 var policy = EditorScrollBarPolicy.For(current, editor.DisplayMode,
                     new(Math.Max(1, scroll.ActualWidth - scroll.BorderThickness.Left - scroll.BorderThickness.Right - scroll.Padding.Left - scroll.Padding.Right),
                         Math.Max(1, scroll.ActualHeight - scroll.BorderThickness.Top - scroll.BorderThickness.Bottom - scroll.Padding.Top - scroll.Padding.Bottom), dpi.DpiScaleX, dpi.DpiScaleY));

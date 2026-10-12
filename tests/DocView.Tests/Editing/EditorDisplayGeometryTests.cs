@@ -9,7 +9,7 @@ public sealed class EditorDisplayGeometryTests
     [Fact]
     public void FitScrollbarThresholdIsDecidedWithoutPreviousViewportFeedback()
     {
-        var page = DocumentEditingStateTests.Page() with { Geometry = new(EditingCoordinateSpace.RasterPixels, 8, 8, 96, 96), Crop = new(0, 0, 8, 8) };
+        var page = DocumentEditingStateTests.Page() with { Geometry = new(EditingCoordinateSpace.Pixels, 8, 8, 96, 96), Crop = new(0, 0, 8, 8) };
         var panel = new EditorViewportMetrics(376, 369);
         var policy = EditorScrollBarPolicy.For(page, EditorDisplayMode.FitWidth, panel);
         Assert.Equal(new EditorScrollBarPolicy(false, true), policy);

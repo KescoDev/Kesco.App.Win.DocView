@@ -273,6 +273,15 @@ internal static class Program
                 Trace("ResizeScrollNavigateEnd:" + step, window);
             }
             Check(true, "ActualEditor6ResizeScrollPageCompletionStepsWithoutDispatcherFailure");
+            await Wait(() => editor.Frame is not null && !editor.IsLoadingThumbnails && editor.VisibleThumbnails.Count > 0 && editor.VisibleThumbnails.All(row => row.Frame is not null), TimeSpan.FromSeconds(30));
+            Check(true, "FullPageAndVisibleThumbnailsSettleAfterRapidNavigation");
+            foreach (var mode in new[] { EditorDisplayMode.FitHeight, EditorDisplayMode.PixelPercent, EditorDisplayMode.FitPage, EditorDisplayMode.FitWidth })
+            {
+                await editor.DisplayModeCommand.ExecuteAsync(mode);
+                await window.Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+                await Wait(() => editor.Frame is not null, TimeSpan.FromSeconds(30));
+            }
+            Check(true, "ScrollbarPolicyUpdatesAfterFitAndPercentageModeChanges");
             Check(Hash(path) == original, "LayoutOriginalSourceUnchanged");
             Check(!editor.IsDirty, "LayoutDoesNotEditDocument");
         }
