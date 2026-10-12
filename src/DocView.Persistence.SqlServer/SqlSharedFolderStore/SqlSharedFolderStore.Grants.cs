@@ -87,15 +87,15 @@ public sealed partial class SqlSharedFolderStore
                     actualId = checked((int)id);
                 }
                 else if (rows[0].Responded != 1) throw new InvalidDataException("Incomplete original grant response.");
-                using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-                var after = await ReadIndividualAsync(folder, edit.RecipientId, "Shared.GrantReceipt", observation.Token).ConfigureAwait(false);
+                // Independent SQL confirmation uses the executor timeout, surviving late caller cancellation.
+                var after = await ReadIndividualAsync(folder, edit.RecipientId, "Shared.GrantReceipt", CancellationToken.None).ConfigureAwait(false);
                 if (edit.Access is null ? after is not null : after is null || after.Id != actualId || after.Access != edit.Access || after.ModifiedBy != folder.EmployeeId)
                     throw new InvalidDataException("Original grant receipt does not match its captured recipient.");
                 confirmed++;
             }
             // Final snapshot is independently observed after all normal individual responses, including late cancellation.
-            using var completion = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-            var afterAll = await ReadGrantsAsync(folder, completion.Token).ConfigureAwait(false);
+            // Independent SQL confirmation uses the executor timeout, surviving late caller cancellation.
+            var afterAll = await ReadGrantsAsync(folder, CancellationToken.None).ConfigureAwait(false);
             if (afterAll is null || edits.Any(edit => edit.Access is null ? afterAll.Any(grant => grant.RecipientId == edit.RecipientId) :
                 !afterAll.Any(grant => grant.RecipientId == edit.RecipientId && grant.Access == edit.Access)))
                 throw new InvalidDataException("Whole original grant series lacks a current authorized receipt.");

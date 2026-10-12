@@ -8,7 +8,7 @@ public sealed partial class SqlSharedFolderStore
     /// <summary>Preserves original per-document writable-view operations; a shared grant never bypasses the view's own refusal.</summary>
     /// <remarks>Called by SharedFolderService. Advisory observations do not hold a write lease. Each admitted
     /// command has independent effects; later failure retains a verified prefix and never retries or claims rollback.
-    /// The caller owns the task, while finite receipt tokens survive late cancellation after a normal response.</remarks>
+    /// The caller owns the task; independent receipts use the central SQL timeout despite late cancellation after a normal response.</remarks>
     private async Task<WorkBatchReceipt?> ChangeOriginalMembershipsAsync(SharedFolderKey folder, WorkMembershipChange[] changes, CancellationToken token)
     {
         if (changes.Length is < 1 or > 100 || changes.Any(x => x.DocumentId <= 0 || x.Folder != folder.Membership) ||
@@ -62,8 +62,8 @@ public sealed partial class SqlSharedFolderStore
                 token.ThrowIfCancellationRequested(); dispatched = true;
                 var response = await grantDatabase.ExecuteNonAtomicAsync<int>("Shared.Membership", sql, input, token).ConfigureAwait(false);
                 if (response.Count != 1 || response[0] != 1) throw new InvalidDataException("Original membership response unavailable.");
-                using var receipt = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-                var after = await ReadMembershipAsync(values, receipt.Token).ConfigureAwait(false);
+                // Independent SQL confirmation uses the executor timeout, surviving late caller cancellation.
+                var after = await ReadMembershipAsync(values, CancellationToken.None).ConfigureAwait(false);
                 if (after is null || after.Present != change.Present) throw new InvalidDataException("Original view did not confirm membership.");
                 actual.Add(change); confirmed++;
             }

@@ -6,7 +6,7 @@ namespace DocView.Persistence.SqlServer;
 
 public sealed partial class SqlFolderRuleStore
 {
-    /// <summary>Preserves one original save command after advisory checks; a separate finite receipt survives late cancellation.</summary>
+    /// <summary>Preserves one original save command after advisory checks; an independent receipt uses the central SQL timeout despite late cancellation.</summary>
     /// <remarks>Caller owns the task. No transaction, retry or write lock. INSERT identity is a supplementary
     /// read-only observation, not an original server output or post-trigger success. Audit fields stay server-owned.</remarks>
     private async Task<FolderRuleWriteResult> SaveOriginalAsync(WorkFolderKey destination, FolderRuleDefinition definition,
@@ -37,8 +37,8 @@ public sealed partial class SqlFolderRuleStore
             if (response.Count != 1) throw new InvalidDataException("Original rule response unavailable.");
             int actualId = original?.Id ?? CandidateId(response[0].CandidateId);
             if (original is not null && response[0].Responded != 1) throw new InvalidDataException("Original rule response incomplete.");
-            using var receipt = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-            var after = await ReadRuleReceiptAsync(destination, actualId, receipt.Token).ConfigureAwait(false);
+            // Independent SQL confirmation uses the executor timeout, surviving late caller cancellation.
+            var after = await ReadRuleReceiptAsync(destination, actualId, CancellationToken.None).ConfigureAwait(false);
             if (after is null || after.Definition != definition || after.ModifiedBy != actors[0])
                 throw new InvalidDataException("Original rule state unavailable.");
             return new(FolderRuleOutcome.Completed, after);
@@ -50,7 +50,7 @@ public sealed partial class SqlFolderRuleStore
 
     /// <summary>Checks the complete captured set then preserves original individual ID-only deletes in input order.</summary>
     /// <remarks>Preflight does not exclude concurrent edits/revocations between commands. Each normal response
-    /// is verified with an independent ten-second token before the next command. Failed response does not begin
+    /// is independently verified under the central SQL timeout before the next command. Failed response does not begin
     /// another command, even if its row disappeared. The owning presentation queue quarantines uncertain state.</remarks>
     private async Task<FolderRuleDeleteResult> DeleteOriginalAsync(FolderRuleSnapshot[] originals, CancellationToken token)
     {
@@ -76,13 +76,13 @@ public sealed partial class SqlFolderRuleStore
                 var response = await commands.ExecuteNonAtomicAsync<OriginalRuleResponse>("FolderRule.Delete", FolderRuleSql.DeleteOne,
                     new Dictionary<string, object?> { ["ID"] = original.Id }, token).ConfigureAwait(false);
                 if (response.Count != 1 || response[0].Responded != 1) throw new InvalidDataException("Original deletion response incomplete.");
-                using var receipt = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-                if (await ReadRuleReceiptAsync(destination, original.Id, receipt.Token).ConfigureAwait(false) is not null)
+                // Independent SQL confirmation uses the executor timeout, surviving late caller cancellation.
+                if (await ReadRuleReceiptAsync(destination, original.Id, CancellationToken.None).ConfigureAwait(false) is not null)
                     throw new InvalidDataException("Original deletion state unavailable.");
                 confirmed++;
             }
-            using var completion = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-            var after = await ReadRowsAsync("Delete.Receipt", FolderRuleSql.DeleteReceipt, Parameters(destination, originals), completion.Token).ConfigureAwait(false);
+            // Independent SQL confirmation uses the executor timeout, surviving late caller cancellation.
+            var after = await ReadRowsAsync("Delete.Receipt", FolderRuleSql.DeleteReceipt, Parameters(destination, originals), CancellationToken.None).ConfigureAwait(false);
             if (after.Count != 1 || after[0].Deleted != 0) throw new InvalidDataException("Original deletion series unavailable.");
             return new(FolderRuleOutcome.Completed, confirmed);
         }
