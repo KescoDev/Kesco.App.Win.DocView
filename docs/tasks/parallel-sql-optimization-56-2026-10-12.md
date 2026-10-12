@@ -1,30 +1,27 @@
-# План56 — оптимизация обращений к БД после проверки merge
-Дата поручения: 12.10.2026 22:16 МСК. Статус: QUEUED_AFTER_A55_REVIEW_AND_BRANCH_SPLIT.
-Это публикация следующих заданий, а не начало product работы и не подтверждение A55.
+# План56, revision2 — А внедряет миниатюры сейчас, Б оптимизирует остальные SQL позже
+Уточнение пользователя: 12.10.2026 22:25 МСК. Этот порядок заменяет распределение22:16 и прежнее ожидание отдельной ветки для исправлений миниатюр.
 
-## Порядок
-1. А завершает текущее A-POSTMERGE-55 непосредственно в codex/docview-rewrite.
-2. Координатор проверяет отчёт и необходимые исправления merge. До принятия этой проверки новые оптимизации не начинают.
-3. От одного принятого integration commit создать две отдельные ветки, включающие эти задания. Планируемые имена: codex/agent-a-sql-optimization-56 и codex/agent-b-thumbnail-sql-56. При активации записать точный общий base SHA и actual refs в coordination-state/START. Пока эти новые ветки не созданы.
-4. Активировать А56 и Б56 только в назначенных новых ветках. Прежние feature branches и integration для этой работы не использовать.
-5. Раздельные отчёты → review → последующее объединение. Никакого автоматического merge агентами.
+## Сейчас
+**А ACTIVE A-POSTMERGE-55 + A-THUMBNAIL-SQL-56**, непосредственно в **codex/docview-rewrite**. Новую ветку для А не создавать. Включить [исправления миниатюр](agent-a-thumbnail-sql-56-2026-10-12.md) в текущую проверку/доработку merge и проверить итоговый код вместе с A55. Это прямо разрешённое расширение product scope A55, не только исправление дефектов самого объединения.
+**Б WAIT_POSTMERGE55**, product/новые проверки пока не начинает.
 
-## Задания и границы
-- Б: [B56 — загрузка данных миниатюр группой](agent-b-thumbnail-sql-56-2026-10-12.md). Единственный владелец полного viewer/editor thumbnail пути, его image-load snapshot, source/session/cache/scheduler и связанного чтения metadata/copies/rotations.
-- А: [A56 — анализ и оптимизация остальных SQL-обращений](agent-a-sql-optimization-56-2026-10-12.md). Инвентаризация всего приложения разрешена read-only, исправления только вне B56 области.
-- Б владеет src/DocView.Application/Content/**, src/DocView.Presentation.Core/Content/**, src/DocView.Presentation.Core/PreviewViewModel/**, src/DocView.Persistence.SqlServer/Content/** и относящимися к миниатюрам editor/session/render/cache/scheduler файлами из B51/B52, их WPF wiring и dedicated tests. Protected host исключён безусловно. Именно Б вносит изменение общей загрузки изображения, если оно нужно для миниатюр; А эти файлы не меняет.
-- А владеет остальными причинно необходимыми caller/service/provider изменениями для подтверждённых лишних reads; общий DataAccess/diagnostics — А, только если существующих возможностей действительно недостаточно. Б использует existing executor, central timeout и cursor API без правок.
-- Общие Program/MainWindow root composition/csproj/notification dispatch файлы — А. Если Б нужен такой стык, передаёт точный минимальный patch/контракт координатору; А применяет его без собственного переустройства thumbnail цепочки. Не редактировать один physical file вдвоём. Для неочевидного editor/shared path сначала зафиксировать единственного владельца, независимую работу продолжать.
-- Shared coordination docs/AGENTS/общие реестры — координатор; агенты публикуют отдельные proposals. Не импортировать moving refs. Одновременные изменения общего SQL workflow и thumbnail pipeline исключены.
+## Следующий этап
+После отчёта А по объединению с thumbnail исправлениями, review и принятия итогового integration состояния координатор выделяет Б отдельную ветку от точного принятого SHA и активирует [B-SQL-OPTIMIZATION-56](agent-b-sql-optimization-56-2026-10-12.md).
+Планируемая ветка: codex/agent-b-sql-optimization-56; пока не создана. Исходный merge fc66573c уже выполнен; условие следующего этапа — принятие его проверки и новых исправлений А, а не повторное объединение старых веток.
+Будущее задание А этим поручением не назначено. Прежние планируемые codex/agent-a-sql-optimization-56 и codex/agent-b-thumbnail-sql-56 не создавать по старому плану.
 
-## Новое обязательное требование пользователя
-Проверки доступа к документу в выбранном разделе, актуальности изображения и расположения архивных копий выполняются при загрузке изображения. Не выполнять их при отрисовке миниатюр, ни до/после каждой миниатюры, ни для каждой видимой группы под другим названием.
-Данные поворотов получать одной ограниченной выборкой для группы видимых страниц; при прокрутке — только недостающие страницы. При известных данных rendering не обращается к SQL. Resize сохраняет готовые кадры и меняет раскладку.
-Это заменяет старые обязательные per-thumbnail authority/revision checks только в согласованном thumbnail scope. Не переносить отмену проверок на writes, full view, print/export или операции с иными контрактами. Разрешено нужное пакетное read-only получение поворотов из существующих данных; SQL2008R2, права и серверные эффекты других операций сохраняются.
+## Владение
+Сейчас А единственный исполнитель причинно необходимых thumbnail image-load/session/cache/scheduler, Application/Content, Core/Content/PreviewViewModel, Persistence/Content, viewer/editor/WPF wiring и targeted tests. Это прежний B56 пакет целиком, включая необходимые composition стыки; handoff к ожидающему Б для этих правок не нужен.
+Общий DatabaseAwareDeadline/DatabaseActivity/DatabaseWaitCursor frozen. Protected src/DocView.Presentation.Core/DocumentEditorViewModel/DocumentEditingHostService.cs не читать/изменять; он исключён из любого scope.
+После активации Б его задача — остальные SQL обращения; готовый thumbnail/image-load путь А read-only для этой задачи, найденные дополнительные проблемы перечислить в отчёте. До следующего назначения А не начинает конкурирующие product правки. Один physical file — один исполнитель; coordinator docs/общие реестры ведёт координатор.
 
-## Общие ограничения
-Central CommandTimeout120 только в существующем executor; Connect Timeout отдельный. Frozen DatabaseAwareDeadline/DatabaseActivity/DatabaseWaitCursor без изменений. Каждое фактическое обращение к БД учитывается общим wait cursor до cleanup. Не создавать SQL из UI.
-Факсы и close122 отложены. Protected src/DocView.Presentation.Core/DocumentEditorViewModel/DocumentEditingHostService.cs не читать/изменять. Main/legacy/submodules/tags read-only; local/untracked сохранить; no reset/clean/force/rebase.
-Default Managed, full-page cache OFF, schema checks OFF, существующие console/SingleInstance/logging policies сохраняются. Miniatures base-only без stamps/наложенных annotations; полноразмерные выходы слои сохраняют.
-Никакого DDL, изменения production данных или прав, автоматических retries записей, нового сервера уведомлений. Общего stand lock нет; bounded собственные процессы/fixtures/cleanup.
-Публикация этого плана не запускает агентов и не создаёт будущие ветки до принятия A55.
+## Обязательный контракт миниатюр
+Проверки доступа в выбранном разделе, актуальности изображения и архивных копий только при загрузке изображения. Никаких повторных проверок при отрисовке миниатюр, до/после каждой страницы или каждой видимой группы.
+Повороты — одна ограниченная выборка недостающих видимых страниц, затем переиспользование в image-load session. При известных данных render/cache-hit без SQL. Resize неизменной группы без SQL/decode/замены кадров.
+Это прямое уточнение пользователя заменяет прежние per-thumbnail revalidation требования. Разрешено необходимое read-only пакетное получение поворотов из существующих данных с SQL2008R2. Другие права/серверные эффекты, writes/receipts/full-view контракты не менять.
+
+## Проверки и ограничения
+А завершает A55 и scoped thumbnail проверки из A56 на итоговой согласованной сборке. Уже завершённые проверки неизменённых частей не повторять без причины; после исправлений проверять затронутые стыки. Короткие5повторов до/после из A56 разрешены как измерение конкретного изменения, не новый Full/profiler/soak/corpus. Сохранять отдельно baseline merge и post-fix evidence, exact commits/tree/runtime. Не заявлять готовность всей миграции.
+Central CommandTimeout120 только в executor, Connect Timeout отдельный; фактический DB batch сопровождается общим wait cursor до cleanup. SchemaOFF, default Managed/full-page cacheOFF, base-only miniatures без наложенных stamps/annotations; full-view/print/export/save со слоями.
+Факсы/close122 paused. Main/legacy/submodules/tags read-only, local/untracked сохранить; no reset/clean/force/rebase. Не выполнять DDL/production writes ради проверки; не менять write contracts/uncertain outcomes. Console/SingleInstance/logging policies прежние.
+Публикация задания не запускает внешнего агента. А публикует обычные commits в integration с сохранением coordinator docs; при продвижении remote использовать безопасное согласование истории без force/reset. Б получает разрешение на обычные push только своей новой ветки после активации.
