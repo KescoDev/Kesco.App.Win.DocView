@@ -1,3 +1,9 @@
+# Review54 — А принят scoped, Б исправляет transient retry, 12.10.2026
+
+[Review A53/B53](docs/audits/premerge-review-54-2026-10-12/coordinator-review.md): прежние R53 исправлены scoped, найден новый R54-01 — медленные transient ошибки повторяются внутри одного demand и могут не дать завершиться thumbnail pump. **Б ACTIVE [B54](docs/tasks/agent-b-transient-thumbnail-corrections-54-2026-10-12.md)** в прежней ветке; **А WAIT_FOR_B54_REVIEW**, новых product задач нет. Merge пока не выполнен; integration не менять. Прежние stop/assign53 заменены только этим порядком. SQL120 только central, frozen зависимости/ownership сохраняются, факсы/close122 paused, protected host не читать/менять. Не повторять Full/GUI48/corpus; публикация не запускает процессы.
+
+---
+
 # Review53 — два исправления перед merge, 12.10.2026
 
 SQL120 задаётся только централизованно в общем исполнителе БД; R53-01 исправляет внешнюю преждевременную отмену, не добавляет120 в сервисы/формы. Уточнение пользователя20:10 включено в review/A53.

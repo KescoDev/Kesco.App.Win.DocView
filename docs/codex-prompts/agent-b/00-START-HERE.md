@@ -1,3 +1,9 @@
+# Б — B54: устранить transient retry внутри одного demand
+
+[Задание54](../../tasks/agent-b-transient-thumbnail-corrections-54-2026-10-12.md), [review](../../audits/premerge-review-54-2026-10-12/coordinator-review.md). В той же ветке; один узкий defect и regression, без Full/GUI48/corpus. После ordinary push остановиться для review. А ждёт.
+
+---
+
 # Агент B — review53: исправления перед merge
 
 [Текущее задание53](../../tasks/agent-b-premerge-corrections-53-2026-10-12.md) и [review](../../audits/premerge-review-53-2026-10-12/coordinator-review.md) выше исторических указаний. Работать в своей прежней ветке, сохранить local/untracked, после scoped исправления и отчёта остановиться для review. Merge выполняет координатор при снятии блоков.
