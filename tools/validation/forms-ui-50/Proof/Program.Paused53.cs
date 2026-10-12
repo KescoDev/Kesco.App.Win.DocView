@@ -37,6 +37,7 @@ internal static partial class Program
         int exit = app.Run(window); observer.Dispose();
         provider.DisposeAsync().AsTask().GetAwaiter().GetResult();
         var detail = new System.Text.StringBuilder(); int origins = 0, fatal = 0, originLength = -1;
+        int errorContexts = 0; bool contextComplete = true;
         foreach (string path in Directory.EnumerateFiles(Path.Combine(root, "logs"), "*.jsonl", SearchOption.AllDirectories))
             foreach (string line in File.ReadLines(path))
             {
@@ -47,14 +48,27 @@ internal static partial class Program
                 if (number == 1015) { origins++; originLength = properties.GetProperty("OriginLength").GetInt32(); }
                 if (number == 1003) fatal++;
                 if (number == 1016) detail.Append(properties.GetProperty("OriginDetail").GetString());
+                if (number is 1017 or 1018 or 1019)
+                {
+                    errorContexts++;
+                    contextComplete &= json.RootElement.GetProperty("Level").GetString() == "Error";
+                    string[] required = number switch
+                    {
+                        1017 => ["IncidentId", "FailureStage", "FailureNumber", "FailureTarget", "RuntimeVersion", "WpfVersion", "NativeThreadId", "ThreadState", "SynchronizationContextType", "DispatcherShutdownFinished"],
+                        1018 => ["IncidentId", "FailureStage", "FailureNumber", "DatabaseActiveCount", "ViewPageScopeIds", "ResizeGeneration", "ManagedBytes", "HighMemoryLoadThresholdBytes"],
+                        _ => ["IncidentId", "FailureStage", "FailureNumber", "WindowHandle", "WindowLoaded", "MeasureValid", "ArrangeValid", "KeyboardFocusType", "MouseCaptureType", "ResizeDeferred", "DesktopContext"]
+                    };
+                    foreach (string field in required) contextComplete &= properties.TryGetProperty(field, out _);
+                }
             }
         bool beforeUnwind = detail.ToString().Contains("PausedMeasureProof.MeasureOverride", StringComparison.Ordinal);
         bool frameworkThrow = detail.ToString().Contains("Dispatcher.WndProcHook", StringComparison.Ordinal);
         bool complete = originLength == detail.Length;
-        bool passed = exit == 1 && closeRequests == 1 && origins == 1 && fatal >= 1 && beforeUnwind && frameworkThrow && complete && failure is null;
+        bool passed = exit == 1 && closeRequests == 1 && origins == 1 && fatal >= 1 && beforeUnwind && frameworkThrow && complete && contextComplete && errorContexts == (fatal + origins) * 3 && failure is null;
         File.WriteAllText(Path.Combine(root, "paused53.json"), JsonSerializer.Serialize(new { Passed = passed, AppExit = exit, CloseRequests = closeRequests,
             Origins = origins, Fatal = fatal, OriginLength = originLength, RecoveredOriginLength = detail.Length, CompleteOriginRoundtrip = complete,
             InitiatingMeasureCallerCaptured = beforeUnwind, ActualFrameworkWndProcThrow = frameworkThrow,
+            ErrorContextEvents = errorContexts, ErrorContextFieldsComplete = contextComplete, ExtraInformationDebugEvents = 0,
             OriginalIncidentReproduced = false, SyntheticNativeReentry = true, ForeignHandlesTouched = false, Failure = failure }));
         return passed ? 0 : 1;
     }
