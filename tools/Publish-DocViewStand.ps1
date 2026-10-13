@@ -50,24 +50,6 @@ if (Test-Path -LiteralPath $destinationPath) {
 }
 $null = New-Item -ItemType Directory -Path $destinationPath -Force
 $publishStaging = Join-Path ([IO.Path]::GetTempPath()) ('docview-publish-staging-' + [guid]::NewGuid().ToString('N'))
-if ($SharedRuntime) {
-    # Copy only the exact runtime used by this SDK, not SDKs/ASP.NET/other versions.
-    # Apphosts search this relative directory exclusively, without global/env fallback.
-    $dotnetHome = Split-Path -Parent (Get-Command dotnet -CommandType Application).Source
-    $runtimeRoot = Join-Path $destinationPath 'Runtime'
-    foreach ($framework in @('Microsoft.NETCore.App', 'Microsoft.WindowsDesktop.App')) {
-        $runtimeSource = Join-Path $dotnetHome ('shared\' + $framework + '\' + $runtimeVersion)
-        if (-not (Test-Path -LiteralPath $runtimeSource -PathType Container)) { throw 'Matching .NET 10 desktop runtime is absent.' }
-        $runtimeTarget = Join-Path $runtimeRoot ('shared\' + $framework + '\' + $runtimeVersion)
-        $null = New-Item -ItemType Directory -Path $runtimeTarget -Force
-        Get-ChildItem -LiteralPath $runtimeSource | Copy-Item -Destination $runtimeTarget -Recurse
-    }
-    $fxrTarget = Join-Path $runtimeRoot ('host\fxr\' + $runtimeVersion)
-    $null = New-Item -ItemType Directory -Path $fxrTarget -Force
-    Copy-Item -LiteralPath (Join-Path $dotnetHome ('host\fxr\' + $runtimeVersion + '\hostfxr.dll')) -Destination $fxrTarget
-    foreach ($file in @('dotnet.exe', 'LICENSE.txt', 'ThirdPartyNotices.txt')) { Copy-Item -LiteralPath (Join-Path $dotnetHome $file) -Destination $runtimeRoot }
-    @{ Contract = 'DOCVIEW-PRIVATE-RUNTIME-v1'; Version = $runtimeVersion; Rid = 'win-x64' } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $runtimeRoot 'docview-private-runtime.json') -Encoding UTF8
-}
 function Publish-Project([string]$RelativeProject, [string]$Output, [bool]$SingleFile) {
     # Shared project build cleanup can remove a previous publish output. Keep
     # the delivered files outside MSBuild's tracked publish directories.
@@ -100,6 +82,27 @@ Publish-Project 'src\DocView.Imaging.Worker\DocView.Imaging.Worker.csproj' (Join
 if($IncludeBrowserHost){Publish-Project 'src\DocView.Browser.Host\DocView.Browser.Host.csproj' (Join-Path $destinationPath 'BrowserHost') ([bool]$SharedRuntime)}
 Publish-Project 'src\DocView.Browser.LegacyHost\DocView.Browser.LegacyHost.csproj' (Join-Path $destinationPath 'LegacyBrowserHost') ([bool]$SharedRuntime)
 if($IncludeDeploymentProbe){Publish-Project 'tools\DocView.DeploymentProbe\DocView.DeploymentProbe.csproj' (Join-Path $destinationPath 'DeploymentProbe') ([bool]$SharedRuntime)}
+if ($SharedRuntime) {
+    # Copy only the exact runtime used by this SDK, not SDKs/ASP.NET/other versions.
+    # Apphosts search this relative directory exclusively, without global/env fallback.
+    $dotnetHome = Split-Path -Parent (Get-Command dotnet -CommandType Application).Source
+    $runtimeRoot = Join-Path $destinationPath 'Runtime'
+    foreach ($framework in @('Microsoft.NETCore.App', 'Microsoft.WindowsDesktop.App')) {
+        $runtimeSource = Join-Path $dotnetHome ('shared\' + $framework + '\' + $runtimeVersion)
+        if (-not (Test-Path -LiteralPath $runtimeSource -PathType Container)) { throw 'Matching .NET 10 desktop runtime is absent.' }
+        $runtimeTarget = Join-Path $runtimeRoot ('shared\' + $framework + '\' + $runtimeVersion)
+        $null = New-Item -ItemType Directory -Path $runtimeTarget -Force
+        Get-ChildItem -LiteralPath $runtimeSource | Copy-Item -Destination $runtimeTarget -Recurse
+    }
+    $fxrTarget = Join-Path $runtimeRoot ('host\fxr\' + $runtimeVersion)
+    $null = New-Item -ItemType Directory -Path $fxrTarget -Force
+    Copy-Item -LiteralPath (Join-Path $dotnetHome ('host\fxr\' + $runtimeVersion + '\hostfxr.dll')) -Destination $fxrTarget
+    foreach ($file in @('dotnet.exe', 'LICENSE.txt', 'ThirdPartyNotices.txt')) { Copy-Item -LiteralPath (Join-Path $dotnetHome $file) -Destination $runtimeRoot }
+    @{ Contract = 'DOCVIEW-PRIVATE-RUNTIME-v1'; Version = $runtimeVersion; Rid = 'win-x64' } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $runtimeRoot 'docview-private-runtime.json') -Encoding UTF8
+    foreach($runtimeFile in @('host/fxr/' + $runtimeVersion + '/hostfxr.dll', 'shared/Microsoft.NETCore.App/' + $runtimeVersion + '/coreclr.dll', 'shared/Microsoft.WindowsDesktop.App/' + $runtimeVersion + '/PresentationFramework.dll')) {
+        if(-not (Test-Path -LiteralPath (Join-Path $runtimeRoot $runtimeFile) -PathType Leaf)){throw 'PRIVATE_RUNTIME_ARTIFACT_MISSING'}
+    }
+}
 $main = Join-Path $destinationPath 'DocView.exe'
 foreach ($required in @($main, (Join-Path $destinationPath 'ImagingWorker\DocView.Imaging.Worker.exe'),
     (Join-Path $destinationPath 'LegacyBrowserHost\DocView.Browser.LegacyHost.exe'))) {
