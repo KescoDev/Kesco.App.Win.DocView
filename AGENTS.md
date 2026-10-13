@@ -1,3 +1,13 @@
+# Merge59 выполнен — А проверяет integration без GUI
+
+13.10.2026. Merge **2ac7beeeff43f581cb62dff66932e09aca1ecd42**. **А ACTIVE A-POSTMERGE59-NOGUI** непосредственно в **codex/docview-rewrite**: приоритетно проверить/исправить отмену общей начальной загрузки изображения, затем combined build/focused regressions. Обычные commits/push в integration разрешены только для этого задания; новую ветку не создавать. **Б WAIT_POSTMERGE59**, старые agent ветки59 завершены, новых product commits в них не делать. Исходный production SignalR incident и live SQL acceptance остаются OPEN. Это интеграция текущих результатов, не полная приёмка. GUI/Full/soak в postmerge59 не запускать. Protected/факсы/SQL120/профиль поставки сохраняются. Публикация задания не запускает внешних агентов.
+
+[Актуальное задание в integration](https://github.com/KescoDev/Kesco.App.Win.DocView/blob/codex/docview-rewrite/docs/tasks/agent-a-postmerge-59-nogui-2026-10-13.md) · [Review](https://github.com/KescoDev/Kesco.App.Win.DocView/blob/codex/docview-rewrite/docs/audits/merge-59-2026-10-13/coordinator-review.md)
+
+Эта ветка сохранена как завершённая. Ниже исторические указания, они не возобновляют ACTIVE59.
+
+---
+
 # Уточнение59/2 — А ACTIVE SQL и поворот страницы; Б ACTIVE UI/формы
 
 13.10.2026 18:23 МСК. **А [SQL-PAGE-ROTATION-59](docs/tasks/agent-a-sql-page-rotation-59-2026-10-13.md)** в codex/agent-a-sql-59-2026-10-13: данные отображения один раз при загрузке изображения; **выбор любой миниатюры/показ страницы —0 SQL**, включая первую непросмотренную страницу и возврат фокуса. Поворот только выбранной страницы. Старое WAIT А отменено, прежние per-page DB rechecks заменены новым пользовательским read/display lifecycle; fresh write preflight сохраняется.
