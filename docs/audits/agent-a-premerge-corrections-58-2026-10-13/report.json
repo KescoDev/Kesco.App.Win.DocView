@@ -1,0 +1,111 @@
+﻿{
+    "ProductA":  "d501e429b056f21614de4012a0362c23984444b0",
+    "A":  "ef63e9fee3411c400b300ded1f5f10758ac8dac5",
+    "R58_01":  "IMPLEMENTED_SCOPED_PASS",
+    "B":  "6722a1f8c394a38494937ad2d526c72dccef6e4f",
+    "Agent":  "A",
+    "R58_02":  "IMPLEMENTED_SCOPED_PASS",
+    "SourceAssemblyVersionIsCheckoutBase":  true,
+    "CurrentAction":  "WAIT_COORDINATOR_REVIEW",
+    "RemainingIndependentACode":  [
+
+                                  ],
+    "BReviewedReport":  "07362c5bb59611ed677d33fa6c16449632ae12a9",
+    "DefaultsChanged":  false,
+    "BrowserEffectiveTree":  "7af3589c4b964458df061331fb34eb663f127711",
+    "NotRun":  [
+                   "Chromium runtime",
+                   "Production domain/SQL/UNC",
+                   "Production archive dirty-draft admission",
+                   "EmployeeProfile standalone runtime",
+                   "Quantitative nonzero scroll/zoom and ROI assertions",
+                   "Hardware keyboard/mouse input",
+                   "Full suite/soak"
+               ],
+    "EffectiveTree":  "a0f4a9c76dc62dbc8a8ae7fd3ef44b6caafebe85",
+    "Status":  "SCOPED_READY_FOR_COORDINATOR_REVIEW",
+    "Runs":  [
+                 {
+                     "Passed":  225,
+                     "Name":  "tests",
+                     "Harness":  {
+                                     "Success":  true,
+                                     "NativeExitCode":  0,
+                                     "NormalExit":  true,
+                                     "ForcedCleanup":  false,
+                                     "DeadlineSeconds":  300,
+                                     "WholeTreeProven":  true,
+                                     "RetainedSubsetProven":  true,
+                                     "PipesDrained":  true,
+                                     "ObservedOwnProcesses":  5,
+                                     "FailureType":  null
+                                 },
+                     "Failed":  0,
+                     "Release":  {
+                                     "MutexReturned":  true,
+                                     "SharedAdmission":  false,
+                                     "Mode":  "Tests",
+                                     "Backend":  "Managed"
+                                 },
+                     "Status":  "PASS",
+                     "ArtifactDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\a58-tests-08b32f0f"
+                 },
+                 {
+                     "Passed":  91,
+                     "Name":  "gui",
+                     "Harness":  {
+                                     "Success":  true,
+                                     "NativeExitCode":  0,
+                                     "NormalExit":  true,
+                                     "ForcedCleanup":  false,
+                                     "DeadlineSeconds":  300,
+                                     "WholeTreeProven":  true,
+                                     "RetainedSubsetProven":  true,
+                                     "PipesDrained":  true,
+                                     "ObservedOwnProcesses":  22,
+                                     "FailureType":  null
+                                 },
+                     "Failed":  0,
+                     "Release":  {
+                                     "MutexReturned":  true,
+                                     "SharedAdmission":  false,
+                                     "Mode":  "Gui",
+                                     "Backend":  "Managed"
+                                 },
+                     "Status":  "PASS",
+                     "ArtifactDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\a58-gui-f0df9ddd"
+                 },
+                 {
+                     "Passed":  61,
+                     "Name":  "browser",
+                     "Harness":  {
+                                     "Success":  true,
+                                     "NativeExitCode":  0,
+                                     "NormalExit":  true,
+                                     "ForcedCleanup":  false,
+                                     "DeadlineSeconds":  300,
+                                     "WholeTreeProven":  true,
+                                     "RetainedSubsetProven":  true,
+                                     "PipesDrained":  true,
+                                     "ObservedOwnProcesses":  28,
+                                     "FailureType":  null
+                                 },
+                     "Failed":  0,
+                     "Release":  {
+                                     "MutexReturned":  true,
+                                     "SharedAdmission":  false,
+                                     "Mode":  "BrowserProof",
+                                     "Backend":  "Managed"
+                                 },
+                     "Status":  "PASS",
+                     "ArtifactDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\a58-browser-f0632eb3"
+                 }
+             ],
+    "RemainingGates":  [
+                           "Coordinator review and merge decision"
+                       ],
+    "Task":  "PREMERGE-CORRECTIONS-58",
+    "ProtectedAccess":  "Git metadata only; no manual read/hash/edit/stage",
+    "PureOwnHead":  false,
+    "SqlWrites":  false
+}

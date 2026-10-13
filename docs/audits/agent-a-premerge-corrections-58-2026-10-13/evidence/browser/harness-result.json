@@ -1,0 +1,12 @@
+﻿{
+    "Success":  true,
+    "NativeExitCode":  0,
+    "NormalExit":  true,
+    "ForcedCleanup":  false,
+    "DeadlineSeconds":  300,
+    "WholeTreeProven":  true,
+    "RetainedSubsetProven":  true,
+    "PipesDrained":  true,
+    "ObservedOwnProcesses":  28,
+    "FailureType":  null
+}

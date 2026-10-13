@@ -1,0 +1,6 @@
+﻿{
+    "MutexReturned":  true,
+    "SharedAdmission":  false,
+    "Mode":  "Gui",
+    "Backend":  "Managed"
+}
