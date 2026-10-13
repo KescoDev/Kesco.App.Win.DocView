@@ -12,7 +12,7 @@ B source: `afa4c159228096f14d40678bca0d00320ac85a8b`. Counterpart API: A `6ffa3a
 | Viewport thumbnail batch / image read | Current ViewportThumbnailViewModel | Thumbnails |
 | Editor full page / detail / annotation read | Current DocumentEditorViewModel | Content |
 | Editor thumbnail worker | Its owner DocumentEditorViewModel, not the nested worker | Thumbnails |
-| Signature load / add / remove | Current DocumentSignaturePanelViewModel | Signatures |
+| Signature load / add / remove | Current active DocumentSignaturesViewModel (DocumentSignaturePanelViewModel.Active) | Signatures |
 | ElectronicFormViewModel Resolve/Show serial consumer | Its PreviewViewModel, not ElectronicFormViewModel | Browser |
 
 The editor actor is a separately started channel consumer. Each admitted Pending captures `CurrentPanelOwner`; execution restores that GUID. Unbound work and the actor's background lifetime explicitly clear any inherited panel route. A canceled caller cannot cause unfinished provider work to inherit a subsequent caller's panel. No public editor DTO or protected host was changed.
