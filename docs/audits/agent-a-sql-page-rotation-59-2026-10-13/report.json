@@ -1,0 +1,345 @@
+{
+    "SchemaVersion":  1,
+    "Task":  "A-SQL-PAGE-ROTATION-59",
+    "Status":  "IMPLEMENTED_SCOPED_ACCEPTANCE_OPEN",
+    "Branch":  "codex/agent-a-sql-59-2026-10-13",
+    "Product":  "74d3647a16b7968b9847ab2d31a83d45998a0549",
+    "Tree":  "4df98b0617ad1b921d3c3f1b0249b7ea2484ecf3",
+    "TaskBase":  "fd760120c6afad7bb652ffc37ae04d957e84e9d0",
+    "BSource":  "e08ac2e66a6f34284b4e690facabece47cd0172d",
+    "ProtectedHostVerification":  "Git metadata only; unchanged blob abf9a00dd0f61be53ee2f8530d805368d6b83e76",
+    "Items":  [
+                  {
+                      "Id":  "A59-01",
+                      "Status":  "IMPLEMENTED_CORE_VERIFIED_LIVE_GUI_SQL_OPEN",
+                      "InitialDisplayOperations":  [
+                                                       "Content.Catalog",
+                                                       "Content.ImagePage",
+                                                       "Content.Copies",
+                                                       "Content.ImageRotations",
+                                                       "Stamp.DisplayImage"
+                                                   ],
+                      "InitialCountAt3Pages":  5,
+                      "InitialCountAt1000Pages":  5,
+                      "InitialTimingMs":  null,
+                      "InitialTimingGate":  "Live database timing and payload volume not measured",
+                      "UnvisitedPageDelta":  0,
+                      "ReturnDelta":  0,
+                      "RotationDelta":  0,
+                      "ZoomDelta":  0,
+                      "ThumbnailDelta":  0,
+                      "SameContextFocusDelta":  0,
+                      "EvidenceBoundary":  "Real SQL provider classes and workers; recording executor with synthetic rows, not live SQL profiler"
+                  },
+                  {
+                      "Id":  "A59-02",
+                      "Status":  "IMPLEMENTED_CORE_VERIFIED_COMBINED_GUI_OPEN",
+                      "Identity":  "Window + typed origin + document + image revision + page",
+                      "StoredRotationSeparate":  true,
+                      "EditorIdentity":  "Stable GUID + physical source page",
+                      "ThreeDistinctActualWorkerPages":  true,
+                      "FourTurnsAndInverse":  true,
+                      "IndependentWindowsAndVariants":  true
+                  }
+              ],
+    "Budgets":  {
+                    "MaximumStamps":  4096,
+                    "ImageArtworkBytes":  67108864,
+                    "CatalogArtworkBytes":  134217728,
+                    "CatalogRotationRows":  400000,
+                    "CatalogImages":  1024,
+                    "EagerFullPageBitmaps":  0,
+                    "SessionLeaseDecoderLimitsUnchanged":  true,
+                    "FullPageCacheDefault":  "OFF",
+                    "NoDdl":  true,
+                    "NoProductionWrites":  true,
+                    "CentralSql120AndDeadlineUnchanged":  true
+                },
+    "Runs":  [
+                 {
+                     "Name":  "ManagedA59",
+                     "Product":  "74d3647a16b7968b9847ab2d31a83d45998a0549",
+                     "ArtifactDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\docview-a59-notification-managed-4259c49f",
+                     "Supervisor":  {
+                                        "Success":  true,
+                                        "NativeExitCode":  0,
+                                        "NormalExit":  true,
+                                        "ForcedCleanup":  false,
+                                        "DeadlineSeconds":  300,
+                                        "WholeTreeProven":  true,
+                                        "RetainedSubsetProven":  true,
+                                        "PipesDrained":  true,
+                                        "ObservedOwnProcesses":  13,
+                                        "FailureType":  null
+                                    },
+                     "Release":  {
+                                     "MutexReturned":  true,
+                                     "SharedAdmission":  false,
+                                     "Mode":  "A59",
+                                     "Backend":  "Managed"
+                                 },
+                     "Tests":  {
+                                   "Total":  47,
+                                   "Passed":  47,
+                                   "Failed":  0,
+                                   "Skipped":  0,
+                                   "Failures":  [
+
+                                                ]
+                               }
+                 },
+                 {
+                     "Name":  "NativeA59",
+                     "Product":  "74d3647a16b7968b9847ab2d31a83d45998a0549",
+                     "ArtifactDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\docview-a59-notification-native-20cd7b27",
+                     "Supervisor":  {
+                                        "Success":  true,
+                                        "NativeExitCode":  0,
+                                        "NormalExit":  true,
+                                        "ForcedCleanup":  false,
+                                        "DeadlineSeconds":  300,
+                                        "WholeTreeProven":  true,
+                                        "RetainedSubsetProven":  true,
+                                        "PipesDrained":  true,
+                                        "ObservedOwnProcesses":  53,
+                                        "FailureType":  null
+                                    },
+                     "Release":  {
+                                     "MutexReturned":  true,
+                                     "SharedAdmission":  false,
+                                     "Mode":  "A59",
+                                     "Backend":  "Native"
+                                 },
+                     "Tests":  {
+                                   "Total":  47,
+                                   "Passed":  47,
+                                   "Failed":  0,
+                                   "Skipped":  0,
+                                   "Failures":  [
+
+                                                ]
+                               }
+                 },
+                 {
+                     "Name":  "ManagedBroader",
+                     "Product":  "0dafb69430688317a35a667f46e92c38c496375c",
+                     "ArtifactDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\docview-a59-final-regression-f5837b5e",
+                     "Supervisor":  {
+                                        "Success":  false,
+                                        "NativeExitCode":  1,
+                                        "NormalExit":  true,
+                                        "ForcedCleanup":  false,
+                                        "DeadlineSeconds":  300,
+                                        "WholeTreeProven":  true,
+                                        "RetainedSubsetProven":  true,
+                                        "PipesDrained":  true,
+                                        "ObservedOwnProcesses":  39,
+                                        "FailureType":  null
+                                    },
+                     "Release":  {
+                                     "MutexReturned":  true,
+                                     "SharedAdmission":  false,
+                                     "Mode":  "Tests",
+                                     "Backend":  "Managed"
+                                 },
+                     "Tests":  {
+                                   "Total":  120,
+                                   "Passed":  119,
+                                   "Failed":  1,
+                                   "Skipped":  0,
+                                   "Failures":  [
+                                                    "DocView.Tests.ThumbnailSql56Tests.SourceSwitchDuringBatchCannotPublishOldPixels"
+                                                ]
+                               }
+                 },
+                 {
+                     "Name":  "NativeWpfBuild",
+                     "Product":  "0dafb69430688317a35a667f46e92c38c496375c",
+                     "ArtifactDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\docview-a59-final-build-native-9f72be41",
+                     "Supervisor":  {
+                                        "Success":  true,
+                                        "NativeExitCode":  0,
+                                        "NormalExit":  true,
+                                        "ForcedCleanup":  false,
+                                        "DeadlineSeconds":  300,
+                                        "WholeTreeProven":  true,
+                                        "RetainedSubsetProven":  true,
+                                        "PipesDrained":  true,
+                                        "ObservedOwnProcesses":  24,
+                                        "FailureType":  null
+                                    },
+                     "Release":  {
+                                     "MutexReturned":  true,
+                                     "SharedAdmission":  false,
+                                     "Mode":  "Build",
+                                     "Backend":  "Native"
+                                 }
+                 }
+             ],
+    "Manifest":  [
+                     {
+                         "Path":  "src/DocView.Application/Content/DocumentContentCatalog.Display59.cs",
+                         "SHA256":  "56321808115463135e7ed4d8c3ed4bd656c28bc778fcb397928f148774e03157"
+                     },
+                     {
+                         "Path":  "src/DocView.Application/Content/DocumentContentCatalog.cs",
+                         "SHA256":  "ac8d6754447b32cfca08054f2dcf38b624620cd52ab02dbf7c194de03635f81f"
+                     },
+                     {
+                         "Path":  "src/DocView.Application/Content/DocumentPreview.Display59.cs",
+                         "SHA256":  "7b07dc8130695fe6b52c338d28c87b4809ad173d6fe0bf2352456a4a415d169e"
+                     },
+                     {
+                         "Path":  "src/DocView.Application/Content/DocumentPreview.cs",
+                         "SHA256":  "ee22c68abb4f5ffc8f262f9f63f1cddcea44ed73cf33fb6df6e8f715651828d7"
+                     },
+                     {
+                         "Path":  "src/DocView.Application/Content/DocumentSessionRegistry.cs",
+                         "SHA256":  "2a9ab6b74d28ed374b1b2800c3568ba258a67f63463287760c386353751c1775"
+                     },
+                     {
+                         "Path":  "src/DocView.Application/Content/IDocumentPageOverlayComposer.cs",
+                         "SHA256":  "69126c34022c066f5917226c9cc9d9a2413c6c4a21c22a3dcf9b838181992195"
+                     },
+                     {
+                         "Path":  "src/DocView.Application/Content/ThumbnailImageLoad.cs",
+                         "SHA256":  "9f15d36720cb34815fb5cc443cd7f1f12a4a722e35019ce66c894323c876dc9f"
+                     },
+                     {
+                         "Path":  "src/DocView.Application/DocumentEditingSession/DocumentEditingAccessService.cs",
+                         "SHA256":  "f998e25329fe82490526c72fbbe90b861a564cd0417e139fc1c930f54f7b3444"
+                     },
+                     {
+                         "Path":  "src/DocView.Application/DocumentEditingSession/DocumentEditingSession.Thumbnails.cs",
+                         "SHA256":  "b6adb7d2d1b8f9369167592f0d2f281059ee21151052d8872e1cdf2247705b1d"
+                     },
+                     {
+                         "Path":  "src/DocView.Application/DocumentEditingSession/DocumentEditingSession.cs",
+                         "SHA256":  "c9df685dd8e772f44ae54c96afece779c996399d19f68f552f61f56fff8d3f19"
+                     },
+                     {
+                         "Path":  "src/DocView.Application/DocumentEditingSession/DocumentEditingSessionFactory.cs",
+                         "SHA256":  "d71b6ec9eca050098c2e7953deec655a49c21bed49a70dea5e3d4bce7bbb216b"
+                     },
+                     {
+                         "Path":  "src/DocView.Application/DocumentEditingSession/DocumentEditingSourceAuthority.cs",
+                         "SHA256":  "b0faff16f8b9a1186ef28a98b005e0146a1de6e867a436bdb8c6e911c249da4e"
+                     },
+                     {
+                         "Path":  "src/DocView.Application/Signatures/DocumentStampDisplaySnapshot59.cs",
+                         "SHA256":  "340da2e844b78cce737ab371127b8067f373781f35e3ce9853832cd0b5a6af69"
+                     },
+                     {
+                         "Path":  "src/DocView.Application/Signatures/DocumentStampOverlayService.cs",
+                         "SHA256":  "e0f7ceb3151c2199ee67667dbbe86d9a916296a484fa748fef544de499b9fcbe"
+                     },
+                     {
+                         "Path":  "src/DocView.Application/Signatures/DocumentStampPageComposer.cs",
+                         "SHA256":  "f6c6b3b3b7e28744b2d7ad25e68c3bb0afd6725019975e4ebb1417bef4ff6605"
+                     },
+                     {
+                         "Path":  "src/DocView.Persistence.SqlServer/Archive/SqlStandImageCatalog.cs",
+                         "SHA256":  "4e6253f19e9c5c41651ebd52eec51b7027e195ff0204097a42101c9579911530"
+                     },
+                     {
+                         "Path":  "src/DocView.Persistence.SqlServer/Content/SqlDocumentContentReader.Rotations.cs",
+                         "SHA256":  "075b04c84b06053c2a525c72cf46296b63998759c79b52524234c4d042dbbab3"
+                     },
+                     {
+                         "Path":  "src/DocView.Persistence.SqlServer/Content/SqlDocumentContentReader.cs",
+                         "SHA256":  "40d6793c97dcdcbb0ac825015da4207cd8090cf040422a43eec3d4953bf98145"
+                     },
+                     {
+                         "Path":  "src/DocView.Persistence.SqlServer/Signatures/SqlDocumentStampOverlayReader.cs",
+                         "SHA256":  "23d6169a1f193d3451053a478427476284f601687e00cff9e7082726d602b64e"
+                     },
+                     {
+                         "Path":  "src/DocView.Presentation.Core/PreviewViewModel/PreviewViewModel.Commands.cs",
+                         "SHA256":  "87e02c519923d42d2089a1491727d90f06aa154c4a40e19a0fa15477d4b0fd93"
+                     },
+                     {
+                         "Path":  "src/DocView.Presentation.Core/PreviewViewModel/PreviewViewModel.Content.cs",
+                         "SHA256":  "7504e9707741deaea4ede7a8805bcabc60371afe72bb1112c1fc5f1ba573ad6b"
+                     },
+                     {
+                         "Path":  "src/DocView.Presentation.Core/PreviewViewModel/PreviewViewModel.OverlayRefresh57.cs",
+                         "SHA256":  "9c8911dc1c9c3f6f69a01fb6639057f7e8738b10fd5069ea430826d31ff89399"
+                     },
+                     {
+                         "Path":  "src/DocView.Presentation.Core/PreviewViewModel/PreviewViewModel.PageRotation59.cs",
+                         "SHA256":  "96bfa479828da6b556db3517a9d00a56faaca042520423566b1ea1a78e4787a7"
+                     },
+                     {
+                         "Path":  "src/DocView.Presentation.Core/PreviewViewModel/PreviewViewModel.Rotation57.cs",
+                         "SHA256":  "3678c796bd7d6d1fb59a016c755b57b3f5ec9d6b8ed9b387ed7512f617138636"
+                     },
+                     {
+                         "Path":  "src/DocView.Presentation.Core/PreviewViewModel/PreviewViewModel.Session.cs",
+                         "SHA256":  "140ff43b60ebd663b84714499068a8994378fcb89f4412d7e28ba7db1cfe49cf"
+                     },
+                     {
+                         "Path":  "src/DocView.Presentation.Core/PreviewViewModel/PreviewViewModel.cs",
+                         "SHA256":  "b9c2386266ca34ee31c1b68b85b5244ce7279a9a9d6de400a1db8800109bf9a8"
+                     },
+                     {
+                         "Path":  "tests/DocView.Tests/DocumentFullPageCacheTests.cs",
+                         "SHA256":  "ab6f0a2a05d5488d91e0ce859467464a63f2d3114cd92496a1b840742c9ff5df"
+                     },
+                     {
+                         "Path":  "tests/DocView.Tests/DocumentSessionBudgetTests.cs",
+                         "SHA256":  "89cf8f4115e47fffc1b603be5ad91e3d770c801262493abcaffb3b3c3d303304"
+                     },
+                     {
+                         "Path":  "tests/DocView.Tests/DocumentViewerContentTests.cs",
+                         "SHA256":  "255042e644c77ba44ad31ebb49064be2f641d55da430eeebd7e618b9eed5d274"
+                     },
+                     {
+                         "Path":  "tests/DocView.Tests/Editing/DocumentEditingSessionTests.cs",
+                         "SHA256":  "83fd7975d396ca6aced499672a2b76bcfd58d12560195755099b7cd82fb34e5f"
+                     },
+                     {
+                         "Path":  "tests/DocView.Tests/ImageDisplay59Tests.cs",
+                         "SHA256":  "02b638842d57625c4c9e532909692e945f7af31e1c8d8b53b510341f9f6fe0c0"
+                     },
+                     {
+                         "Path":  "tests/DocView.Tests/PageReadEfficiencyTests.cs",
+                         "SHA256":  "c1dda51539e587e813bc6c0068fa17868b7bdc25a9fed094faadb809c6644e91"
+                     },
+                     {
+                         "Path":  "tests/DocView.Tests/PreviewDetailTests.cs",
+                         "SHA256":  "b9b56546a64556c331f679e5804237252d7306754240e251a84674c5df72df76"
+                     },
+                     {
+                         "Path":  "tests/DocView.Tests/PreviewTests.cs",
+                         "SHA256":  "051dfbd46485e00df0cea3e86b697a0e06ac70c35fe02d312218ed6d3bb2057f"
+                     },
+                     {
+                         "Path":  "tests/DocView.Tests/SignatureOverlayRefresh57Tests.cs",
+                         "SHA256":  "1376e3cb2d3ba371d5dbe8e852c43f629e5c204b20142a0f46bf0f436395ac8c"
+                     },
+                     {
+                         "Path":  "tests/DocView.Tests/ThumbnailSql56Tests.cs",
+                         "SHA256":  "aa919638ed019a3eeba1167ef993c1af2918d540d4b2d8156d75eb2abd19e25f"
+                     },
+                     {
+                         "Path":  "tests/DocView.Tests/Ui59NavigationTests.cs",
+                         "SHA256":  "f44d8cde1bd2321712e7329bcaa76193f00f502e7f5a9a6ef7591171b53e4fb1"
+                     },
+                     {
+                         "Path":  "tools/validation/sql-page-rotation-59/Invoke-Checks.ps1",
+                         "SHA256":  "da4a27f38fc9be4245c05bed3ebd743b00f20ccdfa43727c6e4fdc6fdbc8f68e"
+                     }
+                 ],
+    "OpenGates":  [
+                      "B thumbnail source-switch regression: one broader focused test fails",
+                      "Immutable combined routed GUI proof across viewer/editor surfaces",
+                      "Quiet live SQL executor/profiler + real notification correlation + initial timing/volume",
+                      "Coordinator review"
+                  ],
+    "PreservedUserFiles":  [
+                               "DocumentEditingHostService.cs",
+                               "tools/validation/merge-only-09/"
+                           ],
+    "PreservedLocalEdits":  "Pre-task preservation stash retained",
+    "Publication":  "No new package built"
+}
