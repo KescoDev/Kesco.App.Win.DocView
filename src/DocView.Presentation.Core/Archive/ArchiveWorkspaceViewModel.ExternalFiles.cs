@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using DocView.Domain;
+using DocView.Application;
 
 namespace DocView.Presentation.Core;
 
@@ -105,7 +106,12 @@ public sealed partial class ArchiveWorkspaceViewModel
             if (!previous.TryGetValue(entry.FullPath, out var existing) || existing.IsDirectory != entry.IsDirectory) return entry;
             existing.File = entry.File; return existing;
         }).ToArray();
-        ReconcileNodes(root.Children, reconciled.Where(entry => entry.IsDirectory).ToArray());
+        // Scanner directories are an eager tree, independent of the selected folder's bounded file page.
+        bool scannerDirectory = externalRoots.Where(node => node.Kind == LegacyWorkspaceContext.Scaner)
+            .Any(node => node.DirectoryNode is { } scanner &&
+                (string.Equals(path, scanner.FullPath, StringComparison.OrdinalIgnoreCase) ||
+                 path.StartsWith(scanner.FullPath.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)));
+        if (!scannerDirectory) ReconcileNodes(root.Children, reconciled.Where(entry => entry.IsDirectory).ToArray());
         ReconcileNodes(root.Files, reconciled.Where(entry => !entry.IsDirectory).ToArray());
         foreach (var node in FileNodes().Where(node => node.IsDirectory)) node.IsSelected = ReferenceEquals(node, root);
         IsExternalFile = true; IsShared = false; IsSearch = false; IsCatalog = false;

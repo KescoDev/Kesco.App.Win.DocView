@@ -26,6 +26,7 @@ public sealed partial class ArchiveWorkspaceViewModel
         {
             var node = Directory(directory.Path);
             ReconcileNodes(node.Children, directory.Directories.Select(Directory).OrderBy(child => child.Caption, StringComparer.OrdinalIgnoreCase).ToArray());
+            if (!directory.FilesLoaded) continue;
             var oldFiles = node.Files.ToDictionary(file => file.FullPath, StringComparer.OrdinalIgnoreCase);
             ReconcileNodes(node.Files, directory.Files.Select(file =>
             {

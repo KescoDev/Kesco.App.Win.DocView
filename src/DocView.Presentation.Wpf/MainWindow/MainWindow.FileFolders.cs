@@ -60,7 +60,7 @@ internal sealed partial class MainWindow
             {
                 if (!closing && externalFolderVisible && !workspace.IsPreparingNavigation && ReferenceEquals(externalFolder, session) && workspace.IsExternalFile)
                 { workspace.ShowExternalDirectory(session!.Directory, session.Entries); UpdateFolderList(); }
-            }, readAllPages: true);
+            });
             await session.RefreshAsync(token); return session;
         }
         catch { if (session is not null) await session.DisposeAsync(); else await source.DisposeAsync(); throw; }
@@ -146,7 +146,7 @@ internal sealed partial class MainWindow
     }
     private async Task ReadNextExternalFilesAsync()
     {
-        if (externalFolderKind == IncomingFolderKind.Scanner || externalFolderPaging || externalOpening || !externalFolderVisible || externalFolder is not { HasMore: true } folder) return;
+        if (externalFolderPaging || externalOpening || !externalFolderVisible || externalFolder is not { HasMore: true } folder) return;
         externalFolderPaging = true;
         try { await folder.NextAsync(startupLifetime.Token); }
         finally { externalFolderPaging = false; }
