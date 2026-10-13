@@ -26,6 +26,9 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
     private readonly TextBlock status = new() { TextTrimming = TextTrimming.CharacterEllipsis };
     private readonly TextBlock previewCaption = new() { TextTrimming = TextTrimming.CharacterEllipsis };
     private readonly DocumentContentSurface? contentSurface;
+    private DatabaseWaitCursor.PanelRegistration? listWait;
+    private readonly List<IDisposable> waitBindings = [];
+    internal DocumentContentSurface? OverlaySurface => contentSurface;
     private readonly ILogger logger;
     private readonly Button ok, open, refresh;
     private readonly Func<DocumentReadContext, int, CancellationToken, Task>? openDocument;
@@ -151,6 +154,7 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
         if (surface.Preview is { } previewModel)
         {
             contentSurface = contentFactory?.Invoke(previewModel) ?? new DocumentContentSurface(previewModel, this.logger);
+            contentSurface.OverlayRefresher = surface.RefreshOverlaysAsync;
             viewer.Children.Add(contentSurface);
         }
         else viewer.Children.Add(DialogCaptions.Static(new TextBlock { Text = "Просмотр изображения недоступен на этом стенде.", TextWrapping = TextWrapping.Wrap }, TextBlock.TextProperty));
@@ -169,6 +173,8 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
         documents.MouseDoubleClick += async (_, _) => { if (controller.CanAccept) await AcceptAsync(); };
         AttachPaging(documents, () => controller.Offset, () => controller.HasMore, offset => ChangePageAsync(offset));
         AttachPaging(people, () => surface.PeopleOffset, () => surface.HasMorePeople, surface.PeoplePageAsync);
+        listWait = DatabaseWaitCursor.RegisterPanel(documents, "List");
+        waitBindings.Add(listWait.Bind(surface, "List")); waitBindings.Add(listWait.Bind(controller, "List"));
         controller.PropertyChanged += Changed; surface.PropertyChanged += Changed;
         if (surface.Preview is { } preview) preview.PropertyChanged += Changed;
         Loaded += async (_, _) => { initial = InitializeAsync(); await initial; };
@@ -283,6 +289,6 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
             logger.LogWarning("Nested document picker cleanup failed: {ExceptionType}", error.GetType().Name);
             throw;
         }
-        finally { lifetime.Dispose(); }
+        finally { foreach (var binding in waitBindings) binding.Dispose(); waitBindings.Clear(); listWait?.Dispose(); lifetime.Dispose(); }
     }
 }

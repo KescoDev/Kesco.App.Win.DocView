@@ -230,7 +230,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
     {
         return CommandIcons.Content(id, caption, iconOnly: true);
     }
-    private void Changed(object? sender, PropertyChangedEventArgs args) { if (!closing) Render(); }
+    private void Changed(object? sender, PropertyChangedEventArgs args) { if (!closing) { Render(); ObserveOverlayReadiness(); } }
     /// <summary>Renders already-authorized state only; catalog/variant changes never construct all page visuals.</summary>
     internal void Render()
     {
@@ -259,7 +259,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
                 imageArea.ColumnDefinitions[0].Width = thumbnailWidth;
             imageArea.ColumnDefinitions[1].Width = new(showThumbnails ? 5 : 0);
             thumbnails.Visibility = thumbnailSplitter.Visibility = showThumbnails ? Visibility.Visible : Visibility.Collapsed;
-            status.Text = string.Join(" · ", new[] { preview.ContentStatus, preview.CopyStatus, preview.CommandError, preview.DetailStatus, editingEntry?.Status, inlineEditor?.Status, stamps?.Status, isWeb ? (electronic?.Status ?? "Браузерный адаптер недоступен.") : preview.Status }.Where(x => !string.IsNullOrWhiteSpace(x)));
+            status.Text = string.Join(" · ", new[] { overlayStatus, preview.ContentStatus, preview.CopyStatus, preview.CommandError, preview.DetailStatus, editingEntry?.Status, inlineEditor?.Status, stamps?.Status, isWeb ? (electronic?.Status ?? "Браузерный адаптер недоступен.") : preview.Status }.Where(x => !string.IsNullOrWhiteSpace(x)));
             var frame = preview.Frame;
             if (!ReferenceEquals(displayed, frame))
             {

@@ -9,17 +9,24 @@ namespace DocView.Presentation.Wpf;
 internal sealed class NativeBrowserWaitProjection : IDisposable
 {
     private readonly NativeBrowserView browser;
-    private readonly Guid? panel;
+    private Guid? panel;
     private DispatcherOperation? pending;
     private bool disposed;
     internal NativeBrowserWaitProjection(NativeBrowserView browser)
     {
         this.browser = browser;
         panel = DatabaseWaitCursor.FindPanel(browser);
+        browser.Loaded += Loaded;
         DatabaseWaitCursor.PanelChanged += Changed;
         browser.SetDesktopWait(DatabaseWaitCursor.IsPanelWaiting(panel, browser.Dispatcher));
     }
     private void Changed(Guid owner, bool waiting) { if (owner == panel) _ = RefreshAsync(); }
+    private void Loaded(object sender, System.Windows.RoutedEventArgs args)
+    {
+        if (disposed) return;
+        panel = DatabaseWaitCursor.FindPanel(browser);
+        browser.SetDesktopWait(DatabaseWaitCursor.IsPanelWaiting(panel, browser.Dispatcher));
+    }
     private Task RefreshAsync()
     {
         if (browser.Dispatcher.HasShutdownStarted || browser.Dispatcher.HasShutdownFinished) return Task.CompletedTask;
@@ -37,6 +44,7 @@ internal sealed class NativeBrowserWaitProjection : IDisposable
     public void Dispose()
     {
         if (disposed) return; disposed = true;
-        DatabaseWaitCursor.PanelChanged -= Changed; pending?.Abort(); pending = null;
+        DatabaseWaitCursor.PanelChanged -= Changed; browser.Loaded -= Loaded; pending?.Abort(); pending = null;
+        browser.SetDesktopWait(false);
     }
 }

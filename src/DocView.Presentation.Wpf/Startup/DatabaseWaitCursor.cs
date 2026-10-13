@@ -2,6 +2,7 @@ using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
+using System.Windows.Media;
 using DocView.Application;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -18,10 +19,12 @@ internal sealed class DatabaseWaitCursor : IDisposable
     internal static Guid? FindPanel(FrameworkElement target)
     {
         if (!coordinators.TryGetValue(target.Dispatcher, out var owner)) return null;
-        for (DependencyObject? node = target; node is not null; node = node is FrameworkElement element ? element.Parent : null)
+        for (DependencyObject? node = target; node is not null; node = Parent(node))
             foreach (var pair in owner.Panels) if (pair.Value.Target.TryGetTarget(out var panel) && ReferenceEquals(node, panel)) return pair.Key;
         return null;
     }
+    private static DependencyObject? Parent(DependencyObject node) => LogicalTreeHelper.GetParent(node)
+        ?? (node is Visual || node is System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(node) : null);
     internal static bool IsPanelWaiting(Guid? id, Dispatcher dispatcher) => id is { } value && coordinators.TryGetValue(dispatcher, out var owner) &&
         owner.Panels.TryGetValue(value, out var panel) && panel.Leases.Count > 0;
     private static void Notify(Guid id, bool waiting)
@@ -35,6 +38,8 @@ internal sealed class DatabaseWaitCursor : IDisposable
     internal static PanelRegistration RegisterPanel(FrameworkElement panel, string role)
     {
         panel.Dispatcher.VerifyAccess(); var owner = coordinators.GetValue(panel.Dispatcher, d => new(d));
+        if (owner.Panels.Values.Any(value => value.Target.TryGetTarget(out var target) && ReferenceEquals(target, panel)))
+            throw new InvalidOperationException("Panel wait owner already registered.");
         Guid id = Guid.NewGuid(); owner.Panels.Add(id, new(panel, role)); return new(owner, id);
     }
     internal static async Task<IDisposable> EnterPageLoadingAsync(Dispatcher dispatcher)

@@ -15,6 +15,7 @@ internal sealed class EmployeeProfileWindow : Window, IOwnedLookupWindow
 {
     private readonly ElectronicFormDisplay display;
     private readonly ContentControl surface = new();
+    private readonly DatabaseWaitCursor.PanelRegistration browserWait;
     private readonly TextBlock status = new() { Margin = new Thickness(4), TextWrapping = TextWrapping.Wrap };
     private readonly CancellationTokenSource lifetime = new();
     private readonly TaskCompletionSource completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -28,6 +29,7 @@ internal sealed class EmployeeProfileWindow : Window, IOwnedLookupWindow
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         AutomationProperties.SetAutomationId(this, "Signatures.EmployeeProfile");
         var layout = new DockPanel(); DockPanel.SetDock(status, Dock.Bottom); layout.Children.Add(status); layout.Children.Add(surface); Content = layout;
+        browserWait = DatabaseWaitCursor.RegisterPanel(surface, "Browser");
         display = new(surface, Path.Combine(AppContext.BaseDirectory, "BrowserHost", "DocView.Browser.Host.exe"),
             new HashSet<string> { BrowserOrigins.Origin(address) }, logger);
         display.StateChanged += state => { if (!allowClose && state == ElectronicFormDisplayState.Failed) status.Text = "Карточка недоступна. Закройте окно и повторите открытие."; };
@@ -35,11 +37,11 @@ internal sealed class EmployeeProfileWindow : Window, IOwnedLookupWindow
         Closed += (_, _) => completion.TrySetResult();
         async Task LoadAsync()
         {
-            surface.Cursor = Cursors.Wait; status.Text = "Загрузка карточки сотрудника…";
+            browserWait.SetLoading(true); status.Text = "Загрузка карточки сотрудника…";
             try { await display.ShowDocumentAsync(address, lifetime.Token); status.Text = ""; }
             catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
             catch (Exception error) { logger.LogWarning(error, "Employee profile navigation failed for {EmployeeId}", employeeId); status.Text = "Не удалось открыть карточку сотрудника."; }
-            finally { surface.Cursor = null; }
+            finally { browserWait.SetLoading(false); }
         }
     }
     protected override void OnClosing(CancelEventArgs args)
@@ -53,7 +55,7 @@ internal sealed class EmployeeProfileWindow : Window, IOwnedLookupWindow
         lifetime.Cancel();
         await Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.Background);
         try { await startup; await display.ClearAsync(CancellationToken.None); }
-        finally { lifetime.Dispose(); allowClose = true; Close(); }
+        finally { browserWait.Dispose(); lifetime.Dispose(); allowClose = true; Close(); }
     }
     internal static async Task ShowAsync(Window owner, Uri address, int employeeId, ILogger logger, CancellationToken token)
     {

@@ -33,6 +33,7 @@ internal sealed partial class DocumentWindow : Window
     private Exception? shutdownFailure;
     private bool closing, allowClose;
     internal DocumentSessionKey SessionKey => new(controller.Context, controller.DocumentId);
+    internal DocumentContentSurface OverlaySurface => surface;
     /// <summary>Main owner supplies display-only principal facts without another directory read or permission grant.</summary>
     internal void SetMessageDisplayActor(int? actorId) => controller.SetMessageDisplayActor(actorId);
     internal DocumentWindow(DocumentWindowViewModel controller, ElectronicFormNavigationService? forms, WebFormConfiguration? configuration,

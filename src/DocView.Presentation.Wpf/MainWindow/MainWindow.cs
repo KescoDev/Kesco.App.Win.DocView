@@ -537,6 +537,7 @@ internal sealed partial class MainWindow : Window
     }
     private void UpdateState()
     {
+        WakeOverlays();
         foreach (var child in documentWindows.Values.ToArray()) child.SetMessageDisplayActor(closing ? null : shell.OwnEmployeeId);
         contentSurface?.InlineEditor?.SetInteractionBlocked(closing || workspace.IsPreparingNavigation ||
             workWindow is not null || nativeSaveBusy || NativeCommandIsOpen || catalogDialog is not null || folderEditor is not null || history?.IsBusy == true);
@@ -591,6 +592,7 @@ internal sealed partial class MainWindow : Window
             mainWindow: true, signaturePanel: signaturePanelFactory?.Invoke(model.Preview, this),
             stampEntryFactory: editingResources is DocumentEditingRuntime editing ? surface => editing.CreateStampEntry(model.Preview, this, surface) : null,
             embeddedRuntime: editingResources as DocumentEditingRuntime, hostCommands: true);
+        contentSurface.OverlayReadinessChanged += OverlayReadinessChanged;
         if (contentSurface.InlineEditor is { } pane)
         { workspace.ConfigureNavigationGuard(PrepareMainContentNavigationAsync, logger); pane.PropertyChanged += ModelChanged; }
         else workspace.ConfigureNavigationGuard(PrepareMainContentNavigationAsync, logger);
@@ -970,7 +972,7 @@ internal sealed partial class MainWindow : Window
             catch (OperationCanceledException) when (startupLifetime.IsCancellationRequested) { }
             catch (Exception error) { logger.LogError(error, "Captured native copy did not complete before parent shutdown"); }
             if (contentSurface?.InlineEditor is { } pane) pane.PropertyChanged -= ModelChanged;
-            if (contentSurface is not null) await contentSurface.DisposeAsync();
+            if (contentSurface is not null) { contentSurface.OverlayReadinessChanged -= OverlayReadinessChanged; await contentSurface.DisposeAsync(); }
             await shell.DisposeAsync();
             if (model.ReadMarks is { } reads) { await reads.DisposeAsync(); reads.PropertyChanged -= ModelChanged; }
             if (folderEditor is { } editor) { editor.IsEnabled = false; await folderViewModel.DisposeAsync(); editor.Close(); }

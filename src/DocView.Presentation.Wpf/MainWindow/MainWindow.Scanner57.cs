@@ -38,6 +38,7 @@ internal sealed partial class MainWindow
     }
     private async Task RefreshScannerSubtreeAsync(string path, CancellationToken token)
     {
+        using var route = listWait?.Route();
         var owner = scannerRoot; long revision = scannerReadRevision;
         if (!IsScannerDirectory(path)) return;
         var access = new ExternalDirectoryAccess(Environment.ProcessPath!);
@@ -55,6 +56,7 @@ internal sealed partial class MainWindow
         try { await previous; } catch (Exception error) { logger.LogDebug(error, "Previous scanner enumeration drained"); }
         if (closing || revision != scannerReadRevision) return;
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(startupLifetime.Token);
+        using var route = listWait?.Route();
         cancellation.CancelAfter(TimeSpan.FromMinutes(5)); scannerReadCancellation = cancellation;
         try
         {

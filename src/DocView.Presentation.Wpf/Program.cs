@@ -334,7 +334,7 @@ internal static partial class Program
                 {
                     var address = await new EmployeeProfileNavigation(webAddresses).ResolveAsync(employee, token);
                     await EmployeeProfileWindow.ShowAsync(owner, address, employee, logging.CreateLogger<EmployeeProfileWindow>(), token);
-                });
+                }, refreshOverlay: scope => main!.PublishSignatureOverlay(scope));
         DocumentPropertiesWindow CreateProperties(DocumentReadContext context, int id, System.Windows.Window owner)
         {
             DocumentPropertiesWindow? window = null;
