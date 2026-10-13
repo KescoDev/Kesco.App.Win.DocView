@@ -49,6 +49,8 @@ internal static partial class Program
         string origin = server.Urls.Single();
         var allowed = new HashSet<string>(StringComparer.Ordinal) { origin };
         var web = new ContentControl(); Window.Width = 620; Window.Height = 470; Window.Content = web; await Layout();
+        var waits = Wpf.GetType("DocView.Presentation.Wpf.DatabaseWaitCursor", true)!;
+        using var registeredPanel = (IDisposable)waits.GetMethod("RegisterPanel", Hidden)!.Invoke(null, [web, "Browser"])!;
         var type = Wpf.GetType("DocView.Presentation.Wpf.ElectronicFormDisplay")!;
         var display = (IElectronicFormDisplay)Activator.CreateInstance(type, Hidden, null,
             [web, Path.Combine(AppContext.BaseDirectory, "BrowserHost", "DocView.Browser.Host.exe"), allowed, logger,
@@ -57,6 +59,18 @@ internal static partial class Program
         Results.Add(new { Case = "OriginPolicyIdentity", Enforced = oldRestriction, Changed = false });
         try
         {
+            foreach (bool main in new[] { true, false })
+            foreach (string template in new[] { origin + "/form", origin + "/form?marker=A%2BB+text", origin + "/form#section", origin + "/form?marker=A%2BB+text#section" })
+            {
+                var address = new ElectronicFormNavigationPolicy().Resolve(new(new(42, 7, true, true, template), Guid.NewGuid(), main, true, null, allowed));
+                int before = requests.Count;
+                await display.ShowDocumentAsync(address, Token); await Layout();
+                await Until(() => requests.Count > before);
+                Check(requests.Last().GetType().GetProperty("Query")!.GetValue(requests.Last())?.ToString() == address.Query, "NativeGet58:" + main + ":Fragment=" + (address.Fragment.Length > 0));
+                Check(web.Cursor != System.Windows.Input.Cursors.Wait, "BrowserPanelIdleAfterMainLoaded58");
+                Results.Add(new { Case = "Url58", Main = main, Uri = address.AbsoluteUri, ActualGetQuery = address.Query, FragmentSentToServer = false });
+                await display.ClearAsync(Token);
+            }
             foreach (bool main in new[] { true, false })
             {
                 var subscription = Guid.NewGuid();
@@ -89,6 +103,9 @@ internal static partial class Program
             {
                 Stage = "SignalR fixture " + transport; int connections = FormsHub57.Connections;
                 await display.ShowDocumentAsync(new(origin + "/form?transport=" + transport), Token);
+                using (var unrelatedRoute = DocView.Application.DatabaseActivity.RoutePanel(Guid.NewGuid()))
+                using (var unrelatedSql = await DocView.Application.DatabaseActivity.EnterAsync())
+                    Check(web.Cursor != System.Windows.Input.Cursors.Wait, "UnrelatedSqlDoesNotWaitBrowser58:" + transport);
                 var browser = (NativeBrowserView)web.Content;
                 await Until(() => FormsHub57.Connections > connections);
                 await NativeAction(browser, 50, 30, false, desktopInput, "SignalRButton:" + transport);

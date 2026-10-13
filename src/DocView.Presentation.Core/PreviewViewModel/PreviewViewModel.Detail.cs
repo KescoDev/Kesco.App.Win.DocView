@@ -74,6 +74,7 @@ public sealed partial class PreviewViewModel
                 activeDetail = cancellation;
                 try
                 {
+                    using var panelRoute = DatabaseActivity.RoutePanel(this, "Content");
                     // The overview is already visible. Let rapid page/scroll/layout input
                     // settle before another authorized SQL/read/decode cycle, rather than
                     // starting an ROI that will cancel and restart the shared native worker.

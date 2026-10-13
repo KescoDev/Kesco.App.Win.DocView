@@ -55,6 +55,7 @@ public sealed partial class DocumentEditorViewModel
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token, view.DraftOwner.Lifetime);
         await renderSlot.RunAsync(async ct =>
         {
+            using var panelRoute = DatabaseActivity.RoutePanel(this, "Content");
             var result = await view.DraftOwner.ExecuteAsync(new RenderEditingPage(page.Id, revision, maxWidth, maxHeight, capturedView), ct);
             if (result.State is not null && !IsClosed)
                 await ApplyAsync(new(result.StateVersion, result.State, result.Outcome == EditingRequestOutcome.Closed));

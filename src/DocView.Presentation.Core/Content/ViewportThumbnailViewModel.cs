@@ -65,6 +65,7 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
     }
     private async Task<ThumbnailImageLoad> EnsureImageAsync(DocumentReadContext context, DocumentImageMetadata image, CancellationToken token)
     {
+        using var panelRoute = DatabaseActivity.RoutePanel(this, "Thumbnails");
         if (loadedImage is { } existing) return existing;
         long epoch = imageGeneration;
         var pending = imagePreparation ??= content.PrepareThumbnailsAsync(context, image, token);
@@ -166,6 +167,7 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
     }
     private async Task PumpAsync()
     {
+        using var panelRoute = DatabaseActivity.RoutePanel(this, "Thumbnails");
         try
         {
             while (!closed && demand is { } captured)

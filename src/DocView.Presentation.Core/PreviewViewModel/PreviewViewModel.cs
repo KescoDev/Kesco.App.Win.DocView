@@ -131,6 +131,7 @@ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDis
         Status = "Загрузка страницы…";
         return loading.RunAsync(async token =>
         {
+            using var panelRoute = DocView.Application.DatabaseActivity.RoutePanel(this, "Content");
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, resource?.Lease.Lifetime ?? CancellationToken.None);
             if (catalog is not null && selectedImage is not null)
             {

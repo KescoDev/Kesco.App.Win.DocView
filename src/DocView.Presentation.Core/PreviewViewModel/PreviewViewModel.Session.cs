@@ -27,6 +27,7 @@ public sealed partial class PreviewViewModel
     /// <summary>Reads a complete catalog, acquiring a new owned lease only when this window changes its captured document origin.</summary>
     private async Task<ContentLoad> ReadContentAsync(DocumentReadContext scope, int document, CancellationToken token)
     {
+        using var panelRoute = DatabaseActivity.RoutePanel(this, "Content");
         ViewResources? created = null;
         try
         {

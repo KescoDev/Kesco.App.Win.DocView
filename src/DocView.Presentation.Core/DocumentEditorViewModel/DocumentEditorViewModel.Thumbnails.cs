@@ -193,6 +193,7 @@ public sealed partial class DocumentEditorViewModel
         }
         private async Task PumpAsync()
         {
+            using var panelRoute = DatabaseActivity.RoutePanel(owner, "Thumbnails");
             long started = System.Diagnostics.Stopwatch.GetTimestamp(); long before = owner.ThumbnailExecuteCount;
             try
             {

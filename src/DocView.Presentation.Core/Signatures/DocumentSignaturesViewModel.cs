@@ -119,6 +119,7 @@ public sealed class DocumentSignaturesViewModel : INotifyPropertyChanged, IAsync
     private bool CanMutate => !stopping && State == DocumentSignatureEditorState.Viewing && Snapshot is not null && !history.IsBusy && !history.IsUncertain;
     private async Task LoadAsync(CancellationToken token)
     {
+        using var panelRoute = DatabaseActivity.RoutePanel(this, "Signatures");
         State = DocumentSignatureEditorState.Loading; Status = "Загрузка подписей…"; Changed();
         try
         {
@@ -132,6 +133,7 @@ public sealed class DocumentSignaturesViewModel : INotifyPropertyChanged, IAsync
     /// <summary>Save guard precedes a fresh chooser review; the first actual receipt enters history before follow-ups begin.</summary>
     private async Task AddAsync(DocumentSignatureKind kind, CancellationToken token)
     {
+        using var panelRoute = DatabaseActivity.RoutePanel(this, "Signatures");
         commandCommitted = false; commandRemoval = false; State = DocumentSignatureEditorState.Preparing; Changed();
         // The real dirty/save workflow reserves/registers its own history action; do not hold the signature lease around it.
         try
@@ -202,6 +204,7 @@ public sealed class DocumentSignaturesViewModel : INotifyPropertyChanged, IAsync
     /// <summary>Preserves source own-removal behavior; foreign/financial removal uses an immutable explicit confirmation.</summary>
     private async Task RemoveAsync(int signatureId, CancellationToken token)
     {
+        using var panelRoute = DatabaseActivity.RoutePanel(this, "Signatures");
         commandCommitted = false; commandRemoval = true;
         using var reservation = history.TryBeginDocumentAction(); if (reservation is null) return;
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, reservation.Token); token = linked.Token;

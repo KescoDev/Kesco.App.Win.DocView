@@ -98,6 +98,7 @@ public sealed class ElectronicFormViewModel : INotifyPropertyChanged, IAsyncDisp
     /// <summary>Runs on the presentation context; database resolution remains in Application and native lifetime in the display adapter.</summary>
     private async Task ApplyAsync(Intent intent)
     {
+        using var panelRoute = DatabaseActivity.RoutePanel(preview, "Browser");
         if (closed || intent.Generation != generation) return;
         using var source = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token); request = source;
         IsLoading = intent.Key is not null; PropertyChanged?.Invoke(this, new(nameof(IsLoading)));
