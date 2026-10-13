@@ -72,10 +72,10 @@ internal sealed class MessagePane : DockPanel, IDisposable
         style.Setters.Add(new Setter(Control.ForegroundProperty, new Binding(nameof(DocumentMessageDisplayRow.Tone)) { Converter = new MessageToneBrush() }));
         var selected = new MultiTrigger(); selected.Conditions.Add(new Condition(ListBoxItem.IsSelectedProperty, true));
         selected.Conditions.Add(new Condition(Selector.IsSelectionActiveProperty, true));
-        selected.Setters.Add(new Setter(Control.ForegroundProperty, SystemColors.HighlightTextBrush)); style.Triggers.Add(selected);
+        selected.Setters.Add(new Setter(Control.ForegroundProperty, InterfaceBrushes.HighlightText)); style.Triggers.Add(selected);
         var inactive = new MultiTrigger(); inactive.Conditions.Add(new Condition(ListBoxItem.IsSelectedProperty, true));
         inactive.Conditions.Add(new Condition(Selector.IsSelectionActiveProperty, false));
-        inactive.Setters.Add(new Setter(Control.ForegroundProperty, SystemColors.ControlTextBrush)); style.Triggers.Add(inactive);
+        inactive.Setters.Add(new Setter(Control.ForegroundProperty, InterfaceBrushes.ControlText)); style.Triggers.Add(inactive);
         list.ItemContainerStyle = style;
         // InfoStyle uses 80 px employees and a stretching date/message column.
         // Keep sender/date above recipients/body in those same two columns, without a new card toolbar.
@@ -146,13 +146,13 @@ internal sealed class MessagePane : DockPanel, IDisposable
     /// <summary>Maps portable source color states to WPF brushes only; selected/high-contrast rows retain readable system colors.</summary>
     private sealed class MessageToneBrush : IValueConverter
     {
-        public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => SystemParameters.HighContrast ? SystemColors.WindowTextBrush : value switch
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => SystemParameters.HighContrast ? InterfaceBrushes.WindowText : value switch
         {
-            MessageDisplayTone.Older => Brushes.Silver,
-            MessageDisplayTone.OtherUnread => Brushes.MediumBlue,
-            MessageDisplayTone.OtherRead => Brushes.CornflowerBlue,
-            MessageDisplayTone.OwnRead => Brushes.DimGray,
-            _ => SystemColors.WindowTextBrush
+            MessageDisplayTone.Older => InterfaceBrushes.For(Brushes.Silver, "Secondary"),
+            MessageDisplayTone.OtherUnread => InterfaceBrushes.For(Brushes.MediumBlue, "Accent"),
+            MessageDisplayTone.OtherRead => InterfaceBrushes.CornflowerBlue,
+            MessageDisplayTone.OwnRead => InterfaceBrushes.DimGray,
+            _ => InterfaceBrushes.WindowText
         };
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => Binding.DoNothing;
     }

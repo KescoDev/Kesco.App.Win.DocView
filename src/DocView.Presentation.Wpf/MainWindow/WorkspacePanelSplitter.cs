@@ -36,7 +36,7 @@ internal sealed class WorkspacePanelSplitter : Thumb
         this.owner = owner; this.columns = columns; this.first = first; this.second = second; this.committed = committed;
         this.logger = logger; action = id;
         HorizontalAlignment = HorizontalAlignment.Stretch; VerticalAlignment = VerticalAlignment.Stretch;
-        Background = SystemColors.ControlBrush; Focusable = true; Cursor = columns ? Cursors.SizeWE : Cursors.SizeNS;
+        Background = InterfaceBrushes.Control; Focusable = true; Cursor = columns ? Cursors.SizeWE : Cursors.SizeNS;
         AutomationProperties.SetAutomationId(this, id);
         AutomationProperties.SetName(this, columns ? "Изменить ширину панелей" : "Изменить высоту панелей");
         var border = new FrameworkElementFactory(typeof(Border));

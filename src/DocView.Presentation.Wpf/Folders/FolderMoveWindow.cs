@@ -38,7 +38,7 @@ internal sealed class FolderMoveWindow : Window
         before = DialogCaptions.Static(new RadioButton { Content = "Перед выбранной папкой" }, ContentControl.ContentProperty);
         AutomationProperties.SetAutomationId(into, "FolderMove.Into"); AutomationProperties.SetAutomationId(before, "FolderMove.Before");
         modes.Children.Add(into); modes.Children.Add(before); footer.Children.Add(modes);
-        status = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.DarkRed, Margin = new Thickness(0, 0, 0, 8) };
+        status = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = InterfaceBrushes.DarkRed, Margin = new Thickness(0, 0, 0, 8) };
         CompletedDialogVisuals.BoundedText(status); AutomationProperties.SetAutomationId(status, "FolderMove.Status"); footer.Children.Add(status);
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
         confirm = DialogCaptions.Static(new Button { Content = "Переместить", IsDefault = true, MinWidth = 96, Height = 23, Padding = new Thickness(5, 1, 5, 1), IsEnabled = false }, ContentControl.ContentProperty);

@@ -32,7 +32,7 @@ internal sealed class SearchIntervalWindow : Window, IOwnedLookupWindow
         SizeToContent = SizeToContent.WidthAndHeight;
         AutomationProperties.SetAutomationId(this, "Found.Interval.Window");
         int height = draft.IsDate ? 256 : 207;
-        var root = new Grid { Width = 330, Height = height, Background = SystemColors.ControlBrush }; Content = root;
+        var root = new Grid { Width = 330, Height = height, Background = InterfaceBrushes.Control }; Content = root;
         // Fixed source client coordinates live only in this View; the draft owns every value and mode decision.
         var body = new Canvas { Height = height - 40, VerticalAlignment = VerticalAlignment.Top }; root.Children.Add(body);
         int[] y = draft.IsDate ? [16, 61, 105, 146] : [16, 48, 80, 110];
@@ -66,7 +66,7 @@ internal sealed class SearchIntervalWindow : Window, IOwnedLookupWindow
             }
         }
         var footer = new Grid { Height = 40, VerticalAlignment = VerticalAlignment.Bottom }; root.Children.Add(footer);
-        error = new TextBlock { Foreground = Brushes.Firebrick, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(8, 0, 168, 0), FontSize = 10 };
+        error = new TextBlock { Foreground = InterfaceBrushes.Firebrick, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(8, 0, 168, 0), FontSize = 10 };
         CompletedDialogVisuals.BoundedText(error, 40); AutomationProperties.SetAutomationId(error, "Found.Interval.Error"); footer.Children.Add(error);
         var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Width = 168 };
         footer.Children.Add(actions);

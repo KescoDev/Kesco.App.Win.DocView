@@ -27,7 +27,7 @@ internal sealed class DocumentArchiveReviewWindow : Window, IOwnedLookupWindow
         LegacyParityVisuals.Dialog(this);
         Title = model.Kind switch { DocumentArchiveReviewKind.Merge => "Объединение документов", DocumentArchiveReviewKind.DocumentDelete => "Удаление документа", _ => "Удаление электронной формы" };
         DesktopLanguagePresentation.Mark(this, TitleProperty);
-        Width = 760; Height = 570; MinWidth = 600; MinHeight = 450; Background = SystemColors.ControlBrush;
+        Width = 760; Height = 570; MinWidth = 600; MinHeight = 450; Background = InterfaceBrushes.Control;
         ShowInTaskbar = false; WindowStartupLocation = WindowStartupLocation.CenterOwner; Id(this, "Window");
         var root = new DockPanel { Margin = new Thickness(12) }; Content = root;
         var bottom = new StackPanel(); DockPanel.SetDock(bottom, Dock.Bottom); root.Children.Add(bottom);

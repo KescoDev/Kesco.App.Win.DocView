@@ -52,7 +52,7 @@ internal sealed partial class MainWindow
     {
         var menu = FindLinkPreferenceMenu(this, "Menu.Settings");
         if (menu is null || FindLinkPreferenceMenu(this, "Menu.WorkflowSettings") is not null) return;
-        Add("Дополнительно…", "Menu.WorkflowSettings", language?.WorkflowSettings is null ? null : OpenWorkflowSettingsAsync);
+        Add("Дополнительно…", "Menu.WorkflowSettings", OpenWorkflowSettingsAsync);
         Add("Отображение факсов…", "Menu.FaxSettings", language?.FaxSettings is null ? null : OpenFaxSettingsAsync);
         void Add(string caption, string id, Func<Task>? open)
         {
@@ -64,9 +64,10 @@ internal sealed partial class MainWindow
     }
     private async Task OpenWorkflowSettingsAsync()
     {
-        if (closing || language?.WorkflowSettings is not { } settings) return;
+        if (closing) return;
+        var settings = language?.WorkflowSettings;
         if (workflowSettingsWindow is { } existing) { existing.Activate(); return; }
-        await settings.ReloadAsync(); if (closing) return;
+        if (settings is not null) await settings.ReloadAsync(); if (closing) return;
         var window = new WorkflowSettingsWindow(settings, async token =>
         {
             try

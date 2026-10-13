@@ -16,7 +16,7 @@ internal sealed class DocumentSaveRemainderConfirmationWindow : Window, IOwnedLo
     {
         LegacyParityVisuals.Dialog(this);
         Title = "Сохранение остатка";         DesktopLanguagePresentation.Mark(this, Window.TitleProperty); Width = 490; SizeToContent = SizeToContent.Height; ResizeMode = ResizeMode.NoResize;
-        WindowStartupLocation = WindowStartupLocation.CenterOwner; Background = SystemColors.ControlBrush;
+        WindowStartupLocation = WindowStartupLocation.CenterOwner; Background = InterfaceBrushes.Control;
         AutomationProperties.SetAutomationId(this, "Save.Remainder.Confirmation.Window");
         var root = new StackPanel { Margin = new Thickness(16) }; Content = root;
         root.Children.Add(new TextBlock { Text = $"Заменить исходное изображение остатком из {review.Remainder.Artifact.Pages} страниц?\nДокумент: {review.Request.Intent.DocumentId}; изображение: {review.Request.Intent.ImageId}", TextWrapping = TextWrapping.Wrap });

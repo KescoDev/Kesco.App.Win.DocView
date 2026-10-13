@@ -38,7 +38,7 @@ internal sealed class SearchSingleCatalogWindow : Window, IOwnedLookupWindow
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         FontFamily = new FontFamily("Microsoft Sans Serif"); FontSize = 11;
         AutomationProperties.SetAutomationId(this, "Found.SingleCatalog.Window");
-        var panel = new Canvas { Width = width, Height = 176, Background = SystemColors.ControlBrush }; Content = panel;
+        var panel = new Canvas { Width = width, Height = 176, Background = InterfaceBrushes.Control }; Content = panel;
         void Put(FrameworkElement control, int x, int y, int w, int h, string id)
         { control.Width = w; control.Height = h; Canvas.SetLeft(control, x); Canvas.SetTop(control, y); AutomationProperties.SetAutomationId(control, id); panel.Children.Add(control); }
         Put(list, 8, 8, accounting ? 270 : 358, 104, "Found.SingleCatalog.Items");

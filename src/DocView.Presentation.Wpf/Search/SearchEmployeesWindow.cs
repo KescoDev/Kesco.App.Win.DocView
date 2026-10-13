@@ -39,7 +39,7 @@ internal sealed class SearchEmployeesWindow : Window, IOwnedLookupWindow
         WindowStartupLocation = WindowStartupLocation.CenterOwner; FontFamily = new FontFamily("Microsoft Sans Serif"); FontSize = 11;
         AutomationProperties.SetAutomationId(this, "Found.Employees.Window");
         int width = draft.TwoLists ? 346 : 482, height = draft.TwoLists ? 288 : 184;
-        var panel = new Canvas { Width = width, Height = height, Background = SystemColors.ControlBrush }; Content = panel;
+        var panel = new Canvas { Width = width, Height = height, Background = InterfaceBrushes.Control }; Content = panel;
         void Put(FrameworkElement item, int x, int y, int w, int h, string id)
         { item.Width = w; item.Height = h; Canvas.SetLeft(item, x); Canvas.SetTop(item, y); AutomationProperties.SetAutomationId(item, id); panel.Children.Add(item); }
         void AddList(bool second, int y, int listWidth, int listHeight, int deleteX, int deleteY, int deleteWidth)
@@ -65,7 +65,7 @@ internal sealed class SearchEmployeesWindow : Window, IOwnedLookupWindow
             AutomationProperties.SetName(text, draft.TwoLists ? (second ? "Кому: сотрудник" : "От кого: сотрудник") : Title);
             AutomationProperties.SetName(browse, draft.TwoLists ? (second ? "Выбрать получателя" : "Выбрать отправителя") : "Выбрать сотрудника");
             var hints = new ListBox { DisplayMemberPath = nameof(LookupEntry.Caption), Width = inputWidth - 80, MaxHeight = 160, MinWidth = 220 }; TypeSelectionWindow.Virtualize(hints); CompletedDialogVisuals.RowCaptions(hints, nameof(LookupEntry.Caption));
-            var popup = new Popup { PlacementTarget = text, Placement = PlacementMode.Bottom, StaysOpen = false, Child = new Border { Background = SystemColors.WindowBrush, BorderBrush = SystemColors.ActiveBorderBrush, BorderThickness = new Thickness(1), Child = hints } }; popups.Add(popup);
+            var popup = new Popup { PlacementTarget = text, Placement = PlacementMode.Bottom, StaysOpen = false, Child = new Border { Background = InterfaceBrushes.Window, BorderBrush = InterfaceBrushes.ActiveBorder, BorderThickness = new Thickness(1), Child = hints } }; popups.Add(popup);
             AutomationProperties.SetAutomationId(hints, "Found.Employees.Hints" + suffix);
             input.PropertyChanged += (_, _) =>
             {

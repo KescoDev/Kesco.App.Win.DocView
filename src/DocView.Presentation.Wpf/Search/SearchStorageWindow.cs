@@ -27,7 +27,7 @@ internal sealed class SearchStorageWindow : Window, IOwnedLookupWindow
         controller = new(option, browser); Title = "Хранилище"; DesktopLanguagePresentation.Mark(this, Window.TitleProperty);         SizeToContent = SizeToContent.WidthAndHeight; ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; FontFamily = new FontFamily("Microsoft Sans Serif"); FontSize = 11;
         AutomationProperties.SetAutomationId(this, "Found.Storage.Window");
-        var panel = new Canvas { Width = 346, Height = 143, Background = SystemColors.ControlBrush }; Content = panel;
+        var panel = new Canvas { Width = 346, Height = 143, Background = InterfaceBrushes.Control }; Content = panel;
         void Put(FrameworkElement item, int x, int y, int w, int h, string id)
         { item.Width = w; item.Height = h; Canvas.SetLeft(item, x); Canvas.SetTop(item, y); AutomationProperties.SetAutomationId(item, id); panel.Children.Add(item); }
         Put(name, 16, 16, 208, 20, "Found.Storage.Name");

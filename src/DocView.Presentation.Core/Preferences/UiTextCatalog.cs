@@ -14,6 +14,9 @@ public static class UiTextCatalog
     private static readonly IReadOnlyDictionary<string, (string English, string Estonian)> Captions =
         new Dictionary<string, (string, string)>(StringComparer.Ordinal)
         {
+            ["Вариант интерфейса"] = ("Interface appearance", "Kasutajaliidese välimus"),
+            ["Изменение варианта интерфейса вступит в силу после перезапуска приложения."] = ("The interface appearance change takes effect after restarting the application.", "Kasutajaliidese välimuse muudatus jõustub pärast rakenduse taaskäivitamist."),
+            ["Не удалось сохранить вариант интерфейса в appsettings.json. Проверьте доступ к файлу."] = ("Could not save interface appearance in appsettings.json. Check access to the file.", "Kasutajaliidese välimust ei saanud faili appsettings.json salvestada. Kontrolli juurdepääsu failile."),
             ["нет"] = ("none", "puudub"),
             ["Связи, принадлежности, сообщения и финансовые данные обрабатываются исходной серверной процедурой. Полный состав переноса не представлен этим списком."] = ("Links, memberships, messages and financial data are handled by the original server procedure. This list does not represent the complete transfer.", "Seoseid, kuuluvusi, sõnumeid ja finantsandmeid töötleb algne serveriprotseduur. See loend ei kajasta kogu ülekannet."),
             ["Связи, принадлежности, сообщения, финансовые данные и электронная форма: состав переноса неизвестен. Действие недоступно."] = ("Links, memberships, messages, financial data and electronic form: transfer contents are unknown. The action is unavailable.", "Seosed, kuuluvused, sõnumid, finantsandmed ja elektrooniline vorm: ülekande sisu pole teada. Toiming pole saadaval."),

@@ -28,7 +28,7 @@ internal sealed class DocumentSaveRecoveryWindow : Window, IOwnedLookupWindow
         LegacyParityVisuals.Dialog(this);
         Title = "Проверка сохранения"; Width = 620; Height = 400; MinWidth = 530; MinHeight = 300;
         DesktopLanguagePresentation.Mark(this, TitleProperty);
-        WindowStartupLocation = WindowStartupLocation.CenterOwner; Background = SystemColors.ControlBrush;
+        WindowStartupLocation = WindowStartupLocation.CenterOwner; Background = InterfaceBrushes.Control;
         AutomationProperties.SetAutomationId(this, "Save.Recovery.Window");
         var root = new DockPanel { Margin = new Thickness(16) }; Content = root;
         var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };

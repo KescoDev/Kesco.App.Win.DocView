@@ -44,7 +44,7 @@ internal sealed class DocumentLinksWindow : Window
         var transform = PresentationSource.FromVisual(anchor)?.CompositionTarget?.TransformFromDevice ?? Matrix.Identity;
         point = transform.Transform(point); var area = SystemParameters.WorkArea;
         Left = Math.Max(area.Left, Math.Min(point.X, area.Right - Width)); Top = point.Y + 3 + Height <= area.Bottom ? point.Y + 3 : Math.Max(area.Top, point.Y - anchor.ActualHeight - Height);
-        var panel = new DockPanel(); Content = new Border { BorderBrush = SystemColors.ControlDarkBrush, BorderThickness = new Thickness(1), Child = panel };
+        var panel = new DockPanel(); Content = new Border { BorderBrush = InterfaceBrushes.ControlDark, BorderThickness = new Thickness(1), Child = panel };
         add = DialogCaptions.Static(new Button { Content = "Показать в каталоге", Height = 23, Margin = new Thickness(0) }, ContentControl.ContentProperty);
         AutomationProperties.SetAutomationId(add, "Pinned.Add"); DockPanel.SetDock(add, Dock.Bottom); panel.Children.Add(add);
         add.Click += (_, _) => { if (controller.Initialized && !controller.IsBusy) { result = true; Close(); } };
@@ -57,7 +57,7 @@ internal sealed class DocumentLinksWindow : Window
         }
         status = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(3) }; AutomationProperties.SetAutomationId(status, "Links.Status");
         DockPanel.SetDock(status, Dock.Bottom); panel.Children.Add(status);
-        tree = new TreeView { BorderThickness = new Thickness(0), Background = SystemColors.ControlLightBrush, ContextMenu = menu };
+        tree = new TreeView { BorderThickness = new Thickness(0), Background = InterfaceBrushes.ControlLight, ContextMenu = menu };
         AutomationProperties.SetAutomationId(tree, "Links.Tree"); panel.Children.Add(tree);
         incremental = new(tree, () => !closing && !holding && !controller.IsBusy && controller.IncrementalTarget is not null,
             () => controller.LoadedNodeCount,controller.LoadMoreAsync,_ => { });

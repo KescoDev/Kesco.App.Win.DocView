@@ -32,7 +32,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
     private readonly PreviewViewModel preview;
     private readonly ILogger logger;
     // Keep one caption line plus WPF's horizontal scrollbar readable when the window is at its minimum width.
-    private readonly ListView variants = new() { BorderThickness = new Thickness(1), BorderBrush = SystemColors.ControlDarkBrush, Background = SystemColors.WindowBrush, SelectionMode = SelectionMode.Single };
+    private readonly ListView variants = new() { BorderThickness = new Thickness(1), BorderBrush = InterfaceBrushes.ControlDark, Background = InterfaceBrushes.Window, SelectionMode = SelectionMode.Single };
     private readonly Image page = new() { Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top };
     private readonly Grid pageVisual = new() { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top };
     private StampPlacementVisual? pointer;
@@ -74,10 +74,11 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
         bool hostCommands = false)
     {
         this.preview = preview; this.logger = logger; this.editingEntry = editingEntry; this.hostCommands = hostCommands;
-        DataContext = toolbar.DataContext = preview; Background = SystemColors.ControlBrush; Margin = new Thickness(2);
+        DataContext = toolbar.DataContext = preview; Background = InterfaceBrushes.Control; Margin = new Thickness(2);
         AutomationProperties.SetAutomationId(toolbar, "Preview.CommandBand");
         // Explicit source typography also applies in the independent viewer, whose owner uses a different window font.
-        TextElement.SetFontFamily(this, new FontFamily("Microsoft Sans Serif")); TextElement.SetFontSize(this, 11);
+        SetResourceReference(TextElement.FontFamilyProperty, ExperimentalVisualTheme.FontResource);
+        SetResourceReference(TextElement.FontSizeProperty, ExperimentalVisualTheme.FontSizeResource);
         this.embeddedRuntime = embeddedRuntime;
         if (embeddedRuntime is not null)
         {
@@ -120,7 +121,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
         contentLayout.Children.Add(contentHeader);
         var headerDivider = new GridSplitter { Height = 4, HorizontalAlignment = HorizontalAlignment.Stretch,
             VerticalAlignment = VerticalAlignment.Stretch, ResizeDirection = GridResizeDirection.Rows,
-            ResizeBehavior = GridResizeBehavior.PreviousAndNext, ShowsPreview = true, Background = SystemColors.ControlBrush };
+            ResizeBehavior = GridResizeBehavior.PreviousAndNext, ShowsPreview = true, Background = InterfaceBrushes.Control };
         AutomationProperties.SetAutomationId(headerDivider, "Preview.HeaderSplitter");
         Grid.SetRow(headerDivider, 1); contentLayout.Children.Add(headerDivider);
         Grid.SetRow(documentBody, 2); contentLayout.Children.Add(documentBody); Children.Add(contentLayout);
@@ -206,12 +207,12 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
             ResizeDirection = GridResizeDirection.Columns,
             ResizeBehavior = GridResizeBehavior.PreviousAndNext,
             ShowsPreview = true,
-            Background = SystemColors.ControlDarkBrush
+            Background = InterfaceBrushes.ControlDark
         };
         Grid.SetColumn(thumbnailSplitter, 1); imageArea.Children.Add(thumbnailSplitter);
         pageVisual.Children.Add(page);
         sourceDetailLayer.Children.Add(sourceDetailImage); pageVisual.Children.Add(sourceDetailLayer);
-        scroll = new() { Content = pageVisual, Background = Brushes.WhiteSmoke, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+        scroll = new() { Content = pageVisual, Background = InterfaceBrushes.WhiteSmoke, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         WirePreviewZoomScroll();
         AutomationProperties.SetAutomationId(page, "Preview.Page"); AutomationProperties.SetAutomationId(scroll, "Preview.ImageViewport");
         scroll.ScrollChanged += (_, args) => { if (capturingScroll && (args.HorizontalChange != 0 || args.VerticalChange != 0)) CaptureScroll(); if (args.ViewportWidthChange != 0 || args.ViewportHeightChange != 0) UpdateWidth(); QueueSourceDetail(); };

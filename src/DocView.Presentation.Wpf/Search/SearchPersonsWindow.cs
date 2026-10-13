@@ -43,7 +43,7 @@ internal sealed class SearchPersonsWindow : Window, IOwnedLookupWindow
         Title = SearchSourceCatalog.Find(option.Name)!.Caption; ResizeMode = ResizeMode.NoResize; SizeToContent = SizeToContent.WidthAndHeight;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false; FontFamily = new FontFamily("Microsoft Sans Serif"); FontSize = 11;
         AutomationProperties.SetAutomationId(this, "Found.Persons.Window");
-        var panel = new Canvas { Width = 282, Height = 336, Background = SystemColors.ControlBrush }; Content = panel;
+        var panel = new Canvas { Width = 282, Height = 336, Background = InterfaceBrushes.Control }; Content = panel;
         void Put(FrameworkElement item, int x, int y, int width, int height, string id)
         { item.Width = width; item.Height = height; Canvas.SetLeft(item, x); Canvas.SetTop(item, y); AutomationProperties.SetAutomationId(item, id); panel.Children.Add(item); }
         Put(input, 8, 10, 176, 22, "Found.Persons.Input"); Put(list, 8, 34, 176, 250, "Found.Persons.Items");
@@ -58,7 +58,7 @@ internal sealed class SearchPersonsWindow : Window, IOwnedLookupWindow
             PlacementTarget = input,
             Placement = PlacementMode.Bottom,
             StaysOpen = false,
-            Child = new Border { BorderBrush = SystemColors.ActiveBorderBrush, BorderThickness = new Thickness(1), Background = SystemColors.WindowBrush, Child = hints }
+            Child = new Border { BorderBrush = InterfaceBrushes.ActiveBorder, BorderThickness = new Thickness(1), Background = InterfaceBrushes.Window, Child = hints }
         };
         AutomationProperties.SetAutomationId(hints, "Found.Persons.Hints");
         input.TextChanged += async (_, _) => { if (!closing && !external) await controller.InputAsync(input.Text); };

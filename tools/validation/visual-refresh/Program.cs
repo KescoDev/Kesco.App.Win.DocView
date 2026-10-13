@@ -8,6 +8,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using DocView.Application;
 using DocView.Domain;
+using DocView.Infrastructure;
 using DocView.Presentation.Core;
 using DocView.Simulation;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -27,8 +28,14 @@ internal static class Program
         string output = Path.GetFullPath(args[0]); Directory.CreateDirectory(output);
         string mode = args.Length > 1 ? args[1] : "light";
         bool interactive = args.Contains("--preview");
-        Environment.SetEnvironmentVariable("DOCVIEW_VISUAL_THEME", mode);
+        Environment.SetEnvironmentVariable("DOCVIEW_VISUAL_THEME", null);
+        string settingsPath = Path.Combine(output, "appsettings-" + mode + ".json");
+        File.WriteAllText(settingsPath, "{\"Unrelated\":42,\"UserInterface\":{\"Variant\":\"" + mode + "\"}}");
         var app = new System.Windows.Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        app.DispatcherUnhandledException += (_, error) =>
+        { File.WriteAllText(Path.Combine(output, "dispatcher-failure-" + mode + ".txt"), error.Exception.ToString()); error.Handled = true; app.Shutdown(3); };
+        var appearance = Wpf.GetType("DocView.Presentation.Wpf.ExperimentalVisualTheme", true)!;
+        appearance.GetMethod("Initialize", Static)!.Invoke(null, [settingsPath]);
         int result = 1;
         var watchdog = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(45) };
         watchdog.Tick += (_, _) => { Console.Error.WriteLine("Probe deadline"); app.Shutdown(2); }; watchdog.Start();
@@ -88,13 +95,17 @@ internal static class Program
                 var dark = (DependencyProperty)themeType.GetField("DarkProperty", Static)!.GetValue(null)!;
                 Check((bool)main.GetValue(enabled) == (mode != "legacy") && (bool)lookup.GetValue(enabled) == (mode != "legacy"), "BothWindowsUseRequestedMode");
                 if (mode != "legacy") Check((bool)main.GetValue(dark) == (mode == "dark"), "RequestedPalette");
-                var untouched = new Window();
-                Check(!(bool)untouched.GetValue(enabled), "UnrelatedWindowNotOptedIn");
+                var additional = new Window { Width = 350, Height = 200, Left = -20000, Top = 0, ShowInTaskbar = false, ShowActivated = false, Content = new Button { Content = "Дополнительное окно" } };
+                additional.Show(); additional.UpdateLayout();
+                Check((bool)additional.GetValue(enabled) == (mode != "legacy"), "AdditionalWindowUsesTheme");
 #pragma warning disable WPF0001
-                Check(untouched.ThemeMode == ThemeMode.None && app.ThemeMode == ThemeMode.None, "NoGlobalFluentTheme");
+                Check((app.ThemeMode == ThemeMode.None) == (mode == "legacy"), "ApplicationThemeMatchesSetting");
 #pragma warning restore WPF0001
                 var icon = Descendants(main).OfType<Image>().First(x => AutomationProperties.GetAutomationId(x) == "Icon.Archive.SearchFound");
                 Check((icon.Source is DrawingImage) == (mode != "legacy"), "ScopedVectorIcons");
+                if (!interactive) await CheckCompactDialogs(output, mode);
+                if (!interactive) await CheckSettings(main, lookup, additional, grid, settingsPath, output, appearance, enabled, dark);
+                additional.Close();
                 File.WriteAllText(Path.Combine(output, "result-" + mode + ".json"), JsonSerializer.Serialize(new
                 { Passed = true, Mode = mode, Checks = checks, SyntheticData = true, Sql = false, Dpi = VisualTreeHelper.GetDpi(main).DpiScaleX,
                     Width = main.ActualWidth, Height = main.ActualHeight, ToolbarHeight = band.ActualHeight }, new JsonSerializerOptions { WriteIndented = true }));
@@ -122,8 +133,101 @@ internal static class Program
         };
         app.Run(); return result;
     }
+    private static async Task CheckSettings(Window main, Window lookup, Window additional, DataGrid grid, string settingsPath,
+        string output, Type appearance, DependencyProperty enabled, DependencyProperty dark)
+    {
+        Window OpenSettings()
+        {
+            var type = Wpf.GetType("DocView.Presentation.Wpf.WorkflowSettingsWindow", true)!;
+            var window = (Window)type.GetConstructors(Instance).Single().Invoke([null, null]);
+            window.WindowStartupLocation = WindowStartupLocation.Manual; window.Left = -20000; window.Top = 0;
+            window.ShowInTaskbar = false; window.ShowActivated = false; window.Show(); window.UpdateLayout(); return window;
+        }
+        InterfaceVariant Current() => (InterfaceVariant)appearance.GetProperty("Current", Static)!.GetValue(null)!;
+        InterfaceVariant Configured() => (InterfaceVariant)appearance.GetProperty("Configured", Static)!.GetValue(null)!;
+        var running = Current();
+        main.GetType().GetMethod("AttachWorkflowPreferences", Instance)!.Invoke(main, null);
+        var settingsMenu = Descendants(main).OfType<MenuItem>().FirstOrDefault(x => AutomationProperties.GetAutomationId(x) == "Menu.Settings");
+        Check(settingsMenu is not null && settingsMenu.Items.OfType<MenuItem>().Any(x => AutomationProperties.GetAutomationId(x) == "Menu.WorkflowSettings" && x.IsEnabled), "AdditionalSettingsAvailableWithoutOperatorDatabase");
+        object selected = grid.SelectedItem;
+        var text = (TextBox)Field(lookup, "search"); text.Text = "Несохранённый текст";
+        var order = Current() == InterfaceVariant.Dark ? new[] { InterfaceVariant.Light, InterfaceVariant.Dark, InterfaceVariant.Legacy } :
+            new[] { InterfaceVariant.Dark, InterfaceVariant.Light, InterfaceVariant.Legacy };
+        foreach (var target in order)
+        {
+            var settings = OpenSettings();
+            Check((bool)settings.GetValue(enabled) == (Current() != InterfaceVariant.Legacy), "SettingsInheritsCurrentTheme-" + target);
+            await Task.Delay(120);
+            if (target == order[0]) Capture(settings, Path.Combine(output, "settings-" + Current().ToString().ToLowerInvariant() + ".png"));
+            var choice = (ComboBox)Field(settings, "interfaceVariant");
+            Check(choice.Items.Count == 3 && choice.IsEnabled, "ThreeLocalChoices-" + target);
+            Check(Equals(choice.SelectedItem, Configured()), "ReopenedSettingsShowSavedChoice-" + target);
+            choice.SelectedItem = target;
+            var apply = (Button)Field(settings, "apply"); Check(apply.IsEnabled, "LocalApplyWithoutSql-" + target);
+            apply.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); await Until(() => !settings.IsVisible);
+            Check(InterfaceAppearanceSettings.Load(settingsPath) == target && Configured() == target, "PersistedForNextLaunch-" + target);
+            Check(Current() == running && (bool)main.GetValue(enabled) == (running != InterfaceVariant.Legacy) && (bool)additional.GetValue(dark) == (running == InterfaceVariant.Dark), "RunningWindowsRetained-" + target);
+            Check(ReferenceEquals(selected, grid.SelectedItem) && text.Text == "Несохранённый текст", "SelectionAndDraftPreserved-" + target);
+            Check(System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(settingsPath))!["Unrelated"]!.GetValue<int>() == 42, "OtherJsonPreserved-" + target);
+        }
+        var cancel = OpenSettings(); var draft = (ComboBox)Field(cancel, "interfaceVariant"); draft.SelectedItem = InterfaceVariant.Dark;
+        ((Button)Field(cancel, "cancel")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); await Until(() => !cancel.IsVisible);
+        Check(Current() == running && InterfaceAppearanceSettings.Load(settingsPath) == InterfaceVariant.Legacy, "CancelDoesNotChangeAppearance");
+        var defaults = OpenSettings(); ((ComboBox)Field(defaults, "interfaceVariant")).SelectedItem = InterfaceVariant.Dark;
+        ((Button)Field(defaults, "defaults")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Check((InterfaceVariant)((ComboBox)Field(defaults, "interfaceVariant")).SelectedItem == InterfaceVariant.Legacy, "DefaultsSelectLegacy"); defaults.Close();
+        var failure = OpenSettings(); ((ComboBox)Field(failure, "interfaceVariant")).SelectedItem = InterfaceVariant.Dark;
+        using (var locked = new FileStream(settingsPath, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            ((Button)Field(failure, "apply")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await Until(() => ((TextBlock)Field(failure, "status")).Text.Contains("appsettings.json", StringComparison.Ordinal));
+            Check(failure.IsVisible && Current() == running && Configured() == InterfaceVariant.Legacy, "WriteFailureKeepsWindowAndPreviousTheme");
+        }
+        failure.Close();
+        Check(main.FontFamily.Source == (running == InterfaceVariant.Legacy ? "Microsoft Sans Serif" : "Segoe UI") && main.FontSize == (running == InterfaceVariant.Legacy ? 11 : 12), "RunningTypographyRetained");
+    }
     private static async Task Until(Func<bool> ready)
     { using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(15)); while (!ready()) await Task.Delay(25, deadline.Token); }
+    private static async Task CheckCompactDialogs(string output, string mode)
+    {
+        foreach (var (type, name, suffix) in new[] { ("SearchTextWindow", "Название", "text"),
+            ("SearchTextWindow", "СтрокаПоиска", "free-text"), ("SearchChoiceWindow", "Image.ТипФайлаИзображения", "format"),
+            ("SearchNumberWindow", "Номер", "number"), ("SearchIntervalWindow", "Дата", "date") })
+        {
+            var option = new SearchEditorOption(0, name, new Dictionary<string, string> { ["value"] = suffix == "format" ? "3" : "Договор 5534" }, false);
+            object[] parameters = suffix == "date" ? [option, new DateTime(2026, 10, 13)] : [option];
+            var window = (Window)Activator.CreateInstance(Wpf.GetType("DocView.Presentation.Wpf." + type, true)!, Instance, null, parameters, null)!;
+            window.WindowStartupLocation = WindowStartupLocation.Manual; window.Left = -20000; window.Top = 0;
+            window.ShowInTaskbar = false; window.ShowActivated = false; window.Show(); await Task.Delay(120); window.UpdateLayout();
+            if (suffix is "text" or "free-text" or "number")
+            {
+                var input = Descendants(window).OfType<TextBox>().Single();
+                Check(input.Text == "Договор 5534" && input.ActualHeight == 20, "CompactInputRetained-" + suffix);
+            }
+            if (suffix == "format")
+            {
+                var choices = Descendants(window).OfType<CheckBox>().ToArray();
+                var peer = System.Windows.Automation.Peers.UIElementAutomationPeer.CreatePeerForElement(choices[0])!;
+                ((System.Windows.Automation.Provider.IToggleProvider)peer.GetPattern(System.Windows.Automation.Peers.PatternInterface.Toggle)).Toggle();
+                Check(choices[0].IsChecked == false && choices[1].IsChecked == true, "ThemedCheckboxAutomationAndConstraint");
+            }
+            if (suffix == "date")
+            {
+                var radio = Descendants(window).OfType<RadioButton>().First();
+                var peer = System.Windows.Automation.Peers.UIElementAutomationPeer.CreatePeerForElement(radio)!;
+                ((System.Windows.Automation.Provider.ISelectionItemProvider)peer.GetPattern(System.Windows.Automation.Peers.PatternInterface.SelectionItem)).Select();
+                var date = Descendants(window).OfType<DatePicker>().First();
+                Check(date.IsEnabled && date.ActualHeight == 23, "ThemedRadioAndCompactDatePicker");
+                date.SelectedDate = new DateTime(2026, 10, 13); date.IsDropDownOpen = true; await Task.Delay(80);
+                Check(date.IsDropDownOpen, "DatePickerPopupOpens"); date.IsDropDownOpen = false;
+            }
+            Capture(window, Path.Combine(output, "search-" + suffix + "-" + mode + ".png"));
+            window.Close();
+        }
+        var commands = (System.Collections.IDictionary)Wpf.GetType("DocView.Presentation.Wpf.CommandIcons", true)!.GetField("Commands", Static)!.GetValue(null)!;
+        var glyph = Wpf.GetType("DocView.Presentation.Wpf.ExperimentalIcons", true)!.GetMethod("Glyph", Static)!;
+        Check(commands.Keys.Cast<string>().All(key => glyph.Invoke(null, [key]) is string), "AllPackagedCommandsHaveModernGlyphs");
+    }
     private static IEnumerable<DependencyObject> Descendants(DependencyObject root)
     {
         for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
@@ -132,8 +236,12 @@ internal static class Program
     private static void Capture(Window window, string path)
     {
         window.UpdateLayout(); var client = (FrameworkElement)window.Content;
-        var bitmap = new RenderTargetBitmap((int)Math.Ceiling(client.ActualWidth), (int)Math.Ceiling(client.ActualHeight), 96, 96, PixelFormats.Pbgra32);
-        bitmap.Render(client); var encoder = new PngBitmapEncoder(); encoder.Frames.Add(BitmapFrame.Create(bitmap));
+        double width = client.ActualWidth + client.Margin.Left + client.Margin.Right;
+        double height = client.ActualHeight + client.Margin.Top + client.Margin.Bottom;
+        var bitmap = new RenderTargetBitmap((int)Math.Ceiling(width), (int)Math.Ceiling(height), 96, 96, PixelFormats.Pbgra32);
+        var backdrop = new DrawingVisual();
+        using (var drawing = backdrop.RenderOpen()) drawing.DrawRectangle(window.Background, null, new Rect(0, 0, width, height));
+        bitmap.Render(backdrop); bitmap.Render(client); var encoder = new PngBitmapEncoder(); encoder.Frames.Add(BitmapFrame.Create(bitmap));
         using var stream = File.Create(path); encoder.Save(stream);
     }
     private static DrawingImage SamplePage()

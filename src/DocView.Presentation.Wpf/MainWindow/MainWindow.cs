@@ -168,7 +168,6 @@ internal sealed partial class MainWindow : Window
         Title = demo ? "Архив документов — тестовые данные" : "Архив документов";
         Width = 1032; Height = 530; MinWidth = 720; MinHeight = 430;
         LegacyParityVisuals.Dialog(this);
-        ExperimentalVisualTheme.Install(this);
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         WindowState = WindowState.Maximized;
         StateChanged += (_, _) => { if (WindowState != WindowState.Minimized) lastWindowMaximized = WindowState == WindowState.Maximized; };
@@ -206,8 +205,7 @@ internal sealed partial class MainWindow : Window
         }
         historyStatus = new TextBlock { Margin = new Thickness(8, 2, 8, 2), TextWrapping = TextWrapping.Wrap };
         AutomationProperties.SetAutomationId(historyStatus, "Archive.HistoryStatus");
-        var tree = navigationTree = new TreeView { Margin = new Thickness(0), BorderBrush = Brushes.LightGray };
-        if (ExperimentalVisualTheme.GetEnabled(this)) ExperimentalVisualTheme.StyleSurface(tree);
+        var tree = navigationTree = new TreeView { Margin = new Thickness(0), BorderBrush = InterfaceBrushes.LightGray };
         if (featureEntries?.ExternalFolders is not null) workspace.ConfigureExternalNavigation([
             new(DocView.Application.LegacyWorkspaceContext.FaxIn, "Входящие факсы", "External.FaxIn"),
             new(DocView.Application.LegacyWorkspaceContext.FaxOut, "Исходящие факсы", "External.FaxOut"),
@@ -215,7 +213,7 @@ internal sealed partial class MainWindow : Window
             new(DocView.Application.LegacyWorkspaceContext.SystemFolder, "Папка на диске…", "External.SystemFolder")]);
         AutomationProperties.SetAutomationId(tree, "Archive.Folders");
         tree.SetBinding(ItemsControl.ItemsSourceProperty, new Binding(nameof(workspace.Folders)));
-        var treeStyle = new Style(typeof(TreeViewItem), ExperimentalVisualTheme.GetEnabled(this) ? TryFindResource(typeof(TreeViewItem)) as Style : null);
+        var treeStyle = new Style(typeof(TreeViewItem));
         treeStyle.Setters.Add(new Setter(HeaderedItemsControl.HeaderProperty, new Binding(".")));
         treeStyle.Setters.Add(new Setter(HeaderedItemsControl.HeaderTemplateProperty, ArchiveTreeHeader.Create()));
         treeStyle.Setters.Add(new Setter(AutomationProperties.NameProperty, new Binding(nameof(FolderNode.Caption))));
@@ -381,6 +379,7 @@ internal sealed partial class MainWindow : Window
             messageViewModel.PropertyChanged += ModelChanged;
         }
         Content = CreateLegacyLayout(tree, WrapExternalList(list), WrapExternalViewer(CreatePreviewPane()));
+        AttachWorkflowPreferences();
         model.PropertyChanged += ModelChanged;
         workspace.PropertyChanged += ModelChanged;
         if (history is not null) history.PropertyChanged += ModelChanged;
@@ -469,12 +468,9 @@ internal sealed partial class MainWindow : Window
         Column("Код", nameof(WorkDocument.DocumentId), 80);
         foreach (var column in grid.Columns)
         {
-            var header = new Style(typeof(System.Windows.Controls.Primitives.DataGridColumnHeader), ExperimentalVisualTheme.GetEnabled(this) ? TryFindResource(typeof(System.Windows.Controls.Primitives.DataGridColumnHeader)) as Style : null);
-            if (ExperimentalVisualTheme.GetEnabled(this))
-            {
-                header.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension(ExperimentalVisualTheme.Canvas)));
-                header.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(ExperimentalVisualTheme.Text)));
-            }
+            var header = new Style(typeof(System.Windows.Controls.Primitives.DataGridColumnHeader));
+            header.Setters.Add(new Setter(Control.BackgroundProperty, InterfaceBrushes.Control));
+            header.Setters.Add(new Setter(Control.ForegroundProperty, InterfaceBrushes.ControlText));
             header.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, "Archive.Column." + column.SortMemberPath)); column.HeaderStyle = header;
         }
         grid.Sorting += async (_, e) => { e.Handled = true; if (Enum.TryParse<DocumentSortField>(e.Column.SortMemberPath, out var field)) await RunAsync(() => workspace.SortByAsync(field)); };

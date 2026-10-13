@@ -32,7 +32,7 @@ internal sealed class DocumentSaveStandWindow : Window
         model = new(nonFaxFixture ?? new DocumentSaveStandDesktop(this, unc, logging, recoveryDemo), logging.CreateLogger<DocumentSaveStandViewModel>());
         DataContext = model;
         Title = "DocView — тестовый стенд сохранения"; WindowState = WindowState.Maximized;
-        MinWidth = 750; MinHeight = 450; Background = SystemColors.ControlBrush;
+        MinWidth = 750; MinHeight = 450; Background = InterfaceBrushes.Control;
         AutomationProperties.SetAutomationId(this, "Save.Stand.Window");
         var root = new DockPanel(); Content = root; DockPanel.SetDock(status, Dock.Bottom); root.Children.Add(status);
         status.SetBinding(TextBlock.TextProperty, new Binding(nameof(DocumentSaveStandViewModel.Status)));

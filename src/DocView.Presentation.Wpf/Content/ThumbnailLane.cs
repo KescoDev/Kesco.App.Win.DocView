@@ -77,12 +77,6 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
         SizeChanged += (_, _) => ScheduleViewport("Resize"); IsVisibleChanged += (_, _) => ScheduleViewport("Visibility");
         consumer = ConsumeAsync();
     }
-    /// <summary>Changes only this main-window lane's colors/font; the fixed virtualized tile geometry remains intact.</summary>
-    internal void ApplyExperimentalAppearance()
-    {
-        ExperimentalVisualTheme.StyleSurface(pages);
-        pages.FontFamily = new FontFamily("Segoe UI"); pages.FontSize = 12;
-    }
     /// <summary>Adopts the currently borrowed controller and metadata count without fetching or decoding offscreen pages.</summary>
     internal void Update()
     {

@@ -27,7 +27,7 @@ internal sealed class DocumentSaveTargetWindow : Window, IOwnedLookupWindow
     {
         this.model = model; logger = logging.CreateLogger<DocumentSaveTargetWindow>(); DataContext = model; Title = "Выбор документа и изображения"; DesktopLanguagePresentation.Mark(this, Window.TitleProperty);         Width = 760; Height = 570; MinWidth = 540; MinHeight = 400;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false;
-        Background = SystemColors.ControlBrush; Id(this, "Window");
+        Background = InterfaceBrushes.Control; Id(this, "Window");
         var root = new DockPanel { Margin = new Thickness(8) }; Content = root;
         var actions = new DockPanel { Margin = new Thickness(0, 6, 0, 0) }; DockPanel.SetDock(actions, Dock.Bottom); root.Children.Add(actions);
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };

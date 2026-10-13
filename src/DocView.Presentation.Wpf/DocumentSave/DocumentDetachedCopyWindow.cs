@@ -29,7 +29,7 @@ internal sealed class DocumentDetachedCopyWindow : Window, IOwnedLookupWindow
         this.model = model; logger = logging.CreateLogger<DocumentDetachedCopyWindow>(); DataContext = model;
         LegacyParityVisuals.Dialog(this);
         Title = "Копия документа";         DesktopLanguagePresentation.Mark(this, Window.TitleProperty); Width = 1100; Height = 780; MinWidth = 650; MinHeight = 450;
-        WindowStartupLocation = WindowStartupLocation.CenterOwner; Background = SystemColors.ControlBrush;
+        WindowStartupLocation = WindowStartupLocation.CenterOwner; Background = InterfaceBrushes.Control;
         AutomationProperties.SetAutomationId(this, "Save.Copy.Window");
         var root = new DockPanel(); Content = root; DockPanel.SetDock(status, Dock.Bottom); root.Children.Add(status);
         status.SetBinding(TextBlock.TextProperty, new Binding(nameof(model.Status))); AutomationProperties.SetAutomationId(status, "Save.Copy.Status");
@@ -42,7 +42,7 @@ internal sealed class DocumentDetachedCopyWindow : Window, IOwnedLookupWindow
         pages = new ListBox { ItemsSource = Enumerable.Range(1, model.PageCount), Margin = new Thickness(8) };
         VirtualizingPanel.SetIsVirtualizing(pages, true); VirtualizingPanel.SetVirtualizationMode(pages, VirtualizationMode.Recycling);
         ScrollViewer.SetCanContentScroll(pages, true); AutomationProperties.SetAutomationId(pages, "Save.Copy.Pages"); body.Children.Add(pages);
-        var viewport = new ScrollViewer { Content = image, Margin = new Thickness(8), Background = System.Windows.Media.Brushes.AliceBlue };
+        var viewport = new ScrollViewer { Content = image, Margin = new Thickness(8), Background = InterfaceBrushes.AliceBlue };
         Grid.SetColumn(viewport, 1); body.Children.Add(viewport); AutomationProperties.SetAutomationId(image, "Save.Copy.Image");
         pages.SelectionChanged += async (_, _) => { if (!changing && pages.SelectedItem is int page) await model.SelectCommand.ExecuteAsync(page); };
         model.PropertyChanged += Changed;

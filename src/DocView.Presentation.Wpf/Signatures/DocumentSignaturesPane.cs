@@ -25,7 +25,7 @@ internal sealed class DocumentSignaturesPane : Border, IAsyncDisposable
     public AsyncUiCommand OpenEmployeeCommand => viewModel.OpenEmployeeCommand;
     internal DocumentSignaturesPane(DocumentSignaturePanelViewModel viewModel)
     {
-        this.viewModel = viewModel; Background = SystemColors.WindowBrush; BorderBrush = SystemColors.ControlDarkBrush;
+        this.viewModel = viewModel; Background = InterfaceBrushes.Window; BorderBrush = InterfaceBrushes.ControlDark;
         waitPanel = DatabaseWaitCursor.RegisterPanel(this, "Signatures");
         BorderThickness = new Thickness(1); Child = panel;
         AutomationProperties.SetAutomationId(this, "Signatures.Panel");
@@ -36,7 +36,7 @@ internal sealed class DocumentSignaturesPane : Border, IAsyncDisposable
         void Action(string caption, string id, DocumentSignatureKind kind)
         {
             var button = new Button { Content = new TextBlock { Text = caption, TextDecorations = TextDecorations.Underline },
-                BorderThickness = new Thickness(0), Background = Brushes.Transparent, Foreground = Brushes.CornflowerBlue,
+                BorderThickness = new Thickness(0), Background = Brushes.Transparent, Foreground = InterfaceBrushes.CornflowerBlue,
                 Padding = new Thickness(2), Margin = new Thickness(0, 0, 4, 0), CommandParameter = kind };
             button.SetBinding(Button.CommandProperty, new Binding(nameof(DocumentSignaturesViewModel.AddCommand)) { Converter = new PanelCommandConverter(waitPanel) });
             button.SetBinding(VisibilityProperty, new Binding("Snapshot") { Converter = new ActionVisibility(kind) });
@@ -99,7 +99,7 @@ internal sealed class DocumentSignaturesPane : Border, IAsyncDisposable
             var text = new FrameworkElementFactory(typeof(TextBlock)); text.SetBinding(TextBlock.TextProperty, new Binding(caption));
             text.SetValue(TextBlock.TextDecorationsProperty, TextDecorations.Underline); link.AppendChild(text);
             link.SetValue(Control.BackgroundProperty, Brushes.Transparent); link.SetValue(Control.BorderThicknessProperty, new Thickness(0));
-            link.SetValue(Control.PaddingProperty, new Thickness(0)); link.SetValue(Control.ForegroundProperty, Brushes.CornflowerBlue);
+            link.SetValue(Control.PaddingProperty, new Thickness(0)); link.SetValue(Control.ForegroundProperty, InterfaceBrushes.CornflowerBlue);
             link.SetBinding(ToolTipProperty, new Binding(caption)); link.SetBinding(AutomationProperties.NameProperty, new Binding(caption));
             link.SetBinding(AutomationProperties.AutomationIdProperty, new Binding(identity) { StringFormat = "Signatures.Employee.{0}" });
             link.SetBinding(Button.CommandProperty, new Binding(nameof(OpenEmployeeCommand)) { RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(DocumentSignaturesPane), 1) });

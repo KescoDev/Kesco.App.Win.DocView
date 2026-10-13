@@ -27,7 +27,7 @@ internal sealed class DocumentTypePickerWindow : Window, IOwnedLookupWindow
     internal DocumentTypePickerWindow(DocumentTypePickerViewModel controller, bool showSearchOptions = true)
     {
         this.controller = controller; Title = "Выбор типа документа"; DesktopLanguagePresentation.Mark(this, Window.TitleProperty); ResizeMode = ResizeMode.NoResize; SizeToContent = SizeToContent.WidthAndHeight;
-        FontFamily = new FontFamily("Microsoft Sans Serif"); FontSize = 11; Background = SystemColors.ControlBrush; ShowInTaskbar = false; WindowStartupLocation = WindowStartupLocation.CenterOwner;
+        FontFamily = new FontFamily("Microsoft Sans Serif"); FontSize = 11; Background = InterfaceBrushes.Control; ShowInTaskbar = false; WindowStartupLocation = WindowStartupLocation.CenterOwner;
         AutomationProperties.SetAutomationId(this, "Lookup.TypePicker.Window");
         var layout = new Grid { Width = 538, Height = 471 }; layout.RowDefinitions.Add(new() { Height = new GridLength(40) }); layout.RowDefinitions.Add(new() { Height = new GridLength(1, GridUnitType.Star) }); layout.RowDefinitions.Add(new() { Height = GridLength.Auto }); Content = layout;
         var filterPanel = new Grid(); layout.Children.Add(filterPanel); filterPanel.Children.Add(DialogCaptions.Static(new TextBlock { Text = "Фильтр:", Margin = new Thickness(8, 10, 0, 0), VerticalAlignment = VerticalAlignment.Top }, TextBlock.TextProperty));
@@ -36,7 +36,7 @@ internal sealed class DocumentTypePickerWindow : Window, IOwnedLookupWindow
         filter.TextChanged += async (_, _) => { if (!changing && !closing) await controller.SearchAsync(filter.Text); };
         var middle = new Grid(); Grid.SetRow(middle, 1); layout.Children.Add(middle); middle.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) }); middle.ColumnDefinitions.Add(new() { Width = new GridLength(3) }); middle.ColumnDefinitions.Add(new() { Width = new GridLength(288) });
         types = List("Lookup.TypePicker.Types", "Lookup.TypePicker.Type", DocumentTypeLookupSection.All); middle.Children.Add(Group("Типы документов", types, DocumentTypeLookupSection.All));
-        var splitter = new GridSplitter { Width = 3, HorizontalAlignment = HorizontalAlignment.Stretch, ResizeDirection = GridResizeDirection.Columns, Background = SystemColors.ControlBrush }; DialogCaptions.Name(splitter, "Изменить размер панелей"); Grid.SetColumn(splitter, 1); middle.Children.Add(splitter);
+        var splitter = new GridSplitter { Width = 3, HorizontalAlignment = HorizontalAlignment.Stretch, ResizeDirection = GridResizeDirection.Columns, Background = InterfaceBrushes.Control }; DialogCaptions.Name(splitter, "Изменить размер панелей"); Grid.SetColumn(splitter, 1); middle.Children.Add(splitter);
         var related = new Grid(); Grid.SetColumn(related, 2); middle.Children.Add(related);
         foreach (var length in new[] { new GridLength(16), new GridLength(1, GridUnitType.Star), new GridLength(16), new GridLength(120) }) related.RowDefinitions.Add(new() { Height = length });
         descendantsCheck = DialogCaptions.Static(new CheckBox { Content = "Включая уточнения типа", Margin = new Thickness(8, 0, 0, 0) }, ContentControl.ContentProperty); AutomationProperties.SetAutomationId(descendantsCheck, "Lookup.Descendants"); related.Children.Add(descendantsCheck);

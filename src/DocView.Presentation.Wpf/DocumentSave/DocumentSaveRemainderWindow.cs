@@ -30,7 +30,7 @@ internal sealed class DocumentSaveRemainderWindow : Window, IOwnedLookupWindow
     {
         this.model = model; logger = logging.CreateLogger<DocumentSaveRemainderWindow>(); DataContext = model;
         Title = "Удалить сохранённые страницы из исходного документа?";         DesktopLanguagePresentation.Mark(this, Window.TitleProperty);         Width = 570; SizeToContent = SizeToContent.Height; ResizeMode = ResizeMode.NoResize;
-        WindowStartupLocation = WindowStartupLocation.CenterOwner; Background = SystemColors.ControlBrush;
+        WindowStartupLocation = WindowStartupLocation.CenterOwner; Background = InterfaceBrushes.Control;
         AutomationProperties.SetAutomationId(this, "Save.Remainder.Window");
         var root = new StackPanel { Margin = new Thickness(16) }; Content = root;
         save = new() { Content = "Сохранить остаток в исходном документе", GroupName = "Remainder", Margin = new Thickness(0, 4, 0, 8) };

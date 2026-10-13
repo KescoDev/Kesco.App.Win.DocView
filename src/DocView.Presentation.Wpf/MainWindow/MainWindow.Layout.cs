@@ -29,12 +29,9 @@ internal sealed partial class MainWindow
     /// Embedded document controls remain separately owned; source comparison alone does not establish runtime visual acceptance.</remarks>
     private FrameworkElement CreateLegacyLayout(TreeView tree, FrameworkElement list, FrameworkElement viewer)
     {
-        var root = new DockPanel { Background = SystemColors.ControlBrush };
-        bool modern = ExperimentalVisualTheme.GetEnabled(this);
-        if (modern) ExperimentalVisualTheme.Paint(root, Panel.BackgroundProperty, ExperimentalVisualTheme.Canvas);
+        var root = new DockPanel { Background = InterfaceBrushes.Control };
         var menu = CreateLegacyMenu(); DockPanel.SetDock(menu, Dock.Top); root.Children.Add(menu);
-        var tools = new WrapPanel { Background = SystemColors.ControlBrush, Margin = new Thickness(0, 5, 0, 0) };
-        if (modern) ExperimentalVisualTheme.Paint(tools, Panel.BackgroundProperty, ExperimentalVisualTheme.Canvas);
+        var tools = new WrapPanel { Background = InterfaceBrushes.Control, Margin = new Thickness(0, 5, 0, 0) };
         void Add(Button button, string tip)
         {
             string id = AutomationProperties.GetAutomationId(button); button.Content = CommandIcons.Content(id, id == "Catalog.Goto" ? "Архив" : AutomationProperties.GetName(button), true);
@@ -43,8 +40,7 @@ internal sealed partial class MainWindow
         }
         void Separate()
         {
-            var separator = new Border { Width = 7, Height = 22, BorderBrush = SystemColors.ControlDarkBrush, BorderThickness = new Thickness(1, 0, 0, 0), Margin = new Thickness(3, 1, 0, 1) };
-            if (modern) ExperimentalVisualTheme.Paint(separator, Border.BorderBrushProperty, ExperimentalVisualTheme.Border);
+            var separator = new Border { Width = 7, Height = 22, BorderBrush = InterfaceBrushes.ControlDark, BorderThickness = new Thickness(1, 0, 0, 0), Margin = new Thickness(3, 1, 0, 1) };
             tools.Children.Add(separator);
         }
         Add(searchDocuments, "Найти документ в архиве (F3)"); Separate();
@@ -91,8 +87,7 @@ internal sealed partial class MainWindow
         cancel.Padding = new Thickness(3, 0, 3, 0); cancel.Margin = new Thickness(0); cancel.Content = "Отмена"; DockPanel.SetDock(cancel, Dock.Right); bottom.Children.Add(cancel);
         activeStatus = new TextBlock { Margin = new Thickness(3, 1, 3, 0), TextTrimming = TextTrimming.CharacterEllipsis };
         AutomationProperties.SetAutomationId(activeStatus, "Archive.Status"); bottom.Children.Add(activeStatus); DockPanel.SetDock(bottom, Dock.Bottom); root.Children.Add(bottom);
-        var error = BoundText(nameof(workspace.Error), "Archive.Error"); error.Foreground = Brushes.DarkRed; error.TextWrapping = TextWrapping.Wrap;
-        if (modern) ExperimentalVisualTheme.Paint(error, TextBlock.ForegroundProperty, ExperimentalVisualTheme.Error);
+        var error = BoundText(nameof(workspace.Error), "Archive.Error"); error.Foreground = InterfaceBrushes.DarkRed; error.TextWrapping = TextWrapping.Wrap;
         var errorStyle = new Style(typeof(TextBlock)); var noError = new DataTrigger { Binding = new Binding(nameof(workspace.Error)), Value = "" };
         noError.Setters.Add(new Setter(VisibilityProperty, Visibility.Collapsed)); errorStyle.Triggers.Add(noError); error.Style = errorStyle;
         DockPanel.SetDock(error, Dock.Top); root.Children.Add(error);
@@ -120,7 +115,6 @@ internal sealed partial class MainWindow
         AddSplitter(legacyRight, false, 1, "Layout.MessageBottomSplitter"); Grid.SetColumn(legacyRight, 4); legacyBody.Children.Add(legacyRight);
         legacyBody.SizeChanged += (_, _) => FitWorkspaceTracks();
         root.Children.Add(legacyBody); ApplyMessagePlacement();
-        if (modern) contentSurface?.ApplyExperimentalAppearance();
         return root;
     }
 
@@ -130,7 +124,6 @@ internal sealed partial class MainWindow
         int first = track - 1;
         int second = id is "Layout.DocumentSplitter" or "Layout.TreeSplitter" ? 4 : track + 1;
         var splitter = new WorkspacePanelSplitter(owner, vertical, first, second, id, () => QueueLayoutCapture(id), logger);
-        if (ExperimentalVisualTheme.GetEnabled(this)) ExperimentalVisualTheme.Paint(splitter, Control.BackgroundProperty, ExperimentalVisualTheme.Canvas);
         if (vertical) Grid.SetColumn(splitter, track); else Grid.SetRow(splitter, track);
         owner.Children.Add(splitter);
     }

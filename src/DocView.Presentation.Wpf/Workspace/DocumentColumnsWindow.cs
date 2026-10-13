@@ -27,7 +27,7 @@ internal sealed class DocumentColumnsWindow : Window
         AutomationProperties.SetAutomationId(this, "Columns.Window");
         DesktopLanguagePresentation.Mark(this, TitleProperty);
         var root = new DockPanel { Margin = new Thickness(8) }; var footer = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
-        var error = new TextBlock { Foreground = System.Windows.Media.Brushes.DarkRed, TextWrapping = TextWrapping.Wrap };
+        var error = new TextBlock { Foreground = InterfaceBrushes.DarkRed, TextWrapping = TextWrapping.Wrap };
         AutomationProperties.SetAutomationId(error, "Columns.Error"); DockPanel.SetDock(footer, Dock.Bottom); root.Children.Add(footer);
         DockPanel.SetDock(error, Dock.Bottom); root.Children.Add(error);
         var grid = new DataGrid { AutoGenerateColumns = false, CanUserAddRows = false, CanUserDeleteRows = false, CanUserSortColumns = false, SelectionMode = DataGridSelectionMode.Single, ItemsSource = model.Columns };

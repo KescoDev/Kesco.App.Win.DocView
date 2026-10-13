@@ -41,7 +41,7 @@ internal sealed class DocumentPropertiesWindow : Window, IOwnedLookupWindow
     {
         this.viewModel = viewModel; this.logger = logger; DataContext = viewModel; Title = $"Свойства документа ({viewModel.DocumentId})";
         Width = 650; Height = 490; MinWidth = 620; MinHeight = 470; WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false;
-        FontFamily = new FontFamily("Microsoft Sans Serif"); FontSize = 11; Background = SystemColors.ControlBrush;
+        FontFamily = new FontFamily("Microsoft Sans Serif"); FontSize = 11; Background = InterfaceBrushes.Control;
         AutomationProperties.SetAutomationId(this, "Properties.Window");
         var layout = new Grid { Margin = new Thickness(8) }; Content = layout;
         // Requisites/people consume the remaining height; audit/status/buttons keep their measured height.

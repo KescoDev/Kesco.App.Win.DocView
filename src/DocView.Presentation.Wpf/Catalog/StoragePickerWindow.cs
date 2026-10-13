@@ -29,7 +29,7 @@ internal sealed class StoragePickerWindow : Window, IOwnedLookupWindow
         this.controller = controller; Title = "Выбор хранилища"; DesktopLanguagePresentation.Mark(this, Window.TitleProperty);         SizeToContent = SizeToContent.WidthAndHeight; ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; FontFamily = new FontFamily("Microsoft Sans Serif"); FontSize = 11;
         AutomationProperties.SetAutomationId(this, "Found.StoragePicker.Window");
-        var panel = new Canvas { Width = 292, Height = 273, Background = SystemColors.ControlBrush }; Content = panel;
+        var panel = new Canvas { Width = 292, Height = 273, Background = InterfaceBrushes.Control }; Content = panel;
         void Put(FrameworkElement item, int x, int y, int w, int h, string id)
         { item.Width = w; item.Height = h; Canvas.SetLeft(item, x); Canvas.SetTop(item, y); AutomationProperties.SetAutomationId(item, id); panel.Children.Add(item); }
         Put(tree, 0, 0, 292, 207, "Found.StoragePicker.Tree");

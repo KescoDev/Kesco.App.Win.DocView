@@ -19,7 +19,7 @@ internal sealed class DocumentSaveCompletionConfirmationWindow : Window, IOwnedL
     {
         LegacyParityVisuals.Dialog(this);
         Title = "Завершение сохранения";         DesktopLanguagePresentation.Mark(this, Window.TitleProperty); Width = 520; Height = 420; MinWidth = 440; MinHeight = 360;
-        WindowStartupLocation = WindowStartupLocation.CenterOwner; Background = SystemColors.ControlBrush;
+        WindowStartupLocation = WindowStartupLocation.CenterOwner; Background = InterfaceBrushes.Control;
         AutomationProperties.SetAutomationId(this, "Save.Completion.Window");
         var root = new DockPanel { Margin = new Thickness(16) }; Content = root;
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };

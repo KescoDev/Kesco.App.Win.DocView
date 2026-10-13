@@ -6,7 +6,7 @@ using System.Windows.Media;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Original compact line artwork for the two experimental windows. Keeps command identity and icon dimensions.</summary>
+/// <summary>Original compact line artwork shared by modern desktop windows. Keeps command identity and icon dimensions.</summary>
 /// <remarks>Frozen drawings are shared; each existing Image keeps its own visual ownership. Inherited window flags
 /// choose the palette and restore the original bitmap outside the experiment. No fonts or downloaded assets required.</remarks>
 internal static class ExperimentalIcons
@@ -47,7 +47,19 @@ internal static class ExperimentalIcons
         ["person"] = "M11,5 A3,3 0 1 1 5,5 A3,3 0 1 1 11,5 M2,14 C2,8 14,8 14,14",
         ["globe"] = "M14,8 A6,6 0 1 1 2,8 A6,6 0 1 1 14,8 M2,8 L14,8 M8,2 C3,6 3,10 8,14 C13,10 13,6 8,2",
         ["document"] = "M3,2 L10,2 L13,5 L13,14 L3,14 Z M9,2 L9,6 L13,6",
-        ["delete"] = "M2,4 L14,4 M6,4 L6,2 L10,2 L10,4 M4,4 L5,14 L11,14 L12,4 M7,7 L7,11 M9,7 L9,11"
+        ["delete"] = "M2,4 L14,4 M6,4 L6,2 L10,2 L10,4 M4,4 L5,14 L11,14 L12,4 M7,7 L7,11 M9,7 L9,11",
+        ["up"] = "M3,10 L8,5 L13,10",
+        ["down"] = "M3,6 L8,11 L13,6",
+        ["bold"] = "M4,2 L9,2 C14,2 14,8 9,8 L4,8 M9,8 C15,8 15,14 9,14 L4,14 L4,2",
+        ["italic"] = "M7,2 L13,2 M10,2 L6,14 M3,14 L9,14",
+        ["underline"] = "M4,2 L4,8 C4,13 12,13 12,8 L12,2 M3,15 L13,15",
+        ["flipX"] = "M8,1 L8,15 M2,12 L6,4 L6,12 Z M14,12 L10,4 L10,12 Z",
+        ["flipY"] = "M1,8 L15,8 M4,2 L12,6 L4,6 Z M4,14 L12,10 L4,10 Z",
+        ["frame"] = "M2,3 L14,3 L14,13 L2,13 Z",
+        ["text"] = "M2,3 L14,3 M8,3 L8,14 M5,14 L11,14",
+        ["marker"] = "M3,9 L10,2 L14,6 L7,13 Z M3,9 L2,14 L7,13 M1,15 L11,15",
+        ["fragment"] = "M2,1 L2,12 L15,12 M1,4 L12,4 L12,15",
+        ["fax"] = "M5,6 L5,2 L13,2 L13,6 M2,6 L14,6 L14,14 L2,14 Z M4,8 L6,8 L6,12 L4,12 Z M9,8 L12,8 M9,11 L12,11"
     };
 
     internal static void Attach(Image image, string action)
@@ -69,7 +81,10 @@ internal static class ExperimentalIcons
         "First" => "first", "Last" => "last", "ZoomIn" => "zoomIn", "ZoomOut" => "zoomOut",
         "Rotate" or "RotateRight" => "rotateRight", "RotateLeft" => "rotateLeft", "Edit" => "edit",
         "ShowThumbnails" => "thumbnails", "Stamp" => "stamp", "DSP" => "lock", "Print" => "print",
-        "Scan" or "GotoScan" => "scan", "Save" => "save", "Email" => "mail", "ShowWeb" => "globe", "Remove" => "delete", _ => null
+        "Scan" or "GotoScan" => "scan", "Save" or "Prepare" => "save", "Email" => "mail", "ShowWeb" => "globe", "Remove" => "delete",
+        "Up" => "up", "Down" or "Menu" => "down", "b" => "bold", "i" => "italic", "u" => "underline", "Send" => "send",
+        "ReturnToPreview" => "previous", "FlipHorizontal" => "flipX", "FlipVertical" => "flipY", "Marker" => "marker",
+        "Frame" => "frame", "Text" => "text", "Note" => "message", "Fragment" => "fragment", "GotoFax" => "fax", _ => null
     };
 
     internal static DrawingImage Drawing(string glyph, bool dark)

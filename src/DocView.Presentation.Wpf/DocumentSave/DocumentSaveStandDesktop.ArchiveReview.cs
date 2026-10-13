@@ -74,7 +74,7 @@ internal sealed partial class DocumentSaveStandDesktop
         internal ArchiveConfirmationWindow(string title, string text)
         {
             Title = title; Width = 470; SizeToContent = SizeToContent.Height; ResizeMode = ResizeMode.NoResize;
-            WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false; Background = SystemColors.ControlBrush;
+            WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false; Background = InterfaceBrushes.Control;
             AutomationProperties.SetAutomationId(this, "Save.ArchiveReview.Prompt");
             var root = new StackPanel { Margin = new Thickness(16) }; Content = root;
             root.Children.Add(new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap });

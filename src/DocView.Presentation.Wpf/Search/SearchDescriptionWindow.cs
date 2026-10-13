@@ -21,7 +21,7 @@ internal sealed class SearchDescriptionWindow : Window, IOwnedLookupWindow
         Title = "Описание";         DesktopLanguagePresentation.Mark(this, Window.TitleProperty); SizeToContent = SizeToContent.WidthAndHeight; ResizeMode = ResizeMode.NoResize;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; FontFamily = new FontFamily("Microsoft Sans Serif"); FontSize = 11;
         AutomationProperties.SetAutomationId(this, "Found.Description.Window");
-        var panel = new Canvas { Width = 298, Height = 192, Background = SystemColors.ControlBrush }; Content = panel;
+        var panel = new Canvas { Width = 298, Height = 192, Background = InterfaceBrushes.Control }; Content = panel;
         void Put(FrameworkElement item, int x, int y, int width, int height, string id)
         { item.Width = width; item.Height = height; Canvas.SetLeft(item, x); Canvas.SetTop(item, y); AutomationProperties.SetAutomationId(item, id); panel.Children.Add(item); }
         Put(DialogCaptions.Static(new TextBlock { Text = "Текст содержит:" }, TextBlock.TextProperty), 8, 8, 184, 16, "Found.Description.Label");
@@ -32,7 +32,7 @@ internal sealed class SearchDescriptionWindow : Window, IOwnedLookupWindow
         var remove = DialogCaptions.Static(new Button { Content = "Удалить" }, ContentControl.ContentProperty); Put(remove, 218, 52, 72, 24, "Found.Description.Delete");
         var any = DialogCaptions.Static(new RadioButton { Content = "ИЛИ", GroupName = "Terms", IsChecked = !draft.Every }, ContentControl.ContentProperty); Put(any, 218, 92, 72, 24, "Found.Description.Or");
         var every = DialogCaptions.Static(new RadioButton { Content = "И", GroupName = "Terms", IsChecked = draft.Every }, ContentControl.ContentProperty); Put(every, 218, 116, 72, 24, "Found.Description.And");
-        var error = new TextBlock { Foreground = Brushes.Firebrick, TextWrapping = TextWrapping.Wrap, FontSize = 9 }; Put(error, 8, 154, 120, 36, "Found.Description.Error");
+        var error = new TextBlock { Foreground = InterfaceBrushes.Firebrick, TextWrapping = TextWrapping.Wrap, FontSize = 9 }; Put(error, 8, 154, 120, 36, "Found.Description.Error");
         var ok = new Button { Content = "OK", IsDefault = true }; Put(ok, 138, 160, 75, 23, "Found.Description.OK");
         var cancel = DialogCaptions.Static(new Button { Content = "Отмена", IsCancel = true }, ContentControl.ContentProperty); Put(cancel, 218, 160, 75, 23, "Found.Description.Cancel");
         bool synchronizing = false;
