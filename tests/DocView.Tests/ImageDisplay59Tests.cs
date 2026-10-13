@@ -31,7 +31,7 @@ public sealed class ImageDisplay59Tests
         Assert.True(preparationToken.IsCancellationRequested); Assert.False(shutdown.IsCompleted);
         release.TrySetResult(); await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>pending);
         await shutdown.WaitAsync(TimeSpan.FromSeconds(5));
-        Assert.Throws<ObjectDisposedException>(()=>catalog.PrepareThumbnailsAsync(DocumentViewerContentTests.Scope,source.Image,default));
+        Assert.Throws<ObjectDisposedException>(()=>{ _=catalog.PrepareThumbnailsAsync(DocumentViewerContentTests.Scope,source.Image,default); });
         Assert.Empty(renderer.Requests);
     }
     [Theory]
