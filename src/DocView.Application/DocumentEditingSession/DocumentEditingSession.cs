@@ -123,6 +123,7 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
     /// <summary>Processes accepted actions in order and completes every request, including queued shutdown cancellations.</summary>
     private async Task ConsumeAsync()
     {
+        using var backgroundRoute = DatabaseActivity.RoutePanel(this, "Background");
         try
         {
             await foreach (var pending in queue.Reader.ReadAllAsync().ConfigureAwait(false))
