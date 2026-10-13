@@ -1,3 +1,11 @@
+# Уточнение59/2 — А ACTIVE SQL и поворот страницы; Б ACTIVE UI/формы
+
+13.10.2026 18:23 МСК. **А [SQL-PAGE-ROTATION-59](../../tasks/agent-a-sql-page-rotation-59-2026-10-13.md)** в codex/agent-a-sql-59-2026-10-13: данные отображения один раз при загрузке изображения; **выбор любой миниатюры/показ страницы —0 SQL**, включая первую непросмотренную страницу и возврат фокуса. Поворот только выбранной страницы. Старое WAIT А отменено, прежние per-page DB rechecks заменены новым пользовательским read/display lifecycle; fresh write preflight сохраняется.
+
+**Б продолжает семь UI59 пунктов** в codex/agent-b-ui-forms-59-2026-10-13. [Обязательный ownership](../../tasks/ownership-ui-sql-59-2026-10-13.md): А sole editor всех PreviewViewModel/DocumentEditorViewModel (кроме protected host) и SQL/display session contracts; Б sole WPF/UI editor. B navigation shared-core fixes идут точным patch А, focus/WPF fixes А — точным patch Б. Широкое прежнее B59 владение этими A-файлами отменено. [Trace review](../../audits/sql-page-navigation-59-2026-10-13/trace-review.md). Целевые GUI проверки разрешены обоим, no Full/soak. Protected/факсы/SQL120/поставка и сохранность local work без изменений. Integration не править; внешние процессы публикацией не запускаются.
+
+---
+
 # Текущий этап59 — Б исправляет UI/формы, А ожидает SQL-задание
 
 13.10.2026 18:11 МСК. [План59](../../tasks/parallel-ui-sql-59-2026-10-13.md) имеет приоритет над прежними назначениями ниже. **Б ACTIVE [UI/FORMS-59](../../tasks/agent-b-ui-forms-59-2026-10-13.md)** в **codex/agent-b-ui-forms-59-2026-10-13**. **А WAIT_USER_SQL_TASK** в **codex/agent-a-sql-59-2026-10-13**: пользователь даст задание позже; SQL сейчас не начинать. Общая source база `5ee360ab437feb4842ca4142fa72fcf9b26d2619`.
