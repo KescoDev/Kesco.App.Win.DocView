@@ -50,7 +50,7 @@ internal static partial class Program
         var allowed = new HashSet<string>(StringComparer.Ordinal) { origin };
         var web = new ContentControl(); Window.Width = 620; Window.Height = 470; Window.Content = web; await Layout();
         var waits = Wpf.GetType("DocView.Presentation.Wpf.DatabaseWaitCursor", true)!;
-        using var registeredPanel = (IDisposable)waits.GetMethod("RegisterPanel", Hidden)!.Invoke(null, [web, "Browser"])!;
+        using var registeredPanel = (IDisposable)waits.GetMethod("RegisterPanel", Hidden | BindingFlags.Static)!.Invoke(null, [web, "Browser"])!;
         var type = Wpf.GetType("DocView.Presentation.Wpf.ElectronicFormDisplay")!;
         var display = (IElectronicFormDisplay)Activator.CreateInstance(type, Hidden, null,
             [web, Path.Combine(AppContext.BaseDirectory, "BrowserHost", "DocView.Browser.Host.exe"), allowed, logger,
