@@ -1,5 +1,32 @@
 # B58: exact producer/browser handoff to A
 
+## Followup accepted assignment 746e94d4 — final B source
+
+**Use B `6722a1f8c394a38494937ad2d526c72dccef6e4f` with frozen A `1a9b5379d9f8507a2cdad4fc77ac99084079fa68`.** The earlier A6ffa/Bafa4c159 description below is historical evidence, not the final followup snapshot. A1a9b5379 now registers all three display owners and binds both standalone workflow VMs. B's missing actual workflows are implemented as follows:
+
+| Actual workflow method | Bound producer | Role / transition |
+| --- | --- | --- |
+| Creation.TypesAsync / ContractsAsync | ElectronicFormCreationViewModel | List, including initial read and pagination |
+| Creation.NewAsync | ElectronicFormCreationViewModel | Browser for selected-type reauthorization/preparation and open |
+| Creation.ChildAsync | ElectronicFormCreationViewModel | List for contract discovery/selection/reauthorization; InstallAsync switches to Browser for Show/Clear |
+| Creation.RecheckAsync | ElectronicFormCreationViewModel | List before an accepted plan; Browser while an accepted editor is visible; any new Show/Clear in InstallAsync uses Browser |
+| Editor.OpenAsync / ObserveAsync / RecheckAsync | ElectronicFormEditorViewModel | Browser; nested preview content execution can override with its own Content binding |
+| Both StopAsync | Respective workflow VM | Drain commands first; Browser only for final Clear |
+
+All routes are inside actual execution, restore the caller in finally/using, and remain active through awaited service/reader cleanup. AsyncUiCommand executes these operations directly with mutual command exclusion; there is no extra channel in these two VMs requiring a fabricated enqueue-context mechanism. Existing preview/editor channels retain their separately tested B58 handling.
+
+### Native icon projects: exact patch for A
+
+Apply [browser-icon-projects.patch](browser-icon-projects.patch) to the two **A-owned shared csproj files** before integrated execution. `git apply --check` passes on the B source project files. The patch adds ApplicationIcon pointing to the original tracked multi-frame ICO and embeds that same file under **`DocView.Browser.Icon`**, independently in each browser assembly. It does not use the WPF assembly resource name and adds no asset copy, generated PNG, package or project reference.
+
+B's Chromium Window sets Icon from the frozen original ICO resource; its existing lifespan handler denies independent popups, so no allowed Chromium top-level popup is omitted. B's LegacyOwnerWindow and LegacyPopupWindow57 each own original/small/big Icons, explicitly apply WM_SETICON after HWND creation, and dispose the icons after the Form/HWND. A missing resource fails explicitly rather than silently falling back to a default icon.
+
+The initial native regression exposed that reading WM_GETICON during Form handle creation returned no installed icons. The final explicit application corrected this; **small and big handles are confirmed on both actual MSHTML main and popup HWNDs**. CEF-host builds with the same exact project patch; actual CEF runtime is NOT_RUN.
+
+Final combined native tree is `100ade5544e8ae17be807654dab9f9a72f4ab4e1`, with exact own overlays/helper blobs recorded in the followup manifest. The focused 40-test run used the earlier workflow product snapshot/tree recorded there; later changes affect only native icon hooks/proof, not those VM routes. A still performs actual standalone workflow list/browser UI validation and final stamp/dirty integration independently.
+
+---
+
 B source: `afa4c159228096f14d40678bca0d00320ac85a8b`. Counterpart API: A `6ffa3a690ddbf732ac990e708754bde75e74577f`. Do not use a moving ref as validation evidence.
 
 ## Producer identities

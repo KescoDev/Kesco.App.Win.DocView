@@ -1,51 +1,46 @@
 ﻿{
     "Results":  [
                     {
-                        "Id":  "R58-02-producers",
+                        "Id":  "R58-02-main-and-workflow-producers",
+                        "Result":  "PASS_SCOPED"
+                    },
+                    {
+                        "Id":  "native-icon-owner-and-popup",
                         "Result":  "PASS"
                     },
                     {
-                        "Id":  "R58-02-native-registered-panels",
-                        "Result":  "PASS"
+                        "Id":  "native-icon-chromium",
+                        "Result":  "BUILD_PASS_RUNTIME_NOT_RUN"
                     },
                     {
-                        "Id":  "R58-02-workflow-owner-registration",
+                        "Id":  "browser-project-resource-patch",
+                        "Result":  "SUPPLIED_TO_A_VALIDATED_IN_TEMP_CHECKOUT"
+                    },
+                    {
+                        "Id":  "R58-03",
+                        "Result":  "PREVIOUSLY_ACCEPTED_SCOPED"
+                    },
+                    {
+                        "Id":  "final-workflow-and-stamp-integration",
                         "Result":  "A_OWNED_GATE"
-                    },
-                    {
-                        "Id":  "R58-03-native-document-URL",
-                        "Result":  "PASS"
-                    },
-                    {
-                        "Id":  "R58-01-stamp-integration",
-                        "Result":  "A_OWNED_GATE"
-                    },
-                    {
-                        "Id":  "native-icon-hook",
-                        "Result":  "AWAIT_EXACT_A_RESOURCE_CSPROJ_HANDOFF"
                     }
                 ],
     "Tests":  [
                   {
                       "Backend":  "Managed",
+                      "CombinedTree":  "695082d7a885d9cab35fbdd273bed2ef182923f1",
                       "Skipped":  0,
                       "Failed":  0,
-                      "Passed":  178
-                  },
-                  {
-                      "Backend":  "Native",
-                      "Skipped":  0,
-                      "Failed":  0,
-                      "Passed":  178
+                      "Passed":  40
                   }
               ],
     "StopAfterReport":  true,
-    "Status":  "B_SOURCE_READY_FOR_A_COMBINED_VALIDATION",
-    "CombinedTree":  "8472cc2d9943fafd89b145cef2fe6662d0d82d47",
+    "Status":  "B_SOURCE_READY_FOR_A_FINAL_COMBINED_VALIDATION",
+    "CombinedTree":  "100ade5544e8ae17be807654dab9f9a72f4ab4e1",
     "Protected":  "Not read, edited or hashed",
-    "AApi":  "6ffa3a690ddbf732ac990e708754bde75e74577f",
+    "AApi":  "1a9b5379d9f8507a2cdad4fc77ac99084079fa68",
     "Task":  "B-PREMERGE-CORRECTIONS-58",
-    "BProduct":  "4698064e7a52a43cf7596370f6cb0eb637e756f1",
+    "BProduct":  "6722a1f8c394a38494937ad2d526c72dccef6e4f",
     "NativeForms":  {
                         "Input":  "Owned posted messages, not hardware",
                         "UrlInitialGetCases":  8,
@@ -60,11 +55,11 @@
                         "Sse":  "UNAVAILABLE",
                         "TiffBackend":  "Managed",
                         "MainLoadWaitReleased":  true,
-                        "Proof":  "native-forms-proof.json"
+                        "Proof":  "followup-native-proof.json"
                     },
-    "BSource":  "afa4c159228096f14d40678bca0d00320ac85a8b",
+    "BSource":  "6722a1f8c394a38494937ad2d526c72dccef6e4f",
     "OwnUntracked":  "experiments preserved",
-    "BSourceTree":  "9fb66dafebe26a6d2657809b6812703faf0b262e",
+    "BSourceTree":  "d76d01cb3444671aa09fd4e4917dadea7852ce95",
     "Deferred":  [
                      "Production forms and original SignalR incident",
                      "Baseline PDF XObject writer defect",
@@ -75,8 +70,89 @@
                     "RemainingOwnedProcesses":  0,
                     "ValidationCheckout":  "Retained for exact review",
                     "ForeignCleanup":  false,
-                    "Receipt":  "cleanup.json"
+                    "Receipt":  "followup-cleanup.json"
                 },
     "CleanOwnHeadValidation":  false,
-    "Assignment":  "a34c5d2f7e32c4e9e39734dda7595630b994b593"
+    "Assignment":  "a34c5d2f7e32c4e9e39734dda7595630b994b593",
+    "Followup":  {
+                     "BSource":  "6722a1f8c394a38494937ad2d526c72dccef6e4f",
+                     "Manifest":  "followup-overlay-manifest.json",
+                     "PureOwnHeadValidation":  false,
+                     "RemainingBImplementation":  "NONE_IN_ASSIGNED_FOLLOWUP",
+                     "ASource":  "1a9b5379d9f8507a2cdad4fc77ac99084079fa68",
+                     "Gate":  "A apply project patch and final combined validation",
+                     "CombinedNativeTree":  "100ade5544e8ae17be807654dab9f9a72f4ab4e1",
+                     "Tests":  {
+                                   "Backend":  "Managed",
+                                   "NewWorkflowCases":  6,
+                                   "Skipped":  0,
+                                   "Failed":  0,
+                                   "Passed":  40
+                               },
+                     "CombinedTestTree":  "695082d7a885d9cab35fbdd273bed2ef182923f1",
+                     "NativeIcon":  {
+                                        "AppliedToOwnSharedProjects":  false,
+                                        "Owner":  "PASS",
+                                        "ChromiumBuild":  "PASS",
+                                        "Popup":  "PASS",
+                                        "OriginalIcoFrames":  2,
+                                        "ChromiumRuntime":  "NOT_RUN",
+                                        "ProjectPatch":  "docs/handoffs/agent-b-58/browser-icon-projects.patch"
+                                    },
+                     "Assignment":  "746e94d44bfee9f9f23e1495d7ea2cefed0d162a",
+                     "StandaloneWorkflowUi":  "A_OWNED_FINAL_VALIDATION",
+                     "Cleanup":  {
+                                     "Released":  true,
+                                     "RemainingOwnedProcesses":  0,
+                                     "ForeignCleanup":  false
+                                 }
+                 },
+    "EarlierAcceptedEvidence":  {
+                                    "BSource":  "afa4c159228096f14d40678bca0d00320ac85a8b",
+                                    "Results":  [
+                                                    {
+                                                        "Id":  "R58-02-producers",
+                                                        "Result":  "PASS"
+                                                    },
+                                                    {
+                                                        "Id":  "R58-02-native-registered-panels",
+                                                        "Result":  "PASS"
+                                                    },
+                                                    {
+                                                        "Id":  "R58-02-workflow-owner-registration",
+                                                        "Result":  "A_OWNED_GATE"
+                                                    },
+                                                    {
+                                                        "Id":  "R58-03-native-document-URL",
+                                                        "Result":  "PASS"
+                                                    },
+                                                    {
+                                                        "Id":  "R58-01-stamp-integration",
+                                                        "Result":  "A_OWNED_GATE"
+                                                    },
+                                                    {
+                                                        "Id":  "native-icon-hook",
+                                                        "Result":  "AWAIT_EXACT_A_RESOURCE_CSPROJ_HANDOFF"
+                                                    }
+                                                ],
+                                    "BProduct":  "4698064e7a52a43cf7596370f6cb0eb637e756f1",
+                                    "Tests":  [
+                                                  {
+                                                      "Backend":  "Managed",
+                                                      "Skipped":  0,
+                                                      "Failed":  0,
+                                                      "Passed":  178
+                                                  },
+                                                  {
+                                                      "Backend":  "Native",
+                                                      "Skipped":  0,
+                                                      "Failed":  0,
+                                                      "Passed":  178
+                                                  }
+                                              ],
+                                    "AApi":  "6ffa3a690ddbf732ac990e708754bde75e74577f",
+                                    "Proof":  "native-forms-proof.json",
+                                    "BSourceTree":  "9fb66dafebe26a6d2657809b6812703faf0b262e",
+                                    "CombinedTree":  "8472cc2d9943fafd89b145cef2fe6662d0d82d47"
+                                }
 }
