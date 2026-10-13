@@ -1,3 +1,9 @@
+# Уточнение57/2 — А меняет shell/курсоры/варианты
+
+[Дополнение А57-06…09](agent-a-shell-cursor-variants-57-2026-10-13.md): А owns panel cursor/lifecycle/tray/variant UI. Глобальный wait курсор заменяется ожиданием конкретной панели, выбор другого документа должен работать до завершения загрузки. Б продолжает B57 keyboard/PDF/SQL, не правит DatabaseWaitCursor/UI/native projection/DatabaseActivity; при необходимости owner producer hook — exact handoff А. Deadline/SQL120 frozen. B57 source cancellation/latest-intent и A panel ownership должны быть совместимы; не возвращать blanket busy lock на главное окно. Прежнее слово frozen для cursor ниже заменено этим узким разрешением А; остальные ограничения действуют.
+
+---
+
 # Б57 — PDF-миниатюры, точная навигация и остаточная SQL оптимизация
 Ветка **codex/agent-b-pdf-navigation-sql-57-2026-10-13**, статус ACTIVE. Product база9b1643a2680d313c4e9d768225d5fd3e19abceb1 включает ваши postmerge исправления; не переносить их повторно из старых refs.
 [План57/ownership](parallel-scanner-pdf-sql-57-2026-10-13.md), [review R57-01/02/07](../audits/postmerge-review-57-2026-10-13/coordinator-review.md). Старый WAIT отменён; integration больше не менять. Приоритет: навигация → PDF cache/производительность → оставшиеся SQL обращения. Предыдущий [B56](agent-b-sql-optimization-56-2026-10-12.md) включён только как база требований SQL, актуальные назначение/границы здесь выше.

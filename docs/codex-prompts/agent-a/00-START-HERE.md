@@ -1,3 +1,9 @@
+# Дополнение57/2 — прочитать до продолжения
+
+В текущий пакет включены [A57-06…09](../../tasks/agent-a-shell-cursor-variants-57-2026-10-13.md): legacy application icons, X→minimize/explicit Exit, ожидание только своей панели, legacy variant tiles/date/order. Узкое изменение общего cursor/необходимого additive Activity owner routing теперь ваше, frozen deadline/SQL120 сохраняются. Ветки/основное задание57 прежние, новым сообщением не запускаются процессы.
+
+---
+
 # Агент А — ACTIVE revision57
 
 Ветка **codex/agent-a-scanner-ui-57-2026-10-13**. Product база **9b1643a2680d313c4e9d768225d5fd3e19abceb1**. Сохранить local/untracked/experiments и безопасно перейти в свою новую ветку. Работу в codex/docview-rewrite и старых agent branches прекратить; не merge/force/reset/clean/rebase.

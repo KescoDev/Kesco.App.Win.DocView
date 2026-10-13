@@ -1,3 +1,10 @@
+# Дополнение А57/2 — 13.10.2026 11:25 МСК
+
+А в текущей ветке дополнительно выполняет [A57-06…09](docs/tasks/agent-a-shell-cursor-variants-57-2026-10-13.md): исходная иконка DocView в windows/tray, крестик main только сворачивает, явный Exit в main menu/tray завершает; курсор ожидания только над загружаемой панелью при свободной навигации; legacy glyph + одна дата в вариантах, images descending creation date, electronic form last.
+**Изменение общего cursor теперь прямо разрешено А в узком scope panel ownership:** DatabaseWaitCursor/UI/native projection и необходимое additive owner routing DatabaseActivity. Счётчики/cleanup сохранить, DatabaseAwareDeadline/CommandTimeout120 frozen. Б эти shared files не меняет, новые producer hooks только exact handoff. Это уточнение выше прежнего запрета frozen cursor в57 и исторических глобальных DB cursor правил. [Обновлённый план57](docs/tasks/parallel-scanner-pdf-sql-57-2026-10-13.md). Прочие задачи/ветки/ограничения57 и fax pause сохраняются.
+
+---
+
 # Текущие задания revision57 — 13.10.2026
 
 Пользователь считает merge выполненным. Postmerge HEAD **9b1643a2680d313c4e9d768225d5fd3e19abceb1** принят как общая база новых веток; [scoped review/замечания](docs/audits/postmerge-review-57-2026-10-13/coordinator-review.md). Координатор Windows/GUI не запускал.

@@ -1,3 +1,9 @@
+# Обязательное дополнение57/2
+
+В этой же ветке выполнить также [A57-06…09 — shell/cursor/варианты](agent-a-shell-cursor-variants-57-2026-10-13.md). Новые требования пользователя11:25 добавлены в общий отчёт А57; ownership cursor узко расширен, остальные задачи ниже сохраняются.
+
+---
+
 # А57 — Сканер, единый список документов и правая область
 Ветка **codex/agent-a-scanner-ui-57-2026-10-13**, статус ACTIVE. Общая product база9b1643a2680d313c4e9d768225d5fd3e19abceb1.
 Прочитать [план57/ownership](parallel-scanner-pdf-sql-57-2026-10-13.md) и [review R57-03…06](../audits/postmerge-review-57-2026-10-13/coordinator-review.md). Merge уже выполнен; A55/A56 не продолжать в integration. Сохранить local/untracked/experiments, перейти в свою новую ветку без force/reset/clean/rebase.

@@ -1,3 +1,9 @@
+# Дополнение57/2 — прочитать до продолжения
+
+А получил [A57-06…09](../../tasks/agent-a-shell-cursor-variants-57-2026-10-13.md) и owns UI/native panel cursor/необходимый additive DatabaseActivity routing. Вы продолжаете B57 в своей ветке; эти shared files не менять, producer hooks через exact handoff. Free document navigation/cancellation должно согласоваться с panel cursor. SQL120/deadline unchanged. Ветки/основное задание57 прежние, новым сообщением не запускаются процессы.
+
+---
+
 # Агент Б — ACTIVE revision57
 
 Ветка **codex/agent-b-pdf-navigation-sql-57-2026-10-13**. Product база **9b1643a2680d313c4e9d768225d5fd3e19abceb1**. Сохранить local/untracked/experiments и безопасно перейти в свою новую ветку. Работу в codex/docview-rewrite и старых agent branches прекратить; не merge/force/reset/clean/rebase.

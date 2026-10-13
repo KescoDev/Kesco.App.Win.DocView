@@ -1,7 +1,7 @@
 {
   "schema_version": 4,
   "repository": "KescoDev/Kesco.App.Win.DocView",
-  "updated_at": "2026-10-13T08:02:06Z",
+  "updated_at": "2026-10-13T08:25:32Z",
   "owner": "ChatGPT coordinator",
   "phase": "PARALLEL57_SCANNER_UI_PDF_NAVIGATION_SQL",
   "integration_branch": "codex/docview-rewrite",
@@ -28,7 +28,14 @@
       "autostart": false,
       "process_started": false,
       "expected_handoff": "docs/audits/agent-a-scanner-ui-57-2026-10-13/report.md",
-      "expected_receipt": "docs/audits/agent-a-scanner-ui-57-2026-10-13/report.json"
+      "expected_receipt": "docs/audits/agent-a-scanner-ui-57-2026-10-13/report.json",
+      "supplemental_tasks": [
+        {
+          "task_id": "A57-06_TO_09",
+          "task": "docs/tasks/agent-a-shell-cursor-variants-57-2026-10-13.md",
+          "status": "ASSIGNED"
+        }
+      ]
     },
     "B": {
       "status": "ASSIGNED",
@@ -49,12 +56,12 @@
   },
   "ownership": {
     "current_task": "docs/tasks/parallel-scanner-pdf-sql-57-2026-10-13.md",
-    "A": "Scanner/root eager tree, common main list style/profile/selection panes, surfaces/toolbars/icons; PreviewViewModel.Commands.cs + new Rotation57 partial; MainWindow/composition. Scope per plan57.",
+    "A": "Scanner/root eager tree, common main list style/profile/selection panes, surfaces/toolbars/icons; PreviewViewModel.Commands.cs + new Rotation57 partial; MainWindow/composition. Scope per plan57. Additional A57-06..09: tray/lifecycle/icons/resources; UI/native panel cursor and additive DatabaseActivity owner routing only if needed.",
     "B": "PDF thumbnail lanes/cache/workers, viewer/editor navigation state, remaining SQL read-service/provider audit; PreviewViewModel except A Commands/Rotation57. Scope per plan57.",
-    "shared_file_policy": "A owns surfaces/composition and Commands; B owns state/cache/lanes. Exact additive handoff for cross-owner edits; no moving refs. Coordinator shared docs.",
+    "shared_file_policy": "A owns surfaces/composition and Commands; B owns state/cache/lanes. Exact additive handoff for cross-owner edits; no moving refs. Coordinator shared docs. Cursor exception57/2: A sole owner DatabaseWaitCursor/UI native projection and necessary additive DatabaseActivity; B producer hooks exact handoff, timeout/deadline unchanged.",
     "protected_host_blob": "abf9a00dd0f61be53ee2f8530d805368d6b83e76"
   },
-  "ownership_revision": "PARALLEL57_ONE_OWNER_PER_PHYSICAL_FILE",
+  "ownership_revision": "PARALLEL57_2_A_SHELL_PANEL_CURSOR_VARIANTS",
   "merge_plan": {
     "status": "MERGED_ACCEPTED_BY_USER",
     "merge_commit": "fc66573c4af99e7753f2eff55d845eb6f3038084",
@@ -201,7 +208,7 @@
   },
   "shared_stand_review_rule": "No shared lock even within one session; unique invocation mutex, own PID/starttime/SessionId/descendants and synthetic fixtures; bounded supervisor, owned cleanup only.",
   "integration_evidence_policy": "exclude_all_B_screenshots_and_embedded_bundles_and_agent_a_desktop_evidence_directory_from_final_tree_preserve_pinned_review_links",
-  "latest_user_direction": "2026-10-13 11:02 MSK: merge considered completed; review B direct postmerge edits; create separate A/B branches; A scanner root eager tree/common lists/panels/rotation icons; B PDF thumbnail reuse/navigation plus remaining SQL optimization.",
+  "latest_user_direction": "2026-10-13 11:25 MSK: append A57 legacy application icons, main close minimizes, explicit menu/tray exit, panel-scoped wait cursor and legacy image/form tiles with one creation date sorted descending/forms last.",
   "audit_ownership": {
     "owner": "COORDINATOR",
     "task": "REVIEW_REV40_HANDOFFS",
@@ -1733,5 +1740,38 @@
       "owner": "B",
       "status": "REMAINING_SQL_AUDIT_ACTUAL_EXECUTOR_COUNTS"
     }
-  ]
+  ],
+  "panel_wait_cursor_contract": {
+    "owner": "A",
+    "task": "docs/tasks/agent-a-shell-cursor-variants-57-2026-10-13.md",
+    "scope": "Wait only over loading panel; free navigation in unaffected document list/tree",
+    "supersedes": "Global visual cursor projection only; retains DB activity accounting until cleanup",
+    "allow_cursor_modification": true,
+    "allow_additive_activity_owner_routing": true,
+    "deadline_and_command_timeout_frozen": true
+  },
+  "main_close_contract": {
+    "owner": "A",
+    "task": "docs/tasks/agent-a-shell-cursor-variants-57-2026-10-13.md",
+    "main_close": "Minimize, not shutdown",
+    "explicit_exit": [
+      "Main menu: Выход из программы",
+      "Tray context menu: Exit"
+    ],
+    "retain_dirty_state_on_minimize": true
+  },
+  "variant_panel_contract": {
+    "owner": "A",
+    "task": "docs/tasks/agent-a-shell-cursor-variants-57-2026-10-13.md",
+    "types": [
+      "Main TIF",
+      "Main PDF",
+      "Secondary TIF",
+      "Secondary PDF",
+      "Electronic form"
+    ],
+    "caption": "One image creation/saved date dd.MM.yyyy; form Эл.форма",
+    "order": "Image saved date descending, electronic form after all images",
+    "visual_reference_seen": true
+  }
 }
