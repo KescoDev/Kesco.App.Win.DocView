@@ -1,8 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0-windows</TargetFramework><UseWPF>true</UseWPF><GenerateDocumentationFile>false</GenerateDocumentationFile><DocViewSkipPublishedWorkers>true</DocViewSkipPublishedWorkers></PropertyGroup>
-  <ItemGroup><ProjectReference Include="../../../../src/DocView.Presentation.Wpf/DocView.Presentation.Wpf.csproj" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../../../../src/DocView.Presentation.Wpf/DocView.Presentation.Wpf.csproj" /><ProjectReference Include="../../../../src/DocView.Browser.LegacyHost/DocView.Browser.LegacyHost.csproj" ReferenceOutputAssembly="false" /></ItemGroup>
   <Target Name="CopyOwnedWorker" AfterTargets="Build">
     <ItemGroup><Worker Include="../../../../src/DocView.Imaging.Worker/bin/tiff/$(DocViewTiffBackend)/$(Configuration)/net10.0/win-x64/**/*" /></ItemGroup>
     <Copy SourceFiles="@(Worker)" DestinationFiles="@(Worker->'$(OutDir)ImagingWorker/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <ItemGroup><Browser Include="../../../../src/DocView.Browser.LegacyHost/bin/tiff/$(DocViewTiffBackend)/$(Configuration)/net10.0-windows/win-x64/**/*" /></ItemGroup>
+    <Copy SourceFiles="@(Browser)" DestinationFiles="@(Browser->'$(OutDir)LegacyBrowserHost/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
   </Target>
 </Project>

@@ -13,6 +13,7 @@ using System.Windows.Media.Imaging;
 using DocView.Application;
 using DocView.Domain;
 using DocView.Imaging.Contracts;
+using DocView.Infrastructure;
 using DocView.Presentation.Core;
 using DocView.Simulation;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -305,6 +306,7 @@ internal static class Program
         var notifications=(NotificationCoordinator)Field(main,"notifications");
         await RunStandalonePanels(main);
         await RunWorkflowInitialization(main);
+        await RunNativeWorkflows(main);
         entered=new(TaskCreationOptions.RunContinuationsAsynchronously);release=new(TaskCreationOptions.RunContinuationsAsynchronously);
         Overlay.BeforeCompose=async _=>{entered.TrySetResult();await release.Task;};
         before=preview.OverlayRevision;Invoke(main,"PublishSignatureOverlay",scope);
@@ -498,8 +500,69 @@ internal static class Program
         public async Task<ElectronicFormContractPage?> ReadContractsAsync(DocumentReadContext context,int id,PageRequest page,CancellationToken token){await Observe(true,token);return new([new(21,"Contract A"),new(22,"Contract B")],false,"https://fixture.invalid/form");}
         public async Task<ElectronicFormContract?> ReadContractAsync(DocumentReadContext context,int id,int contract,CancellationToken token){await Observe(true,token);return new(contract,"Contract A");}
     }
-    private sealed class WorkflowPolicy:IElectronicFormCreationPolicy
-    {public Uri Resolve(NewElectronicFormNavigation navigation)=>new("https://fixture.invalid/form");public Uri Resolve(ChildElectronicFormNavigation navigation)=>new("https://fixture.invalid/form");}
+    private sealed class WorkflowPolicy(Uri? address=null):IElectronicFormCreationPolicy
+    {public Uri Resolve(NewElectronicFormNavigation navigation)=>address??new("https://fixture.invalid/form");public Uri Resolve(ChildElectronicFormNavigation navigation)=>address??new("https://fixture.invalid/form");}
+    private static async Task RunNativeWorkflows(Window main)
+    {
+        foreach(bool child in new[]{false,true})
+        {
+            await using var server=new NativePageServer();var origins=new HashSet<string>{DocView.Browser.Contracts.BrowserOrigins.Origin(server.Address)};
+            var routing=BrowserCompatibilityConfiguration.Parse(origins.Single()+"=Legacy",origins);
+            var reader=new WorkflowReader();reader.Release.TrySetResult();ElectronicFormCreationViewModel? model=null;ContentControl? web=null;
+            var service=new ElectronicFormCreationService(reader,new DocumentPropertyService(new WorkflowProperties(),NullLogger<DocumentPropertyService>.Instance),new WorkflowPolicy(server.Address),NullLogger<ElectronicFormCreationService>.Instance);
+            var displayCtor=wpf.GetType("DocView.Presentation.Wpf.ElectronicFormDisplay",true)!.GetConstructors(Instance).Single();
+            var windowCtor=wpf.GetType("DocView.Presentation.Wpf.ElectronicFormWorkflowWindow",true)!.GetConstructors(Instance).Single();
+            Func<int,CancellationToken,Task> noAction=(_,_)=>Task.CompletedTask;
+            var window=(Window)windowCtor.Invoke([origins,NullLogger.Instance,child,null,
+                (Func<IElectronicFormCreationInteraction,ElectronicFormCreationViewModel>)(interaction=>model=new(service,interaction,null,!child,child?new DocumentLinkScope(new DocumentNodeContext(1001),1001):null,origins,NullLogger<ElectronicFormCreationViewModel>.Instance)),
+                noAction,noAction,(Func<ContentControl,IElectronicFormDisplay>)(panel=>{web=panel;return (IElectronicFormDisplay)displayCtor.Invoke([panel,Path.Combine(AppContext.BaseDirectory,"BrowserHost","DocView.Browser.Host.exe"),origins,NullLogger.Instance,routing]);})]);
+            window.Owner=main;window.Show();await (Task)Field(window,"initial");
+            try
+            {
+                Task open;if(child){model!.SelectedContractId=21;open=model.OpenChildCommand.ExecuteAsync();}else{model!.SelectedTypeId=10;open=model.OpenNewCommand.ExecuteAsync();}
+                await server.Requested.Task.WaitAsync(TimeSpan.FromSeconds(20));
+                Check(web!.Cursor==Cursors.Wait&&((FrameworkElement)Field(main,"documents")).Cursor is null&&Mouse.OverrideCursor is null,(child?"Child":"Main")+"NativeWorkflowWaitsOnlyBrowserBeforeLoaded");
+                server.Release.TrySetResult();await open.WaitAsync(TimeSpan.FromSeconds(40));await Wait(()=>web.Cursor is null);
+                Check(model.State==ElectronicFormCreationState.EditorOpened&&web.Content is DocView.Browser.Wpf.NativeBrowserView,(child?"Child":"Main")+"ActualStandaloneNativeWorkflowLoadedAndRetainsContent");
+                var waitType=wpf.GetType("DocView.Presentation.Wpf.DatabaseWaitCursor",true)!;
+                Guid browserId=(Guid)Field(window,"browserWait").GetType().GetProperty("Identity",Instance)!.GetValue(Field(window,"browserWait"))!;
+                Check((Guid?)waitType.GetMethod("FindPanel",Static)!.Invoke(null,[web.Content])==browserId,(child?"Child":"Main")+"NativeVisualParentResolvesActualWorkflowPanel");
+                IDisposable sql;using(DatabaseActivity.RoutePanel(browserId))sql=await DatabaseActivity.EnterAsync();
+                Invoke(Field(window,"browserWait"),"SetLoading",false);
+                Check(web.Cursor==Cursors.Wait,(child?"Child":"Main")+"NativeLoadedCannotClearLiveSqlCleanupWait");
+                sql.Dispose();await Wait(()=>web.Cursor is null);
+            }
+            finally{server.Release.TrySetResult();await Call(window,"CloseOwnedAsync");main.Activate();}
+            Check(web!.Content is null,(child?"Child":"Main")+"NativeWorkflowClosesAndDetachesOwnedBrowser");
+        }
+    }
+    private sealed class NativePageServer:IAsyncDisposable
+    {
+        private readonly System.Net.Sockets.TcpListener listener=new(System.Net.IPAddress.Loopback,0);
+        private readonly CancellationTokenSource lifetime=new();private readonly Task serving;
+        internal readonly TaskCompletionSource Requested=new(TaskCreationOptions.RunContinuationsAsynchronously),Release=new(TaskCreationOptions.RunContinuationsAsynchronously);
+        internal Uri Address{get;}
+        internal NativePageServer(){listener.Start();Address=new("http://127.0.0.1:"+((System.Net.IPEndPoint)listener.LocalEndpoint).Port+"/fixture");serving=ServeAsync();}
+        private async Task ServeAsync()
+        {
+            try
+            {
+                while(!lifetime.IsCancellationRequested)
+                {
+                    using var client=await listener.AcceptTcpClientAsync(lifetime.Token);using var stream=client.GetStream();
+                    using var input=new StreamReader(stream,System.Text.Encoding.ASCII,leaveOpen:true);
+                    for(int line=0;line<64;line++){var header=await input.ReadLineAsync(lifetime.Token);if(string.IsNullOrEmpty(header))break;}
+                    Requested.TrySetResult();await Release.Task.WaitAsync(lifetime.Token);
+                    var body=System.Text.Encoding.UTF8.GetBytes("<!doctype html><html><head><meta charset='utf-8'><title>Owned workflow fixture</title></head><body><button>Fixture</button></body></html>");
+                    var headers=System.Text.Encoding.ASCII.GetBytes("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: "+body.Length+"\r\nConnection: close\r\n\r\n");
+                    await stream.WriteAsync(headers,lifetime.Token);await stream.WriteAsync(body,lifetime.Token);await stream.FlushAsync(lifetime.Token);
+                }
+            }
+            catch(OperationCanceledException) when(lifetime.IsCancellationRequested){}
+            catch(System.Net.Sockets.SocketException) when(lifetime.IsCancellationRequested){}
+        }
+        public async ValueTask DisposeAsync(){lifetime.Cancel();listener.Stop();await serving;lifetime.Dispose();}
+    }
     private sealed class WorkflowProperties:IDocumentPropertyStore
     {
         public Task<DocumentPropertySnapshot?> ReadAsync(DocumentReadContext context,int id,CancellationToken token)
