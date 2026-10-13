@@ -97,6 +97,8 @@ internal static class Program
                 if (mode != "legacy") Check((bool)main.GetValue(dark) == (mode == "dark"), "RequestedPalette");
                 var additional = new Window { Width = 350, Height = 200, Left = -20000, Top = 0, ShowInTaskbar = false, ShowActivated = false, Content = new Button { Content = "Дополнительное окно" } };
                 additional.Show(); additional.UpdateLayout();
+                CheckWindowCorners(lookup, mode);
+                CheckWindowCorners(additional, mode);
                 Check((bool)additional.GetValue(enabled) == (mode != "legacy"), "AdditionalWindowUsesTheme");
 #pragma warning disable WPF0001
                 Check((app.ThemeMode == ThemeMode.None) == (mode == "legacy"), "ApplicationThemeMatchesSetting");
@@ -158,6 +160,7 @@ internal static class Program
             var settings = OpenSettings();
             Check((bool)settings.GetValue(enabled) == (Current() != InterfaceVariant.Legacy), "SettingsInheritsCurrentTheme-" + target);
             await Task.Delay(120);
+            CheckWindowCorners(settings, running.ToString().ToLowerInvariant());
             if (target == order[0]) Capture(settings, Path.Combine(output, "settings-" + Current().ToString().ToLowerInvariant() + ".png"));
             var choice = (ComboBox)Field(settings, "interfaceVariant");
             Check(choice.Items.Count == 3 && choice.IsEnabled, "ThreeLocalChoices-" + target);
@@ -199,6 +202,7 @@ internal static class Program
             var window = (Window)Activator.CreateInstance(Wpf.GetType("DocView.Presentation.Wpf." + type, true)!, Instance, null, parameters, null)!;
             window.WindowStartupLocation = WindowStartupLocation.Manual; window.Left = -20000; window.Top = 0;
             window.ShowInTaskbar = false; window.ShowActivated = false; window.Show(); await Task.Delay(120); window.UpdateLayout();
+            CheckWindowCorners(window, mode);
             if (suffix is "text" or "free-text" or "number")
             {
                 var input = Descendants(window).OfType<TextBox>().Single();
@@ -233,6 +237,15 @@ internal static class Program
         for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
         { var child = VisualTreeHelper.GetChild(root, i); yield return child; foreach (var next in Descendants(child)) yield return next; }
     }
+    private static void CheckWindowCorners(Window window, string mode)
+    {
+        if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000)) return;
+        int result = DwmGetWindowAttribute(new System.Windows.Interop.WindowInteropHelper(window).Handle, 33, out int preference, sizeof(int));
+        Check(result == 0 && (mode == "legacy" ? preference != 3 : preference == 3), "NativeChildCorners-" + window.GetType().Name);
+    }
+    [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
+    private static extern int DwmGetWindowAttribute(IntPtr window, int attribute, out int value, int size);
+
     private static void Capture(Window window, string path)
     {
         window.UpdateLayout(); var client = (FrameworkElement)window.Content;

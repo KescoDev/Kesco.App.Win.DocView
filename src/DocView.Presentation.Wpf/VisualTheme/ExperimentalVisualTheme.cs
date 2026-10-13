@@ -70,7 +70,17 @@ internal static class ExperimentalVisualTheme
             window.Closed += WindowClosed;
         }
         ApplyWindow(window);
+        // Let DWM round the native frame, including the title bar, without replacing WPF chrome
+        // or clipping the client area. Small corners are available on Windows 11 and later.
+        if (window is not MainWindow && GetEnabled(window) && OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000))
+        {
+            var handle = new System.Windows.Interop.WindowInteropHelper(window).Handle;
+            int preference = 3; // DWMWCP_ROUNDSMALL
+            if (handle != IntPtr.Zero) _ = DwmSetWindowAttribute(handle, 33, ref preference, sizeof(int));
+        }
     }
+    [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);
     private static void WindowClosed(object? sender, EventArgs args)
     {
         if (sender is Window window) { windows.Remove(window); window.Closed -= WindowClosed; }
