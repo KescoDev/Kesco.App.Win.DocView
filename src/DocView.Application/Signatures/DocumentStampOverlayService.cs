@@ -17,6 +17,12 @@ public interface IDocumentStampOverlayReader
     Task<DocumentStampOverlaySource?> ReadAppearanceAsync(DocumentSignatureScope scope, int page, int signatureId, CancellationToken token);
 }
 
+/// <summary>Lightweight image display read; no signature capability/property/financial snapshot.</summary>
+public interface IDocumentImageStampReader
+{
+    Task<IReadOnlyList<DocumentStampOverlaySource>?> ReadImageDisplayAsync(DocumentSignatureScope scope,CancellationToken token);
+}
+
 /// <summary>Provider-owned page metadata transfer; page numbers are one-based, rotation is persisted clockwise degrees.</summary>
 public sealed record DocumentStampPageSource(int Page, int Rotation, IReadOnlyList<DocumentStampOverlay> Rows);
 /// <summary>One bounded immutable private encoded appearance plus its exact persisted stamp row.</summary>

@@ -18,7 +18,8 @@ public sealed partial class PreviewViewModel
             return false;
         var image = selectedMetadata; var context = folder; int page = requestedPage;
         bool published = false;
-        await LoadAsync(page, requestedRotation, requestedResolution, token, preserveScroll: true, onPublished: () => published = true);
+        content?.InvalidateDisplay(context,scope.DocumentId,"ConfirmedSignatureChange",scope.ImageId);
+        await LoadAsync(page, requestedRotation, requestedResolution, token, preserveScroll: true, onPublished: () => published = true, prepareImage: true);
         token.ThrowIfCancellationRequested();
         bool current = published && folder == context && documentId == scope.DocumentId && selectedMetadata == image &&
             requestedPage == page && PageIndex == page && Frame is not null;

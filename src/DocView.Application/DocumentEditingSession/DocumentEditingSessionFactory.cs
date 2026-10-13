@@ -55,9 +55,12 @@ public sealed class DocumentEditingSessionFactory(DocumentEditingAccessService a
             linked.Token.ThrowIfCancellationRequested();
             if (confirmed.Availability != DocumentEditingAvailability.Available)
             { outcome = confirmed.Availability.ToString(); return new(confirmed.Availability); }
+            var rotations = await authorization.ReadDisplayRotationsAsync(access,linked.Token).ConfigureAwait(false);
             var source = prepared;
             var owner = await Task.Run(() => new DocumentEditingSession(access, source, authorization, provider, renderer, annotations, authors, sessionLogger, requestTimeout, renditionCache),
                 linked.Token).ConfigureAwait(false);
+            try { owner.InstallDisplayRotations(rotations); }
+            catch { prepared = null; await owner.DisposeAsync().ConfigureAwait(false); throw; }
             // Ownership transfers at construction completion. Late cancellation cannot abandon the running owner.
             prepared = null; outcome = "Available"; return new(DocumentEditingAvailability.Available, owner);
         }

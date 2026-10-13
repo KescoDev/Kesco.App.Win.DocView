@@ -18,6 +18,7 @@ public sealed class DocumentSessionBudgetTests
         await using var registry = new DocumentSessionRegistry(fixture.Store, fixture.Store,
             () => supports ? new WrongThumbnailAck() : new ProbeRenderer(new DecodeProbe()), NullLogger<DocumentContentCatalog>.Instance);
         await using var lease = await registry.AcquireAsync(new(Scope, 1), default);
+        await lease.Content.PrepareThumbnailsAsync(Scope, Image(), default);
         Task<PageFrame> Request() => lease.Content.RenderAsync(Scope, Image(), 0, 240, 320, 0, default, DocumentRenderPurpose.Thumbnail);
         if (supports) await Assert.ThrowsAsync<InvalidDataException>(Request);
         else await Assert.ThrowsAsync<DocumentContentException>(Request);
@@ -30,6 +31,7 @@ public sealed class DocumentSessionBudgetTests
         await using var registry = new DocumentSessionRegistry(fixture.Store, fixture.Store,
             () => new ThumbnailProbe(budget), NullLogger<DocumentContentCatalog>.Instance, maximumActiveDecoders: 1);
         await using var lease = await registry.AcquireAsync(new(Scope, 1), default);
+        await lease.Content.PrepareThumbnailsAsync(Scope, Image(), default);
         Task<PageFrame> Thumbnail(CancellationToken token) => lease.Content.RenderAsync(Scope, Image(), 0, 240, 320, 0, token, DocumentRenderPurpose.Thumbnail);
         var first = Thumbnail(lease.Lifetime); await budget.FirstEntered.Task.WaitAsync(TimeSpan.FromSeconds(5));
         using var cancel = new CancellationTokenSource(); var queued = Thumbnail(cancel.Token);
@@ -65,7 +67,9 @@ public sealed class DocumentSessionBudgetTests
         await using var registry = new DocumentSessionRegistry(fixture.Store, fixture.Store,
             () => new ProbeRenderer(budget), NullLogger<DocumentContentCatalog>.Instance);
         await using var work = await registry.AcquireAsync(new(Scope, 1), default);
+        await work.Content.PrepareThumbnailsAsync(Scope, Image(), default);
         await using var node = await registry.AcquireAsync(new(new DocumentNodeContext(1), 1), default);
+        await node.Content.PrepareThumbnailsAsync(node.Key.Context, Image(), default);
         var first = work.Content.RenderAsync(Scope, Image(), 0, 100, 100, 0, work.Lifetime);
         var second = node.Content.RenderAsync(node.Key.Context, Image(), 1, 100, 100, 0, node.Lifetime);
         try
@@ -123,6 +127,7 @@ public sealed class DocumentSessionBudgetTests
         await using var registry = new DocumentSessionRegistry(fixture.Store, fixture.Store,
             () => new ProbeRenderer(budget), NullLogger<DocumentContentCatalog>.Instance, maximumActiveDecoders: 1);
         await using var lease = await registry.AcquireAsync(new(Scope, 1), default);
+        await lease.Content.PrepareThumbnailsAsync(Scope, Image(), default);
         var active = lease.Content.RenderAsync(Scope, Image(), 0, 100, 100, 0, lease.Lifetime);
         await budget.FirstEntered.Task.WaitAsync(TimeSpan.FromSeconds(10));
         var queued = lease.Content.RenderAsync(Scope, Image(), 1, 100, 100, 0, lease.Lifetime);

@@ -113,14 +113,19 @@ public sealed class DocumentViewerContentTests
     {
         var fixture = new Fixture(); var overlay = new CountingOverlay();
         var catalog = new DocumentContentCatalog(fixture.Store, fixture.Store, fixture.Render, NullLogger<DocumentContentCatalog>.Instance, overlays: overlay);
+        await catalog.PrepareThumbnailsAsync(Scope, Image(), default);
         var thumbnail = await catalog.RenderAsync(Scope, Image(), 0, 240, 320, 0, CancellationToken.None, DocumentRenderPurpose.Thumbnail);
         Assert.Equal(PageRenderPurpose.Thumbnail, thumbnail.Purpose); Assert.Equal(0, overlay.Calls);
         await catalog.RenderAsync(Scope, Image(), 0, 800, 800, 0, CancellationToken.None);
         Assert.Equal(1, overlay.Calls);
     }
-    private sealed class CountingOverlay : IDocumentPageOverlayComposer
+    private sealed class CountingOverlay : IDocumentPageOverlayComposer, IDocumentImageDisplayOverlayLoader, IDocumentImageDisplayOverlays
     {
         internal int Calls;
+        public long EncodedBytes => 0;
+        public Task<IDocumentImageDisplayOverlays> LoadDisplayOverlaysAsync(DocumentReadContext context, DocumentImageMetadata image, CancellationToken token) => Task.FromResult<IDocumentImageDisplayOverlays>(this);
+        public Task<PageFrame> ComposeAsync(int page, int view, int stored, PageFrame frame, CancellationToken token)
+        { token.ThrowIfCancellationRequested(); Calls++; return Task.FromResult(frame); }
         public Task<PageFrame> ComposeAsync(DocumentReadContext context, DocumentImageMetadata expected, int pageIndex, int viewQuarterTurns, int expectedStoredQuarterTurns, PageFrame frame, CancellationToken token)
         { token.ThrowIfCancellationRequested(); Calls++; return Task.FromResult(frame); }
     }
@@ -176,9 +181,10 @@ public sealed class DocumentViewerContentTests
     public async Task ExactNonMainImageAndStoredRotationNeverFallBackToMain()
     {
         var fixture = new Fixture(); fixture.Store.SetRotation(11, 1, 3);
+        await fixture.Catalog.PrepareThumbnailsAsync(Scope, Image(11, days: -1), default);
         await fixture.Catalog.RenderAsync(Scope, Image(11, days: -1), 1, 240, 320, 2, default);
         var request = Assert.Single(fixture.Render.Requests); Assert.Equal(11, request.Image.ImageId); Assert.Equal(1, request.Page); Assert.Equal(1, request.Rotation);
-        Assert.Equal(1000, request.Image.DeclaredBytes); Assert.True(fixture.AuthorizationCalls >= 3);
+        Assert.Equal(1000, request.Image.DeclaredBytes); Assert.Equal(2,fixture.AuthorizationCalls);
     }
     [Fact]
     public async Task StaleImageRevisionFailsBeforeDecoder()
@@ -191,8 +197,9 @@ public sealed class DocumentViewerContentTests
     [InlineData(true)]
     public async Task RevocationOrRotationChangeDuringDecodeRejectsLatePixels(bool rotation)
     {
-        var fixture = new Fixture(); fixture.Render.BeforeReturn = _ => { if (rotation) fixture.Store.SetRotation(10, 0, 1); else fixture.Authorized = false; return Task.CompletedTask; };
-        await Assert.ThrowsAsync<DocumentContentException>(() => fixture.Catalog.RenderAsync(Scope, Image(), 0, 240, 320, 0, default));
+        var fixture = new Fixture(); await fixture.Catalog.PrepareThumbnailsAsync(Scope, Image(), default);
+        fixture.Render.BeforeReturn = _ => { if (rotation) fixture.Store.SetRotation(10, 0, 1); else fixture.Authorized = false; fixture.Catalog.InvalidateDisplay(Scope,1,"ActualChangeNotification"); return Task.CompletedTask; };
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => fixture.Catalog.RenderAsync(Scope, Image(), 0, 240, 320, 0, default));
         Assert.Single(fixture.Render.Requests);
     }
     [Fact]
@@ -236,7 +243,7 @@ public sealed class DocumentViewerContentTests
         int reads = fixture.AuthorizationCalls; await thumbnails.SetViewportAsync(Scope, Image(pages: 200), [9]);
         Assert.Equal(4, fixture.Render.Requests.Count); Assert.Equal(reads, fixture.AuthorizationCalls);
         Assert.Same(retained, Assert.Single(thumbnails.Visible)); Assert.Same(frame, retained.Frame);
-        fixture.Authorized = false; thumbnails.Clear(); await thumbnails.SetViewportAsync(Scope, Image(pages: 200), [9]);
+        fixture.Authorized = false; fixture.Catalog.InvalidateDisplay(Scope,1,"ActualRevocationNotification"); thumbnails.Clear(); await thumbnails.SetViewportAsync(Scope, Image(pages: 200), [9]);
         Assert.All(thumbnails.Visible, row => Assert.Null(row.Frame)); Assert.Equal(0, thumbnails.CachedBytes); Assert.NotEmpty(thumbnails.Error);
     }
     [Fact]

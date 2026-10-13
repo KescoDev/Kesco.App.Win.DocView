@@ -11,6 +11,12 @@ public interface IDocumentPageRotationReader
     Task<IReadOnlyDictionary<int, int>> ReadRotationsAsync(int imageId, IReadOnlyList<int> pages, CancellationToken token);
 }
 
+/// <summary>Image-load rotation read, independent of the number of visible pages.</summary>
+public interface IDocumentImageRotationReader
+{
+    Task<IReadOnlyDictionary<int, int>> ReadImageRotationsAsync(DocumentReadContext context, DocumentImageMetadata image, CancellationToken token);
+}
+
 /// <summary>Prepared source and sparse rotations belonging to one explicitly invalidated image load.</summary>
 public sealed class ThumbnailImageLoad
 {
@@ -20,6 +26,11 @@ public sealed class ThumbnailImageLoad
     internal DocumentImageMetadata Metadata { get; }
     internal ConcurrentDictionary<int, int> Rotations { get; } = new();
     internal SemaphoreSlim Gate { get; } = new(1, 1);
+    internal bool AllRotationsPrepared { get; set; }
+    internal IDocumentImageDisplayOverlays? Overlays { get; set; }
+    private readonly CancellationTokenSource displayLifetime = new();
+    internal CancellationToken Lifetime => displayLifetime.Token;
+    internal void Invalidate() => displayLifetime.Cancel();
     private readonly object creator;
     private readonly CancellationToken initialToken;
     private int initialConsumed;
@@ -29,18 +40,21 @@ public sealed class ThumbnailImageLoad
         page == 0 && token.CanBeCanceled && token == initialToken && ReferenceEquals(creator, owner) && Source.ReadOrigin == context &&
         Metadata == metadata && Interlocked.CompareExchange(ref initialConsumed, 1, 0) == 0;
     /// <summary>Returns prepared rotation; missing knowledge is never inferred as zero.</summary>
-    public int Rotation(int page) => Rotations.TryGetValue(page, out var value) ? value : throw new InvalidOperationException("Rotation was not prepared.");
+    public int Rotation(int page) => Rotations.TryGetValue(page, out var value) ? value : AllRotationsPrepared ? 0 : throw new InvalidOperationException("Rotation was not prepared.");
     /// <summary>Reads only an already prepared rotation, without inferring missing values or performing IO.</summary>
-    public bool TryRotation(int page, out int rotation) => Rotations.TryGetValue(page, out rotation);
+    public bool TryRotation(int page, out int rotation) { if(Rotations.TryGetValue(page, out rotation)) return true; return AllRotationsPrepared; }
 }
 
 public sealed partial class DocumentContentCatalog
 {
     /// <summary>Checks the selected source once, then freezes archive roots for this image-load lifetime.</summary>
-    public Task<ThumbnailImageLoad> PrepareThumbnailsAsync(DocumentReadContext context, DocumentImageMetadata expected, CancellationToken token)
+    private Task<ThumbnailImageLoad> LoadDisplaySourceAsync(DocumentReadContext context, DocumentImageMetadata expected, CancellationToken token)
         => Run("Content.ThumbnailImageLoad", async ct =>
         {
-            var current = await RevalidatePageAsync(context, expected, 0, ct).ConfigureAwait(false);
+            ValidateImage(expected, expected.DocumentId);
+            var current = await reader.ReadPageAsync(context, expected.DocumentId, expected.ImageId, 0, ct).ConfigureAwait(false);
+            if(current is null) throw new DocumentContentException("Доступ к изображению отозван.");
+            if(current.Image != expected || current.StoredQuarterTurns is < 0 or > 3) throw new DocumentContentException("Изображение изменилось. Обновите документ.");
             var copies = await locations.ReadAsync(context, expected.DocumentId, expected.ImageId, ct).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested();
             if (copies is null) throw new DocumentContentException("Доступ к изображению отозван.");
@@ -52,6 +66,24 @@ public sealed partial class DocumentContentCatalog
                 expected.Bytes > 0 ? expected.Bytes : null) { ReadOrigin = context };
             var loaded = new ThumbnailImageLoad(image, expected, this, token);
             loaded.Rotations.TryAdd(0, current.StoredQuarterTurns);
+            if(reader is IDocumentImageRotationReader complete) {
+                var values = await complete.ReadImageRotationsAsync(context, expected, ct).ConfigureAwait(false);
+                if(values.Count > DocumentEditingState.MaximumPages || values.Any(x => x.Key < 0 || expected.Pages > 0 && x.Key >= expected.Pages || x.Value is < 0 or > 3)) throw new InvalidDataException("Invalid image rotations.");
+                if(values.GetValueOrDefault(0) != current.StoredQuarterTurns) throw new DocumentContentException("Поворот изображения изменился. Обновите документ.");
+                foreach(var value in values) loaded.Rotations[value.Key] = value.Value;
+                loaded.AllRotationsPrepared = true;
+            } else if(reader is IDocumentPageRotationReader) {
+                // Compatibility ports may be in-memory. SQL production implements the image-level reader above.
+                if(expected.Pages <= 0) throw new NotSupportedException("Complete rotations are required for unknown page count.");
+                foreach(var chunk in Enumerable.Range(0, expected.Pages).Chunk(ThumbnailImageLoad.MaximumBatch))
+                    await PrepareThumbnailRotationsAsync(loaded, chunk, ct).ConfigureAwait(false);
+                loaded.AllRotationsPrepared = true;
+            } else if(expected.Pages is 0 or 1) loaded.AllRotationsPrepared = true;
+            else throw new NotSupportedException("Complete image rotation provider is required.");
+            if(overlays is IDocumentImageDisplayOverlayLoader overlayLoader)
+                loaded.Overlays = await overlayLoader.LoadDisplayOverlaysAsync(context, expected, ct).ConfigureAwait(false);
+            else if(overlays is not null) throw new NotSupportedException("Prepared image overlays are required.");
+            ct.ThrowIfCancellationRequested();
             return loaded;
         }, token);
 
@@ -61,6 +93,7 @@ public sealed partial class DocumentContentCatalog
         {
             if (pages.Count > ThumbnailImageLoad.MaximumBatch + 2 || pages.Any(x => x < 0 || loaded.Metadata.Pages > 0 && x >= loaded.Metadata.Pages))
                 throw new ArgumentException("Invalid rotation demand.");
+            if(loaded.AllRotationsPrepared) return true;
             await loaded.Gate.WaitAsync(ct).ConfigureAwait(false);
             try
             {

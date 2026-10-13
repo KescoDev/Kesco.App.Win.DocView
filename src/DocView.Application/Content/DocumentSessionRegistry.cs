@@ -120,7 +120,7 @@ public sealed class DocumentSessionRegistry : IAsyncDisposable
         finally { gate.Release(); }
         if (retiring is null) return;
         Exception? failure = null;
-        try { await retiring.Renderer.DisposeAsync().ConfigureAwait(false); }
+        try { try { await retiring.Content.ReleaseDisplayAsync().ConfigureAwait(false); } finally { await retiring.Renderer.DisposeAsync().ConfigureAwait(false); } }
         catch (Exception error) { failure = error; }
         finally
         {
@@ -151,7 +151,7 @@ public sealed class DocumentSessionRegistry : IAsyncDisposable
             try
             {
                 if (session.Retiring is { } cleanup) await cleanup.Task.ConfigureAwait(false);
-                else await session.Renderer.DisposeAsync().ConfigureAwait(false);
+                else { try { await session.Content.ReleaseDisplayAsync().ConfigureAwait(false); } finally { await session.Renderer.DisposeAsync().ConfigureAwait(false); } }
             }
             catch (Exception error) { failures.Add(error); }
         if (failures.Count > 0) throw new AggregateException("Document session cleanup failed.", failures);

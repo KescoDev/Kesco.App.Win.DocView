@@ -12,13 +12,15 @@ namespace DocView.Tests;
 
 public sealed class ThumbnailSql56Tests
 {
-    private sealed class Reader : IDocumentContentReader, IArchiveLocationProvider, IDocumentPageRotationReader
+    private sealed class Reader : IDocumentContentReader, IArchiveLocationProvider, IDocumentPageRotationReader, IDocumentImageRotationReader
     {
         internal int Loads, Copies, Batches;
         internal int[] Last = [];
         internal Func<CancellationToken, Task>? BeforeBatch;
         internal readonly Dictionary<int, int> Rotations = [];
         internal DocumentImageMetadata Image = DocumentViewerContentTests.Image(pages: 1000);
+        public async Task<IReadOnlyDictionary<int,int>> ReadImageRotationsAsync(DocumentReadContext context,DocumentImageMetadata image,CancellationToken token)
+        { Batches++; if(BeforeBatch is not null) await BeforeBatch(token); token.ThrowIfCancellationRequested(); return new Dictionary<int,int>(Rotations); }
         public Task<DocumentContentSnapshot?> ReadAsync(DocumentReadContext context, int document, CancellationToken token)
             => Task.FromResult<DocumentContentSnapshot?>(new(1, Image.ImageId, false, [Image]));
         public Task<DocumentImagePage?> ReadPageAsync(DocumentReadContext context, int document, int image, int page, CancellationToken token)
@@ -36,18 +38,18 @@ public sealed class ThumbnailSql56Tests
         var reader = new Reader(); reader.Rotations[8] = 3; var renderer = new DocumentViewerContentTests.Renderer();
         await using var viewer = new ViewportThumbnailViewModel(reader.Catalog(renderer));
         await viewer.PrepareImageAsync(DocumentViewerContentTests.Scope, reader.Image, default);
-        Assert.Equal((1, 1, 0), (reader.Loads, reader.Copies, reader.Batches));
+        Assert.Equal((1, 1, 1), (reader.Loads, reader.Copies, reader.Batches));
         await viewer.SetViewportAsync(DocumentViewerContentTests.Scope, reader.Image, [8, 9, 10]);
-        Assert.Equal((1, 1, 1), (reader.Loads, reader.Copies, reader.Batches)); Assert.Equal(new[] { 8, 9, 10 }, reader.Last);
+        Assert.Equal((1, 1, 1), (reader.Loads, reader.Copies, reader.Batches)); Assert.Empty(reader.Last);
         Assert.Equal(3, renderer.Requests[0].Rotation);
         var frames = viewer.Visible.Select(x => x.Frame).ToArray();
         await viewer.SetViewportAsync(DocumentViewerContentTests.Scope, reader.Image, [8, 9, 10]);
         Assert.Equal(3, renderer.Requests.Count); Assert.Equal(1, reader.Batches);
         Assert.All(Enumerable.Range(0, 3), i => Assert.Same(frames[i], viewer.Visible[i].Frame));
         await viewer.SetViewportAsync(DocumentViewerContentTests.Scope, reader.Image, [9, 10, 11, 12]);
-        Assert.Equal(new[] { 11, 12 }, reader.Last); Assert.Equal(2, reader.Batches); Assert.Equal(5, renderer.Requests.Count);
+        Assert.Equal(1, reader.Batches); Assert.Equal(5, renderer.Requests.Count);
         await viewer.SetViewportAsync(DocumentViewerContentTests.Scope, reader.Image, [8]);
-        Assert.Equal(2, reader.Batches); Assert.Equal(5, renderer.Requests.Count); Assert.Same(frames[0], viewer.Visible[0].Frame);
+        Assert.Equal(1, reader.Batches); Assert.Equal(5, renderer.Requests.Count); Assert.Same(frames[0], viewer.Visible[0].Frame);
     }
 
     [Fact]
@@ -61,21 +63,21 @@ public sealed class ThumbnailSql56Tests
         var first = viewer.SetViewportAsync(DocumentViewerContentTests.Scope, reader.Image, [5, 6]); await entered.Task;
         var second = viewer.SetViewportAsync(DocumentViewerContentTests.Scope, reader.Image, [5, 6, 7]);
         release.SetResult(); await Task.WhenAll(first, second);
-        Assert.Equal(2, reader.Batches); Assert.Equal(new[] { 7 }, reader.Last); Assert.Equal(3, renderer.Requests.Count);
+        Assert.Equal(1, reader.Batches); Assert.Equal(3, renderer.Requests.Count);
     }
 
     [Fact]
     public async Task ErrorOrCancellationDoesNotInstallZeroOrPartialRotationResults()
     {
         var reader = new Reader(); var renderer = new DocumentViewerContentTests.Renderer(); var catalog = reader.Catalog(renderer);
-        var loaded = await catalog.PrepareThumbnailsAsync(DocumentViewerContentTests.Scope, reader.Image, default);
         reader.BeforeBatch = _ => throw new IOException("controlled batch failure");
-        await Assert.ThrowsAsync<IOException>(() => catalog.PrepareThumbnailRotationsAsync(loaded, [5, 6], default));
-        Assert.Throws<InvalidOperationException>(() => loaded.Rotation(5));
+        await Assert.ThrowsAsync<IOException>(() => catalog.PrepareThumbnailsAsync(DocumentViewerContentTests.Scope,reader.Image,default));
+        await Assert.ThrowsAsync<IOException>(() => catalog.PrepareThumbnailsAsync(DocumentViewerContentTests.Scope,reader.Image,default));
+        Assert.Equal(1,reader.Batches); catalog.InvalidateDisplay(DocumentViewerContentTests.Scope,1,"ExplicitRetry");
         using var cancel = new CancellationTokenSource(); reader.BeforeBatch = _ => { cancel.Cancel(); return Task.CompletedTask; };
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => catalog.PrepareThumbnailRotationsAsync(loaded, [5, 6], cancel.Token));
-        Assert.Throws<InvalidOperationException>(() => loaded.Rotation(6));
-        reader.BeforeBatch = null; await catalog.PrepareThumbnailRotationsAsync(loaded, [5, 6], default);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => catalog.PrepareThumbnailsAsync(DocumentViewerContentTests.Scope,reader.Image,cancel.Token));
+        catalog.InvalidateDisplay(DocumentViewerContentTests.Scope,1,"ExplicitRetry");
+        reader.BeforeBatch = null; var loaded=await catalog.PrepareThumbnailsAsync(DocumentViewerContentTests.Scope,reader.Image,default);
         Assert.Equal(0, loaded.Rotation(5)); Assert.Equal(0, loaded.Rotation(6));
     }
 
@@ -89,7 +91,7 @@ public sealed class ThumbnailSql56Tests
         await using var viewer = new ViewportThumbnailViewModel(reader.Catalog(renderer));
         var first = viewer.SetViewportAsync(DocumentViewerContentTests.Scope, reader.Image, [4]); await entered.Task;
         var old = viewer.Visible[0]; reader.Image = reader.Image with { ImageId = 11 }; reader.BeforeBatch = null;
-        var next = viewer.SetViewportAsync(DocumentViewerContentTests.Scope, reader.Image, [5]); release.SetResult(); await Task.WhenAll(first, next);
+        var next = viewer.SetViewportAsync(DocumentViewerContentTests.Scope, reader.Image, [5]); Assert.Null(old.Frame); Assert.NotSame(old, viewer.Visible[0]); release.SetResult(); await Task.WhenAll(first, next);
         Assert.Null(old.Frame); Assert.NotNull(viewer.Visible[0].Frame); Assert.Equal(11, Assert.Single(renderer.Requests).Image.ImageId);
         Assert.Equal(2, reader.Loads);
     }
@@ -124,8 +126,8 @@ public sealed class ThumbnailSql56Tests
         Assert.Equal(400, rotated.Rendered!.Geometry.Width); Assert.Equal(700, rotated.Rendered.Geometry.Height);
         fixture.Content.SetRotation(10, 1, 2); await Render(second); Assert.Equal(0, fixture.LastRenderedPage.Transform.QuarterTurns);
         var current = await EditingFixture.State(editor);
-        await editor.ExecuteAsync(new PrepareEditingThumbnails([second], current.Revision, Refresh: true), default);
-        var refreshed = await Render(second); Assert.Same(stable, refreshed.Rendered!.Frame);
+        await editor.ExecuteAsync(new RevalidateEditing(), default);
+        var refreshed = await Render(second); Assert.NotSame(stable, refreshed.Rendered!.Frame);
         Assert.Equal(700, refreshed.Rendered.Geometry.Width); Assert.Equal(400, refreshed.Rendered.Geometry.Height);
     }
 
@@ -149,17 +151,18 @@ public sealed class ThumbnailSql56Tests
         reader.BeforeBatch = _ => throw new IOException("controlled batch failure");
         await viewer.SetViewportAsync(DocumentViewerContentTests.Scope, reader.Image, [0, 4, 5, 6]);
         Assert.Equal(1, reader.Batches); Assert.Same(healthy, viewer.Visible[0].Frame);
-        Assert.All(viewer.Visible.Skip(1), row => { Assert.Null(row.Frame); Assert.NotEmpty(row.Error); });
+        Assert.All(viewer.Visible.Skip(1), row => Assert.NotNull(row.Frame));
         await viewer.SetViewportAsync(DocumentViewerContentTests.Scope, reader.Image, [0, 4, 5, 6]);
-        Assert.Equal(1, reader.Batches); Assert.Single(renderer.Requests);
+        Assert.Equal(1, reader.Batches); Assert.Equal(4,renderer.Requests.Count);
     }
 
     [Fact]
     public async Task FullViewStillChecksAuthorityBeforeAndAfterDecodeAndReadsCopies()
     {
         var reader = new Reader(); var renderer = new DocumentViewerContentTests.Renderer();
-        await reader.Catalog(renderer).RenderAsync(DocumentViewerContentTests.Scope, reader.Image, 5, 800, 800, 0, default);
-        Assert.Equal((2, 1, 0), (reader.Loads, reader.Copies, reader.Batches));
+        var catalog=reader.Catalog(renderer); await catalog.PrepareThumbnailsAsync(DocumentViewerContentTests.Scope,reader.Image,default);
+        await catalog.RenderAsync(DocumentViewerContentTests.Scope, reader.Image, 5, 800, 800, 0, default);
+        Assert.Equal((1, 1, 1), (reader.Loads, reader.Copies, reader.Batches));
     }
 
     [Fact]

@@ -34,7 +34,7 @@ public sealed partial class PreviewViewModel
     /// <summary>Image actions require an authorized current frame outside loads and edit guards.</summary>
     public bool IsImageReady => !IsBusy && !IsContentBusy && !IsTransitionBusy && Frame is not null;
     /// <summary>Variant selection remains separate from page decoding and is disabled during the edit guard.</summary>
-    public bool CanSelectVariant => !IsContentBusy && !IsTransitionBusy;
+    public bool CanSelectVariant => !IsContentBusy;
     /// <summary>Last unexpected command failure; expected validation/loading outcomes remain in Status.</summary>
     public string CommandError => commands.Select(x => x.Error).FirstOrDefault(x => x.Length > 0) ?? "";
     /// <summary>First page, without decoding intervening pages.</summary>

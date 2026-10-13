@@ -1,4 +1,5 @@
 using DocView.Domain;
+using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
@@ -18,6 +19,8 @@ public sealed partial class PreviewViewModel
     { ArgumentNullException.ThrowIfNull(guard); if (guardConfigured) throw new InvalidOperationException("Transition guard already configured."); guardConfigured = true; transitionGuard = guard; }
     private IReadOnlyList<DocumentContentVariant> variants = [];
     private DocumentContentKey? selectedVariant;
+    private DocumentContentKey? requestedVariant;
+    private long variantRequestGeneration;
     private DocumentImageMetadata? selectedMetadata;
     private DocumentContentSnapshot? contentSnapshot;
     private bool contentBusy;
@@ -35,6 +38,7 @@ public sealed partial class PreviewViewModel
     public IReadOnlyList<DocumentContentVariant> Variants { get => variants; private set => Set(ref variants, value); }
     /// <summary>Typed currently selected image or electronic-data identity.</summary>
     public DocumentContentKey? SelectedVariant { get => selectedVariant; private set => Set(ref selectedVariant, value); }
+    public DocumentContentKey? RequestedVariant { get => requestedVariant ?? selectedVariant; private set => Set(ref requestedVariant,value); }
     /// <summary>True while this view owns a cancellable catalog read.</summary>
     public bool IsContentBusy { get => contentBusy; private set => Set(ref contentBusy, value); }
     /// <summary>Missing-main/integrity diagnostics, separate from decoding errors.</summary>
@@ -55,32 +59,42 @@ public sealed partial class PreviewViewModel
 
     /// <summary>Selects an existing variant and restores its window-local viewport; electronic data never invokes an image decoder.</summary>
     /// <remarks>View calls and awaits on its context. Switching cancels old rendering. Every subsequent image page
-    /// rechecks catalog authority; no file/save/database write occurs.</remarks>
+    /// uses the loaded display snapshot; no file/save/database write occurs.</remarks>
     public async Task SelectVariantAsync(DocumentContentKey key, CancellationToken token = default)
     {
         if (content is null || contentSnapshot is null || IsContentBusy || folder is null) return;
         var variant = Variants.FirstOrDefault(x => x.Key == key);
         if (variant is null) throw new ArgumentException("Variant is not in the current catalog.", nameof(key));
+        long generation = ++variantRequestGeneration;
+        RequestedVariant = key;
+        navigationLogger.LogDebug("Variant requested: generation {RequestGeneration}, requested {RequestedVariant}, committed {CommittedVariant}",generation,key,SelectedVariant);
         if (SelectedVariant is { } previous && previous != key)
         {
             var request = new ContentVariantTransition(folder, documentId, previous, key, selectedMetadata); bool switched = false;
             await variantTransition.RunAsync(ct => transitionGuard.CanLeaveAsync(request, ct), value =>
             {
-                if (!value || token.IsCancellationRequested || folder != request.Context || documentId != request.DocumentId ||
+                if (!value || generation != variantRequestGeneration || token.IsCancellationRequested || folder != request.Context || documentId != request.DocumentId ||
                     SelectedVariant != request.Current || selectedMetadata != request.CurrentRevision || !Variants.Any(x => x == variant)) return;
                 // Publish the accepted identity before releasing the transition. Lazy children must not briefly
                 // reopen the old content scope between the guard completion and the actual variant replacement.
                 InstallVariant(variant); switched = true;
             },
                 _ => Status = "Не удалось завершить редактирование текущего варианта.", value => { transitionBusy = value; PropertyChanged?.Invoke(this, new(nameof(IsTransitionBusy))); }, token);
-            if (!switched) return;
+            if (!switched) {
+                if(generation == variantRequestGeneration) RequestedVariant = SelectedVariant;
+                navigationLogger.LogDebug("Variant request rejected: generation {RequestGeneration}, latest {LatestRequestGeneration}, reason {RejectionReason}",generation,variantRequestGeneration,generation != variantRequestGeneration ? "Superseded" : "GuardOrCancellation");
+                return;
+            }
         }
         else InstallVariant(variant);
+        if(generation != variantRequestGeneration || SelectedVariant != key) return;
         if (variant.Image is null) { PageIndex = 0; Status = "Электронная форма: требуется браузерный адаптер."; return; }
         var viewport = viewports.GetValueOrDefault((folder, documentId, key), InitialViewport(variant.Image));
+        if(viewport.Image is not null && viewport.Image != variant.Image) viewport = viewport with { Rotation = 0, Image = variant.Image };
         scroll = viewport.Scroll;
         int page = variant.Image.Pages > 0 ? Math.Clamp(viewport.Page, 0, variant.Image.Pages - 1) : Math.Max(0, viewport.Page);
-        await LoadAsync(page, viewport.Rotation, viewport.Resolution, token, preserveScroll: true);
+        int rotation = pageRotations.TryGetValue((folder, documentId, variant.Image, page), out var remembered) ? remembered : viewport.Rotation;
+        await LoadAsync(page, rotation, viewport.Resolution, token, preserveScroll: true, prepareImage: true);
     }
 
     /// <summary>Installs one accepted variant atomically with respect to its transition phase, before lazy child owners observe readiness.</summary>
@@ -125,9 +139,9 @@ public sealed partial class PreviewViewModel
         if (folder is null || SelectedVariant is not { } key || selectedMetadata is null) return;
         var identity = (folder, documentId, key);
         if (!viewports.ContainsKey(identity) && viewports.Count >= 256) viewports.Remove(viewports.Keys.First());
-        viewports[identity] = new(requestedPage, requestedRotation, requestedResolution, scroll);
+        viewports[identity] = new(requestedPage, requestedRotation, requestedResolution, scroll, selectedMetadata);
     }
     private void ClearContent()
-    { ElectronicFormSubscription = Guid.Empty; contentSnapshot = null; Variants = []; SelectedVariant = null; selectedMetadata = null; ContentStatus = ""; PropertyChanged?.Invoke(this, new(nameof(SelectedImage))); PropertyChanged?.Invoke(this, new(nameof(HasImageContext))); }
-    private sealed record VariantViewport(int Page, int Rotation, int Resolution, ViewportScrollPosition Scroll);
+    { variantRequestGeneration++; ElectronicFormSubscription = Guid.Empty; contentSnapshot = null; Variants = []; SelectedVariant = null; RequestedVariant = null; selectedMetadata = null; ContentStatus = ""; PropertyChanged?.Invoke(this, new(nameof(SelectedImage))); PropertyChanged?.Invoke(this, new(nameof(HasImageContext))); }
+    private sealed record VariantViewport(int Page, int Rotation, int Resolution, ViewportScrollPosition Scroll, DocumentImageMetadata? Image = null);
 }

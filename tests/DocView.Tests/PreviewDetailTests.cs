@@ -67,7 +67,7 @@ public sealed class PreviewDetailTests
         preview.SetDetailViewport(intent);
         await Until(() => preview.DetailFrame is not null);
         Assert.Same(overview, preview.Frame); Assert.Equal(intent.Source.X, renderer.LastRegion!.X);
-        Assert.True(authority >= before + 2); // Existing catalog authority before and after ROI render.
+        Assert.Equal(before, authority); // ROI uses the already loaded image display snapshot.
         var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         renderer.BeforeRegion = async _ => { entered.TrySetResult(); await release.Task; }; // Deliberately ignores cancellation.

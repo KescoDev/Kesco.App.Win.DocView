@@ -88,13 +88,16 @@ public sealed class DocumentEditingSessionTests
     }
 
     [Fact]
-    public async Task RevocationAfterNativeRenderPreventsPixelPublication()
+    public async Task ExplicitRevocationRefreshClearsLoadedDisplayAndPreventsFurtherPixels()
     {
         var fixture = new EditingFixture(); await using var owner = await fixture.OpenAsync(); var original = await EditingFixture.State(owner);
         fixture.AfterRender = () => { fixture.Properties.Denied = true; return Task.CompletedTask; };
         var rendered = await owner.ExecuteAsync(new RenderEditingPage(original.Pages[0].Id, original.Revision, 100, 100), default);
-        Assert.Equal(EditingRequestOutcome.Unavailable, rendered.Outcome); Assert.Null(rendered.Rendered); Assert.Equal(1, fixture.RenderCalls);
-        Assert.Equal(DocumentEditingAvailability.Denied, rendered.State!.Availability);
+        Assert.Equal(EditingRequestOutcome.Unchanged, rendered.Outcome); Assert.NotNull(rendered.Rendered);
+        var revoked = await owner.ExecuteAsync(new RevalidateEditing(), default);
+        Assert.Equal(DocumentEditingAvailability.Denied, revoked.State!.Availability);
+        var refused = await owner.ExecuteAsync(new RenderEditingPage(original.Pages[0].Id, original.Revision,100,100),default);
+        Assert.Equal(EditingRequestOutcome.Unavailable, refused.Outcome); Assert.Null(refused.Rendered); Assert.Equal(1, fixture.RenderCalls);
     }
 
     [Fact]

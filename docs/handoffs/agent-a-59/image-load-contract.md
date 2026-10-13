@@ -21,3 +21,6 @@ View rotation is a page-local offset from that page's stored rotation. ChangePag
 B applies focus/Activated fixes and any WPF navigation/bindings changes. Please publish exact base SHA, paths and patches in `docs/handoffs/agent-b-59/navigation-and-focus.md`. Do not edit A-owned VM/session files concurrently. Initial snapshot loading must remain a real awaitable image-load phase, and UI should show its loading/error state before accepting page commands. Base-only thumbnails remain separate from full display stamp/file annotation layers.
 
 Focused regression and immutable combined UI verification follow implementation. SQL120/deadline, cache defaults and publication profile remain unchanged.
+# Additional read-provider scope
+
+The retained main-preview compatibility port also needs an image-level rotation read. Exact additional path recorded before editing: `src/DocView.Persistence.SqlServer/Archive/SqlStandImageCatalog.cs`. This is read-only image display; existing local archive discovery and public lookup remain intact. Production SQL will issue one complete rotation query, not one per page.

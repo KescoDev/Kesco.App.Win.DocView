@@ -28,14 +28,14 @@ public sealed class PreviewTests
     }
 
     [Fact]
-    public async Task EveryRenderRechecksVisibilityAndComposesStoredRotation()
+    public async Task LoadedMainImageUsesPreparedRotationAndOnlyExplicitRefreshRechecksVisibility()
     {
         var catalog = new Catalog(); await using var renderer = new Renderer(); var preview = UseCase(catalog, renderer);
         await preview.LoadAsync(new(1), 10, 2, 1600, 1600, 3, default);
-        Assert.Equal((2, 0), renderer.Requests.Single()); Assert.Equal(1, catalog.Calls);
-        catalog.Visible = false;
+        Assert.Equal((2, 0), renderer.Requests.Single()); Assert.Equal(3, catalog.Calls);
+        catalog.Visible = false; preview.InvalidateDisplay(new WorkDocumentContext(new(1)),10);
         Assert.Null(await preview.LoadAsync(new(1), 10, 0, 1600, 1600, 0, default));
-        Assert.Single(renderer.Requests); Assert.Equal(2, catalog.Calls);
+        Assert.Single(renderer.Requests); Assert.Equal(4, catalog.Calls);
     }
 
     [Fact]
