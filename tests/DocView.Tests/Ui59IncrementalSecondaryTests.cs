@@ -11,6 +11,21 @@ namespace DocView.Tests;
 public sealed class Ui59IncrementalSecondaryTests
 {
     [Fact]
+    public async Task FolderRefreshRetainsAlreadyLoadedExtentWithoutReadingTheWholeDirectory()
+    {
+        string directory=Path.Combine(Path.GetTempPath(),"DocView.B59.Extent."+Guid.NewGuid().ToString("N")); Directory.CreateDirectory(directory);
+        try
+        {
+            for(int i=0;i<305;i++) await File.WriteAllBytesAsync(Path.Combine(directory,$"{i:000}.tif"),[0]);
+            await using var folder=new LocalFolderSession(directory,new DirectoryIncomingFileSource(directory,IncomingFolderKind.SystemFolder,Guid.NewGuid()),action=>action(),()=>{});
+            await folder.RefreshAsync(default); await folder.NextAsync(default); var rows=folder.Entries;
+            Assert.Equal(200,rows.Count); Assert.True(folder.HasMore);
+            await folder.RefreshAsync(default); Assert.Same(rows,folder.Entries); Assert.Equal(200,folder.Entries.Count);
+            await folder.SortAsync(new(IncomingFileSortField.Name,true),default); Assert.Equal(100,folder.Entries.Count);
+        }
+        finally { Directory.Delete(directory,true); }
+    }
+    [Fact]
     public async Task LinkPopupAppendsStableLeavesAndDoesNotReadCollapsedGroups()
     {
         using var store = new SimulatedCatalogStore(Enumerable.Range(1,238).Select(id=>CatalogWorkflowTests.Doc(id)).ToArray(),

@@ -21,12 +21,13 @@ public sealed class LocalFolderSession : IAsyncDisposable
     private readonly Func<CancellationToken, Task>? afterChanged;
     private CancellationTokenSource? activeRead;
     private long generation;
+    private int loadedFilePages, loadedDirectoryPages;
     public IncomingFileSort Sort { get; private set; } = IncomingFileSort.Default;
     public async Task SortAsync(IncomingFileSort sort, CancellationToken token)
     {
         sort.Validate();
         if (source is not IIncomingFileSortedSource) throw new NotSupportedException("Source does not support global file sorting.");
-        Sort = sort; generation++; activeRead?.Cancel();
+        Sort = sort; generation++; activeRead?.Cancel(); loadedFilePages = loadedDirectoryPages = 0;
         await ReadAsync(false, token);
     }
     public string Directory { get; }
@@ -61,6 +62,8 @@ public sealed class LocalFolderSession : IAsyncDisposable
             if (revision != generation) return;
             activeRead = linked;
             var rows = append ? Entries.ToList() : new List<LocalFileNavigationNode>();
+            int filePages = append ? loadedFilePages : 0, directoryPages = append ? loadedDirectoryPages : 0;
+            int fileTarget = Math.Max(1,loadedFilePages), directoryTarget = Math.Max(1,loadedDirectoryPages);
             string? nextFiles = filesContinuation, nextDirectories = directoriesContinuation;
             if (readPages && (!append || filesContinuation is not null))
             {
@@ -72,9 +75,10 @@ public sealed class LocalFolderSession : IAsyncDisposable
                         ? await ordered.ListSortedAsync(sort, nextFiles, linked.Token)
                         : await source.ListAsync(nextFiles, linked.Token);
                     rows.AddRange(page.Items.Select(file => new LocalFileNavigationNode(Path.Combine(Directory, file.RelativeName), false) { File = file }));
+                    filePages++;
                     nextFiles = page.Continuation;
                     if (nextFiles is not null && !seen.Add(nextFiles)) throw new InvalidDataException("Repeated file cursor.");
-                } while (readAllPages && nextFiles is not null);
+                } while (nextFiles is not null && (readAllPages || !append && filePages < fileTarget));
             }
             if (readPages && source is IIncomingFolderBrowser folders && (!append || directoriesContinuation is not null))
             {
@@ -84,9 +88,10 @@ public sealed class LocalFolderSession : IAsyncDisposable
                 {
                     var page = await folders.ReadDirectoriesAsync(nextDirectories, linked.Token);
                     rows.AddRange(page.Items.Select(folder => new LocalFileNavigationNode(Path.Combine(Directory, folder.Name), true)));
+                    directoryPages++;
                     nextDirectories = page.Continuation;
                     if (nextDirectories is not null && !seen.Add(nextDirectories)) throw new InvalidDataException("Repeated directory cursor.");
-                } while (readAllPages && nextDirectories is not null);
+                } while (nextDirectories is not null && (readAllPages || !append && directoryPages < directoryTarget));
             }
             if (selectedRelativeName is { } selected && !rows.Any(row => string.Equals(Path.GetFileName(row.FullPath), selected, StringComparison.OrdinalIgnoreCase)))
             {
@@ -110,6 +115,7 @@ public sealed class LocalFolderSession : IAsyncDisposable
             // when a complete metadata read finds no visible change.
             if (entriesChanged) Entries = nextEntries;
             filesContinuation = nextFiles; directoriesContinuation = nextDirectories; Error = "";
+            if (readPages) { loadedFilePages = filePages; loadedDirectoryPages = directoryPages; }
             if (notify) { changed(); if (afterChanged is not null) await afterChanged(linked.Token); }
         }
         finally { if (ReferenceEquals(activeRead, linked)) activeRead = null; gate.Release(); }

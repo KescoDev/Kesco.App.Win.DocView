@@ -112,6 +112,26 @@ internal static class Program
         Check(right.Visibility==Visibility.Collapsed,"MultipleSelectionCollapsesRightPane");
         grid.UnselectAll(); await Wait(()=>workspace.SelectedCount==0); Check(right.Visibility==Visibility.Collapsed,"ClearedSelectionCollapsesRightPane");
         Capture(main,Path.Combine(evidence,"empty-selection.png"));
+        string a=Path.Combine(evidence,"scanner-a"), b=Path.Combine(evidence,"scanner-b"), deep=Path.Combine(a,"child","deep");
+        Directory.CreateDirectory(deep); Directory.CreateDirectory(b);
+        for(int i=0;i<205;i++) File.WriteAllBytes(Path.Combine(a,$"{i:000}.tif"),[0]);
+        File.WriteAllBytes(Path.Combine(deep,"nested.tif"),[0]); File.WriteAllBytes(Path.Combine(b,"second.tif"),[0]);
+        await Call(main,"OpenScannersAsync",(object)new[]{a,b});
+        var roots=workspace.Folders.OfType<ExternalNavigationNode>().Where(node=>node.Kind==LegacyWorkspaceContext.Scaner).ToArray();
+        Check(roots.Length==2&&roots.All(node=>node.Complete),"ActualMainLoadsTwoIndependentScannerRoots");
+        Check(roots[0].Children.Single().Children.Single().FullPath==deep,"ScannerDescendantsBuiltBeforeExpansion");
+        Check(roots[0].Children.Single().Children.Single().Files.Count==0&&roots[1].DirectoryNode!.Files.Count==0,"UnselectedScannerDirectoriesHaveNoEagerFileRows");
+        var files=(DataGrid)Field(main,"externalFileList");
+        Check(files.Items.Count==100,"ScannerInitiallyReadsOneBoundedFilePage");
+        Check(files.Columns.Select(column=>column.Header.ToString()).SequenceEqual(new[]{"Время создания местное","Время изменения","Описание"}),"ScannerUsesExactLegacyFileColumns");
+        main.UpdateLayout(); var fileScroll=Descendants(files).OfType<ScrollViewer>().First();
+        fileScroll.ScrollToEnd(); await Wait(()=>files.Items.Count==200); fileScroll.ScrollToEnd(); await Wait(()=>files.Items.Count==205);
+        Check(files.Items.Cast<LocalFileNavigationNode>().Select(row=>row.FullPath).Distinct().Count()==205,"ScannerScrollAppendsAllThreePagesWithoutDuplicates");
+        var retainedFile=files.Items[120];
+        File.WriteAllBytes(Path.Combine(a,"watch-added.tif"),[0]); await Wait(()=>files.Items.Count==206);
+        Check(files.Items.Cast<object>().Any(row=>ReferenceEquals(row,retainedFile))&&roots[0].DirectoryNode!.IsSelected,
+            "ScannerWatcherRetainsLoadedExtentRowIdentityAndSelectedFolder");
+        Capture(main,Path.Combine(evidence,"scanner-two-roots.png"));
     }
     private static void SendKey(UIElement target,Key key) => target.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice,PresentationSource.FromVisual(target),0,key) { RoutedEvent=Keyboard.KeyDownEvent });
     private static IEnumerable<DependencyObject> Descendants(DependencyObject root)
