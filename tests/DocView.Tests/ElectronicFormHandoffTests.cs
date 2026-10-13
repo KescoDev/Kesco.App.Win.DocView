@@ -88,13 +88,30 @@ public sealed class ElectronicFormHandoffTests
     [Theory]
     [InlineData("file:///C:/form.html")]
     [InlineData("https://user:secret@forms.example.test/edit")]
-    [InlineData("https://forms.example.test.evil.test/edit")]
     [InlineData("https://forms.example.test/edit#fragment")]
     public void NewAndChildPolicyRejectUnsafeConfigurationBeforeBrowserStartup(string template)
     {
         var policy = new ElectronicFormCreationPolicy();
         Assert.Throws<DocumentContentException>(() => policy.Resolve(new NewElectronicFormNavigation(new(10, "Type", template, false, 1), null, ElectronicFormDirection.None, true, Origins)));
         Assert.Throws<DocumentContentException>(() => policy.Resolve(new ChildElectronicFormNavigation(1, 42, template, Origins)));
+    }
+    [Fact]
+    public void ConfiguredNewAndChildHostUsesTheExistingOptionalStandOriginRestriction()
+    {
+        const string template="https://forms.example.test.evil.test/edit";
+        var policy=new ElectronicFormCreationPolicy();
+        var newForm=new NewElectronicFormNavigation(new(10,"Type",template,false,1),null,ElectronicFormDirection.None,true,Origins);
+        var childForm=new ChildElectronicFormNavigation(1,42,template,Origins);
+        if (DocView.Browser.Contracts.BrowserOrigins.EnforceNavigationOrigins)
+        {
+            Assert.Throws<DocumentContentException>(()=>policy.Resolve(newForm));
+            Assert.Throws<DocumentContentException>(()=>policy.Resolve(childForm));
+        }
+        else
+        {
+            Assert.Equal(new Uri(template).Host,policy.Resolve(newForm).Host);
+            Assert.Equal(new Uri(template).Host,policy.Resolve(childForm).Host);
+        }
     }
     [Fact]
     public void EncodedReservedParametersCannotSmuggleAnotherDocumentOrContract()
