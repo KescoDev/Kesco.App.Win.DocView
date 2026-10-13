@@ -1,3 +1,9 @@
+# Review58 — merge пока заблокирован, исправления в прежних ветках
+
+13.10.2026. [Review58](../../audits/premerge-review-58-2026-10-13/coordinator-review.md): source-confirmed R58-01 stamp refresh не подключён к UI queue; R58-02 panel routes/standalone registration незавершены; R58-03 fragment builder/router расходятся. **А ACTIVE [A58](../../tasks/agent-a-premerge-corrections-58-2026-10-13.md)**, **Б ACTIVE [B58](../../tasks/agent-b-premerge-corrections-58-2026-10-13.md)**. Ветки прежние57, работа возобновлена только для исправлений58; после отчёта новый review. Product merge НЕ выполнялся. А shared UI/composition/panels и ElectronicFormWorkflowWindow panel lifecycle; Б producers/display/URL/native. Validation на exact pinned combined snapshot, без импорта чужих product файлов в свои commits; финальный scoped combined прогон А. Protected/SQL120/base-only/fax pause/PUB-COMPOSITION-01 сохраняются. Integration/main/чужие ветки не менять. Публикация задания не запускает внешних агентов.
+
+---
+
 # Дополнение57/5 — обязательный выбор состава поставки
 
 13.10.2026 12:56 МСК. Перед публикацией дистрибутива спросить пользователя, включать ли **BrowserHost, LegacyBrowserHost, Runtime и deployment**, каждую опцию отдельно. Уже заданный пользователем состав этой поставки/действующий профиль повторно не подтверждать. **Без Runtime означает установленный системный .NET 10 Desktop Runtime x64** и соответствующую framework-dependent сборку всех включённых процессов, а не удаление папки из private-runtime пакета. [Полное общее требование PUB-COMPOSITION-01](../../tasks/publication-composition-requirements-2026-10-13.md). Это не запрос разрешения на обычные build/test/Git push и не команда публиковать сейчас. Общие publish/build изменения у А, browser handoff у Б; текущие задачи/ветки сохраняются.
