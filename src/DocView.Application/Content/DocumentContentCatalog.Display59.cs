@@ -28,6 +28,8 @@ public sealed partial class DocumentContentCatalog
         }
         // Start outside the lock: providers may complete synchronously.
         if(create) { entry.Preparation = PrepareDisplayCoreAsync(context, expected, entry); entry.Started.TrySetResult(); }
+        // WaitAsync returns an already completed task without checking cancellation.
+        token.ThrowIfCancellationRequested();
         return entry.Completion.Task.WaitAsync(token);
     }
 

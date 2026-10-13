@@ -17,6 +17,18 @@ namespace DocView.Tests;
 public sealed class ImageDisplay59Tests
 {
     [Fact]
+    public async Task SynchronouslyCompletedPreparationStillRejectsCancelledCallerButKeepsSharedResult()
+    {
+        var source=new Source(3); using var cancelled=new CancellationTokenSource();
+        source.BeforeRotations=_=>{cancelled.Cancel();return Task.CompletedTask;};
+        var catalog=new DocumentContentCatalog(source,source,new Renderer(),NullLogger<DocumentContentCatalog>.Instance);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>catalog.PrepareThumbnailsAsync(DocumentViewerContentTests.Scope,source.Image,cancelled.Token));
+        int reads=source.Reads;
+        var snapshot=await catalog.PrepareThumbnailsAsync(DocumentViewerContentTests.Scope,source.Image,default);
+        Assert.Equal(reads,source.Reads); Assert.Equal(0,snapshot.Rotation(2));
+        await catalog.ReleaseDisplayAsync();
+    }
+    [Fact]
     public async Task SessionShutdownCancelsAndDrainsUnfinishedPreparation()
     {
         var source=new Source(3); var renderer=new Renderer();
