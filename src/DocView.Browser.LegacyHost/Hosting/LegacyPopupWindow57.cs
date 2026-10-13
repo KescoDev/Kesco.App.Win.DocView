@@ -8,7 +8,7 @@ namespace DocView.Browser.LegacyHost;
 internal sealed class LegacyPopupWindow57 : Form
 {
     private readonly LegacyCookieBrowser browser;
-    private readonly Icon archiveIcon;
+    private readonly BrowserApplicationIcon58 archiveIcon;
     private readonly IReadOnlySet<string> origins;
     private readonly nint desktopOwner;
     private readonly Action<string, string?, string?> observe;
@@ -30,7 +30,7 @@ internal sealed class LegacyPopupWindow57 : Form
     internal LegacyPopupWindow57(IReadOnlySet<string> origins, nint desktopOwner, Action<string, string?, string?> observe)
     {
         this.origins = origins; this.desktopOwner = desktopOwner; this.observe = observe;
-        archiveIcon = BrowserApplicationIcon58.Load(); Icon = archiveIcon;
+        archiveIcon = BrowserApplicationIcon58.Load(); Icon = archiveIcon.Original;
         Text = "DocView"; Width = 720; Height = 520; ShowInTaskbar = false;
         browser = new() { Dock = DockStyle.Fill, AllowWebBrowserDrop = false, ScriptErrorsSuppressed = true,
             IsWebBrowserContextMenuEnabled = false, WebBrowserShortcutsEnabled = true };
@@ -47,6 +47,7 @@ internal sealed class LegacyPopupWindow57 : Form
         if (!IsWindow(desktopOwner)) throw new InvalidOperationException("Popup desktop owner is gone.");
         Marshal.SetLastPInvokeError(0); nint previous = SetWindowLongPtrW(Handle, -8, GetAncestor(desktopOwner, 2));
         if (previous == 0 && Marshal.GetLastPInvokeError() != 0) throw new System.ComponentModel.Win32Exception(Marshal.GetLastPInvokeError());
+        archiveIcon.Apply(Handle);
         observe("PopupIcon", null, "OriginalArchiveIco;Small=" + (SendMessageW(Handle, 0x7F, 0, 0) != 0)
             + ";Big=" + (SendMessageW(Handle, 0x7F, 1, 0) != 0));
     }

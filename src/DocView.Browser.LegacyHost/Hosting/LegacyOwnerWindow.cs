@@ -9,7 +9,7 @@ namespace DocView.Browser.LegacyHost;
 internal sealed class LegacyOwnerWindow : Form
 {
     private readonly BrowserCommand owner;
-    private readonly Icon archiveIcon;
+    private readonly BrowserApplicationIcon58 archiveIcon;
     private readonly HashSet<string> origins;
     private readonly LegacyCookieBrowser browser;
     private readonly Action<BrowserNotice> publish;
@@ -43,7 +43,7 @@ internal sealed class LegacyOwnerWindow : Form
         ValidateOwner(owner);
         this.owner = owner;
         this.publish = publish;
-        archiveIcon = BrowserApplicationIcon58.Load(); Icon = archiveIcon;
+        archiveIcon = BrowserApplicationIcon58.Load(); Icon = archiveIcon.Original;
         origins = new(owner.Origins!, StringComparer.Ordinal);
         // Form.Show otherwise reapplies top-level ownership after OnHandleCreated/SetParent.
         // WinForms must also know this is a child; setting only the native style is insufficient.
@@ -138,6 +138,7 @@ internal sealed class LegacyOwnerWindow : Form
         if (SetParent(Handle, (IntPtr)owner.ParentHandle) == IntPtr.Zero && Marshal.GetLastPInvokeError() != 0)
             throw new InvalidOperationException("Cannot attach legacy child.");
         ResizeNative(owner.Width, owner.Height);
+        archiveIcon.Apply(Handle);
         Observe("WindowIcon", reason: "OriginalArchiveIco;Small=" + (SendMessageW(Handle, 0x7F, 0, 0) != 0)
             + ";Big=" + (SendMessageW(Handle, 0x7F, 1, 0) != 0));
     }
