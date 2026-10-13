@@ -99,7 +99,7 @@ if ($SharedRuntime) {
     Copy-Item -LiteralPath (Join-Path $dotnetHome ('host\fxr\' + $runtimeVersion + '\hostfxr.dll')) -Destination $fxrTarget
     foreach ($file in @('dotnet.exe', 'LICENSE.txt', 'ThirdPartyNotices.txt')) { Copy-Item -LiteralPath (Join-Path $dotnetHome $file) -Destination $runtimeRoot }
     @{ Contract = 'DOCVIEW-PRIVATE-RUNTIME-v1'; Version = $runtimeVersion; Rid = 'win-x64' } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $runtimeRoot 'docview-private-runtime.json') -Encoding UTF8
-    foreach($runtimeFile in @('host/fxr/' + $runtimeVersion + '/hostfxr.dll', 'shared/Microsoft.NETCore.App/' + $runtimeVersion + '/coreclr.dll', 'shared/Microsoft.WindowsDesktop.App/' + $runtimeVersion + '/PresentationFramework.dll')) {
+    foreach($runtimeFile in @("host/fxr/$runtimeVersion/hostfxr.dll", "shared/Microsoft.NETCore.App/$runtimeVersion/coreclr.dll", "shared/Microsoft.WindowsDesktop.App/$runtimeVersion/PresentationFramework.dll")) {
         if(-not (Test-Path -LiteralPath (Join-Path $runtimeRoot $runtimeFile) -PathType Leaf)){throw 'PRIVATE_RUNTIME_ARTIFACT_MISSING'}
     }
 }
