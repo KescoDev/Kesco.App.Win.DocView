@@ -166,9 +166,15 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
                 logger.LogInformation("Page decoded: image {ImageId}, page {PageIndex}, {Width}x{Height}, codec {CodecMs} ms, total {ElapsedMs} ms",
                     imageId, request.PageIndex, reply.Width, reply.Height, reply.DecodeMilliseconds, watch.ElapsedMilliseconds);
                 TiffDiagnosticLogging.Write(logger, reply.TiffDiagnostics);
+                if (reply.PdfDiagnostics is { } pdf)
+                {
+                    pdf.Validate();
+                    logger.LogDebug("PDF page pipeline image {ImageId}, page {PageIndex}, purpose {Purpose}, document opens {DocumentOpens}, document open {DocumentOpenMs} ms, page open {PageOpenMs} ms, raster {RasterMs} ms",
+                        imageId, request.PageIndex, request.Purpose, pdf.DocumentOpens, pdf.DocumentOpenMilliseconds, pdf.PageOpenMilliseconds, pdf.RasterMilliseconds);
+                }
                 return new(reply.PageCount, reply.Width, reply.Height, pixels, reply.DecodeMilliseconds,
                     reply.SourceStamp is { IsValid: true } stamp ? new(CopyIdentity(request.FilePath), stamp) : null, reply.StampView)
-                { SourceGeometry = reply.SourceGeometry, Purpose = reply.Purpose };
+                { SourceGeometry = reply.SourceGeometry, Purpose = reply.Purpose, PdfDiagnostics = reply.PdfDiagnostics };
             }
             throw new PreviewException("Файл изображения отсутствует в доступных копиях архива.");
         }

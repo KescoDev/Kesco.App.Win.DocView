@@ -49,7 +49,8 @@ public sealed partial class PreviewViewModel
         if (detailLifetime.IsCancellationRequested || detailIntent == viewport) return;
         DetailGeneration++;
         activeDetail?.Cancel(); detailIntent = viewport; detailFrame = null; detailPublished = null; detailStatus = "";
-        if (viewport is not null && thumbnails?.IsBusy == true) thumbnails.CancelPending();
+        // Detail changes do not revoke base-thumbnail demand. The serialized renderer
+        // admits detail after the current finite decode without killing its shared worker.
         PropertyChanged?.Invoke(this, new(nameof(DetailFrame)));
         if (viewport is null) return;
         detailConsumer ??= ConsumeDetailsAsync(); detailWake.Writer.TryWrite(true);

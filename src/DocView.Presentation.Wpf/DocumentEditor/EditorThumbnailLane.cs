@@ -20,6 +20,7 @@ internal sealed class EditorThumbnailLane : ListBox, IDisposable
 {
     private readonly DocumentEditorViewModel editor;
     private readonly HashSet<PageItem> realized = [];
+    private readonly ThumbnailBitmapCache57 bitmaps = new();
     private ImmutableArray<EditingPage> indexed = [];
     private ScrollViewer? scroll;
     private DispatcherOperation? measure;
@@ -112,7 +113,7 @@ internal sealed class EditorThumbnailLane : ListBox, IDisposable
         if (disposed || !IsLoaded || measure is { Status: DispatcherOperationStatus.Pending }) return;
         measure = Dispatcher.InvokeAsync(() => { measure = null; if (!disposed) ViewportChanged?.Invoke(this, EventArgs.Empty); }, DispatcherPriority.Loaded);
     }
-    protected override DependencyObject GetContainerForItemOverride() => new PageItem();
+    protected override DependencyObject GetContainerForItemOverride() => new PageItem(bitmaps);
     protected override bool IsItemItsOwnContainerOverride(object item) => item is PageItem;
     protected override void PrepareContainerForItemOverride(DependencyObject element, object item)
     {
@@ -137,19 +138,21 @@ internal sealed class EditorThumbnailLane : ListBox, IDisposable
     {
         if (disposed) return; disposed = true; editor.PropertyChanged -= Changed;
         DetachScroll(); measure?.Abort(); measure = null; reveal?.Abort(); reveal = null;
-        foreach (var row in realized) row.Bind(null); realized.Clear(); ItemsSource = null;
+        foreach (var row in realized) row.Bind(null); realized.Clear(); ItemsSource = null; bitmaps.Clear();
     }
 
     private sealed class PageItem : ListBoxItem
     {
+        private readonly ThumbnailBitmapCache57 bitmaps;
         private readonly Image image = new() { Width = ThumbnailVisuals.ImageSize, Height = ThumbnailVisuals.ImageSize, Margin = new Thickness(0, 0, 0, 8), Stretch = Stretch.Uniform };
         private readonly TextBlock caption = new() { HorizontalAlignment = HorizontalAlignment.Left };
         private EditingPageThumbnail? thumbnail;
         private PageFrame? displayed;
         private int pageNumber;
         internal EditingPage? Page { get; private set; }
-        internal PageItem()
+        internal PageItem(ThumbnailBitmapCache57 bitmaps)
         {
+            this.bitmaps = bitmaps;
             ThumbnailVisuals.ApplyTile(this);
             var panel = new StackPanel(); panel.Children.Add(image); panel.Children.Add(caption); Content = panel;
         }
@@ -171,7 +174,7 @@ internal sealed class EditorThumbnailLane : ListBox, IDisposable
         private void Refresh()
         {
             var frame = thumbnail?.Frame;
-            if (!ReferenceEquals(frame, displayed)) { displayed = frame; image.Source = frame is null ? null : EditorFrameImage.Create(frame); }
+            if (!ReferenceEquals(frame, displayed)) { displayed = frame; image.Source = frame is null ? null : bitmaps.Get(frame); }
             caption.Text = thumbnail is { } row ? (row.IsIncluded ? $"{row.PageNumber}" : $"{row.PageNumber} — исключена") : Page?.IsIncluded == false ? $"{pageNumber} — исключена" : $"{pageNumber}";
             ToolTip = thumbnail?.AccessibleDescription;
             string description = thumbnail?.AccessibleDescription ?? "Миниатюра не загружена";

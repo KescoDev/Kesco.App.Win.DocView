@@ -76,6 +76,8 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
     public long ImageLoadCount { get; private set; }
     /// <summary>Actual base decodes; cache hits and unchanged layouts do not increment this.</summary>
     public long DecodeCount { get; private set; }
+    /// <summary>Ready cached frames restored synchronously before viewport notifications, without IO.</summary>
+    public long WarmRestoreCount { get; private set; }
     private Guid sourceIdentity;
     private long suppressed;
     /// <summary>Admission counter; suppressed geometry demands do not read metadata or decode.</summary>
@@ -131,7 +133,10 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
         {
             if (failures.TryGetValue(row.PageIndex, out var prior) && CanRetry(prior)) { failures.Remove(row.PageIndex); prior = null; }
             var blocked = imageFailure ?? prior;
-            row.Apply(null, blocked?.Message ?? "");
+            if (blocked is null && loadedImage is { } prepared && prepared.TryRotation(row.PageIndex, out int stored) &&
+                cache.TryGet(new(context, image, row.PageIndex, 240, 320, (viewQuarterTurns + stored) % 4, DocumentRenderPurpose.Thumbnail), out var warm))
+            { row.Apply(warm); WarmRestoreCount++; }
+            else row.Apply(null, blocked?.Message ?? "");
             if (blocked is not null) suppressed++;
         }
         try { diagnostics.LogDebug(new EventId(2155, "ThumbnailRetryAdmission"),

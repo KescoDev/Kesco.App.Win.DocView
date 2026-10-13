@@ -22,6 +22,8 @@ public sealed class ThumbnailImageLoad
     internal ThumbnailImageLoad(DocumentImage source, DocumentImageMetadata metadata) { Source = source; Metadata = metadata; }
     /// <summary>Returns prepared rotation; missing knowledge is never inferred as zero.</summary>
     public int Rotation(int page) => Rotations.TryGetValue(page, out var value) ? value : throw new InvalidOperationException("Rotation was not prepared.");
+    /// <summary>Reads only an already prepared rotation, without inferring missing values or performing IO.</summary>
+    public bool TryRotation(int page, out int rotation) => Rotations.TryGetValue(page, out rotation);
 }
 
 public sealed partial class DocumentContentCatalog

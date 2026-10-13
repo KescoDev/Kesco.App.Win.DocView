@@ -142,7 +142,9 @@ public sealed class PageDecoder : IDisposable
     {
         // TIFF-only sessions do not pay native PDF load/initialization costs or retain its working set.
         if (!pdfInitialized) { fpdfview.FPDF_InitLibrary(); pdfInitialized = true; }
+        var documentWatch = Stopwatch.StartNew();
         var document = fpdfview.FPDF_LoadDocument(request.FilePath, null);
+        double documentMs = documentWatch.Elapsed.TotalMilliseconds;
         if (document is null) throw new InvalidDataException("PDF cannot be opened.");
         try
         {
@@ -151,7 +153,9 @@ public sealed class PageDecoder : IDisposable
                 { Diagnostic = new("PdfFeatures", "InteractiveFormUnsupported", Actual: formType) };
             int count = fpdfview.FPDF_GetPageCount(document);
             if (request.PageIndex >= count) throw new ArgumentOutOfRangeException(nameof(request.PageIndex));
+            var pageWatch = Stopwatch.StartNew();
             var page = fpdfview.FPDF_LoadPage(document, request.PageIndex);
+            double pageMs = pageWatch.Elapsed.TotalMilliseconds;
             if (page is null) throw new InvalidDataException("PDF page cannot be opened.");
             try
             {
@@ -190,6 +194,7 @@ public sealed class PageDecoder : IDisposable
                     left = -(int)Math.Round(region.X * scaleX); top = -(int)Math.Round(region.Y * scaleY);
                 }
                 byte[] pixels = new byte[checked(bitmapWidth * bitmapHeight * 4)];
+                var rasterWatch = Stopwatch.StartNew();
                 // PDFium borrows this pinned output buffer; no native-to-managed full-frame copy is needed.
                 var pin = GCHandle.Alloc(pixels, GCHandleType.Pinned);
                 try
@@ -208,7 +213,7 @@ public sealed class PageDecoder : IDisposable
                 finally { pin.Free(); }
                 if (region is not null) pixels = PreviewPixelTransform.Apply(pixels, bitmapWidth, bitmapHeight, request.QuarterTurns, region.FlipX, region.FlipY, previewAccelerator);
                 var frame = new PageFrame(count, size.Width, size.Height, pixels, 0);
-                return frame with { StampView = StampPageViewFactory.Pdf(sourceWidth, sourceHeight, request, frame),
+                return frame with { PdfDiagnostics = new(1, documentMs, pageMs, rasterWatch.Elapsed.TotalMilliseconds), StampView = StampPageViewFactory.Pdf(sourceWidth, sourceHeight, request, frame),
                     // Optional detail metadata has a bounded geometry budget; do not turn it into a new overview refusal.
                     SourceGeometry = sourceWidth <= 200000 && sourceHeight <= 200000
                         ? new(sourceWidth, sourceHeight, "PdfPoints", request.PageIndex, request.QuarterTurns) : null };
