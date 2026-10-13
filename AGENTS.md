@@ -1,3 +1,11 @@
+# Б58 принят — А завершает интеграцию и итоговую проверку
+
+13.10.2026. [Итоговый review Б58](docs/audits/premerge-review-58-2026-10-13/agent-b-final-review.md) имеет приоритет над историческими блоками ниже. **Б WAIT_A_FINAL_COMBINED_VALIDATION**: workflow дополнение закрыто, новых исправлений не назначено. Reviewed HEAD `07362c5bb59611ed677d33fa6c16449632ae12a9`; окончательный source/helper pin **`6722a1f8c394a38494937ad2d526c72dccef6e4f`**.
+
+**А продолжает A58 в прежней ветке**: проверить финальную сборку с уже применённым в А d501e429b056f21614de4012a0362c23984444b0 точным handoff `docs/handoffs/agent-b-58/browser-icon-projects.patch` к обоим browser .csproj (ApplicationIcon + EmbeddedResource LogicalName `DocView.Browser.Icon`). В А d501e429 записи обоих проектов проверены, повторно применять patch не нужно. Затем финальный pinned combined check А + Б6722 и отчёт A58. Proof Б использует А1a9, не последующие изменения Аcd940. 40 targeted tests и MSHTML owner/popup icons приняты по evidence; Chromium runtime NOT_RUN. Product merge пока не выполнен. Ownership/protected/SQL120/fax/PUB-COMPOSITION-01 сохраняются; эта публикация не запускает внешние процессы.
+
+---
+
 # Review Б58 — основные исправления приняты, workflow дополнение
 
 13.10.2026. [Review Б58](docs/audits/premerge-review-58-2026-10-13/agent-b-followup-review.md): R58-03 закрыт scoped, основные B panel producers приняты. **Б ACTIVE [узкое дополнение58](docs/tasks/agent-b-workflow-panel-followup-58-2026-10-13.md)**: actual routes в ElectronicFormCreationViewModel/EditorViewModel, затем native icon handoff по новому A1a9b5379d9f8507a2cdad4fc77ac99084079fa68. А продолжает своё58 и итоговую combined validation после нового B pin. B reviewed cb56079f0525fddf9d2c1967846d845542d1f2cf, source/helper afa4c159228096f14d40678bca0d00320ac85a8b; его evidence использовал старый A6ffa, не новое A implementation. Signature producer — DocumentSignaturesViewModel (Active), не panel VM. Ветки/ownership прежние; merge не выполнен. Факсы/protected/SQL120/PUB-COMPOSITION-01 сохраняются. Внешние процессы этой публикацией не запускаются.
