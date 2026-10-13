@@ -111,7 +111,7 @@ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDis
     public async ValueTask DisposeAsync() { Clear(); await CloseDetailsAsync(); await CloseCommandsAsync(); await variantTransition.DisposeAsync(); await copyLoading.DisposeAsync(); await contentLoading.DisposeAsync(); await loading.DisposeAsync(); await CloseSessionsAsync(); viewports.Clear(); }
 
     /// <summary>Clears old pixels before a cancellable request and publishes only a still-current completion on the presentation context.</summary>
-    private Task LoadAsync(int page, int rotation, int detail, CancellationToken cancellationToken = default, bool preserveScroll = false)
+    private Task LoadAsync(int page, int rotation, int detail, CancellationToken cancellationToken = default, bool preserveScroll = false, Action? onPublished = null)
     {
         if (!preserveScroll && page != PageIndex) scroll = ViewportScrollPosition.Start;
         if (folder is null) return Task.CompletedTask;
@@ -153,6 +153,7 @@ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDis
             // even then, so page selectors observe coherent page/frame state.
             if (reusedFrame) PropertyChanged?.Invoke(this, new(nameof(Frame)));
             Status = result is null ? "Нет доступной локальной копии основного изображения." : $"Страница {page + 1} из {result.PageCount} · {result.Width} × {result.Height}";
+            if (result is not null) onPublished?.Invoke();
         }, error => { Frame = null; Status = error is PreviewException or DocumentContentException ? error.Message : "Не удалось загрузить изображение. Повторите выбор документа."; }, value => IsBusy = value, cancellationToken);
     }
     private void Set<T>(ref T field, T value, [CallerMemberName] string? name = null)

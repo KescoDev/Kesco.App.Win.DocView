@@ -17,9 +17,10 @@ public sealed partial class PreviewViewModel
             SelectedVariant != new DocumentContentKey(ContentVariantKind.Image, scope.ImageId ?? 0) || selectedMetadata is null)
             return false;
         var image = selectedMetadata; var context = folder; int page = requestedPage;
-        await LoadAsync(page, requestedRotation, requestedResolution, token, preserveScroll: true);
+        bool published = false;
+        await LoadAsync(page, requestedRotation, requestedResolution, token, preserveScroll: true, onPublished: () => published = true);
         token.ThrowIfCancellationRequested();
-        bool current = folder == context && documentId == scope.DocumentId && selectedMetadata == image &&
+        bool current = published && folder == context && documentId == scope.DocumentId && selectedMetadata == image &&
             requestedPage == page && PageIndex == page && Frame is not null;
         if (current) { OverlayRevision++; PropertyChanged?.Invoke(this, new(nameof(OverlayRevision))); }
         if (!current && folder == context && selectedMetadata == image && requestedPage == page && Frame is null)

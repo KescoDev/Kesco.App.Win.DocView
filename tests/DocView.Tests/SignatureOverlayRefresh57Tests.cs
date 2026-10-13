@@ -79,6 +79,22 @@ public sealed class SignatureOverlayRefresh57Tests
         Assert.False(signal!.Committed); Assert.Equal(DocumentSignatureEditorState.Uncertain, model.State);
         Assert.Single(model.Snapshot!.Rows); Assert.Equal(1, fixture.SignatureStore.Removes);
     }
+    [Fact]
+    public async Task SamePageRenditionSupersedingRefreshDoesNotClaimRetainedFrameAsPublished()
+    {
+        var content = new DocumentViewerContentTests.Fixture(); await using var preview = new PreviewViewModel(content.Catalog);
+        await preview.SelectContextAsync(DocumentViewerContentTests.Scope, DocumentViewerContentTests.Details());
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        int calls = 0;
+        content.Render.BeforeReturn = async _ => { if (Interlocked.Increment(ref calls) == 1) { entered.TrySetResult(); await release.Task; } };
+        var refresh = preview.RefreshOverlaysAsync(new(DocumentViewerContentTests.Scope, 1, 10));
+        await entered.Task;
+        var rotation = preview.RotateAsync();
+        release.TrySetResult();
+        Assert.False(await refresh); await rotation;
+        Assert.Equal(0, preview.OverlayRevision); Assert.Equal(0, preview.PageIndex); Assert.NotNull(preview.Frame);
+    }
     private sealed class Overlay(Func<bool> stamp) : IDocumentPageOverlayComposer
     {
         public Task<PageFrame> ComposeAsync(DocumentReadContext context, DocumentImageMetadata expected, int page,
