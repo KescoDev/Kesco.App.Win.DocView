@@ -1,3 +1,9 @@
+# Review Б58 — основные исправления приняты, workflow дополнение
+
+13.10.2026. [Review Б58](docs/audits/premerge-review-58-2026-10-13/agent-b-followup-review.md): R58-03 закрыт scoped, основные B panel producers приняты. **Б ACTIVE [узкое дополнение58](docs/tasks/agent-b-workflow-panel-followup-58-2026-10-13.md)**: actual routes в ElectronicFormCreationViewModel/EditorViewModel, затем native icon handoff по новому A1a9b5379d9f8507a2cdad4fc77ac99084079fa68. А продолжает своё58 и итоговую combined validation после нового B pin. B reviewed cb56079f0525fddf9d2c1967846d845542d1f2cf, source/helper afa4c159228096f14d40678bca0d00320ac85a8b; его evidence использовал старый A6ffa, не новое A implementation. Signature producer — DocumentSignaturesViewModel (Active), не panel VM. Ветки/ownership прежние; merge не выполнен. Факсы/protected/SQL120/PUB-COMPOSITION-01 сохраняются. Внешние процессы этой публикацией не запускаются.
+
+---
+
 # Review58 — merge пока заблокирован, исправления в прежних ветках
 
 13.10.2026. [Review58](docs/audits/premerge-review-58-2026-10-13/coordinator-review.md): source-confirmed R58-01 stamp refresh не подключён к UI queue; R58-02 panel routes/standalone registration незавершены; R58-03 fragment builder/router расходятся. **А ACTIVE [A58](docs/tasks/agent-a-premerge-corrections-58-2026-10-13.md)**, **Б ACTIVE [B58](docs/tasks/agent-b-premerge-corrections-58-2026-10-13.md)**. Ветки прежние57, работа возобновлена только для исправлений58; после отчёта новый review. Product merge НЕ выполнялся. А shared UI/composition/panels и ElectronicFormWorkflowWindow panel lifecycle; Б producers/display/URL/native. Validation на exact pinned combined snapshot, без импорта чужих product файлов в свои commits; финальный scoped combined прогон А. Protected/SQL120/base-only/fax pause/PUB-COMPOSITION-01 сохраняются. Integration/main/чужие ветки не менять. Публикация задания не запускает внешних агентов.

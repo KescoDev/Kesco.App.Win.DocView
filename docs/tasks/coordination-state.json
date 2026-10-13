@@ -1,14 +1,14 @@
 {
   "schema_version": 4,
   "repository": "KescoDev/Kesco.App.Win.DocView",
-  "updated_at": "2026-10-13T11:17:19.148Z",
+  "updated_at": "2026-10-13T12:04:41.729Z",
   "owner": "ChatGPT coordinator",
   "phase": "PREMERGE58_CORRECTIONS_REQUIRED",
   "integration_branch": "codex/docview-rewrite",
   "integration_source_sha": "9b1643a2680d313c4e9d768225d5fd3e19abceb1",
   "integration_source_tree": "13b3f6f04389a64a7066b821619cd9aecfa1da5c",
-  "last_review": "docs/audits/premerge-review-58-2026-10-13/coordinator-review.md",
-  "last_review_outcome": "MERGE_BLOCKED_SOURCE_CONFIRMED_INTEGRATION_GAPS",
+  "last_review": "docs/audits/premerge-review-58-2026-10-13/agent-b-followup-review.md",
+  "last_review_outcome": "B58_SCOPED_ACCEPTED_WORKFLOW_PRODUCER_FOLLOWUP_REQUIRED",
   "guard_priority_sha": null,
   "guard_manifest": null,
   "agent_a_branch": "codex/agent-a-scanner-ui-57-2026-10-13",
@@ -27,14 +27,17 @@
       "autostart": false,
       "process_started": false,
       "expected_handoff": "docs/audits/agent-a-premerge-corrections-58-2026-10-13/report.md",
-      "expected_receipt": "docs/audits/agent-a-premerge-corrections-58-2026-10-13/report.json"
+      "expected_receipt": "docs/audits/agent-a-premerge-corrections-58-2026-10-13/report.json",
+      "latest_b_handoff_pin": "afa4c159228096f14d40678bca0d00320ac85a8b",
+      "observed_implementation_pin": "1a9b5379d9f8507a2cdad4fc77ac99084079fa68",
+      "final_combined_acceptance": "PENDING_INCLUDING_B_WORKFLOW_FOLLOWUP"
     },
     "B": {
-      "status": "ASSIGNED",
+      "status": "ASSIGNED_SCOPED_FOLLOWUP",
       "task_id": "B-PREMERGE-CORRECTIONS-58",
       "task": "docs/tasks/agent-b-premerge-corrections-58-2026-10-13.md",
       "branch": "codex/agent-b-pdf-navigation-sql-57-2026-10-13",
-      "reviewed_head": "8cd6ac462d0750148d2153eeedaf49b1cefbcebc",
+      "reviewed_head": "cb56079f0525fddf9d2c1967846d845542d1f2cf",
       "allowed_integration_push": false,
       "allowed_own_branch_push": true,
       "product_source_read_only": false,
@@ -42,7 +45,16 @@
       "autostart": false,
       "process_started": false,
       "expected_handoff": "docs/audits/agent-b-premerge-corrections-58-2026-10-13/report.md",
-      "expected_receipt": "docs/audits/agent-b-premerge-corrections-58-2026-10-13/report.json"
+      "expected_receipt": "docs/audits/agent-b-premerge-corrections-58-2026-10-13/report.json",
+      "supplemental_tasks": [
+        {
+          "task_id": "B58-WORKFLOW-PANEL-FOLLOWUP",
+          "task": "docs/tasks/agent-b-workflow-panel-followup-58-2026-10-13.md",
+          "status": "ASSIGNED"
+        }
+      ],
+      "accepted_source_pin": "afa4c159228096f14d40678bca0d00320ac85a8b",
+      "required_counterpart_pin": "1a9b5379d9f8507a2cdad4fc77ac99084079fa68"
     }
   },
   "ownership": {
@@ -56,12 +68,11 @@
   "merge_plan": {
     "status": "BLOCKED",
     "integration_before_review": "a55042a3ef9772573205b22903626e7df3cc3571",
-    "agent_a": "6ffa3a690ddbf732ac990e708754bde75e74577f",
-    "agent_b": "8cd6ac462d0750148d2153eeedaf49b1cefbcebc",
+    "agent_a": "1a9b5379d9f8507a2cdad4fc77ac99084079fa68",
+    "agent_b": "cb56079f0525fddf9d2c1967846d845542d1f2cf",
     "blockers": [
-      "R58-01",
-      "R58-02",
-      "R58-03"
+      "R58-01-final-A-validation",
+      "R58-02-workflow-producers-and-combined-validation"
     ],
     "product_merge_performed": false,
     "agents_may_merge": false,
@@ -201,7 +212,7 @@
   },
   "shared_stand_review_rule": "No shared lock even within one session; unique invocation mutex, own PID/starttime/SessionId/descendants and synthetic fixtures; bounded supervisor, owned cleanup only.",
   "integration_evidence_policy": "exclude_all_B_screenshots_and_embedded_bundles_and_agent_a_desktop_evidence_directory_from_final_tree_preserve_pinned_review_links",
-  "latest_user_direction": "2026-10-13 14:10 MSK: review both completed agents and merge if normal. Review found three integration/contract gaps; no product merge.",
+  "latest_user_direction": "2026-10-13 14:59 MSK: review agent B report; scoped review completed, remaining workflow routing assigned in same branch.",
   "audit_ownership": {
     "owner": "COORDINATOR",
     "task": "REVIEW_REV40_HANDOFFS",
@@ -775,14 +786,17 @@
       "autostart": false,
       "process_started": false,
       "expected_handoff": "docs/audits/agent-a-premerge-corrections-58-2026-10-13/report.md",
-      "expected_receipt": "docs/audits/agent-a-premerge-corrections-58-2026-10-13/report.json"
+      "expected_receipt": "docs/audits/agent-a-premerge-corrections-58-2026-10-13/report.json",
+      "latest_b_handoff_pin": "afa4c159228096f14d40678bca0d00320ac85a8b",
+      "observed_implementation_pin": "1a9b5379d9f8507a2cdad4fc77ac99084079fa68",
+      "final_combined_acceptance": "PENDING_INCLUDING_B_WORKFLOW_FOLLOWUP"
     },
     "B": {
-      "status": "ASSIGNED",
+      "status": "ASSIGNED_SCOPED_FOLLOWUP",
       "task_id": "B-PREMERGE-CORRECTIONS-58",
       "task": "docs/tasks/agent-b-premerge-corrections-58-2026-10-13.md",
       "branch": "codex/agent-b-pdf-navigation-sql-57-2026-10-13",
-      "reviewed_head": "8cd6ac462d0750148d2153eeedaf49b1cefbcebc",
+      "reviewed_head": "cb56079f0525fddf9d2c1967846d845542d1f2cf",
       "allowed_integration_push": false,
       "allowed_own_branch_push": true,
       "product_source_read_only": false,
@@ -790,7 +804,16 @@
       "autostart": false,
       "process_started": false,
       "expected_handoff": "docs/audits/agent-b-premerge-corrections-58-2026-10-13/report.md",
-      "expected_receipt": "docs/audits/agent-b-premerge-corrections-58-2026-10-13/report.json"
+      "expected_receipt": "docs/audits/agent-b-premerge-corrections-58-2026-10-13/report.json",
+      "supplemental_tasks": [
+        {
+          "task_id": "B58-WORKFLOW-PANEL-FOLLOWUP",
+          "task": "docs/tasks/agent-b-workflow-panel-followup-58-2026-10-13.md",
+          "status": "ASSIGNED"
+        }
+      ],
+      "accepted_source_pin": "afa4c159228096f14d40678bca0d00320ac85a8b",
+      "required_counterpart_pin": "1a9b5379d9f8507a2cdad4fc77ac99084079fa68"
     },
     "ownership": "Revision57 physical ownership retained; R58 ElectronicFormWorkflowWindow panel registration belongs A; no parallel shared-file edits"
   },
@@ -1430,7 +1453,7 @@
     "notice": "Historical state had lagged behind AGENTS; see current incident reports."
   },
   "last_user_log_review": "docs/audits/electronic-forms-tiff-2026-10-12/triage.md",
-  "current_merge_status": "MERGE_BLOCKED_R58_01_02_03",
+  "current_merge_status": "MERGE_BLOCKED_R58_01_FINAL_A_R58_02_WORKFLOW",
   "previous_assignment_before_revision52": {
     "agents": {
       "A": {
@@ -1887,19 +1910,19 @@
       "id": "R58-01",
       "priority": "P1",
       "owner": "A",
-      "status": "SOURCE_CONFIRMED_OVERLAY_UI_ROUTE_MISSING"
+      "status": "A_IMPLEMENTATION_PUBLISHED_FINAL_VALIDATION_PENDING"
     },
     {
       "id": "R58-02",
       "priority": "P1",
       "owner": "A_B_SPLIT_PHYSICAL_FILES",
-      "status": "SOURCE_CONFIRMED_PANEL_PRODUCERS_AND_STANDALONE_REGISTRATION_MISSING"
+      "status": "MAIN_PRODUCERS_ACCEPTED_WORKFLOW_VM_GAP_AND_A_COMBINED_PENDING"
     },
     {
       "id": "R58-03",
       "priority": "P2",
       "owner": "B",
-      "status": "SOURCE_CONFIRMED_FRAGMENT_BUILDER_ROUTER_MISMATCH"
+      "status": "CLOSED_SCOPED_ADAPTER_AND_NATIVE_MSHTML_GET"
     }
   ],
   "publication_composition_contract": {
