@@ -1,14 +1,14 @@
 {
   "schema_version": 4,
   "repository": "KescoDev/Kesco.App.Win.DocView",
-  "updated_at": "2026-10-13T08:58:10Z",
+  "updated_at": "2026-10-13T11:17:19.148Z",
   "owner": "ChatGPT coordinator",
-  "phase": "PARALLEL57_SCANNER_UI_PDF_NAVIGATION_SQL",
+  "phase": "PREMERGE58_CORRECTIONS_REQUIRED",
   "integration_branch": "codex/docview-rewrite",
   "integration_source_sha": "9b1643a2680d313c4e9d768225d5fd3e19abceb1",
   "integration_source_tree": "13b3f6f04389a64a7066b821619cd9aecfa1da5c",
-  "last_review": "docs/audits/postmerge-review-57-2026-10-13/coordinator-review.md",
-  "last_review_outcome": "SCOPED_SOURCE_REVIEW_MERGE_ACCEPTED_BY_USER_FINDINGS_ASSIGNED57",
+  "last_review": "docs/audits/premerge-review-58-2026-10-13/coordinator-review.md",
+  "last_review_outcome": "MERGE_BLOCKED_SOURCE_CONFIRMED_INTEGRATION_GAPS",
   "guard_priority_sha": null,
   "guard_manifest": null,
   "agent_a_branch": "codex/agent-a-scanner-ui-57-2026-10-13",
@@ -16,88 +16,56 @@
   "agents": {
     "A": {
       "status": "ASSIGNED",
-      "task_id": "A-SCANNER-UI-57",
-      "task": "docs/tasks/agent-a-scanner-ui-57-2026-10-13.md",
+      "task_id": "A-PREMERGE-CORRECTIONS-58",
+      "task": "docs/tasks/agent-a-premerge-corrections-58-2026-10-13.md",
       "branch": "codex/agent-a-scanner-ui-57-2026-10-13",
-      "source_base": "9b1643a2680d313c4e9d768225d5fd3e19abceb1",
-      "source_tree": "13b3f6f04389a64a7066b821619cd9aecfa1da5c",
+      "reviewed_head": "6ffa3a690ddbf732ac990e708754bde75e74577f",
       "allowed_integration_push": false,
       "allowed_own_branch_push": true,
       "product_source_read_only": false,
       "gui_allowed": true,
       "autostart": false,
       "process_started": false,
-      "expected_handoff": "docs/audits/agent-a-scanner-ui-57-2026-10-13/report.md",
-      "expected_receipt": "docs/audits/agent-a-scanner-ui-57-2026-10-13/report.json",
-      "supplemental_tasks": [
-        {
-          "task_id": "A57-06_TO_09",
-          "task": "docs/tasks/agent-a-shell-cursor-variants-57-2026-10-13.md",
-          "status": "ASSIGNED"
-        }
-      ],
-      "ui_handoffs": [
-        {
-          "task": "B57-04",
-          "producer": "B",
-          "scope": "Apply necessary stamp-removal refresh UI/MainWindow handoff; shared cursor stays A"
-        },
-        {
-          "task": "B57-05_TO_07",
-          "producer": "B",
-          "scope": "A MainWindow/composition/surface + panel cursor; B applies A native browser icon/cursor hooks to B-owned files"
-        }
-      ]
+      "expected_handoff": "docs/audits/agent-a-premerge-corrections-58-2026-10-13/report.md",
+      "expected_receipt": "docs/audits/agent-a-premerge-corrections-58-2026-10-13/report.json"
     },
     "B": {
       "status": "ASSIGNED",
-      "task_id": "B-PDF-NAVIGATION-SQL-57",
-      "task": "docs/tasks/agent-b-pdf-navigation-sql-57-2026-10-13.md",
+      "task_id": "B-PREMERGE-CORRECTIONS-58",
+      "task": "docs/tasks/agent-b-premerge-corrections-58-2026-10-13.md",
       "branch": "codex/agent-b-pdf-navigation-sql-57-2026-10-13",
-      "source_base": "9b1643a2680d313c4e9d768225d5fd3e19abceb1",
-      "source_tree": "13b3f6f04389a64a7066b821619cd9aecfa1da5c",
+      "reviewed_head": "8cd6ac462d0750148d2153eeedaf49b1cefbcebc",
       "allowed_integration_push": false,
       "allowed_own_branch_push": true,
       "product_source_read_only": false,
       "gui_allowed": true,
       "autostart": false,
       "process_started": false,
-      "expected_handoff": "docs/audits/agent-b-pdf-navigation-sql-57-2026-10-13/report.md",
-      "expected_receipt": "docs/audits/agent-b-pdf-navigation-sql-57-2026-10-13/report.json",
-      "supplemental_tasks": [
-        {
-          "task_id": "B57-04",
-          "task": "docs/tasks/agent-b-stamp-removal-refresh-57-2026-10-13.md",
-          "status": "ASSIGNED_USER_REPORTED"
-        },
-        {
-          "task_id": "B57-05_TO_07",
-          "task": "docs/tasks/agent-b-electronic-forms-57-2026-10-13.md",
-          "status": "ASSIGNED_USER_REPORTED",
-          "signalr_cause": "HYPOTHESIS_NOT_PROVEN"
-        }
-      ]
+      "expected_handoff": "docs/audits/agent-b-premerge-corrections-58-2026-10-13/report.md",
+      "expected_receipt": "docs/audits/agent-b-premerge-corrections-58-2026-10-13/report.json"
     }
   },
   "ownership": {
     "current_task": "docs/tasks/parallel-scanner-pdf-sql-57-2026-10-13.md",
     "A": "Scanner/root eager tree, common main list style/profile/selection panes, surfaces/toolbars/icons; PreviewViewModel.Commands.cs + new Rotation57 partial; MainWindow/composition. Scope per plan57. Additional A57-06..09: tray/lifecycle/icons/resources; UI/native panel cursor and additive DatabaseActivity owner routing only if needed.",
     "B": "PDF thumbnail lanes/cache/workers, viewer/editor navigation state, remaining SQL read-service/provider audit; PreviewViewModel except A Commands/Rotation57. Scope per plan57. B57-04 adds Core signature VM/panel producer paths; A owns WPF signature layout. ElectronicForms services/viewmodels/hosting/navigation policy and Browser native/Wpf/contracts/Infrastructure.Browser; WPF ElectronicForms except A wait projection/observation; native icon/cursor hooks applied by B from A handoff.",
-    "shared_file_policy": "A owns surfaces/composition and Commands; B owns state/cache/lanes. Exact additive handoff for cross-owner edits; no moving refs. Coordinator shared docs. Cursor exception57/2: A sole owner DatabaseWaitCursor/UI native projection and necessary additive DatabaseActivity; B producer hooks exact handoff, timeout/deadline unchanged. 57/4: Browser behaviour/native files belong B; A owns NativeBrowserWaitProjection.cs/DesktopPageLoadObservation.cs, MainWindow/surfaces/Program/csproj. Native browser icons/cursor A handoff applied by B. Protocol/cursor API compatible.",
+    "shared_file_policy": "A owns surfaces/composition and Commands; B owns state/cache/lanes. Exact additive handoff for cross-owner edits; no moving refs. Coordinator shared docs. Cursor exception57/2: A sole owner DatabaseWaitCursor/UI native projection and necessary additive DatabaseActivity; B producer hooks exact handoff, timeout/deadline unchanged. 57/4: Browser behaviour/native files belong B; A owns NativeBrowserWaitProjection.cs/DesktopPageLoadObservation.cs, MainWindow/surfaces/Program/csproj. Native browser icons/cursor A handoff applied by B. Protocol/cursor API compatible. Revision58: ElectronicFormWorkflowWindow.cs panel registration/lifetime A; B display+actual producers. See review58.",
     "protected_host_blob": "abf9a00dd0f61be53ee2f8530d805368d6b83e76"
   },
-  "ownership_revision": "PARALLEL57_4_B_ELECTRONIC_FORMS",
+  "ownership_revision": "PREMERGE58_EXPLICIT_HANDOFF_COMPLETION",
   "merge_plan": {
-    "status": "MERGED_ACCEPTED_BY_USER",
-    "merge_commit": "fc66573c4af99e7753f2eff55d845eb6f3038084",
-    "merge_tree": "85da904829ae2a9b478c4f4ed61ced8e54908d57",
-    "parents": [
-      "b2fc9f36ffb008d6a3dfbd3859a2051fb5434678",
-      "df1c8444ee85021021608bfbbbbaec1a8605edaa",
-      "eaabdce64a919e072f535027da3d1a0b6961dbe5"
+    "status": "BLOCKED",
+    "integration_before_review": "a55042a3ef9772573205b22903626e7df3cc3571",
+    "agent_a": "6ffa3a690ddbf732ac990e708754bde75e74577f",
+    "agent_b": "8cd6ac462d0750148d2153eeedaf49b1cefbcebc",
+    "blockers": [
+      "R58-01",
+      "R58-02",
+      "R58-03"
     ],
-    "next_gate": "Separate reports A57/B57 then coordinator review; agents do not merge",
-    "agents_may_merge": false
+    "product_merge_performed": false,
+    "agents_may_merge": false,
+    "next_gate": "Owned corrections and exact-pinned combined validation by A, then coordinator review"
   },
   "historical_state_commit": "438ee5392d9394294ae77020039fe8a1b55f81d8",
   "pending_functional_findings": [
@@ -218,22 +186,22 @@
   "browser_change_approved": true,
   "browser_change_scope": "IE_POC_default_Chromium_Legacy_navigation_blocked_no_production_acceptance",
   "validation_policy": {
-    "current_task": "PARALLEL57",
+    "current_task": "PREMERGE58",
     "gui_allowed": true,
     "scope": "Focused per-agent scenarios only; no Full/soak/profiler",
     "production_acceptance": false,
     "original_tiff_files_available": false,
     "real_tiff_acceptance": "UNVERIFIED_UNTIL_USER_LOG_CONFIRMATION",
     "shared_stand_lock": false,
-    "current_assignment": "docs/tasks/parallel-scanner-pdf-sql-57-2026-10-13.md",
+    "current_assignment": "docs/audits/premerge-review-58-2026-10-13/coordinator-review.md",
     "gui_allowed_for_current_scope": true,
     "full_profiler_soak_allowed": false,
     "coordinator_runtime_rerun": false,
-    "current_scope": "Focused per-task tests/GUI/5-run PDF TIFF and SQL measurements; no Full/corpus/soak"
+    "current_scope": "Focused changed-risk validation; A final combined pinned snapshot; no Full/soak/repeated profiler"
   },
   "shared_stand_review_rule": "No shared lock even within one session; unique invocation mutex, own PID/starttime/SessionId/descendants and synthetic fixtures; bounded supervisor, owned cleanup only.",
   "integration_evidence_policy": "exclude_all_B_screenshots_and_embedded_bundles_and_agent_a_desktop_evidence_directory_from_final_tree_preserve_pinned_review_links",
-  "latest_user_direction": "2026-10-13 11:58 MSK: B fix inactive non-SignalR form controls, form unload shortly after SignalR load (hypothesis), exact legacy GET URL parameter parity.",
+  "latest_user_direction": "2026-10-13 14:10 MSK: review both completed agents and merge if normal. Review found three integration/contract gaps; no product merge.",
   "audit_ownership": {
     "owner": "COORDINATOR",
     "task": "REVIEW_REV40_HANDOFFS",
@@ -792,40 +760,39 @@
     "allowed_exception": "Minimum isolation/guard/dependency change only for reproducible non-fax blocker; record causal evidence and non-fax regression; no feature development."
   },
   "current_parallel_assignment": {
-    "revision": 55,
-    "status": "A_POSTMERGE_B_WAIT",
-    "plan": "docs/tasks/agent-a-postmerge-55-2026-10-12.md",
+    "revision": 58,
+    "status": "ASSIGNED",
     "A": {
       "status": "ASSIGNED",
-      "task_id": "A-POSTMERGE-55",
-      "task": "docs/tasks/agent-a-postmerge-55-2026-10-12.md",
-      "branch": "codex/docview-rewrite",
-      "source_base": "fc66573c4af99e7753f2eff55d845eb6f3038084",
-      "allowed_integration_push": true,
-      "allowed_own_branch_push": false,
+      "task_id": "A-PREMERGE-CORRECTIONS-58",
+      "task": "docs/tasks/agent-a-premerge-corrections-58-2026-10-13.md",
+      "branch": "codex/agent-a-scanner-ui-57-2026-10-13",
+      "reviewed_head": "6ffa3a690ddbf732ac990e708754bde75e74577f",
+      "allowed_integration_push": false,
+      "allowed_own_branch_push": true,
       "product_source_read_only": false,
       "gui_allowed": true,
       "autostart": false,
       "process_started": false,
-      "expected_handoff": "docs/audits/agent-a-postmerge-55-2026-10-12/report.md",
-      "expected_receipt": "docs/audits/agent-a-postmerge-55-2026-10-12/report.json"
+      "expected_handoff": "docs/audits/agent-a-premerge-corrections-58-2026-10-13/report.md",
+      "expected_receipt": "docs/audits/agent-a-premerge-corrections-58-2026-10-13/report.json"
     },
     "B": {
-      "status": "WAIT_POSTMERGE55",
-      "task_id": "B-TRANSIENT-THUMBNAIL-CORRECTIONS-54",
-      "task": "docs/tasks/agent-b-transient-thumbnail-corrections-54-2026-10-12.md",
-      "branch": "codex/agent-b-found-tiff-2026-10-12",
-      "source_base": "01f262779ff5b9ae993e7966ec77c562143596c6",
-      "product_base": "b2b49c042382938e54ecf095816426d684bca809",
+      "status": "ASSIGNED",
+      "task_id": "B-PREMERGE-CORRECTIONS-58",
+      "task": "docs/tasks/agent-b-premerge-corrections-58-2026-10-13.md",
+      "branch": "codex/agent-b-pdf-navigation-sql-57-2026-10-13",
+      "reviewed_head": "8cd6ac462d0750148d2153eeedaf49b1cefbcebc",
       "allowed_integration_push": false,
-      "allowed_own_branch_push": false,
-      "product_source_read_only": true,
+      "allowed_own_branch_push": true,
+      "product_source_read_only": false,
       "gui_allowed": true,
       "autostart": false,
       "process_started": false,
-      "expected_handoff": "docs/audits/agent-b-transient-thumbnail-corrections-54-2026-10-12/report.md",
-      "expected_receipt": "docs/audits/agent-b-transient-thumbnail-corrections-54-2026-10-12/report.json"
-    }
+      "expected_handoff": "docs/audits/agent-b-premerge-corrections-58-2026-10-13/report.md",
+      "expected_receipt": "docs/audits/agent-b-premerge-corrections-58-2026-10-13/report.json"
+    },
+    "ownership": "Revision57 physical ownership retained; R58 ElectronicFormWorkflowWindow panel registration belongs A; no parallel shared-file edits"
   },
   "previous_parallel_09_assignment": {
     "A": {
@@ -1463,7 +1430,7 @@
     "notice": "Historical state had lagged behind AGENTS; see current incident reports."
   },
   "last_user_log_review": "docs/audits/electronic-forms-tiff-2026-10-12/triage.md",
-  "current_merge_status": "MERGED_SCOPED_POSTMERGE_VALIDATION_PENDING",
+  "current_merge_status": "MERGE_BLOCKED_R58_01_02_03",
   "previous_assignment_before_revision52": {
     "agents": {
       "A": {
@@ -1834,5 +1801,117 @@
     ],
     "signalr_after_loaded_does_not_own_wait": true,
     "real_acceptance": "UNVERIFIED"
+  },
+  "previous_assignment_before58": {
+    "agents": {
+      "A": {
+        "status": "ASSIGNED",
+        "task_id": "A-SCANNER-UI-57",
+        "task": "docs/tasks/agent-a-scanner-ui-57-2026-10-13.md",
+        "branch": "codex/agent-a-scanner-ui-57-2026-10-13",
+        "source_base": "9b1643a2680d313c4e9d768225d5fd3e19abceb1",
+        "source_tree": "13b3f6f04389a64a7066b821619cd9aecfa1da5c",
+        "allowed_integration_push": false,
+        "allowed_own_branch_push": true,
+        "product_source_read_only": false,
+        "gui_allowed": true,
+        "autostart": false,
+        "process_started": false,
+        "expected_handoff": "docs/audits/agent-a-scanner-ui-57-2026-10-13/report.md",
+        "expected_receipt": "docs/audits/agent-a-scanner-ui-57-2026-10-13/report.json",
+        "supplemental_tasks": [
+          {
+            "task_id": "A57-06_TO_09",
+            "task": "docs/tasks/agent-a-shell-cursor-variants-57-2026-10-13.md",
+            "status": "ASSIGNED"
+          }
+        ],
+        "ui_handoffs": [
+          {
+            "task": "B57-04",
+            "producer": "B",
+            "scope": "Apply necessary stamp-removal refresh UI/MainWindow handoff; shared cursor stays A"
+          },
+          {
+            "task": "B57-05_TO_07",
+            "producer": "B",
+            "scope": "A MainWindow/composition/surface + panel cursor; B applies A native browser icon/cursor hooks to B-owned files"
+          }
+        ]
+      },
+      "B": {
+        "status": "ASSIGNED",
+        "task_id": "B-PDF-NAVIGATION-SQL-57",
+        "task": "docs/tasks/agent-b-pdf-navigation-sql-57-2026-10-13.md",
+        "branch": "codex/agent-b-pdf-navigation-sql-57-2026-10-13",
+        "source_base": "9b1643a2680d313c4e9d768225d5fd3e19abceb1",
+        "source_tree": "13b3f6f04389a64a7066b821619cd9aecfa1da5c",
+        "allowed_integration_push": false,
+        "allowed_own_branch_push": true,
+        "product_source_read_only": false,
+        "gui_allowed": true,
+        "autostart": false,
+        "process_started": false,
+        "expected_handoff": "docs/audits/agent-b-pdf-navigation-sql-57-2026-10-13/report.md",
+        "expected_receipt": "docs/audits/agent-b-pdf-navigation-sql-57-2026-10-13/report.json",
+        "supplemental_tasks": [
+          {
+            "task_id": "B57-04",
+            "task": "docs/tasks/agent-b-stamp-removal-refresh-57-2026-10-13.md",
+            "status": "ASSIGNED_USER_REPORTED"
+          },
+          {
+            "task_id": "B57-05_TO_07",
+            "task": "docs/tasks/agent-b-electronic-forms-57-2026-10-13.md",
+            "status": "ASSIGNED_USER_REPORTED",
+            "signalr_cause": "HYPOTHESIS_NOT_PROVEN"
+          }
+        ]
+      }
+    },
+    "merge_plan": {
+      "status": "MERGED_ACCEPTED_BY_USER",
+      "merge_commit": "fc66573c4af99e7753f2eff55d845eb6f3038084",
+      "merge_tree": "85da904829ae2a9b478c4f4ed61ced8e54908d57",
+      "parents": [
+        "b2fc9f36ffb008d6a3dfbd3859a2051fb5434678",
+        "df1c8444ee85021021608bfbbbbaec1a8605edaa",
+        "eaabdce64a919e072f535027da3d1a0b6961dbe5"
+      ],
+      "next_gate": "Separate reports A57/B57 then coordinator review; agents do not merge",
+      "agents_may_merge": false
+    }
+  },
+  "review58_findings": [
+    {
+      "id": "R58-01",
+      "priority": "P1",
+      "owner": "A",
+      "status": "SOURCE_CONFIRMED_OVERLAY_UI_ROUTE_MISSING"
+    },
+    {
+      "id": "R58-02",
+      "priority": "P1",
+      "owner": "A_B_SPLIT_PHYSICAL_FILES",
+      "status": "SOURCE_CONFIRMED_PANEL_PRODUCERS_AND_STANDALONE_REGISTRATION_MISSING"
+    },
+    {
+      "id": "R58-03",
+      "priority": "P2",
+      "owner": "B",
+      "status": "SOURCE_CONFIRMED_FRAGMENT_BUILDER_ROUTER_MISMATCH"
+    }
+  ],
+  "publication_composition_contract": {
+    "document": "docs/tasks/publication-composition-requirements-2026-10-13.md",
+    "required": true,
+    "components": [
+      "BrowserHost",
+      "LegacyBrowserHost",
+      "Runtime",
+      "deployment"
+    ],
+    "without_runtime": "Installed system .NET 10 Desktop Runtime x64; framework-dependent build",
+    "distribution_published": false
   }
 }
