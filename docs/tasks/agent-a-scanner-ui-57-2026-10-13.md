@@ -1,3 +1,9 @@
+# Стык с B57-05…07 — browser ownership
+
+Б получил [electronic forms actions/lifetime/legacy URL](agent-b-electronic-forms-57-2026-10-13.md). Browser/native host/controls files теперь Б; ваши icon/panel cursor hooks туда передать exact patch, применяет Б. Ваши NativeBrowserWaitProjection.cs/DesktopPageLoadObservation.cs, MainWindow/surfaces/Program/shared csproj остаются у вас. Native SetDesktopWait/DTO совместимость сохранять через handoff. Не редактировать native Browser files вдвоём. A57-01…09 и stamp-refresh UI стык прежние.
+
+---
+
 # Стык с B57-04
 
 Б исправляет [отсутствие обновления изображения после снятия подписи со штампом](agent-b-stamp-removal-refresh-57-2026-10-13.md). Ваша часть — необходимый WPF pane/MainWindow/surface/cursor wiring по exact handoff Б. Core signature producer файлы у Б, параллельно не править. Текущие A57-01…09 сохраняются.

@@ -1,3 +1,9 @@
+# Дополнение57/4 — формы/legacy URL
+
+Прочитать [browser ownership B57-05…07](../../tasks/agent-b-electronic-forms-57-2026-10-13.md): А сохраняет MainWindow/surfaces/composition и WPF wait projection/observation; native Browser files Б. Ваши icon/cursor hooks туда передать точным handoff, не править вдвоём. Source/runtime causal evidence отдельно, SignalR причина пока гипотеза; constant connection не владеет main-load cursor. Ветки/прочие назначения57 прежние.
+
+---
+
 # Дополнение57/3 — stamp removal refresh
 
 Применить при необходимости точный UI handoff Б по [B57-04](../../tasks/agent-b-stamp-removal-refresh-57-2026-10-13.md). Non-UI signature producer у Б; ваши A57-01…09 сохраняются. Ветки прежние, общий отчёт57 дополнить этим пунктом.

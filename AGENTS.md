@@ -1,3 +1,10 @@
+# Дополнение57/4 — электронные формы назначены Б
+
+Пользователь13.10.2026 11:58: **Б [B57-05…07](docs/tasks/agent-b-electronic-forms-57-2026-10-13.md)** исправляет неработающие buttons/links без SignalR, исчезновение формы после загрузки с SignalR и initial GET URL/params parity с legacy. Связь исчезновения с постоянным соединением — гипотеза; установить фактический close/dispose/navigation/exit инициатор.
+Обновлённое ownership [план57](docs/tasks/parallel-scanner-pdf-sql-57-2026-10-13.md): Browser/ElectronicForms behaviour/native files Б; А MainWindow/surfaces/composition/csproj и NativeBrowserWaitProjection/DesktopPageLoadObservation, panel cursor/иконки. A native browser icon/cursor hooks применяет Б через exact handoff, не параллельная правка. После main Loaded SignalR не включает wait. Все предыдущие57задачи сохраняются, ветки прежние. Факсы/protected/SQL120 ограничения прежние.
+
+---
+
 # Дополнение57/3 — подпись снята, изображение не обновлено
 
 Пользователь13.10.2026 11:31 сообщил о stale image после снятия подписи со штампом. **Б ACTIVE [B57-04](docs/tasks/agent-b-stamp-removal-refresh-57-2026-10-13.md)** в своей нынешней ветке. Core signature producer/preview/overlay invalidation у Б; А применяет необходимый WPF/MainWindow handoff. Подтверждённое снятие обновляет full-frame/ROI без F5; base-only thumbnails сохраняются. Причина/actual fix ещё не подтверждены. Остальные57/2 задачи и ветки/ownership сохраняются.

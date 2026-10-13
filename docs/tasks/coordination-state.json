@@ -1,7 +1,7 @@
 {
   "schema_version": 4,
   "repository": "KescoDev/Kesco.App.Win.DocView",
-  "updated_at": "2026-10-13T08:31:28Z",
+  "updated_at": "2026-10-13T08:58:10Z",
   "owner": "ChatGPT coordinator",
   "phase": "PARALLEL57_SCANNER_UI_PDF_NAVIGATION_SQL",
   "integration_branch": "codex/docview-rewrite",
@@ -41,6 +41,11 @@
           "task": "B57-04",
           "producer": "B",
           "scope": "Apply necessary stamp-removal refresh UI/MainWindow handoff; shared cursor stays A"
+        },
+        {
+          "task": "B57-05_TO_07",
+          "producer": "B",
+          "scope": "A MainWindow/composition/surface + panel cursor; B applies A native browser icon/cursor hooks to B-owned files"
         }
       ]
     },
@@ -64,6 +69,12 @@
           "task_id": "B57-04",
           "task": "docs/tasks/agent-b-stamp-removal-refresh-57-2026-10-13.md",
           "status": "ASSIGNED_USER_REPORTED"
+        },
+        {
+          "task_id": "B57-05_TO_07",
+          "task": "docs/tasks/agent-b-electronic-forms-57-2026-10-13.md",
+          "status": "ASSIGNED_USER_REPORTED",
+          "signalr_cause": "HYPOTHESIS_NOT_PROVEN"
         }
       ]
     }
@@ -71,11 +82,11 @@
   "ownership": {
     "current_task": "docs/tasks/parallel-scanner-pdf-sql-57-2026-10-13.md",
     "A": "Scanner/root eager tree, common main list style/profile/selection panes, surfaces/toolbars/icons; PreviewViewModel.Commands.cs + new Rotation57 partial; MainWindow/composition. Scope per plan57. Additional A57-06..09: tray/lifecycle/icons/resources; UI/native panel cursor and additive DatabaseActivity owner routing only if needed.",
-    "B": "PDF thumbnail lanes/cache/workers, viewer/editor navigation state, remaining SQL read-service/provider audit; PreviewViewModel except A Commands/Rotation57. Scope per plan57. B57-04 adds Core signature VM/panel producer paths; A owns WPF signature layout.",
-    "shared_file_policy": "A owns surfaces/composition and Commands; B owns state/cache/lanes. Exact additive handoff for cross-owner edits; no moving refs. Coordinator shared docs. Cursor exception57/2: A sole owner DatabaseWaitCursor/UI native projection and necessary additive DatabaseActivity; B producer hooks exact handoff, timeout/deadline unchanged.",
+    "B": "PDF thumbnail lanes/cache/workers, viewer/editor navigation state, remaining SQL read-service/provider audit; PreviewViewModel except A Commands/Rotation57. Scope per plan57. B57-04 adds Core signature VM/panel producer paths; A owns WPF signature layout. ElectronicForms services/viewmodels/hosting/navigation policy and Browser native/Wpf/contracts/Infrastructure.Browser; WPF ElectronicForms except A wait projection/observation; native icon/cursor hooks applied by B from A handoff.",
+    "shared_file_policy": "A owns surfaces/composition and Commands; B owns state/cache/lanes. Exact additive handoff for cross-owner edits; no moving refs. Coordinator shared docs. Cursor exception57/2: A sole owner DatabaseWaitCursor/UI native projection and necessary additive DatabaseActivity; B producer hooks exact handoff, timeout/deadline unchanged. 57/4: Browser behaviour/native files belong B; A owns NativeBrowserWaitProjection.cs/DesktopPageLoadObservation.cs, MainWindow/surfaces/Program/csproj. Native browser icons/cursor A handoff applied by B. Protocol/cursor API compatible.",
     "protected_host_blob": "abf9a00dd0f61be53ee2f8530d805368d6b83e76"
   },
-  "ownership_revision": "PARALLEL57_2_A_SHELL_PANEL_CURSOR_VARIANTS",
+  "ownership_revision": "PARALLEL57_4_B_ELECTRONIC_FORMS",
   "merge_plan": {
     "status": "MERGED_ACCEPTED_BY_USER",
     "merge_commit": "fc66573c4af99e7753f2eff55d845eb6f3038084",
@@ -222,7 +233,7 @@
   },
   "shared_stand_review_rule": "No shared lock even within one session; unique invocation mutex, own PID/starttime/SessionId/descendants and synthetic fixtures; bounded supervisor, owned cleanup only.",
   "integration_evidence_policy": "exclude_all_B_screenshots_and_embedded_bundles_and_agent_a_desktop_evidence_directory_from_final_tree_preserve_pinned_review_links",
-  "latest_user_direction": "2026-10-13 11:31 MSK: removing stamp signature does not refresh image; assign B57-04 functional correction with A UI handoff; previous A57-06..09 remain active.",
+  "latest_user_direction": "2026-10-13 11:58 MSK: B fix inactive non-SignalR form controls, form unload shortly after SignalR load (hypothesis), exact legacy GET URL parameter parity.",
   "audit_ownership": {
     "owner": "COORDINATOR",
     "task": "REVIEW_REV40_HANDOFFS",
@@ -1759,6 +1770,24 @@
       "owner": "B",
       "status": "USER_REPORTED_STAMP_REMOVAL_STALE_IMAGE_CAUSE_UNCONFIRMED",
       "task": "docs/tasks/agent-b-stamp-removal-refresh-57-2026-10-13.md"
+    },
+    {
+      "id": "B57-05",
+      "owner": "B",
+      "task": "docs/tasks/agent-b-electronic-forms-57-2026-10-13.md",
+      "status": "USER_REPORTED_CAUSE_UNCONFIRMED"
+    },
+    {
+      "id": "B57-06",
+      "owner": "B",
+      "task": "docs/tasks/agent-b-electronic-forms-57-2026-10-13.md",
+      "status": "USER_REPORTED_CAUSE_UNCONFIRMED"
+    },
+    {
+      "id": "B57-07",
+      "owner": "B",
+      "task": "docs/tasks/agent-b-electronic-forms-57-2026-10-13.md",
+      "status": "USER_REQUIRED_EXACT_LEGACY_URL_PARITY"
     }
   ],
   "panel_wait_cursor_contract": {
@@ -1793,5 +1822,17 @@
     "caption": "One image creation/saved date dd.MM.yyyy; form Эл.форма",
     "order": "Image saved date descending, electronic form after all images",
     "visual_reference_seen": true
+  },
+  "electronic_forms_followup57": {
+    "owner": "B",
+    "task": "docs/tasks/agent-b-electronic-forms-57-2026-10-13.md",
+    "status": "ACTIVE_USER_REPORTED",
+    "issues": [
+      "B57-05 input/actions not working without SignalR",
+      "B57-06 disappears after load with SignalR; causal link unproven",
+      "B57-07 exact legacy GET query parity"
+    ],
+    "signalr_after_loaded_does_not_own_wait": true,
+    "real_acceptance": "UNVERIFIED"
   }
 }

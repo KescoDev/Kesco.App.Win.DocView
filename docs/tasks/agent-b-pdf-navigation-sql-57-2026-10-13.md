@@ -1,3 +1,9 @@
+# Дополнение B57-05…07 — electronic forms
+
+В текущей ветке выполнить [исправления форм и legacy GET URL](agent-b-electronic-forms-57-2026-10-13.md). Actual input/scripts, loaded lifetime/исчезновение и URL parity — отдельные результаты. SignalR причина пока гипотеза. Browser/ElectronicForms/native files переданы вам, A-owned cursor projection/MainWindow/surfaces только handoff. До расширения общего SQL аудита закрыть доступные функциональные defects. Все B57-01…04 ниже продолжаются.
+
+---
+
 # Дополнение B57-04 — обязательный functional fix
 
 В текущей ветке также выполнить [обновление изображения после снятия подписи со штампом](agent-b-stamp-removal-refresh-57-2026-10-13.md), перед расширением общего SQL аудита. Core signature producer + preview/overlay invalidation ваши; UI handoff А. Не инвалидировать base-only thumbnails из-за stamp-only изменения. Включить в общий report Б57.

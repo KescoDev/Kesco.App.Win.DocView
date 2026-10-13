@@ -1,3 +1,10 @@
+# Дополнение57/4 — электронные формы, 13.10.2026 11:58 МСК
+
+Б ACTIVE [B57-05…07](agent-b-electronic-forms-57-2026-10-13.md): действия на формах без SignalR, исчезновение после загрузки SignalR формы (причина не доказана), полное соответствие initial GET URL/параметров legacy. Это functional fixes текущего пакета до расширения остаточного SQL аудита; остальные57задачи сохраняются.
+Б owns ElectronicForms Application/Infrastructure/Core/browser hosting/policy/native protocol и WPF ElectronicForms кроме NativeBrowserWaitProjection.cs/DesktopPageLoadObservation.cs у А. **Все native browser behaviour/icon/cursor hook files у Б**: А передаёт needed icon/cursor patch, Б применяет. А сохраняет MainWindow.ElectronicForms.cs/остальной MainWindow/surfaces/Program/composition/shared csproj и global-to-panel cursor routing. Existing APIs совместимые; один physical file один owner. Точное разграничение в новой задаче выше прежней широкой передачи native icon wiring А. SignalR connection после Loaded не влияет на wait курсор и сам по себе не должен выгружать форму.
+
+---
+
 # Дополнение57/3 — снятие подписи штампа, 13.10.2026 11:31 МСК
 
 Б дополнительно исправляет [B57-04: stale image после снятия подписи со штампом](agent-b-stamp-removal-refresh-57-2026-10-13.md). Основной владелец non-UI signature producer/Core/Signatures + preview/overlay/cache Б, WPF signature pane/MainWindow/surface стык А через exact handoff. После confirmed removal обновляются полноразмерный кадр/ROI и подписи; base-only thumbnails не перезагружаются. Причина пока не установлена. Условия57/2 и задачи обоих сохраняются.

@@ -1,3 +1,9 @@
+# Дополнение57/4 — формы/legacy URL
+
+Выполнить также [B57-05…07](../../tasks/agent-b-electronic-forms-57-2026-10-13.md). Browser/ElectronicForms behaviour/native implementation теперь ваши; functional forms fixes до расширения остаточного SQL аудита, остальные57сохраняются. Source/runtime causal evidence отдельно, SignalR причина пока гипотеза; constant connection не владеет main-load cursor. Ветки/прочие назначения57 прежние.
+
+---
+
 # Дополнение57/3 — stamp removal refresh
 
 Выполнить также [B57-04](../../tasks/agent-b-stamp-removal-refresh-57-2026-10-13.md): после confirmed снятия подписи обновить full-frame/ROI без сброса base thumbnails. Core signature producer ваш; UI стык передать А. Ветки прежние, общий отчёт57 дополнить этим пунктом.
