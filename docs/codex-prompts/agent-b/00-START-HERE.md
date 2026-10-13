@@ -1,3 +1,9 @@
+# Дополнение57/5 — обязательный выбор состава поставки
+
+13.10.2026 12:56 МСК. Перед публикацией дистрибутива спросить пользователя, включать ли **BrowserHost, LegacyBrowserHost, Runtime и deployment**, каждую опцию отдельно. Уже заданный пользователем состав этой поставки/действующий профиль повторно не подтверждать. **Без Runtime означает установленный системный .NET 10 Desktop Runtime x64** и соответствующую framework-dependent сборку всех включённых процессов, а не удаление папки из private-runtime пакета. [Полное общее требование PUB-COMPOSITION-01](../../tasks/publication-composition-requirements-2026-10-13.md). Это не запрос разрешения на обычные build/test/Git push и не команда публиковать сейчас. Общие publish/build изменения у А, browser handoff у Б; текущие задачи/ветки сохраняются.
+
+---
+
 # Дополнение57/4 — формы/legacy URL
 
 Выполнить также [B57-05…07](../../tasks/agent-b-electronic-forms-57-2026-10-13.md). Browser/ElectronicForms behaviour/native implementation теперь ваши; functional forms fixes до расширения остаточного SQL аудита, остальные57сохраняются. Source/runtime causal evidence отдельно, SignalR причина пока гипотеза; constant connection не владеет main-load cursor. Ветки/прочие назначения57 прежние.
