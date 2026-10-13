@@ -61,7 +61,10 @@ public sealed class DocumentStampSqlStandTests
             (await store.AddStampAsync(before, Internal(page: 999), new(0, default, null), default)).Outcome);
         Assert.Equal(DocumentSignatureOutcome.Conflict,
             (await store.AddStampAsync(before, Internal(), new(90, default, null), default)).Outcome);
-        await db.ExecuteAsync("UPDATE dbo.ИзображенияДокументов SET Изменил=2 WHERE КодИзображенияДокумента=@ImageId", new { before.Scope.ImageId });
+        await db.ExecuteAsync("""
+            UPDATE dbo.ИзображенияДокументов SET Изменил = 2
+            WHERE КодИзображенияДокумента = @ImageId
+            """, new { before.Scope.ImageId });
         Assert.Equal(DocumentSignatureOutcome.Conflict,
             (await store.AddStampAsync(before, Internal(), new(0, default, null), default)).Outcome);
         Assert.Empty((await Review(db)).Properties.Signatures);
@@ -73,7 +76,9 @@ public sealed class DocumentStampSqlStandTests
         await using var db = await Fixture.CreateAsync(); var store = new SqlDocumentSignatureStore(db);
         var before = await Review(db); byte[] bytes = new byte[9000]; bytes[^1] = 4;
         var id = await db.SeedStampAsync(bytes);
-        await db.ExecuteAsync("INSERT dbo.ПраваНаУстановкуШтампов(КодШтампа,КодСотрудника) VALUES(@Id,1)", new { Id = id });
+        await db.ExecuteAsync("""
+            INSERT dbo.ПраваНаУстановкуШтампов (КодШтампа, КодСотрудника) VALUES (@Id, 1)
+            """, new { Id = id });
         var reader = new SqlDocumentStampCatalogReader(db);
         var choice = Assert.Single(await reader.ReadDefinitionsAsync(before.Scope, default), x => x.Id == id);
         Assert.True(choice.CanPlace); Assert.Equal(bytes.Length, choice.ImageBytes);
@@ -97,7 +102,10 @@ public sealed class DocumentStampSqlStandTests
         Assert.InRange(restored.Signature.Rotation!.Value, -8, 8); // Actual trigger result, never requested angle 30.
         removed = await store.RemoveAsync(restored.Snapshot!, restored.Signature.Id, false, default);
         Assert.Equal(DocumentSignatureOutcome.Committed, removed.Outcome);
-        await db.ExecuteAsync("DELETE dbo.ПраваНаУстановкуШтампов WHERE КодШтампа=@Id", new { Id = id });
+        await db.ExecuteAsync("""
+            DELETE dbo.ПраваНаУстановкуШтампов
+            WHERE КодШтампа = @Id
+            """, new { Id = id });
         Assert.Equal(DocumentSignatureOutcome.Denied,
             (await store.AddStampAsync(removed.Snapshot!, intent, new(0, bytes, choice.Caption), default)).Outcome);
         Assert.Empty((await Review(db)).Properties.Signatures);

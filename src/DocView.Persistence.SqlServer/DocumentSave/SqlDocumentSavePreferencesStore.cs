@@ -42,14 +42,20 @@ public sealed class SqlDocumentSavePreferencesStore(INonTransactionalDatabaseExe
                 ["SaveAddToWork"] = choices.AddToWork,
                 ["SaveOpenSaved"] = choices.AddToWork && choices.OpenSaved
             };
-            string sql = "UPDATE vwНастройки SET СохранениеДобавитьВРаботу=@SaveAddToWork,СохранениеОткрытьСохранённый=@SaveOpenSaved";
+            string sql = """
+                UPDATE vwНастройки SET СохранениеДобавитьВРаботу = @SaveAddToWork,
+                СохранениеОткрытьСохранённый = @SaveOpenSaved
+                """;
             if (choices.CanChooseMessage)
             {
                 sql += ",СохранениеПослатьСообщение=@SaveSendMessage";
                 parameters.Add("SaveSendMessage", choices.SendMessage);
             }
             // Read-only receipt observation does not expand the original UPDATE's write targets.
-            sql += "; SELECT @@ROWCOUNT AS ChangedCount;";
+            sql += """
+                ;
+                SELECT @@ROWCOUNT AS ChangedCount;
+                """;
             var rows = await database.ExecuteNonAtomicAsync<Receipt>("Save.Preferences.Update", sql, parameters, token).ConfigureAwait(false);
             if (rows.Count != 1 || rows[0].ChangedCount < 0) throw new InvalidDataException("Invalid save preferences receipt.");
             return rows[0].ChangedCount == 1;
@@ -61,7 +67,9 @@ public sealed class SqlDocumentSavePreferencesStore(INonTransactionalDatabaseExe
     private async Task<bool> IsCurrentActorAsync(int actorId, CancellationToken token)
     {
         var rows = await database.QueryAsync<int>("Save.Preferences.Actor", """
-            SELECT TOP(2) КодСотрудника FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID();
+            SELECT TOP (2) КодСотрудника
+            FROM Инвентаризация.dbo.Сотрудники
+            WHERE SID = SUSER_SID ();
             """, null, token).ConfigureAwait(false);
         return rows.Count == 1 && rows[0] == actorId;
     }

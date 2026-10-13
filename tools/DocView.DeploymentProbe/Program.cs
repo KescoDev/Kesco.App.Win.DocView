@@ -36,12 +36,20 @@ try
     {
     var database = connections[LegacyDatabaseRole.Documents].CreateExecutor(NullLogger<SqlDatabaseExecutor>.Instance, readOnlyMetadataProbe: true);
     var rows = await database.QueryAsync<Metadata>("Deployment.ReadOnlyMetadata", """
-        SELECT CONVERT(varchar(128),SERVERPROPERTY('ProductVersion')) AS Version,
-          CASE WHEN DB_NAME()=N'Документы' THEN 1 ELSE 0 END AS DocumentCatalog
+        SELECT
+            CONVERT(
+                varchar(128),
+                SERVERPROPERTY('ProductVersion')
+            ) AS Version,
+            CASE WHEN DB_NAME() = N'Документы' THEN 1 ELSE 0 END AS DocumentCatalog
         """, null, lifetime.Token);
     result = rows.Single();
     var users = connections[LegacyDatabaseRole.Users].CreateExecutor(NullLogger<SqlDatabaseExecutor>.Instance, readOnlyMetadataProbe: true);
-    operatorMappings = (await users.QueryAsync<int>("Deployment.UsersOperatorMapping", "SELECT COUNT(*) FROM Сотрудники WHERE SID=SUSER_SID()", null, lifetime.Token)).Single();
+    operatorMappings = (await users.QueryAsync<int>("Deployment.UsersOperatorMapping", """
+        SELECT COUNT (*)
+        FROM Сотрудники
+        WHERE SID = SUSER_SID ()
+        """, null, lifetime.Token)).Single();
     if (connections.TryGetValue(LegacyDatabaseRole.Persons, out var persons) && persons.Configured)
     {
         try

@@ -38,8 +38,11 @@ public sealed class SharedGrantPatternSqlStandTests
         Assert.True(error.MayHaveCommitted); Assert.Equal(confirmed, error.ConfirmedCount);
         Assert.Equal("Shared.GrantRemove", boundary.Commands[0]); Assert.InRange(boundary.Commands.Count, 1, 2);
         var actual = await database.QueryAsync<Actual>("Test.ActualGrant", """
-            SELECT КодСотрудника AS Recipient,Права AS Access FROM dbo.ПапкиДокументовОбщийДоступ
-              WHERE КодПапкиДокументов=@FolderId ORDER BY КодСотрудника;
+            SELECT КодСотрудника AS Recipient,
+            Права AS Access
+            FROM dbo.ПапкиДокументовОбщийДоступ
+            WHERE КодПапкиДокументов = @FolderId
+            ORDER BY КодСотрудника;
             """, new { folder.FolderId }, default);
         var remaining = Assert.Single(actual); Assert.Equal(3, remaining.Recipient);
         Assert.Equal(secondChanged ? (byte)1 : (byte)0, remaining.Access);
@@ -97,10 +100,17 @@ public sealed class SharedGrantPatternSqlStandTests
             if (name == "Shared.GrantReceipt" && fault == "RevokeFirst" && receipts == 1)
             {
                 Assert.NotNull(secondFolder);
-                await inner.ExecuteAsync("UPDATE dbo.ПапкиДокументов SET КодСотрудника=2 WHERE КодПапкиДокументов IN(@FolderId,@SecondFolder)",
+                await inner.ExecuteAsync("""
+                    UPDATE dbo.ПапкиДокументов SET КодСотрудника = 2
+                    WHERE КодПапкиДокументов IN (@FolderId, @SecondFolder)
+                    """,
                     new { folder.FolderId, SecondFolder = secondFolder });
                 Assert.Equal(2, Assert.Single(await inner.QueryAsync<int>("Test.ActualOwner",
-                    "SELECT КодСотрудника FROM dbo.ПапкиДокументов WHERE КодПапкиДокументов=@FolderId", new { folder.FolderId }, default)));
+                    """
+                        SELECT КодСотрудника
+                        FROM dbo.ПапкиДокументов
+                        WHERE КодПапкиДокументов = @FolderId
+                        """, new { folder.FolderId }, default)));
             }
             return result;
         }

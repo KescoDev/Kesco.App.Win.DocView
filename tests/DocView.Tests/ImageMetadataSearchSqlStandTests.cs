@@ -12,22 +12,49 @@ public sealed class ImageMetadataSearchSqlStandTests
     public async Task RangesFormatsAndStorageApplyToOneAuthorizedImage()
     {
         await using var db=await Fixture.CreateAsync();
-        await db.ExecuteAsync("INSERT dbo.Хранилища(Хранилище,Parent) VALUES('DOCVIEW-TEST-metadata-child',1);");
-        int child=Assert.Single(await db.QueryAsync<int>("Test.MetadataStorage","SELECT КодХранилища FROM dbo.Хранилища WHERE Хранилище='DOCVIEW-TEST-metadata-child'",null,default));
         await db.ExecuteAsync("""
-            UPDATE dbo.ИзображенияДокументов SET КодХранилища=CASE WHEN КодДокумента=3 THEN @Child ELSE 1 END,
-                ТипИзображения=CASE WHEN КодДокумента=2 THEN 'PDF' ELSE 'TIF' END,
-                Размер=CASE КодДокумента WHEN 2 THEN 2000 WHEN 5 THEN 0 ELSE 100 END,
-                Страниц=CASE КодДокумента WHEN 1 THEN 1 WHEN 5 THEN 0 ELSE 20 END
-                WHERE КодДокумента IN(1,2,3,5);
-            INSERT dbo.ИзображенияДокументов(КодДокумента,Сохранил,КодХранилища,ТипИзображения,Страниц,Размер,Изменил,Изменено)
-                SELECT КодДокумента,Сохранил,@Child,'PDF',20,2000,Изменил,Изменено FROM dbo.ИзображенияДокументов WHERE КодДокумента=1;
+            INSERT dbo.Хранилища (Хранилище, Parent) VALUES ('DOCVIEW-TEST-metadata-child', 1);
+            """);
+        int child=Assert.Single(await db.QueryAsync<int>("Test.MetadataStorage","""
+            SELECT КодХранилища
+            FROM dbo.Хранилища
+            WHERE Хранилище = 'DOCVIEW-TEST-metadata-child'
+            """,null,default));
+        await db.ExecuteAsync("""
+            UPDATE dbo.ИзображенияДокументов SET КодХранилища = CASE WHEN КодДокумента = 3 THEN @Child
+            ELSE 1
+            END,
+            ТипИзображения = CASE WHEN КодДокумента = 2 THEN 'PDF'
+            ELSE 'TIF'
+            END,
+            Размер = CASE КодДокумента WHEN 2 THEN 2000 WHEN 5 THEN 0
+            ELSE 100
+            END,
+            Страниц = CASE КодДокумента WHEN 1 THEN 1 WHEN 5 THEN 0
+            ELSE 20
+            END
+            WHERE КодДокумента IN (1, 2, 3, 5);
+            INSERT dbo.ИзображенияДокументов (КодДокумента, Сохранил, КодХранилища, ТипИзображения, Страниц, Размер, Изменил,
+                Изменено)
+            SELECT КодДокумента,
+            Сохранил,
+            @Child,
+            'PDF',
+            20,
+            2000,
+            Изменил,
+            Изменено
+            FROM dbo.ИзображенияДокументов
+            WHERE КодДокумента = 1;
             """,new{Child=child});
         int noImage=Assert.Single(await db.QueryAsync<int>("Test.MetadataFormOnly","""
-            DECLARE @New TABLE(Id int);
-            INSERT dbo.Документы(КодТипаДокумента) OUTPUT INSERTED.КодДокумента INTO @New VALUES(1);
-            INSERT dbo.ДокументыДанные(КодДокумента) SELECT Id FROM @New;
-            SELECT Id FROM @New;
+            DECLARE @New TABLE (Id int);
+            INSERT dbo.Документы (КодТипаДокумента) OUTPUT INSERTED.КодДокумента INTO @New VALUES (1);
+            INSERT dbo.ДокументыДанные (КодДокумента)
+            SELECT Id
+            FROM @New;
+            SELECT Id
+            FROM @New;
             """,null,default));
         var store=new SqlFoundSearchStore(db);
         foreach(var example in ImageMetadataSearchTests.Cases())

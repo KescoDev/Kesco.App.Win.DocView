@@ -14,7 +14,11 @@ internal static class PersonSearchSql
         string Ids(IReadOnlyList<int> ids, string suffix)
         {
             parameters[key + suffix] = new XElement("ids", ids.Select(id => new XElement("id", id))).ToString(SaveOptions.DisableFormatting);
-            return $"SELECT p.n.value('.','int') FROM (SELECT CONVERT(xml,@{key}{suffix}) AS ids) a CROSS APPLY a.ids.nodes('/ids/id') p(n)";
+            return $$"""
+                SELECT p.n.value ('.', 'int')
+                FROM (
+                    SELECT CONVERT (xml, @{{key}}{{suffix}}) AS ids) a CROSS APPLY a.ids.nodes ('/ids/id') p (n)
+                """;
         }
         if (criterion.Attributes is null)
         {
@@ -44,7 +48,13 @@ internal static class PersonSearchSql
             if (filters.Themes.Count > 0)
             {
                 string ids = Ids(filters.Themes, "Themes");
-                if (filters.ThemeDescendants) ids = $"SELECT child.КодТемыЛица FROM Справочники.dbo.vwТемыЛиц child JOIN Справочники.dbo.vwТемыЛиц parent ON child.L>=parent.L AND child.R<=parent.R WHERE parent.КодТемыЛица IN({ids})";
+                if (filters.ThemeDescendants) ids = $$"""
+                    SELECT child.КодТемыЛица
+                    FROM Справочники.dbo.vwТемыЛиц child
+                    JOIN Справочники.dbo.vwТемыЛиц parent ON child.L >= parent.L
+                    AND child.R <= parent.R
+                    WHERE parent.КодТемыЛица IN ({{ids}})
+                    """;
                 theme = $" AND type.КодТемыЛица IN({ids})";
             }
             terms.Add($"{(filters.Themes.Count == 0 ? "NOT " : "")}EXISTS(SELECT 1 FROM Справочники.dbo.Лица_ТипыЛиц assignment JOIN Справочники.dbo.ТипыЛиц type ON type.КодТипаЛица=assignment.КодТипаЛица WHERE assignment.КодЛица=person.КодЛица AND assignment.Сотрудник=0{theme})");

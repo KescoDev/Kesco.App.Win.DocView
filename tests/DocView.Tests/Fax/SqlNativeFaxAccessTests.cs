@@ -19,10 +19,10 @@ public sealed class SqlNativeFaxAccessTests
         Assert.Equal(visible, rights.Read); Assert.Equal(visible, rights.Save);
         Assert.Equal(visible && direction == FaxDirection.Incoming, rights.EditIncoming);
         Assert.False(rights.Send); Assert.False(rights.MailResend);
-        Assert.Contains("SID=SUSER_SID()", database.Sql);
-        Assert.Contains("INNER JOIN vwПапкиФаксов", database.Sql);
-        Assert.DoesNotContain("sysadmin", database.Sql, StringComparison.OrdinalIgnoreCase);
-        Assert.DoesNotContain("UPDATE", database.Sql, StringComparison.OrdinalIgnoreCase);
+        SqlTokenAssert.Contains("SID=SUSER_SID()", database.Sql);
+        SqlTokenAssert.Contains("INNER JOIN vwПапкиФаксов", database.Sql);
+        SqlTokenAssert.DoesNotContain("sysadmin", database.Sql, StringComparison.OrdinalIgnoreCase);
+        SqlTokenAssert.DoesNotContain("UPDATE", database.Sql, StringComparison.OrdinalIgnoreCase);
     }
 
     [Theory]
@@ -34,8 +34,11 @@ public sealed class SqlNativeFaxAccessTests
         var access = new SqlNativeFaxAccess(database);
         var path = await access.ReadFolderPathAsync(7, 3, FaxDirection.Outgoing, default);
         Assert.Equal(visible ? database.Path : null, path);
-        Assert.Contains("SELECT TOP(2) Путь FROM vwПапкиФаксов", database.Sql);
-        Assert.Contains("Direction=@Direction", database.Sql);
+        SqlTokenAssert.Contains("""
+            SELECT TOP (2) Путь
+            FROM vwПапкиФаксов
+            """, database.Sql);
+        SqlTokenAssert.Contains("Direction=@Direction", database.Sql);
     }
 
     [Theory]
@@ -66,7 +69,9 @@ public sealed class SqlNativeFaxAccessTests
             if (operationName == "Release.Rights")
             {
                 UnsavedReads++;
-                Assert.Equal("SELECT dbo.fn_ПраваНаОтправкуДокументаИзАрхива(@КодДокумента) AS Value;", sql);
+                Assert.Equal("""
+                    SELECT dbo.fn_ПраваНаОтправкуДокументаИзАрхива (@КодДокумента) AS Value;
+                    """, sql);
                 Assert.Null(((Dapper.DynamicParameters)parameters!).Get<int?>("@КодДокумента"));
                 var scalar = Activator.CreateInstance<T>(); typeof(T).GetProperty("Value")!.SetValue(scalar, Mask);
                 return Task.FromResult<IReadOnlyList<T>>([scalar]);

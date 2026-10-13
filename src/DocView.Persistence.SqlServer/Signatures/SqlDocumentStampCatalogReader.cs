@@ -18,9 +18,13 @@ public sealed class SqlDocumentStampCatalogReader(IDatabaseExecutor database) : 
     {
         var values = Parameters(scope, out var guard); values["Limit"] = DocumentStampCatalogService.MaximumDefinitions + 1;
         var sql = guard + """
-            SELECT TOP(@Limit) КодШтампа AS Id,Штамп AS Caption,МожноСтавить AS CanPlace,
-              ТребуютсяПодписи AS RequiredSignatures,CONVERT(bigint,DATALENGTH(Изображение)) AS ImageBytes
-            FROM dbo.fn_ПраваНаУстановкуШтампов(@ImageId) ORDER BY КодШтампа;
+            SELECT TOP (@Limit) КодШтампа AS Id,
+            Штамп AS Caption,
+            МожноСтавить AS CanPlace,
+            ТребуютсяПодписи AS RequiredSignatures,
+            CONVERT (bigint, DATALENGTH (Изображение)) AS ImageBytes
+            FROM dbo.fn_ПраваНаУстановкуШтампов (@ImageId)
+            ORDER BY КодШтампа;
             """;
         try { return await database.QueryAsync<DocumentStampDefinition>("Stamp.Definitions", sql, values, token).ConfigureAwait(false); }
         catch (DatabaseFailureException error) { throw new DocumentSignatureException(error.OperationId.ToString(), false); }
@@ -33,11 +37,18 @@ public sealed class SqlDocumentStampCatalogReader(IDatabaseExecutor database) : 
         var values = Parameters(scope, out var guard); values["StampId"] = stampId;
         values["MaximumBytes"] = DocumentStampCatalogService.MaximumAppearanceBytes;
         var sql = guard + """
-            SELECT TOP(2) КодШтампа AS Id,Штамп AS Caption,МожноСтавить AS CanPlace,
-              ТребуютсяПодписи AS RequiredSignatures,CONVERT(bigint,DATALENGTH(Изображение)) AS ImageBytes,
-              CASE WHEN МожноСтавить=1 AND DATALENGTH(Изображение) BETWEEN 1 AND @MaximumBytes
-                THEN CONVERT(varbinary(max),Изображение) ELSE NULL END AS Encoded
-            FROM dbo.fn_ПраваНаУстановкуШтампов(@ImageId) WHERE КодШтампа=@StampId;
+            SELECT TOP (2) КодШтампа AS Id,
+            Штамп AS Caption,
+            МожноСтавить AS CanPlace,
+            ТребуютсяПодписи AS RequiredSignatures,
+            CONVERT (bigint, DATALENGTH (Изображение)) AS ImageBytes,
+            CASE WHEN МожноСтавить = 1
+            AND DATALENGTH (Изображение) BETWEEN 1
+            AND @MaximumBytes THEN CONVERT (varbinary (max), Изображение)
+            ELSE NULL
+            END AS Encoded
+            FROM dbo.fn_ПраваНаУстановкуШтампов (@ImageId)
+            WHERE КодШтампа = @StampId;
             """;
         try
         {
@@ -55,11 +66,21 @@ public sealed class SqlDocumentStampCatalogReader(IDatabaseExecutor database) : 
         if (scope.ImageId is not > 0) throw new ArgumentException("A stored image is required.", nameof(scope));
         var values = SqlDocumentPropertyStore.Parameters(scope.Origin, scope.DocumentId, out var prelude, out var filter);
         values["ImageId"] = scope.ImageId;
-        guard = DocumentPropertySql.Actor + prelude + $"""
-            IF NOT EXISTS(SELECT 1 FROM dbo.vwДокументы d WHERE d.КодДокумента=@DocumentId AND ({filter})) RETURN;
-            IF NOT EXISTS(SELECT 1 FROM dbo.vwИзображенияДокументов
-              WHERE КодИзображенияДокумента=@ImageId AND КодДокумента=@DocumentId) RETURN;
-            IF ({DocumentPropertySql.Allowed(scope.Origin)})<>127 RETURN;
+        guard = DocumentPropertySql.Actor + prelude + $$"""
+            IF NOT EXISTS (
+                SELECT 1
+                FROM dbo.vwДокументы d
+                WHERE d.КодДокумента = @DocumentId
+                AND ({{filter}}))
+            RETURN;
+            IF NOT EXISTS (
+                SELECT 1
+                FROM dbo.vwИзображенияДокументов
+                WHERE КодИзображенияДокумента = @ImageId
+                AND КодДокумента = @DocumentId)
+            RETURN;
+            IF ({{DocumentPropertySql.Allowed(scope.Origin)}}) <> 127
+            RETURN;
             """;
         return values;
     }

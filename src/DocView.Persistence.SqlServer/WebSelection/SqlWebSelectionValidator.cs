@@ -27,17 +27,35 @@ public sealed class SqlWebSelectionValidator(IDatabaseExecutor database):IWebSel
             origin=$"EXISTS(SELECT 1 FROM dbo.vwДокументы d WHERE d.КодДокумента=@DocumentId AND ({prepared.Predicate}))";
         }
         string directory=context.Kind==LookupKind.Person
-            ?"SELECT КодЛица AS Id FROM Справочники.dbo.vwЛица"
-            :"SELECT КодСотрудника AS Id FROM Инвентаризация.dbo.Сотрудники WHERE Состояние<3 AND AccountDisabled IS NOT NULL";
+            ?"""
+                SELECT КодЛица AS Id
+                FROM Справочники.dbo.vwЛица
+                """
+            :"""
+                SELECT КодСотрудника AS Id
+                FROM Инвентаризация.dbo.Сотрудники
+                WHERE Состояние < 3
+                AND AccountDisabled IS NOT NULL
+                """;
         try
         {
-            var rows=await database.QueryAsync<ValidationRow>("WebSelection.Validate",prelude+$"""
-                DECLARE @Input xml;SET @Input=CONVERT(xml,@Ids);
-                SELECT CAST(CASE WHEN (SELECT COUNT(*) FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID())=1
-                    AND ({origin}) AND NOT EXISTS(
-                        SELECT 1 FROM @Input.nodes('/ids/id') proposed(n) WHERE NOT EXISTS(
-                            SELECT 1 FROM ({directory}) available WHERE available.Id=proposed.n.value('.','int')))
-                    THEN 1 ELSE 0 END AS bit) AS Allowed;
+            var rows=await database.QueryAsync<ValidationRow>("WebSelection.Validate",prelude+$$"""
+                DECLARE @Input xml;
+                SET @Input = CONVERT (xml, @Ids);
+                SELECT CAST (CASE WHEN (
+                        SELECT COUNT (*)
+                        FROM Инвентаризация.dbo.Сотрудники
+                        WHERE SID = SUSER_SID ()) = 1
+                    AND ({{origin}})
+                    AND NOT EXISTS (
+                        SELECT 1
+                        FROM @Input.nodes ('/ids/id') proposed (n)
+                        WHERE NOT EXISTS (
+                            SELECT 1
+                            FROM ({{directory}}) available
+                            WHERE available.Id = proposed.n.value ('.', 'int'))) THEN 1
+                    ELSE 0
+                    END AS bit) AS Allowed;
                 """,values,token).ConfigureAwait(false);
             return rows.Count==1&&rows[0].Allowed;
         }

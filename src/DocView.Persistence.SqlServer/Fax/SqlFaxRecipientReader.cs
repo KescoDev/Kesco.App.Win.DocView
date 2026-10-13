@@ -11,8 +11,17 @@ namespace DocView.Persistence.SqlServer;
 public sealed class SqlFaxRecipientReader(IDatabaseExecutor persons) : IFaxRecipientReader
 {
     private const string Identity = """
-        IF (SELECT COUNT(*) FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID())<>1 RETURN;
-        IF NOT EXISTS(SELECT 1 FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID() AND КодСотрудника=@ActorId) RETURN;
+        IF (
+            SELECT COUNT (*)
+            FROM Инвентаризация.dbo.Сотрудники
+            WHERE SID = SUSER_SID ()) <> 1
+        RETURN;
+        IF NOT EXISTS (
+            SELECT 1
+            FROM Инвентаризация.dbo.Сотрудники
+            WHERE SID = SUSER_SID ()
+            AND КодСотрудника = @ActorId)
+        RETURN;
         """;
     private const string Fields = """
         K.КодКонтакта AS ContactId,K.КодЛица AS PersonId,K.КодСвязиЛиц AS PersonLinkId,

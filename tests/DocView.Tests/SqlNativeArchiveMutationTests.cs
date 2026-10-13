@@ -37,7 +37,11 @@ public sealed class SqlNativeArchiveMutationTests
     {
         var ports = new Ports(); var facts = Facts(11) with { Properties = Facts(11).Properties with { HasElectronicData = true } };
         await Repository(ports).ExecuteAsync(new(Guid.NewGuid(), NativeArchiveMutationKind.ElectronicFormDelete, facts), default);
-        Assert.Null(ports.Procedure); Assert.Single(ports.Batches); Assert.Contains("DELETE FROM vwДокументыДанные WHERE КодДокумента=@ID", ports.Batches[0]);
+        Assert.Null(ports.Procedure); Assert.Single(ports.Batches); Assert.Contains("""
+            DELETE
+            FROM vwДокументыДанные
+            WHERE КодДокумента = @ID
+            """, ports.Batches[0]);
         Assert.DoesNotMatch("Изображения|ЛицаДокументов|СвязиДокументов|log|BEGIN TRAN", ports.Batches[0]);
     }
     private static SqlNativeArchiveMutationRepository Repository(Ports ports) => new(ports, ports, Environment.MachineName);

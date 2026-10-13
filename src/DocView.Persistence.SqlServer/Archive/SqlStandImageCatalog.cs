@@ -42,16 +42,27 @@ public sealed class SqlStandImageCatalog(IDatabaseExecutor database, string mach
                 (guard,filter)=SearchResultsSql.For(search,parameters);break;
             default:throw new ArgumentException("Unknown document context.",nameof(context));
         }
-        string sql = guard+$"""
-            SELECT TOP (17) i.КодИзображенияДокумента AS ImageId, i.КодДокумента AS DocumentId,
-                RTRIM(i.ТипИзображения) AS Format, i.Страниц AS DeclaredPages,
-                a.ЛокальныйПуть AS ArchiveRoot, ISNULL(r.УголПоворота,0) AS Rotation
-            FROM dbo.vwДокументы d INNER JOIN dbo.vwИзображенияДокументов i
-                ON i.КодИзображенияДокумента=d.КодИзображенияДокументаОсновного AND i.КодДокумента=d.КодДокумента
-            INNER JOIN dbo.АрхивыИзображений_ИзображенияДокументов c ON c.КодИзображенияДокумента=i.КодИзображенияДокумента
-            INNER JOIN dbo.АрхивыИзображений a ON a.КодАрхиваИзображений=c.КодАрхиваИзображений AND a.Сервер=@MachineName
-            LEFT JOIN dbo.vwИзображенияДокументовСтраницы r ON r.КодИзображенияДокумента=i.КодИзображенияДокумента AND r.НомерСтраницы=@PageNumber
-            WHERE d.КодДокумента=@DocumentId AND ({filter})
+        string sql = guard+$$"""
+            SELECT TOP (17) i.КодИзображенияДокумента AS ImageId,
+            i.КодДокумента AS DocumentId,
+            RTRIM (i.ТипИзображения) AS Format,
+            i.Страниц AS DeclaredPages,
+            a.ЛокальныйПуть AS ArchiveRoot,
+            ISNULL (r.УголПоворота, 0) AS Rotation
+            FROM dbo.vwДокументы d
+            INNER
+            JOIN dbo.vwИзображенияДокументов i ON i.КодИзображенияДокумента = d.КодИзображенияДокументаОсновного
+            AND i.КодДокумента = d.КодДокумента
+            INNER
+            JOIN dbo.АрхивыИзображений_ИзображенияДокументов c ON c.КодИзображенияДокумента = i.КодИзображенияДокумента
+            INNER
+            JOIN dbo.АрхивыИзображений a ON a.КодАрхиваИзображений = c.КодАрхиваИзображений
+            AND a.Сервер = @MachineName
+            LEFT
+            JOIN dbo.vwИзображенияДокументовСтраницы r ON r.КодИзображенияДокумента = i.КодИзображенияДокумента
+            AND r.НомерСтраницы = @PageNumber
+            WHERE d.КодДокумента = @DocumentId
+            AND ({{filter}})
             ORDER BY a.КодАрхиваИзображений;
             """;
         try

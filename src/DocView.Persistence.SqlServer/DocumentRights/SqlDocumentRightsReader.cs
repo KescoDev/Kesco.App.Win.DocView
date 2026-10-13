@@ -17,16 +17,42 @@ public sealed class SqlDocumentRightsReader(IDatabaseExecutor database) : IDocum
         if (page.Size > 100) throw new ArgumentOutOfRangeException(nameof(page));
         var values = SqlDocumentPropertyStore.Parameters(context, documentId, out var prelude, out var filter);
         values["Offset"] = page.Offset; values["EndRow"] = checked(page.Offset + page.Size + 1);
-        var rows = await database.QueryAsync<RightRow>("Document.Rights", DocumentPropertySql.Actor + prelude + $"""
-            IF NOT EXISTS(SELECT 1 FROM dbo.vwДокументы d WHERE d.КодДокумента=@DocumentId AND ({filter})) RETURN;
-            ;WITH Rights AS (SELECT rights.КодСотрудника AS EmployeeId,employee.Сотрудник AS Caption,
-              CONVERT(bit,CASE WHEN EXISTS(SELECT 1 FROM dbo.ДокументыВРаботе work WHERE work.КодДокумента=@DocumentId
-                AND work.КодСотрудника=rights.КодСотрудника) THEN 1 ELSE 0 END) AS InWork
-              FROM dbo.ПраваДокументы rights INNER JOIN Инвентаризация.dbo.Сотрудники employee ON employee.КодСотрудника=rights.КодСотрудника
-              WHERE rights.КодДокумента=@DocumentId AND rights.ТипПрав>0 AND employee.Login<>'' AND rights.КодСотрудника<>143),
-            Ordered AS (SELECT *,ROW_NUMBER() OVER(ORDER BY Caption,EmployeeId) AS RowNumber FROM Rights)
-            SELECT p.EmployeeId,p.Caption,p.InWork FROM(SELECT 1 AS Anchor) a LEFT JOIN Ordered p
-              ON p.RowNumber>@Offset AND p.RowNumber<=@EndRow ORDER BY p.RowNumber;
+        var rows = await database.QueryAsync<RightRow>("Document.Rights", DocumentPropertySql.Actor + prelude + $$"""
+            IF NOT EXISTS (
+                SELECT 1
+                FROM dbo.vwДокументы d
+                WHERE d.КодДокумента = @DocumentId
+                AND ({{filter}}))
+            RETURN;
+            ;
+            WITH Rights AS (
+                SELECT rights.КодСотрудника AS EmployeeId, employee.Сотрудник AS Caption, CONVERT (bit, CASE WHEN EXISTS (
+                        SELECT 1
+                        FROM dbo.ДокументыВРаботе work
+                        WHERE work.КодДокумента = @DocumentId
+                        AND work.КодСотрудника = rights.КодСотрудника) THEN 1
+                    ELSE 0
+                    END) AS InWork
+                FROM dbo.ПраваДокументы rights
+                INNER
+                JOIN Инвентаризация.dbo.Сотрудники employee ON employee.КодСотрудника = rights.КодСотрудника
+                WHERE rights.КодДокумента = @DocumentId
+                AND rights.ТипПрав > 0
+                AND employee.Login <> ''
+                AND rights.КодСотрудника <> 143),
+            Ordered AS (
+                SELECT *, ROW_NUMBER () OVER (
+                    ORDER BY Caption, EmployeeId) AS RowNumber
+                FROM Rights)
+            SELECT p.EmployeeId,
+            p.Caption,
+            p.InWork
+            FROM (
+                SELECT 1 AS Anchor) a
+            LEFT
+            JOIN Ordered p ON p.RowNumber > @Offset
+            AND p.RowNumber <= @EndRow
+            ORDER BY p.RowNumber;
             """, values, token).ConfigureAwait(false);
         if (rows.Count == 0) return null;
         var items = rows.Where(x => x.EmployeeId is not null).ToArray();

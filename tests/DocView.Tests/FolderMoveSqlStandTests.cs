@@ -24,11 +24,17 @@ public sealed class FolderMoveSqlStandTests
             var b = (await writer.CreateAsync(new(owner), marker, default))!;
             var c = (await writer.CreateAsync(new(owner), marker, default))!;
             await db.WriteAsync<int>("Test.MoveMembership", """
-                INSERT dbo.vwДокументыВРаботе(КодДокумента,КодПапкиДокументов)
-                    SELECT КодДокумента,@Id FROM dbo.Документы WHERE НомерДокумента=N'DV-TEST-125';
-                INSERT dbo.ПапкиДокументовОбщийДоступ(КодПапкиДокументов,КодСотрудника)
-                    SELECT @Id,КодСотрудника FROM Инвентаризация.dbo.Сотрудники WHERE Login='docview.test.reviewer';
-                INSERT dbo.ПравилаПапкиДокументов(КодПапкиДокументов,Описание) VALUES(@Id,@Marker);
+                INSERT dbo.vwДокументыВРаботе (КодДокумента, КодПапкиДокументов)
+                SELECT КодДокумента,
+                @Id
+                FROM dbo.Документы
+                WHERE НомерДокумента = N'DV-TEST-125';
+                INSERT dbo.ПапкиДокументовОбщийДоступ (КодПапкиДокументов, КодСотрудника)
+                SELECT @Id,
+                КодСотрудника
+                FROM Инвентаризация.dbo.Сотрудники
+                WHERE Login = 'docview.test.reviewer';
+                INSERT dbo.ПравилаПапкиДокументов (КодПапкиДокументов, Описание) VALUES (@Id, @Marker);
                 SELECT 1;
                 """, new { Id = child.Key.FolderId, Marker = marker }, default);
             var dependents = await Dependents(db, child.Key.FolderId!.Value);
@@ -129,17 +135,29 @@ public sealed class FolderMoveSqlStandTests
         }
     }
     private static Task<IReadOnlyList<string>> Dependents(SqlDatabaseExecutor db,int id) => db.QueryAsync<string>("Test.MoveDependents","""
-        SELECT 'W:'+CONVERT(varchar,КодДокумента)+':'+CONVERT(varchar,КодПапкиДокументов) AS Value FROM dbo.ДокументыВРаботе WHERE КодПапкиДокументов=@Id
-        UNION ALL SELECT 'S:'+CONVERT(varchar,КодСотрудника)+':'+CONVERT(varchar,КодПапкиДокументов) FROM dbo.ПапкиДокументовОбщийДоступ WHERE КодПапкиДокументов=@Id
-        UNION ALL SELECT 'R:'+CONVERT(varchar,КодПравилаПапкиДокументов)+':'+CONVERT(varchar,КодПапкиДокументов) FROM dbo.ПравилаПапкиДокументов WHERE КодПапкиДокументов=@Id
+        SELECT 'W:' + CONVERT (varchar, КодДокумента) + ':' + CONVERT (varchar, КодПапкиДокументов) AS Value
+        FROM dbo.ДокументыВРаботе
+        WHERE КодПапкиДокументов = @Id
+        UNION ALL
+        SELECT 'S:' + CONVERT (varchar, КодСотрудника) + ':' + CONVERT (varchar, КодПапкиДокументов)
+        FROM dbo.ПапкиДокументовОбщийДоступ
+        WHERE КодПапкиДокументов = @Id
+        UNION ALL
+        SELECT 'R:' + CONVERT (varchar, КодПравилаПапкиДокументов) + ':' + CONVERT (varchar, КодПапкиДокументов)
+        FROM dbo.ПравилаПапкиДокументов
+        WHERE КодПапкиДокументов = @Id
         ORDER BY Value;
         """,new{Id=id},default);
     private static async Task CleanupMove(SqlDatabaseExecutor db,int owner,string marker)
     {
         await Guard(db);
         await db.WriteAsync<int>("Test.MoveCleanup","""
-            DELETE dbo.vwДокументыВРаботе WHERE КодПапкиДокументов IN
-                (SELECT КодПапкиДокументов FROM dbo.vwПапкиДокументов WHERE КодСотрудника=@Owner AND ПапкаДокументов=@Marker);
+            DELETE dbo.vwДокументыВРаботе
+            WHERE КодПапкиДокументов IN (
+                SELECT КодПапкиДокументов
+                FROM dbo.vwПапкиДокументов
+                WHERE КодСотрудника = @Owner
+                AND ПапкаДокументов = @Marker);
             SELECT 1;
             """,new{Owner=owner,Marker=marker},default);
         await Cleanup(db,owner,marker);

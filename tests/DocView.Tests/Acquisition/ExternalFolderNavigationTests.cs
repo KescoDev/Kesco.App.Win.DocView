@@ -82,9 +82,9 @@ public sealed class ExternalFolderNavigationTests
         var reader = new SqlAuthorizedFaxFolderReader(database);
         var page = await reader.ReadAsync(7, direction, 100, false, default);
         Assert.Equal(100, page.Items.Length); Assert.True(page.HasMore); Assert.All(page.Items, row => Assert.Equal(direction, row.Direction));
-        Assert.Contains("FROM vwПапкиФаксов WHERE Direction=@Direction", database.Sql);
-        Assert.Contains("ПапкаФаксовЛат", database.Sql); Assert.Contains("ROW_NUMBER()", database.Sql);
-        Assert.Contains("SID=SUSER_SID()", database.Sql); Assert.DoesNotContain("UPDATE", database.Sql);
+        SqlTokenAssert.Contains("FROM vwПапкиФаксов WHERE Direction=@Direction", database.Sql);
+        SqlTokenAssert.Contains("ПапкаФаксовЛат", database.Sql); SqlTokenAssert.Contains("ROW_NUMBER()", database.Sql);
+        SqlTokenAssert.Contains("SID=SUSER_SID()", database.Sql); SqlTokenAssert.DoesNotContain("UPDATE", database.Sql);
         Assert.Equal(201, database.Parameters!.GetType().GetProperty("EndRow")!.GetValue(database.Parameters));
         database.Count = 0; Assert.Null(await reader.FindAsync(7, 3, direction, true, default));
     }

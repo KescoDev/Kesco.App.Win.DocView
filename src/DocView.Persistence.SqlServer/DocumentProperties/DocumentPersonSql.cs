@@ -18,7 +18,12 @@ internal static class DocumentPersonSql
         var names = new string[selected.Length];
         for (int index = 0; index < selected.Length; index++)
         { names[index] = "@Person" + index; values[names[index][1..]] = selected[index]; }
-        var sql = new StringBuilder("DELETE FROM vwЛицаДокументов WHERE КодДокумента=@DocID AND Положение=0");
+        var sql = new StringBuilder("""
+            DELETE
+            FROM vwЛицаДокументов
+            WHERE КодДокумента = @DocID
+            AND Положение = 0
+            """);
         if (!selected.IsEmpty)
             sql.Append(" AND КодЛица NOT IN (").AppendJoin(',', names).Append("""
                 ) AND NOT EXISTS(SELECT * FROM ПодписиДокументов
@@ -27,7 +32,13 @@ internal static class DocumentPersonSql
                 """);
         sql.Append(';');
         foreach (string name in names)
-            sql.Append("IF NOT EXISTS(SELECT * FROM vwЛицаДокументов(NOLOCK) WHERE КодДокумента=@DocID AND КодЛица=")
+            sql.Append("""
+                IF NOT EXISTS (
+                    SELECT *
+                    FROM vwЛицаДокументов (NOLOCK)
+                    WHERE КодДокумента = @DocID
+                    AND КодЛица =
+                """)
                 .Append(name).Append(") INSERT INTO vwЛицаДокументов(КодДокумента,КодЛица) VALUES(@DocID,")
                 .Append(name).Append(");");
         // Observation after all original statements; it grants no transaction/rollback guarantee.

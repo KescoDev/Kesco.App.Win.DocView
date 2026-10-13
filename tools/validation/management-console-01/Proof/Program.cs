@@ -16,9 +16,16 @@ if (args[0] == "--resident-fixture")
 {
     await host.StartAsync(); host.UiHeartbeat(); host.SetWorkload(0, 0);
     var operation = Guid.NewGuid(); host.PublishOperation(new(operation, null, "OpenDocument", "Captured", OperationOutcome.Active, TimeSpan.Zero));
-    var command = new SqlCommandObservation(Guid.NewGuid(), operation, "DS_doc", "ReadSynthetic", "Text", "SELECT id FROM Synthetic WHERE id=@id", true,
+    var command = new SqlCommandObservation(Guid.NewGuid(), operation, "DS_doc", "ReadSynthetic", "Text", """
+        SELECT id
+        FROM Synthetic
+        WHERE id = @id
+        """, true,
         new Dictionary<string, string> { ["@id"] = "Int32" }, OperationOutcome.Active,
-        RawCommandText: "SELECT 'TERMINAL_SQL_MARKER' WHERE @id=7",
+        RawCommandText: """
+            SELECT 'TERMINAL_SQL_MARKER'
+            WHERE @id = 7
+            """,
         ParameterValues: new Dictionary<string, string> { ["@id"] = "7" },
         ParameterDirections: new Dictionary<string, string> { ["@id"] = "Input" });
     host.PublishSql(command); host.PublishSql(command with { Outcome = OperationOutcome.Success, ClientDuration = TimeSpan.FromMilliseconds(12), AffectedRows = 1 });

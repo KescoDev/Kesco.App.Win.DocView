@@ -15,12 +15,14 @@ public sealed class OriginalScalarReadBoundaryTests
         var boundary = new Boundary();
         await new SqlDocumentPropertyStore(boundary).ReadFactsAsync(new DocumentNodeContext(1), 1,
             new(new(2283, "", "", null, false, ""), false, false, [1]), default);
-        Assert.Contains("SELECT TOP(1) @Territory=p.КодТерритории", boundary.Sql);
-        Assert.Contains("Справочники.dbo.vwЛица p(NOLOCK)", boundary.Sql);
-        Assert.Contains("p.КодТерритории<>188", boundary.Sql);
-        Assert.Contains("p.КодТерритории=188", boundary.Sql);
-        Assert.DoesNotContain("p.КодТерритории>0", boundary.Sql);
-        Assert.DoesNotContain("ORDER BY", boundary.Sql);
+        SqlTokenAssert.Contains("""
+            SELECT TOP (1) @Territory = p.КодТерритории
+            """, boundary.Sql);
+        SqlTokenAssert.Contains("Справочники.dbo.vwЛица p(NOLOCK)", boundary.Sql);
+        SqlTokenAssert.Contains("p.КодТерритории<>188", boundary.Sql);
+        SqlTokenAssert.Contains("p.КодТерритории=188", boundary.Sql);
+        SqlTokenAssert.DoesNotContain("p.КодТерритории>0", boundary.Sql);
+        SqlTokenAssert.DoesNotContain("ORDER BY", boundary.Sql);
         Assert.Equal(0, boundary.Writes);
     }
 
@@ -31,10 +33,10 @@ public sealed class OriginalScalarReadBoundaryTests
         var page = await reader.ReadContractsAsync(new DocumentNodeContext(1), 1, new(), default);
         Assert.Equal(42, Assert.Single(page!.Items).DocumentId); Assert.False(page.HasMore);
         Assert.Equal(new[] { "EForm.Contract", "EForm.ChildUrl" }, boundary.Operations);
-        Assert.Contains("SELECT TOP 1 АС.КодДокументаДоговораОказанияУслуг", boundary.ContractSql);
-        Assert.DoesNotContain("ROW_NUMBER", boundary.ContractSql);
-        Assert.DoesNotContain("JOIN dbo.vwДокументы contract", boundary.ContractSql);
-        Assert.DoesNotContain("ORDER BY", boundary.ContractSql);
+        SqlTokenAssert.Contains("SELECT TOP 1 АС.КодДокументаДоговораОказанияУслуг", boundary.ContractSql);
+        SqlTokenAssert.DoesNotContain("ROW_NUMBER", boundary.ContractSql);
+        SqlTokenAssert.DoesNotContain("JOIN dbo.vwДокументы contract", boundary.ContractSql);
+        SqlTokenAssert.DoesNotContain("ORDER BY", boundary.ContractSql);
         Assert.Null(await reader.ReadContractAsync(new DocumentNodeContext(1), 1, 99, default));
         Assert.Equal(42, (await reader.ReadContractAsync(new DocumentNodeContext(1), 1, 42, default))!.DocumentId);
         Assert.Equal(0, boundary.Writes);

@@ -1,0 +1,10 @@
+{
+  "indentSize": 4,
+  "useSpaces": true,
+  "maxLineLength": 120,
+  "keywordCasing": "Upper",
+  "bracketSpacing": "NoSpaces",
+  "blankLinesBetweenClauses": 1,
+  "maxInlineSelectColumns": 1,
+  "maxInlineInsertColumns": 1
+}

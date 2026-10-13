@@ -18,7 +18,14 @@ public sealed class SourceSearchSqlStandTests
         var accounting = new SqlDatabaseExecutor("Server=localhost;Database=DocView_Accounting_Sim;Integrated Security=true;Encrypt=true;TrustServerCertificate=true;Connect Timeout=5;ConnectRetryCount=0;Application Name=DocView.AccountingTests",
             NullLogger<SqlDatabaseExecutor>.Instance);
         Assert.Equal("AccountingDirectory-v1", Assert.Single(await accounting.QueryAsync<string>("Test.AccountingMarker",
-            "SELECT CONVERT(nvarchar(100),value) FROM sys.extended_properties WHERE class=0 AND name=N'DocViewSimulator';", null, default)));
+            """
+                SELECT CONVERT(nvarchar(100), value)
+
+                FROM sys.extended_properties
+
+                WHERE class = 0
+                  AND name = N'DocViewSimulator';
+                """, null, default)));
         var store = new SqlCatalogStore(FolderCreateSqlStandTests.Executor(), accounting);
         var first = await store.ReadLookupAsync(LookupKind.Accounting, "", new(0, 2), default);
         var second = await store.ReadLookupAsync(LookupKind.Accounting, "", new(2, 2), default);
@@ -37,7 +44,10 @@ public sealed class SourceSearchSqlStandTests
         Assert.NotNull(await reader.ReadDetailsAsync(context, 1, default)); Assert.Null(await reader.ReadDetailsAsync(context, 139, default));
         Assert.Null(await reader.ReadDetailsAsync(new AdHocQueryDocumentContext(2, Query(1)), 1, default));
         Assert.Equal(125, Assert.Single((await found.ReadAsync(new(), default)).Items).DocumentId);
-        await db.ExecuteAsync("UPDATE Инвентаризация.dbo.Сотрудники SET SID=NULL WHERE КодСотрудника=1;");
+        await db.ExecuteAsync("""
+            UPDATE Инвентаризация.dbo.Сотрудники SET SID = NULL
+            WHERE КодСотрудника = 1;
+            """);
         Assert.Null(await reader.ReadDetailsAsync(context, 1, default)); Assert.Empty((await reader.ReadDocumentsAsync(context, new(), default)).Items);
     }
 
@@ -46,15 +56,19 @@ public sealed class SourceSearchSqlStandTests
     {
         await using var db = await Fixture.CreateAsync(); var reader = new SqlSearchResultsReader(db);
         await db.ExecuteAsync("""
-            INSERT dbo.СвязиДокументов(КодДокументаОснования,КодДокументаВытекающего,ПорядокОснования,ПорядокВытекающего,Изменил,Изменено)
-              VALUES(123,124,0,0,1,GETUTCDATE());
+            INSERT dbo.СвязиДокументов (КодДокументаОснования, КодДокументаВытекающего, ПорядокОснования, ПорядокВытекающего,
+                Изменил, Изменено) VALUES (123, 124, 0, 0, 1, GETUTCDATE ());
             """);
         var origin = new AdHocQueryDocumentContext(1, Query(123));
         var related = new SearchLinkedPreviewContext(origin, 123, 124, CatalogLinkDirection.Results);
         Assert.Null(await reader.ReadDetailsAsync(origin, 124, default)); Assert.NotNull(await reader.ReadDetailsAsync(related, 124, default));
         Assert.Null(await reader.ReadDetailsAsync(new SearchLinkedPreviewContext(origin, 123, 124, CatalogLinkDirection.Bases), 124, default));
         Assert.Null(await reader.ReadDetailsAsync(new SearchLinkedPreviewContext(new(1, Query(125)), 123, 124, CatalogLinkDirection.Results), 124, default));
-        await db.ExecuteAsync("DELETE dbo.СвязиДокументов WHERE КодДокументаОснования=123 AND КодДокументаВытекающего=124;");
+        await db.ExecuteAsync("""
+            DELETE dbo.СвязиДокументов
+            WHERE КодДокументаОснования = 123
+            AND КодДокументаВытекающего = 124;
+            """);
         Assert.Null(await reader.ReadDetailsAsync(related, 124, default));
     }
 
@@ -68,7 +82,10 @@ public sealed class SourceSearchSqlStandTests
         var context = new SavedQueryDocumentContext(1, snapshot, Query(123));
         Assert.Equal(123, Assert.Single((await reader.ReadDocumentsAsync(context, new(), default)).Items).DocumentId);
         Assert.Null(await reader.ReadQueryAsync(2, snapshot.Id, default));
-        await db.ExecuteAsync("UPDATE dbo.Запросы SET [XML]=@Xml WHERE КодЗапроса=@Id;", new { Xml = xml + " ", snapshot.Id });
+        await db.ExecuteAsync("""
+            UPDATE dbo.Запросы SET [XML] = @Xml
+            WHERE КодЗапроса = @Id;
+            """, new { Xml = xml + " ", snapshot.Id });
         Assert.Null(await reader.ReadDetailsAsync(context, 123, default)); Assert.Empty((await reader.ReadDocumentsAsync(context, new(), default)).Items);
     }
 
@@ -77,14 +94,22 @@ public sealed class SourceSearchSqlStandTests
     {
         await using var db = await Fixture.CreateAsync(); var reader = new SqlSearchResultsReader(db);
         await db.ExecuteAsync("""
-            DECLARE @Index int=0;
-            WHILE @Index<230 BEGIN
-              INSERT dbo.Запросы(Запрос,КодСотрудника,[XML]) VALUES('DV-SOURCE-'+RIGHT('000'+CONVERT(varchar(3),@Index),3),1,'<Options/>');
-              SET @Index=@Index+1;
+            DECLARE @Index int = 0;
+            WHILE @Index < 230
+            BEGIN
+                INSERT dbo.Запросы (Запрос, КодСотрудника, [XML]) VALUES ('DV-SOURCE-' +
+                    RIGHT ('000' + CONVERT (varchar (3), @Index), 3), 1, '<Options/>');
+                SET @Index = @Index + 1;
             END;
-            INSERT dbo.Запросы(Запрос,КодСотрудника,[XML]) VALUES('DV-SOURCE-210',1,'<Options/>'),('DV-SOURCE-other',2,'<Options/>');
+            INSERT dbo.Запросы (Запрос, КодСотрудника, [XML]) VALUES ('DV-SOURCE-210', 1, '<Options/>'),
+            ('DV-SOURCE-other', 2, '<Options/>');
             """);
-        var ids = await db.QueryAsync<int>("Test.SourceLocate", "SELECT КодЗапроса FROM dbo.Запросы WHERE Запрос='DV-SOURCE-210' ORDER BY КодЗапроса", null, default);
+        var ids = await db.QueryAsync<int>("Test.SourceLocate", """
+            SELECT КодЗапроса
+            FROM dbo.Запросы
+            WHERE Запрос = 'DV-SOURCE-210'
+            ORDER BY КодЗапроса
+            """, null, default);
         Assert.Equal(2, ids.Count);
         foreach (int id in ids)
         {

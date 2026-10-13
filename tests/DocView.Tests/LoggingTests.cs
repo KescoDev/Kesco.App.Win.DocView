@@ -126,7 +126,9 @@ public sealed class LoggingTests
         using var directory = new TemporaryLogs(); await using var sink = new JsonFileLoggerProvider(new DocViewLoggingOptions { Directory = directory.Path, DisableAnonymization = false }); var log = sink.CreateLogger("Test");
         using (log.BeginScope(new Dictionary<string, object> { { "Password", "secret-password" }, { "ConnectionString", "secret-connection" } }))
             log.LogError(new InvalidOperationException("secret-exception", new ArgumentException("secret-inner")),
-                "Failed {Token} {Query} {Body} {Document}", "secret-token", "SELECT secret-query", "secret-body", new SecretObject());
+                "Failed {Token} {Query} {Body} {Document}", "secret-token", """
+                    SELECT secret - query
+                    """, "secret-body", new SecretObject());
         await sink.DisposeAsync(); string all = string.Join("\n", directory.Lines);
         foreach (string secret in new[] { "secret-password", "secret-connection", "secret-exception", "secret-inner", "secret-token", "secret-query", "secret-body", "secret-object" })
             Assert.DoesNotContain(secret, all, StringComparison.Ordinal);

@@ -20,9 +20,15 @@ public sealed class SqlMessagePreferenceStore(ITextNonQueryDatabaseExecutor data
     /// <inheritdoc />
     public async Task<MessagePreferences> ReadAsync(CancellationToken token)
     {
-        const string sql = "SELECT TOP 1 УведомлениеСообщения AS NotifyMessage, ВремяОтметкиПрочтения AS ReadTimeout, " +
-            "ПодтвУдаления AS DeleteConfirm, ПереходНаСледующийПриОтправкеСообщения AS GotoNext, " +
-            "ПодписьВыполненоСообщение AS MessageOnEndSign, ПрочитыватьСообщениеПриЗавершенииРаботы AS ReadOnEndWork FROM vwНастройки";
+        const string sql = """
+            SELECT TOP 1 УведомлениеСообщения AS NotifyMessage,
+            ВремяОтметкиПрочтения AS ReadTimeout,
+            ПодтвУдаления AS DeleteConfirm,
+            ПереходНаСледующийПриОтправкеСообщения AS GotoNext,
+            ПодписьВыполненоСообщение AS MessageOnEndSign,
+            ПрочитыватьСообщениеПриЗавершенииРаботы AS ReadOnEndWork
+            FROM vwНастройки
+            """;
         var row = (await database.QueryAsync<Row>("MessagePreferences.Read", sql, null, token).ConfigureAwait(false)).SingleOrDefault()
             ?? throw new InvalidOperationException("Operator settings mapping unavailable.");
         var value = new MessagePreferences(row.NotifyMessage ?? true, row.ReadTimeout ?? 5000, row.DeleteConfirm ?? true,

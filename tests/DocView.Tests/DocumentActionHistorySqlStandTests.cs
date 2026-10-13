@@ -25,7 +25,11 @@ public sealed class DocumentActionHistorySqlStandTests
         Assert.Equal(before.Persons.Select(x => x.PersonId).Order(), restored.Persons.Select(x => x.PersonId).Order());
         Assert.Equal(1, await history.ReplayAsync(true, 1, default)); var replayed = (await properties.ReadAsync(Origin, 125, default))!;
         Assert.Equal(draft.Values.Description, replayed.Values.Description); Assert.Equal(2, Assert.Single(replayed.Persons).PersonId);
-        await db.ExecuteAsync("UPDATE dbo.Документы SET Описание=N'DOCVIEW-TEST-v1:B11 unrelated edit',Изменено=@SameTime WHERE КодДокумента=125", new { SameTime = replayed.ModifiedAt });
+        await db.ExecuteAsync("""
+            UPDATE dbo.Документы SET Описание = N'DOCVIEW-TEST-v1:B11 unrelated edit',
+            Изменено = @SameTime
+            WHERE КодДокумента = 125
+            """, new { SameTime = replayed.ModifiedAt });
         Assert.Equal(0, await history.ReplayAsync(false, 1, default)); Assert.Single(history.Undo); Assert.Empty(history.Redo);
     }
     [SqlStandFact]
@@ -45,7 +49,10 @@ public sealed class DocumentActionHistorySqlStandTests
     public async Task GeneralLinkHistoryRecreatesActualIdAndOrderHistoryReplaysWholePair()
     {
         await using var db = await Fixture.CreateAsync(); var (history, _, _, links) = Services(db);
-        await db.ExecuteAsync("UPDATE dbo.Документы SET ДатаДокумента=NULL WHERE КодДокумента IN(125,126,127)");
+        await db.ExecuteAsync("""
+            UPDATE dbo.Документы SET ДатаДокумента = NULL
+            WHERE КодДокумента IN (125, 126, 127)
+            """);
         var scope = new DocumentLinkScope(Origin, 125); var firstProposal = new DocumentLinkProposal(scope, new(new DocumentNodeContext(126), 126), CatalogLinkDirection.Results);
         var first = await links.AddAsync((await links.ReviewAsync(firstProposal, default))!, default); history.RecordLinks(scope, first, firstProposal, null);
         var original = first.Changes[0].After!; Assert.Equal(1, await history.ReplayAsync(false, 1, default)); Assert.Null(await links.ReadAsync(scope, original.Id, default));

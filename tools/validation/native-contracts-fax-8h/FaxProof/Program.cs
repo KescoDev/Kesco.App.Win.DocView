@@ -59,7 +59,11 @@ internal static partial class Program
         try
         {
             var inventory = new SqlDatabaseExecutor("Server=localhost;Database=Инвентаризация;Integrated Security=true;Encrypt=true;TrustServerCertificate=true;Connect Timeout=5;ConnectRetryCount=0;Application Name=DocView.B.Recipient.ReadOnly", NullLogger<SqlDatabaseExecutor>.Instance, 10, databaseKey: "DS_user");
-            var actors = await inventory.QueryAsync<int>("Fax.Proof.Actor", "SELECT TOP(2) КодСотрудника FROM dbo.Сотрудники WHERE SID=SUSER_SID();", null, deadline.Token);
+            var actors = await inventory.QueryAsync<int>("Fax.Proof.Actor", """
+                SELECT TOP (2) КодСотрудника
+                FROM dbo.Сотрудники
+                WHERE SID = SUSER_SID ();
+                """, null, deadline.Token);
             if (actors.Count != 1) throw new InvalidDataException("Local stand has no unique current SID mapping.");
             var persons = new SqlDatabaseExecutor("Server=localhost;Database=Справочники;Integrated Security=true;Encrypt=true;TrustServerCertificate=true;Connect Timeout=5;ConnectRetryCount=0;Application Name=DocView.B.Recipient.ReadOnly", NullLogger<SqlDatabaseExecutor>.Instance, 10, databaseKey: "DS_person");
             var reader = new SqlFaxRecipientReader(persons);

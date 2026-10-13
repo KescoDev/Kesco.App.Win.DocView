@@ -15,12 +15,19 @@ public sealed class SqlDocumentStampOverlayReader(IDatabaseExecutor database) : 
     public async Task<DocumentStampPageSource?> ReadPageAsync(DocumentSignatureScope scope, int page, CancellationToken token)
     {
         var values = Parameters(scope, page, out var guard); values["Limit"] = DocumentStampOverlayService.MaximumStamps + 1;
-        var rows = await Query("Stamp.Page", guard + $"""
-            SELECT TOP(@Limit) @Page AS RequestedPage,COALESCE(p.УголПоворота,0) AS PageRotation,{Projection}
+        var rows = await Query("Stamp.Page", guard + $$"""
+            SELECT TOP (@Limit) @Page AS RequestedPage,
+            COALESCE (p.УголПоворота, 0) AS PageRotation,
+            {{Projection}}
             FROM dbo.vwИзображенияДокументов i
-            LEFT JOIN dbo.vwИзображенияДокументовСтраницы p ON p.КодИзображенияДокумента=i.КодИзображенияДокумента AND p.НомерСтраницы=@Page
-            LEFT JOIN dbo.fn_ШтампыНаИзображении(@ImageId) s ON s.КодИзображенияДокумента=i.КодИзображенияДокумента AND s.Page=@Page
-            WHERE i.КодИзображенияДокумента=@ImageId AND i.КодДокумента=@DocumentId
+            LEFT
+            JOIN dbo.vwИзображенияДокументовСтраницы p ON p.КодИзображенияДокумента = i.КодИзображенияДокумента
+            AND p.НомерСтраницы = @Page
+            LEFT
+            JOIN dbo.fn_ШтампыНаИзображении (@ImageId) s ON s.КодИзображенияДокумента = i.КодИзображенияДокумента
+            AND s.Page = @Page
+            WHERE i.КодИзображенияДокумента = @ImageId
+            AND i.КодДокумента = @DocumentId
             ORDER BY s.КодПодписиДокумента;
             """, values, token).ConfigureAwait(false);
         if (rows.Count == 0) return null;
@@ -36,12 +43,18 @@ public sealed class SqlDocumentStampOverlayReader(IDatabaseExecutor database) : 
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(signatureId);
         var values = Parameters(scope, page, out var guard); values["SignatureId"] = signatureId;
         values["MaximumBytes"] = DocumentStampCatalogService.MaximumAppearanceBytes;
-        var rows = await Query("Stamp.OverlayAppearance", guard + $"""
-            SELECT TOP(2) {Projection},
-              CASE WHEN DATALENGTH(s.Изображение) BETWEEN 1 AND @MaximumBytes THEN CONVERT(varbinary(max),s.Изображение) ELSE NULL END AS Encoded
-            FROM dbo.fn_ШтампыНаИзображении(@ImageId) s
-            WHERE s.КодДокумента=@DocumentId AND s.КодИзображенияДокумента=@ImageId
-              AND s.Page=@Page AND s.КодПодписиДокумента=@SignatureId AND s.ТипПодписи=100;
+        var rows = await Query("Stamp.OverlayAppearance", guard + $$"""
+            SELECT TOP (2) {{Projection}},
+            CASE WHEN DATALENGTH (s.Изображение) BETWEEN 1
+            AND @MaximumBytes THEN CONVERT (varbinary (max), s.Изображение)
+            ELSE NULL
+            END AS Encoded
+            FROM dbo.fn_ШтампыНаИзображении (@ImageId) s
+            WHERE s.КодДокумента = @DocumentId
+            AND s.КодИзображенияДокумента = @ImageId
+            AND s.Page = @Page
+            AND s.КодПодписиДокумента = @SignatureId
+            AND s.ТипПодписи = 100;
             """, values, token).ConfigureAwait(false);
         var row = rows.SingleOrDefault(); return row is null ? null : new(row.Overlay(), row.Encoded);
     }
@@ -59,9 +72,19 @@ public sealed class SqlDocumentStampOverlayReader(IDatabaseExecutor database) : 
         if (scope.ImageId is not > 0) throw new ArgumentException("An actual image is required.", nameof(scope));
         var values = new Dictionary<string, object?> { ["DocumentId"] = scope.DocumentId, ["ImageId"] = scope.ImageId, ["Page"] = page };
         var (prelude, filter) = DocumentReadSql.For(scope.Origin, values);
-        guard = prelude + $"""
-            IF NOT EXISTS(SELECT 1 FROM dbo.vwДокументы d WHERE d.КодДокумента=@DocumentId AND ({filter})) RETURN;
-            IF NOT EXISTS(SELECT 1 FROM dbo.vwИзображенияДокументов WHERE КодДокумента=@DocumentId AND КодИзображенияДокумента=@ImageId) RETURN;
+        guard = prelude + $$"""
+            IF NOT EXISTS (
+                SELECT 1
+                FROM dbo.vwДокументы d
+                WHERE d.КодДокумента = @DocumentId
+                AND ({{filter}}))
+            RETURN;
+            IF NOT EXISTS (
+                SELECT 1
+                FROM dbo.vwИзображенияДокументов
+                WHERE КодДокумента = @DocumentId
+                AND КодИзображенияДокумента = @ImageId)
+            RETURN;
             """;
         return values;
     }

@@ -27,9 +27,13 @@ internal static class SearchResultsSql
         parameters["SearchOwner"] = context.EmployeeId;
         parameters["SearchOrganization"] = context.OrganizationId;
         const string identity = """
-            DECLARE @SearchOperator int,@SearchLanguage char(2);
-            SELECT @SearchOperator=MIN(КодСотрудника),@SearchLanguage=MIN(Язык)
-              FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID() HAVING COUNT(*)=1;
+            DECLARE @SearchOperator int,
+            @SearchLanguage char (2);
+            SELECT @SearchOperator = MIN (КодСотрудника),
+            @SearchLanguage = MIN (Язык)
+            FROM Инвентаризация.dbo.Сотрудники
+            WHERE SID = SUSER_SID ()
+            HAVING COUNT (*) = 1;
             """;
         if (context is FoundDocumentContext)
             return (identity, """

@@ -37,9 +37,18 @@ public sealed class SqlStandTests
         Assert.Equal(10, (await reader.GetDocumentsAsync(contracts.Key, new(), default)).Items.Count);
         Assert.Null(await reader.GetDocumentAsync(contracts.Key, first.Items[0].DocumentId, default));
         var hiddenOwner = Assert.Single(await executor.QueryAsync<int>("Test.HiddenOwner",
-            "SELECT КодСотрудника FROM Инвентаризация.dbo.Сотрудники WHERE Login='docview.test.reviewer'", null, default));
+            """
+                SELECT КодСотрудника
+                FROM Инвентаризация.dbo.Сотрудники
+                WHERE Login = 'docview.test.reviewer'
+                """, null, default));
         var hiddenDocument = Assert.Single(await executor.QueryAsync<int>("Test.HiddenDocument",
-            "SELECT КодДокумента FROM dbo.Документы WHERE НомерДокумента=N'DV-TEST-139' AND Описание LIKE N'DOCVIEW-TEST-v1:%'", null, default));
+            """
+                SELECT КодДокумента
+                FROM dbo.Документы
+                WHERE НомерДокумента = N'DV-TEST-139'
+                AND Описание LIKE N'DOCVIEW-TEST-v1:%'
+                """, null, default));
         Assert.Empty((await reader.GetDocumentsAsync(new(hiddenOwner), new(), default)).Items);
         Assert.Null(await reader.GetDocumentAsync(new(hiddenOwner), hiddenDocument, default));
         Assert.Null(await reader.GetDocumentAsync(root, hiddenDocument, default));
@@ -63,11 +72,17 @@ public sealed class SqlStandTests
     public async Task ExecutorMapsNullableAndCyrillicMetadataWithoutDroppingUnicode()
     {
         var rows = await Executor().QueryAsync<WorkDocument>("Test.Mapping", """
-            SELECT CAST(1 AS int) AS WorkItemId, CAST(1001 AS int) AS DocumentId,
-            CAST(N'Договор' AS nvarchar(30)) AS TypeName, CAST(N'Тестовый' AS nvarchar(30)) AS Title,
-            CAST(N'Т-001' AS nvarchar(30)) AS Number, CAST(NULL AS datetime) AS DocumentDate,
-            CAST(N'Описание' AS nvarchar(100)) AS Description, CAST(NULL AS datetime) AS MessageAt,
-            CAST(0 AS bit) AS IsRead, CAST(NULL AS int) AS MainImageId, CAST(N'БР' AS nvarchar(2)) AS AccountingMarks;
+            SELECT CAST (1 AS int) AS WorkItemId,
+            CAST (1001 AS int) AS DocumentId,
+            CAST (N'Договор' AS nvarchar (30)) AS TypeName,
+            CAST (N'Тестовый' AS nvarchar (30)) AS Title,
+            CAST (N'Т-001' AS nvarchar (30)) AS Number,
+            CAST (NULL AS datetime) AS DocumentDate,
+            CAST (N'Описание' AS nvarchar (100)) AS Description,
+            CAST (NULL AS datetime) AS MessageAt,
+            CAST (0 AS bit) AS IsRead,
+            CAST (NULL AS int) AS MainImageId,
+            CAST (N'БР' AS nvarchar (2)) AS AccountingMarks;
             """, null, default);
         var row = Assert.Single(rows);
         Assert.Equal("Тестовый", row.Title); Assert.Equal("БР", row.AccountingMarks);
@@ -95,7 +110,10 @@ public sealed class SqlStandTests
     public async Task MalformedQueryProducesSanitizedCentralFailure()
     {
         var error = await Assert.ThrowsAsync<DatabaseFailureException>(() => Executor()
-            .QueryAsync<int>("Test.BadSql", "SELECT secret_private_test_column FROM sys.objects", null, default));
+            .QueryAsync<int>("Test.BadSql", """
+                SELECT secret_private_test_column
+                FROM sys.objects
+                """, null, default));
         Assert.Equal(DatabaseFailureKind.Execution, error.Kind);
         Assert.DoesNotContain("secret_private_test_column", error.ToString());
     }

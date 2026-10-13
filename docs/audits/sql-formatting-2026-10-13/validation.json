@@ -1,0 +1,84 @@
+﻿{
+    "EarlierFullScopeVerified":  1906,
+    "SqlWrites":  false,
+    "RegexUsed":  false,
+    "Base":  "5a6255c055ce8c193a9f9f9c18f75aeececd6c1b",
+    "TestsFailed":  0,
+    "SourcePendingChanges":  0,
+    "ActualBoundCommandFormatting":  true,
+    "SourceCandidates":  683,
+    "Roslyn":  "Current .NET SDK assemblies",
+    "Runs":  [
+                 {
+                     "Harness":  {
+                                     "Success":  true,
+                                     "NativeExitCode":  0,
+                                     "NormalExit":  true,
+                                     "ForcedCleanup":  false,
+                                     "DeadlineSeconds":  300,
+                                     "WholeTreeProven":  true,
+                                     "RetainedSubsetProven":  true,
+                                     "PipesDrained":  true,
+                                     "ObservedOwnProcesses":  11,
+                                     "FailureType":  null
+                                 },
+                     "Directory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\docview-sql-tests-81911c5d",
+                     "Name":  "tests",
+                     "Release":  {
+                                     "MutexReturned":  true,
+                                     "SharedAdmission":  false,
+                                     "Mode":  "Tests"
+                                 }
+                 },
+                 {
+                     "Harness":  {
+                                     "Success":  true,
+                                     "NativeExitCode":  0,
+                                     "NormalExit":  true,
+                                     "ForcedCleanup":  false,
+                                     "DeadlineSeconds":  300,
+                                     "WholeTreeProven":  true,
+                                     "RetainedSubsetProven":  true,
+                                     "PipesDrained":  true,
+                                     "ObservedOwnProcesses":  4,
+                                     "FailureType":  null
+                                 },
+                     "Directory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\docview-sql-build-5174e392",
+                     "Name":  "build",
+                     "Release":  {
+                                     "MutexReturned":  true,
+                                     "SharedAdmission":  false,
+                                     "Mode":  "Build"
+                                 }
+                 },
+                 {
+                     "Harness":  {
+                                     "Success":  true,
+                                     "NativeExitCode":  0,
+                                     "NormalExit":  true,
+                                     "ForcedCleanup":  false,
+                                     "DeadlineSeconds":  300,
+                                     "WholeTreeProven":  true,
+                                     "RetainedSubsetProven":  true,
+                                     "PipesDrained":  true,
+                                     "ObservedOwnProcesses":  5,
+                                     "FailureType":  null
+                                 },
+                     "Directory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\docview-sql-source-7fc7853d",
+                     "Name":  "source",
+                     "Release":  {
+                                     "MutexReturned":  true,
+                                     "SharedAdmission":  false,
+                                     "Mode":  "Source"
+                                 }
+                 }
+             ],
+    "ScriptDom":  "180.117.0",
+    "Branch":  "codex/docview-rewrite",
+    "TestsSkipped":  0,
+    "ProfilerTracePerformed":  false,
+    "LaanSqlFormatter":  "0.3.5",
+    "BaselineModifiedFilesVerified":  184,
+    "Status":  "PASS_SCOPED",
+    "TestsPassed":  454
+}

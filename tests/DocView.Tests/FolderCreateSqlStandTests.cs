@@ -63,7 +63,10 @@ public sealed class FolderCreateSqlStandTests
             {
                 await connection.OpenAsync(); await using var transaction = await connection.BeginTransactionAsync();
                 await using var command = connection.CreateCommand(); command.Transaction = (SqlTransaction)transaction;
-                command.CommandText = "SELECT COUNT(*) FROM dbo.ПапкиДокументов WITH(TABLOCKX,HOLDLOCK)";
+                command.CommandText = """
+                    SELECT COUNT (*)
+                    FROM dbo.ПапкиДокументов WITH (TABLOCKX, HOLDLOCK)
+                    """;
                 await command.ExecuteScalarAsync();
                 using var cancel = new CancellationTokenSource(TimeSpan.FromMilliseconds(200));
                 await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new SqlFolderWriter(executor).CreateAsync(new(employee), name, cancel.Token));
@@ -73,15 +76,18 @@ public sealed class FolderCreateSqlStandTests
             // Legacy passes full text into varchar(50). Explicit rollback also protects the stand if that assumption regresses.
             int error = Assert.Single(await executor.QueryAsync<int>("Test.LegacyCreateLength", """
                 SET ANSI_WARNINGS ON;
-                BEGIN TRANSACTION;
-                BEGIN TRY
-                    INSERT dbo.vwПапкиДокументов(ПапкаДокументов) VALUES(@Name);
+                BEGIN
+                TRANSACTION;
+                BEGIN
+                    TRY
+                    INSERT dbo.vwПапкиДокументов (ПапкаДокументов) VALUES (@Name);
                     ROLLBACK TRANSACTION;
                     SELECT 0;
                 END TRY
-                BEGIN CATCH
+                BEGIN
+                    CATCH
                     IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
-                    SELECT ERROR_NUMBER();
+                    SELECT ERROR_NUMBER ();
                 END CATCH;
                 """, new { Name = new string('я', 51) }, default));
             Assert.Contains(error, new[] { 8152, 2628 });
@@ -91,17 +97,34 @@ public sealed class FolderCreateSqlStandTests
     }
 
     internal static async Task<int> Guard(SqlDatabaseExecutor executor) => Assert.Single(await executor.QueryAsync<int>("Test.CreateGuard", """
-        SELECT КодСотрудника FROM Инвентаризация.dbo.Сотрудники
-        WHERE SID=SUSER_SID() AND Login='docview.test.operator' AND Примечания=N'DOCVIEW-TEST-v1'
-          AND CAST(SERVERPROPERTY('Edition') AS nvarchar(128)) LIKE '%Developer%'
-          AND NOT EXISTS(SELECT 1 FROM dbo.РегистрацияРассылки)
-          AND (SELECT COUNT(*) FROM dbo.Документы)=140
-          AND NOT EXISTS(SELECT 1 FROM dbo.Документы WHERE Описание NOT LIKE N'DOCVIEW-TEST-v1:%');
+        SELECT КодСотрудника
+        FROM Инвентаризация.dbo.Сотрудники
+        WHERE SID = SUSER_SID ()
+        AND Login = 'docview.test.operator'
+        AND Примечания = N'DOCVIEW-TEST-v1'
+        AND CAST (SERVERPROPERTY ('Edition') AS nvarchar (128)) LIKE '%Developer%'
+        AND NOT EXISTS (
+            SELECT 1
+            FROM dbo.РегистрацияРассылки)
+        AND (
+            SELECT COUNT (*)
+            FROM dbo.Документы) = 140
+        AND NOT EXISTS (
+            SELECT 1
+            FROM dbo.Документы
+            WHERE Описание NOT LIKE N'DOCVIEW-TEST-v1:%');
         """, null, default));
 
     internal static Task<IReadOnlyList<TreeRow>> ReadTree(SqlDatabaseExecutor executor) => executor.QueryAsync<TreeRow>("Test.Tree", """
-        SELECT КодПапкиДокументов AS Id, КодСотрудника AS EmployeeId, Parent AS ParentId,
-            ПапкаДокументов AS Name, L, R, Изменил AS EditorId FROM dbo.ПапкиДокументов ORDER BY КодПапкиДокументов;
+        SELECT КодПапкиДокументов AS Id,
+        КодСотрудника AS EmployeeId,
+        Parent AS ParentId,
+        ПапкаДокументов AS Name,
+        L,
+        R,
+        Изменил AS EditorId
+        FROM dbo.ПапкиДокументов
+        ORDER BY КодПапкиДокументов;
         """, null, default);
 
     internal static async Task Cleanup(SqlDatabaseExecutor executor, int employee, string name)
@@ -111,11 +134,20 @@ public sealed class FolderCreateSqlStandTests
         var rows = (await ReadTree(executor)).Where(x => x.EmployeeId == employee && x.Name == name).OrderByDescending(x => x.L);
         foreach (var row in rows)
             await executor.WriteAsync<int>("Test.CreateCleanup", """
-                IF EXISTS(SELECT 1 FROM dbo.ПапкиДокументов WHERE Parent=@Id)
-                    OR EXISTS(SELECT 1 FROM dbo.ДокументыВРаботе WHERE КодПапкиДокументов=@Id)
-                    RAISERROR('Cleanup refuses nonempty fixture folder',16,1);
+                IF EXISTS (
+                    SELECT 1
+                    FROM dbo.ПапкиДокументов
+                    WHERE Parent = @Id)
+                OR EXISTS (
+                    SELECT 1
+                    FROM dbo.ДокументыВРаботе
+                    WHERE КодПапкиДокументов = @Id)
+                RAISERROR ('Cleanup refuses nonempty fixture folder', 16, 1);
                 ELSE
-                    DELETE dbo.vwПапкиДокументов WHERE КодПапкиДокументов=@Id AND КодСотрудника=@EmployeeId AND ПапкаДокументов=@Name;
+                DELETE dbo.vwПапкиДокументов
+                WHERE КодПапкиДокументов = @Id
+                AND КодСотрудника = @EmployeeId
+                AND ПапкаДокументов = @Name;
                 SELECT 1;
                 """, new { row.Id, EmployeeId = employee, Name = name }, default);
     }

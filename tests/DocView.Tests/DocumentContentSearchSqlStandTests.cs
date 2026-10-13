@@ -13,13 +13,22 @@ public sealed class DocumentContentSearchSqlStandTests
     {
         await using var db=await Fixture.CreateAsync();
         var added=await db.QueryAsync<int>("Test.ContentDocuments","""
-            DECLARE @New TABLE(Id int);
-            INSERT dbo.Документы(КодТипаДокумента) OUTPUT INSERTED.КодДокумента INTO @New
-                SELECT КодТипаДокумента FROM dbo.Документы WHERE КодДокумента IN(1,2);
-            SELECT Id FROM @New ORDER BY Id;
+            DECLARE @New TABLE (Id int);
+            INSERT dbo.Документы (КодТипаДокумента) OUTPUT INSERTED.КодДокумента INTO @New
+            SELECT КодТипаДокумента
+            FROM dbo.Документы
+            WHERE КодДокумента IN (1, 2);
+            SELECT Id
+            FROM @New
+            ORDER BY Id;
             """,null,default);
         int formOnly=added[0],broken=added[1];
-        await db.ExecuteAsync("INSERT dbo.ДокументыДанные(КодДокумента) VALUES(1),(@FormOnly); UPDATE dbo.Документы SET КодИзображенияДокументаОсновного=NULL WHERE КодДокумента=125;",new{FormOnly=formOnly});
+        await db.ExecuteAsync("""
+            INSERT dbo.ДокументыДанные (КодДокумента) VALUES (1),
+            (@FormOnly);
+            UPDATE dbo.Документы SET КодИзображенияДокументаОсновного = NULL
+            WHERE КодДокумента = 125;
+            """,new{FormOnly=formOnly});
         var store=new SqlFoundSearchStore(db);
         async Task Check(DocumentContentKind kind,bool exists,int[] expected,int missing)
         {

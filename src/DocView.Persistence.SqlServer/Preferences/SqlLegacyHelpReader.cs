@@ -11,6 +11,10 @@ public sealed class SqlLegacyHelpReader(IDatabaseExecutor documents) : IStartupN
 {
     /// <summary>Provides the source Help page to the compatible read-only address consumer.</summary>
     public async Task<string?> ReadChangesAddressAsync(CancellationToken token) =>
-        (await documents.QueryAsync<string>("LegacyHelp.HelpUrl", "SELECT URL FROM URLs WHERE КодURL = 1", null, token)
+        (await documents.QueryAsync<string>("LegacyHelp.HelpUrl", """
+            SELECT URL
+            FROM URLs
+            WHERE КодURL = 1
+            """, null, token)
             .ConfigureAwait(false)).SingleOrDefault()?.Trim();
 }

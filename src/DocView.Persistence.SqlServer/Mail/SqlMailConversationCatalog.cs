@@ -45,7 +45,9 @@ public sealed class SqlMailConversationCatalog(IDatabaseExecutor database) : IMa
         if (actorId <= 0 || imageId <= 0 || conversationId is not { Length: > 0 and <= 2048 }) return false;
         try
         {
-            var rows = await database.QueryAsync<int>("Mail.History.Membership", "SELECT TOP(1) 1 " + Scope + " AND l.ИдентификаторБеседы=@ConversationId;",
+            var rows = await database.QueryAsync<int>("Mail.History.Membership", """
+                SELECT TOP (1) 1 
+                """ + Scope + " AND l.ИдентификаторБеседы=@ConversationId;",
                 new { ActorId = actorId, ImageId = imageId, ConversationId = new DbString { Value = conversationId, IsAnsi = true, Length = conversationId.Length } }, token).ConfigureAwait(false);
             return rows.Count == 1 && rows[0] == 1;
         }

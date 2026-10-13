@@ -30,12 +30,28 @@ public sealed partial class SqlCatalogStore : IDocumentPeopleReader
                 (guard,filter)=SearchResultsSql.For(search,parameters);break;
             default:throw new ArgumentException("Unknown document read context.");
         }
-        var rows=await database.QueryAsync<LookupEntry>("Catalog.DocumentPeople",guard+$"""
-            ;WITH People AS (SELECT DISTINCT person.КодЛица AS Id,person.Кличка AS Caption
-              FROM dbo.vwЛицаДокументов linked JOIN Справочники.dbo.vwЛица person ON person.КодЛица=linked.КодЛица
-              WHERE linked.КодДокумента=@Id AND EXISTS(SELECT 1 FROM dbo.vwДокументы d WHERE d.КодДокумента=@Id AND {filter})),
-            Ordered AS (SELECT Id,Caption,ROW_NUMBER() OVER(ORDER BY Caption,Id) AS RowNumber FROM People)
-            SELECT Id,Caption FROM Ordered WHERE RowNumber>@Offset AND RowNumber<=@EndRow ORDER BY RowNumber;
+        var rows=await database.QueryAsync<LookupEntry>("Catalog.DocumentPeople",guard+$$"""
+            ;
+            WITH People AS (
+                SELECT DISTINCT person.КодЛица AS Id, person.Кличка AS Caption
+                FROM dbo.vwЛицаДокументов linked
+                JOIN Справочники.dbo.vwЛица person ON person.КодЛица = linked.КодЛица
+                WHERE linked.КодДокумента = @Id
+                AND EXISTS (
+                    SELECT 1
+                    FROM dbo.vwДокументы d
+                    WHERE d.КодДокумента = @Id
+                    AND {{filter}})),
+            Ordered AS (
+                SELECT Id, Caption, ROW_NUMBER () OVER (
+                    ORDER BY Caption, Id) AS RowNumber
+                FROM People)
+            SELECT Id,
+            Caption
+            FROM Ordered
+            WHERE RowNumber > @Offset
+            AND RowNumber <= @EndRow
+            ORDER BY RowNumber;
             """,parameters,token).ConfigureAwait(false);
         return new LookupPage(rows.Take(page.Size).ToArray(),rows.Count>page.Size);
     });

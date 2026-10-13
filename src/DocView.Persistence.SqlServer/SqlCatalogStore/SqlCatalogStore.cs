@@ -54,11 +54,19 @@ public sealed partial class SqlCatalogStore(ITransactionalDatabaseExecutor datab
     private async Task<CatalogSession?> ReadCurrentSessionAsync(CancellationToken token)
     {
         var rows = await database.QueryAsync<SessionRow>("Catalog.Session", """
-            SELECT TOP(2) employee.КодСотрудника AS EmployeeId,settings.КодЛица AS Organization,
-              settings.ПорядокГруппировки AS Grouping,settings.ДокументыПодуровней AS Sublevels,
-              CONVERT(int,settings.ФильтрДатыДокумента) AS DocumentFilter,CONVERT(int,settings.ФильтрДатыАрхивирования) AS ArchiveFilter,person.Кличка AS OrganizationCaption
-            FROM Инвентаризация.dbo.Сотрудники employee LEFT JOIN dbo.Настройки settings ON settings.SID=employee.SID
-              LEFT JOIN Справочники.dbo.vwЛица person ON person.КодЛица=settings.КодЛица WHERE employee.SID=SUSER_SID();
+            SELECT TOP (2) employee.КодСотрудника AS EmployeeId,
+            settings.КодЛица AS Organization,
+            settings.ПорядокГруппировки AS Grouping,
+            settings.ДокументыПодуровней AS Sublevels,
+            CONVERT (int, settings.ФильтрДатыДокумента) AS DocumentFilter,
+            CONVERT (int, settings.ФильтрДатыАрхивирования) AS ArchiveFilter,
+            person.Кличка AS OrganizationCaption
+            FROM Инвентаризация.dbo.Сотрудники employee
+            LEFT
+            JOIN dbo.Настройки settings ON settings.SID = employee.SID
+            LEFT
+            JOIN Справочники.dbo.vwЛица person ON person.КодЛица = settings.КодЛица
+            WHERE employee.SID = SUSER_SID ();
             """, null, token).ConfigureAwait(false);
         var row = rows.SingleOrDefault(); return row is null ? null : new CatalogSession(row.EmployeeId, row.Grouping is null ? null : new(row.Organization, CatalogPreferences.ParseGrouping(row.Grouping), row.Sublevels ?? false, row.DocumentFilter ?? 0, row.ArchiveFilter ?? 0)) { CurrentOrganizationCaption = row.OrganizationCaption };
     }
@@ -95,11 +103,22 @@ public sealed partial class SqlCatalogStore(ITransactionalDatabaseExecutor datab
     public Task<DocumentDetails?> ReadDetailsAsync(int documentId, CatalogPath path, CatalogPreferences preferences, CancellationToken token) => Translate(async () =>
     {
         var parameters = CatalogSql.Parameters(path, preferences); parameters["Id"] = documentId;
-        var rows = await database.QueryAsync<DocumentDetails>("Catalog.Details", CatalogSql.ReadGuard + CatalogSql.Dates + $"""
-            SELECT d.КодДокумента AS DocumentId,COALESCE(NULLIF(d.НазваниеДокумента,N''),type.ТипДокумента,N'') AS Title,
-            COALESCE(type.ТипДокумента,N'') AS TypeName,COALESCE(d.НомерДокумента,N'') AS Number,d.ДатаДокумента AS DocumentDate,
-            COALESCE(d.Описание,N'') AS Description,d.Защищен AS Protection,d.КодИзображенияДокументаОсновного AS MainImageId,d.Сохранено AS SavedAt,d.Изменено AS ModifiedAt
-            FROM dbo.vwДокументы d LEFT JOIN dbo.ТипыДокументов type ON type.КодТипаДокумента=d.КодТипаДокумента WHERE d.КодДокумента=@Id AND {CatalogSql.DocumentFilter};
+        var rows = await database.QueryAsync<DocumentDetails>("Catalog.Details", CatalogSql.ReadGuard + CatalogSql.Dates + $$"""
+            SELECT d.КодДокумента AS DocumentId,
+            COALESCE (NULLIF (d.НазваниеДокумента, N''), type.ТипДокумента, N'') AS Title,
+            COALESCE (type.ТипДокумента, N'') AS TypeName,
+            COALESCE (d.НомерДокумента, N'') AS Number,
+            d.ДатаДокумента AS DocumentDate,
+            COALESCE (d.Описание, N'') AS Description,
+            d.Защищен AS Protection,
+            d.КодИзображенияДокументаОсновного AS MainImageId,
+            d.Сохранено AS SavedAt,
+            d.Изменено AS ModifiedAt
+            FROM dbo.vwДокументы d
+            LEFT
+            JOIN dbo.ТипыДокументов type ON type.КодТипаДокумента = d.КодТипаДокумента
+            WHERE d.КодДокумента = @Id
+            AND {{CatalogSql.DocumentFilter}};
             """, parameters, token).ConfigureAwait(false); return rows.SingleOrDefault();
     });
     /// <inheritdoc />
@@ -110,16 +129,46 @@ public sealed partial class SqlCatalogStore(ITransactionalDatabaseExecutor datab
     {
         var parameters = CatalogSql.Parameters(CatalogPath.Root, new(null, CatalogGrouping.None, true), page); parameters["Id"] = documentId;
         parameters["Direction"] = (int)direction;
-        var rows = await database.QueryAsync<CatalogDocument>("Catalog.Linked", CatalogSql.DocumentPrelude + $"""
-            ;WITH Visible AS (SELECT {CatalogSql.DocumentColumns}
-              FROM dbo.vwДокументы d LEFT JOIN dbo.ТипыДокументов type ON type.КодТипаДокумента=d.КодТипаДокумента
-              WHERE EXISTS(SELECT 1 FROM dbo.vwДокументы owner WHERE owner.КодДокумента=@Id)
-                AND EXISTS(SELECT 1 FROM dbo.vwСвязиДокументов link WHERE
-                  ((@Direction=0 OR @Direction=2) AND link.КодДокументаВытекающего=@Id AND link.КодДокументаОснования=d.КодДокумента)
-                  OR ((@Direction=1 OR @Direction=2) AND link.КодДокументаОснования=@Id AND link.КодДокументаВытекающего=d.КодДокумента))),
-            Ordered AS (SELECT *,ROW_NUMBER() OVER(ORDER BY {DocumentOrderSql.For(page.Sort, "DocumentId ASC")}) AS RowNumber FROM Visible)
-            SELECT DocumentId,TypeId,TypeName,Title,Number,DocumentDate,Description,IsRead,MainImageId,AccountingMarks FROM Ordered
-              WHERE RowNumber>@Offset AND RowNumber<=@EndRow ORDER BY RowNumber;
+        var rows = await database.QueryAsync<CatalogDocument>("Catalog.Linked", CatalogSql.DocumentPrelude + $$"""
+            ;
+            WITH Visible AS (
+                SELECT {{CatalogSql.DocumentColumns}}
+                FROM dbo.vwДокументы d
+                LEFT
+                JOIN dbo.ТипыДокументов type ON type.КодТипаДокумента = d.КодТипаДокумента
+                WHERE EXISTS (
+                    SELECT 1
+                    FROM dbo.vwДокументы owner
+                    WHERE owner.КодДокумента = @Id)
+                AND EXISTS (
+                    SELECT 1
+                    FROM dbo.vwСвязиДокументов link
+                    WHERE ((@Direction = 0
+                            OR @Direction = 2)
+                        AND link.КодДокументаВытекающего = @Id
+                        AND link.КодДокументаОснования = d.КодДокумента)
+                    OR ((@Direction = 1
+                            OR @Direction = 2)
+                        AND link.КодДокументаОснования = @Id
+                        AND link.КодДокументаВытекающего = d.КодДокумента))),
+            Ordered AS (
+                SELECT *, ROW_NUMBER () OVER (
+                    ORDER BY {{DocumentOrderSql.For(page.Sort, "DocumentId ASC")}}) AS RowNumber
+                FROM Visible)
+            SELECT DocumentId,
+            TypeId,
+            TypeName,
+            Title,
+            Number,
+            DocumentDate,
+            Description,
+            IsRead,
+            MainImageId,
+            AccountingMarks
+            FROM Ordered
+            WHERE RowNumber > @Offset
+            AND RowNumber <= @EndRow
+            ORDER BY RowNumber;
             """, parameters, token).ConfigureAwait(false); return new CatalogDocumentPage(rows.Take(page.Size).ToArray(), rows.Count > page.Size);
     });
     /// <summary>Translates centralized failures without exposing provider SQL or connection details.</summary>

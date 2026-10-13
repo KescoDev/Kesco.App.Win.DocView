@@ -18,7 +18,11 @@ public sealed partial class SqlDatabaseExecutor
     {
         private readonly SqlMapper.IDynamicParameters parameters = original as SqlMapper.IDynamicParameters ?? new DynamicParameters(original);
         public void AddParameters(IDbCommand command, SqlMapper.Identity identity)
-        { parameters.AddParameters(command, identity); applyBudget(command); observation?.Bind((SqlCommand)command); }
+        {
+            parameters.AddParameters(command, identity);
+            SqlTextFormatting.PrepareCommand(command); // Includes Dapper's expanded IN/list parameters; this is the wire text.
+            applyBudget(command); observation?.Bind((SqlCommand)command);
+        }
         public void OnCompleted() { if (parameters is SqlMapper.IParameterCallbacks callbacks) callbacks.OnCompleted(); }
     }
 
@@ -29,7 +33,8 @@ public sealed partial class SqlDatabaseExecutor
         private readonly Guid id = Guid.NewGuid();
         private readonly Guid? operationId = ManagementOperationSpan.CurrentId;
         private readonly Stopwatch watch = Stopwatch.StartNew();
-        private readonly string database, operation, text;
+        private readonly string database, operation;
+        private string text;
         private readonly CommandType type;
         private readonly SqlConnectionObservation connection;
         private long startTick = Stopwatch.GetTimestamp();
@@ -45,7 +50,7 @@ public sealed partial class SqlDatabaseExecutor
             if (!deferred) { active = true; Publish(OperationOutcome.Active, null, null); }
         }
         internal void Bind(SqlCommand command)
-        { parameters = command.Parameters.Cast<SqlParameter>().ToArray(); watch.Restart(); startTick = Stopwatch.GetTimestamp(); active = true; Publish(OperationOutcome.Active, null, null); }
+        { text = command.CommandText; parameters = command.Parameters.Cast<SqlParameter>().ToArray(); watch.Restart(); startTick = Stopwatch.GetTimestamp(); active = true; Publish(OperationOutcome.Active, null, null); }
         internal void End(OperationOutcome outcome, long? rows = null, Exception? error = null)
         { if (ended || !active) return; ended = true; Publish(outcome, rows is >= 0 ? rows : null, error); }
         private void Publish(OperationOutcome outcome, long? rows, Exception? error)

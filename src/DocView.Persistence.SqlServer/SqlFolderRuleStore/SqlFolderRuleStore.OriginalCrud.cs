@@ -23,7 +23,11 @@ public sealed partial class SqlFolderRuleStore
         if (first.Outcome != FolderRuleOutcome.Completed)
             return new(first.Outcome, first.Id is null ? null : Snapshot(first, destination));
         IReadOnlyList<int> actors;
-        try { actors = await database.QueryAsync<int>("FolderRule.Actor", "SELECT КодСотрудника FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID()", null, token).ConfigureAwait(false); }
+        try { actors = await database.QueryAsync<int>("FolderRule.Actor", """
+            SELECT КодСотрудника
+            FROM Инвентаризация.dbo.Сотрудники
+            WHERE SID = SUSER_SID ()
+            """, null, token).ConfigureAwait(false); }
         catch (DatabaseFailureException error) { throw Failure(error.OperationId, false, 0); }
         if (actors.Count != 1 || actors[0] <= 0) return new(FolderRuleOutcome.Unavailable);
         // Submit only the original writable fields, not the private revision XML or actor preflight values.

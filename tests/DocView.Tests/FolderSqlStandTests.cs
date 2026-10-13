@@ -29,7 +29,14 @@ public sealed class FolderSqlStandTests
             Assert.Equal(original.EmployeeId, after.EditorId); Assert.Equal(original.DocumentCount, after.DocumentCount);
             Assert.Null(await writer.RenameAsync(new(original.EmployeeId + 1, original.Id), "forbidden", default));
             int foreign = Assert.Single(await executor.QueryAsync<int>("Test.ForeignFolder",
-                "SELECT КодПапкиДокументов FROM dbo.ПапкиДокументов WHERE КодСотрудника=(SELECT КодСотрудника FROM Инвентаризация.dbo.Сотрудники WHERE Login='docview.test.reviewer')", null, default));
+                """
+                    SELECT КодПапкиДокументов
+                    FROM dbo.ПапкиДокументов
+                    WHERE КодСотрудника = (
+                        SELECT КодСотрудника
+                        FROM Инвентаризация.dbo.Сотрудники
+                        WHERE Login = 'docview.test.reviewer')
+                    """, null, default));
             Assert.Null(await writer.RenameAsync(new(original.EmployeeId, foreign), "forbidden", default));
             Assert.Null(await writer.RenameAsync(new(original.EmployeeId), "forbidden", default));
         }
@@ -41,7 +48,10 @@ public sealed class FolderSqlStandTests
     {
         var executor = Executor(); var folder = await GuardedFolder(executor);
         var args = new { FolderId = folder.Id, Name = "Не сохранять — тест отката" };
-        const string update = "UPDATE dbo.vwПапкиДокументов SET ПапкаДокументов=@Name WHERE КодПапкиДокументов=@FolderId; ";
+        const string update = """
+            UPDATE dbo.vwПапкиДокументов SET ПапкаДокументов = @Name
+            WHERE КодПапкиДокументов = @FolderId; 
+            """;
         await Assert.ThrowsAsync<DatabaseFailureException>(() => executor.WriteAsync<int>("Test.RollbackError",
             update + "RAISERROR('Synthetic failure',16,1); SELECT 1;", args, default));
         await AssertOriginal();
@@ -58,22 +68,42 @@ public sealed class FolderSqlStandTests
     }
 
     private const string StateSql = """
-        SELECT f.КодПапкиДокументов AS Id, f.КодСотрудника AS EmployeeId, f.ПапкаДокументов AS Name,
-            f.Parent AS ParentId, f.L, f.R, f.Изменил AS EditorId,
-            (SELECT COUNT(*) FROM dbo.ДокументыВРаботе w WHERE w.КодПапкиДокументов=f.КодПапкиДокументов) AS DocumentCount
-        FROM dbo.vwПапкиДокументов f WHERE f.КодПапкиДокументов=@FolderId;
+        SELECT f.КодПапкиДокументов AS Id,
+        f.КодСотрудника AS EmployeeId,
+        f.ПапкаДокументов AS Name,
+        f.Parent AS ParentId,
+        f.L,
+        f.R,
+        f.Изменил AS EditorId,
+        (
+            SELECT COUNT (*)
+            FROM dbo.ДокументыВРаботе w
+            WHERE w.КодПапкиДокументов = f.КодПапкиДокументов) AS DocumentCount
+        FROM dbo.vwПапкиДокументов f
+        WHERE f.КодПапкиДокументов = @FolderId;
         """;
 
     private static async Task<FolderState> GuardedFolder(SqlDatabaseExecutor executor)
     {
         int id = Assert.Single(await executor.QueryAsync<int>("Test.FixtureGuard", """
-            SELECT f.КодПапкиДокументов FROM dbo.vwПапкиДокументов f
-            JOIN Инвентаризация.dbo.Сотрудники e ON e.КодСотрудника=f.КодСотрудника
-            WHERE e.SID=SUSER_SID() AND e.Login='docview.test.operator' AND e.Примечания=N'DOCVIEW-TEST-v1'
-            AND f.ПапкаДокументов='Пустая тестовая папка' AND CAST(SERVERPROPERTY('Edition') AS nvarchar(128)) LIKE '%Developer%'
-            AND NOT EXISTS(SELECT 1 FROM dbo.РегистрацияРассылки)
-            AND (SELECT COUNT(*) FROM dbo.Документы)=140
-            AND NOT EXISTS(SELECT 1 FROM dbo.Документы WHERE Описание NOT LIKE N'DOCVIEW-TEST-v1:%');
+            SELECT f.КодПапкиДокументов
+            FROM dbo.vwПапкиДокументов f
+            JOIN Инвентаризация.dbo.Сотрудники e ON e.КодСотрудника = f.КодСотрудника
+            WHERE e.SID = SUSER_SID ()
+            AND e.Login = 'docview.test.operator'
+            AND e.Примечания = N'DOCVIEW-TEST-v1'
+            AND f.ПапкаДокументов = 'Пустая тестовая папка'
+            AND CAST (SERVERPROPERTY ('Edition') AS nvarchar (128)) LIKE '%Developer%'
+            AND NOT EXISTS (
+                SELECT 1
+                FROM dbo.РегистрацияРассылки)
+            AND (
+                SELECT COUNT (*)
+                FROM dbo.Документы) = 140
+            AND NOT EXISTS (
+                SELECT 1
+                FROM dbo.Документы
+                WHERE Описание NOT LIKE N'DOCVIEW-TEST-v1:%');
             """, null, default));
         return Assert.Single(await executor.QueryAsync<FolderState>("Test.FixtureFolder", StateSql, new { FolderId = id }, default));
     }

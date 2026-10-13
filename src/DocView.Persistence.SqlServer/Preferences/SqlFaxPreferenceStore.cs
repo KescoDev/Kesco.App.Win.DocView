@@ -17,7 +17,11 @@ public sealed class SqlFaxPreferenceStore(ITextNonQueryDatabaseExecutor database
     public async Task<FaxPreferences> ReadAsync(CancellationToken token)
     {
         var row = (await database.QueryAsync<Row>("FaxPreferences.Read",
-            "SELECT TOP 1 ФаксыВходящиеТолькоНеСохранённые AS IncomingUnsavedOnly, ФаксыОтправленныеТолькоНеСохранённые AS OutgoingUnsavedOnly FROM vwНастройки",
+            """
+                SELECT TOP 1 ФаксыВходящиеТолькоНеСохранённые AS IncomingUnsavedOnly,
+                ФаксыОтправленныеТолькоНеСохранённые AS OutgoingUnsavedOnly
+                FROM vwНастройки
+                """,
             null, token).ConfigureAwait(false)).SingleOrDefault() ?? throw new InvalidOperationException("Operator settings mapping unavailable.");
         return new(row.IncomingUnsavedOnly ?? true, row.OutgoingUnsavedOnly ?? false);
     }

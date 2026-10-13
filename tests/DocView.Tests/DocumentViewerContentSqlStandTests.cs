@@ -15,15 +15,29 @@ public sealed class DocumentViewerContentSqlStandTests
         await using var db = await Fixture.CreateAsync(); var reader = new SqlDocumentContentReader(db, Environment.MachineName); var scope = new WorkDocumentContext(new(1));
         var before = await reader.ReadAsync(scope, 125, default); Assert.NotNull(before); Assert.NotEmpty(before.Images);
         int added = Assert.Single(await db.QueryAsync<int>("Test.ContentExtraVersion", """
-            DECLARE @New TABLE(Id int);
-            INSERT dbo.ИзображенияДокументов(КодДокумента,Сохранил,КодХранилища,ТипИзображения,Страниц,Размер,Изменил,Изменено)
-                OUTPUT INSERTED.КодИзображенияДокумента INTO @New
-                SELECT TOP(1) КодДокумента,Сохранил,КодХранилища,'PDF',3,1000,Изменил,GETUTCDATE()
-                FROM dbo.ИзображенияДокументов WHERE КодДокумента=125;
-            SELECT Id FROM @New;
+            DECLARE @New TABLE (Id int);
+            INSERT dbo.ИзображенияДокументов (КодДокумента, Сохранил, КодХранилища, ТипИзображения, Страниц, Размер, Изменил,
+                Изменено) OUTPUT INSERTED.КодИзображенияДокумента INTO @New
+            SELECT TOP (1) КодДокумента,
+            Сохранил,
+            КодХранилища,
+            'PDF',
+            3,
+            1000,
+            Изменил,
+            GETUTCDATE ()
+            FROM dbo.ИзображенияДокументов
+            WHERE КодДокумента = 125;
+            SELECT Id
+            FROM @New;
             """, null, default));
         // Original rotation trigger requires a signed rendition; seed the signature only inside this rollback transaction.
-        await db.ExecuteAsync("INSERT dbo.ПодписиДокументов(КодДокумента,КодИзображенияДокумента,КодСотрудникаЗА,ТипПодписи) VALUES(125,@Image,1,2); INSERT dbo.ИзображенияДокументовСтраницы(КодИзображенияДокумента,НомерСтраницы,УголПоворота) VALUES(@Image,2,90);", new { Image = added });
+        await db.ExecuteAsync("""
+            INSERT dbo.ПодписиДокументов (КодДокумента, КодИзображенияДокумента, КодСотрудникаЗА, ТипПодписи) VALUES (125, @Image,
+                1, 2);
+            INSERT dbo.ИзображенияДокументовСтраницы (КодИзображенияДокумента, НомерСтраницы, УголПоворота) VALUES (@Image,
+                2, 90);
+            """, new { Image = added });
         var snapshot = await reader.ReadAsync(scope, 125, default); Assert.NotNull(snapshot); Assert.Equal(before.MainImageId, snapshot.MainImageId);
         var image = Assert.Single(snapshot.Images, x => x.ImageId == added); Assert.Equal("PDF", image.Format); Assert.Equal(1000, image.Bytes); Assert.Equal(3, image.Pages);
         Assert.True(image.SavedBy > 0); Assert.True(image.ModifiedBy > 0); Assert.True(image.StorageModifiedBy > 0);
@@ -36,7 +50,11 @@ public sealed class DocumentViewerContentSqlStandTests
     {
         await using var db = await Fixture.CreateAsync(); var reader = new SqlDocumentContentReader(db, Environment.MachineName); var scope = new WorkDocumentContext(new(1));
         var snapshot = await reader.ReadAsync(scope, 125, default); Assert.NotNull(snapshot); int image = snapshot.Images[0].ImageId;
-        await db.ExecuteAsync("DELETE dbo.ДокументыВРаботе WHERE КодСотрудника=1 AND КодДокумента=125;");
+        await db.ExecuteAsync("""
+            DELETE dbo.ДокументыВРаботе
+            WHERE КодСотрудника = 1
+            AND КодДокумента = 125;
+            """);
         Assert.Null(await reader.ReadAsync(scope, 125, default)); Assert.Null(await reader.ReadPageAsync(scope, 125, image, 0, default));
         Assert.Null(await ((IArchiveLocationProvider)reader).ReadAsync(scope, 125, image, default)); Assert.Null(await reader.ReadFormAsync(scope, 125, default));
     }
@@ -46,7 +64,11 @@ public sealed class DocumentViewerContentSqlStandTests
         await using var db = await Fixture.CreateAsync(); var reader = new SqlDocumentContentReader(db, Environment.MachineName); var scope = new WorkDocumentContext(new(2, 4));
         Assert.Null(await reader.ReadAsync(scope, 139, default)); await db.GrantAsync(0);
         var snapshot = await reader.ReadAsync(scope, 139, default); Assert.NotNull(snapshot); Assert.NotEmpty(snapshot.Images);
-        await db.ExecuteAsync("INSERT dbo.ДокументыДанные(КодДокумента) VALUES(139); UPDATE dbo.Документы SET КодИзображенияДокументаОсновного=NULL WHERE КодДокумента=139;");
+        await db.ExecuteAsync("""
+            INSERT dbo.ДокументыДанные (КодДокумента) VALUES (139);
+            UPDATE dbo.Документы SET КодИзображенияДокументаОсновного = NULL
+            WHERE КодДокумента = 139;
+            """);
         snapshot = await reader.ReadAsync(scope, 139, default); Assert.NotNull(snapshot); Assert.True(snapshot.HasElectronicData); Assert.Null(snapshot.MainImageId);
         Assert.NotEmpty(snapshot.Images); var form = await reader.ReadFormAsync(scope, 139, default); Assert.NotNull(form); Assert.True(form.HasElectronicData); Assert.True(form.HasImages);
         await db.ResetGrantAsync(); Assert.Null(await reader.ReadAsync(scope, 139, default));
@@ -55,7 +77,10 @@ public sealed class DocumentViewerContentSqlStandTests
     public async Task CorruptStoredFormatIsIntegrityErrorRatherThanEmptyOrAnotherVariant()
     {
         await using var db = await Fixture.CreateAsync(); var reader = new SqlDocumentContentReader(db, Environment.MachineName);
-        await db.ExecuteAsync("UPDATE dbo.ИзображенияДокументов SET ТипИзображения='JPG' WHERE КодДокумента=125;");
+        await db.ExecuteAsync("""
+            UPDATE dbo.ИзображенияДокументов SET ТипИзображения = 'JPG'
+            WHERE КодДокумента = 125;
+            """);
         await Assert.ThrowsAsync<InvalidDataException>(() => reader.ReadAsync(new WorkDocumentContext(new(1)), 125, default));
     }
 
@@ -69,14 +94,19 @@ public sealed class DocumentViewerContentSqlStandTests
         var grants = new SqlSharedFolderStore(db, db);
         Assert.Equal(SharedGrantOutcome.Completed, (await grants.EditGrantsAsync(root, [new(1, SharedFolderAccess.ReadOnly, null)], default)).Outcome);
         await db.ExecuteAsync("""
-            UPDATE dbo.ПапкиДокументов SET КодСотрудника=2 WHERE КодПапкиДокументов IN(@Root,@Child);
-            INSERT dbo.ДокументыВРаботе(КодДокумента,КодСотрудника,КодПапкиДокументов) VALUES(124,2,@Child),(140,2,@Child);
+            UPDATE dbo.ПапкиДокументов SET КодСотрудника = 2
+            WHERE КодПапкиДокументов IN (@Root, @Child);
+            INSERT dbo.ДокументыВРаботе (КодДокумента, КодСотрудника, КодПапкиДокументов) VALUES (124, 2, @Child),
+            (140, 2, @Child);
             """, new { Root = root.FolderId, Child = child.FolderId });
         var reader = new SqlDocumentContentReader(db, Environment.MachineName);
         var scope = new SharedDocumentContext(new(2, child.FolderId!.Value));
         int image = await AssertReadable(reader, scope, 124);
         Assert.Null(await reader.ReadAsync(scope, 140, default));
-        await db.ExecuteAsync("DELETE dbo.ПапкиДокументовОбщийДоступ WHERE КодПапкиДокументов=@Id;", new { Id = root.FolderId });
+        await db.ExecuteAsync("""
+            DELETE dbo.ПапкиДокументовОбщийДоступ
+            WHERE КодПапкиДокументов = @Id;
+            """, new { Id = root.FolderId });
         await AssertRevoked(reader, scope, 124, image);
         Assert.NotNull(await reader.ReadAsync(new DocumentNodeContext(124), 124, default));
     }
@@ -85,7 +115,10 @@ public sealed class DocumentViewerContentSqlStandTests
     public async Task CatalogPreferenceSnapshotAndFoundMembershipAreRecheckedOnEveryContentRead()
     {
         await using var db = await Fixture.CreateAsync();
-        await db.ExecuteAsync("INSERT Инвентаризация.dbo.Роли(КодРоли,Роль) VALUES(11,'DV-Content-catalog'); INSERT Инвентаризация.dbo.РолиСотрудников(КодРоли,КодСотрудника) VALUES(11,1);");
+        await db.ExecuteAsync("""
+            INSERT Инвентаризация.dbo.Роли (КодРоли, Роль) VALUES (11, 'DV-Content-catalog');
+            INSERT Инвентаризация.dbo.РолиСотрудников (КодРоли, КодСотрудника) VALUES (11, 1);
+            """);
         var store = new SqlCatalogStore(db);
         var preferences = new CatalogPreferences(null, CatalogGrouping.None);
         Assert.Equal(CatalogWriteOutcome.Completed, (await store.SavePreferencesAsync(preferences, null, default)).Outcome);
@@ -118,12 +151,18 @@ public sealed class DocumentViewerContentSqlStandTests
         var reader = new SqlDocumentContentReader(db, Environment.MachineName);
         var saved = new SavedQueryDocumentContext(1, snapshot, query);
         int image = await AssertReadable(reader, saved, 125);
-        await db.ExecuteAsync("UPDATE dbo.Запросы SET [XML]=@Xml WHERE КодЗапроса=@Id;", new { Xml = xml + " ", snapshot.Id });
+        await db.ExecuteAsync("""
+            UPDATE dbo.Запросы SET [XML] = @Xml
+            WHERE КодЗапроса = @Id;
+            """, new { Xml = xml + " ", snapshot.Id });
         await AssertRevoked(reader, saved, 125, image);
         var direct = new AdHocQueryDocumentContext(1, query);
         Assert.Equal(image, await AssertReadable(reader, direct, 125));
         await AssertRevoked(reader, new AdHocQueryDocumentContext(2, query), 125, image);
-        await db.ExecuteAsync("UPDATE Инвентаризация.dbo.Сотрудники SET SID=NULL WHERE КодСотрудника=1;");
+        await db.ExecuteAsync("""
+            UPDATE Инвентаризация.dbo.Сотрудники SET SID = NULL
+            WHERE КодСотрудника = 1;
+            """);
         await AssertRevoked(reader, direct, 125, image);
     }
 
@@ -131,7 +170,10 @@ public sealed class DocumentViewerContentSqlStandTests
     public async Task LinkRemovalRevokesNodeAndNestedPreviewWithoutBroadeningToVisibleTarget()
     {
         await using var db = await Fixture.CreateAsync();
-        await db.ExecuteAsync("INSERT dbo.СвязиДокументов(КодДокументаОснования,КодДокументаВытекающего,ПорядокОснования,ПорядокВытекающего,Изменил,Изменено) VALUES(123,124,0,0,1,GETUTCDATE());");
+        await db.ExecuteAsync("""
+            INSERT dbo.СвязиДокументов (КодДокументаОснования, КодДокументаВытекающего, ПорядокОснования, ПорядокВытекающего,
+                Изменил, Изменено) VALUES (123, 124, 0, 0, 1, GETUTCDATE ());
+            """);
         var reader = new SqlDocumentContentReader(db, Environment.MachineName);
         var node = new DocumentNodeContext(123, CatalogLinkDirection.Results);
         var origin = new AdHocQueryDocumentContext(1, new([new DocumentIdsCriterion([123])], FoundSearchMode.Replace));
@@ -139,7 +181,11 @@ public sealed class DocumentViewerContentSqlStandTests
         int image = await AssertReadable(reader, node, 124);
         Assert.Equal(image, await AssertReadable(reader, related, 124));
         await AssertRevoked(reader, origin, 124, image);
-        await db.ExecuteAsync("DELETE dbo.СвязиДокументов WHERE КодДокументаОснования=123 AND КодДокументаВытекающего=124;");
+        await db.ExecuteAsync("""
+            DELETE dbo.СвязиДокументов
+            WHERE КодДокументаОснования = 123
+            AND КодДокументаВытекающего = 124;
+            """);
         await AssertRevoked(reader, node, 124, image);
         await AssertRevoked(reader, related, 124, image);
         Assert.NotNull(await reader.ReadAsync(new DocumentNodeContext(124), 124, default));

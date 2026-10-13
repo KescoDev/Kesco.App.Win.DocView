@@ -23,16 +23,20 @@ public sealed class SqlBusinessAuditTests
         Assert.Equal(new[] { 0, 1 }, rows.Select(x => x.RecipientIndex));
         Assert.All(database.Writes, call =>
         {
-            Assert.Contains("INSERT logEmail", call.Sql); Assert.Contains("КодДокумента,КодИзображенияДокумента,КодСотрудника", call.Sql);
-            Assert.Contains("EmailПолучателя", call.Sql); Assert.Contains("ТемаПисьма,ТекстПисьма", call.Sql);
-            Assert.DoesNotContain("ВремяОтправки", call.Sql); Assert.DoesNotContain("ИдентификаторПисьма", call.Sql);
+            SqlTokenAssert.Contains("INSERT logEmail", call.Sql); SqlTokenAssert.Contains("КодДокумента,КодИзображенияДокумента,КодСотрудника", call.Sql);
+            SqlTokenAssert.Contains("EmailПолучателя", call.Sql); SqlTokenAssert.Contains("ТемаПисьма,ТекстПисьма", call.Sql);
+            SqlTokenAssert.DoesNotContain("ВремяОтправки", call.Sql); SqlTokenAssert.DoesNotContain("ИдентификаторПисьма", call.Sql);
             Assert.Equal(123, Parameter(call.Parameters, "DocId")); Assert.Equal(456, Parameter(call.Parameters, "ImageId"));
             Assert.True(Assert.IsType<DbString>(Parameter(call.Parameters, "RecipientEmail")).IsAnsi);
         });
-        Assert.Contains("КодЛицаПолучателяПодчинённого", database.Writes[0].Sql);
-        Assert.DoesNotContain("КодЛицаПолучателя", database.Writes[1].Sql);
+        SqlTokenAssert.Contains("КодЛицаПолучателяПодчинённого", database.Writes[0].Sql);
+        SqlTokenAssert.DoesNotContain("КодЛицаПолучателя", database.Writes[1].Sql);
         database.Result = 1; await audit.CorrelateAsync(rows, "SYNTHETIC-CONVERSATION", "SYNTHETIC-ITEM", default);
-        Assert.All(database.Writes.Skip(2), call => Assert.Contains("UPDATE logEmail SET ИдентификаторБеседы=@ConversationId,ИдентификаторПисьма=@ItemId WHERE КодEmail=@Id", call.Sql));
+        Assert.All(database.Writes.Skip(2), call => SqlTokenAssert.Contains("""
+            UPDATE logEmail SET ИдентификаторБеседы = @ConversationId,
+            ИдентификаторПисьма = @ItemId
+            WHERE КодEmail = @Id
+            """, call.Sql));
         Assert.Empty(database.Reads); // No schema/procedure inspection; source write contract only.
     }
 

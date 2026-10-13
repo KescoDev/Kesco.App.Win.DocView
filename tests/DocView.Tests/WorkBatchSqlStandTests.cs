@@ -27,7 +27,11 @@ public sealed class WorkBatchSqlStandTests
         var moved = await store.ApplyBatchAsync(copy with { Changes = [new(new(fixture.Owner), false)] }, default); Assert.Equal((0, 2, 0), Counts(moved));
         snapshot = await store.ReadBatchAsync(fixture.Owner, ids, default);
         Assert.All(snapshot!.Documents, d => Assert.Equal(fixture.Folder, Assert.Single(d.Placements).Folder));
-        int hidden = Assert.Single(await db.QueryAsync<int>("Test.BatchHidden", "SELECT КодДокумента FROM dbo.Документы WHERE НомерДокумента='DV-TEST-139'", null, default));
+        int hidden = Assert.Single(await db.QueryAsync<int>("Test.BatchHidden", """
+            SELECT КодДокумента
+            FROM dbo.Документы
+            WHERE НомерДокумента = 'DV-TEST-139'
+            """, null, default));
         Assert.Null(await store.ReadBatchAsync(fixture.Owner, [ids[0], hidden], default));
         Assert.Null(await store.ApplyBatchAsync(copy with { DocumentIds = [ids[0], hidden], EndWork = true, Changes = [] }, default));
         Assert.Null(await store.ApplyBatchAsync(copy with { EmployeeId = fixture.Owner + 1 }, default));
@@ -71,7 +75,11 @@ public sealed class WorkBatchSqlStandTests
         Assert.All(messages.Where(x => x.DocumentId != ids[0] || x.EmployeeId != fixture.Owner || x.ParentId.HasValue), x => Assert.Null(x.ReadAt));
         Assert.All((await store.ReadBatchAsync(fixture.Owner, ids, default))!.Documents, x => Assert.Empty(x.Placements));
         Assert.Empty((await store.ReadBatchAsync(fixture.Owner, ids, default))!.UnreadDocumentIds);
-        Assert.Equal(3, (await db.QueryAsync<int>("Test.BatchArchive", "SELECT КодДокумента FROM dbo.Документы WHERE Описание=@Marker", new { fixture.Marker }, default)).Count);
+        Assert.Equal(3, (await db.QueryAsync<int>("Test.BatchArchive", """
+            SELECT КодДокумента
+            FROM dbo.Документы
+            WHERE Описание = @Marker
+            """, new { fixture.Marker }, default)).Count);
     }
     private static (int, int, int) Counts(WorkBatchReceipt? receipt) => (receipt!.Added, receipt.Removed, receipt.ReadDocuments);
     [SqlStandFact]
@@ -81,7 +89,11 @@ public sealed class WorkBatchSqlStandTests
         var store = new SqlWorkBatchStore(f.Commands);
         await store.ApplyBatchAsync(new(f.Owner, ids, [new(new(f.Owner), true)]), default);
         var before = await SqlFixtureSnapshot.ReadAsync(f.Db);
-        Assert.Single(await f.Db.QueryAsync<DateTime>("Test.PopulatedActivity", "SELECT Когда FROM dbo.ПоследняяАктивностьСотрудника WHERE КодСотрудника=@Owner", new { f.Owner }, default));
+        Assert.Single(await f.Db.QueryAsync<DateTime>("Test.PopulatedActivity", """
+            SELECT Когда
+            FROM dbo.ПоследняяАктивностьСотрудника
+            WHERE КодСотрудника = @Owner
+            """, new { f.Owner }, default));
         var end = new WorkBatchRequest(f.Owner, ids, [], true, true);
         await Assert.ThrowsAsync<DocumentWorkException>(() => new SqlWorkBatchStore(new AfterWrite(f.Commands, "RAISERROR('Synthetic post-read failure',16,1);")).ApplyBatchAsync(end, default));
         Assert.Equal(before, await SqlFixtureSnapshot.ReadAsync(f.Db));
@@ -92,7 +104,13 @@ public sealed class WorkBatchSqlStandTests
         await Assert.ThrowsAsync<DocumentWorkException>(() => new SqlWorkBatchStore(new AfterWrite(timeout, "WAITFOR DELAY '00:00:05';")).ApplyBatchAsync(end, default));
         Assert.Equal(before, await SqlFixtureSnapshot.ReadAsync(f.Db));
         // Simulate losing the locked owned row inside this transaction; protection refuses and the real executor rolls back.
-        await Assert.ThrowsAsync<DocumentWorkException>(() => new SqlWorkBatchStore(new AfterWrite(f.Commands, "DELETE dbo.ПоследняяАктивностьСотрудника WHERE КодСотрудника=(SELECT КодСотрудника FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID());")).ApplyBatchAsync(end, default));
+        await Assert.ThrowsAsync<DocumentWorkException>(() => new SqlWorkBatchStore(new AfterWrite(f.Commands, """
+            DELETE dbo.ПоследняяАктивностьСотрудника
+            WHERE КодСотрудника = (
+                SELECT КодСотрудника
+                FROM Инвентаризация.dbo.Сотрудники
+                WHERE SID = SUSER_SID ());
+            """)).ApplyBatchAsync(end, default));
         Assert.Equal(before, await SqlFixtureSnapshot.ReadAsync(f.Db));
     }
     [SqlStandFact]
@@ -137,34 +155,65 @@ public sealed class WorkBatchSqlStandTests
         internal async Task SeedMessages()
         {
             await Db.WriteAsync<int>("Test.BatchMessages", """
-                DECLARE @A int,@B int,@C int,@D int;
-                INSERT dbo.Сообщения(Сообщение,КодДокумента,КодСотрудникаОтправителя,Отправитель) VALUES(@Marker,@Doc,@Owner,'test'); SET @A=CONVERT(int,SCOPE_IDENTITY());
-                INSERT dbo.Сообщения(Сообщение,КодДокумента,КодСотрудникаОтправителя,Отправитель) VALUES(@Marker,@Other,@Owner,'test'); SET @B=CONVERT(int,SCOPE_IDENTITY());
-                INSERT dbo.Сообщения(Сообщение,КодДокумента,КодСотрудникаОтправителя,Отправитель) VALUES(@Marker,@Doc,@Owner,'test'); SET @C=CONVERT(int,SCOPE_IDENTITY());
-                INSERT dbo.Сообщения(Сообщение,КодДокумента,КодСотрудникаОтправителя,Отправитель) VALUES(@Marker,@Doc,@Owner,'test'); SET @D=CONVERT(int,SCOPE_IDENTITY());
-                INSERT dbo.ПолучателиСообщений(КодСообщения,КодСотрудникаПолучателя,КодСообщенияОсновного)
-                    VALUES(@A,@Owner,NULL),(@B,@Owner,NULL),(@C,@Owner,NULL),(@D,@Owner,@A),(@A,@Owner+1,NULL);
+                DECLARE @A int,
+                @B int,
+                @C int,
+                @D int;
+                INSERT dbo.Сообщения (Сообщение, КодДокумента, КодСотрудникаОтправителя, Отправитель) VALUES (@Marker, @Doc, @Owner,
+                    'test');
+                SET @A = CONVERT (int, SCOPE_IDENTITY ());
+                INSERT dbo.Сообщения (Сообщение, КодДокумента, КодСотрудникаОтправителя, Отправитель) VALUES (@Marker, @Other, @Owner,
+                    'test');
+                SET @B = CONVERT (int, SCOPE_IDENTITY ());
+                INSERT dbo.Сообщения (Сообщение, КодДокумента, КодСотрудникаОтправителя, Отправитель) VALUES (@Marker, @Doc, @Owner,
+                    'test');
+                SET @C = CONVERT (int, SCOPE_IDENTITY ());
+                INSERT dbo.Сообщения (Сообщение, КодДокумента, КодСотрудникаОтправителя, Отправитель) VALUES (@Marker, @Doc, @Owner,
+                    'test');
+                SET @D = CONVERT (int, SCOPE_IDENTITY ());
+                INSERT dbo.ПолучателиСообщений (КодСообщения, КодСотрудникаПолучателя, КодСообщенияОсновного) VALUES (@A, @Owner,
+                    NULL),
+                (@B, @Owner, NULL),
+                (@C, @Owner, NULL),
+                (@D, @Owner, @A),
+                (@A, @Owner + 1, NULL);
                 SELECT 1;
                 """, new { Marker, Owner, Doc = Ids[0], Other = Ids[2] }, default);
         }
         internal Task<IReadOnlyList<MessageRow>> MessageRows() => Db.QueryAsync<MessageRow>("Test.BatchMessageState", """
-            SELECT s.КодДокумента AS DocumentId,p.КодСотрудникаПолучателя AS EmployeeId,p.КодСообщенияОсновного AS ParentId,p.Прочитано AS ReadAt
-            FROM dbo.ПолучателиСообщений p JOIN dbo.Сообщения s ON s.КодСообщения=p.КодСообщения WHERE s.Сообщение=@Marker ORDER BY s.КодСообщения,p.КодСотрудникаПолучателя;
+            SELECT s.КодДокумента AS DocumentId,
+            p.КодСотрудникаПолучателя AS EmployeeId,
+            p.КодСообщенияОсновного AS ParentId,
+            p.Прочитано AS ReadAt
+            FROM dbo.ПолучателиСообщений p
+            JOIN dbo.Сообщения s ON s.КодСообщения = p.КодСообщения
+            WHERE s.Сообщение = @Marker
+            ORDER BY s.КодСообщения,
+            p.КодСотрудникаПолучателя;
             """, new { Marker }, default);
         public async ValueTask DisposeAsync()
         {
             // Observe exact owned markers if a committed creation's returned ID was lost; never repeat creation.
             var observed = await Db.QueryAsync<int>("Test.BatchOwnedDocuments", """
-                SELECT TOP(4) КодДокумента FROM dbo.Документы
-                WHERE Описание=@Marker AND НомерДокумента=@Marker AND Сохранил=@Owner ORDER BY КодДокумента;
+                SELECT TOP (4) КодДокумента
+                FROM dbo.Документы
+                WHERE Описание = @Marker
+                AND НомерДокумента = @Marker
+                AND Сохранил = @Owner
+                ORDER BY КодДокумента;
                 """, new { Marker, Owner }, default);
             Assert.True(observed.Count <= 3, "Fixture refuses an expanded owned-document set");
             foreach (int id in Ids.Concat(observed).Distinct())
             {
                 await Db.WriteAsync<int>("Test.BatchMessageCleanup", """
-                    DELETE p FROM dbo.ПолучателиСообщений p JOIN dbo.Сообщения s ON s.КодСообщения=p.КодСообщения
-                        JOIN dbo.Документы d ON d.КодДокумента=s.КодДокумента
-                        WHERE d.КодДокумента=@Id AND d.Описание=@Marker AND d.Сохранил=@Owner AND s.Сообщение=@Marker;
+                    DELETE p
+                    FROM dbo.ПолучателиСообщений p
+                    JOIN dbo.Сообщения s ON s.КодСообщения = p.КодСообщения
+                    JOIN dbo.Документы d ON d.КодДокумента = s.КодДокумента
+                    WHERE d.КодДокумента = @Id
+                    AND d.Описание = @Marker
+                    AND d.Сохранил = @Owner
+                    AND s.Сообщение = @Marker;
                     SELECT 1;
                     """, new { Id = id, Marker, Owner }, default);
                 await CleanupDocument(Db, id, Owner, Marker);

@@ -23,14 +23,35 @@ public sealed class SqlSimilarDocumentReader(IBoundedProcedureQueryExecutor data
             var values = SqlDocumentPropertyStore.Parameters(query.Origin, query.CurrentDocumentId, out var prelude, out var filter);
             values["SimilarType"] = query.TypeId;
             values["SelectedPersons"] = new XElement("Persons", query.PersonIds.Select(id => new XElement("P", new XAttribute("Id", id)))).ToString(SaveOptions.DisableFormatting);
-            var actors = await database.QueryAsync<ActorRow>("Properties.SimilarPreflight", DocumentPropertySql.Actor + prelude + $"""
-                IF NOT EXISTS(SELECT 1 FROM dbo.vwДокументы d WHERE d.КодДокумента=@DocumentId AND ({filter})) RETURN;
-                IF NOT EXISTS(SELECT 1 FROM dbo.ТипыДокументов WHERE КодТипаДокумента=@SimilarType) RETURN;
-                DECLARE @SelectedXml xml=CONVERT(xml,@SelectedPersons);
-                IF EXISTS(SELECT p.value('@Id','int') FROM @SelectedXml.nodes('/Persons/P') n(p)
-                  WHERE NOT EXISTS(SELECT 1 FROM Справочники.dbo.vwЛица visible WHERE visible.КодЛица=p.value('@Id','int'))
-                    AND NOT EXISTS(SELECT 1 FROM dbo.ЛицаДокументов original WHERE original.КодДокумента=@DocumentId AND original.КодЛица=p.value('@Id','int'))) RETURN;
-                SELECT TOP(2) Язык AS Language FROM Инвентаризация.dbo.Сотрудники WHERE КодСотрудника=@PropertyActor;
+            var actors = await database.QueryAsync<ActorRow>("Properties.SimilarPreflight", DocumentPropertySql.Actor + prelude + $$"""
+                IF NOT EXISTS (
+                    SELECT 1
+                    FROM dbo.vwДокументы d
+                    WHERE d.КодДокумента = @DocumentId
+                    AND ({{filter}}))
+                RETURN;
+                IF NOT EXISTS (
+                    SELECT 1
+                    FROM dbo.ТипыДокументов
+                    WHERE КодТипаДокумента = @SimilarType)
+                RETURN;
+                DECLARE @SelectedXml xml = CONVERT (xml, @SelectedPersons);
+                IF EXISTS (
+                    SELECT p.value ('@Id', 'int')
+                    FROM @SelectedXml.nodes ('/Persons/P') n (p)
+                    WHERE NOT EXISTS (
+                        SELECT 1
+                        FROM Справочники.dbo.vwЛица visible
+                        WHERE visible.КодЛица = p.value ('@Id', 'int'))
+                    AND NOT EXISTS (
+                        SELECT 1
+                        FROM dbo.ЛицаДокументов original
+                        WHERE original.КодДокумента = @DocumentId
+                        AND original.КодЛица = p.value ('@Id', 'int')))
+                RETURN;
+                SELECT TOP (2) Язык AS Language
+                FROM Инвентаризация.dbo.Сотрудники
+                WHERE КодСотрудника = @PropertyActor;
                 """, values, token).ConfigureAwait(false);
             if (actors.Count != 1) return null;
             var rows = await OriginalSimilarProcedure.ReadAsync(database, "Properties.Similar", query.TypeId, query.Number, query.Date,

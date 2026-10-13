@@ -12,16 +12,22 @@ public sealed class IncomingFaxSearchSqlStandTests
     public async Task RestoredQueryUsesExistingTablesIncomingDirectionAndAnyStatus()
     {
         await using var db=await Fixture.CreateAsync();
-        Assert.Equal(0,Assert.Single(await db.QueryAsync<int>("Test.NoUdpSubscribers","SELECT COUNT(*) FROM dbo.РегистрацияРассылки",null,default)));
+        Assert.Equal(0,Assert.Single(await db.QueryAsync<int>("Test.NoUdpSubscribers","""
+            SELECT COUNT (*)
+            FROM dbo.РегистрацияРассылки
+            """,null,default)));
         foreach(var row in new (int Doc,int Direction,int Status,bool Link)[]{(1,1,0,true),(2,1,510,true),(3,2,0,true),(4,1,0,false),(139,1,0,true)})
         {
             await db.ExecuteAsync("""
-                INSERT dbo.[log](КодПапкиФаксов,Status,Direction,АдресОтправителя,АдресПолучателя,ВремяКонцаПередачи)
-                    VALUES(@Direction,@Status,@Direction,'synthetic sender','synthetic destination','20261001');
-                DECLARE @Fax int=CONVERT(int,SCOPE_IDENTITY());
-                IF @Link=1
-                    INSERT dbo.Факсы_ИзображенияДокументов(КодФакса,КодИзображенияДокумента)
-                        SELECT TOP(1) @Fax,КодИзображенияДокумента FROM dbo.ИзображенияДокументов WHERE КодДокумента=@Doc;
+                INSERT dbo.[log] (КодПапкиФаксов, Status, Direction, АдресОтправителя, АдресПолучателя, ВремяКонцаПередачи) VALUES (@Direction,
+                    @Status, @Direction, 'synthetic sender', 'synthetic destination', '20261001');
+                DECLARE @Fax int = CONVERT (int, SCOPE_IDENTITY ());
+                IF @Link = 1
+                INSERT dbo.Факсы_ИзображенияДокументов (КодФакса, КодИзображенияДокумента)
+                SELECT TOP (1) @Fax,
+                КодИзображенияДокумента
+                FROM dbo.ИзображенияДокументов
+                WHERE КодДокумента = @Doc;
                 """,new{row.Doc,row.Direction,row.Status,row.Link});
         }
         var store=new SqlFoundSearchStore(db);

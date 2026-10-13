@@ -18,8 +18,9 @@ public sealed class SqlPrintBusinessAudit(INonTransactionalDatabaseExecutor data
         try
         {
             var rows = await database.ExecuteNonAtomicAsync<int>("Print.Audit.Create", """
-                INSERT logPrint(КодИзображенияДокумента,СетевоеИмяКомпьютера,Принтер,ПричинаПечати)
-                VALUES(@ImageId,@Computer,@Printer,@Reason); SELECT CONVERT(int,SCOPE_IDENTITY());
+                INSERT logPrint (КодИзображенияДокумента, СетевоеИмяКомпьютера, Принтер, ПричинаПечати) VALUES (@ImageId, @Computer,
+                    @Printer, @Reason);
+                SELECT CONVERT (int, SCOPE_IDENTITY ());
                 """, new { ImageId = imageId, Computer = computerName, Printer = printer, Reason = reason }, token).ConfigureAwait(false);
             return rows.Count == 1 && rows[0] > 0 ? rows[0] : throw new DeliveryRefusalException(DeliveryIssue.AuditFailed);
         }

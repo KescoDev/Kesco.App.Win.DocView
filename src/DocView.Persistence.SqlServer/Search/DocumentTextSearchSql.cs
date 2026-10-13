@@ -13,7 +13,9 @@ internal static class DocumentTextSearchSql
         if (criterion.Value.Length == 0)
             return criterion.Field == DocumentTextField.Title ? "d.НазваниеДокументаRL<>N''" : "d.НомерДокумента=''";
         parameters[key + "Text"] = criterion.Value;
-        declarations.Add($"DECLARE @{key}Folded nvarchar(max)=Инвентаризация.dbo.fn_ReplaceRusLat(@{key}Text);");
+        declarations.Add($$"""
+            DECLARE @{{key}}Folded nvarchar (max) = Инвентаризация.dbo.fn_ReplaceRusLat (@{{key}}Text);
+            """);
         string own = Match(criterion.Field == DocumentTextField.Title ? "d.НазваниеДокументаRL" : "d.НомерДокументаRL",
             "@" + key + "Folded", key + "Own", criterion.Position, criterion.Value, declarations,
             criterion.Field == DocumentTextField.Number ? "d.НомерДокументаRLReverse" : null);
@@ -38,10 +40,14 @@ internal static class DocumentTextSearchSql
                 _ => $"(CHARINDEX({input},{field})=1 OR CHARINDEX(REVERSE({input}),{reversedField})=1)"
             };
         static string Escape(string source) => $"REPLACE(REPLACE(REPLACE(REPLACE({source},N'~',N'~~'),N'%',N'~%'),N'_',N'~_'),N'[',N'~[')";
-        declarations.Add($"DECLARE @{key}Esc nvarchar(max)={Escape(input)};");
+        declarations.Add($$"""
+            DECLARE @{{key}}Esc nvarchar (max) = {{Escape(input)}};
+            """);
         // Reverse the literal before escaping, preserving the legacy indexed reverse-number path.
         if (position == DocumentTextPosition.PrefixOrSuffix)
-            declarations.Add($"DECLARE @{key}ReverseEsc nvarchar(max)={Escape("REVERSE(" + input + ")")};");
+            declarations.Add($$"""
+                DECLARE @{{key}}ReverseEsc nvarchar (max) = {{Escape("REVERSE(" + input + ")")}};
+                """);
         string escaped = "@" + key + "Esc";
         return position switch
         {

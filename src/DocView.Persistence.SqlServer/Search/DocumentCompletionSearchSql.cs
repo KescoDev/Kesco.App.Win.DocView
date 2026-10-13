@@ -22,10 +22,12 @@ internal static class DocumentCompletionSearchSql
         if (!criterion.Completed) return $"(({form} AND NOT {Signature("")}) OR (NOT {form} AND {Unannulled("")}))";
         if (criterion.Employees.Count == 0) return Completed("");
         parameters[key] = new XElement("ids", criterion.Employees.Select(id => new XElement("id", id))).ToString(SaveOptions.DisableFormatting);
-        declarations.Add($"""
-            DECLARE @{key}Xml xml=CONVERT(xml,@{key});
-            DECLARE @{key}Employees TABLE(Id int PRIMARY KEY);
-            INSERT @{key}Employees SELECT x.n.value('.','int') FROM @{key}Xml.nodes('/ids/id') x(n);
+        declarations.Add($$"""
+            DECLARE @{{key}}Xml xml = CONVERT (xml, @{{key}});
+            DECLARE @{{key}}Employees TABLE (Id int PRIMARY KEY);
+            INSERT @{{key}}Employees
+            SELECT x.n.value ('.', 'int')
+            FROM @{{key}}Xml.nodes ('/ids/id') x (n);
             """);
         string match = Completed("AND s.КодСотрудника=actor.Id");
         return criterion.EveryEmployee ? $"NOT EXISTS(SELECT 1 FROM @{key}Employees actor WHERE NOT {match})"

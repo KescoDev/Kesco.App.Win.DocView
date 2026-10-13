@@ -67,7 +67,10 @@ public sealed class DocumentSignaturesSqlStandTests
         Assert.Equal(DocumentSignatureOutcome.Conflict, (await service.AddAsync(before, new(DocumentSignatureKind.Primary, 1, false, false), default)).Outcome);
         Assert.Equal(DocumentSignatureOutcome.Committed, (await service.RemoveAsync(added.Snapshot, added.Signature.Id, false, default)).Outcome);
         var clean = (await service.ReadAsync(scope, default))!;
-        await db.ExecuteAsync("UPDATE dbo.ИзображенияДокументов SET Изменил=2 WHERE КодИзображенияДокумента=@ImageId", new { ImageId = scope.ImageId });
+        await db.ExecuteAsync("""
+            UPDATE dbo.ИзображенияДокументов SET Изменил = 2
+            WHERE КодИзображенияДокумента = @ImageId
+            """, new { ImageId = scope.ImageId });
         Assert.Equal(DocumentSignatureOutcome.Conflict, (await service.AddAsync(clean, new(DocumentSignatureKind.Primary, 1, false, false), default)).Outcome);
     }
 }

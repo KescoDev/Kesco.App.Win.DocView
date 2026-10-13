@@ -24,10 +24,22 @@ public sealed class SqlDocumentCreationFactsReader(IDatabaseExecutor database) :
         try
         {
             var types = await database.QueryAsync<TypeRow>("Save.Creation.Type", """
-                IF (SELECT COUNT(*) FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID())<>1 RETURN;
-                SELECT t.КодТипаДокумента AS TypeId,CONVERT(bit,CASE WHEN t.NameExist>0 THEN 1 ELSE 0 END) AS HasCustomName
-                FROM dbo.ТипыДокументов t WHERE t.КодТипаДокумента=@TypeId AND EXISTS(
-                  SELECT 1 FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID() AND КодСотрудника=@ActorId);
+                IF (
+                    SELECT COUNT (*)
+                    FROM Инвентаризация.dbo.Сотрудники
+                    WHERE SID = SUSER_SID ()) <> 1
+                RETURN;
+                SELECT t.КодТипаДокумента AS TypeId,
+                CONVERT (bit, CASE WHEN t.NameExist > 0 THEN 1
+                    ELSE 0
+                    END) AS HasCustomName
+                FROM dbo.ТипыДокументов t
+                WHERE t.КодТипаДокумента = @TypeId
+                AND EXISTS (
+                    SELECT 1
+                    FROM Инвентаризация.dbo.Сотрудники
+                    WHERE SID = SUSER_SID ()
+                    AND КодСотрудника = @ActorId);
                 """, new { TypeId = input.Values.TypeId, ActorId = actorId }, token).ConfigureAwait(false);
             if (types.Count == 0) return null;
             if (types.Count != 1 || types[0].TypeId != input.Values.TypeId) throw new InvalidDataException("Invalid creation type observation.");
@@ -35,7 +47,9 @@ public sealed class SqlDocumentCreationFactsReader(IDatabaseExecutor database) :
             if (people.IsEmpty) return new(type.TypeId, type.HasCustomName, false, false);
             var selected = new { PersonIds = people.ToArray() };
             var visible = await database.QueryAsync<int>("Save.Creation.Persons", """
-                SELECT TOP(1) КодЛица FROM Справочники.dbo.vwЛицаХолдингаАктуальные WHERE КодЛица IN @PersonIds;
+                SELECT TOP (1) КодЛица
+                FROM Справочники.dbo.vwЛицаХолдингаАктуальные
+                WHERE КодЛица IN @PersonIds;
                 """, selected, token).ConfigureAwait(false);
             if (visible.Count > 1 || visible.Any(value => value <= 0 || !people.Contains(value)))
                 throw new InvalidDataException("Invalid creation person observation.");
@@ -43,7 +57,10 @@ public sealed class SqlDocumentCreationFactsReader(IDatabaseExecutor database) :
             if (type.TypeId is 2283 or 2070 or 2071 or 2284)
             {
                 var territories = await database.QueryAsync<int?>("Save.Creation.Country", """
-                    SELECT TOP(1) КодТерритории FROM Справочники.dbo.vwЛица WHERE КодЛица IN @PersonIds AND КодТерритории<>188;
+                    SELECT TOP (1) КодТерритории
+                    FROM Справочники.dbo.vwЛица
+                    WHERE КодЛица IN @PersonIds
+                    AND КодТерритории <> 188;
                     """, selected, token).ConfigureAwait(false);
                 if (territories.Count > 1) throw new InvalidDataException("Invalid creation country observation.");
                 int territory = territories.SingleOrDefault() ?? 0;

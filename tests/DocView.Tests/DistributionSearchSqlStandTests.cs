@@ -65,21 +65,27 @@ public sealed class DistributionSearchSqlStandTests
     public async Task ActualFaxViewRespectsSuccessfulOutgoingEventsAndCurrentEmployeeMapping()
     {
         await using var db=await Fixture.CreateAsync();
-        Assert.Equal(0,Assert.Single(await db.QueryAsync<int>("Test.NoUdpSubscribers","SELECT COUNT(*) FROM dbo.РегистрацияРассылки",null,default)));
+        Assert.Equal(0,Assert.Single(await db.QueryAsync<int>("Test.NoUdpSubscribers","""
+            SELECT COUNT (*)
+            FROM dbo.РегистрацияРассылки
+            """,null,default)));
         await db.ExecuteAsync("""
-            DECLARE @Sender varchar(150)=(SELECT LoginFull FROM Инвентаризация.dbo.Сотрудники WHERE КодСотрудника=1);
-            INSERT dbo.[log](КодПапкиФаксов,Status,Direction,АдресОтправителя,АдресПолучателя,ВремяКонцаПередачи)
-                VALUES(2,0,2,@Sender,'+111','20261001');
-            DECLARE @Fax int=CONVERT(int,SCOPE_IDENTITY());
-            INSERT dbo.Факсы_ИзображенияДокументов(КодФакса,КодИзображенияДокумента) VALUES(@Fax,2);
-            INSERT dbo.[log](КодПапкиФаксов,Status,Direction,АдресОтправителя,АдресПолучателя,ВремяКонцаПередачи)
-                VALUES(2,510,2,@Sender,'+111','20261001');
-            SET @Fax=CONVERT(int,SCOPE_IDENTITY());
-            INSERT dbo.Факсы_ИзображенияДокументов(КодФакса,КодИзображенияДокумента) VALUES(@Fax,3);
-            INSERT dbo.[log](КодПапкиФаксов,Status,Direction,АдресОтправителя,АдресПолучателя,ВремяКонцаПередачи)
-                VALUES(1,0,1,@Sender,'+111','20261001');
-            SET @Fax=CONVERT(int,SCOPE_IDENTITY());
-            INSERT dbo.Факсы_ИзображенияДокументов(КодФакса,КодИзображенияДокумента) VALUES(@Fax,4);
+            DECLARE @Sender varchar (150) = (
+                SELECT LoginFull
+                FROM Инвентаризация.dbo.Сотрудники
+                WHERE КодСотрудника = 1);
+            INSERT dbo.[log] (КодПапкиФаксов, Status, Direction, АдресОтправителя, АдресПолучателя, ВремяКонцаПередачи) VALUES (2,
+                0, 2, @Sender, '+111', '20261001');
+            DECLARE @Fax int = CONVERT (int, SCOPE_IDENTITY ());
+            INSERT dbo.Факсы_ИзображенияДокументов (КодФакса, КодИзображенияДокумента) VALUES (@Fax, 2);
+            INSERT dbo.[log] (КодПапкиФаксов, Status, Direction, АдресОтправителя, АдресПолучателя, ВремяКонцаПередачи) VALUES (2,
+                510, 2, @Sender, '+111', '20261001');
+            SET @Fax = CONVERT (int, SCOPE_IDENTITY ());
+            INSERT dbo.Факсы_ИзображенияДокументов (КодФакса, КодИзображенияДокумента) VALUES (@Fax, 3);
+            INSERT dbo.[log] (КодПапкиФаксов, Status, Direction, АдресОтправителя, АдресПолучателя, ВремяКонцаПередачи) VALUES (1,
+                0, 1, @Sender, '+111', '20261001');
+            SET @Fax = CONVERT (int, SCOPE_IDENTITY ());
+            INSERT dbo.Факсы_ИзображенияДокументов (КодФакса, КодИзображенияДокумента) VALUES (@Fax, 4);
             """);
         var store=new SqlFoundSearchStore(db);
         foreach(bool negative in new[]{false,true})
@@ -95,19 +101,30 @@ public sealed class DistributionSearchSqlStandTests
         public Task<IReadOnlyList<T>> WriteAsync<T>(string name,string sql,object? parameters,CancellationToken token,CommandType type=CommandType.Text)
         {
             string fixture="""
-                DECLARE @Email TABLE(КодИзображенияДокумента int,КодСотрудника int,ВремяОтправки datetime,EmailПолучателя varchar(300));
-                INSERT @Email VALUES(1,1,'20261001','alpha@example.test'),(3,2,'20261001','target');
-                DECLARE @Fax TABLE(КодИзображенияДокумента int,КодСотрудника int,ВремяОтправки datetime,АдресПолучателя varchar(300),Direction int,ТипОтправления int);
-                INSERT @Fax VALUES(2,1,'20261001','+111',2,1),(2,2,'20261001','+111',2,1),(3,1,'20261001','+222',2,1),(4,2,'20261001','+222',2,1),
-                    (1,1,'20261001','alpha@example.test',2,2),(5,1,'20261001','+333',1,1),(7,1,'20261001','email@example.test',2,2);
-                DECLARE @Print TABLE(КодИзображенияДокумента int,КодСотрудника int,ВремяПечати datetime,Принтер nvarchar(max));
-                INSERT @Print VALUES(5,1,'20261001','Printer alpha');
-                DECLARE @Disk TABLE(КодИзображенияДокумента int,КодСотрудника int,ВремяСохранения datetime,Путь nvarchar(500));
-                INSERT @Disk VALUES(6,1,'20261001',N'C:\alpha test\doc.pdf');
+                DECLARE @Email TABLE (КодИзображенияДокумента int, КодСотрудника int, ВремяОтправки datetime, EmailПолучателя varchar (300));
+                INSERT @Email VALUES (1, 1, '20261001', 'alpha@example.test'),
+                (3, 2, '20261001', 'target');
+                DECLARE @Fax TABLE (КодИзображенияДокумента int, КодСотрудника int, ВремяОтправки datetime, АдресПолучателя varchar (300),
+                    Direction int, ТипОтправления int);
+                INSERT @Fax VALUES (2, 1, '20261001', '+111', 2, 1),
+                (2, 2, '20261001', '+111', 2, 1),
+                (3, 1, '20261001', '+222', 2, 1),
+                (4, 2, '20261001', '+222', 2, 1),
+                (1, 1, '20261001', 'alpha@example.test', 2, 2),
+                (5, 1, '20261001', '+333', 1, 1),
+                (7, 1, '20261001', 'email@example.test', 2, 2);
+                DECLARE @Print TABLE (КодИзображенияДокумента int, КодСотрудника int, ВремяПечати datetime, Принтер nvarchar (max));
+                INSERT @Print VALUES (5, 1, '20261001', 'Printer alpha');
+                DECLARE @Disk TABLE (КодИзображенияДокумента int, КодСотрудника int, ВремяСохранения datetime, Путь nvarchar (500));
+                INSERT @Disk VALUES (6, 1, '20261001', N'C:\alpha test\doc.pdf');
                 """;
             if (destination is not null)
             {
-                fixture += "\nUPDATE @Print SET Принтер=@FixtureDestination;\n";
+                fixture += """
+                    
+                    UPDATE @Print SET Принтер = @FixtureDestination;
+                    
+                    """;
                 parameters = new Dictionary<string, object?>((IDictionary<string, object?>)parameters!) { ["FixtureDestination"] = destination };
             }
             string compiled=sql.Replace("dbo.logEmail e","@Email e").Replace("dbo.logPrint e","@Print e")

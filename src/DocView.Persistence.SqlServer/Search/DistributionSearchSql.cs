@@ -15,7 +15,9 @@ internal static class DistributionSearchSql
         if (criterion.Employees.Count > 0)
         {
             parameters[key + "Who"] = new XElement("ids", criterion.Employees.Select(id => new XElement("id", id))).ToString(SaveOptions.DisableFormatting);
-            declarations.Add($"DECLARE @{key}People xml=CONVERT(xml,@{key}Who);");
+            declarations.Add($$"""
+                DECLARE @{{key}}People xml = CONVERT (xml, @{{key}}Who);
+                """);
         }
         if (criterion.From is { } from) parameters[key + "From"] = from;
         if (criterion.Until is { } until) parameters[key + "Until"] = until;

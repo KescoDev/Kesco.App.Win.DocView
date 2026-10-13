@@ -57,7 +57,10 @@ public sealed class ManagementFilterTests
     [Fact]
     public void SqlSearchUsesOnlyActualSqlAndEntireAvailableUnicodeMultilinePayload()
     {
-        string longQuery = new('Ж', 512); string sql = "SELECT [dbo].[Функция](1);\n" + longQuery;
+        string longQuery = new('Ж', 512); string sql = """
+            SELECT [dbo].[Функция](1);
+            
+            """ + longQuery;
         var second = Sql(2, text: "SELECT 2") with { Properties = new Dictionary<string, string>(Sql(2).Properties)
             { ["SafeCommand"] = "SELECT 2", ["ExceptionMessage"] = longQuery, ["ParameterValues"] = longQuery, ["ConnectionString"] = longQuery } };
         var view = new ManagementView(); view.Add([Sql(1, text: sql), second, Sql(3, text: "[TEXT_UNAVAILABLE]")]);

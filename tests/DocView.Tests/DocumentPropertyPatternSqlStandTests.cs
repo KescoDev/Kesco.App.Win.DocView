@@ -37,8 +37,17 @@ public sealed class DocumentPropertyPatternSqlStandTests
         Assert.True(error.MayHaveCommitted); Assert.Equal(confirmed, error.ConfirmedSteps);
         Assert.Equal(1, boundary.MetadataWrites); Assert.InRange(boundary.PersonWrites, 0, 1);
         Assert.Equal(fault == "ChangeAfterMetadata" ? "DOCVIEW-TEST-v1:B11 competing action" : draft.Values.Description,
-            Assert.Single(await database.QueryAsync<string>("Test.PropertyActual", "SELECT Описание FROM dbo.Документы WHERE КодДокумента=125", null, default)));
-        var actualPersons = await database.QueryAsync<int>("Test.PersonActual", "SELECT КодЛица FROM dbo.ЛицаДокументов WHERE КодДокумента=125 ORDER BY КодЛица", null, default);
+            Assert.Single(await database.QueryAsync<string>("Test.PropertyActual", """
+                SELECT Описание
+                FROM dbo.Документы
+                WHERE КодДокумента = 125
+                """, null, default)));
+        var actualPersons = await database.QueryAsync<int>("Test.PersonActual", """
+            SELECT КодЛица
+            FROM dbo.ЛицаДокументов
+            WHERE КодДокумента = 125
+            ORDER BY КодЛица
+            """, null, default);
         Assert.Equal(personsChanged ? new[] { 2 } : new[] { 1, 2 }, actualPersons);
         Assert.Equal(draft.Values.Description, review.Draft.Values.Description);
     }
@@ -77,15 +86,36 @@ public sealed class DocumentPropertyPatternSqlStandTests
     {
         await using var database = await Fixture.CreateAsync(); using var cancellation = new CancellationTokenSource();
         await database.ExecuteAsync("""
-            INSERT dbo.ПодписиДокументов(КодДокумента,КодИзображенияДокумента,КодСотрудника,КодСотрудникаЗА,ТипПодписи,Page,X,Y,Zoom,Rotate)
-              SELECT 125,КодИзображенияДокументаОсновного,1,1,101,1,0,0,100,0 FROM dbo.Документы WHERE КодДокумента=125;
-            UPDATE dbo.ПодписиДокументов SET Дата=(SELECT Изменено FROM dbo.ЛицаДокументов WHERE КодДокумента=125 AND КодЛица=1)
-              WHERE КодДокумента=125 AND ТипПодписи=101;
+            INSERT dbo.ПодписиДокументов (КодДокумента, КодИзображенияДокумента, КодСотрудника, КодСотрудникаЗА, ТипПодписи,
+                Page, X, Y, Zoom, Rotate)
+            SELECT 125,
+            КодИзображенияДокументаОсновного,
+            1,
+            1,
+            101,
+            1,
+            0,
+            0,
+            100,
+            0
+            FROM dbo.Документы
+            WHERE КодДокумента = 125;
+            UPDATE dbo.ПодписиДокументов SET Дата = (
+                SELECT Изменено
+                FROM dbo.ЛицаДокументов
+                WHERE КодДокумента = 125
+                AND КодЛица = 1)
+            WHERE КодДокумента = 125
+            AND ТипПодписи = 101;
             """);
         // Original guard compares SQL datetime values. Separate fixture audit ticks so only person1 is protected;
         // the real person trigger overwrites explicit audit assignments, so use its normal update instead.
         await Task.Delay(20);
-        await database.ExecuteAsync("UPDATE dbo.ЛицаДокументов SET КодЛица=КодЛица WHERE КодДокумента=125 AND КодЛица=2");
+        await database.ExecuteAsync("""
+            UPDATE dbo.ЛицаДокументов SET КодЛица = КодЛица
+            WHERE КодДокумента = 125
+            AND КодЛица = 2
+            """);
         var boundary = new Boundary(database, "None", cancellation); var service = Service(boundary);
         var before = (await service.ReadAsync(Scope, 125, default))!;
         Assert.True(before.Persons.Single(person => person.PersonId == 1).SignatureProtected);
@@ -118,8 +148,15 @@ public sealed class DocumentPropertyPatternSqlStandTests
             var result = await inner.QueryAsync<T>(name, sql, parameters, token, type);
             if (name == "Properties.Metadata.Receipt")
             {
-                if (fault == "RevokeAfterMetadata") await inner.ExecuteAsync("DELETE dbo.ДокументыВРаботе WHERE КодДокумента=125 AND КодСотрудника=1");
-                if (fault == "ChangeAfterMetadata") await inner.ExecuteAsync("UPDATE dbo.Документы SET Описание=N'DOCVIEW-TEST-v1:B11 competing action' WHERE КодДокумента=125");
+                if (fault == "RevokeAfterMetadata") await inner.ExecuteAsync("""
+                    DELETE dbo.ДокументыВРаботе
+                    WHERE КодДокумента = 125
+                    AND КодСотрудника = 1
+                    """);
+                if (fault == "ChangeAfterMetadata") await inner.ExecuteAsync("""
+                    UPDATE dbo.Документы SET Описание = N'DOCVIEW-TEST-v1:B11 competing action'
+                    WHERE КодДокумента = 125
+                    """);
             }
             return result;
         }
@@ -140,9 +177,18 @@ public sealed class DocumentPropertyPatternSqlStandTests
             }
             else
             {
-                Assert.Equal("Properties.Persons", name); Assert.StartsWith("DELETE FROM vwЛицаДокументов", sql);
-                Assert.Contains("IF NOT EXISTS(SELECT * FROM vwЛицаДокументов(NOLOCK)", sql);
-                Assert.Contains("INSERT INTO vwЛицаДокументов(КодДокумента,КодЛица) VALUES", sql);
+                Assert.Equal("Properties.Persons", name); Assert.StartsWith("""
+                    DELETE
+                    FROM vwЛицаДокументов
+                    """, sql);
+                Assert.Contains("""
+                    IF NOT EXISTS (
+                        SELECT *
+                        FROM vwЛицаДокументов (NOLOCK)
+                    """, sql);
+                Assert.Contains("""
+                    INSERT INTO vwЛицаДокументов (КодДокумента, КодЛица) VALUES
+                    """, sql);
                 if (fault == "PersonsBefore") throw Failure();
                 PersonWrites++;
             }

@@ -13,7 +13,7 @@ public sealed class WorkflowPreferenceTests
     public async Task Existing_operator_read_preserves_source_defaults_and_never_creates_a_mapping()
     {
         var db = new Boundary(); var store = new SqlWorkflowPreferenceStore(db);
-        Assert.Equal(new WorkflowPreferences(), await store.ReadAsync(default)); Assert.EndsWith(" FROM vwНастройки", db.Sql);
+        Assert.Equal(new WorkflowPreferences(), await store.ReadAsync(default)); SqlTokenAssert.EndsWith(" FROM vwНастройки", db.Sql);
         Assert.Contains("ИскатьНесколькоДокументовПоШтрихкоду", db.Sql); Assert.Contains("ЛичныеСпискиРассылкиПоказыватьПервыми", db.Sql);
         db.NoRows = true; await Assert.ThrowsAsync<InvalidOperationException>(() => store.ReadAsync(default)); Assert.Equal(0, db.Writes);
     }

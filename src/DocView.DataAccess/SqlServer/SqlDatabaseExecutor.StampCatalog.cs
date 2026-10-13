@@ -37,7 +37,7 @@ public sealed partial class SqlDatabaseExecutor : IOriginalStampSqlExecutor
             foreach (var statement in commands)
             {
                 deadline.CancelAfter(TimeSpan.FromSeconds(commandTimeoutSeconds)); // Execution budget starts after open/begin, independently for every statement.
-                await using var command = connection.CreateCommand(); command.CommandText = statement.Sql; command.CommandType = CommandType.Text; ApplyCommandBudget(command, "Stamp.CatalogAdministration"); command.Transaction = batch;
+                await using var command = connection.CreateCommand(); command.CommandText = SqlTextFormatting.Format(statement.Sql); command.CommandType = CommandType.Text; ApplyCommandBudget(command, "Stamp.CatalogAdministration"); command.Transaction = batch;
                 foreach (var descriptor in statement.Parameters)
                 {
                     var parameter = new SqlParameter(descriptor.Name, descriptor.Type) { Value = descriptor.Value };
@@ -45,7 +45,7 @@ public sealed partial class SqlDatabaseExecutor : IOriginalStampSqlExecutor
                 }
                 if (!statement.Stamp.IsDefault) command.Parameters.Add(new SqlParameter("@Stamp", SqlDbType.Image) { Value = statement.Stamp.ToArray() });
                 deadline.Token.ThrowIfCancellationRequested(); dispatched = true;
-                var observation = ObserveCommand("Stamp.CatalogAdministration", statement.Sql, CommandType.Text, command, rawConnection: actualConfiguration);
+                var observation = ObserveCommand("Stamp.CatalogAdministration", command.CommandText, CommandType.Text, command, rawConnection: actualConfiguration);
                 try
                 {
                     if (transaction || !scalarResult) scalar = await command.ExecuteNonQueryAsync(deadline.Token).ConfigureAwait(false);

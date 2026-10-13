@@ -25,12 +25,21 @@ internal sealed record SqlFixtureSnapshot(string Settings, string Activity, stri
     // Identifiers are private constants, never arbitrary caller data or an unbounded table dump.
     private static async Task<string> Digest(IDatabaseExecutor db, string table, int limit, string columns, string order)
     {
-        string sql = $"""
-            IF (SELECT COUNT(*) FROM dbo.[{table}]) > {limit}
-                BEGIN RAISERROR('Synthetic snapshot exceeds its bound',16,1); RETURN; END;
-            SELECT (SELECT COUNT(*) FROM dbo.[{table}]) AS [RowCount],
-                CONVERT(nvarchar(max),(SELECT {columns} FROM dbo.[{table}] ORDER BY {order}
-                FOR XML RAW('row'), ROOT('snapshot'), BINARY BASE64, TYPE)) AS Payload;
+        string sql = $$"""
+            IF (
+                SELECT COUNT (*)
+                FROM dbo.[{{table}}]) > {{limit}}
+            BEGIN
+                RAISERROR ('Synthetic snapshot exceeds its bound', 16, 1);
+                RETURN;
+            END;
+            SELECT (
+                SELECT COUNT (*)
+                FROM dbo.[{{table}}]) AS [RowCount],
+            CONVERT (nvarchar (max), (
+                    SELECT {{columns}}
+                    FROM dbo.[{{table}}]
+                    ORDER BY {{order}} FOR XML RAW ('row'), ROOT ('snapshot'), BINARY BASE64, TYPE)) AS Payload;
             """;
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
         var row = Assert.Single(await db.QueryAsync<PayloadRow>("Test.FixtureSnapshot", sql, null, deadline.Token));

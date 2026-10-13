@@ -12,7 +12,9 @@ namespace DocView.Persistence.SqlServer;
 public sealed class SqlDocumentReleaseRightsReader(IDatabaseExecutor database) : IDocumentReleaseRightsReader
 {
     private readonly IDatabaseExecutor executor = database ?? throw new ArgumentNullException(nameof(database));
-    internal const string Sql = "SELECT dbo.fn_ПраваНаОтправкуДокументаИзАрхива(@КодДокумента) AS Value;";
+    internal const string Sql = """
+        SELECT dbo.fn_ПраваНаОтправкуДокументаИзАрхива (@КодДокумента) AS Value;
+        """;
 
     /// <inheritdoc />
     public async Task<DocumentReleaseReadResult<DocumentReleaseRightsObservation>> ReadAsync(int? documentId, CancellationToken token)

@@ -12,8 +12,10 @@ public sealed partial class SqlCatalogStore : IEditingAnnotationAuthorReader
     public Task<EditingAnnotationAuthor?> ReadCurrentAnnotationAuthorAsync(CancellationToken token) => Translate(async () =>
     {
         var rows = await database.QueryAsync<EditingAnnotationAuthor>("Editing.AnnotationAuthor", """
-            SELECT TOP(2) КодСотрудника AS EmployeeId,ФИО AS [Group]
-            FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID();
+            SELECT TOP (2) КодСотрудника AS EmployeeId,
+            ФИО AS [Group]
+            FROM Инвентаризация.dbo.Сотрудники
+            WHERE SID = SUSER_SID ();
             """, null, token).ConfigureAwait(false);
         if (rows.Count > 1) throw new InvalidDataException("Ambiguous authenticated employee.");
         return rows.SingleOrDefault();

@@ -18,12 +18,21 @@ public sealed class SqlOperatorLanguageStore(ITextNonQueryDatabaseExecutor datab
     /// <inheritdoc />
     public Task<IReadOnlyList<OperatorLanguageOption>> ReadOptionsAsync(CancellationToken token) =>
         database.QueryAsync<OperatorLanguageOption>("OperatorLanguage.Catalog",
-            "SELECT Язык AS Code, Описание AS Caption FROM Инвентаризация.dbo.Языки ORDER BY Описание", null, token);
+            """
+                SELECT Язык AS Code,
+                Описание AS Caption
+                FROM Инвентаризация.dbo.Языки
+                ORDER BY Описание
+                """, null, token);
 
     /// <inheritdoc />
     public async Task<string?> ReadAsync(CancellationToken token) =>
         (await database.QueryAsync<string?>("OperatorLanguage.Read",
-            "SELECT Язык FROM Инвентаризация.dbo.Сотрудники (NOLOCK) WHERE SID = SUSER_SID()", null, token)
+            """
+                SELECT Язык
+                FROM Инвентаризация.dbo.Сотрудники (NOLOCK)
+                WHERE SID = SUSER_SID ()
+                """, null, token)
             .ConfigureAwait(false)).SingleOrDefault();
 
     /// <inheritdoc />
@@ -31,7 +40,10 @@ public sealed class SqlOperatorLanguageStore(ITextNonQueryDatabaseExecutor datab
     {
         if (!OperatorLanguage.IsSupported(code)) throw new ArgumentOutOfRangeException(nameof(code));
         var result = await database.ExecuteTextAsync("OperatorLanguage.Change",
-            "UPDATE Инвентаризация.dbo.Сотрудники SET Язык = @Lang WHERE SID = SUSER_SID()",
+            """
+                UPDATE Инвентаризация.dbo.Сотрудники SET Язык = @Lang
+                WHERE SID = SUSER_SID ()
+                """,
             [new("@Lang", SqlDbType.Char, code)], token).ConfigureAwait(false);
         if (result.AffectedRows < 0) throw new InvalidOperationException("Language update cardinality unconfirmed.");
         return result.AffectedRows > 0;

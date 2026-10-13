@@ -87,7 +87,11 @@ public sealed class ManagementDiagnosticsTests
         { Assert.True(log.IsEnabled(level)); log.Log(level, new EventId(333), "Level witness {Level}", level); }
         var diagnostics = new ManagementDiagnostics(provider, log);
         var command = new SqlCommandObservation(Guid.NewGuid(), Guid.NewGuid(), "DS_doc", "ReadSynthetic", "Text",
-            "SELECT document_id FROM Synthetic WHERE document_id=@id", true, new Dictionary<string, string> { ["@id"] = "Int32" }, OperationOutcome.Active);
+            """
+                SELECT document_id
+                FROM Synthetic
+                WHERE document_id = @id
+                """, true, new Dictionary<string, string> { ["@id"] = "Int32" }, OperationOutcome.Active);
         diagnostics.PublishSql(command); diagnostics.PublishSql(command with { Outcome = OperationOutcome.Success, ClientDuration = TimeSpan.FromMilliseconds(12), AffectedRows = 1 });
         diagnostics.PublishSql(command with { CommandId = Guid.NewGuid(), Outcome = OperationOutcome.Error, SafeError = "password=secret-marker" });
         diagnostics.PublishSql(command with { CommandId = Guid.NewGuid(), SourceControlledText = false, SafeCommandText = "SELECT 'secret-marker'" });
@@ -105,7 +109,13 @@ public sealed class ManagementDiagnosticsTests
         Assert.Equal(6, directory.Lines.Count(x => x.Contains("Level witness", StringComparison.Ordinal)));
         Assert.Equal(4, directory.Lines.Count(x => x.Contains("SqlCommandObservation", StringComparison.Ordinal)));
         Assert.Equal(2, directory.Lines.Count(x => x.Contains("SqlDiagnostic", StringComparison.Ordinal)));
-        Assert.Contains(command.SafeCommandText!, text); Assert.Contains("secret-marker", text);
+        Assert.Contains(directory.Lines, line =>
+        {
+            using var json = JsonDocument.Parse(line);
+            return json.RootElement.TryGetProperty("Properties", out var properties)
+                && properties.TryGetProperty("SafeCommand", out var sql) && sql.GetString() == command.SafeCommandText;
+        });
+        Assert.Contains("secret-marker", text);
         Assert.Equal(0, provider.DroppedCount);
     }
 
@@ -183,7 +193,10 @@ public sealed class ManagementDiagnosticsTests
         var diagnostics = new ManagementDiagnostics(provider, logger);
         diagnostics.PublishSql(new(Guid.NewGuid(), null, "DS_doc", "Read", "Text", null, false,
             new Dictionary<string, string> { ["@value"] = "String" }, OperationOutcome.Success,
-            RawCommandText: "SELECT 'raw-literal-marker' WHERE @value IS NOT NULL", ParameterValues: new Dictionary<string, string>
+            RawCommandText: """
+                SELECT 'raw-literal-marker'
+                WHERE @value IS NOT NULL
+                """, ParameterValues: new Dictionary<string, string>
             { ["@value"] = "raw-parameter-marker", ["@null"] = "DBNull" }, RawError: "raw-provider-marker"));
         string raw = JsonSerializer.Serialize(provider.RawDiagnostics.Read(0).Events);
         foreach (string marker in new[] { "raw-error-marker", "raw-password-marker", "raw-cookie-marker", "raw-connection-marker", "raw-literal-marker", "raw-parameter-marker", "raw-provider-marker" }) Assert.Contains(marker, raw);

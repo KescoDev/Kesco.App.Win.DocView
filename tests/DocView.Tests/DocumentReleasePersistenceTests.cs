@@ -28,7 +28,9 @@ public sealed class DocumentReleasePersistenceTests
         Assert.True(archive.Succeeded); Assert.Equal(mask, archive.Value!.RawMask);
         Assert.Equal((mask & 2) != 0, archive.Value.CanDownload);
         Assert.Equal("Release.Rights", fake.Name);
-        Assert.Equal("SELECT dbo.fn_ПраваНаОтправкуДокументаИзАрхива(@КодДокумента) AS Value;", fake.Sql);
+        Assert.Equal("""
+            SELECT dbo.fn_ПраваНаОтправкуДокументаИзАрхива (@КодДокумента) AS Value;
+            """, fake.Sql);
         using (var command = Parameters(fake))
         {
             var parameter = Assert.Single(command.Parameters.Cast<SqlParameter>());
@@ -81,7 +83,9 @@ public sealed class DocumentReleasePersistenceTests
         var result = await reader.ProjectAsync(raw, default);
         Assert.True(result.Succeeded); Assert.True(result.Value!.RawValue == raw && result.Value.AuditValue == projected);
         Assert.Equal("Release.Reason", fake.Name);
-        Assert.Equal("SELECT Инвентаризация.dbo.fn_SplitWords(Инвентаризация.dbo.fn_ReplaceKeySymbols(@text)) AS Value;", fake.Sql);
+        Assert.Equal("""
+            SELECT Инвентаризация.dbo.fn_SplitWords (Инвентаризация.dbo.fn_ReplaceKeySymbols (@text)) AS Value;
+            """, fake.Sql);
         using var command = Parameters(fake); var parameter = Assert.Single(command.Parameters.Cast<SqlParameter>());
         Assert.Equal("text", parameter.ParameterName); Assert.Equal(DbType.String, parameter.DbType);
         Assert.True(Equals(raw.Trim(), parameter.Value)); Assert.Equal(1, fake.Reads); Assert.Equal(0, fake.Writes);
@@ -127,7 +131,11 @@ public sealed class DocumentReleasePersistenceTests
         Assert.Equal(DocumentReleaseAuditStatus.Admitted, result.Status); Assert.Equal(123, result.AdmissionId);
         Assert.Equal(0, fake.Reads); Assert.Equal(1, fake.Writes); Assert.Equal(CommandType.Text, fake.CommandType);
         Assert.Equal("Release.ArchiveAudit", fake.Name);
-        Assert.Equal("INSERT INTO logSaveDisk (КодДокумента, КодИзображенияДокумента, СетевоеИмяКомпьютера, Путь, ПричинаСохранения)\nVALUES (@DocID, @ImageID, @CompName, @Path, @Reason);\nSELECT SCOPE_IDENTITY() AS Value;",
+        Assert.Equal("""
+            INSERT INTO logSaveDisk (КодДокумента, КодИзображенияДокумента, СетевоеИмяКомпьютера, Путь, ПричинаСохранения) VALUES (@DocID,
+                @ImageID, @CompName, @Path, @Reason);
+            SELECT SCOPE_IDENTITY () AS Value;
+            """,
             fake.Sql.Replace("\r\n", "\n", StringComparison.Ordinal));
         using var command = Parameters(fake);
         var parameters = command.Parameters.Cast<SqlParameter>().ToDictionary(x => x.ParameterName);

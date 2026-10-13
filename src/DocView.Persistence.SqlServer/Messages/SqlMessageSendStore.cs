@@ -36,14 +36,36 @@ public sealed class SqlMessageSendStore(ITransactionalDatabaseExecutor database,
         try
         {
             var rows=await database.QueryAsync<ContextRow>("MessageSend.Context",Identity+"""
-                DECLARE @X xml=CONVERT(xml,@Documents);
-                DECLARE @Ids table(Id int PRIMARY KEY);INSERT @Ids SELECT n.value('@id','int') FROM @X.nodes('/ids/i') a(n);
-                IF EXISTS(SELECT 1 FROM @Ids i WHERE NOT EXISTS(SELECT 1 FROM dbo.vwДокументы d WHERE d.КодДокумента=i.Id)) RETURN;
-                SELECT TOP(10001) @Current AS CurrentEmployeeId,e.КодСотрудника AS EmployeeId,
-                    CONVERT(bit,ISNULL((SELECT ПереходНаСледующийПриОтправкеСообщения FROM dbo.vwНастройки),1)) AS GoToNext,
-                    CASE WHEN @Language='ru' THEN e.Сотрудник ELSE e.Employee END AS Name
-                FROM (SELECT 1 AS Anchor) a LEFT JOIN Инвентаризация.dbo.Сотрудники e ON e.Состояние<3 AND EXISTS(
-                    SELECT 1 FROM dbo.vwПодписчикиДокументов s JOIN @Ids i ON i.Id=s.КодДокумента WHERE s.КодСотрудника=e.КодСотрудника)
+                DECLARE @X xml = CONVERT (xml, @Documents);
+                DECLARE @Ids table (Id int PRIMARY KEY);
+                INSERT @Ids
+                SELECT n.value ('@id', 'int')
+                FROM @X.nodes ('/ids/i') a (n);
+                IF EXISTS (
+                    SELECT 1
+                    FROM @Ids i
+                    WHERE NOT EXISTS (
+                        SELECT 1
+                        FROM dbo.vwДокументы d
+                        WHERE d.КодДокумента = i.Id))
+                RETURN;
+                SELECT TOP (10001) @Current AS CurrentEmployeeId,
+                e.КодСотрудника AS EmployeeId,
+                CONVERT (bit, ISNULL ((
+                            SELECT ПереходНаСледующийПриОтправкеСообщения
+                            FROM dbo.vwНастройки), 1)) AS GoToNext,
+                CASE WHEN @Language = 'ru' THEN e.Сотрудник
+                ELSE e.Employee
+                END AS Name
+                FROM (
+                    SELECT 1 AS Anchor) a
+                LEFT
+                JOIN Инвентаризация.dbo.Сотрудники e ON e.Состояние < 3
+                AND EXISTS (
+                    SELECT 1
+                    FROM dbo.vwПодписчикиДокументов s
+                    JOIN @Ids i ON i.Id = s.КодДокумента
+                    WHERE s.КодСотрудника = e.КодСотрудника)
                 ORDER BY e.КодСотрудника;
                 """,new{Documents=Xml(documents)},token).ConfigureAwait(false);
             if(rows.Count==0)return null;
@@ -55,32 +77,108 @@ public sealed class SqlMessageSendStore(ITransactionalDatabaseExecutor database,
     private static string Xml(IEnumerable<int> ids)=>new XElement("ids",ids.Select(id=>new XElement("i",new XAttribute("id",id)))).ToString(SaveOptions.DisableFormatting);
     private const string Identity="""
         SET NOCOUNT ON;
-        IF (SELECT COUNT(*) FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID())<>1 RETURN;
-        DECLARE @Current int,@Language varchar(10);
-        SELECT @Current=КодСотрудника,@Language=Язык FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID();
-
+        IF (
+            SELECT COUNT (*)
+            FROM Инвентаризация.dbo.Сотрудники
+            WHERE SID = SUSER_SID ()) <> 1
+        RETURN;
+        DECLARE @Current int,
+        @Language varchar (10);
+        SELECT @Current = КодСотрудника,
+        @Language = Язык
+        FROM Инвентаризация.dbo.Сотрудники
+        WHERE SID = SUSER_SID ();
+        
         """;
     /// <summary>Locks operator/document/recipient identities, rejects any missing ID, then lets original triggers perform business/audit rules.</summary>
     internal const string PrepareSql="""
         SET NOCOUNT ON;
-        DECLARE @Current int,@MessageId int,@X xml=CONVERT(xml,@Recipients);
-        IF (SELECT COUNT(*) FROM Инвентаризация.dbo.Сотрудники WITH(HOLDLOCK) WHERE SID=SUSER_SID())<>1 RETURN;
-        SELECT @Current=КодСотрудника FROM Инвентаризация.dbo.Сотрудники WITH(HOLDLOCK) WHERE SID=SUSER_SID();
-        IF @ActorId<0 OR (@ActorId>0 AND @ActorId<>@Current) RETURN;
-        IF NOT EXISTS(SELECT 1 FROM dbo.vwДокументы WITH(HOLDLOCK) WHERE КодДокумента=@DocumentId) RETURN;
-        DECLARE @Ids table(Id int PRIMARY KEY);INSERT @Ids SELECT n.value('@id','int') FROM @X.nodes('/ids/i') a(n);
-        IF NOT EXISTS(SELECT 1 FROM @Ids) RETURN;
-        IF EXISTS(SELECT 1 FROM @Ids i WHERE NOT EXISTS(SELECT 1 FROM Инвентаризация.dbo.Сотрудники e WITH(HOLDLOCK) WHERE e.КодСотрудника=i.Id)) RETURN;
-        INSERT dbo.Сообщения(Сообщение,КодДокумента,КодСотрудникаОтправителя,Отправитель,Sender,Персональное,Получатели,Recipients)
-            SELECT @Body,@DocumentId,s.КодСотрудника,s.ФИО,s.IOF,@Personal,
-                CASE WHEN (SELECT COUNT(*) FROM @Ids)=1 THEN (SELECT ФИО FROM Инвентаризация.dbo.Сотрудники WHERE КодСотрудника=(SELECT MIN(Id) FROM @Ids)) ELSE '' END,
-                CASE WHEN (SELECT COUNT(*) FROM @Ids)=1 THEN (SELECT IOF FROM Инвентаризация.dbo.Сотрудники WHERE КодСотрудника=(SELECT MIN(Id) FROM @Ids)) ELSE '' END
-            FROM Инвентаризация.dbo.Сотрудники s WHERE s.КодСотрудника=@Current;
-        SET @MessageId=CONVERT(int,SCOPE_IDENTITY());
-        IF @MessageId IS NULL OR @MessageId<1 BEGIN RAISERROR('Message insert failed',16,1); RETURN; END;
-        INSERT dbo.ПолучателиСообщенийНаОтправку(КодСообщения,КодСотрудникаПолучателя) SELECT @MessageId,Id FROM @Ids;
-        IF @@ROWCOUNT<>(SELECT COUNT(*) FROM @Ids) BEGIN RAISERROR('Recipient queue incomplete',16,1); RETURN; END;
-        SELECT @MessageId AS MessageId,@DocumentId AS DocumentId;
+        DECLARE @Current int,
+        @MessageId int,
+        @X xml = CONVERT (xml, @Recipients);
+        IF (
+            SELECT COUNT (*)
+            FROM Инвентаризация.dbo.Сотрудники WITH (HOLDLOCK)
+            WHERE SID = SUSER_SID ()) <> 1
+        RETURN;
+        SELECT @Current = КодСотрудника
+        FROM Инвентаризация.dbo.Сотрудники WITH (HOLDLOCK)
+        WHERE SID = SUSER_SID ();
+        IF @ActorId < 0
+        OR (@ActorId > 0
+            AND @ActorId <> @Current)
+        RETURN;
+        IF NOT EXISTS (
+            SELECT 1
+            FROM dbo.vwДокументы WITH (HOLDLOCK)
+            WHERE КодДокумента = @DocumentId)
+        RETURN;
+        DECLARE @Ids table (Id int PRIMARY KEY);
+        INSERT @Ids
+        SELECT n.value ('@id', 'int')
+        FROM @X.nodes ('/ids/i') a (n);
+        IF NOT EXISTS (
+            SELECT 1
+            FROM @Ids)
+        RETURN;
+        IF EXISTS (
+            SELECT 1
+            FROM @Ids i
+            WHERE NOT EXISTS (
+                SELECT 1
+                FROM Инвентаризация.dbo.Сотрудники e WITH (HOLDLOCK)
+                WHERE e.КодСотрудника = i.Id))
+        RETURN;
+        INSERT dbo.Сообщения (Сообщение, КодДокумента, КодСотрудникаОтправителя, Отправитель, Sender, Персональное, Получатели,
+            Recipients)
+        SELECT @Body,
+        @DocumentId,
+        s.КодСотрудника,
+        s.ФИО,
+        s.IOF,
+        @Personal,
+        CASE WHEN (
+            SELECT COUNT (*)
+            FROM @Ids) = 1 THEN (
+            SELECT ФИО
+            FROM Инвентаризация.dbo.Сотрудники
+            WHERE КодСотрудника = (
+                SELECT MIN (Id)
+                FROM @Ids))
+        ELSE ''
+        END,
+        CASE WHEN (
+            SELECT COUNT (*)
+            FROM @Ids) = 1 THEN (
+            SELECT IOF
+            FROM Инвентаризация.dbo.Сотрудники
+            WHERE КодСотрудника = (
+                SELECT MIN (Id)
+                FROM @Ids))
+        ELSE ''
+        END
+        FROM Инвентаризация.dbo.Сотрудники s
+        WHERE s.КодСотрудника = @Current;
+        SET @MessageId = CONVERT (int, SCOPE_IDENTITY ());
+        IF @MessageId IS NULL
+        OR @MessageId < 1
+        BEGIN
+            RAISERROR ('Message insert failed', 16, 1);
+            RETURN;
+        END;
+        INSERT dbo.ПолучателиСообщенийНаОтправку (КодСообщения, КодСотрудникаПолучателя)
+        SELECT @MessageId,
+        Id
+        FROM @Ids;
+        IF @@ROWCOUNT <> (
+            SELECT COUNT (*)
+            FROM @Ids)
+        BEGIN
+            RAISERROR ('Recipient queue incomplete', 16, 1);
+            RETURN;
+        END;
+        SELECT @MessageId AS MessageId,
+        @DocumentId AS DocumentId;
         """;
     private sealed record ContextRow(int CurrentEmployeeId,int? EmployeeId,bool GoToNext,string? Name);
 }

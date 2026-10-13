@@ -39,29 +39,75 @@ public sealed partial class SqlDocumentSignatureStore
     /// limit or collation/padding ambiguity. Original triggers remain authoritative; this observation does not lock
     /// definition/rotation through insertion or turn the separate command into an atomic compare-and-swap.</remarks>
     private const string StampPlacementGuardSql = """
-        IF @ImageId IS NULL OR @Kind NOT IN(100,101) OR @EmployeeFor<>@PropertyActor OR @Zoom IS NULL OR @Zoom<=0 RETURN;
-        IF @RestoreHistoricalGeometry=0 AND (@Zoom<>100 OR @Rotation<>0) RETURN;
-        DECLARE @StampPageCount int,@StampPageRotation int;
-        SELECT @StampPageCount=Страниц FROM dbo.ИзображенияДокументов
-          WHERE КодДокумента=@DocumentId AND КодИзображенияДокумента=@ImageId;
-        IF @StampPageCount IS NULL OR @Page NOT BETWEEN 1 AND @StampPageCount RETURN;
-        SELECT @StampPageRotation=УголПоворота FROM dbo.ИзображенияДокументовСтраницы
-          WHERE КодИзображенияДокумента=@ImageId AND НомерСтраницы=@Page;
-        IF ISNULL(@StampPageRotation,0)<>@ExpectedPageRotation BEGIN SELECT 1 AS Outcome; RETURN; END;
-        IF @Kind=101 AND EXISTS(SELECT 1 FROM dbo.ПодписиДокументов WHERE КодИзображенияДокумента=@ImageId AND ТипПодписи=101)
-          BEGIN SELECT 1 AS Outcome; RETURN; END;
-        IF @Kind=100
+        IF @ImageId IS NULL
+        OR @Kind NOT IN (100, 101)
+        OR @EmployeeFor <> @PropertyActor
+        OR @Zoom IS NULL
+        OR @Zoom <= 0
+        RETURN;
+        IF @RestoreHistoricalGeometry = 0
+        AND (@Zoom <> 100
+            OR @Rotation <> 0)
+        RETURN;
+        DECLARE @StampPageCount int,
+        @StampPageRotation int;
+        SELECT @StampPageCount = Страниц
+        FROM dbo.ИзображенияДокументов
+        WHERE КодДокумента = @DocumentId
+        AND КодИзображенияДокумента = @ImageId;
+        IF @StampPageCount IS NULL
+        OR @Page NOT BETWEEN 1
+        AND @StampPageCount
+        RETURN;
+        SELECT @StampPageRotation = УголПоворота
+        FROM dbo.ИзображенияДокументовСтраницы
+        WHERE КодИзображенияДокумента = @ImageId
+        AND НомерСтраницы = @Page;
+        IF ISNULL (@StampPageRotation, 0) <> @ExpectedPageRotation
         BEGIN
-          IF NOT EXISTS(SELECT 1 FROM dbo.Штампы WHERE КодШтампа=@StampId
-            AND DATALENGTH(Изображение)=@ExpectedStampLength AND CONVERT(varbinary(max),Изображение)=@ExpectedStampBytes)
-            BEGIN SELECT 1 AS Outcome; RETURN; END;
-          DECLARE @StampChoices int,@StampAllowed int,@StampCaption nvarchar(50);
-          SELECT @StampChoices=COUNT(*),@StampAllowed=MIN(CONVERT(int,МожноСтавить)),@StampCaption=MIN(Штамп)
-            FROM dbo.fn_ПраваНаУстановкуШтампов(@ImageId) WHERE КодШтампа=@StampId;
-          IF @StampChoices<>1 OR ISNULL(@StampAllowed,0)<>1 RETURN;
-          IF @StampCaption IS NULL OR DATALENGTH(@StampCaption)<>DATALENGTH(@ExpectedStampCaption) OR
-            CONVERT(varbinary(max),@StampCaption)<>CONVERT(varbinary(max),@ExpectedStampCaption)
-            BEGIN SELECT 1 AS Outcome; RETURN; END;
+            SELECT 1 AS Outcome;
+            RETURN;
+        END;
+        IF @Kind = 101
+        AND EXISTS (
+            SELECT 1
+            FROM dbo.ПодписиДокументов
+            WHERE КодИзображенияДокумента = @ImageId
+            AND ТипПодписи = 101)
+        BEGIN
+            SELECT 1 AS Outcome;
+            RETURN;
+        END;
+        IF @Kind = 100
+        BEGIN
+            IF NOT EXISTS (
+                SELECT 1
+                FROM dbo.Штампы
+                WHERE КодШтампа = @StampId
+                AND DATALENGTH (Изображение) = @ExpectedStampLength
+                AND CONVERT (varbinary (max), Изображение) = @ExpectedStampBytes)
+            BEGIN
+                SELECT 1 AS Outcome;
+                RETURN;
+            END;
+            DECLARE @StampChoices int,
+            @StampAllowed int,
+            @StampCaption nvarchar (50);
+            SELECT @StampChoices = COUNT (*),
+            @StampAllowed = MIN (CONVERT (int, МожноСтавить)),
+            @StampCaption = MIN (Штамп)
+            FROM dbo.fn_ПраваНаУстановкуШтампов (@ImageId)
+            WHERE КодШтампа = @StampId;
+            IF @StampChoices <> 1
+            OR ISNULL (@StampAllowed, 0) <> 1
+            RETURN;
+            IF @StampCaption IS NULL
+            OR DATALENGTH (@StampCaption) <> DATALENGTH (@ExpectedStampCaption)
+            OR CONVERT (varbinary (max), @StampCaption) <> CONVERT (varbinary (max), @ExpectedStampCaption)
+            BEGIN
+                SELECT 1 AS Outcome;
+                RETURN;
+            END;
         END;
         """;
 }

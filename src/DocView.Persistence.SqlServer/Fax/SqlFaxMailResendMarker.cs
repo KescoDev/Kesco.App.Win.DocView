@@ -32,9 +32,20 @@ public sealed class SqlFaxMailResendMarker(INonTransactionalDatabaseExecutor dat
         try
         {
             var changed = await database.ExecuteNonAtomicAsync<int>("Fax.Mail.MarkResend", """
-                IF (SELECT COUNT(*) FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID())<>1 RETURN;
-                IF NOT EXISTS(SELECT 1 FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID() AND КодСотрудника=@ActorId) RETURN;
-                UPDATE vwФаксы SET Спам=1 WHERE КодФакса=@Id AND Status=-1;
+                IF (
+                    SELECT COUNT (*)
+                    FROM Инвентаризация.dbo.Сотрудники
+                    WHERE SID = SUSER_SID ()) <> 1
+                RETURN;
+                IF NOT EXISTS (
+                    SELECT 1
+                    FROM Инвентаризация.dbo.Сотрудники
+                    WHERE SID = SUSER_SID ()
+                    AND КодСотрудника = @ActorId)
+                RETURN;
+                UPDATE vwФаксы SET Спам = 1
+                WHERE КодФакса = @Id
+                AND Status =- 1;
                 SELECT @@ROWCOUNT;
                 """, new { capture.ActorId, Id = capture.FaxId }, deadline.Token).ConfigureAwait(false);
             return changed.Count == 1 && changed[0] == 1 ? FaxMailMarkState.Marked : FaxMailMarkState.Unknown;

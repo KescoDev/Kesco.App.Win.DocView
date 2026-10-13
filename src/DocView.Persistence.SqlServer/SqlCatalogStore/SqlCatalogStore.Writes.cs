@@ -10,9 +10,18 @@ public sealed partial class SqlCatalogStore
 {
     /// <summary>Observes the principal/settings before original autocommit view updates; this is not a write lease.</summary>
     private const string WritePrelude = """
-        IF (SELECT COUNT(*) FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID())<>1
-          BEGIN SELECT 2 AS Outcome,0 AS ChangedCount; RETURN; END;
-        DECLARE @SettingsCount int=(SELECT COUNT(*) FROM dbo.vwНастройки);
+        IF (
+            SELECT COUNT (*)
+            FROM Инвентаризация.dbo.Сотрудники
+            WHERE SID = SUSER_SID ()) <> 1
+        BEGIN
+            SELECT 2 AS Outcome,
+            0 AS ChangedCount;
+            RETURN;
+        END;
+        DECLARE @SettingsCount int = (
+            SELECT COUNT (*)
+            FROM dbo.vwНастройки);
         """;
     /// <inheritdoc />
     public Task<CatalogWriteReceipt> SavePreferencesAsync(CatalogPreferences value, CatalogPreferences? expected, CancellationToken token) => Translate(async () =>
@@ -26,17 +35,46 @@ public sealed partial class SqlCatalogStore
         parameters["ExpectedOrganization"] = expected?.CurrentOrganizationId; parameters["ExpectedGrouping"] = expected?.Order;
         parameters["ExpectedSublevels"] = expected?.IncludeSublevels; parameters["ExpectedDocumentFilter"] = expected?.DocumentDateFilter; parameters["ExpectedArchiveFilter"] = expected?.ArchiveDateFilter;
         return await ExecuteSettingsWriteAsync("Catalog.Preferences", WritePrelude + """
-            IF (@Expected=0 AND @SettingsCount<>0) OR (@Expected=1 AND NOT EXISTS(SELECT 1 FROM dbo.Настройки WHERE SID=SUSER_SID()
-              AND ISNULL(КодЛица,0)=ISNULL(@ExpectedOrganization,0) AND ПорядокГруппировки=@ExpectedGrouping
-              AND ДокументыПодуровней=@ExpectedSublevels AND ФильтрДатыДокумента=@ExpectedDocumentFilter AND ФильтрДатыАрхивирования=@ExpectedArchiveFilter))
-              BEGIN SELECT 1 AS Outcome,0 AS ChangedCount; RETURN; END;
-            IF NOT EXISTS(SELECT 1 FROM Справочники.dbo.vwЛицаХолдингаСотрудника WHERE ISNULL(КодЛица,0)=ISNULL(@Organization,0))
-              BEGIN SELECT 3 AS Outcome,0 AS ChangedCount; RETURN; END;
-            UPDATE dbo.vwНастройки SET КодЛица=@Organization,ПорядокГруппировки=@Grouping,ДокументыПодуровней=@Sublevels,
-              ФильтрДатыДокумента=@DocumentFilter,ФильтрДатыАрхивирования=@ArchiveFilter
-              WHERE ISNULL(КодЛица,0)=ISNULL(@ExpectedOrganization,0) AND ПорядокГруппировки=@ExpectedGrouping
-                AND ДокументыПодуровней=@ExpectedSublevels AND ФильтрДатыДокумента=@ExpectedDocumentFilter AND ФильтрДатыАрхивирования=@ExpectedArchiveFilter;
-            SELECT CASE WHEN @@ROWCOUNT=1 THEN 0 ELSE 1 END AS Outcome,@@ROWCOUNT AS ChangedCount;
+            IF (@Expected = 0
+                AND @SettingsCount <> 0)
+            OR (@Expected = 1
+                AND NOT EXISTS (
+                    SELECT 1
+                    FROM dbo.Настройки
+                    WHERE SID = SUSER_SID ()
+                    AND ISNULL (КодЛица, 0) = ISNULL (@ExpectedOrganization, 0)
+                    AND ПорядокГруппировки = @ExpectedGrouping
+                    AND ДокументыПодуровней = @ExpectedSublevels
+                    AND ФильтрДатыДокумента = @ExpectedDocumentFilter
+                    AND ФильтрДатыАрхивирования = @ExpectedArchiveFilter))
+            BEGIN
+                SELECT 1 AS Outcome,
+                0 AS ChangedCount;
+                RETURN;
+            END;
+            IF NOT EXISTS (
+                SELECT 1
+                FROM Справочники.dbo.vwЛицаХолдингаСотрудника
+                WHERE ISNULL (КодЛица, 0) = ISNULL (@Organization, 0))
+            BEGIN
+                SELECT 3 AS Outcome,
+                0 AS ChangedCount;
+                RETURN;
+            END;
+            UPDATE dbo.vwНастройки SET КодЛица = @Organization,
+            ПорядокГруппировки = @Grouping,
+            ДокументыПодуровней = @Sublevels,
+            ФильтрДатыДокумента = @DocumentFilter,
+            ФильтрДатыАрхивирования = @ArchiveFilter
+            WHERE ISNULL (КодЛица, 0) = ISNULL (@ExpectedOrganization, 0)
+            AND ПорядокГруппировки = @ExpectedGrouping
+            AND ДокументыПодуровней = @ExpectedSublevels
+            AND ФильтрДатыДокумента = @ExpectedDocumentFilter
+            AND ФильтрДатыАрхивирования = @ExpectedArchiveFilter;
+            SELECT CASE WHEN @@ROWCOUNT = 1 THEN 0
+            ELSE 1
+            END AS Outcome,
+            @@ROWCOUNT AS ChangedCount;
             """, parameters, token).ConfigureAwait(false);
     });
 
@@ -67,16 +105,47 @@ public sealed partial class SqlCatalogStore
         await EnsureSettingsLoadedAsync(token).ConfigureAwait(false);
         var parameters = CatalogSql.Parameters(request.Path, request.Preferences); parameters["Recipient"] = request.RecipientId;
         // Read-only preflight detects known conflicts; it cannot promise CAS across the original procedure call.
-        string sql = $"""
-            IF (SELECT COUNT(*) FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID())<>1
-              BEGIN SELECT 2 AS Outcome,0 AS ChangedCount; RETURN; END;
-            IF NOT ({CatalogSql.MatchesPreferences}) BEGIN SELECT 1 AS Outcome,0 AS ChangedCount; RETURN; END;
-            IF NOT EXISTS(SELECT 1 FROM Инвентаризация.dbo.Сотрудники WHERE КодСотрудника=@Recipient)
-              BEGIN SELECT 4 AS Outcome,0 AS ChangedCount; RETURN; END;
-            IF NOT EXISTS(SELECT 1 FROM dbo.ТипыДокументов WHERE КодТипаДокумента=@Type)
-              OR (@Person>0 AND NOT EXISTS(SELECT 1 FROM Справочники.dbo.vwЛица WHERE КодЛица=@Person))
-              BEGIN SELECT 5 AS Outcome,0 AS ChangedCount; RETURN; END;
-            SELECT 0 AS Outcome,0 AS ChangedCount;
+        string sql = $$"""
+            IF (
+                SELECT COUNT (*)
+                FROM Инвентаризация.dbo.Сотрудники
+                WHERE SID = SUSER_SID ()) <> 1
+            BEGIN
+                SELECT 2 AS Outcome,
+                0 AS ChangedCount;
+                RETURN;
+            END;
+            IF NOT ({{CatalogSql.MatchesPreferences}})
+            BEGIN
+                SELECT 1 AS Outcome,
+                0 AS ChangedCount;
+                RETURN;
+            END;
+            IF NOT EXISTS (
+                SELECT 1
+                FROM Инвентаризация.dbo.Сотрудники
+                WHERE КодСотрудника = @Recipient)
+            BEGIN
+                SELECT 4 AS Outcome,
+                0 AS ChangedCount;
+                RETURN;
+            END;
+            IF NOT EXISTS (
+                SELECT 1
+                FROM dbo.ТипыДокументов
+                WHERE КодТипаДокумента = @Type)
+            OR (@Person > 0
+                AND NOT EXISTS (
+                    SELECT 1
+                    FROM Справочники.dbo.vwЛица
+                    WHERE КодЛица = @Person))
+            BEGIN
+                SELECT 5 AS Outcome,
+                0 AS ChangedCount;
+                RETURN;
+            END;
+            SELECT 0 AS Outcome,
+            0 AS ChangedCount;
             """;
         var rows = await database.QueryAsync<CatalogWriteReceipt>("Catalog.Share.Preflight", sql, parameters, token).ConfigureAwait(false);
         var check = rows.Single(); if (check.Outcome != CatalogWriteOutcome.Completed) return check;

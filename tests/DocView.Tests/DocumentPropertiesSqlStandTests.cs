@@ -42,7 +42,11 @@ public sealed class DocumentPropertiesSqlStandTests
         await using var db = await Fixture.CreateAsync(); await SeedPeopleAsync(db); var service = Service(db); var before = (await service.ReadAsync(Scope, 125, default))!;
         var draft = DocumentPropertyRulesTests.Draft(before) with { Values = before.Values with { Description = "DOCVIEW-TEST-v1:B11 wanted" } };
         var review = (await service.ReviewAsync(Scope, before, draft, default))!;
-        await db.ExecuteAsync("UPDATE dbo.Документы SET Описание=N'DOCVIEW-TEST-v1:B11 concurrent',Изменено=@SameDate WHERE КодДокумента=125", new { SameDate = before.ModifiedAt });
+        await db.ExecuteAsync("""
+            UPDATE dbo.Документы SET Описание = N'DOCVIEW-TEST-v1:B11 concurrent',
+            Изменено = @SameDate
+            WHERE КодДокумента = 125
+            """, new { SameDate = before.ModifiedAt });
         var result = await service.SaveAsync(review, review.Validation.Confirmations, default);
         Assert.Equal(DocumentPropertyWriteOutcome.Conflict, result.Outcome); Assert.Equal(draft.Values.Description, review.Draft.Values.Description);
         Assert.Equal("DOCVIEW-TEST-v1:B11 concurrent", (await service.ReadAsync(Scope, 125, default))!.Values.Description);
@@ -66,7 +70,11 @@ public sealed class DocumentPropertiesSqlStandTests
         await using var db = await Fixture.CreateAsync(); await SeedPeopleAsync(db); var service = Service(db); var before = (await service.ReadAsync(Scope, 125, default))!;
         var draft = DocumentPropertyRulesTests.Draft(before) with { Values = before.Values with { Description = "DOCVIEW-TEST-v1:B11 denied" } };
         var review = (await service.ReviewAsync(Scope, before, draft, default))!;
-        await db.ExecuteAsync("DELETE dbo.ДокументыВРаботе WHERE КодДокумента=125 AND КодСотрудника=1");
+        await db.ExecuteAsync("""
+            DELETE dbo.ДокументыВРаботе
+            WHERE КодДокумента = 125
+            AND КодСотрудника = 1
+            """);
         Assert.Equal(DocumentPropertyWriteOutcome.Denied, (await service.SaveAsync(review, review.Validation.Confirmations, default)).Outcome);
     }
     [SqlStandFact]
@@ -104,8 +112,17 @@ public sealed class DocumentPropertiesSqlStandTests
         Assert.Null(await peopleService.ReadAsync(new WorkDocumentContext(new(2)), before, DocumentPropertyRulesTests.Draft(before), new(0, 100), default));
     }
     private static Task SeedPeopleAsync(Fixture database) => database.ExecuteAsync("""
-        INSERT dbo.ЛицаДокументов(КодДокумента,КодЛица)
-          SELECT 125,Id FROM(SELECT 1 AS Id UNION ALL SELECT 2) fixture
-          WHERE NOT EXISTS(SELECT 1 FROM dbo.ЛицаДокументов existing WHERE existing.КодДокумента=125 AND existing.КодЛица=fixture.Id);
+        INSERT dbo.ЛицаДокументов (КодДокумента, КодЛица)
+        SELECT 125,
+        Id
+        FROM (
+            SELECT 1 AS Id
+            UNION ALL
+            SELECT 2) fixture
+        WHERE NOT EXISTS (
+            SELECT 1
+            FROM dbo.ЛицаДокументов existing
+            WHERE existing.КодДокумента = 125
+            AND existing.КодЛица = fixture.Id);
         """);
 }

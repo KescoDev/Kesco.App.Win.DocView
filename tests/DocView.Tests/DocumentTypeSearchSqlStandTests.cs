@@ -12,9 +12,18 @@ public sealed class DocumentTypeSearchSqlStandTests
     public async Task CatalogHierarchyUnionAndMissingTypesMatchSimulatorWithoutChangingSchema()
     {
         await using var db=await Fixture.CreateAsync();
-        await db.ExecuteAsync("UPDATE dbo.ТипыДокументов SET Parent=1 WHERE КодТипаДокумента=2;");
-        await db.ExecuteAsync("UPDATE dbo.ТипыДокументов SET Parent=1 WHERE КодТипаДокумента=3;");
-        await db.ExecuteAsync("UPDATE dbo.Документы SET КодТипаДокумента=КодДокумента WHERE КодДокумента IN(1,2,3);");
+        await db.ExecuteAsync("""
+            UPDATE dbo.ТипыДокументов SET Parent = 1
+            WHERE КодТипаДокумента = 2;
+            """);
+        await db.ExecuteAsync("""
+            UPDATE dbo.ТипыДокументов SET Parent = 1
+            WHERE КодТипаДокумента = 3;
+            """);
+        await db.ExecuteAsync("""
+            UPDATE dbo.Документы SET КодТипаДокумента = КодДокумента
+            WHERE КодДокумента IN (1, 2, 3);
+            """);
         var store=new SqlFoundSearchStore(db);
         foreach(var example in DocumentTypeSearchTests.Cases())
         {
@@ -22,10 +31,16 @@ public sealed class DocumentTypeSearchSqlStandTests
             Assert.Equal((int[])example[1],(await store.ReadAsync(new(),default)).Items.Select(x=>x.DocumentId));
         }
         // The S relationship distinguishes an unnamed group from an ordinary root.
-        await db.ExecuteAsync("UPDATE dbo.ТипыДокументов SET ТипДокумента=NULL WHERE КодТипаДокумента=1;");
+        await db.ExecuteAsync("""
+            UPDATE dbo.ТипыДокументов SET ТипДокумента = NULL
+            WHERE КодТипаДокумента = 1;
+            """);
         await store.SearchCriteriaAsync(new([new DocumentIdsCriterion([1,2,3]),DocumentTypeSearchTests.Parse("1S")],FoundSearchMode.Replace),default);
         Assert.Equal(new[]{2,3},(await store.ReadAsync(new(),default)).Items.Select(x=>x.DocumentId));
-        await db.ExecuteAsync("UPDATE dbo.ТипыДокументов SET Parent=2 WHERE КодТипаДокумента=3;");
+        await db.ExecuteAsync("""
+            UPDATE dbo.ТипыДокументов SET Parent = 2
+            WHERE КодТипаДокумента = 3;
+            """);
         await store.SearchCriteriaAsync(new([new DocumentIdsCriterion([1,2,3]),DocumentTypeSearchTests.Parse("1SC")],FoundSearchMode.Replace),default);
         Assert.Equal(new[]{2,3},(await store.ReadAsync(new(),default)).Items.Select(x=>x.DocumentId));
         await store.SearchCriteriaAsync(new([new DocumentIdsCriterion([2,139]),DocumentTypeSearchTests.Parse("1C")],FoundSearchMode.Replace),default);

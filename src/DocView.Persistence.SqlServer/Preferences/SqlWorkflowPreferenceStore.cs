@@ -20,8 +20,14 @@ public sealed class SqlWorkflowPreferenceStore(ITextNonQueryDatabaseExecutor dat
     public async Task<WorkflowPreferences> ReadAsync(CancellationToken token)
     {
         var row = (await database.QueryAsync<Row>("WorkflowPreferences.Read",
-            "SELECT TOP 1 ИскатьНесколькоДокументовПоШтрихкоду AS BarcodeMultipleDocuments, ЛичныеСпискиРассылкиПоказыватьПервыми AS PersonalMailingListsFirst, " +
-            "ПоказыватьНовости AS ShowNews, ВремяОбновленияПапокЗапросов AS FolderRefreshMinutes, Принтер AS PersonPrinter FROM vwНастройки",
+            """
+                SELECT TOP 1 ИскатьНесколькоДокументовПоШтрихкоду AS BarcodeMultipleDocuments,
+                ЛичныеСпискиРассылкиПоказыватьПервыми AS PersonalMailingListsFirst,
+                ПоказыватьНовости AS ShowNews,
+                ВремяОбновленияПапокЗапросов AS FolderRefreshMinutes,
+                Принтер AS PersonPrinter
+                FROM vwНастройки
+                """,
             null, token).ConfigureAwait(false)).SingleOrDefault() ?? throw new InvalidOperationException("Operator settings mapping unavailable.");
         var value = new WorkflowPreferences(row.BarcodeMultipleDocuments ?? true, row.PersonalMailingListsFirst ?? true,
             row.ShowNews ?? false, row.FolderRefreshMinutes, row.PersonPrinter ?? ""); value.Validate(); return value;

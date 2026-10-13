@@ -2,8 +2,11 @@
   <ItemGroup>
     <ProjectReference Include="../DocView.Application/DocView.Application.csproj" />
     <PackageReference Include="Dapper" Version="2.1.89" />
+    <PackageReference Include="Laan.Sql.Formatter" Version="0.3.5" />
+    <PackageReference Include="Microsoft.SqlServer.TransactSql.ScriptDom" Version="180.117.0" />
     <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.7" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.12" />
     <InternalsVisibleTo Include="DocView.Tests" />
+    <None Include="../../.sqlformat.json" Link=".sqlformat.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

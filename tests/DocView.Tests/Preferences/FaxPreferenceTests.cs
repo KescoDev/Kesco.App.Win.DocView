@@ -16,7 +16,11 @@ public sealed class FaxPreferenceTests
     {
         var db = new Boundary(); var store = new SqlFaxPreferenceStore(db);
         Assert.Equal(new FaxPreferences(), await store.ReadAsync(default));
-        Assert.Equal("SELECT TOP 1 ФаксыВходящиеТолькоНеСохранённые AS IncomingUnsavedOnly, ФаксыОтправленныеТолькоНеСохранённые AS OutgoingUnsavedOnly FROM vwНастройки", db.Sql);
+        Assert.Equal("""
+            SELECT TOP 1 ФаксыВходящиеТолькоНеСохранённые AS IncomingUnsavedOnly,
+            ФаксыОтправленныеТолькоНеСохранённые AS OutgoingUnsavedOnly
+            FROM vwНастройки
+            """, db.Sql);
         db.NoRows = true; await Assert.ThrowsAsync<InvalidOperationException>(() => store.ReadAsync(default)); Assert.Equal(0, db.Writes);
     }
     [Fact]

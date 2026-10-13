@@ -14,8 +14,10 @@ public sealed class DocumentReleaseSqlStandTests
     {
         var executor = FolderCreateSqlStandTests.Executor(); await FolderCreateSqlStandTests.Guard(executor);
         int document = Assert.Single(await executor.QueryAsync<int>("Test.ReleaseFixture", """
-            SELECT TOP(1) КодДокумента FROM dbo.Документы
-            WHERE Описание LIKE N'DOCVIEW-TEST-v1:%' ORDER BY КодДокумента;
+            SELECT TOP (1) КодДокумента
+            FROM dbo.Документы
+            WHERE Описание LIKE N'DOCVIEW-TEST-v1:%'
+            ORDER BY КодДокумента;
             """, null, default));
         var reader = new SqlDocumentReleaseRightsReader(executor);
         foreach (var id in new int?[] { null, document, document })
@@ -43,7 +45,9 @@ public sealed class DocumentReleaseSqlStandTests
         Assert.True(!string.IsNullOrWhiteSpace(result.Value.AuditValue));
         Assert.InRange(result.Value.AuditValue.Length, 1, 300);
         var exact = await executor.QueryAsync<DocumentReleaseScalarRow>("Test.ReleaseReasonReference",
-            "SELECT Инвентаризация.dbo.fn_SplitWords(Инвентаризация.dbo.fn_ReplaceKeySymbols(@text)) AS Value;",
+            """
+                SELECT Инвентаризация.dbo.fn_SplitWords (Инвентаризация.dbo.fn_ReplaceKeySymbols (@text)) AS Value;
+                """,
             new { text = synthetic.Trim() }, default);
         Assert.True(exact.Count == 1 && exact[0].Value is string value && value == result.Value.AuditValue);
         await FolderCreateSqlStandTests.Guard(executor);

@@ -56,7 +56,9 @@ public sealed class DocumentSignaturePatternSqlStandTests
         if (regular)
         {
             bytes = new byte[9000]; bytes[^1] = 4; stampId = await db.SeedStampAsync(bytes);
-            await db.ExecuteAsync("INSERT dbo.ПраваНаУстановкуШтампов(КодШтампа,КодСотрудника) VALUES(@Id,1)", new { Id = stampId });
+            await db.ExecuteAsync("""
+                INSERT dbo.ПраваНаУстановкуШтампов (КодШтампа, КодСотрудника) VALUES (@Id, 1)
+                """, new { Id = stampId });
             caption = (await new SqlDocumentStampCatalogReader(db).ReadDefinitionsAsync(before.Scope, default)).Single(x => x.Id == stampId).Caption;
         }
         var boundary = new Boundary(db, "None", cancellation);
@@ -86,9 +88,19 @@ public sealed class DocumentSignaturePatternSqlStandTests
         Assert.True(error.MayHaveCommitted); Assert.Equal(confirmed, error.RemovedConfirmationTransactions);
         Assert.Equal("Signature.RemoveFinancial", boundary.Commands[0]); Assert.InRange(boundary.Commands.Count, 1, 2);
         var counts = Assert.Single(await db.QueryAsync<Counts>("Test.ActualSignaturePrefix", """
-            SELECT (SELECT COUNT(*) FROM dbo.Транзакции WHERE КодДокументаПодтверждения=125) AS Financial,
-              (SELECT COUNT(*) FROM dbo.ПодписиДокументов WHERE КодПодписиДокумента=@Id) AS Signatures,
-              (SELECT COUNT(*) FROM dbo.Транзакции WHERE КодДокументаОснования=125 AND КодДокументаПодтверждения IS NULL) AS Basis;
+            SELECT (
+                SELECT COUNT (*)
+                FROM dbo.Транзакции
+                WHERE КодДокументаПодтверждения = 125) AS Financial,
+            (
+                SELECT COUNT (*)
+                FROM dbo.ПодписиДокументов
+                WHERE КодПодписиДокумента = @Id) AS Signatures,
+            (
+                SELECT COUNT (*)
+                FROM dbo.Транзакции
+                WHERE КодДокументаОснования = 125
+                AND КодДокументаПодтверждения IS NULL) AS Basis;
             """, new { Id = id }, default));
         Assert.Equal(0, counts.Financial); Assert.Equal(removed ? 0 : 1, counts.Signatures); Assert.Equal(1, counts.Basis);
     }
@@ -109,12 +121,16 @@ public sealed class DocumentSignaturePatternSqlStandTests
     private static async Task<DocumentSignatureSnapshot> FinancialAsync(Fixture db)
     {
         await db.ExecuteAsync("""
-            INSERT dbo.ДокументыДанные(КодДокумента,ТекстДокумента) VALUES(125,N'DV-SIGN-financial-fixture');
-            UPDATE dbo.ТипыДокументов SET Финансовый=1 WHERE КодТипаДокумента=(SELECT КодТипаДокумента FROM dbo.Документы WHERE КодДокумента=125);
-            INSERT Инвентаризация.dbo.Роли(КодРоли,Роль) VALUES(74,'DV-SIGN-fixture');
-            INSERT Инвентаризация.dbo.РолиСотрудников(КодРоли,КодСотрудника) VALUES(74,1);
-            INSERT dbo.ТипыТранзакций(КодТипаТранзакции,ТипТранзакции,ТипТранзакцииEN,КодГруппыТиповТранзакций,
-              ГруппаАктаСверки,ПорядокАктаСверки,ОписаниеАктаСверки) VALUES(90001,'DV-SIGN','DV-SIGN',1,0,0,'DV-SIGN');
+            INSERT dbo.ДокументыДанные (КодДокумента, ТекстДокумента) VALUES (125, N'DV-SIGN-financial-fixture');
+            UPDATE dbo.ТипыДокументов SET Финансовый = 1
+            WHERE КодТипаДокумента = (
+                SELECT КодТипаДокумента
+                FROM dbo.Документы
+                WHERE КодДокумента = 125);
+            INSERT Инвентаризация.dbo.Роли (КодРоли, Роль) VALUES (74, 'DV-SIGN-fixture');
+            INSERT Инвентаризация.dbo.РолиСотрудников (КодРоли, КодСотрудника) VALUES (74, 1);
+            INSERT dbo.ТипыТранзакций (КодТипаТранзакции, ТипТранзакции, ТипТранзакцииEN, КодГруппыТиповТранзакций, ГруппаАктаСверки,
+                ПорядокАктаСверки, ОписаниеАктаСверки) VALUES (90001, 'DV-SIGN', 'DV-SIGN', 1, 0, 0, 'DV-SIGN');
             """);
         var scope = new DocumentSignatureScope(Origin, 125, null); var store = new SqlDocumentSignatureStore(db);
         var review = (await store.ReadAsync(scope, default))!; Assert.True(review.CanAdd(DocumentSignatureKind.Final));
@@ -123,12 +139,10 @@ public sealed class DocumentSignaturePatternSqlStandTests
         Assert.Equal(DocumentSignatureOutcome.Committed, (await new SqlDocumentSignatureStore(formBoundary)
             .AddAsync(review, new(DocumentSignatureKind.Final, 1, false, false), default)).Outcome);
         await db.ExecuteAsync("""
-            INSERT dbo.vwТранзакции(КодТипаТранзакции,КодГруппыТиповТранзакций,КодДокументаПодтверждения,
-              КодЛицаДО,КодЛицаПОСЛЕ,СуммаРуб,КодВалюты,Сумма,КодРесурса,Количество)
-              VALUES(90001,1,125,1,1,1,0,1,0,1);
-            INSERT dbo.vwТранзакции(КодТипаТранзакции,КодГруппыТиповТранзакций,КодДокументаОснования,
-              КодЛицаДО,КодЛицаПОСЛЕ,СуммаРуб,КодВалюты,Сумма,КодРесурса,Количество)
-              VALUES(90001,1,125,1,1,1,0,1,0,1);
+            INSERT dbo.vwТранзакции (КодТипаТранзакции, КодГруппыТиповТранзакций, КодДокументаПодтверждения, КодЛицаДО, КодЛицаПОСЛЕ,
+                СуммаРуб, КодВалюты, Сумма, КодРесурса, Количество) VALUES (90001, 1, 125, 1, 1, 1, 0, 1, 0, 1);
+            INSERT dbo.vwТранзакции (КодТипаТранзакции, КодГруппыТиповТранзакций, КодДокументаОснования, КодЛицаДО, КодЛицаПОСЛЕ,
+                СуммаРуб, КодВалюты, Сумма, КодРесурса, Количество) VALUES (90001, 1, 125, 1, 1, 1, 0, 1, 0, 1);
             """);
         var current = (await store.ReadAsync(scope, default))!;
         Assert.Equal(1, current.ConfirmationTransactionCount); Assert.True(DocumentSignatureRules.CanRemove(current, current.Properties.Signatures.Single().Id, true));
@@ -146,7 +160,11 @@ public sealed class DocumentSignaturePatternSqlStandTests
             if (name == "Signature.FinancialReceipt" && fault == "ReceiptFinancial" || name == "Signature.Receipt" && fault is "ReceiptAdd" or "ReceiptRemove") throw Failure();
             var result = await inner.QueryAsync<T>(name, sql, parameters, token, type);
             if (name == "Signature.FinancialReceipt" && fault == "RevokeFinancial")
-                await inner.ExecuteAsync("DELETE dbo.ДокументыВРаботе WHERE КодДокумента=125 AND КодСотрудника=1");
+                await inner.ExecuteAsync("""
+                    DELETE dbo.ДокументыВРаботе
+                    WHERE КодДокумента = 125
+                    AND КодСотрудника = 1
+                    """);
             return result;
         }
         public async Task<IReadOnlyList<T>> ExecuteNonAtomicAsync<T>(string name, string sql, object? parameters, CancellationToken token, CommandType type = CommandType.Text)
@@ -175,8 +193,15 @@ public sealed class DocumentSignaturePatternSqlStandTests
             else
             {
                 Assert.Single(values); Assert.IsType<int>(values.Single().Value);
-                Assert.StartsWith(name == "Signature.RemoveFinancial" ? "DELETE vwТранзакции WHERE КодДокументаПодтверждения=@DocID;" :
-                    "DELETE FROM ПодписиДокументов WHERE КодПодписиДокумента=@ID;", sql);
+                Assert.StartsWith(name == "Signature.RemoveFinancial" ? """
+                    DELETE vwТранзакции
+                    WHERE КодДокументаПодтверждения = @DocID;
+                    """ :
+                    """
+                        DELETE
+                        FROM ПодписиДокументов
+                        WHERE КодПодписиДокумента = @ID;
+                        """, sql);
             }
             if (name == "Signature.Remove" && fault == "BeforeSignature") throw Failure();
             var result = await inner.ExecuteNonAtomicAsync<T>(name, sql, parameters, token, type);

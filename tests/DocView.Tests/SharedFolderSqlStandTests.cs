@@ -19,8 +19,11 @@ public sealed class SharedFolderSqlStandTests
         var root = await Folder(db); var child = await Folder(db, root); var store = new SqlSharedFolderStore(db, db);
         Assert.Equal(SharedGrantOutcome.Completed, (await store.EditGrantsAsync(root, [new(1, access, null)], default)).Outcome);
         await db.ExecuteAsync("""
-            UPDATE dbo.ПапкиДокументов SET КодСотрудника=2 WHERE КодПапкиДокументов IN(@Root,@Child);
-            INSERT dbo.ДокументыВРаботе(КодДокумента,КодСотрудника,КодПапкиДокументов) VALUES(123,2,@Root),(124,2,@Child),(140,2,@Child);
+            UPDATE dbo.ПапкиДокументов SET КодСотрудника = 2
+            WHERE КодПапкиДокументов IN (@Root, @Child);
+            INSERT dbo.ДокументыВРаботе (КодДокумента, КодСотрудника, КодПапкиДокументов) VALUES (123, 2, @Root),
+            (124, 2, @Child),
+            (140, 2, @Child);
             """, new { Root = root.FolderId, Child = child.FolderId });
         return (new(2, root.FolderId!.Value), new(2, child.FolderId!.Value));
     }
@@ -70,7 +73,10 @@ public sealed class SharedFolderSqlStandTests
         Assert.Equal(new[] { 124, 125 }, (await store.ReadDocumentsAsync(keys.Child, new(), default))!.Items.Select(x => x.DocumentId).Order());
         Assert.Null(await store.ChangeMembershipsAsync(keys.Child, [new(123, keys.Child.Membership, true), new(140, keys.Child.Membership, true)], default));
         Assert.Null(await store.ReadGrantsAsync(keys.Child.Membership, default)); Assert.Equal(SharedGrantOutcome.Unavailable, (await store.EditGrantsAsync(keys.Child.Membership, [new(3, SharedFolderAccess.FullAccess, null)], default)).Outcome);
-        await db.ExecuteAsync("DELETE dbo.ПапкиДокументовОбщийДоступ WHERE КодПапкиДокументов=@Id;", new { Id = keys.Root.FolderId });
+        await db.ExecuteAsync("""
+            DELETE dbo.ПапкиДокументовОбщийДоступ
+            WHERE КодПапкиДокументов = @Id;
+            """, new { Id = keys.Root.FolderId });
         Assert.Empty(await store.ReadFoldersAsync(default)); Assert.Null(await store.ReadDocumentAsync(keys.Child, 125, default));
         Assert.Null(await store.ChangeMembershipsAsync(keys.Child, result.Changes.Select(x => x with { Present = !x.Present }).ToArray(), default));
     }
@@ -80,9 +86,15 @@ public sealed class SharedFolderSqlStandTests
     {
         await using var db = await Fixture.CreateAsync(); var root = await Folder(db); var child = await Folder(db, root); var grand = await Folder(db, child); var store = new SqlSharedFolderStore(db, db);
         await store.EditGrantsAsync(root, [new(1, SharedFolderAccess.ReadOnly, null)], default); await store.EditGrantsAsync(child, [new(1, SharedFolderAccess.FullAccess, null)], default);
-        await db.ExecuteAsync("UPDATE dbo.ПапкиДокументов SET КодСотрудника=2 WHERE КодПапкиДокументов IN(@Root,@Child,@Grand);", new { Root = root.FolderId, Child = child.FolderId, Grand = grand.FolderId });
+        await db.ExecuteAsync("""
+            UPDATE dbo.ПапкиДокументов SET КодСотрудника = 2
+            WHERE КодПапкиДокументов IN (@Root, @Child, @Grand);
+            """, new { Root = root.FolderId, Child = child.FolderId, Grand = grand.FolderId });
         var rows = await store.ReadFoldersAsync(default); Assert.Equal(3, rows.Count); Assert.Equal(SharedFolderAccess.FullAccess, rows.Single(x => x.Key.FolderId == grand.FolderId).Access);
-        await db.ExecuteAsync("DELETE dbo.ПапкиДокументовОбщийДоступ WHERE КодПапкиДокументов=@Id;", new { Id = root.FolderId });
+        await db.ExecuteAsync("""
+            DELETE dbo.ПапкиДокументовОбщийДоступ
+            WHERE КодПапкиДокументов = @Id;
+            """, new { Id = root.FolderId });
         rows = await store.ReadFoldersAsync(default); Assert.Equal(2, rows.Count); Assert.Null(rows.Single(x => x.Key.FolderId == child.FolderId).ParentId);
         Assert.Empty((await store.ReadDocumentsAsync(new(2, grand.FolderId!.Value), new(), default))!.Items);
     }
@@ -116,11 +128,20 @@ public sealed class SharedFolderSqlStandTests
         var messages = new SqlMessageReader(db); var catalog = new SqlCatalogStore(db);
         Assert.NotNull(await messages.ReadInContextAsync(context, 124, new(), default)); Assert.Null(await messages.ReadInContextAsync(context, 140, new(), default));
         await catalog.ReadDocumentPeopleAsync(context, 124, new(), default); await catalog.HasDirectLinksAsync(context, 124, default);
-        var original = Assert.Single(await db.QueryAsync<GrantSeed>("Test.SharedGrant", "SELECT КодПапкиДокументовОбщегоДоступа AS Id,Изменил AS ModifiedBy,Изменено AS ModifiedUtc FROM dbo.ПапкиДокументовОбщийДоступ WHERE КодПапкиДокументов=@Id", new { Id = keys.Root.FolderId }, default));
+        var original = Assert.Single(await db.QueryAsync<GrantSeed>("Test.SharedGrant", """
+            SELECT КодПапкиДокументовОбщегоДоступа AS Id,
+            Изменил AS ModifiedBy,
+            Изменено AS ModifiedUtc
+            FROM dbo.ПапкиДокументовОбщийДоступ
+            WHERE КодПапкиДокументов = @Id
+            """, new { Id = keys.Root.FolderId }, default));
         var captured = new SharedFolderGrant(original.Id, keys.Root.Membership, 1, "", SharedFolderAccess.FullAccess, original.ModifiedBy, original.ModifiedUtc);
         Assert.Equal(SharedGrantOutcome.Unavailable, (await new SqlSharedFolderStore(db, db).EditGrantsAsync(keys.Root.Membership, [new(1, null, captured)], default)).Outcome);
         Assert.NotNull(await messages.ReadInContextAsync(context, 124, new(), default));
-        await db.ExecuteAsync("DELETE dbo.ПапкиДокументовОбщийДоступ WHERE КодПапкиДокументов=@Id;", new { Id = keys.Root.FolderId });
+        await db.ExecuteAsync("""
+            DELETE dbo.ПапкиДокументовОбщийДоступ
+            WHERE КодПапкиДокументов = @Id;
+            """, new { Id = keys.Root.FolderId });
         Assert.Null(await messages.ReadInContextAsync(context, 124, new(), default)); Assert.Empty((await catalog.ReadDocumentPeopleAsync(context, 124, new(), default)).Items); Assert.False(await catalog.HasDirectLinksAsync(context, 124, default));
     }
 

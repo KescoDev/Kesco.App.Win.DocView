@@ -22,16 +22,33 @@ public sealed class SqlArchiveCopyRequester(IDatabaseExecutor database, bool ena
         if (!enableNativeReplication) return ArchiveCopyOutcome.Unsupported;
         var parameters = new Dictionary<string, object?> { ["DocumentId"] = documentId, ["ImageId"] = imageId, ["DestinationArchive"] = destinationArchiveId };
         var (prelude, filter) = DocumentReadSql.For(context, parameters);
-        string preflight = prelude + $"""
-              IF NOT EXISTS(SELECT 1 FROM dbo.vwДокументы d
-                JOIN dbo.vwИзображенияДокументов i ON i.КодДокумента=d.КодДокумента
-                WHERE d.КодДокумента=@DocumentId AND i.КодИзображенияДокумента=@ImageId AND ({filter}))
-                OR NOT EXISTS(SELECT 1 FROM dbo.АрхивыИзображений WHERE КодАрхиваИзображений=@DestinationArchive)
-                BEGIN SELECT 3 AS Outcome; RETURN; END;
-              ELSE IF EXISTS(SELECT 1 FROM dbo.АрхивыИзображений_ИзображенияДокументов
-                WHERE КодИзображенияДокумента=@ImageId AND КодАрхиваИзображений=@DestinationArchive)
-                BEGIN SELECT 0 AS Outcome; RETURN; END;
-              SELECT 1 AS Outcome;
+        string preflight = prelude + $$"""
+              IF NOT EXISTS (
+                SELECT 1
+                FROM dbo.vwДокументы d
+                JOIN dbo.vwИзображенияДокументов i ON i.КодДокумента = d.КодДокумента
+                WHERE d.КодДокумента = @DocumentId
+                AND i.КодИзображенияДокумента = @ImageId
+                AND ({{filter}}))
+            OR NOT EXISTS (
+                SELECT 1
+                FROM dbo.АрхивыИзображений
+                WHERE КодАрхиваИзображений = @DestinationArchive)
+            BEGIN
+                SELECT 3 AS Outcome;
+                RETURN;
+            END;
+            ELSE
+            IF EXISTS (
+                SELECT 1
+                FROM dbo.АрхивыИзображений_ИзображенияДокументов
+                WHERE КодИзображенияДокумента = @ImageId
+                AND КодАрхиваИзображений = @DestinationArchive)
+            BEGIN
+                SELECT 0 AS Outcome;
+                RETURN;
+            END;
+            SELECT 1 AS Outcome;
             """;
         try
         {
@@ -48,13 +65,21 @@ public sealed class SqlArchiveCopyRequester(IDatabaseExecutor database, bool ena
                 throw new DocumentContentException("Результат копирования не подтверждён. Проверьте архив перед повтором.");
             // Original @Wait controls server behavior, but an unchanged input is not a physical file receipt.
             var rows = await database.QueryAsync<CopyReceipt>("Content.RequestCopy.Receipt", """
-                IF EXISTS(SELECT 1 FROM dbo.АрхивыИзображений_ИзображенияДокументов
-                  WHERE КодИзображенияДокумента=@ImageId AND КодАрхиваИзображений=@DestinationArchive)
-                  SELECT 0 AS Outcome;
-                ELSE IF EXISTS(SELECT 1 FROM dbo.АрхивыИзображенийРепликация
-                  WHERE КодИзображенияДокумента=@ImageId AND КодАрхиваИзображенийTo=@DestinationArchive)
-                  SELECT 1 AS Outcome;
-                ELSE SELECT 2 AS Outcome;
+                IF EXISTS (
+                    SELECT 1
+                    FROM dbo.АрхивыИзображений_ИзображенияДокументов
+                    WHERE КодИзображенияДокумента = @ImageId
+                    AND КодАрхиваИзображений = @DestinationArchive)
+                SELECT 0 AS Outcome;
+                ELSE
+                IF EXISTS (
+                    SELECT 1
+                    FROM dbo.АрхивыИзображенийРепликация
+                    WHERE КодИзображенияДокумента = @ImageId
+                    AND КодАрхиваИзображенийTo = @DestinationArchive)
+                SELECT 1 AS Outcome;
+                ELSE
+                SELECT 2 AS Outcome;
                 """, parameters, token).ConfigureAwait(false);
             if (rows.Count != 1 || rows[0].Outcome is not (0 or 1))
                 throw new DocumentContentException("Результат копирования не подтверждён. Проверьте архив перед повтором.");

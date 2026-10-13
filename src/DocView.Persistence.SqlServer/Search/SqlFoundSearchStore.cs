@@ -15,18 +15,36 @@ public sealed class SqlFoundSearchStore(ITransactionalDatabaseExecutor database)
     /// <inheritdoc />
     public Task<FoundSearchReceipt?> RemoveAsync(int documentId, CancellationToken token) => Translate<FoundSearchReceipt?>(async () =>
     {
-        var rows = await database.WriteAsync<FoundSearchReceipt>("Found.Remove", $"""
+        var rows = await database.WriteAsync<FoundSearchReceipt>("Found.Remove", $$"""
             DECLARE @Employee int;
-            SELECT @Employee=MIN(КодСотрудника) FROM Инвентаризация.dbo.Сотрудники WITH(UPDLOCK,HOLDLOCK)
-              WHERE SID=SUSER_SID() HAVING COUNT(*)=1;
-            IF @Employee IS NULL RETURN;
-            DELETE f FROM dbo.vwДокументыНайденные f WHERE f.КодСотрудника=@Employee AND f.КодДокумента=@DocumentId
-              AND EXISTS(SELECT 1 FROM dbo.vwДокументы d WHERE d.КодДокумента=f.КодДокумента);
-            SELECT (SELECT COUNT(*) FROM dbo.vwДокументыНайденные WHERE КодСотрудника=@Employee) AS Count,
-              (SELECT COUNT(*) FROM dbo.vwДокументыНайденные f WHERE f.КодСотрудника=@Employee
-                AND {MissingContent("f.КодДокумента")}) AS MissingContentCount,
-              (SELECT COUNT(*) FROM dbo.vwДокументыНайденные f WHERE f.КодСотрудника=@Employee
-                AND {SignatureWithoutForm("f.КодДокумента")}) AS SignatureWithoutFormCount;
+            SELECT @Employee = MIN (КодСотрудника)
+            FROM Инвентаризация.dbo.Сотрудники WITH (UPDLOCK, HOLDLOCK)
+            WHERE SID = SUSER_SID ()
+            HAVING COUNT (*) = 1;
+            IF @Employee IS NULL
+            RETURN;
+            DELETE f
+            FROM dbo.vwДокументыНайденные f
+            WHERE f.КодСотрудника = @Employee
+            AND f.КодДокумента = @DocumentId
+            AND EXISTS (
+                SELECT 1
+                FROM dbo.vwДокументы d
+                WHERE d.КодДокумента = f.КодДокумента);
+            SELECT (
+                SELECT COUNT (*)
+                FROM dbo.vwДокументыНайденные
+                WHERE КодСотрудника = @Employee) AS Count,
+            (
+                SELECT COUNT (*)
+                FROM dbo.vwДокументыНайденные f
+                WHERE f.КодСотрудника = @Employee
+                AND {{MissingContent("f.КодДокумента")}}) AS MissingContentCount,
+            (
+                SELECT COUNT (*)
+                FROM dbo.vwДокументыНайденные f
+                WHERE f.КодСотрудника = @Employee
+                AND {{SignatureWithoutForm("f.КодДокумента")}}) AS SignatureWithoutFormCount;
             """, new { DocumentId = documentId }, token).ConfigureAwait(false);
         return rows.SingleOrDefault();
     });
@@ -39,29 +57,55 @@ public sealed class SqlFoundSearchStore(ITransactionalDatabaseExecutor database)
     {
         await EnsureHierarchyAsync(request, token).ConfigureAwait(false);
         var (declarations, predicate, parameters) = Compile(request);
-        var rows = await database.WriteAsync<FoundSearchReceipt>("Found.Search", $"""
+        var rows = await database.WriteAsync<FoundSearchReceipt>("Found.Search", $$"""
             DECLARE @Employee int;
-            SELECT @Employee=MIN(КодСотрудника) FROM Инвентаризация.dbo.Сотрудники WITH(UPDLOCK,HOLDLOCK)
-                WHERE SID=SUSER_SID() HAVING COUNT(*)=1;
-            IF @Employee IS NULL RETURN;
-            {declarations}
-            DECLARE @Matches TABLE(Id int PRIMARY KEY);
-            INSERT @Matches(Id) SELECT DISTINCT d.КодДокумента FROM dbo.vwДокументы d
-                WHERE {predicate};
-            IF @Mode=0
-                DELETE dbo.vwДокументыНайденные WHERE КодСотрудника=@Employee;
-            ELSE IF @Mode=1
-                DELETE f FROM dbo.vwДокументыНайденные f WHERE f.КодСотрудника=@Employee
-                    AND NOT EXISTS(SELECT 1 FROM @Matches m WHERE m.Id=f.КодДокумента);
-            IF @Mode IN (0,2)
-                INSERT dbo.vwДокументыНайденные(КодДокумента)
-                    SELECT m.Id FROM @Matches m WHERE NOT EXISTS(
-                        SELECT 1 FROM dbo.vwДокументыНайденные f WHERE f.КодСотрудника=@Employee AND f.КодДокумента=m.Id);
-            SELECT (SELECT COUNT(*) FROM dbo.vwДокументыНайденные WHERE КодСотрудника=@Employee) AS Count,
-                (SELECT COUNT(*) FROM dbo.vwДокументыНайденные f WHERE f.КодСотрудника=@Employee
-                    AND {MissingContent("f.КодДокумента")}) AS MissingContentCount,
-                (SELECT COUNT(*) FROM dbo.vwДокументыНайденные f WHERE f.КодСотрудника=@Employee
-                    AND {SignatureWithoutForm("f.КодДокумента")}) AS SignatureWithoutFormCount;
+            SELECT @Employee = MIN (КодСотрудника)
+            FROM Инвентаризация.dbo.Сотрудники WITH (UPDLOCK, HOLDLOCK)
+            WHERE SID = SUSER_SID ()
+            HAVING COUNT (*) = 1;
+            IF @Employee IS NULL
+            RETURN;
+            {{declarations}}
+            DECLARE @Matches TABLE (Id int PRIMARY KEY);
+            INSERT @Matches (Id)
+            SELECT DISTINCT d.КодДокумента
+            FROM dbo.vwДокументы d
+            WHERE {{predicate}};
+            IF @Mode = 0
+            DELETE dbo.vwДокументыНайденные
+            WHERE КодСотрудника = @Employee;
+            ELSE
+            IF @Mode = 1
+            DELETE f
+            FROM dbo.vwДокументыНайденные f
+            WHERE f.КодСотрудника = @Employee
+            AND NOT EXISTS (
+                SELECT 1
+                FROM @Matches m
+                WHERE m.Id = f.КодДокумента);
+            IF @Mode IN (0, 2)
+            INSERT dbo.vwДокументыНайденные (КодДокумента)
+            SELECT m.Id
+            FROM @Matches m
+            WHERE NOT EXISTS (
+                SELECT 1
+                FROM dbo.vwДокументыНайденные f
+                WHERE f.КодСотрудника = @Employee
+                AND f.КодДокумента = m.Id);
+            SELECT (
+                SELECT COUNT (*)
+                FROM dbo.vwДокументыНайденные
+                WHERE КодСотрудника = @Employee) AS Count,
+            (
+                SELECT COUNT (*)
+                FROM dbo.vwДокументыНайденные f
+                WHERE f.КодСотрудника = @Employee
+                AND {{MissingContent("f.КодДокумента")}}) AS MissingContentCount,
+            (
+                SELECT COUNT (*)
+                FROM dbo.vwДокументыНайденные f
+                WHERE f.КодСотрудника = @Employee
+                AND {{SignatureWithoutForm("f.КодДокумента")}}) AS SignatureWithoutFormCount;
             """, parameters, token).ConfigureAwait(false);
         return rows.SingleOrDefault();
     });
@@ -75,8 +119,31 @@ public sealed class SqlFoundSearchStore(ITransactionalDatabaseExecutor database)
         bool managers = messages.Any(x => x.ManagersExcluding.HasValue), subordinates = messages.Any(x => x.SubordinatesExcluding.HasValue);
         if (!managers && !subordinates) return;
         var rows = await database.QueryAsync<int>("Found.MessageHierarchyCapability", """
-            SELECT CASE WHEN (@Managers=0 OR OBJECT_ID(N'Инвентаризация.dbo.vwРуководители',N'V') IS NOT NULL)
-              AND (@Subordinates=0 OR OBJECT_ID(N'Инвентаризация.dbo.vwПодчинённые',N'V') IS NOT NULL) THEN 1 ELSE 0 END;
+            SELECT
+                CASE
+                    WHEN (
+
+                        @Managers = 0
+                        OR
+                        OBJECT_ID(
+                            N'Инвентаризация.dbo.vwРуководители',
+                            N'V'
+                        ) IS NOT NULL
+
+                    )
+                    AND (
+
+                        @Subordinates = 0
+                        OR
+                        OBJECT_ID(
+                            N'Инвентаризация.dbo.vwПодчинённые',
+                            N'V'
+                        ) IS NOT NULL
+
+                    ) THEN 1
+                ELSE
+                    0
+                END;
             """, new { Managers = managers, Subordinates = subordinates }, token).ConfigureAwait(false);
         if (rows.Single() != 1) throw new FoundSearchDependencyException();
     }
@@ -100,7 +167,9 @@ public sealed class SqlFoundSearchStore(ITransactionalDatabaseExecutor database)
                     predicates.Add("1=0"); break;
                 case DocumentIdsCriterion ids:
                     parameters[key] = new XElement("ids", ids.Ids.Select(id => new XElement("id", id))).ToString(SaveOptions.DisableFormatting);
-                    declarations.Add($"DECLARE @Ids{i} xml=CONVERT(xml,@{key});");
+                    declarations.Add($$"""
+                        DECLARE @Ids{{i}} xml = CONVERT (xml, @{{key}});
+                        """);
                     predicates.Add($"d.КодДокумента IN (SELECT x.n.value('.','int') FROM @Ids{i}.nodes('/ids/id') x(n))");
                     break;
                 case DocumentDateCriterion { Missing: true }:
@@ -175,17 +244,29 @@ public sealed class SqlFoundSearchStore(ITransactionalDatabaseExecutor database)
     /// <inheritdoc />
     public Task<FoundDocumentPage> ReadAsync(PageRequest page, CancellationToken token) => Translate(async () =>
     {
-        var rows = await database.QueryAsync<FoundRow>("Found.Read", $"""
-            ;WITH Found AS (
-                SELECT КодДокумента AS DocumentId,
-                    CASE WHEN ISNULL(НазваниеДокумента,'')='' THEN ТипДокумента ELSE НазваниеДокумента END AS Title,
-                    ТипДокумента AS TypeName,НомерДокумента AS Number,ДатаДокумента AS DocumentDate,
-                    ROW_NUMBER() OVER(ORDER BY КодДокумента) AS RowNumber
+        var rows = await database.QueryAsync<FoundRow>("Found.Read", $$"""
+            ;
+            WITH Found AS (
+                SELECT КодДокумента AS DocumentId, CASE WHEN ISNULL (НазваниеДокумента, '') = '' THEN ТипДокумента
+                ELSE НазваниеДокумента
+                END AS Title, ТипДокумента AS TypeName, НомерДокумента AS Number, ДатаДокумента AS DocumentDate, ROW_NUMBER () OVER (
+                    ORDER BY КодДокумента) AS RowNumber
                 FROM dbo.vwДокументыНайденныеСписок)
-            SELECT DocumentId,Title,TypeName,Number,DocumentDate,
-                CAST(CASE WHEN {MissingContent("DocumentId")} THEN 1 ELSE 0 END AS bit) AS ContentMissing,
-                CAST(CASE WHEN {SignatureWithoutForm("DocumentId")} THEN 1 ELSE 0 END AS bit) AS SignatureWithoutForm FROM Found
-                WHERE RowNumber>@Offset AND RowNumber<=@End ORDER BY RowNumber;
+            SELECT DocumentId,
+            Title,
+            TypeName,
+            Number,
+            DocumentDate,
+            CAST (CASE WHEN {{MissingContent("DocumentId")}} THEN 1
+                ELSE 0
+                END AS bit) AS ContentMissing,
+            CAST (CASE WHEN {{SignatureWithoutForm("DocumentId")}} THEN 1
+                ELSE 0
+                END AS bit) AS SignatureWithoutForm
+            FROM Found
+            WHERE RowNumber > @Offset
+            AND RowNumber <= @End
+            ORDER BY RowNumber;
             """, new { page.Offset, End = page.Offset + page.Size + 1 }, token).ConfigureAwait(false);
         return new FoundDocumentPage(rows.Take(page.Size).Select(r => new FoundDocument(r.DocumentId, r.Title, r.TypeName, r.Number, r.DocumentDate)
             { ContentMissing = r.ContentMissing, SignatureWithoutForm = r.SignatureWithoutForm }).ToArray(), rows.Count > page.Size);

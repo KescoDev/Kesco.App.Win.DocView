@@ -24,9 +24,9 @@ public sealed class FaxRecipientTests
         database.Rows = Enumerable.Range(1, 51).Select(id => new SqlFaxRecipientReader.Row(id, 91, null, "Имя", "+3725550123", null, 30, 3)).Cast<object>().ToArray();
         var result = await provider.SearchAsync(new(7, null, "И%_[~", 50), default);
         Assert.Equal(50, result.Items.Length); Assert.True(result.HasMore);
-        var call = Assert.Single(database.Calls); Assert.Contains("dbo.vwКонтактыЛица", call.Sql);
-        Assert.Contains("ROW_NUMBER() OVER", call.Sql); Assert.Contains("TOP(51)", call.Sql); Assert.Contains("Категория=3", call.Sql);
-        Assert.DoesNotContain("OFFSET", call.Sql); Assert.DoesNotContain("UPDATE", call.Sql); Assert.DoesNotContain("DS_doc", call.Sql);
+        var call = Assert.Single(database.Calls); SqlTokenAssert.Contains("dbo.vwКонтактыЛица", call.Sql);
+        SqlTokenAssert.Contains("ROW_NUMBER() OVER", call.Sql); SqlTokenAssert.Contains("TOP(51)", call.Sql); SqlTokenAssert.Contains("Категория=3", call.Sql);
+        SqlTokenAssert.DoesNotContain("OFFSET", call.Sql); SqlTokenAssert.DoesNotContain("UPDATE", call.Sql); SqlTokenAssert.DoesNotContain("DS_doc", call.Sql);
         Assert.Equal("И~%~_~[~~%", SqlBusinessAuditTests.Parameter(call.Parameters, "Prefix"));
         Assert.Equal(101, SqlBusinessAuditTests.Parameter(call.Parameters, "End"));
     }
@@ -48,7 +48,7 @@ public sealed class FaxRecipientTests
         Assert.Equal("#91", Assert.Single(page.Items).Name);
         database.Rows = [new SqlFaxRecipientReader.Row(1, 91, null, null, null, null, 30, 3)];
         Assert.Null(await provider.ReadAsync(7, 1, default));
-        Assert.DoesNotContain("CategoryFROM", database.Calls.Last().Sql);
+        SqlTokenAssert.DoesNotContain("CategoryFROM", database.Calls.Last().Sql);
     }
 
     [Fact]
@@ -70,8 +70,8 @@ public sealed class FaxRecipientTests
         reader.Current = linked; Assert.Equal(92, (await service.ConfirmAsync(7, linked, default)).Contact.PersonId);
         var database = new Database { Rows = [new SqlFaxRecipientReader.Row(21, 92, 51, "Лицо", "+3725550123", null, 30, 3)] };
         Assert.NotNull(await new SqlFaxRecipientReader(database).ReadAsync(7, 21, default, 92));
-        var call = Assert.Single(database.Calls); Assert.Contains("K.КодЛица=@PersonId", call.Sql);
-        Assert.Contains("Л.Кличка AS Name", call.Sql); Assert.DoesNotContain("K.Кличка", call.Sql);
+        var call = Assert.Single(database.Calls); SqlTokenAssert.Contains("K.КодЛица=@PersonId", call.Sql);
+        SqlTokenAssert.Contains("Л.Кличка AS Name", call.Sql); SqlTokenAssert.DoesNotContain("K.Кличка", call.Sql);
         Assert.Equal(92, SqlBusinessAuditTests.Parameter(call.Parameters, "PersonId"));
     }
 
@@ -103,7 +103,7 @@ public sealed class FaxRecipientTests
         var database = new Database { Rows = ["3725550123"] }; var resolver = new SqlFaxDialNumberResolver(database, 7, "fixture-workstation");
         Assert.Null(await resolver.ResolveAsync(8, "50123", default)); Assert.Empty(database.Calls);
         Assert.Equal("+3725550123", await resolver.ResolveAsync(7, "50123", default));
-        var call = Assert.Single(database.Calls); Assert.Contains("fn_НомерНабора2НомерМеждународный(@НомерНабора, null, @СетевоеИмя)", call.Sql);
+        var call = Assert.Single(database.Calls); SqlTokenAssert.Contains("fn_НомерНабора2НомерМеждународный(@НомерНабора, null, @СетевоеИмя)", call.Sql);
         var workstation = Assert.IsType<Dapper.DbString>(SqlBusinessAuditTests.Parameter(call.Parameters, "СетевоеИмя"));
         Assert.True(workstation.IsAnsi); Assert.Equal("fixture-workstation", workstation.Value);
     }

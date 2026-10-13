@@ -36,7 +36,10 @@ public sealed class WorkspaceSortingSqlStandTests
     public async Task CatalogAndFoundOrderingKeepExactlyTheAuthorizedMemberships()
     {
         await using var db=await Fixture.CreateAsync();var catalog=new SqlCatalogStore(db);
-        await db.ExecuteAsync("INSERT Инвентаризация.dbo.Роли(КодРоли,Роль) VALUES(11,'DV-order-fixture'); INSERT Инвентаризация.dbo.РолиСотрудников(КодРоли,КодСотрудника) VALUES(11,1);");
+        await db.ExecuteAsync("""
+            INSERT Инвентаризация.dbo.Роли (КодРоли, Роль) VALUES (11, 'DV-order-fixture');
+            INSERT Инвентаризация.dbo.РолиСотрудников (КодРоли, КодСотрудника) VALUES (11, 1);
+            """);
         var prefs=new CatalogPreferences(null,CatalogGrouping.None);
         Assert.Equal(CatalogWriteOutcome.Completed,(await catalog.SavePreferencesAsync(prefs,null,default)).Outcome);
         var baseline=(await catalog.ReadDocumentsAsync(CatalogPath.Root,prefs,new(0,200),default)).Items;

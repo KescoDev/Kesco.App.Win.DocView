@@ -42,7 +42,11 @@ public sealed partial class SqlSharedFolderStore
         var recipients = new Dictionary<string, object?>(); var names = new string[edits.Length];
         for (int index = 0; index < edits.Length; index++)
         { names[index] = "@Recipient" + index; recipients[names[index][1..]] = edits[index].RecipientId; }
-        var known = await grantDatabase.QueryAsync<int>("Shared.GrantRecipients", $"SELECT КодСотрудника FROM Инвентаризация.dbo.Сотрудники WHERE КодСотрудника IN({string.Join(',', names)})",
+        var known = await grantDatabase.QueryAsync<int>("Shared.GrantRecipients", $$"""
+            SELECT КодСотрудника
+            FROM Инвентаризация.dbo.Сотрудники
+            WHERE КодСотрудника IN ({{string.Join(',', names)}})
+            """,
             recipients, token).ConfigureAwait(false);
         if (known.Count != edits.Length || !known.ToHashSet().SetEquals(edits.Select(edit => edit.RecipientId)))
             return new(SharedGrantOutcome.Unavailable, current);
@@ -65,17 +69,29 @@ public sealed partial class SqlSharedFolderStore
                 {
                     operation = "Shared.GrantAdd"; values["FolderID"] = folder.FolderId.Value;
                     values["ClientID"] = edit.RecipientId; values["Rights"] = (byte)edit.Access!.Value;
-                    sql = "INSERT INTO ПапкиДокументовОбщийДоступ(КодПапкиДокументов,КодСотрудника,Права) VALUES(@FolderID,@ClientID,@Rights); SELECT SCOPE_IDENTITY() AS Id;";
+                    sql = """
+                        INSERT INTO ПапкиДокументовОбщийДоступ (КодПапкиДокументов, КодСотрудника, Права) VALUES (@FolderID, @ClientID,
+                            @Rights);
+                        SELECT SCOPE_IDENTITY () AS Id;
+                        """;
                 }
                 else if (edit.Access is { } access)
                 {
                     operation = "Shared.GrantRights"; values["ID"] = edit.Original.Id; values["Rights"] = (byte)access;
-                    sql = "UPDATE ПапкиДокументовОбщийДоступ SET Права=@Rights WHERE КодПапкиДокументовОбщегоДоступа=@ID; SELECT 1 AS Responded;";
+                    sql = """
+                        UPDATE ПапкиДокументовОбщийДоступ SET Права = @Rights
+                        WHERE КодПапкиДокументовОбщегоДоступа = @ID;
+                        SELECT 1 AS Responded;
+                        """;
                 }
                 else
                 {
                     operation = "Shared.GrantRemove"; values["ID"] = edit.Original.Id;
-                    sql = "DELETE ПапкиДокументовОбщийДоступ WHERE КодПапкиДокументовОбщегоДоступа=@ID; SELECT 1 AS Responded;";
+                    sql = """
+                        DELETE ПапкиДокументовОбщийДоступ
+                        WHERE КодПапкиДокументовОбщегоДоступа = @ID;
+                        SELECT 1 AS Responded;
+                        """;
                 }
                 token.ThrowIfCancellationRequested(); dispatched = true;
                 var rows = await grantDatabase.ExecuteNonAtomicAsync<GrantResponse>(operation, sql, values, token).ConfigureAwait(false);
@@ -114,11 +130,19 @@ public sealed partial class SqlSharedFolderStore
     private async Task<SharedFolderGrant?> ReadIndividualAsync(WorkFolderKey folder, int recipientId, string operation, CancellationToken token)
     {
         string sql = OwnerGuard + """
-            SELECT TOP(2) g.КодПапкиДокументовОбщегоДоступа AS Id,g.КодСотрудника AS RecipientId,
-              ISNULL(e.Сотрудник,'') AS RecipientName,g.Права AS Access,g.Изменил AS ModifiedBy,g.Изменено AS ModifiedUtc
-            FROM(SELECT 1 AS Anchor) a LEFT JOIN dbo.ПапкиДокументовОбщийДоступ g
-              ON g.КодПапкиДокументов=@FolderId AND g.КодСотрудника=@RecipientId
-            LEFT JOIN Инвентаризация.dbo.Сотрудники e ON e.КодСотрудника=g.КодСотрудника;
+            SELECT TOP (2) g.КодПапкиДокументовОбщегоДоступа AS Id,
+            g.КодСотрудника AS RecipientId,
+            ISNULL (e.Сотрудник, '') AS RecipientName,
+            g.Права AS Access,
+            g.Изменил AS ModifiedBy,
+            g.Изменено AS ModifiedUtc
+            FROM (
+                SELECT 1 AS Anchor) a
+            LEFT
+            JOIN dbo.ПапкиДокументовОбщийДоступ g ON g.КодПапкиДокументов = @FolderId
+            AND g.КодСотрудника = @RecipientId
+            LEFT
+            JOIN Инвентаризация.dbo.Сотрудники e ON e.КодСотрудника = g.КодСотрудника;
             """;
         var rows = await grantDatabase.QueryAsync<GrantRow>(operation, sql,
             new { OwnerId = folder.EmployeeId, folder.FolderId, RecipientId = recipientId }, token).ConfigureAwait(false);
@@ -149,17 +173,36 @@ public sealed partial class SqlSharedFolderStore
 
     /// <summary>Read-only actual SID owner guard covers DELETE; original grant trigger has no delete authorization check.</summary>
     private static string OwnerGuard => SharedFolderSql.Actor(false) + """
-        IF NOT EXISTS(SELECT 1 FROM Инвентаризация.dbo.Сотрудники WHERE КодСотрудника=@OwnerId AND SID=SUSER_SID()) RETURN;
-        IF NOT EXISTS(SELECT 1 FROM dbo.vwПапкиДокументов WHERE КодПапкиДокументов=@FolderId AND КодСотрудника=@OwnerId) RETURN;
+        IF NOT EXISTS (
+            SELECT 1
+            FROM Инвентаризация.dbo.Сотрудники
+            WHERE КодСотрудника = @OwnerId
+            AND SID = SUSER_SID ())
+        RETURN;
+        IF NOT EXISTS (
+            SELECT 1
+            FROM dbo.vwПапкиДокументов
+            WHERE КодПапкиДокументов = @FolderId
+            AND КодСотрудника = @OwnerId)
+        RETURN;
         """;
 
     // The sentinel distinguishes an authorized empty owner list from a denied read after all-grants deletion.
     private const string GrantProjection = """
-        SELECT TOP(10001) g.КодПапкиДокументовОбщегоДоступа AS Id,g.КодСотрудника AS RecipientId,
-          ISNULL(e.Сотрудник,'') AS RecipientName,g.Права AS Access,g.Изменил AS ModifiedBy,g.Изменено AS ModifiedUtc
-        FROM(SELECT 1 AS Anchor) a LEFT JOIN dbo.ПапкиДокументовОбщийДоступ g ON g.КодПапкиДокументов=@FolderId
-        LEFT JOIN Инвентаризация.dbo.Сотрудники e ON e.КодСотрудника=g.КодСотрудника
-        ORDER BY e.Сотрудник,g.КодПапкиДокументовОбщегоДоступа;
+        SELECT TOP (10001) g.КодПапкиДокументовОбщегоДоступа AS Id,
+        g.КодСотрудника AS RecipientId,
+        ISNULL (e.Сотрудник, '') AS RecipientName,
+        g.Права AS Access,
+        g.Изменил AS ModifiedBy,
+        g.Изменено AS ModifiedUtc
+        FROM (
+            SELECT 1 AS Anchor) a
+        LEFT
+        JOIN dbo.ПапкиДокументовОбщийДоступ g ON g.КодПапкиДокументов = @FolderId
+        LEFT
+        JOIN Инвентаризация.dbo.Сотрудники e ON e.КодСотрудника = g.КодСотрудника
+        ORDER BY e.Сотрудник,
+        g.КодПапкиДокументовОбщегоДоступа;
         """;
 
     private sealed class GrantResponse

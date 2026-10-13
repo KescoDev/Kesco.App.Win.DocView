@@ -15,14 +15,26 @@ public sealed partial class SqlDocumentContentReader(IDatabaseExecutor database,
     public async Task<DocumentContentSnapshot?> ReadAsync(DocumentReadContext context,int documentId,CancellationToken token)
     {
         var values=new Dictionary<string,object?>{["DocumentId"]=documentId};var (prelude,filter)=DocumentReadSql.For(context,values);
-        var rows=await Query<ContentRow>("Content.Catalog",prelude+$"""
-            SELECT TOP (1025) d.КодДокумента AS DocumentId,d.КодИзображенияДокументаОсновного AS MainImageId,
-                CAST(CASE WHEN EXISTS(SELECT 1 FROM dbo.vwДокументыДанные data WHERE data.КодДокумента=d.КодДокумента) THEN 1 ELSE 0 END AS bit) AS HasElectronicData,
-                {ImageProjection},0 AS Rotation
-            FROM dbo.vwДокументы d LEFT JOIN dbo.vwИзображенияДокументов i ON i.КодДокумента=d.КодДокумента
-            LEFT JOIN dbo.vwПечатныеФормы form ON form.КодПечатнойФормы=i.КодПечатнойФормы
-            WHERE d.КодДокумента=@DocumentId AND ({filter})
-            ORDER BY i.Сохранено DESC,i.КодИзображенияДокумента DESC;
+        var rows=await Query<ContentRow>("Content.Catalog",prelude+$$"""
+            SELECT TOP (1025) d.КодДокумента AS DocumentId,
+            d.КодИзображенияДокументаОсновного AS MainImageId,
+            CAST (CASE WHEN EXISTS (
+                    SELECT 1
+                    FROM dbo.vwДокументыДанные data
+                    WHERE data.КодДокумента = d.КодДокумента) THEN 1
+                ELSE 0
+                END AS bit) AS HasElectronicData,
+            {{ImageProjection}},
+            0 AS Rotation
+            FROM dbo.vwДокументы d
+            LEFT
+            JOIN dbo.vwИзображенияДокументов i ON i.КодДокумента = d.КодДокумента
+            LEFT
+            JOIN dbo.vwПечатныеФормы form ON form.КодПечатнойФормы = i.КодПечатнойФормы
+            WHERE d.КодДокумента = @DocumentId
+            AND ({{filter}})
+            ORDER BY i.Сохранено DESC,
+            i.КодИзображенияДокумента DESC;
             """,values,token).ConfigureAwait(false);
         if(rows.Count==0)return null;
         var first=rows[0];
@@ -37,13 +49,27 @@ public sealed partial class SqlDocumentContentReader(IDatabaseExecutor database,
     public async Task<ElectronicFormMetadata?> ReadFormAsync(DocumentReadContext context,int documentId,CancellationToken token)
     {
         var values=new Dictionary<string,object?>{["DocumentId"]=documentId};var (prelude,filter)=DocumentReadSql.For(context,values);
-        var rows=await Query<ElectronicFormMetadata>("Content.ElectronicForm",prelude+$"""
-            SELECT TOP(2) d.КодДокумента AS DocumentId,d.КодТипаДокумента AS TypeId,
-                CAST(CASE WHEN EXISTS(SELECT 1 FROM dbo.vwДокументыДанные data WHERE data.КодДокумента=d.КодДокумента) THEN 1 ELSE 0 END AS bit) AS HasElectronicData,
-                CAST(CASE WHEN EXISTS(SELECT 1 FROM dbo.vwИзображенияДокументов image WHERE image.КодДокумента=d.КодДокумента) THEN 1 ELSE 0 END AS bit) AS HasImages,
-                type.URL AS UrlTemplate
-            FROM dbo.vwДокументы d INNER JOIN dbo.ТипыДокументов type ON type.КодТипаДокумента=d.КодТипаДокумента
-            WHERE d.КодДокумента=@DocumentId AND ({filter});
+        var rows=await Query<ElectronicFormMetadata>("Content.ElectronicForm",prelude+$$"""
+            SELECT TOP (2) d.КодДокумента AS DocumentId,
+            d.КодТипаДокумента AS TypeId,
+            CAST (CASE WHEN EXISTS (
+                    SELECT 1
+                    FROM dbo.vwДокументыДанные data
+                    WHERE data.КодДокумента = d.КодДокумента) THEN 1
+                ELSE 0
+                END AS bit) AS HasElectronicData,
+            CAST (CASE WHEN EXISTS (
+                    SELECT 1
+                    FROM dbo.vwИзображенияДокументов image
+                    WHERE image.КодДокумента = d.КодДокумента) THEN 1
+                ELSE 0
+                END AS bit) AS HasImages,
+            type.URL AS UrlTemplate
+            FROM dbo.vwДокументы d
+            INNER
+            JOIN dbo.ТипыДокументов type ON type.КодТипаДокумента = d.КодТипаДокумента
+            WHERE d.КодДокумента = @DocumentId
+            AND ({{filter}});
             """,values,token).ConfigureAwait(false);
         if(rows.Count>1||rows.Any(x=>x.DocumentId!=documentId))throw new InvalidDataException("Invalid electronic form scope.");
         return rows.SingleOrDefault();
@@ -55,13 +81,23 @@ public sealed partial class SqlDocumentContentReader(IDatabaseExecutor database,
         if(pageIndex<0||imageId<=0||documentId<=0)throw new ArgumentOutOfRangeException(nameof(imageId));
         var values=new Dictionary<string,object?>{["DocumentId"]=documentId,["ImageId"]=imageId,["PageNumber"]=checked(pageIndex+1)};
         var (prelude,filter)=DocumentReadSql.For(context,values);
-        var rows=await Query<ContentRow>("Content.ImagePage",prelude+$"""
-            SELECT TOP (2) d.КодДокумента AS DocumentId,d.КодИзображенияДокументаОсновного AS MainImageId,
-                CAST(0 AS bit) AS HasElectronicData,{ImageProjection},ISNULL(rotation.УголПоворота,0) AS Rotation
-            FROM dbo.vwДокументы d INNER JOIN dbo.vwИзображенияДокументов i ON i.КодДокумента=d.КодДокумента
-            LEFT JOIN dbo.vwПечатныеФормы form ON form.КодПечатнойФормы=i.КодПечатнойФормы
-            LEFT JOIN dbo.vwИзображенияДокументовСтраницы rotation ON rotation.КодИзображенияДокумента=i.КодИзображенияДокумента AND rotation.НомерСтраницы=@PageNumber
-            WHERE d.КодДокумента=@DocumentId AND i.КодИзображенияДокумента=@ImageId AND ({filter});
+        var rows=await Query<ContentRow>("Content.ImagePage",prelude+$$"""
+            SELECT TOP (2) d.КодДокумента AS DocumentId,
+            d.КодИзображенияДокументаОсновного AS MainImageId,
+            CAST (0 AS bit) AS HasElectronicData,
+            {{ImageProjection}},
+            ISNULL (rotation.УголПоворота, 0) AS Rotation
+            FROM dbo.vwДокументы d
+            INNER
+            JOIN dbo.vwИзображенияДокументов i ON i.КодДокумента = d.КодДокумента
+            LEFT
+            JOIN dbo.vwПечатныеФормы form ON form.КодПечатнойФормы = i.КодПечатнойФормы
+            LEFT
+            JOIN dbo.vwИзображенияДокументовСтраницы rotation ON rotation.КодИзображенияДокумента = i.КодИзображенияДокумента
+            AND rotation.НомерСтраницы = @PageNumber
+            WHERE d.КодДокумента = @DocumentId
+            AND i.КодИзображенияДокумента = @ImageId
+            AND ({{filter}});
             """,values,token).ConfigureAwait(false);
         if(rows.Count==0)return null;
         if(rows.Count!=1||rows[0].DocumentId!=documentId||rows[0].ImageId!=imageId||rows[0].Rotation is not(0 or 90 or 180 or 270))
@@ -74,15 +110,29 @@ public sealed partial class SqlDocumentContentReader(IDatabaseExecutor database,
     {
         var values=new Dictionary<string,object?>{["DocumentId"]=documentId,["ImageId"]=imageId,["MachineName"]=machineName};
         var (prelude,filter)=DocumentReadSql.For(context,values);
-        var rows=await Query<CopyRow>("Content.Copies",prelude+$"""
-            SELECT TOP (17) i.КодИзображенияДокумента AS ImageId,a.КодАрхиваИзображений AS ArchiveId,
-                a.АрхивИзображений AS Name,CASE WHEN a.Сервер=@MachineName THEN a.ЛокальныйПуть ELSE a.СетевойПуть END AS Root,
-                CAST(CASE WHEN a.Сервер=@MachineName THEN 1 ELSE 0 END AS bit) AS IsLocal
-            FROM dbo.vwДокументы d INNER JOIN dbo.vwИзображенияДокументов i ON i.КодДокумента=d.КодДокумента
-            LEFT JOIN dbo.АрхивыИзображений_ИзображенияДокументов copy ON copy.КодИзображенияДокумента=i.КодИзображенияДокумента
-            LEFT JOIN dbo.АрхивыИзображений a ON a.КодАрхиваИзображений=copy.КодАрхиваИзображений
-            WHERE d.КодДокумента=@DocumentId AND i.КодИзображенияДокумента=@ImageId AND ({filter})
-            ORDER BY IsLocal DESC,a.АрхивИзображений,a.КодАрхиваИзображений;
+        var rows=await Query<CopyRow>("Content.Copies",prelude+$$"""
+            SELECT TOP (17) i.КодИзображенияДокумента AS ImageId,
+            a.КодАрхиваИзображений AS ArchiveId,
+            a.АрхивИзображений AS Name,
+            CASE WHEN a.Сервер = @MachineName THEN a.ЛокальныйПуть
+            ELSE a.СетевойПуть
+            END AS Root,
+            CAST (CASE WHEN a.Сервер = @MachineName THEN 1
+                ELSE 0
+                END AS bit) AS IsLocal
+            FROM dbo.vwДокументы d
+            INNER
+            JOIN dbo.vwИзображенияДокументов i ON i.КодДокумента = d.КодДокумента
+            LEFT
+            JOIN dbo.АрхивыИзображений_ИзображенияДокументов copy ON copy.КодИзображенияДокумента = i.КодИзображенияДокумента
+            LEFT
+            JOIN dbo.АрхивыИзображений a ON a.КодАрхиваИзображений = copy.КодАрхиваИзображений
+            WHERE d.КодДокумента = @DocumentId
+            AND i.КодИзображенияДокумента = @ImageId
+            AND ({{filter}})
+            ORDER BY IsLocal DESC,
+            a.АрхивИзображений,
+            a.КодАрхиваИзображений;
             """,values,token).ConfigureAwait(false);
         if(rows.Count==0)return null;
         if(rows.Count>DocumentContentCatalog.MaximumCopies||rows.Any(x=>x.ImageId!=imageId))throw new InvalidDataException("Invalid image copy scope.");

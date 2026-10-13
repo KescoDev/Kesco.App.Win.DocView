@@ -14,9 +14,14 @@ public sealed class FreeSearchSqlStandTests
         await using var db=await Fixture.CreateAsync();
         foreach(var (document,english) in FreeSearchExecutionTests.Documents)
             await db.ExecuteAsync("""
-                UPDATE dbo.Документы SET НазваниеДокумента=@Title,НомерДокумента=@Number,ДатаДокумента=@DocumentDate,
-                    КодТипаДокумента=(SELECT КодТипаДокумента FROM dbo.ТипыДокументов WHERE TypeDoc=@English)
-                    WHERE КодДокумента=@DocumentId;
+                UPDATE dbo.Документы SET НазваниеДокумента = @Title,
+                НомерДокумента = @Number,
+                ДатаДокумента = @DocumentDate,
+                КодТипаДокумента = (
+                    SELECT КодТипаДокумента
+                    FROM dbo.ТипыДокументов
+                    WHERE TypeDoc = @English)
+                WHERE КодДокумента = @DocumentId;
                 """,new{document.Title,document.Number,document.DocumentDate,document.DocumentId,English=english});
         var store=new SqlFoundSearchStore(db);
         foreach(var example in FreeSearchExecutionTests.Cases())

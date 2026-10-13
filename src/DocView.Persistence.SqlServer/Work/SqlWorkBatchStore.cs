@@ -52,80 +52,228 @@ public sealed class SqlWorkBatchStore(ITransactionalDatabaseExecutor database) :
     private static string EncodeIds(IEnumerable<int> ids) => new XElement("docs", ids.Select(x => new XElement("d", new XAttribute("id", x)))).ToString(SaveOptions.DisableFormatting);
     /// <summary>Reads every captured authorized document, including zero placements, without a query per document/folder.</summary>
     internal const string ReadSql = WorkAuthorizationSql.Read + """
-        DECLARE @Xml xml=CONVERT(xml,@Documents);
-        DECLARE @Ids table(Id int PRIMARY KEY);
-        INSERT @Ids SELECT n.value('@id','int') FROM @Xml.nodes('/docs/d') AS x(n);
-        IF EXISTS(SELECT 1 FROM @Ids i WHERE NOT EXISTS(SELECT 1 FROM dbo.vwДокументы d WHERE d.КодДокумента=i.Id)) RETURN;
+        DECLARE @Xml xml = CONVERT (xml, @Documents);
+        DECLARE @Ids table (Id int PRIMARY KEY);
+        INSERT @Ids
+        SELECT n.value ('@id', 'int')
+        FROM @Xml.nodes ('/docs/d') AS x (n);
+        IF EXISTS (
+            SELECT 1
+            FROM @Ids i
+            WHERE NOT EXISTS (
+                SELECT 1
+                FROM dbo.vwДокументы d
+                WHERE d.КодДокумента = i.Id))
+        RETURN;
         SELECT TOP (10001) d.КодДокумента AS DocumentId,
-            CASE WHEN d.НазваниеДокумента<>'' THEN d.НазваниеДокумента ELSE t.ТипДокумента END AS Title,
-            w.КодДокументаВРаботе AS WorkItemId,w.КодПапкиДокументов AS FolderId,
-            CONVERT(bit,CASE WHEN EXISTS(SELECT 1 FROM dbo.vwДокументыНеПрочитаны u WHERE u.КодДокумента=d.КодДокумента AND u.КодСотрудника=@EmployeeId) THEN 1 ELSE 0 END) AS Unread
-        FROM @Ids i JOIN dbo.vwДокументы d ON d.КодДокумента=i.Id
-        JOIN dbo.ТипыДокументов t ON t.КодТипаДокумента=d.КодТипаДокумента
-        LEFT JOIN dbo.vwДокументыВРаботе w ON w.КодДокумента=i.Id AND w.КодСотрудника=@EmployeeId
-        ORDER BY i.Id,w.КодДокументаВРаботе;
+        CASE WHEN d.НазваниеДокумента <> '' THEN d.НазваниеДокумента
+        ELSE t.ТипДокумента
+        END AS Title,
+        w.КодДокументаВРаботе AS WorkItemId,
+        w.КодПапкиДокументов AS FolderId,
+        CONVERT (bit, CASE WHEN EXISTS (
+                SELECT 1
+                FROM dbo.vwДокументыНеПрочитаны u
+                WHERE u.КодДокумента = d.КодДокумента
+                AND u.КодСотрудника = @EmployeeId) THEN 1
+            ELSE 0
+            END) AS Unread
+        FROM @Ids i
+        JOIN dbo.vwДокументы d ON d.КодДокумента = i.Id
+        JOIN dbo.ТипыДокументов t ON t.КодТипаДокумента = d.КодТипаДокумента
+        LEFT
+        JOIN dbo.vwДокументыВРаботе w ON w.КодДокумента = i.Id
+        AND w.КодСотрудника = @EmployeeId
+        ORDER BY i.Id,
+        w.КодДокументаВРаботе;
         """;
     /// <summary>Applies additions before removals; root is null. End-work optionally invokes the existing message procedures per document.</summary>
     internal const string ApplySql = WorkAuthorizationSql.Write + """
         SET NOCOUNT ON;
-        DECLARE @Xml xml=CONVERT(xml,@Documents),@ChangeXml xml=CONVERT(xml,@Changes),@Added int=0,@Removed int=0,@Read int=0,@Lock int;
-        DECLARE @Ids table(Id int PRIMARY KEY);
-        DECLARE @Targets table(Doc int,Id int,Present bit,PRIMARY KEY(Doc,Id));
-        DECLARE @Before table(Doc int,Id int,PRIMARY KEY(Doc,Id));
-        DECLARE @After table(Doc int,Id int,PRIMARY KEY(Doc,Id));
-        INSERT @Ids SELECT n.value('@id','int') FROM @Xml.nodes('/docs/d') AS x(n);
-        INSERT @Targets SELECT n.value('@doc','int'),n.value('@id','int'),n.value('@present','bit') FROM @ChangeXml.nodes('/changes/f') AS x(n);
-        IF EXISTS(SELECT 1 FROM @Targets f WHERE f.Id<>0 AND NOT EXISTS(SELECT 1 FROM dbo.vwПапкиДокументов WITH(HOLDLOCK)
-            WHERE КодПапкиДокументов=f.Id AND КодСотрудника=@EmployeeId)) RETURN;
-        IF EXISTS(SELECT 1 FROM @Ids i WHERE NOT EXISTS(SELECT 1 FROM dbo.vwДокументы WITH(HOLDLOCK) WHERE КодДокумента=i.Id)) RETURN;
-        SELECT @Lock=w.КодДокументаВРаботе FROM dbo.vwДокументыВРаботе w WITH(UPDLOCK,HOLDLOCK)
-            RIGHT JOIN @Ids i ON i.Id=w.КодДокумента AND w.КодСотрудника=@EmployeeId;
-        INSERT @Before SELECT w.КодДокумента,ISNULL(w.КодПапкиДокументов,0) FROM dbo.vwДокументыВРаботе w
-            JOIN @Ids i ON i.Id=w.КодДокумента WHERE w.КодСотрудника=@EmployeeId;
-        IF (SELECT COUNT(*) FROM @Before)>10000 BEGIN RAISERROR('Work history capacity exceeded',16,1); RETURN; END;
-        IF @EndWork=0
+        DECLARE @Xml xml = CONVERT (xml, @Documents),
+        @ChangeXml xml = CONVERT (xml, @Changes),
+        @Added int = 0,
+        @Removed int = 0,
+        @Read int = 0,
+        @Lock int;
+        DECLARE @Ids table (Id int PRIMARY KEY);
+        DECLARE @Targets table (Doc int, Id int, Present bit, PRIMARY KEY (Doc, Id));
+        DECLARE @Before table (Doc int, Id int, PRIMARY KEY (Doc, Id));
+        DECLARE @After table (Doc int, Id int, PRIMARY KEY (Doc, Id));
+        INSERT @Ids
+        SELECT n.value ('@id', 'int')
+        FROM @Xml.nodes ('/docs/d') AS x (n);
+        INSERT @Targets
+        SELECT n.value ('@doc', 'int'),
+        n.value ('@id', 'int'),
+        n.value ('@present', 'bit')
+        FROM @ChangeXml.nodes ('/changes/f') AS x (n);
+        IF EXISTS (
+            SELECT 1
+            FROM @Targets f
+            WHERE f.Id <> 0
+            AND NOT EXISTS (
+                SELECT 1
+                FROM dbo.vwПапкиДокументов WITH (HOLDLOCK)
+                WHERE КодПапкиДокументов = f.Id
+                AND КодСотрудника = @EmployeeId))
+        RETURN;
+        IF EXISTS (
+            SELECT 1
+            FROM @Ids i
+            WHERE NOT EXISTS (
+                SELECT 1
+                FROM dbo.vwДокументы WITH (HOLDLOCK)
+                WHERE КодДокумента = i.Id))
+        RETURN;
+        SELECT @Lock = w.КодДокументаВРаботе
+        FROM dbo.vwДокументыВРаботе w WITH (UPDLOCK, HOLDLOCK)
+        RIGHT
+        JOIN @Ids i ON i.Id = w.КодДокумента
+        AND w.КодСотрудника = @EmployeeId;
+        INSERT @Before
+        SELECT w.КодДокумента,
+        ISNULL (w.КодПапкиДокументов, 0)
+        FROM dbo.vwДокументыВРаботе w
+        JOIN @Ids i ON i.Id = w.КодДокумента
+        WHERE w.КодСотрудника = @EmployeeId;
+        IF (
+            SELECT COUNT (*)
+            FROM @Before) > 10000
         BEGIN
-            INSERT dbo.vwДокументыВРаботе(КодДокумента,КодСотрудника,КодПапкиДокументов)
-                SELECT f.Doc,@EmployeeId,NULLIF(f.Id,0) FROM @Targets f WHERE f.Present=1
-                AND NOT EXISTS(SELECT 1 FROM dbo.vwДокументыВРаботе w WHERE w.КодДокумента=f.Doc AND w.КодСотрудника=@EmployeeId
-                    AND (w.КодПапкиДокументов=f.Id OR (w.КодПапкиДокументов IS NULL AND f.Id=0)));
-            SET @Added=@@ROWCOUNT;
+            RAISERROR ('Work history capacity exceeded', 16, 1);
+            RETURN;
         END;
-        DELETE w FROM dbo.vwДокументыВРаботе w JOIN @Ids i ON i.Id=w.КодДокумента WHERE w.КодСотрудника=@EmployeeId
-            AND (@EndWork=1 OR EXISTS(SELECT 1 FROM @Targets f WHERE f.Doc=w.КодДокумента AND f.Present=0 AND
-                (w.КодПапкиДокументов=f.Id OR (w.КодПапкиДокументов IS NULL AND f.Id=0))));
-        SET @Removed=@@ROWCOUNT;
-        IF @EndWork=1 AND @ReadMessages=1
+        IF @EndWork = 0
         BEGIN
-            DECLARE @Doc int,@Previous int=0,@Min int,@Max int,@Result int;
-            DECLARE @Range table(MinId int,MaxId int);
-            WHILE 1=1
+            INSERT dbo.vwДокументыВРаботе (КодДокумента, КодСотрудника, КодПапкиДокументов)
+            SELECT f.Doc,
+            @EmployeeId,
+            NULLIF (f.Id, 0)
+            FROM @Targets f
+            WHERE f.Present = 1
+            AND NOT EXISTS (
+                SELECT 1
+                FROM dbo.vwДокументыВРаботе w
+                WHERE w.КодДокумента = f.Doc
+                AND w.КодСотрудника = @EmployeeId
+                AND (w.КодПапкиДокументов = f.Id
+                    OR (w.КодПапкиДокументов IS NULL
+                        AND f.Id = 0)));
+            SET @Added = @@ROWCOUNT;
+        END;
+        DELETE w
+        FROM dbo.vwДокументыВРаботе w
+        JOIN @Ids i ON i.Id = w.КодДокумента
+        WHERE w.КодСотрудника = @EmployeeId
+        AND (@EndWork = 1
+            OR EXISTS (
+                SELECT 1
+                FROM @Targets f
+                WHERE f.Doc = w.КодДокумента
+                AND f.Present = 0
+                AND (w.КодПапкиДокументов = f.Id
+                    OR (w.КодПапкиДокументов IS NULL
+                        AND f.Id = 0))));
+        SET @Removed = @@ROWCOUNT;
+        IF @EndWork = 1
+        AND @ReadMessages = 1
+        BEGIN
+            DECLARE @Doc int,
+            @Previous int = 0,
+            @Min int,
+            @Max int,
+            @Result int;
+            DECLARE @Range table (MinId int, MaxId int);
+            WHILE 1 = 1
             BEGIN
-                SET @Doc=NULL; SELECT @Doc=MIN(Id) FROM @Ids WHERE Id>@Previous;
+                SET @Doc = NULL;
+                SELECT @Doc = MIN (Id)
+                FROM @Ids
+                WHERE Id > @Previous;
                 IF @Doc IS NULL BREAK;
                 DELETE @Range;
-                INSERT @Range EXEC @Result=dbo.sp_СообщенияMinMaxПоДокументуПоСотруднику @Doc,@EmployeeId,1;
-                IF @Result<>0 BEGIN RAISERROR('Message range unavailable',16,1); RETURN; END;
-                SELECT @Min=MinId,@Max=MaxId FROM @Range;
-                IF @Min>0 AND @Max>0
+                INSERT @Range
+                EXEC @Result = dbo.sp_СообщенияMinMaxПоДокументуПоСотруднику @Doc,
+                @EmployeeId,
+                1;
+                IF @Result <> 0
                 BEGIN
-                    EXEC @Result=dbo.sp_СообщенияПрочитать @EmployeeId,@Min,@Max,1;
-                    IF @Result<>0 BEGIN RAISERROR('Message read failed',16,1); RETURN; END;
-                    SET @Read=@Read+1;
+                    RAISERROR ('Message range unavailable', 16, 1);
+                    RETURN;
                 END;
-                SET @Previous=@Doc;
+                SELECT @Min = MinId,
+                @Max = MaxId
+                FROM @Range;
+                IF @Min > 0
+                AND @Max > 0
+                BEGIN
+                    EXEC @Result = dbo.sp_СообщенияПрочитать @EmployeeId,
+                    @Min,
+                    @Max,
+                    1;
+                    IF @Result <> 0
+                    BEGIN
+                        RAISERROR ('Message read failed', 16, 1);
+                        RETURN;
+                    END;
+                    SET @Read = @Read + 1;
+                END;
+                SET @Previous = @Doc;
             END;
         END;
-        INSERT @After SELECT w.КодДокумента,ISNULL(w.КодПапкиДокументов,0) FROM dbo.vwДокументыВРаботе w
-            JOIN @Ids i ON i.Id=w.КодДокумента WHERE w.КодСотрудника=@EmployeeId;
-        DECLARE @Delta table(Doc int,Id int,Present bit);
-        INSERT @Delta SELECT a.Doc,a.Id,1 FROM @After a WHERE NOT EXISTS(SELECT 1 FROM @Before b WHERE b.Doc=a.Doc AND b.Id=a.Id)
-            UNION ALL SELECT b.Doc,b.Id,0 FROM @Before b WHERE NOT EXISTS(SELECT 1 FROM @After a WHERE a.Doc=b.Doc AND a.Id=b.Id);
-        IF (SELECT COUNT(*) FROM @Delta)>10000 BEGIN RAISERROR('Work history capacity exceeded',16,1); RETURN; END;
-        SELECT @Added=COUNT(*) FROM @Delta WHERE Present=1;
-        SELECT @Removed=COUNT(*) FROM @Delta WHERE Present=0;
-        SELECT @Added AS Added,@Removed AS Removed,@Read AS ReadDocuments,d.Doc AS DocumentId,NULLIF(d.Id,0) AS FolderId,d.Present
-            FROM (SELECT 1 AS Anchor) a LEFT JOIN @Delta d ON 1=1 ORDER BY d.Doc,d.Id;
+        INSERT @After
+        SELECT w.КодДокумента,
+        ISNULL (w.КодПапкиДокументов, 0)
+        FROM dbo.vwДокументыВРаботе w
+        JOIN @Ids i ON i.Id = w.КодДокумента
+        WHERE w.КодСотрудника = @EmployeeId;
+        DECLARE @Delta table (Doc int, Id int, Present bit);
+        INSERT @Delta
+        SELECT a.Doc,
+        a.Id,
+        1
+        FROM @After a
+        WHERE NOT EXISTS (
+            SELECT 1
+            FROM @Before b
+            WHERE b.Doc = a.Doc
+            AND b.Id = a.Id)
+        UNION ALL
+        SELECT b.Doc,
+        b.Id,
+        0
+        FROM @Before b
+        WHERE NOT EXISTS (
+            SELECT 1
+            FROM @After a
+            WHERE a.Doc = b.Doc
+            AND a.Id = b.Id);
+        IF (
+            SELECT COUNT (*)
+            FROM @Delta) > 10000
+        BEGIN
+            RAISERROR ('Work history capacity exceeded', 16, 1);
+            RETURN;
+        END;
+        SELECT @Added = COUNT (*)
+        FROM @Delta
+        WHERE Present = 1;
+        SELECT @Removed = COUNT (*)
+        FROM @Delta
+        WHERE Present = 0;
+        SELECT @Added AS Added,
+        @Removed AS Removed,
+        @Read AS ReadDocuments,
+        d.Doc AS DocumentId,
+        NULLIF (d.Id, 0) AS FolderId,
+        d.Present
+        FROM (
+            SELECT 1 AS Anchor) a
+        LEFT
+        JOIN @Delta d ON 1 = 1
+        ORDER BY d.Doc,
+        d.Id;
         """;
     private sealed record ReceiptRow(int Added,int Removed,int ReadDocuments,int? DocumentId,int? FolderId,bool? Present);
     private sealed record Row(int DocumentId,string Title,int? WorkItemId,int? FolderId,bool Unread);

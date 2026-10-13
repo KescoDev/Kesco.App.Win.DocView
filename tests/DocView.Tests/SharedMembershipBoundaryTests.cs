@@ -71,7 +71,7 @@ public sealed partial class SharedMembershipBoundaryTests
             Assert.Equal("Shared.MembershipObservation", name);
             token.ThrowIfCancellationRequested();
             if (Dispatches.Count > 0) AfterDispatchRead?.Invoke(token);
-            Assert.DoesNotContain("HOLDLOCK", sql); Assert.DoesNotContain("UPDLOCK", sql);
+            SqlTokenAssert.DoesNotContain("HOLDLOCK", sql); SqlTokenAssert.DoesNotContain("UPDLOCK", sql);
             var values = Assert.IsType<Dictionary<string, object?>>(parameters);
             int id = Assert.IsType<int>(values["DocumentId"]);
             return Task.FromResult<IReadOnlyList<T>>(Denied ? [] :
@@ -83,20 +83,23 @@ public sealed partial class SharedMembershipBoundaryTests
             CancellationToken token, CommandType type = CommandType.Text)
         {
             Assert.Equal("Shared.Membership", name);
-            Assert.DoesNotContain("INSERT dbo.ДокументыВРаботе", sql);
-            Assert.DoesNotContain("DELETE dbo.ДокументыВРаботе", sql);
-            Assert.DoesNotContain("BEGIN TRAN", sql);
-            Assert.DoesNotContain("Изменил", sql); Assert.DoesNotContain("ВремяСообщения", sql);
+            SqlTokenAssert.DoesNotContain("INSERT dbo.ДокументыВРаботе", sql);
+            SqlTokenAssert.DoesNotContain("DELETE dbo.ДокументыВРаботе", sql);
+            SqlTokenAssert.DoesNotContain("BEGIN TRAN", sql);
+            SqlTokenAssert.DoesNotContain("Изменил", sql); SqlTokenAssert.DoesNotContain("ВремяСообщения", sql);
             int id;
             if (parameters is Dictionary<string, object?> values)
             {
-                Assert.Contains("INSERT INTO vwДокументыВРаботе", sql);
+                SqlTokenAssert.Contains("INSERT INTO vwДокументыВРаботе", sql);
                 Assert.Equal(new[] { "КодСотрудника", "КодДокумента", "КодПапкиДокументов" }, values.Keys);
                 id = Assert.IsType<int>(values["КодДокумента"]);
             }
             else
             {
-                Assert.Contains("DELETE FROM vwДокументыВРаботе", sql);
+                SqlTokenAssert.Contains("""
+                    DELETE
+                    FROM vwДокументыВРаботе
+                    """, sql);
                 id = (int)parameters!.GetType().GetProperty("DocID")!.GetValue(parameters)!;
             }
             Dispatches.Add(id);

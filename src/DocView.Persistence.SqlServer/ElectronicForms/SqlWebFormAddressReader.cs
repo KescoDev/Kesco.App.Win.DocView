@@ -18,7 +18,11 @@ public sealed class SqlWebFormAddressReader(IDatabaseExecutor documents) : IWebF
         {
             if (cached.TryGetValue(kind, out var address)) return address;
             var value = (await documents.QueryAsync<string>("WebForm.Address.Read",
-                "SELECT URL FROM dbo.URLs WHERE КодURL=@Id;", new Dictionary<string, object?> { ["Id"] = (int)kind }, token)
+                """
+                    SELECT URL
+                    FROM dbo.URLs
+                    WHERE КодURL = @Id;
+                    """, new Dictionary<string, object?> { ["Id"] = (int)kind }, token)
                 .ConfigureAwait(false)).SingleOrDefault()?.Trim();
             token.ThrowIfCancellationRequested();
             if (string.IsNullOrEmpty(value)) return null;

@@ -18,10 +18,12 @@ public sealed class FolderRuleSqlStandTests
         Assert.Equal(FolderRuleOutcome.Completed, result.Outcome); return Assert.IsType<FolderRuleSnapshot>(result.Rule);
     }
     private static Task SeedMessage(Fixture db, int doc, string body, int sender = 1) => db.ExecuteAsync("""
-        INSERT dbo.Сообщения(Сообщение,КодДокумента,КодСотрудникаОтправителя,Отправитель) VALUES(@Body,@Doc,1,'test');
-        DECLARE @Message int=CONVERT(int,SCOPE_IDENTITY());
-        UPDATE dbo.Сообщения SET КодСотрудникаОтправителя=@Sender WHERE КодСообщения=@Message;
-        INSERT dbo.ПолучателиСообщений(КодСообщения,КодСотрудникаПолучателя) VALUES(@Message,1),(@Message,2);
+        INSERT dbo.Сообщения (Сообщение, КодДокумента, КодСотрудникаОтправителя, Отправитель) VALUES (@Body, @Doc, 1, 'test');
+        DECLARE @Message int = CONVERT (int, SCOPE_IDENTITY ());
+        UPDATE dbo.Сообщения SET КодСотрудникаОтправителя = @Sender
+        WHERE КодСообщения = @Message;
+        INSERT dbo.ПолучателиСообщений (КодСообщения, КодСотрудникаПолучателя) VALUES (@Message, 1),
+        (@Message, 2);
         """, new { Doc = doc, Body = body, Sender = sender });
 
     [SqlStandFact]
@@ -73,8 +75,10 @@ public sealed class FolderRuleSqlStandTests
         await SeedMessage(db, 125, "DV-RULE directional", 2); await SeedMessage(db, 122, "DV-RULE other", 2);
         await SeedMessage(db, 122, "DV-RULE directional", 3);
         await db.ExecuteAsync("""
-            INSERT dbo.СвязиДокументов(КодДокументаОснования,КодДокументаВытекающего,ПорядокОснования,ПорядокВытекающего,Изменил,Изменено)
-                VALUES(123,124,0,0,1,GETUTCDATE()),(124,125,0,0,1,GETUTCDATE()),(125,123,0,0,1,GETUTCDATE());
+            INSERT dbo.СвязиДокументов (КодДокументаОснования, КодДокументаВытекающего, ПорядокОснования, ПорядокВытекающего,
+                Изменил, Изменено) VALUES (123, 124, 0, 0, 1, GETUTCDATE ()),
+            (124, 125, 0, 0, 1, GETUTCDATE ()),
+            (125, 123, 0, 0, 1, GETUTCDATE ());
             """);
         var rule = await Rule(store, folder, new("negative", SenderId: 2, MessageText: "DV-RULE directional", UnrelatedDocumentId: 123));
         var preview = await store.PreviewAsync(new(rule, new(1), false), default);
@@ -91,7 +95,7 @@ public sealed class FolderRuleSqlStandTests
         await using var db = await Fixture.CreateAsync(); await db.GrantAsync(0);
         await SeedMessage(db, 123, "DV-RULE-substitution");
         await db.ExecuteAsync("""
-            INSERT dbo.vwДокументыВРаботе(КодДокумента,КодСотрудника,КодПапкиДокументов) VALUES(123,2,NULL);
+            INSERT dbo.vwДокументыВРаботе (КодДокумента, КодСотрудника, КодПапкиДокументов) VALUES (123, 2, NULL);
             """);
         var folder = (await new SqlArchiveReader(db).GetWorkspaceAsync(default)).Folders.First(x => x.Key.EmployeeId == 2).Key;
         var store = new SqlFolderRuleStore(db);
@@ -147,16 +151,38 @@ public sealed class FolderRuleSqlStandTests
         await using var db = await Fixture.CreateAsync(); await db.GrantAsync(0); var folder = await Folder(db);
         foreach (int doc in new[] { 123, 124, 125 }) await SeedMessage(db, doc, "DV-RULE-facts");
         await db.ExecuteAsync("""
-            UPDATE dbo.ТипыДокументов SET Parent=1 WHERE КодТипаДокумента IN(2,3);
-            UPDATE dbo.ТипыДокументов SET ТипДокумента=NULL WHERE КодТипаДокумента=1;
-            UPDATE dbo.Документы SET КодТипаДокумента=CASE КодДокумента WHEN 123 THEN 2 WHEN 124 THEN 3 ELSE 1 END WHERE КодДокумента IN(123,124,125);
-            INSERT dbo.ЛицаДокументов(КодДокумента,КодЛица,Положение) VALUES(123,1,0),(124,2,0);
+            UPDATE dbo.ТипыДокументов SET Parent = 1
+            WHERE КодТипаДокумента IN (2, 3);
+            UPDATE dbo.ТипыДокументов SET ТипДокумента = NULL
+            WHERE КодТипаДокумента = 1;
+            UPDATE dbo.Документы SET КодТипаДокумента = CASE КодДокумента WHEN 123 THEN 2 WHEN 124 THEN 3
+            ELSE 1
+            END
+            WHERE КодДокумента IN (123, 124, 125);
+            INSERT dbo.ЛицаДокументов (КодДокумента, КодЛица, Положение) VALUES (123, 1, 0),
+            (124, 2, 0);
             -- Document 125 already has lasting B11 persons 1/2; this rule fixture retains only person 2.
-            DELETE dbo.ЛицаДокументов WHERE КодДокумента=125 AND КодЛица=1;
-            INSERT dbo.ПодписиДокументов(КодДокумента,КодИзображенияДокумента,КодСотрудникаЗА,ТипПодписи)
-                SELECT 123,КодИзображенияДокументаОсновного,2,0 FROM dbo.Документы WHERE КодДокумента=123;
-            INSERT dbo.ПодписиДокументов(КодДокумента,КодИзображенияДокумента,КодСотрудникаЗА,ТипПодписи,Page,X,Y,Zoom)
-                SELECT 124,КодИзображенияДокументаОсновного,1,101,1,0,0,100 FROM dbo.Документы WHERE КодДокумента=124;
+            DELETE dbo.ЛицаДокументов
+            WHERE КодДокумента = 125
+            AND КодЛица = 1;
+            INSERT dbo.ПодписиДокументов (КодДокумента, КодИзображенияДокумента, КодСотрудникаЗА, ТипПодписи)
+            SELECT 123,
+            КодИзображенияДокументаОсновного,
+            2,
+            0
+            FROM dbo.Документы
+            WHERE КодДокумента = 123;
+            INSERT dbo.ПодписиДокументов (КодДокумента, КодИзображенияДокумента, КодСотрудникаЗА, ТипПодписи, Page, X, Y, Zoom)
+            SELECT 124,
+            КодИзображенияДокументаОсновного,
+            1,
+            101,
+            1,
+            0,
+            0,
+            100
+            FROM dbo.Документы
+            WHERE КодДокумента = 124;
             """);
         var store = new SqlFolderRuleStore(db);
         var positive = await Rule(store, folder, new("positive-facts", FolderRuleMode.Sent, SignerId: 2, TypeId: 2,
@@ -188,7 +214,10 @@ public sealed class FolderRuleSqlStandTests
         public async Task<IReadOnlyList<T>> WriteAsync<T>(string name, string sql, object? args, CancellationToken token, CommandType type = CommandType.Text)
         {
             await fixture.ExecuteAsync("SAVE TRANSACTION RuleWrite;");
-            try { return await fixture.QueryAsync<T>(name, sql.Replace("IF @SourceId IS NULL DELETE w", "RAISERROR('Injected rule failure',16,1); RETURN; IF @SourceId IS NULL DELETE w"), args, token, type); }
+            try { return await fixture.QueryAsync<T>(name, sql.Replace("""
+                IF @SourceId IS NULL
+                    DELETE w
+                """, "RAISERROR('Injected rule failure',16,1); RETURN; IF @SourceId IS NULL DELETE w"), args, token, type); }
             catch { await fixture.ExecuteAsync("ROLLBACK TRANSACTION RuleWrite;"); throw; }
         }
     }

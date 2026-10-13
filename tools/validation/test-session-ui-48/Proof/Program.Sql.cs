@@ -28,12 +28,19 @@ internal static partial class Program
                     UriSha256 = uri is null ? null : Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(uri.AbsoluteUri))) });
             }
             var counts = await database.QueryAsync<TypeCount>("Incident48.FormTypeInventory",
-                "SELECT COUNT(*) AS Count FROM dbo.ТипыДокументов WHERE ISNULL(URL,'')<>''", new { }, token.Token);
+                """
+                    SELECT COUNT (*) AS Count
+                    FROM dbo.ТипыДокументов
+                    WHERE ISNULL (URL, '') <> ''
+                    """, new { }, token.Token);
             types = counts.Single().Count;
             var candidates = await database.QueryAsync<FormCandidate>("Incident48.FormDocumentInventory", """
                 SELECT TOP (5) d.КодДокумента AS DocumentId
-                FROM dbo.vwДокументы d INNER JOIN dbo.ТипыДокументов t ON t.КодТипаДокумента=d.КодТипаДокумента
-                WHERE ISNULL(t.URL,'')<>'' ORDER BY d.КодДокумента DESC
+                FROM dbo.vwДокументы d
+                INNER
+                JOIN dbo.ТипыДокументов t ON t.КодТипаДокумента = d.КодТипаДокумента
+                WHERE ISNULL (t.URL, '') <> ''
+                ORDER BY d.КодДокумента DESC
                 """, new { }, token.Token);
             var reader = new SqlDocumentContentReader(database, Environment.MachineName);
             var navigation = new ElectronicFormNavigationService(reader, new ElectronicFormNavigationPolicy(), NullLogger.Instance);

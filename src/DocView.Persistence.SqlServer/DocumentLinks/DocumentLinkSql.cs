@@ -13,11 +13,22 @@ internal static class DocumentLinkSql
 
     /// <summary>Compares the exact captured selected row before its original mutation; separate observations are not atomic CAS.</summary>
     internal static string Compare(string prefix) => $$"""
-        IF NOT EXISTS(SELECT 1 FROM dbo.СвязиДокументов WHERE КодСвязиДокументов=@{{prefix}}Id
-          AND КодДокументаОснования=@{{prefix}}Parent AND КодДокументаВытекающего=@{{prefix}}Child
-          AND ((КодПоляДокумента=@{{prefix}}Field) OR (КодПоляДокумента IS NULL AND @{{prefix}}Field IS NULL))
-          AND ПорядокОснования=@{{prefix}}ParentOrder AND ПорядокВытекающего=@{{prefix}}ChildOrder
-          AND Изменил=@{{prefix}}ModifiedBy AND Изменено=@{{prefix}}ModifiedAt)
-          BEGIN SELECT 1 AS Outcome; RETURN; END;
+        IF NOT EXISTS (
+            SELECT 1
+            FROM dbo.СвязиДокументов
+            WHERE КодСвязиДокументов = @{{prefix}}Id
+            AND КодДокументаОснования = @{{prefix}}Parent
+            AND КодДокументаВытекающего = @{{prefix}}Child
+            AND ((КодПоляДокумента = @{{prefix}}Field)
+                OR (КодПоляДокумента IS NULL
+                    AND @{{prefix}}Field IS NULL))
+            AND ПорядокОснования = @{{prefix}}ParentOrder
+            AND ПорядокВытекающего = @{{prefix}}ChildOrder
+            AND Изменил = @{{prefix}}ModifiedBy
+            AND Изменено = @{{prefix}}ModifiedAt)
+        BEGIN
+            SELECT 1 AS Outcome;
+            RETURN;
+        END;
         """;
 }

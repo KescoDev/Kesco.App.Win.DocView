@@ -15,26 +15,32 @@ public sealed class ExtendedWorkflowSqlStandTests
         await using var db = await Fixture.CreateAsync();
         await db.GrantAsync(0);
         await db.ExecuteAsync("""
-            INSERT dbo.Сообщения(Сообщение,КодДокумента,КодСотрудникаОтправителя,Отправитель)
-                VALUES(N'prefix [x]% _~',123,2,'test');
-            DECLARE @Message int=CONVERT(int,SCOPE_IDENTITY());
+            INSERT dbo.Сообщения (Сообщение, КодДокумента, КодСотрудникаОтправителя, Отправитель) VALUES (N'prefix [x]% _~',
+                123, 2, 'test');
+            DECLARE @Message int = CONVERT (int, SCOPE_IDENTITY ());
             -- INSERT records the current author. Model an older message from employee 2
             -- with authorized stand-only UPDATE; all existing triggers remain enabled.
-            UPDATE dbo.Сообщения SET КодСотрудникаОтправителя=2 WHERE КодСообщения=@Message;
-            INSERT dbo.ПолучателиСообщений(КодСообщения,КодСотрудникаПолучателя) VALUES(@Message,1);
-            INSERT dbo.Сообщения(Сообщение,КодДокумента,КодСотрудникаОтправителя,Отправитель)
-                VALUES(N'other',123,1,'test');
-            SET @Message=CONVERT(int,SCOPE_IDENTITY());
-            INSERT dbo.ПолучателиСообщений(КодСообщения,КодСотрудникаПолучателя) VALUES(@Message,2);
-            INSERT dbo.Сообщения(Сообщение,КодДокумента,КодСотрудникаОтправителя,Отправитель)
-                VALUES(N'prefix xAA',124,2,'test');
-            SET @Message=CONVERT(int,SCOPE_IDENTITY());
-            INSERT dbo.ПолучателиСообщений(КодСообщения,КодСотрудникаПолучателя,Прочитано) VALUES(@Message,2,GETDATE());
-            UPDATE dbo.Сообщения SET КодСотрудникаОтправителя=2 WHERE КодСообщения=@Message;
-            UPDATE dbo.ИзображенияДокументов SET Изменил=2 WHERE КодДокумента=123;
-            UPDATE dbo.ИзображенияДокументов SET Сохранил=2,Изменил=2 WHERE КодДокумента=125;
-            INSERT dbo.ИзображенияДокументов(КодДокумента,Сохранил,Сохранено,КодХранилища,ИзменилХранилище,ИзмененоХранилище,ТипИзображения,Страниц,Размер,Изменил,Изменено)
-                VALUES(123,2,GETUTCDATE(),1,1,GETUTCDATE(),'PDF',10,100,1,GETUTCDATE());
+            UPDATE dbo.Сообщения SET КодСотрудникаОтправителя = 2
+            WHERE КодСообщения = @Message;
+            INSERT dbo.ПолучателиСообщений (КодСообщения, КодСотрудникаПолучателя) VALUES (@Message, 1);
+            INSERT dbo.Сообщения (Сообщение, КодДокумента, КодСотрудникаОтправителя, Отправитель) VALUES (N'other', 123, 1,
+                'test');
+            SET @Message = CONVERT (int, SCOPE_IDENTITY ());
+            INSERT dbo.ПолучателиСообщений (КодСообщения, КодСотрудникаПолучателя) VALUES (@Message, 2);
+            INSERT dbo.Сообщения (Сообщение, КодДокумента, КодСотрудникаОтправителя, Отправитель) VALUES (N'prefix xAA', 124,
+                2, 'test');
+            SET @Message = CONVERT (int, SCOPE_IDENTITY ());
+            INSERT dbo.ПолучателиСообщений (КодСообщения, КодСотрудникаПолучателя, Прочитано) VALUES (@Message, 2, GETDATE ());
+            UPDATE dbo.Сообщения SET КодСотрудникаОтправителя = 2
+            WHERE КодСообщения = @Message;
+            UPDATE dbo.ИзображенияДокументов SET Изменил = 2
+            WHERE КодДокумента = 123;
+            UPDATE dbo.ИзображенияДокументов SET Сохранил = 2,
+            Изменил = 2
+            WHERE КодДокумента = 125;
+            INSERT dbo.ИзображенияДокументов (КодДокумента, Сохранил, Сохранено, КодХранилища, ИзменилХранилище, ИзмененоХранилище,
+                ТипИзображения, Страниц, Размер, Изменил, Изменено) VALUES (123, 2, GETUTCDATE (), 1, 1, GETUTCDATE (), 'PDF',
+                10, 100, 1, GETUTCDATE ());
             """);
         var store = new SqlFoundSearchStore(db);
         await Check(store, "<Option name='Message.FromTo.Employees' value='2' value2='2'/>", 124);
@@ -53,12 +59,20 @@ public sealed class ExtendedWorkflowSqlStandTests
     {
         await using var db = await Fixture.CreateAsync();
         await db.ExecuteAsync("""
-            INSERT dbo.ЛицаДокументов(КодДокумента,КодЛица,Положение) VALUES(123,1,0),(123,2,0),(124,2,0),(125,3,0);
+            INSERT dbo.ЛицаДокументов (КодДокумента, КодЛица, Положение) VALUES (123, 1, 0),
+            (123, 2, 0),
+            (124, 2, 0),
+            (125, 3, 0);
             -- Keep this search fixture's single person, replacing the valid lasting B11 person selection after inserting its replacement.
-            DELETE dbo.ЛицаДокументов WHERE КодДокумента=125 AND КодЛица IN(1,2);
-            INSERT dbo.ДокументыДанные(КодДокумента,Money1) VALUES(124,20),(125,10);
-            INSERT dbo.СвязиДокументов(КодДокументаОснования,КодДокументаВытекающего,ПорядокОснования,ПорядокВытекающего,Изменил,Изменено)
-                VALUES(123,124,0,0,1,GETUTCDATE()),(124,125,0,0,1,GETUTCDATE()),(125,123,0,0,1,GETUTCDATE());
+            DELETE dbo.ЛицаДокументов
+            WHERE КодДокумента = 125
+            AND КодЛица IN (1, 2);
+            INSERT dbo.ДокументыДанные (КодДокумента, Money1) VALUES (124, 20),
+            (125, 10);
+            INSERT dbo.СвязиДокументов (КодДокументаОснования, КодДокументаВытекающего, ПорядокОснования, ПорядокВытекающего,
+                Изменил, Изменено) VALUES (123, 124, 0, 0, 1, GETUTCDATE ()),
+            (124, 125, 0, 0, 1, GETUTCDATE ()),
+            (125, 123, 0, 0, 1, GETUTCDATE ());
             """);
         var store = new SqlFoundSearchStore(db);
         await Check(store, "<Option name='ЛицаКонтрагенты' value='1,2' mode='and'/>", 123);

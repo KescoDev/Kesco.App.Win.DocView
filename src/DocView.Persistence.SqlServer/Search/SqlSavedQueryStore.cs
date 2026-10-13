@@ -15,11 +15,22 @@ public sealed class SqlSavedQueryStore(INonTransactionalDatabaseExecutor databas
     public Task<SavedQueryPage> ListAsync(PageRequest page, CancellationToken token) => TranslateRead(async () =>
     {
         var rows = await database.QueryAsync<SavedQuerySummary>("SavedQuery.List", """
-            ;WITH Queries AS(SELECT КодЗапроса AS Id,Запрос AS Name,
-              ROW_NUMBER() OVER(ORDER BY Запрос,КодЗапроса) AS RowNumber FROM dbo.vwЗапросы
-              WHERE КодСотрудника=(SELECT MIN(КодСотрудника) FROM Инвентаризация.dbo.Сотрудники
-                WHERE SID=SUSER_SID() HAVING COUNT(*)=1))
-            SELECT Id,Name FROM Queries WHERE RowNumber>@Offset AND RowNumber<=@End ORDER BY RowNumber;
+            ;
+            WITH Queries AS (
+                SELECT КодЗапроса AS Id, Запрос AS Name, ROW_NUMBER () OVER (
+                    ORDER BY Запрос, КодЗапроса) AS RowNumber
+                FROM dbo.vwЗапросы
+                WHERE КодСотрудника = (
+                    SELECT MIN (КодСотрудника)
+                    FROM Инвентаризация.dbo.Сотрудники
+                    WHERE SID = SUSER_SID ()
+                    HAVING COUNT (*) = 1))
+            SELECT Id,
+            Name
+            FROM Queries
+            WHERE RowNumber > @Offset
+            AND RowNumber <= @End
+            ORDER BY RowNumber;
             """, new { page.Offset, End = checked(page.Offset + page.Size + 1) }, token).ConfigureAwait(false);
         return new SavedQueryPage(rows.Take(page.Size).ToArray(), rows.Count > page.Size);
     });
@@ -27,10 +38,16 @@ public sealed class SqlSavedQueryStore(INonTransactionalDatabaseExecutor databas
     /// <inheritdoc />
     public Task<SavedQuerySnapshot?> ReadAsync(int id, CancellationToken token) => TranslateRead(async () =>
         (await database.QueryAsync<SavedQuerySnapshot>("SavedQuery.Read", """
-            SELECT КодЗапроса AS Id,Запрос AS Name,
-              SUBSTRING(ISNULL(CONVERT(nvarchar(max),[XML]),N''),1,262145) AS Xml
-            FROM dbo.vwЗапросы WHERE КодЗапроса=@Id AND КодСотрудника=(SELECT MIN(КодСотрудника)
-              FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID() HAVING COUNT(*)=1);
+            SELECT КодЗапроса AS Id,
+            Запрос AS Name,
+            SUBSTRING (ISNULL (CONVERT (nvarchar (max), [XML]), N''), 1, 262145) AS Xml
+            FROM dbo.vwЗапросы
+            WHERE КодЗапроса = @Id
+            AND КодСотрудника = (
+                SELECT MIN (КодСотрудника)
+                FROM Инвентаризация.dbo.Сотрудники
+                WHERE SID = SUSER_SID ()
+                HAVING COUNT (*) = 1);
             """, new { Id = id }, token).ConfigureAwait(false)).SingleOrDefault());
 
     /// <inheritdoc />
@@ -114,13 +131,29 @@ public sealed class SqlSavedQueryStore(INonTransactionalDatabaseExecutor databas
     private async Task<SavedQueryReceipt> DeleteOriginalAsync(SavedQuerySnapshot expected, CancellationToken token)
     {
         var rows = await database.ExecuteNonAtomicAsync<WriteRow>("SavedQuery.Delete", Identity + """
-            IF @Employee IS NULL BEGIN SELECT 4 AS Outcome; RETURN; END;
-            IF NOT EXISTS(SELECT 1 FROM vwЗапросы WHERE КодЗапроса=@Id)
-              BEGIN SELECT 3 AS Outcome; RETURN; END;
-            DELETE FROM vwЗапросы WHERE КодЗапроса=@Id AND КодСотрудника=@Employee AND
-              CONVERT(varbinary(max),CONVERT(nvarchar(max),Запрос))=CONVERT(varbinary(max),@Name) AND
-              CONVERT(varbinary(max),ISNULL(CONVERT(nvarchar(max),[XML]),N''))=CONVERT(varbinary(max),@Xml);
-            SELECT CASE WHEN @@ROWCOUNT=1 THEN 0 ELSE 2 END AS Outcome,@Id AS Id;
+            IF @Employee IS NULL
+            BEGIN
+                SELECT 4 AS Outcome;
+                RETURN;
+            END;
+            IF NOT EXISTS (
+                SELECT 1
+                FROM vwЗапросы
+                WHERE КодЗапроса = @Id)
+            BEGIN
+                SELECT 3 AS Outcome;
+                RETURN;
+            END;
+            DELETE
+            FROM vwЗапросы
+            WHERE КодЗапроса = @Id
+            AND КодСотрудника = @Employee
+            AND CONVERT (varbinary (max), CONVERT (nvarchar (max), Запрос)) = CONVERT (varbinary (max), @Name)
+            AND CONVERT (varbinary (max), ISNULL (CONVERT (nvarchar (max), [XML]), N'')) = CONVERT (varbinary (max), @Xml);
+            SELECT CASE WHEN @@ROWCOUNT = 1 THEN 0
+            ELSE 2
+            END AS Outcome,
+            @Id AS Id;
             """, expected, token).ConfigureAwait(false);
         return Written(rows);
     }
@@ -129,17 +162,25 @@ public sealed class SqlSavedQueryStore(INonTransactionalDatabaseExecutor databas
     private async Task<SavedQueryReceipt> WriteOriginalAsync(SavedQueryWrite request, int employee, CancellationToken token)
     {
         string mutation = request.Source is null ? """
-            INSERT vwЗапросы(Запрос,КодСотрудника,[XML]) VALUES(@Name,@Employee,@Xml);
-            SET @Id=@@IDENTITY;
-            SELECT 0 AS Outcome,@Id AS Id;
-            """ : "UPDATE vwЗапросы SET Запрос=@Name" + (request.RenameOnly ? "" : ",КодСотрудника=@Employee,[XML]=@Xml") + """
+            INSERT vwЗапросы (Запрос, КодСотрудника, [XML]) VALUES (@Name, @Employee, @Xml);
+            SET @Id = @@IDENTITY;
+            SELECT 0 AS Outcome,
+            @Id AS Id;
+            """ : """
+                UPDATE vwЗапросы SET Запрос = @Name
+                """ + (request.RenameOnly ? "" : ",КодСотрудника=@Employee,[XML]=@Xml") + """
              WHERE КодЗапроса=@Id AND КодСотрудника=@Employee AND
               CONVERT(varbinary(max),CONVERT(nvarchar(max),Запрос))=CONVERT(varbinary(max),@ExpectedName) AND
               CONVERT(varbinary(max),ISNULL(CONVERT(nvarchar(max),[XML]),N''))=CONVERT(varbinary(max),@ExpectedXml);
             SELECT CASE WHEN @@ROWCOUNT=1 THEN 0 ELSE 2 END AS Outcome,@Id AS Id;
             """;
         var rows = await database.ExecuteNonAtomicAsync<WriteRow>(request.RenameOnly ? "SavedQuery.Rename" : "SavedQuery.Save", Identity + """
-            IF @Employee IS NULL OR @Employee<>@CapturedEmployee BEGIN SELECT 4 AS Outcome; RETURN; END;
+            IF @Employee IS NULL
+            OR @Employee <> @CapturedEmployee
+            BEGIN
+                SELECT 4 AS Outcome;
+                RETURN;
+            END;
             """ + mutation, new
         {
             request.Name,
@@ -154,42 +195,96 @@ public sealed class SqlSavedQueryStore(INonTransactionalDatabaseExecutor databas
 
     private const string Identity = """
         DECLARE @Employee int;
-        SELECT @Employee=MIN(КодСотрудника) FROM Инвентаризация.dbo.Сотрудники
-          WHERE SID=SUSER_SID() HAVING COUNT(*)=1;
+        SELECT @Employee = MIN (КодСотрудника)
+        FROM Инвентаризация.dbo.Сотрудники
+        WHERE SID = SUSER_SID ()
+        HAVING COUNT (*) = 1;
         """;
 
     /// <summary>Read-only source/conflict/encoding observations; does not serialize server writers or mutate rows.</summary>
     private static string Preflight => Identity + """
-        IF @Employee IS NULL BEGIN SELECT 4 AS Outcome; RETURN; END;
-        IF DATALENGTH(CONVERT(varchar(max),@Name COLLATE Cyrillic_General_CI_AS))>300 OR
-          CONVERT(varbinary(max),CONVERT(nvarchar(max),CONVERT(varchar(max),@Name COLLATE Cyrillic_General_CI_AS)))<>CONVERT(varbinary(max),@Name) OR
-          (@RenameOnly=0 AND CONVERT(varbinary(max),CONVERT(nvarchar(max),CONVERT(varchar(max),@Xml COLLATE Cyrillic_General_CI_AS)))<>CONVERT(varbinary(max),@Xml))
-          BEGIN SELECT 6 AS Outcome; RETURN; END;
-        IF @Id>0 AND NOT EXISTS(SELECT 1 FROM vwЗапросы WHERE КодЗапроса=@Id AND КодСотрудника=@Employee)
-          BEGIN SELECT 3 AS Outcome; RETURN; END;
-        IF @Id>0 AND NOT EXISTS(SELECT 1 FROM vwЗапросы WHERE КодЗапроса=@Id AND
-          CONVERT(varbinary(max),CONVERT(nvarchar(max),Запрос))=CONVERT(varbinary(max),@ExpectedName) AND
-          CONVERT(varbinary(max),ISNULL(CONVERT(nvarchar(max),[XML]),N''))=CONVERT(varbinary(max),@ExpectedXml))
-          BEGIN SELECT 2 AS Outcome; RETURN; END;
-        DECLARE @Conflict int,@Conflicts int;
-        SELECT @Conflict=MIN(КодЗапроса),@Conflicts=COUNT(*) FROM vwЗапросы
-          WHERE КодСотрудника=@Employee AND Запрос=@Name AND КодЗапроса<>@Id;
-        IF @Conflicts>1 BEGIN SELECT 5 AS Outcome; RETURN; END;
+        IF @Employee IS NULL
+        BEGIN
+            SELECT 4 AS Outcome;
+            RETURN;
+        END;
+        IF DATALENGTH (CONVERT (varchar (max), @Name COLLATE Cyrillic_General_CI_AS)) > 300
+        OR CONVERT (varbinary (max), CONVERT (nvarchar (max), CONVERT (varchar (max), @Name COLLATE Cyrillic_General_CI_AS))) <> CONVERT (varbinary (max),
+            @Name)
+        OR (@RenameOnly = 0
+            AND CONVERT (varbinary (max), CONVERT (nvarchar (max), CONVERT (varchar (max), @Xml COLLATE Cyrillic_General_CI_AS))) <> CONVERT (varbinary (max),
+                @Xml))
+        BEGIN
+            SELECT 6 AS Outcome;
+            RETURN;
+        END;
+        IF @Id > 0
+        AND NOT EXISTS (
+            SELECT 1
+            FROM vwЗапросы
+            WHERE КодЗапроса = @Id
+            AND КодСотрудника = @Employee)
+        BEGIN
+            SELECT 3 AS Outcome;
+            RETURN;
+        END;
+        IF @Id > 0
+        AND NOT EXISTS (
+            SELECT 1
+            FROM vwЗапросы
+            WHERE КодЗапроса = @Id
+            AND CONVERT (varbinary (max), CONVERT (nvarchar (max), Запрос)) = CONVERT (varbinary (max), @ExpectedName)
+            AND CONVERT (varbinary (max), ISNULL (CONVERT (nvarchar (max), [XML]), N'')) = CONVERT (varbinary (max), @ExpectedXml))
+        BEGIN
+            SELECT 2 AS Outcome;
+            RETURN;
+        END;
+        DECLARE @Conflict int,
+        @Conflicts int;
+        SELECT @Conflict = MIN (КодЗапроса),
+        @Conflicts = COUNT (*)
+        FROM vwЗапросы
+        WHERE КодСотрудника = @Employee
+        AND Запрос = @Name
+        AND КодЗапроса <> @Id;
+        IF @Conflicts > 1
+        BEGIN
+            SELECT 5 AS Outcome;
+            RETURN;
+        END;
         IF @Conflict IS NOT NULL
         BEGIN
-          IF @ConfirmedId<>@Conflict OR @ConfirmedId IS NULL
-          BEGIN
-            SELECT 1 AS Outcome,КодЗапроса AS ConflictId,Запрос AS ConflictName,
-              SUBSTRING(ISNULL(CONVERT(nvarchar(max),[XML]),N''),1,262145) AS ConflictXml
-            FROM vwЗапросы WHERE КодЗапроса=@Conflict; RETURN;
-          END;
-          IF NOT EXISTS(SELECT 1 FROM vwЗапросы WHERE КодЗапроса=@Conflict AND
-            CONVERT(varbinary(max),CONVERT(nvarchar(max),Запрос))=CONVERT(varbinary(max),@ConfirmedName) AND
-            CONVERT(varbinary(max),ISNULL(CONVERT(nvarchar(max),[XML]),N''))=CONVERT(varbinary(max),@ConfirmedXml))
-            BEGIN SELECT 2 AS Outcome; RETURN; END;
+            IF @ConfirmedId <> @Conflict
+            OR @ConfirmedId IS NULL
+            BEGIN
+                SELECT 1 AS Outcome,
+                КодЗапроса AS ConflictId,
+                Запрос AS ConflictName,
+                SUBSTRING (ISNULL (CONVERT (nvarchar (max), [XML]), N''), 1, 262145) AS ConflictXml
+                FROM vwЗапросы
+                WHERE КодЗапроса = @Conflict;
+                RETURN;
+            END;
+            IF NOT EXISTS (
+                SELECT 1
+                FROM vwЗапросы
+                WHERE КодЗапроса = @Conflict
+                AND CONVERT (varbinary (max), CONVERT (nvarchar (max), Запрос)) = CONVERT (varbinary (max), @ConfirmedName)
+                AND CONVERT (varbinary (max), ISNULL (CONVERT (nvarchar (max), [XML]), N'')) = CONVERT (varbinary (max),
+                    @ConfirmedXml))
+            BEGIN
+                SELECT 2 AS Outcome;
+                RETURN;
+            END;
         END;
-        ELSE IF @ConfirmedId IS NOT NULL BEGIN SELECT 2 AS Outcome; RETURN; END;
-        SELECT 0 AS Outcome,@Employee AS Employee;
+        ELSE
+        IF @ConfirmedId IS NOT NULL
+        BEGIN
+            SELECT 2 AS Outcome;
+            RETURN;
+        END;
+        SELECT 0 AS Outcome,
+        @Employee AS Employee;
         """;
 
     /// <summary>Closed partial failure with confirmed earlier effects, without private XML/name data or inferred new IDs.</summary>

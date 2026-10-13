@@ -17,11 +17,24 @@ public sealed class SqlDocumentCreationTypeReader(IDatabaseExecutor database) : 
         try
         {
             var rows = await database.QueryAsync<Row>("Save.Creation.TypeOptions", """
-                IF (SELECT COUNT(*) FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID())<>1 RETURN;
-                SELECT t.КодТипаДокумента AS TypeId,CONVERT(bit,CASE WHEN t.NameExist>0 THEN 1 ELSE 0 END) AS HasCustomName,
-                  t.СоздаватьЗащищеным AS DefaultProtection,t.НаличиеФормы AS FormPresent
-                FROM ТипыДокументов t WHERE t.КодТипаДокумента=@TypeId AND EXISTS(
-                  SELECT 1 FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID() AND КодСотрудника=@ActorId);
+                IF (
+                    SELECT COUNT (*)
+                    FROM Инвентаризация.dbo.Сотрудники
+                    WHERE SID = SUSER_SID ()) <> 1
+                RETURN;
+                SELECT t.КодТипаДокумента AS TypeId,
+                CONVERT (bit, CASE WHEN t.NameExist > 0 THEN 1
+                    ELSE 0
+                    END) AS HasCustomName,
+                t.СоздаватьЗащищеным AS DefaultProtection,
+                t.НаличиеФормы AS FormPresent
+                FROM ТипыДокументов t
+                WHERE t.КодТипаДокумента = @TypeId
+                AND EXISTS (
+                    SELECT 1
+                    FROM Инвентаризация.dbo.Сотрудники
+                    WHERE SID = SUSER_SID ()
+                    AND КодСотрудника = @ActorId);
                 """, new { TypeId = typeId, ActorId = actorId }, token).ConfigureAwait(false);
             if (rows.Count == 0) return null;
             if (rows.Count != 1 || rows[0].TypeId != typeId) throw new InvalidDataException("Invalid creation type observation.");

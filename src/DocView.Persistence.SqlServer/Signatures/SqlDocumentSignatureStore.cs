@@ -19,7 +19,9 @@ public sealed partial class SqlDocumentSignatureStore(INonTransactionalDatabaseE
     {
         var values = Values(scope, out var prelude, out var filter);
         var sql = DocumentPropertySql.Actor + prelude + Guard(scope, filter) + Revisions + Display +
-            "DECLARE @PropertyOutcome int=1;" + DocumentPropertySql.Snapshot(scope.Origin, filter, extraColumns: Columns);
+            """
+                DECLARE @PropertyOutcome int = 1;
+                """ + DocumentPropertySql.Snapshot(scope.Origin, filter, extraColumns: Columns);
         var rows = await Query<SnapshotRow>(operation, sql, values, token).ConfigureAwait(false);
         if (rows.Count == 0) return null;
         return Snapshot(rows.Single(), scope);
@@ -59,12 +61,17 @@ public sealed partial class SqlDocumentSignatureStore(INonTransactionalDatabaseE
     public async Task<string?> ReadMessageTextAsync(DocumentSignatureScope scope, DocumentSignatureKind kind, CancellationToken token)
     {
         var values = Values(scope, out var prelude, out var filter); values["Kind"] = (byte)kind;
-        var rows = await Query<string>("Signature.MessageText", DocumentPropertySql.Actor + prelude + $"""
-            SELECT TOP(2) CASE WHEN e.Язык='ru' THEN m.ТекстСообщения ELSE m.ТекстСообщенияEn END
-            FROM dbo.vwДокументы d JOIN dbo.ТипыДокументовСообщенияПодписи m ON m.КодТипаДокумента=d.КодТипаДокумента
-              AND m.ТипПодписи=@Kind AND m.КодСотрудника=0
-            JOIN Инвентаризация.dbo.Сотрудники e ON e.КодСотрудника=@PropertyActor
-            WHERE d.КодДокумента=@DocumentId AND ({filter});
+        var rows = await Query<string>("Signature.MessageText", DocumentPropertySql.Actor + prelude + $$"""
+            SELECT TOP (2) CASE WHEN e.Язык = 'ru' THEN m.ТекстСообщения
+            ELSE m.ТекстСообщенияEn
+            END
+            FROM dbo.vwДокументы d
+            JOIN dbo.ТипыДокументовСообщенияПодписи m ON m.КодТипаДокумента = d.КодТипаДокумента
+            AND m.ТипПодписи = @Kind
+            AND m.КодСотрудника = 0
+            JOIN Инвентаризация.dbo.Сотрудники e ON e.КодСотрудника = @PropertyActor
+            WHERE d.КодДокумента = @DocumentId
+            AND ({{filter}});
             """, values, token).ConfigureAwait(false);
         return rows.SingleOrDefault();
     }
@@ -99,7 +106,11 @@ public sealed partial class SqlDocumentSignatureStore(INonTransactionalDatabaseE
             {
                 token.ThrowIfCancellationRequested(); dispatched = true;
                 var response = await database.ExecuteNonAtomicAsync<ResponseRow>("Signature.RemoveFinancial",
-                    "DELETE vwТранзакции WHERE КодДокументаПодтверждения=@DocID; SELECT 1 AS Responded;",
+                    """
+                        DELETE vwТранзакции
+                        WHERE КодДокументаПодтверждения = @DocID;
+                        SELECT 1 AS Responded;
+                        """,
                     new Dictionary<string, object?> { ["DocID"] = target.DocumentId }, token).ConfigureAwait(false);
                 RequireResponse(response);
                 var financialReceipt = await ReadReceiptAsync(target, true).ConfigureAwait(false);
@@ -119,7 +130,12 @@ public sealed partial class SqlDocumentSignatureStore(INonTransactionalDatabaseE
             if (intent is null)
             {
                 parameters = new() { ["ID"] = removedId!.Value };
-                sql = "DELETE FROM ПодписиДокументов WHERE КодПодписиДокумента=@ID; SELECT 1 AS Responded;";
+                sql = """
+                    DELETE
+                    FROM ПодписиДокументов
+                    WHERE КодПодписиДокумента = @ID;
+                    SELECT 1 AS Responded;
+                    """;
             }
             else (sql, parameters) = OriginalInsert(expected, intent);
             token.ThrowIfCancellationRequested(); dispatched = true;
@@ -180,7 +196,10 @@ public sealed partial class SqlDocumentSignatureStore(INonTransactionalDatabaseE
             Add("Page", "Page", geometry.Page); Add("X", "X", geometry.X); Add("Y", "Y", geometry.Y);
             Add("Zoom", "Zoom", geometry.Zoom); Add("Rotate", "Rotate", geometry.Rotation);
         }
-        return ($"INSERT ПодписиДокументов({string.Join(',', columns)}) VALUES({string.Join(',', expressions)}); SELECT @@IDENTITY AS Id;", values);
+        return ($$"""
+            INSERT ПодписиДокументов ({{string.Join(',', columns)}}) VALUES ({{string.Join(',', expressions)}});
+            SELECT @@IDENTITY AS Id;
+            """, values);
     }
 
     /// <summary>Observes pinned authorized content after a normal response, preserving Work/Shared authority and original UI scope.</summary>
@@ -204,43 +223,104 @@ public sealed partial class SqlDocumentSignatureStore(INonTransactionalDatabaseE
     }
 
     /// <summary>Requires an actual existing form/image; bounds procedure rows and electronic LOB serialization before materialization.</summary>
-    private static string Guard(DocumentSignatureScope scope, string filter) => $"""
-        IF NOT EXISTS(SELECT 1 FROM dbo.vwДокументы d WHERE d.КодДокумента=@DocumentId AND ({filter})) RETURN;
-        IF @ImageId IS NULL AND NOT EXISTS(SELECT 1 FROM dbo.ДокументыДанные WHERE КодДокумента=@DocumentId) RETURN;
-        IF @ImageId IS NOT NULL AND NOT EXISTS(SELECT 1 FROM dbo.vwИзображенияДокументов WHERE КодИзображенияДокумента=@ImageId AND КодДокумента=@DocumentId) RETURN;
-        IF (SELECT COUNT(*) FROM dbo.ЛицаДокументов WHERE КодДокумента=@DocumentId)>1024 OR
-          (SELECT COUNT(*) FROM dbo.ПодписиДокументов WHERE КодДокумента=@DocumentId)>4096 OR
-          (@ImageId IS NULL AND (SELECT COUNT(*) FROM dbo.Транзакции WHERE КодДокументаПодтверждения=@DocumentId)>4096) OR
-          (@ImageId IS NULL AND EXISTS(SELECT 1 FROM dbo.ДокументыДанные WHERE КодДокумента=@DocumentId AND DATALENGTH(ТекстДокумента)>262144))
-          BEGIN RAISERROR('Signature review capacity exceeded',16,1); RETURN; END;
+    private static string Guard(DocumentSignatureScope scope, string filter) => $$"""
+        IF NOT EXISTS (
+            SELECT 1
+            FROM dbo.vwДокументы d
+            WHERE d.КодДокумента = @DocumentId
+            AND ({{filter}}))
+        RETURN;
+        IF @ImageId IS NULL
+        AND NOT EXISTS (
+            SELECT 1
+            FROM dbo.ДокументыДанные
+            WHERE КодДокумента = @DocumentId)
+        RETURN;
+        IF @ImageId IS NOT NULL
+        AND NOT EXISTS (
+            SELECT 1
+            FROM dbo.vwИзображенияДокументов
+            WHERE КодИзображенияДокумента = @ImageId
+            AND КодДокумента = @DocumentId)
+        RETURN;
+        IF (
+            SELECT COUNT (*)
+            FROM dbo.ЛицаДокументов
+            WHERE КодДокумента = @DocumentId) > 1024
+        OR (
+            SELECT COUNT (*)
+            FROM dbo.ПодписиДокументов
+            WHERE КодДокумента = @DocumentId) > 4096
+        OR (@ImageId IS NULL
+            AND (
+                SELECT COUNT (*)
+                FROM dbo.Транзакции
+                WHERE КодДокументаПодтверждения = @DocumentId) > 4096)
+        OR (@ImageId IS NULL
+            AND EXISTS (
+                SELECT 1
+                FROM dbo.ДокументыДанные
+                WHERE КодДокумента = @DocumentId
+                AND DATALENGTH (ТекстДокумента) > 262144))
+        BEGIN
+            RAISERROR ('Signature review capacity exceeded', 16, 1);
+            RETURN;
+        END;
         """;
 
     /// <summary>Full provider-owned tokens, bounded before transport; opaque electronic text is not a presentation field.</summary>
-    private const string Revisions = "DECLARE @ContentRevision nvarchar(max),@FinancialRevision nvarchar(max),@FinancialCount int;" + RevisionValues;
+    private const string Revisions = """
+        DECLARE @ContentRevision nvarchar (max),
+        @FinancialRevision nvarchar (max),
+        @FinancialCount int;
+        """ + RevisionValues;
     private const string RevisionValues = """
-        IF @ImageId IS NULL
-          SET @ContentRevision=CONVERT(nvarchar(max),(SELECT data.* FROM dbo.ДокументыДанные data WHERE data.КодДокумента=@DocumentId FOR XML RAW('D'),ROOT('Content'),TYPE));
-        ELSE
-          SET @ContentRevision=CONVERT(nvarchar(max),(SELECT image.* FROM dbo.ИзображенияДокументов image
-            WHERE image.КодДокумента=@DocumentId AND image.КодИзображенияДокумента=@ImageId FOR XML RAW('I'),ROOT('Content'),TYPE));
-        SET @FinancialRevision=CONVERT(nvarchar(max),(SELECT t.* FROM dbo.vwТранзакции t
-          WHERE @ImageId IS NULL AND t.КодДокументаПодтверждения=@DocumentId ORDER BY t.КодТранзакции FOR XML RAW('T'),ROOT('Financial'),TYPE));
+        IF @ImageId IS NULL SET @ContentRevision = CONVERT (nvarchar (max), (
+                SELECT data.*
+                FROM dbo.ДокументыДанные data
+                WHERE data.КодДокумента = @DocumentId FOR XML RAW ('D'), ROOT ('Content'), TYPE));
+        ELSE SET @ContentRevision = CONVERT (nvarchar (max), (
+                SELECT image.*
+                FROM dbo.ИзображенияДокументов image
+                WHERE image.КодДокумента = @DocumentId
+                AND image.КодИзображенияДокумента = @ImageId FOR XML RAW ('I'), ROOT ('Content'), TYPE));
+        SET @FinancialRevision = CONVERT (nvarchar (max), (
+                SELECT t.*
+                FROM dbo.vwТранзакции t
+                WHERE @ImageId IS NULL
+                AND t.КодДокументаПодтверждения = @DocumentId
+                ORDER BY t.КодТранзакции FOR XML RAW ('T'), ROOT ('Financial'), TYPE));
         -- FOR XML TYPE with no rows returns SQL NULL; an empty collection has a real bounded revision.
-        SET @FinancialRevision=ISNULL(@FinancialRevision,N'<Financial/>');
-        SELECT @FinancialCount=COUNT(*) FROM dbo.vwТранзакции WHERE @ImageId IS NULL AND КодДокументаПодтверждения=@DocumentId;
-        IF DATALENGTH(@ContentRevision)>2097152 OR DATALENGTH(@FinancialRevision)>4194304
-          BEGIN RAISERROR('Signature revision capacity exceeded',16,1); RETURN; END;
+        SET @FinancialRevision = ISNULL (@FinancialRevision, N'<Financial/>');
+        SELECT @FinancialCount = COUNT (*)
+        FROM dbo.vwТранзакции
+        WHERE @ImageId IS NULL
+        AND КодДокументаПодтверждения = @DocumentId;
+        IF DATALENGTH (@ContentRevision) > 2097152
+        OR DATALENGTH (@FinancialRevision) > 4194304
+        BEGIN
+            RAISERROR ('Signature revision capacity exceeded', 16, 1);
+            RETURN;
+        END;
         """;
 
     /// <summary>Captures procedure OUTPUT only after INSERT EXEC completes; synthetic creator/editor rows are retained.</summary>
     private const string Display = """
         DECLARE @Capability smallint;
-        DECLARE @Display table(Id int,ActorId int,EmployeeForId int,[At] datetime,Caption varchar(100),
-          ActorCaption varchar(100),EmployeeForCaption varchar(100),Kind tinyint,CanRemove tinyint);
+        DECLARE @Display table (Id int, ActorId int, EmployeeForId int, [At] datetime, Caption varchar (100), ActorCaption varchar (100),
+            EmployeeForCaption varchar (100), Kind tinyint, CanRemove tinyint);
         """ + DisplayRows;
     private const string DisplayRows = """
-        INSERT @Display EXEC dbo.sp_ПодписиДокумента @КодДокумента=@DocumentId,@КодИзображенияДокумента=@ImageId,@МожноПодписать=@Capability OUTPUT;
-        IF @Capability IS NULL OR @Capability NOT IN(-1,0,1,2) BEGIN RAISERROR('Invalid signature capability output',16,1); RETURN; END;
+        INSERT @Display
+        EXEC dbo.sp_ПодписиДокумента @КодДокумента = @DocumentId,
+        @КодИзображенияДокумента = @ImageId,
+        @МожноПодписать = @Capability OUTPUT;
+        IF @Capability IS NULL
+        OR @Capability NOT IN (- 1, 0, 1, 2)
+        BEGIN
+            RAISERROR ('Invalid signature capability output', 16, 1);
+            RETURN;
+        END;
         """;
 
     private const string Columns = """

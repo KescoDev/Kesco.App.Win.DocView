@@ -13,10 +13,15 @@ public sealed class DocumentCompletionSqlStandTests
     {
         await using var db=await Fixture.CreateAsync(); var store=new SqlFoundSearchStore(db);
         await db.ExecuteAsync("""
-            INSERT dbo.ДокументыДанные(КодДокумента) VALUES(125);
-            INSERT dbo.ПодписиДокументов(КодДокумента,КодСотрудникаЗА,ТипПодписи) VALUES(125,1,1);
-            INSERT dbo.ПодписиДокументов(КодДокумента,КодСотрудникаЗА,ТипПодписи,КодИзображенияДокумента)
-                SELECT 124,1,2,КодИзображенияДокументаОсновного FROM dbo.Документы WHERE КодДокумента=124;
+            INSERT dbo.ДокументыДанные (КодДокумента) VALUES (125);
+            INSERT dbo.ПодписиДокументов (КодДокумента, КодСотрудникаЗА, ТипПодписи) VALUES (125, 1, 1);
+            INSERT dbo.ПодписиДокументов (КодДокумента, КодСотрудникаЗА, ТипПодписи, КодИзображенияДокумента)
+            SELECT 124,
+            1,
+            2,
+            КодИзображенияДокументаОсновного
+            FROM dbo.Документы
+            WHERE КодДокумента = 124;
             """);
         async Task<int[]> Find(DocumentCompletionCriterion criterion)
         {
@@ -39,12 +44,17 @@ public sealed class DocumentCompletionSqlStandTests
     {
         await using var db=await Fixture.CreateAsync(); var store=new SqlFoundSearchStore(db);
         int empty=Assert.Single(await db.QueryAsync<int>("Test.EmptyDocument","""
-            DECLARE @New TABLE(Id int);
-            INSERT dbo.Документы(КодТипаДокумента) OUTPUT INSERTED.КодДокумента INTO @New
-                SELECT КодТипаДокумента FROM dbo.Документы WHERE КодДокумента=125;
-            SELECT Id FROM @New;
+            DECLARE @New TABLE (Id int);
+            INSERT dbo.Документы (КодТипаДокумента) OUTPUT INSERTED.КодДокумента INTO @New
+            SELECT КодТипаДокумента
+            FROM dbo.Документы
+            WHERE КодДокумента = 125;
+            SELECT Id
+            FROM @New;
             """,null,default));
-        await db.ExecuteAsync("INSERT dbo.ПодписиДокументов(КодДокумента,КодСотрудникаЗА,ТипПодписи) VALUES(125,1,1);");
+        await db.ExecuteAsync("""
+            INSERT dbo.ПодписиДокументов (КодДокумента, КодСотрудникаЗА, ТипПодписи) VALUES (125, 1, 1);
+            """);
         var complete=await store.SearchCriteriaAsync(new([new DocumentIdsCriterion([empty,125]),new DocumentCompletionCriterion(true)],FoundSearchMode.Replace),default);
         Assert.Equal(2,complete!.Count); Assert.Equal(1,complete.MissingContentCount); Assert.Equal(1,complete.SignatureWithoutFormCount);
         var incomplete=await store.SearchCriteriaAsync(new([new DocumentIdsCriterion([empty,125]),new DocumentCompletionCriterion(false)],FoundSearchMode.Intersect),default);

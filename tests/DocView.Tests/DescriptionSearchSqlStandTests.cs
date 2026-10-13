@@ -13,7 +13,10 @@ public sealed class DescriptionSearchSqlStandTests
     {
         await using var db=await Fixture.CreateAsync();
         foreach(var pair in DescriptionSearchTests.Descriptions)
-            await db.ExecuteAsync("UPDATE dbo.Документы SET Описание=@Description WHERE КодДокумента=@Id",new{Id=pair.Key,Description=pair.Value});
+            await db.ExecuteAsync("""
+                UPDATE dbo.Документы SET Описание = @Description
+                WHERE КодДокумента = @Id
+                """,new{Id=pair.Key,Description=pair.Value});
         var store=new SqlFoundSearchStore(db);
         foreach(var example in DescriptionSearchTests.Cases())
         {

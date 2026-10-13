@@ -22,7 +22,11 @@ public sealed class Incident48DatabaseAddressTests
         Assert.Equal(address, await reader.ReadAsync(kind, default));
         Assert.Equal(1, database.Calls);
         Assert.Equal(key, database.Key);
-        Assert.Equal("SELECT URL FROM dbo.URLs WHERE КодURL=@Id;", database.Sql);
+        Assert.Equal("""
+            SELECT URL
+            FROM dbo.URLs
+            WHERE КодURL = @Id;
+            """, database.Sql);
     }
 
     [Fact]

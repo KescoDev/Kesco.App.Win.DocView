@@ -23,7 +23,10 @@ public sealed class FaxDesktopRemediationTests
         Assert.Equal(DeliveryState.Accepted, (await service.SetReadBatchAsync(batch, default)).State);
         Assert.Equal(DeliveryState.Accepted, (await service.SetReadBatchAsync(batch, default)).State);
         var sql = Assert.Single(database.Writes);
-        Assert.Contains("UPDATE vwФаксы SET Прочитан=@Value WHERE КодФакса IN (@Fax0,@Fax1)", sql);
+        SqlTokenAssert.Contains("""
+            UPDATE vwФаксы SET Прочитан = @Value
+            WHERE КодФакса IN (@Fax0, @Fax1)
+            """, sql);
         Assert.DoesNotContain("Редактор=", sql); Assert.DoesNotContain("Изменено=", sql); Assert.DoesNotContain("Status=", sql);
         var parameters = Assert.IsType<Dictionary<string, object?>>(database.Parameters);
         Assert.Equal(1, parameters["Fax0"]); Assert.Equal(2, parameters["Fax1"]); Assert.Equal(true, parameters["Value"]);

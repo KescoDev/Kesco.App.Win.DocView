@@ -21,10 +21,17 @@ public sealed partial class SqlCatalogStore : ISearchEmployeeReader
         };
         string? Prefix(int index) => index >= search.Folded.Count ? null : search.Folded[index].Replace("~", "~~").Replace("%", "~%").Replace("_", "~_").Replace("[", "~[").Replace("]", "~]") + "%";
         var rows = await (usersDatabase ?? database).QueryAsync<LookupEntry>("Catalog.SearchEmployees", TypeLanguage + """
-            ;WITH Employees AS (
-                SELECT КодСотрудника AS Id,CASE WHEN @Language='ru' THEN Сотрудник ELSE Employee END AS Caption,
-                    ROW_NUMBER() OVER(ORDER BY CASE WHEN @Language='ru' THEN Сотрудник ELSE Employee END,КодСотрудника) AS RowNumber
-                FROM Инвентаризация.dbo.Сотрудники WHERE Состояние<5 AND
+            ;
+            WITH Employees AS (
+                SELECT КодСотрудника AS Id, CASE WHEN @Language = 'ru' THEN Сотрудник
+                ELSE Employee
+                END AS Caption, ROW_NUMBER () OVER (
+                    ORDER BY CASE WHEN @Language = 'ru' THEN Сотрудник
+                    ELSE Employee
+                    END, КодСотрудника) AS RowNumber
+                FROM Инвентаризация.dbo.Сотрудники
+                WHERE Состояние < 5
+                AND
             """ + " " + condition + """
             ) SELECT Id,Caption FROM Employees WHERE RowNumber>@Offset AND RowNumber<=@EndRow ORDER BY RowNumber;
             """, new { R1 = Prefix(0), R2 = Prefix(1), R3 = Prefix(2), page.Offset, EndRow = page.Offset + page.Size + 1 }, token).ConfigureAwait(false);
@@ -35,10 +42,13 @@ public sealed partial class SqlCatalogStore : ISearchEmployeeReader
     {
         string xml = new System.Xml.Linq.XElement("ids", ids.Select(id => new System.Xml.Linq.XElement("id", id))).ToString(System.Xml.Linq.SaveOptions.DisableFormatting);
         return await (usersDatabase ?? database).QueryAsync<LookupEntry>("Catalog.SearchEmployeeNames", TypeLanguage + """
-            DECLARE @Names xml=CONVERT(xml,@Ids);
-            SELECT employee.КодСотрудника AS Id,CASE WHEN @Language='ru' THEN employee.Сотрудник ELSE employee.Employee END AS Caption
-                FROM Инвентаризация.dbo.Сотрудники employee
-                JOIN @Names.nodes('/ids/id') n(item) ON employee.КодСотрудника=n.item.value('.','int');
+            DECLARE @Names xml = CONVERT (xml, @Ids);
+            SELECT employee.КодСотрудника AS Id,
+            CASE WHEN @Language = 'ru' THEN employee.Сотрудник
+            ELSE employee.Employee
+            END AS Caption
+            FROM Инвентаризация.dbo.Сотрудники employee
+            JOIN @Names.nodes ('/ids/id') n (item) ON employee.КодСотрудника = n.item.value ('.', 'int');
             """, new { Ids = xml }, token).ConfigureAwait(false);
     });
 }

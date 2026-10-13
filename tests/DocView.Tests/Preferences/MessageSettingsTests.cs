@@ -16,7 +16,7 @@ public sealed class MessageSettingsTests
     {
         var executor = new Boundary(); var store = new SqlMessagePreferenceStore(executor);
         Assert.Equal(new MessagePreferences(), await store.ReadAsync(default));
-        Assert.EndsWith(" FROM vwНастройки", executor.Sql); Assert.StartsWith("SELECT TOP 1 ", executor.Sql);
+        SqlTokenAssert.EndsWith(" FROM vwНастройки", executor.Sql); SqlTokenAssert.StartsWith("SELECT TOP 1 ", executor.Sql);
         Assert.DoesNotContain("sp_", executor.Sql); Assert.Equal(0, executor.Writes);
         executor.NoRows = true; await Assert.ThrowsAsync<InvalidOperationException>(() => store.ReadAsync(default));
         Assert.Equal(0, executor.Writes);
@@ -28,7 +28,10 @@ public sealed class MessageSettingsTests
         var original = new MessagePreferences();
         Assert.True(await store.SaveAsync(original, original, default)); Assert.Equal(0, executor.Writes);
         Assert.True(await store.SaveAsync(original, original with { ReadTimeout = 0, GotoNext = false }, default));
-        Assert.Equal("UPDATE vwНастройки SET ВремяОтметкиПрочтения = @ReadTimeout, ПереходНаСледующийПриОтправкеСообщения = @GotoNext", executor.Sql);
+        SqlTokenAssert.Equal("""
+            UPDATE vwНастройки SET ВремяОтметкиПрочтения = @ReadTimeout,
+            ПереходНаСледующийПриОтправкеСообщения = @GotoNext
+            """, executor.Sql);
         Assert.Collection(executor.Parameters,
             x => { Assert.Equal("@ReadTimeout", x.Name); Assert.Equal(SqlDbType.Int, x.Type); Assert.Equal(0, x.Value); },
             x => { Assert.Equal("@GotoNext", x.Name); Assert.Equal(SqlDbType.Bit, x.Type); Assert.Equal(false, x.Value); });

@@ -18,10 +18,13 @@ public sealed partial class SqlDocumentContentReader
         for (int i = 0; i < indices.Length; i++) values.Add("Page" + i, checked(indices[i] + 1));
         var parameters = string.Join(",", Enumerable.Range(0, indices.Length).Select(i => "@Page" + i));
         // Existing security view and connection retain their server-side protections. No document/copy reread.
-        var rows = await Query<RotationRow>("Content.ThumbnailRotations", $"""
-            SELECT TOP (129) КодИзображенияДокумента AS ImageId, CONVERT(int,НомерСтраницы) AS PageNumber, CONVERT(int,УголПоворота) AS Degrees
+        var rows = await Query<RotationRow>("Content.ThumbnailRotations", $$"""
+            SELECT TOP (129) КодИзображенияДокумента AS ImageId,
+            CONVERT (int, НомерСтраницы) AS PageNumber,
+            CONVERT (int, УголПоворота) AS Degrees
             FROM dbo.vwИзображенияДокументовСтраницы
-            WHERE КодИзображенияДокумента=@ImageId AND НомерСтраницы IN ({parameters});
+            WHERE КодИзображенияДокумента = @ImageId
+            AND НомерСтраницы IN ({{parameters}});
             """, values, token).ConfigureAwait(false);
         token.ThrowIfCancellationRequested();
         if (rows.Count > indices.Length || rows.Any(x => x.ImageId != imageId || !indices.Contains(x.PageNumber - 1) || x.Degrees is not (0 or 90 or 180 or 270)) ||

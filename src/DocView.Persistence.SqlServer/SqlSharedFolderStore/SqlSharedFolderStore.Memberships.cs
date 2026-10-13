@@ -47,17 +47,30 @@ public sealed partial class SqlSharedFolderStore
                         ["КодПапкиДокументов"] = folder.FolderId
                     };
                     sql = """
-                        IF NOT EXISTS(SELECT * FROM vwДокументыВРаботе(NOLOCK) WHERE КодДокумента=@КодДокумента
-                          AND КодСотрудника=@КодСотрудника AND КодПапкиДокументов=@КодПапкиДокументов)
-                          INSERT INTO vwДокументыВРаботе(КодСотрудника,КодПапкиДокументов,КодДокумента)
-                            SELECT @КодСотрудника,@КодПапкиДокументов,@КодДокумента;
+                        IF NOT EXISTS (
+                            SELECT *
+                            FROM vwДокументыВРаботе (NOLOCK)
+                            WHERE КодДокумента = @КодДокумента
+                            AND КодСотрудника = @КодСотрудника
+                            AND КодПапкиДокументов = @КодПапкиДокументов)
+                        INSERT INTO vwДокументыВРаботе (КодСотрудника, КодПапкиДокументов, КодДокумента)
+                        SELECT @КодСотрудника,
+                        @КодПапкиДокументов,
+                        @КодДокумента;
                         SELECT 1 AS Responded;
                         """;
                 }
                 else
                 {
                     input = new { DocID = change.DocumentId, EmpID = folder.OwnerId, FolderID = folder.FolderId };
-                    sql = "DELETE FROM vwДокументыВРаботе WHERE КодПапкиДокументов=@FolderID AND КодДокумента=@DocID AND КодСотрудника=@EmpID; SELECT 1 AS Responded;";
+                    sql = """
+                        DELETE
+                        FROM vwДокументыВРаботе
+                        WHERE КодПапкиДокументов = @FolderID
+                        AND КодДокумента = @DocID
+                        AND КодСотрудника = @EmpID;
+                        SELECT 1 AS Responded;
+                        """;
                 }
                 token.ThrowIfCancellationRequested(); dispatched = true;
                 var response = await grantDatabase.ExecuteNonAtomicAsync<int>("Shared.Membership", sql, input, token).ConfigureAwait(false);
@@ -76,12 +89,33 @@ public sealed partial class SqlSharedFolderStore
     private async Task<MembershipObservation?> ReadMembershipAsync(Dictionary<string, object?> values, CancellationToken token)
     {
         var rows = await grantDatabase.QueryAsync<MembershipObservation>("Shared.MembershipObservation", SharedFolderSql.FolderGuard + """
-            IF (SELECT MAX(Права) FROM dbo.vwПапкиДокументовОбщийДоступ WHERE КодСотрудника=@SharedOwner AND КодПапкиДокументов=@SharedFolder)<>1 RETURN;
-            IF NOT EXISTS(SELECT 1 FROM dbo.vwДокументы WHERE КодДокумента=@DocumentId) RETURN;
-            SELECT CONVERT(bit,CASE WHEN EXISTS(SELECT 1 FROM dbo.ДокументыВРаботе
-              WHERE КодСотрудника=@SharedOwner AND КодПапкиДокументов=@SharedFolder AND КодДокумента=@DocumentId) THEN 1 ELSE 0 END) AS Present,
-              CONVERT(bit,CASE WHEN EXISTS(SELECT 1 FROM dbo.vwДокументыВРаботе
-              WHERE КодСотрудника=@SharedOwner AND КодПапкиДокументов=@SharedFolder AND КодДокумента=@DocumentId) THEN 1 ELSE 0 END) AS CanRemove;
+            IF (
+                SELECT MAX (Права)
+                FROM dbo.vwПапкиДокументовОбщийДоступ
+                WHERE КодСотрудника = @SharedOwner
+                AND КодПапкиДокументов = @SharedFolder) <> 1
+            RETURN;
+            IF NOT EXISTS (
+                SELECT 1
+                FROM dbo.vwДокументы
+                WHERE КодДокумента = @DocumentId)
+            RETURN;
+            SELECT CONVERT (bit, CASE WHEN EXISTS (
+                    SELECT 1
+                    FROM dbo.ДокументыВРаботе
+                    WHERE КодСотрудника = @SharedOwner
+                    AND КодПапкиДокументов = @SharedFolder
+                    AND КодДокумента = @DocumentId) THEN 1
+                ELSE 0
+                END) AS Present,
+            CONVERT (bit, CASE WHEN EXISTS (
+                    SELECT 1
+                    FROM dbo.vwДокументыВРаботе
+                    WHERE КодСотрудника = @SharedOwner
+                    AND КодПапкиДокументов = @SharedFolder
+                    AND КодДокумента = @DocumentId) THEN 1
+                ELSE 0
+                END) AS CanRemove;
             """, values, token).ConfigureAwait(false);
         return rows.Count == 0 ? null : rows.Count == 1 ? rows[0] : throw new InvalidDataException("Invalid membership observation.");
     }

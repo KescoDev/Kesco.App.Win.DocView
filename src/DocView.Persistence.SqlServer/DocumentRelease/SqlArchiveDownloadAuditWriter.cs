@@ -15,9 +15,9 @@ public sealed class SqlArchiveDownloadAuditWriter(INonTransactionalDatabaseExecu
 {
     private readonly INonTransactionalDatabaseExecutor executor = database ?? throw new ArgumentNullException(nameof(database));
     internal const string Sql = """
-        INSERT INTO logSaveDisk (КодДокумента, КодИзображенияДокумента, СетевоеИмяКомпьютера, Путь, ПричинаСохранения)
-        VALUES (@DocID, @ImageID, @CompName, @Path, @Reason);
-        SELECT SCOPE_IDENTITY() AS Value;
+        INSERT INTO logSaveDisk (КодДокумента, КодИзображенияДокумента, СетевоеИмяКомпьютера, Путь, ПричинаСохранения) VALUES (@DocID,
+            @ImageID, @CompName, @Path, @Reason);
+        SELECT SCOPE_IDENTITY () AS Value;
         """;
 
     /// <inheritdoc />

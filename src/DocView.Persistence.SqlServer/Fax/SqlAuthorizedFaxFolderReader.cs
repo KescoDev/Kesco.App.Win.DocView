@@ -9,8 +9,17 @@ namespace DocView.Persistence.SqlServer;
 public sealed class SqlAuthorizedFaxFolderReader(IDatabaseExecutor database) : IAuthorizedFaxFolderReader
 {
     private const string Identity = """
-        IF (SELECT COUNT(*) FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID())<>1 RETURN;
-        IF NOT EXISTS(SELECT 1 FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID() AND КодСотрудника=@ActorId) RETURN;
+        IF (
+            SELECT COUNT (*)
+            FROM Инвентаризация.dbo.Сотрудники
+            WHERE SID = SUSER_SID ()) <> 1
+        RETURN;
+        IF NOT EXISTS (
+            SELECT 1
+            FROM Инвентаризация.dbo.Сотрудники
+            WHERE SID = SUSER_SID ()
+            AND КодСотрудника = @ActorId)
+        RETURN;
         """;
     /// <inheritdoc />
     public async Task<AuthorizedFaxFolderPage> ReadAsync(int actor, FaxDirection direction, int offset, bool russian, CancellationToken token)
@@ -18,11 +27,22 @@ public sealed class SqlAuthorizedFaxFolderReader(IDatabaseExecutor database) : I
         Validate(actor, direction);
         if (offset < 0 || offset > int.MaxValue - 101 || offset % 100 != 0) throw new DeliveryRefusalException(DeliveryIssue.Invalid);
         var rows = await database.QueryAsync<Row>("Fax.Folders.Page", Identity + """
-            ;WITH Visible AS (
-              SELECT КодПапкиФаксов AS Id,Direction,CASE WHEN @Russian=1 THEN ПапкаФаксов ELSE ПапкаФаксовЛат END AS Caption,
-                Путь AS Path,ROW_NUMBER() OVER(ORDER BY ПапкаФаксов,КодПапкиФаксов) AS RowNumber
-              FROM vwПапкиФаксов WHERE Direction=@Direction
-            ) SELECT Id,Direction,Caption,Path FROM Visible WHERE RowNumber>@Offset AND RowNumber<=@EndRow ORDER BY RowNumber;
+            ;
+            WITH Visible AS (
+                SELECT КодПапкиФаксов AS Id, Direction, CASE WHEN @Russian = 1 THEN ПапкаФаксов
+                ELSE ПапкаФаксовЛат
+                END AS Caption, Путь AS Path, ROW_NUMBER () OVER (
+                    ORDER BY ПапкаФаксов, КодПапкиФаксов) AS RowNumber
+                FROM vwПапкиФаксов
+                WHERE Direction = @Direction)
+            SELECT Id,
+            Direction,
+            Caption,
+            Path
+            FROM Visible
+            WHERE RowNumber > @Offset
+            AND RowNumber <= @EndRow
+            ORDER BY RowNumber;
             """, new { ActorId = actor, Direction = (int)direction, Russian = russian, Offset = offset, EndRow = offset + 101 }, token).ConfigureAwait(false);
         if (rows.Count > 101 || rows.Select(row => row.Id).Distinct().Count() != rows.Count) throw new DeliveryRefusalException(DeliveryIssue.Unavailable);
         return new(rows.Take(100).Select(row => Map(row, direction)).ToImmutableArray(), rows.Count > 100);
@@ -32,8 +52,15 @@ public sealed class SqlAuthorizedFaxFolderReader(IDatabaseExecutor database) : I
     {
         Validate(actor, direction); if (folder <= 0) throw new DeliveryRefusalException(DeliveryIssue.Invalid);
         var rows = await database.QueryAsync<Row>("Fax.Folders.Find", Identity + """
-            SELECT TOP(2) КодПапкиФаксов AS Id,Direction,CASE WHEN @Russian=1 THEN ПапкаФаксов ELSE ПапкаФаксовЛат END AS Caption,Путь AS Path
-            FROM vwПапкиФаксов WHERE КодПапкиФаксов=@FolderId AND Direction=@Direction;
+            SELECT TOP (2) КодПапкиФаксов AS Id,
+            Direction,
+            CASE WHEN @Russian = 1 THEN ПапкаФаксов
+            ELSE ПапкаФаксовЛат
+            END AS Caption,
+            Путь AS Path
+            FROM vwПапкиФаксов
+            WHERE КодПапкиФаксов = @FolderId
+            AND Direction = @Direction;
             """, new { ActorId = actor, FolderId = folder, Direction = (int)direction, Russian = russian }, token).ConfigureAwait(false);
         if (rows.Count == 0) return null;
         if (rows.Count != 1 || rows[0].Id != folder) throw new DeliveryRefusalException(DeliveryIssue.Unavailable);

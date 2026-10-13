@@ -31,7 +31,11 @@ internal static partial class Program
             if (Convert.ToInt32(scalar) != 8) throw new InvalidOperationException("ScalarValue");
             checks.Add("RealOriginalScalar");
             var parameters = new DynamicParameters();
-            parameters.Add("@stmt", "SET @result=9; SELECT @result", DbType.String);
+            parameters.Add("@stmt", """
+                SET @result = 9;
+
+                SELECT @result
+                """, DbType.String);
             parameters.Add("@params", "@result int OUTPUT", DbType.String);
             parameters.Add("@result", dbType: DbType.Int32, direction: ParameterDirection.Output);
             var rpc = await executor.QueryAsync<int>("ConsoleProof.DapperRpc", "sp_executesql", parameters, deadline.Token, CommandType.StoredProcedure);

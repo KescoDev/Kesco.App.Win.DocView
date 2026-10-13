@@ -26,7 +26,12 @@ public sealed class SubstitutionSqlStandTests
         }
         Assert.Null(await store.AddAsync(139, new(2), default));
         Assert.Single(await FolderCreateSqlStandTests.Executor().QueryAsync<int>("Test.NoDirtyWrite",
-            "SELECT КодДокументаВРаботе FROM dbo.ДокументыВРаботе WHERE КодДокумента=139 AND КодСотрудника=2", null, default));
+            """
+                SELECT КодДокументаВРаботе
+                FROM dbo.ДокументыВРаботе
+                WHERE КодДокумента = 139
+                AND КодСотрудника = 2
+                """, null, default));
     }
 
     [SqlStandFact]
@@ -51,7 +56,13 @@ public sealed class SubstitutionSqlStandTests
         Assert.NotNull(await work.AddAsync(139, new(2), default));
         Assert.Equal(2, (await work.ReadAsync(139, 2, default))!.Placements.Count);
         Assert.Empty((await work.ReadAsync(139, 1, default))!.Placements);
-        Assert.Equal(1, Assert.Single(await db.QueryAsync<int>("Test.Audit", "SELECT Изменил FROM dbo.ДокументыВРаботе WHERE КодДокумента=139 AND КодСотрудника=2 AND КодПапкиДокументов IS NULL", null, default)));
+        Assert.Equal(1, Assert.Single(await db.QueryAsync<int>("Test.Audit", """
+            SELECT Изменил
+            FROM dbo.ДокументыВРаботе
+            WHERE КодДокумента = 139
+            AND КодСотрудника = 2
+            AND КодПапкиДокументов IS NULL
+            """, null, default)));
         Assert.Null(await writer.CreateAsync(new(2), "DV-SUB-denied", default));
         Assert.Null(await writer.RenameAsync(new(2, 4), "DV-SUB-denied", default));
         Assert.Null(await writer.DeleteAsync(new(2, 4), default));
@@ -61,14 +72,21 @@ public sealed class SubstitutionSqlStandTests
         var receipt = (await batch.ApplyAsync(request, default))!;
         Assert.Equal((0, 2, 1), (receipt.Added, receipt.Removed, receipt.ReadDocuments));
         Assert.Equal(new[] { 0, 1 }, await db.QueryAsync<int>("Test.ReadRecipients", """
-            SELECT CASE WHEN p.Прочитано IS NULL THEN 0 ELSE 1 END FROM dbo.ПолучателиСообщений p
-            JOIN dbo.Сообщения m ON m.КодСообщения=p.КодСообщения
-            WHERE m.Сообщение=N'DV-SUB-fixture' ORDER BY p.КодСотрудникаПолучателя;
+            SELECT CASE WHEN p.Прочитано IS NULL THEN 0
+            ELSE 1
+            END
+            FROM dbo.ПолучателиСообщений p
+            JOIN dbo.Сообщения m ON m.КодСообщения = p.КодСообщения
+            WHERE m.Сообщение = N'DV-SUB-fixture'
+            ORDER BY p.КодСотрудникаПолучателя;
             """, null, default));
         var history = new WorkHistory(batch); history.RecordBatch(receipt);
         Assert.Equal(1, await history.ReplayAsync(false, 1, default));
         Assert.Equal(new[] { new WorkFolderKey(2), new WorkFolderKey(2, 4) }, (await work.ReadAsync(139, 2, default))!.Placements.Select(p => p.Folder));
-        Assert.Equal(140, Assert.Single(await db.QueryAsync<int>("Test.Archive", "SELECT COUNT(*) FROM dbo.Документы", null, default)));
+        Assert.Equal(140, Assert.Single(await db.QueryAsync<int>("Test.Archive", """
+            SELECT COUNT (*)
+            FROM dbo.Документы
+            """, null, default)));
     }
 
     [SqlStandFact]
@@ -92,7 +110,12 @@ public sealed class SubstitutionSqlStandTests
         Assert.Empty((await reader.GetDocumentsAsync(new(2, 4), new(), default)).Items);
         Assert.Null(await reader.GetDocumentAsync(new(2, 4), 139, default));
         Assert.Single((await reader.GetWorkspaceAsync(default)).Employees);
-        Assert.Equal(1, Assert.Single(await db.QueryAsync<int>("Test.Preserved", "SELECT COUNT(*) FROM dbo.ДокументыВРаботе WHERE КодДокумента=139 AND КодСотрудника=2", null, default)));
+        Assert.Equal(1, Assert.Single(await db.QueryAsync<int>("Test.Preserved", """
+            SELECT COUNT (*)
+            FROM dbo.ДокументыВРаботе
+            WHERE КодДокумента = 139
+            AND КодСотрудника = 2
+            """, null, default)));
     }
 
     /// <summary>Test-only execution boundary: a single connection/transaction sees its own uncommitted grants.
@@ -113,17 +136,35 @@ public sealed class SubstitutionSqlStandTests
                 await connection.OpenAsync(deadline.Token); transaction = (SqlTransaction)await connection.BeginTransactionAsync(deadline.Token);
                 fixture = new Fixture(connection, transaction) { baseline = baseline };
                 await fixture.ExecuteAsync("""
-                    IF EXISTS(SELECT 1 FROM Инвентаризация.dbo.Должности)
-                        OR EXISTS(SELECT 1 FROM Инвентаризация.dbo.ЗамещенияСотрудников)
-                        OR EXISTS(SELECT 1 FROM Инвентаризация.dbo.Роли)
-                        OR EXISTS(SELECT 1 FROM Инвентаризация.dbo.РолиСотрудников)
-                        BEGIN RAISERROR('Substitution fixture requires empty auxiliary tables',16,1); RETURN; END;
-                    INSERT Инвентаризация.dbo.Роли(КодРоли,Роль) VALUES(31,'DV-SUB-fixture');
-                    INSERT Инвентаризация.dbo.РолиСотрудников(КодРоли,КодСотрудника) VALUES(31,1);
-                    DECLARE @Company int=(SELECT КодЛицаЗаказчика FROM Инвентаризация.dbo.Сотрудники WHERE КодСотрудника=1);
-                    INSERT Инвентаризация.dbo.Должности(Должность,КодЛица,КодСотрудника) VALUES('DV-SUB-chief',@Company,1);
-                    DECLARE @Parent int=(SELECT КодДолжности FROM Инвентаризация.dbo.Должности WHERE Должность='DV-SUB-chief');
-                    INSERT Инвентаризация.dbo.Должности(Должность,КодЛица,КодСотрудника,Parent) VALUES('DV-SUB-reviewer',@Company,2,@Parent);
+                    IF EXISTS (
+                        SELECT 1
+                        FROM Инвентаризация.dbo.Должности)
+                    OR EXISTS (
+                        SELECT 1
+                        FROM Инвентаризация.dbo.ЗамещенияСотрудников)
+                    OR EXISTS (
+                        SELECT 1
+                        FROM Инвентаризация.dbo.Роли)
+                    OR EXISTS (
+                        SELECT 1
+                        FROM Инвентаризация.dbo.РолиСотрудников)
+                    BEGIN
+                        RAISERROR ('Substitution fixture requires empty auxiliary tables', 16, 1);
+                        RETURN;
+                    END;
+                    INSERT Инвентаризация.dbo.Роли (КодРоли, Роль) VALUES (31, 'DV-SUB-fixture');
+                    INSERT Инвентаризация.dbo.РолиСотрудников (КодРоли, КодСотрудника) VALUES (31, 1);
+                    DECLARE @Company int = (
+                        SELECT КодЛицаЗаказчика
+                        FROM Инвентаризация.dbo.Сотрудники
+                        WHERE КодСотрудника = 1);
+                    INSERT Инвентаризация.dbo.Должности (Должность, КодЛица, КодСотрудника) VALUES ('DV-SUB-chief', @Company, 1);
+                    DECLARE @Parent int = (
+                        SELECT КодДолжности
+                        FROM Инвентаризация.dbo.Должности
+                        WHERE Должность = 'DV-SUB-chief');
+                    INSERT Инвентаризация.dbo.Должности (Должность, КодЛица, КодСотрудника, Parent) VALUES ('DV-SUB-reviewer', @Company,
+                        2, @Parent);
                     SAVE TRANSACTION BeforeGrant;
                     """);
                 return fixture;
@@ -140,14 +181,15 @@ public sealed class SubstitutionSqlStandTests
             }
         }
         internal Task GrantAsync(int startDays) => ExecuteAsync("""
-            INSERT Инвентаризация.dbo.ЗамещенияСотрудников(От,До,КодСотрудникаЗамещаемого,КодСотрудникаЗамещающего,Примечания)
-                VALUES(CONVERT(date,DATEADD(day,@StartDays,GETDATE())),CONVERT(date,DATEADD(day,3,GETDATE())),2,1,'DV-SUB-fixture');
+            INSERT Инвентаризация.dbo.ЗамещенияСотрудников (От, До, КодСотрудникаЗамещаемого, КодСотрудникаЗамещающего, Примечания) VALUES (CONVERT (date,
+                    DATEADD (day, @StartDays, GETDATE ())), CONVERT (date, DATEADD (day, 3, GETDATE ())), 2, 1, 'DV-SUB-fixture');
             """, new { StartDays = startDays });
         internal Task SeedMessageAsync() => ExecuteAsync("""
-            INSERT dbo.Сообщения(Сообщение,КодДокумента,КодСотрудникаОтправителя,Отправитель)
-                VALUES(N'DV-SUB-fixture',139,1,'test');
-            DECLARE @Message int=CONVERT(int,SCOPE_IDENTITY());
-            INSERT dbo.ПолучателиСообщений(КодСообщения,КодСотрудникаПолучателя) VALUES(@Message,1),(@Message,2);
+            INSERT dbo.Сообщения (Сообщение, КодДокумента, КодСотрудникаОтправителя, Отправитель) VALUES (N'DV-SUB-fixture',
+                139, 1, 'test');
+            DECLARE @Message int = CONVERT (int, SCOPE_IDENTITY ());
+            INSERT dbo.ПолучателиСообщений (КодСообщения, КодСотрудникаПолучателя) VALUES (@Message, 1),
+            (@Message, 2);
             """);
         // The legacy trigger retains active/expired assignments on DELETE; rollback restores the exact pre-test data instead.
         internal Task ResetGrantAsync() => ExecuteAsync("ROLLBACK TRANSACTION BeforeGrant; SAVE TRANSACTION BeforeGrant;");
@@ -167,7 +209,11 @@ public sealed class SubstitutionSqlStandTests
             { DestinationTableName = "dbo.Штампы", BulkCopyTimeout = 20, BatchSize = 1 };
             foreach (DataColumn column in table.Columns) copy.ColumnMappings.Add(column.ColumnName, column.ColumnName);
             await copy.WriteToServerAsync(table);
-            return (await QueryAsync<int>("Test.StampFixture", "SELECT КодШтампа FROM dbo.Штампы WHERE Штамп=@Caption", new { Caption = caption }, default)).Single();
+            return (await QueryAsync<int>("Test.StampFixture", """
+                SELECT КодШтампа
+                FROM dbo.Штампы
+                WHERE Штамп = @Caption
+                """, new { Caption = caption }, default)).Single();
         }
         public async Task<IReadOnlyList<T>> QueryAsync<T>(string name, string sql, object? parameters, CancellationToken token, CommandType type = CommandType.Text) =>
             (await connection.QueryAsync<T>(new CommandDefinition(sql, parameters, transaction, commandTimeout: 20, commandType: type, cancellationToken: token))).AsList();

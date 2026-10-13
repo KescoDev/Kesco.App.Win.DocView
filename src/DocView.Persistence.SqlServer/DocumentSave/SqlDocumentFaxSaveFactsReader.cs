@@ -26,14 +26,28 @@ public sealed class SqlDocumentFaxSaveFactsReader(IDatabaseExecutor database) : 
         try
         {
             var rows = await executor.QueryAsync<FaxRow>("Save.Fax.Facts", """
-                IF (SELECT COUNT(*) FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID())<>1 RETURN;
-                IF NOT EXISTS(SELECT 1 FROM Инвентаризация.dbo.Сотрудники
-                  WHERE SID=SUSER_SID() AND КодСотрудника=@ActorId) RETURN;
-                SELECT TOP(2) f.КодФакса AS FaxId,f.КодПапкиФаксов AS FolderId,f.Direction,
-                  f.ВремяКонцаПередачи AS TransferEndedAt,f.АдресОтправителя AS SenderAddress,
-                  i.КодИзображенияДокумента AS AssociatedImageId,f.FileName AS SourceFileName
-                FROM vwФаксы f LEFT JOIN Факсы_ИзображенияДокументов i ON i.КодФакса=f.КодФакса
-                WHERE f.КодФакса=@ID;
+                IF (
+                    SELECT COUNT (*)
+                    FROM Инвентаризация.dbo.Сотрудники
+                    WHERE SID = SUSER_SID ()) <> 1
+                RETURN;
+                IF NOT EXISTS (
+                    SELECT 1
+                    FROM Инвентаризация.dbo.Сотрудники
+                    WHERE SID = SUSER_SID ()
+                    AND КодСотрудника = @ActorId)
+                RETURN;
+                SELECT TOP (2) f.КодФакса AS FaxId,
+                f.КодПапкиФаксов AS FolderId,
+                f.Direction,
+                f.ВремяКонцаПередачи AS TransferEndedAt,
+                f.АдресОтправителя AS SenderAddress,
+                i.КодИзображенияДокумента AS AssociatedImageId,
+                f.FileName AS SourceFileName
+                FROM vwФаксы f
+                LEFT
+                JOIN Факсы_ИзображенияДокументов i ON i.КодФакса = f.КодФакса
+                WHERE f.КодФакса = @ID;
                 """, new { ID = fax.FaxId, ActorId = actorId }, token).ConfigureAwait(false);
             if (rows.Count == 0) return null;
             if (rows.Count != 1) throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
@@ -50,19 +64,25 @@ public sealed class SqlDocumentFaxSaveFactsReader(IDatabaseExecutor database) : 
             if (!string.IsNullOrEmpty(address) && address.Trim().Replace("+", string.Empty).Length >= 7)
             {
                 var senders = await executor.QueryAsync<PersonRow>("Save.Fax.Sender", """
-                    SELECT TOP 1 L.КодЛица AS PersonId,L.Кличка AS Name
+                    SELECT TOP 1 L.КодЛица AS PersonId,
+                    L.Кличка AS Name
                     FROM Справочники.dbo.vwКонтакты K (nolock)
-                    INNER JOIN Справочники.dbo.vwЛица L (nolock) ON K.КодЛица=L.КодЛица
-                    INNER JOIN Справочники.dbo.ТипыКонтактов T ON K.КодТипаКонтакта=T.КодТипаКонтакта
-                    WHERE T.Категория=3 AND K.КонтактRL LIKE '%' + REVERSE(SUBSTRING(REVERSE(RTRIM(@FromAdres)),1,7));
+                    INNER
+                    JOIN Справочники.dbo.vwЛица L (nolock) ON K.КодЛица = L.КодЛица
+                    INNER
+                    JOIN Справочники.dbo.ТипыКонтактов T ON K.КодТипаКонтакта = T.КодТипаКонтакта
+                    WHERE T.Категория = 3
+                    AND K.КонтактRL LIKE '%' + REVERSE (SUBSTRING (REVERSE (RTRIM (@FromAdres)), 1, 7));
                     """, new { FromAdres = address }, token).ConfigureAwait(false);
                 sender = senders.SingleOrDefault();
             }
             var recipients = await executor.QueryAsync<PersonRow>("Save.Fax.Recipient", """
-                SELECT TOP(2) F.КодЛица AS PersonId,P.Кличка AS Name
+                SELECT TOP (2) F.КодЛица AS PersonId,
+                P.Кличка AS Name
                 FROM vwПапкиФаксов F (nolock)
-                INNER JOIN Справочники.dbo.vwЛица P (nolock) ON F.КодЛица=P.КодЛица
-                WHERE F.КодПапкиФаксов=@ID;
+                INNER
+                JOIN Справочники.dbo.vwЛица P (nolock) ON F.КодЛица = P.КодЛица
+                WHERE F.КодПапкиФаксов = @ID;
                 """, new { ID = row.FolderId }, token).ConfigureAwait(false);
             if (recipients.Count > 1) throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
             var facts = Create(origin, actorId, fax, row, address, sender, recipients.SingleOrDefault());

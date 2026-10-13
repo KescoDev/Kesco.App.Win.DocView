@@ -16,8 +16,12 @@ public sealed class SqlMessageDispatcher(INonTransactionalDatabaseExecutor datab
         {
             var rows=await database.ExecuteNonAtomicAsync<int>("MessageSend.Dispatch",Authorize+"""
                 DECLARE @Result int;
-                EXEC @Result=dbo.sp_ОтправкаСообщения @КодСообщения=@MessageId;
-                IF @Result<>0 BEGIN RAISERROR('Message dispatch failed',16,1); RETURN; END;
+                EXEC @Result = dbo.sp_ОтправкаСообщения @КодСообщения = @MessageId;
+                IF @Result <> 0
+                BEGIN
+                    RAISERROR ('Message dispatch failed', 16, 1);
+                    RETURN;
+                END;
                 SELECT 1;
                 """,new{receipt.MessageId,receipt.DocumentId},token).ConfigureAwait(false);
             return rows.Count==1 && rows[0]==1;
@@ -26,10 +30,24 @@ public sealed class SqlMessageDispatcher(INonTransactionalDatabaseExecutor datab
     }
     internal const string Authorize="""
         SET NOCOUNT ON;
-        IF (SELECT COUNT(*) FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID())<>1 RETURN;
-        IF NOT EXISTS(SELECT 1 FROM dbo.Сообщения m JOIN Инвентаризация.dbo.Сотрудники e ON e.КодСотрудника=m.КодСотрудникаОтправителя
-            WHERE m.КодСообщения=@MessageId AND m.КодДокумента=@DocumentId AND e.SID=SUSER_SID()) RETURN;
-        IF NOT EXISTS(SELECT 1 FROM dbo.vwДокументы WHERE КодДокумента=@DocumentId) RETURN;
-
+        IF (
+            SELECT COUNT (*)
+            FROM Инвентаризация.dbo.Сотрудники
+            WHERE SID = SUSER_SID ()) <> 1
+        RETURN;
+        IF NOT EXISTS (
+            SELECT 1
+            FROM dbo.Сообщения m
+            JOIN Инвентаризация.dbo.Сотрудники e ON e.КодСотрудника = m.КодСотрудникаОтправителя
+            WHERE m.КодСообщения = @MessageId
+            AND m.КодДокумента = @DocumentId
+            AND e.SID = SUSER_SID ())
+        RETURN;
+        IF NOT EXISTS (
+            SELECT 1
+            FROM dbo.vwДокументы
+            WHERE КодДокумента = @DocumentId)
+        RETURN;
+        
         """;
 }

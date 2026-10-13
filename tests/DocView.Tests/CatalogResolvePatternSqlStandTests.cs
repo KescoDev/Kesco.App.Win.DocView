@@ -34,7 +34,11 @@ public sealed class CatalogResolvePatternSqlStandTests
     public async Task OriginalResolveUsesSavedAtEvenWhenDocumentDateExcludesTheDisplayRow()
     {
         await using var db = await Fixture.CreateAsync(); var prefs = await Initialize(db, 1);
-        await db.ExecuteAsync("UPDATE dbo.Документы SET ДатаДокумента='20000101',Сохранено=GETUTCDATE() WHERE КодДокумента=125;");
+        await db.ExecuteAsync("""
+            UPDATE dbo.Документы SET ДатаДокумента = '20000101',
+            Сохранено = GETUTCDATE ()
+            WHERE КодДокумента = 125;
+            """);
         var store = new SqlCatalogStore(new Boundary(db));
         var result = await store.ResolveAsync(125, CatalogPath.Root, prefs, default);
         Assert.Equal(CatalogPath.Root, result.Path); Assert.Null(result.ReconciledSession);
@@ -74,7 +78,10 @@ public sealed class CatalogResolvePatternSqlStandTests
         var error = await Assert.ThrowsAsync<CatalogAccessException>(() => new SqlCatalogStore(boundary).ResolveOriginalAsync(125, new("stand:return-context"), prefs, default));
         Assert.True(error.CommitOutcomeUnknown); Assert.Equal(0, await DocumentFilter(db)); Assert.Equal(1, boundary.Calls);
         if (fault == Fault.ChangedGrouping)
-            Assert.Equal("T", Assert.Single(await db.QueryAsync<string>("Test.ConcurrentGrouping", "SELECT ПорядокГруппировки FROM dbo.vwНастройки", null, default)));
+            Assert.Equal("T", Assert.Single(await db.QueryAsync<string>("Test.ConcurrentGrouping", """
+                SELECT ПорядокГруппировки
+                FROM dbo.vwНастройки
+                """, null, default)));
     }
 
     [SqlStandFact]
@@ -93,14 +100,21 @@ public sealed class CatalogResolvePatternSqlStandTests
         await using var db = await Fixture.CreateAsync(); var prefs = await Initialize(db, 0);
         var grouped = new CatalogPreferences(null, CatalogGrouping.Type);
         Assert.Equal(CatalogWriteOutcome.Completed, (await new SqlCatalogStore(db).SavePreferencesAsync(grouped, prefs, default)).Outcome);
-        await db.ExecuteAsync("UPDATE dbo.ТипыДокументов SET Parent=1 WHERE КодТипаДокумента=2;");
+        await db.ExecuteAsync("""
+            UPDATE dbo.ТипыДокументов SET Parent = 1
+            WHERE КодТипаДокумента = 2;
+            """);
         var boundary = new Boundary(db); var store = new SqlCatalogStore(boundary);
         var route = await store.ReadRouteAsync(CatalogPath.Parse("|\\T:2"), grouped, default);
         Assert.Equal(new[] { "|", "|\\T:1", "|\\T:2" }, route.Select(x => x.Value)); Assert.Equal(0, boundary.Parameters[1].Value);
         await Assert.ThrowsAsync<CatalogPathUnavailableException>(() => store.ReadRouteAsync(CatalogPath.Parse("|\\T:999999"), grouped, default));
     }
 
-    private static Task OldSavedAt(Fixture db) => db.ExecuteAsync("UPDATE dbo.Документы SET Сохранено='20000101',ДатаДокумента=GETUTCDATE() WHERE КодДокумента=125;");
+    private static Task OldSavedAt(Fixture db) => db.ExecuteAsync("""
+        UPDATE dbo.Документы SET Сохранено = '20000101',
+        ДатаДокумента = GETUTCDATE ()
+        WHERE КодДокумента = 125;
+        """);
     [SqlStandFact]
     public async Task PersonOnlyHintRemainsValidForTypeThenPersonGroupingAndIsSentUnchanged()
     {
@@ -113,10 +127,16 @@ public sealed class CatalogResolvePatternSqlStandTests
         var result = await browser.ResolveAsync(125, hint, grouped, default);
         Assert.Equal(hint.Value, boundary.Parameters[0].Value); Assert.Equal("TL", result.Path!.Order); Assert.Equal(2, result.Path.PersonId);
     }
-    private static async Task<int> DocumentFilter(Fixture db) => Assert.Single(await db.QueryAsync<int>("Test.DocumentFilter", "SELECT CONVERT(int,ФильтрДатыДокумента) FROM dbo.vwНастройки;", null, default));
+    private static async Task<int> DocumentFilter(Fixture db) => Assert.Single(await db.QueryAsync<int>("Test.DocumentFilter", """
+        SELECT CONVERT (int, ФильтрДатыДокумента)
+        FROM dbo.vwНастройки;
+        """, null, default));
     private static async Task<CatalogPreferences> Initialize(Fixture db, int filter)
     {
-        await db.ExecuteAsync("INSERT Инвентаризация.dbo.Роли(КодРоли,Роль) VALUES(11,'DV-resolve-pattern'); INSERT Инвентаризация.dbo.РолиСотрудников(КодРоли,КодСотрудника) VALUES(11,1);");
+        await db.ExecuteAsync("""
+            INSERT Инвентаризация.dbo.Роли (КодРоли, Роль) VALUES (11, 'DV-resolve-pattern');
+            INSERT Инвентаризация.dbo.РолиСотрудников (КодРоли, КодСотрудника) VALUES (11, 1);
+            """);
         var prefs = new CatalogPreferences(null, CatalogGrouping.None, documentDateFilter: filter);
         Assert.Equal(CatalogWriteOutcome.Completed, (await new SqlCatalogStore(db).SavePreferencesAsync(prefs, null, default)).Outcome);
         return prefs;
@@ -143,7 +163,9 @@ public sealed class CatalogResolvePatternSqlStandTests
             Assert.Equal("Catalog.Resolve", name); Assert.Equal("sp_DocFullPath", procedure); Calls++; Parameters = parameters;
             var result = await inner.ExecuteProcedureAsync(name, procedure, parameters, token);
             if (Failure == Fault.LostResponse) throw new DatabaseNonQueryException(new(DatabaseFailureKind.Execution, Guid.NewGuid(), true), []);
-            if (Failure == Fault.ChangedGrouping) await inner.ExecuteAsync("UPDATE dbo.vwНастройки SET ПорядокГруппировки='T';");
+            if (Failure == Fault.ChangedGrouping) await inner.ExecuteAsync("""
+                UPDATE dbo.vwНастройки SET ПорядокГруппировки = 'T';
+                """);
             if (Failure == Fault.InvalidFlag)
                 result = new(result.OperationId, result.AffectedRows, [.. result.Outputs.Select(x => x.Name == "@ValidKod" ? new DatabaseParameterObservation(x.Name, 1) : x)]);
             CancelAfterRpc?.Cancel(); return result;

@@ -12,7 +12,9 @@ namespace DocView.Persistence.SqlServer;
 public sealed class SqlDocumentReleaseReasonProjector(IDatabaseExecutor database) : IDocumentReleaseReasonProjector
 {
     private readonly IDatabaseExecutor executor = database ?? throw new ArgumentNullException(nameof(database));
-    internal const string Sql = "SELECT Инвентаризация.dbo.fn_SplitWords(Инвентаризация.dbo.fn_ReplaceKeySymbols(@text)) AS Value;";
+    internal const string Sql = """
+        SELECT Инвентаризация.dbo.fn_SplitWords (Инвентаризация.dbo.fn_ReplaceKeySymbols (@text)) AS Value;
+        """;
 
     /// <inheritdoc />
     public async Task<DocumentReleaseReadResult<DocumentReleaseProjectedReason>> ProjectAsync(string rawReason, CancellationToken token)

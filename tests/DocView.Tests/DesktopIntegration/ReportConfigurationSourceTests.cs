@@ -11,7 +11,11 @@ public sealed class ReportConfigurationSourceTests
     {
         var database = new Source(); var reader = new SqlReportServiceConfigurationReader(database);
         Assert.Equal("https://reports.example.test/ReportExecution2005.asmx", await reader.ReadReportingServiceUrlAsync(default));
-        Assert.Equal("SELECT URL FROM URLs WHERE КодURL = 12", database.Sql);
+        Assert.Equal("""
+            SELECT URL
+            FROM URLs
+            WHERE КодURL = 12
+            """, database.Sql);
         Assert.Equal("ElectronicFormPrint.ReportingServiceUrl", database.Operation);
         database.Values = []; Assert.Null(await reader.ReadReportingServiceUrlAsync(default));
         database.Values = ["https://one.example.test", "https://two.example.test"];

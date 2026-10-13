@@ -46,11 +46,17 @@ public sealed class CatalogReadPatternSqlStandTests
     {
         await using var db = await Fixture.CreateAsync(); var prefs = await Initialize(db, CatalogGrouping.None);
         await db.ExecuteAsync("""
-            INSERT dbo.Документы(КодТипаДокумента,НазваниеДокумента,НомерДокумента,Описание)
-                SELECT TOP(1050) 1,N'Синтетический каталог',N'DV-CATALOG-BOUND',N'DOCVIEW-TEST-v1:CATALOG-BOUND'
-                FROM sys.all_objects;
+            INSERT dbo.Документы (КодТипаДокумента, НазваниеДокумента, НомерДокумента, Описание)
+            SELECT TOP (1050) 1,
+            N'Синтетический каталог',
+            N'DV-CATALOG-BOUND',
+            N'DOCVIEW-TEST-v1:CATALOG-BOUND'
+            FROM sys.all_objects;
             """);
-        Assert.True(Assert.Single(await db.QueryAsync<int>("Test.CatalogCount", "SELECT COUNT(*) FROM dbo.vwДокументы", null, default)) > 1001);
+        Assert.True(Assert.Single(await db.QueryAsync<int>("Test.CatalogCount", """
+            SELECT COUNT(*)
+            FROM dbo.vwДокументы
+            """, null, default)) > 1001);
         var boundary = new Boundary(db); var store = new SqlCatalogStore(boundary);
         var first = await store.ReadDocumentsAsync(CatalogPath.Root, prefs, new(0, 100), default);
         var final = await store.ReadDocumentsAsync(CatalogPath.Root, prefs, new(1000, 100), default);
@@ -99,7 +105,14 @@ public sealed class CatalogReadPatternSqlStandTests
     public async Task NativeExecutorConsumesOriginalRowsOrEarlyReturnWithoutChangingExistingSettings()
     {
         var db = FolderCreateSqlStandTests.Executor(); await FolderCreateSqlStandTests.Guard(db);
-        const string snapshot = "SELECT ПорядокГруппировки AS Grouping,КодЛица AS Organization,ДокументыПодуровней AS Sublevels,ФильтрДатыДокумента AS DocumentFilter,ФильтрДатыАрхивирования AS ArchiveFilter FROM dbo.vwНастройки;";
+        const string snapshot = """
+            SELECT ПорядокГруппировки AS Grouping,
+            КодЛица AS Organization,
+            ДокументыПодуровней AS Sublevels,
+            ФильтрДатыДокумента AS DocumentFilter,
+            ФильтрДатыАрхивирования AS ArchiveFilter
+            FROM dbo.vwНастройки;
+            """;
         var before = Assert.Single(await db.QueryAsync<SettingsRow>("Test.NativeCatalogSettings", snapshot, null, default));
         Assert.NotNull(before.Grouping);
         var path = ImmutableArray.Create(new DatabaseProcedureParameter("@Path", SqlDbType.VarChar, "|"));
@@ -124,7 +137,10 @@ public sealed class CatalogReadPatternSqlStandTests
 
     private static async Task<CatalogPreferences> Initialize(Fixture db, CatalogGrouping grouping)
     {
-        await db.ExecuteAsync("INSERT Инвентаризация.dbo.Роли(КодРоли,Роль) VALUES(11,'DV-catalog-pattern'); INSERT Инвентаризация.dbo.РолиСотрудников(КодРоли,КодСотрудника) VALUES(11,1);");
+        await db.ExecuteAsync("""
+            INSERT Инвентаризация.dbo.Роли (КодРоли, Роль) VALUES (11, 'DV-catalog-pattern');
+            INSERT Инвентаризация.dbo.РолиСотрудников (КодРоли, КодСотрудника) VALUES (11, 1);
+            """);
         var prefs = new CatalogPreferences(null, grouping);
         Assert.Equal(CatalogWriteOutcome.Completed, (await new SqlCatalogStore(db).SavePreferencesAsync(prefs, null, default)).Outcome);
         return prefs;
@@ -160,7 +176,9 @@ public sealed class CatalogReadPatternSqlStandTests
             Assert.True(procedure is "sp_TreeSubNodes" or "sp_DocsList");
             if (Overflow) throw new DatabaseResultCapacityException(Guid.NewGuid(), true);
             var rows = await inner.ReadCatalogProcedureAsync<T>(name, procedure, parameters, maximumRows, token);
-            if (ChangeSettings) await inner.ExecuteAsync("UPDATE dbo.vwНастройки SET ФильтрДатыДокумента=1;");
+            if (ChangeSettings) await inner.ExecuteAsync("""
+                UPDATE dbo.vwНастройки SET ФильтрДатыДокумента = 1;
+                """);
             if (LoseResponse) throw new DatabaseFailureException(DatabaseFailureKind.Execution, Guid.NewGuid(), true);
             return rows;
         }

@@ -17,10 +17,17 @@ public sealed class SqlNotificationSubscriptionStore(ITransactionalDatabaseExecu
     public Task<NotificationSubscriptionContext?> GetContextAsync(CancellationToken cancellationToken) => Translate(async () =>
     {
         var rows = await database.QueryAsync<NotificationSubscriptionContext>("Notifications.Context", """
-            IF (SELECT COUNT(*) FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID())<>1 RETURN;
+            IF (
+                SELECT COUNT (*)
+                FROM Инвентаризация.dbo.Сотрудники
+                WHERE SID = SUSER_SID ()) <> 1
+            RETURN;
             SELECT КодСотрудника AS EmployeeId,
-                CONVERT(bit,CASE WHEN OBJECT_ID(N'master.dbo.xp_SendIpMessage') IS NULL THEN 0 ELSE 1 END) AS HasSender
-            FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID();
+            CONVERT (bit, CASE WHEN OBJECT_ID (N'master.dbo.xp_SendIpMessage') IS NULL THEN 0
+                ELSE 1
+                END) AS HasSender
+            FROM Инвентаризация.dbo.Сотрудники
+            WHERE SID = SUSER_SID ();
             """, null, cancellationToken).ConfigureAwait(false);
         return rows.SingleOrDefault();
     });
@@ -32,21 +39,48 @@ public sealed class SqlNotificationSubscriptionStore(ITransactionalDatabaseExecu
         var rows = await database.WriteAsync<int>("Notifications.Ensure", """
             SET NOCOUNT ON;
             DECLARE @Employee int;
-            SELECT @Employee=КодСотрудника FROM Инвентаризация.dbo.Сотрудники WITH(HOLDLOCK) WHERE SID=SUSER_SID();
-            IF @@ROWCOUNT<>1 RETURN;
-            IF @Condition=11 AND @Parameter<>@Employee RETURN;
-            IF @Condition=12 AND NOT EXISTS(SELECT 1 FROM dbo.vwПапкиФаксов WITH(HOLDLOCK) WHERE КодПапкиФаксов=@Parameter) RETURN;
-            IF @Condition=14 AND NOT EXISTS(SELECT 1 FROM dbo.vwДокументы WITH(HOLDLOCK) WHERE КодДокумента=@Parameter) RETURN;
+            SELECT @Employee = КодСотрудника
+            FROM Инвентаризация.dbo.Сотрудники WITH (HOLDLOCK)
+            WHERE SID = SUSER_SID ();
+            IF @@ROWCOUNT <> 1
+            RETURN;
+            IF @Condition = 11
+            AND @Parameter <> @Employee
+            RETURN;
+            IF @Condition = 12
+            AND NOT EXISTS (
+                SELECT 1
+                FROM dbo.vwПапкиФаксов WITH (HOLDLOCK)
+                WHERE КодПапкиФаксов = @Parameter)
+            RETURN;
+            IF @Condition = 14
+            AND NOT EXISTS (
+                SELECT 1
+                FROM dbo.vwДокументы WITH (HOLDLOCK)
+                WHERE КодДокумента = @Parameter)
+            RETURN;
             DECLARE @Existing int;
-            SELECT @Existing=КодУсловия FROM dbo.РегистрацияРассылки WITH(UPDLOCK,HOLDLOCK) WHERE IPАдрес=@Address AND Порт=@Port;
-            IF @NewSession=1 DELETE dbo.РегистрацияРассылки WHERE IPАдрес=@Address AND Порт=@Port;
-            UPDATE dbo.РегистрацияРассылки SET Надёжность=3
-                WHERE IPАдрес=@Address AND Порт=@Port AND КодУсловия=@Condition AND КодПараметра=@Parameter AND КодПараметра2 IS NULL;
-            IF @@ROWCOUNT=0
+            SELECT @Existing = КодУсловия
+            FROM dbo.РегистрацияРассылки WITH (UPDLOCK, HOLDLOCK)
+            WHERE IPАдрес = @Address
+            AND Порт = @Port;
+            IF @NewSession = 1
+            DELETE dbo.РегистрацияРассылки
+            WHERE IPАдрес = @Address
+            AND Порт = @Port;
+            UPDATE dbo.РегистрацияРассылки SET Надёжность = 3
+            WHERE IPАдрес = @Address
+            AND Порт = @Port
+            AND КодУсловия = @Condition
+            AND КодПараметра = @Parameter
+            AND КодПараметра2 IS NULL;
+            IF @@ROWCOUNT = 0
             BEGIN
-                DELETE dbo.РегистрацияРассылки WHERE IPАдрес=@Address AND Порт=@Port;
-                INSERT dbo.РегистрацияРассылки(IPАдрес,Порт,Надёжность,КодУсловия,КодПараметра)
-                    VALUES(@Address,@Port,3,@Condition,@Parameter);
+                DELETE dbo.РегистрацияРассылки
+                WHERE IPАдрес = @Address
+                AND Порт = @Port;
+                INSERT dbo.РегистрацияРассылки (IPАдрес, Порт, Надёжность, КодУсловия, КодПараметра) VALUES (@Address, @Port,
+                    3, @Condition, @Parameter);
             END;
             SELECT 1;
             """, new { subscription.Endpoint.Address, subscription.Endpoint.Port, subscription.Condition, subscription.Parameter, NewSession = newSession }, cancellationToken).ConfigureAwait(false);
@@ -59,8 +93,12 @@ public sealed class SqlNotificationSubscriptionStore(ITransactionalDatabaseExecu
         ArgumentNullException.ThrowIfNull(subscription);
         await Translate(async () => await database.WriteAsync<int>("Notifications.Remove", """
             SET NOCOUNT ON;
-            DELETE dbo.РегистрацияРассылки WHERE IPАдрес=@Address AND Порт=@Port
-                AND КодУсловия=@Condition AND КодПараметра=@Parameter AND КодПараметра2 IS NULL;
+            DELETE dbo.РегистрацияРассылки
+            WHERE IPАдрес = @Address
+            AND Порт = @Port
+            AND КодУсловия = @Condition
+            AND КодПараметра = @Parameter
+            AND КодПараметра2 IS NULL;
             SELECT 1;
             """, new { subscription.Endpoint.Address, subscription.Endpoint.Port, subscription.Condition, subscription.Parameter }, cancellationToken).ConfigureAwait(false)).ConfigureAwait(false);
     }

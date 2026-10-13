@@ -20,10 +20,13 @@ public sealed partial class SqlCatalogStore : ISearchPersonDirectory
         string predicate = "(person.КличкаRL LIKE @Start ESCAPE N'~' OR person.КличкаRL LIKE @Word0 ESCAPE N'~')" +
             string.Concat(Enumerable.Range(1, search.Words.Count - 1).Select(i => " AND person.КличкаRL LIKE @Word" + i + " ESCAPE N'~'"));
         var rows = await database.QueryAsync<LookupEntry>("Catalog.RecentPersons", TypeLanguage + """
-            ;WITH Persons AS (
-                SELECT person.КодЛица AS Id,person.Кличка AS Caption,
-                    ROW_NUMBER() OVER(ORDER BY person.Кличка,person.КодЛица) AS RowNumber
-                FROM dbo.vwЛицаИспользуемые recent JOIN Справочники.dbo.vwЛица person ON person.КодЛица=recent.КодЛица WHERE
+            ;
+            WITH Persons AS (
+                SELECT person.КодЛица AS Id, person.Кличка AS Caption, ROW_NUMBER () OVER (
+                    ORDER BY person.Кличка, person.КодЛица) AS RowNumber
+                FROM dbo.vwЛицаИспользуемые recent
+                JOIN Справочники.dbo.vwЛица person ON person.КодЛица = recent.КодЛица
+                WHERE
             """ + " " + predicate + """
             ) SELECT Id,Caption FROM Persons WHERE RowNumber>@Offset AND RowNumber<=@EndRow ORDER BY RowNumber;
             """, parameters, token).ConfigureAwait(false);
@@ -34,19 +37,32 @@ public sealed partial class SqlCatalogStore : ISearchPersonDirectory
     {
         string xml = new System.Xml.Linq.XElement("ids", ids.Select(id => new System.Xml.Linq.XElement("id", id))).ToString(System.Xml.Linq.SaveOptions.DisableFormatting);
         return await database.QueryAsync<LookupEntry>("Catalog.SearchPersonNames", TypeLanguage + """
-            DECLARE @Names xml=CONVERT(xml,@Ids);
-            SELECT person.КодЛица AS Id,person.Кличка AS Caption FROM Справочники.dbo.vwЛица person
-                JOIN @Names.nodes('/ids/id') n(item) ON person.КодЛица=n.item.value('.','int');
+            DECLARE @Names xml = CONVERT (xml, @Ids);
+            SELECT person.КодЛица AS Id,
+            person.Кличка AS Caption
+            FROM Справочники.dbo.vwЛица person
+            JOIN @Names.nodes ('/ids/id') n (item) ON person.КодЛица = n.item.value ('.', 'int');
             """, new { Ids = xml }, token).ConfigureAwait(false);
     });
     /// <inheritdoc />
     public Task<bool> RememberSearchPersonAsync(int id, CancellationToken token) => Translate(async () =>
     {
         var rows = await database.WriteAsync<bool>("Catalog.RememberSearchPerson", TypeLanguage + """
-            IF NOT EXISTS(SELECT 1 FROM Справочники.dbo.vwЛица WHERE КодЛица=@Id)
-                BEGIN SELECT CONVERT(bit,0); RETURN; END;
+            IF NOT EXISTS (
+                SELECT 1
+                FROM Справочники.dbo.vwЛица
+                WHERE КодЛица = @Id)
+            BEGIN
+                SELECT CONVERT (bit, 0);
+                RETURN;
+            END;
             INSERT dbo.vwЛицаИспользуемые (КодЛица) VALUES (@Id);
-            SELECT CONVERT(bit,CASE WHEN EXISTS(SELECT 1 FROM dbo.vwЛицаИспользуемые WHERE КодЛица=@Id) THEN 1 ELSE 0 END);
+            SELECT CONVERT (bit, CASE WHEN EXISTS (
+                    SELECT 1
+                    FROM dbo.vwЛицаИспользуемые
+                    WHERE КодЛица = @Id) THEN 1
+                ELSE 0
+                END);
             """, new { Id = id }, token).ConfigureAwait(false);
         return rows.Count == 1 && rows[0];
     });

@@ -14,7 +14,11 @@ public sealed class LegacyHelpTests
         var documents = new Reader(stored);
         Assert.Equal(expected, await new SqlLegacyHelpReader(documents).ReadChangesAddressAsync(default));
         Assert.Equal(1, documents.Reads);
-        Assert.Equal("SELECT URL FROM URLs WHERE КодURL = 1", documents.Sql);
+        Assert.Equal("""
+            SELECT URL
+            FROM URLs
+            WHERE КодURL = 1
+            """, documents.Sql);
         Assert.Equal("LegacyHelp.HelpUrl", documents.Operation);
     }
 

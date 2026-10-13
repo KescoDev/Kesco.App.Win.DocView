@@ -8,5 +8,9 @@ public sealed class SqlReportServiceConfigurationReader(IDatabaseExecutor docume
 {
     /// <inheritdoc />
     public async Task<string?> ReadReportingServiceUrlAsync(CancellationToken token) =>
-        (await documents.QueryAsync<string>("ElectronicFormPrint.ReportingServiceUrl", "SELECT URL FROM URLs WHERE КодURL = 12", null, token).ConfigureAwait(false)).SingleOrDefault()?.Trim();
+        (await documents.QueryAsync<string>("ElectronicFormPrint.ReportingServiceUrl", """
+            SELECT URL
+            FROM URLs
+            WHERE КодURL = 12
+            """, null, token).ConfigureAwait(false)).SingleOrDefault()?.Trim();
 }

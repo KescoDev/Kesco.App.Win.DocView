@@ -29,7 +29,14 @@ public sealed partial class SqlCatalogStore : IStorageLookupReader
     public Task<IReadOnlyList<StorageDirectoryRouteStep>> ReadStorageRouteAsync(int id, CancellationToken token) => Translate(async () =>
     {
         var rows = await database.QueryAsync<StorageRouteRow>("Catalog.StorageRoute", TypeLanguage +
-            ";WITH Ancestors AS (SELECT КодХранилища AS Id,Parent,0 AS Depth FROM dbo.Хранилища WHERE КодХранилища=@Id AND КодХранилища>0 " +
+            """
+                ;
+                WITH Ancestors AS (
+                    SELECT КодХранилища AS Id, Parent, 0 AS Depth
+                    FROM dbo.Хранилища
+                    WHERE КодХранилища = @Id
+                    AND КодХранилища > 0 
+                """ +
             "UNION ALL SELECT parent.КодХранилища,parent.Parent,child.Depth+1 FROM Ancestors child JOIN dbo.Хранилища parent ON parent.КодХранилища=child.Parent WHERE parent.КодХранилища>0)," +
             "Siblings AS (SELECT КодХранилища AS Id,ROW_NUMBER() OVER(PARTITION BY Parent ORDER BY L,КодХранилища) AS Position FROM dbo.Хранилища WHERE КодХранилища>0) SELECT " + StorageColumns + """
                 ,CONVERT(int,((siblings.Position-1)/100)*100) AS SiblingOffset

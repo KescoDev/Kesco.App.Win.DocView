@@ -20,8 +20,14 @@ public sealed class SqlDocumentCreationSimilarReader(IBoundedProcedureQueryExecu
         {
             string people = OriginalSimilarProcedure.PersonList(query.PersonIds);
             var actors = await database.QueryAsync<ActorRow>("Save.Creation.SimilarActor", """
-                SELECT TOP(2) КодСотрудника AS Id,Язык AS Language FROM Инвентаризация.dbo.Сотрудники
-                WHERE SID=SUSER_SID() AND EXISTS(SELECT 1 FROM ТипыДокументов WHERE КодТипаДокумента=@TypeId);
+                SELECT TOP (2) КодСотрудника AS Id,
+                Язык AS Language
+                FROM Инвентаризация.dbo.Сотрудники
+                WHERE SID = SUSER_SID ()
+                AND EXISTS (
+                    SELECT 1
+                    FROM ТипыДокументов
+                    WHERE КодТипаДокумента = @TypeId);
                 """, new { query.TypeId }, token).ConfigureAwait(false);
             if (actors.Count != 1 || actors[0].Id != query.ActorId) return null;
             return await OriginalSimilarProcedure.ReadAsync(database, "Save.Creation.Similar", query.TypeId, query.Number, query.Date,

@@ -20,7 +20,9 @@ public sealed class SqlDocumentPropertyStore(INonTransactionalDatabaseExecutor d
     {
         var values = Parameters(context, documentId, out var prelude, out var filter);
         var rows = await database.QueryAsync<PropertyRow>("Properties.Read", DocumentPropertySql.Actor + prelude +
-            "DECLARE @PropertyOutcome int=1;" + DocumentPropertySql.Snapshot(context, filter), values, token).ConfigureAwait(false);
+            """
+                DECLARE @PropertyOutcome int = 1;
+                """ + DocumentPropertySql.Snapshot(context, filter), values, token).ConfigureAwait(false);
         return Snapshot(rows, documentId);
     }
 
@@ -30,13 +32,25 @@ public sealed class SqlDocumentPropertyStore(INonTransactionalDatabaseExecutor d
         ValidateSelection(draft.EditablePersonIds);
         var values = Parameters(context, documentId, out var prelude, out var filter);
         values["NewType"] = draft.Values.TypeId; values["PersonsXml"] = Selection(draft.EditablePersonIds);
-        var rows = await database.QueryAsync<FactRow>("Properties.Facts", DocumentPropertySql.Actor + prelude + $"""
-            IF NOT EXISTS(SELECT 1 FROM dbo.vwДокументы d WHERE d.КодДокумента=@DocumentId AND ({filter})) RETURN;
+        var rows = await database.QueryAsync<FactRow>("Properties.Facts", DocumentPropertySql.Actor + prelude + $$"""
+            IF NOT EXISTS (
+                SELECT 1
+                FROM dbo.vwДокументы d
+                WHERE d.КодДокумента = @DocumentId
+                AND ({{filter}}))
+            RETURN;
             """ + DocumentPropertySql.Selections + """
-            SELECT ISNULL(t.КодТипаДокумента,0) AS TypeId,CONVERT(bit,CASE WHEN t.NameExist=1 THEN 1 ELSE 0 END) AS HasCustomName,
-              @Country AS CountryConfirmationRequired,@PersonsAuthorized AS PersonsAuthorized
-            FROM(SELECT 1 AS Anchor) a LEFT JOIN dbo.ТипыДокументов t ON t.КодТипаДокумента=@NewType;
-            """, values, token).ConfigureAwait(false);
+                SELECT ISNULL (t.КодТипаДокумента, 0) AS TypeId,
+                CONVERT (bit, CASE WHEN t.NameExist = 1 THEN 1
+                    ELSE 0
+                    END) AS HasCustomName,
+                @Country AS CountryConfirmationRequired,
+                @PersonsAuthorized AS PersonsAuthorized
+                FROM (
+                    SELECT 1 AS Anchor) a
+                LEFT
+                JOIN dbo.ТипыДокументов t ON t.КодТипаДокумента = @NewType;
+                """, values, token).ConfigureAwait(false);
         var row = rows.SingleOrDefault();
         return row is null ? null : new(row.TypeId, row.HasCustomName, row.CountryConfirmationRequired, row.PersonsAuthorized);
     }
@@ -85,9 +99,14 @@ public sealed class SqlDocumentPropertyStore(INonTransactionalDatabaseExecutor d
                     ["Descr"] = candidate.Description
                 };
                 if (newDate is { } date) values["Date"] = date;
-                string sql = $"""
-                    UPDATE vwДокументы SET КодТипаДокумента=@TypeID,НазваниеДокумента=@Name,НомерДокумента=@Number,
-                      ДатаДокумента={(newDate is null ? "NULL" : "@Date")},Защищен=@Protected,Описание=@Descr WHERE КодДокумента=@DocID;
+                string sql = $$"""
+                    UPDATE vwДокументы SET КодТипаДокумента = @TypeID,
+                    НазваниеДокумента = @Name,
+                    НомерДокумента = @Number,
+                    ДатаДокумента = {{(newDate is null ? "NULL" : "@Date")}},
+                    Защищен = @Protected,
+                    Описание = @Descr
+                    WHERE КодДокумента = @DocID;
                     SELECT 1 AS Responded;
                     """;
                 dispatched = true;
@@ -133,7 +152,9 @@ public sealed class SqlDocumentPropertyStore(INonTransactionalDatabaseExecutor d
         // Independent SQL confirmation uses the executor timeout, surviving late caller cancellation.
         var values = Parameters(origin, id, out var prelude, out var filter);
         var rows = await database.QueryAsync<PropertyRow>(operation, DocumentPropertySql.Actor + prelude +
-            "DECLARE @PropertyOutcome int=1;" + DocumentPropertySql.Snapshot(origin, filter), values, CancellationToken.None).ConfigureAwait(false);
+            """
+                DECLARE @PropertyOutcome int = 1;
+                """ + DocumentPropertySql.Snapshot(origin, filter), values, CancellationToken.None).ConfigureAwait(false);
         var after = Snapshot(rows, id);
         return after is not null && after.ActorId == actorId && after.AllowedFields == DocumentPropertyFields.All ? after :
             throw new InvalidDataException("Original property operation lacks an authorized receipt.");

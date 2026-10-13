@@ -12,8 +12,17 @@ namespace DocView.Persistence.SqlServer;
 public sealed class SqlNativeFaxAccess(IDatabaseExecutor database, bool mailConfigured = false, ExternalFolderCatalog? folders = null) : IFaxOperatorRights
 {
     private const string Identity = """
-        IF (SELECT COUNT(*) FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID())<>1 RETURN;
-        IF NOT EXISTS(SELECT 1 FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID() AND КодСотрудника=@ActorId) RETURN;
+        IF (
+            SELECT COUNT (*)
+            FROM Инвентаризация.dbo.Сотрудники
+            WHERE SID = SUSER_SID ()) <> 1
+        RETURN;
+        IF NOT EXISTS (
+            SELECT 1
+            FROM Инвентаризация.dbo.Сотрудники
+            WHERE SID = SUSER_SID ()
+            AND КодСотрудника = @ActorId)
+        RETURN;
         """;
 
     /// <summary>Reads the original folder path for the exact actor/direction; no guessed path or name-derived identity.</summary>
@@ -26,7 +35,10 @@ public sealed class SqlNativeFaxAccess(IDatabaseExecutor database, bool mailConf
             return current is null ? null : await folders.ResolveFaxAsync(actorId, current, token).ConfigureAwait(false);
         }
         var rows = await database.QueryAsync<string>("Fax.Folder", Identity + """
-            SELECT TOP(2) Путь FROM vwПапкиФаксов WHERE КодПапкиФаксов=@FolderId AND Direction=@Direction;
+            SELECT TOP (2) Путь
+            FROM vwПапкиФаксов
+            WHERE КодПапкиФаксов = @FolderId
+            AND Direction = @Direction;
             """, new { ActorId = actorId, FolderId = folderId, Direction = (int)direction }, token).ConfigureAwait(false);
         if (rows.Count == 0) return null;
         if (rows.Count != 1 || string.IsNullOrWhiteSpace(rows[0]) || rows[0].Length > 2048 || !Path.IsPathFullyQualified(rows[0]))
@@ -39,8 +51,13 @@ public sealed class SqlNativeFaxAccess(IDatabaseExecutor database, bool mailConf
     {
         if (actorId <= 0 || faxId <= 0 || !Enum.IsDefined(direction)) throw new DeliveryRefusalException(DeliveryIssue.Invalid);
         var rows = await database.QueryAsync<int>("Fax.Access", Identity + """
-            SELECT TOP(2) f.КодФакса FROM vwФаксы f INNER JOIN vwПапкиФаксов p ON p.КодПапкиФаксов=f.КодПапкиФаксов
-            WHERE f.КодФакса=@FaxId AND f.Direction=@Direction AND p.Direction=@Direction;
+            SELECT TOP (2) f.КодФакса
+            FROM vwФаксы f
+            INNER
+            JOIN vwПапкиФаксов p ON p.КодПапкиФаксов = f.КодПапкиФаксов
+            WHERE f.КодФакса = @FaxId
+            AND f.Direction = @Direction
+            AND p.Direction = @Direction;
             """, new { ActorId = actorId, FaxId = faxId, Direction = (int)direction }, token).ConfigureAwait(false);
         bool visible = rows.Count == 1 && rows[0] == faxId;
         bool email = false;

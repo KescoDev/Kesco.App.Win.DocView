@@ -104,7 +104,10 @@ public sealed class OperatorLanguageTests
     {
         var executor = new Boundary(); var store = new SqlOperatorLanguageStore(executor);
         Assert.True(await store.SaveAsync("et", default));
-        Assert.Equal("UPDATE Инвентаризация.dbo.Сотрудники SET Язык = @Lang WHERE SID = SUSER_SID()", executor.Sql);
+        Assert.Equal("""
+            UPDATE Инвентаризация.dbo.Сотрудники SET Язык = @Lang
+            WHERE SID = SUSER_SID ()
+            """, executor.Sql);
         var parameter = Assert.Single(executor.Parameters);
         Assert.Equal("@Lang", parameter.Name); Assert.Equal(SqlDbType.Char, parameter.Type);
         Assert.Equal("et", parameter.Value); Assert.Null(parameter.Size);

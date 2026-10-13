@@ -35,7 +35,10 @@ public sealed class DocumentLinksSqlStandTests
     public async Task DirectReverseAndIndirectCyclesAreClassifiedWithoutWritingAgain()
     {
         await using var db = await Fixture.CreateAsync(); var service = Service(db);
-        await db.ExecuteAsync("UPDATE dbo.Документы SET ДатаДокумента=NULL WHERE КодДокумента IN(125,126,127)");
+        await db.ExecuteAsync("""
+            UPDATE dbo.Документы SET ДатаДокумента = NULL
+            WHERE КодДокумента IN (125, 126, 127)
+            """);
         await AddAsync(service, 125, 126); await AddAsync(service, 126, 127);
         Assert.Equal(DocumentLinkCheck.Duplicate, (await ReviewAsync(service, 125, 126)).Check);
         Assert.Equal(DocumentLinkCheck.Reverse, (await ReviewAsync(service, 126, 125)).Check);
@@ -54,14 +57,21 @@ public sealed class DocumentLinksSqlStandTests
     public async Task StaleEndpointRevisionRejectsCreationEvenWithUnchangedTimestamp()
     {
         await using var db = await Fixture.CreateAsync(); var service = Service(db); var review = await ReviewAsync(service, 125, 126);
-        await db.ExecuteAsync("UPDATE dbo.Документы SET Описание=N'DOCVIEW-TEST-v1:B11 link race',Изменено=@At WHERE КодДокумента=126", new { At = review.Target.ModifiedAt });
+        await db.ExecuteAsync("""
+            UPDATE dbo.Документы SET Описание = N'DOCVIEW-TEST-v1:B11 link race',
+            Изменено = @At
+            WHERE КодДокумента = 126
+            """, new { At = review.Target.ModifiedAt });
         var result = await service.AddAsync(review, default); Assert.Equal(DocumentLinkOutcome.Conflict, result.Outcome); Assert.Empty(result.Changes);
     }
     [SqlStandFact]
     public async Task ExactGeneralOrderExchangeIsAtomicAndStaleDeletionCannotRemoveIt()
     {
         await using var db = await Fixture.CreateAsync(); var service = Service(db);
-        await db.ExecuteAsync("UPDATE dbo.Документы SET ДатаДокумента=NULL WHERE КодДокумента IN(125,126,127)");
+        await db.ExecuteAsync("""
+            UPDATE dbo.Документы SET ДатаДокумента = NULL
+            WHERE КодДокумента IN (125, 126, 127)
+            """);
         var first = await AddAsync(service, 125, 126); var second = await AddAsync(service, 125, 127);
         var root = Scope(125); var a = (await service.ReadAsync(root, first.Id, default))!; var b = (await service.ReadAsync(root, second.Id, default))!;
         Assert.NotEqual(a.Relation.ChildOrder, b.Relation.ChildOrder);
@@ -92,7 +102,10 @@ public sealed class DocumentLinksSqlStandTests
     public async Task OriginalMakeCommitWithLostResponseOrFailedReadNeverInventsReceiptOrRepeatsRpc(bool loseResponse)
     {
         await using var db = await Fixture.CreateAsync();
-        await db.ExecuteAsync("UPDATE dbo.Документы SET ДатаДокумента=NULL WHERE КодДокумента IN(125,126)");
+        await db.ExecuteAsync("""
+            UPDATE dbo.Документы SET ДатаДокумента = NULL
+            WHERE КодДокумента IN (125, 126)
+            """);
         var boundary = new FaultBoundary(db, loseResponse);
         var properties = new DocumentPropertyService(new SqlDocumentPropertyStore(db), NullLogger<DocumentPropertyService>.Instance);
         var service = new DocumentLinkService(new SqlDocumentLinkStore(boundary, boundary), properties, NullLogger<DocumentLinkService>.Instance);
@@ -101,8 +114,11 @@ public sealed class DocumentLinksSqlStandTests
         var error = await Assert.ThrowsAsync<DocumentLinkException>(() => service.AddAsync(review, default));
         Assert.True(error.MayHaveCommitted); Assert.Equal(1, boundary.MakeCalls);
         var actual = await db.QueryAsync<int>("Test.LinkActual", """
-            SELECT КодСвязиДокументов FROM dbo.СвязиДокументов
-              WHERE КодДокументаОснования=125 AND КодДокументаВытекающего=126 AND КодПоляДокумента IS NULL;
+            SELECT КодСвязиДокументов
+            FROM dbo.СвязиДокументов
+            WHERE КодДокументаОснования = 125
+            AND КодДокументаВытекающего = 126
+            AND КодПоляДокумента IS NULL;
             """, null, default);
         Assert.True(Assert.Single(actual) > 0);
     }

@@ -21,11 +21,23 @@ public sealed class SchemaGuardTests
     [Fact]
     public void OriginalColumnExtractionIncludesComputedColumnsButIgnoresTypesAndOtherDdl()
     {
-        var before = SnapshotColumns.Read("db", "CREATE TABLE dbo.t(a int NOT NULL,b AS (a+1),CONSTRAINT pk PRIMARY KEY(a));\nGO\nCREATE VIEW dbo.v AS SELECT 'GO' AS text;");
-        var after = SnapshotColumns.Read("db", "-- GO\nCREATE TABLE [dbo].[t]([a] bigint NULL,[b] AS (a+2));");
+        var before = SnapshotColumns.Read("db", """
+            CREATE TABLE dbo.t (a int NOT NULL, b AS (a + 1), CONSTRAINT pk PRIMARY KEY (a));
+            GO
+            CREATE VIEW dbo.v AS
+            SELECT 'GO' AS text;
+            """);
+        var after = SnapshotColumns.Read("db", """
+            -- GO
+            CREATE TABLE [dbo].[t] ([a] bigint NULL, [b] AS (a + 2));
+            """);
         Assert.Equal(["a", "b"], Assert.Single(before).Columns);
         Assert.Empty(TableColumns.Compare(before, after));
-        Assert.Throws<InvalidDataException>(() => SnapshotColumns.Read("db", "CREATE VIEW dbo.v AS SELECT 1 AS a;"));
+        Assert.Throws<InvalidDataException>(() => SnapshotColumns.Read("db", """
+            CREATE VIEW dbo.v
+            AS
+            SELECT 1 AS a;
+            """));
     }
 
 }

@@ -19,9 +19,9 @@ public sealed class SqlFaxContractTests
         var mutation = new FaxMutation(Guid.NewGuid(), 7, 1, row.Version, kind, "Synthetic description", true);
         Assert.Equal(DeliveryState.Accepted, (await source.MutateAsync(mutation, default)).State);
         var call = Assert.Single(database.Writes);
-        Assert.Contains("UPDATE vwФаксы SET " + column + "=@Value WHERE КодФакса=@Id", call.Sql);
-        Assert.DoesNotContain("Status=", call.Sql); Assert.DoesNotContain("КодИзображенияДокумента=", call.Sql);
-        Assert.Contains("Факсы_ИзображенияДокументов", database.Reads[0].Sql);
+        SqlTokenAssert.Contains("UPDATE vwФаксы SET " + column + "=@Value WHERE КодФакса=@Id", call.Sql);
+        SqlTokenAssert.DoesNotContain("Status=", call.Sql); SqlTokenAssert.DoesNotContain("КодИзображенияДокумента=", call.Sql);
+        SqlTokenAssert.Contains("Факсы_ИзображенияДокументов", database.Reads[0].Sql);
         Assert.Equal(1, SqlBusinessAuditTests.Parameter(call.Parameters, "Id"));
     }
 
@@ -45,8 +45,8 @@ public sealed class SqlFaxContractTests
         var database = Database(); var source = new SqlFaxWorkspaceStore(database, new Rights());
         var page = await source.ListAsync(new(7, 1, FaxDirection.Incoming, true, 100), default); Assert.Single(page.Items);
         var query = Assert.Single(database.Reads);
-        Assert.Contains("ROW_NUMBER() OVER", query.Sql); Assert.Contains("NOT EXISTS", query.Sql);
-        Assert.DoesNotContain("OFFSET", query.Sql); Assert.DoesNotContain("INFORMATION_SCHEMA", query.Sql); Assert.Empty(database.Writes);
+        SqlTokenAssert.Contains("ROW_NUMBER() OVER", query.Sql); SqlTokenAssert.Contains("NOT EXISTS", query.Sql);
+        SqlTokenAssert.DoesNotContain("OFFSET", query.Sql); SqlTokenAssert.DoesNotContain("INFORMATION_SCHEMA", query.Sql); Assert.Empty(database.Writes);
         Assert.Equal(201, SqlBusinessAuditTests.Parameter(query.Parameters, "End"));
         Assert.Throws<ArgumentOutOfRangeException>(() => new SqlFaxWorkspaceStore(database, new Rights(), 15));
     }
@@ -67,8 +67,12 @@ public sealed class SqlFaxContractTests
         Assert.Empty(database.Writes);
         Assert.Equal(FaxMailMarkState.Marked, await marker.MarkAsync(capture, receipt, default));
         var write = Assert.Single(database.Writes);
-        Assert.Contains("UPDATE vwФаксы SET Спам=1 WHERE КодФакса=@Id AND Status=-1", write.Sql);
-        Assert.DoesNotContain("SET Status", write.Sql); Assert.DoesNotContain("КодИзображенияДокумента=", write.Sql);
+        SqlTokenAssert.Contains("""
+            UPDATE vwФаксы SET Спам = 1
+            WHERE КодФакса = @Id
+            AND Status =- 1
+            """, write.Sql);
+        SqlTokenAssert.DoesNotContain("SET Status", write.Sql); SqlTokenAssert.DoesNotContain("КодИзображенияДокумента=", write.Sql);
         database.Rows = Database(2, -1, true).Rows;
         Assert.Equal(FaxMailMarkState.AlreadyMarked, await marker.MarkAsync(capture, receipt, default));
         Assert.Single(database.Writes);

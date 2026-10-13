@@ -95,9 +95,9 @@ public sealed class CapturedMessageSelectionTests
         var plan = MessageSendPlan.Create([1001], "synthetic", [new(2, true)]);
         await native.PrepareAsync(plan.Messages[0] with { ActorId = 7 }, default);
         Assert.Equal(7, database.Parameters!.GetType().GetProperty("ActorId")!.GetValue(database.Parameters));
-        Assert.Contains("@ActorId<>@Current", database.Sql); Assert.Contains("SID=SUSER_SID()", database.Sql);
-        Assert.Contains("INSERT dbo.Сообщения(", database.Sql); Assert.DoesNotContain("INSERT dbo.Работа", database.Sql);
-        Assert.DoesNotContain("UPDATE dbo.Документы", database.Sql);
+        SqlTokenAssert.Contains("@ActorId<>@Current", database.Sql); SqlTokenAssert.Contains("SID=SUSER_SID()", database.Sql);
+        SqlTokenAssert.Contains("INSERT dbo.Сообщения(", database.Sql); SqlTokenAssert.DoesNotContain("INSERT dbo.Работа", database.Sql);
+        SqlTokenAssert.DoesNotContain("UPDATE dbo.Документы", database.Sql);
     }
 
     private static MessageSendViewModel Model(CapturedMessageDocumentSelection selection, Fixture fixture,

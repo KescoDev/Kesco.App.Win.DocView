@@ -56,25 +56,43 @@ public sealed class MessageReadSqlStandTests
     {
         await using var db = await Fixture.CreateAsync(); var store = new SqlMessageReadStore(db);
         var baseline = await SqlFixtureSnapshot.ReadAsync(db);
-        var current = await db.QueryAsync<int?>("Test.CurrentReadSetting", "SELECT ВремяОтметкиПрочтения FROM dbo.vwНастройки", null, default);
+        var current = await db.QueryAsync<int?>("Test.CurrentReadSetting", """
+            SELECT ВремяОтметкиПрочтения
+            FROM dbo.vwНастройки
+            """, null, default);
         Assert.Equal(new MessageReadOptions(current.Count == 0 ? 5000 : current[0] ?? 5000), await store.GetOptionsAsync(default));
         Assert.Equal(baseline, await SqlFixtureSnapshot.ReadAsync(db));
         // Only this fixture transaction sees the absent/default branch; disposal restores the original complete row.
-        await db.ExecuteAsync("DELETE dbo.Настройки WHERE SID=SUSER_SID();");
+        await db.ExecuteAsync("""
+            DELETE dbo.Настройки
+            WHERE SID = SUSER_SID ();
+            """);
         var absent = await SqlFixtureSnapshot.ReadAsync(db);
         Assert.Equal(new MessageReadOptions(5000), await store.GetOptionsAsync(default));
         Assert.Equal(absent, await SqlFixtureSnapshot.ReadAsync(db));
-        await db.ExecuteAsync("INSERT dbo.Настройки(КодЛица,ВремяОтметкиПрочтения) SELECT КодЛицаЗаказчика,777 FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID();");
+        await db.ExecuteAsync("""
+            INSERT dbo.Настройки (КодЛица, ВремяОтметкиПрочтения)
+            SELECT КодЛицаЗаказчика,
+            777
+            FROM Инвентаризация.dbo.Сотрудники
+            WHERE SID = SUSER_SID ();
+            """);
         var explicitSetting = await SqlFixtureSnapshot.ReadAsync(db);
         Assert.Equal(new MessageReadOptions(777), await store.GetOptionsAsync(default));
         Assert.Equal(explicitSetting, await SqlFixtureSnapshot.ReadAsync(db));
     }
 
     private static Task<IReadOnlyList<Row>> ReadRows(Fixture db) => db.QueryAsync<Row>("Test.ReadMarks", """
-        SELECT p.КодСообщения AS Id,p.КодСотрудникаПолучателя AS Employee,
-            CONVERT(bit,CASE WHEN p.Прочитано IS NULL THEN 0 ELSE 1 END) AS IsRead
-        FROM dbo.ПолучателиСообщений p JOIN dbo.Сообщения m ON p.КодСообщения=m.КодСообщения
-        WHERE m.Сообщение LIKE N'DV-READ-%' ORDER BY p.КодСообщения,p.КодСотрудникаПолучателя;
+        SELECT p.КодСообщения AS Id,
+        p.КодСотрудникаПолучателя AS Employee,
+        CONVERT (bit, CASE WHEN p.Прочитано IS NULL THEN 0
+            ELSE 1
+            END) AS IsRead
+        FROM dbo.ПолучателиСообщений p
+        JOIN dbo.Сообщения m ON p.КодСообщения = m.КодСообщения
+        WHERE m.Сообщение LIKE N'DV-READ-%'
+        ORDER BY p.КодСообщения,
+        p.КодСотрудникаПолучателя;
         """, null, default);
     private sealed record Row(int Id, int Employee, bool IsRead);
 }

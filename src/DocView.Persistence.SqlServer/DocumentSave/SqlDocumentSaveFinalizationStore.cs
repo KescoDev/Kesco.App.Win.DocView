@@ -96,10 +96,16 @@ public sealed class SqlDocumentSaveFinalizationStore(INonTransactionalDatabaseEx
         if (issue != DocumentSaveIssue.None) return new(issue);
         var values = new { FaxID = fax.FaxId, ImageID = identities.ImageId, DocID = identities.DocumentId };
         var facts = await database.QueryAsync<FaxFact>("Save.Finalize.FaxScope", """
-            SELECT TOP(2) f.Direction,
-              CONVERT(bit,CASE WHEN EXISTS(SELECT 1 FROM vwИзображенияДокументов i
-                WHERE i.КодИзображенияДокумента=@ImageID AND i.КодДокумента=@DocID) THEN 1 ELSE 0 END) AS HasImage
-            FROM vwФаксы f WHERE f.КодФакса=@FaxID;
+            SELECT TOP (2) f.Direction,
+            CONVERT (bit, CASE WHEN EXISTS (
+                    SELECT 1
+                    FROM vwИзображенияДокументов i
+                    WHERE i.КодИзображенияДокумента = @ImageID
+                    AND i.КодДокумента = @DocID) THEN 1
+                ELSE 0
+                END) AS HasImage
+            FROM vwФаксы f
+            WHERE f.КодФакса = @FaxID;
             """, values, token).ConfigureAwait(false);
         if (facts.Count == 0) return new(DocumentSaveIssue.Denied);
         if (facts.Count != 1 || facts[0].Direction != (fax.Incoming ? 1 : 2) || !facts[0].HasImage)
@@ -113,7 +119,7 @@ public sealed class SqlDocumentSaveFinalizationStore(INonTransactionalDatabaseEx
         }
         if (associated.Count != 0) return new(DocumentSaveIssue.Conflict);
         var rows = await database.ExecuteNonAtomicAsync<Receipt>("Save.Finalize.Fax", """
-            INSERT INTO Факсы_ИзображенияДокументов(КодФакса,КодИзображенияДокумента) VALUES(@FaxID,@ImageID);
+            INSERT INTO Факсы_ИзображенияДокументов (КодФакса, КодИзображенияДокумента) VALUES (@FaxID, @ImageID);
             SELECT 1 AS Responded;
             """, new { values.FaxID, values.ImageID }, token).ConfigureAwait(false);
         RequireResponse(rows);
@@ -130,7 +136,9 @@ public sealed class SqlDocumentSaveFinalizationStore(INonTransactionalDatabaseEx
     {
         var values = SqlDocumentPropertyStore.Parameters(scope, documentId, out var prelude, out var filter);
         var rows = await database.QueryAsync<SqlDocumentPropertyStore.PropertyRow>("Save.Finalize.Current",
-            DocumentPropertySql.Actor + prelude + "DECLARE @PropertyOutcome int=1;" + DocumentPropertySql.Snapshot(scope, filter),
+            DocumentPropertySql.Actor + prelude + """
+                DECLARE @PropertyOutcome int = 1;
+                """ + DocumentPropertySql.Snapshot(scope, filter),
             values, token).ConfigureAwait(false);
         return SqlDocumentPropertyStore.Snapshot(rows, documentId);
     }
@@ -138,9 +146,11 @@ public sealed class SqlDocumentSaveFinalizationStore(INonTransactionalDatabaseEx
     /// <summary>Original any-field direct-link check; no client graph traversal or hidden relation details leave the provider.</summary>
     private async Task<bool> HasLinkAsync(int parentId, int childId, CancellationToken token, bool confirmedRead = false)
     {
-        var rows = await database.QueryAsync<int>("Save.Finalize.LinkExists", $"""
-            SELECT TOP(1) КодСвязиДокументов FROM vwСвязиДокументов{(confirmedRead ? "" : "(NOLOCK)")}
-              WHERE КодДокументаВытекающего=@КодДокументаВытекающего AND КодДокументаОснования=@КодДокументаОснования;
+        var rows = await database.QueryAsync<int>("Save.Finalize.LinkExists", $$"""
+            SELECT TOP (1) КодСвязиДокументов
+            FROM vwСвязиДокументов{{(confirmedRead ? "" : "(NOLOCK)")}}
+            WHERE КодДокументаВытекающего = @КодДокументаВытекающего
+            AND КодДокументаОснования = @КодДокументаОснования;
             """, new Dictionary<string, object?> { ["КодДокументаОснования"] = parentId, ["КодДокументаВытекающего"] = childId }, token).ConfigureAwait(false);
         if (rows.Count > 1 || rows.Any(id => id <= 0)) throw new InvalidDataException("Invalid direct-link observation.");
         return rows.Count == 1;
@@ -149,8 +159,10 @@ public sealed class SqlDocumentSaveFinalizationStore(INonTransactionalDatabaseEx
     /// <summary>Reads at most two association identities solely to detect exact completion or a conflicting original fax choice.</summary>
     private async Task<IReadOnlyList<int>> ReadFaxImagesAsync(int faxId, CancellationToken token, bool confirmedRead = false)
     {
-        var rows = await database.QueryAsync<int>("Save.Finalize.FaxImages", $"""
-            SELECT TOP(2) КодИзображенияДокумента FROM Факсы_ИзображенияДокументов{(confirmedRead ? "" : "(NOLOCK)")} WHERE КодФакса=@ID;
+        var rows = await database.QueryAsync<int>("Save.Finalize.FaxImages", $$"""
+            SELECT TOP (2) КодИзображенияДокумента
+            FROM Факсы_ИзображенияДокументов{{(confirmedRead ? "" : "(NOLOCK)")}}
+            WHERE КодФакса = @ID;
             """, new { ID = faxId }, token).ConfigureAwait(false);
         if (rows.Count > 2 || rows.Any(id => id <= 0)) throw new InvalidDataException("Invalid fax association observation.");
         return rows;

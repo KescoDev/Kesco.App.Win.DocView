@@ -8,5 +8,9 @@ public sealed class SqlStartupNewsReader(IDatabaseExecutor documents) : IStartup
 {
     /// <inheritdoc />
     public async Task<string?> ReadChangesAddressAsync(CancellationToken token) =>
-        (await documents.QueryAsync<string>("StartupNews.ChangesUrl","SELECT URL FROM URLs WHERE КодURL = 2",null,token).ConfigureAwait(false)).SingleOrDefault()?.Trim();
+        (await documents.QueryAsync<string>("StartupNews.ChangesUrl","""
+            SELECT URL
+            FROM URLs
+            WHERE КодURL = 2
+            """,null,token).ConfigureAwait(false)).SingleOrDefault()?.Trim();
 }

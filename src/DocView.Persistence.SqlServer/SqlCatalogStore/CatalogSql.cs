@@ -30,7 +30,10 @@ internal static class CatalogSql
     /// <summary>Read-only validation has no settings initialization or implicit preference reset.</summary>
     internal static string ReadGuard => $"IF NOT ({MatchesPreferences}) BEGIN RAISERROR('Catalog context changed; refresh required',16,1); RETURN; END;";
     /// <summary>Consistent calendar cutoffs evaluated once per command with server UTC.</summary>
-    internal const string Dates = "DECLARE @DocumentFrom smalldatetime=dbo.Filter2Date(@DocumentFilter,GETUTCDATE()), @ArchiveFrom smalldatetime=dbo.Filter2Date(@ArchiveFilter,GETUTCDATE());";
+    internal const string Dates = """
+        DECLARE @DocumentFrom smalldatetime = dbo.Filter2Date (@DocumentFilter, GETUTCDATE ()),
+        @ArchiveFrom smalldatetime = dbo.Filter2Date (@ArchiveFilter, GETUTCDATE ());
+        """;
     /// <summary>Shared rights/organization/dates predicate, independent of grouped person/type constraints.</summary>
     internal const string BaseFilter = """
         (@Organization IS NULL OR EXISTS(SELECT 1 FROM dbo.vwЛицаДокументов organization WHERE organization.КодДокумента=d.КодДокумента AND organization.КодЛица=@Organization))
@@ -68,11 +71,22 @@ internal static class CatalogSql
         """;
     /// <summary>Principal and selected-type accounting scope, evaluated once before paged metadata projection.</summary>
     internal const string DocumentPrelude = """
-        DECLARE @Employee int,@Language char(2),@AccountingType int=1,@AccountingDirectory int=1;
-        SELECT @Employee=КодСотрудника,@Language=Язык FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID();
+        DECLARE @Employee int,
+        @Language char (2),
+        @AccountingType int = 1,
+        @AccountingDirectory int = 1;
+        SELECT @Employee = КодСотрудника,
+        @Language = Язык
+        FROM Инвентаризация.dbo.Сотрудники
+        WHERE SID = SUSER_SID ();
         IF @Type IS NOT NULL
-          SELECT @AccountingType=MAX(CONVERT(int,child.Бухгалтерский)),@AccountingDirectory=MAX(CONVERT(int,child.БухгалтерскийСправочник))
-          FROM dbo.ТипыДокументов child JOIN dbo.ТипыДокументов parent ON child.L>=parent.L AND child.R<=parent.R
-          WHERE parent.КодТипаДокумента=@Type AND (@Sublevels=1 OR child.КодТипаДокумента=@Type);
+        SELECT @AccountingType = MAX (CONVERT (int, child.Бухгалтерский)),
+        @AccountingDirectory = MAX (CONVERT (int, child.БухгалтерскийСправочник))
+        FROM dbo.ТипыДокументов child
+        JOIN dbo.ТипыДокументов parent ON child.L >= parent.L
+        AND child.R <= parent.R
+        WHERE parent.КодТипаДокумента = @Type
+        AND (@Sublevels = 1
+            OR child.КодТипаДокумента = @Type);
         """;
 }

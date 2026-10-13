@@ -34,10 +34,13 @@ public sealed class SqlDocumentLinkStore(INonTransactionalDatabaseExecutor datab
         DocumentLinkRules.Validate(scope); ArgumentOutOfRangeException.ThrowIfNegativeOrZero(linkId);
         var values = new Dictionary<string, object?> { ["LinkId"] = linkId };
         var rows = await database.QueryAsync<DocumentLinkRelation>("Links.Read", DocumentPropertySql.Actor +
-            Context(scope, "Root", values, false) + $"""
-            SELECT {DocumentLinkSql.Columns} FROM dbo.vwСвязиДокументов link WHERE link.КодСвязиДокументов=@LinkId
-              AND (link.КодДокументаОснования=@RootDocumentId OR link.КодДокументаВытекающего=@RootDocumentId);
-            """, values, token).ConfigureAwait(false);
+            Context(scope, "Root", values, false) + $$"""
+                SELECT {{DocumentLinkSql.Columns}}
+                FROM dbo.vwСвязиДокументов link
+                WHERE link.КодСвязиДокументов = @LinkId
+                AND (link.КодДокументаОснования = @RootDocumentId
+                    OR link.КодДокументаВытекающего = @RootDocumentId);
+                """, values, token).ConfigureAwait(false);
         return rows.SingleOrDefault();
     }
 
@@ -69,10 +72,14 @@ public sealed class SqlDocumentLinkStore(INonTransactionalDatabaseExecutor datab
             // Independent SQL confirmation uses the executor timeout, surviving late caller cancellation.
             var afterValues = ProposalValues(proposal); afterValues["ActualId"] = actualId;
             var rows = await database.QueryAsync<DocumentLinkRelation>("Links.Add.Receipt",
-                Header(proposal.Root, proposal.Target, afterValues) + $"""
-                SELECT {DocumentLinkSql.Columns} FROM dbo.vwСвязиДокументов link WHERE link.КодСвязиДокументов=@ActualId
-                  AND link.КодДокументаОснования=@ParentId AND link.КодДокументаВытекающего=@ChildId AND link.КодПоляДокумента IS NULL;
-                """, afterValues, CancellationToken.None).ConfigureAwait(false);
+                Header(proposal.Root, proposal.Target, afterValues) + $$"""
+                    SELECT {{DocumentLinkSql.Columns}}
+                    FROM dbo.vwСвязиДокументов link
+                    WHERE link.КодСвязиДокументов = @ActualId
+                    AND link.КодДокументаОснования = @ParentId
+                    AND link.КодДокументаВытекающего = @ChildId
+                    AND link.КодПоляДокумента IS NULL;
+                    """, afterValues, CancellationToken.None).ConfigureAwait(false);
             if (rows.Count != 1 || rows[0].Id != actualId) throw new DocumentLinkException(result.OperationId.ToString("N"), true);
             return new(DocumentLinkOutcome.Committed, [new(null, rows[0])]);
         }
@@ -90,11 +97,21 @@ public sealed class SqlDocumentLinkStore(INonTransactionalDatabaseExecutor datab
         string sql = Header(expected.Scope, expected.TargetScope, values) + Expected(expected.Root, "Root", values) + Expected(expected.Target, "Target", values);
         Bind(values, "First", expected.Relation);
         sql += DocumentLinkSql.Compare("First") + """
-            IF NOT EXISTS(SELECT 1 FROM dbo.vwСвязиДокументовПорядок WHERE КодСвязиДокументов=@FirstId)
-              BEGIN SELECT 2 AS Outcome; RETURN; END;
-            DELETE dbo.vwСвязиДокументовПорядок WHERE КодСвязиДокументов=@FirstId;
-            IF EXISTS(SELECT 1 FROM dbo.СвязиДокументов WHERE КодСвязиДокументов=@FirstId)
-              RAISERROR('Selected link deletion is unconfirmed.',16,1);
+            IF NOT EXISTS (
+                SELECT 1
+                FROM dbo.vwСвязиДокументовПорядок
+                WHERE КодСвязиДокументов = @FirstId)
+            BEGIN
+                SELECT 2 AS Outcome;
+                RETURN;
+            END;
+            DELETE dbo.vwСвязиДокументовПорядок
+            WHERE КодСвязиДокументов = @FirstId;
+            IF EXISTS (
+                SELECT 1
+                FROM dbo.СвязиДокументов
+                WHERE КодСвязиДокументов = @FirstId)
+            RAISERROR ('Selected link deletion is unconfirmed.', 16, 1);
             SELECT 0 AS Outcome;
             """;
         return WriteAsync("Links.Delete", sql, values, [expected.Relation], token);
@@ -112,20 +129,48 @@ public sealed class SqlDocumentLinkStore(INonTransactionalDatabaseExecutor datab
         string order = first.Direction == CatalogLinkDirection.Bases ? "ПорядокОснования" : "ПорядокВытекающего";
         string firstOrder = first.Direction == CatalogLinkDirection.Bases ? "@FirstParentOrder" : "@FirstChildOrder";
         string secondOrder = first.Direction == CatalogLinkDirection.Bases ? "@SecondParentOrder" : "@SecondChildOrder";
-        sql += DocumentLinkSql.Compare("First") + DocumentLinkSql.Compare("Second") + $"""
-            IF (SELECT COUNT(*) FROM dbo.vwСвязиДокументовПорядок WHERE КодСвязиДокументов IN(@FirstId,@SecondId))<>2
-              BEGIN SELECT 2 AS Outcome; RETURN; END;
-            IF {firstOrder}={secondOrder} BEGIN SELECT 4 AS Outcome; RETURN; END;
-            DECLARE @s1 int,@s2 int;
-            SELECT @s1={order} FROM dbo.vwСвязиДокументовПорядок WHERE КодСвязиДокументов=@FirstId;
-            SELECT @s2={order} FROM dbo.vwСвязиДокументовПорядок WHERE КодСвязиДокументов=@SecondId;
-            UPDATE dbo.vwСвязиДокументовПорядок SET {order}=CASE WHEN КодСвязиДокументов=@FirstId THEN @s2 ELSE @s1 END
-              WHERE КодСвязиДокументов IN(@FirstId,@SecondId);
-            IF (SELECT COUNT(*) FROM dbo.СвязиДокументов WHERE КодСвязиДокументов IN(@FirstId,@SecondId))<>2 OR
-              EXISTS(SELECT 1 FROM dbo.СвязиДокументов WHERE (КодСвязиДокументов=@FirstId AND {order}<>@s2)
-                OR (КодСвязиДокументов=@SecondId AND {order}<>@s1))
-              RAISERROR('Selected link order exchange is unconfirmed.',16,1);
-            SELECT 0 AS Outcome,{DocumentLinkSql.Columns} FROM dbo.СвязиДокументов link WHERE link.КодСвязиДокументов IN(@FirstId,@SecondId);
+        sql += DocumentLinkSql.Compare("First") + DocumentLinkSql.Compare("Second") + $$"""
+            IF (
+                SELECT COUNT (*)
+                FROM dbo.vwСвязиДокументовПорядок
+                WHERE КодСвязиДокументов IN (@FirstId, @SecondId)) <> 2
+            BEGIN
+                SELECT 2 AS Outcome;
+                RETURN;
+            END;
+            IF {{firstOrder}} = {{secondOrder}}
+            BEGIN
+                SELECT 4 AS Outcome;
+                RETURN;
+            END;
+            DECLARE @s1 int,
+            @s2 int;
+            SELECT @s1 = {{order}}
+            FROM dbo.vwСвязиДокументовПорядок
+            WHERE КодСвязиДокументов = @FirstId;
+            SELECT @s2 = {{order}}
+            FROM dbo.vwСвязиДокументовПорядок
+            WHERE КодСвязиДокументов = @SecondId;
+            UPDATE dbo.vwСвязиДокументовПорядок SET {{order}} = CASE WHEN КодСвязиДокументов = @FirstId THEN @s2
+            ELSE @s1
+            END
+            WHERE КодСвязиДокументов IN (@FirstId, @SecondId);
+            IF (
+                SELECT COUNT (*)
+                FROM dbo.СвязиДокументов
+                WHERE КодСвязиДокументов IN (@FirstId, @SecondId)) <> 2
+            OR EXISTS (
+                SELECT 1
+                FROM dbo.СвязиДокументов
+                WHERE (КодСвязиДокументов = @FirstId
+                    AND {{order}} <> @s2)
+                OR (КодСвязиДокументов = @SecondId
+                    AND {{order}} <> @s1))
+            RAISERROR ('Selected link order exchange is unconfirmed.', 16, 1);
+            SELECT 0 AS Outcome,
+            {{DocumentLinkSql.Columns}}
+            FROM dbo.СвязиДокументов link
+            WHERE link.КодСвязиДокументов IN (@FirstId, @SecondId);
             """;
         return WriteAsync("Links.Swap", sql, values, [first.Relation, second.Relation], token);
     }
@@ -189,9 +234,17 @@ public sealed class SqlDocumentLinkStore(INonTransactionalDatabaseExecutor datab
         var origin = new Dictionary<string, object?>(); var access = DocumentReadSql.For(scope.Origin, origin);
         foreach (var parameter in origin) values.Add(prefix + parameter.Key, parameter.Value);
         values[prefix + "DocumentId"] = scope.DocumentId;
-        return ScopedSql.Prefix(access.Prelude, prefix) + $"""
-            IF NOT EXISTS(SELECT 1 FROM dbo.vwДокументы d WHERE d.КодДокумента=@{prefix}DocumentId AND ({ScopedSql.Prefix(access.Predicate, prefix)})) RETURN;
-            """ + (write ? $"IF ({ScopedSql.Prefix(DocumentPropertySql.Allowed(scope.Origin), prefix)})<>127 RETURN;" : "");
+        return ScopedSql.Prefix(access.Prelude, prefix) + $$"""
+            IF NOT EXISTS (
+                SELECT 1
+                FROM dbo.vwДокументы d
+                WHERE d.КодДокумента = @{{prefix}}DocumentId
+                AND ({{ScopedSql.Prefix(access.Predicate, prefix)}}))
+            RETURN;
+            """ + (write ? $$"""
+                IF ({{ScopedSql.Prefix(DocumentPropertySql.Allowed(scope.Origin), prefix)}}) <> 127
+                RETURN;
+                """ : "");
     }
 
     /// <summary>Full captured metadata/person/signature preflight with separate parameter namespaces for each endpoint.</summary>
@@ -199,8 +252,17 @@ public sealed class SqlDocumentLinkStore(INonTransactionalDatabaseExecutor datab
     {
         var expected = new Dictionary<string, object?>(); SqlDocumentPropertyStore.AddExpected(expected, original);
         foreach (var parameter in expected) values.Add(prefix + parameter.Key, parameter.Value);
-        return $"DECLARE @{prefix}PropertyActor int=@PropertyActor,@{prefix}PropertyOutcome int=0;" +
-            ScopedSql.Prefix(DocumentPropertySql.Compare, prefix) + $"IF @{prefix}PropertyOutcome=2 BEGIN SELECT 1 AS Outcome; RETURN; END;";
+        return $$"""
+            DECLARE @{{prefix}}PropertyActor int = @PropertyActor,
+            @{{prefix}}PropertyOutcome int = 0;
+            """ +
+            ScopedSql.Prefix(DocumentPropertySql.Compare, prefix) + $$"""
+                IF @{{prefix}}PropertyOutcome = 2
+                BEGIN
+                    SELECT 1 AS Outcome;
+                    RETURN;
+                END;
+                """;
     }
 
     private static void Bind(Dictionary<string, object?> values, string prefix, DocumentLinkRelation row)

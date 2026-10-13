@@ -22,7 +22,11 @@ public sealed class DocumentWorkSqlStandTests
             document=await CreateDocument(db,marker); var metadata=await Metadata(db,document);
             var state=await provider.ReadAsync(document,owner,default); Assert.NotNull(state); Assert.Empty(state.Placements);
             Assert.Null(await provider.ReadAsync(document,owner+1,default)); Assert.Null(await provider.ReadAsync(int.MaxValue,owner,default));
-            int hidden=Assert.Single(await db.QueryAsync<int>("Test.WorkHidden","SELECT КодДокумента FROM dbo.Документы WHERE НомерДокумента='DV-TEST-139'",null,default));
+            int hidden=Assert.Single(await db.QueryAsync<int>("Test.WorkHidden","""
+                SELECT КодДокумента
+                FROM dbo.Документы
+                WHERE НомерДокумента = 'DV-TEST-139'
+                """,null,default));
             Assert.Null(await provider.ReadAsync(hidden,owner,default)); Assert.Null(await provider.AddAsync(hidden,new(owner),default));
             int foreign=original.Single(x=>x.EmployeeId!=owner).Id;
             Assert.Null(await provider.AddAsync(document,new(owner,foreign),default)); Assert.Null(await provider.AddAsync(document,new(owner+1),default));
@@ -58,26 +62,58 @@ public sealed class DocumentWorkSqlStandTests
         finally{await CleanupDocument(db,document,owner,marker);} await Guard(db);
     }
     internal static async Task<int> CreateDocument(SqlDatabaseExecutor db,string marker)=>Assert.Single(await db.WriteAsync<int>("Test.WorkFixture","""
-        INSERT dbo.Документы(КодТипаДокумента,НазваниеДокумента,НомерДокумента,Описание)
-            SELECT КодТипаДокумента,N'Синтетический документ вне работы',@Marker,@Marker FROM dbo.Документы WHERE НомерДокумента='DV-TEST-125';
-        SELECT CONVERT(int,SCOPE_IDENTITY());
+        INSERT dbo.Документы (КодТипаДокумента, НазваниеДокумента, НомерДокумента, Описание)
+        SELECT КодТипаДокумента,
+        N'Синтетический документ вне работы',
+        @Marker,
+        @Marker
+        FROM dbo.Документы
+        WHERE НомерДокумента = 'DV-TEST-125';
+        SELECT CONVERT (int, SCOPE_IDENTITY ());
         """,new{Marker=marker},default));
     internal static async Task<MetadataRow> Metadata(SqlDatabaseExecutor db,int document)=>Assert.Single(await db.QueryAsync<MetadataRow>("Test.WorkMetadata","""
-        SELECT НазваниеДокумента AS Title,НомерДокумента AS Number,Описание AS Description,Изменено AS Modified,
-            Сохранено AS Saved,КодИзображенияДокументаОсновного AS ImageId FROM dbo.Документы WHERE КодДокумента=@Id;
+        SELECT НазваниеДокумента AS Title,
+        НомерДокумента AS Number,
+        Описание AS Description,
+        Изменено AS Modified,
+        Сохранено AS Saved,
+        КодИзображенияДокументаОсновного AS ImageId
+        FROM dbo.Документы
+        WHERE КодДокумента = @Id;
         """,new{Id=document},default));
     private static Task<IReadOnlyList<AuditRow>> Audit(SqlDatabaseExecutor db,int document)=>db.QueryAsync<AuditRow>("Test.WorkAudit","""
-        SELECT КодДокументаВРаботе AS Id,КодСотрудника AS Owner,КодПапкиДокументов AS Folder,Изменил AS Editor,
-            Изменено AS Modified,Прочитан AS IsRead,ВремяСообщения AS MessageAt FROM dbo.ДокументыВРаботе WHERE КодДокумента=@Id ORDER BY КодДокументаВРаботе;
+        SELECT КодДокументаВРаботе AS Id,
+        КодСотрудника AS Owner,
+        КодПапкиДокументов AS Folder,
+        Изменил AS Editor,
+        Изменено AS Modified,
+        Прочитан AS IsRead,
+        ВремяСообщения AS MessageAt
+        FROM dbo.ДокументыВРаботе
+        WHERE КодДокумента = @Id
+        ORDER BY КодДокументаВРаботе;
         """,new{Id=document},default);
     internal static async Task CleanupDocument(SqlDatabaseExecutor db,int document,int owner,string marker)
     {
         if(document==0)return;
         // Fixed localhost executor, original stand guard before creation, and exact per-run ID+marker prevent touching original rows.
         await db.WriteAsync<int>("Test.WorkCleanup","""
-            IF NOT EXISTS(SELECT 1 FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID() AND КодСотрудника=@Owner AND Login='docview.test.operator')
-                OR EXISTS(SELECT 1 FROM dbo.РегистрацияРассылки) RAISERROR('Fixture cleanup refused',16,1);
-            ELSE DELETE dbo.Документы WHERE КодДокумента=@Id AND Описание=@Marker AND НомерДокумента=@Marker AND Сохранил=@Owner;
+            IF NOT EXISTS (
+                SELECT 1
+                FROM Инвентаризация.dbo.Сотрудники
+                WHERE SID = SUSER_SID ()
+                AND КодСотрудника = @Owner
+                AND Login = 'docview.test.operator')
+            OR EXISTS (
+                SELECT 1
+                FROM dbo.РегистрацияРассылки)
+            RAISERROR ('Fixture cleanup refused', 16, 1);
+            ELSE
+            DELETE dbo.Документы
+            WHERE КодДокумента = @Id
+            AND Описание = @Marker
+            AND НомерДокумента = @Marker
+            AND Сохранил = @Owner;
             SELECT 1;
             """,new{Id=document,Owner=owner,Marker=marker},default);
     }

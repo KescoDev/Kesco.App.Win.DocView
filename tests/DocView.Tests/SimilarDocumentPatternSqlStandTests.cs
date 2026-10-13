@@ -54,11 +54,21 @@ public sealed class SimilarDocumentPatternSqlStandTests
     {
         await using var db = await Fixture.CreateAsync(); var boundary = new Boundary(db) { Overflow = true };
         var before = (await new SqlDocumentPropertyStore(db).ReadAsync(new WorkDocumentContext(new(1)), 125, default))!;
-        var foundBefore = await db.QueryAsync<int>("Test.FoundBefore", "SELECT КодДокумента FROM dbo.ДокументыНайденные WHERE КодСотрудника=1 ORDER BY КодДокумента", null, default);
+        var foundBefore = await db.QueryAsync<int>("Test.FoundBefore", """
+            SELECT КодДокумента
+            FROM dbo.ДокументыНайденные
+            WHERE КодСотрудника = 1
+            ORDER BY КодДокумента
+            """, null, default);
         await Assert.ThrowsAsync<SimilarDocumentCapacityException>(() => new SqlSimilarDocumentReader(boundary).ReadAsync(
             new(new WorkDocumentContext(new(1)), 125, before.Values.TypeId, before.Values.Number, before.Values.Date, [1, 2]), new(0, 100), default));
         Assert.Equal(1, boundary.Reads);
-        Assert.Equal(foundBefore, await db.QueryAsync<int>("Test.FoundAfter", "SELECT КодДокумента FROM dbo.ДокументыНайденные WHERE КодСотрудника=1 ORDER BY КодДокумента", null, default));
+        Assert.Equal(foundBefore, await db.QueryAsync<int>("Test.FoundAfter", """
+            SELECT КодДокумента
+            FROM dbo.ДокументыНайденные
+            WHERE КодСотрудника = 1
+            ORDER BY КодДокумента
+            """, null, default));
     }
 
     private sealed class Boundary(Fixture inner) : IBoundedProcedureQueryExecutor

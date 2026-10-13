@@ -37,9 +37,22 @@ public sealed class SqlNativeArchiveMutationRepository(INonTransactionalDatabase
         if (request.DeletesWholeDocument)
         {
             var denied = await database.QueryAsync<int>("Save.Mutation.DocumentHistory", """
-                SELECT CASE WHEN (EXISTS(SELECT 1 FROM vwИзображенияДокументов WHERE КодДокумента=@DocumentId AND КодПечатнойФормы IS NULL)
-                  AND NOT EXISTS(SELECT 1 FROM Инвентаризация.dbo.fn_ТекущиеРоли() WHERE КодРоли=20))
-                  OR EXISTS(SELECT 1 FROM vwИзображенияДокументовlog WHERE КодДокумента=@DocumentId AND Direction=2) THEN 1 ELSE 0 END;
+                SELECT CASE WHEN (EXISTS (
+                        SELECT 1
+                        FROM vwИзображенияДокументов
+                        WHERE КодДокумента = @DocumentId
+                        AND КодПечатнойФормы IS NULL)
+                    AND NOT EXISTS (
+                        SELECT 1
+                        FROM Инвентаризация.dbo.fn_ТекущиеРоли ()
+                        WHERE КодРоли = 20))
+                OR EXISTS (
+                    SELECT 1
+                    FROM vwИзображенияДокументовlog
+                    WHERE КодДокумента = @DocumentId
+                    AND Direction = 2) THEN 1
+                ELSE 0
+                END;
                 """, new { DocumentId = removed.Properties.DocumentId }, token).ConfigureAwait(false);
             if (denied.Count != 1 || denied[0] is not (0 or 1)) throw new InvalidDataException("Invalid deletion history admission.");
             if (denied[0] == 1) return DocumentSaveIssue.Denied;
@@ -54,7 +67,10 @@ public sealed class SqlNativeArchiveMutationRepository(INonTransactionalDatabase
         {
             // Generic source DocDataData.Delete(docID), one-row view delete. Triggers own all relation/person/notification effects.
             var rows = await database.ExecuteNonAtomicAsync<Responded>("Save.Mutation.ElectronicData", """
-                DELETE FROM vwДокументыДанные WHERE КодДокумента=@ID; SELECT 1 AS Value;
+                DELETE
+                FROM vwДокументыДанные
+                WHERE КодДокумента = @ID;
+                SELECT 1 AS Value;
                 """, new { ID = request.First.Properties.DocumentId }, token).ConfigureAwait(false);
             if (rows.Count != 1 || rows[0].Value != 1) throw new InvalidDataException("Missing original electronic-data deletion response.");
             return;
@@ -65,8 +81,13 @@ public sealed class SqlNativeArchiveMutationRepository(INonTransactionalDatabase
             // These are original property columns. No client-maintained audit fields or fake permission-unlocking update.
             var values = request.First.Properties.Values;
             var rows = await database.ExecuteNonAtomicAsync<Responded>("Save.Mutation.MergeProperties", """
-                UPDATE vwДокументы SET КодТипаДокумента=@TypeID,НазваниеДокумента=@Name,НомерДокумента=@Number,
-                  ДатаДокумента=@Date,Защищен=@Protected,Описание=@Descr WHERE КодДокумента=@DocID;
+                UPDATE vwДокументы SET КодТипаДокумента = @TypeID,
+                НазваниеДокумента = @Name,
+                НомерДокумента = @Number,
+                ДатаДокумента = @Date,
+                Защищен = @Protected,
+                Описание = @Descr
+                WHERE КодДокумента = @DocID;
                 SELECT 1 AS Value;
                 """, new { DocID = request.First.Properties.DocumentId, TypeID = values.TypeId, Name = values.Name, Number = values.Number,
                     Date = request.First.Properties.PersistedDate, Protected = values.Protected, Descr = request.Merge.Description }, token).ConfigureAwait(false);

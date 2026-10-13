@@ -20,7 +20,9 @@ public sealed class SqlNativeDocumentSaveRepository(INonTransactionalDatabaseExe
     {
         if (actorId <= 0) throw new ArgumentOutOfRangeException(nameof(actorId));
         var actors = await database.QueryAsync<int>("Save.Native.DiscoveryActor", """
-            SELECT TOP(2) КодСотрудника FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID();
+            SELECT TOP (2) КодСотрудника
+            FROM Инвентаризация.dbo.Сотрудники
+            WHERE SID = SUSER_SID ();
             """, null, token).ConfigureAwait(false);
         if (actors.Count != 1 || actors[0] != actorId) throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);
         var rows = await discovery.DiscoverLocalArchivesAsync<DiscoveryRow>(32, token).ConfigureAwait(false);
@@ -45,14 +47,33 @@ public sealed class SqlNativeDocumentSaveRepository(INonTransactionalDatabaseExe
     {
         if (archiveId <= 0 || actorId <= 0) throw new ArgumentOutOfRangeException(nameof(archiveId));
         var rows = await database.QueryAsync<ArchiveRow>("Save.Native.Archive", """
-            IF (SELECT COUNT(*) FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID())<>1 RETURN;
-            IF NOT EXISTS(SELECT 1 FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID() AND КодСотрудника=@ActorId) RETURN;
-            DECLARE @Addresses varchar(160); EXEC master.dbo.sp_GetIP @Addresses OUTPUT;
-            SELECT TOP(2) a.КодАрхиваИзображений ArchiveId,@ActorId ActorId,a.Сервер Server,
-              a.ЛокальныйПуть LocalRoot,a.СетевойПуть NetworkRoot,
-              CONVERT(bit,CASE WHEN EXISTS(SELECT 1 FROM АрхивыИзображенийЛокальные n
-                WHERE n.КодАрхиваИзображений=a.КодАрхиваИзображений AND @Addresses LIKE '% '+n.Net+'.%') THEN 1 ELSE 0 END) LocalNetworkMatched
-            FROM АрхивыИзображений a WHERE a.КодАрхиваИзображений=@ArchiveId;
+            IF (
+                SELECT COUNT (*)
+                FROM Инвентаризация.dbo.Сотрудники
+                WHERE SID = SUSER_SID ()) <> 1
+            RETURN;
+            IF NOT EXISTS (
+                SELECT 1
+                FROM Инвентаризация.dbo.Сотрудники
+                WHERE SID = SUSER_SID ()
+                AND КодСотрудника = @ActorId)
+            RETURN;
+            DECLARE @Addresses varchar (160);
+            EXEC master.dbo.sp_GetIP @Addresses OUTPUT;
+            SELECT TOP (2) a.КодАрхиваИзображений ArchiveId,
+            @ActorId ActorId,
+            a.Сервер Server,
+            a.ЛокальныйПуть LocalRoot,
+            a.СетевойПуть NetworkRoot,
+            CONVERT (bit, CASE WHEN EXISTS (
+                    SELECT 1
+                    FROM АрхивыИзображенийЛокальные n
+                    WHERE n.КодАрхиваИзображений = a.КодАрхиваИзображений
+                    AND @Addresses LIKE '% ' + n.Net + '.%') THEN 1
+                ELSE 0
+                END) LocalNetworkMatched
+            FROM АрхивыИзображений a
+            WHERE a.КодАрхиваИзображений = @ArchiveId;
             """, new { ArchiveId = archiveId, ActorId = actorId }, token).ConfigureAwait(false);
         if (rows.Count == 0) return null;
         if (rows.Count != 1 || rows[0].ArchiveId != archiveId || rows[0].ActorId != actorId ||

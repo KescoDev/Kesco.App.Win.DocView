@@ -21,7 +21,9 @@ public sealed class CatalogSettingsBoundaryTests
         var ids = Assert.IsType<DbString>(boundary.Values!.GetType().GetProperty("Value")!.GetValue(boundary.Values));
         Assert.True(ids.IsAnsi); Assert.Equal("1,2", ids.Value);
         Assert.Equal(3, ids.Length);
-        Assert.Contains("SET КодыДокументовСвязующих=@Value", boundary.Sql);
+        Assert.Contains("""
+            SET КодыДокументовСвязующих = @Value
+            """, boundary.Sql);
     }
 
     [Fact]
@@ -31,7 +33,9 @@ public sealed class CatalogSettingsBoundaryTests
         await new SqlCatalogStore(boundary).SavePreferencesAsync(new(null, CatalogGrouping.None, true), null, default);
         Assert.Equal(new[] { "Catalog.Settings.Load", "Catalog.Session", "Catalog.Preferences" }, boundary.Operations);
         Assert.Equal(1, boundary.Writes);
-        Assert.Contains("SET КодЛица=@Organization", boundary.Sql);
+        Assert.Contains("""
+            SET КодЛица = @Organization
+            """, boundary.Sql);
     }
 
     [Theory]

@@ -12,7 +12,10 @@ public sealed class OriginalNonQueryLifetimeTests
     private static Task<DatabaseNonQueryResult> Call(bool text, ImmutableArray<DatabaseProcedureParameter> parameters, CancellationToken token)
     {
         var executor = new SqlDatabaseExecutor("intentionally-invalid-connection-string", NullLogger<SqlDatabaseExecutor>.Instance);
-        return text ? executor.ExecuteTextAsync("Test.OriginalText", "UPDATE original_view SET original_field=@value", parameters, token)
+        return text ? executor.ExecuteTextAsync("Test.OriginalText", """
+            UPDATE original_view
+               SET original_field = @value
+            """, parameters, token)
             : executor.ExecuteProcedureAsync("Test.OriginalRpc", "original_procedure", parameters, token);
     }
     [Theory]

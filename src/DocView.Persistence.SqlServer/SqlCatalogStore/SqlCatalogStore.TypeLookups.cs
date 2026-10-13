@@ -9,11 +9,18 @@ namespace DocView.Persistence.SqlServer;
 public sealed partial class SqlCatalogStore : ITypeLookupReader
 {
     private const string TypeLanguage="""
-        DECLARE @Language char(2)=(SELECT Язык FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID());
-        IF @Language IS NULL RETURN;
+        DECLARE @Language char (2) = (
+            SELECT Язык
+            FROM Инвентаризация.dbo.Сотрудники
+            WHERE SID = SUSER_SID ());
+        IF @Language IS NULL
+        RETURN;
         """;
     private const string NamedTypes="""
-        SELECT type.КодТипаДокумента AS Id,CASE WHEN @Language='ru' THEN type.ТипДокумента ELSE type.TypeDoc END AS Caption
+        SELECT type.КодТипаДокумента AS Id,
+        CASE WHEN @Language = 'ru' THEN type.ТипДокумента
+        ELSE type.TypeDoc
+        END AS Caption
         FROM dbo.ТипыДокументов type
         """;
     /// <inheritdoc />
@@ -45,9 +52,15 @@ public sealed partial class SqlCatalogStore : ITypeLookupReader
         if(ids.Count==0)return Array.Empty<LookupEntry>();
         if(ids.Count>100||ids.Any(x=>x<=0)||ids.Distinct().Count()!=ids.Count)throw new ArgumentException("Invalid type identity page.");
         return await database.QueryAsync<LookupEntry>("Catalog.TypeNames",TypeLanguage+"""
-            SELECT type.КодТипаДокумента AS Id,COALESCE(NULLIF(CASE WHEN @Language='ru' THEN type.ТипДокумента ELSE type.TypeDoc END,N''),dbo.fn_СинонимыТиповДокументов(type.КодТипаДокумента,@Language)) AS Caption
-            FROM dbo.ТипыДокументов type WHERE type.КодТипаДокумента IN @Ids
-              AND COALESCE(NULLIF(CASE WHEN @Language='ru' THEN type.ТипДокумента ELSE type.TypeDoc END,N''),dbo.fn_СинонимыТиповДокументов(type.КодТипаДокумента,@Language))<>N'';
+            SELECT type.КодТипаДокумента AS Id,
+            COALESCE (NULLIF (CASE WHEN @Language = 'ru' THEN type.ТипДокумента
+                    ELSE type.TypeDoc
+                    END, N''), dbo.fn_СинонимыТиповДокументов (type.КодТипаДокумента, @Language)) AS Caption
+            FROM dbo.ТипыДокументов type
+            WHERE type.КодТипаДокумента IN @Ids
+            AND COALESCE (NULLIF (CASE WHEN @Language = 'ru' THEN type.ТипДокумента
+                    ELSE type.TypeDoc
+                    END, N''), dbo.fn_СинонимыТиповДокументов (type.КодТипаДокумента, @Language)) <> N'';
             """,new{Ids=ids.ToArray()},token).ConfigureAwait(false);
     });
     private sealed record TypeOffset(int Position);
@@ -55,7 +68,14 @@ public sealed partial class SqlCatalogStore : ITypeLookupReader
     public Task<bool> HasTypeChildrenAsync(int typeId,CancellationToken token)=>Translate(async()=>
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(typeId);
-        var rows=await database.QueryAsync<bool>("Catalog.TypeHasChildren",TypeLanguage+"SELECT CONVERT(bit,CASE WHEN EXISTS(SELECT 1 FROM dbo.ТипыДокументов WHERE Parent=@Id) THEN 1 ELSE 0 END);",new{Id=typeId},token).ConfigureAwait(false);
+        var rows=await database.QueryAsync<bool>("Catalog.TypeHasChildren",TypeLanguage+"""
+            SELECT CONVERT (bit, CASE WHEN EXISTS (
+                    SELECT 1
+                    FROM dbo.ТипыДокументов
+                    WHERE Parent = @Id) THEN 1
+                ELSE 0
+                END);
+            """,new{Id=typeId},token).ConfigureAwait(false);
         return rows.SingleOrDefault();
     });
 }

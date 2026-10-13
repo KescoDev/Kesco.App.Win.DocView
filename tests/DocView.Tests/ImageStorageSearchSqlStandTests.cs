@@ -12,22 +12,54 @@ public sealed class ImageStorageSearchSqlStandTests
     public async Task InclusiveSubtreesExclusionAndMissingRootsKeepAtomicFoundModes()
     {
         await using var db=await Fixture.CreateAsync();
-        await db.ExecuteAsync("INSERT dbo.Хранилища(Хранилище,Parent) VALUES('DOCVIEW-TEST-child',1);");
-        int child=Assert.Single(await db.QueryAsync<int>("Test.StorageChild","SELECT КодХранилища FROM dbo.Хранилища WHERE Хранилище='DOCVIEW-TEST-child'",null,default));
-        await db.ExecuteAsync("INSERT dbo.Хранилища(Хранилище,Parent) VALUES('DOCVIEW-TEST-grandchild',@Child),('DOCVIEW-TEST-other-root',NULL);",new{Child=child});
-        int grandchild=Assert.Single(await db.QueryAsync<int>("Test.StorageGrandchild","SELECT КодХранилища FROM dbo.Хранилища WHERE Хранилище='DOCVIEW-TEST-grandchild'",null,default));
-        int other=Assert.Single(await db.QueryAsync<int>("Test.OtherStorage","SELECT КодХранилища FROM dbo.Хранилища WHERE Хранилище='DOCVIEW-TEST-other-root'",null,default));
         await db.ExecuteAsync("""
-            UPDATE dbo.ИзображенияДокументов SET КодХранилища=CASE КодДокумента WHEN 2 THEN @Child WHEN 3 THEN @Grandchild WHEN 5 THEN @Other ELSE 1 END
-                WHERE КодДокумента IN(1,2,3,4,5);
-            INSERT dbo.ИзображенияДокументов(КодДокумента,Сохранил,КодХранилища,ТипИзображения,Страниц,Размер,Изменил,Изменено)
-                SELECT КодДокумента,Сохранил,@Child,ТипИзображения,Страниц,Размер,Изменил,Изменено FROM dbo.ИзображенияДокументов WHERE КодДокумента=4;
+            INSERT dbo.Хранилища (Хранилище, Parent) VALUES ('DOCVIEW-TEST-child', 1);
+            """);
+        int child=Assert.Single(await db.QueryAsync<int>("Test.StorageChild","""
+            SELECT КодХранилища
+            FROM dbo.Хранилища
+            WHERE Хранилище = 'DOCVIEW-TEST-child'
+            """,null,default));
+        await db.ExecuteAsync("""
+            INSERT dbo.Хранилища (Хранилище, Parent) VALUES ('DOCVIEW-TEST-grandchild', @Child),
+            ('DOCVIEW-TEST-other-root', NULL);
+            """,new{Child=child});
+        int grandchild=Assert.Single(await db.QueryAsync<int>("Test.StorageGrandchild","""
+            SELECT КодХранилища
+            FROM dbo.Хранилища
+            WHERE Хранилище = 'DOCVIEW-TEST-grandchild'
+            """,null,default));
+        int other=Assert.Single(await db.QueryAsync<int>("Test.OtherStorage","""
+            SELECT КодХранилища
+            FROM dbo.Хранилища
+            WHERE Хранилище = 'DOCVIEW-TEST-other-root'
+            """,null,default));
+        await db.ExecuteAsync("""
+            UPDATE dbo.ИзображенияДокументов SET КодХранилища = CASE КодДокумента WHEN 2 THEN @Child WHEN 3 THEN @Grandchild WHEN 5 THEN @Other
+            ELSE 1
+            END
+            WHERE КодДокумента IN (1, 2, 3, 4, 5);
+            INSERT dbo.ИзображенияДокументов (КодДокумента, Сохранил, КодХранилища, ТипИзображения, Страниц, Размер, Изменил,
+                Изменено)
+            SELECT КодДокумента,
+            Сохранил,
+            @Child,
+            ТипИзображения,
+            Страниц,
+            Размер,
+            Изменил,
+            Изменено
+            FROM dbo.ИзображенияДокументов
+            WHERE КодДокумента = 4;
             """,new{Child=child,Grandchild=grandchild,Other=other});
         int noImage=Assert.Single(await db.QueryAsync<int>("Test.FormOnly","""
-            DECLARE @New TABLE(Id int);
-            INSERT dbo.Документы(КодТипаДокумента) OUTPUT INSERTED.КодДокумента INTO @New VALUES(1);
-            INSERT dbo.ДокументыДанные(КодДокумента) SELECT Id FROM @New;
-            SELECT Id FROM @New;
+            DECLARE @New TABLE (Id int);
+            INSERT dbo.Документы (КодТипаДокумента) OUTPUT INSERTED.КодДокумента INTO @New VALUES (1);
+            INSERT dbo.ДокументыДанные (КодДокумента)
+            SELECT Id
+            FROM @New;
+            SELECT Id
+            FROM @New;
             """,null,default));
         var store=new SqlFoundSearchStore(db);
         async Task Check(ImageStorageCriterion criterion,int[] expected)

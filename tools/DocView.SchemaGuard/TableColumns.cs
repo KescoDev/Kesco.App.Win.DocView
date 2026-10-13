@@ -22,10 +22,23 @@ public static class TableColumns
         string[] databases = ["Документы", "Справочники", "Инвентаризация"];
         command.CommandText = string.Join("\n", databases.Select(db =>
             $"USE [{db}]; IF ISNULL(HAS_PERMS_BY_NAME(DB_NAME(),'DATABASE','VIEW DEFINITION'),0) <> 1 RAISERROR('Metadata visibility required',16,1);")) +
-            "\n" + string.Join(" UNION ALL ", databases.Select(db => $"""
-                SELECT N'{db}' AS DatabaseName,s.name AS SchemaName,t.name AS TableName,c.name AS ColumnName,c.column_id AS Ordinal
-                FROM [{db}].sys.tables t JOIN [{db}].sys.schemas s ON s.schema_id=t.schema_id
-                JOIN [{db}].sys.columns c ON c.object_id=t.object_id WHERE t.is_ms_shipped=0
+            "\n" + string.Join(" UNION ALL ", databases.Select(db => $$"""
+                SELECT
+                    N'{{db}}' AS DatabaseName,
+                    s.name AS SchemaName,
+                    t.name AS TableName,
+                    c.name AS ColumnName,
+                    c.column_id AS Ordinal
+
+                FROM [{{db}}].sys.tables t
+
+                JOIN [{{db}}].sys.schemas s
+                  ON s.schema_id = t.schema_id
+
+                JOIN [{{db}}].sys.columns c
+                  ON c.object_id = t.object_id
+
+                WHERE t.is_ms_shipped = 0
                 """)) + " ORDER BY DatabaseName,SchemaName,TableName,Ordinal;";
         using var reader = command.ExecuteReader();
         var rows = new List<(string Database, string Schema, string Table, string Column)>();

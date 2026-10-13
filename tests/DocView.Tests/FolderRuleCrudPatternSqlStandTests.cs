@@ -104,7 +104,12 @@ public sealed class FolderRuleCrudPatternSqlStandTests
     private static async Task<WorkFolderKey> Folder(Fixture db) =>
         (await new SqlFolderWriter(db).CreateAsync(new(1), "DV-RULE-" + Guid.NewGuid().ToString("N"), default))!.Key;
     private static Task<IReadOnlyList<int>> ActualIds(Fixture db, WorkFolderKey folder) => db.QueryAsync<int>("Test.ActualRules",
-        "SELECT КодПравилаПапкиДокументов FROM dbo.ПравилаПапкиДокументов WHERE КодПапкиДокументов=@FolderId ORDER BY КодПравилаПапкиДокументов", new { folder.FolderId }, default);
+        """
+            SELECT КодПравилаПапкиДокументов
+            FROM dbo.ПравилаПапкиДокументов
+            WHERE КодПапкиДокументов = @FolderId
+            ORDER BY КодПравилаПапкиДокументов
+            """, new { folder.FolderId }, default);
 
     /// <summary>Owned rollback fixture alone executes SQL; injected faults occur around original commands or independent receipts.</summary>
     private sealed class Boundary(Fixture inner, string fault, CancellationTokenSource cancellation,
@@ -125,8 +130,14 @@ public sealed class FolderRuleCrudPatternSqlStandTests
             var result = await inner.QueryAsync<T>(name, sql, args, token, type);
             if (name == "FolderRule.Crud.Receipt" && receipts == 1)
             {
-                if (fault == "StaleSecond") await inner.ExecuteAsync("UPDATE dbo.ПравилаПапкиДокументов SET Сообщение='changed' WHERE КодПравилаПапкиДокументов=@Id", new { Id = nextId });
-                if (fault == "RevokeFirst") await inner.ExecuteAsync("UPDATE dbo.ПапкиДокументов SET КодСотрудника=2 WHERE КодПапкиДокументов IN(@FolderId,@Other)", new { folder!.FolderId, Other = otherFolder });
+                if (fault == "StaleSecond") await inner.ExecuteAsync("""
+                    UPDATE dbo.ПравилаПапкиДокументов SET Сообщение = 'changed'
+                    WHERE КодПравилаПапкиДокументов = @Id
+                    """, new { Id = nextId });
+                if (fault == "RevokeFirst") await inner.ExecuteAsync("""
+                    UPDATE dbo.ПапкиДокументов SET КодСотрудника = 2
+                    WHERE КодПапкиДокументов IN (@FolderId, @Other)
+                    """, new { folder!.FolderId, Other = otherFolder });
             }
             return result;
         }
@@ -139,7 +150,12 @@ public sealed class FolderRuleCrudPatternSqlStandTests
             Assert.DoesNotContain("Originals", values.Keys); Assert.DoesNotContain("EmployeeId", values.Keys);
             if (name == "FolderRule.Delete")
             {
-                Assert.Equal("DELETE FROM vwПравилаПапкиДокументов WHERE КодПравилаПапкиДокументов=@ID; SELECT 1 AS Responded;", sql);
+                Assert.Equal("""
+                    DELETE
+                    FROM vwПравилаПапкиДокументов
+                    WHERE КодПравилаПапкиДокументов = @ID;
+                    SELECT 1 AS Responded;
+                    """, sql);
                 Assert.Single(values); DeletedIds.Add(Assert.IsType<int>(values["ID"]));
             }
             else

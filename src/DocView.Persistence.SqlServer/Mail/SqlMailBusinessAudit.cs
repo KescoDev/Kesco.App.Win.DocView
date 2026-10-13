@@ -32,12 +32,12 @@ public sealed class SqlMailBusinessAudit(INonTransactionalDatabaseExecutor datab
                     string subordinateColumn = recipient.SubordinatePersonId is null ? "" : "КодЛицаПолучателяПодчинённого,";
                     string personValue = recipient.PersonId is null ? "" : "@PersonId,";
                     string subordinateValue = recipient.SubordinatePersonId is null ? "" : "@SubordinatePersonId,";
-                    var ids = await database.ExecuteNonAtomicAsync<int>("Mail.Audit.Create", $"""
-                        INSERT logEmail(КодДокумента,КодИзображенияДокумента,КодСотрудника,Отправитель,EmailОтправителя,
-                            Получатель,EmailПолучателя,{personColumn}{subordinateColumn}ТемаПисьма,ТекстПисьма)
-                        VALUES(@DocId,@ImageId,@ActorId,@SenderName,@SenderEmail,@RecipientName,@RecipientEmail,
-                            {personValue}{subordinateValue}@Subject,@Body);
-                        SELECT CONVERT(int,SCOPE_IDENTITY());
+                    var ids = await database.ExecuteNonAtomicAsync<int>("Mail.Audit.Create", $$"""
+                        INSERT logEmail (КодДокумента, КодИзображенияДокумента, КодСотрудника, Отправитель, EmailОтправителя, Получатель,
+                            EmailПолучателя, {{personColumn}}{{subordinateColumn}}ТемаПисьма, ТекстПисьма) VALUES (@DocId, @ImageId,
+                            @ActorId, @SenderName, @SenderEmail, @RecipientName, @RecipientEmail, {{personValue}}{{subordinateValue}}@Subject,
+                            @Body);
+                        SELECT CONVERT (int, SCOPE_IDENTITY ());
                         """, new
                     {
                         DocId = archive.DocumentId, ImageId = archive.ImageId, request.Draft.ActorId,
@@ -66,7 +66,9 @@ public sealed class SqlMailBusinessAudit(INonTransactionalDatabaseExecutor datab
             foreach (var row in rows)
             {
                 var changed = await database.ExecuteNonAtomicAsync<int>("Mail.Audit.Correlate", """
-                    UPDATE logEmail SET ИдентификаторБеседы=@ConversationId,ИдентификаторПисьма=@ItemId WHERE КодEmail=@Id;
+                    UPDATE logEmail SET ИдентификаторБеседы = @ConversationId,
+                    ИдентификаторПисьма = @ItemId
+                    WHERE КодEmail = @Id;
                     SELECT @@ROWCOUNT;
                     """, new { Id = row.LogEmailId, ConversationId = Ansi(conversationId), ItemId = Ansi(itemId) }, token).ConfigureAwait(false);
                 if (changed.Count != 1 || changed[0] != 1) throw new DeliveryRefusalException(DeliveryIssue.AuditFailed);

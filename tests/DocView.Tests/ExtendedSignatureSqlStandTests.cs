@@ -16,20 +16,56 @@ public sealed class ExtendedSignatureSqlStandTests
         await using var db = await Fixture.CreateAsync();
         await db.GrantAsync(0);
         await db.ExecuteAsync("""
-            IF EXISTS(SELECT 1 FROM dbo.ПодписиДокументов WHERE КодДокумента IN(123,124,125))
-              RAISERROR('Signature fixture requires empty signature rows',16,1);
-            INSERT dbo.ДокументыДанные(КодДокумента) VALUES(125);
-            INSERT dbo.ПодписиДокументов(КодДокумента,КодИзображенияДокумента,КодСотрудникаЗА,ТипПодписи,Page,X,Y,Zoom)
-              SELECT 123,КодИзображенияДокументаОсновного,1,101,1,0,0,100 FROM dbo.Документы WHERE КодДокумента=123;
-            INSERT dbo.ПодписиДокументов(КодДокумента,КодИзображенияДокумента,КодСотрудникаЗА,ТипПодписи)
-              SELECT 124,КодИзображенияДокументаОсновного,2,0 FROM dbo.Документы WHERE КодДокумента=124;
-            INSERT dbo.ПодписиДокументов(КодДокумента,КодИзображенияДокумента,КодСотрудникаЗА,ТипПодписи)
-              SELECT 124,КодИзображенияДокументаОсновного,2,2 FROM dbo.Документы WHERE КодДокумента=124;
-            INSERT dbo.ПодписиДокументов(КодДокумента,КодИзображенияДокумента,КодСотрудникаЗА,ТипПодписи,Page,X,Y,Zoom)
-              SELECT 124,КодИзображенияДокументаОсновного,1,101,1,0,0,100 FROM dbo.Документы WHERE КодДокумента=124;
-            INSERT dbo.ПодписиДокументов(КодДокумента,КодСотрудникаЗА,ТипПодписи) VALUES(125,2,1);
-            INSERT dbo.ПодписиДокументов(КодДокумента,КодИзображенияДокумента,КодСотрудникаЗА,ТипПодписи)
-              SELECT 125,КодИзображенияДокументаОсновного,1,0 FROM dbo.Документы WHERE КодДокумента=125;
+            IF EXISTS (
+                SELECT 1
+                FROM dbo.ПодписиДокументов
+                WHERE КодДокумента IN (123, 124, 125))
+            RAISERROR ('Signature fixture requires empty signature rows', 16, 1);
+            INSERT dbo.ДокументыДанные (КодДокумента) VALUES (125);
+            INSERT dbo.ПодписиДокументов (КодДокумента, КодИзображенияДокумента, КодСотрудникаЗА, ТипПодписи, Page, X, Y, Zoom)
+            SELECT 123,
+            КодИзображенияДокументаОсновного,
+            1,
+            101,
+            1,
+            0,
+            0,
+            100
+            FROM dbo.Документы
+            WHERE КодДокумента = 123;
+            INSERT dbo.ПодписиДокументов (КодДокумента, КодИзображенияДокумента, КодСотрудникаЗА, ТипПодписи)
+            SELECT 124,
+            КодИзображенияДокументаОсновного,
+            2,
+            0
+            FROM dbo.Документы
+            WHERE КодДокумента = 124;
+            INSERT dbo.ПодписиДокументов (КодДокумента, КодИзображенияДокумента, КодСотрудникаЗА, ТипПодписи)
+            SELECT 124,
+            КодИзображенияДокументаОсновного,
+            2,
+            2
+            FROM dbo.Документы
+            WHERE КодДокумента = 124;
+            INSERT dbo.ПодписиДокументов (КодДокумента, КодИзображенияДокумента, КодСотрудникаЗА, ТипПодписи, Page, X, Y, Zoom)
+            SELECT 124,
+            КодИзображенияДокументаОсновного,
+            1,
+            101,
+            1,
+            0,
+            0,
+            100
+            FROM dbo.Документы
+            WHERE КодДокумента = 124;
+            INSERT dbo.ПодписиДокументов (КодДокумента, КодСотрудникаЗА, ТипПодписи) VALUES (125, 2, 1);
+            INSERT dbo.ПодписиДокументов (КодДокумента, КодИзображенияДокумента, КодСотрудникаЗА, ТипПодписи)
+            SELECT 125,
+            КодИзображенияДокументаОсновного,
+            1,
+            0
+            FROM dbo.Документы
+            WHERE КодДокумента = 125;
             """);
         var store = new SqlFoundSearchStore(db);
         async Task Check(string options, params int[] expected)
@@ -54,7 +90,11 @@ public sealed class ExtendedSignatureSqlStandTests
         await Check("<Option name='Image.Sing.Аннулировано' value='1,2,3' mode='and'/>");
         await Check("<Option name='Image.NoSing.НеАннулирован' Separate='False'/>",123,125);
         var day = Assert.Single(await db.QueryAsync<DateTime>("Test.SignatureDay",
-            "SELECT CONVERT(date,MIN(Дата)) FROM dbo.ПодписиДокументов WHERE КодДокумента=124", null, default));
+            """
+                SELECT CONVERT (date, MIN (Дата))
+                FROM dbo.ПодписиДокументов
+                WHERE КодДокумента = 124
+                """, null, default));
         string date = day.ToString("dd.MM.yyyy", System.Globalization.CultureInfo.InvariantCulture);
         await Check($"<Option name='Image.Sing.Аннулировано' value='2'/><Option name='Image.Sing.ДатаАннулирования' min='{date}' max='{date}'/>",124);
         await Check($"<Option name='Image.Sing.Аннулировано' value='3'/><Option name='Image.Sing.ДатаАннулирования' min='{date}' max='{date}'/>");

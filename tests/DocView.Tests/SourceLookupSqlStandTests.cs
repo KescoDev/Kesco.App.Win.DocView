@@ -12,11 +12,18 @@ public sealed class SourceLookupSqlStandTests
     public async Task HistoricalEmployeesRemainSearchableAndSelectedNamesSurviveTheSearchStateBoundary()
     {
         await using var db = await Fixture.CreateAsync();
-        await db.ExecuteAsync("UPDATE Инвентаризация.dbo.Сотрудники SET Состояние=4,AccountDisabled=1 WHERE КодСотрудника=2;");
+        await db.ExecuteAsync("""
+            UPDATE Инвентаризация.dbo.Сотрудники SET Состояние = 4,
+            AccountDisabled = 1
+            WHERE КодСотрудника = 2;
+            """);
         var store = new SqlCatalogStore(db);
         var page = await store.ReadSearchEmployeesAsync(new("", preserveLiterals: true), new(), default);
         Assert.Contains(page.Items, x => x.Id == 2);
-        await db.ExecuteAsync("UPDATE Инвентаризация.dbo.Сотрудники SET Состояние=5 WHERE КодСотрудника=2;");
+        await db.ExecuteAsync("""
+            UPDATE Инвентаризация.dbo.Сотрудники SET Состояние = 5
+            WHERE КодСотрудника = 2;
+            """);
         Assert.DoesNotContain((await store.ReadSearchEmployeesAsync(new(""), new(), default)).Items, x => x.Id == 2);
         Assert.Equal(2, Assert.Single(await store.ReadSearchEmployeeNamesAsync([2, int.MaxValue], default)).Id);
         Assert.Empty((await store.ReadSearchEmployeesAsync(new("%_[]~", preserveLiterals: true), new(), default)).Items);
@@ -29,7 +36,11 @@ public sealed class SourceLookupSqlStandTests
     public async Task PersonHistoryIsExplicitOperatorScopedAndRepeatedSelectionDoesNotDuplicateIt()
     {
         await using var db = await Fixture.CreateAsync();
-        await db.ExecuteAsync("DELETE dbo.ЛицаИспользуемые WHERE КодСотрудника=1 AND КодЛица=1;");
+        await db.ExecuteAsync("""
+            DELETE dbo.ЛицаИспользуемые
+            WHERE КодСотрудника = 1
+            AND КодЛица = 1;
+            """);
         var store = new SqlCatalogStore(db);
         var person = Assert.Single(await store.ReadSearchPersonNamesAsync([1, int.MaxValue], default));
         var query = new RecentPersonSearch(person.Caption);
@@ -39,11 +50,20 @@ public sealed class SourceLookupSqlStandTests
         Assert.False(await store.RememberSearchPersonAsync(int.MaxValue, default));
         Assert.Contains((await store.ReadRecentPersonsAsync(query, new(), default)).Items, x => x.Id == 1);
         Assert.Equal(1, Assert.Single(await db.QueryAsync<int>("Test.RecentPersonCount",
-            "SELECT COUNT(*) FROM dbo.ЛицаИспользуемые WHERE КодСотрудника=1 AND КодЛица=1;", null, default)));
+            """
+                SELECT COUNT (*)
+                FROM dbo.ЛицаИспользуемые
+                WHERE КодСотрудника = 1
+                AND КодЛица = 1;
+                """, null, default)));
         Assert.Empty((await store.ReadRecentPersonsAsync(new(""), new(), default)).Items);
         Assert.Empty((await store.ReadRecentPersonsAsync(new("%_[]~"), new(), default)).Items);
         // Removing history does not invalidate an already selected authorized person's caption.
-        await db.ExecuteAsync("DELETE dbo.ЛицаИспользуемые WHERE КодСотрудника=1 AND КодЛица=1;");
+        await db.ExecuteAsync("""
+            DELETE dbo.ЛицаИспользуемые
+            WHERE КодСотрудника = 1
+            AND КодЛица = 1;
+            """);
         Assert.Equal(person, Assert.Single(await store.ReadSearchPersonNamesAsync([1], default)));
     }
 
@@ -52,10 +72,12 @@ public sealed class SourceLookupSqlStandTests
     {
         await using var db = await Fixture.CreateAsync();
         await db.ExecuteAsync("""
-            INSERT dbo.ПечатныеФормы(КодПечатнойФормы,КодТипаДокумента,ПечатнаяФорма,ПечатнаяФормаLat)
-            VALUES(900101,1,'DOCVIEW-LOOKUP-A','A'),(900102,1,'DOCVIEW-LOOKUP-A','A'),
-              (900103,1,'DOCVIEW-LOOKUP-a','a'),(900104,1,'DOCVIEW-LOOKUP-A ','space'),
-              (900105,1,'DOCVIEW-LOOKUP-%_[]~','literal');
+            INSERT dbo.ПечатныеФормы (КодПечатнойФормы, КодТипаДокумента, ПечатнаяФорма, ПечатнаяФормаLat) VALUES (900101, 1,
+                'DOCVIEW-LOOKUP-A', 'A'),
+            (900102, 1, 'DOCVIEW-LOOKUP-A', 'A'),
+            (900103, 1, 'DOCVIEW-LOOKUP-a', 'a'),
+            (900104, 1, 'DOCVIEW-LOOKUP-A ', 'space'),
+            (900105, 1, 'DOCVIEW-LOOKUP-%_[]~', 'literal');
             """);
         var store = new SqlCatalogStore(db);
         var first = await store.ReadPrintedFormsAsync(1, "DOCVIEW-LOOKUP-", new(0, 2), default);
@@ -74,12 +96,20 @@ public sealed class SourceLookupSqlStandTests
     public async Task StorageRouteRevealsTheCorrectLazySiblingPageAndDoesNotFlattenDescendants()
     {
         await using var db = await Fixture.CreateAsync();
-        await db.ExecuteAsync("INSERT dbo.Хранилища(Хранилище,Parent) VALUES('DOCVIEW-LOOKUP-root',NULL);");
+        await db.ExecuteAsync("""
+            INSERT dbo.Хранилища (Хранилище, Parent) VALUES ('DOCVIEW-LOOKUP-root', NULL);
+            """);
         int root = Assert.Single(await db.QueryAsync<int>("Test.LookupRoot",
-            "SELECT КодХранилища FROM dbo.Хранилища WHERE Хранилище='DOCVIEW-LOOKUP-root';", null, default));
+            """
+                SELECT КодХранилища
+                FROM dbo.Хранилища
+                WHERE Хранилище = 'DOCVIEW-LOOKUP-root';
+                """, null, default));
         // Keep original hierarchy triggers active; insert each sibling through the supported DML path.
         for (int i = 0; i < 105; i++)
-            await db.ExecuteAsync("INSERT dbo.Хранилища(Хранилище,Parent) VALUES(@Name,@Parent);", new { Name = $"DOCVIEW-LOOKUP-{i:D3}", Parent = root });
+            await db.ExecuteAsync("""
+                INSERT dbo.Хранилища (Хранилище, Parent) VALUES (@Name, @Parent);
+                """, new { Name = $"DOCVIEW-LOOKUP-{i:D3}", Parent = root });
         var store = new SqlCatalogStore(db);
         var first = await store.ReadStorageChildrenAsync(root, new(0, 100), default);
         var second = await store.ReadStorageChildrenAsync(root, new(100, 100), default);

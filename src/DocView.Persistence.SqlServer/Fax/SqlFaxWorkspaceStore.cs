@@ -20,8 +20,17 @@ public sealed class SqlFaxWorkspaceStore(INonTransactionalDatabaseExecutor datab
 {
     private readonly int difference = timeDifferenceHours is >= -14 and <= 14 ? timeDifferenceHours : throw new ArgumentOutOfRangeException(nameof(timeDifferenceHours));
     private const string Identity = """
-        IF (SELECT COUNT(*) FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID())<>1 RETURN;
-        IF NOT EXISTS(SELECT 1 FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID() AND КодСотрудника=@ActorId) RETURN;
+        IF (
+            SELECT COUNT (*)
+            FROM Инвентаризация.dbo.Сотрудники
+            WHERE SID = SUSER_SID ()) <> 1
+        RETURN;
+        IF NOT EXISTS (
+            SELECT 1
+            FROM Инвентаризация.dbo.Сотрудники
+            WHERE SID = SUSER_SID ()
+            AND КодСотрудника = @ActorId)
+        RETURN;
         """;
     private const string Projection = """
         f.КодФакса AS Id,f.КодПапкиФаксов AS FolderId,f.Direction,f.Status,f.Прочитан AS [Read],f.Спам AS Spam,
@@ -89,7 +98,11 @@ public sealed class SqlFaxWorkspaceStore(INonTransactionalDatabaseExecutor datab
         try
         {
             var changed = await database.ExecuteNonAtomicAsync<int>("Fax.Mutate", Identity +
-                $"UPDATE vwФаксы SET {column}=@Value WHERE КодФакса=@Id; SELECT @@ROWCOUNT;",
+                $$"""
+                    UPDATE vwФаксы SET {{column}} = @Value
+                    WHERE КодФакса = @Id;
+                    SELECT @@ROWCOUNT;
+                    """,
                 new { mutation.ActorId, Id = mutation.FaxId, Value = value }, token).ConfigureAwait(false);
             return changed.Count == 1 && changed[0] == 1 ? new(mutation.IntentId, DeliveryState.Accepted, DeliveryIssue.None, "FAX-MUTATION-" + mutation.IntentId.ToString("N")) :
                 changed.Count == 1 && changed[0] == 0 ? new(mutation.IntentId, DeliveryState.NotStarted, DeliveryIssue.SourceChanged) :
@@ -117,7 +130,10 @@ public sealed class SqlFaxWorkspaceStore(INonTransactionalDatabaseExecutor datab
         try
         {
             var changed = await database.ExecuteNonAtomicAsync<int>("Fax.ReadBatch", Identity +
-                "UPDATE vwФаксы SET Прочитан=@Value WHERE КодФакса IN (" + string.Join(',', names) + "); SELECT @@ROWCOUNT;", parameters, token).ConfigureAwait(false);
+                """
+                    UPDATE vwФаксы SET Прочитан = @Value
+                    WHERE КодФакса IN (
+                    """ + string.Join(',', names) + "); SELECT @@ROWCOUNT;", parameters, token).ConfigureAwait(false);
             return changed.Count == 1 && changed[0] == batch.Targets.Length
                 ? new(batch.IntentId, DeliveryState.Accepted, DeliveryIssue.None, "FAX-READ-" + batch.IntentId.ToString("N"))
                 : new(batch.IntentId, DeliveryState.Unknown, DeliveryIssue.Unconfirmed);

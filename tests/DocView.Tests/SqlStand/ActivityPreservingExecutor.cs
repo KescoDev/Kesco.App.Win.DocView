@@ -18,28 +18,50 @@ internal sealed class ActivityPreservingExecutor(ITransactionalDatabaseExecutor 
             return inner.WriteAsync<T>(name, sql, parameters, token, type);
         string condition = name == "WorkBatch.Apply" ? "@EndWork=1 AND @ReadMessages=1" : "1=1";
         string prefix = $$"""
-            DECLARE @DvFixtureActor int,@DvFixtureActivity datetime,@DvFixtureProtect bit=0;
+            DECLARE @DvFixtureActor int,
+            @DvFixtureActivity datetime,
+            @DvFixtureProtect bit = 0;
             IF {{condition}}
             BEGIN
-                SELECT @DvFixtureActor=КодСотрудника FROM Инвентаризация.dbo.Сотрудники
-                    WHERE SID=SUSER_SID() AND Login='docview.test.operator' AND Примечания=N'DOCVIEW-TEST-v1';
-                IF @DvFixtureActor IS NULL BEGIN RAISERROR('Activity fixture principal refused',16,1); RETURN; END;
-                SELECT @DvFixtureActivity=Когда FROM dbo.ПоследняяАктивностьСотрудника WITH(UPDLOCK,HOLDLOCK)
-                    WHERE КодСотрудника=@DvFixtureActor;
-                SET @DvFixtureProtect=1;
+                SELECT @DvFixtureActor = КодСотрудника
+                FROM Инвентаризация.dbo.Сотрудники
+                WHERE SID = SUSER_SID ()
+                AND Login = 'docview.test.operator'
+                AND Примечания = N'DOCVIEW-TEST-v1';
+                IF @DvFixtureActor IS NULL
+                BEGIN
+                    RAISERROR ('Activity fixture principal refused', 16, 1);
+                    RETURN;
+                END;
+                SELECT @DvFixtureActivity = Когда
+                FROM dbo.ПоследняяАктивностьСотрудника WITH (UPDLOCK, HOLDLOCK)
+                WHERE КодСотрудника = @DvFixtureActor;
+                SET @DvFixtureProtect = 1;
             END;
 
             """;
         const string suffix = """
-
-            IF @DvFixtureProtect=1
+            
+            IF @DvFixtureProtect = 1
             BEGIN
-                IF @DvFixtureActivity IS NULL AND EXISTS(SELECT 1 FROM dbo.ПоследняяАктивностьСотрудника WHERE КодСотрудника=@DvFixtureActor)
-                    BEGIN RAISERROR('Activity fixture refuses unexpected insert',16,1); RETURN; END;
+                IF @DvFixtureActivity IS NULL
+                AND EXISTS (
+                    SELECT 1
+                    FROM dbo.ПоследняяАктивностьСотрудника
+                    WHERE КодСотрудника = @DvFixtureActor)
+                BEGIN
+                    RAISERROR ('Activity fixture refuses unexpected insert', 16, 1);
+                    RETURN;
+                END;
                 IF @DvFixtureActivity IS NOT NULL
                 BEGIN
-                    UPDATE dbo.ПоследняяАктивностьСотрудника SET Когда=@DvFixtureActivity WHERE КодСотрудника=@DvFixtureActor;
-                    IF @@ROWCOUNT<>1 BEGIN RAISERROR('Activity fixture ownership lost',16,1); RETURN; END;
+                    UPDATE dbo.ПоследняяАктивностьСотрудника SET Когда = @DvFixtureActivity
+                    WHERE КодСотрудника = @DvFixtureActor;
+                    IF @@ROWCOUNT <> 1
+                    BEGIN
+                        RAISERROR ('Activity fixture ownership lost', 16, 1);
+                        RETURN;
+                    END;
                 END;
             END;
             """;

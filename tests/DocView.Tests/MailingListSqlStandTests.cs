@@ -50,7 +50,15 @@ public sealed class MailingListSqlStandTests
         Assert.True(await store.ShareAsync(id,[],default));Assert.Empty((await store.GetAsync(id,default))!.SharedWith);
         Assert.True(await store.DeleteAsync(id,default));Assert.Null(await store.GetAsync(id,default));
         Assert.False(await store.DeleteAsync(id,default));
-        Assert.Equal(0,Assert.Single(await db.QueryAsync<int>("Test.MailingCascades","SELECT (SELECT COUNT(*) FROM dbo.СпискиРассылкиСотрудники WHERE КодСпискаРассылки=@Id)+(SELECT COUNT(*) FROM dbo.СпискиРассылкиОбщие WHERE КодСпискаРассылки=@Id)",new{Id=id},default)));
+        Assert.Equal(0,Assert.Single(await db.QueryAsync<int>("Test.MailingCascades","""
+            SELECT (
+                SELECT COUNT (*)
+                FROM dbo.СпискиРассылкиСотрудники
+                WHERE КодСпискаРассылки = @Id) + (
+                SELECT COUNT (*)
+                FROM dbo.СпискиРассылкиОбщие
+                WHERE КодСпискаРассылки = @Id)
+            """,new{Id=id},default)));
     }
     [SqlStandFact]
     public async Task SharedAndSubstitutedListsAreVisibleButNeverWritableByRecipient()
@@ -58,10 +66,16 @@ public sealed class MailingListSqlStandTests
         await using var db=await Fixture.CreateAsync();var store=new SqlMailingListStore(db);
         int id=(await store.SaveAsync(null,"DV-ML-foreign",[3],default))!.Value;
         Assert.True(await store.ShareAsync(id,[1],default));
-        await db.ExecuteAsync("UPDATE dbo.СпискиРассылки SET КодСотрудника=2 WHERE КодСпискаРассылки=@Id",new{Id=id});
+        await db.ExecuteAsync("""
+            UPDATE dbo.СпискиРассылки SET КодСотрудника = 2
+            WHERE КодСпискаРассылки = @Id
+            """,new{Id=id});
         var details=await store.GetAsync(id,default);Assert.NotNull(details);Assert.False(details.List.CanEdit);Assert.Empty(details.SharedWith);
         Assert.Null(await store.SaveAsync(id,"DV-ML-forged",[1],default));Assert.False(await store.ShareAsync(id,[3],default));Assert.False(await store.DeleteAsync(id,default));
-        await db.ExecuteAsync("DELETE dbo.СпискиРассылкиОбщие WHERE КодСпискаРассылки=@Id",new{Id=id});Assert.Null(await store.GetAsync(id,default));
+        await db.ExecuteAsync("""
+            DELETE dbo.СпискиРассылкиОбщие
+            WHERE КодСпискаРассылки = @Id
+            """,new{Id=id});Assert.Null(await store.GetAsync(id,default));
         await db.GrantAsync(0);Assert.NotNull(await store.GetAsync(id,default));
         Assert.Null(await store.SaveAsync(id,"DV-ML-substituted",[1],default));Assert.False(await store.ShareAsync(id,[],default));Assert.False(await store.DeleteAsync(id,default));
     }
@@ -69,7 +83,12 @@ public sealed class MailingListSqlStandTests
     public async Task PagingDirectoryEligibilityAndInactiveSavedMembersPreserveLegacyContract()
     {
         await using var db=await Fixture.CreateAsync();var store=new SqlMailingListStore(db);
-        await db.ExecuteAsync("UPDATE Инвентаризация.dbo.Сотрудники SET AccountDisabled=0 WHERE КодСотрудника IN(1,2); UPDATE Инвентаризация.dbo.Сотрудники SET AccountDisabled=NULL WHERE КодСотрудника=3;");
+        await db.ExecuteAsync("""
+            UPDATE Инвентаризация.dbo.Сотрудники SET AccountDisabled = 0
+            WHERE КодСотрудника IN (1, 2);
+            UPDATE Инвентаризация.dbo.Сотрудники SET AccountDisabled = NULL
+            WHERE КодСотрудника = 3;
+            """);
         var first=await store.SearchEmployeesAsync("",new(0,1),default);Assert.True(first.HasMore);Assert.Single(first.Items);
         var second=await store.SearchEmployeesAsync("",new(1,1),default);Assert.False(second.HasMore);Assert.NotEqual(first.Items[0].Id,Assert.Single(second.Items).Id);
         Assert.Empty((await store.SearchEmployeesAsync("doesnotexist",new(),default)).Items);

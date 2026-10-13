@@ -13,7 +13,11 @@ public sealed class DocumentTextSearchSqlStandTests
     {
         await using var db=await Fixture.CreateAsync();
         foreach(var document in DocumentTextSearchTests.Documents)
-            await db.ExecuteAsync("UPDATE dbo.Документы SET НазваниеДокумента=@Title,НомерДокумента=@Number WHERE КодДокумента=@DocumentId",document);
+            await db.ExecuteAsync("""
+                UPDATE dbo.Документы SET НазваниеДокумента = @Title,
+                НомерДокумента = @Number
+                WHERE КодДокумента = @DocumentId
+                """,document);
         var store=new SqlFoundSearchStore(db);
         foreach(var (criterion,expected) in DocumentTextSearchTests.Cases())
         {
@@ -35,7 +39,9 @@ public sealed class DocumentTextSearchSqlStandTests
         const string characters="ЁКЕНХВАРОСМТŠŽÕÖÔÄÀÂÜÙÛËÉÈÊÎÏÇŸŇ";
         foreach(string value in new[]{characters,characters.ToLowerInvariant()," MÖ-1_%[]~'\t Ж  "})
         {
-            string actual=Assert.Single(await db.QueryAsync<string>("Test.SearchEquivalence","SELECT Инвентаризация.dbo.fn_ReplaceRusLat(@Value)",new{Value=value},default));
+            string actual=Assert.Single(await db.QueryAsync<string>("Test.SearchEquivalence","""
+                SELECT Инвентаризация.dbo.fn_ReplaceRusLat (@Value)
+                """,new{Value=value},default));
             Assert.Equal(actual,DocumentSearchEquivalence.Normalize(value));
         }
     }

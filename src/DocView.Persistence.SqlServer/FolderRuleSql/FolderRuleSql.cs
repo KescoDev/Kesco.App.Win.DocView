@@ -20,12 +20,21 @@ internal static partial class FolderRuleSql
         string.Join(",", Fields.Select(x => $"r.{x.Column} AS {x.Name}")) + ",r.Изменил AS ModifiedBy,r.Изменено AS ModifiedUtc";
 
     private const string FolderRead = """
-        IF NOT EXISTS(SELECT 1 FROM dbo.vwПапкиДокументов WHERE КодПапкиДокументов=@FolderId AND КодСотрудника=@EmployeeId) RETURN;
+        IF NOT EXISTS (
+            SELECT 1
+            FROM dbo.vwПапкиДокументов
+            WHERE КодПапкиДокументов = @FolderId
+            AND КодСотрудника = @EmployeeId)
+        RETURN;
         """;
     /// <summary>Uses a single anchor row to distinguish a visible empty page from an unavailable destination.</summary>
     internal static string Read => WorkAuthorizationSql.Read + FolderRead + """
-        ;WITH Ordered AS (SELECT *,ROW_NUMBER() OVER(ORDER BY Описание,КодПравилаПапкиДокументов) AS N
-            FROM dbo.vwПравилаПапкиДокументов WHERE КодПапкиДокументов=@FolderId)
+        ;
+        WITH Ordered AS (
+            SELECT *, ROW_NUMBER () OVER (
+                ORDER BY Описание, КодПравилаПапкиДокументов) AS N
+            FROM dbo.vwПравилаПапкиДокументов
+            WHERE КодПапкиДокументов = @FolderId)
         SELECT 0 AS Outcome,
         """ + Projection + " FROM (SELECT 1 AS Anchor) a LEFT JOIN Ordered r ON r.N>@Offset AND r.N<=@EndRow ORDER BY r.N;";
 
@@ -40,7 +49,10 @@ internal static partial class FolderRuleSql
     private static string Compared(string value, string type, bool exactText) => !exactText && type.StartsWith("nvarchar", StringComparison.Ordinal)
         ? $"CONVERT(nvarchar(300),{value}) COLLATE Cyrillic_General_CI_AS" : Comparable(value, type);
 
-    private static string Originals => "DECLARE @Xml xml=CONVERT(xml,@Originals); DECLARE @Original table(Id int PRIMARY KEY," +
+    private static string Originals => """
+        DECLARE @Xml xml = CONVERT (xml, @Originals);
+        DECLARE @Original table (Id int PRIMARY KEY,
+        """ +
         string.Join(",", Fields.Select(x => x.Name + " " + x.Type + (x.Nullable ? " NULL" : " NOT NULL"))) +
         ",ModifiedBy int,ModifiedUtc datetime); INSERT @Original SELECT n.value('(Id/text())[1]','int')," +
         string.Join(",", Fields.Select(x => (x.Nullable ? $"CASE WHEN n.exist('{x.Name}')=1 THEN " : "") +
@@ -50,42 +62,128 @@ internal static partial class FolderRuleSql
         ",n.value('(ModifiedBy/text())[1]','int'),CONVERT(datetime,n.value('(ModifiedUtc/text())[1]','nvarchar(40)'),126) FROM @Xml.nodes('/rules/rule') x(n);";
 
     private static string RevisionGuard => """
-        IF EXISTS(SELECT 1 FROM @Original o WHERE NOT EXISTS(SELECT 1 FROM dbo.vwПравилаПапкиДокументов r
-            WHERE r.КодПравилаПапкиДокументов=o.Id AND r.КодПапкиДокументов=@FolderId))
-        BEGIN SELECT 2 AS Outcome; RETURN; END;
-        """ + "IF EXISTS(SELECT 1 FROM @Original o JOIN dbo.vwПравилаПапкиДокументов r ON r.КодПравилаПапкиДокументов=o.Id WHERE NOT (" +
+        IF EXISTS (
+            SELECT 1
+            FROM @Original o
+            WHERE NOT EXISTS (
+                SELECT 1
+                FROM dbo.vwПравилаПапкиДокументов r
+                WHERE r.КодПравилаПапкиДокументов = o.Id
+                AND r.КодПапкиДокументов = @FolderId))
+        BEGIN
+            SELECT 2 AS Outcome;
+            RETURN;
+        END;
+        IF EXISTS (
+            SELECT 1
+            FROM @Original o
+            JOIN dbo.vwПравилаПапкиДокументов r ON r.КодПравилаПапкиДокументов = o.Id
+            WHERE NOT (
+        """ +
         EqualDefinition("r.", "o.") + " AND r.Изменил=o.ModifiedBy AND r.Изменено=o.ModifiedUtc)) BEGIN SELECT 3 AS Outcome; RETURN; END;";
 
     private static string EncodingGuard => string.Join("\n", new[] { "Name", "MessageText" }.Select(name =>
-        $"IF @{name} IS NOT NULL AND CONVERT(varbinary(max),@{name})<>CONVERT(varbinary(max),CONVERT(nvarchar(300),CONVERT(varchar(300),@{name} COLLATE Cyrillic_General_CI_AS))) BEGIN SELECT 6 AS Outcome; RETURN; END;"));
+        $$"""
+            IF @{{name}} IS NOT NULL
+            AND CONVERT (varbinary (max), @{{name}}) <> CONVERT (varbinary (max), CONVERT (nvarchar (300), CONVERT (varchar (300),
+                        @{{name}} COLLATE Cyrillic_General_CI_AS)))
+            BEGIN
+                SELECT 6 AS Outcome;
+                RETURN;
+            END;
+            """));
 
     private const string ReferenceGuard = """
-        IF (@SenderId IS NOT NULL AND NOT EXISTS(SELECT 1 FROM Инвентаризация.dbo.Сотрудники WHERE КодСотрудника=@SenderId))
-        OR (@RecipientId IS NOT NULL AND NOT EXISTS(SELECT 1 FROM Инвентаризация.dbo.Сотрудники WHERE КодСотрудника=@RecipientId))
-        OR (@SignerId IS NOT NULL AND NOT EXISTS(SELECT 1 FROM Инвентаризация.dbo.Сотрудники WHERE КодСотрудника=@SignerId))
-        OR (@NotSignerId IS NOT NULL AND NOT EXISTS(SELECT 1 FROM Инвентаризация.dbo.Сотрудники WHERE КодСотрудника=@NotSignerId))
-        OR (@TypeId IS NOT NULL AND NOT EXISTS(SELECT 1 FROM dbo.ТипыДокументов WHERE КодТипаДокумента=@TypeId))
-        OR (@PersonId IS NOT NULL AND NOT EXISTS(SELECT 1 FROM Справочники.dbo.vwЛица WHERE КодЛица=@PersonId))
-        OR (@NotPersonId IS NOT NULL AND NOT EXISTS(SELECT 1 FROM Справочники.dbo.vwЛица WHERE КодЛица=@NotPersonId))
-        OR (@RelatedDocumentId IS NOT NULL AND NOT EXISTS(SELECT 1 FROM dbo.vwДокументы WHERE КодДокумента=@RelatedDocumentId))
-        OR (@UnrelatedDocumentId IS NOT NULL AND NOT EXISTS(SELECT 1 FROM dbo.vwДокументы WHERE КодДокумента=@UnrelatedDocumentId))
-        BEGIN SELECT 7 AS Outcome; RETURN; END;
+        IF (@SenderId IS NOT NULL
+            AND NOT EXISTS (
+                SELECT 1
+                FROM Инвентаризация.dbo.Сотрудники
+                WHERE КодСотрудника = @SenderId))
+        OR (@RecipientId IS NOT NULL
+            AND NOT EXISTS (
+                SELECT 1
+                FROM Инвентаризация.dbo.Сотрудники
+                WHERE КодСотрудника = @RecipientId))
+        OR (@SignerId IS NOT NULL
+            AND NOT EXISTS (
+                SELECT 1
+                FROM Инвентаризация.dbo.Сотрудники
+                WHERE КодСотрудника = @SignerId))
+        OR (@NotSignerId IS NOT NULL
+            AND NOT EXISTS (
+                SELECT 1
+                FROM Инвентаризация.dbo.Сотрудники
+                WHERE КодСотрудника = @NotSignerId))
+        OR (@TypeId IS NOT NULL
+            AND NOT EXISTS (
+                SELECT 1
+                FROM dbo.ТипыДокументов
+                WHERE КодТипаДокумента = @TypeId))
+        OR (@PersonId IS NOT NULL
+            AND NOT EXISTS (
+                SELECT 1
+                FROM Справочники.dbo.vwЛица
+                WHERE КодЛица = @PersonId))
+        OR (@NotPersonId IS NOT NULL
+            AND NOT EXISTS (
+                SELECT 1
+                FROM Справочники.dbo.vwЛица
+                WHERE КодЛица = @NotPersonId))
+        OR (@RelatedDocumentId IS NOT NULL
+            AND NOT EXISTS (
+                SELECT 1
+                FROM dbo.vwДокументы
+                WHERE КодДокумента = @RelatedDocumentId))
+        OR (@UnrelatedDocumentId IS NOT NULL
+            AND NOT EXISTS (
+                SELECT 1
+                FROM dbo.vwДокументы
+                WHERE КодДокумента = @UnrelatedDocumentId))
+        BEGIN
+            SELECT 7 AS Outcome;
+            RETURN;
+        END;
         """;
 
     /// <summary>Advisory revision/conflict checks; no locks or write, and no authority across the later command.</summary>
     internal static string SavePreflight => WorkAuthorizationSql.Read + FolderRead + Originals + RevisionGuard + EncodingGuard + ReferenceGuard + """
-        IF EXISTS(SELECT 1 FROM dbo.vwПравилаПапкиДокументов r WHERE r.КодПапкиДокументов=@FolderId
-            AND (@Id IS NULL OR r.КодПравилаПапкиДокументов<>@Id) AND r.Описание=@Name COLLATE Cyrillic_General_CI_AS)
-        BEGIN SELECT 4 AS Outcome; RETURN; END;
-        """ + "IF EXISTS(SELECT 1 FROM dbo.vwПравилаПапкиДокументов r WHERE r.КодПапкиДокументов=@FolderId AND (@Id IS NULL OR r.КодПравилаПапкиДокументов<>@Id) AND " +
+        IF EXISTS (
+            SELECT 1
+            FROM dbo.vwПравилаПапкиДокументов r
+            WHERE r.КодПапкиДокументов = @FolderId
+            AND (@Id IS NULL
+                OR r.КодПравилаПапкиДокументов <> @Id)
+            AND r.Описание = @Name COLLATE Cyrillic_General_CI_AS)
+        BEGIN
+            SELECT 4 AS Outcome;
+            RETURN;
+        END;
+        """ + """
+            IF EXISTS (
+                SELECT 1
+                FROM dbo.vwПравилаПапкиДокументов r
+                WHERE r.КодПапкиДокументов = @FolderId
+                AND (@Id IS NULL
+                    OR r.КодПравилаПапкиДокументов <> @Id)
+                AND 
+            """ +
         EqualDefinition("r.", "", true, false, false) + ") BEGIN SELECT 5 AS Outcome; RETURN; END;" +
-        "IF @Id IS NOT NULL AND EXISTS(SELECT 1 FROM dbo.vwПравилаПапкиДокументов r WHERE r.КодПравилаПапкиДокументов=@Id AND " +
+        """
+            IF @Id IS NOT NULL
+            AND EXISTS (
+                SELECT 1
+                FROM dbo.vwПравилаПапкиДокументов r
+                WHERE r.КодПравилаПапкиДокументов = @Id
+                AND 
+            """ +
         EqualDefinition("r.", "", true) + ") BEGIN SELECT 1 AS Outcome," + Projection +
         " FROM dbo.vwПравилаПапкиДокументов r WHERE r.КодПравилаПапкиДокументов=@Id; RETURN; END;" +
         "SELECT 0 AS Outcome;";
 
     /// <summary>Original thirteen-field INSERT; supplementary identity read only supplies a candidate for an independent receipt.</summary>
-    internal static string Insert => "INSERT INTO vwПравилаПапкиДокументов(КодПапкиДокументов," +
+    internal static string Insert => """
+        INSERT INTO vwПравилаПапкиДокументов (КодПапкиДокументов,
+        """ +
         string.Join(",", Fields.Select(x => x.Column)) + ") VALUES(@FolderId," + string.Join(",", Fields.Select(x => "@" + x.Name)) +
         "); SELECT SCOPE_IDENTITY() AS CandidateId;";
 
@@ -94,7 +192,12 @@ internal static partial class FolderRuleSql
         string.Join(",", Fields.Select(x => x.Column + "=@" + x.Name)) + " WHERE КодПравилаПапкиДокументов=@Id; SELECT 1 AS Responded;";
 
     /// <summary>Source DALC.Delete, executed separately for each captured actual identity.</summary>
-    internal const string DeleteOne = "DELETE FROM vwПравилаПапкиДокументов WHERE КодПравилаПапкиДокументов=@ID; SELECT 1 AS Responded;";
+    internal const string DeleteOne = """
+        DELETE
+        FROM vwПравилаПапкиДокументов
+        WHERE КодПравилаПапкиДокументов = @ID;
+        SELECT 1 AS Responded;
+        """;
 
     /// <summary>Rejects an already stale captured selection without promising an atomic check-to-delete interval.</summary>
     internal static string DeletePreflight => WorkAuthorizationSql.Read + FolderRead + Originals + RevisionGuard + "SELECT 0 AS Outcome;";
@@ -105,5 +208,10 @@ internal static partial class FolderRuleSql
 
     /// <summary>Final authorized absence check for the complete normally acknowledged deletion series.</summary>
     internal static string DeleteReceipt => WorkAuthorizationSql.Read + FolderRead + Originals +
-        "SELECT 0 AS Outcome,COUNT(*) AS Deleted FROM dbo.vwПравилаПапкиДокументов r JOIN @Original o ON o.Id=r.КодПравилаПапкиДокументов;";
+        """
+            SELECT 0 AS Outcome,
+            COUNT (*) AS Deleted
+            FROM dbo.vwПравилаПапкиДокументов r
+            JOIN @Original o ON o.Id = r.КодПравилаПапкиДокументов;
+            """;
 }

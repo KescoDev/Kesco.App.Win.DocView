@@ -51,17 +51,26 @@ public sealed class FoundContentIntegrityTests
     {
         await using var db = await Fixture.CreateAsync(); var store = new SqlFoundSearchStore(db);
         await db.ExecuteAsync("""
-            INSERT dbo.ПодписиДокументов(КодДокумента,КодСотрудникаЗА,ТипПодписи) VALUES(125,1,0);
-            INSERT dbo.ПодписиДокументов(КодДокумента,КодСотрудникаЗА,ТипПодписи,КодИзображенияДокумента)
-                SELECT 124,1,2,КодИзображенияДокументаОсновного FROM dbo.Документы WHERE КодДокумента=124;
+            INSERT dbo.ПодписиДокументов (КодДокумента, КодСотрудникаЗА, ТипПодписи) VALUES (125, 1, 0);
+            INSERT dbo.ПодписиДокументов (КодДокумента, КодСотрудникаЗА, ТипПодписи, КодИзображенияДокумента)
+            SELECT 124,
+            1,
+            2,
+            КодИзображенияДокументаОсновного
+            FROM dbo.Документы
+            WHERE КодДокумента = 124;
             """);
         Assert.Equal(0, (await store.SearchAsync(new([124, 125], FoundSearchMode.Replace), default))!.SignatureWithoutFormCount);
         await db.ExecuteAsync("""
-            INSERT dbo.ПодписиДокументов(КодДокумента,КодСотрудникаЗА,ТипПодписи) VALUES(125,1,1);
-            INSERT dbo.ПодписиДокументов(КодДокумента,КодСотрудникаЗА,ТипПодписи) VALUES(139,1,1);
+            INSERT dbo.ПодписиДокументов (КодДокумента, КодСотрудникаЗА, ТипПодписи) VALUES (125, 1, 1);
+            INSERT dbo.ПодписиДокументов (КодДокумента, КодСотрудникаЗА, ТипПодписи) VALUES (139, 1, 1);
             """);
         // The signature trigger grants its author document access. Revoke that fixture-only grant to test visibility.
-        await db.ExecuteAsync("DELETE dbo.ПраваДокументы WHERE КодДокумента=139 AND КодСотрудника=1;");
+        await db.ExecuteAsync("""
+            DELETE dbo.ПраваДокументы
+            WHERE КодДокумента = 139
+            AND КодСотрудника = 1;
+            """);
         var receipt = await store.SearchAsync(new([124, 125, 139], FoundSearchMode.Replace), default);
         Assert.Equal(2, receipt!.Count); Assert.Equal(0, receipt.MissingContentCount); Assert.Equal(1, receipt.SignatureWithoutFormCount);
         var page = await store.ReadAsync(new(), default);
@@ -69,7 +78,9 @@ public sealed class FoundContentIntegrityTests
         Assert.True(page.Items.Single(x => x.DocumentId == 125).SignatureWithoutForm);
         Assert.Equal(1, (await store.SearchAsync(new([124], FoundSearchMode.Add), default))!.SignatureWithoutFormCount);
         Assert.Equal(0, (await store.SearchAsync(new([124], FoundSearchMode.Intersect), default))!.SignatureWithoutFormCount);
-        await db.ExecuteAsync("INSERT dbo.ДокументыДанные(КодДокумента) VALUES(125);");
+        await db.ExecuteAsync("""
+            INSERT dbo.ДокументыДанные (КодДокумента) VALUES (125);
+            """);
         Assert.Equal(0, (await store.SearchAsync(new([125], FoundSearchMode.Replace), default))!.SignatureWithoutFormCount);
         Assert.False(Assert.Single((await store.ReadAsync(new(), default)).Items).SignatureWithoutForm);
     }
@@ -81,13 +92,21 @@ public sealed class FoundContentIntegrityTests
         var store = new SqlFoundSearchStore(db);
         // Rollback-only records avoid calling the production document-deletion integration.
         var ids = await db.QueryAsync<int>("Test.IntegrityDocuments", """
-            DECLARE @New TABLE(Id int);
-            INSERT dbo.Документы(КодТипаДокумента) OUTPUT INSERTED.КодДокумента INTO @New
-                SELECT КодТипаДокумента FROM dbo.Документы WHERE КодДокумента IN(1,2);
-            SELECT Id FROM @New ORDER BY Id;
+            DECLARE @New TABLE (Id int);
+            INSERT dbo.Документы (КодТипаДокумента) OUTPUT INSERTED.КодДокумента INTO @New
+            SELECT КодТипаДокумента
+            FROM dbo.Документы
+            WHERE КодДокумента IN (1, 2);
+            SELECT Id
+            FROM @New
+            ORDER BY Id;
             """, null, default);
         int broken = ids[0], electronic = ids[1];
-        await db.ExecuteAsync("INSERT dbo.ДокументыДанные(КодДокумента) VALUES(@Id); UPDATE dbo.Документы SET КодИзображенияДокументаОсновного=NULL WHERE КодДокумента=125;", new { Id = electronic });
+        await db.ExecuteAsync("""
+            INSERT dbo.ДокументыДанные (КодДокумента) VALUES (@Id);
+            UPDATE dbo.Документы SET КодИзображенияДокументаОсновного = NULL
+            WHERE КодДокумента = 125;
+            """, new { Id = electronic });
         var result = await store.SearchAsync(new([broken, electronic, 125, 139, 140, int.MaxValue], FoundSearchMode.Replace), default);
         Assert.Equal(3, result!.Count); Assert.Equal(1, result.MissingContentCount);
         var page = await store.ReadAsync(new(), default);

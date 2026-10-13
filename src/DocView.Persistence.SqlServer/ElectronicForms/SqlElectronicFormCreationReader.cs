@@ -11,26 +11,46 @@ namespace DocView.Persistence.SqlServer;
 public sealed class SqlElectronicFormCreationReader(IDatabaseExecutor database) : IElectronicFormCreationReader
 {
     private const string Login = """
-        DECLARE @FormActor int,@FormLanguage char(2);
-        SELECT @FormActor=КодСотрудника,@FormLanguage=Язык FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID();
-        IF @FormActor IS NULL RETURN;
+        DECLARE @FormActor int,
+        @FormLanguage char (2);
+        SELECT @FormActor = КодСотрудника,
+        @FormLanguage = Язык
+        FROM Инвентаризация.dbo.Сотрудники
+        WHERE SID = SUSER_SID ();
+        IF @FormActor IS NULL
+        RETURN;
         """;
     private const string PersonGuard = """
-        IF @CurrentPerson IS NOT NULL AND NOT EXISTS(SELECT 1 FROM Справочники.dbo.vwЛица WHERE КодЛица=@CurrentPerson) RETURN;
+        IF @CurrentPerson IS NOT NULL
+        AND NOT EXISTS (
+            SELECT 1
+            FROM Справочники.dbo.vwЛица
+            WHERE КодЛица = @CurrentPerson)
+        RETURN;
         """;
     private const string TypeRows = """
-        SELECT type.КодТипаДокумента AS TypeId,COALESCE(CASE WHEN @FormLanguage='ru' THEN type.ТипДокумента ELSE type.TypeDoc END,N'') AS Caption,
-            COALESCE(type.URL,N'') AS UrlTemplate,type.Исходящий AS RequiresDirection,@FormActor AS ActorId
-        FROM dbo.ТипыДокументов type WHERE type.НаличиеФормы>0
-          AND COALESCE(CASE WHEN @FormLanguage='ru' THEN type.ТипДокумента ELSE type.TypeDoc END,N'')<>N''
+        SELECT type.КодТипаДокумента AS TypeId,
+        COALESCE (CASE WHEN @FormLanguage = 'ru' THEN type.ТипДокумента
+            ELSE type.TypeDoc
+            END, N'') AS Caption,
+        COALESCE (type.URL, N'') AS UrlTemplate,
+        type.Исходящий AS RequiresDirection,
+        @FormActor AS ActorId
+        FROM dbo.ТипыДокументов type
+        WHERE type.НаличиеФормы > 0
+        AND COALESCE (CASE WHEN @FormLanguage = 'ru' THEN type.ТипДокумента
+            ELSE type.TypeDoc
+            END, N'') <> N''
         """;
     private const string OriginalContractId = """
         SELECT TOP 1 АС.КодДокументаДоговораОказанияУслуг
-        FROM dbo.vwСвязиДокументов INNER JOIN vwДокументыДоговораОказанияУслуг АС
-          ON dbo.vwСвязиДокументов.КодДокументаОснования=АС.КодДокументаДоговораОказанияУслуг
-          INNER JOIN dbo.vwДокументы ON АС.КодТипаДокументаОснованияАвтооплаты=dbo.vwДокументы.КодТипаДокумента
-            AND dbo.vwСвязиДокументов.КодДокументаВытекающего=dbo.vwДокументы.КодДокумента
-        WHERE vwДокументы.КодДокумента=@DocID;
+        FROM dbo.vwСвязиДокументов
+        INNER
+        JOIN vwДокументыДоговораОказанияУслуг АС ON dbo.vwСвязиДокументов.КодДокументаОснования = АС.КодДокументаДоговораОказанияУслуг
+        INNER
+        JOIN dbo.vwДокументы ON АС.КодТипаДокументаОснованияАвтооплаты = dbo.vwДокументы.КодТипаДокумента
+        AND dbo.vwСвязиДокументов.КодДокументаВытекающего = dbo.vwДокументы.КодДокумента
+        WHERE vwДокументы.КодДокумента = @DocID;
         """;
 
     /// <inheritdoc />
@@ -70,7 +90,11 @@ public sealed class SqlElectronicFormCreationReader(IDatabaseExecutor database) 
     {
         Page(page);
         int id = await ReadOriginalContractIdAsync(context, documentId, token).ConfigureAwait(false);
-        var urls = await database.QueryAsync<string>("EForm.ChildUrl", "SELECT URL FROM dbo.URLs WHERE КодURL=14;", null, token).ConfigureAwait(false);
+        var urls = await database.QueryAsync<string>("EForm.ChildUrl", """
+            SELECT URL
+            FROM dbo.URLs
+            WHERE КодURL = 14;
+            """, null, token).ConfigureAwait(false);
         return new(id > 0 && page.Offset == 0 ? [Contract(id)] : [], false, urls.SingleOrDefault() ?? "");
     }
 
@@ -99,7 +123,15 @@ public sealed class SqlElectronicFormCreationReader(IDatabaseExecutor database) 
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(documentId);
         var values = new Dictionary<string, object?> { ["DocumentId"] = documentId };
         var (prelude, filter) = DocumentReadSql.For(context, values);
-        guard = Login + prelude + $"IF NOT EXISTS(SELECT 1 FROM dbo.vwДокументы d WHERE d.КодДокумента=@DocumentId AND ({filter})) RETURN;\n";
+        guard = Login + prelude + $$"""
+            IF NOT EXISTS (
+                SELECT 1
+                FROM dbo.vwДокументы d
+                WHERE d.КодДокумента = @DocumentId
+                AND ({{filter}}))
+            RETURN;
+
+            """;
         return values;
     }
     private static void Page(PageRequest page) { if (page.Size > 100) throw new ArgumentOutOfRangeException(nameof(page)); }

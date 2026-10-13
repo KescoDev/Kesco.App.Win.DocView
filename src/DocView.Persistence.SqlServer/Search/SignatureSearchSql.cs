@@ -41,12 +41,20 @@ internal static class SignatureSearchSql
                 if (date.From is { } from) { parameters[key + "From"] = from; filters.Add($"signature.Дата>=@{key}From"); }
                 if (date.Until is { } until) { parameters[key + "Until"] = until; filters.Add($"signature.Дата<@{key}Until"); }
             }
-            string source = "SELECT 1 FROM dbo.ПодписиДокументов signature WHERE " + string.Join(" AND ", filters);
+            string source = """
+                SELECT 1
+                FROM dbo.ПодписиДокументов signature
+                WHERE 
+                """ + string.Join(" AND ", filters);
             body = "EXISTS(" + source + ")";
             if (criterion.Ids.Count > 0)
             {
                 parameters[key + "Ids"] = new XElement("ids", criterion.Ids.Select(id => new XElement("id", id))).ToString(SaveOptions.DisableFormatting);
-                string list = $"SELECT 1 FROM (SELECT CONVERT(xml,@{key}Ids) AS ids) a CROSS APPLY a.ids.nodes('/ids/id') p(n)";
+                string list = $$"""
+                    SELECT 1
+                    FROM (
+                        SELECT CONVERT (xml, @{{key}}Ids) AS ids) a CROSS APPLY a.ids.nodes ('/ids/id') p (n)
+                    """;
                 string identity = "p.n.value('.','int')";
                 string match = criterion.Kind == SignatureSearchKind.Stamp ? $"signature.КодШтампа={identity}" : criterion.Kind == SignatureSearchKind.Restriction
                     ? $"signature.КодСотрудника={identity}" : $"(signature.КодСотрудника={identity} OR signature.КодСотрудникаЗА={identity})";

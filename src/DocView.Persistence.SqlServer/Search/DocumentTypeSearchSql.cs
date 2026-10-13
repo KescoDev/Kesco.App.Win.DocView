@@ -17,20 +17,28 @@ internal static class DocumentTypeSearchSql
     {
         parameters[key + "Types"] = new XElement("types", criterion.Selections.Select(s => new XElement("type",
             new XAttribute("id", s.TypeId), new XAttribute("s", s.Similar ? 1 : 0), new XAttribute("c", s.Descendants ? 1 : 0)))).ToString(SaveOptions.DisableFormatting);
-        declarations.Add($"""
-            DECLARE @{key}TypeXml xml=CONVERT(xml,@{key}Types);
-            DECLARE @{key}TypeIds TABLE(Id int PRIMARY KEY);
-            INSERT @{key}TypeIds SELECT DISTINCT result.КодТипаДокумента
-            FROM @{key}TypeXml.nodes('/types/type') x(n)
-            CROSS APPLY (SELECT x.n.value('@id','int') AS Id,x.n.value('@s','bit') AS Similar,x.n.value('@c','bit') AS Children) choice
-            JOIN dbo.ТипыДокументов seed ON seed.КодТипаДокумента=choice.Id
-            CROSS APPLY (SELECT CASE WHEN seed.ТипДокумента IS NULL THEN seed.КодТипаДокумента ELSE seed.Parent END AS SimilarParent) family
-            JOIN dbo.ТипыДокументов root ON
-                (choice.Similar=0 AND root.КодТипаДокумента=seed.КодТипаДокумента)
-                OR (choice.Similar=1 AND ((family.SimilarParent IS NULL AND root.КодТипаДокумента=seed.КодТипаДокумента) OR root.Parent=family.SimilarParent))
-            JOIN dbo.ТипыДокументов result ON
-                (choice.Children=0 AND result.КодТипаДокумента=root.КодТипаДокумента)
-                OR (choice.Children=1 AND root.L<=result.L AND result.R<=root.R);
+        declarations.Add($$"""
+            DECLARE @{{key}}TypeXml xml = CONVERT (xml, @{{key}}Types);
+            DECLARE @{{key}}TypeIds TABLE (Id int PRIMARY KEY);
+            INSERT @{{key}}TypeIds
+            SELECT DISTINCT result.КодТипаДокумента
+            FROM @{{key}}TypeXml.nodes ('/types/type') x (n) CROSS APPLY (
+                SELECT x.n.value ('@id', 'int') AS Id, x.n.value ('@s', 'bit') AS Similar, x.n.value ('@c', 'bit') AS Children) choice
+            JOIN dbo.ТипыДокументов seed ON seed.КодТипаДокумента = choice.Id CROSS APPLY (
+                SELECT CASE WHEN seed.ТипДокумента IS NULL THEN seed.КодТипаДокумента
+                ELSE seed.Parent
+                END AS SimilarParent) family
+            JOIN dbo.ТипыДокументов root ON (choice.Similar = 0
+                AND root.КодТипаДокумента = seed.КодТипаДокумента)
+            OR (choice.Similar = 1
+                AND ((family.SimilarParent IS NULL
+                        AND root.КодТипаДокумента = seed.КодТипаДокумента)
+                    OR root.Parent = family.SimilarParent))
+            JOIN dbo.ТипыДокументов result ON (choice.Children = 0
+                AND result.КодТипаДокумента = root.КодТипаДокумента)
+            OR (choice.Children = 1
+                AND root.L <= result.L
+                AND result.R <= root.R);
             """);
         return $"EXISTS(SELECT 1 FROM @{key}TypeIds selected WHERE selected.Id={documentTypeColumn})";
     }

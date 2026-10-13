@@ -37,13 +37,36 @@ public sealed class ExtendedSearchSqlStandTests
         await using var db = await Fixture.CreateAsync(); var store = new SqlFoundSearchStore(db);
         await store.SearchAsync(new([1,2],FoundSearchMode.Replace),default);
         // The original INSTEAD OF INSERT forces the current SID even on the base table; create the other-owner fixture via UPDATE.
-        await db.ExecuteAsync("INSERT dbo.vwДокументыНайденные(КодДокумента) VALUES(3); UPDATE dbo.ДокументыНайденные SET КодСотрудника=2,КодДокумента=1 WHERE КодСотрудника=1 AND КодДокумента=3;");
-        int count = Assert.Single(await db.QueryAsync<int>("Test.WorkCount","SELECT COUNT(*) FROM dbo.ДокументыВРаботе WHERE КодДокумента=1",null,default));
+        await db.ExecuteAsync("""
+            INSERT dbo.vwДокументыНайденные (КодДокумента) VALUES (3);
+            UPDATE dbo.ДокументыНайденные SET КодСотрудника = 2,
+            КодДокумента = 1
+            WHERE КодСотрудника = 1
+            AND КодДокумента = 3;
+            """);
+        int count = Assert.Single(await db.QueryAsync<int>("Test.WorkCount","""
+            SELECT COUNT (*)
+            FROM dbo.ДокументыВРаботе
+            WHERE КодДокумента = 1
+            """,null,default));
         Assert.Equal(1,(await store.RemoveAsync(1,default))!.Count);
         Assert.Equal(2,Assert.Single((await store.ReadAsync(new(),default)).Items).DocumentId);
         Assert.Equal(1,(await store.RemoveAsync(1,default))!.Count);
-        Assert.Equal(1,Assert.Single(await db.QueryAsync<int>("Test.OtherFound","SELECT COUNT(*) FROM dbo.ДокументыНайденные WHERE КодДокумента=1 AND КодСотрудника=2",null,default)));
-        Assert.Equal(1,Assert.Single(await db.QueryAsync<int>("Test.DocumentExists","SELECT COUNT(*) FROM dbo.Документы WHERE КодДокумента=1",null,default)));
-        Assert.Equal(count,Assert.Single(await db.QueryAsync<int>("Test.WorkPreserved","SELECT COUNT(*) FROM dbo.ДокументыВРаботе WHERE КодДокумента=1",null,default)));
+        Assert.Equal(1,Assert.Single(await db.QueryAsync<int>("Test.OtherFound","""
+            SELECT COUNT (*)
+            FROM dbo.ДокументыНайденные
+            WHERE КодДокумента = 1
+            AND КодСотрудника = 2
+            """,null,default)));
+        Assert.Equal(1,Assert.Single(await db.QueryAsync<int>("Test.DocumentExists","""
+            SELECT COUNT (*)
+            FROM dbo.Документы
+            WHERE КодДокумента = 1
+            """,null,default)));
+        Assert.Equal(count,Assert.Single(await db.QueryAsync<int>("Test.WorkPreserved","""
+            SELECT COUNT (*)
+            FROM dbo.ДокументыВРаботе
+            WHERE КодДокумента = 1
+            """,null,default)));
     }
 }

@@ -35,11 +35,26 @@ public sealed class SqlNativeImageDeletionRepository(INonTransactionalDatabaseEx
         if (DocumentMergeRules.ReviewImageDeletion(current, request.ImageId) != DocumentArchiveMutationIssue.None) return DocumentSaveIssue.Denied;
         // Preserve the original fax history join exactly, including its historical columns. Do not 'repair' server semantics.
         var history = await database.QueryAsync<int>("Save.DeleteImage.History", """
-            SELECT CASE WHEN EXISTS(SELECT 1 FROM logEmail WHERE КодИзображенияДокумента=@ImageID)
-              OR EXISTS(SELECT 1 FROM [log] X INNER JOIN Факсы_ИзображенияДокументов f
-                ON X.КодФакса=f.КодИзображенияДокумента WHERE f.КодИзображенияДокумента=@ImageID)
-              OR EXISTS(SELECT 1 FROM logSaveDisk WHERE КодИзображенияДокумента=@ImageID)
-              OR EXISTS(SELECT 1 FROM logPrint WHERE КодИзображенияДокумента=@ImageID) THEN 1 ELSE 0 END;
+            SELECT CASE WHEN EXISTS (
+                SELECT 1
+                FROM logEmail
+                WHERE КодИзображенияДокумента = @ImageID)
+            OR EXISTS (
+                SELECT 1
+                FROM [log] X
+                INNER
+                JOIN Факсы_ИзображенияДокументов f ON X.КодФакса = f.КодИзображенияДокумента
+                WHERE f.КодИзображенияДокумента = @ImageID)
+            OR EXISTS (
+                SELECT 1
+                FROM logSaveDisk
+                WHERE КодИзображенияДокумента = @ImageID)
+            OR EXISTS (
+                SELECT 1
+                FROM logPrint
+                WHERE КодИзображенияДокумента = @ImageID) THEN 1
+            ELSE 0
+            END;
             """, new { ImageID = request.ImageId }, token).ConfigureAwait(false);
         if (history.Count != 1 || history[0] is not (0 or 1)) throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
         return history[0] == 0 ? DocumentSaveIssue.None : DocumentSaveIssue.Denied;

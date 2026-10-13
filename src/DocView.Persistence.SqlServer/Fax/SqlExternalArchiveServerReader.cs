@@ -26,7 +26,11 @@ public sealed class SqlExternalArchiveServerReader(IDatabaseExecutor database, I
     }
     private async Task<IReadOnlyList<ExternalArchiveServer>> ReadCoreAsync(int actor, CancellationToken token)
     {
-        var identities = await database.QueryAsync<int>("External.ServerActor", "SELECT TOP(2) КодСотрудника FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID();", null, token).ConfigureAwait(false);
+        var identities = await database.QueryAsync<int>("External.ServerActor", """
+            SELECT TOP (2) КодСотрудника
+            FROM Инвентаризация.dbo.Сотрудники
+            WHERE SID = SUSER_SID ();
+            """, null, token).ConfigureAwait(false);
         if (identities.Count != 1 || identities[0] != actor) throw new DeliveryRefusalException(DeliveryIssue.Denied);
         var rows = await discovery.DiscoverLocalArchivesAsync<object>(32, token).ConfigureAwait(false);
         var result = new List<ExternalArchiveServer>();
