@@ -1,0 +1,24 @@
+{
+  "Passed": true,
+  "Mode": "legacy",
+  "Checks": [
+    "MainGridVirtualization",
+    "MainSelectionPreserved",
+    "PreviewCommandBandPresent",
+    "PageNavigationEnabled",
+    "PageNavigationPreservesDocumentSelection",
+    "MainTracksPreserved",
+    "LookupSelectionAndVirtualization",
+    "LookupGeometryAndInputContract",
+    "BothWindowsUseRequestedMode",
+    "UnrelatedWindowNotOptedIn",
+    "NoGlobalFluentTheme",
+    "ScopedVectorIcons"
+  ],
+  "SyntheticData": true,
+  "Sql": false,
+  "Dpi": 1,
+  "Width": 1280,
+  "Height": 800,
+  "ToolbarHeight": 23
+}

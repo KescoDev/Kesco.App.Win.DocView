@@ -40,7 +40,7 @@ internal sealed class WorkspacePanelSplitter : Thumb
         AutomationProperties.SetAutomationId(this, id);
         AutomationProperties.SetName(this, columns ? "Изменить ширину панелей" : "Изменить высоту панелей");
         var border = new FrameworkElementFactory(typeof(Border));
-        border.SetValue(Border.BackgroundProperty, SystemColors.ControlBrush);
+        border.SetBinding(Border.BackgroundProperty, new System.Windows.Data.Binding(nameof(Background)) { RelativeSource = System.Windows.Data.RelativeSource.TemplatedParent });
         Template = new ControlTemplate(typeof(Thumb)) { VisualTree = border };
         DragStarted += (_, _) => { Begin(previewOnly: true); dragOrigin = Mouse.GetPosition(owner); };
         DragDelta += (_, _) =>

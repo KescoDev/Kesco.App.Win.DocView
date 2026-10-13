@@ -137,6 +137,7 @@ internal static class CommandIcons
         var style = new Style(typeof(Image)); var disabled = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
         disabled.Setters.Add(new Setter(UIElement.OpacityProperty, .4)); style.Triggers.Add(disabled); image.Style = style;
         RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.NearestNeighbor);
+        ExperimentalIcons.Attach(image, action);
         AutomationProperties.SetAutomationId(image, "Icon." + action); DialogCaptions.Name(image, "Иконка команды"); return image;
     }
     private static Image Pencil59()
@@ -151,6 +152,7 @@ internal static class CommandIcons
         var image = new Image { Source = source, Width = 16, Height = 16, Stretch = Stretch.Uniform, Focusable = false, IsHitTestVisible = false };
         var style = new Style(typeof(Image)); var disabled = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
         disabled.Setters.Add(new Setter(UIElement.OpacityProperty, .4)); style.Triggers.Add(disabled); image.Style = style;
+        ExperimentalIcons.Attach(image, "Preview.Edit");
         AutomationProperties.SetAutomationId(image, "Icon.Preview.Edit"); DialogCaptions.Name(image, "Редактировать изображение"); return image;
     }
     /// <summary>Replaces a source icon-only command without changing its behavior or accessible caption.</summary>

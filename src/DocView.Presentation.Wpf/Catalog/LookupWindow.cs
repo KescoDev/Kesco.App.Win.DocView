@@ -29,6 +29,7 @@ internal sealed class LookupWindow : Window, IOwnedLookupWindow
     internal LookupWindow(LookupViewModel controller)
     {
         LegacyParityVisuals.Dialog(this);
+        ExperimentalVisualTheme.Install(this);
         shutdown = new(CleanupAsync, action => Dispatcher.BeginInvoke(action), Close);
         this.controller = controller; Title = "Выбор из справочника — " + controller.Kind; Width = 720; Height = 620; MinWidth = 500; MinHeight = 450; WindowStartupLocation = WindowStartupLocation.CenterOwner;
         AutomationProperties.SetAutomationId(this, "Lookup.Window");

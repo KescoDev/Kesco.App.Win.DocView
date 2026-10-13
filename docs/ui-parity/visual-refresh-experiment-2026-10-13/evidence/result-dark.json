@@ -1,0 +1,25 @@
+{
+  "Passed": true,
+  "Mode": "dark",
+  "Checks": [
+    "MainGridVirtualization",
+    "MainSelectionPreserved",
+    "PreviewCommandBandPresent",
+    "PageNavigationEnabled",
+    "PageNavigationPreservesDocumentSelection",
+    "MainTracksPreserved",
+    "LookupSelectionAndVirtualization",
+    "LookupGeometryAndInputContract",
+    "BothWindowsUseRequestedMode",
+    "RequestedPalette",
+    "UnrelatedWindowNotOptedIn",
+    "NoGlobalFluentTheme",
+    "ScopedVectorIcons"
+  ],
+  "SyntheticData": true,
+  "Sql": false,
+  "Dpi": 1,
+  "Width": 1280,
+  "Height": 800,
+  "ToolbarHeight": 23
+}
