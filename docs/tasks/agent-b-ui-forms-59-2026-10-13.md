@@ -1,3 +1,9 @@
+# Уточнение ownership59/2 — обязательно перед продолжением
+
+А получил SQL и per-page rotation. [Физическое разделение](ownership-ui-sql-59-2026-10-13.md) имеет приоритет над разделом ownership ниже: PreviewViewModel/DocumentEditorViewModel, Content/DocumentEditingSession/read Signatures/SQL теперь принадлежат А. Б продолжает все семь UI пунктов, включая B59-05, но передаёт shared-core patches А. WPF остаётся только Б; принять точный focus/rotation handoff А. Пользователь требует0 SQL на любой выбор миниатюры, не добавлять refresh/revalidation из UI handlers. Сохранить имеющиеся локальные изменения, не reset/clean.
+
+---
+
 # Б — UI/FORMS-59
 
 Ветка **codex/agent-b-ui-forms-59-2026-10-13**. База `5ee360ab437feb4842ca4142fa72fcf9b26d2619` из актуального `codex/docview-rewrite`. [Общий план](parallel-ui-sql-59-2026-10-13.md), [разбор лога](../audits/ui-regressions-59-2026-10-13/log-triage.md). Пользователь поручил семь пунктов ниже; закрыть каждый реализацией и проверкой. SQL-оптимизация А будет назначена позже.

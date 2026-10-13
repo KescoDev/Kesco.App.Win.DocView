@@ -1,9 +1,9 @@
 {
   "schema_version": 4,
   "repository": "KescoDev/Kesco.App.Win.DocView",
-  "updated_at": "2026-10-13T15:18:11.457Z",
+  "updated_at": "2026-10-13T15:29:02.759Z",
   "owner": "ChatGPT coordinator",
-  "phase": "UI59_ACTIVE_A_AWAITING_SQL_SCOPE",
+  "phase": "PARALLEL59_A_SQL_ROTATION_B_UI",
   "integration_branch": "codex/docview-rewrite",
   "integration_source_sha": "8b4dbf8b3941aa9e6937eeef05903457d4da4a65",
   "integration_source_tree": "6effe804fc802fc267eff23717a37b61201c0f12",
@@ -15,15 +15,18 @@
   "agent_b_branch": "codex/agent-b-ui-forms-59-2026-10-13",
   "agents": {
     "A": {
-      "status": "WAIT_USER_SQL_TASK",
+      "status": "ASSIGNED",
       "branch": "codex/agent-a-sql-59-2026-10-13",
-      "task_id": "A-SQL59-AWAITING",
-      "task": "docs/tasks/agent-a-sql-59-awaiting-2026-10-13.md",
+      "task_id": "A-SQL-PAGE-ROTATION-59",
+      "task": "docs/tasks/agent-a-sql-page-rotation-59-2026-10-13.md",
       "source_base": "5ee360ab437feb4842ca4142fa72fcf9b26d2619",
       "allowed_integration_push": false,
-      "allowed_own_branch_push": false,
+      "allowed_own_branch_push": true,
       "autostart": false,
-      "process_started": false
+      "process_started": false,
+      "gui_allowed": true,
+      "expected_handoff": "docs/audits/agent-a-sql-page-rotation-59-2026-10-13/report.md",
+      "expected_receipt": "docs/audits/agent-a-sql-page-rotation-59-2026-10-13/report.json"
     },
     "B": {
       "status": "ASSIGNED",
@@ -41,13 +44,13 @@
     }
   },
   "ownership": {
-    "current_task": "docs/tasks/parallel-ui-sql-59-2026-10-13.md",
-    "A": "No product ownership yet; SQL scope awaits user",
-    "B": "UI/composition/scanner/grid/scroll paging/preview and variant navigation/forms/browser scope per B59, including formerly A-owned UI files",
-    "shared_file_policy": "One physical file owner. B owns B59 UI paths; future A SQL provider/contracts scope assigned separately with exact handoff for overlaps.",
+    "current_task": "docs/tasks/ownership-ui-sql-59-2026-10-13.md",
+    "A": "SQL/display snapshots, Application Content/DocumentEditingSession/read Signatures, Persistence Content/Signatures, all PreviewViewModel and DocumentEditorViewModel except protected host, per-page rotation; exact ownership doc",
+    "B": "WPF/UI/composition/scanner/grid/forms/browser, Core Archive/Search/FoundSearch/Content/ElectronicForms; A-owned shared VM changes only exact handoff",
+    "shared_file_policy": "A sole editor PreviewViewModel/DocumentEditorViewModel and read/render contracts; B sole WPF editor. B59-05 E2E remains B, shared-core patches applied by A. Exact pinned handoffs; no parallel same-file edits.",
     "protected_host_blob": "abf9a00dd0f61be53ee2f8530d805368d6b83e76"
   },
-  "ownership_revision": "UI59_B_UI_A_WAIT_SQL",
+  "ownership_revision": "59_2_A_SQL_ROTATION_B_UI_EXPLICIT_HANDOFF",
   "merge_plan": {
     "status": "MERGED_SCOPED_ACCEPTED",
     "merge_commit": "8b4dbf8b3941aa9e6937eeef05903457d4da4a65",
@@ -181,22 +184,22 @@
   "browser_change_approved": true,
   "browser_change_scope": "IE_POC_default_Chromium_Legacy_navigation_blocked_no_production_acceptance",
   "validation_policy": {
-    "current_task": "B-UI-FORMS-59",
+    "current_task": "PARALLEL59",
     "gui_allowed": true,
     "scope": "Focused per-agent scenarios only; no Full/soak/profiler",
     "production_acceptance": false,
     "original_tiff_files_available": false,
     "real_tiff_acceptance": "UNVERIFIED_UNTIL_USER_LOG_CONFIRMATION",
     "shared_stand_lock": false,
-    "current_assignment": "docs/tasks/agent-b-ui-forms-59-2026-10-13.md",
+    "current_assignment": "docs/tasks/ownership-ui-sql-59-2026-10-13.md",
     "gui_allowed_for_current_scope": true,
     "full_profiler_soak_allowed": false,
     "coordinator_runtime_rerun": false,
-    "current_scope": "B59 targeted actual UI/form/navigation regressions; no Full/soak/profiler"
+    "current_scope": "A59 zero-SQL/rotation and B59 UI/forms focused checks; no full/soak/profiler"
   },
   "shared_stand_review_rule": "No shared lock even within one session; unique invocation mutex, own PID/starttime/SessionId/descendants and synthetic fixtures; bounded supervisor, owned cleanup only.",
   "integration_evidence_policy": "exclude_all_B_screenshots_and_embedded_bundles_and_agent_a_desktop_evidence_directory_from_final_tree_preserve_pinned_review_links",
-  "latest_user_direction": "2026-10-13 18:11 MSK: create separate branches; B seven UI/forms corrections; A SQL task will follow later.",
+  "latest_user_direction": "2026-10-13 18:23 MSK: A gets image-load-once/zero SQL on any thumbnail selection and page-only rotation; trace_sql.xml supplied.",
   "audit_ownership": {
     "owner": "COORDINATOR",
     "task": "REVIEW_REV40_HANDOFFS",
@@ -756,17 +759,20 @@
   },
   "current_parallel_assignment": {
     "revision": 59,
-    "status": "B_ACTIVE_A_WAIT_USER",
+    "status": "BOTH_ASSIGNED",
     "A": {
-      "status": "WAIT_USER_SQL_TASK",
+      "status": "ASSIGNED",
       "branch": "codex/agent-a-sql-59-2026-10-13",
-      "task_id": "A-SQL59-AWAITING",
-      "task": "docs/tasks/agent-a-sql-59-awaiting-2026-10-13.md",
+      "task_id": "A-SQL-PAGE-ROTATION-59",
+      "task": "docs/tasks/agent-a-sql-page-rotation-59-2026-10-13.md",
       "source_base": "5ee360ab437feb4842ca4142fa72fcf9b26d2619",
       "allowed_integration_push": false,
-      "allowed_own_branch_push": false,
+      "allowed_own_branch_push": true,
       "autostart": false,
-      "process_started": false
+      "process_started": false,
+      "gui_allowed": true,
+      "expected_handoff": "docs/audits/agent-a-sql-page-rotation-59-2026-10-13/report.md",
+      "expected_receipt": "docs/audits/agent-a-sql-page-rotation-59-2026-10-13/report.json"
     },
     "B": {
       "status": "ASSIGNED",
@@ -1986,11 +1992,11 @@
     }
   },
   "next_stage_sql": {
-    "id": "PAGE-NAV-SQL-59",
-    "status": "WAIT_USER_SQL_TASK",
-    "assigned": false,
-    "summary": "Repeated signature snapshots and stamp-page reads during full-page navigation; no raw user trace in Git",
-    "branch": "codex/agent-a-sql-59-2026-10-13"
+    "id": "A-SQL-PAGE-ROTATION-59",
+    "status": "ASSIGNED",
+    "assigned": true,
+    "branch": "codex/agent-a-sql-59-2026-10-13",
+    "task": "docs/tasks/agent-a-sql-page-rotation-59-2026-10-13.md"
   },
   "previous_assignment_before59": {
     "agents": {
@@ -2036,5 +2042,13 @@
   },
   "integration_observed_head": "5ee360ab437feb4842ca4142fa72fcf9b26d2619",
   "parallel_source_base": "5ee360ab437feb4842ca4142fa72fcf9b26d2619",
-  "latest_log_triage": "docs/audits/ui-regressions-59-2026-10-13/log-triage.md"
+  "latest_log_triage": "docs/audits/ui-regressions-59-2026-10-13/log-triage.md",
+  "image_display_database_contract": {
+    "id": "IMAGE-DISPLAY-ZERO-SQL-59",
+    "rule": "All display data loaded once per image-load lifecycle; any thumbnail/full-page selection causes zero SQL, including cold page, focus return, mouse and keyboard",
+    "supersedes": "Historical per-page access/version/archive/stamp/signature revalidation on ordinary display",
+    "invalidation": "Explicit refresh, actual version/mutation/notification/new image or origin; no synthetic focus/click/TTL invalidation",
+    "write_authority": "Fresh mutation checks preserved"
+  },
+  "latest_sql_trace_review": "docs/audits/sql-page-navigation-59-2026-10-13/trace-review.md"
 }
