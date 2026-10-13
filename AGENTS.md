@@ -1,3 +1,9 @@
+# Дополнение57/3 — подпись снята, изображение не обновлено
+
+Пользователь13.10.2026 11:31 сообщил о stale image после снятия подписи со штампом. **Б ACTIVE [B57-04](docs/tasks/agent-b-stamp-removal-refresh-57-2026-10-13.md)** в своей нынешней ветке. Core signature producer/preview/overlay invalidation у Б; А применяет необходимый WPF/MainWindow handoff. Подтверждённое снятие обновляет full-frame/ROI без F5; base-only thumbnails сохраняются. Причина/actual fix ещё не подтверждены. Остальные57/2 задачи и ветки/ownership сохраняются.
+
+---
+
 # Дополнение А57/2 — 13.10.2026 11:25 МСК
 
 А в текущей ветке дополнительно выполняет [A57-06…09](docs/tasks/agent-a-shell-cursor-variants-57-2026-10-13.md): исходная иконка DocView в windows/tray, крестик main только сворачивает, явный Exit в main menu/tray завершает; курсор ожидания только над загружаемой панелью при свободной навигации; legacy glyph + одна дата в вариантах, images descending creation date, electronic form last.

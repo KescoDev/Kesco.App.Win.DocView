@@ -1,3 +1,9 @@
+# Дополнение57/3 — stamp removal refresh
+
+Выполнить также [B57-04](../../tasks/agent-b-stamp-removal-refresh-57-2026-10-13.md): после confirmed снятия подписи обновить full-frame/ROI без сброса base thumbnails. Core signature producer ваш; UI стык передать А. Ветки прежние, общий отчёт57 дополнить этим пунктом.
+
+---
+
 # Дополнение57/2 — прочитать до продолжения
 
 А получил [A57-06…09](../../tasks/agent-a-shell-cursor-variants-57-2026-10-13.md) и owns UI/native panel cursor/необходимый additive DatabaseActivity routing. Вы продолжаете B57 в своей ветке; эти shared files не менять, producer hooks через exact handoff. Free document navigation/cancellation должно согласоваться с panel cursor. SQL120/deadline unchanged. Ветки/основное задание57 прежние, новым сообщением не запускаются процессы.

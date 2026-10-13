@@ -1,3 +1,9 @@
+# Дополнение57/3 — снятие подписи штампа, 13.10.2026 11:31 МСК
+
+Б дополнительно исправляет [B57-04: stale image после снятия подписи со штампом](agent-b-stamp-removal-refresh-57-2026-10-13.md). Основной владелец non-UI signature producer/Core/Signatures + preview/overlay/cache Б, WPF signature pane/MainWindow/surface стык А через exact handoff. После confirmed removal обновляются полноразмерный кадр/ROI и подписи; base-only thumbnails не перезагружаются. Причина пока не установлена. Условия57/2 и задачи обоих сохраняются.
+
+---
+
 # Дополнение57/2 — 13.10.2026 11:25 МСК
 
 А дополнительно выполняет [иконки DocView, X→minimize, panel wait cursor и legacy варианты](agent-a-shell-cursor-variants-57-2026-10-13.md), пункты A57-06…09, в той же ветке. Б продолжает57, ветки не меняются.

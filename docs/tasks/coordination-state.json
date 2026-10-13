@@ -1,7 +1,7 @@
 {
   "schema_version": 4,
   "repository": "KescoDev/Kesco.App.Win.DocView",
-  "updated_at": "2026-10-13T08:25:32Z",
+  "updated_at": "2026-10-13T08:31:28Z",
   "owner": "ChatGPT coordinator",
   "phase": "PARALLEL57_SCANNER_UI_PDF_NAVIGATION_SQL",
   "integration_branch": "codex/docview-rewrite",
@@ -35,6 +35,13 @@
           "task": "docs/tasks/agent-a-shell-cursor-variants-57-2026-10-13.md",
           "status": "ASSIGNED"
         }
+      ],
+      "ui_handoffs": [
+        {
+          "task": "B57-04",
+          "producer": "B",
+          "scope": "Apply necessary stamp-removal refresh UI/MainWindow handoff; shared cursor stays A"
+        }
       ]
     },
     "B": {
@@ -51,13 +58,20 @@
       "autostart": false,
       "process_started": false,
       "expected_handoff": "docs/audits/agent-b-pdf-navigation-sql-57-2026-10-13/report.md",
-      "expected_receipt": "docs/audits/agent-b-pdf-navigation-sql-57-2026-10-13/report.json"
+      "expected_receipt": "docs/audits/agent-b-pdf-navigation-sql-57-2026-10-13/report.json",
+      "supplemental_tasks": [
+        {
+          "task_id": "B57-04",
+          "task": "docs/tasks/agent-b-stamp-removal-refresh-57-2026-10-13.md",
+          "status": "ASSIGNED_USER_REPORTED"
+        }
+      ]
     }
   },
   "ownership": {
     "current_task": "docs/tasks/parallel-scanner-pdf-sql-57-2026-10-13.md",
     "A": "Scanner/root eager tree, common main list style/profile/selection panes, surfaces/toolbars/icons; PreviewViewModel.Commands.cs + new Rotation57 partial; MainWindow/composition. Scope per plan57. Additional A57-06..09: tray/lifecycle/icons/resources; UI/native panel cursor and additive DatabaseActivity owner routing only if needed.",
-    "B": "PDF thumbnail lanes/cache/workers, viewer/editor navigation state, remaining SQL read-service/provider audit; PreviewViewModel except A Commands/Rotation57. Scope per plan57.",
+    "B": "PDF thumbnail lanes/cache/workers, viewer/editor navigation state, remaining SQL read-service/provider audit; PreviewViewModel except A Commands/Rotation57. Scope per plan57. B57-04 adds Core signature VM/panel producer paths; A owns WPF signature layout.",
     "shared_file_policy": "A owns surfaces/composition and Commands; B owns state/cache/lanes. Exact additive handoff for cross-owner edits; no moving refs. Coordinator shared docs. Cursor exception57/2: A sole owner DatabaseWaitCursor/UI native projection and necessary additive DatabaseActivity; B producer hooks exact handoff, timeout/deadline unchanged.",
     "protected_host_blob": "abf9a00dd0f61be53ee2f8530d805368d6b83e76"
   },
@@ -208,7 +222,7 @@
   },
   "shared_stand_review_rule": "No shared lock even within one session; unique invocation mutex, own PID/starttime/SessionId/descendants and synthetic fixtures; bounded supervisor, owned cleanup only.",
   "integration_evidence_policy": "exclude_all_B_screenshots_and_embedded_bundles_and_agent_a_desktop_evidence_directory_from_final_tree_preserve_pinned_review_links",
-  "latest_user_direction": "2026-10-13 11:25 MSK: append A57 legacy application icons, main close minimizes, explicit menu/tray exit, panel-scoped wait cursor and legacy image/form tiles with one creation date sorted descending/forms last.",
+  "latest_user_direction": "2026-10-13 11:31 MSK: removing stamp signature does not refresh image; assign B57-04 functional correction with A UI handoff; previous A57-06..09 remain active.",
   "audit_ownership": {
     "owner": "COORDINATOR",
     "task": "REVIEW_REV40_HANDOFFS",
@@ -1739,6 +1753,12 @@
       "id": "R57-07",
       "owner": "B",
       "status": "REMAINING_SQL_AUDIT_ACTUAL_EXECUTOR_COUNTS"
+    },
+    {
+      "id": "B57-04",
+      "owner": "B",
+      "status": "USER_REPORTED_STAMP_REMOVAL_STALE_IMAGE_CAUSE_UNCONFIRMED",
+      "task": "docs/tasks/agent-b-stamp-removal-refresh-57-2026-10-13.md"
     }
   ],
   "panel_wait_cursor_contract": {

@@ -1,3 +1,9 @@
+# Дополнение57/3 — stamp removal refresh
+
+Применить при необходимости точный UI handoff Б по [B57-04](../../tasks/agent-b-stamp-removal-refresh-57-2026-10-13.md). Non-UI signature producer у Б; ваши A57-01…09 сохраняются. Ветки прежние, общий отчёт57 дополнить этим пунктом.
+
+---
+
 # Дополнение57/2 — прочитать до продолжения
 
 В текущий пакет включены [A57-06…09](../../tasks/agent-a-shell-cursor-variants-57-2026-10-13.md): legacy application icons, X→minimize/explicit Exit, ожидание только своей панели, legacy variant tiles/date/order. Узкое изменение общего cursor/необходимого additive Activity owner routing теперь ваше, frozen deadline/SQL120 сохраняются. Ветки/основное задание57 прежние, новым сообщением не запускаются процессы.

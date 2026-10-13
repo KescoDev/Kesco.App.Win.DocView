@@ -1,3 +1,9 @@
+# Дополнение B57-04 — обязательный functional fix
+
+В текущей ветке также выполнить [обновление изображения после снятия подписи со штампом](agent-b-stamp-removal-refresh-57-2026-10-13.md), перед расширением общего SQL аудита. Core signature producer + preview/overlay invalidation ваши; UI handoff А. Не инвалидировать base-only thumbnails из-за stamp-only изменения. Включить в общий report Б57.
+
+---
+
 # Уточнение57/2 — А меняет shell/курсоры/варианты
 
 [Дополнение А57-06…09](agent-a-shell-cursor-variants-57-2026-10-13.md): А owns panel cursor/lifecycle/tray/variant UI. Глобальный wait курсор заменяется ожиданием конкретной панели, выбор другого документа должен работать до завершения загрузки. Б продолжает B57 keyboard/PDF/SQL, не правит DatabaseWaitCursor/UI/native projection/DatabaseActivity; при необходимости owner producer hook — exact handoff А. Deadline/SQL120 frozen. B57 source cancellation/latest-intent и A panel ownership должны быть совместимы; не возвращать blanket busy lock на главное окно. Прежнее слово frozen для cursor ниже заменено этим узким разрешением А; остальные ограничения действуют.
