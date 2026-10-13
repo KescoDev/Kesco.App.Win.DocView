@@ -268,6 +268,9 @@ public sealed partial class ArchiveWorkspaceViewModel : INotifyPropertyChanged, 
     /// <summary>Pages the common DocGrid without carrying the previous card or assuming work membership.</summary>
     public async Task PageAsync(int direction)
     { if (closed || !await PrepareNavigationAsync()) return; long version = ++selectionRevision; ClearSurface(); if (IsShared) await Shared!.PageAsync(direction); else if (IsSearch) await Search!.PageAsync(direction); else if (IsCatalog) await Catalog.PageAsync(direction); else await work.ChangePageAsync(direction); if (!closed && version == selectionRevision && !IsBusy) await RestoreSingleSelectionAsync(); }
+    /// <summary>Extends the visible list without leaving the current document or clearing its editor.</summary>
+    public Task LoadMoreAsync() => closed || IsExternalFile || IsBusy || !HasMore ? Task.CompletedTask :
+        IsShared ? Shared!.LoadMoreAsync() : IsSearch ? Search!.LoadMoreAsync() : IsCatalog ? Catalog.LoadMoreAsync() : work.LoadMoreAsync();
     private Task RestoreSingleSelectionAsync() => selection.Count == 1 && VisibleSelection.Count == 1 ? SelectDocumentsAsync(VisibleSelection) : Task.CompletedTask;
     /// <summary>Keeps the next visible row after a removed single selection; never fetches a hidden successor's card.</summary>
     private void SelectSurvivingNeighbour(IReadOnlyList<ArchiveDocumentRow> previous, ArchiveDocumentRow removed)
@@ -371,14 +374,20 @@ public sealed partial class ArchiveWorkspaceViewModel : INotifyPropertyChanged, 
                 foreach (var node in externalRoots) Folders.Add(node);
                 foreach (var node in fileRoots) Folders.Add(node);
             }
-            if (IsShared && !ReferenceEquals(sharedPage, Shared!.Documents)) { sharedPage = Shared.Documents; Documents = Shared.Documents.Select(ArchiveDocumentRow.FromShared).ToArray(); }
-            else if (IsSearch && !ReferenceEquals(searchPage, Search!.Documents)) { searchPage = Search.Documents; Documents = Search.Documents.Select(ArchiveDocumentRow.From).ToArray(); }
-            else if (IsCatalog && !ReferenceEquals(catalogPage, Catalog.Documents)) { catalogPage = Catalog.Documents; Documents = Catalog.Documents.Select(ArchiveDocumentRow.From).ToArray(); }
-            else if (IsWork && !ReferenceEquals(workPage, work.Documents)) { workPage = work.Documents; Documents = work.Documents.Select(ArchiveDocumentRow.From).ToArray(); }
+            if (IsShared && !ReferenceEquals(sharedPage, Shared!.Documents)) { Documents = ProjectRows(sharedPage, Shared.Documents, ArchiveDocumentRow.FromShared); sharedPage = Shared.Documents; }
+            else if (IsSearch && !ReferenceEquals(searchPage, Search!.Documents)) { Documents = ProjectRows(searchPage, Search.Documents, ArchiveDocumentRow.From); searchPage = Search.Documents; }
+            else if (IsCatalog && !ReferenceEquals(catalogPage, Catalog.Documents)) { Documents = ProjectRows(catalogPage, Catalog.Documents, ArchiveDocumentRow.From); catalogPage = Catalog.Documents; }
+            else if (IsWork && !ReferenceEquals(workPage, work.Documents)) { Documents = ProjectRows(workPage, work.Documents, ArchiveDocumentRow.From); workPage = work.Documents; }
             selection.SetContext(ReadContext, Sort); selection.ObservePage(Documents);
             PropertyChanged?.Invoke(this, new(null));
         }
         finally { IsApplyingState = false; }
+    }
+    private IReadOnlyList<ArchiveDocumentRow> ProjectRows<T>(IReadOnlyList<T>? previous, IReadOnlyList<T> next, Func<T, ArchiveDocumentRow> project) where T : class
+    {
+        bool append = previous is not null && previous.Count == Documents.Count && next.Count >= previous.Count;
+        for (int i = 0; append && i < previous!.Count; i++) append = ReferenceEquals(previous[i],next[i]);
+        return append ? Documents.Concat(next.Skip(previous!.Count).Select(project)).ToArray() : next.Select(project).ToArray();
     }
     /// <summary>Drains the catalog queue before its stand store is disposed; work/media lifetime remains with ArchiveViewModel.</summary>
     public async ValueTask DisposeAsync() { if (closed) return; closed = true; await CloseNavigationAsync(); selectionRevision++; selection.Clear(); work.PropertyChanged -= Changed; Catalog.PropertyChanged -= Changed; if (work.ReadMarks is { } marks) marks.PropertyChanged -= ReadMarksChanged; if (Shared is not null) { Shared.PropertyChanged -= Changed; await Shared.DisposeAsync(); } if (Search is not null) { Search.PropertyChanged -= Changed; await Search.DisposeAsync(); } await linkCapability.DisposeAsync(); await Catalog.DisposeAsync(); }

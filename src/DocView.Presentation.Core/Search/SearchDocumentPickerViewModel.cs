@@ -18,7 +18,7 @@ public sealed class SearchDocumentPickerViewModel : INotifyPropertyChanged, IAsy
     private string pageStatus = "";
     /// <summary>Captured reviewed read scope; changing criteria creates a new picker, never mutates this context.</summary>
     public AdHocQueryDocumentContext Context { get; }
-    /// <summary>Only the current hundred-row viewport; retained rows never confer continuing access.</summary>
+    /// <summary>Rows read in bounded portions; retained rows never confer continuing access.</summary>
     public IReadOnlyList<FoundDocument> Documents { get; private set; } = [];
     /// <summary>Current provider page offset.</summary>
     public int Offset { get; private set; }
@@ -28,6 +28,8 @@ public sealed class SearchDocumentPickerViewModel : INotifyPropertyChanged, IAsy
     public bool Loaded { get; private set; }
     /// <summary>Page request owns the navigation slot.</summary>
     public bool IsBusy { get; private set; }
+    /// <summary>Only the next portion is loading; existing rows and card remain interactive.</summary>
+    public bool IsAppending { get; private set; }
     /// <summary>Current metadata request owns the selection slot.</summary>
     public bool IsSelecting { get; private set; }
     /// <summary>Final revalidation is in progress; the View should disable duplicate OK input.</summary>
@@ -49,7 +51,7 @@ public sealed class SearchDocumentPickerViewModel : INotifyPropertyChanged, IAsy
     public Task LoadPageAsync(int offset = 0, CancellationToken token = default)
     {
         if (closed) return Task.CompletedTask;
-        var request = new PageRequest(offset); revision++; ClearSelection();
+        var request = new PageRequest(offset); revision++; ClearSelection(); IsAppending = false;
         Documents = []; HasMore = false; Loaded = false; pageStatus = ""; Status = "Загрузка документов…"; Changed();
         return page.RunAsync(async ct => { using var route = DatabaseActivity.RoutePanel(this, "List"); return await browser.DocumentsAsync(Context, request, ct); }, value =>
         {
@@ -62,12 +64,32 @@ public sealed class SearchDocumentPickerViewModel : INotifyPropertyChanged, IAsy
         }, _ => { Status = "Не удалось прочитать документы. Повторите загрузку."; Changed(); },
             busy => { IsBusy = busy; Changed(); }, token);
     }
+    /// <summary>Appends a single provider page without invalidating the selected card. A refresh supersedes this read.</summary>
+    public Task LoadMoreAsync(CancellationToken token = default)
+    {
+        if (closed || IsBusy || !HasMore || !Loaded) return Task.CompletedTask;
+        int next = checked(Offset + 100);
+        IsAppending = true;
+        return page.RunAsync(async ct =>
+        {
+            using var route = DatabaseActivity.RoutePanel(this, "List");
+            return await browser.DocumentsAsync(Context, new PageRequest(next), ct);
+        }, value =>
+        {
+            Documents = Documents.Concat(value.Items).DistinctBy(row => row.DocumentId).ToArray();
+            Offset = next; HasMore = value.HasMore;
+            pageStatus = Documents.Any(row => row.ContentMissing || row.SignatureWithoutForm)
+                ? "Ошибка целостности: есть документ без содержимого или подпись без формы. Результаты сохранены." : "";
+            Status = pageStatus; Changed();
+        }, _ => { Status = "Не удалось дочитать документы. Повторите загрузку."; Changed(); },
+            busy => { IsBusy = busy; if (!busy) IsAppending = false; Changed(); }, token);
+    }
     /// <summary>Rechecks one explicit current-page selection; late metadata cannot replace a newer card.</summary>
     public Task SelectAsync(int? id, CancellationToken token = default)
     {
         if (closed) return Task.CompletedTask;
         revision++; ClearSelection();
-        if (IsBusy || id is null || !Documents.Any(x => x.DocumentId == id)) { Changed(); return Task.CompletedTask; }
+        if (IsBusy && !IsAppending || id is null || !Documents.Any(x => x.DocumentId == id)) { Changed(); return Task.CompletedTask; }
         SelectedId = id; Status = pageStatus; Changed();
         return card.RunAsync(async ct => { using var route = DatabaseActivity.RoutePanel(this, "List"); return await browser.DetailsAsync(Context, id.Value, ct); }, details =>
         { Details = details; if (details is null) Status = "Документ больше не входит в доступный результат."; Changed(); },

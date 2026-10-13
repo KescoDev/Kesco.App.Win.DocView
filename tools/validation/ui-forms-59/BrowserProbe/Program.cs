@@ -37,11 +37,12 @@ internal static class Program
     private static async Task Run(Window window, string root, CancellationToken token)
     {
         var records = new ConcurrentQueue<object>();
-        int streams = 0, ticks = 0, clicks = 0, externalLaunches = 0, unintendedExternalNavigation = 0;
+        int streams = 0, ticks = 0, clicks = 0, posts = 0, externalLaunches = 0, unintendedExternalNavigation = 0;
         var builder = WebApplication.CreateSlimBuilder(); builder.Logging.ClearProviders(); builder.WebHost.UseUrls("http://127.0.0.1:0");
         await using var server = builder.Build();
         server.MapGet("/tick", (HttpContext c) => { Interlocked.Increment(ref ticks); return "ok"; });
         server.MapGet("/click", () => { Interlocked.Increment(ref clicks); return "ok"; });
+        server.MapPost("/posted", () => { Interlocked.Increment(ref posts); return Results.Content("<html><body>Postback completed inside the form</body></html>","text/html"); });
         server.MapGet("/external/{kind}", () => { Interlocked.Increment(ref unintendedExternalNavigation); return "Unexpected embedded navigation"; });
         server.MapGet("/form", () => Results.Content("""
             <html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"></head><body>
@@ -51,6 +52,7 @@ internal static class Program
             <a style="position:absolute;left:10px;top:190px;width:300px;height:35px" href="/external/script" onclick="window.open(this.href);return false">Script user link</a>
             <a style="position:absolute;left:10px;top:235px;width:300px;height:35px" href="#inside">Local fragment</a>
             <span id="inside">Fragment target</span>
+            <form method="post" action="/posted"><input type="hidden" name="synthetic" value="1"><button type="submit" style="position:absolute;left:10px;top:285px;width:250px;height:40px">Submit ordinary form</button></form>
             <script>
             window.streamMessages=0;
             window.receive=function(id){window.streamMessages++;(new Image()).src='/tick?id='+id+'&x='+new Date().getTime();};
@@ -137,6 +139,10 @@ internal static class Program
             records.Enqueue(new { Case = "KeyboardLink", Input = "Owned posted Enter on natively focused anchor, not hardware", externalLaunches });
             records.Enqueue(new { Case = "ExternalLinksPreserveForm", externalLaunches, unintendedExternalNavigation, clicks, NativeAlive = !browser.WaitForExitAsync(token).IsCompleted });
             if (externalLaunches != 5 || unintendedExternalNavigation != 0 || clicks != 2) throw new InvalidOperationException("Links replaced the form, duplicated a launch, or broke keyboard input.");
+            PostMessageW(input, 0x201, 1, (300 << 16) | 40); PostMessageW(input, 0x202, 0, (300 << 16) | 40);
+            for(int i=0;i<30&&posts==0;i++) await Task.Delay(100,token);
+            records.Enqueue(new { Case="OrdinaryPostbackStaysEmbedded",posts,externalLaunches,NativeAlive=!browser.WaitForExitAsync(token).IsCompleted });
+            if(posts!=1||externalLaunches!=5||browser.WaitForExitAsync(token).IsCompleted) throw new InvalidOperationException("Ordinary POST was lost, externalized, or terminated the form host.");
         }
         finally
         {

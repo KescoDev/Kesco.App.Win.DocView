@@ -26,6 +26,8 @@ internal sealed class ElectronicFormWorkflowWindow : Window, IOwnedLookupWindow,
     private readonly Func<int, CancellationToken, Task> refresh;
     private readonly bool child;
     private readonly DataGrid choices;
+    private readonly IncrementalRows59<ElectronicFormContract> contractRows59 = new();
+    private IncrementalGrid59? contractPaging59;
     private readonly StackPanel selection;
     private readonly Button previous, next;
     private readonly TextBlock status;
@@ -83,6 +85,7 @@ internal sealed class ElectronicFormWorkflowWindow : Window, IOwnedLookupWindow,
         var pages = new StackPanel { Orientation = Orientation.Horizontal }; selection.Children.Add(pages);
         previous = LegacyParityVisuals.ActionButton(new Button { Content = "Назад", Width = 80, Height = 25, Margin = new Thickness(0, 4, 5, 4) }); next = LegacyParityVisuals.ActionButton(new Button { Content = "Далее", Width = 80, Height = 25, Margin = new Thickness(0, 4, 5, 4) });
         AutomationProperties.SetAutomationId(previous, "EForm.Previous"); AutomationProperties.SetAutomationId(next, "EForm.Next"); pages.Children.Add(previous); pages.Children.Add(next);
+        if (child) pages.Visibility = Visibility.Collapsed;
         var web = new ContentControl(); AutomationProperties.SetAutomationId(web, "EForm.Browser"); DialogCaptions.Name(web, "Просмотр электронной формы"); root.Children.Add(web);
         browserWait = DatabaseWaitCursor.RegisterPanel(web, "Browser");
         listWait = DatabaseWaitCursor.RegisterPanel(choices, "List");
@@ -91,6 +94,16 @@ internal sealed class ElectronicFormWorkflowWindow : Window, IOwnedLookupWindow,
         browser = displayFactory?.Invoke(web) ?? new ElectronicFormDisplay(web, Path.Combine(AppContext.BaseDirectory, "BrowserHost", "DocView.Browser.Host.exe"), origins, logger);
         browser.StateChanged += DisplayChanged;
         editor = editorFactory?.Invoke(this); creation = creationFactory?.Invoke(this); DataContext = (object?)editor ?? creation;
+        if (child && creation is not null)
+        {
+            choices.ItemsSource = contractRows59.Items;
+            contractPaging59 = new(choices, () => !closing && !creation.IsBusy && creation.Contracts?.HasMore == true,
+                () => creation.Contracts?.Items.Count ?? 0, () => PageAsync(100),
+                error => logger.LogWarning(error, "Electronic form contract incremental read failed"));
+            var retry = new MenuItem { Header = "Повторить дозагрузку" }; retry.Click += (_, _) => contractPaging59.Retry();
+            choices.ContextMenu = new ContextMenu(); choices.ContextMenu.Items.Add(retry);
+            Closed += (_, _) => contractPaging59.Dispose();
+        }
         if (editor is not null) { waitBindings.Add(browserWait.Bind(editor, "Browser")); waitBindings.Add(listWait.Bind(editor, "List")); }
         if (creation is not null) { waitBindings.Add(browserWait.Bind(creation, "Browser")); waitBindings.Add(listWait.Bind(creation, "List")); }
         if (creation is not null && !child)
@@ -170,7 +183,8 @@ internal sealed class ElectronicFormWorkflowWindow : Window, IOwnedLookupWindow,
             if (creation is not null)
             {
                 if (!creation.IsBusy && creation.State != ElectronicFormCreationState.EditorOpened) selection.Visibility = Visibility.Visible;
-                choices.ItemsSource = child ? creation.Contracts?.Items : creation.Types?.Items;
+                if (child) { contractRows59.Set(creation.Contracts?.Items ?? []); contractPaging59?.Update(creation); }
+                else choices.ItemsSource = creation.Types?.Items;
                 choices.SelectedValuePath = child ? nameof(ElectronicFormContract.DocumentId) : nameof(ElectronicFormType.TypeId);
                 choices.SelectedValue = child ? creation.SelectedContractId : creation.SelectedTypeId;
                 selection.IsEnabled = !creation.IsBusy;

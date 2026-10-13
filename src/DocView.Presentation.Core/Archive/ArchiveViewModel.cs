@@ -393,6 +393,18 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
     /// <summary>Cancels and observes metadata, navigation and optional preview when the archive window closes.</summary>
     public async ValueTask DisposeAsync() { await external.DisposeAsync(); if (ReadMarks is not null) await ReadMarks.DisposeAsync(); selectionVersion++; Preview?.Cancel(); Messages?.Cancel(); await navigation.DisposeAsync(); await selection.DisposeAsync(); if (Preview is not null) await Preview.DisposeAsync(); if (Messages is not null) await Messages.DisposeAsync(); }
 
+    /// <summary>Appends one bounded ordered portion without restarting media, card or read-mark selection.</summary>
+    public Task LoadMoreAsync()
+    {
+        if (IsBusy || !HasMore || SelectedFolder is not { } folder) return Task.CompletedTask;
+        int next = checked(Offset + 100); var request = new PageRequest(next, sort: Sort);
+        return navigation.RunAsync(token => browser.LoadDocumentsAsync(folder.Key, request, token), page =>
+        {
+            Documents = Documents.Concat(page.Items).DistinctBy(row => row.WorkItemId).ToArray();
+            Offset = next; HasMore = page.HasMore; Error = ""; Status = $"Документы: {Documents.Count}.";
+        }, ReportError, value => IsBusy = value);
+    }
+
     private Task LoadPageAsync(int newOffset)
     {
         external.Cancel();

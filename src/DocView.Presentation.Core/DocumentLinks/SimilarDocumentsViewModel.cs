@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Collections.Immutable;
 using DocView.Application;
 using DocView.Domain;
 using Microsoft.Extensions.Logging;
@@ -39,6 +40,9 @@ public sealed class SimilarDocumentsViewModel : INotifyPropertyChanged, IAsyncDi
     private readonly CancellationTokenSource lifetime;
     private Task? disposal;
     private bool stopping;
+    private readonly LatestOperation additionalPages = new();
+    /// <summary>A bounded background portion is loading without replacing the visible candidates.</summary>
+    public bool IsAppending { get; private set; }
     /// <summary>Captured existing-document input; no dialog control can mutate this review.</summary>
     public DocumentPropertyReview Review { get; }
     /// <summary>Current source matching mode; type-configured behavior is the initial choice.</summary>
@@ -67,6 +71,7 @@ public sealed class SimilarDocumentsViewModel : INotifyPropertyChanged, IAsyncDi
         {
             var request = parameter as SimilarDocumentViewport ?? new(Mode, 0);
             if (!Enum.IsDefined(request.Mode) || request.Offset < 0) throw new ArgumentException("Invalid similarity viewport.");
+            additionalPages.Cancel();
             Mode = request.Mode; Offset = request.Offset; Page = null; SelectedDocumentId = null; Loaded = false;
             Status = "Загрузка похожих документов…"; Changed();
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token);
@@ -81,6 +86,20 @@ public sealed class SimilarDocumentsViewModel : INotifyPropertyChanged, IAsyncDi
             catch (Exception) { Status = "Не удалось получить похожие документы. Повторите загрузку."; throw; }
             finally { Changed(); }
         }, logger, _ => !stopping);
+    }
+
+    /// <summary>Extends the reviewed match list; a changed mode invalidates a late portion.</summary>
+    public Task LoadMoreAsync()
+    {
+        if (stopping || IsAppending || LoadCommand.IsRunning || Page?.HasMore != true) return Task.CompletedTask;
+        int next = checked(Offset + 100); var mode = Mode;
+        return additionalPages.RunAsync(token => service.ReadAsync(Review, mode, new(next,100),token), page =>
+        {
+            if (page is null) { Page = null; Loaded = false; SelectedDocumentId = null; Status = "Документ или права недоступны."; }
+            else { Page = page with { Items = Page!.Items.Concat(page.Items).DistinctBy(row=>row.DocumentId).ToImmutableArray() }; Offset = next; Status = ""; }
+            Changed();
+        }, _ => { Status = "Не удалось дочитать похожие документы. Повторите загрузку."; Changed(); },
+            busy => { IsAppending = busy; Changed(); }, lifetime.Token);
     }
 
     /// <summary>Accepts selection only from a successfully loaded visible current page, never an arbitrary ID.</summary>
@@ -99,7 +118,7 @@ public sealed class SimilarDocumentsViewModel : INotifyPropertyChanged, IAsyncDi
     private void Changed() { if (!stopping) PropertyChanged?.Invoke(this, new(null)); }
     /// <summary>Cancels its single pending read and joins command completion before the owner closes the dialog.</summary>
     public ValueTask DisposeAsync() => new(disposal ??= StopAsync());
-    private async Task StopAsync() { stopping = true; lifetime.Cancel(); await LoadCommand.DisposeAsync(); lifetime.Dispose(); PropertyChanged = null; }
+    private async Task StopAsync() { stopping = true; lifetime.Cancel(); await LoadCommand.DisposeAsync(); await additionalPages.DisposeAsync(); lifetime.Dispose(); PropertyChanged = null; }
 }
 
 /// <summary>Bounded page intent carried by command parameters; mode changes normally request offset zero.</summary>

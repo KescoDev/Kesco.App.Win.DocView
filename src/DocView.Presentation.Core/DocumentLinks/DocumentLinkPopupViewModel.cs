@@ -38,6 +38,12 @@ public sealed class DocumentLinkPopupNode : INotifyPropertyChanged
     /// <summary>Replaces only the confirmed direct page, releasing the previous page and its descendants.</summary>
     internal void Apply(DocumentLinkTreePage page, int offset)
     { Children.Clear(); foreach (var item in page.Items) Children.Add(new(Direction, item)); Loaded = true; Offset = offset; HasMore = page.HasMore; PropertyChanged?.Invoke(this, new(null)); }
+    internal void Append(DocumentLinkTreePage page, int offset)
+    {
+        var keys = Children.Where(node=>!node.IsPlaceholder).Select(node=>node.Item!.Key).ToHashSet();
+        foreach (var item in page.Items) if (keys.Add(item.Key)) Children.Add(new(Direction,item));
+        Offset = offset; HasMore = page.HasMore; PropertyChanged?.Invoke(this,new(null));
+    }
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
 }
@@ -107,6 +113,28 @@ public sealed class DocumentLinkPopupViewModel(CatalogBrowser browser, DocumentR
     });
     /// <summary>Loads only an expanded field/type group; stale detached nodes cannot issue new requests.</summary>
     public Task ExpandAsync(DocumentLinkPopupNode node) => node.Loaded ? Task.CompletedTask : PageAsync(node, 0);
+    /// <summary>Only expanded loaded groups may request another portion; collapsed branches cause no reads.</summary>
+    public DocumentLinkPopupNode? IncrementalTarget => VisibleGroups(Roots).FirstOrDefault(node=>node.Loaded&&node.HasMore);
+    /// <summary>Number of retained metadata nodes, used to stop no-progress retry loops.</summary>
+    public int LoadedNodeCount => Flatten().Count();
+    private static IEnumerable<DocumentLinkPopupNode> VisibleGroups(IEnumerable<DocumentLinkPopupNode> nodes)
+    {
+        foreach (var node in nodes.Where(node=>node.IsExpanded&&!node.IsPlaceholder))
+        { yield return node; foreach (var child in VisibleGroups(node.Children)) yield return child; }
+    }
+    /// <summary>Appends to one expanded group with the existing read authority and finite node bound.</summary>
+    public Task LoadMoreAsync()
+    {
+        if (closed || IsBusy || IncrementalTarget is not { } node) return Task.CompletedTask;
+        return Submit(async token =>
+        {
+            if (!Flatten().Contains(node)) return;
+            if (LoadedNodeCount + 100 > 2000) throw new InvalidOperationException("Link popup cache limit; show the document group in catalog.");
+            int next = checked(node.Offset + 100);
+            var page = await browser.LinkTreeAsync(context,documentId,node.Direction,node.Item?.Key,settings,new(next),token);
+            token.ThrowIfCancellationRequested(); node.Append(page,next); Status = "";
+        });
+    }
     /// <summary>Replaces one direct viewport; a popup context menu requests continuation explicitly.</summary>
     public Task PageAsync(DocumentLinkPopupNode node, int offset) => Submit(async token =>
     {

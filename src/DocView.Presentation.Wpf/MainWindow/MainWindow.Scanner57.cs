@@ -63,8 +63,13 @@ internal sealed partial class MainWindow
         ? "Сканер" + (scannerRoots.Count > 1 ? " · " + root : "") + (string.Equals(root, path, StringComparison.OrdinalIgnoreCase) ? "" : " · " + Path.GetRelativePath(root, path))
         : path;
 
-    private Task RefreshExternalDirectoryAsync() => externalFolderKind == IncomingFolderKind.Scanner && ScannerRootFor(externalFolder?.Directory ?? scannerRoot ?? "") is { } root
-        ? OpenScannerAsync(root) : externalFolder?.RefreshAsync(startupLifetime.Token) ?? Task.CompletedTask;
+    private async Task RefreshExternalDirectoryAsync()
+    {
+        if (externalFolderKind == IncomingFolderKind.Scanner && ScannerRootFor(externalFolder?.Directory ?? scannerRoot ?? "") is { } root)
+            await OpenScannerAsync(root);
+        else if (externalFolder is { } folder) await folder.RefreshAsync(startupLifetime.Token);
+        externalPaging59?.Retry();
+    }
 
     private Task OpenScannerAsync(string path)
     {

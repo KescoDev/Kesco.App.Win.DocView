@@ -17,6 +17,7 @@ internal sealed partial class MainWindow
     private TextBlock? externalFolderStatus;
     private bool externalFolderPaging;
     private bool externalFolderVisible;
+    private IncrementalGrid59? externalPaging59;
     private Task OpenExternalDirectoryAsync(string path, IncomingFolderKind kind)
     {
         if (kind == IncomingFolderKind.Scanner && !IsScannerDirectory(path)) return OpenScannerAsync(path);
@@ -97,17 +98,15 @@ internal sealed partial class MainWindow
                     AutomationProperties.SetAutomationId(item, id); item.Click += async (_, _) => await RunAsync(action); menu.Items.Add(item);
                 }
                 Item("Обновить", "External.Files.Refresh", RefreshExternalDirectoryAsync);
-                if (externalFolderKind != IncomingFolderKind.Scanner)
-                    Item("Следующие файлы и папки", "External.Files.More", ReadNextExternalFilesAsync, externalFolder?.HasMore == true && !externalFolderPaging);
+                Item("Повторить дозагрузку", "External.Files.More", () => { externalPaging59?.Retry(); return Task.CompletedTask; }, externalFolder?.HasMore == true && !externalFolderPaging);
                 Item("Вверх", "External.Files.Up", () => externalFolder is { } folder && Path.GetDirectoryName(folder.Directory) is { } parent
                     ? OpenExternalDirectoryAsync(parent, externalFolderKind) : Task.CompletedTask, externalFolder is { } current && Path.GetDirectoryName(current.Directory) is { } above &&
                         (externalFolderKind != IncomingFolderKind.Scanner || IsScannerDirectory(above)));
             };
-            externalFileList.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler(async (_, args) =>
-            {
-                if (args.VerticalChange > 0 && args.OriginalSource is ScrollViewer scroll && scroll.ScrollableHeight - scroll.VerticalOffset <= 2)
-                    await RunAsync(ReadNextExternalFilesAsync);
-            }));
+            externalPaging59 = new(externalFileList,
+                () => !closing && !externalOpening && !externalFolderPaging && externalFolderVisible && externalFolder?.HasMore == true,
+                () => externalFolder?.Entries.Count ?? 0, ReadNextExternalFilesAsync,
+                error => logger.LogWarning(error, "External folder incremental read failed"));
             externalFolderStatus = new() { TextWrapping = TextWrapping.Wrap }; DockPanel.SetDock(externalFolderStatus, Dock.Bottom); externalListPanel.Children.Add(externalFolderStatus);
             externalListPanel.Children.Add(externalFileList);
             externalFileList.PreviewKeyDown += async (_, args) =>
@@ -144,13 +143,14 @@ internal sealed partial class MainWindow
                 (externalFolderKind == IncomingFolderKind.Scanner ? ScannerStatusFor(folder.Directory) : "");
         }
         finally { updatingExternalSelection = false; }
+        externalPaging59?.Update((folder, folder.Sort));
     }
     private async Task ReadNextExternalFilesAsync()
     {
         if (externalFolderPaging || externalOpening || !externalFolderVisible || externalFolder is not { HasMore: true } folder) return;
         externalFolderPaging = true;
         try { await folder.NextAsync(startupLifetime.Token); }
-        finally { externalFolderPaging = false; }
+        finally { externalFolderPaging = false; UpdateState(); }
     }
     private async Task DisconnectExternalDirectoryAsync(LocalFileNavigationNode root)
     {

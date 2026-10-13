@@ -16,7 +16,10 @@ internal sealed class SimilarDocumentsWindow : Window, IOwnedLookupWindow
     private readonly SimilarDocumentsViewModel viewModel;
     private readonly TaskCompletionSource<SimilarDocumentDecision> completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private SimilarDocumentDecision result = new(SimilarDocumentChoice.Cancel);
-    private readonly Button leave, merge, previous, next;
+    private readonly Button leave, merge;
+    private readonly IncrementalRows59<SimilarDocument> rows = new();
+    private readonly IncrementalGrid59 incremental;
+    private bool rendering;
     internal SimilarDocumentsWindow(SimilarDocumentsViewModel viewModel)
     {
         this.viewModel = viewModel; DataContext = viewModel; Title = "Похожие документы"; DesktopLanguagePresentation.Mark(this, Window.TitleProperty); Width = 650; Height = 390;
@@ -37,11 +40,6 @@ internal sealed class SimilarDocumentsWindow : Window, IOwnedLookupWindow
         var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 8, 0, 0) }; DockPanel.SetDock(actions, Dock.Bottom); panel.Children.Add(actions);
         Button Action(string text, string id, Action execute)
         { var button = new Button { Content = text, MinWidth = 90, Height = 26, Margin = new Thickness(5, 0, 0, 0) }; AutomationProperties.SetAutomationId(button, id); button.Click += (_, _) => execute(); actions.Children.Add(button); return button; }
-        previous = Action("←", "Properties.Similar.Previous", () => viewModel.LoadCommand.Execute(new SimilarDocumentViewport(viewModel.Mode, Math.Max(0, viewModel.Offset - 100))));
-        next = Action("→", "Properties.Similar.Next", () => viewModel.LoadCommand.Execute(new SimilarDocumentViewport(viewModel.Mode, checked(viewModel.Offset + 100))));
-        previous.Width = previous.MinWidth = next.Width = next.MinWidth = 28;
-        DialogCaptions.Name(previous, "Предыдущая страница похожих документов");
-        DialogCaptions.Name(next, "Следующая страница похожих документов");
         leave = Action("Оставить", "Properties.Similar.Leave", () => Decide(new(SimilarDocumentChoice.KeepOwn)));
         merge = Action("Объединить", "Properties.Similar.Merge", () => Decide(new(SimilarDocumentChoice.Merge, viewModel.SelectedDocumentId)));
         var cancel = Action("Отмена", "Properties.Similar.Cancel", () => Close()); cancel.IsCancel = cancel.IsDefault = true;
@@ -51,9 +49,13 @@ internal sealed class SimilarDocumentsWindow : Window, IOwnedLookupWindow
         void Column(string caption, string property, double width) => grid.Columns.Add(new DataGridTextColumn { Header = caption, Binding = new Binding(property), Width = width });
         Column("Документ", nameof(SimilarDocument.Name), 160); Column("Тип", nameof(SimilarDocument.TypeName), 120); Column("Номер", nameof(SimilarDocument.Number), 100); Column("Дата", nameof(SimilarDocument.Date), 95);
         grid.Columns.Add(DialogCaptions.Static(new DataGridTextColumn { Header = "Описание", Binding = new Binding(nameof(SimilarDocument.Description)), Width = new DataGridLength(1, DataGridLengthUnitType.Star) }, System.Windows.Controls.DataGridColumn.HeaderProperty));
-        grid.SetBinding(ItemsControl.ItemsSourceProperty, new Binding("Page.Items")); grid.SelectionChanged += (_, _) => viewModel.Select((grid.SelectedItem as SimilarDocument)?.DocumentId); panel.Children.Add(grid);
+        grid.ItemsSource = rows.Items; grid.SelectionChanged += (_, _) => { if (!rendering) viewModel.Select((grid.SelectedItem as SimilarDocument)?.DocumentId); }; panel.Children.Add(grid);
+        incremental = new(grid, () => !viewModel.IsAppending && !viewModel.LoadCommand.IsRunning && viewModel.Page?.HasMore == true,
+            () => viewModel.Page?.Items.Length ?? 0, viewModel.LoadMoreAsync, _ => { });
+        var retry = new MenuItem { Header = "Повторить дозагрузку" }; retry.Click += (_, _) => incremental.Retry();
+        grid.ContextMenu = new ContextMenu(); grid.ContextMenu.Items.Add(retry);
         viewModel.PropertyChanged += Changed; viewModel.LoadCommand.PropertyChanged += Changed;
-        Closed += (_, _) => { viewModel.PropertyChanged -= Changed; viewModel.LoadCommand.PropertyChanged -= Changed; completion.TrySetResult(result); }; Update();
+        Closed += (_, _) => { incremental.Dispose(); viewModel.PropertyChanged -= Changed; viewModel.LoadCommand.PropertyChanged -= Changed; completion.TrySetResult(result); }; Update();
     }
     private void Decide(SimilarDocumentDecision decision) { if (viewModel.Accepts(decision)) { result = decision; Close(); } }
     private void Changed(object? sender, PropertyChangedEventArgs args) => Update();
@@ -61,8 +63,10 @@ internal sealed class SimilarDocumentsWindow : Window, IOwnedLookupWindow
     {
         leave.IsEnabled = viewModel.Accepts(new(SimilarDocumentChoice.KeepOwn));
         merge.IsEnabled = viewModel.Accepts(new(SimilarDocumentChoice.Merge, viewModel.SelectedDocumentId));
-        previous.IsEnabled = !viewModel.LoadCommand.IsRunning && viewModel.Offset > 0;
-        next.IsEnabled = !viewModel.LoadCommand.IsRunning && viewModel.Page?.HasMore == true;
+        rendering = true;
+        try { rows.Set(viewModel.Page?.Items.ToArray() ?? []); }
+        finally { rendering = false; }
+        incremental.Update(viewModel.Mode);
     }
     /// <summary>Returns only after actual closure; the property owner revalidates the frozen choice.</summary>
     internal Task<SimilarDocumentDecision> PickAsync() { Show(); return completion.Task; }

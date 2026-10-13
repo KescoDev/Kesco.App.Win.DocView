@@ -34,7 +34,9 @@ internal sealed partial class MainWindow : Window
     private readonly ArchiveInteractionService interactions;
     private readonly IAsyncDisposable logs;
     private readonly ILogger logger;
-    private readonly Button refresh, cancel, previous, next;
+    private readonly Button refresh, cancel;
+    private readonly IncrementalRows59<ArchiveDocumentRow> archiveRows59 = new();
+    private IncrementalGrid59? archivePaging59;
     private readonly TextBlock card;
     private readonly IAsyncDisposable? previewResources;
     private readonly IAsyncDisposable? editingResources;
@@ -172,7 +174,7 @@ internal sealed partial class MainWindow : Window
         DataContext = workspace;
         AutomationProperties.SetAutomationId(this, "DocView.MainWindow");
         simulateNotificationAction = simulateNotification;
-        refresh = ActionButton("Обновить (F5)", "Archive.Refresh", workspace.RefreshAsync);
+        refresh = ActionButton("Обновить (F5)", "Archive.Refresh", async () => { await workspace.RefreshAsync(); archivePaging59?.Retry(); });
         cancel = ActionButton("Отмена (Esc)", "Archive.Cancel", () => { workspace.Cancel(); return Task.CompletedTask; });
         renameFolder = ActionButton("Переименовать папку", "Archive.RenameFolder", OpenRenameAsync);
         folderRulesCommand = ActionButton("Правила папки…", "Archive.FolderRules", OpenFolderRulesAsync);
@@ -350,14 +352,10 @@ internal sealed partial class MainWindow : Window
         AutomationProperties.SetAutomationId(moveItem, "Folder.Move"); tree.ContextMenu.Items.Add(moveItem);
         WireFolderDragging(tree);
         var list = new DockPanel { Margin = new Thickness(0) };
-        var pager = new StackPanel { Orientation = Orientation.Horizontal };
-        previous = ActionButton("◀", "Archive.PreviousPage", () => workspace.PageAsync(-1));
-        next = ActionButton("▶", "Archive.NextPage", () => workspace.PageAsync(1));
-        foreach (var button in new[] { previous, next })
-        { button.Width = 27; button.Height = 23; button.Padding = new Thickness(3, 1, 3, 1); button.Margin = new Thickness(0, 0, 3, 0); }
-        pager.Children.Add(previous); pager.Children.Add(next);
-        DockPanel.SetDock(pager, Dock.Bottom); list.Children.Add(pager);
         documents = CreateDocumentGrid();
+        archivePaging59 = new(documents, () => !closing && !initializingWorkspace && !workspace.IsExternalFile && !workspace.IsBusy && workspace.HasMore,
+            () => workspace.Documents.Count, workspace.LoadMoreAsync,
+            error => logger.LogWarning(error, "Archive incremental read failed"));
         documents.SelectionChanged += async (_, _) =>
         {
             if (model.IsReconcilingSelection || workspace.IsApplyingState) return;
@@ -458,7 +456,7 @@ internal sealed partial class MainWindow : Window
         VirtualizingPanel.SetIsVirtualizing(grid, true);
         VirtualizingPanel.SetVirtualizationMode(grid, VirtualizationMode.Recycling);
         VirtualizingPanel.SetCacheLength(grid, new VirtualizationCacheLength(0));
-        grid.SetBinding(ItemsControl.ItemsSourceProperty, new Binding(nameof(workspace.Documents)));
+        grid.ItemsSource = archiveRows59.Items;
         grid.Columns.Add(ArchiveReadStateColumn.Create());
         void Column(string header, string property, int width, string? format = null) => grid.Columns.Add(new DataGridTextColumn
         { Header = header, SortMemberPath = property, Binding = new Binding(property) { StringFormat = format }, Width = width });
@@ -512,6 +510,9 @@ internal sealed partial class MainWindow : Window
     {
         if (ReferenceEquals(sender, workspace))
         {
+            restoringGridSelection = true;
+            try { archiveRows59.Set(workspace.Documents); }
+            finally { restoringGridSelection = false; }
             if (documentPeople is { } people && (people.Context != workspace.ReadContext || workspace.Details?.DocumentId != people.DocumentId))
             { people.Cancel(); if (documents.ContextMenu is { } menu) menu.IsOpen = false; }
             subscriptions?.SelectDocument(workspace.Details?.DocumentId);
@@ -548,6 +549,8 @@ internal sealed partial class MainWindow : Window
         if (archiveList is not null) archiveList.IsEnabled = !externalOpening;
         if (externalFileList is not null) externalFileList.IsEnabled = !externalOpening;
         if (documents is not null) documents.IsEnabled = !initializingWorkspace && !workspace.IsPreparingNavigation && !externalOpening;
+        archivePaging59?.Update((workspace.ReadContext, workspace.Sort));
+        if (externalFolder is { } folder59) externalPaging59?.Update((folder59, folder59.Sort));
         ApplyDisplayProfile();
         listWait?.SetLoading(workspace.IsBusy || workspace.IsCardBusy || scannerReadCancellation is not null);
         externalListWait?.SetLoading(externalOpening || externalFolderPaging);
@@ -884,6 +887,8 @@ internal sealed partial class MainWindow : Window
             { logger.LogWarning(error,"Failed scanner enumeration drained during shutdown"); }
             await ExternalFileOpenDrain.WaitAsync(externalOpenTask, externalCloseLimit.Token);
             if (!await CloseExternalFileAsync(externalCloseLimit.Token)) { if (fatalShutdown) return; closing = false; IsEnabled = true; UpdateState(); return; }
+            archivePaging59?.Dispose();
+            externalPaging59?.Dispose();
             await DisposeScannerWatchesAsync();
             if (externalFolder is not null) { await externalFolder.DisposeAsync(); externalFolder = null; }
         }

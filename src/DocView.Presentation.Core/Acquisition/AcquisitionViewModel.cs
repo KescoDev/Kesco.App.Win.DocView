@@ -47,6 +47,36 @@ public sealed class AcquisitionViewModel(IIncomingFileSource source, Acquisition
         receipt.Issue != DeliveryIssue.CleanupFailed;
     /// <summary>Current bounded page; preview/import never enumerate the whole directory on the UI thread.</summary>
     public IncomingFilePage? Page { get; private set; }
+    /// <summary>Additional file metadata is loading, with the existing selection retained.</summary>
+    public bool IsAppending { get; private set; }
+    /// <summary>Source-wide ordering is applied before bounded file paging.</summary>
+    public IncomingFileSort Sort { get; private set; } = IncomingFileSort.Default;
+    /// <summary>Only providers with an ordered read contract enable column sorting.</summary>
+    public bool CanSort => source is IIncomingFileSortedSource;
+    /// <summary>Changes whole-source ordering and refreshes the first page.</summary>
+    public Task SortAsync(IncomingFileSort sort)
+    {
+        if (IsBusy || !CanSort || Sort == sort) return Task.CompletedTask;
+        Sort = sort; return RefreshAsync();
+    }
+    private ValueTask<IncomingFilePage> ReadPageAsync(string? continuation, CancellationToken token) =>
+        source is IIncomingFileSortedSource ordered ? ordered.ListSortedAsync(Sort, continuation, token) : source.ListAsync(continuation, token);
+    /// <summary>Appends a bounded file portion without touching captured import or preview ownership.</summary>
+    public Task LoadMoreAsync()
+    {
+        if (closing || IsBusy || Page?.Continuation is not { } continuation) return Task.CompletedTask;
+        return RunAsync(async token =>
+        {
+            IsAppending = true; Changed();
+            try
+            {
+                var page = await ReadPageAsync(continuation,token); token.ThrowIfCancellationRequested();
+                Page = page with { Items = Page!.Items.Concat(page.Items).DistinctBy(file=>file.RelativeName,StringComparer.OrdinalIgnoreCase).ToImmutableArray() };
+                Status = "Файлы: " + Page.Items.Length + ".";
+            }
+            finally { IsAppending = false; Changed(); }
+        });
+    }
     /// <summary>Explicit current-page multi-selection; selected file versions remain captured across await.</summary>
     public ImmutableArray<IncomingFile> Selected
     {
@@ -66,7 +96,7 @@ public sealed class AcquisitionViewModel(IIncomingFileSource source, Acquisition
             Page = new([file], null); Selected = [file]; Preview = null; IsStale = false; Status = "Выбран файл для просмотра. Сохранение требует отдельной команды.";
             return;
         }
-        var page = await source.ListAsync(continuation, token); token.ThrowIfCancellationRequested();
+        var page = await ReadPageAsync(continuation, token); token.ThrowIfCancellationRequested();
         Page = page; Selected = []; Preview = null; IsStale = false; Status = "Файлы: " + page.Items.Length + ".";
     });
     /// <summary>Previews one captured file through the existing isolated renderer port, never opens a UI path.</summary>
