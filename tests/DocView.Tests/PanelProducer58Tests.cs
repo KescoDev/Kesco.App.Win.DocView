@@ -17,15 +17,15 @@ public sealed class PanelProducer58Tests
         var events = new ConcurrentQueue<DatabaseActivityChange>();
         using var observe = DatabaseActivity.ObserveChanges(e => { events.Enqueue(e); return Task.CompletedTask; });
         var renderer = new BlockingRenderer();
-        await using var first = new PreviewViewModel(new DocumentPreviewService(new Images(), renderer, NullLogger<DocumentPreviewService>.Instance));
-        await using var second = new PreviewViewModel(new DocumentPreviewService(new Images(), renderer, NullLogger<DocumentPreviewService>.Instance));
+        await using var first = new PreviewViewModel(new DocumentPreview(new Images(), renderer, NullLogger<DocumentPreview>.Instance));
+        await using var second = new PreviewViewModel(new DocumentPreview(new Images(), renderer, NullLogger<DocumentPreview>.Instance));
         Guid a = Guid.NewGuid(), b = Guid.NewGuid(), unrelated = Guid.NewGuid();
         using var bindA = DatabaseActivity.BindPanel(first, "Content", a);
         using var bindB = DatabaseActivity.BindPanel(second, "Content", b);
         using var outside = DatabaseActivity.RoutePanel(unrelated);
-        var pending = first.SelectDocumentAsync(new(1, 1), new(1, "fixture", "PDF", "", null, "", 0, 1, default, default));
+        var pending = first.SelectDocumentAsync(new(1), new(1, "fixture", "PDF", "", null, "", 0, 1, default, default));
         await renderer.Entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
-        await second.SelectDocumentAsync(new(1, 1), new(2, "fixture", "PDF", "", null, "", 0, 2, default, default));
+        await second.SelectDocumentAsync(new(1), new(2, "fixture", "PDF", "", null, "", 0, 2, default, default));
         first.Clear(); renderer.Release.TrySetResult(); await pending;
         Assert.Null(first.Frame); Assert.NotNull(second.Frame); Assert.Equal(unrelated, DatabaseActivity.CurrentPanelOwner);
         Assert.Equal(0, DatabaseActivity.ActiveCount);
@@ -81,6 +81,34 @@ public sealed class PanelProducer58Tests
                 Assert.DoesNotContain("#", uri.Query); if (template.Contains('#')) Assert.NotEmpty(uri.Fragment);
             }
         }
+    }
+    [Fact]
+    public async Task FormConsumerUsesBoundPreviewBrowserAtResolveAndShow()
+    {
+        var fixture = new DocumentViewerContentTests.Fixture(); await using var preview = new PreviewViewModel(fixture.Catalog);
+        var reader = new FormsReader(); var display = new Display();
+        await using var model = new ElectronicFormViewModel(preview,
+            new ElectronicFormNavigationService(reader, new ElectronicFormNavigationPolicy(), NullLogger.Instance), display,
+            f => f(), new HashSet<string> { "https://forms.example.test" }, null, true, NullLogger.Instance);
+        Guid owner = Guid.NewGuid(); using var binding = DatabaseActivity.BindPanel(preview, "Browser", owner);
+        await preview.SelectContextAsync(DocumentViewerContentTests.Scope, DocumentViewerContentTests.Details());
+        await preview.SelectVariantAsync(new(ContentVariantKind.ElectronicData, 1));
+        await display.Loaded.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.Equal(owner, reader.Owner); Assert.Equal(owner, display.Owner); Assert.Null(DatabaseActivity.CurrentPanelOwner);
+    }
+    private sealed class FormsReader : IElectronicFormReader
+    {
+        internal Guid? Owner;
+        public Task<ElectronicFormMetadata?> ReadFormAsync(DocumentReadContext context, int documentId, CancellationToken token)
+        { Owner = DatabaseActivity.CurrentPanelOwner; return Task.FromResult<ElectronicFormMetadata?>(new(1, 1, true, true, "https://forms.example.test/form")); }
+    }
+    private sealed class Display : IElectronicFormDisplay
+    {
+        public event Action<ElectronicFormDisplayState>? StateChanged;
+        internal Guid? Owner; internal readonly TaskCompletionSource Loaded = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public Task ShowAsync(Uri address, CancellationToken token)
+        { Owner = DatabaseActivity.CurrentPanelOwner; StateChanged?.Invoke(ElectronicFormDisplayState.Loaded); Loaded.TrySetResult(); return Task.CompletedTask; }
+        public Task ClearAsync(CancellationToken token) => Task.CompletedTask;
     }
     private sealed class Images : IDocumentImageCatalog
     {
