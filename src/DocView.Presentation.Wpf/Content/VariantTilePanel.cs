@@ -9,7 +9,7 @@ namespace DocView.Presentation.Wpf;
 internal sealed class VariantTilePanel : VirtualizingPanel, IScrollInfo
 {
     internal const double TileHeight = 44;
-    private const double MinimumWidth = 185;
+    private const double MinimumWidth = 86;
     private double offset, extent, width, height;
     private int columns = 1;
     public bool CanHorizontallyScroll { get; set; }

@@ -3,6 +3,7 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
+    <ApplicationIcon>Assets/Shell/DocView.ico</ApplicationIcon>
     <!-- The user-facing apphost name is independent of the managed WPF assembly/resource identity. -->
     <DocViewMainExecutableName>DocView.exe</DocViewMainExecutableName>
     <!-- Isolated stand builds keep manually opened archive windows usable during migration. -->
@@ -38,6 +39,7 @@
     <None Include="../../licenses/MailKit-4.18.1.txt;../../licenses/MimeKit-4.18.1.txt;../../licenses/BouncyCastle-2.7.0.txt" Link="licenses/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Resource Include="Assets/Icons/*.png" />
     <Resource Include="Assets/Startup/LegacyCabinet.gif" />
+    <EmbeddedResource Include="Assets/Shell/DocView.ico" LogicalName="DocView.LegacyIcon" />
     <ProjectReference Include="../DocView.Application/DocView.Application.csproj" />
     <ProjectReference Include="../DocView.Presentation.Core/DocView.Presentation.Core.csproj" />
     <ProjectReference Include="../DocView.Persistence.SqlServer/DocView.Persistence.SqlServer.csproj" />

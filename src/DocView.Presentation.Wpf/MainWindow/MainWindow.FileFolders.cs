@@ -19,6 +19,7 @@ internal sealed partial class MainWindow
     private bool externalFolderVisible;
     private Task OpenExternalDirectoryAsync(string path, IncomingFolderKind kind)
     {
+        if (kind == IncomingFolderKind.Scanner && !IsScannerDirectory(path)) return OpenScannerAsync(path);
         if (closing || externalOpening || nativeSaveBusy) return Task.CompletedTask;
         if (externalFolderVisible && workspace.IsExternalFile && externalFolder is { } current &&
             string.Equals(current.Directory, Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase)) return Task.CompletedTask;
@@ -51,7 +52,7 @@ internal sealed partial class MainWindow
     private async Task<LocalFolderSession> PrepareLocalFolderAsync(string path, IncomingFolderKind kind, CancellationToken token)
     {
         var access = new ExternalDirectoryAccess(Environment.ProcessPath!);
-        var source = await Task.Run(() => access.Open(path, kind));
+        var source = await access.OpenAsync(path, kind, token);
         LocalFolderSession? session = null;
         try
         {
@@ -59,7 +60,7 @@ internal sealed partial class MainWindow
             {
                 if (!closing && externalFolderVisible && !workspace.IsPreparingNavigation && ReferenceEquals(externalFolder, session) && workspace.IsExternalFile)
                 { workspace.ShowExternalDirectory(session!.Directory, session.Entries); UpdateFolderList(); }
-            });
+            }, readAllPages: true);
             await session.RefreshAsync(token); return session;
         }
         catch { if (session is not null) await session.DisposeAsync(); else await source.DisposeAsync(); throw; }
@@ -69,12 +70,13 @@ internal sealed partial class MainWindow
         string directory = Path.GetDirectoryName(path)!;
         if (externalFolder is not null && string.Equals(externalFolder.Directory, directory, StringComparison.OrdinalIgnoreCase))
         { await externalFolder.SelectFileAsync(Path.GetFileName(path), token); return; }
-        var prepared = await PrepareLocalFolderAsync(directory, IncomingFolderKind.SystemFolder, token);
+        var kind = IsScannerDirectory(directory) ? IncomingFolderKind.Scanner : IncomingFolderKind.SystemFolder;
+        var prepared = await PrepareLocalFolderAsync(directory, kind, token);
         try { await prepared.SelectFileAsync(Path.GetFileName(path), token); }
         catch { await prepared.DisposeAsync(); throw; }
         var previous = externalFolder; externalFolder = null;
         if (previous is not null) await previous.DisposeAsync();
-        externalFolder = prepared; externalFolderKind = IncomingFolderKind.SystemFolder;
+        externalFolder = prepared; externalFolderKind = kind;
         workspace.ShowExternalDirectory(directory, prepared.Entries);
     }
     private void ShowFolderList()
@@ -93,10 +95,12 @@ internal sealed partial class MainWindow
                     var item = new MenuItem { Header = caption, IsEnabled = enabled };
                     AutomationProperties.SetAutomationId(item, id); item.Click += async (_, _) => await RunAsync(action); menu.Items.Add(item);
                 }
-                Item("Обновить", "External.Files.Refresh", () => externalFolder?.RefreshAsync(startupLifetime.Token) ?? Task.CompletedTask);
-                Item("Следующие файлы и папки", "External.Files.More", ReadNextExternalFilesAsync, externalFolder?.HasMore == true && !externalFolderPaging);
+                Item("Обновить", "External.Files.Refresh", RefreshExternalDirectoryAsync);
+                if (externalFolderKind != IncomingFolderKind.Scanner)
+                    Item("Следующие файлы и папки", "External.Files.More", ReadNextExternalFilesAsync, externalFolder?.HasMore == true && !externalFolderPaging);
                 Item("Вверх", "External.Files.Up", () => externalFolder is { } folder && Path.GetDirectoryName(folder.Directory) is { } parent
-                    ? OpenExternalDirectoryAsync(parent, externalFolderKind) : Task.CompletedTask, externalFolder is { } current && Path.GetDirectoryName(current.Directory) is not null);
+                    ? OpenExternalDirectoryAsync(parent, externalFolderKind) : Task.CompletedTask, externalFolder is { } current && Path.GetDirectoryName(current.Directory) is { } above &&
+                        (externalFolderKind != IncomingFolderKind.Scanner || IsScannerDirectory(above)));
             };
             externalFileList.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler(async (_, args) =>
             {
@@ -109,7 +113,7 @@ internal sealed partial class MainWindow
             {
                 if (args.Key != System.Windows.Input.Key.F5 || externalFolder is null) return;
                 args.Handled = true;
-                try { await externalFolder.RefreshAsync(startupLifetime.Token); }
+                try { await RefreshExternalDirectoryAsync(); }
                 catch (OperationCanceledException) { }
                 catch (Exception error) { logger.LogWarning(error, "External folder refresh failed"); }
             };
@@ -123,15 +127,26 @@ internal sealed partial class MainWindow
         updatingExternalSelection = true;
         try
         {
-            externalFileList.ItemsSource = folder.Entries;
-            externalFileList.SelectedItem = folder.Entries.FirstOrDefault(row => string.Equals(row.FullPath, externalFilePath, StringComparison.OrdinalIgnoreCase));
-            if (externalFolderStatus is not null) externalFolderStatus.Text = folder.Directory + (folder.Error.Length > 0 ? " · " + folder.Error : "");
+            var selected = externalFileList.SelectedItems.OfType<LocalFileNavigationNode>().Select(row => row.FullPath).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            if (externalOpening) { selected.Clear(); if (externalFilePath is not null) selected.Add(externalFilePath); }
+            var stableEntries = workspace.ExternalEntriesInDirectory(folder.Directory);
+            var entries = externalFolderKind == IncomingFolderKind.Scanner ? stableEntries.Where(row => !row.IsDirectory).ToArray() : stableEntries;
+            var sorted = SortExternalRows(entries);
+            var retained = sorted.ToHashSet();
+            for (int i=externalGridRows.Count-1;i>=0;i--) if (!retained.Contains(externalGridRows[i])) externalGridRows.RemoveAt(i);
+            for (int i=0;i<sorted.Count;i++)
+            { int old=externalGridRows.IndexOf(sorted[i]); if(old<0)externalGridRows.Insert(i,sorted[i]); else if(old!=i)externalGridRows.Move(old,i); }
+            if (!ReferenceEquals(externalFileList.ItemsSource,externalGridRows)) externalFileList.ItemsSource=externalGridRows;
+            foreach(var row in externalGridRows) if(selected.Contains(row.FullPath)&&!externalFileList.SelectedItems.Contains(row)) externalFileList.SelectedItems.Add(row);
+            if (externalFolderStatus is not null) externalFolderStatus.Text = ExternalDirectoryCaption(folder.Directory) +
+                (folder.Error.Length > 0 ? " · " + folder.Error : "") +
+                (externalFolderKind == IncomingFolderKind.Scanner ? scannerEnumerationStatus : "");
         }
         finally { updatingExternalSelection = false; }
     }
     private async Task ReadNextExternalFilesAsync()
     {
-        if (externalFolderPaging || externalOpening || !externalFolderVisible || externalFolder is not { HasMore: true } folder) return;
+        if (externalFolderKind == IncomingFolderKind.Scanner || externalFolderPaging || externalOpening || !externalFolderVisible || externalFolder is not { HasMore: true } folder) return;
         externalFolderPaging = true;
         try { await folder.NextAsync(startupLifetime.Token); }
         finally { externalFolderPaging = false; }

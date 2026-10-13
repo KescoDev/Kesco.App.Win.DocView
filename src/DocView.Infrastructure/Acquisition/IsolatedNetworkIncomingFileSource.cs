@@ -19,7 +19,9 @@ public sealed class IsolatedNetworkIncomingFileSource : IIncomingFileSource, IIn
     private readonly Guid sourceId;
     private readonly SemaphoreSlim commands = new(1, 1);
     private readonly CancellationTokenSource lifetime = new();
-    private readonly Channel<IncomingFileChange> notifications = Channel.CreateBounded<IncomingFileChange>(1);
+    private readonly Channel<IncomingFileChange> notifications = Channel.CreateBounded<IncomingFileChange>(256);
+    private readonly bool recursiveWatch;
+    private int watchOverflow;
     private readonly Dictionary<Guid, ReadHold> holds = [];
     private Process? process;
     private DecoderJob? job;
@@ -29,7 +31,7 @@ public sealed class IsolatedNetworkIncomingFileSource : IIncomingFileSource, IIn
     private bool reserved, closed, failed;
 
     /// <summary>Captures scope only; no network/OS call or background process starts until an explicit read/watch.</summary>
-    public IsolatedNetworkIncomingFileSource(string executable, string directory, IncomingFolderKind kind, Guid sourceId)
+    public IsolatedNetworkIncomingFileSource(string executable, string directory, IncomingFolderKind kind, Guid sourceId, bool recursiveWatch = false)
     {
         if (!Path.IsPathFullyQualified(executable) || executable.StartsWith("\\\\", StringComparison.Ordinal) ||
             !Path.GetExtension(executable).Equals(".exe", StringComparison.OrdinalIgnoreCase) || !directory.StartsWith("\\\\", StringComparison.Ordinal) ||
@@ -37,6 +39,7 @@ public sealed class IsolatedNetworkIncomingFileSource : IIncomingFileSource, IIn
             directory.Length > 1024 || directory.Any(char.IsControl) || !Enum.IsDefined(kind) || sourceId == Guid.Empty)
             throw new ArgumentException("A configured network source is required.");
         this.executable = executable; this.directory = directory; this.kind = kind; this.sourceId = sourceId;
+        this.recursiveWatch = recursiveWatch;
     }
 
     /// <inheritdoc />
@@ -97,7 +100,11 @@ public sealed class IsolatedNetworkIncomingFileSource : IIncomingFileSource, IIn
     {
         // Explicitly initializes only this configured scope's watcher; no synthetic file lookup.
         _ = await RequestAsync(new("watch"), token).ConfigureAwait(false);
-        await foreach (var item in notifications.Reader.ReadAllAsync(token).ConfigureAwait(false)) yield return item;
+        await foreach (var item in notifications.Reader.ReadAllAsync(token).ConfigureAwait(false))
+        {
+            if (Interlocked.Exchange(ref watchOverflow, 0) != 0) yield return new(IncomingChangeKind.RescanRequired, null);
+            yield return item;
+        }
     }
 
     private async ValueTask<IncomingWorkerResponse> RequestAsync(IncomingWorkerCommand command, CancellationToken token)
@@ -147,7 +154,7 @@ public sealed class IsolatedNetworkIncomingFileSource : IIncomingFileSource, IIn
                 ?? throw new DeliveryRefusalException(DeliveryIssue.Unavailable);
             job = new DecoderJob(process);
             await Task.WhenAll(control.WaitForConnectionAsync(token), events.WaitForConnectionAsync(token)).ConfigureAwait(false);
-            await NativePrintProtocol.WriteAsync(control, new IncomingWorkerCommand("init", directory, kind, sourceId, staging), token).ConfigureAwait(false);
+            await NativePrintProtocol.WriteAsync(control, new IncomingWorkerCommand("init", directory, kind, sourceId, staging, RecursiveWatch: recursiveWatch), token).ConfigureAwait(false);
             var ready = await NativePrintProtocol.ReadAsync<IncomingWorkerResponse>(control, token).ConfigureAwait(false);
             if (ready.Issue != DeliveryIssue.None) throw new DeliveryRefusalException(ready.Issue);
             eventReader = ReadEventsAsync();
@@ -161,8 +168,9 @@ public sealed class IsolatedNetworkIncomingFileSource : IIncomingFileSource, IIn
         {
             while (!lifetime.IsCancellationRequested)
             {
-                _ = await NativePrintProtocol.ReadAsync<IncomingFileChange>(events!, lifetime.Token).ConfigureAwait(false);
-                notifications.Writer.TryWrite(new(IncomingChangeKind.RescanRequired, null));
+                var change = await NativePrintProtocol.ReadAsync<IncomingFileChange>(events!, lifetime.Token).ConfigureAwait(false);
+                if (!notifications.Writer.TryWrite(recursiveWatch ? change : new(IncomingChangeKind.RescanRequired, null)))
+                    Interlocked.Exchange(ref watchOverflow, 1);
             }
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }

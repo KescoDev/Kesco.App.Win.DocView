@@ -9,18 +9,17 @@ namespace DocView.Presentation.Wpf;
 internal sealed class NativeBrowserWaitProjection : IDisposable
 {
     private readonly NativeBrowserView browser;
-    private readonly IDisposable database;
+    private readonly Guid? panel;
     private DispatcherOperation? pending;
     private bool disposed;
     internal NativeBrowserWaitProjection(NativeBrowserView browser)
     {
         this.browser = browser;
-        // B coordinator is registered at startup before any view: its acknowledged change applies first.
-        database = DatabaseActivity.ObserveChanges(_ => RefreshAsync());
-        DesktopPageLoadObservation.Changed += Changed;
-        browser.SetDesktopWait(Mouse.OverrideCursor == Cursors.Wait);
+        panel = DatabaseWaitCursor.FindPanel(browser);
+        DatabaseWaitCursor.PanelChanged += Changed;
+        browser.SetDesktopWait(DatabaseWaitCursor.IsPanelWaiting(panel, browser.Dispatcher));
     }
-    private void Changed() { _ = RefreshAsync(); }
+    private void Changed(Guid owner, bool waiting) { if (owner == panel) _ = RefreshAsync(); }
     private Task RefreshAsync()
     {
         if (browser.Dispatcher.HasShutdownStarted || browser.Dispatcher.HasShutdownFinished) return Task.CompletedTask;
@@ -31,13 +30,13 @@ internal sealed class NativeBrowserWaitProjection : IDisposable
             pending = browser.Dispatcher.InvokeAsync(() =>
             {
                 pending = null;
-                if (!disposed) browser.SetDesktopWait(Mouse.OverrideCursor == Cursors.Wait);
+                if (!disposed) browser.SetDesktopWait(DatabaseWaitCursor.IsPanelWaiting(panel, browser.Dispatcher));
             }, DispatcherPriority.Background);
         }, DispatcherPriority.Background).Task;
     }
     public void Dispose()
     {
         if (disposed) return; disposed = true;
-        DesktopPageLoadObservation.Changed -= Changed; database.Dispose(); pending?.Abort(); pending = null;
+        DatabaseWaitCursor.PanelChanged -= Changed; pending?.Abort(); pending = null;
     }
 }

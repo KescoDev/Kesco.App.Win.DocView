@@ -156,6 +156,7 @@ internal sealed partial class MainWindow
             }
         }
         finally { applyingDisplay = false; }
+        ApplyExternalProfile();
     }
     /// <summary>Captures a completed manual column reorder/resize; does not perform file I/O on the event handler.</summary>
     private void CaptureColumns()
@@ -217,11 +218,13 @@ internal sealed partial class MainWindow
     private Task OpenColumnsAsync()
     {
         if (closing || columnsWindow is not null) return Task.CompletedTask;
-        var profile = display.Profile(workspace.ListStyle) with { Sort = workspace.Sort };
+        var originStyle = workspace.ListStyle;
+        var profile = display.Profile(originStyle) with { Sort = workspace.IsExternalFile ? display.Profile(DocumentListStyle.DiskImages).Sort : workspace.Sort };
         columnsWindow = new(new(profile), async value =>
         {
             display.SetProfile(value);
-            if (!closing && workspace.ListStyle == value.Style) await workspace.SetSortAsync(value.Sort);
+            if (!closing && workspace.ListStyle == originStyle && !workspace.IsExternalFile) await workspace.SetSortAsync(value.Sort);
+            if (workspace.IsExternalFile) UpdateFolderList();
             appliedProfile = null; ApplyDisplayProfile();
         })
         { Owner = this }; columnsWindow.Closed += (_, _) => columnsWindow = null; columnsWindow.Show(); return Task.CompletedTask;

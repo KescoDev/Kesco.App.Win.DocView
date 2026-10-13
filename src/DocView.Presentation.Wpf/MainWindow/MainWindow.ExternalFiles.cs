@@ -69,11 +69,8 @@ internal sealed partial class MainWindow
                 ToolTip = path, Padding = new Thickness(4), HorizontalScrollBarVisibility = ScrollBarVisibility.Auto };
             AutomationProperties.SetAutomationId(caption, "External.FilePath"); DockPanel.SetDock(caption, Dock.Top); panel.Children.Add(caption);
             panel.Children.Add(visual);
-            var selected = workspace.ShowExternalFile(path);
+            workspace.ShowExternalFile(path);
             externalFileList ??= CreateExternalFileList();
-            updatingExternalSelection = true;
-            try { externalFileList.ItemsSource = workspace.ExternalFilesInDirectory(path); externalFileList.SelectedItem = selected; }
-            finally { updatingExternalSelection = false; }
             externalViewer = panel; externalEditor = prepared; externalEditorSurface = visual; externalFilePath = path;
             prepared = null; visual = null;
             externalViewerHost.Children.Add(panel); archiveViewer!.Visibility = Visibility.Collapsed;
@@ -98,22 +95,49 @@ internal sealed partial class MainWindow
     }
     private DataGrid CreateExternalFileList()
     {
-        var grid = new DataGrid { AutoGenerateColumns = false, IsReadOnly = true, SelectionMode = DataGridSelectionMode.Single };
-        grid.Columns.Add(new DataGridTextColumn { Header = "Файл", Binding = new System.Windows.Data.Binding(nameof(LocalFileNavigationNode.Caption)) });
-        grid.Columns.Add(new DataGridTextColumn { Header = "Полный путь", Binding = new System.Windows.Data.Binding(nameof(LocalFileNavigationNode.FullPath)) });
-        grid.Columns.Add(new DataGridTextColumn { Header = "Размер", Binding = new System.Windows.Data.Binding("File.Length") });
-        grid.Columns.Add(new DataGridTextColumn { Header = "Дата", Binding = new System.Windows.Data.Binding("File.DisplayDate") { StringFormat = "dd.MM.yyyy HH:mm" } });
+        var grid = new DataGrid { AutoGenerateColumns = false, IsReadOnly = true, SelectionMode = DataGridSelectionMode.Extended };
+        grid.Columns.Add(ArchiveReadStateColumn.Create());
+        foreach (var field in Enum.GetValues<DocView.Domain.DocumentSortField>().Where(field => field != DocView.Domain.DocumentSortField.IsRead))
+            grid.Columns.Add(new DataGridTextColumn { Header = DocumentColumnDraft.CaptionFor(field), SortMemberPath = field.ToString(),
+                Binding = new System.Windows.Data.Binding(field.ToString()) { StringFormat = field is DocView.Domain.DocumentSortField.DocumentDate ? "dd.MM.yyyy" : null } });
+        DocumentGridPresentation.Apply(grid);
+        grid.Sorting += (_, args) =>
+        {
+            args.Handled = true;
+            var profile = display.Profile(DocView.Application.DocumentListStyle.DiskImages);
+            display.SetProfile(profile with { Sort = profile.Sort.Click(Enum.Parse<DocView.Domain.DocumentSortField>(args.Column.SortMemberPath)) });
+            UpdateFolderList(); ApplyExternalProfile();
+        };
+        grid.ColumnReordered += (_, _) => CaptureExternalColumns();
+        grid.PreviewMouseLeftButtonUp += (_, _) => CaptureExternalColumns();
         grid.CanUserAddRows = false; grid.CanUserDeleteRows = false; grid.EnableRowVirtualization = true;
         AutomationProperties.SetAutomationId(grid, "External.Files");
+        externalListWait = DatabaseWaitCursor.RegisterPanel(grid, "List.Files");
         grid.SelectionChanged += async (_, _) =>
         {
-            if (updatingExternalSelection || externalOpening || grid.SelectedItem is not LocalFileNavigationNode node) return;
+            if (updatingExternalSelection || externalOpening) return;
+            if (grid.SelectedItems.Count != 1)
+            {
+                var selected = grid.SelectedItems.OfType<LocalFileNavigationNode>().ToArray();
+                if (!await CloseExternalFileAsync(startupLifetime.Token))
+                {
+                    updatingExternalSelection = true;
+                    try { grid.SelectedItems.Clear(); if (externalGridRows.FirstOrDefault(row => row.FullPath == externalFilePath) is { } current) grid.SelectedItems.Add(current); }
+                    finally { updatingExternalSelection = false; }
+                    UpdateState(); return;
+                }
+                ShowFolderList(); updatingExternalSelection = true;
+                try { grid.SelectedItems.Clear(); foreach (var row in selected) grid.SelectedItems.Add(row); }
+                finally { updatingExternalSelection = false; }
+                UpdateState(); return;
+            }
+            if (grid.SelectedItem is not LocalFileNavigationNode node) return;
             if (node.IsDirectory) { await RunAsync(() => OpenExternalDirectoryAsync(node.FullPath, externalFolderKind)); return; }
             await RunAsync(() => OpenExternalFileAsync(node.FullPath, startupLifetime.Token));
             if (externalFilePath is not null)
             {
                 updatingExternalSelection = true;
-                try { grid.SelectedItem = externalFolder?.Entries.FirstOrDefault(n => string.Equals(n.FullPath, externalFilePath, StringComparison.OrdinalIgnoreCase)); }
+                try { grid.SelectedItem = externalGridRows.FirstOrDefault(n => string.Equals(n.FullPath, externalFilePath, StringComparison.OrdinalIgnoreCase)); }
                 finally { updatingExternalSelection = false; }
             }
         };

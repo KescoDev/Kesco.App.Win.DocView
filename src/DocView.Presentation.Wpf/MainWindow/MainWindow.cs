@@ -51,7 +51,7 @@ internal sealed partial class MainWindow : Window
     {
         Dispatcher.VerifyAccess(); if (fatalShutdown) return;
         fatalShutdown = true; ShutdownExitCode = 1;
-        startupLifetime.Cancel(); externalOpenCancellation?.Cancel(); workspace.Cancel();
+        startupLifetime.Cancel(); externalOpenCancellation?.Cancel(); scannerReadCancellation?.Cancel(); workspace.Cancel();
         model.ReadMarks?.CancelPendingWrites(); IsEnabled = false;
         Close();
     }
@@ -121,6 +121,8 @@ internal sealed partial class MainWindow : Window
         this.formWorkflowFactory = formWorkflowFactory;
         this.localOutputFactory = localOutputFactory;
         this.featureEntries = featureEntries;
+        LegacyApplicationIcon.Install(); Icon = LegacyApplicationIcon.Source;
+        SourceInitialized += (_, _) => trayIcon ??= new(this, RequestExit);
         this.nativeSave = nativeSave;
         this.archiveOutputFactory = archiveOutputFactory;
         this.language = language;
@@ -204,7 +206,7 @@ internal sealed partial class MainWindow : Window
         if (featureEntries?.ExternalFolders is not null) workspace.ConfigureExternalNavigation([
             new(DocView.Application.LegacyWorkspaceContext.FaxIn, "Входящие факсы", "External.FaxIn"),
             new(DocView.Application.LegacyWorkspaceContext.FaxOut, "Исходящие факсы", "External.FaxOut"),
-            new(DocView.Application.LegacyWorkspaceContext.Scaner, "Сканированные документы", "External.Scaner"),
+            new(DocView.Application.LegacyWorkspaceContext.Scaner, "Сканер", "External.Scaner"),
             new(DocView.Application.LegacyWorkspaceContext.SystemFolder, "Папка на диске…", "External.SystemFolder")]);
         AutomationProperties.SetAutomationId(tree, "Archive.Folders");
         tree.SetBinding(ItemsControl.ItemsSourceProperty, new Binding(nameof(workspace.Folders)));
@@ -240,12 +242,13 @@ internal sealed partial class MainWindow : Window
         };
         tree.SelectedItemChanged += async (_, e) =>
         {
-            if (model.IsReconcilingSelection || workspace.IsApplyingState || restoringTreeSelection) return;
+            if (e.NewValue is null || model.IsReconcilingSelection || workspace.IsApplyingState || restoringTreeSelection) return;
             long refusal = workspace.NavigationRefusalVersion; var origin = workspace.ReadContext;
             try
             {
                 if (e.NewValue is LocalFileNavigationNode fileNode)
                 {
+                    scannerReadCancellation?.Cancel();
                     if (fileNode.IsDirectory) await RunAsync(() => OpenExternalDirectoryAsync(fileNode.FullPath, externalFolderKind));
                     if (!fileNode.IsDirectory)
                     {
@@ -255,12 +258,12 @@ internal sealed partial class MainWindow : Window
                     return;
                 }
                 if (e.NewValue is ExternalNavigationNode) return;
-                if (e.NewValue is SharedFolderNode shared && !shared.IsPlaceholder) { await RunAsync(() => workspace.SelectAsync(shared)); return; }
+                if (e.NewValue is SharedFolderNode shared && !shared.IsPlaceholder) { scannerReadCancellation?.Cancel(); await RunAsync(() => workspace.SelectAsync(shared)); return; }
                 if (e.NewValue is SearchNavigationNode found && !found.IsPlaceholder && (!workspace.IsSearch || !ReferenceEquals(workspace.Search?.Selected, found)))
-                { await RunAsync(() => SelectSearchNodeAsync(found)); return; }
-                if (e.NewValue is FolderNode folder && (!workspace.IsWork || !ReferenceEquals(folder, model.SelectedFolder))) await RunAsync(() => workspace.SelectAsync(folder));
-                else if (e.NewValue is CatalogNavigationNode catalogNode && !catalogNode.IsPlaceholder && (!workspace.IsCatalog || workspace.Catalog.Path != catalogNode.Item.Path || workspace.Catalog.Preferences is null)) await RunAsync(() => workspace.SelectAsync(catalogNode));
-                else if (e.NewValue is CatalogDocumentNode pinned && !pinned.IsPlaceholder && (!workspace.IsCatalog || workspace.Catalog.ReadContext != new DocumentNodeContext(pinned.DocumentId, pinned.Direction))) await RunAsync(() => workspace.SelectAsync(pinned));
+                { scannerReadCancellation?.Cancel(); await RunAsync(() => SelectSearchNodeAsync(found)); return; }
+                if (e.NewValue is FolderNode folder && (!workspace.IsWork || !ReferenceEquals(folder, model.SelectedFolder))) { scannerReadCancellation?.Cancel(); await RunAsync(() => workspace.SelectAsync(folder)); }
+                else if (e.NewValue is CatalogNavigationNode catalogNode && !catalogNode.IsPlaceholder && (!workspace.IsCatalog || workspace.Catalog.Path != catalogNode.Item.Path || workspace.Catalog.Preferences is null)) { scannerReadCancellation?.Cancel(); await RunAsync(() => workspace.SelectAsync(catalogNode)); }
+                else if (e.NewValue is CatalogDocumentNode pinned && !pinned.IsPlaceholder && (!workspace.IsCatalog || workspace.Catalog.ReadContext != new DocumentNodeContext(pinned.DocumentId, pinned.Direction))) { scannerReadCancellation?.Cancel(); await RunAsync(() => workspace.SelectAsync(pinned)); }
             }
             finally
             {
@@ -447,6 +450,7 @@ internal sealed partial class MainWindow : Window
             GridLinesVisibility = DataGridGridLinesVisibility.Horizontal
         };
         AutomationProperties.SetAutomationId(grid, "Archive.Documents");
+        InitializeListWait(grid);
         // Keep the bounded data page separate from its viewport: recycled containers
         // are created on demand, with no offscreen row cache or outer ScrollViewer.
         ScrollViewer.SetCanContentScroll(grid, true);
@@ -543,6 +547,8 @@ internal sealed partial class MainWindow : Window
         if (externalFileList is not null) externalFileList.IsEnabled = !externalOpening;
         if (documents is not null) documents.IsEnabled = !initializingWorkspace && !workspace.IsPreparingNavigation && !externalOpening;
         ApplyDisplayProfile();
+        listWait?.SetLoading(workspace.IsBusy || workspace.IsCardBusy || scannerReadCancellation is not null);
+        externalListWait?.SetLoading(externalOpening || externalFolderPaging);
         SyncVisibleSelection();
         shell.UpdateViewState(new(closing, workWindow is not null || nativeSaveBusy || NativeCommandIsOpen || externalOpening, catalogDialog is not null, searchActionBusy,
             Initializing: initializingWorkspace, NativeOperationOpen: NativeCommandIsOpen, NativeCopyReady: NativeCopyReady));
@@ -573,6 +579,7 @@ internal sealed partial class MainWindow : Window
         if (lastMessageVisibility != model.Messages?.IsVisible)
         { lastMessageVisibility = model.Messages?.IsVisible; ApplyMessagePlacement(); }
         UpdatePreview();
+        ApplyRightPaneSelection();
     }
 
     /// <summary>Builds the page surface and view-only navigation; decoding stays behind the application port.</summary>
@@ -823,7 +830,7 @@ internal sealed partial class MainWindow : Window
     private async Task RunAsync(Func<Task> action)
     {
         if (closing) return;
-        try { await action(); }
+        try { using var route = listWait?.Route(); await action(); }
         catch (OperationCanceledException) when (closing) { logger.LogDebug("Presentation action cancelled by shutdown"); }
         catch (Exception error) { logger.LogError(error, "Presentation action failed: {ExceptionType}", error.GetType().Name); model.ShowInteractionFailure(); }
     }
@@ -857,6 +864,9 @@ internal sealed partial class MainWindow : Window
         base.OnClosing(e);
         if (allowClose) return;
         e.Cancel = true;
+        if (!explicitExit && !fatalShutdown && !systemEnding)
+        { WindowState = WindowState.Minimized; return; }
+        explicitExit = false;
         if (closing) return;
         FlushLayoutCapture();
         closing = true; IsEnabled = false;
@@ -864,8 +874,13 @@ internal sealed partial class MainWindow : Window
         {
             using var externalCloseLimit = new CancellationTokenSource(TimeSpan.FromMinutes(2));
             externalOpenCancellation?.Cancel();
+            scannerReadCancellation?.Cancel();
+            try { await scannerReadTask.WaitAsync(externalCloseLimit.Token); }
+            catch (Exception error) when (!externalCloseLimit.IsCancellationRequested)
+            { logger.LogWarning(error,"Failed scanner enumeration drained during shutdown"); }
             await ExternalFileOpenDrain.WaitAsync(externalOpenTask, externalCloseLimit.Token);
             if (!await CloseExternalFileAsync(externalCloseLimit.Token)) { if (fatalShutdown) return; closing = false; IsEnabled = true; UpdateState(); return; }
+            if (scannerWatch is { } currentWatch) { scannerWatch = null; await currentWatch.DisposeAsync(); }
             if (externalFolder is not null) { await externalFolder.DisposeAsync(); externalFolder = null; }
         }
         catch (Exception error)
@@ -976,6 +991,7 @@ internal sealed partial class MainWindow : Window
             if (editingResources is DocumentEditingRuntime drainedEditors) drainedEditors.ViewsChanged -= EditingViewsChanged;
             if (nativeSave is not null) await nativeSave.DisposeAsync();
             if (editingResources is not null) await editingResources.DisposeAsync();
+            DisposeListWait();
             copyEvents?.Dispose();
             if (webSelections is not null) await webSelections.DisposeAsync();
             if (workspaceStartup is not null) await workspaceStartup;

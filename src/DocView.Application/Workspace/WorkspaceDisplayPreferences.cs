@@ -64,6 +64,8 @@ public sealed record WorkspaceDisplayPreferences(WorkspaceLayoutPreference Layou
 {
     /// <summary>One successful main viewport; contains no path or authorization context and never opens a document.</summary>
     public LastImageViewport? LastViewport { get; init; }
+    /// <summary>Single main document-list profile. Historic profiles remain available for migration and service views.</summary>
+    public DocumentListProfile? UnifiedProfile { get; init; }
     /// <summary>Preserves the original two-argument public constructor for existing callers.</summary>
     public WorkspaceDisplayPreferences(WorkspaceLayoutPreference Layout, IReadOnlyList<DocumentListProfile> Profiles)
         : this(Layout, Profiles, null) { }
@@ -96,9 +98,9 @@ public sealed record WorkspaceDisplayPreferences(WorkspaceLayoutPreference Layou
             Profiles is null || Profiles.Count > Enum.GetValues<DocumentListStyle>().Length ||
             Profiles.Any(x=>x is null || !Enum.IsDefined(x.Style)) || Profiles.Select(x=>x.Style).Distinct().Count()!=Profiles.Count)
             throw new InvalidDataException("Invalid workspace display preferences.");
-        foreach(var profile in Profiles)
+        foreach(var profile in UnifiedProfile is { } unified ? Profiles.Append(unified) : Profiles)
         {
-            if(profile.Sort is null || profile.Columns is null || profile.Columns.Count!=9 ||
+            if(!Enum.IsDefined(profile.Style) || profile.Sort is null || profile.Columns is null || profile.Columns.Count!=9 ||
                 profile.Columns.Any(x=>x is null || !Enum.IsDefined(x.Field) || x.Position is < 0 or > 8 || !Valid(x.Width,35,2000)) ||
                 profile.Columns.Select(x=>x.Field).Distinct().Count()!=9 || profile.Columns.Select(x=>x.Position).Distinct().Count()!=9 ||
                 !profile.Columns.Any(x=>x.Visible)) throw new InvalidDataException("Invalid document column profile.");
