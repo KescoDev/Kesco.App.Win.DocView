@@ -1,0 +1,82 @@
+﻿{
+    "Results":  [
+                    {
+                        "Id":  "R58-02-producers",
+                        "Result":  "PASS"
+                    },
+                    {
+                        "Id":  "R58-02-native-registered-panels",
+                        "Result":  "PASS"
+                    },
+                    {
+                        "Id":  "R58-02-workflow-owner-registration",
+                        "Result":  "A_OWNED_GATE"
+                    },
+                    {
+                        "Id":  "R58-03-native-document-URL",
+                        "Result":  "PASS"
+                    },
+                    {
+                        "Id":  "R58-01-stamp-integration",
+                        "Result":  "A_OWNED_GATE"
+                    },
+                    {
+                        "Id":  "native-icon-hook",
+                        "Result":  "AWAIT_EXACT_A_RESOURCE_CSPROJ_HANDOFF"
+                    }
+                ],
+    "Tests":  [
+                  {
+                      "Backend":  "Managed",
+                      "Skipped":  0,
+                      "Failed":  0,
+                      "Passed":  178
+                  },
+                  {
+                      "Backend":  "Native",
+                      "Skipped":  0,
+                      "Failed":  0,
+                      "Passed":  178
+                  }
+              ],
+    "StopAfterReport":  true,
+    "Status":  "B_SOURCE_READY_FOR_A_COMBINED_VALIDATION",
+    "CombinedTree":  "8472cc2d9943fafd89b145cef2fe6662d0d82d47",
+    "Protected":  "Not read, edited or hashed",
+    "AApi":  "6ffa3a690ddbf732ac990e708754bde75e74577f",
+    "Task":  "B-PREMERGE-CORRECTIONS-58",
+    "BProduct":  "4698064e7a52a43cf7596370f6cb0eb637e756f1",
+    "NativeForms":  {
+                        "Input":  "Owned posted messages, not hardware",
+                        "UrlInitialGetCases":  8,
+                        "IdleSignalRTransports":  [
+                                                      "ws",
+                                                      "poll"
+                                                  ],
+                        "Passed":  true,
+                        "LegacySignalRVersion":  "UNKNOWN",
+                        "MainLoadWaitBeforeLoaded":  true,
+                        "RegisteredPanels":  2,
+                        "Sse":  "UNAVAILABLE",
+                        "TiffBackend":  "Managed",
+                        "MainLoadWaitReleased":  true,
+                        "Proof":  "native-forms-proof.json"
+                    },
+    "BSource":  "afa4c159228096f14d40678bca0d00320ac85a8b",
+    "OwnUntracked":  "experiments preserved",
+    "BSourceTree":  "9fb66dafebe26a6d2657809b6812703faf0b262e",
+    "Deferred":  [
+                     "Production forms and original SignalR incident",
+                     "Baseline PDF XObject writer defect",
+                     "Further cold PDF acceleration"
+                 ],
+    "Cleanup":  {
+                    "Released":  true,
+                    "RemainingOwnedProcesses":  0,
+                    "ValidationCheckout":  "Retained for exact review",
+                    "ForeignCleanup":  false,
+                    "Receipt":  "cleanup.json"
+                },
+    "CleanOwnHeadValidation":  false,
+    "Assignment":  "a34c5d2f7e32c4e9e39734dda7595630b994b593"
+}
