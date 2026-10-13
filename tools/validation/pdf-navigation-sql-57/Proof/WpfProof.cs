@@ -139,13 +139,24 @@ internal static partial class Program
                 await Layout();
                 Check(editor.ActivePage?.Id == ((EditingPage)editorLane.SelectedItem).Id, "EditorKey:" + key);
             }
-            editorLane.SelectedIndex = 0; ((ListBoxItem)editorLane.ItemContainerGenerator.ContainerFromIndex(0)).Focus();
+            ModifiedKey(editorLane, Key.Home, ModifierKeys.None);
+            await Layout();
+            Check(editorLane.SelectedIndex == 0 && editorLane.IsKeyboardFocusWithin, "EditorRangeAnchorHome");
             ModifiedKey(editorLane, Key.Down, ModifierKeys.Shift);
+            await Layout();
+            int firstFocus = editorLane.ItemContainerGenerator.IndexFromContainer((DependencyObject)Keyboard.FocusedElement);
             ModifiedKey(editorLane, Key.Down, ModifierKeys.Shift);
-            Check(editor.SelectedPages.Count == 3 && editorLane.SelectedItems.Count == 3, "EditorRoutedShiftRange");
+            await Layout();
+            int secondFocus = editorLane.ItemContainerGenerator.IndexFromContainer((DependencyObject)Keyboard.FocusedElement);
+            // Down follows the actual tile grid (three columns at this width), not a one-column assumption.
+            Check(firstFocus > 0 && secondFocus > firstFocus && editor.SelectedPages.Count == secondFocus + 1 &&
+                editorLane.SelectedItems.Cast<EditingPage>().Select(p => editorLane.Items.IndexOf(p)).Order().SequenceEqual(Enumerable.Range(0, secondFocus + 1)),
+                "EditorRoutedShiftExtendsActualGridRange");
             var range = editor.SelectedPages.ToHashSet();
             ModifiedKey(editorLane, Key.Down, ModifierKeys.Control);
-            Check(range.SetEquals(editor.SelectedPages), "EditorRoutedCtrlMovesFocusWithoutLosingRange");
+            await Layout();
+            int ctrlFocus = editorLane.ItemContainerGenerator.IndexFromContainer((DependencyObject)Keyboard.FocusedElement);
+            Check(ctrlFocus > secondFocus && range.SetEquals(editor.SelectedPages), "EditorRoutedCtrlMovesFocusWithoutLosingRange");
             // Also exercise the public extended-selection collection reconciliation seam.
             editorLane.SelectedItems.Add(editor.Pages[0]); editorLane.SelectedItems.Add(editor.Pages[1]);
             var selected = editor.SelectedPages.ToHashSet(); await editor.SetThumbnailViewportAsync(editor.Pages.Take(4).Select(p => p.Id).ToArray(), Token);
