@@ -76,6 +76,49 @@ public sealed class ImageDisplay59Tests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
+    public async Task CallerCancellationDuringMetadataDoesNotCancelAnotherConsumer(bool compatibility)
+    {
+        var source=new Source(3); var renderer=new Renderer();
+        var entered=new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release=new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        source.BeforeMetadata=async token=>{entered.TrySetResult();await release.Task.WaitAsync(token);};
+        var catalog=new DocumentContentCatalog(source,source,renderer,NullLogger<DocumentContentCatalog>.Instance);
+        var preview=new DocumentPreview(source,renderer,NullLogger<DocumentPreview>.Instance);
+        using var caller=new CancellationTokenSource();
+        async Task Load(CancellationToken token) {
+            if(compatibility) await preview.LoadInContextAsync(DocumentViewerContentTests.Scope,1,0,100,100,0,token);
+            else await catalog.PrepareThumbnailsAsync(DocumentViewerContentTests.Scope,source.Image,token);
+        }
+        var first=Load(caller.Token); await entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        var second=Load(default); caller.Cancel(); await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>first);
+        release.TrySetResult(); await second.WaitAsync(TimeSpan.FromSeconds(5));
+        int reads=source.Reads; await Load(default); Assert.Equal(reads,source.Reads);
+        await catalog.ReleaseDisplayAsync(); preview.InvalidateDisplay(DocumentViewerContentTests.Scope,1); await preview.DrainInvalidatedAsync();
+    }
+
+    [Fact]
+    public async Task CallerCancellationDuringStampArtworkKeepsOneSharedRead()
+    {
+        var source=new Source(3); var stamps=new Stamps();
+        var entered=new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release=new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        stamps.Before=async token=>{entered.TrySetResult();await release.Task.WaitAsync(token);};
+        var service=new DocumentStampOverlayService(stamps,null!,NullLogger<DocumentStampOverlayService>.Instance,new Compositor(),null!);
+        var catalog=new DocumentContentCatalog(source,source,new Renderer(),NullLogger<DocumentContentCatalog>.Instance,
+            overlays:new DocumentStampPageComposer(source,null!,service,NullLogger<DocumentStampPageComposer>.Instance));
+        using var caller=new CancellationTokenSource();
+        var first=catalog.PrepareThumbnailsAsync(DocumentViewerContentTests.Scope,source.Image,caller.Token);
+        await entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        var second=catalog.PrepareThumbnailsAsync(DocumentViewerContentTests.Scope,source.Image,default);
+        caller.Cancel(); await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>first);
+        release.TrySetResult(); var loaded=await second.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.Same(loaded,await catalog.PrepareThumbnailsAsync(DocumentViewerContentTests.Scope,source.Image,default));
+        Assert.Equal(1,stamps.ImageReads); Assert.Equal(3,source.Reads); await catalog.ReleaseDisplayAsync();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
     public async Task NewPageOrReturnToImageDuringFirstPreparationUsesTheSameSnapshot(bool switchImage)
     {
         var source=new Source(3); var renderer=new Renderer();
@@ -339,18 +382,18 @@ public sealed class ImageDisplay59Tests
         internal DocumentImageMetadata Image=DocumentViewerContentTests.Image(pages:pages);
         internal DocumentImageMetadata Other=DocumentViewerContentTests.Image(11,pages:pages,days:-1);
         internal readonly Dictionary<int,int> Rotations=[];
-        internal int Reads; internal bool Denied; internal Func<CancellationToken,Task>? BeforeRotations;
+        internal int Reads; internal bool Denied; internal Func<CancellationToken,Task>? BeforeRotations,BeforeMetadata;
         internal int MainImageId=10;
         public Task<DocumentImage?> FindMainImageAsync(WorkFolderKey folder,int document,int page,CancellationToken token)
             => FindMainImageInContextAsync(new WorkDocumentContext(folder),document,page,token);
-        public Task<DocumentImage?> FindMainImageInContextAsync(DocumentReadContext context,int document,int page,CancellationToken token)
-        {token.ThrowIfCancellationRequested();Reads++;return Task.FromResult<DocumentImage?>(new(10,document,"TIF",pages,["fixture"],Rotations.GetValueOrDefault(page)));}
+        public async Task<DocumentImage?> FindMainImageInContextAsync(DocumentReadContext context,int document,int page,CancellationToken token)
+        {token.ThrowIfCancellationRequested();Reads++;if(BeforeMetadata is not null)await BeforeMetadata(token);token.ThrowIfCancellationRequested();return new(10,document,"TIF",pages,["fixture"],Rotations.GetValueOrDefault(page));}
         public async Task<IReadOnlyDictionary<int,int>> ReadMainImageRotationsAsync(DocumentReadContext context,DocumentImage image,CancellationToken token)
         {Reads++;if(BeforeRotations is not null)await BeforeRotations(token);token.ThrowIfCancellationRequested();return new Dictionary<int,int>(Rotations);}
         public Task<DocumentContentSnapshot?> ReadAsync(DocumentReadContext context,int document,CancellationToken token)
         {token.ThrowIfCancellationRequested();Reads++;return Task.FromResult<DocumentContentSnapshot?>(Denied?null:new(1,MainImageId,false,[Image,Other]));}
-        public Task<DocumentImagePage?> ReadPageAsync(DocumentReadContext context,int document,int image,int page,CancellationToken token)
-        {token.ThrowIfCancellationRequested();Reads++;return Task.FromResult<DocumentImagePage?>(Denied?null:new(image==10?Image:Other,image==10?Rotations.GetValueOrDefault(page):0));}
+        public async Task<DocumentImagePage?> ReadPageAsync(DocumentReadContext context,int document,int image,int page,CancellationToken token)
+        {token.ThrowIfCancellationRequested();Reads++;if(BeforeMetadata is not null)await BeforeMetadata(token);token.ThrowIfCancellationRequested();return Denied?null:new(image==10?Image:Other,image==10?Rotations.GetValueOrDefault(page):0);}
         Task<IReadOnlyList<ArchiveImageLocation>?> IArchiveLocationProvider.ReadAsync(DocumentReadContext context,int document,int image,CancellationToken token)
         {token.ThrowIfCancellationRequested();Reads++;return Task.FromResult<IReadOnlyList<ArchiveImageLocation>?>(Denied?null:[new(1,"fixture","fixture://source",true)]);}
         public async Task<IReadOnlyDictionary<int,int>> ReadImageRotationsAsync(DocumentReadContext context,DocumentImageMetadata image,CancellationToken token)
@@ -369,9 +412,10 @@ public sealed class ImageDisplay59Tests
     private sealed class Stamps : IDocumentStampOverlayReader,IDocumentImageStampReader
     {
         internal int ImageReads;
+        internal Func<CancellationToken,Task>? Before;
         internal IReadOnlyList<DocumentStampOverlaySource> Rows=[new(new(new(91,10,1,1,new(2026,1,1),100,9,2,0,0,100,0),3),[1,2,3])];
-        public Task<IReadOnlyList<DocumentStampOverlaySource>?> ReadImageDisplayAsync(DocumentSignatureScope scope,CancellationToken token)
-        {token.ThrowIfCancellationRequested();ImageReads++;return Task.FromResult<IReadOnlyList<DocumentStampOverlaySource>?>(Rows);}
+        public async Task<IReadOnlyList<DocumentStampOverlaySource>?> ReadImageDisplayAsync(DocumentSignatureScope scope,CancellationToken token)
+        {token.ThrowIfCancellationRequested();ImageReads++;if(Before is not null)await Before(token);token.ThrowIfCancellationRequested();return Rows;}
         public Task<DocumentStampPageSource?> ReadPageAsync(DocumentSignatureScope scope,int page,CancellationToken token)=>throw new InvalidOperationException("Page selection must not read stamps.");
         public Task<DocumentStampOverlaySource?> ReadAppearanceAsync(DocumentSignatureScope scope,int page,int signature,CancellationToken token)=>throw new InvalidOperationException("Unvisited page must already have its artwork.");
     }
