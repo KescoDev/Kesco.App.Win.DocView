@@ -159,14 +159,23 @@ internal static partial class Program
         await sink.DisposeAsync();
         var lines = Directory.GetFiles(Path.Combine(Root, "logs"), "*.jsonl", SearchOption.AllDirectories).SelectMany(File.ReadAllLines);
         var observed = new List<string>();
+        var iconReceipts = new List<string>();
         foreach (string line in lines)
         {
             using var json = JsonDocument.Parse(line);
-            if (json.RootElement.GetProperty("Properties").TryGetProperty("BrowserEvent", out var name)) observed.Add(name.GetString() ?? "");
+            var properties = json.RootElement.GetProperty("Properties");
+            if (properties.TryGetProperty("BrowserEvent", out var name))
+            {
+                observed.Add(name.GetString() ?? "");
+                if (name.GetString() is "WindowIcon" or "PopupIcon" && properties.TryGetProperty("BrowserReason", out var reason))
+                    iconReceipts.Add(name.GetString() + ":" + reason.GetString());
+            }
         }
         Check(observed.Contains("NativeInput") && observed.Contains("DocumentInput"), "ActualNativeInputReceiptInJsonl");
         Check(observed.Contains("ScriptError") && observed.Contains("NavigationError"), "ActualNativeScriptAndNavigationErrorInJsonl");
         Check(observed.Contains("Dispose") && observed.Contains("ProcessExit"), "ActualRequestedCloseAndExitInJsonl");
+        Check(iconReceipts.Any(x => x == "WindowIcon:OriginalArchiveIco;Small=True;Big=True"), "NativeOwnerArchiveIcon58");
+        Check(iconReceipts.Any(x => x == "PopupIcon:OriginalArchiveIco;Small=True;Big=True"), "NativePopupArchiveIcon58");
         Results.Add(new { Case = "ElectronicFormEvidence", Engine = "Legacy MSHTML", ActualEmbeddedWpf = true,
             Transport = "ASP.NET Core SignalR JSON WebSocket and long polling fixture; production legacy version UNKNOWN; SSE unavailable in MSHTML",
             RealDomain = "REAL_NOT_VERIFIED", Marks = marks, InitialGetRequests = requests, NativeEvents = observed.Distinct().ToArray() });

@@ -138,6 +138,8 @@ internal sealed class LegacyOwnerWindow : Form
         if (SetParent(Handle, (IntPtr)owner.ParentHandle) == IntPtr.Zero && Marshal.GetLastPInvokeError() != 0)
             throw new InvalidOperationException("Cannot attach legacy child.");
         ResizeNative(owner.Width, owner.Height);
+        Observe("WindowIcon", reason: "OriginalArchiveIco;Small=" + (SendMessageW(Handle, 0x7F, 0, 0) != 0)
+            + ";Big=" + (SendMessageW(Handle, 0x7F, 1, 0) != 0));
     }
 
     /// <summary>Starts native HTTP(S) navigation with optional host-private cookie selection context.</summary>
@@ -381,6 +383,7 @@ internal sealed class LegacyOwnerWindow : Form
     }
 
     [DllImport("user32.dll")] private static extern bool IsWindow(IntPtr window);
+    [DllImport("user32.dll")] private static extern nint SendMessageW(nint window, uint message, nint parameter, nint data);
     [DllImport("user32.dll")] private static extern nint GetParent(nint window);
     [DllImport("user32.dll")] private static extern nint GetWindowDpiAwarenessContext(nint window);
     [DllImport("user32.dll", SetLastError = true)] private static extern nint SetThreadDpiAwarenessContext(nint context);

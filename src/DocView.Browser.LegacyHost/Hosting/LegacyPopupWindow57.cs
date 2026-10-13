@@ -47,6 +47,8 @@ internal sealed class LegacyPopupWindow57 : Form
         if (!IsWindow(desktopOwner)) throw new InvalidOperationException("Popup desktop owner is gone.");
         Marshal.SetLastPInvokeError(0); nint previous = SetWindowLongPtrW(Handle, -8, GetAncestor(desktopOwner, 2));
         if (previous == 0 && Marshal.GetLastPInvokeError() != 0) throw new System.ComponentModel.Win32Exception(Marshal.GetLastPInvokeError());
+        observe("PopupIcon", null, "OriginalArchiveIco;Small=" + (SendMessageW(Handle, 0x7F, 0, 0) != 0)
+            + ";Big=" + (SendMessageW(Handle, 0x7F, 1, 0) != 0));
     }
     private void Navigating(object? sender, WebBrowserNavigatingEventArgs args)
     {
@@ -86,6 +88,7 @@ internal sealed class LegacyPopupWindow57 : Form
         if (disposing) archiveIcon.Dispose();
     }
     [DllImport("user32.dll")] private static extern bool IsWindow(nint hwnd);
+    [DllImport("user32.dll")] private static extern nint SendMessageW(nint window, uint message, nint parameter, nint data);
     [DllImport("user32.dll")] private static extern nint GetAncestor(nint hwnd, uint flags);
     [DllImport("user32.dll", SetLastError = true)] private static extern nint SetWindowLongPtrW(nint hwnd, int index, nint value);
 }
