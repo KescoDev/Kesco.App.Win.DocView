@@ -29,7 +29,7 @@ internal sealed class ElectronicFormDisplay(ContentControl surface, string execu
         surface.Dispatcher.VerifyAccess(); token.ThrowIfCancellationRequested();
         await ClearAsync(token); token.ThrowIfCancellationRequested();
         using var pageObservation = DesktopPageLoadObservation.Enter(surfaceIdentity);
-        using var pageLoading = await DatabaseWaitCursor.EnterPageLoadingAsync(surface.Dispatcher);
+        using var pageLoading = await DatabaseWaitCursor.EnterPanelLoadingAsync(surface);
         var policy = routing ?? BrowserCompatibilityConfiguration.Parse(null, origins);
         var allowed = new HashSet<string>(origins, StringComparer.Ordinal);
         if (authorizedDocument) allowed.Add(BrowserOrigins.Origin(address));
@@ -55,6 +55,8 @@ internal sealed class ElectronicFormDisplay(ContentControl surface, string execu
         // Shutdown observes owned native resources even if the superseding navigation token is already canceled.
         var browser = current;
         if (browser is null) return;
+        logger.LogInformation("Electronic form surface clear requested; surface {FormSurfaceId}, attached {FormBrowserAttached}, token cancelled {FormTokenCancelled}, reason {BrowserReason}",
+            surfaceIdentity, ReferenceEquals(surface.Content, browser), token.IsCancellationRequested, "DisplayOwnerClear");
         exitLifetime?.Cancel();
         if (exitObservation is { } observation) await observation;
         exitObservation = null; exitLifetime?.Dispose(); exitLifetime = null;

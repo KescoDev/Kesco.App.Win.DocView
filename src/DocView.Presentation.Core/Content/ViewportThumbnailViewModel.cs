@@ -52,13 +52,20 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
     private long imageGeneration;
     /// <summary>Prepares the source at selection time, independently of the number of visible thumbnails.</summary>
     public async Task PrepareImageAsync(DocumentReadContext context, DocumentImageMetadata image, CancellationToken token)
+        => _ = await PrepareImageLoadAsync(context, image, token);
+    /// <summary>Whether this exact image source was already prepared; long-lived knowledge is only for base thumbnails.</summary>
+    public bool HasPreparedImage(DocumentReadContext context, DocumentImageMetadata image) =>
+        source?.Context == context && source.Image == image && loadedImage is not null;
+    /// <summary>Returns the selected image load; initial full-page reuse requires its original request token.</summary>
+    public async Task<ThumbnailImageLoad> PrepareImageLoadAsync(DocumentReadContext context, DocumentImageMetadata image, CancellationToken token)
     {
         ObjectDisposedException.ThrowIf(closed, this);
         if (source?.Context != context || source.Image != image) { Clear(); source = new(context, image, 0); sourceIdentity = Guid.NewGuid(); }
-        await EnsureImageAsync(context, image, token);
+        return await EnsureImageAsync(context, image, token);
     }
     private async Task<ThumbnailImageLoad> EnsureImageAsync(DocumentReadContext context, DocumentImageMetadata image, CancellationToken token)
     {
+        using var panelRoute = DatabaseActivity.RoutePanel(this, "Thumbnails");
         if (loadedImage is { } existing) return existing;
         long epoch = imageGeneration;
         var pending = imagePreparation ??= content.PrepareThumbnailsAsync(context, image, token);
@@ -76,6 +83,8 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
     public long ImageLoadCount { get; private set; }
     /// <summary>Actual base decodes; cache hits and unchanged layouts do not increment this.</summary>
     public long DecodeCount { get; private set; }
+    /// <summary>Ready cached frames restored synchronously before viewport notifications, without IO.</summary>
+    public long WarmRestoreCount { get; private set; }
     private Guid sourceIdentity;
     private long suppressed;
     /// <summary>Admission counter; suppressed geometry demands do not read metadata or decode.</summary>
@@ -131,7 +140,10 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
         {
             if (failures.TryGetValue(row.PageIndex, out var prior) && CanRetry(prior)) { failures.Remove(row.PageIndex); prior = null; }
             var blocked = imageFailure ?? prior;
-            row.Apply(null, blocked?.Message ?? "");
+            if (blocked is null && loadedImage is { } prepared && prepared.TryRotation(row.PageIndex, out int stored) &&
+                cache.TryGet(new(context, image, row.PageIndex, 240, 320, (viewQuarterTurns + stored) % 4, DocumentRenderPurpose.Thumbnail), out var warm))
+            { row.Apply(warm); WarmRestoreCount++; }
+            else row.Apply(null, blocked?.Message ?? "");
             if (blocked is not null) suppressed++;
         }
         try { diagnostics.LogDebug(new EventId(2155, "ThumbnailRetryAdmission"),
@@ -155,6 +167,7 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
     }
     private async Task PumpAsync()
     {
+        using var panelRoute = DatabaseActivity.RoutePanel(this, "Thumbnails");
         try
         {
             while (!closed && demand is { } captured)

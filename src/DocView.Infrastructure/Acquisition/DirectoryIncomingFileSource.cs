@@ -37,12 +37,12 @@ public sealed partial class DirectoryIncomingFileSource : IIncomingFileSource, I
 
     /// <summary>Registers one actual folder identity and watcher; no shared stand directories are created or mutated.</summary>
     public DirectoryIncomingFileSource(string directory, IncomingFolderKind kind, Guid sourceId, TimeSpan? stability = null,
-        ILogger<DirectoryIncomingFileSource>? logger = null)
-        : this(directory, kind, sourceId, stability, false, logger) { }
+        ILogger<DirectoryIncomingFileSource>? logger = null, bool recursiveWatch = false)
+        : this(directory, kind, sourceId, stability, false, logger, recursiveWatch) { }
 
     // Remote OS calls are admitted only by the separately supervised incoming-file worker in this assembly.
     internal DirectoryIncomingFileSource(string directory, IncomingFolderKind kind, Guid sourceId, TimeSpan? stability, bool isolatedNetwork,
-        ILogger<DirectoryIncomingFileSource>? logger = null)
+        ILogger<DirectoryIncomingFileSource>? logger = null, bool recursiveWatch = false)
     {
         if (!Enum.IsDefined(kind) || sourceId == Guid.Empty) throw new ArgumentException("An incoming source identity is required.");
         this.directory = Path.GetFullPath(directory); this.kind = kind; this.sourceId = sourceId;
@@ -54,7 +54,7 @@ public sealed partial class DirectoryIncomingFileSource : IIncomingFileSource, I
         if (this.stability <= TimeSpan.Zero || this.stability > TimeSpan.FromSeconds(5) || !Directory.Exists(this.directory) ||
             (File.GetAttributes(this.directory) & FileAttributes.ReparsePoint) != 0) throw new ArgumentException("An accessible incoming directory is required.");
         watcher = new FileSystemWatcher(this.directory)
-        { IncludeSubdirectories = false, NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName | NotifyFilters.LastWrite | NotifyFilters.Size, InternalBufferSize = 8192 };
+        { IncludeSubdirectories = recursiveWatch, NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName | NotifyFilters.LastWrite | NotifyFilters.Size, InternalBufferSize = 8192 };
         watcher.Created += Changed; watcher.Changed += Changed; watcher.Deleted += Removed; watcher.Renamed += Renamed; watcher.Error += Overflow;
         watcher.EnableRaisingEvents = true;
     }

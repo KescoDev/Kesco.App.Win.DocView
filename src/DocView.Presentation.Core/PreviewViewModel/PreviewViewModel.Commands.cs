@@ -49,6 +49,8 @@ public sealed partial class PreviewViewModel
     public AsyncUiCommand LastCommand { get; private set; } = null!;
     /// <summary>Rotates only this viewport, never stored content.</summary>
     public AsyncUiCommand RotateCommand { get; private set; } = null!;
+    /// <summary>Counterclockwise view-only rotation using the same rendering owner.</summary>
+    public AsyncUiCommand RotateLeftCommand { get; private set; } = null!;
     /// <summary>Reduces resolution to the explicit lower bound.</summary>
     public AsyncUiCommand ZoomOutCommand { get; private set; } = null!;
     /// <summary>Increases resolution within the pixel/memory budget.</summary>
@@ -70,6 +72,7 @@ public sealed partial class PreviewViewModel
         NextCommand = Add(_ => ChangePageAsync(1), () => IsImageReady && PageIndex + 1 < Frame!.PageCount);
         LastCommand = Add(_ => GoToBoundaryAsync(true), () => IsImageReady && PageIndex + 1 < Frame!.PageCount);
         RotateCommand = Add(_ => RotateAsync(), () => IsImageReady);
+        RotateLeftCommand = Add(_ => RotateLeftAsync(), () => IsImageReady);
         ZoomOutCommand = Add(_ => ZoomAsync(-1), () => IsImageReady);
         ZoomInCommand = Add(_ => ZoomAsync(1), () => IsImageReady);
         ToggleThumbnailsCommand = Add(_ => { ThumbnailsVisible = !ThumbnailsVisible; return Task.CompletedTask; }, () => IsImageReady);

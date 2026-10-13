@@ -11,6 +11,7 @@ namespace DocView.Presentation.Wpf;
 internal sealed partial class MainWindow
 {
     private Grid? legacyBody, legacyLeft, legacyRight;
+    private FrameworkElement? hostedViewerSeparator;
     private TextBlock? activeStatus;
     private bool restoringGridSelection;
     private IReadOnlyList<ArchiveDocumentRow>? lastGridPage;
@@ -75,7 +76,8 @@ internal sealed partial class MainWindow
         Add(ActionButton("В рабочую папку", "Archive.GotoWork", () => (model.SelectedFolder ?? model.Folders.FirstOrDefault()) is { } folder ? workspace.SelectAsync(folder) : Task.CompletedTask), "Перейти к документам в работе");
         Separate(); Add(undoWork, "Отменить последнее действие"); Add(redoWork, "Повторить действие");
         // This preview creates its own fresh band; command state remains owned by the surface, not the shell.
-        if (contentSurface?.HostCommandBand is { } viewerCommands) { Separate(); tools.Children.Add(viewerCommands); }
+        if (contentSurface?.HostCommandBand is { } viewerCommands)
+        { Separate(); hostedViewerSeparator=(FrameworkElement)tools.Children[tools.Children.Count-1]; tools.Children.Add(viewerCommands); }
         DockPanel.SetDock(tools, Dock.Top); root.Children.Add(tools);
         var bottom = new DockPanel { Height = 22, LastChildFill = true };
         cancel.Padding = new Thickness(3, 0, 3, 0); cancel.Margin = new Thickness(0); cancel.Content = "Отмена"; DockPanel.SetDock(cancel, Dock.Right); bottom.Children.Add(cancel);
@@ -160,7 +162,7 @@ internal sealed partial class MainWindow
         var fitted = WorkspaceViewportLayout.Fit(display.Current.Layout, legacyBody.ActualWidth, legacyBody.ActualHeight);
         legacyLeft.RowDefinitions[0].Height = new(fitted.TreeHeight);
         legacyLeft.RowDefinitions[2].Height = new(fitted.ListMessageHeight);
-        legacyBody.ColumnDefinitions[2].Width = new(fitted.SideMessageWidth);
+        legacyBody.ColumnDefinitions[2].Width = new(HasSingleMainSelection && messagePlacement == 1 && model.Messages?.IsVisible == true ? fitted.SideMessageWidth : 0);
         legacyRight.RowDefinitions[2].Height = new(fitted.BottomMessageHeight);
     }
 
@@ -210,7 +212,7 @@ internal sealed partial class MainWindow
         Item(doc, "Добавить в общую папку…", "SharedFolder.Add", () => OpenSharedMembershipAsync(true), sharedAddCommand);
         Item(doc, "Удалить из общей папки…", "SharedFolder.Remove", () => OpenSharedMembershipAsync(false), sharedRemoveCommand); Separator(doc);
         Item(doc, "Открыть в новом окне (Ctrl+W)", "Menu.NewWindow", documentWindowFactory is null ? null : OpenCurrentDocumentAsync);
-        Item(doc, "Свойства…", "Menu.Properties", propertiesWindowFactory is null ? null : OpenPropertiesAsync); Separator(doc); Item(doc, "Выход из программы", "Menu.Exit", () => { Close(); return Task.CompletedTask; });
+        Item(doc, "Свойства…", "Menu.Properties", propertiesWindowFactory is null ? null : OpenPropertiesAsync); Separator(doc); Item(doc, "Выход из программы", "Menu.Exit", () => { RequestExit(); return Task.CompletedTask; });
         var view = Group("Вид", "Menu.View"); Item(view, "Обновить", "Menu.Refresh", workspace.RefreshAsync, refresh);
         Item(view, "Очистить выделение", "Menu.ClearSelection", workspace.ClearSelectionAsync);
         Item(view, "Группировка…", "Menu.Grouping", OpenCatalogGroupingAsync); Item(view, "Фильтр…", "Menu.Filter", OpenCatalogFilterAsync); Separator(view);

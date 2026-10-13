@@ -32,10 +32,12 @@ internal sealed partial class MainWindow
         if (documentWindows.Count + documentPickers.Count >= 7) throw new DocumentContentException("Закройте одно из отдельных окон документов или выбора документа.");
         var window = documentWindowFactory(context, id, hint => notifications.Publish(hint)); window.Owner = this; documentWindows.Add(key, window);
         window.SetMessageDisplayActor(shell.OwnEmployeeId);
+        window.OverlaySurface.OverlayReadinessChanged += OverlayReadinessChanged;
         window.Activated += (_, _) => { if (!closing) UpdateState(); }; window.Deactivated += (_, _) => { if (!closing) UpdateState(); };
         window.Closed += async (_, _) =>
         {
             documentWindows.Remove(key); UpdateDocumentSubscriptions();
+            window.OverlaySurface.OverlayReadinessChanged -= OverlayReadinessChanged;
             window.TraceClose("RegistryRemoved");
             try { await window.CloseOwnedAsync(); } catch (Exception error) { logger.LogWarning("Owned document cleanup failed: {ExceptionType}", error.GetType().Name); }
             if (!closing) UpdateState();
@@ -71,6 +73,13 @@ internal sealed partial class MainWindow
     private async Task ReconcileDocumentViewsAsync(NotificationBatch batch, CancellationToken token)
     {
         if (closing) return;
+        applyingOverlays = true;
+        CaptureOverlayReceipts(batch);
+        try
+        {
+        if (!batch.RequiresReconciliation && batch.Notifications.Count > 0 && batch.Notifications.All(x => x.Kind == DatabaseNotificationKind.Document && x.SignatureOverlay is not null))
+        { await ApplyOverlayReceiptsAsync(token); return; }
+        using var route = listWait?.Route();
         if (editingResources is DocumentEditingRuntime editors) await editors.ReconcileAsync(batch, token);
         if (batch.RequiresReconciliation) copyEvents?.Publish(0);
         else foreach (int id in batch.Notifications.Select(x => x.DocumentId).Distinct()) copyEvents?.Publish(id);
@@ -90,6 +99,9 @@ internal sealed partial class MainWindow
             if (batch.RequiresReconciliation || batch.Notifications.Any(x => x.DocumentId == 0 || picker.Dependencies.Contains(x.DocumentId)))
                 await picker.Surface.RefreshPreviewAsync(token);
         }
+        await ApplyOverlayReceiptsAsync(token);
+        }
+        finally { applyingOverlays = false; if (!closing) UpdateState(); }
     }
     private void EditingViewsChanged(object? sender, EventArgs args) => UpdateDocumentSubscriptions();
 
@@ -105,6 +117,7 @@ internal sealed partial class MainWindow
         internal void Attach()
         {
             surface.PropertyChanged += Changed; if (surface.Preview is { } preview) preview.PropertyChanged += Changed;
+            if (view.OverlaySurface is { } content) content.OverlayReadinessChanged += owner.OverlayReadinessChanged;
             view.Activated += Activity; view.Deactivated += Activity; Changed(null, new(null));
         }
         private void Activity(object? sender, EventArgs args) { if (!owner.closing) owner.UpdateState(); }
@@ -118,6 +131,7 @@ internal sealed partial class MainWindow
             if (detached) return; detached = true; surface.PropertyChanged -= Changed;
             if (surface.Preview is { } preview) preview.PropertyChanged -= Changed; view.Activated -= Activity; view.Deactivated -= Activity;
             owner.documentPickers.Remove(view); owner.UpdateDocumentSubscriptions();
+            if (view.OverlaySurface is { } content) content.OverlayReadinessChanged -= owner.OverlayReadinessChanged;
             if (files is not null) await files.DisposeAsync(); if (!owner.closing) owner.UpdateState();
         }
     }

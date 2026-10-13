@@ -25,7 +25,8 @@ internal static partial class Program
         OwnedSearchActivation.Install();
         using var databaseWaitCursor = new DatabaseWaitCursor(application.Dispatcher);
         using var lifetime = new CancellationTokenSource();
-        application.SessionEnding += (_, _) => lifetime.Cancel();
+        LegacyApplicationIcon.Install();
+        application.SessionEnding += (_, _) => { lifetime.Cancel(); if (application.MainWindow is MainWindow main) main.RequestSystemExit(); };
         Task? run = null;
         application.Startup += (_, _) => run = StartAsync();
         int result = application.Run();
@@ -149,7 +150,7 @@ internal static partial class Program
         using var cancellation = startupToken.Register(() =>
         {
             if (!application.Dispatcher.HasShutdownStarted)
-                _ = application.Dispatcher.BeginInvoke(DispatcherPriority.Normal, new Action(main.Close));
+                _ = application.Dispatcher.BeginInvoke(DispatcherPriority.Normal, new Action(() => { if (main is MainWindow owner) owner.RequestSystemExit(); else main.Close(); }));
         });
         try
         {

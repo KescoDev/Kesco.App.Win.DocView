@@ -37,20 +37,35 @@ public sealed class WorkspaceDisplayViewModel(IWorkspaceDisplayStore? store, ILo
                 catch (OperationCanceledException) when (!cancellation.IsCancellationRequested)
                 { logger.LogWarning("Display preferences read deadline expired; defaults retained"); }
                 catch (Exception error) when (error is not OperationCanceledException) { logger.LogWarning("Display preferences unavailable ({ErrorType}); defaults retained", error.GetType().Name); }
-            if (!closed) consumer = ConsumeAsync();
+            if (!closed)
+            {
+                consumer = ConsumeAsync();
+                if (CanPersist && Current.UnifiedProfile is null)
+                    Update(Current with { UnifiedProfile = Current.Profiles.FirstOrDefault(x => x.Style == DocumentListStyle.Work) ?? WorkspaceDisplayPreferences.DefaultProfile(DocumentListStyle.Work) });
+            }
         }
         finally { loading = null; }
     }
     /// <summary>Returns the saved source style or a detached default profile.</summary>
     public DocumentListProfile Profile(DocumentListStyle style)
     {
+        if (IsMainList(style))
+        {
+            if (Current.UnifiedProfile is { } unified) return unified;
+            style = DocumentListStyle.Work;
+        }
         var saved = Current.Profiles.FirstOrDefault(x => x.Style == style); if (saved is not null) return saved;
         if (!defaults.TryGetValue(style, out var value)) { value = WorkspaceDisplayPreferences.DefaultProfile(style); defaults.Add(style, value); }
         return value;
     }
     /// <summary>Copies a confirmed column/sort profile and enqueues the latest complete snapshot.</summary>
-    public void SetProfile(DocumentListProfile profile) => Update(Current with
-    { Profiles = Array.AsReadOnly(Current.Profiles.Where(x => x.Style != profile.Style).Append(profile with { Columns = Array.AsReadOnly(profile.Columns.ToArray()) }).ToArray()) });
+    public void SetProfile(DocumentListProfile profile)
+    {
+        var copy = profile with { Columns = Array.AsReadOnly(profile.Columns.ToArray()) };
+        Update(IsMainList(profile.Style) ? Current with { UnifiedProfile = copy with { Style = DocumentListStyle.Work } } : Current with
+        { Profiles = Array.AsReadOnly(Current.Profiles.Where(x => x.Style != profile.Style).Append(copy).ToArray()) });
+    }
+    private static bool IsMainList(DocumentListStyle style) => style is not (DocumentListStyle.IncomingFax or DocumentListStyle.OutgoingFax or DocumentListStyle.Mail);
     /// <summary>Original ResetColumns removes saved styles in the explicit caller scope, retaining unrelated settings.</summary>
     /// <remarks>One immutable snapshot uses the existing bounded persistence owner. Unknown/future stored data
     /// cannot be overwritten by reset; a closed owner cannot accept it. Styles outside the scope remain unchanged.</remarks>
@@ -63,7 +78,8 @@ public sealed class WorkspaceDisplayViewModel(IWorkspaceDisplayStore? store, ILo
         var reset = styles.ToHashSet();
         if (reset.Count == 0) return true;
         foreach (var style in reset) defaults.Remove(style);
-        Update(Current with { Profiles = Array.AsReadOnly(Current.Profiles.Where(profile => !reset.Contains(profile.Style)).ToArray()) });
+        Update(Current with { Profiles = Array.AsReadOnly(Current.Profiles.Where(profile => !reset.Contains(profile.Style)).ToArray()),
+            UnifiedProfile = reset.Any(IsMainList) ? WorkspaceDisplayPreferences.DefaultProfile(DocumentListStyle.Work) : Current.UnifiedProfile });
         return true;
     }
     /// <summary>Updates explicit message/splitter layout, preserving independent list styles.</summary>

@@ -74,7 +74,7 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
         if (reply.Error is not null)
         {
             TiffDiagnosticLogging.BinaryIdentity(logger, executable);
-            if (reply.ByteCount != 0 || reply.Width != 0 || reply.Height != 0 || reply.PageCount != 0 || reply.DecodeMilliseconds != 0 || reply.StampView is not null || reply.SourceGeometry is not null ||
+            if (reply.ByteCount != 0 || reply.Width != 0 || reply.Height != 0 || reply.PageCount != 0 || reply.DecodeMilliseconds != 0 || reply.StampView is not null || reply.SourceGeometry is not null || reply.PdfDiagnostics is not null ||
                 reply.Error is not ("MissingFile" or "AccessDenied" or "UnsupportedContent" or "Unsupported" or "PageRange" or "IntegrityViolation" or "DecodeFailed"))
                 throw new InvalidDataException("Malformed editing preview failure.");
             throw new EditingPageRenderFailureException(reply.Error);
@@ -90,10 +90,14 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
             throw new InvalidDataException("Stamp source geometry does not match rendered page.");
         byte[] pixels = new byte[reply.ByteCount]; await output.ReadExactlyAsync(pixels, ct).ConfigureAwait(false);
         reply.SourceGeometry?.Validate();
+        reply.PdfDiagnostics?.Validate();
+        if (reply.PdfDiagnostics is { } pdf)
+            logger.LogDebug("Editing PDF codec phases: opens {PdfDocumentOpens}, document {PdfDocumentOpenMs} ms, page {PdfPageOpenMs} ms, raster {PdfRasterMs} ms, page {PageIndex}, purpose {RenderPurpose}",
+                pdf.DocumentOpens, pdf.DocumentOpenMilliseconds, pdf.PageOpenMilliseconds, pdf.RasterMilliseconds, request.PageIndex, request.Purpose);
         if (reply.SourceGeometry is { } geometry && (geometry.PageIndex != request.PageIndex || geometry.QuarterTurns != request.QuarterTurns))
             throw new InvalidDataException("Mismatched source render geometry.");
         return new(reply.PageCount, reply.Width, reply.Height, pixels, reply.DecodeMilliseconds, StampView: reply.StampView)
-        { SourceGeometry = reply.SourceGeometry, Purpose = reply.Purpose };
+        { SourceGeometry = reply.SourceGeometry, Purpose = reply.Purpose, PdfDiagnostics = reply.PdfDiagnostics };
     }
 
     /// <summary>Streams one captured view/authoring intent; old workers reject the distinct mode instead of silently ignoring changes.</summary>

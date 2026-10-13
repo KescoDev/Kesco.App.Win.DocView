@@ -71,6 +71,7 @@ public sealed class ElectronicFormEditorViewModel : INotifyPropertyChanged, IAsy
     }
     private async Task OpenAsync(CancellationToken token)
     {
+        using var panelRoute = DatabaseActivity.RoutePanel(this, "Browser");
         busy = true; LastRouteResult = new(ElectronicFormRouteState.Pending); PersistedFormObserved = false;
         Status = "Получение электронной формы…"; Changed();
         try
@@ -100,6 +101,7 @@ public sealed class ElectronicFormEditorViewModel : INotifyPropertyChanged, IAsy
     }
     private async Task RecheckAsync(CancellationToken token)
     {
+        using var panelRoute = DatabaseActivity.RoutePanel(this, "Browser");
         busy = true; LastRouteResult = new(ElectronicFormRouteState.Pending); Changed();
         try
         {
@@ -125,6 +127,7 @@ public sealed class ElectronicFormEditorViewModel : INotifyPropertyChanged, IAsy
     }
     private async Task ObserveAsync(CancellationToken token)
     {
+        using var panelRoute = DatabaseActivity.RoutePanel(this, "Browser");
         busy = true; Status = "Проверка сохранения электронной формы…"; Changed();
         try
         {
@@ -147,6 +150,7 @@ public sealed class ElectronicFormEditorViewModel : INotifyPropertyChanged, IAsy
     private async Task StopAsync()
     {
         stopping = true; await Task.WhenAll(commands.Select(x => x.DisposeAsync().AsTask()));
+        using var panelRoute = DatabaseActivity.RoutePanel(this, "Browser");
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
         try { await interaction.ClearAsync(deadline.Token); }
         catch (Exception error) { logger.LogWarning("Electronic editor shutdown failed: {ExceptionType}", error.GetType().Name); }

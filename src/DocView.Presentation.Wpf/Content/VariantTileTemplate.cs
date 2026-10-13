@@ -11,17 +11,19 @@ internal static class VariantTileTemplate
 {
     internal static DataTemplate Create()
     {
-        var panel = new FrameworkElementFactory(typeof(DockPanel));
-        panel.SetValue(FrameworkElement.WidthProperty, 175d); panel.SetValue(FrameworkElement.HeightProperty, 36d);
+        var panel = new FrameworkElementFactory(typeof(StackPanel));
+        panel.SetValue(FrameworkElement.WidthProperty, 76d); panel.SetValue(FrameworkElement.HeightProperty, 38d);
+        panel.SetBinding(FrameworkElement.ToolTipProperty, new Binding(nameof(DocumentVariantChoice.Caption)));
         var image = new FrameworkElementFactory(typeof(Image));
         image.SetValue(FrameworkElement.WidthProperty, 16d); image.SetValue(FrameworkElement.HeightProperty, 16d);
-        image.SetValue(FrameworkElement.MarginProperty, new Thickness(3, 0, 6, 0));
+        image.SetValue(FrameworkElement.MarginProperty, new Thickness(0, 1, 0, 2));
         image.SetBinding(Image.SourceProperty, new Binding(".") { Converter = new Icon() }); panel.AppendChild(image);
         var text = new FrameworkElementFactory(typeof(TextBlock));
-        text.SetBinding(TextBlock.TextProperty, new Binding(nameof(DocumentVariantChoice.Caption)));
+        text.SetBinding(TextBlock.TextProperty, new Binding(".") { Converter = new Caption() });
         text.SetBinding(FrameworkElement.ToolTipProperty, new Binding(nameof(DocumentVariantChoice.Caption)));
         text.SetValue(TextBlock.TextTrimmingProperty, TextTrimming.CharacterEllipsis);
-        text.SetValue(TextBlock.TextWrappingProperty, TextWrapping.Wrap);
+        text.SetValue(TextBlock.TextWrappingProperty, TextWrapping.NoWrap);
+        text.SetValue(TextBlock.TextAlignmentProperty, TextAlignment.Center);
         text.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center); panel.AppendChild(text);
         return new DataTemplate { VisualTree = panel };
     }
@@ -31,9 +33,7 @@ internal static class VariantTileTemplate
         public object Convert(object value, Type target, object parameter, CultureInfo culture)
         {
             if (value is not DocumentVariantChoice choice) return Binding.DoNothing;
-            var variant = choice.Variant;
-            int index = variant.Image is not { } image ? 8 : (variant.IsMain ? 1 : 0) +
-                (image.HasOriginal ? 2 : 0) + (image.IsPrinted ? 4 : 0);
+            int index = VariantPresentation57.Icon(choice);
             if (!sources.TryGetValue(index, out var source))
             {
                 source = new BitmapImage(new Uri($"pack://application:,,,/DocView.Presentation.Wpf;component/Assets/Icons/variant-{index:00}.png"));
@@ -41,6 +41,11 @@ internal static class VariantTileTemplate
             }
             return source;
         }
+        public object ConvertBack(object value, Type target, object parameter, CultureInfo culture) => Binding.DoNothing;
+    }
+    private sealed class Caption : IValueConverter
+    {
+        public object Convert(object value, Type target, object parameter, CultureInfo culture) => value is DocumentVariantChoice choice ? VariantPresentation57.Caption(choice) : "";
         public object ConvertBack(object value, Type target, object parameter, CultureInfo culture) => Binding.DoNothing;
     }
 }

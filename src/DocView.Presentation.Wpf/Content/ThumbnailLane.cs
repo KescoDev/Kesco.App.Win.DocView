@@ -28,6 +28,7 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
     private readonly PreviewViewModel preview;
     private readonly ILogger logger;
     private readonly PageList pages;
+    private readonly ThumbnailBitmapCache57 bitmaps = new();
     private readonly TextBlock status = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(3) };
     private readonly Channel<ViewportRequest> changes = Channel.CreateBounded<ViewportRequest>(new BoundedChannelOptions(1)
     { SingleReader = true, SingleWriter = true, FullMode = BoundedChannelFullMode.DropOldest });
@@ -39,7 +40,7 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
     private int count;
     private long generation;
     private bool closed;
-    // Programmatic selection follows the committed frame without issuing another page-load command.
+    // Programmatic selection follows the current intent, independently of retained previous-page pixels.
     private bool synchronizingSelection;
     private Task? disposal;
     private DispatcherOperation? layout;
@@ -61,7 +62,7 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
     {
         this.preview = preview; this.logger = logger;
         RowDefinitions.Add(new() { Height = new GridLength(1, GridUnitType.Star) }); RowDefinitions.Add(new() { Height = GridLength.Auto });
-        pages = new PageList(() => { BindRows(); ScheduleViewport(); }) { SelectionMode = SelectionMode.Single };
+        pages = new PageList(() => { BindRows(); ScheduleViewport(); }, bitmaps) { SelectionMode = SelectionMode.Single };
         ThumbnailVisuals.Apply(pages);
         AutomationProperties.SetAutomationId(pages, "Preview.Thumbnails");
         Children.Add(pages); SetRow(status, 1); Children.Add(status); AutomationProperties.SetAutomationId(status, "Preview.ThumbnailStatus");
@@ -87,7 +88,7 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
             resizeOperation = Guid.Empty;
             request?.Cancel(); generation++;
             if (controller is not null) controller.PropertyChanged -= Changed;
-            controller = preview.Thumbnails; if (controller is not null) controller.PropertyChanged += Changed; wanted = null; BindRows();
+            bitmaps.Clear(); controller = preview.Thumbnails; if (controller is not null) controller.PropertyChanged += Changed; wanted = null; BindRows();
         }
         int next = preview.IsContentBusy ? 0 : preview.SelectedImage?.Pages ?? 0;
         if (next == 0 && preview.SelectedImage is not null) next = preview.Frame?.PageCount ?? 0;
@@ -97,18 +98,19 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
     }
 
     /// <summary>Follows successful toolbar/page-number navigation and document replacement in the lazy thumbnail lane.</summary>
-    /// <remarks>Only a committed frame changes selection. The indexed item source and virtualized ScrollIntoView
+    /// <remarks>Selection follows the latest page intent independently of a retained previous frame. The indexed item source and virtualized ScrollIntoView
     /// realize the target viewport, not all intervening pages. Ordinary thumbnail scrolling remains independent
     /// while the selected page is unchanged; the guarded event cannot feed back into a second preview request.</remarks>
     private void SynchronizeCurrentPage()
     {
-        if (preview.Frame is null || preview.PageIndex < 0 || preview.PageIndex >= count ||
-            pages.SelectedItem is int selected && selected == preview.PageIndex) return;
+        int target = preview.NavigationPageIndex;
+        if (preview.Frame is null || target < 0 || target >= count ||
+            pages.SelectedItem is int selected && selected == target) return;
         synchronizingSelection = true;
         try
         {
-            pages.SelectedItem = preview.PageIndex;
-            pages.ScrollIntoView(preview.PageIndex);
+            pages.SelectedItem = target;
+            pages.ScrollIntoView(target);
         }
         finally { synchronizingSelection = false; }
     }
@@ -189,6 +191,7 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
         pages.RemoveHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler(Scrolled));
         if (controller is not null) controller.PropertyChanged -= Changed;
         foreach (var row in pages.Realized) row.Bind(null); pages.ItemsSource = null; changes.Writer.TryComplete();
+        bitmaps.Clear();
         return new(disposal = CloseAsync());
     }
     private async Task CloseAsync() { await lifetime.CancelAsync(); try { await consumer; } finally { lifetime.Dispose(); } }
@@ -207,10 +210,10 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
         public void Insert(int index, object? value) => throw new NotSupportedException(); public void Remove(object? value) => throw new NotSupportedException(); public void RemoveAt(int index) => throw new NotSupportedException();
     }
     /// <summary>Owns only realized/recycled containers; the callback binds small current-viewport state.</summary>
-    private sealed class PageList(Action prepared) : ListBox
+    private sealed class PageList(Action prepared, ThumbnailBitmapCache57 bitmaps) : ListBox
     {
         internal HashSet<PageItem> Realized { get; } = [];
-        protected override DependencyObject GetContainerForItemOverride() => new PageItem();
+        protected override DependencyObject GetContainerForItemOverride() => new PageItem(bitmaps);
         protected override bool IsItemItsOwnContainerOverride(object item) => item is PageItem;
         protected override void PrepareContainerForItemOverride(DependencyObject element, object item)
         { base.PrepareContainerForItemOverride(element, item); var row = (PageItem)element; row.SetIndex((int)item); Realized.Add(row); prepared(); }
@@ -223,11 +226,11 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
         private readonly TextBlock label = new() { HorizontalAlignment = HorizontalAlignment.Left };
         private readonly StackPanel panel = new();
         internal int Index { get; private set; }
-        internal PageItem()
+        internal PageItem(ThumbnailBitmapCache57 bitmaps)
         {
             ThumbnailVisuals.ApplyTile(this);
             panel.Children.Add(image); panel.Children.Add(label); Content = panel;
-            image.SetBinding(Image.SourceProperty, new Binding(nameof(PageThumbnail.Frame)) { Converter = FrameConverter.Instance });
+            image.SetBinding(Image.SourceProperty, new Binding(nameof(PageThumbnail.Frame)) { Converter = new FrameConverter(bitmaps) });
             image.SetBinding(AutomationProperties.NameProperty, new Binding(nameof(PageThumbnail.AccessibleDescription)));
         }
         internal void SetIndex(int index) { Index = index; Content = panel; label.Text = (index + 1).ToString(CultureInfo.InvariantCulture); AutomationProperties.SetAutomationId(this, $"Preview.Thumbnail.{index + 1}"); AutomationProperties.SetAutomationId(image, $"Preview.ThumbnailImage.{index + 1}"); }
@@ -235,13 +238,12 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
         // Bind the visual panel explicitly so its image observes the portable thumbnail state.
         internal void Bind(PageThumbnail? row) { if (!ReferenceEquals(panel.DataContext, row)) panel.DataContext = row; }
     }
-    private sealed class FrameConverter : IValueConverter
+    private sealed class FrameConverter(ThumbnailBitmapCache57 bitmaps) : IValueConverter
     {
-        internal static readonly FrameConverter Instance = new();
         public object? Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
             if (value is not PageFrame frame) return null;
-            var result = BitmapSource.Create(frame.Width, frame.Height, 96, 96, PixelFormats.Bgra32, null, frame.Pixels, frame.Width * 4); result.Freeze(); return result;
+            return bitmaps.Get(frame);
         }
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
     }

@@ -44,6 +44,8 @@ public sealed record PageReply(int PageCount, int Width, int Height, int ByteCou
     public RenderSourceGeometry? SourceGeometry { get; init; }
     /// <summary>Additive technical error detail; older workers may omit it. Never carries pixel/content data.</summary>
     public PageFailureDiagnostic? Failure { get; init; }
+    /// <summary>Optional PDF-only codec timings/counters; no filenames or document data.</summary>
+    public PdfPageDiagnostics? PdfDiagnostics { get; init; }
 }
 
 /// <summary>One bounded preview frame; ownership of Pixels transfers to the caller, which must not mutate shared UI data.</summary>
@@ -55,6 +57,8 @@ public sealed record PageFrame(int PageCount, int Width, int Height, byte[] Pixe
     public PageRenderPurpose Purpose { get; init; }
     /// <summary>Source-native page geometry associated with these pixels, not authority or cache evidence.</summary>
     public RenderSourceGeometry? SourceGeometry { get; init; }
+    /// <summary>Actual PDF document/page opens and raster time for this decoded frame; cache borrowers do not repeat them.</summary>
+    public PdfPageDiagnostics? PdfDiagnostics { get; init; }
 }
 
 /// <summary>Oriented TIFF pixels or PDF points before the requested view rotation; no paths or handles.</summary>

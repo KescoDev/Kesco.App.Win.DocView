@@ -1,98 +1,153 @@
-﻿using System.Runtime.CompilerServices;
+using System.Runtime.CompilerServices;
+using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
+using System.Windows.Media;
 using DocView.Application;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Shared dispatcher-local arbiter; repeated adapters never capture each other's Wait cursor.</summary>
+/// <summary>Dispatcher-local panel wait owner. Background SQL never changes unrelated cursors.</summary>
 internal sealed class DatabaseWaitCursor : IDisposable
 {
     private static readonly ConditionalWeakTable<Dispatcher, Coordinator> coordinators = new();
     private readonly Coordinator coordinator;
     private bool disposed;
-    internal DatabaseWaitCursor(Dispatcher dispatcher)
+    internal static event Action<Guid, bool>? PanelChanged;
+    internal static Guid? FindPanel(FrameworkElement target)
     {
-        dispatcher.VerifyAccess(); coordinator = coordinators.GetValue(dispatcher, d => new(d));
-        coordinator.Attach();
+        if (!coordinators.TryGetValue(target.Dispatcher, out var owner)) return null;
+        for (DependencyObject? node = target; node is not null; node = Parent(node))
+            foreach (var pair in owner.Panels) if (pair.Value.Target.TryGetTarget(out var panel) && ReferenceEquals(node, panel)) return pair.Key;
+        return null;
     }
-    /// <summary>Borrowed common logger; detach before disposing its startup owner.</summary>
+    private static DependencyObject? Parent(DependencyObject node) => LogicalTreeHelper.GetParent(node)
+        ?? (node is Visual || node is System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(node) : null);
+    internal static bool IsPanelWaiting(Guid? id, Dispatcher dispatcher) => id is { } value && coordinators.TryGetValue(dispatcher, out var owner) &&
+        owner.Panels.TryGetValue(value, out var panel) && panel.Leases.Count > 0;
+    private static void Notify(Guid id, bool waiting)
+    {
+        if (PanelChanged is not { } handlers) return;
+        foreach (Action<Guid, bool> handler in handlers.GetInvocationList()) try { handler(id, waiting); } catch { }
+    }
+    internal DatabaseWaitCursor(Dispatcher dispatcher)
+    { dispatcher.VerifyAccess(); coordinator = coordinators.GetValue(dispatcher, d => new(d)); coordinator.Handles++; }
     internal void AttachLogger(ILogger? logger) { coordinator.Dispatcher.VerifyAccess(); coordinator.Logger = logger ?? NullLogger.Instance; }
-    /// <summary>Owns actual view/page loading independently of DB. Idle SignalR never enters this scope.</summary>
+    internal static PanelRegistration RegisterPanel(FrameworkElement panel, string role)
+    {
+        panel.Dispatcher.VerifyAccess(); var owner = coordinators.GetValue(panel.Dispatcher, d => new(d));
+        if (owner.Panels.Values.Any(value => value.Target.TryGetTarget(out var target) && ReferenceEquals(target, panel)))
+            throw new InvalidOperationException("Panel wait owner already registered.");
+        Guid id = Guid.NewGuid(); owner.Panels.Add(id, new(panel, role)); return new(owner, id);
+    }
     internal static async Task<IDisposable> EnterPageLoadingAsync(Dispatcher dispatcher)
     {
+        Guid? panel = DatabaseActivity.CurrentPanelOwner;
         if (dispatcher.HasShutdownStarted || dispatcher.HasShutdownFinished) throw new OperationCanceledException("Desktop dispatcher closed.");
-        return await dispatcher.InvokeAsync(() => coordinators.GetValue(dispatcher, d => new(d)).EnterPage(), DispatcherPriority.Send);
+        return await dispatcher.InvokeAsync(() => coordinators.GetValue(dispatcher, d => new(d)).EnterPage(panel), DispatcherPriority.Send);
     }
-    public void Dispose()
+    internal static async Task<IDisposable> EnterPanelLoadingAsync(FrameworkElement panel)
     {
-        coordinator.Dispatcher.VerifyAccess(); if (disposed) return;
-        disposed = true; coordinator.Detach();
+        if (panel.Dispatcher.HasShutdownStarted) throw new OperationCanceledException("Desktop dispatcher closed.");
+        return await panel.Dispatcher.InvokeAsync(() =>
+        {
+            var owner = coordinators.GetValue(panel.Dispatcher, d => new(d));
+            Guid? id = owner.Panels.Where(pair => pair.Value.Target.TryGetTarget(out var target) && ReferenceEquals(target, panel)).Select(pair => (Guid?)pair.Key).FirstOrDefault();
+            return owner.EnterPage(id ?? throw new InvalidOperationException("Panel wait owner not registered."));
+        }, DispatcherPriority.Send);
     }
-    private sealed class Coordinator
+    public void Dispose() { coordinator.Dispatcher.VerifyAccess(); if (disposed) return; disposed = true; coordinator.Handles--; coordinator.Retire(); }
+    internal sealed class PanelRegistration : IDisposable
+    {
+        private readonly Coordinator owner;
+        internal Guid Identity { get; }
+        private bool disposed;
+        private IDisposable? loading;
+        internal PanelRegistration(Coordinator owner, Guid identity) { this.owner = owner; Identity = identity; }
+        internal IDisposable Route() => DatabaseActivity.RoutePanel(Identity);
+        internal IDisposable Bind(object producer, string role) => DatabaseActivity.BindPanel(producer, role, Identity);
+        internal void SetLoading(bool busy)
+        {
+            owner.Dispatcher.VerifyAccess();
+            if (disposed) return;
+            if (busy) loading ??= owner.EnterPage(Identity);
+            else { loading?.Dispose(); loading = null; }
+        }
+        public void Dispose()
+        {
+            owner.Dispatcher.VerifyAccess(); if (disposed) return; disposed = true;
+            loading?.Dispose(); loading = null;
+            if (owner.Panels.Remove(Identity, out var panel)) Coordinator.Restore(panel);
+            Notify(Identity, false);
+            owner.Retire();
+        }
+    }
+    internal sealed class Panel(FrameworkElement target, string role)
+    {
+        internal readonly WeakReference<FrameworkElement> Target = new(target);
+        internal readonly string Role = role;
+        internal readonly HashSet<Guid> Leases = [];
+        internal Cursor? Previous;
+        internal bool Owned;
+    }
+    internal sealed class Coordinator
     {
         internal Dispatcher Dispatcher { get; }
-        internal ILogger Logger { get; set; } = NullLogger.Instance;
+        internal ILogger Logger = NullLogger.Instance;
         private readonly IDisposable subscription;
-        private readonly Guid owner = Guid.NewGuid();
-        private readonly HashSet<Guid> pages = [];
-        private int handles;
-        private Cursor? previous;
-        private bool owned, retired;
-        internal Coordinator(Dispatcher dispatcher)
-        { Dispatcher = dispatcher; subscription = DatabaseActivity.ObserveChanges(ChangedAsync); }
-        internal void Attach() { handles++; Apply("Attach"); }
-        internal void Detach() { handles--; Apply("Detach"); }
-        internal IDisposable EnterPage()
+        internal readonly Dictionary<Guid, Panel> Panels = [];
+        private readonly Dictionary<Guid, Guid?> pages = [];
+        internal int Handles;
+        private bool retired;
+        internal Coordinator(Dispatcher dispatcher) { Dispatcher = dispatcher; subscription = DatabaseActivity.ObserveChanges(ChangedAsync); }
+        internal IDisposable EnterPage(Guid? panel)
         {
-            Guid id = Guid.NewGuid(); pages.Add(id); Apply("PageBegin");
-            Log(id, "PageBegin", 0); return new PageLease(this, id);
+            Guid id = Guid.NewGuid(); pages.Add(id, panel); ChangePanel(panel, id, true); Log(id, panel, "PageBegin", 0); return new PageLease(this, id);
         }
         private Task ChangedAsync(DatabaseActivityChange change)
         {
             if (Dispatcher.HasShutdownStarted || Dispatcher.HasShutdownFinished) return Task.CompletedTask;
-            // Background releases coalesce direct DB steps but cannot starve behind endless layout like ContextIdle.
             return Dispatcher.InvokeAsync(() =>
             {
                 if (retired) return;
-                Log(change.ScopeId, change.Entering ? "DatabaseBegin" : "DatabaseEnd", change.Version);
-                Apply(change.Entering ? "DatabaseBegin" : "DatabaseEnd");
+                ChangePanel(change.PanelOwner, change.ScopeId, change.Entering);
+                Log(change.ScopeId, change.PanelOwner, change.Entering ? "DatabaseBegin" : "DatabaseEnd", change.Version); Retire();
             }, change.Entering ? DispatcherPriority.Send : DispatcherPriority.Background).Task;
         }
-        private void Apply(string reason)
+        private void ChangePanel(Guid? panelId, Guid scope, bool entering)
         {
-            Dispatcher.VerifyAccess(); if (retired) return;
-            if (DatabaseActivity.ActiveCount > 0 || pages.Count > 0)
+            Dispatcher.VerifyAccess();
+            if (panelId is not { } id || !Panels.TryGetValue(id, out var panel)) return;
+            bool before = panel.Leases.Count > 0;
+            if (entering) panel.Leases.Add(scope); else panel.Leases.Remove(scope);
+            if (!panel.Target.TryGetTarget(out var target)) return;
+            if (panel.Leases.Count > 0)
             {
-                if (!owned)
-                {
-                    previous = Mouse.OverrideCursor;
-                    // The sole writer's unowned inherited Wait has no valid live scope to restore.
-                    if (previous == Cursors.Wait) { Log(owner, "UnownedPreviousWait", 0); previous = null; }
-                    owned = true;
-                }
-                Mouse.OverrideCursor = Cursors.Wait;
+                if (!panel.Owned) { panel.Previous = target.Cursor; panel.Owned = true; }
+                target.SetCurrentValue(FrameworkElement.CursorProperty, Cursors.Wait);
             }
-            else if (owned)
-            {
-                if (Mouse.OverrideCursor == Cursors.Wait) Mouse.OverrideCursor = previous;
-                previous = null; owned = false;
-            }
-            Log(owner, reason, 0);
-            // Closing one adapter does not release another window's actual pending query or page.
-            if (handles == 0 && DatabaseActivity.ActiveCount == 0 && pages.Count == 0)
+            else Restore(panel);
+            if (before != (panel.Leases.Count > 0)) Notify(id, panel.Leases.Count > 0);
+        }
+        internal static void Restore(Panel panel)
+        {
+            if (panel.Owned && panel.Target.TryGetTarget(out var target) && target.Cursor == Cursors.Wait)
+                target.SetCurrentValue(FrameworkElement.CursorProperty, panel.Previous);
+            panel.Previous = null; panel.Owned = false;
+        }
+        internal void Retire()
+        {
+            if (!retired && Handles == 0 && Panels.Count == 0 && pages.Count == 0 && DatabaseActivity.ActiveCount == 0)
             { retired = true; subscription.Dispose(); coordinators.Remove(Dispatcher); Logger = NullLogger.Instance; }
         }
-        private void Log(Guid scope, string reason, long version)
+        private void Log(Guid scope, Guid? panel, string reason, long version)
         {
-            // A disposed/failing diagnostic sink must never prevent cursor acknowledgement or lease release.
             try { Logger.LogInformation(new EventId(2390, "DesktopWaitOwnership"),
-            "Desktop wait {OwnerId} scope {ScopeId}, {Reason}, version {Version}, DB {ActiveCount}, pages {PageCount}, adapters {AdapterCount}, owned {Owned}, previous {Previous}, actual {ActualCursor}",
-            owner, scope, reason, version.ToString(System.Globalization.CultureInfo.InvariantCulture), DatabaseActivity.ActiveCount, pages.Count, handles, owned,
-            previous?.ToString() ?? "Default", Mouse.OverrideCursor?.ToString() ?? "Default"); }
-            catch { }
+                "Desktop panel wait {PanelOwner} scope {ScopeId}, {Reason}, version {Version}, DB {ActiveCount}, pages {PageCount}, adapters {AdapterCount}, role {PanelRole}",
+                panel, scope, reason, version, DatabaseActivity.ActiveCount, pages.Count, Handles,
+                panel is { } id && Panels.TryGetValue(id, out var value) ? value.Role : "Unrouted"); } catch { }
         }
         private sealed class PageLease(Coordinator owner, Guid id) : IDisposable
         {
@@ -100,7 +155,8 @@ internal sealed class DatabaseWaitCursor : IDisposable
             public void Dispose()
             {
                 if (Interlocked.Exchange(ref released, 1) != 0 || owner.Dispatcher.HasShutdownStarted || owner.Dispatcher.HasShutdownFinished) return;
-                _ = owner.Dispatcher.InvokeAsync(() => { owner.pages.Remove(id); owner.Log(id, "PageEnd", 0); owner.Apply("PageEnd"); }, DispatcherPriority.Background);
+                void Release() { if (owner.pages.Remove(id, out var panel)) { owner.ChangePanel(panel, id, false); owner.Log(id, panel, "PageEnd", 0); owner.Retire(); } }
+                if (owner.Dispatcher.CheckAccess()) Release(); else _ = owner.Dispatcher.InvokeAsync(Release, DispatcherPriority.Background);
             }
         }
     }

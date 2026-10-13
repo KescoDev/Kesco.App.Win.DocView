@@ -17,13 +17,18 @@ public sealed class LocalFolderSession : IAsyncDisposable
     private readonly Task watch, consumer;
     private string? filesContinuation, directoriesContinuation;
     private string? selectedRelativeName;
+    private readonly bool readAllPages;
+    private readonly Func<CancellationToken, Task>? afterChanged;
     public string Directory { get; }
     public IReadOnlyList<LocalFileNavigationNode> Entries { get; private set; } = [];
     public string Error { get; private set; } = "";
     public bool HasMore => filesContinuation is not null || directoriesContinuation is not null;
-    public LocalFolderSession(string directory, IIncomingFileSource source, Func<Func<Task>, Task> dispatch, Action changed)
+    public LocalFolderSession(string directory, IIncomingFileSource source, Func<Func<Task>, Task> dispatch, Action changed, bool readAllPages = false,
+        Func<CancellationToken, Task>? afterChanged = null)
     {
         Directory = Path.GetFullPath(directory); this.source = source; this.dispatch = dispatch; this.changed = changed;
+        this.readAllPages = readAllPages;
+        this.afterChanged = afterChanged;
         watch = WatchAsync(); consumer = ConsumeAsync();
     }
     public Task RefreshAsync(CancellationToken token) => ReadAsync(false, token);
@@ -46,15 +51,27 @@ public sealed class LocalFolderSession : IAsyncDisposable
             string? nextFiles = filesContinuation, nextDirectories = directoriesContinuation;
             if (readPages && (!append || filesContinuation is not null))
             {
-                var page = await source.ListAsync(append ? filesContinuation : null, linked.Token);
-                rows.AddRange(page.Items.Select(file => new LocalFileNavigationNode(Path.Combine(Directory, file.RelativeName), false) { File = file }));
-                nextFiles = page.Continuation;
+                nextFiles = append ? filesContinuation : null;
+                var seen = new HashSet<string>(StringComparer.Ordinal);
+                do
+                {
+                    var page = await source.ListAsync(nextFiles, linked.Token);
+                    rows.AddRange(page.Items.Select(file => new LocalFileNavigationNode(Path.Combine(Directory, file.RelativeName), false) { File = file }));
+                    nextFiles = page.Continuation;
+                    if (nextFiles is not null && !seen.Add(nextFiles)) throw new InvalidDataException("Repeated file cursor.");
+                } while (readAllPages && nextFiles is not null);
             }
             if (readPages && source is IIncomingFolderBrowser folders && (!append || directoriesContinuation is not null))
             {
-                var page = await folders.ReadDirectoriesAsync(append ? directoriesContinuation : null, linked.Token);
-                rows.AddRange(page.Items.Select(folder => new LocalFileNavigationNode(Path.Combine(Directory, folder.Name), true)));
-                nextDirectories = page.Continuation;
+                nextDirectories = append ? directoriesContinuation : null;
+                var seen = new HashSet<string>(StringComparer.Ordinal);
+                do
+                {
+                    var page = await folders.ReadDirectoriesAsync(nextDirectories, linked.Token);
+                    rows.AddRange(page.Items.Select(folder => new LocalFileNavigationNode(Path.Combine(Directory, folder.Name), true)));
+                    nextDirectories = page.Continuation;
+                    if (nextDirectories is not null && !seen.Add(nextDirectories)) throw new InvalidDataException("Repeated directory cursor.");
+                } while (readAllPages && nextDirectories is not null);
             }
             if (selectedRelativeName is { } selected && !rows.Any(row => string.Equals(Path.GetFileName(row.FullPath), selected, StringComparison.OrdinalIgnoreCase)))
             {
@@ -73,7 +90,7 @@ public sealed class LocalFolderSession : IAsyncDisposable
             // when a complete metadata read finds no visible change.
             if (entriesChanged) Entries = nextEntries;
             filesContinuation = nextFiles; directoriesContinuation = nextDirectories; Error = "";
-            if (notify) changed();
+            if (notify) { changed(); if (afterChanged is not null) await afterChanged(linked.Token); }
         }
         finally { gate.Release(); }
     }

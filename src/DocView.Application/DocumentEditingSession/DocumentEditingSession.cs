@@ -123,10 +123,14 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
     /// <summary>Processes accepted actions in order and completes every request, including queued shutdown cancellations.</summary>
     private async Task ConsumeAsync()
     {
+        using var backgroundRoute = DatabaseActivity.RoutePanel(this, "Background");
         try
         {
             await foreach (var pending in queue.Reader.ReadAllAsync().ConfigureAwait(false))
             {
+                // The actor predates its callers: channel delivery does not carry their AsyncLocal route.
+                // Capture at admission and restore per request, including cancellation and provider cleanup.
+                using var panelRoute = pending.PanelOwner is { } panel ? DatabaseActivity.RoutePanel(panel) : DatabaseActivity.RoutePanel(pending, "Background");
                 EditingRequestResult result = new(EditingRequestOutcome.Failed, Error: "Не удалось выполнить действие редактора.");
                 try { result = await ProcessAsync(pending).ConfigureAwait(false); }
                 catch (Exception error)
@@ -496,6 +500,7 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
         private readonly CancellationTokenSource linked;
         internal EditingRequest Request { get; }
         internal CancellationToken Caller { get; }
+        internal Guid? PanelOwner { get; } = DatabaseActivity.CurrentPanelOwner;
         internal CancellationToken Token => linked.Token;
         internal TaskCompletionSource<EditingRequestResult> Completion { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         internal Pending(EditingRequest request, CancellationToken caller, CancellationToken lifetime, TimeSpan timeout)

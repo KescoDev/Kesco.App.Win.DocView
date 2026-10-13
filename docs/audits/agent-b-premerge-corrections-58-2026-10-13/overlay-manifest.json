@@ -1,0 +1,268 @@
+﻿{
+    "Root":  "C:\\docView_migration\\b58-v-cfccebdc",
+    "B":  "4698064e7a52a43cf7596370f6cb0eb637e756f1",
+    "Files":  [
+                  {
+                      "Path":  "src/DocView.Application/Diagnostics/DatabaseActivity.cs",
+                      "A_Blob":  "6134fc0e8e4795c45fac5ff2e33f959a313201cb"
+                  },
+                  {
+                      "Path":  "src/DocView.Application/Workspace/ExternalDirectoryTreeReader.cs",
+                      "A_Blob":  "6c479ded9886655fea83f198658aff38784d45ae"
+                  },
+                  {
+                      "Path":  "src/DocView.Application/Workspace/WorkspaceDisplayPreferences.cs",
+                      "A_Blob":  "8f0ad32ab55dc3a147767eb509bf16807f56205c"
+                  },
+                  {
+                      "Path":  "src/DocView.Infrastructure/Acquisition/DirectoryIncomingFileSource.cs",
+                      "A_Blob":  "cb57bb17045096d8c928f8cf28be7ab8e5ef241b"
+                  },
+                  {
+                      "Path":  "src/DocView.Infrastructure/Acquisition/ExternalDirectoryAccess.cs",
+                      "A_Blob":  "438ef19d316db889dc3af33bd43727d31c222aac"
+                  },
+                  {
+                      "Path":  "src/DocView.Infrastructure/Acquisition/IncomingFileWorker.cs",
+                      "A_Blob":  "f434f881053472c960516383a491431cdf01d7e5"
+                  },
+                  {
+                      "Path":  "src/DocView.Infrastructure/Acquisition/IsolatedNetworkIncomingFileSource.cs",
+                      "A_Blob":  "aed2e80576dc4fc47f781f4e678724f59287b307"
+                  },
+                  {
+                      "Path":  "src/DocView.Infrastructure/Preferences/JsonWorkspaceDisplayStore.cs",
+                      "A_Blob":  "07f0b9058d2a0ee26d511ea8497ffa2e25c5dd26"
+                  },
+                  {
+                      "Path":  "src/DocView.Presentation.Core/Archive/ArchiveWorkspaceViewModel.ExternalFiles.cs",
+                      "A_Blob":  "c2af19d27cfcee3d976c52c778b90a3f597aca12"
+                  },
+                  {
+                      "Path":  "src/DocView.Presentation.Core/Archive/ArchiveWorkspaceViewModel.ScannerTree.cs",
+                      "A_Blob":  "c4b6dbb22f074f1bb7ce90a81fde9939c97ac3ad"
+                  },
+                  {
+                      "Path":  "src/DocView.Presentation.Core/Archive/LocalFolderSession.cs",
+                      "A_Blob":  "b7e318d1973a52021c5c1a771793d7e17baff655"
+                  },
+                  {
+                      "Path":  "src/DocView.Presentation.Core/Archive/ScannerTreeWatchSession.cs",
+                      "A_Blob":  "24a50a7de0c594a9b216632e2f1a99908ecb0771"
+                  },
+                  {
+                      "Path":  "src/DocView.Presentation.Core/Archive/WorkspaceDisplayViewModel.cs",
+                      "A_Blob":  "65f2a2deb0b334fad9b8d9a107a433a0265022e0"
+                  },
+                  {
+                      "Path":  "src/DocView.Presentation.Core/PreviewViewModel/PreviewViewModel.Commands.cs",
+                      "A_Blob":  "b213277c43acb94ed34429c7caa2cd209f158116"
+                  },
+                  {
+                      "Path":  "src/DocView.Presentation.Core/PreviewViewModel/PreviewViewModel.Rotation57.cs",
+                      "A_Blob":  "a0534d08038105457bd0620b9e9d5714deeb4d2b"
+                  },
+                  {
+                      "Path":  "src/DocView.Presentation.Core/Workspace/ExternalNavigationNode.cs",
+                      "A_Blob":  "6ad76387385ce970026b70e0459e167d09975b06"
+                  },
+                  {
+                      "Path":  "src/DocView.Presentation.Wpf/Assets/Shell/DocView.ico",
+                      "A_Blob":  "a11b941dd6a0196d0fc397ebcc9f8090ea2227c1"
+                  },
+                  {
+                      "Path":  "src/DocView.Presentation.Wpf/Content/DocumentContentSurface.Wait57.cs",
+                      "A_Blob":  "c15fc1af7f51b8a7ed8bee42a22b7d751ddb8c55"
+                  },
+                  {
+                      "Path":  "src/DocView.Presentation.Wpf/Content/DocumentContentSurface.cs",
+                      "A_Blob":  "3e37e2516859b9755e2ed8a09cc76ed94f225271"
+                  },
+                  {
+                      "Path":  "src/DocView.Presentation.Wpf/Content/VariantPresentation57.cs",
+                      "A_Blob":  "0767fd015f9e84c1588dee203710969ed237ccc0"
+                  },
+                  {
+                      "Path":  "src/DocView.Presentation.Wpf/Content/VariantTilePanel.cs",
+                      "A_Blob":  "08e9c034d18d0bda853b245d89ca9924dec2d051"
+                  },
+                  {
+                      "Path":  "src/DocView.Presentation.Wpf/Content/VariantTileTemplate.cs",
+                      "A_Blob":  "6228c0ff9caecd4ea0e2a8c25bcca5ba92e1db32"
+                  },
+                  {
+                      "Path":  "src/DocView.Presentation.Wpf/Controls/CommandIcons.cs",
+                      "A_Blob":  "95d3742d16b4262c5b87b7ad1ae1a06ced8c6087"
+                  },
+                  {
+                      "Path":  "src/DocView.Presentation.Wpf/DocView.Presentation.Wpf.csproj",
+                      "A_Blob":  "055bddd128c38f6f32642918933fab1f64fd1971"
+                  },
+                  {
+                      "Path":  "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.Wait57.cs",
+                      "A_Blob":  "8bd63e11729ca56604a1e413bde0551ced99e8e2"
+                  },
+                  {
+                      "Path":  "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.cs",
+                      "A_Blob":  "6de1fae180f454671ba887788f76872a775184a7"
+                  },
+                  {
+                      "Path":  "src/DocView.Presentation.Wpf/ElectronicForms/NativeBrowserWaitProjection.cs",
+                      "A_Blob":  "8a27501f12586948f7eedc7cd5fc4ace6f6a09fc"
+                  },
+                  {
+                      "Path":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.Display.cs",
+                      "A_Blob":  "33872b55b5f7f895d2556bccd61c9d75d0ece629"
+                  },
+                  {
+                      "Path":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.Exit57.cs",
+                      "A_Blob":  "d2154888e0f90378537a97b5182ad293994f4882"
+                  },
+                  {
+                      "Path":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.ExternalFiles.cs",
+                      "A_Blob":  "81c2cf0f51e55239a11df6989a283c863be8b571"
+                  },
+                  {
+                      "Path":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.Features.cs",
+                      "A_Blob":  "586d2fe83e1622f46235147f9f7692f0538d30e9"
+                  },
+                  {
+                      "Path":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.FileFolders.cs",
+                      "A_Blob":  "582bf12c46777ef140bc7b45e5bf5c8fd38987a6"
+                  },
+                  {
+                      "Path":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.Layout.cs",
+                      "A_Blob":  "0fab9b9f2a65354fe6efaa8e154bcfce7bb8d233"
+                  },
+                  {
+                      "Path":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.LegacyLaunch.cs",
+                      "A_Blob":  "5c84c791cac517a230c994b75925967d825f2b21"
+                  },
+                  {
+                      "Path":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.ListProfile57.cs",
+                      "A_Blob":  "3dcca537031641a51b66028f5d6a693528be2952"
+                  },
+                  {
+                      "Path":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.RightPane57.cs",
+                      "A_Blob":  "0479841ce5debbf065c51cbb54875fed5114adde"
+                  },
+                  {
+                      "Path":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.Scanner57.cs",
+                      "A_Blob":  "c4e250f800c940250ca710cd67ad87a2fff50f90"
+                  },
+                  {
+                      "Path":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.Wait57.cs",
+                      "A_Blob":  "9c89ef397fc2ec7761c45dcf828fa1dd3f34c88b"
+                  },
+                  {
+                      "Path":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.cs",
+                      "A_Blob":  "0d27d11466b4b450a8944ffd702d14682f079ba6"
+                  },
+                  {
+                      "Path":  "src/DocView.Presentation.Wpf/Messages/MessagePane.cs",
+                      "A_Blob":  "18b38d9ee348f4174777356a3c99089351475700"
+                  },
+                  {
+                      "Path":  "src/DocView.Presentation.Wpf/Program.Startup.cs",
+                      "A_Blob":  "73ada453743756227aa4be2729f4aa88d3d6faa0"
+                  },
+                  {
+                      "Path":  "src/DocView.Presentation.Wpf/Signatures/DocumentSignaturesPane.cs",
+                      "A_Blob":  "07ee1f66fb2a07cf0e7717045088089fbb1d9b95"
+                  },
+                  {
+                      "Path":  "src/DocView.Presentation.Wpf/Startup/DatabaseWaitCursor.cs",
+                      "A_Blob":  "5185381bdab0a8f9a43f82bbbb847cb00343a30d"
+                  },
+                  {
+                      "Path":  "src/DocView.Presentation.Wpf/Startup/LegacyApplicationIcon.cs",
+                      "A_Blob":  "754d5654022b80434197bb23889a446a2161d15b"
+                  },
+                  {
+                      "Path":  "src/DocView.Presentation.Wpf/Startup/OwnedTrayIcon.cs",
+                      "A_Blob":  "9428079fa6ff1a28fb0560a7e7228103dd76447e"
+                  },
+                  {
+                      "Path":  "src/DocView.Presentation.Wpf/Startup/PanelScopedCommand.cs",
+                      "A_Blob":  "d797fa8212aa9744c4ae1a3c92ab3ce883243222"
+                  },
+                  {
+                      "Path":  "src/DocView.Presentation.Wpf/Workspace/DocumentGridPresentation.cs",
+                      "A_Blob":  "44cff8d7e73c5ffbbcae73624b73414cfe9c74ba"
+                  },
+                  {
+                      "Path":  "tests/DocView.Tests/ScannerUi57/DatabasePanel57Tests.cs",
+                      "A_Blob":  "0bdd14959431e907a8e6b9ab8f277925c0edaff0"
+                  },
+                  {
+                      "Path":  "tests/DocView.Tests/ScannerUi57/ScannerTree57Tests.cs",
+                      "A_Blob":  "a79e9cb2b795d93e68e2ae9cf5f050bdadb14a24"
+                  },
+                  {
+                      "Path":  "tests/DocView.Tests/ScannerUi57/ScannerWatch57Tests.cs",
+                      "A_Blob":  "78fb0fae5d1725c3c952bd4effe84aeb15c6ec59"
+                  },
+                  {
+                      "Path":  "tests/DocView.Tests/ScannerUi57/UnifiedProfile57Tests.cs",
+                      "A_Blob":  "8f1355b600e9fb7dab573c84705958edfa398d39"
+                  }
+              ],
+    "A":  "6ffa3a690ddbf732ac990e708754bde75e74577f",
+    "Protected":  "Excluded from overlay; metadata only",
+    "CombinedSourceTree":  "8472cc2d9943fafd89b145cef2fe6662d0d82d47",
+    "CheckoutHead":  "cfccebdc81b246d779ac2ac3446f21f1baf22aec",
+    "BTestOverlay":  {
+                         "Blob":  "c982203e74b19e3f3fcac6586cef513b5d5b6338",
+                         "Path":  "tests/DocView.Tests/PanelProducer58Tests.cs"
+                     },
+    "BOwnOverlays":  [
+                         {
+                             "Blob":  "6fe00abb73fc5cf1be788bcb7c59e46fae2ff835",
+                             "Path":  "src/DocView.Application/DocumentEditingSession/DocumentEditingSession.cs"
+                         },
+                         {
+                             "Blob":  "c4f53461292a93554f1fe38c1572215d34006816",
+                             "Path":  "src/DocView.Presentation.Core/DocumentEditorViewModel/DocumentEditorViewModel.Annotations.cs"
+                         }
+                     ],
+    "HelperSourcePin":  "afa4c159228096f14d40678bca0d00320ac85a8b",
+    "HelperBlobs":  [
+                        {
+                            "Blob":  "2df031220fea6d850a318ae78e48d9417bf95213",
+                            "Path":  "tools/validation/pdf-navigation-sql-57/Invoke-Proof.ps1"
+                        },
+                        {
+                            "Blob":  "fcae679fc2506f7a9f2511f23bcf995d06d7d62c",
+                            "Path":  "tools/validation/pdf-navigation-sql-57/Proof/B57.Proof.csproj"
+                        },
+                        {
+                            "Blob":  "288bd300b89aa27e876c8bbf3b7e015ae72c3aa3",
+                            "Path":  "tools/validation/pdf-navigation-sql-57/Proof/CaptureLogs.cs"
+                        },
+                        {
+                            "Blob":  "204561dd244843d5e40023a60d30af0416ac0dcc",
+                            "Path":  "tools/validation/pdf-navigation-sql-57/Proof/Fixtures.cs"
+                        },
+                        {
+                            "Blob":  "1e125eee04b4d10e38f838cfa4dd8ea03a4e8775",
+                            "Path":  "tools/validation/pdf-navigation-sql-57/Proof/FormsProof.cs"
+                        },
+                        {
+                            "Blob":  "37844f6a6b60c291724335ade79e09525f401c9f",
+                            "Path":  "tools/validation/pdf-navigation-sql-57/Proof/Program.cs"
+                        },
+                        {
+                            "Blob":  "ac0cb2324d597e3b3b0356c1a3117434045b3c7a",
+                            "Path":  "tools/validation/pdf-navigation-sql-57/Proof/SqlProof.cs"
+                        },
+                        {
+                            "Blob":  "8a592aca521eb1a715d62877784fe22dd89d3359",
+                            "Path":  "tools/validation/pdf-navigation-sql-57/Proof/WpfProof.cs"
+                        },
+                        {
+                            "Blob":  "90660edb6422e6830cddca3b9e051071143e6a1f",
+                            "Path":  "tools/validation/pdf-navigation-sql-57/Summarize-Proof.ps1"
+                        }
+                    ],
+    "BSourceHandoff":  "afa4c159228096f14d40678bca0d00320ac85a8b"
+}

@@ -56,6 +56,7 @@ public sealed class SearchDocumentPickerSurface(CatalogBrowser browser, SearchRe
         targetContext = context; targetDocumentId = documentId; pendingRefresh = false; Changed();
         await selection.RunAsync(async token =>
         {
+            using var route = DatabaseActivity.RoutePanel(this, "List");
             if (ownedLinks is { } previous) { ownedLinks = null; await previous.DisposeAsync(); }
             cardLifetime?.Dispose(); cardLifetime = null; token.ThrowIfCancellationRequested();
             if (details is null) return (Page: new LookupPage([], false), Problem: "");
@@ -83,7 +84,7 @@ public sealed class SearchDocumentPickerSurface(CatalogBrowser browser, SearchRe
     {
         if (closed || IsLoading || context is not { } scope || documentId <= 0) return Task.CompletedTask;
         var request = new PageRequest(offset); int id = documentId; long version = revision;
-        return people.RunAsync(ct => browser.DocumentPeopleAsync(scope, id, request, ct), page =>
+        return people.RunAsync(async ct => { using var route = DatabaseActivity.RoutePanel(this, "List"); return await browser.DocumentPeopleAsync(scope, id, request, ct); }, page =>
         { if (version != revision) return; People = page.Items; PeopleOffset = offset; HasMorePeople = page.HasMore; Status = ""; Changed(); },
             _ => { Status = "Не удалось прочитать следующую страницу лиц."; Changed(); }, _ => { });
     }
@@ -103,6 +104,7 @@ public sealed class SearchDocumentPickerSurface(CatalogBrowser browser, SearchRe
         long version = revision; targetContext = scope; targetDocumentId = targetId; preview?.Clear(); PreviewCaption = ""; Status = ""; Changed();
         return previewTarget.RunAsync(async token =>
         {
+            using var route = DatabaseActivity.RoutePanel(this, "List");
             var details = await results.DetailsAsync(scope, targetId, token); token.ThrowIfCancellationRequested();
             if (details is not null && preview is not null) await preview.SelectContextAsync(scope, details, token);
             return details;
@@ -124,6 +126,7 @@ public sealed class SearchDocumentPickerSurface(CatalogBrowser browser, SearchRe
         int id = targetDocumentId; long version = revision;
         return previewTarget.RunAsync(async ct =>
         {
+            using var route = DatabaseActivity.RoutePanel(this, "List");
             var details = await results.DetailsAsync(scope, id, ct); ct.ThrowIfCancellationRequested();
             if (details is not null && details.DocumentId != id) throw new InvalidDataException("Wrong nested preview target.");
             if (details is null) { preview?.Clear(); return null; }
@@ -141,6 +144,10 @@ public sealed class SearchDocumentPickerSurface(CatalogBrowser browser, SearchRe
         }, _ => { preview?.Clear(); PreviewCaption = ""; Status = "Не удалось обновить просмотр. Выбор в списке сохранён."; Changed(); }, _ => { }, token);
     }
     private void Changed() => PropertyChanged?.Invoke(this, new(null));
+    /// <summary>Refreshes only the current image's composed pixels, using this picker's own authorized target.</summary>
+    public Task<bool> RefreshOverlaysAsync(DocumentSignatureScope scope, CancellationToken token = default) =>
+        !closed && !IsLoading && targetContext == scope.Origin && targetDocumentId == scope.DocumentId && preview is not null
+            ? preview.RefreshOverlaysAsync(scope, token) : Task.FromResult(false);
     /// <summary>Cancels all displayed and pending content, then disposes owned controllers before their adapters.</summary>
     public async ValueTask DisposeAsync()
     {

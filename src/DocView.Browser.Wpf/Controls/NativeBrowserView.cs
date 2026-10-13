@@ -53,6 +53,8 @@ public sealed class NativeBrowserView : HwndHost, IAsyncDisposable
     public NativeBrowserView(string hostExecutable, ILogger logger)
     {
         this.hostExecutable = Path.GetFullPath(hostExecutable); this.logger = logger; Focusable = true;
+        Loaded += (_, _) => logger.LogInformation("Browser native view attached; parent {BrowserParentHandle}", parent.ToInt64());
+        Unloaded += (_, _) => logger.LogInformation("Browser native view unloaded; parent {BrowserParentHandle}, disposing {BrowserDisposing}", parent.ToInt64(), disposed);
         updateTask = ConsumeUpdatesAsync();
     }
 
@@ -119,6 +121,7 @@ public sealed class NativeBrowserView : HwndHost, IAsyncDisposable
     /// <summary>Emergency native-lifetime guard; ordinary owners await DisposeAsync before removing the visual.</summary>
     protected override void DestroyWindowCore(HandleRef hwnd)
     {
+        logger.LogInformation("Browser parent destruction requested; parent {BrowserParentHandle}, disposing {BrowserDisposing}, reason {BrowserReason}", hwnd.Handle.ToInt64(), disposed, "WpfDestroyWindowCore");
         lock (sync) { process?.Abort(); }
         DestroyWindow(hwnd.Handle); parent = IntPtr.Zero;
     }
@@ -126,6 +129,8 @@ public sealed class NativeBrowserView : HwndHost, IAsyncDisposable
     protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo) { base.OnRenderSizeChanged(sizeInfo); CaptureViewport(false); }
     /// <summary>Coalesces keyboard-focus transfer with current size; keyboard input itself goes to the native Chromium HWND.</summary>
     protected override void OnGotKeyboardFocus(KeyboardFocusChangedEventArgs args) { base.OnGotKeyboardFocus(args); CaptureViewport(true); }
+    /// <summary>WPF tab navigation must explicitly hand focus to the embedded native process.</summary>
+    protected override bool TabIntoCore(TraversalRequest request) { CaptureViewport(true); return true; }
     private void CaptureViewport(bool focus)
     {
         var dpi = VisualTreeHelper.GetDpi(this);
@@ -196,6 +201,7 @@ public sealed class NativeBrowserView : HwndHost, IAsyncDisposable
     }
     private async Task DisposeCoreAsync()
     {
+        logger.LogInformation("Browser native view dispose requested; parent {BrowserParentHandle}, reason {BrowserReason}", parent.ToInt64(), "NativeBrowserViewOwnerDispose");
         disposed = true; lifetime.Cancel(); updates.Writer.TryComplete(); parentReady.TrySetCanceled(lifetime.Token);
         await navigationGate.WaitAsync();
         try

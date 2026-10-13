@@ -7,7 +7,7 @@ namespace DocView.Infrastructure;
 /// <summary>Private bounded worker command; configured scope is supplied once, never accepted from list selection.</summary>
 public sealed record IncomingWorkerCommand(string Operation, string? Directory = null, IncomingFolderKind Kind = default,
     Guid SourceId = default, string? Staging = null, string? Continuation = null, string? Name = null,
-    IncomingFile? File = null, Guid Key = default)
+    IncomingFile? File = null, Guid Key = default, bool RecursiveWatch = false)
 {
     /// <inheritdoc />
     public override string ToString() => nameof(IncomingWorkerCommand);
@@ -38,7 +38,7 @@ public static class IncomingFileWorker
             init.Staging is null || !Path.IsPathFullyQualified(init.Staging) || init.Staging.StartsWith("\\\\", StringComparison.Ordinal) ||
             !new DirectoryInfo(init.Staging).Name.StartsWith("docview-incoming-", StringComparison.Ordinal)) return 2;
         DirectoryIncomingFileSource initialized;
-        try { initialized = new DirectoryIncomingFileSource(init.Directory, init.Kind, init.SourceId, null, true); }
+        try { initialized = new DirectoryIncomingFileSource(init.Directory, init.Kind, init.SourceId, null, true, recursiveWatch: init.RecursiveWatch); }
         catch (UnauthorizedAccessException)
         {
             await NativePrintProtocol.WriteAsync(control, new IncomingWorkerResponse(DeliveryIssue.Denied), lifetime.Token).ConfigureAwait(false);
@@ -86,8 +86,7 @@ public static class IncomingFileWorker
         {
             await foreach (var change in source.ChangesAsync(lifetime.Token).ConfigureAwait(false))
             {
-                _ = change;
-                await NativePrintProtocol.WriteAsync(events, new IncomingFileChange(IncomingChangeKind.RescanRequired, null), lifetime.Token).ConfigureAwait(false);
+                await NativePrintProtocol.WriteAsync(events, init.RecursiveWatch ? change : new IncomingFileChange(IncomingChangeKind.RescanRequired, null), lifetime.Token).ConfigureAwait(false);
             }
         }
         async ValueTask<IncomingWorkerResponse> OpenAsync(IncomingFile file)

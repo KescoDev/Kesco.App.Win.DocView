@@ -87,6 +87,7 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         page = new(editor, logger); thumbnails = new(editor);
         scroll = new ScrollViewer { Content = page, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Background = Brushes.AliceBlue, BorderBrush = SystemColors.ControlDarkBrush, BorderThickness = new Thickness(1) };
         AutomationProperties.SetAutomationId(scroll, "Editor.PageScroll");
+        InitializeWaitPanels();
 
         // Legacy InitializeComponent: output settings, compact view tools, then 150-DIP lane and page.
         // Editing actions belong to the page/thumbnail context menus, as in the source control.
@@ -197,6 +198,7 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
     {
         var command = new AsyncUiCommand(async (_, token) =>
         {
+            using var panelRoute = editorWait.Route();
             error = ""; using var deadline = new CancellationTokenSource(finiteAction ? TimeSpan.FromMinutes(2) : Timeout.InfiniteTimeSpan);
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
             try { await action(linked.Token); }
@@ -223,6 +225,7 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         updating = true;
         try
         {
+            UpdateWaitPanels();
             UpdateThumbnailVisibility();
             foreach (var refresh in refreshers) refresh();
             // Show one current issue/action, with failures taking precedence over ordinary progress.
@@ -331,6 +334,6 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         page.Selection.PropertyChanged -= Changed;
         foreach (var window in children.ToArray()) window.Close();
         foreach (var command in localCommands) { await command.DisposeAsync(); command.PropertyChanged -= Changed; }
-        await viewport.DisposeAsync(); thumbnails.Dispose(); page.Dispose(); scroll.Content = null;
+        await viewport.DisposeAsync(); thumbnails.Dispose(); page.Dispose(); scroll.Content = null; DisposeWaitPanels();
     }
 }

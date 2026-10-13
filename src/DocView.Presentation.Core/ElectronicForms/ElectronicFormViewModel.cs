@@ -81,6 +81,9 @@ public sealed class ElectronicFormViewModel : INotifyPropertyChanged, IAsyncDisp
         var key = !preview.IsContentBusy && preview.SelectedVariant is { Kind: ContentVariantKind.ElectronicData } data ? data : (DocumentContentKey?)null;
         var context = key is null ? null : preview.ContentContext;
         if (wanted is { } previous && previous.Context == context && previous.Key == key) return;
+        logger.LogInformation("Electronic form intent changed; generation {FormGeneration}, document {DocumentId}, variant {FormVariant}, content busy {ContentBusy}, previous generation {PreviousFormGeneration}, cancellation {FormCancellationReason}",
+            generation + 1, preview.ContentDocumentId, key?.Kind, preview.IsContentBusy, wanted?.Generation,
+            preview.IsContentBusy ? "ContentRefresh" : key is null ? "SelectionCleared" : "SelectionReplaced");
         wanted = new(context, key, ++generation); request?.Cancel(); changes.Writer.TryWrite(wanted);
     }
     private async Task ConsumeAsync()
@@ -95,6 +98,7 @@ public sealed class ElectronicFormViewModel : INotifyPropertyChanged, IAsyncDisp
     /// <summary>Runs on the presentation context; database resolution remains in Application and native lifetime in the display adapter.</summary>
     private async Task ApplyAsync(Intent intent)
     {
+        using var panelRoute = DatabaseActivity.RoutePanel(preview, "Browser");
         if (closed || intent.Generation != generation) return;
         using var source = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token); request = source;
         IsLoading = intent.Key is not null; PropertyChanged?.Invoke(this, new(nameof(IsLoading)));
@@ -102,17 +106,21 @@ public sealed class ElectronicFormViewModel : INotifyPropertyChanged, IAsyncDisp
         { ["DocumentId"] = intent.Key?.Value, ["FormGeneration"] = intent.Generation, ["ParentOperationId"] = Guid.NewGuid() });
         try
         {
+            logger.LogInformation("Electronic form display clear requested; generation {FormGeneration}, reason {FormCancellationReason}", intent.Generation, "AdoptLatestIntent");
             await display.ClearAsync(source.Token);
             if (intent.Context is null || intent.Key is null) { SetStatus(""); return; }
             SetStatus("Загрузка электронной формы…");
-            // Legacy uses docview=1/2 when no document subscription GUID exists. Do not fabricate a production subscription.
-            var address = await navigation.ResolveAsync(intent.Context, intent.Key.Value.Value, Guid.Empty, mainWindow, false, fallback, origins, source.Token);
+            // Selecting electronic data is the legacy ShowWebPanel=true path. Subscribe is
+            // a local view identity (DocControl.RefreshDoc), not a database authorization.
+            var address = await navigation.ResolveAsync(intent.Context, intent.Key.Value.Value, preview.ElectronicFormSubscription, mainWindow, true, fallback, origins, source.Token);
             source.Token.ThrowIfCancellationRequested();
             if (intent.Generation != generation) return;
+            logger.LogInformation("Electronic form display open requested; generation {FormGeneration}, subscription {FormSubscription}", intent.Generation, preview.ElectronicFormSubscription);
             await display.ShowDocumentAsync(address, source.Token); source.Token.ThrowIfCancellationRequested();
             if (intent.Generation == generation) SetStatus("Электронная форма");
         }
-        catch (OperationCanceledException) when (source.IsCancellationRequested) { }
+        catch (OperationCanceledException) when (source.IsCancellationRequested)
+        { logger.LogInformation("Electronic form navigation cancelled; generation {FormGeneration}, latest generation {LatestFormGeneration}, closing {FormClosing}", intent.Generation, generation, closed); }
         catch (Exception error)
         {
             logger.LogWarning("Electronic form view failed: {ExceptionType}", error.GetType().Name);
@@ -131,6 +139,7 @@ public sealed class ElectronicFormViewModel : INotifyPropertyChanged, IAsyncDisp
     private void DisplayChanged(ElectronicFormDisplayState state)
     {
         if (closed || wanted?.Key is null) return;
+        logger.LogInformation("Electronic form display state {FormState}; generation {FormGeneration}, document {DocumentId}", state, wanted.Generation, wanted.Key?.Value);
         SetStatus(state switch
         {
             ElectronicFormDisplayState.Loaded => "Электронная форма",
@@ -142,6 +151,7 @@ public sealed class ElectronicFormViewModel : INotifyPropertyChanged, IAsyncDisp
     public ValueTask DisposeAsync()
     {
         if (disposal is not null) return new(disposal);
+        logger.LogInformation("Electronic form controller dispose requested; generation {FormGeneration}, document {DocumentId}, reason {FormCancellationReason}", generation, preview.ContentDocumentId, "ControllerOwnerDispose");
         closed = true; generation++; preview.PropertyChanged -= Changed; display.StateChanged -= DisplayChanged; request?.Cancel(); changes.Writer.TryComplete();
         return new(disposal = CloseAsync());
     }

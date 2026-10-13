@@ -30,6 +30,8 @@ internal sealed class ElectronicFormWorkflowWindow : Window, IOwnedLookupWindow,
     private readonly Button previous, next;
     private readonly TextBlock status;
     private readonly ILogger logger;
+    private readonly DatabaseWaitCursor.PanelRegistration browserWait, listWait;
+    private readonly List<IDisposable> waitBindings = [];
     private readonly TaskCompletionSource completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly TaskCompletionSource<ElectronicFormRouteResult> initialized = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private TaskCompletionSource<ElectronicFormDisplayState>? browserLoaded;
@@ -54,6 +56,7 @@ internal sealed class ElectronicFormWorkflowWindow : Window, IOwnedLookupWindow,
         if (closing) return lateFailure ?? new(ElectronicFormRouteState.Cancelled);
         var command = editor?.RecheckRouteCommand ?? creation?.RecheckRouteCommand;
         if (command is null || !command.CanExecute(null)) return new(ElectronicFormRouteState.Pending);
+        using var route = browserWait.Route();
         var task = command.ExecuteAsync();
         await task.WaitAsync(token); token.ThrowIfCancellationRequested();
         return lateFailure ?? editor?.LastRouteResult ?? creation?.LastRouteResult ?? new(ElectronicFormRouteState.Failed);
@@ -81,9 +84,15 @@ internal sealed class ElectronicFormWorkflowWindow : Window, IOwnedLookupWindow,
         previous = LegacyParityVisuals.ActionButton(new Button { Content = "Назад", Width = 80, Height = 25, Margin = new Thickness(0, 4, 5, 4) }); next = LegacyParityVisuals.ActionButton(new Button { Content = "Далее", Width = 80, Height = 25, Margin = new Thickness(0, 4, 5, 4) });
         AutomationProperties.SetAutomationId(previous, "EForm.Previous"); AutomationProperties.SetAutomationId(next, "EForm.Next"); pages.Children.Add(previous); pages.Children.Add(next);
         var web = new ContentControl(); AutomationProperties.SetAutomationId(web, "EForm.Browser"); DialogCaptions.Name(web, "Просмотр электронной формы"); root.Children.Add(web);
+        browserWait = DatabaseWaitCursor.RegisterPanel(web, "Browser");
+        listWait = DatabaseWaitCursor.RegisterPanel(choices, "List");
+        try
+        {
         browser = displayFactory?.Invoke(web) ?? new ElectronicFormDisplay(web, Path.Combine(AppContext.BaseDirectory, "BrowserHost", "DocView.Browser.Host.exe"), origins, logger);
         browser.StateChanged += DisplayChanged;
         editor = editorFactory?.Invoke(this); creation = creationFactory?.Invoke(this); DataContext = (object?)editor ?? creation;
+        if (editor is not null) { waitBindings.Add(browserWait.Bind(editor, "Browser")); waitBindings.Add(listWait.Bind(editor, "List")); }
+        if (creation is not null) { waitBindings.Add(browserWait.Bind(creation, "Browser")); waitBindings.Add(listWait.Bind(creation, "List")); }
         if (creation is not null && !child)
         {
             var directions = new StackPanel { Orientation = Orientation.Horizontal }; selection.Children.Add(directions);
@@ -101,7 +110,7 @@ internal sealed class ElectronicFormWorkflowWindow : Window, IOwnedLookupWindow,
         };
         previous.Click += async (_, _) => await PageAsync(-100); next.Click += async (_, _) => await PageAsync(100);
         void Action(string caption, string id, AsyncUiCommand command)
-        { var button = LegacyParityVisuals.ActionButton(new Button { Content = caption, MinWidth = 95, Height = 27, Margin = new Thickness(4), Command = command }); DesktopLanguagePresentation.Mark(button, ContentControl.ContentProperty); AutomationProperties.SetAutomationId(button, id); actions.Children.Add(button); }
+        { var button = LegacyParityVisuals.ActionButton(new Button { Content = caption, MinWidth = 95, Height = 27, Margin = new Thickness(4), Command = new PanelScopedCommand(command, id == "EForm.Reload" ? listWait : browserWait) }); DesktopLanguagePresentation.Mark(button, ContentControl.ContentProperty); AutomationProperties.SetAutomationId(button, id); actions.Children.Add(button); }
         if (editor is not null)
         { selection.Visibility = Visibility.Collapsed; Action("Открыть", "EForm.Open", editor.OpenCommand); Action("Обновить сохранённую форму", "EForm.Observe", editor.ObserveSavedCommand); editor.PropertyChanged += Changed; }
         else if (creation is not null)
@@ -109,6 +118,12 @@ internal sealed class ElectronicFormWorkflowWindow : Window, IOwnedLookupWindow,
         var close = LegacyParityVisuals.ActionButton(new Button { Content = "Закрыть", Width = 95, Height = 27, Margin = new Thickness(4), IsCancel = true }); DesktopLanguagePresentation.Mark(close, ContentControl.ContentProperty); AutomationProperties.SetAutomationId(close, "EForm.Close"); close.Click += (_, _) => Close(); actions.Children.Add(close);
         Loaded += async (_, _) => { if (!closing) { initial = InitializeRouteAsync(); await initial; } };
         Closed += (_, _) => { initialized.TrySetResult(lateFailure ?? new(ElectronicFormRouteState.Cancelled)); completion.TrySetResult(); }; Update();
+        }
+        catch
+        {
+            foreach (var binding in waitBindings) binding.Dispose(); waitBindings.Clear();
+            browserWait.Dispose(); listWait.Dispose(); throw;
+        }
     }
     private Task InitializeAsync() => editor is not null ? editor.OpenCommand.ExecuteAsync() : child ? creation!.OpenChildCommand.ExecuteAsync() : creation!.LoadTypesCommand.ExecuteAsync();
     private async Task InitializeRouteAsync()
@@ -116,6 +131,7 @@ internal sealed class ElectronicFormWorkflowWindow : Window, IOwnedLookupWindow,
         ElectronicFormRouteResult result;
         try
         {
+            using var route = editor is not null || child ? browserWait.Route() : listWait.Route();
             await InitializeAsync(); result = lateFailure ?? editor?.LastRouteResult ?? creation?.LastRouteResult ?? new(ElectronicFormRouteState.Failed);
             if (result.State == ElectronicFormRouteState.Pending) result = new(ElectronicFormRouteState.Failed);
         }
@@ -140,6 +156,7 @@ internal sealed class ElectronicFormWorkflowWindow : Window, IOwnedLookupWindow,
     }
     private Task PageAsync(int delta)
     {
+        using var route = listWait.Route();
         if (closing || creation is null) return Task.CompletedTask;
         return (child ? creation.LoadContractsCommand : creation.LoadTypesCommand).ExecuteAsync(Math.Max(0, checked((child ? creation.ContractOffset : creation.TypeOffset) + delta)));
     }
@@ -212,6 +229,8 @@ internal sealed class ElectronicFormWorkflowWindow : Window, IOwnedLookupWindow,
         await initial; await browser.ClearAsync(CancellationToken.None);
         if (editor is not null) editor.PropertyChanged -= Changed; if (creation is not null) creation.PropertyChanged -= Changed;
         browser.StateChanged -= DisplayChanged;
+        foreach (var binding in waitBindings) binding.Dispose(); waitBindings.Clear();
+        browserWait.Dispose(); listWait.Dispose();
         await Dispatcher.InvokeAsync(() => { allowClose = true; Close(); });
     }
 }

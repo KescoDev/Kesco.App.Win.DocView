@@ -36,7 +36,7 @@ internal sealed partial class MainWindow
         if (command is ExitLaunch)
         {
             // Original OnClosing still owns the Save/Discard/Cancel decision; this does not claim physical exit.
-            Close(); return Result(LegacyLaunchOutcome.Queued, "LaunchCloseRequested");
+            RequestExit(); return Result(LegacyLaunchOutcome.Queued, "LaunchCloseRequested");
         }
         if (initializingWorkspace || !archiveLoaded) return Result(LegacyLaunchOutcome.Refused, "LaunchWorkspaceNotReady");
         if (command is not TrayLaunch && !ActivateLaunchWindow())

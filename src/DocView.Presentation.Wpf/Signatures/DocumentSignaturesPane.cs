@@ -19,10 +19,14 @@ internal sealed class DocumentSignaturesPane : Border, IAsyncDisposable
     private readonly ListView rows = new() { BorderThickness = new Thickness(0), SelectionMode = SelectionMode.Single };
     private readonly TextBlock status = new() { TextWrapping = TextWrapping.Wrap };
     private bool closing;
+    private readonly DatabaseWaitCursor.PanelRegistration waitPanel;
+    private IDisposable? activeWaitBinding;
+    private DocumentSignaturesViewModel? boundActive;
     public AsyncUiCommand OpenEmployeeCommand => viewModel.OpenEmployeeCommand;
     internal DocumentSignaturesPane(DocumentSignaturePanelViewModel viewModel)
     {
         this.viewModel = viewModel; Background = SystemColors.WindowBrush; BorderBrush = SystemColors.ControlDarkBrush;
+        waitPanel = DatabaseWaitCursor.RegisterPanel(this, "Signatures");
         BorderThickness = new Thickness(1); Child = panel;
         AutomationProperties.SetAutomationId(this, "Signatures.Panel");
         AutomationProperties.SetAutomationId(rows, "Signatures.Rows");
@@ -34,7 +38,7 @@ internal sealed class DocumentSignaturesPane : Border, IAsyncDisposable
             var button = new Button { Content = new TextBlock { Text = caption, TextDecorations = TextDecorations.Underline },
                 BorderThickness = new Thickness(0), Background = Brushes.Transparent, Foreground = Brushes.CornflowerBlue,
                 Padding = new Thickness(2), Margin = new Thickness(0, 0, 4, 0), CommandParameter = kind };
-            button.SetBinding(Button.CommandProperty, new Binding(nameof(DocumentSignaturesViewModel.AddCommand)));
+            button.SetBinding(Button.CommandProperty, new Binding(nameof(DocumentSignaturesViewModel.AddCommand)) { Converter = new PanelCommandConverter(waitPanel) });
             button.SetBinding(VisibilityProperty, new Binding("Snapshot") { Converter = new ActionVisibility(kind) });
             AutomationProperties.SetAutomationId(button, id); DialogCaptions.Name(button, caption); actions.Children.Add(button);
         }
@@ -42,7 +46,7 @@ internal sealed class DocumentSignaturesPane : Border, IAsyncDisposable
         Action("аннулировать", "Signatures.Add.Annul", DocumentSignatureKind.Annul);
         Action("подписать", "Signatures.Add.Primary", DocumentSignatureKind.Primary);
         var reload = new MenuItem { Header = "Обновить подписи" };
-        reload.SetBinding(MenuItem.CommandProperty, new Binding("Active.LoadCommand") { Source = viewModel });
+        reload.SetBinding(MenuItem.CommandProperty, new Binding("Active.LoadCommand") { Source = viewModel, Converter = new PanelCommandConverter(waitPanel) });
         AutomationProperties.SetAutomationId(reload, "Signatures.Reload"); ContextMenu = new(); ContextMenu.Items.Add(reload);
         var view = new GridView();
         view.Columns.Add(new GridViewColumn { DisplayMemberBinding = new Binding(nameof(DocumentSignatureRow.Caption)) });
@@ -55,7 +59,7 @@ internal sealed class DocumentSignaturesPane : Border, IAsyncDisposable
         removeImage.SetValue(IsHitTestVisibleProperty, false); remove.AppendChild(removeImage);
         remove.SetValue(FrameworkElement.ToolTipProperty, "Снять подпись");
         remove.SetValue(Control.BorderThicknessProperty, new Thickness(0)); remove.SetValue(Control.BackgroundProperty, Brushes.Transparent);
-        remove.SetBinding(Button.CommandProperty, new Binding("DataContext.RemoveCommand") { RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(ListView), 1) });
+        remove.SetBinding(Button.CommandProperty, new Binding("DataContext.RemoveCommand") { RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(ListView), 1), Converter = new PanelCommandConverter(waitPanel) });
         remove.SetBinding(Button.CommandParameterProperty, new Binding(nameof(DocumentSignatureRow.Id)));
         remove.SetBinding(VisibilityProperty, new Binding(nameof(DocumentSignatureRow.CanRemove)) { Converter = new BooleanToVisibilityConverter() });
         remove.SetBinding(AutomationProperties.AutomationIdProperty, new Binding(nameof(DocumentSignatureRow.Id)) { StringFormat = "Signatures.Remove.{0}" });
@@ -76,12 +80,16 @@ internal sealed class DocumentSignaturesPane : Border, IAsyncDisposable
     private void Changed(object? sender, PropertyChangedEventArgs args)
     {
         if (closing) return;
+        if (!ReferenceEquals(boundActive, viewModel.Active))
+        { activeWaitBinding?.Dispose(); boundActive = viewModel.Active; activeWaitBinding = boundActive is null ? null : waitPanel.Bind(boundActive, "Signatures"); }
+        waitPanel.SetLoading(viewModel.Active?.IsBusy == true);
         panel.DataContext = viewModel.Active;
         AutomationProperties.SetName(this, viewModel.Active?.Scope.ImageId is { } id ? "Подписи изображения №" + id : "Подписи документа");
         status.Visibility = string.IsNullOrEmpty(viewModel.DisplayStatus) ? Visibility.Collapsed : Visibility.Visible;
     }
     public async ValueTask DisposeAsync()
-    { if (closing) return; closing = true; viewModel.PropertyChanged -= Changed; await viewModel.DisposeAsync(); panel.DataContext = null; }
+    { if (closing) return; closing = true; viewModel.PropertyChanged -= Changed; try { await viewModel.DisposeAsync(); }
+        finally { activeWaitBinding?.Dispose(); waitPanel.Dispose(); panel.DataContext = null; } }
     private static DataTemplate EmployeeTemplate()
     {
         var group = new FrameworkElementFactory(typeof(StackPanel)); group.SetValue(StackPanel.OrientationProperty, Orientation.Horizontal);

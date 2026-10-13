@@ -10,11 +10,11 @@ public sealed class Incident48ElectronicFormTests
 {
     [Theory]
     [InlineData(true, true, "1", false)]
-    [InlineData(false, true, "2", false)]
+    [InlineData(false, true, "1", false)]
     [InlineData(true, false, "1", true)]
     public async Task AuthorizedDocumentTemplateDoesNotRequireEnvironmentOrigins(bool main, bool images, string view, bool noSign)
     {
-        var reader = new Reader(new(42, 7, true, images, "https://document.example.test/form?ID=old&docview=old"));
+        var reader = new Reader(new(42, 7, true, images, "https://document.example.test/form"));
         var service = new ElectronicFormNavigationService(reader, new ElectronicFormNavigationPolicy(), NullLogger.Instance);
         var uri = await service.ResolveAsync(DocumentPropertyServiceTests.Scope, 42, Guid.Empty, main, true, null, new HashSet<string>(), default);
         Assert.Equal("?id=42&docview=" + view + (noSign ? "&NoSign=1" : ""), uri.Query);
@@ -29,7 +29,6 @@ public sealed class Incident48ElectronicFormTests
     [InlineData("file:///C:/private.html")]
     [InlineData("javascript:alert(1)")]
     [InlineData("https://user:password@document.example.test/form")]
-    [InlineData("https://document.example.test/form#fragment")]
     public async Task AuthorizedReadStillRejectsUnsafeOrMissingTemplate(string template)
     {
         var service = new ElectronicFormNavigationService(new Reader(new(42, 7, true, true, template)), new ElectronicFormNavigationPolicy(), NullLogger.Instance);

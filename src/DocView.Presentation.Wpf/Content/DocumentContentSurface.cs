@@ -99,7 +99,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
         variants.SelectionChanged += async (_, _) =>
         {
             if (updating || closing || variants.SelectedItem is not DocumentVariantChoice selected) return;
-            CaptureScroll(); await preview.SelectVariantCommand.ExecuteAsync(selected);
+            using var route = viewerWait.Route(); CaptureScroll(); await preview.SelectVariantCommand.ExecuteAsync(selected);
         };
         // DocControl's fixed upper section places variants beside signatures, independently of the image body.
         contentHeader.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
@@ -156,11 +156,13 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
         number.SelectionChanged += async (_, _) =>
         {
             if (updating || closing || number.SelectedItem is not int selected) return;
-            preview.PageNumber = selected.ToString(CultureInfo.InvariantCulture); await preview.GoCommand.ExecuteAsync();
+            using var route = viewerWait.Route(); preview.PageNumber = selected.ToString(CultureInfo.InvariantCulture); await preview.GoCommand.ExecuteAsync();
         };
         number.InputBindings.Add(new KeyBinding(preview.GoCommand, Key.Enter, ModifierKeys.None));
         Add("Следующая страница", "Preview.Next", preview.NextCommand);
-        Add("Повернуть", "Preview.Rotate", preview.RotateCommand); Add("−", "Preview.ZoomOut", preview.ZoomOutCommand); Add("+", "Preview.ZoomIn", preview.ZoomInCommand);
+        Add("Повернуть влево", "Preview.RotateLeft", preview.RotateLeftCommand);
+        Add("Повернуть вправо", "Preview.RotateRight", preview.RotateCommand);
+        Add("−", "Preview.ZoomOut", preview.ZoomOutCommand); Add("+", "Preview.ZoomIn", preview.ZoomInCommand);
         AddPreviewScaleChoice();
         if (editingEntry is not null)
         { Add("Редактировать изображение…", "Preview.Edit", editingEntry.OpenCommand); editingEntry.PropertyChanged += Changed; }
@@ -219,13 +221,16 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
         }
         ImageResizeGesture.Track(thumbnailSplitter, this, logger, "PreviewThumbnailSplitter");
         Loaded += (_, _) => { if (Window.GetWindow(this) is { } owner) ImageResizeGesture.Attach(owner, logger); QueueSourceDetail(); };
+        InitializeWaitPanels();
+        foreach (var button in commands) if (button.Command is { } command) button.Command = new PanelScopedCommand(command, viewerWait);
+        number.InputBindings.Clear(); number.InputBindings.Add(new KeyBinding(new PanelScopedCommand(preview.GoCommand, viewerWait), Key.Enter, ModifierKeys.None));
         preview.PropertyChanged += Changed; Render();
     }
     private static object CommandContent(string caption, string id)
     {
         return CommandIcons.Content(id, caption, iconOnly: true);
     }
-    private void Changed(object? sender, PropertyChangedEventArgs args) { if (!closing) Render(); }
+    private void Changed(object? sender, PropertyChangedEventArgs args) { if (!closing) { Render(); ObserveOverlayReadiness(); } }
     /// <summary>Renders already-authorized state only; catalog/variant changes never construct all page visuals.</summary>
     internal void Render()
     {
@@ -233,7 +238,11 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
         try
         {
             if (!ReferenceEquals(displayedVariants, preview.VariantChoices))
-            { displayedVariants = preview.VariantChoices; variants.ItemsSource = displayedVariants; FitContentHeader(); }
+            {
+                displayedVariants = preview.VariantChoices; variants.ItemsSource = VariantPresentation57.Order(displayedVariants); FitContentHeader();
+                if (displayedVariants.Any(choice => choice.Variant.Image is { SavedAt: var date } && date == default))
+                    logger.LogWarning("Variant tile has missing SavedAt metadata for document {DocumentId}", preview.ContentDocumentId);
+            }
             variants.SelectedItem = variants.Items.Cast<DocumentVariantChoice>().FirstOrDefault(x => x.Variant.Key == preview.SelectedVariant);
             bool editing = RenderEmbeddedEditor();
             bool isWeb = preview.SelectedVariant is { Kind: ContentVariantKind.ElectronicData } && !preview.IsContentBusy;
@@ -242,7 +251,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
             if (pageCount != displayedPageCount) { displayedPageCount = pageCount; number.ItemsSource = new PreviewPageNumbers(pageCount); }
             if (!number.IsKeyboardFocusWithin) number.SelectedItem = pageCount > 0 ? preview.PageIndex + 1 : null;
             web.Visibility = isWeb && !editing ? Visibility.Visible : Visibility.Collapsed; imageArea.Visibility = isWeb || editing ? Visibility.Collapsed : Visibility.Visible;
-            web.Cursor = electronic?.IsLoading == true ? Cursors.Wait : null;
+            UpdateWaitPanels();
             bool showThumbnails = preview.ThumbnailsVisible && preview.HasImageContext;
             if (!showThumbnails && imageArea.ColumnDefinitions[0].Width.Value > 0)
             { thumbnailWidth = imageArea.ColumnDefinitions[0].Width; imageArea.ColumnDefinitions[0].Width = new(0); }
@@ -250,7 +259,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
                 imageArea.ColumnDefinitions[0].Width = thumbnailWidth;
             imageArea.ColumnDefinitions[1].Width = new(showThumbnails ? 5 : 0);
             thumbnails.Visibility = thumbnailSplitter.Visibility = showThumbnails ? Visibility.Visible : Visibility.Collapsed;
-            status.Text = string.Join(" · ", new[] { preview.ContentStatus, preview.CopyStatus, preview.CommandError, preview.DetailStatus, editingEntry?.Status, inlineEditor?.Status, stamps?.Status, isWeb ? (electronic?.Status ?? "Браузерный адаптер недоступен.") : preview.Status }.Where(x => !string.IsNullOrWhiteSpace(x)));
+            status.Text = string.Join(" · ", new[] { overlayStatus, preview.ContentStatus, preview.CopyStatus, preview.CommandError, preview.DetailStatus, editingEntry?.Status, inlineEditor?.Status, stamps?.Status, isWeb ? (electronic?.Status ?? "Браузерный адаптер недоступен.") : preview.Status }.Where(x => !string.IsNullOrWhiteSpace(x)));
             var frame = preview.Frame;
             if (!ReferenceEquals(displayed, frame))
             {
@@ -329,6 +338,6 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
         if (editingEntry is not null) await editingEntry.DisposeAsync();
         if (inlineEditor is not null) await inlineEditor.DisposeAsync();
         try { if (signatures is not null) await signatures.DisposeAsync(); }
-        finally { try { if (electronic is not null) await electronic.DisposeAsync(); } finally { await thumbnails.DisposeAsync(); page.Source = null; variants.ItemsSource = null; number.ItemsSource = null; toolbar.DataContext = null; } }
+        finally { try { if (electronic is not null) await electronic.DisposeAsync(); } finally { await thumbnails.DisposeAsync(); DisposeWaitPanels(); page.Source = null; variants.ItemsSource = null; number.ItemsSource = null; toolbar.DataContext = null; } }
     }
 }

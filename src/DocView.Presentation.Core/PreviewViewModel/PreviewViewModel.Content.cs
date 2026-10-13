@@ -50,6 +50,8 @@ public sealed partial class PreviewViewModel
     public DocumentReadContext? ContentContext => folder;
     /// <summary>Current displayed document ID; notification routing is a hint and never an authorization decision.</summary>
     public int ContentDocumentId => documentId;
+    /// <summary>Legacy Subscribe identity renewed by a document content load, retained across page/zoom changes.</summary>
+    public Guid ElectronicFormSubscription { get; private set; }
 
     /// <summary>Selects an existing variant and restores its window-local viewport; electronic data never invokes an image decoder.</summary>
     /// <remarks>View calls and awaits on its context. Switching cancels old rendering. Every subsequent image page
@@ -95,6 +97,7 @@ public sealed partial class PreviewViewModel
     {
         if (content is null && sessions is null || folder is null) return;
         RememberVariantViewport(); loading.Cancel(); thumbnails?.Clear(); Frame = null;
+        ElectronicFormSubscription = Guid.NewGuid();
         var context = folder; int id = documentId; DocumentContentKey? next = null;
         ContentLoad? completed = null; bool adopted = false;
         try
@@ -125,6 +128,6 @@ public sealed partial class PreviewViewModel
         viewports[identity] = new(requestedPage, requestedRotation, requestedResolution, scroll);
     }
     private void ClearContent()
-    { contentSnapshot = null; Variants = []; SelectedVariant = null; selectedMetadata = null; ContentStatus = ""; PropertyChanged?.Invoke(this, new(nameof(SelectedImage))); PropertyChanged?.Invoke(this, new(nameof(HasImageContext))); }
+    { ElectronicFormSubscription = Guid.Empty; contentSnapshot = null; Variants = []; SelectedVariant = null; selectedMetadata = null; ContentStatus = ""; PropertyChanged?.Invoke(this, new(nameof(SelectedImage))); PropertyChanged?.Invoke(this, new(nameof(HasImageContext))); }
     private sealed record VariantViewport(int Page, int Rotation, int Resolution, ViewportScrollPosition Scroll);
 }

@@ -25,11 +25,11 @@ public sealed class ElectronicFormNavigationService(IElectronicFormReader reader
             token.ThrowIfCancellationRequested();
             if(metadata is null||!metadata.HasElectronicData)throw new DocumentContentException("Электронная форма больше недоступна в выбранном контексте.");
             if(metadata.DocumentId!=documentId||metadata.TypeId<=0)throw new InvalidDataException("Invalid electronic form metadata.");
-            if(string.IsNullOrWhiteSpace(metadata.UrlTemplate) && databaseAddresses is not null)
+            if(string.IsNullOrEmpty(metadata.UrlTemplate) && databaseAddresses is not null)
                 fallback = await databaseAddresses.ReadAsync(WebFormAddressKind.ElectronicForm, token).ConfigureAwait(false);
             token.ThrowIfCancellationRequested();
             logger.LogDebug("Electronic form address source: {AddressSource}, template present {TemplatePresent}",
-                string.IsNullOrWhiteSpace(metadata.UrlTemplate)?"ConfiguredFallback":"AuthorizedDocumentType", !string.IsNullOrWhiteSpace(metadata.UrlTemplate));
+                string.IsNullOrEmpty(metadata.UrlTemplate)?"ConfiguredFallback":"AuthorizedDocumentType", !string.IsNullOrEmpty(metadata.UrlTemplate));
             var uri=policy.Resolve(new(metadata,subscriptionId,mainWindow,showWebPanel,fallback,origins)
                 { AuthorizeDocumentTypeOrigin = true });
             outcome="resolved";return uri;

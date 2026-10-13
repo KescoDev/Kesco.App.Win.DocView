@@ -1,0 +1,240 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-13",
+  "agent": "B",
+  "branch": "codex/agent-b-pdf-navigation-sql-57-2026-10-13",
+  "status": "B_SCOPE_COMPLETE_FOR_REVIEW",
+  "productionAcceptance": false,
+  "base": {
+    "sha": "9b1643a2680d313c4e9d768225d5fd3e19abceb1",
+    "tree": "13b3f6f04389a64a7066b821619cd9aecfa1da5c"
+  },
+  "product": {
+    "sha": "5492fb8cf341438897580a52f7d3b9c7057eda22",
+    "tree": "273abf1c4a9676241d436bb08b7e0053f0490d51"
+  },
+  "coordinatorUpdates": [
+    "cb5b2457",
+    "bfa662f9",
+    "6e7efc2e"
+  ],
+  "legacy": {
+    "root": "cda8bc4eb27e7c72189ed40781b1d10cbebf1537",
+    "documentLibrary": "cde65781b44a50b6abeef150baec2e23688e6cbd",
+    "file": "Controls/DocControl.cs",
+    "urlLines": "5643-5695",
+    "subscriptionLine": 4864
+  },
+  "runtime": {
+    "sdk": "10.0.401",
+    "framework": ".NET 10 Windows x64",
+    "legacyBrowser": "MSHTML",
+    "mshtmlFileVersion": "11.00.26100.8875",
+    "pdfCodec": "PDFium on both TIFF backends",
+    "defaultTiffBackendChanged": false,
+    "fullPageCacheDefaultChanged": false
+  },
+  "tasks": [
+    {
+      "id": "B57-01",
+      "review": "R57-01",
+      "status": "FIXED_SCOPED",
+      "before": {
+        "requestedPage": 15,
+        "committedPage": 1,
+        "finalSelection": 1
+      },
+      "after": {
+        "requestedPage": 15,
+        "committedPage": 15,
+        "finalSelection": 15
+      },
+      "hardware": "NOT_RUN",
+      "input": "Actual WPF routed keys; calling-thread modifiers restored finally"
+    },
+    {
+      "id": "B57-02",
+      "review": "R57-02",
+      "status": "FIXED_WARM_VISUAL_AND_PROFILED",
+      "warm": {
+        "sql": 0,
+        "decode": 0,
+        "newBitmaps": 0
+      },
+      "coldPdfSpeedupClaimed": false,
+      "baselinePdfCounters": "UNAVAILABLE",
+      "baseCacheMaxBytes": 16777216,
+      "baseCacheMaxEntries": 64,
+      "workerPeakRss": "NOT_MEASURED",
+      "presentationPeakMiB": {
+        "beforeManaged": 248.027,
+        "afterManaged": 254.297,
+        "afterNative": 252.469
+      }
+    },
+    {
+      "id": "B57-03",
+      "review": "R57-07",
+      "status": "MEASURED_FIX_AND_SCOPED_AUDIT",
+      "databaseRole": "DS_doc",
+      "documents": [
+        119,
+        121,
+        122
+      ],
+      "actualFormats": [
+        "TIF",
+        "TIF",
+        "TIF"
+      ],
+      "imageLoadSql": {
+        "before": 10,
+        "after": 8
+      },
+      "nextPageSql": {
+        "before": 7,
+        "after": 7
+      },
+      "sourceChecks": "Mandatory fresh final source/access/version/rotation/signature/stamp preserved",
+      "wholeApplicationSqlAudit": "NOT_RUNTIME_VERIFIED",
+      "writes": false
+    },
+    {
+      "id": "B57-04",
+      "status": "CORE_AND_DISPLAYED_WPF_API_PASS",
+      "integration": "UI_HANDOFF_REQUIRED",
+      "uiOwner": "A",
+      "mutationFixture": "Actual Remove command and committed receipt; no real signature writes",
+      "display": "Actual WPF full-page bitmap pixel 255 to 0; base frame identities retained",
+      "dirtyEditor": "NOT_RUN",
+      "handoff": "docs/handoffs/agent-b-57/stamp-removal-refresh.md"
+    },
+    {
+      "id": "B57-05",
+      "status": "LEGACY_NATIVE_ACTIONS_FIXED_LOCAL_FIXTURE_PASS",
+      "realIncidentCause": "UNKNOWN",
+      "realDomain": "REAL_NOT_VERIFIED",
+      "input": "Owned native posted mouse/keyboard messages, not DOM.click or hardware",
+      "alternateEngineRuntime": "NOT_RUN",
+      "popup": "Native ppDisp, opener verified, max2 and origin bounded",
+      "popupSelfClose": "NOT_VERIFIED"
+    },
+    {
+      "id": "B57-06",
+      "status": "DIAGNOSTICS_AND_FAITHFUL_FIXTURE_PASS",
+      "realIncidentCause": "UNKNOWN",
+      "realDomain": "REAL_NOT_VERIFIED",
+      "signalRCauseConfirmed": false,
+      "transport": [
+        "WebSocket",
+        "HTTP long polling"
+      ],
+      "productionSignalRVersion": "UNKNOWN",
+      "fixtureProtocol": "ASP.NET Core SignalR JSON",
+      "sse": "UNAVAILABLE in current MSHTML",
+      "events": "Native input/script/navigation; WPF selection/lifecycle; close/cancel/dispose/host exit/EOF"
+    },
+    {
+      "id": "B57-07",
+      "status": "LEGACY_URL_PARITY_FIXED",
+      "actualNativeInitialGet": "Main and separate fixture PASS",
+      "idParameter": "Case-sensitive original string.Replace legacy semantics",
+      "docview": "Guid D, empty normal branch 1 for main/separate",
+      "noSign": "Only !ShowWebPanel or !HasImages",
+      "query": "Original ordering, duplicate keys, escaping and fragment preserved before Uri",
+      "security": "Scheme/origin/credentials and limits preserved"
+    }
+  ],
+  "tests": {
+    "managed": {
+      "passed": 239,
+      "failed": 0,
+      "skipped": 0
+    },
+    "native": {
+      "passed": 239,
+      "failed": 0,
+      "skipped": 0
+    },
+    "scope": "Focused relevant tests, not Full",
+    "broaderNativeHistorical": {
+      "total": 173,
+      "passed": 171,
+      "failed": 1,
+      "skipped": 1,
+      "failure": "RepresentativeMarkedPdfRetainsRealBoundedWorkerCountersAndReadableImages",
+      "baselineReproduced": true,
+      "expectedImageXObjects": 1,
+      "actualImageXObjects": 4,
+      "outOfScope": "Existing writer/export; no test weakening"
+    }
+  },
+  "evidenceFile": "evidence-identities.json",
+  "formEvidence": {
+    "root": "C:\\docView_migration\\artifacts\\B57-Forms-FinalPinned",
+    "product": "5492fb8cf341438897580a52f7d3b9c7057eda22",
+    "passed": true,
+    "heartbeats": 14,
+    "clickReceipts": 6,
+    "links": 2,
+    "posts": 2,
+    "popups": 2,
+    "openerReceipts": 2,
+    "released": true
+  },
+  "files": [
+    "samples.csv",
+    "timing-summary.csv",
+    "query-inventory.csv",
+    "evidence-identities.json",
+    "cleanup.json"
+  ],
+  "methodology": {
+    "samplesPerPhase": 5,
+    "mean": "arithmetic",
+    "max": true,
+    "clientCold": "New controller and client cache, not OS/SQL cold",
+    "wpfTiming": "Core viewport plus actual four WPF PageItem projection and layout, not whole MainWindow physical scrolling",
+    "sqlCounting": "Central event2415 bound actual executor commands; successful provider admissions cross-checked",
+    "queryHash": "Text identity only; parameters/context/actor remain private, no global dedup"
+  },
+  "handoffs": [
+    "docs/handoffs/agent-b-57/stamp-removal-refresh.md",
+    "docs/handoffs/agent-b-57/sql-action-map.md",
+    "docs/handoffs/agent-b-57/publication-browser-components.md"
+  ],
+  "remaining": [
+    {
+      "owner": "A",
+      "item": "Integrate overlay-only existing queue main/child/picker and dirty-editor/panel wait route"
+    },
+    {
+      "owner": "Coordinator / real test domain",
+      "item": "Determine actual form failure/disappearing cause from final package JSONL, real input, transport and cookie return"
+    },
+    {
+      "owner": "Coordinator / writer owner",
+      "item": "Existing native PDF image XObject duplication baseline failure"
+    },
+    {
+      "owner": "Future profiling task",
+      "item": "Cold PDF raster/startup, worker aggregate RSS, full-window concurrent SQL and native backend comparison"
+    }
+  ],
+  "constraints": {
+    "protectedFileRead": false,
+    "protectedFileEdited": false,
+    "protectedFileHashed": false,
+    "experimentsPreserved": true,
+    "sqlWrites": false,
+    "schemaRegistryAclChanges": false,
+    "globalGuard": false,
+    "foreignProcessCleanup": false,
+    "sqlTimeout120Changed": false,
+    "databaseAwareDeadlineChanged": false,
+    "serverVisibleSqlContractsChanged": false,
+    "integrationPush": false,
+    "distributionPublished": false,
+    "publicationComposition": "PUB-COMPOSITION-01 accepted; A owns publish, four user choices required for distribution"
+  }
+}

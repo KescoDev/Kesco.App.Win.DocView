@@ -14,10 +14,11 @@ internal sealed partial class MainWindow
     private async Task OpenExternalFoldersAsync(DocView.Application.LegacyWorkspaceContext kind, string? path = null)
     {
         if (closing) return;
+        if (kind != DocView.Application.LegacyWorkspaceContext.Scaner) scannerReadCancellation?.Cancel();
         if (kind == DocView.Application.LegacyWorkspaceContext.Scaner && featureEntries?.ResolveScannerFolder is { } scanner)
         {
             path ??= await scanner(startupLifetime.Token);
-            await OpenExternalDirectoryAsync(path, DocView.Domain.IncomingFolderKind.Scanner); return;
+            await OpenScannerAsync(path); return;
         }
         if (kind == DocView.Application.LegacyWorkspaceContext.SystemFolder && path is null)
         {

@@ -105,6 +105,12 @@ public sealed partial class DocumentContentCatalog(IDocumentContentReader reader
     public Task<PageFrame> RenderAsync(DocumentReadContext context, DocumentImageMetadata expected, int pageIndex,
         int width, int height, int viewQuarterTurns, CancellationToken token, DocumentRenderPurpose purpose = DocumentRenderPurpose.Page)
         => RenderCoreAsync(context, expected, pageIndex, width, height, viewQuarterTurns, token, purpose, compose: true);
+    /// <summary>Reuses the immediate initial thumbnail source review once for page zero under the exact same cancellable request.</summary>
+    /// <remarks>Catalog/context/revision/token mismatch or reuse falls back to fresh reads. Final page/access/rotation
+    /// and volatile overlay checks remain mandatory; no session authorization or full-page cache is added.</remarks>
+    public Task<PageFrame> RenderPreparedInitialPageAsync(DocumentReadContext context, DocumentImageMetadata expected, int pageIndex,
+        int width, int height, int viewQuarterTurns, ThumbnailImageLoad prepared, CancellationToken token)
+        => RenderCoreAsync(context, expected, pageIndex, width, height, viewQuarterTurns, token, DocumentRenderPurpose.Page, true, prepared: prepared);
 
     /// <summary>Applies volatile DB layers to an authorized immutable cached base before visible publication.</summary>
     /// <remarks>Only the thumbnail owner uses this split path; ordinary views call RenderAsync. Returned composite
@@ -129,7 +135,8 @@ public sealed partial class DocumentContentCatalog(IDocumentContentReader reader
 
     /// <summary>Keeps file caching before volatile overlays, while carrying the exact rendered rotation through one deadline.</summary>
     private Task<PageFrame> RenderCoreAsync(DocumentReadContext context, DocumentImageMetadata expected, int pageIndex,
-        int width, int height, int viewQuarterTurns, CancellationToken token, DocumentRenderPurpose purpose, bool compose, PageRenderRegion? region = null)
+        int width, int height, int viewQuarterTurns, CancellationToken token, DocumentRenderPurpose purpose, bool compose, PageRenderRegion? region = null,
+        ThumbnailImageLoad? prepared = null)
     {
         ValidateImage(expected, expected.DocumentId);
         if (pageIndex < 0 || viewQuarterTurns is < 0 or > 3 || width is < 1 or > PageProtocol.MaxDimension || height is < 1 or > PageProtocol.MaxDimension || !Enum.IsDefined(purpose))
@@ -137,24 +144,28 @@ public sealed partial class DocumentContentCatalog(IDocumentContentReader reader
         return Run(compose ? "Content.Page" : "Content.SourcePage", async ct =>
         {
             long generation = fullPages?.Generation ?? 0;
-            var current = await reader.ReadPageAsync(context, expected.DocumentId, expected.ImageId, pageIndex, ct).ConfigureAwait(false);
+            bool reuseInitial = prepared?.ConsumeInitialPage(this, context, expected, pageIndex, token) == true;
+            var current = reuseInitial ? new DocumentImagePage(expected, prepared!.Source.StoredQuarterTurns) :
+                await reader.ReadPageAsync(context, expected.DocumentId, expected.ImageId, pageIndex, ct).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested();
             if (current is null) throw new DocumentContentException("Изображение больше недоступно в выбранном контексте.");
             ValidateImage(current.Image, expected.DocumentId);
             if (current.Image != expected) throw new DocumentContentException("Изображение изменилось. Обновите список вариантов.");
             if (current.StoredQuarterTurns is < 0 or > 3) throw new InvalidDataException("Invalid stored rotation.");
             if (expected.Pages > 0 && pageIndex >= expected.Pages) throw new DocumentContentException("Страница отсутствует в выбранном изображении.");
-            var copies = await locations.ReadAsync(context, expected.DocumentId, expected.ImageId, ct).ConfigureAwait(false);
+            IReadOnlyList<ArchiveImageLocation>? copies = reuseInitial ? null :
+                await locations.ReadAsync(context, expected.DocumentId, expected.ImageId, ct).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested();
-            if (copies is null) throw new DocumentContentException("Доступ к изображению отозван.");
-            if (copies.Count > MaximumCopies || copies.Any(x => x.ArchiveId <= 0 || string.IsNullOrWhiteSpace(x.Root))
-                || copies.Select(x => x.ArchiveId).Distinct().Count() != copies.Count) throw new InvalidDataException("Invalid image copies.");
-            if (copies.Count == 0) throw new DocumentContentException("В доступных архивах нет зарегистрированной копии изображения.");
-            var image = new DocumentImage(expected.ImageId, expected.DocumentId, expected.Format, expected.Pages,
-                copies.OrderByDescending(x => x.IsLocal).ThenBy(x => x.Name, StringComparer.OrdinalIgnoreCase).ThenBy(x => x.ArchiveId)
+            if (!reuseInitial && copies is null) throw new DocumentContentException("Доступ к изображению отозван.");
+            if (!reuseInitial && (copies!.Count > MaximumCopies || copies.Any(x => x.ArchiveId <= 0 || string.IsNullOrWhiteSpace(x.Root))
+                || copies.Select(x => x.ArchiveId).Distinct().Count() != copies.Count)) throw new InvalidDataException("Invalid image copies.");
+            if (!reuseInitial && copies!.Count == 0) throw new DocumentContentException("В доступных архивах нет зарегистрированной копии изображения.");
+            var image = reuseInitial ? prepared!.Source : new DocumentImage(expected.ImageId, expected.DocumentId, expected.Format, expected.Pages,
+                copies!.OrderByDescending(x => x.IsLocal).ThenBy(x => x.Name, StringComparer.OrdinalIgnoreCase).ThenBy(x => x.ArchiveId)
                     .Select(x => x.Root).Distinct(StringComparer.OrdinalIgnoreCase).ToArray(), current.StoredQuarterTurns,
                 expected.Bytes > 0 ? expected.Bytes : null)
             { ReadOrigin = context };
+            logger.LogDebug("Initial page source review {SourceReviewReuse}; page {PageIndex}", reuseInitial ? "SameRequestOnce" : "Fresh", pageIndex);
             int effectiveRotation = (viewQuarterTurns + current.StoredQuarterTurns) % 4;
             var cacheKey = new DocumentRenditionKey(context, expected, pageIndex, width, height, effectiveRotation);
             bool eligible = region is null && purpose == DocumentRenderPurpose.Page && fullPages?.Enabled == true && renderer is IImagePageCacheValidator;

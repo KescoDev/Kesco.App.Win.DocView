@@ -11,9 +11,21 @@ public sealed class LocalFileNavigationNode(string fullPath, bool directory, boo
     public string FullPath { get; } = fullPath;
     /// <summary>Whether the node groups explicitly opened files.</summary>
     public bool IsDirectory { get; } = directory;
-    public IncomingFile? File { get; set; }
+    private IncomingFile? file;
+    public IncomingFile? File { get => file; set { if (file == value) return; file = value; PropertyChanged?.Invoke(this, new(null)); } }
+    // Semantic main-list adapter: source dates remain file/scanner dates, with absent archive fields neutral.
+    public bool? IsRead => null;
+    public string Title => Caption;
+    public string? TypeName => IsDirectory ? null : Path.GetExtension(FullPath).TrimStart('.').ToUpperInvariant();
+    public string? Number => null;
+    public DateTime? DocumentDate => File?.DisplayDate;
+    public DateTime? MessageAt => null;
+    public string? AccountingMarks => null;
+    public string? Description => File?.Description;
+    public int? DocumentId => null;
+    public string? DisplayCaption { get; init; }
     /// <summary>Legacy-shaped directory path or leaf filename.</summary>
-    public string Caption => root ? FullPath : Path.GetFileName(FullPath);
+    public string Caption => DisplayCaption ?? (root ? FullPath : Path.GetFileName(FullPath));
     /// <summary>Stable automation role.</summary>
     public string AutomationId => IsDirectory ? "External.FileDirectory" : "External.File";
     /// <summary>Opened file leaves, never an eager disk scan.</summary>
@@ -31,6 +43,10 @@ public sealed class LocalFileNavigationNode(string fullPath, bool directory, boo
 
 public sealed partial class ArchiveWorkspaceViewModel
 {
+    /// <summary>Stable tree/list identities for the selected directory, without additional source reads.</summary>
+    public IReadOnlyList<LocalFileNavigationNode> ExternalEntriesInDirectory(string path) => FileNodes()
+        .FirstOrDefault(node => node.IsDirectory && string.Equals(node.FullPath, Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase)) is { } directory
+        ? directory.Children.Concat(directory.Files).ToArray() : [];
     private readonly List<LocalFileNavigationNode> fileRoots = [];
     /// <summary>Local navigation has neither a Work selection nor an archive read context.</summary>
     public bool IsExternalFile { get; private set; }
@@ -89,8 +105,8 @@ public sealed partial class ArchiveWorkspaceViewModel
             if (!previous.TryGetValue(entry.FullPath, out var existing) || existing.IsDirectory != entry.IsDirectory) return entry;
             existing.File = entry.File; return existing;
         }).ToArray();
-        root.Children.Clear(); root.Files.Clear();
-        foreach (var entry in reconciled) { if (entry.IsDirectory) root.Children.Add(entry); else root.Files.Add(entry); }
+        ReconcileNodes(root.Children, reconciled.Where(entry => entry.IsDirectory).ToArray());
+        ReconcileNodes(root.Files, reconciled.Where(entry => !entry.IsDirectory).ToArray());
         foreach (var node in FileNodes().Where(node => node.IsDirectory)) node.IsSelected = ReferenceEquals(node, root);
         IsExternalFile = true; IsShared = false; IsSearch = false; IsCatalog = false;
         work.DeactivateReadContext(); Catalog.Cancel(); Search?.Cancel(); Shared?.Cancel();
@@ -99,7 +115,7 @@ public sealed partial class ArchiveWorkspaceViewModel
     }
     private IEnumerable<LocalFileNavigationNode> FileNodes()
     {
-        var pending = new Stack<LocalFileNavigationNode>(fileRoots);
+        var pending = new Stack<LocalFileNavigationNode>(fileRoots.Concat(externalRoots.Where(node => node.DirectoryNode is not null).Select(node => node.DirectoryNode!)));
         var visited = new HashSet<LocalFileNavigationNode>();
         while (pending.TryPop(out var node))
         {

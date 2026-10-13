@@ -1,4 +1,5 @@
 using DocView.Domain;
+using System.Collections.Concurrent;
 using DocView.Imaging.Contracts;
 
 namespace DocView.Application;
@@ -17,11 +18,20 @@ public sealed class ThumbnailImageLoad
     public const int MaximumBatch = 128;
     internal DocumentImage Source { get; }
     internal DocumentImageMetadata Metadata { get; }
-    internal Dictionary<int, int> Rotations { get; } = [];
+    internal ConcurrentDictionary<int, int> Rotations { get; } = new();
     internal SemaphoreSlim Gate { get; } = new(1, 1);
-    internal ThumbnailImageLoad(DocumentImage source, DocumentImageMetadata metadata) { Source = source; Metadata = metadata; }
+    private readonly object creator;
+    private readonly CancellationToken initialToken;
+    private int initialConsumed;
+    internal ThumbnailImageLoad(DocumentImage source, DocumentImageMetadata metadata, object creator, CancellationToken initialToken)
+    { Source = source; Metadata = metadata; this.creator = creator; this.initialToken = initialToken; }
+    internal bool ConsumeInitialPage(object owner, DocumentReadContext context, DocumentImageMetadata metadata, int page, CancellationToken token) =>
+        page == 0 && token.CanBeCanceled && token == initialToken && ReferenceEquals(creator, owner) && Source.ReadOrigin == context &&
+        Metadata == metadata && Interlocked.CompareExchange(ref initialConsumed, 1, 0) == 0;
     /// <summary>Returns prepared rotation; missing knowledge is never inferred as zero.</summary>
     public int Rotation(int page) => Rotations.TryGetValue(page, out var value) ? value : throw new InvalidOperationException("Rotation was not prepared.");
+    /// <summary>Reads only an already prepared rotation, without inferring missing values or performing IO.</summary>
+    public bool TryRotation(int page, out int rotation) => Rotations.TryGetValue(page, out rotation);
 }
 
 public sealed partial class DocumentContentCatalog
@@ -40,8 +50,8 @@ public sealed partial class DocumentContentCatalog
                 copies.OrderByDescending(x => x.IsLocal).ThenBy(x => x.Name, StringComparer.OrdinalIgnoreCase).ThenBy(x => x.ArchiveId)
                     .Select(x => x.Root).Distinct(StringComparer.OrdinalIgnoreCase).ToArray(), current.StoredQuarterTurns,
                 expected.Bytes > 0 ? expected.Bytes : null) { ReadOrigin = context };
-            var loaded = new ThumbnailImageLoad(image, expected);
-            loaded.Rotations.Add(0, current.StoredQuarterTurns);
+            var loaded = new ThumbnailImageLoad(image, expected, this, token);
+            loaded.Rotations.TryAdd(0, current.StoredQuarterTurns);
             return loaded;
         }, token);
 
@@ -68,7 +78,7 @@ public sealed partial class DocumentContentCatalog
                 }
                 ct.ThrowIfCancellationRequested();
                 if (loaded.Rotations.Count + pending.Count > DocumentEditingState.MaximumPages) throw new InvalidDataException("Rotation snapshot exceeds the existing source page budget.");
-                foreach (var entry in pending) loaded.Rotations.Add(entry.Key, entry.Value);
+                foreach (var entry in pending) loaded.Rotations.TryAdd(entry.Key, entry.Value);
                 return true;
             }
             finally { loaded.Gate.Release(); }

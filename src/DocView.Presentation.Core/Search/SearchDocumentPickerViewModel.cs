@@ -51,7 +51,7 @@ public sealed class SearchDocumentPickerViewModel : INotifyPropertyChanged, IAsy
         if (closed) return Task.CompletedTask;
         var request = new PageRequest(offset); revision++; ClearSelection();
         Documents = []; HasMore = false; Loaded = false; pageStatus = ""; Status = "Загрузка документов…"; Changed();
-        return page.RunAsync(ct => browser.DocumentsAsync(Context, request, ct), value =>
+        return page.RunAsync(async ct => { using var route = DatabaseActivity.RoutePanel(this, "List"); return await browser.DocumentsAsync(Context, request, ct); }, value =>
         {
             Documents = value.Items; HasMore = value.HasMore; Offset = offset; Loaded = true;
             pageStatus = value.Items.Any(x => x.ContentMissing || x.SignatureWithoutForm)
@@ -69,7 +69,7 @@ public sealed class SearchDocumentPickerViewModel : INotifyPropertyChanged, IAsy
         revision++; ClearSelection();
         if (IsBusy || id is null || !Documents.Any(x => x.DocumentId == id)) { Changed(); return Task.CompletedTask; }
         SelectedId = id; Status = pageStatus; Changed();
-        return card.RunAsync(ct => browser.DetailsAsync(Context, id.Value, ct), details =>
+        return card.RunAsync(async ct => { using var route = DatabaseActivity.RoutePanel(this, "List"); return await browser.DetailsAsync(Context, id.Value, ct); }, details =>
         { Details = details; if (details is null) Status = "Документ больше не входит в доступный результат."; Changed(); },
             _ => { Status = "Не удалось прочитать выбранный документ."; Changed(); },
             busy => { IsSelecting = busy; Changed(); }, token);
@@ -79,7 +79,7 @@ public sealed class SearchDocumentPickerViewModel : INotifyPropertyChanged, IAsy
     {
         if (!CanAccept || Details is not { } snapshot) return null;
         long expected = revision; DocumentDetails? accepted = null;
-        await acceptance.RunAsync(ct => browser.DetailsAsync(Context, snapshot.DocumentId, ct), details =>
+        await acceptance.RunAsync(async ct => { using var route = DatabaseActivity.RoutePanel(this, "List"); return await browser.DetailsAsync(Context, snapshot.DocumentId, ct); }, details =>
         {
             if (expected != revision || SelectedId != snapshot.DocumentId) return;
             accepted = Details = details;

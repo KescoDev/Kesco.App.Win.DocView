@@ -52,7 +52,9 @@ internal sealed class MessagePane : DockPanel, IDisposable
         status = new TextBlock { Margin = new Thickness(2), TextWrapping = TextWrapping.Wrap };
         status.SetBinding(TextBlock.TextProperty, new Binding(nameof(controller.Status)));
         AutomationProperties.SetAutomationId(status, "Messages.Status"); SetDock(status, Dock.Bottom); Children.Add(status);
-        var list = new ListBox { BorderBrush = Brushes.LightGray, HorizontalContentAlignment = HorizontalAlignment.Stretch, AlternationCount = int.MaxValue };
+        DocumentGridPresentation.InstallThemeResource();
+        var list = new ListBox { BorderBrush = DocumentGridPresentation.BorderBrush, HorizontalContentAlignment = HorizontalAlignment.Stretch, AlternationCount = int.MaxValue };
+        list.SetResourceReference(Control.BorderBrushProperty, DocumentGridPresentation.BorderResource);
         AutomationProperties.SetAutomationId(list, "Messages.List");
         list.SetBinding(ItemsControl.ItemsSourceProperty, new Binding(nameof(controller.DisplayItems)));
         VirtualizingPanel.SetIsVirtualizing(list, true); VirtualizingPanel.SetVirtualizationMode(list, VirtualizationMode.Recycling);

@@ -1,0 +1,381 @@
+{
+  "Passed": true,
+  "Failure": null,
+  "SourceVersion": "1.0.0\u002Bcfccebdc81b246d779ac2ac3446f21f1baf22aec",
+  "Backend": "Managed",
+  "KeyboardInput": "Actual WPF routed events with calling-thread modifiers; native input reported separately; not hardware unless explicitly observed",
+  "SqlWrites": false,
+  "PdfCodecCountersAvailable": true,
+  "Samples": [],
+  "Checks": [
+    {
+      "Case": "OriginPolicyIdentity",
+      "Enforced": false,
+      "Changed": false
+    },
+    {
+      "Name": "NativeMainLoadWaitIsPanelLocal58",
+      "Passed": true
+    },
+    {
+      "Name": "NativeMainLoadWaitReleased58",
+      "Passed": true
+    },
+    {
+      "Name": "NativeGet58:True:Fragment=False",
+      "Passed": true
+    },
+    {
+      "Name": "BrowserPanelIdleAfterMainLoaded58",
+      "Passed": true
+    },
+    {
+      "Case": "Url58",
+      "Main": true,
+      "Uri": "http://127.0.0.1:57469/form?id=42\u0026docview=0a7f09d8-563f-40aa-b25d-f13f10ea75f6",
+      "ActualGetQuery": "?id=42\u0026docview=0a7f09d8-563f-40aa-b25d-f13f10ea75f6",
+      "FragmentSentToServer": false
+    },
+    {
+      "Name": "NativeGet58:True:Fragment=False",
+      "Passed": true
+    },
+    {
+      "Name": "BrowserPanelIdleAfterMainLoaded58",
+      "Passed": true
+    },
+    {
+      "Case": "Url58",
+      "Main": true,
+      "Uri": "http://127.0.0.1:57469/form?marker=A%2BB\u002Btext\u0026id=42\u0026docview=4b0266fd-73bb-4184-ba34-3f40c64b52c4",
+      "ActualGetQuery": "?marker=A%2BB\u002Btext\u0026id=42\u0026docview=4b0266fd-73bb-4184-ba34-3f40c64b52c4",
+      "FragmentSentToServer": false
+    },
+    {
+      "Name": "NativeGet58:True:Fragment=True",
+      "Passed": true
+    },
+    {
+      "Name": "BrowserPanelIdleAfterMainLoaded58",
+      "Passed": true
+    },
+    {
+      "Case": "Url58",
+      "Main": true,
+      "Uri": "http://127.0.0.1:57469/form#section?id=42\u0026docview=b30b3e59-a73d-4bb5-bb61-c55023f46f4e",
+      "ActualGetQuery": "",
+      "FragmentSentToServer": false
+    },
+    {
+      "Name": "NativeGet58:True:Fragment=True",
+      "Passed": true
+    },
+    {
+      "Name": "BrowserPanelIdleAfterMainLoaded58",
+      "Passed": true
+    },
+    {
+      "Case": "Url58",
+      "Main": true,
+      "Uri": "http://127.0.0.1:57469/form?marker=A%2BB\u002Btext#section\u0026id=42\u0026docview=fbab1488-4907-43d4-99ef-637b6ed3d758",
+      "ActualGetQuery": "?marker=A%2BB\u002Btext",
+      "FragmentSentToServer": false
+    },
+    {
+      "Name": "NativeGet58:False:Fragment=False",
+      "Passed": true
+    },
+    {
+      "Name": "BrowserPanelIdleAfterMainLoaded58",
+      "Passed": true
+    },
+    {
+      "Case": "Url58",
+      "Main": false,
+      "Uri": "http://127.0.0.1:57469/form?id=42\u0026docview=9c4ea1c4-0956-4e5c-a552-c5ff5f105c26",
+      "ActualGetQuery": "?id=42\u0026docview=9c4ea1c4-0956-4e5c-a552-c5ff5f105c26",
+      "FragmentSentToServer": false
+    },
+    {
+      "Name": "NativeGet58:False:Fragment=False",
+      "Passed": true
+    },
+    {
+      "Name": "BrowserPanelIdleAfterMainLoaded58",
+      "Passed": true
+    },
+    {
+      "Case": "Url58",
+      "Main": false,
+      "Uri": "http://127.0.0.1:57469/form?marker=A%2BB\u002Btext\u0026id=42\u0026docview=01102002-4ea9-404e-89a4-e557b5f20b0e",
+      "ActualGetQuery": "?marker=A%2BB\u002Btext\u0026id=42\u0026docview=01102002-4ea9-404e-89a4-e557b5f20b0e",
+      "FragmentSentToServer": false
+    },
+    {
+      "Name": "NativeGet58:False:Fragment=True",
+      "Passed": true
+    },
+    {
+      "Name": "BrowserPanelIdleAfterMainLoaded58",
+      "Passed": true
+    },
+    {
+      "Case": "Url58",
+      "Main": false,
+      "Uri": "http://127.0.0.1:57469/form#section?id=42\u0026docview=a3ac278e-5646-44d1-8c7c-e65bd2eb9646",
+      "ActualGetQuery": "",
+      "FragmentSentToServer": false
+    },
+    {
+      "Name": "NativeGet58:False:Fragment=True",
+      "Passed": true
+    },
+    {
+      "Name": "BrowserPanelIdleAfterMainLoaded58",
+      "Passed": true
+    },
+    {
+      "Case": "Url58",
+      "Main": false,
+      "Uri": "http://127.0.0.1:57469/form?marker=A%2BB\u002Btext#section\u0026id=42\u0026docview=598a8c0f-c892-4b1c-979c-1702f44ea25c",
+      "ActualGetQuery": "?marker=A%2BB\u002Btext",
+      "FragmentSentToServer": false
+    },
+    {
+      "Name": "InitialGetParity:True",
+      "Passed": true
+    },
+    {
+      "Case": "ButtonMouse",
+      "Input": "Owned native posted mouse/keyboard messages; not hardware",
+      "HostPid": 1416
+    },
+    {
+      "Case": "ButtonKeyboard",
+      "Input": "Owned native posted mouse/keyboard messages; not hardware",
+      "HostPid": 1416
+    },
+    {
+      "Name": "FormVisibleAfterInput:True",
+      "Passed": true
+    },
+    {
+      "Case": "NativePopupMouse",
+      "Input": "Owned native posted mouse/keyboard messages; not hardware",
+      "HostPid": 1416
+    },
+    {
+      "Name": "NativePopupOpenerRetainsMainView:True",
+      "Passed": true
+    },
+    {
+      "Case": "LinkMouse",
+      "Input": "Owned native posted mouse/keyboard messages; not hardware",
+      "HostPid": 1416
+    },
+    {
+      "Name": "LinkRetainsOwnedBrowser:True",
+      "Passed": true
+    },
+    {
+      "Case": "NativeFormSubmitMouse",
+      "Input": "Owned native posted mouse/keyboard messages; not hardware",
+      "HostPid": 14520
+    },
+    {
+      "Name": "PostbackRetainsOwnedBrowser:True",
+      "Passed": true
+    },
+    {
+      "Name": "InitialGetParity:False",
+      "Passed": true
+    },
+    {
+      "Case": "ButtonMouse",
+      "Input": "Owned native posted mouse/keyboard messages; not hardware",
+      "HostPid": 20096
+    },
+    {
+      "Case": "ButtonKeyboard",
+      "Input": "Owned native posted mouse/keyboard messages; not hardware",
+      "HostPid": 20096
+    },
+    {
+      "Name": "FormVisibleAfterInput:False",
+      "Passed": true
+    },
+    {
+      "Case": "NativePopupMouse",
+      "Input": "Owned native posted mouse/keyboard messages; not hardware",
+      "HostPid": 20096
+    },
+    {
+      "Name": "NativePopupOpenerRetainsMainView:False",
+      "Passed": true
+    },
+    {
+      "Case": "LinkMouse",
+      "Input": "Owned native posted mouse/keyboard messages; not hardware",
+      "HostPid": 20096
+    },
+    {
+      "Name": "LinkRetainsOwnedBrowser:False",
+      "Passed": true
+    },
+    {
+      "Case": "NativeFormSubmitMouse",
+      "Input": "Owned native posted mouse/keyboard messages; not hardware",
+      "HostPid": 18520
+    },
+    {
+      "Name": "PostbackRetainsOwnedBrowser:False",
+      "Passed": true
+    },
+    {
+      "Name": "OtherRegisteredPanelWaitDoesNotWaitBrowser58:ws",
+      "Passed": true
+    },
+    {
+      "Case": "SignalRButton:ws",
+      "Input": "Owned native posted mouse/keyboard messages; not hardware",
+      "HostPid": 9432
+    },
+    {
+      "Name": "SignalRConnectHeartbeatReconnectRetainsView:ws",
+      "Passed": true
+    },
+    {
+      "Name": "OtherRegisteredPanelWaitDoesNotWaitBrowser58:poll",
+      "Passed": true
+    },
+    {
+      "Case": "SignalRButton:poll",
+      "Input": "Owned native posted mouse/keyboard messages; not hardware",
+      "HostPid": 10252
+    },
+    {
+      "Name": "SignalRConnectHeartbeatReconnectRetainsView:poll",
+      "Passed": true
+    },
+    {
+      "Name": "ScriptCloseDoesNotDestroyDesktopView",
+      "Passed": true
+    },
+    {
+      "Name": "Http404Distinguished",
+      "Passed": true
+    },
+    {
+      "Name": "ActualNativeInputReceiptInJsonl",
+      "Passed": true
+    },
+    {
+      "Name": "ActualNativeScriptAndNavigationErrorInJsonl",
+      "Passed": true
+    },
+    {
+      "Name": "ActualRequestedCloseAndExitInJsonl",
+      "Passed": true
+    },
+    {
+      "Case": "ElectronicFormEvidence",
+      "Engine": "Legacy MSHTML",
+      "ActualEmbeddedWpf": true,
+      "Transport": "ASP.NET Core SignalR JSON WebSocket and long polling fixture; production legacy version UNKNOWN; SSE unavailable in MSHTML",
+      "RealDomain": "REAL_NOT_VERIFIED",
+      "Marks": {
+        "opener": 2,
+        "popup": 2,
+        "ready": 14,
+        "link": 2,
+        "submit": 2,
+        "beat": 14,
+        "click": 6
+      },
+      "InitialGetRequests": [
+        {
+          "Query": "?id=42\u0026docview=0a7f09d8-563f-40aa-b25d-f13f10ea75f6",
+          "Transport": ""
+        },
+        {
+          "Query": "?marker=A%2BB\u002Btext\u0026id=42\u0026docview=4b0266fd-73bb-4184-ba34-3f40c64b52c4",
+          "Transport": ""
+        },
+        {
+          "Query": "",
+          "Transport": ""
+        },
+        {
+          "Query": "?marker=A%2BB\u002Btext",
+          "Transport": ""
+        },
+        {
+          "Query": "?id=42\u0026docview=9c4ea1c4-0956-4e5c-a552-c5ff5f105c26",
+          "Transport": ""
+        },
+        {
+          "Query": "?marker=A%2BB\u002Btext\u0026id=42\u0026docview=01102002-4ea9-404e-89a4-e557b5f20b0e",
+          "Transport": ""
+        },
+        {
+          "Query": "",
+          "Transport": ""
+        },
+        {
+          "Query": "?marker=A%2BB\u002Btext",
+          "Transport": ""
+        },
+        {
+          "Query": "?transport=none\u0026marker=A%2BB\u002Btext\u0026id=42\u0026docview=deaa8d0a-3457-4e52-8f57-969c12b9abf3",
+          "Transport": "none"
+        },
+        {
+          "Query": "?transport=none\u0026marker=A%2BB\u002Btext\u0026id=42\u0026docview=deaa8d0a-3457-4e52-8f57-969c12b9abf3",
+          "Transport": "none"
+        },
+        {
+          "Query": "?transport=none\u0026marker=A%2BB\u002Btext\u0026id=42\u0026docview=cc86a367-40a0-4737-8106-df4d0be3b2ee",
+          "Transport": "none"
+        },
+        {
+          "Query": "?transport=none\u0026marker=A%2BB\u002Btext\u0026id=42\u0026docview=cc86a367-40a0-4737-8106-df4d0be3b2ee",
+          "Transport": "none"
+        },
+        {
+          "Query": "?transport=ws",
+          "Transport": "ws"
+        },
+        {
+          "Query": "?transport=poll",
+          "Transport": "poll"
+        }
+      ],
+      "NativeEvents": [
+        "EngineConfiguration",
+        "DocumentCompleted",
+        "NavigationStart",
+        "MainDocumentStart",
+        "FrameNavigation",
+        "DocumentNavigated",
+        "ScriptDiagnosticsAttached",
+        "NavigationEnd",
+        "Abort",
+        "Dispose",
+        "ProcessExit",
+        "StderrDrain",
+        "MainDocumentLoaded",
+        "NativeInput",
+        "FocusRequested",
+        "DesktopCursor",
+        "DocumentInput",
+        "PopupOpened",
+        "PopupNavigation",
+        "PopupLoaded",
+        "Detach",
+        "ExpectedEof",
+        "ScriptError",
+        "NavigationError"
+      ]
+    }
+  ]
+}

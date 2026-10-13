@@ -65,7 +65,7 @@ public sealed class BrowserCompatibilityConfiguration
     public ElectronicFormBrowserEngine EngineForDocument(Uri address)
     {
         if (!BrowserOrigins.IsHttp(address) || address.AbsoluteUri.Length > 4096 ||
-            !BrowserOrigins.IsOrigin(BrowserOrigins.Origin(address)) || address.Fragment.Length != 0)
+            !BrowserOrigins.IsOrigin(BrowserOrigins.Origin(address)))
             throw new BrowserProcessException("Некорректный адрес электронной формы.");
         return engines.GetValueOrDefault(BrowserOrigins.Origin(address), ElectronicFormBrowserEngine.Legacy);
     }

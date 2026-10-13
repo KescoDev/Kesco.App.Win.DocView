@@ -159,6 +159,7 @@ public sealed partial class DocumentEditorViewModel
     /// the next demand uses the new revision. No independent decoder/task, timer or UI author lookup is introduced.</remarks>
     internal async Task<bool> LoadActiveAnnotationsAsync(CancellationToken token)
     {
+        using var panelRoute = DatabaseActivity.RoutePanel(this, "Content");
         token.ThrowIfCancellationRequested();
         if (ActiveAnnotations is not null) return true;
         if (!CanEdit || ActivePage is not { IsIncluded: true } page || State is not { } state ||

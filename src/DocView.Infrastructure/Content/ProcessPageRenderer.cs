@@ -118,7 +118,7 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
                 if (reply.Error is not null)
                 {
                     TiffDiagnosticLogging.BinaryIdentity(logger, executable);
-                    if (reply.ByteCount != 0 || reply.StampView is not null || reply.SourceGeometry is not null) throw new InvalidDataException("Invalid error frame.");
+                    if (reply.ByteCount != 0 || reply.StampView is not null || reply.SourceGeometry is not null || reply.PdfDiagnostics is not null) throw new InvalidDataException("Invalid error frame.");
                     reply.Failure?.Validate();
                     logger.LogWarning(new EventId(2111, "PageFailureBackend"), "Decoder refusal backend {Backend}, HRESULT {HResult}",
                         reply.Failure?.Backend ?? "Unknown", reply.Failure?.HResult);
@@ -166,9 +166,15 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
                 logger.LogInformation("Page decoded: image {ImageId}, page {PageIndex}, {Width}x{Height}, codec {CodecMs} ms, total {ElapsedMs} ms",
                     imageId, request.PageIndex, reply.Width, reply.Height, reply.DecodeMilliseconds, watch.ElapsedMilliseconds);
                 TiffDiagnosticLogging.Write(logger, reply.TiffDiagnostics);
+                if (reply.PdfDiagnostics is { } pdf)
+                {
+                    pdf.Validate();
+                    logger.LogDebug("PDF page pipeline image {ImageId}, page {PageIndex}, purpose {Purpose}, document opens {DocumentOpens}, document open {DocumentOpenMs} ms, page open {PageOpenMs} ms, raster {RasterMs} ms",
+                        imageId, request.PageIndex, request.Purpose, pdf.DocumentOpens, pdf.DocumentOpenMilliseconds, pdf.PageOpenMilliseconds, pdf.RasterMilliseconds);
+                }
                 return new(reply.PageCount, reply.Width, reply.Height, pixels, reply.DecodeMilliseconds,
                     reply.SourceStamp is { IsValid: true } stamp ? new(CopyIdentity(request.FilePath), stamp) : null, reply.StampView)
-                { SourceGeometry = reply.SourceGeometry, Purpose = reply.Purpose };
+                { SourceGeometry = reply.SourceGeometry, Purpose = reply.Purpose, PdfDiagnostics = reply.PdfDiagnostics };
             }
             throw new PreviewException("Файл изображения отсутствует в доступных копиях архива.");
         }
@@ -222,7 +228,7 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
             if (length is < 1 or > PageProtocol.MaxHeaderBytes) throw new InvalidDataException("Invalid cache probe reply.");
             json = new byte[length]; await output.ReadExactlyAsync(json, linked.Token).ConfigureAwait(false);
             var reply = JsonSerializer.Deserialize<PageReply>(json) ?? throw new InvalidDataException("Missing cache probe reply.");
-            if (reply.PageCount != 0 || reply.Width != 0 || reply.Height != 0 || reply.ByteCount != 0 || reply.DecodeMilliseconds != 0 || reply.StampView is not null || reply.SourceGeometry is not null)
+            if (reply.PageCount != 0 || reply.Width != 0 || reply.Height != 0 || reply.ByteCount != 0 || reply.DecodeMilliseconds != 0 || reply.StampView is not null || reply.SourceGeometry is not null || reply.PdfDiagnostics is not null)
                 throw new InvalidDataException("Cache probe returned an unexpected pixel frame.");
             if (reply.Error == "MissingFile") return false;
             if (reply.Error is not null) throw new PreviewException("Не удалось проверить исходный файл перед повторным просмотром. Обновите документ.");
