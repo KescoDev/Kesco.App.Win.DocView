@@ -1,0 +1,10 @@
+﻿{
+    "Package":  "C:\\docView_migration\\publish\\DocView-Native-system-20261013-171243",
+    "ManifestVerified":  true,
+    "ExcludedComponentsAbsent":  true,
+    "AllProcessesFrameworkDependent":  true,
+    "WorkerSystemRuntime":  "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\10.0.12\\coreclr.dll",
+    "WorkerPid":  6368,
+    "WorkerExitCode":  0,
+    "WorkerExited":  true
+}
