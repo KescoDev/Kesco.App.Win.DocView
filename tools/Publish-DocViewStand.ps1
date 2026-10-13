@@ -49,6 +49,7 @@ if (Test-Path -LiteralPath $destinationPath) {
     }
 }
 $null = New-Item -ItemType Directory -Path $destinationPath -Force
+$publishStaging = Join-Path ([IO.Path]::GetTempPath()) ('docview-publish-staging-' + [guid]::NewGuid().ToString('N'))
 if ($SharedRuntime) {
     # Copy only the exact runtime used by this SDK, not SDKs/ASP.NET/other versions.
     # Apphosts search this relative directory exclusively, without global/env fallback.
@@ -68,9 +69,12 @@ if ($SharedRuntime) {
     @{ Contract = 'DOCVIEW-PRIVATE-RUNTIME-v1'; Version = $runtimeVersion; Rid = 'win-x64' } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $runtimeRoot 'docview-private-runtime.json') -Encoding UTF8
 }
 function Publish-Project([string]$RelativeProject, [string]$Output, [bool]$SingleFile) {
+    # Shared project build cleanup can remove a previous publish output. Keep
+    # the delivered files outside MSBuild's tracked publish directories.
+    $projectOutput = Join-Path $publishStaging ([IO.Path]::GetFileNameWithoutExtension($RelativeProject))
     $contained = if($SharedRuntime -or $SystemRuntime){'false'}else{'true'}
     $arguments = @('publish', (Join-Path $checkout $RelativeProject), '-c', 'Release', '-r', 'win-x64',
-        '--self-contained', $contained, ('-p:SelfContained=' + $contained), '-o', $Output, '-m:1', '-v', 'minimal',
+        '--self-contained', $contained, ('-p:SelfContained=' + $contained), '-o', $projectOutput, '-m:1', '-v', 'minimal',
         '-p:PublishTrimmed=false', '-p:DebugType=embedded', '-p:DebugSymbols=false',
         '-p:GenerateDocumentationFile=false', '-p:DocViewSkipPublishedWorkers=true', '-p:DocViewStandPublish=true',
         '--disable-build-servers', '-p:UseSharedCompilation=false', '-p:DocViewTiffAssetsRid=win-x64', ('-p:RuntimeFrameworkVersion=' + $runtimeVersion), ('-p:DocViewTiffBackend='+$DocViewTiffBackend))
@@ -88,6 +92,8 @@ function Publish-Project([string]$RelativeProject, [string]$Output, [bool]$Singl
     if ($SystemRuntime) { $arguments += '-p:AppHostDotNetSearch=Global' }
     & dotnet @arguments
     if ($LASTEXITCODE -ne 0) { throw ('Publication failed for ' + $RelativeProject) }
+    $null = New-Item -ItemType Directory -Path $Output -Force
+    Get-ChildItem -LiteralPath $projectOutput -Force | Copy-Item -Destination $Output -Recurse -Force
 }
 Publish-Project 'src\DocView.Presentation.Wpf\DocView.Presentation.Wpf.csproj' $destinationPath $true
 Publish-Project 'src\DocView.Imaging.Worker\DocView.Imaging.Worker.csproj' (Join-Path $destinationPath 'ImagingWorker') ([bool]$SharedRuntime)
