@@ -1,0 +1,29 @@
+﻿[
+    {
+        "Stage":  "BeforeManaged",
+        "SourceVersion":  "1.0.0+9b1643a2680d313c4e9d768225d5fd3e19abceb1",
+        "Backend":  "Managed",
+        "Root":  "C:\\docView_migration\\artifacts\\B57-Before-Managed-FinalPinned",
+        "Released":  true,
+        "Samples":  315,
+        "Checks":  44
+    },
+    {
+        "Stage":  "AfterManaged",
+        "SourceVersion":  "1.0.0+5492fb8cf341438897580a52f7d3b9c7057eda22",
+        "Backend":  "Managed",
+        "Root":  "C:\\docView_migration\\artifacts\\B57-After-Managed-FinalPinned",
+        "Released":  true,
+        "Samples":  315,
+        "Checks":  50
+    },
+    {
+        "Stage":  "AfterNative",
+        "SourceVersion":  "1.0.0+5492fb8cf341438897580a52f7d3b9c7057eda22",
+        "Backend":  "Native",
+        "Root":  "C:\\docView_migration\\artifacts\\B57-After-Native-Pinned",
+        "Released":  true,
+        "Samples":  315,
+        "Checks":  50
+    }
+]

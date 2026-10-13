@@ -1,0 +1,13 @@
+﻿{
+    "DateUtc":  "2026-10-13T11:04:49.3256993Z",
+    "OwnProofAndDescendantsAlive":  0,
+    "FinalReleases":  [
+                          true,
+                          true,
+                          true,
+                          true
+                      ],
+    "ForeignCleanup":  false,
+    "OwnBaselineRemoved":  true,
+    "Guard":  "None"
+}
