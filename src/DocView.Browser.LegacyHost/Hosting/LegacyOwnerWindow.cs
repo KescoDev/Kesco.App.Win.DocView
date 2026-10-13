@@ -17,6 +17,9 @@ internal sealed class LegacyOwnerWindow : Form
     private Guid pendingNavigation;
     private Guid activeNavigation;
     private HtmlWindow? errorWindow;
+    private HtmlDocument? inputDocument;
+    private int observedInput;
+    private readonly List<LegacyPopupWindow57> popups = [];
     private int diagnostics;
     private int droppedDiagnostics;
     protected override void WndProc(ref Message message)
@@ -65,6 +68,8 @@ internal sealed class LegacyOwnerWindow : Form
         browser.NavigationError += NavigationError;
         browser.CursorQuery += CursorQueried;
         browser.ScriptCloseRequested += ScriptCloseRequested;
+        browser.NativeInput += NativeInput;
+        browser.PopupRequested += OpenPopup;
         Controls.Add(browser);
         ObserveEngineConfiguration();
     }
@@ -155,7 +160,7 @@ internal sealed class LegacyOwnerWindow : Form
                 if (!BrowserOrigins.AllowsNavigation(command.Address!, origins))
                     return new(BrowserProtocol.Version, command.Id, BrowserState.Blocked, "OriginDenied");
                 pendingNavigation = command.Id;
-                activeNavigation = command.Id; diagnostics = 0; droppedDiagnostics = 0;
+                activeNavigation = command.Id; diagnostics = 0; droppedDiagnostics = 0; observedInput = 0;
                 browser.IsLoading = true;
                 browser.Navigate(command.Address!);
                 Observe("MainDocumentStart", command.Address, true);
@@ -167,7 +172,8 @@ internal sealed class LegacyOwnerWindow : Form
                 ResizeNative(command.Width, command.Height);
                 return new(BrowserProtocol.Version, command.Id, BrowserState.Ready);
             case BrowserCommandKind.Focus:
-                browser.Focus();
+                bool focused = browser.Focus();
+                Observe("FocusRequested", reason: "FocusResult=" + focused + ";ContainsFocus=" + browser.ContainsFocus);
                 return new(BrowserProtocol.Version, command.Id, BrowserState.Ready);
             default: throw new InvalidDataException("Unexpected legacy command.");
         }
@@ -184,6 +190,7 @@ internal sealed class LegacyOwnerWindow : Form
         browser.IsLoading = false;
         publish(new(BrowserProtocol.Version, Guid.Empty, BrowserState.Loaded, NavigationId: command));
         AttachScriptDiagnostics(sender, new WebBrowserNavigatedEventArgs(args.Url));
+        AttachInputDiagnostics();
         string? mode = null, compatibility = null, availability = null;
         try
         {
@@ -217,6 +224,20 @@ internal sealed class LegacyOwnerWindow : Form
     private void DomScriptError(object? sender, EventArgs args) =>
         Observe("ScriptError", browser.Url?.AbsoluteUri, true, "NativeWindowErrorEvent",
             availability: "NativeDomEventDescriptionLineUnavailable");
+    private void AttachInputDiagnostics()
+    {
+        if (inputDocument == browser.Document) return;
+        if (inputDocument is not null) inputDocument.Click -= DocumentClick;
+        inputDocument = browser.Document;
+        if (inputDocument is not null) inputDocument.Click += DocumentClick;
+    }
+    private void DocumentClick(object? sender, HtmlElementEventArgs args)
+    {
+        if (++observedInput <= 32) Observe("DocumentInput", reason: "Click;Element=" + args.FromElement?.TagName,
+            availability: "HandlerExecutionAndNetworkResultUnavailable");
+    }
+    private void NativeInput(string kind)
+    { if (++observedInput <= 32) Observe("NativeInput", reason: kind + ";ContainsFocus=" + browser.ContainsFocus); }
     private void ManagedScriptError(object? sender, HtmlElementErrorEventArgs args)
     { args.Handled = true; ScriptError(args.Description, args.Url?.AbsoluteUri ?? "", args.LineNumber); }
     private void ScriptError(string description, string address, int line)
@@ -275,6 +296,31 @@ internal sealed class LegacyOwnerWindow : Form
     private void DenyNewWindow(object? sender, System.ComponentModel.CancelEventArgs e)
     { e.Cancel = true; Observe("PopupDenied", availability: "PopupAddressUnavailableInNewWindowEvent"); }
 
+    private void OpenPopup(ref object dispatch, ref bool cancel, uint flags, string context, string address)
+    {
+        // The legacy source permits MSHTML's new-window path. Keep it native (ppDisp/opener),
+        // but owned/bounded; never ShellExecute every link or allow an arbitrary page bridge.
+        if (selectionSession is not null || popups.Count >= 2 || !Uri.TryCreate(context, UriKind.Absolute, out var origin) ||
+            !BrowserOrigins.IsHttp(origin) || !origins.Contains(BrowserOrigins.Origin(origin)) ||
+            !Uri.TryCreate(address, UriKind.Absolute, out var target) ||
+            !(address == "about:blank" || BrowserOrigins.IsHttp(target) && origins.Contains(BrowserOrigins.Origin(target))))
+        { Observe("PopupDenied", address, false, "ContextOriginTargetOrCapacityDenied"); return; }
+        LegacyPopupWindow57? popup = null;
+        try
+        {
+            popup = new(origins, (nint)owner.ParentHandle, (action, url, reason) => Observe(action, url, false, reason));
+            popup.FormClosed += (_, _) => { popups.Remove(popup); Observe("PopupClosed", reason: "OwnedPopupClose"); };
+            popups.Add(popup);
+            dispatch = popup.NativeBrowser;
+            cancel = false;
+            Observe("PopupOpened", address, false, "NativePpDisp;Flags=" + flags);
+            // Navigation is performed by MSHTML after NewWindow3 returns, preserving opener/cookies.
+            popup.Show();
+        }
+        catch (Exception error) when (error is COMException or InvalidOperationException or System.ComponentModel.Win32Exception)
+        { cancel = true; popup?.Dispose(); if (popup is not null) popups.Remove(popup); Observe("PopupFailed", address, false, error.GetType().Name); }
+    }
+
     private static void ValidateOwner(BrowserCommand command)
     {
         if (!IsWindow((IntPtr)command.ParentHandle) ||
@@ -317,6 +363,11 @@ internal sealed class LegacyOwnerWindow : Form
             browser.NavigationError -= NavigationError;
             browser.CursorQuery -= CursorQueried;
             browser.ScriptCloseRequested -= ScriptCloseRequested;
+            browser.NativeInput -= NativeInput;
+            browser.PopupRequested -= OpenPopup;
+            foreach (var popup in popups.ToArray()) popup.Dispose(); popups.Clear();
+            if (inputDocument is not null) inputDocument.Click -= DocumentClick;
+            inputDocument = null;
             errorWindow?.DetachEventHandler("onerror", DomScriptError);
             if (errorWindow is not null) errorWindow.Error -= ManagedScriptError;
             errorWindow = null;

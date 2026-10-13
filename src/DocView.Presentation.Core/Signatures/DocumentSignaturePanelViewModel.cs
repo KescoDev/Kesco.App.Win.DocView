@@ -18,11 +18,12 @@ public sealed class DocumentSignaturePanelViewModel : INotifyPropertyChanged, IA
     private readonly Func<DocumentSignatureScope, int, DocumentSignaturesViewModel> factory;
     private readonly ILogger logger;
     private readonly Action<int>? refresh;
+    private readonly Action<DocumentSignatureScope>? refreshOverlay;
     private readonly Channel<bool> queue = Channel.CreateBounded<bool>(new BoundedChannelOptions(1)
     { SingleReader = true, SingleWriter = true, FullMode = BoundedChannelFullMode.DropOldest });
     private Target? desired, installed;
     private Task? consumer, disposal, activeDrain;
-    private bool visible, closing;
+    private bool visible, closing, reloadPending;
     /// <summary>One exact-content command owner; null while hidden, loading a replacement or unavailable.</summary>
     public DocumentSignaturesViewModel? Active { get; private set; }
     /// <summary>Safe panel state; individual operation state remains in Active.</summary>
@@ -34,9 +35,11 @@ public sealed class DocumentSignaturePanelViewModel : INotifyPropertyChanged, IA
     /// <summary>Captures portable factory/preview state but does not read signatures until explicitly made visible.</summary>
     public DocumentSignaturePanelViewModel(PreviewViewModel preview, Func<int?> workspaceEmployee,
         Func<DocumentSignatureScope, int, DocumentSignaturesViewModel> factory, ILogger<DocumentSignaturePanelViewModel> logger,
-        Action<int>? refresh = null, Func<int, CancellationToken, Task>? openEmployee = null)
+        Action<int>? refresh = null, Func<int, CancellationToken, Task>? openEmployee = null,
+        Action<DocumentSignatureScope>? refreshOverlay = null)
     {
         this.preview = preview; this.workspaceEmployee = workspaceEmployee; this.factory = factory; this.logger = logger; this.refresh = refresh;
+        this.refreshOverlay = refreshOverlay;
         OpenEmployeeCommand = new(async (value, token) => { Status = ""; Changed(); await openEmployee!((int)value!, token); }, logger,
             value => !closing && openEmployee is not null && value is int id && id > 0 && Active?.Snapshot?.Rows.Any(row => row.ActorId == id || row.EmployeeForId == id) == true,
             () => { Status = "Не удалось открыть карточку сотрудника."; Changed(); });
@@ -46,6 +49,8 @@ public sealed class DocumentSignaturePanelViewModel : INotifyPropertyChanged, IA
     public void SetVisible(bool value) { if (!closing) { visible = value; Capture(); } }
     private void PreviewChanged(object? sender, PropertyChangedEventArgs args)
     {
+        if (args.PropertyName == nameof(preview.OverlayRevision))
+        { reloadPending = true; queue.Writer.TryWrite(true); consumer ??= ConsumeAsync(); return; }
         if (args.PropertyName is null or nameof(preview.ContentContext) or nameof(preview.ContentDocumentId) or
             nameof(preview.SelectedVariant) or nameof(preview.IsContentBusy) or nameof(preview.IsTransitionBusy)) Capture();
     }
@@ -92,6 +97,8 @@ public sealed class DocumentSignaturePanelViewModel : INotifyPropertyChanged, IA
                     Status = "Не удалось загрузить подписи."; Warn("Signature panel replacement failed", error); Changed();
                 }
             }
+            if (!closing && reloadPending && installed == desired && Active is { IsBusy: false } current)
+            { reloadPending = false; await current.LoadCommand.ExecuteAsync(); }
         }
     }
     private async Task DrainAsync(DocumentSignaturesViewModel owner)
@@ -101,12 +108,20 @@ public sealed class DocumentSignaturePanelViewModel : INotifyPropertyChanged, IA
         finally { owner.RefreshRequested -= MutationCompleted; owner.PropertyChanged -= ActiveChanged; }
     }
     private void ActiveChanged(object? sender, PropertyChangedEventArgs args)
-    { OpenEmployeeCommand.NotifyCanExecuteChanged(); PropertyChanged?.Invoke(this, new(nameof(DisplayStatus))); }
+    {
+        if (reloadPending && Active is { IsBusy: false }) queue.Writer.TryWrite(true);
+        OpenEmployeeCommand.NotifyCanExecuteChanged(); PropertyChanged?.Invoke(this, new(nameof(DisplayStatus)));
+    }
     private void MutationCompleted(object? sender, EventArgs args)
     {
         if (closing || sender is not DocumentSignaturesViewModel current) return;
         // A signal enters the already owned root notification queue; this callback performs no refresh I/O.
-        try { refresh?.Invoke(current.Scope.DocumentId); }
+        try
+        {
+            if (args is SignatureRefreshEventArgs57 { Committed: true, Scope.ImageId: not null } change && refreshOverlay is not null)
+                refreshOverlay(change.Scope);
+            else refresh?.Invoke(current.Scope.DocumentId);
+        }
         catch (Exception error) { Warn("Signature panel refresh signal failed", error); }
     }
     private void Warn(string operation, Exception error)

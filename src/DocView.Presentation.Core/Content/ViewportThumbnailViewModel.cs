@@ -52,10 +52,16 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
     private long imageGeneration;
     /// <summary>Prepares the source at selection time, independently of the number of visible thumbnails.</summary>
     public async Task PrepareImageAsync(DocumentReadContext context, DocumentImageMetadata image, CancellationToken token)
+        => _ = await PrepareImageLoadAsync(context, image, token);
+    /// <summary>Whether this exact image source was already prepared; long-lived knowledge is only for base thumbnails.</summary>
+    public bool HasPreparedImage(DocumentReadContext context, DocumentImageMetadata image) =>
+        source?.Context == context && source.Image == image && loadedImage is not null;
+    /// <summary>Returns the selected image load; initial full-page reuse requires its original request token.</summary>
+    public async Task<ThumbnailImageLoad> PrepareImageLoadAsync(DocumentReadContext context, DocumentImageMetadata image, CancellationToken token)
     {
         ObjectDisposedException.ThrowIf(closed, this);
         if (source?.Context != context || source.Image != image) { Clear(); source = new(context, image, 0); sourceIdentity = Guid.NewGuid(); }
-        await EnsureImageAsync(context, image, token);
+        return await EnsureImageAsync(context, image, token);
     }
     private async Task<ThumbnailImageLoad> EnsureImageAsync(DocumentReadContext context, DocumentImageMetadata image, CancellationToken token)
     {

@@ -72,6 +72,7 @@ public sealed class DocumentSignaturesViewModel : INotifyPropertyChanged, IAsync
     private Task? disposal;
     private bool stopping;
     private bool commandCommitted;
+    private bool commandRemoval;
     /// <summary>Immutable authority and form/image identity; never follows later UI selection implicitly.</summary>
     public DocumentSignatureScope Scope { get; }
     /// <summary>Current detached capability/display state; clear it on revocation.</summary>
@@ -131,7 +132,7 @@ public sealed class DocumentSignaturesViewModel : INotifyPropertyChanged, IAsync
     /// <summary>Save guard precedes a fresh chooser review; the first actual receipt enters history before follow-ups begin.</summary>
     private async Task AddAsync(DocumentSignatureKind kind, CancellationToken token)
     {
-        commandCommitted = false; State = DocumentSignatureEditorState.Preparing; Changed();
+        commandCommitted = false; commandRemoval = false; State = DocumentSignatureEditorState.Preparing; Changed();
         // The real dirty/save workflow reserves/registers its own history action; do not hold the signature lease around it.
         try
         {
@@ -201,7 +202,7 @@ public sealed class DocumentSignaturesViewModel : INotifyPropertyChanged, IAsync
     /// <summary>Preserves source own-removal behavior; foreign/financial removal uses an immutable explicit confirmation.</summary>
     private async Task RemoveAsync(int signatureId, CancellationToken token)
     {
-        commandCommitted = false;
+        commandCommitted = false; commandRemoval = true;
         using var reservation = history.TryBeginDocumentAction(); if (reservation is null) return;
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, reservation.Token); token = linked.Token;
         var original = Snapshot!; var row = original.Rows.Single(x => x.Id == signatureId);
@@ -245,7 +246,7 @@ public sealed class DocumentSignaturesViewModel : INotifyPropertyChanged, IAsync
     private void RequestRefresh()
     {
         // Invalidation must never obscure an actual database receipt or change a write into an apparent failure.
-        try { RefreshRequested?.Invoke(this, EventArgs.Empty); } catch { }
+        try { RefreshRequested?.Invoke(this, new SignatureRefreshEventArgs57(Scope, commandCommitted, commandRemoval)); } catch { }
     }
     private void Changed() { if (!stopping) { PropertyChanged?.Invoke(this, new(null)); if (commands is not null) foreach (var command in commands) command.NotifyCanExecuteChanged(); } }
     /// <summary>Cancels prompts/I/O, joins all commands and releases history subscriptions before its View disappears.</summary>

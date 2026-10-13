@@ -4,7 +4,9 @@ param(
     [string]$EvidenceRoot = (Join-Path 'C:\docView_migration\artifacts' ('B57-' + [guid]::NewGuid().ToString('N'))),
     [string]$CorpusPdf,
     [string]$CorpusTif,
-    [switch]$Sql
+    [switch]$Sql,
+    [switch]$Forms,
+    [switch]$DesktopInput
 )
 $ErrorActionPreference = 'Stop'
 $project = Join-Path $PSScriptRoot 'Proof\B57.Proof.csproj'
@@ -15,6 +17,8 @@ $binary = Join-Path $evidence 'bin'
 if ($LASTEXITCODE -ne 0) { throw "Build failed; see $evidence\build.txt" }
 $arguments = @(('"{0}"' -f $evidence), ('"{0}"' -f (Join-Path $binary 'ImagingWorker\DocView.Imaging.Worker.exe')))
 if ($Sql) { $arguments += '--sql' }
+if ($Forms) { $arguments += '--forms' }
+if ($DesktopInput) { $arguments += '--desktop-input' }
 if ($CorpusPdf) { $arguments += ('"--corpus-pdf={0}"' -f ([IO.Path]::GetFullPath($CorpusPdf))) }
 if ($CorpusTif) { $arguments += ('"--corpus-tif={0}"' -f ([IO.Path]::GetFullPath($CorpusTif))) }
 $owned = $null

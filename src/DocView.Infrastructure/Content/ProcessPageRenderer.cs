@@ -118,7 +118,7 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
                 if (reply.Error is not null)
                 {
                     TiffDiagnosticLogging.BinaryIdentity(logger, executable);
-                    if (reply.ByteCount != 0 || reply.StampView is not null || reply.SourceGeometry is not null) throw new InvalidDataException("Invalid error frame.");
+                    if (reply.ByteCount != 0 || reply.StampView is not null || reply.SourceGeometry is not null || reply.PdfDiagnostics is not null) throw new InvalidDataException("Invalid error frame.");
                     reply.Failure?.Validate();
                     logger.LogWarning(new EventId(2111, "PageFailureBackend"), "Decoder refusal backend {Backend}, HRESULT {HResult}",
                         reply.Failure?.Backend ?? "Unknown", reply.Failure?.HResult);
@@ -228,7 +228,7 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
             if (length is < 1 or > PageProtocol.MaxHeaderBytes) throw new InvalidDataException("Invalid cache probe reply.");
             json = new byte[length]; await output.ReadExactlyAsync(json, linked.Token).ConfigureAwait(false);
             var reply = JsonSerializer.Deserialize<PageReply>(json) ?? throw new InvalidDataException("Missing cache probe reply.");
-            if (reply.PageCount != 0 || reply.Width != 0 || reply.Height != 0 || reply.ByteCount != 0 || reply.DecodeMilliseconds != 0 || reply.StampView is not null || reply.SourceGeometry is not null)
+            if (reply.PageCount != 0 || reply.Width != 0 || reply.Height != 0 || reply.ByteCount != 0 || reply.DecodeMilliseconds != 0 || reply.StampView is not null || reply.SourceGeometry is not null || reply.PdfDiagnostics is not null)
                 throw new InvalidDataException("Cache probe returned an unexpected pixel frame.");
             if (reply.Error == "MissingFile") return false;
             if (reply.Error is not null) throw new PreviewException("Не удалось проверить исходный файл перед повторным просмотром. Обновите документ.");

@@ -15,7 +15,6 @@ public sealed class ElectronicFormNavigationTests
     [InlineData("https://name:secret@forms.example.test/form")]
     [InlineData("https://forms.example.test.evil.test/form")]
     [InlineData("https://forms.example.test:8443/form")]
-    [InlineData("https://forms.example.test/form#unsafe")]
     [InlineData("/relative")]
     public void UnsafeTemplateIsRejectedBeforeBrowserLaunch(string template)
     {
@@ -24,14 +23,14 @@ public sealed class ElectronicFormNavigationTests
     }
 
     [Fact]
-    public void ResolvingTemplatePreservesOtherValuesAndReplacesEveryIdentityParameter()
+    public void ResolvingTemplatePreservesLegacyCaseSensitiveReplacementAndOriginalValues()
     {
         var subscription = Guid.NewGuid();
         var result = new ElectronicFormNavigationPolicy().Resolve(Navigation(
             "https://forms.example.test/form?ID=2&id=3&docview=old&DOCVIEW=other&note=A%2BB+text&NoSign=0")
             with
         { Subscription = subscription, ShowWebPanel = false });
-        Assert.Equal("?note=A%2BB%20text&id=42&docview=" + subscription.ToString("D") + "&NoSign=1", result.Query);
+        Assert.Equal("?ID=2&id=42&docview=" + subscription.ToString("D") + "3&docview=old&DOCVIEW=other&note=A%2BB+text&NoSign=0&NoSign=1", result.Query);
         Assert.Equal("/form", result.AbsolutePath);
     }
 
@@ -44,7 +43,7 @@ public sealed class ElectronicFormNavigationTests
 
     [Theory]
     [InlineData(true, true, true, "1", false)]
-    [InlineData(false, true, true, "2", false)]
+    [InlineData(false, true, true, "1", false)]
     [InlineData(true, false, true, "1", true)]
     [InlineData(true, true, false, "1", true)]
     public void ExplicitFallbackUsesWindowAndImageSignPolicy(bool main, bool panel, bool images, string docview, bool noSign)

@@ -10,6 +10,10 @@ internal sealed class LegacyCookieBrowser : WebBrowser
     internal event EventHandler? PageClosing;
     internal event Action<string, bool, int>? NavigationError;
     internal event Action<bool>? ScriptCloseRequested;
+    internal event Action<string>? NativeInput;
+    internal delegate void PopupRequest(ref object dispatch, ref bool cancel, uint flags, string context, string address);
+    internal event PopupRequest? PopupRequested;
+    internal object NativeBrowser => ActiveXInstance!;
     internal bool IsLoading;
     internal bool IsDesktopWaiting;
     internal event Action<bool, bool>? CursorQuery;
@@ -38,6 +42,8 @@ internal sealed class LegacyCookieBrowser : WebBrowser
         { this.owner = owner; AssignHandle(handle); }
         protected override void WndProc(ref Message message)
         {
+            if (message.Msg is 0x201 or 0x100 or 0x7)
+                owner.NativeInput?.Invoke(message.Msg == 0x201 ? "MouseButton" : message.Msg == 0x100 ? "KeyDown" : "Focus");
             if (message.Msg == 0x20)
             {
                 bool wait = owner.IsLoading || owner.IsDesktopWaiting;
@@ -71,6 +77,9 @@ internal sealed class LegacyCookieBrowser : WebBrowser
             [In] ref object url, [In] ref object frame, [In] ref object status, [In, Out] ref bool cancel);
         [DispId(263)] void WindowClosing([In, MarshalAs(UnmanagedType.VariantBool)] bool child,
             [In, Out, MarshalAs(UnmanagedType.VariantBool)] ref bool cancel);
+        [DispId(273)] void NewWindow3([In, Out, MarshalAs(UnmanagedType.IDispatch)] ref object dispatch,
+            [In, Out, MarshalAs(UnmanagedType.VariantBool)] ref bool cancel, [In] uint flags,
+            [In, MarshalAs(UnmanagedType.BStr)] string context, [In, MarshalAs(UnmanagedType.BStr)] string address);
     }
     [ComVisible(true), ClassInterface(ClassInterfaceType.None)]
     private sealed class NativeEvents(LegacyCookieBrowser owner) : StandardOleMarshalObject, INativeEvents
@@ -82,6 +91,11 @@ internal sealed class LegacyCookieBrowser : WebBrowser
             owner.ScriptCloseRequested?.Invoke(child);
             // The embedded host belongs to the desktop, not to a frame. Cookie close is read before teardown.
             owner.PageClosing?.Invoke(owner, EventArgs.Empty); cancel = true;
+        }
+        public void NewWindow3(ref object dispatch, ref bool cancel, uint flags, string context, string address)
+        {
+            cancel = true;
+            owner.PopupRequested?.Invoke(ref dispatch, ref cancel, flags, context, address);
         }
     }
     protected override void WndProc(ref Message message)
@@ -106,7 +120,7 @@ internal sealed class LegacyCookieBrowser : WebBrowser
     [DllImport("user32.dll")] private static extern IntPtr GetCursor();
     protected override void Dispose(bool disposing)
     {
-        if (disposing) { foreach (var child in cursorWindows) child.ReleaseHandle(); cursorWindows.Clear(); CursorQuery = null; }
+        if (disposing) { foreach (var child in cursorWindows) child.ReleaseHandle(); cursorWindows.Clear(); CursorQuery = null; NativeInput = null; }
         base.Dispose(disposing);
     }
     private delegate bool ChildWindowVisitor(IntPtr hwnd, IntPtr argument);

@@ -1,3 +1,5 @@
+using DocView.Domain;
+
 namespace DocView.Application;
 
 /// <summary>Meaning of a database invalidation hint; receipt never authorizes a database mutation.</summary>
@@ -26,7 +28,11 @@ public enum DatabaseNotificationKind
 /// legacy marker for downstream routing; Read is optional. No message body is retained.
 /// </remarks>
 public sealed record DatabaseNotification(DatabaseNotificationKind Kind, int EmployeeId = 0,
-    int FolderId = 0, int DocumentId = 0, string Action = "", bool? Read = null);
+    int FolderId = 0, int DocumentId = 0, string Action = "", bool? Read = null)
+{
+    /// <summary>Local confirmed signature invalidation; UDP document hints remain whole-document by default.</summary>
+    public DocumentSignatureScope? SignatureOverlay { get; init; }
+}
 
 /// <summary>A bounded set of invalidations captured for one authoritative refresh.</summary>
 /// <remarks>RequiresReconciliation means hints were lost, explicitly invalidated or a previous refresh failed.

@@ -134,7 +134,12 @@ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDis
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, resource?.Lease.Lifetime ?? CancellationToken.None);
             if (catalog is not null && selectedImage is not null)
             {
-                if (thumbnails is { } lane) await lane.PrepareImageAsync(key, selectedImage, linked.Token);
+                if (thumbnails is { } lane)
+                {
+                    bool initial = page == 0 && !lane.HasPreparedImage(key, selectedImage);
+                    var prepared = await lane.PrepareImageLoadAsync(key, selectedImage, linked.Token);
+                    if (initial) return await catalog.RenderPreparedInitialPageAsync(key, selectedImage, page, detail, detail, rotation, prepared, linked.Token);
+                }
                 return await catalog.RenderAsync(key, selectedImage, page, detail, detail, rotation, linked.Token);
             }
             if (preview is not null) return await preview.LoadInContextAsync(key, id, page, detail, detail, rotation, linked.Token);

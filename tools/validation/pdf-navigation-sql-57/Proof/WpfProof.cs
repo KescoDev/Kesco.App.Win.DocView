@@ -6,11 +6,15 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Runtime.InteropServices;
 using DocView.Application;
 using DocView.Domain;
 using DocView.Infrastructure;
+using DocView.Imaging.Contracts;
 using DocView.Presentation.Core;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Logging;
 
 internal static partial class Program
 {
@@ -135,7 +139,14 @@ internal static partial class Program
                 await Layout();
                 Check(editor.ActivePage?.Id == ((EditingPage)editorLane.SelectedItem).Id, "EditorKey:" + key);
             }
-            // Extended selection uses the same WPF collection/Core reconciliation seam; these are not physical Ctrl/Shift presses.
+            editorLane.SelectedIndex = 0; ((ListBoxItem)editorLane.ItemContainerGenerator.ContainerFromIndex(0)).Focus();
+            ModifiedKey(editorLane, Key.Down, ModifierKeys.Shift);
+            ModifiedKey(editorLane, Key.Down, ModifierKeys.Shift);
+            Check(editor.SelectedPages.Count == 3 && editorLane.SelectedItems.Count == 3, "EditorRoutedShiftRange");
+            var range = editor.SelectedPages.ToHashSet();
+            ModifiedKey(editorLane, Key.Down, ModifierKeys.Control);
+            Check(range.SetEquals(editor.SelectedPages), "EditorRoutedCtrlMovesFocusWithoutLosingRange");
+            // Also exercise the public extended-selection collection reconciliation seam.
             editorLane.SelectedItems.Add(editor.Pages[0]); editorLane.SelectedItems.Add(editor.Pages[1]);
             var selected = editor.SelectedPages.ToHashSet(); await editor.SetThumbnailViewportAsync(editor.Pages.Take(4).Select(p => p.Id).ToArray(), Token);
             Check(selected.SetEquals(editor.SelectedPages) && editorLane.SelectedItems.Count == selected.Count, "EditorExtendedSelectionSurvivesThumbnailCompletion");
@@ -143,5 +154,71 @@ internal static partial class Program
             Check(editorLane.SelectedItems.Count == 1 && editorLane.SelectedItem == editor.Pages[^1], "EditorToolbarFinalSelection");
         }
         finally { ((IDisposable)editorLane).Dispose(); Window.Content = null; }
+        if (typeof(PreviewViewModel).GetMethod("RefreshOverlaysAsync") is not null) await OverlayPaintProof();
+    }
+
+    private static void ModifiedKey(ListBox list, Key key, ModifierKeys modifiers)
+    {
+        byte[] previous = new byte[256]; if (!GetKeyboardState(previous)) throw new InvalidOperationException("Own keyboard state unavailable");
+        var current = (byte[])previous.Clone();
+        current[16] = current[160] = (byte)((modifiers & ModifierKeys.Shift) != 0 ? 128 : 0);
+        current[17] = current[162] = (byte)((modifiers & ModifierKeys.Control) != 0 ? 128 : 0);
+        try
+        {
+            if (!SetKeyboardState(current)) throw new InvalidOperationException("Own modifier state unavailable");
+            Check(Keyboard.Modifiers == modifiers, "RoutedModifierState:" + modifiers);
+            var target = Keyboard.FocusedElement as UIElement ?? list;
+            target.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(list), 0, key) { RoutedEvent = Keyboard.KeyDownEvent });
+        }
+        finally { SetKeyboardState(previous); }
+    }
+    [DllImport("user32.dll")] private static extern bool GetKeyboardState(byte[] states);
+    [DllImport("user32.dll")] private static extern bool SetKeyboardState(byte[] states);
+
+    private static async Task OverlayPaintProof()
+    {
+        Stage = "Actual WPF overlay pixels";
+        var image = new DocumentImageMetadata(1, 1, new(2026, 1, 1), 1, new(2026, 1, 1), 1, 0, default, 1, "PDF", 3, 1, null, "");
+        var reader = new FixtureReader(image, Root); var overlay = new FixtureOverlay57();
+        var catalog = new DocumentContentCatalog(reader, reader, new PixelRenderer57(), NullLogger<DocumentContentCatalog>.Instance, overlays: overlay);
+        await using var preview = new PreviewViewModel(catalog);
+        await preview.SelectContextAsync(Scope, new(1, "stamp fixture", "PDF", "", null, "", 0, 1, default, default), Token);
+        var type = Wpf.GetType("DocView.Presentation.Wpf.DocumentContentSurface")!;
+        var ctor = type.GetConstructors(Hidden).Single();
+        var args = ctor.GetParameters().Select(p => p.ParameterType == typeof(PreviewViewModel) ? (object)preview :
+            p.ParameterType == typeof(ILogger) ? NullLogger.Instance : p.DefaultValue).ToArray();
+        var surface = (FrameworkElement)ctor.Invoke(args); Window.Content = surface; await Layout();
+        try
+        {
+            var page = (Image)type.GetField("page", Hidden)!.GetValue(surface)!;
+            byte[] pixels = new byte[4]; ((BitmapSource)page.Source).CopyPixels(pixels, 4, 0);
+            Check(pixels[0] == 255, "DisplayedStampFixtureBeforeRefresh");
+            await preview.LoadThumbnailsAsync([0, 1, 2], token: Token);
+            var frames = preview.Thumbnails!.Visible.Select(row => row.Frame).ToArray();
+            long decodes = preview.Thumbnails.DecodeCount;
+            overlay.Visible = false;
+            var refreshed = (Task<bool>)typeof(PreviewViewModel).GetMethod("RefreshOverlaysAsync")!.Invoke(preview, [new DocumentSignatureScope(Scope, 1, 1), Token])!;
+            Check(await refreshed, "OverlayRefreshSucceeded"); await Layout();
+            ((BitmapSource)page.Source).CopyPixels(pixels, 4, 0);
+            Check(pixels[0] == 0, "ActualDisplayedStampPixelsRemovedWithoutF5");
+            Check(decodes == preview.Thumbnails.DecodeCount && frames.Zip(preview.Thumbnails.Visible).All(p => ReferenceEquals(p.First, p.Second.Frame)), "DisplayedRefreshRetainsBaseThumbnailFrames");
+            int selected = preview.PageIndex;
+            foreach (var box in Visuals(surface).OfType<TextBox>())
+                box.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(box), 0, Key.Left) { RoutedEvent = Keyboard.KeyDownEvent });
+            Check(preview.PageIndex == selected && !preview.IsBusy, "TextInputArrowDoesNotNavigateDocument");
+        }
+        finally { await ((IAsyncDisposable)surface).DisposeAsync(); Window.Content = null; }
+    }
+    private sealed class PixelRenderer57 : IImagePageRenderer, IThumbnailImagePageRenderer
+    {
+        public Task<PageFrame> RenderAsync(DocumentImage image, int page, int w, int h, int rotation, CancellationToken token) => Task.FromResult(new PageFrame(3, 1, 1, [0, 0, 0, 255], 0));
+        public Task<PageFrame> RenderThumbnailAsync(DocumentImage image, int page, int w, int h, int rotation, CancellationToken token) => Task.FromResult(new PageFrame(3, 1, 1, [0, 0, 0, 255], 0) { Purpose = PageRenderPurpose.Thumbnail });
+        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+    }
+    private sealed class FixtureOverlay57 : IDocumentPageOverlayComposer
+    {
+        internal bool Visible = true;
+        public Task<PageFrame> ComposeAsync(DocumentReadContext context, DocumentImageMetadata image, int page, int view, int stored, PageFrame frame, CancellationToken token) =>
+            Task.FromResult(frame with { Pixels = [(byte)(Visible ? 255 : 0), 0, 0, 255] });
     }
 }

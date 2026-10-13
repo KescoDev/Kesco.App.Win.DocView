@@ -34,12 +34,13 @@ internal static partial class Program
                 await using var preview = new PreviewViewModel(catalog);
                 async Task Measure(string phase, Func<Task> action, Func<bool> ready)
                 {
-                    long commands = Logs.CommandCount, decodes = counted.Decodes, opens = counted.PdfOpens; double sqlMs = Logs.SqlMs;
+                    long commands = Logs.CommandCount, decodes = counted.Decodes, opens = counted.PdfOpens; double sqlMs = Logs.SqlMs; var pdf = counted.PdfCosts;
                     var watch = Stopwatch.StartNew(); string? error = null;
                     try { await action(); } catch (Exception failure) { error = failure.GetType().Name; }
                     bool available = error is null && ready();
                     Samples.Add(new("SqlViewer" + id, preview.SelectedImage?.Format ?? "Unknown", phase, repeat, watch.Elapsed.TotalMilliseconds,
-                        counted.Decodes - decodes, counted.PdfOpens - opens, 0, Logs.CommandCount - commands, 0, available, preview.Thumbnails?.CachedBytes ?? 0, Logs.SqlMs - sqlMs));
+                        counted.Decodes - decodes, counted.PdfOpens - opens, 0, Logs.CommandCount - commands, 0, available, preview.Thumbnails?.CachedBytes ?? 0, Logs.SqlMs - sqlMs,
+                        counted.PdfCosts.DocumentMs - pdf.DocumentMs, counted.PdfCosts.PageMs - pdf.PageMs, counted.PdfCosts.RasterMs - pdf.RasterMs));
                     if (!available) Results.Add(new { Name = "SqlReadOnlyGate", DocumentId = id, Phase = phase, Repeat = repeat, ExceptionType = error, Ready = false });
                 }
                 await Measure("ImageLoad", () => preview.SelectContextAsync(context, new(id, "stand", "", "", null, "", 0, null, default, default), Token), () => preview.Frame is not null);
