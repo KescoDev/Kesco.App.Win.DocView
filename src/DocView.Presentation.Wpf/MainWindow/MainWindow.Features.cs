@@ -15,6 +15,8 @@ internal sealed partial class MainWindow
     {
         if (closing) return;
         if (kind != DocView.Application.LegacyWorkspaceContext.Scaner) scannerReadCancellation?.Cancel();
+        if (kind == DocView.Application.LegacyWorkspaceContext.Scaner && path is null && featureEntries?.ResolveScannerFolders is { } scanners)
+        { await OpenScannersAsync(await scanners(startupLifetime.Token)); return; }
         if (kind == DocView.Application.LegacyWorkspaceContext.Scaner && featureEntries?.ResolveScannerFolder is { } scanner)
         {
             path ??= await scanner(startupLifetime.Token);

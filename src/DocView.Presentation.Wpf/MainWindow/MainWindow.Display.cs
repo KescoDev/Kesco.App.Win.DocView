@@ -38,7 +38,7 @@ internal sealed partial class MainWindow
         {
             await RunAsync(async () =>
             {
-                try { await OpenExternalFoldersAsync(node.Kind); }
+                try { await OpenExternalFoldersAsync(node.Kind, node.ScannerPath); }
                 catch (DocView.Application.DeliveryRefusalException error)
                 {
                     logger.LogWarning("External tree action refused: {Context}, {Issue}", node.Kind, error.Issue);

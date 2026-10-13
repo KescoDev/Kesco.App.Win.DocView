@@ -96,6 +96,23 @@ public sealed class ExternalFolderCatalog(IAuthorizedFaxFolderReader folders, IE
     }
 
     /// <summary>Scanner root follows original server preference; configured override must independently exist.</summary>
+    public async Task<IReadOnlyList<string>> ReadScannerRootsAsync(int actor, string? configured, CancellationToken token)
+    {
+        if (!string.IsNullOrWhiteSpace(configured))
+        {
+            if (!Path.IsPathFullyQualified(configured)) throw new DeliveryRefusalException(DeliveryIssue.Invalid);
+            return [Path.GetFullPath(configured)];
+        }
+        var roots = (await servers.ReadAsync(actor, token).ConfigureAwait(false))
+            .Where(server => !string.IsNullOrWhiteSpace(server.ScanPath)).Select(server => server.ScanPath!).ToArray();
+        if (roots.Length == 0) throw new DeliveryRefusalException(DeliveryIssue.Unavailable);
+        if (roots.Length > 32) throw new DeliveryRefusalException(DeliveryIssue.Capacity);
+        if (roots.Any(root => !Path.IsPathFullyQualified(root))) throw new DeliveryRefusalException(DeliveryIssue.Invalid);
+        // Existence is reported by each bounded tree read; do not silently lose inaccessible configured sources.
+        return roots.Select(Path.GetFullPath).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+    }
+
+    /// <summary>Legacy single-root consumer, retained for independently owned acquisition windows.</summary>
     public async Task<string> ResolveScannerAsync(int actor, string? configured, CancellationToken token)
     {
         if (!string.IsNullOrWhiteSpace(configured))

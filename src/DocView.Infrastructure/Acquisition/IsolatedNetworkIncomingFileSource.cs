@@ -14,6 +14,9 @@ namespace DocView.Infrastructure;
 public sealed class IsolatedNetworkIncomingFileSource : IIncomingFileSource, IIncomingFolderBrowser, IIncomingFileSortedSource
 {
     private static readonly SemaphoreSlim workers = new(4, 4);
+    // Persistent recursive watchers must not consume the read/copy slots needed to refresh their trees.
+    private static readonly SemaphoreSlim watcherWorkers = new(32, 32);
+    private SemaphoreSlim WorkerSlots => recursiveWatch ? watcherWorkers : workers;
     private readonly string executable, directory;
     private readonly IncomingFolderKind kind;
     private readonly Guid sourceId;
@@ -138,7 +141,7 @@ public sealed class IsolatedNetworkIncomingFileSource : IIncomingFileSource, IIn
     {
         if (!OperatingSystem.IsWindows() || new DriveInfo(Path.GetPathRoot(executable)!).DriveType != DriveType.Fixed)
             throw new DeliveryRefusalException(DeliveryIssue.Unavailable);
-        if (!await workers.WaitAsync(0, token).ConfigureAwait(false)) throw new DeliveryRefusalException(DeliveryIssue.Capacity);
+        if (!await WorkerSlots.WaitAsync(0, token).ConfigureAwait(false)) throw new DeliveryRefusalException(DeliveryIssue.Capacity);
         reserved = true;
         try
         {
@@ -253,7 +256,7 @@ public sealed class IsolatedNetworkIncomingFileSource : IIncomingFileSource, IIn
                 }
                 Directory.Delete(staging, false); staging = null;
             }
-            if (reserved) { workers.Release(); reserved = false; }
+            if (reserved) { WorkerSlots.Release(); reserved = false; }
         }
         finally { commands.Release(); }
     }

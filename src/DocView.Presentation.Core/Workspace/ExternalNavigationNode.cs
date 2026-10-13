@@ -6,9 +6,17 @@ namespace DocView.Presentation.Core;
 /// <summary>A common-tree entry to an independently owned external source; never an archive/work authority.</summary>
 public sealed record ExternalNavigationNode(LegacyWorkspaceContext Kind, string Caption, string AutomationId) : INotifyPropertyChanged
 {
+    public string Caption { get; private set; } = Caption;
+    public void Rename(string caption)
+    {
+        if (Caption == caption) return;
+        Caption = caption;
+        PropertyChanged?.Invoke(this, new(nameof(Caption)));
+    }
     /// <summary>Metadata discovered by an explicit source read; expansion performs no I/O.</summary>
     public IEnumerable<LocalFileNavigationNode> Children => DirectoryNode is { } node ? node.Children : [];
     public LocalFileNavigationNode? DirectoryNode { get; private set; }
+    public string? ScannerPath { get; init; }
     public bool Complete { get; private set; }
     public void MarkIncomplete() { Complete = false; PropertyChanged?.Invoke(this,new(nameof(Complete))); }
     public void InstallDirectory(LocalFileNavigationNode directory, bool complete)

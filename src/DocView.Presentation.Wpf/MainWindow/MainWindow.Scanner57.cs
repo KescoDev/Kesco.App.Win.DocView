@@ -14,17 +14,56 @@ internal sealed partial class MainWindow
     private CancellationTokenSource? scannerReadCancellation;
     private Task scannerReadTask = Task.CompletedTask;
     private long scannerReadRevision;
-    private ScannerTreeWatchSession? scannerWatch;
+    private readonly Dictionary<string, ScannerTreeWatchSession> scannerWatches = new(StringComparer.OrdinalIgnoreCase);
+    private IReadOnlyList<string> scannerRoots = [];
+    private readonly Dictionary<string,string> scannerStatuses = new(StringComparer.OrdinalIgnoreCase);
+    private async Task DisposeScannerWatchesAsync()
+    {
+        var owned = scannerWatches.Values.ToArray(); scannerWatches.Clear();
+        foreach (var watch in owned) await watch.DisposeAsync();
+    }
+    private Task OpenScannersAsync(IReadOnlyList<string> paths)
+    {
+        if (closing) return Task.CompletedTask;
+        scannerReadCancellation?.Cancel();
+        var previous = scannerReadTask; long revision = ++scannerReadRevision;
+        scannerReadTask = ReadScannersAsync(paths, revision, previous); return scannerReadTask;
+    }
+    private async Task ReadScannersAsync(IReadOnlyList<string> paths, long revision, Task previous)
+    {
+        try { await previous; } catch (Exception error) { logger.LogDebug(error,"Previous scanner enumeration drained"); }
+        if (closing || revision != scannerReadRevision || !await workspace.PrepareNavigationAsync(startupLifetime.Token)) return;
+        scannerRoots = paths.Select(Path.GetFullPath).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        workspace.ConfigureScannerRoots(scannerRoots);
+        foreach (var path in scannerWatches.Keys.Where(path => !scannerRoots.Contains(path,StringComparer.OrdinalIgnoreCase)).ToArray())
+        { var watch = scannerWatches[path]; scannerWatches.Remove(path); await watch.DisposeAsync(); }
+        foreach (var path in scannerRoots)
+        {
+            if (closing || revision != scannerReadRevision) return;
+            await ReadScannerAsync(path, revision, Task.CompletedTask, selectFiles:false);
+        }
+        if (closing || revision != scannerReadRevision) return;
+        scannerRoot = scannerRoots[0];
+        await OpenExternalDirectoryCoreAsync(scannerRoot, IncomingFolderKind.Scanner);
+    }
 
-    private bool IsScannerDirectory(string path) => scannerRoot is { } root &&
-        (string.Equals(Path.GetFullPath(path), root, StringComparison.OrdinalIgnoreCase) ||
-         Path.GetFullPath(path).StartsWith(root.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase));
+    private string? ScannerRootFor(string path)
+    {
+        if (string.IsNullOrWhiteSpace(path)) return null;
+        string normalized = Path.GetFullPath(path);
+        return scannerRoots.Concat(scannerRoot is { } active ? [active] : [])
+            .Where(root => string.Equals(normalized, root, StringComparison.OrdinalIgnoreCase) ||
+                normalized.StartsWith(root.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+            .OrderByDescending(root => root.Length).FirstOrDefault();
+    }
+    private bool IsScannerDirectory(string path) => ScannerRootFor(path) is not null;
+    private string ScannerStatusFor(string path) => ScannerRootFor(path) is { } root ? scannerStatuses.GetValueOrDefault(root, "") : "";
 
-    private string ExternalDirectoryCaption(string path) => externalFolderKind == IncomingFolderKind.Scanner && scannerRoot is { } root
-        ? "Сканер" + (string.Equals(root, path, StringComparison.OrdinalIgnoreCase) ? "" : " · " + Path.GetRelativePath(root, path))
+    private string ExternalDirectoryCaption(string path) => externalFolderKind == IncomingFolderKind.Scanner && ScannerRootFor(path) is { } root
+        ? "Сканер" + (scannerRoots.Count > 1 ? " · " + root : "") + (string.Equals(root, path, StringComparison.OrdinalIgnoreCase) ? "" : " · " + Path.GetRelativePath(root, path))
         : path;
 
-    private Task RefreshExternalDirectoryAsync() => externalFolderKind == IncomingFolderKind.Scanner && scannerRoot is { } root
+    private Task RefreshExternalDirectoryAsync() => externalFolderKind == IncomingFolderKind.Scanner && ScannerRootFor(externalFolder?.Directory ?? scannerRoot ?? "") is { } root
         ? OpenScannerAsync(root) : externalFolder?.RefreshAsync(startupLifetime.Token) ?? Task.CompletedTask;
 
     private Task OpenScannerAsync(string path)
@@ -39,18 +78,17 @@ internal sealed partial class MainWindow
     private async Task RefreshScannerSubtreeAsync(string path, CancellationToken token)
     {
         using var route = listWait?.Route();
-        var owner = scannerRoot; long revision = scannerReadRevision;
         if (!IsScannerDirectory(path)) return;
         var access = new ExternalDirectoryAccess(Environment.ProcessPath!);
         var snapshot = await new ExternalDirectoryTreeReader(access.OpenAsync,(_,error)=>logger.LogWarning(error,"Scanner metadata subtree unavailable")).ReadAsync(path, IncomingFolderKind.Scanner, token);
         token.ThrowIfCancellationRequested();
-        if (closing || owner != scannerRoot || revision != scannerReadRevision) return;
+        if (closing || !IsScannerDirectory(path)) return;
         workspace.InstallScannerTree(snapshot, replaceRoot: false);
-        if (!snapshot.Complete) scannerEnumerationStatus = $" · Перечисление неполное: недоступно каталогов — {snapshot.UnavailableDirectories.Length}";
+        if (!snapshot.Complete && ScannerRootFor(path) is { } ownerRoot) scannerStatuses[ownerRoot] = $" · Перечисление неполное: недоступно каталогов — {snapshot.UnavailableDirectories.Length}";
         if (workspace.IsExternalFile && externalFolderKind == IncomingFolderKind.Scanner) UpdateFolderList();
     }
 
-    private async Task ReadScannerAsync(string path, long revision, Task previous)
+    private async Task ReadScannerAsync(string path, long revision, Task previous, bool selectFiles = true)
     {
         // Observe and drain the previous owner before starting another isolated reader.
         try { await previous; } catch (Exception error) { logger.LogDebug(error, "Previous scanner enumeration drained"); }
@@ -61,9 +99,11 @@ internal sealed partial class MainWindow
         try
         {
             listWait?.SetLoading(true);
-            if (!await workspace.PrepareNavigationAsync(cancellation.Token)) return;
-            if (scannerWatch is { } previousWatch) { scannerWatch = null; await previousWatch.DisposeAsync(); }
-            workspace.Folders.OfType<ExternalNavigationNode>().Single(node=>node.Kind==LegacyWorkspaceContext.Scaner).MarkIncomplete();
+            if (selectFiles && !await workspace.PrepareNavigationAsync(cancellation.Token)) return;
+            if (scannerWatches.Remove(path, out var previousWatch)) await previousWatch.DisposeAsync();
+            var rootNode = workspace.Folders.OfType<ExternalNavigationNode>().Single(node=>node.Kind==LegacyWorkspaceContext.Scaner &&
+                (node.ScannerPath is null || string.Equals(node.ScannerPath,path,StringComparison.OrdinalIgnoreCase)));
+            rootNode.MarkIncomplete();
             var access = new ExternalDirectoryAccess(Environment.ProcessPath!);
             ScannerTreeWatchSession? preparedWatch = null;
             try
@@ -81,21 +121,24 @@ internal sealed partial class MainWindow
             scannerRoot = path;
             scannerEnumerationStatus = snapshot.Complete ? "" : $" · Перечисление неполное: недоступно каталогов — {snapshot.UnavailableDirectories.Length}";
             if (preparedWatch is null) scannerEnumerationStatus += " · Наблюдение недоступно; используйте Обновить";
-            if (!snapshot.Directories.Any(directory=>string.Equals(directory.Path,path,StringComparison.OrdinalIgnoreCase)))
+            scannerStatuses[path] = scannerEnumerationStatus;
+            if (selectFiles && !snapshot.Directories.Any(directory=>string.Equals(directory.Path,path,StringComparison.OrdinalIgnoreCase)))
             {
                 if (externalFolder is { } oldFolder) { externalFolder = null; await oldFolder.DisposeAsync(); }
                 workspace.ShowExternalDirectory(path,[]); externalFolderKind = IncomingFolderKind.Scanner;
                 updatingExternalSelection = true;
-                try { externalGridRows.Clear(); ShowFolderList(); externalFileList!.ItemsSource = externalGridRows; }
+                try { externalGridRows.Clear(); ShowFolderList(); await ConfigureExternalProfileAsync(); externalFileList!.ItemsSource = externalGridRows; }
                 finally { updatingExternalSelection = false; }
                 externalFolderStatus!.Text = "Сканер" + scannerEnumerationStatus; UpdateState(); return;
             }
             // Retain the selected descendant on F5; an explicit new root selects its own files.
-            string selected = externalFolderKind == IncomingFolderKind.Scanner && externalFolder is { } folder && IsScannerDirectory(folder.Directory)
+            string selected = externalFolderKind == IncomingFolderKind.Scanner && externalFolder is { } folder &&
+                (string.Equals(folder.Directory,path,StringComparison.OrdinalIgnoreCase) || folder.Directory.StartsWith(path.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))
                 ? folder.Directory : path;
-            await OpenExternalDirectoryCoreAsync(selected, IncomingFolderKind.Scanner);
-            scannerWatch = preparedWatch; preparedWatch = null;
-            scannerWatch?.Start(async (changedPath, token) =>
+            if (selectFiles) await OpenExternalDirectoryCoreAsync(selected, IncomingFolderKind.Scanner);
+            if (preparedWatch is { } readyWatch) scannerWatches[path] = readyWatch;
+            var watcher = preparedWatch; preparedWatch = null;
+            watcher?.Start(async (changedPath, token) =>
             {
                 await (await Dispatcher.InvokeAsync(async () =>
                 {
@@ -106,8 +149,9 @@ internal sealed partial class MainWindow
                     catch(Exception error)
                     {
                         logger.LogWarning(error,"Scanner subtree metadata refresh failed");
-                        workspace.Folders.OfType<ExternalNavigationNode>().Single(node=>node.Kind==LegacyWorkspaceContext.Scaner).MarkIncomplete();
+                        rootNode.MarkIncomplete();
                         scannerEnumerationStatus = " · Перечисление неполное; используйте Обновить";
+                        scannerStatuses[path] = scannerEnumerationStatus;
                         if (workspace.IsExternalFile && externalFolderKind == IncomingFolderKind.Scanner) UpdateFolderList();
                     }
                 }));
@@ -116,7 +160,7 @@ internal sealed partial class MainWindow
             finally { if (preparedWatch is not null) await preparedWatch.DisposeAsync(); }
         }
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
-        { scannerEnumerationStatus = " · Перечисление отменено; используйте Обновить"; if(externalFolderKind==IncomingFolderKind.Scanner)UpdateFolderList(); }
+        { scannerEnumerationStatus = " · Перечисление отменено; используйте Обновить"; scannerStatuses[path] = scannerEnumerationStatus; if(externalFolderKind==IncomingFolderKind.Scanner)UpdateFolderList(); }
         finally { if (ReferenceEquals(scannerReadCancellation, cancellation)) { scannerReadCancellation = null; listWait?.SetLoading(workspace.IsBusy || workspace.IsCardBusy); } }
     }
 }

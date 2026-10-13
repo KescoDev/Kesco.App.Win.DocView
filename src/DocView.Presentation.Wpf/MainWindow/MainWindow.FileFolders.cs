@@ -141,7 +141,7 @@ internal sealed partial class MainWindow
             foreach(var row in externalGridRows) if(selected.Contains(row.FullPath)&&!externalFileList.SelectedItems.Contains(row)) externalFileList.SelectedItems.Add(row);
             if (externalFolderStatus is not null) externalFolderStatus.Text = ExternalDirectoryCaption(folder.Directory) +
                 (folder.Error.Length > 0 ? " · " + folder.Error : "") +
-                (externalFolderKind == IncomingFolderKind.Scanner ? scannerEnumerationStatus : "");
+                (externalFolderKind == IncomingFolderKind.Scanner ? ScannerStatusFor(folder.Directory) : "");
         }
         finally { updatingExternalSelection = false; }
     }

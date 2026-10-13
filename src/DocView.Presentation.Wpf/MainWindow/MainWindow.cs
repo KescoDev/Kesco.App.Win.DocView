@@ -884,7 +884,7 @@ internal sealed partial class MainWindow : Window
             { logger.LogWarning(error,"Failed scanner enumeration drained during shutdown"); }
             await ExternalFileOpenDrain.WaitAsync(externalOpenTask, externalCloseLimit.Token);
             if (!await CloseExternalFileAsync(externalCloseLimit.Token)) { if (fatalShutdown) return; closing = false; IsEnabled = true; UpdateState(); return; }
-            if (scannerWatch is { } currentWatch) { scannerWatch = null; await currentWatch.DisposeAsync(); }
+            await DisposeScannerWatchesAsync();
             if (externalFolder is not null) { await externalFolder.DisposeAsync(); externalFolder = null; }
         }
         catch (Exception error)
