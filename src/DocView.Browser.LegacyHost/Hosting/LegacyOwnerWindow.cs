@@ -9,6 +9,7 @@ namespace DocView.Browser.LegacyHost;
 internal sealed class LegacyOwnerWindow : Form
 {
     private readonly BrowserCommand owner;
+    private readonly Icon archiveIcon;
     private readonly HashSet<string> origins;
     private readonly LegacyCookieBrowser browser;
     private readonly Action<BrowserNotice> publish;
@@ -42,6 +43,7 @@ internal sealed class LegacyOwnerWindow : Form
         ValidateOwner(owner);
         this.owner = owner;
         this.publish = publish;
+        archiveIcon = BrowserApplicationIcon58.Load(); Icon = archiveIcon;
         origins = new(owner.Origins!, StringComparer.Ordinal);
         // Form.Show otherwise reapplies top-level ownership after OnHandleCreated/SetParent.
         // WinForms must also know this is a child; setting only the native style is insufficient.
@@ -375,6 +377,7 @@ internal sealed class LegacyOwnerWindow : Form
             selectionSession = null;
         }
         base.Dispose(disposing);
+        if (disposing) archiveIcon.Dispose();
     }
 
     [DllImport("user32.dll")] private static extern bool IsWindow(IntPtr window);

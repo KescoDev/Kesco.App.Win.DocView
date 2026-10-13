@@ -112,6 +112,7 @@ public sealed class ElectronicFormCreationViewModel : INotifyPropertyChanged, IA
     }
     private async Task TypesAsync(int offset, CancellationToken token)
     {
+        using var panelRoute = DatabaseActivity.RoutePanel(this, "List");
         State = ElectronicFormCreationState.LoadingTypes; Types = null; TypeOffset = offset; Status = "Загрузка типов форм…"; Changed();
         try
         {
@@ -126,6 +127,7 @@ public sealed class ElectronicFormCreationViewModel : INotifyPropertyChanged, IA
     }
     private async Task ContractsAsync(int offset, CancellationToken token)
     {
+        using var panelRoute = DatabaseActivity.RoutePanel(this, "List");
         var scope = childScope!; State = ElectronicFormCreationState.LoadingContracts; Contracts = null; contractId = null;
         ContractOffset = offset; Status = "Загрузка договоров обслуживания…"; Changed();
         try
@@ -141,6 +143,7 @@ public sealed class ElectronicFormCreationViewModel : INotifyPropertyChanged, IA
     }
     private async Task NewAsync(CancellationToken token)
     {
+        using var panelRoute = DatabaseActivity.RoutePanel(this, "Browser");
         int chosen = typeId!.Value; var chosenDirection = direction;
         State = ElectronicFormCreationState.Preparing; LastRouteResult = new(ElectronicFormRouteState.Pending); Status = "Подготовка редактора формы…"; Changed();
         try { await InstallAsync(await service.PrepareNewAsync(chosen, currentPersonId, chosenDirection, mainWindow, origins, token), token); }
@@ -150,6 +153,9 @@ public sealed class ElectronicFormCreationViewModel : INotifyPropertyChanged, IA
     }
     private async Task ChildAsync(CancellationToken token)
     {
+        // Contract discovery and reauthorization belong to the still-visible chooser.
+        // InstallAsync switches to Browser only when handing off/clearing that surface.
+        using var panelRoute = DatabaseActivity.RoutePanel(this, "List");
         var scope = childScope!; int? chosen = contractId; State = ElectronicFormCreationState.Preparing; LastRouteResult = new(ElectronicFormRouteState.Pending); Status = "Подготовка дочерней формы…"; Changed();
         try { await InstallAsync(await service.PrepareChildAsync(scope.Origin, scope.DocumentId, chosen, origins, token), token); }
         catch (DocumentContentException error) { LastRouteResult = new(ElectronicFormRouteState.Unavailable); State = ElectronicFormCreationState.ChoosingContract; Status = error.Message; }
@@ -158,6 +164,7 @@ public sealed class ElectronicFormCreationViewModel : INotifyPropertyChanged, IA
     }
     private async Task InstallAsync(ElectronicFormCreationPlan plan, CancellationToken token)
     {
+        using var panelRoute = DatabaseActivity.RoutePanel(this, "Browser");
         token.ThrowIfCancellationRequested();
         switch (plan.Action)
         {
@@ -182,6 +189,8 @@ public sealed class ElectronicFormCreationViewModel : INotifyPropertyChanged, IA
     private async Task RecheckAsync(CancellationToken token)
     {
         var scope = childScope!; var previous = acceptedPlan;
+        // Once accepted, the browser is visible; before that, the contract chooser is visible.
+        using var panelRoute = DatabaseActivity.RoutePanel(this, previous is null ? "List" : "Browser");
         State = ElectronicFormCreationState.Preparing; LastRouteResult = new(ElectronicFormRouteState.Pending); Changed();
         try
         {
@@ -209,6 +218,7 @@ public sealed class ElectronicFormCreationViewModel : INotifyPropertyChanged, IA
     private async Task StopAsync()
     {
         stopping = true; State = ElectronicFormCreationState.Closed; await Task.WhenAll(commands.Select(x => x.DisposeAsync().AsTask()));
+        using var panelRoute = DatabaseActivity.RoutePanel(this, "Browser");
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
         try { await interaction.ClearAsync(deadline.Token); }
         catch (Exception error) { logger.LogWarning("Form creation editor shutdown failed: {ExceptionType}", error.GetType().Name); }

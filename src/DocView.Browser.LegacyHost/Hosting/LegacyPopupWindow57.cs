@@ -8,6 +8,7 @@ namespace DocView.Browser.LegacyHost;
 internal sealed class LegacyPopupWindow57 : Form
 {
     private readonly LegacyCookieBrowser browser;
+    private readonly Icon archiveIcon;
     private readonly IReadOnlySet<string> origins;
     private readonly nint desktopOwner;
     private readonly Action<string, string?, string?> observe;
@@ -29,6 +30,7 @@ internal sealed class LegacyPopupWindow57 : Form
     internal LegacyPopupWindow57(IReadOnlySet<string> origins, nint desktopOwner, Action<string, string?, string?> observe)
     {
         this.origins = origins; this.desktopOwner = desktopOwner; this.observe = observe;
+        archiveIcon = BrowserApplicationIcon58.Load(); Icon = archiveIcon;
         Text = "DocView"; Width = 720; Height = 520; ShowInTaskbar = false;
         browser = new() { Dock = DockStyle.Fill, AllowWebBrowserDrop = false, ScriptErrorsSuppressed = true,
             IsWebBrowserContextMenuEnabled = false, WebBrowserShortcutsEnabled = true };
@@ -81,6 +83,7 @@ internal sealed class LegacyPopupWindow57 : Form
             observe("PopupDispose", browser.Url?.AbsoluteUri, "ParentOrPopupOwnerDispose");
         }
         base.Dispose(disposing);
+        if (disposing) archiveIcon.Dispose();
     }
     [DllImport("user32.dll")] private static extern bool IsWindow(nint hwnd);
     [DllImport("user32.dll")] private static extern nint GetAncestor(nint hwnd, uint flags);

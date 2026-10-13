@@ -31,6 +31,7 @@ internal sealed class BrowserOwnerWindow:Window
     internal BrowserOwnerWindow(BrowserCommand open,Action<BrowserNotice> publish)
     {
         this.open=open;this.publish=publish;origins=new(open.Origins!,StringComparer.Ordinal);
+        Icon = BrowserApplicationIcon58.Source;
         ShowInTaskbar=false;ShowActivated=false;WindowStyle=WindowStyle.None;ResizeMode=ResizeMode.NoResize;
         Width=open.Width;Height=open.Height;
         browser=new ChromiumWebBrowser("about:blank")
