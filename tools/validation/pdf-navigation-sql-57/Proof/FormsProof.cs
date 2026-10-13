@@ -26,11 +26,20 @@ internal static partial class Program
         var logger = factory.CreateLogger("B57.Forms");
         var marks = new ConcurrentDictionary<string, int>();
         var requests = new ConcurrentQueue<object>();
+        var slowRequested = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var slowResponse = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var builder = WebApplication.CreateSlimBuilder(); builder.Logging.ClearProviders();
         builder.WebHost.UseUrls("http://127.0.0.1:0");
         builder.Services.AddSignalR(o => { o.KeepAliveInterval = TimeSpan.FromSeconds(2); o.ClientTimeoutInterval = TimeSpan.FromSeconds(15); });
         await using var server = builder.Build();
         server.MapHub<FormsHub57>("/hub");
+        server.MapGet("/slow", async context =>
+        {
+            slowRequested.TrySetResult();
+            await slowResponse.Task.WaitAsync(context.RequestAborted);
+            context.Response.ContentType = "text/html";
+            await context.Response.WriteAsync("<html><body>Controlled main load</body></html>");
+        });
         server.MapGet("/mark/{name}", (string name) => { marks.AddOrUpdate(name, 1, (_, n) => n + 1); return "ok"; });
         server.MapPost("/submit", context => { marks.AddOrUpdate("submit", 1, (_, n) => n + 1); return context.Response.WriteAsync("<html><body>Submitted</body></html>"); });
         server.MapGet("/linked", context => { marks.AddOrUpdate("link", 1, (_, n) => n + 1); return context.Response.WriteAsync("<html><body>Followed</body></html>"); });
@@ -63,6 +72,17 @@ internal static partial class Program
         Results.Add(new { Case = "OriginPolicyIdentity", Enforced = oldRestriction, Changed = false });
         try
         {
+            var pendingMainLoad = display.ShowDocumentAsync(new Uri(origin + "/slow"), Token);
+            try
+            {
+                await slowRequested.Task.WaitAsync(TimeSpan.FromSeconds(15), Token); await Layout();
+                Check(web.Cursor == System.Windows.Input.Cursors.Wait && otherPanel.Cursor != System.Windows.Input.Cursors.Wait,
+                    "NativeMainLoadWaitIsPanelLocal58");
+            }
+            finally { slowResponse.TrySetResult(); }
+            await pendingMainLoad; await Layout();
+            Check(web.Cursor != System.Windows.Input.Cursors.Wait, "NativeMainLoadWaitReleased58");
+            await display.ClearAsync(Token);
             foreach (bool main in new[] { true, false })
             foreach (string template in new[] { origin + "/form", origin + "/form?marker=A%2BB+text", origin + "/form#section", origin + "/form?marker=A%2BB+text#section" })
             {
