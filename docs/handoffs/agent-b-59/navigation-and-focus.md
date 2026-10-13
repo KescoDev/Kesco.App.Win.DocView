@@ -16,3 +16,11 @@ B's WPF patch invokes SelectVariantAsync directly for each actual selection inst
 Evidence: `C:\docView_migration\artifacts\b59-navigation-tests.txt`; focused Managed Release filter `Ui59NavigationTests|PreviewNavigation57Tests|DocumentViewerContentTests`: 29 passed, zero failed/skipped. The new failed-page-then-next-page regression initially failed before the metadata boundary fix. These are deterministic core tests, not actual keyboard/WPF acceptance. B continues the routed-input/focus proof independently.
 
 No refresh/revalidation/SQL was added to WPF handlers. The new zero-SQL snapshot contract and per-page rotation belong to A. B will apply A's exact focus/rotation WPF handoff rather than copying A's product files.
+
+## Final B59 WPF and A-thumbnail handoff acceptance
+
+B product/helper `3defaaf0641be5bfa39a0ee0b4e964d7275087fc` now has actual MainWindow routed keyboard/control-selection proof: rapid Down/Up reversal, Right/Left across the electronic tile, stale render, failed page recovery and cleared source. The command band stays 23px throughout image loading/error and disappears for zero/multiple document selection. See [final report and 26 actual WPF checks](../../audits/agent-b-ui-forms-59-2026-10-13/report.md).
+
+A handoff was read at `89bee1fa361458502ca10bb87f744473226e5587`. Its `thumbnail-source-switch.patch` applied exactly to the B-owned `ViewportThumbnailViewModel.cs` in commit `228b846c` (blob `76a6a5d6`→`b1c01a7c`). All new demand/visible/completion state is installed before cancellation can resume the old pump inline. A product files were not imported.
+
+Focus/Activated review: MainWindow and child/picker activity handlers call UpdateState; WakeOverlays only emits a refresh for an already queued typed change receipt. No unconditional focus/source revalidation patch was needed. Preserve this distinction when integrating A's snapshot invalidation; normal page/thumbnail/layout/focus input must not generate SQL. B's report does not claim combined A+B SQL/rotation acceptance.

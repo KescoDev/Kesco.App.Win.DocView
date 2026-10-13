@@ -1,0 +1,177 @@
+{
+    "schemaVersion":  1,
+    "task":  "B59-UI-FORMS",
+    "branch":  "codex/agent-b-ui-forms-59-2026-10-13",
+    "disposition":  "READY_FOR_COORDINATOR_REVIEW",
+    "productionAcceptance":  false,
+    "product":  {
+                    "sha":  "3defaaf0641be5bfa39a0ee0b4e964d7275087fc",
+                    "tree":  "68a23eb87a6533fc9cc50cad76a7c84535e3523b"
+                },
+    "testSource":  {
+                       "sha":  "ccb75eccb4774826767db7d6055527b8c40fca74",
+                       "tree":  "313376c90f2b4d16cafbeaed07c092abb82c70d3"
+                   },
+    "helpers":  {
+                    "wpf":  "3defaaf0641be5bfa39a0ee0b4e964d7275087fc",
+                    "browser":  "dca8eed563b00748949c3a49c99d083aa3220bf3",
+                    "fatal":  "dca8eed563b00748949c3a49c99d083aa3220bf3"
+                },
+    "aHandoff":  {
+                     "readAt":  "89bee1fa361458502ca10bb87f744473226e5587",
+                     "appliedIn":  "228b846c",
+                     "scope":  "B-owned ViewportThumbnailViewModel only",
+                     "movingBranchImported":  false
+                 },
+    "items":  [
+                  {
+                      "id":  "B59-01",
+                      "status":  "PASS_SCOPED",
+                      "evidence":  "evidence/wpf.json",
+                      "commandBandHeightPx":  23
+                  },
+                  {
+                      "id":  "B59-02",
+                      "status":  "PASS_SCOPED",
+                      "evidence":  "evidence/image-command-band.png",
+                      "actualDpi":  96,
+                      "otherPhysicalDpiThemes":  "UNVERIFIED"
+                  },
+                  {
+                      "id":  "B59-03",
+                      "status":  "PASS_SCOPED",
+                      "evidence":  "evidence/wpf.json",
+                      "actualLocalRoots":  2,
+                      "filePortions":  [
+                                           100,
+                                           200,
+                                           205
+                                       ],
+                      "watcherRows":  206,
+                      "productionUnc":  "UNVERIFIED"
+                  },
+                  {
+                      "id":  "B59-04",
+                      "status":  "PASS_SCOPED",
+                      "evidence":  "report.md#list-surface-inventory",
+                      "actualWpfSurfaces":  [
+                                                "Main Work",
+                                                "Scanner"
+                                            ],
+                      "secondarySurfaceEvidence":  "Focused model tests and Release build"
+                  },
+                  {
+                      "id":  "B59-05",
+                      "status":  "PASS_SCOPED",
+                      "evidence":  "evidence/wpf.json",
+                      "input":  "Routed KeyDown and explicit control selection; not hardware"
+                  },
+                  {
+                      "id":  "B59-06",
+                      "status":  "PARTIAL_PRODUCTION_UNVERIFIED",
+                      "controlledLegacyForeverFrame":  "PASS",
+                      "durableFatal":  "PASS",
+                      "originalCrashCause":  "NOT_ESTABLISHED",
+                      "requiredEvidence":  [
+                                               "new native fatal exception chain/stack/HResult",
+                                               "matching parent lifecycle/build/PID",
+                                               "Application/.NET Runtime/WER or dump when available"
+                                           ]
+                  },
+                  {
+                      "id":  "B59-07",
+                      "status":  "PASS_SCOPED_LEGACY",
+                      "legacyExternalIntents":  5,
+                      "ordinaryPostbackCount":  1,
+                      "embeddedExternalNavigation":  0,
+                      "cefBuild":  "PASS",
+                      "cefRuntime":  "UNVERIFIED",
+                      "actualDefaultBrowser":  "NOT_RUN_TEST_LAUNCHER_USED"
+                  }
+              ],
+    "tests":  {
+                  "final":  {
+                                "passed":  146,
+                                "failed":  0,
+                                "skipped":  0
+                            },
+                  "strictOrigins":  {
+                                        "passed":  10,
+                                        "failed":  0,
+                                        "skipped":  0
+                                    },
+                  "priorExpanded":  {
+                                        "passed":  142,
+                                        "failed":  3,
+                                        "skipped":  0,
+                                        "resolution":  "Inherited tests updated in ccb75ecc to existing opt-in origins contract, then entire focused filter rerun without exclusions"
+                                    },
+                  "actualWpfChecks":  26
+              },
+    "cleanup":  {
+                    "status":  "STAND_RELEASED",
+                    "ownedWpfPid":  21476,
+                    "ownedBrowserProbePid":  9116,
+                    "remainingOwnedPidOrDirectChild":  0,
+                    "sharedGuard":  false,
+                    "foreignCleanup":  false
+                },
+    "protectedHostBlob":  "abf9a00dd0f61be53ee2f8530d805368d6b83e76",
+    "untrackedPreserved":  [
+                               "experiments/"
+                           ],
+    "published":  false,
+    "mergedIntegration":  false,
+    "artifacts":  [
+                      {
+                          "file":  "evidence/browser-release.json",
+                          "sha256":  "3e042cf2597e1a70562fc71bca128fd63c956d22ea57b1ae25d14f8e7a805e04",
+                          "bytes":  110
+                      },
+                      {
+                          "file":  "evidence/empty-selection.png",
+                          "sha256":  "79711b1243fac8ac65ef731239ed60db489537e6533beeb9401cdb704782e1c5",
+                          "bytes":  79282
+                      },
+                      {
+                          "file":  "evidence/fatal-proof.txt",
+                          "sha256":  "1f7dea7c1ad0f84234e1c2c0d8d9ca76848718252da78ef826441cf2cf9e28b3",
+                          "bytes":  192
+                      },
+                      {
+                          "file":  "evidence/focused-tests.txt",
+                          "sha256":  "e86470298b46c4cddf151e1fda5f85c476560d8b4c2653075a0b4d6a894c354b",
+                          "bytes":  625
+                      },
+                      {
+                          "file":  "evidence/image-command-band.png",
+                          "sha256":  "57f12df06c0f0f2cb20ca535dda62d2148049bfa6505c4076cb6a73b52a753ec",
+                          "bytes":  94295
+                      },
+                      {
+                          "file":  "evidence/legacy-browser.json",
+                          "sha256":  "5466becf0515f2ca6a8f3ae1c6cb1f707f415be01241457c34f9282bd3975e27",
+                          "bytes":  1695
+                      },
+                      {
+                          "file":  "evidence/scanner-two-roots.png",
+                          "sha256":  "7d59e9d02cdf40135082a80e8594f79c5b386e75cab718dfedff9f3a61a3c19a",
+                          "bytes":  121410
+                      },
+                      {
+                          "file":  "evidence/strict-origin-tests.txt",
+                          "sha256":  "3297b8492ff4a28e5714c83c875e56c295874dc3cda71f3b8e0c85a676fece74",
+                          "bytes":  497
+                      },
+                      {
+                          "file":  "evidence/wpf.json",
+                          "sha256":  "abf7a6fb3883bd946bcc9f2b4da55904481e6bc4d4b39314449c51741b9a4311",
+                          "bytes":  2260
+                      },
+                      {
+                          "file":  "evidence/wpf-release.json",
+                          "sha256":  "e7a2993e2052cacf8b075d28976df22acc161611524743c9774a03331a6057a9",
+                          "bytes":  111
+                      }
+                  ]
+}

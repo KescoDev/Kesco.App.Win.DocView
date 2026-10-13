@@ -1,0 +1,73 @@
+{
+  "Records": [
+    {
+      "Case": "ForeverFrameRequest",
+      "Transport": "foreverFrame",
+      "Protocol": "2.1",
+      "request": 1
+    },
+    {
+      "Case": "ForeverFrameRequest",
+      "Transport": "foreverFrame",
+      "Protocol": "2.1",
+      "request": 2
+    },
+    {
+      "Case": "AfterStreamingAndReconnect",
+      "Alive": true,
+      "BrowserIdle": true,
+      "Streams": 2,
+      "Messages": 12
+    },
+    {
+      "Case": "ButtonDuringStreaming",
+      "Input": "Owned posted native messages, not hardware",
+      "Clicks": 1
+    },
+    {
+      "Case": "TestExternalLauncher",
+      "Path": "/external/same"
+    },
+    {
+      "Case": "TestExternalLauncher",
+      "Path": "/external/blank"
+    },
+    {
+      "Case": "TestExternalLauncher",
+      "Path": "/external/script"
+    },
+    {
+      "Case": "TestExternalLauncher",
+      "Path": "/external/same"
+    },
+    {
+      "Case": "TestExternalLauncher",
+      "Path": "/external/same"
+    },
+    {
+      "Case": "KeyboardLink",
+      "Input": "Owned posted Enter on natively focused anchor, not hardware",
+      "externalLaunches": 5
+    },
+    {
+      "Case": "ExternalLinksPreserveForm",
+      "externalLaunches": 5,
+      "unintendedExternalNavigation": 0,
+      "clicks": 2,
+      "NativeAlive": true
+    },
+    {
+      "Case": "OrdinaryPostbackStaysEmbedded",
+      "posts": 1,
+      "externalLaunches": 5,
+      "NativeAlive": true
+    },
+    {
+      "Case": "ComFrameIdentity",
+      "UnnamedBlankIsAllowedChild": true,
+      "ForeverFrameIsChild": true
+    }
+  ],
+  "Input": "No hardware input; streaming native DOM scenario",
+  "Clicks": 2
+}

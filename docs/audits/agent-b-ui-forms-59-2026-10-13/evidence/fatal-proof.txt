@@ -1,0 +1,1 @@
+PASS: durable JSON survives a broken stderr pipe; nested SecurityException includes 8013150A/stack; authentication secrets removed. Synthetic exception only, not production crash reproduction.
