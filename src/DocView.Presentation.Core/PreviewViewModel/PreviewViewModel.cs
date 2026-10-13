@@ -13,6 +13,7 @@ namespace DocView.Presentation.Core;
 public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDisposable
 {
     private readonly DocumentPreview? preview;
+    private readonly ILogger navigationLogger;
     private DocumentContentCatalog? content;
     private readonly DocumentSessionRegistry? sessions;
     /// <summary>Retains the established main-preview port for previously migrated source controllers.</summary>
@@ -25,14 +26,18 @@ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDis
     {
         if (preview is null && content is null && sessions is null) throw new ArgumentNullException(nameof(preview));
         this.preview = preview; this.content = content; this.sessions = sessions;
+        navigationLogger = logger ?? NullLogger<PreviewViewModel>.Instance;
         releaseTask = ReleaseRetiredAsync();
-        InitializeCommands(logger ?? NullLogger<PreviewViewModel>.Instance);
+        InitializeCommands(navigationLogger);
     }
     private readonly LatestOperation loading = new();
     private DocumentReadContext? folder;
     private int documentId, pageIndex, quarterTurns, resolution = 1600;
     // Preserve the user's latest requested viewport even when an external invalidation replaces an in-flight decode.
     private int requestedPage, requestedRotation, requestedResolution = 1600;
+    private long pageRequestGeneration;
+    /// <summary>Metadata bounds remain available during loading/error, independently of the last decoded buffer.</summary>
+    public int NavigationPageCount => SelectedImage is { Pages: > 0 } image ? image.Pages : Frame?.PageCount ?? 0;
     private PageFrame? frame;
     private DocumentReadContext? renderedContext;
     private DocumentImageMetadata? renderedMetadata;
@@ -85,22 +90,23 @@ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDis
         return LoadAsync(requestedPage, requestedRotation, requestedResolution, cancellationToken);
     }
     /// <summary>Moves one page only within the decoded document's known bounds.</summary>
-    public Task ChangePageAsync(int delta) => !IsContentBusy && !IsTransitionBusy && Frame is { } f &&
-        (long)NavigationPageIndex + delta >= 0 && (long)NavigationPageIndex + delta < f.PageCount
+    public Task ChangePageAsync(int delta) => !IsContentBusy && !IsTransitionBusy && NavigationPageCount > 0 &&
+        (long)NavigationPageIndex + delta >= 0 && (long)NavigationPageIndex + delta < NavigationPageCount
         ? LoadAsync(NavigationPageIndex + delta, requestedRotation, requestedResolution) : Task.CompletedTask;
     /// <summary>Jumps directly to a one-based page number, preserving the view settings; invalid input keeps the current frame.</summary>
     /// <remarks>Replaces the legacy page selector without constructing one UI element per page. Called by the toolbar and Enter key.</remarks>
     public Task GoToPageAsync(string number)
     {
-        if (IsContentBusy || IsTransitionBusy || Frame is null) return Task.CompletedTask;
-        if (!int.TryParse(number, out int page) || page < 1 || page > Frame.PageCount)
-        { Status = $"Введите номер страницы от 1 до {Frame.PageCount}."; return Task.CompletedTask; }
-        if (page - 1 == NavigationPageIndex)
-        { if (!IsBusy) Status = $"Страница {page} из {Frame.PageCount} · {Frame.Width} × {Frame.Height}"; return Task.CompletedTask; }
+        int pageCount = NavigationPageCount;
+        if (IsContentBusy || IsTransitionBusy || pageCount == 0) return Task.CompletedTask;
+        if (!int.TryParse(number, out int page) || page < 1 || page > pageCount)
+        { Status = $"Введите номер страницы от 1 до {pageCount}."; return Task.CompletedTask; }
+        if (page - 1 == NavigationPageIndex && (IsBusy || Frame is not null))
+        { if (!IsBusy && Frame is { } ready) Status = $"Страница {page} из {ready.PageCount} · {ready.Width} × {ready.Height}"; return Task.CompletedTask; }
         return LoadAsync(page - 1, requestedRotation, requestedResolution);
     }
     /// <summary>Opens the first or last page without decoding the intervening pages.</summary>
-    public Task GoToBoundaryAsync(bool last) => Frame is { } f ? GoToPageAsync((last ? f.PageCount : 1).ToString(System.Globalization.CultureInfo.InvariantCulture)) : Task.CompletedTask;
+    public Task GoToBoundaryAsync(bool last) => NavigationPageCount > 0 ? GoToPageAsync((last ? NavigationPageCount : 1).ToString(System.Globalization.CultureInfo.InvariantCulture)) : Task.CompletedTask;
     /// <summary>Rotates the rendition clockwise without changing file data or database state.</summary>
     public Task RotateAsync() => Frame is not null ? LoadAsync(PageIndex, (quarterTurns + 1) % 4, resolution) : Task.CompletedTask;
     /// <summary>Changes rendition detail within explicit limits; UI scrolling exposes the larger page.</summary>
@@ -115,6 +121,7 @@ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDis
     {
         if (!preserveScroll && page != PageIndex) scroll = ViewportScrollPosition.Start;
         if (folder is null) return Task.CompletedTask;
+        long generation = ++pageRequestGeneration;
         bool changedPage = requestedPage != page;
         requestedPage = page;
         requestedRotation = rotation; requestedResolution = detail;
@@ -124,6 +131,7 @@ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDis
         if (changedPage) PropertyChanged?.Invoke(this, new(nameof(NavigationPageIndex)));
         var key = folder; int id = documentId;
         var selectedImage = selectedMetadata; var catalog = content; var resource = resources;
+        navigationLogger.LogDebug("Page requested: generation {RequestGeneration}, requested page {RequestedPage}, committed page {CommittedPage}, image {ImageId}", generation, page, PageIndex, selectedImage?.ImageId);
         // Retain pixels only for navigation within the same authorized image. Source changes
         // clear them immediately; busy command guards prevent acting on the previous page.
         if (renderedContext != key || renderedDocumentId != id || renderedMetadata != selectedImage) Frame = null;
@@ -133,6 +141,8 @@ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDis
         {
             using var panelRoute = DocView.Application.DatabaseActivity.RoutePanel(this, "Content");
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, resource?.Lease.Lifetime ?? CancellationToken.None);
+            try
+            {
             if (catalog is not null && selectedImage is not null)
             {
                 if (thumbnails is { } lane)
@@ -145,8 +155,16 @@ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDis
             }
             if (preview is not null) return await preview.LoadInContextAsync(key, id, page, detail, detail, rotation, linked.Token);
             throw new DocumentContentException("Выберите доступный вариант изображения.");
+            }
+            finally
+            {
+                navigationLogger.LogDebug("Page provider completed: generation {RequestGeneration}, latest {LatestRequestGeneration}, completed page {CompletedPage}, requested page {RequestedPage}, disposition {CompletionDisposition}",
+                    generation, pageRequestGeneration, page, requestedPage,
+                    folder != key || documentId != id ? "SourceChanged" : generation != pageRequestGeneration ? "Superseded" : linked.IsCancellationRequested ? "Cancelled" : "Finished");
+            }
         }, result =>
         {
+            navigationLogger.LogDebug("Page published: generation {RequestGeneration}, published page {PublishedPage}, requested page {RequestedPage}, image {ImageId}", generation, page, requestedPage, selectedImage?.ImageId);
             PageIndex = page; quarterTurns = rotation; resolution = detail;
             bool reusedFrame = result is not null && ReferenceEquals(Frame, result);
             renderedContext = key; renderedDocumentId = id; renderedMetadata = selectedImage; Frame = result;
