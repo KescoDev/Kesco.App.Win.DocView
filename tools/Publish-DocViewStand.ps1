@@ -3,9 +3,9 @@
 .SYNOPSIS
 Creates a Windows x64 test distribution in a new, separate directory.
 .DESCRIPTION
-The main WPF executable is single-file. SharedRuntime publishes all three apphosts
-as single-file framework-dependent executables with one private .NET runtime;
-without it each process has an independent self-contained runtime. Native CEF
+The main WPF executable is single-file. SystemRuntime uses the installed global
+.NET Desktop Runtime; SharedRuntime supplies a private runtime. With neither
+option each process has an independent self-contained runtime. Native CEF
 resources and subprocesses remain physical files; no trimming or compatibility
 mode extraction of all assemblies is used. This is a migration-stand publication,
 not a production installer or a claim of complete functional parity.
@@ -75,7 +75,7 @@ function Publish-Project([string]$RelativeProject, [string]$Output, [bool]$Singl
         '-p:GenerateDocumentationFile=false', '-p:DocViewSkipPublishedWorkers=true', '-p:DocViewStandPublish=true',
         '--disable-build-servers', '-p:UseSharedCompilation=false', '-p:DocViewTiffAssetsRid=win-x64', ('-p:RuntimeFrameworkVersion=' + $runtimeVersion), ('-p:DocViewTiffBackend='+$DocViewTiffBackend))
     if ($SingleFile) {
-        $compression = if($UncompressedMain -or $SharedRuntime){'false'}else{'true'}
+        $compression = if($UncompressedMain -or $SharedRuntime -or $SystemRuntime){'false'}else{'true'}
         $extractNative=if($SharedRuntime -and $Output -ne $destinationPath){'false'}else{'true'}
         $arguments += @('-p:PublishSingleFile=true', ('-p:IncludeNativeLibrariesForSelfExtract='+$extractNative), ('-p:EnableCompressionInSingleFile=' + $compression))
     } else {
@@ -137,7 +137,7 @@ $receipt = [ordered]@{
     HelpersSelfContained = -not [bool]($SharedRuntime -or $SystemRuntime); WholeDistributionSingleFile = $false
     DistributionSelfContained = -not [bool]$SystemRuntime; PrivateSharedRuntime = [bool]$SharedRuntime; RuntimeVersion = $runtimeVersion
     ImagingWorkerSingleFile = [bool]$SharedRuntime; BrowserHostSingleFile = [bool]$SharedRuntime
-    MainCompressed = -not [bool]($UncompressedMain -or $SharedRuntime); VendorSymbolsIncluded = $false
+    MainCompressed = -not [bool]($UncompressedMain -or $SharedRuntime -or $SystemRuntime); VendorSymbolsIncluded = $false
     MainBytes = (Get-Item -LiteralPath $main).Length; MainSha256 = (Get-FileHash -LiteralPath $main -Algorithm SHA256).Hash
     DistributionBytes = [long](($files | Measure-Object -Property Length -Sum).Sum)
     FileCount = $files.Count; ProductionParity = $false; SmokeTested = $false
