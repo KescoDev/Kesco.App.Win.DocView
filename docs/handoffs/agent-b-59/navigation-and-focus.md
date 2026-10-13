@@ -1,0 +1,18 @@
+# B59 navigation/core handoff to A
+
+Ownership59/2 received at coordinator commit `fd760120c6afad7bb652ffc37ae04d957e84e9d0`. B stops editing PreviewViewModel and DocumentEditorViewModel. Existing B changes were committed before receiving this update and are preserved; this is an explicit patch handoff, not permission to import the moving B branch.
+
+Base: `da411232467454c6442b000b3c693828f04dc943`. Patch source: `e08ac2e6` (resolve the full commit with Git). Patch: [navigation-core.patch](navigation-core.patch). It contains exactly three PreviewViewModel partials plus the separate `Ui59NavigationTests.cs`; no SQL providers, session contracts or protected host.
+
+Apply selectively to A's new display/session lifecycle, retaining these behaviors:
+
+- RequestedVariant is independent of the published SelectedVariant. Rapid requests may supersede an outstanding dirty transition guard; only the latest guard can publish, roll back intent, or initiate a render.
+- A superseded variant completion cannot publish or start an older image load. Dirty guard rejection restores the accepted identity only when the rejected request remains latest.
+- NavigationPageCount comes from image metadata while Frame is temporarily null, including after a failed page load. Page movement is calculated from requested NavigationPageIndex. Explicit retry of a failed requested page is allowed.
+- Debug logs carry image/page/generation and publication/rejection/cancellation disposition without reading SQL for logging.
+
+B's WPF patch invokes SelectVariantAsync directly for each actual selection instead of dropping repeats through an already-running AsyncUiCommand. It reconciles the list to RequestedVariant and uses NavigationPageCount/NavigationPageIndex. Preserve compatible public members or provide an exact WPF handoff before removing them. Thumbnail selection remains available while Frame is null.
+
+Evidence: `C:\docView_migration\artifacts\b59-navigation-tests.txt`; focused Managed Release filter `Ui59NavigationTests|PreviewNavigation57Tests|DocumentViewerContentTests`: 29 passed, zero failed/skipped. The new failed-page-then-next-page regression initially failed before the metadata boundary fix. These are deterministic core tests, not actual keyboard/WPF acceptance. B continues the routed-input/focus proof independently.
+
+No refresh/revalidation/SQL was added to WPF handlers. The new zero-SQL snapshot contract and per-page rotation belong to A. B will apply A's exact focus/rotation WPF handoff rather than copying A's product files.

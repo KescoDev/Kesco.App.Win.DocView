@@ -1,0 +1,267 @@
+diff --git a/src/DocView.Presentation.Core/PreviewViewModel/PreviewViewModel.Commands.cs b/src/DocView.Presentation.Core/PreviewViewModel/PreviewViewModel.Commands.cs
+index b213277c..181397fd 100644
+--- a/src/DocView.Presentation.Core/PreviewViewModel/PreviewViewModel.Commands.cs
++++ b/src/DocView.Presentation.Core/PreviewViewModel/PreviewViewModel.Commands.cs
+@@ -33,8 +33,8 @@ public sealed partial class PreviewViewModel
+     public AsyncUiCommand ToggleThumbnailsCommand { get; private set; } = null!;
+     /// <summary>Image actions require an authorized current frame outside loads and edit guards.</summary>
+     public bool IsImageReady => !IsBusy && !IsContentBusy && !IsTransitionBusy && Frame is not null;
+-    /// <summary>Variant selection remains separate from page decoding and is disabled during the edit guard.</summary>
+-    public bool CanSelectVariant => !IsContentBusy && !IsTransitionBusy;
++    /// <summary>Variant intent remains available while a superseded guard/render drains.</summary>
++    public bool CanSelectVariant => !IsContentBusy;
+     /// <summary>Last unexpected command failure; expected validation/loading outcomes remain in Status.</summary>
+     public string CommandError => commands.Select(x => x.Error).FirstOrDefault(x => x.Length > 0) ?? "";
+     /// <summary>First page, without decoding intervening pages.</summary>
+diff --git a/src/DocView.Presentation.Core/PreviewViewModel/PreviewViewModel.Content.cs b/src/DocView.Presentation.Core/PreviewViewModel/PreviewViewModel.Content.cs
+index e5892655..d64aeda8 100644
+--- a/src/DocView.Presentation.Core/PreviewViewModel/PreviewViewModel.Content.cs
++++ b/src/DocView.Presentation.Core/PreviewViewModel/PreviewViewModel.Content.cs
+@@ -1,4 +1,5 @@
+ using DocView.Domain;
++using Microsoft.Extensions.Logging;
+ 
+ namespace DocView.Presentation.Core;
+ 
+@@ -18,6 +19,8 @@ public sealed partial class PreviewViewModel
+     { ArgumentNullException.ThrowIfNull(guard); if (guardConfigured) throw new InvalidOperationException("Transition guard already configured."); guardConfigured = true; transitionGuard = guard; }
+     private IReadOnlyList<DocumentContentVariant> variants = [];
+     private DocumentContentKey? selectedVariant;
++    private DocumentContentKey? requestedVariant;
++    private long variantRequestGeneration;
+     private DocumentImageMetadata? selectedMetadata;
+     private DocumentContentSnapshot? contentSnapshot;
+     private bool contentBusy;
+@@ -35,6 +38,8 @@ public sealed partial class PreviewViewModel
+     public IReadOnlyList<DocumentContentVariant> Variants { get => variants; private set => Set(ref variants, value); }
+     /// <summary>Typed currently selected image or electronic-data identity.</summary>
+     public DocumentContentKey? SelectedVariant { get => selectedVariant; private set => Set(ref selectedVariant, value); }
++    /// <summary>Last user intent while an older guarded switch/rendition is still completing.</summary>
++    public DocumentContentKey? RequestedVariant { get => requestedVariant ?? selectedVariant; private set => Set(ref requestedVariant, value); }
+     /// <summary>True while this view owns a cancellable catalog read.</summary>
+     public bool IsContentBusy { get => contentBusy; private set => Set(ref contentBusy, value); }
+     /// <summary>Missing-main/integrity diagnostics, separate from decoding errors.</summary>
+@@ -61,21 +66,31 @@ public sealed partial class PreviewViewModel
+         if (content is null || contentSnapshot is null || IsContentBusy || folder is null) return;
+         var variant = Variants.FirstOrDefault(x => x.Key == key);
+         if (variant is null) throw new ArgumentException("Variant is not in the current catalog.", nameof(key));
++        long generation = ++variantRequestGeneration;
++        RequestedVariant = key;
++        navigationLogger.LogDebug("Variant requested: generation {RequestGeneration}, requested {RequestedVariant}, committed {CommittedVariant}", generation, key, SelectedVariant);
+         if (SelectedVariant is { } previous && previous != key)
+         {
+             var request = new ContentVariantTransition(folder, documentId, previous, key, selectedMetadata); bool switched = false;
+             await variantTransition.RunAsync(ct => transitionGuard.CanLeaveAsync(request, ct), value =>
+             {
+-                if (!value || token.IsCancellationRequested || folder != request.Context || documentId != request.DocumentId ||
++                if (!value || generation != variantRequestGeneration || token.IsCancellationRequested || folder != request.Context || documentId != request.DocumentId ||
+                     SelectedVariant != request.Current || selectedMetadata != request.CurrentRevision || !Variants.Any(x => x == variant)) return;
+                 // Publish the accepted identity before releasing the transition. Lazy children must not briefly
+                 // reopen the old content scope between the guard completion and the actual variant replacement.
+                 InstallVariant(variant); switched = true;
+             },
+                 _ => Status = "Не удалось завершить редактирование текущего варианта.", value => { transitionBusy = value; PropertyChanged?.Invoke(this, new(nameof(IsTransitionBusy))); }, token);
+-            if (!switched) return;
++            if (!switched)
++            {
++                if (generation == variantRequestGeneration) RequestedVariant = SelectedVariant;
++                navigationLogger.LogDebug("Variant request rejected: generation {RequestGeneration}, latest {LatestRequestGeneration}, requested {RequestedVariant}, reason {RejectionReason}",
++                    generation, variantRequestGeneration, key, generation != variantRequestGeneration ? "Superseded" : "GuardOrCancellation");
++                return;
++            }
+         }
+         else InstallVariant(variant);
++        if (generation != variantRequestGeneration || SelectedVariant != key) return;
+         if (variant.Image is null) { PageIndex = 0; Status = "Электронная форма: требуется браузерный адаптер."; return; }
+         var viewport = viewports.GetValueOrDefault((folder, documentId, key), InitialViewport(variant.Image));
+         scroll = viewport.Scroll;
+@@ -128,6 +143,6 @@ public sealed partial class PreviewViewModel
+         viewports[identity] = new(requestedPage, requestedRotation, requestedResolution, scroll);
+     }
+     private void ClearContent()
+-    { ElectronicFormSubscription = Guid.Empty; contentSnapshot = null; Variants = []; SelectedVariant = null; selectedMetadata = null; ContentStatus = ""; PropertyChanged?.Invoke(this, new(nameof(SelectedImage))); PropertyChanged?.Invoke(this, new(nameof(HasImageContext))); }
++    { variantRequestGeneration++; ElectronicFormSubscription = Guid.Empty; contentSnapshot = null; Variants = []; SelectedVariant = null; RequestedVariant = null; selectedMetadata = null; ContentStatus = ""; PropertyChanged?.Invoke(this, new(nameof(SelectedImage))); PropertyChanged?.Invoke(this, new(nameof(HasImageContext))); }
+     private sealed record VariantViewport(int Page, int Rotation, int Resolution, ViewportScrollPosition Scroll);
+ }
+diff --git a/src/DocView.Presentation.Core/PreviewViewModel/PreviewViewModel.cs b/src/DocView.Presentation.Core/PreviewViewModel/PreviewViewModel.cs
+index 4479fbfe..7c372731 100644
+--- a/src/DocView.Presentation.Core/PreviewViewModel/PreviewViewModel.cs
++++ b/src/DocView.Presentation.Core/PreviewViewModel/PreviewViewModel.cs
+@@ -13,6 +13,7 @@ namespace DocView.Presentation.Core;
+ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDisposable
+ {
+     private readonly DocumentPreview? preview;
++    private readonly ILogger navigationLogger;
+     private DocumentContentCatalog? content;
+     private readonly DocumentSessionRegistry? sessions;
+     /// <summary>Retains the established main-preview port for previously migrated source controllers.</summary>
+@@ -25,14 +26,18 @@ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDis
+     {
+         if (preview is null && content is null && sessions is null) throw new ArgumentNullException(nameof(preview));
+         this.preview = preview; this.content = content; this.sessions = sessions;
++        navigationLogger = logger ?? NullLogger<PreviewViewModel>.Instance;
+         releaseTask = ReleaseRetiredAsync();
+-        InitializeCommands(logger ?? NullLogger<PreviewViewModel>.Instance);
++        InitializeCommands(navigationLogger);
+     }
+     private readonly LatestOperation loading = new();
+     private DocumentReadContext? folder;
+     private int documentId, pageIndex, quarterTurns, resolution = 1600;
+     // Preserve the user's latest requested viewport even when an external invalidation replaces an in-flight decode.
+     private int requestedPage, requestedRotation, requestedResolution = 1600;
++    private long pageRequestGeneration;
++    /// <summary>Metadata bounds remain available during loading/error, independently of the last decoded buffer.</summary>
++    public int NavigationPageCount => SelectedImage is { Pages: > 0 } image ? image.Pages : Frame?.PageCount ?? 0;
+     private PageFrame? frame;
+     private DocumentReadContext? renderedContext;
+     private DocumentImageMetadata? renderedMetadata;
+@@ -85,22 +90,23 @@ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDis
+         return LoadAsync(requestedPage, requestedRotation, requestedResolution, cancellationToken);
+     }
+     /// <summary>Moves one page only within the decoded document's known bounds.</summary>
+-    public Task ChangePageAsync(int delta) => !IsContentBusy && !IsTransitionBusy && Frame is { } f &&
+-        (long)NavigationPageIndex + delta >= 0 && (long)NavigationPageIndex + delta < f.PageCount
++    public Task ChangePageAsync(int delta) => !IsContentBusy && !IsTransitionBusy && NavigationPageCount > 0 &&
++        (long)NavigationPageIndex + delta >= 0 && (long)NavigationPageIndex + delta < NavigationPageCount
+         ? LoadAsync(NavigationPageIndex + delta, requestedRotation, requestedResolution) : Task.CompletedTask;
+     /// <summary>Jumps directly to a one-based page number, preserving the view settings; invalid input keeps the current frame.</summary>
+     /// <remarks>Replaces the legacy page selector without constructing one UI element per page. Called by the toolbar and Enter key.</remarks>
+     public Task GoToPageAsync(string number)
+     {
+-        if (IsContentBusy || IsTransitionBusy || Frame is null) return Task.CompletedTask;
+-        if (!int.TryParse(number, out int page) || page < 1 || page > Frame.PageCount)
+-        { Status = $"Введите номер страницы от 1 до {Frame.PageCount}."; return Task.CompletedTask; }
+-        if (page - 1 == NavigationPageIndex)
+-        { if (!IsBusy) Status = $"Страница {page} из {Frame.PageCount} · {Frame.Width} × {Frame.Height}"; return Task.CompletedTask; }
++        int pageCount = NavigationPageCount;
++        if (IsContentBusy || IsTransitionBusy || pageCount == 0) return Task.CompletedTask;
++        if (!int.TryParse(number, out int page) || page < 1 || page > pageCount)
++        { Status = $"Введите номер страницы от 1 до {pageCount}."; return Task.CompletedTask; }
++        if (page - 1 == NavigationPageIndex && (IsBusy || Frame is not null))
++        { if (!IsBusy && Frame is { } ready) Status = $"Страница {page} из {ready.PageCount} · {ready.Width} × {ready.Height}"; return Task.CompletedTask; }
+         return LoadAsync(page - 1, requestedRotation, requestedResolution);
+     }
+     /// <summary>Opens the first or last page without decoding the intervening pages.</summary>
+-    public Task GoToBoundaryAsync(bool last) => Frame is { } f ? GoToPageAsync((last ? f.PageCount : 1).ToString(System.Globalization.CultureInfo.InvariantCulture)) : Task.CompletedTask;
++    public Task GoToBoundaryAsync(bool last) => NavigationPageCount > 0 ? GoToPageAsync((last ? NavigationPageCount : 1).ToString(System.Globalization.CultureInfo.InvariantCulture)) : Task.CompletedTask;
+     /// <summary>Rotates the rendition clockwise without changing file data or database state.</summary>
+     public Task RotateAsync() => Frame is not null ? LoadAsync(PageIndex, (quarterTurns + 1) % 4, resolution) : Task.CompletedTask;
+     /// <summary>Changes rendition detail within explicit limits; UI scrolling exposes the larger page.</summary>
+@@ -115,6 +121,7 @@ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDis
+     {
+         if (!preserveScroll && page != PageIndex) scroll = ViewportScrollPosition.Start;
+         if (folder is null) return Task.CompletedTask;
++        long generation = ++pageRequestGeneration;
+         bool changedPage = requestedPage != page;
+         requestedPage = page;
+         requestedRotation = rotation; requestedResolution = detail;
+@@ -124,6 +131,7 @@ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDis
+         if (changedPage) PropertyChanged?.Invoke(this, new(nameof(NavigationPageIndex)));
+         var key = folder; int id = documentId;
+         var selectedImage = selectedMetadata; var catalog = content; var resource = resources;
++        navigationLogger.LogDebug("Page requested: generation {RequestGeneration}, requested page {RequestedPage}, committed page {CommittedPage}, image {ImageId}", generation, page, PageIndex, selectedImage?.ImageId);
+         // Retain pixels only for navigation within the same authorized image. Source changes
+         // clear them immediately; busy command guards prevent acting on the previous page.
+         if (renderedContext != key || renderedDocumentId != id || renderedMetadata != selectedImage) Frame = null;
+@@ -133,6 +141,8 @@ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDis
+         {
+             using var panelRoute = DocView.Application.DatabaseActivity.RoutePanel(this, "Content");
+             using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, resource?.Lease.Lifetime ?? CancellationToken.None);
++            try
++            {
+             if (catalog is not null && selectedImage is not null)
+             {
+                 if (thumbnails is { } lane)
+@@ -145,8 +155,16 @@ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDis
+             }
+             if (preview is not null) return await preview.LoadInContextAsync(key, id, page, detail, detail, rotation, linked.Token);
+             throw new DocumentContentException("Выберите доступный вариант изображения.");
++            }
++            finally
++            {
++                navigationLogger.LogDebug("Page provider completed: generation {RequestGeneration}, latest {LatestRequestGeneration}, completed page {CompletedPage}, requested page {RequestedPage}, disposition {CompletionDisposition}",
++                    generation, pageRequestGeneration, page, requestedPage,
++                    folder != key || documentId != id ? "SourceChanged" : generation != pageRequestGeneration ? "Superseded" : linked.IsCancellationRequested ? "Cancelled" : "Finished");
++            }
+         }, result =>
+         {
++            navigationLogger.LogDebug("Page published: generation {RequestGeneration}, published page {PublishedPage}, requested page {RequestedPage}, image {ImageId}", generation, page, requestedPage, selectedImage?.ImageId);
+             PageIndex = page; quarterTurns = rotation; resolution = detail;
+             bool reusedFrame = result is not null && ReferenceEquals(Frame, result);
+             renderedContext = key; renderedDocumentId = id; renderedMetadata = selectedImage; Frame = result;
+diff --git a/tests/DocView.Tests/Ui59NavigationTests.cs b/tests/DocView.Tests/Ui59NavigationTests.cs
+new file mode 100644
+index 00000000..3e7252ff
+--- /dev/null
++++ b/tests/DocView.Tests/Ui59NavigationTests.cs
+@@ -0,0 +1,70 @@
++using DocView.Application;
++using DocView.Domain;
++using DocView.Presentation.Core;
++
++namespace DocView.Tests;
++
++public sealed class Ui59NavigationTests
++{
++    [Fact]
++    public async Task LatestVariantIntentSurvivesCancellationIgnoringGuardAndIntermediateNotifications()
++    {
++        var f = new DocumentViewerContentTests.Fixture(); await using var preview = new PreviewViewModel(f.Catalog);
++        await preview.SelectContextAsync(DocumentViewerContentTests.Scope, DocumentViewerContentTests.Details());
++        var guard = new Guard(); preview.ConfigureTransitionGuard(guard);
++        var first = preview.SelectVariantAsync(DocumentViewerContentTests.Image(11).Key);
++        var latest = preview.SelectVariantAsync(DocumentViewerContentTests.Image(12, printed: 3).Key);
++        Assert.Equal(DocumentViewerContentTests.Image(12).Key, preview.RequestedVariant);
++        Assert.Equal(DocumentViewerContentTests.Image(10).Key, preview.SelectedVariant);
++        Assert.True(preview.CanSelectVariant);
++        guard.Release.TrySetResult(true); await Task.WhenAll(first, latest).WaitAsync(TimeSpan.FromSeconds(5));
++        Assert.Equal(DocumentViewerContentTests.Image(12).Key, preview.SelectedVariant);
++        Assert.Equal(preview.SelectedVariant, preview.RequestedVariant);
++        Assert.DoesNotContain(f.Render.Requests, x => x.Image.ImageId == 11);
++    }
++
++    [Fact]
++    public async Task FastImageFormImageSelectionKeepsLastIntentWhenOldRenderReturns()
++    {
++        var f = new DocumentViewerContentTests.Fixture(); await using var preview = new PreviewViewModel(f.Catalog);
++        await preview.SelectContextAsync(DocumentViewerContentTests.Scope, DocumentViewerContentTests.Details());
++        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
++        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
++        f.Render.BeforeReturn = async _ => { entered.TrySetResult(); await release.Task; };
++        var first = preview.SelectVariantAsync(DocumentViewerContentTests.Image(11).Key);
++        await entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
++        await preview.SelectVariantAsync(new(ContentVariantKind.ElectronicData, 1));
++        var last = preview.SelectVariantAsync(DocumentViewerContentTests.Image(12).Key);
++        Assert.Equal(DocumentViewerContentTests.Image(12).Key, preview.RequestedVariant);
++        release.TrySetResult(); await Task.WhenAll(first, last).WaitAsync(TimeSpan.FromSeconds(5));
++        Assert.Equal(DocumentViewerContentTests.Image(12).Key, preview.SelectedVariant);
++        Assert.NotNull(preview.Frame); Assert.Equal(preview.SelectedVariant, preview.RequestedVariant);
++    }
++
++    [Fact]
++    public async Task RejectedLatestGuardRestoresAcceptedIdentityWithoutInstallingRejectedPixels()
++    {
++        var f = new DocumentViewerContentTests.Fixture(); await using var preview = new PreviewViewModel(f.Catalog);
++        await preview.SelectContextAsync(DocumentViewerContentTests.Scope, DocumentViewerContentTests.Details());
++        var frame = preview.Frame; var guard = new Guard(); guard.Release.TrySetResult(false); preview.ConfigureTransitionGuard(guard);
++        await preview.SelectVariantAsync(DocumentViewerContentTests.Image(11).Key);
++        Assert.Equal(DocumentViewerContentTests.Image(10).Key, preview.RequestedVariant); Assert.Same(frame, preview.Frame);
++    }
++
++    [Fact]
++    public async Task ExplicitPageSelectionAfterErrorUsesMetadataBoundsWithoutReturningToOldSelection()
++    {
++        var f = new DocumentViewerContentTests.Fixture(); await using var preview = new PreviewViewModel(f.Catalog);
++        await preview.SelectContextAsync(DocumentViewerContentTests.Scope, DocumentViewerContentTests.Details());
++        f.Render.BeforeReturn = _ => throw new IOException("Synthetic page failure"); await preview.GoToPageAsync("2");
++        Assert.Null(preview.Frame); Assert.Equal(1, preview.NavigationPageIndex);
++        f.Render.BeforeReturn = null; await preview.GoToPageAsync("3");
++        Assert.Equal(2, preview.NavigationPageIndex); Assert.Equal(2, preview.PageIndex); Assert.NotNull(preview.Frame);
++    }
++
++    private sealed class Guard : IContentTransitionGuard
++    {
++        internal readonly TaskCompletionSource<bool> Release = new(TaskCreationOptions.RunContinuationsAsynchronously);
++        public Task<bool> CanLeaveAsync(ContentVariantTransition request, CancellationToken token) => Release.Task;
++    }
++}
