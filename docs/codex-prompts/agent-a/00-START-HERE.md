@@ -1,3 +1,11 @@
+# Merge58 выполнен — А проверяет integration без GUI
+
+13.10.2026. Merge **`8b4dbf8b3941aa9e6937eeef05903457d4da4a65`**, tree `6effe804fc802fc267eff23717a37b61201c0f12`, [review](../../audits/merge-58-2026-10-13/coordinator-review.md). R58-01/02/03 закрыты в проверенном объёме. **А ACTIVE [A-POSTMERGE58-NOGUI](../../tasks/agent-a-postmerge-58-nogui-2026-10-13.md)** непосредственно в **codex/docview-rewrite**, без новой ветки. Только проверка actual merge/build и необходимые минимальные integration fixes; GUI не повторять. **Б WAIT_POSTMERGE58**. Старые agent ветки57 завершены; новые product commits в них не делать.
+
+SQL при перелистывании (PAGE-NAV-SQL-59) — **следующий этап по указанию пользователя**, сейчас не исправлять и не объявлять закрытым. Факсы/protected/SQL120/Managed/cacheOFF/SingleInstance/PUB-COMPOSITION-01 сохраняются. Runtime/production ограничения — в review. Исторические назначения ниже при конфликте не действуют. Публикация не запускает внешних агентов.
+
+---
+
 # Б58 принят — А завершает интеграцию и итоговую проверку
 
 13.10.2026. [Итоговый review Б58](../../audits/premerge-review-58-2026-10-13/agent-b-final-review.md) имеет приоритет над историческими блоками ниже. **Б WAIT_A_FINAL_COMBINED_VALIDATION**: workflow дополнение закрыто, новых исправлений не назначено. Reviewed HEAD `07362c5bb59611ed677d33fa6c16449632ae12a9`; окончательный source/helper pin **`6722a1f8c394a38494937ad2d526c72dccef6e4f`**.
