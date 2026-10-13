@@ -48,9 +48,13 @@ internal static partial class Program
         var heartbeatTask = Heartbeats();
         string origin = server.Urls.Single();
         var allowed = new HashSet<string>(StringComparer.Ordinal) { origin };
-        var web = new ContentControl(); Window.Width = 620; Window.Height = 470; Window.Content = web; await Layout();
+        var web = new ContentControl(); var otherPanel = new ContentControl { Content = "Other panel", Width = 80 };
+        var panels = new DockPanel(); DockPanel.SetDock(otherPanel, Dock.Right); panels.Children.Add(otherPanel); panels.Children.Add(web);
+        Window.Width = 620; Window.Height = 470; Window.Content = panels; await Layout();
         var waits = Wpf.GetType("DocView.Presentation.Wpf.DatabaseWaitCursor", true)!;
         using var registeredPanel = (IDisposable)waits.GetMethod("RegisterPanel", Hidden | BindingFlags.Static)!.Invoke(null, [web, "Browser"])!;
+        using var otherRegistration = (IDisposable)waits.GetMethod("RegisterPanel", Hidden | BindingFlags.Static)!.Invoke(null, [otherPanel, "List"])!;
+        Guid otherIdentity = (Guid)otherRegistration.GetType().GetProperty("Identity", Hidden)!.GetValue(otherRegistration)!;
         var type = Wpf.GetType("DocView.Presentation.Wpf.ElectronicFormDisplay")!;
         var display = (IElectronicFormDisplay)Activator.CreateInstance(type, Hidden, null,
             [web, Path.Combine(AppContext.BaseDirectory, "BrowserHost", "DocView.Browser.Host.exe"), allowed, logger,
@@ -103,9 +107,10 @@ internal static partial class Program
             {
                 Stage = "SignalR fixture " + transport; int connections = FormsHub57.Connections;
                 await display.ShowDocumentAsync(new(origin + "/form?transport=" + transport), Token);
-                using (var unrelatedRoute = DocView.Application.DatabaseActivity.RoutePanel(Guid.NewGuid()))
+                using (var unrelatedRoute = DocView.Application.DatabaseActivity.RoutePanel(otherIdentity))
                 using (var unrelatedSql = await DocView.Application.DatabaseActivity.EnterAsync())
-                    Check(web.Cursor != System.Windows.Input.Cursors.Wait, "UnrelatedSqlDoesNotWaitBrowser58:" + transport);
+                    Check(web.Cursor != System.Windows.Input.Cursors.Wait && otherPanel.Cursor == System.Windows.Input.Cursors.Wait,
+                        "OtherRegisteredPanelWaitDoesNotWaitBrowser58:" + transport);
                 var browser = (NativeBrowserView)web.Content;
                 await Until(() => FormsHub57.Connections > connections);
                 await NativeAction(browser, 50, 30, false, desktopInput, "SignalRButton:" + transport);
