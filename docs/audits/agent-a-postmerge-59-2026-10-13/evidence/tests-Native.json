@@ -1,0 +1,1335 @@
+﻿{
+    "Source":  "403f894a74330e45cbf16866bfcf6c358f98cf3e",
+    "Backend":  "Native",
+    "OriginalTrxSHA256":  "013416987D634E0B922422B0A0C73CDE26EB55520F10BA09C846D60F7ADC94D1",
+    "Passed":  265,
+    "Failed":  0,
+    "Skipped":  0,
+    "Cases":  [
+                  {
+                      "Name":  "DocView.Tests.Ui59FileSortTests.SortingOccursBeforePagingWithStableGlobalOrder(field: Name, ascending: True)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.2593983"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentFullPageCacheTests.DisabledCacheOrUnknownEvidenceAlwaysDecodes(enabled: True, evidence: False)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0008716"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentFullPageCacheTests.EnabledRepeatBorrowsSameFrameWithZeroSqlAndFreshPhysicalProbe",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0014034"
+                  },
+                  {
+                      "Name":  "DocView.Tests.Ui59FileSortTests.SortingOccursBeforePagingWithStableGlobalOrder(field: ChangedDate, ascending: False)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.1979919"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ElectronicFormNavigationTests.ConfiguredWebTemplateUsesTheExistingOptionalStandOriginRestriction(template: \"https://forms.example.test:8443/form\")",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.1061445"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentFullPageCacheTests.InternalJsonBooleanAndInvalidFallbackAreDeterministic(json: \"{\\\"DocumentView\\\":{\\\"FullPageCacheEnabled\\\":\\\"fals\"···, enabled: False, issue: True)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0052870"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentViewerContentTests.LinkedHintDependenciesIncludeSourceAndTargetWithoutChangingReadAuthority",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0020213"
+                  },
+                  {
+                      "Name":  "DocView.Tests.PageReadEfficiencyTests.CurrentStampCompositionSharesInitialReviewButStillRechecksAfterward",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0067463"
+                  },
+                  {
+                      "Name":  "DocView.Tests.CatalogLinkTreeTests.Type_threshold_groups_only_unfield_links_and_applies_selected_sort(sort: 2, first: 12, second: 11)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0001951"
+                  },
+                  {
+                      "Name":  "DocView.Tests.PreviewDetailTests.DetailUsesNativeGeometryReauthorizesAndCannotPublishAfterClear(space: \"Pixels\", format: \"TIF\")",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.2747355"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ElectronicFormNavigationTests.ExplicitFallbackUsesWindowAndImageSignPolicy(main: True, panel: False, images: True, docview: \"1\", noSign: True)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0000151"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ScannerTree57Tests.EscapingDirectoryNamesNeverBecomeTraversalTargets(child: \"../escape\")",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0012020"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentViewerContentTests.PageLocalTerminalFailureKeepsHealthyFrameAndDoesNotRetryFailedPage",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0019864"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ImageDisplay59Tests.InvalidationRejectsLateSourceEvenWhenRendererIgnoresCancellationAndClickCannotReload",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0071069"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ElectronicFormNavigationTests.UnsafeTemplateIsRejectedBeforeBrowserLaunch(template: \"javascript:alert(1)\")",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0000196"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ElectronicFormHandoffTests.ExistingDataIsSelectedEvenWithReadonlyOriginAndNoBrowserConfiguration",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0009682"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ImageDisplay59Tests.SessionShutdownCancelsAndDrainsUnfinishedPreparation",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0045822"
+                  },
+                  {
+                      "Name":  "DocView.Tests.SearchWorkflowRecoveryTests.LatePaintCannotPublishAfterSurfaceSelectionChangesAndOldPixelsClearImmediately",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.1112862"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentFullPageCacheTests.RetiredGenerationCannotBeRepopulatedByAnAlreadyRunningDecode",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0246352"
+                  },
+                  {
+                      "Name":  "DocView.Tests.CatalogLinkTreeTests.Popup_reads_only_requested_group_and_cycle_leaves_are_finite",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0131074"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentViewerContentTests.ExactNonMainImageAndStoredRotationNeverFallBackToMain",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0040559"
+                  },
+                  {
+                      "Name":  "DocView.Tests.Acquisition.AcquisitionReviewRegressionTests.AcceptedRepeatRequiresExplicitNewActionAndKeepsOriginalSources",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0019738"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ScannerTree57Tests.EntireRecursiveDirectoryTreeDrainsOnlyDirectoryPagesWithOneOwnerAndNoFileReads",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0066170"
+                  },
+                  {
+                      "Name":  "DocView.Tests.CatalogLinkTreeTests.Group_paging_replaces_one_viewport_instead_of_accumulating_all_links",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0137174"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentEditingSessionTests.QueueOverflowReturnsBusyAndAcceptedRequestsKeepTheirOrder",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0190245"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ElectronicFormNavigationTests.ExplicitFallbackUsesWindowAndImageSignPolicy(main: False, panel: True, images: True, docview: \"1\", noSign: False)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0004036"
+                  },
+                  {
+                      "Name":  "DocView.Tests.CatalogViewModelTests.Detached_share_confirmation_is_invalidated_by_navigation_and_never_writes_the_new_folder",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0265337"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentActionViewModelTests.ConflictPreservesDraftAndRequiresExplicitReload",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0039285"
+                  },
+                  {
+                      "Name":  "DocView.Tests.Ui59IncrementalPickerTests.FailedAppendPreservesRowsAndAllowsExplicitSameOffsetRetry",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0552702"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentSessionBudgetTests.TwoDecodersAcrossOriginsRemainActiveWhenQueuedRequestIsCancelled",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0214153"
+                  },
+                  {
+                      "Name":  "DocView.Tests.PreviewTests.PreviewScaleUsesSourceGeometryAndDoesNotDecodeOrAlterFrame",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0155242"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentViewerContentTests.CacheEvictionUsesByteBudgetAndRecentUseAndClearDropsAllReferences",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0004839"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentViewerContentTests.RevocationOrRotationChangeDuringDecodeRejectsLatePixels(rotation: False)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0006459"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ImageDisplay59Tests.FirstConsumerCancellationDoesNotPoisonSharedPreparation(compatibility: True)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0123903"
+                  },
+                  {
+                      "Name":  "DocView.Tests.PreviewTests.PdfPercentageUsesSharedLegacyPdfGridAndViewRotation",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0250425"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentViewerContentTests.ToolbarNavigationRetainsFrameAndThumbnailDemandUntilNewPageIsReady",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0862128"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ElectronicFormHandoffTests.SoleContractAutoSelectsButMultipleOrFurtherPagesRequireExplicitChoice(count: 2, more: False, expected: ChooseContract)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0000763"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ThumbnailSql56Tests.ClearDuringImagePreparationDoesNotRestartOldDemand",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0157578"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ScannerTree57Tests.FullFolderModeReturnsOverOneHundredFilesWithoutNextOrContentDecode",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0452720"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ImageDisplay59Tests.EditorReadNavigationIsZeroSqlAndStoredRotationUsesStablePhysicalIdentityAfterReorder",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0042747"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentViewerContentTests.CancelledVariantGuardKeepsOldPixelsAndDelayedGuardCannotReplaceNewDocument",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0221789"
+                  },
+                  {
+                      "Name":  "DocView.Tests.PageReadEfficiencyTests.EditorReadUsesLoadedSnapshotAndExplicitRefreshObservesChanges(change: \"properties\")",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0144110"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentViewerContentTests.RemovedSelectedVariantUsesExplicitDataFallbackWithoutInventingMainImage",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0043407"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ImageDisplay59Tests.InvalidationDrainsPreparationAndRejectsLateMetadata(compatibility: False)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0061554"
+                  },
+                  {
+                      "Name":  "DocView.Tests.CatalogViewModelTests.Oversized_child_response_preserves_current_page_and_requires_explicit_settings_refresh",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0240137"
+                  },
+                  {
+                      "Name":  "DocView.Tests.Acquisition.AcquisitionReviewRegressionTests.InvalidOrSignedTargetsRefuseBeforeAcquiringAnySource(image: -1, signed: False)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0064472"
+                  },
+                  {
+                      "Name":  "DocView.Tests.CatalogViewModelTests.Tree_is_lazy_and_resolve_restores_source_nested_route_without_initializing_other_branches",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0462377"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ElectronicFormHandoffTests.SoleContractAutoSelectsButMultipleOrFurtherPagesRequireExplicitChoice(count: 1, more: False, expected: LaunchEditor)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0010088"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentEditingSessionTests.ShutdownCancelsActiveWorkCompletesQueuedTasksAndDisposesLeaseOnce",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0193516"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentFullPageCacheTests.InternalEnvironmentFlagControlsStartupPolicy(flag: \"invalid\", expected: False)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0006520"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ElectronicFormNavigationTests.OriginConfigurationRequiresCanonicalExactIdentity(origin: \"https://forms.example.test/path\", allowed: False)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0000238"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ThumbnailSql56Tests.MessageOnlyRevalidationRetainsBaseCacheButDocumentRefreshReloadsRotations",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0138795"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ThumbnailSql56Tests.OverlapSharesInflightBatchAndNewPagesUseOnlyMissingRotations",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0164618"
+                  },
+                  {
+                      "Name":  "DocView.Tests.PageReadEfficiencyTests.WholeViewerUsesLoadedDisplayAndRejectsActualChangeNotificationDuringRender(change: True)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0012538"
+                  },
+                  {
+                      "Name":  "DocView.Tests.SignatureOverlayRefresh57Tests.SourceSwitchRejectsLateOverlayFrameAndPostCommitRenderErrorIsSeparate",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0088197"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ImageDisplay59Tests.CallerCancellationDuringMetadataDoesNotCancelAnotherConsumer(compatibility: False)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0066342"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ImageDisplay59Tests.PerPageRotationDoesNotLeakAcrossPagesVariantsRevisionsOrWindows",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0063720"
+                  },
+                  {
+                      "Name":  "DocView.Tests.PreviewNavigation57Tests.RepeatWhileProviderIgnoresCancellationKeepsFinalIntentAndBoundsWork",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0204863"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ElectronicFormNavigationTests.OriginConfigurationRequiresCanonicalExactIdentity(origin: \"https://user@forms.example.test\", allowed: False)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0000062"
+                  },
+                  {
+                      "Name":  "DocView.Tests.Acquisition.AcquisitionReviewRegressionTests.ExplicitCleanupDoesNotTurnUnknownIntoANewImportPermission",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0022232"
+                  },
+                  {
+                      "Name":  "DocView.Tests.PageReadEfficiencyTests.StampArtworkIsReadOnceAndNativeWorkIsBracketedByFreshSignatures(changeDuringComposition: False)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0548217"
+                  },
+                  {
+                      "Name":  "DocView.Tests.SearchWorkflowRecoveryTests.InitialReadCancelledByCloseCannotPublishAndFreshPickerCanOpen",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0202181"
+                  },
+                  {
+                      "Name":  "DocView.Tests.Ui59NavigationTests.LatestVariantIntentSurvivesCancellationIgnoringGuardAndIntermediateNotifications",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0092277"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ImageDisplay59Tests.CallerCancellationDuringMetadataDoesNotCancelAnotherConsumer(compatibility: True)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0035245"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentFullPageCacheTests.InternalJsonBooleanAndInvalidFallbackAreDeterministic(json: \"{\\\"DocumentView\\\":{\\\"FullPageCacheEnabled\\\":true}}\", enabled: True, issue: False)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0044390"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ElectronicFormNavigationTests.ExplicitFallbackUsesWindowAndImageSignPolicy(main: True, panel: True, images: True, docview: \"1\", noSign: False)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0000133"
+                  },
+                  {
+                      "Name":  "DocView.Tests.Acquisition.AcquisitionReviewRegressionTests.InvalidOrSignedTargetsRefuseBeforeAcquiringAnySource(image: 0, signed: False)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0000759"
+                  },
+                  {
+                      "Name":  "DocView.Tests.Ui59WebLinkTests.OnlyOrdinaryWebLinksResolve(target: \"https://example.test/path\\nargument\", expected: False, address: \"\")",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0003526"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentFullPageCacheTests.RevocationBeforeHitNeverReturnsOrProbesCachedPixels",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0028243"
+                  },
+                  {
+                      "Name":  "DocView.Tests.Ui59ScannerEnumerationTests.SelectedFolderAppendsBoundedFilePagesAndStopsAtEnd",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0065803"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ImageDisplay59Tests.InvalidationDrainsPreparationAndRejectsLateMetadata(compatibility: True)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0021043"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ElectronicFormHandoffTests.CurrentPersonRequiresExplicitDirection",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0028276"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentViewerContentTests.TerminalImageFailureCannotRetryFromAlternatingLayoutButRefreshCan",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0147641"
+                  },
+                  {
+                      "Name":  "DocView.Tests.Ui59FileSortTests.SortingOccursBeforePagingWithStableGlobalOrder(field: Name, ascending: False)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.3189783"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentActionViewModelTests.MissingNumberRequiresExplicitNoNumberAndPreservesDraftOtherwise(decision: Cancel)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0064090"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ThumbnailSql56Tests.SourceSwitchDuringBatchCannotPublishOldPixels(nextPage: 5)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0065113"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ImageDisplay59Tests.NewPageOrReturnToImageDuringFirstPreparationUsesTheSameSnapshot(switchImage: False)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0036152"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ImageDisplay59Tests.OwnedActualWorkerRendersThreeDistinctPagesWithoutMoreSql(format: \"TIF\")",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:01.1246852"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentActionViewModelTests.LostPropertyReceiptBlocksRepeatedWriteAndSharedHistory",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0281964"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentActionViewModelTests.VerifiedFinancialPrefixShowsSafeCountAndBlocksSignatureReplayAndFalseUndo",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0042594"
+                  },
+                  {
+                      "Name":  "DocView.Tests.Acquisition.AcquisitionReviewRegressionTests.AcceptedRecoveryCannotHideRetainedCleanupAndCannotAdmitAnotherSave",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0030539"
+                  },
+                  {
+                      "Name":  "DocView.Tests.PreviewTests.LoadedMainImageUsesPreparedRotationAndOnlyExplicitRefreshRechecksVisibility",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0052967"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentActionViewModelTests.ConstructionAndInvisiblePeopleHaveNoIoAndCancelRestoresDetachedDraft",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0550551"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentEditingSessionTests.EveryImageSignatureBlocksPhysicalEditing(kind: 0)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0005624"
+                  },
+                  {
+                      "Name":  "DocView.Tests.SearchWorkflowRecoveryTests.SuccessfulSelectionKeepsPageIntegrityDiagnosisWhileClearingSelectionError",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0054438"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentEditingSessionTests.StaleCapturedCropCannotOverwriteNewerAction",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0393985"
+                  },
+                  {
+                      "Name":  "DocView.Tests.PageReadEfficiencyTests.EditorReadUsesLoadedSnapshotAndExplicitRefreshObservesChanges(change: \"image\")",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0090789"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ElectronicFormHandoffTests.NewAndChildPolicyRejectUnsafeConfigurationBeforeBrowserStartup(template: \"https://user:secret@forms.example.test/edit\")",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0000511"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ImageDisplay59Tests.LoadedImageHasZeroReadsOnFirstVisitsRotationReturnFocusAndThumbnails(cache: True)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0017785"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentEditingSessionTests.TimedOutRenderingDoesNotPoisonOwnerOrMutateItsGraph",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.1085425"
+                  },
+                  {
+                      "Name":  "DocView.Tests.PageReadEfficiencyTests.EditorReadUsesLoadedSnapshotAndExplicitRefreshObservesChanges(change: \"denied\")",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.2901919"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ElectronicFormNavigationTests.OriginConfigurationRequiresCanonicalExactIdentity(origin: \"http://127.0.0.1:18080\", allowed: True)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0000105"
+                  },
+                  {
+                      "Name":  "DocView.Tests.PreviewDetailTests.RapidPageNavigationDecodesOnlyTheLatestSourceDetail",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.1557290"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentActionViewModelTests.DescriptionSaveRegistersOneWholeActionAndActualReceipt",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0088167"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentFullPageCacheTests.InternalEnvironmentFlagControlsStartupPolicy(flag: \"true\", expected: True)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0010217"
+                  },
+                  {
+                      "Name":  "DocView.Tests.Acquisition.IncomingPresentationLifetimeTests.WatchBurstCoalescesOneRefreshAndCloseDrainsWatchAndRead",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0425021"
+                  },
+                  {
+                      "Name":  "DocView.Tests.Ui59WebLinkTests.OnlyOrdinaryWebLinksResolve(target: \"#inside\", expected: False, address: \"\")",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0000192"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ElectronicFormHandoffTests.RevokedExactContractReturnsConflictWithoutEditor",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0171661"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentActionViewModelTests.OwnSignatureIsRecordedBeforeExplicitMessageEditorAndLeaseIsReleased",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.1462865"
+                  },
+                  {
+                      "Name":  "DocView.Tests.Ui59IncrementalArchiveTests.CatalogAppendsThreePagesAndRetainsFirstRowAndCard",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0200634"
+                  },
+                  {
+                      "Name":  "DocView.Tests.CatalogLinkTreeTests.Source_popup_groups_fields_then_unfield_leaves_and_never_leaks_empty_hidden_groups",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0042422"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ElectronicFormNavigationTests.OriginConfigurationRequiresCanonicalExactIdentity(origin: \"https://*.example.test\", allowed: False)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0037008"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ImageDisplay59Tests.SynchronouslyCompletedPreparationStillRejectsCancelledCallerButKeepsSharedResult",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0013691"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentEditingSessionTests.EveryImageSignatureBlocksPhysicalEditing(kind: 101)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0000797"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentActionViewModelTests.MissingNumberRequiresExplicitNoNumberAndPreservesDraftOtherwise(decision: Edit)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0007645"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ThumbnailSql56Tests.ViewerLoadOnceBatchMissingAndCacheHitOrResizeDoNoSqlOrDecode",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0089645"
+                  },
+                  {
+                      "Name":  "DocView.Tests.Acquisition.AcquisitionReviewRegressionTests.DisposingEmptyWatcherCompletesPendingReaderWithoutPolling",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0082262"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentEditingSessionTests.ChangedDocumentFactsFreezeDirtyDraftWithoutLosingIt",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0265675"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentViewerContentTests.RetiringRendererDoesNotHoldRegistryGateAndStillCountsAgainstCapacity",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0078977"
+                  },
+                  {
+                      "Name":  "DocView.Tests.PreviewDetailTests.DetailUsesNativeGeometryReauthorizesAndCannotPublishAfterClear(space: \"PdfPoints\", format: \"PDF\")",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.3219348"
+                  },
+                  {
+                      "Name":  "DocView.Tests.Ui59ScannerEnumerationTests.EagerTreeNeverReadsFilesAndDrainsDirectoryPages",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0029430"
+                  },
+                  {
+                      "Name":  "DocView.Tests.FoundSearchViewModelTests.UnknownCommitBlocksAnotherMutationUntilExplicitRefresh",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0226620"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentFullPageCacheTests.LruBoundsAndScopeEvictionReleaseOnlyMatchingCacheReferences",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0009349"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentEditingSessionTests.ThumbnailSessionChecksAckBeforeCacheAndPreservesQueueAfterRefusal",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0111871"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ElectronicFormNavigationTests.UnsafeTemplateIsRejectedBeforeBrowserLaunch(template: \"https://name:secret@forms.example.test/form\")",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0000420"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ElectronicFormHandoffTests.AuthorizedMissingFormIsOnlyAHandoffAndObserveRequiresActualDbExistence",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0028182"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ElectronicFormNavigationTests.ResolvingTemplatePreservesLegacyCaseSensitiveReplacementAndOriginalValues",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0002772"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentFullPageCacheTests.InternalJsonBooleanAndInvalidFallbackAreDeterministic(json: \"{\\\"DocumentView\\\":{\\\"FullPageCacheEnabled\\\":true,\\\"···, enabled: False, issue: True)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0043428"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ElectronicFormHandoffTests.NewAndChildPolicyRejectUnsafeConfigurationBeforeBrowserStartup(template: \"https://forms.example.test/edit#fragment\")",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0006062"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ImageDisplay59Tests.NewPageOrReturnToImageDuringFirstPreparationUsesTheSameSnapshot(switchImage: True)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0059899"
+                  },
+                  {
+                      "Name":  "DocView.Tests.Ui59ScannerRootsTests.IndependentRootsRemainVisibleAndTreeRefreshRetainsSelectedFolderFiles",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0693854"
+                  },
+                  {
+                      "Name":  "DocView.Tests.Ui59IncrementalArchiveTests.WorkAppendRetainsCommonGridIdentityCardAndSelection",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.5351072"
+                  },
+                  {
+                      "Name":  "DocView.Tests.CatalogLinkTreeTests.Type_threshold_groups_only_unfield_links_and_applies_selected_sort(sort: 1, first: 11, second: 12)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0007852"
+                  },
+                  {
+                      "Name":  "DocView.Tests.CatalogLinkTreeTests.Changed_or_unauthorized_source_context_returns_no_names_or_capabilities",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0073427"
+                  },
+                  {
+                      "Name":  "DocView.Tests.Ui59WebLinkTests.OnlyOrdinaryWebLinksResolve(target: \"../help\", expected: True, address: \"https://example.test/help\")",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0037001"
+                  },
+                  {
+                      "Name":  "DocView.Tests.Acquisition.AcquisitionReviewRegressionTests.DefaultProducerRecoveryPreservesUnknownWithoutAnotherImport",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0018402"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentViewerContentTests.PendingDemoRendererShutdownCancelsActiveAndQueuedRequests",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0133127"
+                  },
+                  {
+                      "Name":  "DocView.Tests.Ui59NavigationTests.RejectedLatestGuardRestoresAcceptedIdentityWithoutInstallingRejectedPixels",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0042639"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentActionViewModelTests.SimilarCapacityWarningKeepsDraftAndDoesNotAuthorizeSaveOrMerge",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0021606"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentViewerContentTests.SupersededThumbnailViewportReleasesOffscreenRowsAndIgnoresLateFrame",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0281313"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ThumbnailSql56Tests.FullViewStillChecksAuthorityBeforeAndAfterDecodeAndReadsCopies",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0010137"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentViewerContentTests.AddedPageDoesNotCancelRetainedPendingDecodeOrRegenerateReadyPages",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0213736"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ImageDisplay59Tests.CallerCancellationDuringStampArtworkKeepsOneSharedRead",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0114177"
+                  },
+                  {
+                      "Name":  "DocView.Tests.Ui59WebLinkTests.OnlyOrdinaryWebLinksResolve(target: \"https://user:password@example.test/path\", expected: False, address: \"\")",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0000098"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ThumbnailSql56Tests.EditorOwnTransformAndReorderKeepStoredRotationOnPhysicalSourceAndRefreshChangesOnlyPreparedKnowledge",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0201760"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentEditingSessionTests.ExplicitRevocationRefreshClearsLoadedDisplayAndPreventsFurtherPixels",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0171818"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ElectronicFormHandoffTests.SoleContractAutoSelectsButMultipleOrFurtherPagesRequireExplicitChoice(count: 0, more: False, expected: NoContract)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0011623"
+                  },
+                  {
+                      "Name":  "DocView.Tests.Ui59WebLinkTests.OnlyOrdinaryWebLinksResolve(target: \"https://other.test/help\", expected: True, address: \"https://other.test/help\")",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0000331"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ElectronicFormNavigationTests.UnsafeTemplateIsRejectedBeforeBrowserLaunch(template: \"file:///C:/private.html\")",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0031495"
+                  },
+                  {
+                      "Name":  "DocView.Tests.Ui59IncrementalSecondaryTests.LinkPopupAppendsStableLeavesAndDoesNotReadCollapsedGroups",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0186669"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ImageDisplay59Tests.ActualSqlAdaptersReadFiveBatchesOnceAndZeroBatchesForNeverVisitedPages(pages: 1000, cache: True, format: \"PDF\")",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0265636"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ImageDisplay59Tests.FocusAfterActualMainImageNotificationDoesNotReloadTheRefreshedContext",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0031990"
+                  },
+                  {
+                      "Name":  "DocView.Tests.Ui59IncrementalSecondaryTests.IncomingAppendKeepsSelectionAndNeverDispatchesImport",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.2478974"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentFullPageCacheTests.CancellationDuringDecodeDoesNotPopulateCache",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0016191"
+                  },
+                  {
+                      "Name":  "DocView.Tests.PreviewTests.DirectPageSelectionValidatesWithoutLosingTheFrameAndPublishesCoherentState",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0081948"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentEditingSessionTests.ImportRevocationDisposesOnlyTheRejectedImportAndPreservesDraft",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0232388"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentFullPageCacheTests.DisabledCacheOrUnknownEvidenceAlwaysDecodes(enabled: False, evidence: True)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0010116"
+                  },
+                  {
+                      "Name":  "DocView.Tests.Ui59NavigationTests.FastImageFormImageSelectionKeepsLastIntentWhenOldRenderReturns",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0167643"
+                  },
+                  {
+                      "Name":  "DocView.Tests.CatalogViewModelTests.Original_display_limit_is_visible_without_creating_additional_visual_rows",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0495924"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ElectronicFormNavigationTests.OriginConfigurationRequiresCanonicalExactIdentity(origin: \"https://forms.example.test/\", allowed: False)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0000063"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ImageDisplay59Tests.FirstConsumerCancellationDoesNotPoisonSharedPreparation(compatibility: False)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0042359"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ElectronicFormHandoffTests.EncodedReservedParametersCannotSmuggleAnotherDocumentOrContract",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0002404"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentViewerContentTests.RevocationOrRotationChangeDuringDecodeRejectsLatePixels(rotation: True)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0016988"
+                  },
+                  {
+                      "Name":  "DocView.Tests.Acquisition.IncomingPresentationLifetimeTests.LatePreviewCannotReplaceNewSelectionAndItsBorrowIsReleased",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.1980816"
+                  },
+                  {
+                      "Name":  "DocView.Tests.Ui59IncrementalPickerTests.DuplicateScrollIsCoalescedAndRefreshRejectsCancellationIgnoringOldPage",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.1361463"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ElectronicFormNavigationTests.UnsafeTemplateIsRejectedBeforeBrowserLaunch(template: \"/relative\")",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0002608"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentViewerContentTests.ThumbnailViewportRetainsReadyRowsAndRevocationNotificationClearsAuthority",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0129639"
+                  },
+                  {
+                      "Name":  "DocView.Tests.FoundSearchViewModelTests.ThreeActionsAndPagingUsePersistedSetWithoutRepeatingSearch",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0904713"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentViewerContentTests.ThumbnailBypassesOverlayPortWhileFullViewStillComposes",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0020927"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ImageDisplay59Tests.LoadedImageHasZeroReadsOnFirstVisitsRotationReturnFocusAndThumbnails(cache: False)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0056011"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ElectronicFormHandoffTests.MissingDataInReadonlyOriginCannotLaunchAnEditor",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0007042"
+                  },
+                  {
+                      "Name":  "DocView.Tests.PreviewTests.PageBoundsAndSourceChangesClearPreviousPixelsAndErrors",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0089128"
+                  },
+                  {
+                      "Name":  "DocView.Tests.CatalogLinkTreeTests.Direct_leaf_cannot_be_expanded_and_both_is_not_a_popup_direction",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0013587"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ElectronicFormNavigationTests.ConfiguredWebTemplateUsesTheExistingOptionalStandOriginRestriction(template: \"https://forms.example.test.evil.test/form\")",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0003874"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentSessionBudgetTests.RegistryThumbnailRoutingRefusesUnsupportedAndLayeredAck(supports: True)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.1956673"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentActionViewModelTests.SimilarMergeIsAnExplicitVisibleHandoffWithoutPropertyOrFoundWrites",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0039877"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentFullPageCacheTests.ThumbnailRequestsNeverPopulateTheSeparateFullPageCache",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0029798"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ElectronicFormHandoffTests.ConfiguredNewAndChildHostUsesTheExistingOptionalStandOriginRestriction",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0022847"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentActionViewModelTests.VerifiedMetadataWithFailedPersonsShowsPartialStatusAndQuarantinesWholeActionHistory",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0019687"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ThumbnailSql56Tests.ClosingViewerCancelsAndDrainsOwnedRotationRead",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0093208"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentActionViewModelTests.NoNumberDecisionRenewsReviewBeforeOneWrite",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0118641"
+                  },
+                  {
+                      "Name":  "DocView.Tests.CatalogViewModelTests.Closing_drains_accepted_work_and_rejects_new_commands",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0322765"
+                  },
+                  {
+                      "Name":  "DocView.Tests.CatalogViewModelTests.Refresh_retains_page_card_and_explicit_context_and_rechecks_changed_settings",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0132818"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentViewerContentTests.StaleImageRevisionFailsBeforeDecoder",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0024079"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentActionViewModelTests.InvalidDateParserStateCannotSaveAnOldValidDate",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0021346"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentEditingSessionTests.DeniedSourceDoesNotPrepareAWorkingCopy",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0009029"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ThumbnailSql56Tests.EditorBatchIsPhysicalAcrossReorderAndRotateWithoutThumbnailAuthorityPolling",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.2149223"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ThumbnailSql56Tests.ErrorOrCancellationDoesNotInstallZeroOrPartialRotationResults",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0118846"
+                  },
+                  {
+                      "Name":  "DocView.Tests.Acquisition.AcquisitionReviewRegressionTests.VerifiedAbortKeepsCleanupDebtUntilExplicitRecoveryThenRequiresNewIntent",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0077109"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentFullPageCacheTests.InternalEnvironmentFlagControlsStartupPolicy(flag: \"false\", expected: False)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0001232"
+                  },
+                  {
+                      "Name":  "DocView.Tests.SearchWorkflowRecoveryTests.FailedInitialReadCanRetryWithoutImplicitSelectionOrBroaderQuery",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0011365"
+                  },
+                  {
+                      "Name":  "DocView.Tests.PageReadEfficiencyTests.EditorReadUsesLoadedSnapshotAndExplicitRefreshObservesChanges(change: \"unchanged\")",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0271828"
+                  },
+                  {
+                      "Name":  "DocView.Tests.PageReadEfficiencyTests.CurrentStampCompositionRejectsChangesBetweenReviews(change: \"rotation\")",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0001767"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ElectronicFormNavigationTests.OriginConfigurationRequiresCanonicalExactIdentity(origin: \"https://forms.example.test?q=1\", allowed: False)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0000069"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ElectronicFormHandoffTests.RevokedTypeBeforeLaunchReturnsDenied",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0009584"
+                  },
+                  {
+                      "Name":  "DocView.Tests.Acquisition.AcquisitionReviewRegressionTests.InvalidOrSignedTargetsRefuseBeforeAcquiringAnySource(image: null, signed: True)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0010064"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentActionViewModelTests.MissingNumberRequiresExplicitNoNumberAndPreservesDraftOtherwise(decision: Accept)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0003000"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ScannerTree57Tests.EscapingDirectoryNamesNeverBecomeTraversalTargets(child: \"..\")",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0003324"
+                  },
+                  {
+                      "Name":  "DocView.Tests.PreviewDetailTests.IdleDetailConsumerDoesNotRetainClearedOverviewPixels",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.1944957"
+                  },
+                  {
+                      "Name":  "DocView.Tests.Ui59IncrementalPickerTests.ThreeBoundedPagesRetainCardRowsAndStopAtEnd",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0040235"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentActionViewModelTests.ClosingAcceptedSignatureWriteDrainsAndInvalidatesWithoutAutomaticRetry",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0236071"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentFullPageCacheTests.RevocationOrRevisionChangeDuringSourceProbeRejectsLateHit(revision: False)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0027756"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentEditingSessionTests.FullPageCacheStaysOffAndMetadataReadsNeverRender",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0091394"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ThumbnailSql56Tests.FailedRotationGroupSettlesOnceWithoutPerPageRetriesAndKeepsHealthyPixels",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0665589"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentFullPageCacheTests.RevocationOrRevisionChangeDuringSourceProbeRejectsLateHit(revision: True)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0086151"
+                  },
+                  {
+                      "Name":  "DocView.Tests.PageReadEfficiencyTests.CurrentStampCompositionRejectsChangesBetweenReviews(change: \"signature\")",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0004434"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ScannerTree57Tests.CancellationDrainsItsCurrentSourceAndNeverReturnsComplete",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0161426"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentEditingSessionTests.EveryImageSignatureBlocksPhysicalEditing(kind: 100)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0063646"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ElectronicFormHandoffTests.LiteralPercentIsCanonicalizedOnceLikeExistingFormNavigation",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0006391"
+                  },
+                  {
+                      "Name":  "DocView.Tests.PageReadEfficiencyTests.StampArtworkIsReadOnceAndNativeWorkIsBracketedByFreshSignatures(changeDuringComposition: True)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0011657"
+                  },
+                  {
+                      "Name":  "DocView.Tests.SignatureOverlayRefresh57Tests.UncertainMutationDoesNotEmitConfirmedOverlayAuthority",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0048182"
+                  },
+                  {
+                      "Name":  "DocView.Tests.PreviewTests.MainImageContextPrecedesDecodeAndRefreshCanIntroduceImage",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0155196"
+                  },
+                  {
+                      "Name":  "DocView.Tests.CatalogViewModelTests.Unknown_write_outcome_is_quarantined_until_authoritative_refresh",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0269866"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentViewerContentTests.TransientThumbnailFailureRetriesOnlyNewDemandAfterCooldown",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0034462"
+                  },
+                  {
+                      "Name":  "DocView.Tests.Ui59IncrementalSecondaryTests.FolderRefreshRetainsAlreadyLoadedExtentWithoutReadingTheWholeDirectory",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.8553014"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentActionViewModelTests.RefusedRealDocumentPreparationCancelsBeforeChooserAndSigning",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0013584"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ElectronicFormHandoffTests.SoleContractAutoSelectsButMultipleOrFurtherPagesRequireExplicitChoice(count: 1, more: True, expected: ChooseContract)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0000478"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentFullPageCacheTests.DifferentPageSizeAndEffectiveStoredRotationCannotBorrowOtherRendition",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0019421"
+                  },
+                  {
+                      "Name":  "DocView.Tests.SearchWorkflowRecoveryTests.LateMetadataCannotRestoreOldSelectionAndSuccessfulChoiceClearsPriorError",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0309117"
+                  },
+                  {
+                      "Name":  "DocView.Tests.Acquisition.AcquisitionReviewRegressionTests.UnknownImportSurvivesRepeatRefreshPreviewReselectionAndRecoversOnlyOriginalCapture",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0045894"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ScannerTree57Tests.ScannerRootAndDescendantIdentitiesSurviveRefreshWithoutDuplicatePathRoot",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0477906"
+                  },
+                  {
+                      "Name":  "DocView.Tests.Ui59NavigationTests.ExplicitPageSelectionAfterErrorUsesMetadataBoundsWithoutReturningToOldSelection",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0107856"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentEditingSessionTests.ThumbnailSessionCacheRetainsPhysicalPageAndExplicitRevalidationClearsRevokedAuthority",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0145920"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ElectronicFormNavigationTests.ExplicitFallbackUsesWindowAndImageSignPolicy(main: True, panel: True, images: False, docview: \"1\", noSign: True)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0010222"
+                  },
+                  {
+                      "Name":  "DocView.Tests.FoundSearchViewModelTests.DuplicateCommandSharesTaskAndCloseObservesLateConfirmedCommit",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0210199"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentEditingSessionTests.PermissionRevokedDuringSourceCopyReleasesUntransferredLease",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0017915"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentSessionBudgetTests.LeaseAndSessionLimitsRecoverOnlyAfterOwnedRelease",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0038592"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentFullPageCacheTests.ChangedPhysicalEvidenceRejectsOldFrameAndDecodesAgain",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0012349"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ElectronicFormHandoffTests.NewAndChildPolicyRejectUnsafeConfigurationBeforeBrowserStartup(template: \"file:///C:/form.html\")",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0005622"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentSessionBudgetTests.ShutdownCancelsActiveAndQueuedRendersAndRefusesNewLeases",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0106285"
+                  },
+                  {
+                      "Name":  "DocView.Tests.CatalogViewModelTests.Latest_read_replaces_pending_request_and_discards_late_uncancellable_completion",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0125561"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentFullPageCacheTests.InternalJsonBooleanAndInvalidFallbackAreDeterministic(json: \"{\\\"DocumentView\\\":{\\\"FullPageCacheEnabled\\\":false}\"···, enabled: False, issue: False)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0220518"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentEditingSessionTests.ImportUndoKeepsLeaseForRedoButBranchChangeRetiresIt",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0174633"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentViewerContentTests.CompletedCopyResultSurvivesRefreshOnlyForItsExactAuthorizedRevision",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0340784"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ThumbnailSql56Tests.SourceSwitchDuringBatchCannotPublishOldPixels(nextPage: 4)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0173341"
+                  },
+                  {
+                      "Name":  "DocView.Tests.Acquisition.AcquisitionReviewRegressionTests.ProvenNotStartedAllowsExplicitCorrectedImportAfterAllPartialHoldsAreReleased",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0017759"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentEditingSessionTests.CancelledQueuedMutationNeverAppliesAndDoesNotCancelActiveRender",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0145895"
+                  },
+                  {
+                      "Name":  "DocView.Tests.SignatureOverlayRefresh57Tests.SamePageRenditionSupersedingRefreshDoesNotClaimRetainedFrameAsPublished",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0112932"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ScannerTree57Tests.DeniedSubtreeIsExplicitlyPartialAndOtherSiblingStillCompletes",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.1583387"
+                  },
+                  {
+                      "Name":  "DocView.Tests.CatalogViewModelTests.Pin_root_and_direction_groups_use_typed_contexts_and_back_returns_to_catalog",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0268683"
+                  },
+                  {
+                      "Name":  "DocView.Tests.PreviewTests.SupersededSelectionCannotPublishEvenWhenRendererIgnoresCancellation",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0102954"
+                  },
+                  {
+                      "Name":  "DocView.Tests.Ui59ScannerEnumerationTests.DeniedSubtreeRemainsIncompleteWithoutReadingSiblingFiles",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0027937"
+                  },
+                  {
+                      "Name":  "DocView.Tests.Ui59WebLinkTests.OnlyOrdinaryWebLinksResolve(target: \"javascript:window.save()\", expected: False, address: \"\")",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0013069"
+                  },
+                  {
+                      "Name":  "DocView.Tests.Ui59FileSortTests.SortingOccursBeforePagingWithStableGlobalOrder(field: ChangedDate, ascending: True)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.2551568"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ImageDisplay59Tests.ActualSqlAdaptersReadFiveBatchesOnceAndZeroBatchesForNeverVisitedPages(pages: 3, cache: False, format: \"TIF\")",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0184510"
+                  },
+                  {
+                      "Name":  "DocView.Tests.Acquisition.AcquisitionReviewRegressionTests.NotStartedWithFailedPartialCleanupDoesNotPermitNewIntent",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0016168"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentSessionBudgetTests.RegistryThumbnailSharesBudgetAndReleasesCapacityOnQueuedCancel",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0223223"
+                  },
+                  {
+                      "Name":  "DocView.Tests.PageReadEfficiencyTests.CurrentStampCompositionRejectsChangesBetweenReviews(change: \"denied\")",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0015149"
+                  },
+                  {
+                      "Name":  "DocView.Tests.PageReadEfficiencyTests.WholeViewerUsesLoadedDisplayAndRejectsActualChangeNotificationDuringRender(change: False)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0197256"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ElectronicFormNavigationTests.OriginConfigurationRequiresCanonicalExactIdentity(origin: \"https://forms.example.test\", allowed: True)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0004645"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ElectronicFormHandoffTests.NewFormHasNoFakeDocumentIdentityAndRechecksSelectedType",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0012727"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ImageDisplay59Tests.ConcurrentViewsShareCompleteSnapshotAndScopeNeverCrossesOrigins",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0040488"
+                  },
+                  {
+                      "Name":  "DocView.Tests.CatalogLinkTreeTests.Type_threshold_groups_only_unfield_links_and_applies_selected_sort(sort: 0, first: 12, second: 11)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0316122"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ElectronicFormNavigationTests.LiteralPercentIsCanonicalizedOnceWithoutChangingItsValue",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0007716"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentViewerContentTests.SameContextLeasesShareRendererUntilLastReleaseButDifferentOriginsNeverMerge",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0033050"
+                  },
+                  {
+                      "Name":  "DocView.Tests.SearchWorkflowRecoveryTests.EditReopensExactReviewedDraftAndDisposesOldPickerBeforeReturning",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0159372"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentActionViewModelTests.ClosingPendingWarningCancelsJoinsAndWritesNothing",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0275452"
+                  },
+                  {
+                      "Name":  "DocView.Tests.Acquisition.AcquisitionReviewRegressionTests.ImagelessDocumentKeepsCapturedTargetAndUnknownFenceWithoutInventingImageIdentity",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0967827"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentSessionBudgetTests.RegistryThumbnailRoutingRefusesUnsupportedAndLayeredAck(supports: False)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0025501"
+                  },
+                  {
+                      "Name":  "DocView.Tests.Ui59WebLinkTests.OnlyOrdinaryWebLinksResolve(target: \"file:///C:/Windows/test.exe\", expected: False, address: \"\")",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0000120"
+                  },
+                  {
+                      "Name":  "DocView.Tests.PreviewNavigation57Tests.NumberAndBoundarySupersedePendingThumbnailAndSourceClearRejectsLateCompletion",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0349485"
+                  },
+                  {
+                      "Name":  "DocView.Tests.Ui59WebLinkTests.LinkNoticeCannotMasqueradeAsCommandAcknowledgementOrSelection",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0034854"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ElectronicFormHandoffTests.MismatchedTypeOrDataReadCannotLaunchAnEditor(type: False)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0117252"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ImageDisplay59Tests.StampArtworkForUnvisitedPageIsLoadedOnceAndFullSignatureModelIsNeverRead",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0066346"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ScannerTree57Tests.RepeatedCursorRefusesInsteadOfLoopingOrClaimingComplete",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0010612"
+                  },
+                  {
+                      "Name":  "DocView.Tests.CatalogViewModelTests.Pin_warning_keeps_visible_roots_and_blocks_corrupt_csv_mutation",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0188380"
+                  },
+                  {
+                      "Name":  "DocView.Tests.Ui59IncrementalArchiveTests.FoundAppendsPersistedResultWithoutRepeatingSearch",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0157632"
+                  },
+                  {
+                      "Name":  "DocView.Tests.Acquisition.AcquisitionReviewRegressionTests.OverflowDuringPausedDrainDeliversRescanWithoutAnyLaterProducerEventAndWaitsWhenEmpty",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0134535"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentViewerContentTests.VariantOrderKeepsOrdinaryBeforePrintedAndMainOriginalFlagsIndependent",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0103903"
+                  },
+                  {
+                      "Name":  "DocView.Tests.SignatureOverlayRefresh57Tests.ConfirmedRemovalRecomposesDisplayedFrameWithoutChangingThumbnailFramesOrViewport",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0191014"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ElectronicFormHandoffTests.MismatchedTypeOrDataReadCannotLaunchAnEditor(type: True)",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0017326"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ImageDisplay59Tests.OwnedActualWorkerRendersThreeDistinctPagesWithoutMoreSql(format: \"PDF\")",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:02.0313233"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentViewerContentTests.VariantSwitchAndExternalRefreshPreserveIndependentViewportAndClearRevokedPixels",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0100603"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentViewerContentTests.ImageContextUsesMetadataDuringPendingDecodeAndClearsForDataOnly",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0168507"
+                  },
+                  {
+                      "Name":  "DocView.Tests.ThumbnailSql56Tests.SqlRotationBatchIsOneParameterizedSetSelectAndValidatesBeforeExecution",
+                      "Outcome":  "Passed",
+                      "Duration":  "00:00:00.0167471"
+                  }
+              ]
+}

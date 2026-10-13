@@ -1,0 +1,14 @@
+﻿{
+    "Released":  true,
+    "CheckedOwnedPids":  [
+                             336,
+                             4300,
+                             12944,
+                             21340
+                         ],
+    "RemainingOwnedProcesses":  [
+
+                                ],
+    "ForeignCleanup":  false,
+    "CheckedUtc":  "2026-10-13T18:26:09.7864572Z"
+}

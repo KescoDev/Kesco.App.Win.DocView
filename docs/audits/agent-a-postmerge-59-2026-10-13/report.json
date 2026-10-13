@@ -1,0 +1,177 @@
+﻿{
+    "Task":  "A-POSTMERGE59 executed by Agent B with user-authorized GUI",
+    "Status":  "SCOPED_PASS_PENDING_COORDINATOR_REVIEW",
+    "Branch":  "codex/docview-rewrite",
+    "OriginalMerge":  "2ac7beeeff43f581cb62dff66932e09aca1ecd42",
+    "FinalSource":  "403f894a74330e45cbf16866bfcf6c358f98cf3e",
+    "FinalTree":  "952a756b8b1d537115f842f4e42288c374e95e27",
+    "ProductFixes":  [
+                         "c045d7d3",
+                         "97576679"
+                     ],
+    "Before":  {
+                   "ProductSource":  "4be46bb858c1ed6f98bbc00bb43edb5602e0f414",
+                   "NewTests":  6,
+                   "Failed":  4,
+                   "Passed":  2,
+                   "ExistingFocusedPassed":  191
+               },
+    "IntermediateFailures":  [
+                                 "Synchronous closed-session assertion overload required Action: test-only a0dc1e51",
+                                 "Expanded Managed run 260 passed / 1 failed: cancelled caller accepted synchronously completed task; fixed by 97576679"
+                             ],
+    "Tests":  {
+                  "Managed":  {
+                                  "Passed":  265,
+                                  "Failed":  0,
+                                  "Skipped":  0
+                              },
+                  "Native":  {
+                                 "Passed":  265,
+                                 "Failed":  0,
+                                 "Skipped":  0
+                             },
+                  "StrictOrigins":  {
+                                        "Passed":  10,
+                                        "Failed":  0,
+                                        "Skipped":  0,
+                                        "Source":  "97576679cb319267f7ad5e68f8c52d8e9b33b8a8"
+                                    },
+                  "NewSharedLoadTests":  11,
+                  "InactivityDeadlineSeconds":  60,
+                  "Filter":  "ImageDisplay59Tests|Ui59|PreviewTests|PreviewNavigation57Tests|ThumbnailSql56Tests|DocumentFullPageCacheTests|DocumentSessionBudgetTests|SignatureOverlayRefresh57Tests|ScannerTree57Tests|IncomingPresentationLifetimeTests|AcquisitionReviewRegressionTests|DocumentActionViewModelTests|FoundSearchViewModelTests|CatalogViewModelTests|SearchWorkflowRecoveryTests|CatalogLinkTreeTests|ElectronicFormNavigationTests|ElectronicFormHandoffTests|DocumentViewerContentTests|PageReadEfficiencyTests|DocumentEditingSessionTests|PreviewDetailTests"
+              },
+    "Gui":  {
+                "Source":  "403f894a74330e45cbf16866bfcf6c358f98cf3e",
+                "WpfPassed":  26,
+                "Dpi":  96,
+                "Backend":  "Managed",
+                "ActualWpf":  true,
+                "SyntheticArchive":  true,
+                "HardwareInput":  false,
+                "ActualMSHTML":  true,
+                "Streams":  2,
+                "Messages":  12,
+                "ButtonActions":  2,
+                "ExternalLinkIntents":  5,
+                "EmbeddedExternalNavigations":  0,
+                "Postbacks":  1,
+                "RealDefaultBrowserLaunch":  false,
+                "ProbeDeadlineSeconds":  95
+            },
+    "Sql":  {
+                "RecordingExecutor":  true,
+                "InitialBatches":  5,
+                "PageRotationZoomFocusThumbnailDelta":  0,
+                "ExplicitRefreshNewBatches":  5,
+                "LiveTrace":  false
+            },
+    "Builds":  {
+                   "NativeWpf":  "PASS",
+                   "NativeLegacyHost":  "PASS",
+                   "WpfJobDeadlineSeconds":  300,
+                   "NativeLegacyHostWarnings":  1
+               },
+    "Commands":  [
+                     "dotnet test tests/DocView.Tests/DocView.Tests.csproj -c Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -p:GenerateDocumentationFile=false -p:DocViewSkipPublishedWorkers=true -p:DocViewTiffBackend={Managed|Native} --filter ImageDisplay59Tests|Ui59|PreviewTests|PreviewNavigation57Tests|ThumbnailSql56Tests|DocumentFullPageCacheTests|DocumentSessionBudgetTests|SignatureOverlayRefresh57Tests|ScannerTree57Tests|IncomingPresentationLifetimeTests|AcquisitionReviewRegressionTests|DocumentActionViewModelTests|FoundSearchViewModelTests|CatalogViewModelTests|SearchWorkflowRecoveryTests|CatalogLinkTreeTests|ElectronicFormNavigationTests|ElectronicFormHandoffTests|DocumentViewerContentTests|PageReadEfficiencyTests|DocumentEditingSessionTests|PreviewDetailTests --blame-hang-timeout 60s --logger trx;LogFileName=complete.trx --results-directory C:\\docView_migration\\artifacts\\B-Postmerge59-Complete-{Managed|Native}",
+                     "powershell -NoProfile -File tools/validation/sql-page-rotation-59/Invoke-Checks.ps1 -Mode Build -Backend Native -ArtifactDirectory %TEMP%\\DocView-B-Postmerge59-NativeBuild",
+                     "dotnet build src/DocView.Browser.LegacyHost/DocView.Browser.LegacyHost.csproj -c Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -p:GenerateDocumentationFile=false -p:DocViewTiffBackend=Native",
+                     "powershell -NoProfile -File tools/validation/ui-forms-59/Invoke-UiProbe.ps1 -EvidenceRoot C:\\docView_migration\\artifacts\\B-Postmerge59-403f894a-Wpf",
+                     "powershell -NoProfile -File tools/validation/ui-forms-59/Invoke-BrowserProbe.ps1 -EvidenceRoot C:\\docView_migration\\artifacts\\B-Postmerge59-403f894a-Browser",
+                     "DOCVIEW_BROWSER_ENFORCE_ORIGINS=true (child environment only); dotnet test tests/DocView.Tests/DocView.Tests.csproj -c Release --no-build --no-restore -p:DocViewTiffBackend=Managed --filter \"ConfiguredWebTemplateUsesTheExistingOptionalStandOriginRestriction|ConfiguredNewAndChildHostUsesTheExistingOptionalStandOriginRestriction|UnsafeTemplateIsRejectedBeforeBrowserLaunch|NewAndChildPolicyRejectUnsafeConfigurationBeforeBrowserStartup\" --blame-hang-timeout 60s --logger \"trx;LogFileName=strict.trx\" --results-directory C:\\docView_migration\\artifacts\\B-Postmerge59-Strict-Origins",
+                     "Baseline: dotnet test tests/DocView.Tests/DocView.Tests.csproj -c Release -m:1 -p:DocViewTiffBackend=Managed -p:GenerateDocumentationFile=false -p:DocViewSkipPublishedWorkers=true --filter \"FirstConsumerCancellationDoesNotPoisonSharedPreparation|NewPageOrReturnToImageDuringFirstPreparationUsesTheSameSnapshot|InvalidationDrainsPreparationAndRejectsLateMetadata\" --logger \"trx;LogFileName=before.trx\" --results-directory C:\\docView_migration\\artifacts\\B-Merge59-Cancellation-Before"
+                 ],
+    "Gates":  {
+                  "R59_01":  "FIXED_AND_SCOPED_VERIFIED",
+                  "R59_02":  "COMBINED_BUILD_FOCUSED_AND_GUI_PASS",
+                  "R59_03":  "OPEN_PRODUCTION_CAUSE_NOT_ESTABLISHED",
+                  "R59_04":  "OPEN_PRODUCTION_ACCEPTANCE"
+              },
+    "ProtectedBlob":  "abf9a00dd0f61be53ee2f8530d805368d6b83e76",
+    "ProtectedContentsRead":  false,
+    "UserExperimentsPreserved":  true,
+    "SharedGuard":  false,
+    "StandReleased":  true,
+    "Evidence":  [
+                     {
+                         "File":  "evidence/browser.json",
+                         "Bytes":  1695,
+                         "SHA256":  "5466BECF0515F2CA6A8F3AE1C6CB1F707F415BE01241457C34F9282BD3975E27"
+                     },
+                     {
+                         "File":  "evidence/browser-release.json",
+                         "Bytes":  110,
+                         "SHA256":  "48BD3C3B31FBB4935E9D940E4D842F6912EF1E8947E5D98C53D01C2E7DAE0BC5"
+                     },
+                     {
+                         "File":  "evidence/cancellation-before.trx",
+                         "Bytes":  18674,
+                         "SHA256":  "33253EF1B8A6AAD291E8848984EDD2E0A46A05C6CFE6B207B2200293E8B7708D"
+                     },
+                     {
+                         "File":  "evidence/cleanup.json",
+                         "Bytes":  389,
+                         "SHA256":  "19107FA3DE8B20DB887A0C6AE34C3B06C1E0193FB57075A00C69E745DF1A04F3"
+                     },
+                     {
+                         "File":  "evidence/empty-selection.png",
+                         "Bytes":  77742,
+                         "SHA256":  "F30924C6034CAF6EB1422FDE48BA5D1CCB68271555150B249053437E06E0C304"
+                     },
+                     {
+                         "File":  "evidence/image-command-band.png",
+                         "Bytes":  94295,
+                         "SHA256":  "57F12DF06C0F0F2CB20CA535DDA62D2148049BFA6505C4076CB6A73B52A753EC"
+                     },
+                     {
+                         "File":  "evidence/native-build-release.json",
+                         "Bytes":  298,
+                         "SHA256":  "380CE3EE3FF53EACACD56141145AC10FD838A9F58E8ADC7413DD0F52AD7C0009"
+                     },
+                     {
+                         "File":  "evidence/native-legacy-build.txt",
+                         "Bytes":  2464,
+                         "SHA256":  "DE1A492BB41C2685DFB80DB224C8AA87C188DCF1CB4F8B6DB79EEA0374AFF1BA"
+                     },
+                     {
+                         "File":  "evidence/native-wpf-build.txt",
+                         "Bytes":  3186,
+                         "SHA256":  "36540DE224EA23CDDD32DE83BE4C49B7E0C0A0B8F0A9162FEB18456602773B7D"
+                     },
+                     {
+                         "File":  "evidence/scanner-two-roots.png",
+                         "Bytes":  123724,
+                         "SHA256":  "831BC76F9542F5D1B90BCC06652A21CC9DE713EB1335F38EF36A4FE13142FBA9"
+                     },
+                     {
+                         "File":  "evidence/strict-origins.txt",
+                         "Bytes":  1110,
+                         "SHA256":  "0FBA4F849980D9426F2CF8B1B1D19DF7DF694C27CC7D807D09B895B8BF4DFAC6"
+                     },
+                     {
+                         "File":  "evidence/synchronous-caller-before.txt",
+                         "Bytes":  46736,
+                         "SHA256":  "8BD7F332A867027572EBE43E5C45B4EE9B4EE56D0995A1D4D54740A76EBA4F45"
+                     },
+                     {
+                         "File":  "evidence/tests-Managed.json",
+                         "Bytes":  77650,
+                         "SHA256":  "50C40ED3ED892C21CA7E9BBE1A12269F51392038918253AABB20260DBABD85E8"
+                     },
+                     {
+                         "File":  "evidence/tests-Native.json",
+                         "Bytes":  77649,
+                         "SHA256":  "917064AC304F94C92A24813EE5C3D02658425BE6CB0BFFDA6DE2284EA0286496"
+                     },
+                     {
+                         "File":  "evidence/wpf.json",
+                         "Bytes":  2258,
+                         "SHA256":  "12A6773D3481B77B955F0207BBDB1EC1AA3EAF5889507D698728AD6113DB9CA7"
+                     },
+                     {
+                         "File":  "evidence/wpf-release.json",
+                         "Bytes":  109,
+                         "SHA256":  "16330F2254ECB4E3681BE1FDB12A8FA204979D0246D6898836C3CF4DF72729D1"
+                     }
+                 ]
+}

@@ -1,0 +1,23 @@
+  Определение проектов для восстановления...
+  Восстановлен C:\docView_migration\docview_2nd_agent\src\DocView.Presentation.Wpf\DocView.Presentation.Wpf.csproj (за 375 мс).
+  Проектов обновлено для восстановления: 10 из 11.
+  DocView.Domain -> C:\docView_migration\docview_2nd_agent\src\DocView.Domain\bin\tiff\Native\Release\net10.0\DocView.Domain.dll
+  DocView.Imaging.Contracts -> C:\docView_migration\docview_2nd_agent\src\DocView.Imaging.Contracts\bin\tiff\Native\Release\net10.0\DocView.Imaging.Contracts.dll
+  DocView.Application -> C:\docView_migration\docview_2nd_agent\src\DocView.Application\bin\tiff\Native\Release\net10.0\DocView.Application.dll
+C:\docView_migration\docview_2nd_agent\src\DocView.Presentation.Core\ManagementConsole\ManagementFilters.cs(91,39): warning CS9124: Параметр ' ManagementFilters initial ' фиксируется в состоянии объемлющего типа, и его значение также используется для инициализации поля, свойства или события. [C:\docView_migration\docview_2nd_agent\src\DocView.Presentation.Core\DocView.Presentation.Core.csproj]
+  DocView.Presentation.Core -> C:\docView_migration\docview_2nd_agent\src\DocView.Presentation.Core\bin\tiff\Native\Release\net10.0\DocView.Presentation.Core.dll
+  DocView.DataAccess -> C:\docView_migration\docview_2nd_agent\src\DocView.DataAccess\bin\tiff\Native\Release\net10.0\DocView.DataAccess.dll
+  DocView.Persistence.SqlServer -> C:\docView_migration\docview_2nd_agent\src\DocView.Persistence.SqlServer\bin\tiff\Native\Release\net10.0\DocView.Persistence.SqlServer.dll
+  DocView.Simulation -> C:\docView_migration\docview_2nd_agent\src\DocView.Simulation\bin\tiff\Native\Release\net10.0\DocView.Simulation.dll
+  DocView.Browser.Contracts -> C:\docView_migration\docview_2nd_agent\src\DocView.Browser.Contracts\bin\tiff\Native\Release\net10.0\DocView.Browser.Contracts.dll
+  DocView.Infrastructure -> C:\docView_migration\docview_2nd_agent\src\DocView.Infrastructure\bin\tiff\Native\Release\net10.0\DocView.Infrastructure.dll
+  DocView.Browser.Wpf -> C:\docView_migration\docview_2nd_agent\src\DocView.Browser.Wpf\bin\tiff\Native\Release\net10.0-windows\DocView.Browser.Wpf.dll
+  DocView.Presentation.Wpf -> C:\docView_migration\docview_2nd_agent\src\DocView.Presentation.Wpf\bin\tiff\Native\Release\net10.0-windows\DocView.Presentation.Wpf.dll
+
+Сборка успешно завершена.
+
+C:\docView_migration\docview_2nd_agent\src\DocView.Presentation.Core\ManagementConsole\ManagementFilters.cs(91,39): warning CS9124: Параметр ' ManagementFilters initial ' фиксируется в состоянии объемлющего типа, и его значение также используется для инициализации поля, свойства или события. [C:\docView_migration\docview_2nd_agent\src\DocView.Presentation.Core\DocView.Presentation.Core.csproj]
+    Предупреждений: 1
+    Ошибок: 0
+
+Прошло времени 00:00:40.23
