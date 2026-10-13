@@ -16,12 +16,16 @@ param(
     [string]$Destination = (Join-Path 'C:\docView_migration\publish' ('DocView-win-x64-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))),
     [switch]$UncompressedMain,
     [switch]$SharedRuntime,
+    [switch]$SystemRuntime,
+    [switch]$IncludeBrowserHost,
+    [switch]$IncludeDeployment,
     [switch]$IncludeDeploymentProbe,
     [ValidateSet('Managed','Native')][string]$DocViewTiffBackend='Managed',
     [ValidatePattern('^10\.0\.\d+$')][string]$RuntimeVersion,
     [ValidatePattern('^[0-9a-f]{40}$')][string]$ExpectedSourceCommit
 )
 $ErrorActionPreference = 'Stop'
+if($SystemRuntime -and $SharedRuntime){throw 'Choose either system or private shared runtime.'}
 $checkout = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $sourceCommit = (& git -C $checkout rev-parse HEAD).Trim()
 if($LASTEXITCODE -ne 0){throw 'Source provenance unavailable.'}
@@ -64,7 +68,7 @@ if ($SharedRuntime) {
     @{ Contract = 'DOCVIEW-PRIVATE-RUNTIME-v1'; Version = $runtimeVersion; Rid = 'win-x64' } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $runtimeRoot 'docview-private-runtime.json') -Encoding UTF8
 }
 function Publish-Project([string]$RelativeProject, [string]$Output, [bool]$SingleFile) {
-    $contained = if($SharedRuntime){'false'}else{'true'}
+    $contained = if($SharedRuntime -or $SystemRuntime){'false'}else{'true'}
     $arguments = @('publish', (Join-Path $checkout $RelativeProject), '-c', 'Release', '-r', 'win-x64',
         '--self-contained', $contained, ('-p:SelfContained=' + $contained), '-o', $Output, '-m:1', '-v', 'minimal',
         '-p:PublishTrimmed=false', '-p:DebugType=embedded', '-p:DebugSymbols=false',
@@ -81,54 +85,57 @@ function Publish-Project([string]$RelativeProject, [string]$Output, [bool]$Singl
         $relativeRuntime = if($SingleFile -and $Output -eq $destinationPath){'Runtime'}else{'../Runtime'}
         $arguments += @('-p:AppHostDotNetSearch=AppRelative', ('-p:AppHostRelativeDotNet=' + $relativeRuntime), ('-p:RuntimeFrameworkVersion=' + $runtimeVersion))
     }
+    if ($SystemRuntime) { $arguments += '-p:AppHostDotNetSearch=Global' }
     & dotnet @arguments
     if ($LASTEXITCODE -ne 0) { throw ('Publication failed for ' + $RelativeProject) }
 }
 Publish-Project 'src\DocView.Presentation.Wpf\DocView.Presentation.Wpf.csproj' $destinationPath $true
 Publish-Project 'src\DocView.Imaging.Worker\DocView.Imaging.Worker.csproj' (Join-Path $destinationPath 'ImagingWorker') ([bool]$SharedRuntime)
-Publish-Project 'src\DocView.Browser.Host\DocView.Browser.Host.csproj' (Join-Path $destinationPath 'BrowserHost') ([bool]$SharedRuntime)
+if($IncludeBrowserHost){Publish-Project 'src\DocView.Browser.Host\DocView.Browser.Host.csproj' (Join-Path $destinationPath 'BrowserHost') ([bool]$SharedRuntime)}
 Publish-Project 'src\DocView.Browser.LegacyHost\DocView.Browser.LegacyHost.csproj' (Join-Path $destinationPath 'LegacyBrowserHost') ([bool]$SharedRuntime)
 if($IncludeDeploymentProbe){Publish-Project 'tools\DocView.DeploymentProbe\DocView.DeploymentProbe.csproj' (Join-Path $destinationPath 'DeploymentProbe') ([bool]$SharedRuntime)}
 $main = Join-Path $destinationPath 'DocView.exe'
 foreach ($required in @($main, (Join-Path $destinationPath 'ImagingWorker\DocView.Imaging.Worker.exe'),
-    (Join-Path $destinationPath 'BrowserHost\DocView.Browser.Host.exe'), (Join-Path $destinationPath 'LegacyBrowserHost\DocView.Browser.LegacyHost.exe'),
-    $(if($SharedRuntime){Join-Path $destinationPath ('Runtime\shared\Microsoft.NETCore.App\' + $runtimeVersion + '\coreclr.dll')}else{Join-Path $destinationPath 'ImagingWorker\coreclr.dll'}),
-    $(if($SharedRuntime){Join-Path $destinationPath ('Runtime\shared\Microsoft.WindowsDesktop.App\' + $runtimeVersion + '\PresentationFramework.dll')}else{Join-Path $destinationPath 'BrowserHost\coreclr.dll'}))) {
+    (Join-Path $destinationPath 'LegacyBrowserHost\DocView.Browser.LegacyHost.exe'))) {
     if (-not (Test-Path -LiteralPath $required -PathType Leaf)) { throw 'Required self-contained artifact is absent.' }
 }
 . (Join-Path $PSScriptRoot 'deployment/PackageIntegrity.ps1')
 foreach($relative in @('DocView.exe','ImagingWorker/DocView.Imaging.Worker.exe',
-    'BrowserHost/DocView.Browser.Host.exe','LegacyBrowserHost/DocView.Browser.LegacyHost.exe','BrowserHost/libcef.dll',
-    'BrowserHost/CefSharp.BrowserSubprocess.exe')){Assert-DocViewAmd64 (Join-Path $destinationPath $relative)}
+    'LegacyBrowserHost/DocView.Browser.LegacyHost.exe')){Assert-DocViewAmd64 (Join-Path $destinationPath $relative)}
+if($IncludeBrowserHost){foreach($relative in @('BrowserHost/DocView.Browser.Host.exe','BrowserHost/libcef.dll','BrowserHost/CefSharp.BrowserSubprocess.exe')){Assert-DocViewAmd64 (Join-Path $destinationPath $relative)}}
 foreach($relative in @('ImagingWorker/pdfium.dll','ImagingWorker/libSkiaSharp.dll','ImagingWorker/libHarfBuzzSharp.dll')){
     Assert-DocViewAmd64 (Join-Path $destinationPath $relative)
 }
-foreach($locale in @('ru','en-GB','et')){
+if($IncludeBrowserHost){foreach($locale in @('ru','en-GB','et')){
     if(-not (Test-Path -LiteralPath (Join-Path $destinationPath ('BrowserHost/locales/'+$locale+'.pak')))){throw 'Required CEF locale absent.'}
-}
+}}
 $settings=Get-Content -LiteralPath (Join-Path $destinationPath 'appsettings.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $null=New-Item -ItemType Directory -Path (Join-Path $destinationPath 'logs') -Force
 if($settings.DocumentView.FullPageCacheEnabled -ne $false -or $settings.Logging.ErrorMail.Enabled -ne $false){throw 'Unsafe package defaults.'}
 if($settings.Logging.RetentionDays -ne 3 -or $settings.Logging.DisableAnonymization -ne $true -or $settings.SqlErrors.ShowNotifications -ne $true){throw 'LOG_SQL_DEFAULTS_REQUIRED'}
 $licensesTarget=Join-Path $destinationPath 'licenses';$null=New-Item -ItemType Directory -Path $licensesTarget -Force
 Get-ChildItem -LiteralPath (Join-Path $checkout 'licenses') -File | Copy-Item -Destination $licensesTarget
+if($IncludeDeployment){
 $deploymentTarget=Join-Path $destinationPath 'deployment';$null=New-Item -ItemType Directory -Path $deploymentTarget -Force
 Get-ChildItem -LiteralPath (Join-Path $checkout 'tools/deployment') -File | Copy-Item -Destination $deploymentTarget
 foreach($document in @('test-domain-runbook.md','test-domain-inputs.md')){
     Copy-Item -LiteralPath (Join-Path $checkout ('docs/deployment/'+$document)) -Destination $deploymentTarget
 }
 Copy-Item -LiteralPath (Join-Path $checkout 'tools/validation/post-merge/OwnedProcessScope.cs') -Destination $deploymentTarget
-Write-DocViewPackageSbom -Checkout $checkout -Destination $destinationPath -RuntimeVersion $runtimeVersion -IncludeDeploymentProbe:$IncludeDeploymentProbe -DocViewTiffBackend $DocViewTiffBackend
+}
+Write-DocViewPackageSbom -Checkout $checkout -Destination $destinationPath -RuntimeVersion $runtimeVersion -IncludeDeploymentProbe:$IncludeDeploymentProbe -IncludeBrowserHost:$IncludeBrowserHost -SystemRuntime:$SystemRuntime -DocViewTiffBackend $DocViewTiffBackend
 $files = @(Get-ChildItem -LiteralPath $destinationPath -File -Recurse)
 $receipt = [ordered]@{
     BuiltAtUtc = [DateTime]::UtcNow.ToString('o'); RuntimeIdentifier = 'win-x64'
     SourceBaselineCommit = $sourceCommit; SourceTree = $sourceTree; WorkingTreeDirty = $false; SdkVersion=$sdkVersion
-    RuntimeProvenance=$(if($SharedRuntime){'Installed Microsoft .NET runtime; package hashes retained, upstream verification not claimed'}else{'Pinned Microsoft runtime packs resolved by dotnet publish; NuGet content hashes and package file hashes retained, upstream verification not claimed'})
-    MainExecutable = 'DocView.exe'; MainSelfContained = -not [bool]$SharedRuntime; MainSingleFile = $true
+    RuntimeProvenance=$(if($SystemRuntime){'Installed system .NET Desktop Runtime x64; external prerequisite, not bundled'}elseif($SharedRuntime){'Installed Microsoft .NET runtime; package hashes retained, upstream verification not claimed'}else{'Pinned Microsoft runtime packs resolved by dotnet publish; NuGet content hashes and package file hashes retained, upstream verification not claimed'})
+    MainExecutable = 'DocView.exe'; MainSelfContained = -not [bool]($SharedRuntime -or $SystemRuntime); MainSingleFile = $true
+    SystemRuntime = [bool]$SystemRuntime; SystemRuntimeRoot = $(if($SystemRuntime){Join-Path $env:ProgramFiles 'dotnet'}else{$null})
+    BrowserHostIncluded = [bool]$IncludeBrowserHost; LegacyBrowserHostIncluded = $true; DeploymentIncluded = [bool]$IncludeDeployment
     DeploymentProbeIncluded = [bool]$IncludeDeploymentProbe
     RequestedTiffBackend = $DocViewTiffBackend
-    HelpersSelfContained = -not [bool]$SharedRuntime; WholeDistributionSingleFile = $false
-    DistributionSelfContained = $true; PrivateSharedRuntime = [bool]$SharedRuntime; RuntimeVersion = $runtimeVersion
+    HelpersSelfContained = -not [bool]($SharedRuntime -or $SystemRuntime); WholeDistributionSingleFile = $false
+    DistributionSelfContained = -not [bool]$SystemRuntime; PrivateSharedRuntime = [bool]$SharedRuntime; RuntimeVersion = $runtimeVersion
     ImagingWorkerSingleFile = [bool]$SharedRuntime; BrowserHostSingleFile = [bool]$SharedRuntime
     MainCompressed = -not [bool]($UncompressedMain -or $SharedRuntime); VendorSymbolsIncluded = $false
     MainBytes = (Get-Item -LiteralPath $main).Length; MainSha256 = (Get-FileHash -LiteralPath $main -Algorithm SHA256).Hash
@@ -143,7 +150,7 @@ Synthetic mode: DocView.exe --demo
 Native domain launch from Windows PowerShell in this folder:
   # Configure DS_user, DS_doc, DS_person, optional DS_buh independently.
   # Each exact key: HKCU SOFTWARE Kesco; only if absent, same process environment variable.
-  # See deployment/test-domain-config.example.ps1 (placeholders only).
+  # Configure registry/environment before starting; no deployment tools are bundled.
   & .\DocView.exe
 No default server/catalog/authentication and no cross-role connection fallback.
 Preflight reports key/source only. Auth/TLS/provider options remain independent.
@@ -152,14 +159,14 @@ Logging: Logging.DisableAnonymization=true, Logging.RetentionDays=3 (hard limit 
 SqlErrors.ShowNotifications=true. Local diagnostic values are unredacted by default.
 Logs: logs/<date>/<run>/docview.jsonl. Set Logging.DisableAnonymization=false for protected logging.
 Optional approved web origins: DOCVIEW_WEB_ALLOWED_ORIGINS (semicolon-separated).
-First run: deployment/test-domain-runbook.md; read-only preflight is separate
+First run: configure the database connection keys; read-only preflight is separate
 from product startup and explicit writes. Keep the entire folder after extraction.
 Logging override: --log-directory <absolute-local-path> --log-level Debug
 Full-page cache remains OFF by default. Override: --full-page-cache true|false
-Keep ImagingWorker, BrowserHost, LegacyBrowserHost, appsettings.json and licenses beside the main EXE.
+Keep ImagingWorker, LegacyBrowserHost, appsettings.json and licenses beside the main EXE.
 The main EXE is single-file; the entire distribution is intentionally not one file.
 See publish-receipt.json for private shared runtime vs independent runtime mode.
-Keep Runtime if supplied. No system .NET install is required; CEF remains physical.
+System runtime mode requires .NET 10 Desktop Runtime x64 in C:\Program Files\dotnet. No runtime is bundled in that mode.
 This is a test publication of the current migration, not a production release.
 '@, [Text.UTF8Encoding]::new($false))
 if((& git -C $checkout rev-parse HEAD).Trim() -ne $sourceCommit -or @(& git -C $checkout status --porcelain --untracked-files=no).Count){throw 'Source changed during publication.'}

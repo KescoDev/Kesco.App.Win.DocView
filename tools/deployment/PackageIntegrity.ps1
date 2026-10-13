@@ -68,10 +68,11 @@ function Test-DocViewPackageManifest {
     [pscustomobject]@{Success=$true;SourceCommit=$manifest.SourceCommit;SourceTree=$manifest.SourceTree;Files=@($manifest.Files).Count;
         ConfigurationOverride=[bool]$AllowConfigurationOverride;ManifestSha256=(Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash}
 }
-function Write-DocViewPackageSbom([string]$Checkout,[string]$Destination,[string]$RuntimeVersion,[switch]$IncludeDeploymentProbe,[ValidateSet('Managed','Native')][string]$DocViewTiffBackend='Managed') {
+function Write-DocViewPackageSbom([string]$Checkout,[string]$Destination,[string]$RuntimeVersion,[switch]$IncludeDeploymentProbe,[bool]$IncludeBrowserHost=$true,[switch]$SystemRuntime,[ValidateSet('Managed','Native')][string]$DocViewTiffBackend='Managed') {
     $components=[Collections.Generic.List[object]]::new()
     $seen=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
-    $projects=@('src/DocView.Presentation.Wpf','src/DocView.Imaging.Worker','src/DocView.Browser.Host','src/DocView.Browser.LegacyHost')
+    $projects=@('src/DocView.Presentation.Wpf','src/DocView.Imaging.Worker','src/DocView.Browser.LegacyHost')
+    if($IncludeBrowserHost){$projects+='src/DocView.Browser.Host'}
     if($IncludeDeploymentProbe){$projects+='tools/DocView.DeploymentProbe'}
     foreach($project in $projects){
         $assets=Get-Content -LiteralPath (Join-Path $Checkout ($project+'/obj/tiff/'+$DocViewTiffBackend+'/Release/win-x64/project.assets.json')) -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -108,7 +109,7 @@ function Write-DocViewPackageSbom([string]$Checkout,[string]$Destination,[string
         }
     }
     if($RuntimeVersion){$components.Add([ordered]@{type='framework';name='Microsoft.NETCore.App + Microsoft.WindowsDesktop.App';version=$RuntimeVersion;
-        properties=@([ordered]@{name='docview:provenance';value='Pinned Microsoft .NET runtime; installed private runtime or NuGet runtime packs, physical artifacts hashed by package manifest'})})}
+        properties=@([ordered]@{name='docview:provenance';value=$(if($SystemRuntime){'External prerequisite: system .NET Desktop Runtime x64, not distributed'}else{'Pinned Microsoft .NET runtime; installed private runtime or NuGet runtime packs, physical artifacts hashed by package manifest'})})})}
     $sbom=[ordered]@{bomFormat='CycloneDX';specVersion='1.5';version=1;components=@($components.ToArray());
         metadata=[ordered]@{properties=@([ordered]@{name='docview:license-review';value='NuGet metadata and bundled notices retained; downstream redistribution review is required'})}}
     [IO.File]::WriteAllText((Join-Path $Destination 'sbom.cdx.json'),($sbom | ConvertTo-Json -Depth 10),[Text.UTF8Encoding]::new($false))

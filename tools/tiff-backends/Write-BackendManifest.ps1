@@ -48,7 +48,7 @@ if($RequestedBackend -eq 'Native'){
 $manifest=[ordered]@{
  SchemaVersion=1;SourceCommit=[string]$receipt.SourceBaselineCommit;SourceTree=[string]$receipt.SourceTree;Dirty=$false
  Configuration='Release';RuntimeIdentifier='win-x64';SdkVersion=[string]$receipt.SdkVersion;RuntimeVersion=[string]$receipt.RuntimeVersion
- PackageMode=$(if($receipt.PrivateSharedRuntime){'PrivateSharedRuntime'}else{'SelfContained'})
+ PackageMode=$(if($receipt.SystemRuntime){'SystemRuntime'}elseif($receipt.PrivateSharedRuntime){'PrivateSharedRuntime'}else{'SelfContained'})
  RequestedTiffBackend=$RequestedBackend;CompiledTiffBackend=[string]$identity.Backend;NativeAbi=$identity.NativeAbi;LibraryVersion=[string]$identity.LibraryVersion
  NativeBuild=$nativeBuild
  CodecBuildOptions=[ordered]@{AvailableCodecs=@($identity.AvailableCodecs);NativeStaticDependencies=($RequestedBackend -eq 'Native');JpegSimd=$(if($RequestedBackend -eq 'Native'){$false}else{$null});NativeSingleAllocationBytes=$(if($RequestedBackend -eq 'Native'){67108864}else{$null});NativeCumulatedAllocationBytes=$(if($RequestedBackend -eq 'Native'){134217728}else{$null})}

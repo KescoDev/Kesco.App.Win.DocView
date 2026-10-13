@@ -1,3 +1,7 @@
+# Состав публикации — прямое указание пользователя 13.10.2026
+
+Текущий профиль поставки: Native TIFF; framework-dependent приложения используют установленный системный .NET 10 Desktop Runtime x64 по стандартному пути `C:\Program Files\dotnet`. Runtime в поставку не копировать, private/shared Runtime не создавать. Включать ImagingWorker и только LegacyBrowserHost; BrowserHost и DeploymentProbe не включать. Папку `deployment` полностью исключить из поставки, включая скрипты и документацию. Эти уже заданные параметры повторно не подтверждать. Инструменты deployment остаются в репозитории для разработчиков.
+
 # Merge58 выполнен — А проверяет integration без GUI
 
 13.10.2026. Merge **`8b4dbf8b3941aa9e6937eeef05903457d4da4a65`**, tree `6effe804fc802fc267eff23717a37b61201c0f12`, [review](docs/audits/merge-58-2026-10-13/coordinator-review.md). R58-01/02/03 закрыты в проверенном объёме. **А ACTIVE [A-POSTMERGE58-NOGUI](docs/tasks/agent-a-postmerge-58-nogui-2026-10-13.md)** непосредственно в **codex/docview-rewrite**, без новой ветки. Только проверка actual merge/build и необходимые минимальные integration fixes; GUI не повторять. **Б WAIT_POSTMERGE58**. Старые agent ветки57 завершены; новые product commits в них не делать.
