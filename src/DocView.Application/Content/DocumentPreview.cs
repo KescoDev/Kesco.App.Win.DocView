@@ -60,7 +60,8 @@ public sealed class PreviewException(string message) : Exception(message);
 
 /// <summary>Coordinates read-only main-image preview after metadata selection and on page/rotation changes.</summary>
 /// <remarks>
-/// Revalidates SQL visibility before every render. Does not mark messages read or register notifications.
+/// Captures SQL visibility at image admission; page selection reuses that explicitly invalidated snapshot.
+/// Does not mark messages read or register notifications.
 /// Caller owns each Task; no UI context is required. Deadline is 30 seconds, renderer must honor cancellation.
 /// Composition root owns/disposes the renderer after presentation requests have finished.
 /// </remarks>
@@ -70,7 +71,7 @@ public sealed partial class DocumentPreview(IDocumentImageCatalog catalog, IImag
     public Task<PageFrame?> LoadAsync(WorkFolderKey folder, int documentId, int pageIndex, int width, int height,
         int quarterTurns, CancellationToken cancellationToken) => LoadInContextAsync(new WorkDocumentContext(folder), documentId, pageIndex, width, height, quarterTurns, cancellationToken);
 
-    /// <summary>Loads a page after revalidating work membership or the exact catalog snapshot; owns no UI resources.</summary>
+    /// <summary>Loads a page from the admitted work/catalog snapshot; owns no UI resources.</summary>
     public async Task<PageFrame?> LoadInContextAsync(DocumentReadContext context, int documentId, int pageIndex, int width, int height,
         int quarterTurns, CancellationToken cancellationToken)
     {
@@ -85,7 +86,7 @@ public sealed partial class DocumentPreview(IDocumentImageCatalog catalog, IImag
             var admitted = await PreparedMainImageAsync(context,documentId,linked.Token).ConfigureAwait(false);
             var snapshot = await admitted.Load.ConfigureAwait(false);
             var image = snapshot.Image;
-            using var displayLifetime=CancellationTokenSource.CreateLinkedTokenSource(linked.Token,admitted.Cancellation.Token);
+            using var displayLifetime=CancellationTokenSource.CreateLinkedTokenSource(linked.Token,admitted.Lifetime);
             var displayToken=displayLifetime.Token;
             displayToken.ThrowIfCancellationRequested();
             linked.Token.ThrowIfCancellationRequested();

@@ -17,6 +17,101 @@ namespace DocView.Tests;
 public sealed class ImageDisplay59Tests
 {
     [Fact]
+    public async Task SessionShutdownCancelsAndDrainsUnfinishedPreparation()
+    {
+        var source=new Source(3); var renderer=new Renderer();
+        var entered=new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release=new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        CancellationToken preparationToken=default;
+        source.BeforeRotations=async token=>{preparationToken=token;entered.TrySetResult();await release.Task;};
+        var catalog=new DocumentContentCatalog(source,source,renderer,NullLogger<DocumentContentCatalog>.Instance);
+        var pending=catalog.PrepareThumbnailsAsync(DocumentViewerContentTests.Scope,source.Image,default);
+        await entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        var shutdown=catalog.ReleaseDisplayAsync().AsTask();
+        Assert.True(preparationToken.IsCancellationRequested); Assert.False(shutdown.IsCompleted);
+        release.TrySetResult(); await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>pending);
+        await shutdown.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.Throws<ObjectDisposedException>(()=>catalog.PrepareThumbnailsAsync(DocumentViewerContentTests.Scope,source.Image,default));
+        Assert.Empty(renderer.Requests);
+    }
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task FirstConsumerCancellationDoesNotPoisonSharedPreparation(bool compatibility)
+    {
+        var source=new Source(3); var renderer=new Renderer();
+        var entered=new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release=new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        source.BeforeRotations=async token=>{entered.TrySetResult();await release.Task.WaitAsync(token);};
+        var catalog=new DocumentContentCatalog(source,source,renderer,NullLogger<DocumentContentCatalog>.Instance);
+        var preview=new DocumentPreview(source,renderer,NullLogger<DocumentPreview>.Instance);
+        using var firstToken=new CancellationTokenSource();
+        async Task Load(CancellationToken token) {
+            if(compatibility) await preview.LoadInContextAsync(DocumentViewerContentTests.Scope,1,0,100,100,0,token);
+            else await catalog.PrepareThumbnailsAsync(DocumentViewerContentTests.Scope,source.Image,token);
+        }
+        var first=Load(firstToken.Token);
+        await entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        var second=Load(default); int reads=source.Reads;
+        firstToken.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>first);
+        release.TrySetResult();
+        await second.WaitAsync(TimeSpan.FromSeconds(5)); await Load(default);
+        Assert.Equal(reads,source.Reads);
+        await catalog.ReleaseDisplayAsync(); preview.InvalidateDisplay(DocumentViewerContentTests.Scope,1); await preview.DrainInvalidatedAsync();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task NewPageOrReturnToImageDuringFirstPreparationUsesTheSameSnapshot(bool switchImage)
+    {
+        var source=new Source(3); var renderer=new Renderer();
+        var entered=new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release=new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        source.BeforeRotations=async token=>{entered.TrySetResult();await release.Task.WaitAsync(token);};
+        var catalog=new DocumentContentCatalog(source,source,renderer,NullLogger<DocumentContentCatalog>.Instance);
+        await using var viewer=new PreviewViewModel(catalog);
+        var first=viewer.SelectContextAsync(DocumentViewerContentTests.Scope,DocumentViewerContentTests.Details());
+        await entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        Task latest;
+        if(switchImage) {
+            var other=viewer.SelectVariantAsync(source.Other.Key);
+            latest=viewer.SelectVariantAsync(source.Image.Key);
+            release.TrySetResult(); await other.WaitAsync(TimeSpan.FromSeconds(5));
+        } else { latest=viewer.GoToPageAsync("2"); release.TrySetResult(); }
+        await Task.WhenAll(first,latest).WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.NotNull(viewer.Frame); Assert.Equal(switchImage?0:1,viewer.PageIndex);
+        int reads=source.Reads;
+        await viewer.GoToPageAsync("3"); Assert.NotNull(viewer.Frame); Assert.Equal(reads,source.Reads);
+        await catalog.ReleaseDisplayAsync();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task InvalidationDrainsPreparationAndRejectsLateMetadata(bool compatibility)
+    {
+        var source=new Source(3); var renderer=new Renderer();
+        var entered=new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release=new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        source.BeforeRotations=async _=>{entered.TrySetResult();await release.Task;};
+        var catalog=new DocumentContentCatalog(source,source,renderer,NullLogger<DocumentContentCatalog>.Instance);
+        var preview=new DocumentPreview(source,renderer,NullLogger<DocumentPreview>.Instance);
+        async Task Load() {
+            if(compatibility) await preview.LoadInContextAsync(DocumentViewerContentTests.Scope,1,0,100,100,0,default);
+            else await catalog.PrepareThumbnailsAsync(DocumentViewerContentTests.Scope,source.Image,default);
+        }
+        var pending=Load(); await entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        Task drain;
+        if(compatibility) {preview.InvalidateDisplay(DocumentViewerContentTests.Scope,1);drain=preview.DrainInvalidatedAsync();}
+        else {catalog.InvalidateDisplay(DocumentViewerContentTests.Scope,1,"TestRevocation");drain=catalog.ReleaseDisplayAsync().AsTask();}
+        Assert.False(drain.IsCompleted); release.TrySetResult();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>pending);
+        await drain.WaitAsync(TimeSpan.FromSeconds(5)); Assert.Empty(renderer.Requests);
+        if(compatibility) await catalog.ReleaseDisplayAsync();
+    }
+    [Fact]
     public async Task FocusAfterActualMainImageNotificationDoesNotReloadTheRefreshedContext()
     {
         var source=new Source(3); var catalog=new DocumentContentCatalog(source,source,new Renderer(),NullLogger<DocumentContentCatalog>.Instance);
@@ -227,13 +322,19 @@ public sealed class ImageDisplay59Tests
         Assert.Equal(EditingRequestOutcome.Unavailable,(await owner.ExecuteAsync(new RenderEditingPage(initial.Pages[0].Id,initial.Revision,100,100),default)).Outcome);
     }
 
-    private sealed class Source(int pages) : IDocumentContentReader,IArchiveLocationProvider,IDocumentImageRotationReader
+    private sealed class Source(int pages) : IDocumentContentReader,IArchiveLocationProvider,IDocumentImageRotationReader,IDocumentImageCatalog
     {
         internal DocumentImageMetadata Image=DocumentViewerContentTests.Image(pages:pages);
         internal DocumentImageMetadata Other=DocumentViewerContentTests.Image(11,pages:pages,days:-1);
         internal readonly Dictionary<int,int> Rotations=[];
         internal int Reads; internal bool Denied; internal Func<CancellationToken,Task>? BeforeRotations;
         internal int MainImageId=10;
+        public Task<DocumentImage?> FindMainImageAsync(WorkFolderKey folder,int document,int page,CancellationToken token)
+            => FindMainImageInContextAsync(new WorkDocumentContext(folder),document,page,token);
+        public Task<DocumentImage?> FindMainImageInContextAsync(DocumentReadContext context,int document,int page,CancellationToken token)
+        {token.ThrowIfCancellationRequested();Reads++;return Task.FromResult<DocumentImage?>(new(10,document,"TIF",pages,["fixture"],Rotations.GetValueOrDefault(page)));}
+        public async Task<IReadOnlyDictionary<int,int>> ReadMainImageRotationsAsync(DocumentReadContext context,DocumentImage image,CancellationToken token)
+        {Reads++;if(BeforeRotations is not null)await BeforeRotations(token);token.ThrowIfCancellationRequested();return new Dictionary<int,int>(Rotations);}
         public Task<DocumentContentSnapshot?> ReadAsync(DocumentReadContext context,int document,CancellationToken token)
         {token.ThrowIfCancellationRequested();Reads++;return Task.FromResult<DocumentContentSnapshot?>(Denied?null:new(1,MainImageId,false,[Image,Other]));}
         public Task<DocumentImagePage?> ReadPageAsync(DocumentReadContext context,int document,int image,int page,CancellationToken token)

@@ -27,26 +27,27 @@ public sealed partial class DocumentContentCatalog
             }
         }
         // Start outside the lock: providers may complete synchronously.
-        if(create) { entry.Preparation = PrepareDisplayCoreAsync(context, expected, entry, token); entry.Started.TrySetResult(); }
+        if(create) { entry.Preparation = PrepareDisplayCoreAsync(context, expected, entry); entry.Started.TrySetResult(); }
         return entry.Completion.Task.WaitAsync(token);
     }
 
-    private async Task PrepareDisplayCoreAsync(DocumentReadContext context, DocumentImageMetadata image, DisplayLoad entry, CancellationToken token)
+    private async Task PrepareDisplayCoreAsync(DocumentReadContext context, DocumentImageMetadata image, DisplayLoad entry)
     {
         ThumbnailImageLoad? loaded = null;
-        using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, entry.Cancellation.Token);
+        // A page intent cancels only its own wait. The shared preparation belongs to the image session.
+        var token = entry.Cancellation.Token;
         try {
-            loaded = await LoadDisplaySourceAsync(context, image, linked.Token).ConfigureAwait(false);
-            linked.Token.ThrowIfCancellationRequested();
+            loaded = await LoadDisplaySourceAsync(context, image, token).ConfigureAwait(false);
+            token.ThrowIfCancellationRequested();
             lock(displaySync) {
-                if(!displayLoads.TryGetValue((context,image), out var current) || !ReferenceEquals(current,entry)) throw new OperationCanceledException(linked.Token);
+                if(!displayLoads.TryGetValue((context,image), out var current) || !ReferenceEquals(current,entry)) throw new OperationCanceledException(token);
                 long bytes = displayLoads.Values.Where(x => x.Completion.Task.IsCompletedSuccessfully).Sum(x => x.Completion.Task.Result.Overlays?.EncodedBytes ?? 0);
                 long rotations = displayLoads.Values.Where(x=>x.Completion.Task.IsCompletedSuccessfully).Sum(x=>(long)x.Completion.Task.Result.Rotations.Count);
                 if(loaded.Rotations.Count > MaximumDisplayRotationRows - rotations) throw new DocumentContentException("Display rotations exceed the session metadata budget.");
                 if((loaded.Overlays?.EncodedBytes ?? 0) > MaximumDisplayArtworkBytes - bytes) throw new DocumentContentException("Ресурсы штампов превышают бюджет просмотра. Закройте другое изображение.");
                 entry.Completion.TrySetResult(loaded);
             }
-        } catch(OperationCanceledException) { loaded?.Invalidate(); entry.Completion.TrySetCanceled(linked.Token.IsCancellationRequested ? linked.Token : new CancellationToken(true)); }
+        } catch(OperationCanceledException) { loaded?.Invalidate(); entry.Completion.TrySetCanceled(token.IsCancellationRequested ? token : new CancellationToken(true)); }
         catch(Exception error) { loaded?.Invalidate(); entry.Completion.TrySetException(error); _ = entry.Completion.Task.Exception; }
         // Faults are retained until an explicit reload. Page selection never retries IO.
     }
@@ -73,25 +74,33 @@ public sealed partial class DocumentContentCatalog
             retiringPreparations.RemoveAll(x => x.IsCompleted);
             foreach(var entry in retired) retiringPreparations.Add(DrainPreparationAsync(entry));
         }
-        foreach(var entry in retired) { entry.Cancellation.Cancel(); if(entry.Completion.Task.IsCompletedSuccessfully) entry.Completion.Task.Result.Invalidate(); }
+        foreach(var entry in retired) CancelDisplay(entry);
         fullPages?.Remove(context,documentId);
         logger.LogInformation("Display snapshot invalidated: {Reason}; images {ImageCount}",reason,retired.Length);
     }
     private static async Task DrainPreparationAsync(DisplayLoad entry)
-    { await entry.Started.Task.ConfigureAwait(false); await entry.Preparation.ConfigureAwait(false); }
+    {
+        await entry.Started.Task.ConfigureAwait(false); await entry.Preparation.ConfigureAwait(false);
+        await entry.CancellationIssued.Task.ConfigureAwait(false); entry.Cancellation.Dispose();
+    }
+    private static void CancelDisplay(DisplayLoad entry)
+    {
+        try { entry.Cancellation.Cancel(); if(entry.Completion.Task.IsCompletedSuccessfully) entry.Completion.Task.Result.Invalidate(); }
+        finally { entry.CancellationIssued.TrySetResult(); }
+    }
     public async ValueTask ReleaseDisplayAsync()
     {
         DisplayLoad[] current; Task[] retired;
         lock(displaySync) { displayClosed = true; current = displayLoads.Values.ToArray(); displayLoads.Clear(); retired = retiringPreparations.ToArray(); retiringPreparations.Clear(); }
-        foreach(var entry in current) { entry.Cancellation.Cancel(); if(entry.Completion.Task.IsCompletedSuccessfully) entry.Completion.Task.Result.Invalidate(); }
+        foreach(var entry in current) CancelDisplay(entry);
         await Task.WhenAll(retired.Concat(current.Select(DrainPreparationAsync))).ConfigureAwait(false);
-        foreach(var entry in current) entry.Cancellation.Dispose();
     }
     private sealed class DisplayLoad
     {
         internal CancellationTokenSource Cancellation { get; } = new();
         internal Task Preparation { get; set; } = Task.CompletedTask;
         internal TaskCompletionSource Started { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        internal TaskCompletionSource CancellationIssued { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         internal TaskCompletionSource<ThumbnailImageLoad> Completion { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
     }
 }
