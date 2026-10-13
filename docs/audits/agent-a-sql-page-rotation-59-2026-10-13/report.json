@@ -341,5 +341,13 @@
                                "tools/validation/merge-only-09/"
                            ],
     "PreservedLocalEdits":  "Pre-task preservation stash retained",
-    "Publication":  "No new package built"
+    "Publication":  "No new package built",
+    "SourceSwitchFollowUp":  {
+                                 "Status":  "PATCH_VERIFIED_AWAITING_B_APPLICATION",
+                                 "Proof":  "source-switch-proof.json",
+                                 "Passed":  123,
+                                 "Total":  123,
+                                 "Skipped":  0,
+                                 "ProductLaneChangedInABranch":  false
+                             }
 }

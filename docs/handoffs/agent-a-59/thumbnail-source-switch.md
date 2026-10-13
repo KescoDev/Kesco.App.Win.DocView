@@ -1,11 +1,23 @@
-# Thumbnail source switch regression for B59
+# Thumbnail source switch — verified correction for B59
 
-A has not edited the B-owned `src/DocView.Presentation.Core/Content/ViewportThumbnailViewModel.cs`.
+A product base: `04c06a31bc1d177778f835bae8eea36aa4338f07` (product `74d3647a`). B checked pin: `2cee833167c7b5aa57d6da1260209f160f3f4011`.
+Both contain thumbnail lane blob `76a6a5d605894587bba5565cc78daac10346bc36`.
 
-The updated `ThumbnailSql56Tests.SourceSwitchDuringBatchCannotPublishOldPixels` blocks the complete image-level rotation read, switches from image 10/page 4 to image 11/page 5, and releases the old read. The old row must remain empty and only the new image may decode. On A's current inherited lane, the assertion that the old row is empty fails (119 other focused tests pass on checkpoint 0dafb694). This is synthetic evidence, not a real user document.
+## Cause and correction
 
-The root cause of this interaction with the new A preparation lifetime is not yet established. Please review the source-generation/old-row cleanup around `SetViewportAsync`, `EnsureImageAsync`, and the pump. Complete rotations are now read during initial source admission; page selection never starts a rotation SQL batch. Preserve cancellation and do not retry a cancelled/failed image load automatically. A will rerun the regression against B's exact lane patch in the immutable combined snapshot.
+`SetViewportAsync` cancels the active read before replacing `demand`, `visible` and `completion`. Cancellation of the catalog's `WaitAsync(token)` can resume the pump inline. It can then use the old demand/rows during a partially installed source transition. The immediate assertion after `SetViewportAsync` fails even before the old provider is released. This is cancellation reentrancy, not a SQL or codec failure.
 
-Applied B navigation-core handoff is pinned to `e08ac2e6` (handoff published in `684f135d`); requested variant and metadata page bounds are preserved. A's page-local rotation replaces the old shared angle in the page movement hunks.
+[Exact patch](thumbnail-source-switch.patch) captures the superseded read, installs the complete new demand/rows/completion/cache state, and only then cancels that captured read. Same-source offscreen cancellation follows the same order. `CancelPending` clears demand and completes its waiter before cancellation, so inline continuation cannot restart obsolete work. No scheduling delay, extra SQL, decoder change or retry is introduced.
 
-All base-thumbnail clears caused by actual revocation/document changes must accompany `DocumentContentCatalog.InvalidateDisplay(context, documentId, reason, optionalImageId)` in the owner notification path. Clearing WPF/thumbnail references alone does not reload the image snapshot. Normal layout/focus/page selection must not invalidate it.
+B is sole editor of `src/DocView.Presentation.Core/Content/ViewportThumbnailViewModel.cs` under ownership59/2. A has **not changed that product file in its branch**. The patch was applied only in a detached verification worktree. B should apply the exact patch to its lane and publish its product pin; this handoff is not an integration merge or all-surface GUI acceptance.
+
+## Evidence
+
+Unpatched A base plus split assertion: **120/121**, one failure immediately after source switch (old row already has pixels).
+Patched same base: **121/121**. Expanded regression: **123/123**, zero skips, Managed, actual worker TIFF/PDF cases included by the existing focused filter.
+
+Expanded tests in `tests/DocView.Tests/ThumbnailSql56Tests.cs` cover image10/page4 -> image11/page4 and image11/page5, require exactly one decode of the new image/page, and require old rows to remain empty before and after releasing the old provider. `ClearDuringImagePreparationDoesNotRestartOldDemand` checks immediate and drained state, no decode and no extra image load.
+
+[Machine-readable evidence](../../audits/agent-a-sql-page-rotation-59-2026-10-13/source-switch-proof.json) records private artifact directories, source/helper/patch hashes and process-release evidence. All three supervisors exited normally; no forced cleanup. The original unpatched failure remains an honest product gate until B applies the patch. Main branch protected/user files and preservation stash were untouched.
+
+Applied B navigation-core handoff remains pinned to `e08ac2e66a6f34284b4e690facabece47cd0172d`. A page-local rotation and zero-SQL display lifecycle are unchanged. Actual revocation/document changes still require `DocumentContentCatalog.InvalidateDisplay`; normal layout/focus/page selection must not invalidate it.

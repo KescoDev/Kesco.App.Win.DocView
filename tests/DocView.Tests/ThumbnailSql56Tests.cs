@@ -81,8 +81,10 @@ public sealed class ThumbnailSql56Tests
         Assert.Equal(0, loaded.Rotation(5)); Assert.Equal(0, loaded.Rotation(6));
     }
 
-    [Fact]
-    public async Task SourceSwitchDuringBatchCannotPublishOldPixels()
+    [Theory]
+    [InlineData(4)]
+    [InlineData(5)]
+    public async Task SourceSwitchDuringBatchCannotPublishOldPixels(int nextPage)
     {
         var reader = new Reader(); var renderer = new DocumentViewerContentTests.Renderer();
         var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -91,9 +93,43 @@ public sealed class ThumbnailSql56Tests
         await using var viewer = new ViewportThumbnailViewModel(reader.Catalog(renderer));
         var first = viewer.SetViewportAsync(DocumentViewerContentTests.Scope, reader.Image, [4]); await entered.Task;
         var old = viewer.Visible[0]; reader.Image = reader.Image with { ImageId = 11 }; reader.BeforeBatch = null;
-        var next = viewer.SetViewportAsync(DocumentViewerContentTests.Scope, reader.Image, [5]); Assert.Null(old.Frame); Assert.NotSame(old, viewer.Visible[0]); release.SetResult(); await Task.WhenAll(first, next);
+        Assert.Null(old.Frame);
+        var next = viewer.SetViewportAsync(DocumentViewerContentTests.Scope, reader.Image, [nextPage]);
+        Assert.Null(old.Frame);
+        Assert.NotSame(old, viewer.Visible[0]);
+        release.SetResult(); await Task.WhenAll(first, next);
         Assert.Null(old.Frame); Assert.NotNull(viewer.Visible[0].Frame); Assert.Equal(11, Assert.Single(renderer.Requests).Image.ImageId);
+        Assert.Equal(nextPage, Assert.Single(renderer.Requests).Page);
         Assert.Equal(2, reader.Loads);
+    }
+
+    [Fact]
+    public async Task ClearDuringImagePreparationDoesNotRestartOldDemand()
+    {
+        var reader = new Reader(); var renderer = new DocumentViewerContentTests.Renderer();
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        reader.BeforeBatch = _ => { entered.TrySetResult(); return release.Task; };
+        var catalog = reader.Catalog(renderer);
+        await using var viewer = new ViewportThumbnailViewModel(catalog);
+        var pending = viewer.SetViewportAsync(DocumentViewerContentTests.Scope, reader.Image, [4]);
+        await entered.Task;
+        var old = viewer.Visible[0];
+        try
+        {
+            viewer.Clear();
+            Assert.Empty(viewer.Visible);
+            Assert.Null(old.Frame);
+            Assert.Empty(renderer.Requests);
+            Assert.Equal(1, reader.Loads);
+        }
+        finally { release.TrySetResult(); }
+        await pending.WaitAsync(TimeSpan.FromSeconds(5));
+        await catalog.ReleaseDisplayAsync();
+        Assert.Empty(viewer.Visible);
+        Assert.Null(old.Frame);
+        Assert.Empty(renderer.Requests);
+        Assert.Equal(1, reader.Loads);
     }
 
     [Fact]

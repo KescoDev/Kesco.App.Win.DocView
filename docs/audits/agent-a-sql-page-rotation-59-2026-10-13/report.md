@@ -47,3 +47,7 @@ Open gates:
 4. Coordinator review of the implemented snapshot lifecycle and the ownership handoff. A now waits for that review rather than merging moving B/integration refs.
 
 Existing untracked user files and prior local edits in the preservation stash remain untouched. No schema/DDL, production-data write, signing/save authority change, central SQL120/executor/deadline edit, WPF edit, protected-host read or integration push was performed.
+
+## Source-switch follow-up
+
+Cancellation reentrancy is diagnosed and the precise B-owned lane patch is verified: **123/123 focused Managed tests**, no skips. This includes same-page and different-page source switches and clear during preparation. See [handoff](../../handoffs/agent-a-59/thumbnail-source-switch.md) and [proof](source-switch-proof.json). Gate 1 now requires B to apply the verified patch and publish its product pin; A has not overwritten the B-owned product file. GUI/live SQL/coordinator gates remain open. All owned test processes exited and the Local guard was released.
