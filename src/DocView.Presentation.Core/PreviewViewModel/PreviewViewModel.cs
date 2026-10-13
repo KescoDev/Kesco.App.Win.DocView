@@ -86,6 +86,7 @@ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDis
     public Task RefreshContextAsync(DocumentReadContext context, DocumentDetails details, CancellationToken cancellationToken = default)
     {
         if (folder != context || documentId != details.DocumentId) return Task.CompletedTask;
+        boundMainImageId = details.MainImageId;
         content?.InvalidateDisplay(context,details.DocumentId,"ExplicitOrNotifiedRefresh");
         preview?.InvalidateDisplay(context,details.DocumentId);
         if (content is not null || sessions is not null) return LoadContentAsync(SelectedVariant, cancellationToken);

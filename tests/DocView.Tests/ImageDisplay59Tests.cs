@@ -16,6 +16,20 @@ namespace DocView.Tests;
 [Collection("Decoder processes")]
 public sealed class ImageDisplay59Tests
 {
+    [Fact]
+    public async Task FocusAfterActualMainImageNotificationDoesNotReloadTheRefreshedContext()
+    {
+        var source=new Source(3); var catalog=new DocumentContentCatalog(source,source,new Renderer(),NullLogger<DocumentContentCatalog>.Instance);
+        await using var viewer=new PreviewViewModel(catalog);
+        await viewer.SelectContextAsync(DocumentViewerContentTests.Scope,DocumentViewerContentTests.Details());
+        source.MainImageId=11;
+        var details=DocumentViewerContentTests.Details() with{MainImageId=11};
+        await viewer.RefreshContextAsync(DocumentViewerContentTests.Scope,details);
+        int reads=source.Reads;
+        await viewer.SelectContextAsync(DocumentViewerContentTests.Scope,details);
+        await viewer.GoToPageAsync("3");
+        Assert.NotNull(viewer.Frame); Assert.Equal(reads,source.Reads); await catalog.ReleaseDisplayAsync();
+    }
     [Theory]
     [InlineData("TIF")]
     [InlineData("PDF")]
@@ -219,8 +233,9 @@ public sealed class ImageDisplay59Tests
         internal DocumentImageMetadata Other=DocumentViewerContentTests.Image(11,pages:pages,days:-1);
         internal readonly Dictionary<int,int> Rotations=[];
         internal int Reads; internal bool Denied; internal Func<CancellationToken,Task>? BeforeRotations;
+        internal int MainImageId=10;
         public Task<DocumentContentSnapshot?> ReadAsync(DocumentReadContext context,int document,CancellationToken token)
-        {token.ThrowIfCancellationRequested();Reads++;return Task.FromResult<DocumentContentSnapshot?>(Denied?null:new(1,10,false,[Image,Other]));}
+        {token.ThrowIfCancellationRequested();Reads++;return Task.FromResult<DocumentContentSnapshot?>(Denied?null:new(1,MainImageId,false,[Image,Other]));}
         public Task<DocumentImagePage?> ReadPageAsync(DocumentReadContext context,int document,int image,int page,CancellationToken token)
         {token.ThrowIfCancellationRequested();Reads++;return Task.FromResult<DocumentImagePage?>(Denied?null:new(image==10?Image:Other,image==10?Rotations.GetValueOrDefault(page):0));}
         Task<IReadOnlyList<ArchiveImageLocation>?> IArchiveLocationProvider.ReadAsync(DocumentReadContext context,int document,int image,CancellationToken token)
