@@ -31,6 +31,7 @@ internal static class Program
     private static Window? childOwner;
     private static CatalogBrowser? catalogBrowser;
     private static DocumentDetails? overlayDetails;
+    private static readonly ArchiveCopyEvents copyEvents=new();
     private static string uncStatus="NotRun",uncReason="";
     private static object Field(object target,string name)=>target.GetType().GetField(name,Instance)!.GetValue(target)!;
     private static object? Invoke(object target,string name,params object[] args)=>target.GetType().GetMethod(name,Instance)!.Invoke(target,args);
@@ -91,6 +92,7 @@ internal static class Program
         var parameters=constructor.GetParameters();var values=parameters.Select(p=>p.HasDefaultValue?p.DefaultValue:null).ToArray();
         void Set(string name,object value)=>values[Array.FindIndex(parameters,p=>p.Name==name)]=value;
         Set("model",work);Set("demo",true);Set("logs",new Lifetime());Set("logger",NullLogger.Instance);Set("catalog",new CatalogViewModel(browser));
+        Set("copyEvents",copyEvents);
         var runtime=Activator.CreateInstance(wpf.GetType("DocView.Presentation.Wpf.DocumentEditingRuntime",true)!,Instance,null,
             [null,null,null,content,content,new Authors(),NullLoggerFactory.Instance,new DocumentFullPageCacheOptions(false),1251],null)!;
         stampSessions = new(content,content,()=>new Renderer(),NullLogger<DocumentContentCatalog>.Instance);
@@ -295,13 +297,28 @@ internal static class Program
         Check(preview.OverlayRevision==before,"BusyFullPageRetainsDeferredOverlayReceipt");
         Renderer.BeforeRender=null;release.TrySetResult();await loading;await Wait(()=>preview.OverlayRevision>before);
         Check(preview.PageIndex==2&&stampStore.Removes==1,"BusyFullPageCompletionReplaysOverlayWithoutRepeatMutation");
-        Renderer.FailNext=true;before=preview.OverlayRevision;Invoke(main,"PublishSignatureOverlay",scope);
+        Overlay.FailNext=true;before=preview.OverlayRevision;Invoke(main,"PublishSignatureOverlay",scope);
         await Wait(()=>preview.Frame is null&&!preview.IsBusy);
         Check(preview.OverlayRevision==before&&stampStore.Removes==1,"PostCommitRenderErrorDoesNotRepeatRemoveOrClaimPublication");
         Invoke(main,"PublishSignatureOverlay",scope);await Wait(()=>preview.Frame is not null&&preview.OverlayRevision>before);
         Check(stampStore.Removes==1,"ExplicitRetryRefreshesCommittedPixelsOnly");
         var notifications=(NotificationCoordinator)Field(main,"notifications");
         await RunStandalonePanels(main);
+        await RunWorkflowInitialization(main);
+        entered=new(TaskCreationOptions.RunContinuationsAsynchronously);release=new(TaskCreationOptions.RunContinuationsAsynchronously);
+        Overlay.BeforeCompose=async _=>{entered.TrySetResult();await release.Task;};
+        before=preview.OverlayRevision;Invoke(main,"PublishSignatureOverlay",scope);
+        await entered.Task.WaitAsync(TimeSpan.FromSeconds(5));preview.Clear();Overlay.BeforeCompose=null;release.TrySetResult();
+        await Wait(()=>!(bool)Field(main,"applyingOverlays"));
+        Check(preview.Frame is null&&preview.OverlayRevision==before,"LateQueuedOverlayCannotPublishAfterSourceClear");
+        await preview.SelectContextAsync(scope.Origin,overlayDetails!);await Wait(()=>!preview.IsBusy);
+        using var fullHint=copyEvents.Subscribe(scope.Origin,scope.DocumentId+100000,scope.ImageId!.Value);
+        using var fullHintLimit=new CancellationTokenSource(TimeSpan.FromSeconds(5));var fullObserved=fullHint.WaitAsync(fullHintLimit.Token);
+        before=preview.OverlayRevision;notifications.SetAvailability(true,true);
+        Invoke(main,"PublishSignatureOverlay",scope);Invoke(main,"PublishDocumentMutation",scope.DocumentId);
+        notifications.SetAvailability(true,false);await Wait(()=>preview.OverlayRevision>before&&!preview.IsBusy);
+        await fullObserved;
+        Check(true,"MixedFullInvalidationStillRunsFullReconciliationRoute");
         // Force the queue's explicit full-reconcile coalescing while the main view is unavailable.
         main.WindowState=WindowState.Minimized; await Task.Delay(60); before=preview.OverlayRevision;
         Invoke(main,"PublishSignatureOverlay",scope); notifications.RequestReconciliation(); await Task.Delay(100);
@@ -431,13 +448,71 @@ internal static class Program
     private sealed class FakeDisplay:IElectronicFormDisplay
     {
         public event Action<ElectronicFormDisplayState>? StateChanged;
-        public Task ShowAsync(Uri uri,CancellationToken token){token.ThrowIfCancellationRequested();StateChanged?.Invoke(ElectronicFormDisplayState.Loaded);return Task.CompletedTask;}
+        internal Action? Showing;
+        public Task ShowAsync(Uri uri,CancellationToken token){token.ThrowIfCancellationRequested();Showing?.Invoke();StateChanged?.Invoke(ElectronicFormDisplayState.Loaded);return Task.CompletedTask;}
         public Task ClearAsync(CancellationToken token)=>Task.CompletedTask;
+    }
+    private static async Task RunWorkflowInitialization(Window main)
+    {
+        foreach(bool child in new[]{false,true})
+        {
+            var reader=new WorkflowReader();
+            var service=new ElectronicFormCreationService(reader,new DocumentPropertyService(new WorkflowProperties(),NullLogger<DocumentPropertyService>.Instance),new WorkflowPolicy(),NullLogger<ElectronicFormCreationService>.Instance);
+            ElectronicFormCreationViewModel? model=null;ContentControl? web=null;var display=new FakeDisplay();
+            var ctor=wpf.GetType("DocView.Presentation.Wpf.ElectronicFormWorkflowWindow",true)!.GetConstructors(Instance).Single();
+            Func<int,CancellationToken,Task> noAction=(_,_)=>Task.CompletedTask;
+            var window=(Window)ctor.Invoke([new HashSet<string>(),NullLogger.Instance,child,null,
+                (Func<IElectronicFormCreationInteraction,ElectronicFormCreationViewModel>)(interaction=>model=new(service,interaction,null,!child,child?new DocumentLinkScope(new DocumentNodeContext(1001),1001):null,new HashSet<string>(),NullLogger<ElectronicFormCreationViewModel>.Instance)),
+                noAction,noAction,(Func<ContentControl,IElectronicFormDisplay>)(panel=>{web=panel;return display;})]);
+            window.Owner=main;
+            Guid Identity(object panel)=>(Guid)panel.GetType().GetProperty("Identity",Instance)!.GetValue(panel)!;
+            Guid list=Identity(Field(window,"listWait")),browser=Identity(Field(window,"browserWait"));
+            window.Show();await reader.Entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            Check(reader.FirstOwner==list&&((FrameworkElement)Field(window,"choices")).Cursor==Cursors.Wait&&web!.Cursor is null,(child?"Child":"Main")+"ActualWorkflowInitialSqlWaitsOnlyChooserPanel");
+            reader.Release.TrySetResult();await (Task)Field(window,"initial");await Task.Delay(30);
+            Check(model!.LastRouteResult.State==ElectronicFormRouteState.ChoiceRequired&&((FrameworkElement)Field(window,"choices")).Cursor is null,(child?"Child":"Main")+"ActualWorkflowInitialReaderCleanupReleasesChooser");
+            display.Showing=()=>Check(DatabaseActivity.CurrentPanelOwner==browser,(child?"Child":"Main")+"ActualWorkflowShowUsesRegisteredBrowserRole");
+            if(child){model.SelectedContractId=21;await model.OpenChildCommand.ExecuteAsync();}
+            else {model.SelectedTypeId=10;await model.OpenNewCommand.ExecuteAsync();}
+            Check(model.State==ElectronicFormCreationState.EditorOpened,(child?"Child":"Main")+"ActualWorkflowPreparesAndOpensOwnedDisplay");
+            if(child)Check(reader.ContractOwners.All(id=>id==list),"ChildContractDiscoveryAndReauthorizationStayOnChooser");
+            else Check(reader.TypeOwners.All(id=>id==browser),"MainTypePreparationUsesBrowserPanel");
+            await Call(window,"CloseOwnedAsync");main.Activate();
+        }
+    }
+    private sealed class WorkflowReader:IElectronicFormCreationReader
+    {
+        internal readonly TaskCompletionSource Entered=new(TaskCreationOptions.RunContinuationsAsynchronously),Release=new(TaskCreationOptions.RunContinuationsAsynchronously);
+        internal Guid? FirstOwner;
+        internal readonly List<Guid?> ContractOwners=[],TypeOwners=[];
+        private bool held;
+        private async Task Observe(bool contracts,CancellationToken token)
+        {
+            if(contracts)ContractOwners.Add(DatabaseActivity.CurrentPanelOwner);else TypeOwners.Add(DatabaseActivity.CurrentPanelOwner);
+            using var sql=await DatabaseActivity.EnterAsync();
+            if(!held){held=true;FirstOwner=DatabaseActivity.CurrentPanelOwner;Entered.TrySetResult();await Release.Task.WaitAsync(token);}
+        }
+        public async Task<ElectronicFormTypePage?> ReadTypesAsync(int? person,PageRequest page,CancellationToken token)
+        {using var sql=await DatabaseActivity.EnterAsync();FirstOwner=DatabaseActivity.CurrentPanelOwner;held=true;Entered.TrySetResult();await Release.Task.WaitAsync(token);return new([new(10,"Fixture","https://fixture.invalid/form",false,1)],false);}
+        public async Task<ElectronicFormType?> ReadTypeAsync(int id,int? person,CancellationToken token){await Observe(false,token);return new(10,"Fixture","https://fixture.invalid/form",false,1);}
+        public async Task<ElectronicFormContractPage?> ReadContractsAsync(DocumentReadContext context,int id,PageRequest page,CancellationToken token){await Observe(true,token);return new([new(21,"Contract A"),new(22,"Contract B")],false,"https://fixture.invalid/form");}
+        public async Task<ElectronicFormContract?> ReadContractAsync(DocumentReadContext context,int id,int contract,CancellationToken token){await Observe(true,token);return new(contract,"Contract A");}
+    }
+    private sealed class WorkflowPolicy:IElectronicFormCreationPolicy
+    {public Uri Resolve(NewElectronicFormNavigation navigation)=>new("https://fixture.invalid/form");public Uri Resolve(ChildElectronicFormNavigation navigation)=>new("https://fixture.invalid/form");}
+    private sealed class WorkflowProperties:IDocumentPropertyStore
+    {
+        public Task<DocumentPropertySnapshot?> ReadAsync(DocumentReadContext context,int id,CancellationToken token)
+        {var at=new DateTime(2026,10,1);return Task.FromResult<DocumentPropertySnapshot?>(new(id,1,new(10,"Fixture","",DateOnly.FromDateTime(at),false,""),at,1,1,at,at,[],[],false,true,0,DocumentPropertyFields.All));}
+        public Task<DocumentPropertyFacts?> ReadFactsAsync(DocumentReadContext context,int id,DocumentPropertyDraft draft,CancellationToken token)=>throw new NotSupportedException();
+        public Task<DocumentPropertyWrite> SaveAsync(DocumentReadContext context,DocumentPropertyReview review,CancellationToken token)=>throw new NotSupportedException("Read-only fixture");
     }
     private sealed class Overlay:IDocumentPageOverlayComposer
     {
-        public Task<PageFrame> ComposeAsync(DocumentReadContext context,DocumentImageMetadata image,int page,int view,int stored,PageFrame frame,CancellationToken token)
-        { token.ThrowIfCancellationRequested();var pixels=(byte[])frame.Pixels.Clone();pixels[0]=(byte)(stampStore.HasStamp?255:0);return Task.FromResult(frame with{Pixels=pixels}); }
+        internal static Func<CancellationToken,Task>? BeforeCompose;
+        internal static bool FailNext;
+        public async Task<PageFrame> ComposeAsync(DocumentReadContext context,DocumentImageMetadata image,int page,int view,int stored,PageFrame frame,CancellationToken token)
+        { token.ThrowIfCancellationRequested();if(BeforeCompose is { } before)await before(token);token.ThrowIfCancellationRequested();if(FailNext){FailNext=false;throw new IOException("Controlled post-commit composed-page error");}var pixels=(byte[])frame.Pixels.Clone();pixels[0]=(byte)(stampStore.HasStamp?255:0);return frame with{Pixels=pixels}; }
     }
     private sealed class StampStore:IDocumentSignatureStore
     {
@@ -468,9 +543,11 @@ internal static class Program
         internal static Func<CancellationToken,Task>? BeforeRender;
         internal static bool FailNext;
         public async Task<PageFrame> RenderAsync(DocumentImage image,int page,int width,int height,int rotation,CancellationToken token)
-        {token.ThrowIfCancellationRequested();if(BeforeRender is { } before)await before(token);if(FailNext){FailNext=false;throw new IOException("Controlled post-commit rendition error");}int w=rotation%2==0?120:160,h=rotation%2==0?160:120;return new PageFrame(image.DeclaredPages,w,h,Enumerable.Repeat((byte)255,w*h*4).ToArray(),0);}
-        public async Task<PageFrame> RenderThumbnailAsync(DocumentImage image,int page,int width,int height,int rotation,CancellationToken token)
-            => (await RenderAsync(image,page,width,height,rotation,token)) with{Purpose=PageRenderPurpose.Thumbnail};
+        {token.ThrowIfCancellationRequested();if(BeforeRender is { } before)await before(token);if(FailNext){FailNext=false;throw new IOException("Controlled post-commit rendition error");}return BaseFrame(image,rotation);}
+        public Task<PageFrame> RenderThumbnailAsync(DocumentImage image,int page,int width,int height,int rotation,CancellationToken token)
+        {token.ThrowIfCancellationRequested();return Task.FromResult(BaseFrame(image,rotation) with{Purpose=PageRenderPurpose.Thumbnail});}
+        private static PageFrame BaseFrame(DocumentImage image,int rotation)
+        {int w=rotation%2==0?120:160,h=rotation%2==0?160:120;return new(image.DeclaredPages,w,h,Enumerable.Repeat((byte)255,w*h*4).ToArray(),0);}
         public ValueTask DisposeAsync()=>ValueTask.CompletedTask;
     }
     private sealed class Lifetime:IAsyncDisposable{public ValueTask DisposeAsync()=>ValueTask.CompletedTask;}

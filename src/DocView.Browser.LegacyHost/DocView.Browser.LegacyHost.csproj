@@ -6,8 +6,10 @@
     <PlatformTarget>x64</PlatformTarget>
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>../DocView.Presentation.Wpf/Assets/Shell/DocView.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="../DocView.Presentation.Wpf/Assets/Shell/DocView.ico" Link="Assets/Shell/DocView.ico" LogicalName="DocView.Browser.Icon" />
     <ProjectReference Include="../DocView.Browser.Contracts/DocView.Browser.Contracts.csproj" />
   </ItemGroup>
 </Project>
