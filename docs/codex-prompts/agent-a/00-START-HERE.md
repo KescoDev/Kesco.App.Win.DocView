@@ -1,3 +1,16 @@
+# Агент А — ACTIVE revision57
+
+Ветка **codex/agent-a-scanner-ui-57-2026-10-13**. Product база **9b1643a2680d313c4e9d768225d5fd3e19abceb1**. Сохранить local/untracked/experiments и безопасно перейти в свою новую ветку. Работу в codex/docview-rewrite и старых agent branches прекратить; не merge/force/reset/clean/rebase.
+
+1. [Текущее задание](../../tasks/agent-a-scanner-ui-57-2026-10-13.md).
+2. [Общий план/ownership57](../../tasks/parallel-scanner-pdf-sql-57-2026-10-13.md).
+3. [Review и распределённые замечания](../../audits/postmerge-review-57-2026-10-13/coordinator-review.md).
+
+Сканер/eager subtree, общий список и профиль, скрытие правых panes при0/>1 selection, левый поворот/edit icon. Б одновременно исправляет thumbnail/navigation state/PDF/SQL; не менять его state/cache files.
+Обычный push только своей новой ветки. По завершении report.md/json по задаче и stop for review. Protected host не читать/менять, факсы paused. Старые инструкции ниже исторические при конфликте, A55/A56/B WAIT более не активны.
+
+---
+
 # Актуальное назначение56 revision2 — 12.10.2026 22:25 МСК
 
 **Сейчас выполнить A55 + [A-THUMBNAIL-SQL-56](../../tasks/agent-a-thumbnail-sql-56-2026-10-12.md) непосредственно в codex/docview-rewrite.** Исправления миниатюр переданы вам из бывшего B56 целиком и включены в текущую проверку merge. Новую ветку не создавать, не ждать отдельного разрешения или review для этой реализации. Общий аудит SQL больше вам не назначен. Обычные commits/push integration разрешены в этом расширенном scope; после обоих отчётов остановиться для review. [План56 revision2](../../tasks/parallel-sql-optimization-56-2026-10-12.md) заменяет старое распределение ниже. Protected file/frozen cursor/SQL120/fax pause прежние.

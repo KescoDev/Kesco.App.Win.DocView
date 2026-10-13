@@ -1,3 +1,12 @@
+# Текущие задания revision57 — 13.10.2026
+
+Пользователь считает merge выполненным. Postmerge HEAD **9b1643a2680d313c4e9d768225d5fd3e19abceb1** принят как общая база новых веток; [scoped review/замечания](docs/audits/postmerge-review-57-2026-10-13/coordinator-review.md). Координатор Windows/GUI не запускал.
+- **А ACTIVE A-SCANNER-UI-57**, **codex/agent-a-scanner-ui-57-2026-10-13**, [задание А](docs/tasks/agent-a-scanner-ui-57-2026-10-13.md): «Сканер» как сам корень без дублирования UNC, полное рекурсивное чтение дерева без lazy load, единый стиль/профиль колонок/сортировки всех основных document lists, справа ничего при0/>1 selection, левый поворот и отдельная edit icon.
+- **Б ACTIVE B-PDF-NAVIGATION-SQL-57**, **codex/agent-b-pdf-navigation-sql-57-2026-10-13**, [задание Б](docs/tasks/agent-b-pdf-navigation-sql-57-2026-10-13.md): исправить keyboard selection rollback, установить/исправить повторную визуальную загрузку PDF miniatures и продолжить оставшуюся SQL оптимизацию с actual executor counts.
+[План57 и исключительное владение](docs/tasks/parallel-scanner-pdf-sql-57-2026-10-13.md) выше прежних A55/A56 ACTIVE/B WAIT/integration-write назначений. А surfaces/Commands/icons/scanner/lists; Б lanes/state/cache/workers/SQL. Protected host/frozen timeout/cursor unchanged, факсы paused. Ordinary push только своей новой ветки; integration/main/чужие refs read-only. Сохранить local/untracked/experiments; no force/reset/clean/rebase. Б не должен продолжать прямые product commits в integration. Публикация не запускает внешние процессы.
+
+---
+
 # Уточнение56 revision2 — 12.10.2026 22:25 МСК
 
 **А выполняет исправления миниатюр сейчас**, вместе с текущей A55 проверкой merge, непосредственно в **codex/docview-rewrite**. [A-THUMBNAIL-SQL-56](docs/tasks/agent-a-thumbnail-sql-56-2026-10-12.md) передан А целиком; это разрешённое расширение product scope, не только minimal integration defects. Новую ветку для А не создавать и завершения review для начала этой доработки не ждать.

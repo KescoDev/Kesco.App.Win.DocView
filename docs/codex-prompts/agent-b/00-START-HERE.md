@@ -1,3 +1,16 @@
+# Агент Б — ACTIVE revision57
+
+Ветка **codex/agent-b-pdf-navigation-sql-57-2026-10-13**. Product база **9b1643a2680d313c4e9d768225d5fd3e19abceb1**. Сохранить local/untracked/experiments и безопасно перейти в свою новую ветку. Работу в codex/docview-rewrite и старых agent branches прекратить; не merge/force/reset/clean/rebase.
+
+1. [Текущее задание](../../tasks/agent-b-pdf-navigation-sql-57-2026-10-13.md).
+2. [Общий план/ownership57](../../tasks/parallel-scanner-pdf-sql-57-2026-10-13.md).
+3. [Review и распределённые замечания](../../audits/postmerge-review-57-2026-10-13/coordinator-review.md).
+
+Keyboard selection, PDF cache/render и оставшаяся SQL оптимизация. А одновременно делает scanner/lists/surfaces/Commands.cs; в его файлы только exact handoff. TIFF gains/thumbnail batch/no-per-page-SQL сохранить.
+Обычный push только своей новой ветки. По завершении report.md/json по задаче и stop for review. Protected host не читать/менять, факсы paused. Старые инструкции ниже исторические при конфликте, A55/A56/B WAIT более не активны.
+
+---
+
 # Актуальное назначение56 revision2 — 12.10.2026 22:25 МСК
 
 **Пока WAIT_POSTMERGE55.** Бывшие исправления миниатюр B56 переданы А для выполнения прямо сейчас в integration. Ваше следующее задание — [B-SQL-OPTIMIZATION-56](../../tasks/agent-b-sql-optimization-56-2026-10-12.md), после принятия проверки/исправлений А и назначения отдельной ветки. До активации product работу не начинать; planned branch codex/agent-b-sql-optimization-56 пока не создана. [План56 revision2](../../tasks/parallel-sql-optimization-56-2026-10-12.md) заменяет старое распределение ниже. Protected file/frozen cursor/SQL120/fax pause прежние.

@@ -1,0 +1,31 @@
+# План57 — Сканер и единые списки / PDF-миниатюры, клавиатура и SQL
+13.10.2026 11:02 МСК. Merge считается выполненным по прямому решению пользователя. [Review](../audits/postmerge-review-57-2026-10-13/coordinator-review.md).
+Общая product база **9b1643a2680d313c4e9d768225d5fd3e19abceb1**, tree **13b3f6f04389a64a7066b821619cd9aecfa1da5c**. Coordinator assignment commit поверх меняет только docs.
+
+## Активные задания
+- А: **A-SCANNER-UI-57**, ветка **codex/agent-a-scanner-ui-57-2026-10-13**, [задание](agent-a-scanner-ui-57-2026-10-13.md).
+- Б: **B-PDF-NAVIGATION-SQL-57**, ветка **codex/agent-b-pdf-navigation-sql-57-2026-10-13**, [задание](agent-b-pdf-navigation-sql-57-2026-10-13.md). Включает остаток прежнего B-SQL-OPTIMIZATION-56 с учётом уже выполненных Б изменений.
+Прежние A55/A56 ACTIVE и B WAIT отменены. Оба безопасно переходят в свою новую ветку, сохраняя local/untracked/experiments. В integration больше не правят. Старые ветки не merge/rebase, main/legacy/submodules/tags не меняют. No force/reset/clean. Публикация задания не запускает процессы.
+
+## Один physical file — один владелец
+А:
+- MainWindow/**, DocumentWindow/** (только UI этих требований), WPF Content/DocumentContentSurface*.cs, DocumentEditor/DocumentEditorSurface*.cs, Signatures/DocumentSignaturesPane.cs, Controls/CommandIcons.cs и shared list style/resources, Workspace/Core Archive/Preferences list profile UI, tree/scanner/files navigation.
+- Application/Workspace/**, Infrastructure/Preferences/*WorkspaceDisplay* и *ExternalListProfile*, Infrastructure/Acquisition/ExternalDirectoryAccess.cs, scanner folder discovery/catalog/DTO и их settings/registry-read adapters. Никаких fax изменений.
+- **PreviewViewModel.Commands.cs** и при необходимости новый **PreviewViewModel.Rotation57.cs** — для добавления левого поворота. Использовать existing LoadAsync/display contracts; все остальные PreviewViewModel files у Б. Не менять их ради toolbar.
+Б:
+- WPF Content/ThumbnailLane.cs, ThumbnailTilePanel.cs, ThumbnailVisuals.cs; DocumentEditor/EditorThumbnailLane.cs, относящиеся к viewport/navigation coordinators вне A surfaces.
+- Core Content/**, Core DocumentEditorViewModel/** КРОМЕ protected host, Core PreviewViewModel/** КРОМЕ Commands.cs/Rotation57.cs у А.
+- Application/Content/**, Application/DocumentEditingSession/**, Imaging.Contracts/backends, Infrastructure/EditingWorkerTransport/** и ProcessEditingArtifactProvider/**, runtime session/renderer adapters; SQL provider/read-service оптимизации вне A Workspace/scanner scope, общий DataAccess/диагностика только причинно необходимые. Frozen timeout/activity/cursor без изменений.
+- Application/Signatures/DocumentStamp* / signatures services и связанные providers — Б для продолжения operation-local SQL review. WPF signature layout — А.
+Shared Program/startup/composition/csproj — А; Б передаёт точный minimal patch/API handoff при необходимости. A surface files нельзя параллельно править Б для keyboard/viewport wiring: handoff в docs/handoffs/agent-b-57/; обратный handoff А в docs/handoffs/agent-a-57/. Независимые изменения продолжать, не ждать всю чужую ветку.
+Existing dedicated tests следуют владельцу production subject; смешанные tests редактирует один явно записанный в handoff владелец, иначе добавить отдельный scoped test file. New tools/tests/report roots каждого отдельные. Общие AGENTS/START/state/план/реестры — координатор; агенты подают отдельные proposals.
+Точная перекрывающаяся точка уже разделена: А toolbar/visibility + Commands.cs; Б state machine/navigation/cache + PreviewViewModel.cs. Публичные сигнатуры existing commands/LoadAsync не менять без handoff.
+
+## Общие правила
+Сканер: пользователь прямо заменил lazy subtree на полное рекурсивное чтение при выборе. Асинхронность/виртуализация UI/постепенная доставка уже найденных узлов допустимы, зависимость перечисления от раскрытия/скролла запрещена. Это не разрешение заранее декодировать каждый файл.
+Один общий вид/настройки всех нефаксовых document lists главного окна; не отдельные одинаково выглядящие профили. Правые panes при0/>1 document selection скрыты целиком.
+Thumbnail access/version/copies checks только при image load; rotations missing group одной выборкой. Не вернуть per-page SQL ради PDF/keyboard fix. Base-only, без stamps/наложенных annotations; baked pixels сохраняются; full-view/save/print/export сохраняют overlays. Full-page cacheOFF/default Managed.
+CommandTimeout120 central, каждый actual SQL сопровождается общим wait cursor до cleanup, outer budgets/caller cancel прежние. SQL2008R2/legacy server effects/schemaOFF, independent registry-first DS, raw console/protected file logs/SingleInstance прежние.
+Protected src/DocView.Presentation.Core/DocumentEditorViewModel/DocumentEditingHostService.cs не читать/менять/хешировать. Frozen DatabaseAwareDeadline/DatabaseActivity/DatabaseWaitCursor. Факсы/close122 paused; стиль существующего shared ресурса не повод реализовывать/проверять fax workflow.
+Никаких production writes/DDL/ACL/registry changes ради теста, deployments или foreign process cleanup. Own finite processes/fixtures, без общего stand lock. Focused tests и нужные GUI действия; не Full/corpus/soak. Реальную недоступную среду отмечать отдельно от source/synthetic PASS.
+После отчётов обоих — coordinator review. Merge агентам не разрешён.
