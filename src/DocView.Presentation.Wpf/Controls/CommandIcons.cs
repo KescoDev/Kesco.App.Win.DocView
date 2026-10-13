@@ -35,7 +35,7 @@ internal static class CommandIcons
         ["Preview.First"] = "editor-previous.png",
         ["Preview.Last"] = "editor-next.png",
         ["Preview.Go"] = "editor-next.png",
-        ["Preview.Edit"] = "editor-selection.png",
+        ["Preview.Edit"] = "vector-pencil",
         ["Editor.ReturnToPreview"] = "viewer-return.png",
         ["Properties.Rights.Previous"] = "editor-previous.png",
         ["Properties.Rights.Next"] = "editor-next.png",
@@ -116,6 +116,7 @@ internal static class CommandIcons
     /// <summary>Creates a fresh decorative Image for a known action; unknown actions retain their text.</summary>
     internal static Image? Create(string action)
     {
+        if (action == "Preview.Edit") return Pencil59();
         if (!Commands.TryGetValue(action, out string? file)) return null;
         if (!Cache.TryGetValue(file, out var source))
         {
@@ -137,6 +138,20 @@ internal static class CommandIcons
         disabled.Setters.Add(new Setter(UIElement.OpacityProperty, .4)); style.Triggers.Add(disabled); image.Style = style;
         RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.NearestNeighbor);
         AutomationProperties.SetAutomationId(image, "Icon." + action); DialogCaptions.Name(image, "Иконка команды"); return image;
+    }
+    private static Image Pencil59()
+    {
+        // Vector geometry stays sharp at fractional/high DPI and uses system theme colors.
+        var drawing = new DrawingGroup(); var outline = new Pen(SystemColors.ControlTextBrush, .8);
+        drawing.Children.Add(new GeometryDrawing(SystemColors.HighlightBrush, outline, Geometry.Parse("M3,10 L10,3 L13,6 L6,13 Z")));
+        drawing.Children.Add(new GeometryDrawing(SystemColors.ControlLightLightBrush, outline, Geometry.Parse("M3,10 L6,13 L2,14 Z")));
+        drawing.Children.Add(new GeometryDrawing(SystemColors.ControlTextBrush, null, Geometry.Parse("M2,14 L2.5,12 L4,13.5 Z")));
+        drawing.Children.Add(new GeometryDrawing(SystemColors.ControlBrush, outline, Geometry.Parse("M10,3 L12,1 L15,4 L13,6 Z")));
+        var source = new DrawingImage(drawing); source.Freeze();
+        var image = new Image { Source = source, Width = 16, Height = 16, Stretch = Stretch.Uniform, Focusable = false, IsHitTestVisible = false };
+        var style = new Style(typeof(Image)); var disabled = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
+        disabled.Setters.Add(new Setter(UIElement.OpacityProperty, .4)); style.Triggers.Add(disabled); image.Style = style;
+        AutomationProperties.SetAutomationId(image, "Icon.Preview.Edit"); DialogCaptions.Name(image, "Редактировать изображение"); return image;
     }
     /// <summary>Replaces a source icon-only command without changing its behavior or accessible caption.</summary>
     internal static void Toolbar(Button button, string action, string caption)
