@@ -56,6 +56,7 @@ internal sealed class ElectronicFormWorkflowWindow : Window, IOwnedLookupWindow,
         if (closing) return lateFailure ?? new(ElectronicFormRouteState.Cancelled);
         var command = editor?.RecheckRouteCommand ?? creation?.RecheckRouteCommand;
         if (command is null || !command.CanExecute(null)) return new(ElectronicFormRouteState.Pending);
+        using var route = browserWait.Route();
         var task = command.ExecuteAsync();
         await task.WaitAsync(token); token.ThrowIfCancellationRequested();
         return lateFailure ?? editor?.LastRouteResult ?? creation?.LastRouteResult ?? new(ElectronicFormRouteState.Failed);
@@ -109,7 +110,7 @@ internal sealed class ElectronicFormWorkflowWindow : Window, IOwnedLookupWindow,
         };
         previous.Click += async (_, _) => await PageAsync(-100); next.Click += async (_, _) => await PageAsync(100);
         void Action(string caption, string id, AsyncUiCommand command)
-        { var button = LegacyParityVisuals.ActionButton(new Button { Content = caption, MinWidth = 95, Height = 27, Margin = new Thickness(4), Command = command }); DesktopLanguagePresentation.Mark(button, ContentControl.ContentProperty); AutomationProperties.SetAutomationId(button, id); actions.Children.Add(button); }
+        { var button = LegacyParityVisuals.ActionButton(new Button { Content = caption, MinWidth = 95, Height = 27, Margin = new Thickness(4), Command = new PanelScopedCommand(command, id == "EForm.Reload" ? listWait : browserWait) }); DesktopLanguagePresentation.Mark(button, ContentControl.ContentProperty); AutomationProperties.SetAutomationId(button, id); actions.Children.Add(button); }
         if (editor is not null)
         { selection.Visibility = Visibility.Collapsed; Action("Открыть", "EForm.Open", editor.OpenCommand); Action("Обновить сохранённую форму", "EForm.Observe", editor.ObserveSavedCommand); editor.PropertyChanged += Changed; }
         else if (creation is not null)
@@ -130,6 +131,7 @@ internal sealed class ElectronicFormWorkflowWindow : Window, IOwnedLookupWindow,
         ElectronicFormRouteResult result;
         try
         {
+            using var route = editor is not null || child ? browserWait.Route() : listWait.Route();
             await InitializeAsync(); result = lateFailure ?? editor?.LastRouteResult ?? creation?.LastRouteResult ?? new(ElectronicFormRouteState.Failed);
             if (result.State == ElectronicFormRouteState.Pending) result = new(ElectronicFormRouteState.Failed);
         }
@@ -154,6 +156,7 @@ internal sealed class ElectronicFormWorkflowWindow : Window, IOwnedLookupWindow,
     }
     private Task PageAsync(int delta)
     {
+        using var route = listWait.Route();
         if (closing || creation is null) return Task.CompletedTask;
         return (child ? creation.LoadContractsCommand : creation.LoadTypesCommand).ExecuteAsync(Math.Max(0, checked((child ? creation.ContractOffset : creation.TypeOffset) + delta)));
     }

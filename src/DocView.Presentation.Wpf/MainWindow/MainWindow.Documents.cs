@@ -101,7 +101,7 @@ internal sealed partial class MainWindow
         }
         await ApplyOverlayReceiptsAsync(token);
         }
-        finally { applyingOverlays = false; }
+        finally { applyingOverlays = false; if (!closing) UpdateState(); }
     }
     private void EditingViewsChanged(object? sender, EventArgs args) => UpdateDocumentSubscriptions();
 

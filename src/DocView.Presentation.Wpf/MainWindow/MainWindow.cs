@@ -554,7 +554,8 @@ internal sealed partial class MainWindow : Window
         shell.UpdateViewState(new(closing, workWindow is not null || nativeSaveBusy || NativeCommandIsOpen || externalOpening, catalogDialog is not null, searchActionBusy,
             Initializing: initializingWorkspace, NativeOperationOpen: NativeCommandIsOpen, NativeCopyReady: NativeCopyReady));
         UpdateMessageNoticeActor();
-        notifications.SetAvailability(!closing && archiveLoaded && (RootCanReconcile || ActiveDocumentChild),
+        notifications.SetAvailability(!closing && archiveLoaded && (RootCanReconcile || ActiveDocumentChild ||
+            applyingOverlays && OverlayViews().Any(view => view.Surface.OverlayGuardInProgress)),
             !ActiveDocumentChild && (workspace.IsBusy || workspace.IsCardBusy));
         if (deferredRootRefresh && RootCanReconcile && !workspace.IsBusy && !workspace.IsCardBusy)
         { deferredRootRefresh = false; notifications.RequestReconciliation(); }

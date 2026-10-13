@@ -18,6 +18,7 @@ internal sealed partial class DocumentContentSurface
         waitBindings.Add(viewerWait.Bind(preview, "Content"));
         waitBindings.Add(thumbnailsWait.Bind(preview, "Thumbnails"));
         waitBindings.Add(browserWait.Bind(preview, "Browser"));
+        if (electronic is not null) waitBindings.Add(browserWait.Bind(electronic, "Browser"));
     }
     private void UpdateWaitPanels()
     {

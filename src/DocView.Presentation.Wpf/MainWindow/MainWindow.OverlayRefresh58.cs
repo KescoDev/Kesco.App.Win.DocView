@@ -45,7 +45,7 @@ internal sealed partial class MainWindow
     {
         if (closing || applyingOverlays) return;
         foreach (var view in OverlayViews())
-            if (view.Active && !view.Busy && !view.Surface.OverlayBusy && pendingOverlays.TryGetValue(view.Surface, out var scope))
+            if (view.Active && !view.Busy && !view.Surface.OverlayBusy && view.Surface.OverlayAutoRetry && pendingOverlays.TryGetValue(view.Surface, out var scope))
                 notifications.Publish(new(DatabaseNotificationKind.Document, DocumentId: scope.DocumentId) { SignatureOverlay = scope });
     }
     private void OverlayReadinessChanged(object? sender, EventArgs args) => WakeOverlays();
@@ -60,7 +60,7 @@ internal sealed partial class MainWindow
             if (view.Surface.CurrentOverlayScope != scope) { pendingOverlays.Remove(view.Surface); continue; }
             try { if (await view.Surface.RefreshSignatureOverlayAsync(scope, token)) pendingOverlays.Remove(view.Surface); }
             catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
-            catch (Exception error) { logger.LogError(error, "Committed signature overlay refresh failed for document {DocumentId}, image {ImageId}; receipt retained", scope.DocumentId, scope.ImageId); }
+            catch (Exception error) { view.Surface.RetainFailedOverlay(); logger.LogError(error, "Committed signature overlay refresh failed for document {DocumentId}, image {ImageId}; receipt retained", scope.DocumentId, scope.ImageId); }
         }
     }
 }
