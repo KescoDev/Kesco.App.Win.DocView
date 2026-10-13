@@ -1,6 +1,6 @@
 # Состав публикации — прямое указание пользователя 13.10.2026
 
-Текущий профиль поставки: Native TIFF; framework-dependent приложения используют установленный системный .NET 10 Desktop Runtime x64 по стандартному пути `C:\Program Files\dotnet`. Runtime в поставку не копировать, private/shared Runtime не создавать. Включать ImagingWorker и только LegacyBrowserHost; BrowserHost и DeploymentProbe не включать. Папку `deployment` полностью исключить из поставки, включая скрипты и документацию. Эти уже заданные параметры повторно не подтверждать. Инструменты deployment остаются в репозитории для разработчиков.
+Последнее указание пользователя: дополнительно собрать тот же Native TIFF состав с общим private runtime в папке `Runtime`, одним для DocView, ImagingWorker и LegacyBrowserHost; apphost использует относительный путь к этой папке. Предыдущая поставка с системным .NET 10 Desktop Runtime x64 по стандартному пути `C:\Program Files\dotnet` сохраняется отдельно. Включать ImagingWorker и только LegacyBrowserHost; BrowserHost и DeploymentProbe не включать. Папку `deployment` полностью исключить из поставки, включая скрипты и документацию. Эти уже заданные параметры повторно не подтверждать. Инструменты deployment остаются в репозитории для разработчиков.
 
 # Merge58 выполнен — А проверяет integration без GUI
 
