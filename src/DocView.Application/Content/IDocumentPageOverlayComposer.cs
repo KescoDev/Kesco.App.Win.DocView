@@ -3,6 +3,18 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Application;
 
+/// <summary>Immutable lightweight image overlays; composition performs no database work.</summary>
+public interface IDocumentImageDisplayOverlays
+{
+    long EncodedBytes { get; }
+    Task<PageFrame> ComposeAsync(int pageIndex, int viewQuarterTurns, int storedQuarterTurns, PageFrame frame, CancellationToken token);
+}
+/// <summary>Reads all encoded artwork and geometry once during explicit image preparation.</summary>
+public interface IDocumentImageDisplayOverlayLoader
+{
+    Task<IDocumentImageDisplayOverlays> LoadDisplayOverlaysAsync(DocumentReadContext context, DocumentImageMetadata image, CancellationToken token);
+}
+
 /// <summary>Authorized volatile overlays applied after reuse/decoding of an immutable file-only base rendition.</summary>
 /// <remarks>Content catalog owns the awaited request/deadline. Inputs remain immutable, result belongs to caller.
 /// Do not cache the returned frame using only TIFF/PDF source metadata; DB layers have independent revisions.</remarks>

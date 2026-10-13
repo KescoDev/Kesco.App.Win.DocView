@@ -184,6 +184,27 @@ public sealed partial class CatalogViewModel(CatalogBrowser browser) : INotifyPr
     public Task PageAsync(int direction) => direction is -1 or 1 ? Submit(false, token => nodeContext is { } node
         ? LoadNodePageAsync(node, direction < 0 ? Math.Max(0, Offset - 100) : HasMore ? checked(Offset + 100) : Offset, token)
         : LoadPathAsync(Path, direction < 0 ? Math.Max(0, Offset - 100) : HasMore ? checked(Offset + 100) : Offset, false, token)) : Task.CompletedTask;
+    /// <summary>Appends one server-ordered portion; changing path or selection cancels this queue entry.</summary>
+    public Task LoadMoreAsync()
+    {
+        if (closed || IsBusy || !HasMore || Preferences is not { } prefs) return Task.CompletedTask;
+        int next = checked(Offset + 100); var path = Path; var node = nodeContext; var request = new PageRequest(next, sort: Sort);
+        return Submit(false, async token =>
+        {
+            CatalogDocumentPage page;
+            if (node is not null)
+            {
+                var root = await browser.NodeDetailsAsync(node, node.RootDocumentId, token); token.ThrowIfCancellationRequested();
+                if (root is null) { Documents = []; HasMore = false; Details = null; LinkedDocuments = []; Status = "Закреплённый документ больше недоступен."; return; }
+                page = await browser.LinkedAsync(node.RootDocumentId, node.Direction, request, token);
+            }
+            else page = await browser.DocumentsAsync(path, prefs, request, token);
+            token.ThrowIfCancellationRequested();
+            Documents = Documents.Concat(page.Items).DistinctBy(row => row.DocumentId).ToArray();
+            Offset = next; HasMore = page.HasMore; Status = $"Документы: {Documents.Count}.";
+            if (page.ReachedOriginalLimit) Status += " Достигнут исходный лимит списка: уточните фильтры каталога.";
+        });
+    }
     /// <summary>Loads only the selected current-page row; a recycled/stale row cannot authorize metadata access.</summary>
     public Task SelectDocumentAsync(int id) => Submit(false, async token =>
     {

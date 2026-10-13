@@ -45,7 +45,10 @@ internal sealed partial class FoundSearchWindow : Window
     private readonly DataGrid results;
     private readonly TextBlock status;
     private readonly TextBlock integrityError;
-    private readonly Button replace, intersect, add, refresh, previous, next, cancel;
+    private readonly Button replace, intersect, add, refresh, cancel;
+    private readonly IncrementalRows59<FoundDocument> visibleRows59 = new();
+    private IncrementalGrid59? paging59;
+    private bool rendering59;
     private readonly Button removeFound;
     private readonly Button openFound;
     private bool closing;
@@ -86,11 +89,9 @@ internal sealed partial class FoundSearchWindow : Window
         integrityError = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = System.Windows.Media.Brushes.Firebrick, Margin = new Thickness(0, 0, 0, 8) };
         AutomationProperties.SetAutomationId(integrityError, "Found.IntegrityError"); footer.Children.Add(integrityError);
         var navigation = new WrapPanel(); footer.Children.Add(navigation);
-        refresh = Button("Обновить", "Refresh", controller.RefreshAsync);
-        previous = Button("Назад", "Previous", () => controller.ChangePageAsync(-1));
-        next = Button("Далее", "Next", () => controller.ChangePageAsync(1));
+        refresh = Button("Обновить", "Refresh", async () => { await controller.RefreshAsync(); paging59?.Retry(); });
         cancel = Button("Отмена операции", "Cancel", () => { controller.Cancel(); return Task.CompletedTask; });
-        foreach (var button in new[] { refresh, previous, next, cancel }) navigation.Children.Add(button);
+        foreach (var button in new[] { refresh, cancel }) navigation.Children.Add(button);
         removeFound = Button("Удалить из найденных", "RemoveFound", RemoveSelectedAsync);
         navigation.Children.Add(removeFound);
         openFound = Button("Расположения / добавить в работу…", "OpenDocument", OpenSelectedDocumentAsync);
@@ -101,6 +102,11 @@ internal sealed partial class FoundSearchWindow : Window
         VirtualizingPanel.SetVirtualizationMode(results, VirtualizationMode.Recycling);
         VirtualizingPanel.SetCacheLength(results, new VirtualizationCacheLength(0));
         AutomationProperties.SetAutomationId(results, "Found.Results");
+        results.CanUserSortColumns = false;
+        results.ItemsSource = visibleRows59.Items;
+        paging59 = new(results, () => !closing && !controller.IsBusy && controller.HasMore,
+            () => controller.Items.Count, controller.LoadMoreAsync,
+            error => this.logger.LogWarning(error, "Found incremental read failed"));
         var rowStyle = new Style(typeof(DataGridRow));
         rowStyle.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, new Binding(nameof(FoundDocument.DocumentId)) { StringFormat = "Found.Document.{0}" }));
         results.RowStyle = rowStyle;
@@ -110,7 +116,7 @@ internal sealed partial class FoundSearchWindow : Window
             results.Columns.Add(new DataGridTextColumn { Header = header, Binding = new Binding(property), Width = property == nameof(FoundDocument.Title) ? new DataGridLength(1, DataGridLengthUnitType.Star) : DataGridLength.Auto });
         layout.Children.Add(results); Content = layout;
         controller.PropertyChanged += Changed;
-        Closed += (_, _) => shutdown.NotifyClosed();
+        Closed += (_, _) => { paging59.Dispose(); shutdown.NotifyClosed(); };
         inputTabs.SelectionChanged += async (_, e) =>
         {
             if (!ReferenceEquals(e.Source, inputTabs)) return;
@@ -234,7 +240,11 @@ internal sealed partial class FoundSearchWindow : Window
     private void Changed(object? sender, PropertyChangedEventArgs e) => UpdateState();
     private void UpdateState()
     {
-        results.ItemsSource = controller.Items; status.Text = controller.Status;
+        if (rendering59) return;
+        rendering59 = true;
+        try { visibleRows59.Set(controller.Items); }
+        finally { rendering59 = false; }
+        paging59?.Update(controller.Items.FirstOrDefault()); status.Text = controller.Status;
         UpdateCriteriaState();
         integrityError.Text = controller.IntegrityError;
         integrityError.Visibility = controller.IntegrityError.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
@@ -266,8 +276,6 @@ internal sealed partial class FoundSearchWindow : Window
         }
         replace.IsEnabled = intersect.IsEnabled = add.IsEnabled = controller.CanSearch && documentWindow is null;
         refresh.IsEnabled = !controller.IsBusy;
-        previous.IsEnabled = !controller.IsBusy && controller.Offset > 0;
-        next.IsEnabled = !controller.IsBusy && controller.HasMore;
         cancel.IsEnabled = controller.IsBusy;
         removeFound.IsEnabled = controller.SupportsRemoval && controller.CanSearch && documentWindow is null && results.SelectedItem is FoundDocument;
         openFound.IsEnabled = controller.CanSearch && documentWindow is null && documentWorkFactory is not null && results.SelectedItem is FoundDocument;

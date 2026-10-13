@@ -9,8 +9,30 @@ namespace DocView.Persistence.SqlServer;
 /// or one bounded appearance per call. DataAccess owns connection/reader disposal; caller owns deadlines.
 /// The original TVF uses NOLOCK internally; Application cross-checks persisted signatures but does not claim
 /// a transactionally locked snapshot or durable write authority. Missing rotation rows mean the original zero.</remarks>
-public sealed class SqlDocumentStampOverlayReader(IDatabaseExecutor database) : IDocumentStampOverlayReader
+public sealed class SqlDocumentStampOverlayReader(IDatabaseExecutor database) : IDocumentStampOverlayReader, IDocumentImageStampReader
 {
+    public async Task<IReadOnlyList<DocumentStampOverlaySource>?> ReadImageDisplayAsync(DocumentSignatureScope scope,CancellationToken token)
+    {
+        var values = Parameters(scope,1,out var guard);
+        values["Limit"] = DocumentStampOverlayService.MaximumStamps + 1;
+        values["MaximumBytes"] = DocumentStampCatalogService.MaximumAppearanceBytes;
+        values["MaximumImageBytes"] = DocumentStampOverlayService.MaximumDisplayImageBytes;
+        var rows = await Query("Stamp.DisplayImage",guard + $$"""
+            SELECT TOP (@Limit) {{Projection}},
+                CASE WHEN s.ТипПодписи = 100
+                    AND DATALENGTH(s.Изображение) BETWEEN 1 AND @MaximumBytes
+                    AND SUM(CASE WHEN s.ТипПодписи = 100 THEN CONVERT(bigint,COALESCE(DATALENGTH(s.Изображение),0)) ELSE 0 END) OVER() <= @MaximumImageBytes
+                    THEN CONVERT(varbinary(max),s.Изображение) ELSE NULL END AS Encoded
+            FROM dbo.vwИзображенияДокументов i
+            LEFT JOIN dbo.fn_ШтампыНаИзображении(@ImageId) s ON s.КодИзображенияДокумента = i.КодИзображенияДокумента AND s.ТипПодписи IN (100,101)
+            WHERE i.КодИзображенияДокумента = @ImageId AND i.КодДокумента = @DocumentId
+            ORDER BY s.КодПодписиДокумента;
+            """,values,token).ConfigureAwait(false);
+        token.ThrowIfCancellationRequested();
+        if(rows.Count == 0) return null;
+        if(rows.Count > DocumentStampOverlayService.MaximumStamps || rows.Count > 1 && rows.Any(x => x.Id is null)) throw new InvalidDataException("Invalid image display stamps.");
+        return rows.Where(x => x.Id is not null).Select(x => new DocumentStampOverlaySource(x.Overlay(),x.Encoded)).ToArray();
+    }
     /// <inheritdoc/>
     public async Task<DocumentStampPageSource?> ReadPageAsync(DocumentSignatureScope scope, int page, CancellationToken token)
     {

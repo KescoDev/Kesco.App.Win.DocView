@@ -12,6 +12,15 @@ namespace DocView.Persistence.SqlServer;
 /// </remarks>
 public sealed class SqlStandImageCatalog(IDatabaseExecutor database, string machineName) : IDocumentImageCatalog
 {
+    public async Task<IReadOnlyDictionary<int,int>> ReadMainImageRotationsAsync(DocumentReadContext context,DocumentImage image,CancellationToken token)
+    {
+        var content = new SqlDocumentContentReader(database,machineName);
+        var snapshot = await content.ReadAsync(context,image.DocumentId,token).ConfigureAwait(false);
+        var metadata = snapshot?.Images.SingleOrDefault(x=>x.ImageId==image.ImageId);
+        if(metadata is null || snapshot!.MainImageId!=image.ImageId || metadata.Pages!=image.DeclaredPages || metadata.Format!=image.Format)
+            throw new DocumentContentException("Main image changed during load.");
+        return await content.ReadImageRotationsAsync(context,metadata,token).ConfigureAwait(false);
+    }
     /// <inheritdoc />
     public Task<DocumentImage?> FindMainImageAsync(WorkFolderKey folder, int documentId, int pageIndex, CancellationToken cancellationToken)
         => FindMainImageInContextAsync(new WorkDocumentContext(folder), documentId, pageIndex, cancellationToken);

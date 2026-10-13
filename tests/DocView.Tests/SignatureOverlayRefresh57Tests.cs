@@ -95,8 +95,16 @@ public sealed class SignatureOverlayRefresh57Tests
         Assert.False(await refresh); await rotation;
         Assert.Equal(0, preview.OverlayRevision); Assert.Equal(0, preview.PageIndex); Assert.NotNull(preview.Frame);
     }
-    private sealed class Overlay(Func<bool> stamp) : IDocumentPageOverlayComposer
+    private sealed class Overlay(Func<bool> stamp) : IDocumentPageOverlayComposer, IDocumentImageDisplayOverlayLoader
     {
+        public Task<IDocumentImageDisplayOverlays> LoadDisplayOverlaysAsync(DocumentReadContext context, DocumentImageMetadata image, CancellationToken token)
+            => Task.FromResult<IDocumentImageDisplayOverlays>(new Snapshot(stamp()));
+        private sealed class Snapshot(bool stamp) : IDocumentImageDisplayOverlays
+        {
+            public long EncodedBytes => 0;
+            public Task<PageFrame> ComposeAsync(int page,int view,int stored,PageFrame frame,CancellationToken token)
+            { token.ThrowIfCancellationRequested(); return Task.FromResult(frame with { Pixels = [(byte)(stamp ? 255 : 0),0,0,255] }); }
+        }
         public Task<PageFrame> ComposeAsync(DocumentReadContext context, DocumentImageMetadata expected, int page,
             int view, int stored, PageFrame frame, CancellationToken token)
         { token.ThrowIfCancellationRequested(); return Task.FromResult(frame with { Pixels = [(byte)(stamp() ? 255 : 0), 0, 0, 255] }); }

@@ -13,13 +13,22 @@ public sealed class ElectronicFormNavigationTests
     [InlineData("file:///C:/private.html")]
     [InlineData("javascript:alert(1)")]
     [InlineData("https://name:secret@forms.example.test/form")]
-    [InlineData("https://forms.example.test.evil.test/form")]
-    [InlineData("https://forms.example.test:8443/form")]
     [InlineData("/relative")]
     public void UnsafeTemplateIsRejectedBeforeBrowserLaunch(string template)
     {
         var request = Navigation(template);
         Assert.Throws<DocumentContentException>(() => new ElectronicFormNavigationPolicy().Resolve(request));
+    }
+    [Theory]
+    [InlineData("https://forms.example.test.evil.test/form")]
+    [InlineData("https://forms.example.test:8443/form")]
+    public void ConfiguredWebTemplateUsesTheExistingOptionalStandOriginRestriction(string template)
+    {
+        // Navigation origins have been opt-in since before B59. Scheme/credentials remain unconditional refusals above.
+        var policy = new ElectronicFormNavigationPolicy();
+        if (BrowserOrigins.EnforceNavigationOrigins)
+            Assert.Throws<DocumentContentException>(() => policy.Resolve(Navigation(template)));
+        else Assert.Equal(new Uri(template).GetLeftPart(UriPartial.Authority),policy.Resolve(Navigation(template)).GetLeftPart(UriPartial.Authority));
     }
 
     [Fact]

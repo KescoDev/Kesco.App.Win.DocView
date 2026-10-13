@@ -10,7 +10,7 @@ public sealed class PageReadEfficiencyTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task WholeViewerLoadUsesTwoImageReadsAndRejectsSourceChangesDuringRender(bool change)
+    public async Task WholeViewerUsesLoadedDisplayAndRejectsActualChangeNotificationDuringRender(bool change)
     {
         var signatures = new DocumentSignatureServiceTests.Store();
         signatures.Current = signatures.Current with { Properties = signatures.Current.Properties with { Signatures = [] } };
@@ -18,12 +18,13 @@ public sealed class PageReadEfficiencyTests
         var pages = new Pages();
         var overlays = new DocumentStampOverlayService(pages, signatureService, NullLogger<DocumentStampOverlayService>.Instance, null!, null!);
         var source = new Source();
-        if (change) source.AfterRender = () => source.Rotation = 1;
         var composer = new DocumentStampPageComposer(source, signatureService, overlays, NullLogger<DocumentStampPageComposer>.Instance);
         var catalog = new DocumentContentCatalog(source, source, source, NullLogger<DocumentContentCatalog>.Instance, overlays: composer);
-        if (change) await Assert.ThrowsAsync<DocumentContentException>(() => catalog.RenderAsync(signatures.Current.Scope.Origin, source.Image, 0, 1600, 1600, 0, default));
+        await catalog.PrepareThumbnailsAsync(signatures.Current.Scope.Origin,source.Image,default);
+        if(change) source.AfterRender = () => { source.Rotation=1; catalog.InvalidateDisplay(signatures.Current.Scope.Origin,1,"ActualChangeNotification"); };
+        if (change) await Assert.ThrowsAnyAsync<OperationCanceledException>(() => catalog.RenderAsync(signatures.Current.Scope.Origin, source.Image, 0, 1600, 1600, 0, default));
         else Assert.NotNull(await catalog.RenderAsync(signatures.Current.Scope.Origin, source.Image, 0, 1600, 1600, 0, default));
-        Assert.Equal(2, source.PageReads); Assert.Equal(2, signatures.Reads); Assert.Equal(2, pages.Reads);
+        Assert.Equal(1, source.PageReads); Assert.Equal(0, signatures.Reads); Assert.Equal(1, pages.Reads);
     }
 
     [Theory]
@@ -94,7 +95,7 @@ public sealed class PageReadEfficiencyTests
     [InlineData("denied")]
     [InlineData("properties")]
     [InlineData("image")]
-    public async Task EditorRenderUsesTwoPropertyReadsAndRejectsPostRenderChanges(string change)
+    public async Task EditorReadUsesLoadedSnapshotAndExplicitRefreshObservesChanges(string change)
     {
         var fixture = new EditingFixture(); await using var owner = await fixture.OpenAsync();
         var state = await EditingFixture.State(owner); int reads = 0;
@@ -108,16 +109,19 @@ public sealed class PageReadEfficiencyTests
             return Task.CompletedTask;
         };
         var result = await owner.ExecuteAsync(new RenderEditingPage(state.Pages[0].Id, state.Revision, 1600, 1600), default);
-        Assert.Equal(change != "unchanged" ? EditingRequestOutcome.Unavailable : EditingRequestOutcome.Unchanged, result.Outcome);
-        if (change != "unchanged") { Assert.Null(result.Rendered); Assert.Equal(2, reads); }
-        else { Assert.NotNull(result.Rendered); Assert.Equal(2, reads); }
+        Assert.Equal(EditingRequestOutcome.Unchanged,result.Outcome); Assert.NotNull(result.Rendered); Assert.Equal(0,reads);
+        var refreshed=await owner.ExecuteAsync(new RevalidateEditing(),default);
+        Assert.True(reads>0);
+        Assert.Equal(change == "unchanged" ? DocumentEditingAvailability.Available : change == "denied" ? DocumentEditingAvailability.Denied : DocumentEditingAvailability.Conflict,refreshed.State!.Availability);
     }
 
-    sealed class Pages : IDocumentStampOverlayReader
+    sealed class Pages : IDocumentStampOverlayReader, IDocumentImageStampReader
     {
         internal int Reads, Rotation, ArtworkReads;
         internal DocumentStampOverlay[] Rows = [];
         internal Action? AfterRead;
+        public Task<IReadOnlyList<DocumentStampOverlaySource>?> ReadImageDisplayAsync(DocumentSignatureScope scope,CancellationToken token)
+        { token.ThrowIfCancellationRequested(); Reads++; return Task.FromResult<IReadOnlyList<DocumentStampOverlaySource>?>([]); }
         public Task<DocumentStampPageSource?> ReadPageAsync(DocumentSignatureScope scope, int page, CancellationToken token)
         {
             token.ThrowIfCancellationRequested(); Reads++;
@@ -137,11 +141,13 @@ public sealed class PageReadEfficiencyTests
             Assert.Equal(count, actual); After?.Invoke(); return frame with { SourceEvidence = null };
         }
     }
-    sealed class Source : IDocumentContentReader, IArchiveLocationProvider, IImagePageRenderer
+    sealed class Source : IDocumentContentReader, IArchiveLocationProvider, IImagePageRenderer, IDocumentImageRotationReader
     {
         internal readonly DocumentImageMetadata Image = DocumentViewerContentTests.Image(pages: 2);
         internal int PageReads, Rotation;
         internal Action? AfterRender;
+        public Task<IReadOnlyDictionary<int,int>> ReadImageRotationsAsync(DocumentReadContext context,DocumentImageMetadata image,CancellationToken token)
+            => Task.FromResult<IReadOnlyDictionary<int,int>>(new Dictionary<int,int>{{0,Rotation}});
         public Task<DocumentContentSnapshot?> ReadAsync(DocumentReadContext context, int document, CancellationToken token)
             => Task.FromResult<DocumentContentSnapshot?>(new(1, 10, false, [Image]));
         public Task<DocumentImagePage?> ReadPageAsync(DocumentReadContext context, int document, int image, int page, CancellationToken token)

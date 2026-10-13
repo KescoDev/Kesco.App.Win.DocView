@@ -526,7 +526,8 @@ internal static partial class Program
                         database, nativeSave, editingRuntime!.Artifacts, logging, cancellation, nativeFaxMail, subscriptionFactory, sqlCatalog, externalFolders, root, externalProfiles),
                     (parent, root, kind) => new NativeIncomingDesktop(root, main!.NativeFeatureActor, nativeSave, editingRuntime!.Artifacts, parent,
                         logging: logging, kind: kind, profiles: externalProfiles).CreateWindow(), logging.CreateLogger<NativeExternalFolders>(), token),
-                ResolveScannerFolder = token => externalFolders.ResolveScannerAsync(main!.NativeFeatureActor, incomingRoot, token)
+                ResolveScannerFolder = token => externalFolders.ResolveScannerAsync(main!.NativeFeatureActor, incomingRoot, token),
+                ResolveScannerFolders = token => externalFolders.ReadScannerRootsAsync(main!.NativeFeatureActor, incomingRoot, token)
             };
         }
         Task<(IPrintAdapter Adapter, IsolatedWindowsPrintAdapter Catalog, bool Enabled, string Printer)> CreateNativePrintAdapterAsync(int actor, DocumentImageMetadata image, CancellationToken token) =>
@@ -679,7 +680,7 @@ internal static partial class Program
             database is null ? null : CreateFormWorkflow, editingRuntime, CreateLocalOutput, demo ? DemoFeatureEntryComposition.Create(logging) : nativeFeatures, nativeSave,
             database is null ? null : CreateArchiveOutput,
             capture => new MessageSendViewModel(capture, new(composeService, ReadContentDetails), composeService, sendService, mailingService, catalogBrowser.SearchEmployeeNamesAsync),
-            new(composeService, ReadContentDetails), operatorLanguage);
+            new(composeService, ReadContentDetails), operatorLanguage, externalProfiles);
         using var errors = new DesktopExceptionObserver(application, main, logging.CreateLogger<DesktopExceptionObserver>(), main.RequestFatalShutdown, () => sink.DisposeAsync().AsTask());
         using var sqlNotificationsPresenter = new SqlErrorNotificationPresenter(main, sqlDiagnostics, () => operatorLanguage.UiLanguage);
         if (launches is not null)

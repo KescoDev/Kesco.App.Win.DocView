@@ -1,0 +1,5 @@
+﻿  DocView.Tests -> C:\docView_migration\docview_2nd_agent\tests\DocView.Tests\bin\tiff\Managed\Release\net10.0\DocView.Tests.dll
+Тестовый запуск для C:\docView_migration\docview_2nd_agent\tests\DocView.Tests\bin\tiff\Managed\Release\net10.0\DocView.Tests.dll (.NETCoreApp,Version=v10.0)
+Общее количество тестовых файлов (1), соответствующих указанному шаблону.
+
+Пройден!   : не пройдено     0, пройдено   146, пропущено     0, всего   146, длительность 1 s. - DocView.Tests.dll (net10.0)

@@ -45,6 +45,8 @@ public sealed class NativeBrowserView : HwndHost, IAsyncDisposable
 
     /// <summary>Reports safe browser states on the owning Dispatcher; page captions, URI and capabilities are omitted.</summary>
     public event EventHandler<BrowserNotice>? StateChanged;
+    /// <summary>Optional composition/test launcher; page input cannot configure this delegate.</summary>
+    public Action<Uri>? ExternalLinkLauncher { get; set; }
     public Task<int> WaitForExitAsync(CancellationToken token)
     {
         lock (sync) return (process ?? throw new InvalidOperationException("No attached browser.")).WaitForExitAsync(token);
@@ -80,7 +82,8 @@ public sealed class NativeBrowserView : HwndHost, IAsyncDisposable
             OwnedBrowserProcess? previous;
             lock (sync) { previous = process; process = null; endpoint = null; browserReady = false; }
             if (previous is not null) await previous.DisposeAsync();
-            created = new(hostExecutable, logger, (notice, ct) => PublishForAsync(created, notice, ct), SelectAsync);
+            created = new(hostExecutable, logger, (notice, ct) => PublishForAsync(created, notice, ct), SelectAsync,
+                uri => (ExternalLinkLauncher ?? WindowsWebLinkLauncher59.Open)(uri));
             int width, height; lock (sync) { width = wantedWidth; height = wantedHeight; process = created; endpoint = selectionEndpoint; }
             var capturedOrigins = new HashSet<string>(origins, StringComparer.Ordinal) { BrowserOrigins.Origin(address) };
             await created.StartAsync(handle, width, height, capturedOrigins, linked.Token);

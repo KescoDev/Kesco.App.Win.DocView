@@ -1,0 +1,81 @@
+{
+  "Passed": true,
+  "Failure": null,
+  "Checks": [
+    "ZeroSelectionHasNoReservedViewer",
+    "ScrollAppendPreservesWpfSelectionAndCard",
+    "ScrollLoadsSecondBoundedPageAndStopsAtEnd",
+    "ImageCommandBandPresent",
+    "EditUsesButtonWithoutCheckbox",
+    "RapidDownDownKeepsRequestedPage",
+    "CommandBandHeightDuringSlowPage",
+    "RapidReverseKeepsLatestRequestedPage",
+    "LatePageDoesNotRewindSelectionOrGeometry",
+    "ImageSwitchRetainsCommandBand",
+    "RapidVariantMouseSelectionKeepsLatestIntent",
+    "PageErrorRetainsCommandBand",
+    "PageAfterErrorLoadsNormally",
+    "RapidRightRightKeepsVariantIntent",
+    "KeyboardReachesElectronicFormTile",
+    "RapidLeftLeftAcrossFormKeepsFinalVariant",
+    "SourceClearRejectsLatePageAndRemovesViewer",
+    "MultipleSelectionCollapsesRightPane",
+    "ClearedSelectionCollapsesRightPane",
+    "ActualMainLoadsTwoIndependentScannerRoots",
+    "ScannerDescendantsBuiltBeforeExpansion",
+    "UnselectedScannerDirectoriesHaveNoEagerFileRows",
+    "ScannerInitiallyReadsOneBoundedFilePage",
+    "ScannerUsesExactLegacyFileColumns",
+    "ScannerScrollAppendsAllThreePagesWithoutDuplicates",
+    "ScannerWatcherRetainsLoadedExtentRowIdentityAndSelectedFolder"
+  ],
+  "Measurements": [
+    {
+      "Phase": "InitialImage",
+      "Height": 23,
+      "Width": 483,
+      "X": 345,
+      "Y": 25,
+      "Visibility": "Visible"
+    },
+    {
+      "Phase": "DuringSlowPage",
+      "Height": 23,
+      "Width": 483,
+      "X": 345,
+      "Y": 25,
+      "Visibility": "Visible"
+    },
+    {
+      "Phase": "AfterSlowPage",
+      "Height": 23,
+      "Width": 483,
+      "X": 345,
+      "Y": 25,
+      "Visibility": "Visible"
+    },
+    {
+      "Phase": "DuringImageSwitch",
+      "Height": 23,
+      "Width": 483,
+      "X": 345,
+      "Y": 25,
+      "Visibility": "Visible"
+    },
+    {
+      "Phase": "PageError",
+      "Height": 23,
+      "Width": 483,
+      "X": 345,
+      "Y": 25,
+      "Visibility": "Visible"
+    }
+  ],
+  "ActualWpf": true,
+  "Input": "WPF routed KeyDown and explicit control selection; no hardware input",
+  "SyntheticArchive": true,
+  "ProductionSql": false,
+  "Dpi": 1,
+  "Pid": 21476,
+  "ActiveCount": 0
+}

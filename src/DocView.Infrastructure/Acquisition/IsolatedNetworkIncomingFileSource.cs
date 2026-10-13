@@ -11,9 +11,12 @@ namespace DocView.Infrastructure;
 /// <remarks>Composition supplies an authorized UNC scope. Remote enumeration/open/watch/copy never runs in the UI
 /// process. Original handles stay open in the helper while consumers borrow the copied read-only FileStream. A killed
 /// helper cannot change the already captured local bytes. No failure/cancellation deletes or modifies an original.</remarks>
-public sealed class IsolatedNetworkIncomingFileSource : IIncomingFileSource, IIncomingFolderBrowser
+public sealed class IsolatedNetworkIncomingFileSource : IIncomingFileSource, IIncomingFolderBrowser, IIncomingFileSortedSource
 {
     private static readonly SemaphoreSlim workers = new(4, 4);
+    // Persistent recursive watchers must not consume the read/copy slots needed to refresh their trees.
+    private static readonly SemaphoreSlim watcherWorkers = new(32, 32);
+    private SemaphoreSlim WorkerSlots => recursiveWatch ? watcherWorkers : workers;
     private readonly string executable, directory;
     private readonly IncomingFolderKind kind;
     private readonly Guid sourceId;
@@ -43,9 +46,11 @@ public sealed class IsolatedNetworkIncomingFileSource : IIncomingFileSource, IIn
     }
 
     /// <inheritdoc />
-    public async ValueTask<IncomingFilePage> ListAsync(string? continuation, CancellationToken token)
+    public ValueTask<IncomingFilePage> ListAsync(string? continuation, CancellationToken token) => ListSortedAsync(IncomingFileSort.Default, continuation, token);
+    public async ValueTask<IncomingFilePage> ListSortedAsync(IncomingFileSort sort, string? continuation, CancellationToken token)
     {
-        var result = await RequestAsync(new("list", Continuation: continuation), token).ConfigureAwait(false);
+        sort.Validate();
+        var result = await RequestAsync(new("list", Continuation: continuation, Sort: sort), token).ConfigureAwait(false);
         var page = result.Page ?? throw new DeliveryRefusalException(DeliveryIssue.Unavailable);
         if (page.Items.IsDefault || page.Items.Length > 100 || page.Items.Any(x => x.SourceId != sourceId))
             throw new DeliveryRefusalException(DeliveryIssue.Unavailable);
@@ -136,7 +141,7 @@ public sealed class IsolatedNetworkIncomingFileSource : IIncomingFileSource, IIn
     {
         if (!OperatingSystem.IsWindows() || new DriveInfo(Path.GetPathRoot(executable)!).DriveType != DriveType.Fixed)
             throw new DeliveryRefusalException(DeliveryIssue.Unavailable);
-        if (!await workers.WaitAsync(0, token).ConfigureAwait(false)) throw new DeliveryRefusalException(DeliveryIssue.Capacity);
+        if (!await WorkerSlots.WaitAsync(0, token).ConfigureAwait(false)) throw new DeliveryRefusalException(DeliveryIssue.Capacity);
         reserved = true;
         try
         {
@@ -251,7 +256,7 @@ public sealed class IsolatedNetworkIncomingFileSource : IIncomingFileSource, IIn
                 }
                 Directory.Delete(staging, false); staging = null;
             }
-            if (reserved) { workers.Release(); reserved = false; }
+            if (reserved) { WorkerSlots.Release(); reserved = false; }
         }
         finally { commands.Release(); }
     }

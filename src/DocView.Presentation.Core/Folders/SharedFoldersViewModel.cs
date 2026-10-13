@@ -105,6 +105,18 @@ public sealed class SharedFoldersViewModel(SharedFolderService service) : INotif
     public Task SetSortAsync(DocumentSort sort) { Sort = sort; return LoadPageAsync(0); }
     /// <summary>Changes one bounded page; previous media/card is immediately invalidated.</summary>
     public Task PageAsync(int direction) => direction == 1 && HasMore ? LoadPageAsync(Offset + 100) : direction == -1 && Offset > 0 ? LoadPageAsync(Math.Max(0, Offset - 100)) : Task.CompletedTask;
+    /// <summary>Appends one authorized page and keeps an existing selected card on ordinary read failures.</summary>
+    public Task LoadMoreAsync()
+    {
+        if (closed || IsBusy || !HasMore || Selected is not { } folder) return Task.CompletedTask;
+        int next = checked(Offset + 100); var request = new PageRequest(next, sort: Sort);
+        return navigation.RunAsync(ct => service.ReadDocumentsAsync(folder.Key, request, ct), page =>
+        {
+            if (page is null) { Selected = null; ClearCard(); ApplyPage(null); return; }
+            Documents = Documents.Concat(page.Items).DistinctBy(row => row.WorkItemId).ToArray();
+            Offset = next; HasMore = page.HasMore; Error = ""; Status = $"Документы: {Documents.Count}."; Changed();
+        }, _ => { Error = "Не удалось дочитать общую папку. Повторите загрузку."; Changed(); }, value => { IsBusy = value; Changed(); });
+    }
     private Task LoadPageAsync(int offset)
     {
         if (closed || Selected is not { } folder) return Task.CompletedTask; Offset = offset; long current = ++revision; ClearCard(); Documents = []; HasMore = false; Error = ""; Status = "Загрузка общей папки…";

@@ -35,6 +35,9 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
     private readonly CancellationTokenSource lifetime = new();
     private readonly SearchWindowShutdown shutdown;
     private IReadOnlyList<FoundDocument>? rows;
+    private readonly IncrementalRows59<FoundDocument> visibleRows = new();
+    private readonly IncrementalGrid59 incremental;
+    private IncrementalGrid59? linkPaging59;
     private DocumentLinkPopupViewModel? observedLinks;
     private bool closing, rendering;
     private long selectionRevision;
@@ -163,7 +166,7 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
         AutomationProperties.SetAutomationId(status, "Found.DocumentPicker.Status");
         refresh = DialogCaptions.Static(new Button { Content = "Обновить", Width = 75, Height = 23, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 13, 178, 0) }, ContentControl.ContentProperty);
         AutomationProperties.SetAutomationId(refresh, "Found.DocumentPicker.Refresh"); footer.Children.Add(refresh);
-        refresh.Click += async (_, _) => { if (!closing && !controller.IsBusy && !controller.IsAccepting) await ChangePageAsync(controller.Offset); };
+        refresh.Click += async (_, _) => { if (!closing && !controller.IsBusy && !controller.IsAccepting) { await ChangePageAsync(0); incremental?.Retry(); } };
         var actions = new Canvas { Width = 170, HorizontalAlignment = HorizontalAlignment.Right }; footer.Children.Add(actions);
         ok = new Button { Content = "OK", Width = 75, Height = 23, IsDefault = true }; Canvas.SetTop(ok, 13); actions.Children.Add(ok);
         var cancel = DialogCaptions.Static(new Button { Content = "Отмена", Width = 75, Height = 23, IsCancel = true }, ContentControl.ContentProperty); Canvas.SetLeft(cancel, 85); Canvas.SetTop(cancel, 13); actions.Children.Add(cancel);
@@ -171,7 +174,10 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
         ok.Click += async (_, _) => await AcceptAsync(); cancel.Click += (_, _) => Close();
         documents.SelectionChanged += async (_, _) => { if (!closing && !rendering) await SelectAsync((documents.SelectedItem as FoundDocument)?.DocumentId); };
         documents.MouseDoubleClick += async (_, _) => { if (controller.CanAccept) await AcceptAsync(); };
-        AttachPaging(documents, () => controller.Offset, () => controller.HasMore, offset => ChangePageAsync(offset));
+        documents.ItemsSource = visibleRows.Items;
+        incremental = new(documents, () => !closing && !controller.IsBusy && !controller.IsAccepting && controller.HasMore,
+            () => controller.Documents.Count, () => controller.LoadMoreAsync(lifetime.Token),
+            error => this.logger.LogWarning(error, "Document picker incremental read failed"));
         AttachPaging(people, () => surface.PeopleOffset, () => surface.HasMorePeople, surface.PeoplePageAsync);
         listWait = DatabaseWaitCursor.RegisterPanel(documents, "List");
         waitBindings.Add(listWait.Bind(surface, "List")); waitBindings.Add(listWait.Bind(controller, "List"));
@@ -186,6 +192,9 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
     { if (notifications is not null || closing) throw new InvalidOperationException("Picker registration is already attached or closed."); notifications = registration; }
     private void ConfigureLinks()
     {
+        linkPaging59 = new(links, () => !closing && surface.Links is { IsBusy:false, IncrementalTarget:not null },
+            () => surface.Links?.LoadedNodeCount ?? 0, () => surface.Links?.LoadMoreAsync() ?? Task.CompletedTask,
+            error => logger.LogWarning(error,"Picker link incremental read failed"));
         var style = new Style(typeof(TreeViewItem));
         style.Setters.Add(new Setter(HeaderedItemsControl.HeaderProperty, new Binding(nameof(DocumentLinkPopupNode.Caption))));
         style.Setters.Add(new Setter(ItemsControl.ItemsSourceProperty, new Binding(nameof(DocumentLinkPopupNode.Children))));
@@ -205,12 +214,8 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
         menu.Opened += (_, _) =>
         {
             menu.Items.Clear(); if (surface.Links is not { } current || links.SelectedItem is not DocumentLinkPopupNode node || node.IsPlaceholder) return;
-            Add("Предыдущие элементы", node.Offset > 0, Math.Max(0, node.Offset - 100)); Add("Следующие элементы", node.HasMore, node.Offset + 100);
-            void Add(string title, bool enabled, int offset)
-            {
-                var item = new MenuItem { Header = title, IsEnabled = enabled };
-                item.Click += async (_, _) => { if (!closing) await current.PageAsync(node, offset); }; menu.Items.Add(item);
-            }
+            var item = new MenuItem { Header = "Повторить дозагрузку", IsEnabled = current.IncrementalTarget is not null };
+            item.Click += (_, _) => linkPaging59.Retry(); menu.Items.Add(item);
         };
     }
     private static void AttachPaging(Control control, Func<int> offset, Func<bool> more, Func<int, Task> load)
@@ -251,8 +256,9 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
         if (closing) return; rendering = true;
         try
         {
-            if (!ReferenceEquals(rows, controller.Documents)) { rows = controller.Documents; documents.ItemsSource = rows; }
-            documents.IsEnabled = !controller.IsBusy && !controller.IsAccepting; ok.IsEnabled = controller.CanAccept;
+            if (!ReferenceEquals(rows, controller.Documents)) { rows = controller.Documents; visibleRows.Set(rows); }
+            documents.IsEnabled = (!controller.IsBusy || controller.IsAppending) && !controller.IsAccepting; ok.IsEnabled = controller.CanAccept;
+            incremental.Update(controller.Context);
             refresh.IsEnabled = !controller.IsBusy && !controller.IsAccepting;
             open.IsEnabled = openDocument is not null && controller.CanAccept && externalTask.IsCompleted;
             people.ItemsSource = surface.People;
@@ -260,6 +266,7 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
             { if (observedLinks is not null) observedLinks.PropertyChanged -= Changed; observedLinks = surface.Links; if (observedLinks is not null) observedLinks.PropertyChanged += Changed; links.ItemsSource = observedLinks?.Roots; }
             status.Text = controller.Status.Length > 0 ? controller.Status : surface.Status.Length > 0 ? surface.Status : surface.Links?.Status ?? ""; status.ToolTip = status.Text;
             previewCaption.Text = surface.PreviewCaption; previewCaption.ToolTip = surface.PreviewCaption;
+            linkPaging59?.Update(surface.Links);
         }
         finally { rendering = false; }
     }
@@ -273,7 +280,7 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
     /// <summary>Stops input/notifications before draining the borrowed display bindings and their owned controllers.</summary>
     private async Task CleanupAsync()
     {
-        closing = true; IsEnabled = false; lifetime.Cancel(); controller.PropertyChanged -= Changed; surface.PropertyChanged -= Changed;
+        closing = true; incremental.Dispose(); linkPaging59?.Dispose(); IsEnabled = false; lifetime.Cancel(); controller.PropertyChanged -= Changed; surface.PropertyChanged -= Changed;
         if (observedLinks is not null) observedLinks.PropertyChanged -= Changed;
         if (surface.Preview is { } preview) preview.PropertyChanged -= Changed;
         try

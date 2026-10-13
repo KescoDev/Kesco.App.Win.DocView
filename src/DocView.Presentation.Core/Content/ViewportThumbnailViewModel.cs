@@ -126,14 +126,16 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
         if (source?.Context != context || source.Image != image || forceRefresh) { loadedImage = null; imagePreparation = null; imageGeneration++; }
         bool sameSource = source == nextSource; source = nextSource;
         if (!sameSource || forceRefresh) sourceIdentity = Guid.NewGuid();
-        if (!sameSource || forceRefresh) { generation++; currentRead?.Cancel(); foreach (var row in visible) row.Apply(null); cache.Clear(); prefetched.Clear(); failures.Clear(); imageFailure = null; error = ""; }
+        var supersededRead = currentRead;
+        bool cancelRead = !sameSource || forceRefresh;
+        if (cancelRead) { generation++; foreach (var row in visible) row.Apply(null); cache.Clear(); prefetched.Clear(); failures.Clear(); imageFailure = null; error = ""; }
         if (imageFailure is { } whole && CanRetry(whole)) { imageFailure = null; error = ""; }
         var retained = sameSource ? visible.ToDictionary(row => row.PageIndex) : [];
         var next = pages.Select(index => retained.GetValueOrDefault(index) ?? new PageThumbnail(index)).ToArray();
         foreach (var row in visible.Except(next)) row.Apply(null);
         var ahead = (prefetch ?? []).Except(pages).Distinct().ToArray();
         demand = new(context, image, viewQuarterTurns, ahead, token);
-        if (currentPage >= 0 && !pages.Contains(currentPage) && !ahead.Contains(currentPage)) currentRead?.Cancel();
+        cancelRead |= currentPage >= 0 && !pages.Contains(currentPage) && !ahead.Contains(currentPage);
         completion?.TrySetResult(); completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
         var requested = completion; visible = next;
         foreach (var row in next.Where(row => row.Frame is null))
@@ -150,6 +152,8 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
             "Thumbnail admission image {ImageId}, context {ContextKind}, source {SourceIdentity}, bytes {ExpectedBytes}, pages {ExpectedPages}, modified {SourceRevision}, purpose {Purpose}, generation {Generation}, visible {VisiblePages}, decision {RetryDecision}, failure {FailureClassification}, suppressed {SuppressedCount}",
             image.ImageId, context.GetType().Name, sourceIdentity, image.Bytes, image.Pages, image.ModifiedAt, "Thumbnail", generation,
             string.Join(',', pages), imageFailure is null && next.Any(row => row.Error.Length == 0 && row.Frame is null) ? "LoadMissing" : "RetainOrSuppress", imageFailure?.Classification ?? failures.Values.FirstOrDefault()?.Classification ?? "None", suppressed); } catch { }
+        // Cancel may resume the pump inline: publish the entire new demand first.
+        if (cancelRead) supersededRead?.Cancel();
         Changed();
         if (!busy) { busy = true; pump = PumpAsync(); }
         return AwaitDemandAsync(requested, token);
@@ -247,7 +251,7 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
         return frame!;
     }
     /// <summary>Preempts pending decode/prefetch while retaining already authorized visible/cache frames.</summary>
-    public void CancelPending() { generation++; currentRead?.Cancel(); demand = null; completion?.TrySetResult(); }
+    public void CancelPending() { generation++; demand = null; completion?.TrySetResult(); currentRead?.Cancel(); }
     /// <summary>Clears old authority's display/cache immediately, before any new selection can complete.</summary>
     public void Clear() { CancelPending(); foreach (var row in visible) row.Apply(null); visible = []; cache.Clear(); prefetched.Clear(); failures.Clear(); imageFailure = null; source = null; loadedImage = null; imagePreparation = null; imageGeneration++; error = ""; Changed(); }
     /// <summary>Cancels and observes every owned operation before releasing cached pixels.</summary>

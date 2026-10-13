@@ -21,7 +21,8 @@ public sealed partial class PreviewViewModel
         var current = thumbnails; var image = selectedMetadata; var scope = folder; var lease = resources?.Lease;
         if (current is null || image is null || scope is null) return;
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lease?.Lifetime ?? CancellationToken.None);
-        await current.SetViewportAsync(scope, image, pages, quarterTurns, prefetch, linked.Token);
+        // Base miniatures use stored per-page orientation, never the current page's view offset.
+        await current.SetViewportAsync(scope, image, pages, 0, prefetch, linked.Token);
     }
 
     /// <summary>Reads a complete catalog, acquiring a new owned lease only when this window changes its captured document origin.</summary>

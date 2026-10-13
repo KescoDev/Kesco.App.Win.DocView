@@ -43,16 +43,16 @@ public sealed class DocumentFullPageCacheTests
             Store = new((_, _, token) => { token.ThrowIfCancellationRequested(); Reads++; return Task.FromResult(Authorized); });
             Store.Set(new(1, 10, false, [Image])); Content = new(Store, Store, Render, NullLogger<DocumentContentCatalog>.Instance, Cache);
         }
-        internal Task<PageFrame> Page(int page = 0, int rotation = 0, int width = 800, CancellationToken token = default,
+        internal async Task<PageFrame> Page(int page = 0, int rotation = 0, int width = 800, CancellationToken token = default,
             DocumentRenderPurpose purpose = DocumentRenderPurpose.Page)
-            => Content.RenderAsync(Scope, Image, page, width, 800, rotation, token, purpose);
+            { await Content.PrepareThumbnailsAsync(Scope, Image, token); return await Content.RenderAsync(Scope, Image, page, width, 800, rotation, token, purpose); }
     }
     [Fact]
-    public async Task EnabledRepeatBorrowsSameFrameOnlyAfterFreshAuthorityAndPhysicalProbe()
+    public async Task EnabledRepeatBorrowsSameFrameWithZeroSqlAndFreshPhysicalProbe()
     {
         var fixture = new Fixture(); var first = await fixture.Page(); int priorReads = fixture.Reads;
         var second = await fixture.Page(); Assert.Same(first, second); Assert.Equal(1, fixture.Render.Renders);
-        Assert.Equal(1, fixture.Render.Probes); Assert.True(fixture.Reads >= priorReads + 3); Assert.Equal(4, fixture.Cache.Bytes);
+        Assert.Equal(1, fixture.Render.Probes); Assert.Equal(priorReads, fixture.Reads); Assert.Equal(4, fixture.Cache.Bytes);
     }
     [Theory]
     [InlineData(false, true)]
@@ -75,13 +75,13 @@ public sealed class DocumentFullPageCacheTests
     {
         var fixture = new Fixture(); var first = await fixture.Page();
         Assert.NotSame(first, await fixture.Page(page: 1)); Assert.NotSame(first, await fixture.Page(width: 1600));
-        fixture.Store.SetRotation(10, 0, 1); var rotated = await fixture.Page(); Assert.Equal(1, rotated.Pixels[0]);
+        fixture.Store.SetRotation(10, 0, 1); fixture.Content.InvalidateDisplay(Scope,1,"ActualRotationNotification"); var rotated = await fixture.Page(); Assert.Equal(1, rotated.Pixels[0]);
         Assert.Equal(4, fixture.Render.Renders); Assert.Equal(0, fixture.Render.Probes);
     }
     [Fact]
     public async Task RevocationBeforeHitNeverReturnsOrProbesCachedPixels()
     {
-        var fixture = new Fixture(); await fixture.Page(); fixture.Authorized = false;
+        var fixture = new Fixture(); await fixture.Page(); fixture.Authorized = false; fixture.Content.InvalidateDisplay(Scope,1,"ActualRevocationNotification");
         await Assert.ThrowsAsync<DocumentContentException>(() => fixture.Page()); Assert.Equal(0, fixture.Render.Probes); Assert.Equal(1, fixture.Render.Renders);
     }
     [Theory]
@@ -92,10 +92,10 @@ public sealed class DocumentFullPageCacheTests
         var fixture = new Fixture(); await fixture.Page();
         fixture.Render.BeforeProbe = () =>
         {
-            if (revision) fixture.Store.Set(new(1, 10, false, [Image with { Bytes = 1001 }])); else fixture.Authorized = false;
+            if (revision) fixture.Store.Set(new(1, 10, false, [Image with { Bytes = 1001 }])); else fixture.Authorized = false; fixture.Content.InvalidateDisplay(Scope,1,"ActualChangeNotification");
             return Task.CompletedTask;
         };
-        await Assert.ThrowsAsync<DocumentContentException>(() => fixture.Page()); Assert.Equal(1, fixture.Render.Probes); Assert.Equal(1, fixture.Render.Renders);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => fixture.Page()); Assert.Equal(1, fixture.Render.Probes); Assert.Equal(1, fixture.Render.Renders);
     }
     [Fact]
     public async Task ThumbnailRequestsNeverPopulateTheSeparateFullPageCache()

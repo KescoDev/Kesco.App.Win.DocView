@@ -99,7 +99,11 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
         variants.SelectionChanged += async (_, _) =>
         {
             if (updating || closing || variants.SelectedItem is not DocumentVariantChoice selected) return;
-            using var route = viewerWait.Route(); CaptureScroll(); await preview.SelectVariantCommand.ExecuteAsync(selected);
+            using var route = viewerWait.Route(); CaptureScroll();
+            // Selection is latest intent, not a mutually-exclusive button command that drops repeat input.
+            try { await preview.SelectVariantAsync(selected.Variant.Key); }
+            catch (OperationCanceledException) { }
+            catch (Exception error) { logger.LogWarning(error, "Variant selection failed for {VariantKey}", selected.Variant.Key); }
         };
         // DocControl's fixed upper section places variants beside signatures, independently of the image body.
         contentHeader.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
@@ -243,13 +247,13 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
                 if (displayedVariants.Any(choice => choice.Variant.Image is { SavedAt: var date } && date == default))
                     logger.LogWarning("Variant tile has missing SavedAt metadata for document {DocumentId}", preview.ContentDocumentId);
             }
-            variants.SelectedItem = variants.Items.Cast<DocumentVariantChoice>().FirstOrDefault(x => x.Variant.Key == preview.SelectedVariant);
+            variants.SelectedItem = variants.Items.Cast<DocumentVariantChoice>().FirstOrDefault(x => x.Variant.Key == preview.RequestedVariant);
             bool editing = RenderEmbeddedEditor();
             bool isWeb = preview.SelectedVariant is { Kind: ContentVariantKind.ElectronicData } && !preview.IsContentBusy;
-            toolbar.Visibility = editing ? Visibility.Collapsed : Visibility.Visible;
-            int pageCount = preview.Frame?.PageCount ?? 0;
+            toolbar.Visibility = !editing && preview.HasImageContext ? Visibility.Visible : Visibility.Collapsed;
+            int pageCount = preview.NavigationPageCount;
             if (pageCount != displayedPageCount) { displayedPageCount = pageCount; number.ItemsSource = new PreviewPageNumbers(pageCount); }
-            if (!number.IsKeyboardFocusWithin) number.SelectedItem = pageCount > 0 ? preview.PageIndex + 1 : null;
+            if (!number.IsKeyboardFocusWithin) number.SelectedItem = pageCount > 0 ? preview.NavigationPageIndex + 1 : null;
             web.Visibility = isWeb && !editing ? Visibility.Visible : Visibility.Collapsed; imageArea.Visibility = isWeb || editing ? Visibility.Collapsed : Visibility.Visible;
             UpdateWaitPanels();
             bool showThumbnails = preview.ThumbnailsVisible && preview.HasImageContext;

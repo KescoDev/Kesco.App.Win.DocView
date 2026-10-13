@@ -10,8 +10,10 @@ namespace DocView.Application;
 /// overlays perform sequential lazy reads and bounded worker composition. Caller owns/cancels the task and
 /// rejects late viewport generations. One cumulative deadline includes metadata, signing and native work.</remarks>
 public sealed class DocumentStampPageComposer(IDocumentContentReader content, DocumentSignatureService signatures,
-    DocumentStampOverlayService overlays, ILogger<DocumentStampPageComposer> logger) : IValidatedSourcePageOverlayComposer
+    DocumentStampOverlayService overlays, ILogger<DocumentStampPageComposer> logger) : IValidatedSourcePageOverlayComposer, IDocumentImageDisplayOverlayLoader
 {
+    public Task<IDocumentImageDisplayOverlays> LoadDisplayOverlaysAsync(DocumentReadContext context,DocumentImageMetadata image,CancellationToken token)
+        => overlays.LoadDisplayAsync(context,image,token);
     /// <inheritdoc/>
     public Task<PageFrame> ComposeAsync(DocumentReadContext context, DocumentImageMetadata expected, int pageIndex,
         int viewQuarterTurns, int expectedStoredQuarterTurns, PageFrame baseFrame, CancellationToken token)

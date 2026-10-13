@@ -31,6 +31,7 @@ internal sealed class DocumentLinksWindow : Window
     private readonly CancellationTokenSource lifetime = new();
     private Task mutation = Task.CompletedTask;
     private bool holding;
+    private readonly IncrementalGrid59 incremental;
     internal DocumentLinksWindow(DocumentLinkPopupViewModel controller, FrameworkElement anchor, Func<int, Task>? openDocument = null,
         Func<Window, DocumentLinksViewModel>? editorFactory = null, Action<int>? publish = null, bool startCreate = false)
     {
@@ -58,6 +59,8 @@ internal sealed class DocumentLinksWindow : Window
         DockPanel.SetDock(status, Dock.Bottom); panel.Children.Add(status);
         tree = new TreeView { BorderThickness = new Thickness(0), Background = SystemColors.ControlLightBrush, ContextMenu = menu };
         AutomationProperties.SetAutomationId(tree, "Links.Tree"); panel.Children.Add(tree);
+        incremental = new(tree, () => !closing && !holding && !controller.IsBusy && controller.IncrementalTarget is not null,
+            () => controller.LoadedNodeCount,controller.LoadMoreAsync,_ => { });
         DialogCaptions.Name(tree, "Связи документа");
         var style = new Style(typeof(TreeViewItem));
         style.Setters.Add(new Setter(HeaderedItemsControl.HeaderProperty, new Binding(nameof(DocumentLinkPopupNode.Caption))));
@@ -97,15 +100,14 @@ internal sealed class DocumentLinksWindow : Window
                     { await editor.SelectCommand.ExecuteAsync(selected); lifetime.Token.ThrowIfCancellationRequested(); await editor.SwapCommand.ExecuteAsync(neighbor); }), neighbor is not null);
                 }
             }
-            if (node.Offset > 0) Item("Предыдущие элементы", "Links.Previous", () => controller.PageAsync(node, Math.Max(0, node.Offset - 100)));
-            if (node.HasMore) Item("Следующие элементы", "Links.Next", () => controller.PageAsync(node, checked(node.Offset + 100)));
+            if (controller.IncrementalTarget is not null) Item("Повторить дозагрузку", "Links.Next", () => { incremental.Retry(); return Task.CompletedTask; });
             if (menu.Items.Count == 0) args.Handled = true;
         };
         PreviewKeyDown += (_, args) => { if (args.Key == Key.Escape) { args.Handled = true; Close(); } };
         Deactivated += async (_, _) => await Dispatcher.InvokeAsync(() => { if (!closing && !holding && !menu.IsOpen) Close(); }, System.Windows.Threading.DispatcherPriority.Background);
         menu.Closed += async (_, _) => await Dispatcher.InvokeAsync(() => { if (!closing && !holding && !IsActive) Close(); }, System.Windows.Threading.DispatcherPriority.Background);
         controller.PropertyChanged += Changed; Loaded += async (_, _) => { await controller.LoadAsync(); if (!closing && startCreate && editor is not null) await RunMutationAsync(() => editor.CreateCommand.ExecuteAsync()); };
-        Closed += (_, _) => completion.TrySetResult(result); Update();
+        Closed += (_, _) => { incremental.Dispose(); completion.TrySetResult(result); }; Update();
     }
     /// <summary>Shows the owned popup; true means only an explicit Show in catalog choice after actual closure.</summary>
     internal Task<bool> PickAsync() { Show(); return completion.Task; }
@@ -138,6 +140,7 @@ internal sealed class DocumentLinksWindow : Window
     private void Update()
     {
         tree.ItemsSource = controller.Roots; status.Text = editor?.Status is { Length: > 0 } message ? message : controller.Status; status.Visibility = status.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+        incremental.Update(controller.Roots);
         add.IsEnabled = !closing && !holding && controller.Initialized && !controller.IsBusy; tree.IsEnabled = !closing && !holding;
         if (create is not null) create.IsEnabled = !closing && !holding && !controller.IsBusy && editor!.CreateCommand.CanExecute(null);
     }

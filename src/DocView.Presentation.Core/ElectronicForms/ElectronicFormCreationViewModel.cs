@@ -128,17 +128,23 @@ public sealed class ElectronicFormCreationViewModel : INotifyPropertyChanged, IA
     private async Task ContractsAsync(int offset, CancellationToken token)
     {
         using var panelRoute = DatabaseActivity.RoutePanel(this, "List");
-        var scope = childScope!; State = ElectronicFormCreationState.LoadingContracts; Contracts = null; contractId = null;
-        ContractOffset = offset; Status = "Загрузка договоров обслуживания…"; Changed();
+        bool append = Contracts?.HasMore == true && offset == ContractOffset + 100;
+        var previous = Contracts;
+        var scope = childScope!; State = ElectronicFormCreationState.LoadingContracts;
+        if (!append) { Contracts = null; contractId = null; }
+        Status = "Загрузка договоров обслуживания…"; Changed();
         try
         {
-            Contracts = await service.ReadContractsAsync(scope.Origin, scope.DocumentId, new(offset, 100), token);
-            token.ThrowIfCancellationRequested(); State = Contracts is null ? ElectronicFormCreationState.Denied : ElectronicFormCreationState.ChoosingContract;
+            var page = await service.ReadContractsAsync(scope.Origin, scope.DocumentId, new(offset, 100), token);
+            token.ThrowIfCancellationRequested();
+            Contracts = append && page is not null ? page with { Items = previous!.Items.Concat(page.Items).DistinctBy(row=>row.DocumentId).ToArray() } : page;
+            ContractOffset = offset;
+            State = Contracts is null ? ElectronicFormCreationState.Denied : ElectronicFormCreationState.ChoosingContract;
             LastRouteResult = new(Contracts is null ? ElectronicFormRouteState.Denied : Contracts.Items.Count == 0 ? ElectronicFormRouteState.Unavailable : ElectronicFormRouteState.ChoiceRequired);
             Status = Contracts is null ? "Исходный документ или права недоступны." : "Выберите договор обслуживания.";
         }
         catch (DocumentContentException error) { LastRouteResult = new(ElectronicFormRouteState.Unavailable); State = ElectronicFormCreationState.Idle; Status = error.Message; }
-        catch (OperationCanceledException) when (token.IsCancellationRequested) { LastRouteResult = new(ElectronicFormRouteState.Cancelled); Contracts = null; State = ElectronicFormCreationState.Idle; Status = "Загрузка отменена."; }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { LastRouteResult = new(ElectronicFormRouteState.Cancelled); if (!append) Contracts = null; State = ElectronicFormCreationState.Idle; Status = "Загрузка отменена."; }
         finally { Changed(); }
     }
     private async Task NewAsync(CancellationToken token)

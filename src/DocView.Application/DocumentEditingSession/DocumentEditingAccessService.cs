@@ -37,6 +37,14 @@ public sealed class DocumentEditingAccessService(DocumentPropertyService propert
     internal Task<IReadOnlyDictionary<int, int>> ReadThumbnailRotationsAsync(DocumentEditingAccess access, IReadOnlyList<int> pages, CancellationToken token)
         => content is IDocumentPageRotationReader rotations ? rotations.ReadRotationsAsync(access.Image.ImageId, pages, token)
             : throw new NotSupportedException("Batch rotation provider is required.");
+    internal async Task<IReadOnlyDictionary<int,int>> ReadDisplayRotationsAsync(DocumentEditingAccess access,CancellationToken token)
+    {
+        if(content is IDocumentImageRotationReader imageReader) return await imageReader.ReadImageRotationsAsync(access.Origin,access.Image,token).ConfigureAwait(false);
+        var result = new Dictionary<int,int>();
+        foreach(var chunk in Enumerable.Range(0,access.Image.Pages).Chunk(ThumbnailImageLoad.MaximumBatch))
+            foreach(var row in await ReadThumbnailRotationsAsync(access,chunk,token).ConfigureAwait(false)) result.Add(row.Key,row.Value);
+        return result;
+    }
     private static TimeSpan Valid(TimeSpan value) => value > TimeSpan.Zero && value <= TimeSpan.FromMinutes(2)
         ? value : throw new ArgumentOutOfRangeException(nameof(value));
 

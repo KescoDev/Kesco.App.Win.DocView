@@ -104,7 +104,7 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
     private void SynchronizeCurrentPage()
     {
         int target = preview.NavigationPageIndex;
-        if (preview.Frame is null || target < 0 || target >= count ||
+        if (!preview.HasImageContext || target < 0 || target >= count ||
             pages.SelectedItem is int selected && selected == target) return;
         synchronizingSelection = true;
         try

@@ -214,7 +214,7 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
             bool thumbnail = pending.Request is RenderEditingPage { Purpose: DocumentRenderPurpose.Thumbnail };
             if (pending.Request is RevalidateEditing { RefreshThumbnails: true }) { thumbnailRotations.Clear(); renditionCache.RemoveThumbnails(renditionOwner); }
             bool previewRead = pending.Request is RenderEditingPage { Purpose: DocumentRenderPurpose.Page };
-            var check = thumbnail ? availability : previewRead
+            var check = thumbnail || previewRead && access is not null ? availability : previewRead
                 ? await sourceAuthority.RecheckForPreviewAsync(pending.Token).ConfigureAwait(false)
                 : await sourceAuthority.RecheckAsync(pending.Token).ConfigureAwait(false);
             pending.Token.ThrowIfCancellationRequested();
@@ -226,6 +226,8 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
                 return new(EditingRequestOutcome.Unavailable, Capture(), AvailabilityMessage());
             }
             bool applied;
+            if(pending.Request is RevalidateEditing { RefreshThumbnails: true } && access is not null)
+                InstallDisplayRotations(await sourceAuthority.ReadDisplayRotationsAsync(pending.Token).ConfigureAwait(false));
             if (pending.Request is ReadEditingStampCrop stampCrop)
             {
                 var bmp = await ReadStampCropAsync(stampCrop, pending.Token).ConfigureAwait(false);
@@ -333,7 +335,7 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
             !page.Geometry.AllowsCrop(region) || region.Intersect(page.Crop) != region))
             throw new ArgumentException("Detail region is outside the current page crop.");
         var renditionPage = request.SourceRegion is { } sourceRegion ? page with { Crop = sourceRegion } : page;
-        if (request.Purpose == DocumentRenderPurpose.Thumbnail) renditionPage = await ThumbnailRenditionAsync(renditionPage, current.Revision, token).ConfigureAwait(false);
+        renditionPage = await ThumbnailRenditionAsync(renditionPage, current.Revision, token).ConfigureAwait(false);
         var annotationView = request.AnnotationView ?? AllAnnotations; annotationView.Validate();
         var key = renditionCache.Capture(renditionOwner, request, annotationView, renditionPage);
         bool reusable = key is not null && renderer is IEditingArtifactCacheValidator validator &&
@@ -352,7 +354,7 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
             : await renderer.RenderAsync(artifact, renditionPage, current.Annotations?.GetValueOrDefault(page.Id), annotationView,
                 request.MaxWidth, request.MaxHeight, token).ConfigureAwait(false);
         token.ThrowIfCancellationRequested();
-        var confirmed = request.Purpose == DocumentRenderPurpose.Thumbnail ? availability : await sourceAuthority.RecheckPreviewPublicationAsync(token).ConfigureAwait(false); token.ThrowIfCancellationRequested();
+        var confirmed = request.Purpose == DocumentRenderPurpose.Thumbnail || access is not null ? availability : await sourceAuthority.RecheckPreviewPublicationAsync(token).ConfigureAwait(false); token.ThrowIfCancellationRequested();
         if (confirmed != DocumentEditingAvailability.Available)
         { availability = confirmed; renditionCache.RemoveOwner(renditionOwner); return null; }
         if (frame is null || frame.Width < 1 || frame.Height < 1 || frame.Width > request.MaxWidth || frame.Height > request.MaxHeight ||
@@ -363,7 +365,7 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
         var stats = renditionCache.Stats(request.Purpose);
         EditingRenderEvents.Cache(logger, cacheOutcome, request.Purpose.ToString(), request.MaxWidth, request.MaxHeight, stats.Count, stats.Bytes);
         return new(page.Id, current.Revision, current.Pages.Count(value => value.IsIncluded),
-            request.Purpose == DocumentRenderPurpose.Thumbnail ? renditionPage.Transform.OutputGeometry(renditionPage.Geometry, renditionPage.Crop) : page.Transform.OutputGeometry(page.Geometry, page.Crop), frame)
+            renditionPage.Transform.OutputGeometry(renditionPage.Geometry, renditionPage.Crop), frame)
         { SourceRegion = request.SourceRegion };
     }
 

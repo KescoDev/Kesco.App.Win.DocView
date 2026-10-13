@@ -24,6 +24,7 @@ internal interface IDocumentEditingSourceAuthority
     Task<DocumentEditingAvailability> RecheckForPreviewAsync(CancellationToken token) => RecheckAsync(token);
     /// <summary>Fresh publication facts, with permissions read last after the native operation.</summary>
     Task<DocumentEditingAvailability> RecheckPreviewPublicationAsync(CancellationToken token) => RecheckAsync(token);
+    Task<IReadOnlyDictionary<int,int>> ReadDisplayRotationsAsync(CancellationToken token) => Task.FromResult<IReadOnlyDictionary<int,int>>(new Dictionary<int,int>());
     /// <summary>Rotations of the captured physical source, without a new authority/catalog read.</summary>
     Task<IReadOnlyDictionary<int, int>> ReadThumbnailRotationsAsync(IReadOnlyList<int> pages, CancellationToken token)
     {
@@ -41,6 +42,7 @@ internal sealed class ArchivedEditingSourceAuthority(DocumentEditingAccess acces
     public AcquiredFaxDocumentSaveSource? Acquisition => null;
     public Task<IReadOnlyDictionary<int, int>> ReadThumbnailRotationsAsync(IReadOnlyList<int> pages, CancellationToken token)
         => authorization.ReadThumbnailRotationsAsync(ArchiveAccess, pages, token);
+    public Task<IReadOnlyDictionary<int,int>> ReadDisplayRotationsAsync(CancellationToken token) => authorization.ReadDisplayRotationsAsync(ArchiveAccess,token);
     public async Task<DocumentEditingAvailability> RecheckAsync(CancellationToken token) =>
         (await authorization.RecheckAsync(ArchiveAccess, token).ConfigureAwait(false)).Availability;
     public async Task<DocumentEditingAvailability> RecheckForPreviewAsync(CancellationToken token) =>

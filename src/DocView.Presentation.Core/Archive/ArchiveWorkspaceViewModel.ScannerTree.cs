@@ -5,10 +5,34 @@ namespace DocView.Presentation.Core;
 
 public sealed partial class ArchiveWorkspaceViewModel
 {
+    public void ConfigureScannerRoots(IReadOnlyList<string> paths)
+    {
+        var normalized = paths.Select(Path.GetFullPath).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        if (closed || normalized.Length is < 1 or > 32) throw new InvalidOperationException("Invalid scanner roots.");
+        var old = externalRoots.Where(node => node.Kind == LegacyWorkspaceContext.Scaner).ToArray();
+        var nodes = normalized.Select((path,index) => old.FirstOrDefault(node => string.Equals(node.ScannerPath,path,StringComparison.OrdinalIgnoreCase)) ??
+            new ExternalNavigationNode(LegacyWorkspaceContext.Scaner, normalized.Length == 1 ? "Сканер" : "Сканер · " + path,
+                "External.Scaner." + index) { ScannerPath = path }).ToArray();
+        for (int index = 0; index < nodes.Length; index++)
+            nodes[index].Rename(nodes.Length == 1 ? "Сканер" : "Сканер · " + normalized[index]);
+        var replacement = new List<ExternalNavigationNode>(); bool added = false;
+        foreach (var node in externalRoots)
+        {
+            if (node.Kind != LegacyWorkspaceContext.Scaner) replacement.Add(node);
+            else if (!added) { replacement.AddRange(nodes); added = true; }
+        }
+        if (!added) replacement.AddRange(nodes);
+        externalRoots = replacement;
+        workRoots = null; Publish();
+    }
     /// <summary>Installs metadata beneath the existing Scanner identity without an extra UNC root or pixel work.</summary>
     public LocalFileNavigationNode InstallScannerTree(ExternalDirectoryTreeSnapshot snapshot, bool replaceRoot = true)
     {
-        var entry = externalRoots.Single(node => node.Kind == LegacyWorkspaceContext.Scaner);
+        var candidates = externalRoots.Where(node => node.Kind == LegacyWorkspaceContext.Scaner).ToArray();
+        var entry = candidates.Where(node => node.ScannerPath is { } path &&
+                (string.Equals(snapshot.Root,path,StringComparison.OrdinalIgnoreCase) ||
+                 !replaceRoot && snapshot.Root.StartsWith(path.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase)))
+            .OrderByDescending(node => node.ScannerPath!.Length).FirstOrDefault() ?? candidates.Single(node => node.ScannerPath is null);
         if (!replaceRoot && (entry.DirectoryNode is not { } owner ||
             !string.Equals(snapshot.Root, owner.FullPath, StringComparison.OrdinalIgnoreCase) &&
             !snapshot.Root.StartsWith(owner.FullPath.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)))
@@ -26,6 +50,7 @@ public sealed partial class ArchiveWorkspaceViewModel
         {
             var node = Directory(directory.Path);
             ReconcileNodes(node.Children, directory.Directories.Select(Directory).OrderBy(child => child.Caption, StringComparer.OrdinalIgnoreCase).ToArray());
+            if (!directory.FilesLoaded) continue;
             var oldFiles = node.Files.ToDictionary(file => file.FullPath, StringComparer.OrdinalIgnoreCase);
             ReconcileNodes(node.Files, directory.Files.Select(file =>
             {

@@ -228,6 +228,38 @@ public sealed class SearchResultsViewModel(SearchResultsBrowser browser, ISearch
         Sort = sort; return LoadPageAsync(0, false, default);
     }
 
+    /// <summary>Appends ordered results while retaining the current card and query authority.</summary>
+    public Task LoadMoreAsync()
+    {
+        if (closed || writing || IsBusy || !HasMore || ReadContext is not { } context) return Task.CompletedTask;
+        int next = checked(Offset + 100); var request = new PageRequest(next, sort: Sort); IsAppending = true;
+        return navigation.RunAsync(async token =>
+        {
+            if (context is SavedQueryDocumentContext saved)
+            {
+                var current = await browser.QueryAsync(saved.EmployeeId, saved.Snapshot.Id, token);
+                if (current?.Xml != saved.Snapshot.Xml) return (FoundDocumentPage?)null;
+            }
+            return await browser.DocumentsAsync(context, request, token);
+        }, page =>
+        {
+            if (page is null)
+            {
+                BeginNavigation(); Documents = []; HasMore = false;
+                Status = "Запрос изменился или недоступен. Откройте его заново.";
+            }
+            else
+            {
+                Documents = Documents.Concat(page.Items).DistinctBy(row => row.DocumentId).ToArray();
+                Offset = next; HasMore = page.HasMore; ShowIntegrity(); Status = $"Документы: {Documents.Count}.";
+            }
+            Changed();
+        }, _ => { Status = "Не удалось дочитать результаты. Повторите загрузку."; Changed(); },
+            busy => { if (!busy) IsAppending = false; Busy(busy); });
+    }
+    /// <summary>Appending does not prevent selection of an already visible document.</summary>
+    public bool IsAppending { get; private set; }
+
     private Task LoadPageAsync(int offset, bool preserveCard, CancellationToken cancellationToken)
     {
         if (closed || ReadContext is not { } context) return Task.CompletedTask;
@@ -255,7 +287,7 @@ public sealed class SearchResultsViewModel(SearchResultsBrowser browser, ISearch
     /// <summary>Loads one current-page card; recycled selections and late completions cannot open another document.</summary>
     public Task SelectDocumentAsync(int id)
     {
-        if (closed || writing || IsBusy || ReadContext is not { } context || Documents.All(x => x.DocumentId != id)) return Task.CompletedTask;
+        if (closed || writing || IsBusy && !IsAppending || ReadContext is not { } context || Documents.All(x => x.DocumentId != id)) return Task.CompletedTask;
         Details = null; long version = revision; Changed();
         return card.RunAsync(token => browser.DetailsAsync(context, id, token),
             result => { if (version == revision) { Details = result; Changed(); } }, Failed,
@@ -265,7 +297,7 @@ public sealed class SearchResultsViewModel(SearchResultsBrowser browser, ISearch
     public void ClearDocumentSelection() { card.Cancel(); Details = null; Changed(); }
     /// <summary>Cancels all source reads and pending confirmation before leaving this workspace.</summary>
     public void Cancel() { revision++; navigation.Cancel(); tree.Cancel(); mutations?.Cancel(); ClearDocumentSelection(); RejectReview(); }
-    private void BeginNavigation() { revision++; card.Cancel(); Details = null; pending = null; ReviewText = ""; }
+    private void BeginNavigation() { IsAppending = false; revision++; card.Cancel(); Details = null; pending = null; ReviewText = ""; }
     private void ApplyNavigation(NavigationResult result)
     {
         if (result.Problem is not null) { Status = result.Problem; Changed(); return; }

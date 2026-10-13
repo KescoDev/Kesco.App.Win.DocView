@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Authorized main-image metadata and read locations, resolved anew for each preview operation.</summary>
+/// <summary>Main-image metadata and read locations captured during image-load admission.</summary>
 /// <remarks>Archive roots are adapter configuration, not user input. No stream or native handle crosses this boundary.
 /// DeclaredBytes is null for unavailable size metadata; a positive size is checked in the isolated decoder.</remarks>
 public sealed record DocumentImage(int ImageId, int DocumentId, string Format, int DeclaredPages,
@@ -19,6 +19,19 @@ public sealed record DocumentImage(int ImageId, int DocumentId, string Format, i
 /// <summary>Looks up the main image while preserving document/folder visibility and stored page rotation.</summary>
 public interface IDocumentImageCatalog
 {
+    /// <summary>Compatibility providers hydrate every rotation during admission; SQL adapters override with one set read.</summary>
+    async Task<IReadOnlyDictionary<int,int>> ReadMainImageRotationsAsync(DocumentReadContext context,DocumentImage image,CancellationToken token)
+    {
+        if(image.DeclaredPages is < 1 or > DocumentEditingState.MaximumPages) throw new InvalidDataException("Invalid main image page count.");
+        var result = new Dictionary<int,int>();
+        if(image.StoredQuarterTurns != 0) result.Add(0,image.StoredQuarterTurns);
+        for(int page=1;page<image.DeclaredPages;page++) {
+            var row=await FindMainImageInContextAsync(context,image.DocumentId,page,token).ConfigureAwait(false);
+            if(row is null || row.ImageId != image.ImageId || row.DocumentId != image.DocumentId || row.Format != image.Format || row.DeclaredPages != image.DeclaredPages || row.StoredQuarterTurns is < 0 or > 3) throw new DocumentContentException("Main image changed during load.");
+            if(row.StoredQuarterTurns != 0) result.Add(page,row.StoredQuarterTurns);
+        }
+        return result;
+    }
     /// <summary>Returns null for no image/no visible copy; the provider rechecks authorization on every call.</summary>
     Task<DocumentImage?> FindMainImageAsync(WorkFolderKey folder, int documentId, int pageIndex, CancellationToken cancellationToken);
     /// <summary>Rechecks the shared viewer's typed read context; unsupported adapters must fail rather than invent work membership.</summary>
@@ -51,7 +64,7 @@ public sealed class PreviewException(string message) : Exception(message);
 /// Caller owns each Task; no UI context is required. Deadline is 30 seconds, renderer must honor cancellation.
 /// Composition root owns/disposes the renderer after presentation requests have finished.
 /// </remarks>
-public sealed class DocumentPreview(IDocumentImageCatalog catalog, IImagePageRenderer renderer, ILogger<DocumentPreview> logger)
+public sealed partial class DocumentPreview(IDocumentImageCatalog catalog, IImagePageRenderer renderer, ILogger<DocumentPreview> logger)
 {
     /// <summary>Loads the currently authorized main image and a bounded page, or null if no visible image is available.</summary>
     public Task<PageFrame?> LoadAsync(WorkFolderKey folder, int documentId, int pageIndex, int width, int height,
@@ -69,12 +82,20 @@ public sealed class DocumentPreview(IDocumentImageCatalog catalog, IImagePageRen
         logger.LogInformation("Preview started");
         try
         {
-            var image = await catalog.FindMainImageInContextAsync(context, documentId, pageIndex, linked.Token).ConfigureAwait(false);
+            var admitted = await PreparedMainImageAsync(context,documentId,linked.Token).ConfigureAwait(false);
+            var snapshot = await admitted.Load.ConfigureAwait(false);
+            var image = snapshot.Image;
+            using var displayLifetime=CancellationTokenSource.CreateLinkedTokenSource(linked.Token,admitted.Cancellation.Token);
+            var displayToken=displayLifetime.Token;
+            displayToken.ThrowIfCancellationRequested();
             linked.Token.ThrowIfCancellationRequested();
             if (image is null) { outcome = "NoVisibleImage"; return null; }
             if (image.DocumentId != documentId || image.StoredQuarterTurns is < 0 or > 3) throw new InvalidDataException("Invalid image metadata.");
-            var frame = await renderer.RenderAsync(image with { ReadOrigin = context }, pageIndex, width, height,
-                (quarterTurns + image.StoredQuarterTurns) % 4, linked.Token).ConfigureAwait(false);
+            if(pageIndex >= image.DeclaredPages) throw new DocumentContentException("Page outside loaded image.");
+            int stored = snapshot.Rotations.GetValueOrDefault(pageIndex);
+            var frame = await renderer.RenderAsync(image with { ReadOrigin = context, StoredQuarterTurns=stored }, pageIndex, width, height,
+                (quarterTurns + stored) % 4, displayToken).ConfigureAwait(false);
+            lock(mainSync) if(!mainLoads.TryGetValue((context,documentId),out var current) || !ReferenceEquals(current,admitted)) throw new OperationCanceledException("Main display invalidated.");
             linked.Token.ThrowIfCancellationRequested(); outcome = "Completed"; return frame;
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { outcome = "Cancelled"; throw; }

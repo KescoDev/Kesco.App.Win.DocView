@@ -1,9 +1,31 @@
 using DocView.Application;
+using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
 public sealed partial class SqlDocumentContentReader
 {
+    public async Task<IReadOnlyDictionary<int,int>> ReadImageRotationsAsync(DocumentReadContext context,DocumentImageMetadata image,CancellationToken token)
+    {
+        var values = new Dictionary<string,object?> { ["DocumentId"] = image.DocumentId, ["ImageId"] = image.ImageId, ["Limit"] = DocumentEditingState.MaximumPages + 1 };
+        var (prelude,filter) = DocumentReadSql.For(context,values);
+        var rows = await Query<ImageRotationRow>("Content.ImageRotations",prelude + $$"""
+            SELECT TOP (@Limit) i.КодИзображенияДокумента AS ImageId,
+                CONVERT(int, p.НомерСтраницы) AS PageNumber,
+                CONVERT(int, p.УголПоворота) AS Degrees
+            FROM dbo.vwДокументы d
+            INNER JOIN dbo.vwИзображенияДокументов i ON i.КодДокумента = d.КодДокумента
+            LEFT JOIN dbo.vwИзображенияДокументовСтраницы p ON p.КодИзображенияДокумента = i.КодИзображенияДокумента
+            WHERE d.КодДокумента = @DocumentId AND i.КодИзображенияДокумента = @ImageId AND ({{filter}});
+            """,values,token).ConfigureAwait(false);
+        token.ThrowIfCancellationRequested();
+        if(rows.Count == 0) throw new DocumentContentException("Доступ к изображению отозван.");
+        if(rows.Count > DocumentEditingState.MaximumPages || rows.Any(x => x.ImageId != image.ImageId || x.PageNumber is <= 0 || x.PageNumber > DocumentEditingState.MaximumPages || image.Pages > 0 && x.PageNumber > image.Pages || x.PageNumber is not null && x.Degrees is not (0 or 90 or 180 or 270))) throw new InvalidDataException("Invalid complete rotations.");
+        var stored = rows.Where(x => x.PageNumber is not null).ToArray();
+        if(stored.Select(x => x.PageNumber).Distinct().Count() != stored.Length || stored.Length > 0 && stored.Length != rows.Count) throw new InvalidDataException("Invalid complete rotation identities.");
+        return stored.ToDictionary(x => x.PageNumber!.Value - 1,x => x.Degrees!.Value / 90);
+    }
+    private sealed record ImageRotationRow(int ImageId,int? PageNumber,int? Degrees);
     /// <inheritdoc />
     public async Task<IReadOnlyDictionary<int, int>> ReadRotationsAsync(int imageId, IReadOnlyList<int> pages, CancellationToken token)
     {

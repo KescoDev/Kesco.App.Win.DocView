@@ -163,7 +163,7 @@ public sealed record BrowserCommand(int Version, Guid Id, BrowserCommandKind Kin
 
 /// <summary>Host acknowledgement or state event. Empty command ID denotes an unsolicited, safe state event.</summary>
 public sealed record BrowserNotice(int Version, Guid CommandId, BrowserState State, string? Code = null, EmbeddedSelectionProposal? Selection = null,
-    Guid NavigationId = default, BrowserDiagnostic? Diagnostic = null)
+    Guid NavigationId = default, BrowserDiagnostic? Diagnostic = null, BrowserExternalLink59? ExternalLink = null)
 {
     /// <summary>Rejects unknown versions/states and unbounded diagnostic text before presentation.</summary>
     public void Validate()
@@ -173,6 +173,12 @@ public sealed record BrowserNotice(int Version, Guid CommandId, BrowserState Sta
             throw new InvalidDataException("Invalid browser notice.");
         Selection?.Validate();
         Diagnostic?.Validate();
+        if (ExternalLink is not null)
+        {
+            _ = ExternalLink.Validate();
+            if (CommandId != Guid.Empty || Selection is not null || Diagnostic is not null || State != BrowserState.Ready)
+                throw new InvalidDataException("Invalid external link envelope.");
+        }
     }
     /// <summary>Diagnostic text deliberately omits proposal capability and selected values.</summary>
     public override string ToString() => $"BrowserNotice({CommandId}, {State}, {Code})";

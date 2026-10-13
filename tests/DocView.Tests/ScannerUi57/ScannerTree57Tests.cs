@@ -14,7 +14,7 @@ public sealed class ScannerTree57Tests
     private static string Root => Path.Combine(Path.GetTempPath(), "DocView.Scanner57.Fixture");
     private static IncomingFile FileRow(int i) => new(Guid.Empty, $"{i:0000}.tif", 1, new(2026,1,1), new(2026,1,1), new(2026,1,1), "", i.ToString());
     [Fact]
-    public async Task EntireRecursiveMetadataTreeDrainsAllFileAndDirectoryPagesWithOneOwnerAndNoContentReads()
+    public async Task EntireRecursiveDirectoryTreeDrainsOnlyDirectoryPagesWithOneOwnerAndNoFileReads()
     {
         int active = 0, maximum = 0, opened = 0, disposed = 0;
         var reader = new ExternalDirectoryTreeReader((path, _, token) =>
@@ -24,7 +24,8 @@ public sealed class ScannerTree57Tests
                 () => { active--; disposed++; }));
         });
         var result = await reader.ReadAsync(Root, IncomingFolderKind.Scanner, default);
-        Assert.True(result.Complete); Assert.Equal(206, result.Directories.Length); Assert.Equal(1615, result.Directories.Sum(row => row.Files.Length));
+        Assert.True(result.Complete); Assert.Equal(206, result.Directories.Length); Assert.Equal(0, result.Directories.Sum(row => row.Files.Length));
+        Assert.All(result.Directories,row=>Assert.False(row.FilesLoaded));
         Assert.Equal(1, maximum); Assert.Equal(opened, disposed); Assert.Equal(0, active);
     }
     [Fact]
@@ -63,7 +64,7 @@ public sealed class ScannerTree57Tests
         var source = new Source(1,[]) { RepeatCursor = true };
         var reader = new ExternalDirectoryTreeReader((_, _, _) => Task.FromResult<IIncomingFileSource>(source));
         var result = await reader.ReadAsync(Root, IncomingFolderKind.Scanner, default);
-        Assert.False(result.Complete); Assert.Equal(2, source.FileReads);
+        Assert.False(result.Complete); Assert.Equal(2, source.DirectoryReads); Assert.Equal(0,source.FileReads);
     }
     [Fact]
     public async Task ScannerRootAndDescendantIdentitiesSurviveRefreshWithoutDuplicatePathRoot()
@@ -95,7 +96,7 @@ public sealed class ScannerTree57Tests
     private sealed class Source(int fileCount, string[] children, Action? disposed = null) : IIncomingFileSource, IIncomingFolderBrowser
     {
         internal bool Blocking, RepeatCursor;
-        internal int FileReads;
+        internal int FileReads, DirectoryReads;
         internal readonly TaskCompletionSource Started = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public async ValueTask<IncomingFilePage> ListAsync(string? continuation, CancellationToken token)
         {
@@ -104,11 +105,12 @@ public sealed class ScannerTree57Tests
             return new(Enumerable.Range(offset,Math.Min(100,Math.Max(0,fileCount-offset))).Select(FileRow).ToImmutableArray(),
                 RepeatCursor ? "0" : offset+100<fileCount ? (offset+100).ToString() : null);
         }
-        public ValueTask<IncomingDirectoryPage> ReadDirectoriesAsync(string? continuation, CancellationToken token)
+        public async ValueTask<IncomingDirectoryPage> ReadDirectoriesAsync(string? continuation, CancellationToken token)
         {
+            DirectoryReads++; Started.TrySetResult(); if (Blocking) await Task.Delay(Timeout.InfiniteTimeSpan,token);
             token.ThrowIfCancellationRequested(); int offset = continuation is null ? 0 : int.Parse(continuation);
-            return ValueTask.FromResult(new IncomingDirectoryPage(children.Skip(offset).Take(100).Select(name => new IncomingDirectory(name)).ToImmutableArray(),
-                offset+100<children.Length ? (offset+100).ToString() : null));
+            return new IncomingDirectoryPage(children.Skip(offset).Take(100).Select(name => new IncomingDirectory(name)).ToImmutableArray(),
+                RepeatCursor ? "0" : offset+100<children.Length ? (offset+100).ToString() : null);
         }
         public ValueTask<IIncomingFileRead> OpenReadyAsync(IncomingFile file, CancellationToken token) => throw new InvalidOperationException("Metadata traversal must not open pixels.");
         public async IAsyncEnumerable<IncomingFileChange> ChangesAsync([EnumeratorCancellation] CancellationToken token)

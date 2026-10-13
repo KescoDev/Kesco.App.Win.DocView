@@ -20,7 +20,7 @@ namespace DocView.Infrastructure;
 /// requests bounded rescan. This adapter accepts local fixed-volume folders only: native remote FaxPath/scan
 /// shares require an independently supervised network-file adapter. One filesystem operation at a time with
 /// observed completion; no abandoned OS calls.</remarks>
-public sealed partial class DirectoryIncomingFileSource : IIncomingFileSource, IIncomingFolderBrowser
+public sealed partial class DirectoryIncomingFileSource : IIncomingFileSource, IIncomingFolderBrowser, IIncomingFileSortedSource
 {
     private readonly string directory;
     private readonly IncomingFolderKind kind;
@@ -68,9 +68,12 @@ public sealed partial class DirectoryIncomingFileSource : IIncomingFileSource, I
     }, token);
 
     /// <inheritdoc />
-    public ValueTask<IncomingFilePage> ListAsync(string? continuation, CancellationToken token) => RunAsync(() =>
+    public ValueTask<IncomingFilePage> ListAsync(string? continuation, CancellationToken token) => ListSortedAsync(IncomingFileSort.Default, continuation, token);
+    public ValueTask<IncomingFilePage> ListSortedAsync(IncomingFileSort sort, string? continuation, CancellationToken token) => RunAsync(() =>
     {
+        sort.Validate();
         Cursor? cursor = ParseCursor(continuation);
+        if (cursor is not null && (cursor.Field != sort.Field || cursor.Ascending != sort.Ascending)) throw new DeliveryRefusalException(DeliveryIssue.Invalid);
         var page = new List<IncomingFile>(101); int examined = 0;
         foreach (var path in Directory.EnumerateFiles(directory, "*", SearchOption.TopDirectoryOnly))
         {
@@ -81,13 +84,13 @@ public sealed partial class DirectoryIncomingFileSource : IIncomingFileSource, I
             try { row = Describe(new FileInfo(path)); }
             catch (FileNotFoundException) { continue; }
             if (cursor is not null && Compare(row, cursor) <= 0) continue;
-            int position = page.BinarySearch(row, Comparer<IncomingFile>.Create(Compare));
+            int position = page.BinarySearch(row, Comparer<IncomingFile>.Create((left, right) => Compare(left, SortCursor(right, sort))));
             page.Insert(position < 0 ? ~position : position, row);
             if (page.Count > 101) page.RemoveAt(101);
         }
         bool more = page.Count > 100;
         if (more) page.RemoveAt(100);
-        string? next = more ? JsonSerializer.Serialize(new Cursor(sourceId, page[^1].DisplayDate, page[^1].RelativeName)) : null;
+        string? next = more ? JsonSerializer.Serialize(SortCursor(page[^1], sort)) : null;
         return new IncomingFilePage(page.ToImmutableArray(), next);
     }, token);
 
@@ -201,9 +204,18 @@ public sealed partial class DirectoryIncomingFileSource : IIncomingFileSource, I
     private static int Compare(IncomingFile left, IncomingFile right) => Compare(left, new Cursor(left.SourceId, right.DisplayDate, right.RelativeName));
     private static int Compare(IncomingFile left, Cursor right)
     {
-        int date = right.Date.CompareTo(left.DisplayDate);
-        return date == 0 ? StringComparer.Ordinal.Compare(left.RelativeName, right.Name) : date;
+        int value = right.Field switch
+        {
+            IncomingFileSortField.Name => StringComparer.OrdinalIgnoreCase.Compare(left.RelativeName, right.Name),
+            IncomingFileSortField.Description => StringComparer.OrdinalIgnoreCase.Compare(left.Description, right.Text),
+            IncomingFileSortField.ChangedDate => left.LastWriteUtc.CompareTo(right.Date),
+            _ => left.DisplayDate.CompareTo(right.Date)
+        };
+        if (!right.Ascending) value = -value;
+        return value == 0 ? StringComparer.Ordinal.Compare(left.RelativeName, right.Name) : value;
     }
+    private static Cursor SortCursor(IncomingFile row, IncomingFileSort sort) => new(row.SourceId,
+        sort.Field == IncomingFileSortField.ChangedDate ? row.LastWriteUtc : row.DisplayDate, row.RelativeName, sort.Field, sort.Ascending, row.Description);
     private void Changed(object sender, FileSystemEventArgs e) => Publish(new(IncomingChangeKind.Changed, e.Name));
     private void Removed(object sender, FileSystemEventArgs e) => Publish(new(IncomingChangeKind.Removed, e.Name));
     private void Renamed(object sender, RenamedEventArgs e)
@@ -225,7 +237,7 @@ public sealed partial class DirectoryIncomingFileSource : IIncomingFileSource, I
         watcher.EnableRaisingEvents = false; watcher.Dispose(); changes.Writer.TryComplete();
         await io.WaitAsync().ConfigureAwait(false); io.Release();
     }
-    private sealed record Cursor(Guid SourceId, DateTime Date, string Name);
+    private sealed record Cursor(Guid SourceId, DateTime Date, string Name, IncomingFileSortField Field = IncomingFileSortField.Date, bool Ascending = false, string? Text = null);
     private sealed class ReadHold(IncomingFile file, FileStream stream) : IIncomingFileRead
     {
         public IncomingFile File => file;

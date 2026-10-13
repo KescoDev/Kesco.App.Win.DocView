@@ -243,7 +243,15 @@ public sealed partial class FoundSearchViewModel(FoundSearchService service, ISe
             $"куда ({(criterion.ContainsText ? "содержит" : "начинается с")}): {(criterion.Destination.Length == 0 ? "без ограничения" : criterion.Destination)}";
     }
     /// <summary>Explicit authoritative read, also clears the uncertain-write guard only after successful completion.</summary>
-    public Task RefreshAsync() => Submit(token => ReadPageAsync(Offset, token));
+    public Task RefreshAsync() => Submit(token => ReadPageAsync(0, token));
+    /// <summary>Reads one additional bounded portion; does not execute search criteria or mutate Found.</summary>
+    public Task LoadMoreAsync() => disposed || IsBusy || !HasMore ? Task.CompletedTask : Submit(async token =>
+    {
+        int next = checked(Offset + 100);
+        var page = await service.ReadAsync(new(next), token); token.ThrowIfCancellationRequested();
+        Items = Items.Concat(page.Items).DistinctBy(row => row.DocumentId).ToArray();
+        Offset = next; HasMore = page.HasMore; ShowIntegrityError(null); Status = $"Найденные: {Items.Count}.";
+    });
     /// <summary>Moves through bounded results; does not rerun or change search criteria.</summary>
     public Task ChangePageAsync(int direction)
     {
@@ -259,7 +267,7 @@ public sealed partial class FoundSearchViewModel(FoundSearchService service, ISe
     /// <summary>Publishes a validated page only after successful read; this is the recovery point for uncertain writes.</summary>
     private async Task ReadPageAsync(int offset, CancellationToken token)
     {
-        var page = await service.ReadAsync(new(offset), token);
+        var page = await service.ReadAsync(new(offset), token); token.ThrowIfCancellationRequested();
         Items = page.Items; Offset = offset; HasMore = page.HasMore; RequiresReconciliation = false;
         ShowIntegrityError(null);
         Status = Items.Count == 0 ? "Найденных документов нет." : $"Найденные: {Offset + 1}–{Offset + Items.Count}.";

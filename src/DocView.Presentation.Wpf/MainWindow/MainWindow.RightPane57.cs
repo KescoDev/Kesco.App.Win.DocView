@@ -13,7 +13,8 @@ internal sealed partial class MainWindow
     private void ApplyRightPaneSelection()
     {
         bool visible = HasSingleMainSelection;
-        bool viewerCommandsVisible = visible && !workspace.IsExternalFile && model.Preview?.Frame is not null;
+        bool viewerCommandsVisible = visible && !workspace.IsExternalFile && model.Preview?.HasImageContext == true
+            && contentSurface?.InlineEditor?.Editor is null;
         if(contentSurface?.HostCommandBand is { } commands) commands.Visibility=viewerCommandsVisible?Visibility.Visible:Visibility.Collapsed;
         if(hostedViewerSeparator is not null)hostedViewerSeparator.Visibility=viewerCommandsVisible?Visibility.Visible:Visibility.Collapsed;
         if (legacyRight is not null) legacyRight.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
