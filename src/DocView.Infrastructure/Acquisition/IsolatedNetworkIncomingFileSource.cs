@@ -11,7 +11,7 @@ namespace DocView.Infrastructure;
 /// <remarks>Composition supplies an authorized UNC scope. Remote enumeration/open/watch/copy never runs in the UI
 /// process. Original handles stay open in the helper while consumers borrow the copied read-only FileStream. A killed
 /// helper cannot change the already captured local bytes. No failure/cancellation deletes or modifies an original.</remarks>
-public sealed class IsolatedNetworkIncomingFileSource : IIncomingFileSource, IIncomingFolderBrowser
+public sealed class IsolatedNetworkIncomingFileSource : IIncomingFileSource, IIncomingFolderBrowser, IIncomingFileSortedSource
 {
     private static readonly SemaphoreSlim workers = new(4, 4);
     private readonly string executable, directory;
@@ -43,9 +43,11 @@ public sealed class IsolatedNetworkIncomingFileSource : IIncomingFileSource, IIn
     }
 
     /// <inheritdoc />
-    public async ValueTask<IncomingFilePage> ListAsync(string? continuation, CancellationToken token)
+    public ValueTask<IncomingFilePage> ListAsync(string? continuation, CancellationToken token) => ListSortedAsync(IncomingFileSort.Default, continuation, token);
+    public async ValueTask<IncomingFilePage> ListSortedAsync(IncomingFileSort sort, string? continuation, CancellationToken token)
     {
-        var result = await RequestAsync(new("list", Continuation: continuation), token).ConfigureAwait(false);
+        sort.Validate();
+        var result = await RequestAsync(new("list", Continuation: continuation, Sort: sort), token).ConfigureAwait(false);
         var page = result.Page ?? throw new DeliveryRefusalException(DeliveryIssue.Unavailable);
         if (page.Items.IsDefault || page.Items.Length > 100 || page.Items.Any(x => x.SourceId != sourceId))
             throw new DeliveryRefusalException(DeliveryIssue.Unavailable);

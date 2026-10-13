@@ -40,7 +40,7 @@ internal sealed partial class MainWindow
             if (previous is not null) await previous.DisposeAsync();
             externalFolder = prepared; prepared = null; externalFolderKind = kind;
             workspace.ShowExternalDirectory(path, externalFolder.Entries);
-            ShowFolderList(); UpdateFolderList();
+            ShowFolderList(); await ConfigureExternalProfileAsync(); UpdateFolderList();
             if (archiveViewer is not null) archiveViewer.Visibility = Visibility.Visible;
         }
         finally
@@ -89,7 +89,8 @@ internal sealed partial class MainWindow
             externalFileList.ContextMenu = new();
             externalFileList.ContextMenuOpening += (_, _) =>
             {
-                var menu = externalFileList.ContextMenu; menu.Items.Clear();
+                var menu = externalFileList.ContextMenu;
+                foreach (var item in menu.Items.OfType<MenuItem>().Where(item => !item.IsCheckable).ToArray()) menu.Items.Remove(item);
                 void Item(string caption, string id, Func<Task> action, bool enabled = true)
                 {
                     var item = new MenuItem { Header = caption, IsEnabled = enabled };

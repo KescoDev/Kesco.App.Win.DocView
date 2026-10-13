@@ -74,7 +74,7 @@ internal sealed partial class MainWindow
             externalViewer = panel; externalEditor = prepared; externalEditorSurface = visual; externalFilePath = path;
             prepared = null; visual = null;
             externalViewerHost.Children.Add(panel); archiveViewer!.Visibility = Visibility.Collapsed;
-            ShowFolderList(); UpdateFolderList();
+            ShowFolderList(); await ConfigureExternalProfileAsync(); UpdateFolderList();
             externalFileList.Visibility = Visibility.Visible; archiveList!.Visibility = Visibility.Collapsed;
             logger.LogInformation("External file editor opened {Outcome} {SourcePath}", "Opened", path);
             UpdateState();
@@ -96,20 +96,16 @@ internal sealed partial class MainWindow
     private DataGrid CreateExternalFileList()
     {
         var grid = new DataGrid { AutoGenerateColumns = false, IsReadOnly = true, SelectionMode = DataGridSelectionMode.Extended };
-        grid.Columns.Add(ArchiveReadStateColumn.Create());
-        foreach (var field in Enum.GetValues<DocView.Domain.DocumentSortField>().Where(field => field != DocView.Domain.DocumentSortField.IsRead))
-            grid.Columns.Add(new DataGridTextColumn { Header = DocumentColumnDraft.CaptionFor(field), SortMemberPath = field.ToString(),
-                Binding = new System.Windows.Data.Binding(field.ToString()) { StringFormat = field is DocView.Domain.DocumentSortField.DocumentDate ? "dd.MM.yyyy" : null } });
         DocumentGridPresentation.Apply(grid);
-        grid.Sorting += (_, args) =>
+        grid.Sorting += async (_, args) =>
         {
             args.Handled = true;
-            var profile = display.Profile(DocView.Application.DocumentListStyle.DiskImages);
-            display.SetProfile(profile with { Sort = profile.Sort.Click(Enum.Parse<DocView.Domain.DocumentSortField>(args.Column.SortMemberPath)) });
-            UpdateFolderList(); ApplyExternalProfile();
+            if (externalFolder is not { } folder || externalOpening) return;
+            var field = Enum.Parse<IncomingFileSortField>(args.Column.SortMemberPath);
+            var sort = new IncomingFileSort(field, folder.Sort.Field == field ? !folder.Sort.Ascending : true);
+            await RunAsync(() => folder.SortAsync(sort, startupLifetime.Token));
+            if (ReferenceEquals(folder, externalFolder)) { UpdateFolderList(); ApplyExternalProfile(); }
         };
-        grid.ColumnReordered += (_, _) => CaptureExternalColumns();
-        grid.PreviewMouseLeftButtonUp += (_, _) => CaptureExternalColumns();
         grid.CanUserAddRows = false; grid.CanUserDeleteRows = false; grid.EnableRowVirtualization = true;
         AutomationProperties.SetAutomationId(grid, "External.Files");
         externalListWait = DatabaseWaitCursor.RegisterPanel(grid, "List.Files");

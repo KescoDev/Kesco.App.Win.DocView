@@ -107,9 +107,10 @@ internal sealed partial class MainWindow : Window
         Func<Window, DocumentReadContext, int[], int?, int, ArchiveImageOutputWindow>? archiveOutputFactory = null,
         Func<CapturedMessageDocumentSelection, MessageSendViewModel>? contextSendFactory = null,
         MessageDocumentSelectionController? messageSelectionAuthority = null,
-        OperatorLanguageViewModel? language = null)
+        OperatorLanguageViewModel? language = null, IExternalListProfileStore? externalProfiles = null)
     {
         this.model = model; this.logs = logs; this.logger = logger;
+        externalProfileStore = externalProfiles;
         ImageResizeGesture.Attach(this, logger);
         this.electronicForms = electronicForms; this.webForms = webForms;
         this.documentWindowFactory = documentWindowFactory;
@@ -985,6 +986,7 @@ internal sealed partial class MainWindow : Window
             await CloseOperatorPreferencesAsync();
             await savedQueryRefreshTask;
             await display.DisposeAsync();
+            if (externalProfileBinding is not null) await externalProfileBinding.DisposeAsync();
             await workspace.DisposeAsync(); workspace.PropertyChanged -= ModelChanged;
             await model.DisposeAsync(); model.PropertyChanged -= ModelChanged;
             if (model.Messages is not null) model.Messages.PropertyChanged -= ModelChanged;

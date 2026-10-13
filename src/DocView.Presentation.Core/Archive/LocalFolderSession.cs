@@ -19,6 +19,16 @@ public sealed class LocalFolderSession : IAsyncDisposable
     private string? selectedRelativeName;
     private readonly bool readAllPages;
     private readonly Func<CancellationToken, Task>? afterChanged;
+    private CancellationTokenSource? activeRead;
+    private long generation;
+    public IncomingFileSort Sort { get; private set; } = IncomingFileSort.Default;
+    public async Task SortAsync(IncomingFileSort sort, CancellationToken token)
+    {
+        sort.Validate();
+        if (source is not IIncomingFileSortedSource) throw new NotSupportedException("Source does not support global file sorting.");
+        Sort = sort; generation++; activeRead?.Cancel();
+        await ReadAsync(false, token);
+    }
     public string Directory { get; }
     public IReadOnlyList<LocalFileNavigationNode> Entries { get; private set; } = [];
     public string Error { get; private set; } = "";
@@ -44,9 +54,12 @@ public sealed class LocalFolderSession : IAsyncDisposable
     {
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token);
         linked.CancelAfter(TimeSpan.FromSeconds(30));
+        long revision = generation; var sort = Sort;
         await gate.WaitAsync(linked.Token);
         try
         {
+            if (revision != generation) return;
+            activeRead = linked;
             var rows = append ? Entries.ToList() : new List<LocalFileNavigationNode>();
             string? nextFiles = filesContinuation, nextDirectories = directoriesContinuation;
             if (readPages && (!append || filesContinuation is not null))
@@ -55,7 +68,9 @@ public sealed class LocalFolderSession : IAsyncDisposable
                 var seen = new HashSet<string>(StringComparer.Ordinal);
                 do
                 {
-                    var page = await source.ListAsync(nextFiles, linked.Token);
+                    var page = source is IIncomingFileSortedSource ordered
+                        ? await ordered.ListSortedAsync(sort, nextFiles, linked.Token)
+                        : await source.ListAsync(nextFiles, linked.Token);
                     rows.AddRange(page.Items.Select(file => new LocalFileNavigationNode(Path.Combine(Directory, file.RelativeName), false) { File = file }));
                     nextFiles = page.Continuation;
                     if (nextFiles is not null && !seen.Add(nextFiles)) throw new InvalidDataException("Repeated file cursor.");
@@ -79,8 +94,13 @@ public sealed class LocalFolderSession : IAsyncDisposable
                 if (file is not null) rows.Add(new LocalFileNavigationNode(Path.Combine(Directory, file.RelativeName), false) { File = file });
             }
             linked.Token.ThrowIfCancellationRequested();
-            var nextEntries = rows.DistinctBy(row => row.FullPath, StringComparer.OrdinalIgnoreCase).OrderByDescending(row => row.IsDirectory)
-                .ThenByDescending(row => row.File?.DisplayDate).ThenBy(row => row.Caption, StringComparer.OrdinalIgnoreCase).ToArray();
+            if (revision != generation) return;
+            // Providers apply the same global order before paging. An explicitly located file may
+            // sit beyond the current cursor; place it by that order without changing the cursor.
+            var nextEntries = rows.DistinctBy(row => row.FullPath, StringComparer.OrdinalIgnoreCase)
+                .OrderByDescending(row => row.IsDirectory)
+                .ThenBy(row => row, Comparer<LocalFileNavigationNode>.Create((left, right) =>
+                    left.File is { } a && right.File is { } b ? sort.Compare(a,b) : StringComparer.OrdinalIgnoreCase.Compare(left.Caption,right.Caption))).ToArray();
             bool entriesChanged = nextEntries.Length != Entries.Count || nextEntries.Where((row, index) =>
                 index >= Entries.Count || row.IsDirectory != Entries[index].IsDirectory ||
                 !string.Equals(row.FullPath, Entries[index].FullPath, StringComparison.OrdinalIgnoreCase) ||
@@ -92,7 +112,7 @@ public sealed class LocalFolderSession : IAsyncDisposable
             filesContinuation = nextFiles; directoriesContinuation = nextDirectories; Error = "";
             if (notify) { changed(); if (afterChanged is not null) await afterChanged(linked.Token); }
         }
-        finally { gate.Release(); }
+        finally { if (ReferenceEquals(activeRead, linked)) activeRead = null; gate.Release(); }
     }
     private async Task WatchAsync()
     {

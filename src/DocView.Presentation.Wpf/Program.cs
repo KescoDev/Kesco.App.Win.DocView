@@ -679,7 +679,7 @@ internal static partial class Program
             database is null ? null : CreateFormWorkflow, editingRuntime, CreateLocalOutput, demo ? DemoFeatureEntryComposition.Create(logging) : nativeFeatures, nativeSave,
             database is null ? null : CreateArchiveOutput,
             capture => new MessageSendViewModel(capture, new(composeService, ReadContentDetails), composeService, sendService, mailingService, catalogBrowser.SearchEmployeeNamesAsync),
-            new(composeService, ReadContentDetails), operatorLanguage);
+            new(composeService, ReadContentDetails), operatorLanguage, externalProfiles);
         using var errors = new DesktopExceptionObserver(application, main, logging.CreateLogger<DesktopExceptionObserver>(), main.RequestFatalShutdown, () => sink.DisposeAsync().AsTask());
         using var sqlNotificationsPresenter = new SqlErrorNotificationPresenter(main, sqlDiagnostics, () => operatorLanguage.UiLanguage);
         if (launches is not null)

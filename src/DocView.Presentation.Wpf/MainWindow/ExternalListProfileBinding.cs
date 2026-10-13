@@ -29,6 +29,7 @@ internal sealed class ExternalListProfileBinding(IExternalListProfileStore? stor
     private async Task InitializeCoreAsync(DataGrid view, string[] fields)
     {
         grid = view; keys = fields;
+        bool repairFields = false;
         if (fields.Length != view.Columns.Count) throw new InvalidOperationException("External column identity mismatch.");
         try
         {
@@ -48,9 +49,11 @@ internal sealed class ExternalListProfileBinding(IExternalListProfileStore? stor
             }
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { return; }
+        catch (InvalidDataException error) { applying = false; repairFields = true; log.LogWarning(error, "External {Context} profile reset to current file columns", context); }
         catch (Exception error) { applying = false; try { log.LogWarning(error, "External {Context} profile load failed", context); } catch { } }
         if (closed) return;
         consumer = SaveAsync();
+        if (repairFields) Capture();
         view.ColumnReordered += Reordered;
         foreach (var column in view.Columns)
         {

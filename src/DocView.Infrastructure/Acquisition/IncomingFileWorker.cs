@@ -7,7 +7,7 @@ namespace DocView.Infrastructure;
 /// <summary>Private bounded worker command; configured scope is supplied once, never accepted from list selection.</summary>
 public sealed record IncomingWorkerCommand(string Operation, string? Directory = null, IncomingFolderKind Kind = default,
     Guid SourceId = default, string? Staging = null, string? Continuation = null, string? Name = null,
-    IncomingFile? File = null, Guid Key = default, bool RecursiveWatch = false)
+    IncomingFile? File = null, Guid Key = default, bool RecursiveWatch = false, IncomingFileSort? Sort = null)
 {
     /// <inheritdoc />
     public override string ToString() => nameof(IncomingWorkerCommand);
@@ -58,7 +58,7 @@ public static class IncomingFileWorker
                 {
                     response = command.Operation switch
                     {
-                        "list" => new(DeliveryIssue.None, Page: await source.ListAsync(command.Continuation, lifetime.Token).ConfigureAwait(false)),
+                        "list" => new(DeliveryIssue.None, Page: await source.ListSortedAsync(command.Sort ?? IncomingFileSort.Default, command.Continuation, lifetime.Token).ConfigureAwait(false)),
                         "find" => new(DeliveryIssue.None, File: await source.FindAsync(command.Name!, lifetime.Token).ConfigureAwait(false)),
                         "folders" => new(DeliveryIssue.None, Directories: await source.ReadDirectoriesAsync(command.Continuation, lifetime.Token).ConfigureAwait(false)),
                         "open" => await OpenAsync(command.File!).ConfigureAwait(false),

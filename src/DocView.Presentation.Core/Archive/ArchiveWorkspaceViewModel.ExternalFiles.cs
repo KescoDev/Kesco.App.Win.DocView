@@ -20,6 +20,7 @@ public sealed class LocalFileNavigationNode(string fullPath, bool directory, boo
     public string? TypeName => IsDirectory ? null : Path.GetExtension(FullPath).TrimStart('.').ToUpperInvariant();
     public string? Number => null;
     public DateTime? DocumentDate => File?.DisplayDate;
+    public DateTime? FileChangedDate => File?.LastWriteUtc.ToLocalTime();
     public DateTime? MessageAt => null;
     public string? AccountingMarks => null;
     public string? Description => File?.Description;
