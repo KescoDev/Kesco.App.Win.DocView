@@ -11,6 +11,10 @@ internal sealed class LegacyCookieBrowser : WebBrowser
     internal event Action<string, bool, int>? NavigationError;
     internal event Action<bool>? ScriptCloseRequested;
     internal event Action<string>? NativeInput;
+    internal delegate void NativeNavigation59(string address, bool main, nint frameIdentity, bool post, ref bool cancel);
+    internal event NativeNavigation59? BeforeNavigation59;
+    internal event Action<string, bool, nint>? Navigated59;
+    internal event Action<string, bool, nint>? Completed59;
     internal delegate void PopupRequest(ref object dispatch, ref bool cancel, uint flags, string context, string address);
     internal event PopupRequest? PopupRequested;
     internal object NativeBrowser => ActiveXInstance!;
@@ -73,6 +77,11 @@ internal sealed class LegacyCookieBrowser : WebBrowser
     [ComImport, Guid("34A715A0-6587-11D0-924A-0020AFC7AC4D"), InterfaceType(ComInterfaceType.InterfaceIsIDispatch)]
     private interface INativeEvents
     {
+        [DispId(250)] void BeforeNavigate2([In, MarshalAs(UnmanagedType.IDispatch)] object dispatch,
+            [In] ref object url, [In] ref object flags, [In] ref object targetFrameName,
+            [In] ref object postData, [In] ref object headers, [In, Out, MarshalAs(UnmanagedType.VariantBool)] ref bool cancel);
+        [DispId(252)] void NavigateComplete2([In, MarshalAs(UnmanagedType.IDispatch)] object dispatch, [In] ref object url);
+        [DispId(259)] void DocumentComplete([In, MarshalAs(UnmanagedType.IDispatch)] object dispatch, [In] ref object url);
         [DispId(271)] void NavigateError([In, MarshalAs(UnmanagedType.IDispatch)] object dispatch,
             [In] ref object url, [In] ref object frame, [In] ref object status, [In, Out] ref bool cancel);
         [DispId(263)] void WindowClosing([In, MarshalAs(UnmanagedType.VariantBool)] bool child,
@@ -84,8 +93,25 @@ internal sealed class LegacyCookieBrowser : WebBrowser
     [ComVisible(true), ClassInterface(ClassInterfaceType.None)]
     private sealed class NativeEvents(LegacyCookieBrowser owner) : StandardOleMarshalObject, INativeEvents
     {
+        public void BeforeNavigate2(object dispatch, ref object url, ref object flags, ref object targetFrameName,
+            ref object postData, ref object headers, ref bool cancel)
+        {
+            var identity = owner.IdentifyFrame59(dispatch);
+            owner.BeforeNavigation59?.Invoke(Convert.ToString(url) ?? "", identity.Main, identity.Identity,
+                postData is byte[] { Length: > 0 }, ref cancel);
+        }
+        public void NavigateComplete2(object dispatch, ref object url)
+        {
+            var identity = owner.IdentifyFrame59(dispatch);
+            owner.Navigated59?.Invoke(Convert.ToString(url) ?? "", identity.Main, identity.Identity);
+        }
+        public void DocumentComplete(object dispatch, ref object url)
+        {
+            var identity = owner.IdentifyFrame59(dispatch);
+            owner.Completed59?.Invoke(Convert.ToString(url) ?? "", identity.Main, identity.Identity);
+        }
         public void NavigateError(object dispatch, ref object url, ref object frame, ref object status, ref bool cancel) =>
-            owner.NavigationError?.Invoke(Convert.ToString(url) ?? "", ReferenceEquals(dispatch, owner.ActiveXInstance), Convert.ToInt32(status));
+            owner.NavigationError?.Invoke(Convert.ToString(url) ?? "", owner.IdentifyFrame59(dispatch).Main, Convert.ToInt32(status));
         public void WindowClosing(bool child, ref bool cancel)
         {
             owner.ScriptCloseRequested?.Invoke(child);
@@ -97,6 +123,17 @@ internal sealed class LegacyCookieBrowser : WebBrowser
             cancel = true;
             owner.PopupRequested?.Invoke(ref dispatch, ref cancel, flags, context, address);
         }
+    }
+    // The target frame name and URL do not identify the emitting COM browser (unnamed iframes are common).
+    private (bool Main, nint Identity) IdentifyFrame59(object dispatch)
+    {
+        nint frame = 0, root = 0;
+        try
+        {
+            frame = Marshal.GetIUnknownForObject(dispatch); root = Marshal.GetIUnknownForObject(ActiveXInstance!);
+            return (frame == root, frame);
+        }
+        finally { if (root != 0) Marshal.Release(root); if (frame != 0) Marshal.Release(frame); }
     }
     protected override void WndProc(ref Message message)
     {

@@ -62,11 +62,11 @@ internal sealed class LegacyOwnerWindow : Form
             // including MSHTML's DOM onerror event which is independent of this flag.
             ScriptErrorsSuppressed = true
         };
-        browser.Navigating += DenyNavigation;
+        browser.BeforeNavigation59 += DenyNavigation59;
         browser.NewWindow += DenyNewWindow;
         browser.PageClosing += ReadCookieReply;
-        browser.DocumentCompleted += NavigationCompleted;
-        browser.Navigated += AttachScriptDiagnostics;
+        browser.Completed59 += NavigationCompleted59;
+        browser.Navigated59 += Navigated59;
         browser.NavigationError += NavigationError;
         browser.CursorQuery += CursorQueried;
         browser.ScriptCloseRequested += ScriptCloseRequested;
@@ -184,17 +184,19 @@ internal sealed class LegacyOwnerWindow : Form
         }
     }
 
-    private void NavigationCompleted(object? sender, WebBrowserDocumentCompletedEventArgs args)
+    private void NavigationCompleted59(string address, bool main, nint frame)
     {
+        if (!Uri.TryCreate(address, UriKind.Absolute, out var uri)) return;
+        var args = new WebBrowserDocumentCompletedEventArgs(uri);
         browser.AttachCursorWindows();
-        Observe("DocumentCompleted", args.Url?.AbsoluteUri, args.Url == browser.Url,
-            "ReadyState=" + browser.ReadyState + ";Pending=" + (pendingNavigation != Guid.Empty));
+        Observe("DocumentCompleted", address, main,
+            "Dispatch=" + frame.ToString("X") + ";ReadyState=" + browser.ReadyState + ";Pending=" + (pendingNavigation != Guid.Empty));
         if (initializing || pendingNavigation == Guid.Empty || browser.ReadyState != WebBrowserReadyState.Complete
-            || args.Url != browser.Url) return;
+            || !main) return;
         var command = pendingNavigation; pendingNavigation = Guid.Empty;
         browser.IsLoading = false;
         publish(new(BrowserProtocol.Version, Guid.Empty, BrowserState.Loaded, NavigationId: command));
-        AttachScriptDiagnostics(sender, new WebBrowserNavigatedEventArgs(args.Url));
+        AttachScriptDiagnostics(browser, new WebBrowserNavigatedEventArgs(args.Url));
         AttachInputDiagnostics();
         string? mode = null, compatibility = null, availability = null;
         try
@@ -210,6 +212,13 @@ internal sealed class LegacyOwnerWindow : Form
         { availability = error.GetType().Name; }
         Observe("MainDocumentLoaded", args.Url?.AbsoluteUri, true, documentMode: mode, compatMode: compatibility,
             availability: availability ?? "HTTPStatusUnavailable;SignalRTransportNotObservable;ResourceFailuresUnavailable");
+    }
+
+    private void Navigated59(string address, bool main, nint frame)
+    {
+        Observe("DocumentNavigated", address, main, "Dispatch=" + frame.ToString("X"));
+        if (!main || !Uri.TryCreate(address, UriKind.Absolute, out var uri)) return;
+        AttachScriptDiagnostics(browser, new WebBrowserNavigatedEventArgs(uri));
     }
 
     private void AttachScriptDiagnostics(object? sender, WebBrowserNavigatedEventArgs args)
@@ -292,11 +301,13 @@ internal sealed class LegacyOwnerWindow : Form
         }
     }
 
-    private void DenyNavigation(object? sender, WebBrowserNavigatingEventArgs e)
+    private void DenyNavigation59(string address, bool main, nint frame, bool post, ref bool cancel)
     {
-        e.Cancel = initializing ? e.Url?.AbsoluteUri != "about:blank" :
-            e.Url is null || !BrowserOrigins.AllowsNavigation(e.Url.AbsoluteUri, origins);
-        if (!initializing) Observe("FrameNavigation", e.Url?.AbsoluteUri, string.IsNullOrEmpty(e.TargetFrameName), e.Cancel ? "Denied" : "Allowed");
+        // An iframe's initial empty document belongs to the current page, not a new top-level destination.
+        bool blank = address == "about:blank" && (initializing || !main);
+        cancel = !blank && !BrowserOrigins.AllowsNavigation(address, origins);
+        if (!initializing) Observe("FrameNavigation", address, main,
+            (cancel ? "Denied" : "Allowed") + ";Dispatch=" + frame.ToString("X") + ";Post=" + post);
     }
     private void DenyNewWindow(object? sender, System.ComponentModel.CancelEventArgs e)
     { e.Cancel = true; Observe("PopupDenied", availability: "PopupAddressUnavailableInNewWindowEvent"); }
@@ -360,11 +371,11 @@ internal sealed class LegacyOwnerWindow : Form
     {
         if (disposing)
         {
-            browser.Navigating -= DenyNavigation;
+            browser.BeforeNavigation59 -= DenyNavigation59;
             browser.NewWindow -= DenyNewWindow;
             browser.PageClosing -= ReadCookieReply;
-            browser.DocumentCompleted -= NavigationCompleted;
-            browser.Navigated -= AttachScriptDiagnostics;
+            browser.Completed59 -= NavigationCompleted59;
+            browser.Navigated59 -= Navigated59;
             browser.NavigationError -= NavigationError;
             browser.CursorQuery -= CursorQueried;
             browser.ScriptCloseRequested -= ScriptCloseRequested;

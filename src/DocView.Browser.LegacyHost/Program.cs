@@ -14,6 +14,11 @@ internal static class Program
     {
         if (args is not ["--stdio"]) return 2;
         Console.OutputEncoding = new System.Text.UTF8Encoding(false);
+        AppDomain.CurrentDomain.UnhandledException += (_, args) =>
+        {
+            if (args.ExceptionObject is Exception error) LegacyHostFatal59.Record("UnhandledException", error);
+        };
+        TaskScheduler.UnobservedTaskException += (_, args) => LegacyHostFatal59.Record("UnobservedTask", args.Exception);
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
         Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
         using var dispatcher = new Control();
@@ -108,8 +113,7 @@ internal static class Program
             finish(exit);
         }
     }
-    private static void ReportFailure(string stage, Exception error) =>
-        Console.Error.WriteLine($"LegacyHost {stage}: {error.GetType().FullName}; HResult={error.HResult:X8}; {error.Message[..Math.Min(error.Message.Length, 2048)]}");
+    private static void ReportFailure(string stage, Exception error) => LegacyHostFatal59.Record(stage, error);
 
     /// <summary>One stdout writer; blocked pipes/queue saturation cannot leave an unbounded hidden host.</summary>
     private static async Task WriteAsync(Stream output, ChannelReader<BrowserNotice> notices, CancellationTokenSource lifetime, Action diagnosticRead)
