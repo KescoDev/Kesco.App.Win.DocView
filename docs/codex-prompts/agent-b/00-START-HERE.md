@@ -1,3 +1,11 @@
+# Текущий этап59 — Б исправляет UI/формы, А ожидает SQL-задание
+
+13.10.2026 18:11 МСК. [План59](../../tasks/parallel-ui-sql-59-2026-10-13.md) имеет приоритет над прежними назначениями ниже. **Б ACTIVE [UI/FORMS-59](../../tasks/agent-b-ui-forms-59-2026-10-13.md)** в **codex/agent-b-ui-forms-59-2026-10-13**. **А WAIT_USER_SQL_TASK** в **codex/agent-a-sql-59-2026-10-13**: пользователь даст задание позже; SQL сейчас не начинать. Общая source база `5ee360ab437feb4842ca4142fa72fcf9b26d2619`.
+
+Б получает также прежние A-owned UI/composition/scanner/grid файлы только по B59; А их не меняет. Обычные push своего scope; integration/main/старые ветки не место новой работы. Прежнее разрешение А на postmerge push в integration прекращено. GUI разрешён Б для целевых B59 проверок. Protected host/факсы/SQL120/SingleInstance/base-only thumbnails и актуальный профиль поставки сохраняются. [Технический разбор лога](../../audits/ui-regressions-59-2026-10-13/log-triage.md). Публикация не запускает внешних агентов.
+
+---
+
 # Merge58 выполнен — А проверяет integration без GUI
 
 13.10.2026. Merge **`8b4dbf8b3941aa9e6937eeef05903457d4da4a65`**, tree `6effe804fc802fc267eff23717a37b61201c0f12`, [review](../../audits/merge-58-2026-10-13/coordinator-review.md). R58-01/02/03 закрыты в проверенном объёме. **А ACTIVE [A-POSTMERGE58-NOGUI](../../tasks/agent-a-postmerge-58-nogui-2026-10-13.md)** непосредственно в **codex/docview-rewrite**, без новой ветки. Только проверка actual merge/build и необходимые минимальные integration fixes; GUI не повторять. **Б WAIT_POSTMERGE58**. Старые agent ветки57 завершены; новые product commits в них не делать.

@@ -1,3 +1,11 @@
+# Текущий этап59 — Б исправляет UI/формы, А ожидает SQL-задание
+
+13.10.2026 18:11 МСК. [План59](docs/tasks/parallel-ui-sql-59-2026-10-13.md) имеет приоритет над прежними назначениями ниже. **Б ACTIVE [UI/FORMS-59](docs/tasks/agent-b-ui-forms-59-2026-10-13.md)** в **codex/agent-b-ui-forms-59-2026-10-13**. **А WAIT_USER_SQL_TASK** в **codex/agent-a-sql-59-2026-10-13**: пользователь даст задание позже; SQL сейчас не начинать. Общая source база `5ee360ab437feb4842ca4142fa72fcf9b26d2619`.
+
+Б получает также прежние A-owned UI/composition/scanner/grid файлы только по B59; А их не меняет. Обычные push своего scope; integration/main/старые ветки не место новой работы. Прежнее разрешение А на postmerge push в integration прекращено. GUI разрешён Б для целевых B59 проверок. Protected host/факсы/SQL120/SingleInstance/base-only thumbnails и актуальный профиль поставки сохраняются. [Технический разбор лога](docs/audits/ui-regressions-59-2026-10-13/log-triage.md). Публикация не запускает внешних агентов.
+
+---
+
 # Состав публикации — прямое указание пользователя 13.10.2026
 
 Последнее указание пользователя: дополнительно собрать тот же Native TIFF состав с общим private runtime в папке `Runtime`, одним для DocView, ImagingWorker и LegacyBrowserHost; apphost использует относительный путь к этой папке. Предыдущая поставка с системным .NET 10 Desktop Runtime x64 по стандартному пути `C:\Program Files\dotnet` сохраняется отдельно. Включать ImagingWorker и только LegacyBrowserHost; BrowserHost и DeploymentProbe не включать. Папку `deployment` полностью исключить из поставки, включая скрипты и документацию. Эти уже заданные параметры повторно не подтверждать. Инструменты deployment остаются в репозитории для разработчиков.
