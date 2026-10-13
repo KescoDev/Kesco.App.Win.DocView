@@ -36,8 +36,8 @@ internal sealed class BrowserOwnerWindow:Window
         Width=open.Width;Height=open.Height;
         browser=new ChromiumWebBrowser("about:blank")
         {
-            RequestHandler=new RestrictedRequestHandler(origins,GetBootstrap,NoticeBlocked),
-            LifeSpanHandler=new RestrictedLifeSpanHandler(NoticeBlocked),
+            RequestHandler=new RestrictedRequestHandler(origins,GetBootstrap,NoticeBlocked,ExternalLink59),
+            LifeSpanHandler=new RestrictedLifeSpanHandler(NoticeBlocked,GetBootstrap,ExternalLink59),
             DownloadHandler=new RestrictedDownloadHandler(),
             DisplayHandler=desktopCursor,
             BrowserSettings=new BrowserSettings{Javascript=CefState.Enabled}
@@ -106,6 +106,8 @@ internal sealed class BrowserOwnerWindow:Window
             throw new InvalidOperationException("Cannot resize browser child.");
     }
     private BrowserBootstrap? GetBootstrap(){lock(navigationLock)return bootstrap;}
+    private void ExternalLink59(string address) => publish(new(BrowserProtocol.Version, Guid.Empty, BrowserState.Ready,
+        ExternalLink: new(Guid.NewGuid(), address)));
     private void NoticeBlocked(string code)=>publish(new(BrowserProtocol.Version,Guid.Empty,
         code=="RendererTerminated"?BrowserState.Failed:BrowserState.Blocked,code));
 

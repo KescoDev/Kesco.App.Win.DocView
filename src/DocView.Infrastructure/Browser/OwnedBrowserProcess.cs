@@ -21,6 +21,9 @@ public sealed class OwnedBrowserProcess : IAsyncDisposable
     private readonly ILogger logger;
     private readonly Func<BrowserNotice, CancellationToken, ValueTask> stateChanged;
     private readonly Func<EmbeddedSelectionProposal, CancellationToken, Task<EmbeddedSelectionReply>> selection;
+    private readonly Action<Uri> externalLinkLauncher;
+    private readonly HashSet<Guid> externalLinks = [];
+    private readonly Queue<Guid> externalLinkOrder = [];
     private readonly CancellationTokenSource lifetime = new();
     // Command serialization protects the single pending acknowledgement; writer serialization also covers selection replies.
     private readonly SemaphoreSlim commandGate = new(1, 1), writerGate = new(1, 1);
@@ -47,8 +50,9 @@ public sealed class OwnedBrowserProcess : IAsyncDisposable
     /// <summary>Supplies the local host executable and owned asynchronous callbacks; never pass page input as an executable path.</summary>
     public OwnedBrowserProcess(string executable, ILogger logger,
         Func<BrowserNotice, CancellationToken, ValueTask> stateChanged,
-        Func<EmbeddedSelectionProposal, CancellationToken, Task<EmbeddedSelectionReply>> selection)
-    { this.executable = Path.GetFullPath(executable); this.logger = logger; this.stateChanged = stateChanged; this.selection = selection; }
+        Func<EmbeddedSelectionProposal, CancellationToken, Task<EmbeddedSelectionReply>> selection, Action<Uri>? externalLinkLauncher = null)
+    { this.executable = Path.GetFullPath(executable); this.logger = logger; this.stateChanged = stateChanged; this.selection = selection;
+        this.externalLinkLauncher = externalLinkLauncher ?? WindowsWebLinkLauncher59.Open; }
 
     /// <summary>Starts and attaches the host once. Caller owns this task and its token; repeated calls share initialization.</summary>
     public Task StartAsync(IntPtr parentHandle, int width, int height, IReadOnlySet<string> origins, CancellationToken token)
@@ -176,6 +180,11 @@ public sealed class OwnedBrowserProcess : IAsyncDisposable
             {
                 var notice = await BrowserProtocol.ReadAsync<BrowserNotice>(process!.StandardOutput.BaseStream, lifetime.Token).ConfigureAwait(false);
                 if (notice is null) throw new EndOfStreamException(); notice.Validate();
+                if (notice.ExternalLink is not null)
+                {
+                    if (!notices.Writer.TryWrite(notice)) throw new InvalidDataException("Browser event queue is full.");
+                    continue;
+                }
                 if (notice.Diagnostic is { } diagnostic)
                 {
                     logger.LogInformation("Browser diagnostic {BrowserEvent}; session {BrowserSessionId}, navigation {NavigationId}, app {AppProcessId}, host {BrowserProcessId}; address {BrowserAddress}, main {MainFrame}, reason {BrowserReason}, status {HttpStatus}, native {NativeErrorCode}, line {ScriptLine}, column {ScriptColumn}, mode {DocumentMode}, compatibility {CompatMode}, availability {Availability}",
@@ -227,6 +236,16 @@ public sealed class OwnedBrowserProcess : IAsyncDisposable
         {
             await foreach (var notice in notices.Reader.ReadAllAsync(lifetime.Token).ConfigureAwait(false))
             {
+                if (notice.ExternalLink is { } link)
+                {
+                    if (!externalLinks.Add(link.Id)) continue;
+                    externalLinkOrder.Enqueue(link.Id);
+                    if (externalLinkOrder.Count > 256) externalLinks.Remove(externalLinkOrder.Dequeue());
+                    try { externalLinkLauncher(link.Validate()); logger.LogInformation("User web link dispatched through Windows association; intent {LinkIntentId}", link.Id); }
+                    catch (Exception error) when (error is System.ComponentModel.Win32Exception or IOException or UnauthorizedAccessException or InvalidOperationException)
+                    { logger.LogWarning("User web link launch failed; intent {LinkIntentId}, type {ExceptionType}", link.Id, error.GetType().Name); }
+                    continue;
+                }
                 if (notice.Selection is { } proposal)
                 {
                     EmbeddedSelectionReply reply;

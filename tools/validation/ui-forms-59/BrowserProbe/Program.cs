@@ -37,14 +37,20 @@ internal static class Program
     private static async Task Run(Window window, string root, CancellationToken token)
     {
         var records = new ConcurrentQueue<object>();
-        int streams = 0, ticks = 0, clicks = 0;
+        int streams = 0, ticks = 0, clicks = 0, externalLaunches = 0, unintendedExternalNavigation = 0;
         var builder = WebApplication.CreateSlimBuilder(); builder.Logging.ClearProviders(); builder.WebHost.UseUrls("http://127.0.0.1:0");
         await using var server = builder.Build();
         server.MapGet("/tick", (HttpContext c) => { Interlocked.Increment(ref ticks); return "ok"; });
         server.MapGet("/click", () => { Interlocked.Increment(ref clicks); return "ok"; });
+        server.MapGet("/external/{kind}", () => { Interlocked.Increment(ref unintendedExternalNavigation); return "Unexpected embedded navigation"; });
         server.MapGet("/form", () => Results.Content("""
             <html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"></head><body>
             <button style="width:200px;height:60px" onclick="(new Image()).src='/click?x='+new Date().getTime()">Live form action</button>
+            <a style="position:absolute;left:10px;top:100px;width:300px;height:35px" href="/external/same">Same window link</a>
+            <a style="position:absolute;left:10px;top:145px;width:300px;height:35px" href="/external/blank" target="_blank">New window link</a>
+            <a style="position:absolute;left:10px;top:190px;width:300px;height:35px" href="/external/script" onclick="window.open(this.href);return false">Script user link</a>
+            <a style="position:absolute;left:10px;top:235px;width:300px;height:35px" href="#inside">Local fragment</a>
+            <span id="inside">Fragment target</span>
             <script>
             window.streamMessages=0;
             window.receive=function(id){window.streamMessages++;(new Image()).src='/tick?id='+id+'&x='+new Date().getTime();};
@@ -86,6 +92,7 @@ internal static class Program
         {
             await display.ShowDocumentAsync(new Uri(origin + "/form"), token);
             var browser = (NativeBrowserView)surface.Content;
+            browser.ExternalLinkLauncher = uri => { records.Enqueue(new { Case = "TestExternalLauncher", Path = uri.AbsolutePath }); Interlocked.Increment(ref externalLaunches); };
             await Task.Delay(5000, token);
             bool alive = !browser.WaitForExitAsync(token).IsCompleted;
             bool idle = surface.Cursor != System.Windows.Input.Cursors.Wait;
@@ -109,9 +116,31 @@ internal static class Program
             for (int i = 0; i < 30 && clicks == 0; i++) await Task.Delay(100, token);
             records.Enqueue(new { Case = "ButtonDuringStreaming", Input = "Owned posted native messages, not hardware", Clicks = clicks });
             if (clicks != 1) throw new InvalidOperationException("Form action did not execute while foreverFrame remained connected.");
+            for (int link = 0; link < 3; link++)
+            {
+                int y = 110 + link * 45;
+                PostMessageW(input, 0x201, 1, (y << 16) | 40); PostMessageW(input, 0x202, 0, (y << 16) | 40);
+                for (int i = 0; i < 25 && externalLaunches < link + 1; i++) await Task.Delay(100, token);
+                if (externalLaunches != link + 1) throw new InvalidOperationException("Link was not dispatched exactly once: " + link + "; launches=" + externalLaunches);
+            }
+            PostMessageW(input, 0x201, 1, (245 << 16) | 40); PostMessageW(input, 0x202, 0, (245 << 16) | 40);
+            await Task.Delay(250, token);
+            PostMessageW(input, 0x201, 1, (25 << 16) | 40); PostMessageW(input, 0x202, 0, (25 << 16) | 40);
+            for (int i = 0; i < 25 && clicks < 2; i++) await Task.Delay(100, token);
+            // First focus the ordinary anchor through its actual native click; Tab translation
+            // is not simulated by directly posting WM_KEYDOWN to an ActiveX child.
+            PostMessageW(input, 0x201, 1, (110 << 16) | 40); PostMessageW(input, 0x202, 0, (110 << 16) | 40);
+            for (int i = 0; i < 25 && externalLaunches < 4; i++) await Task.Delay(100, token);
+            await Task.Delay(100, token);
+            PostMessageW(input, 0x100, 13, 0); PostMessageW(input, 0x101, 13, 0);
+            for (int i = 0; i < 25 && externalLaunches < 5; i++) await Task.Delay(100, token);
+            records.Enqueue(new { Case = "KeyboardLink", Input = "Owned posted Enter on natively focused anchor, not hardware", externalLaunches });
+            records.Enqueue(new { Case = "ExternalLinksPreserveForm", externalLaunches, unintendedExternalNavigation, clicks, NativeAlive = !browser.WaitForExitAsync(token).IsCompleted });
+            if (externalLaunches != 5 || unintendedExternalNavigation != 0 || clicks != 2) throw new InvalidOperationException("Links replaced the form, duplicated a launch, or broke keyboard input.");
         }
         finally
         {
+            File.WriteAllText(Path.Combine(root, "observations.json"), JsonSerializer.Serialize(records.ToArray(), new JsonSerializerOptions { WriteIndented = true }));
             await display.ClearAsync(CancellationToken.None);
             await sink.DisposeAsync();
             var events = Directory.GetFiles(Path.Combine(root, "logs"), "*.jsonl", SearchOption.AllDirectories)

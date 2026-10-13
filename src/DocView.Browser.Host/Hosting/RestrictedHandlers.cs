@@ -8,16 +8,24 @@ namespace DocView.Browser.Host;
 /// <remarks>Runs on CEF callbacks, with immutable configured origins and a lock-protected captured bootstrap accessor.
 /// No SQL or desktop actions are exposed. Origin policy is an application restriction, not an OS sandbox.</remarks>
 internal sealed class RestrictedRequestHandler(IReadOnlySet<string> origins,Func<BrowserBootstrap?> bootstrap,
-    Action<string> blocked):RequestHandler
+    Action<string> blocked, Action<string> externalLink):RequestHandler
 {
     protected override bool OnBeforeBrowse(IWebBrowser chromiumWebBrowser,IBrowser browser,IFrame frame,IRequest request,
         bool userGesture,bool isRedirect)
     {
+        if (frame.IsMain && userGesture && !isRedirect && request.Method == "GET" &&
+            (request.TransitionType & TransitionType.SourceMask) == TransitionType.LinkClicked &&
+            BrowserWebLinks59.TryResolve(request.Url, frame.Url, out var link) && !BrowserWebLinks59.IsSelectionCallback(link, bootstrap()))
+        { externalLink(link.AbsoluteUri); return true; }
         bool denied=request.Url!="about:blank"&&!BrowserOrigins.AllowsNavigation(request.Url,origins);
         if(denied)blocked("OriginDenied");return denied;
     }
     protected override bool OnOpenUrlFromTab(IWebBrowser chromiumWebBrowser,IBrowser browser,IFrame frame,string targetUrl,
-        WindowOpenDisposition targetDisposition,bool userGesture)=>true;
+        WindowOpenDisposition targetDisposition,bool userGesture)
+    {
+        if (userGesture && BrowserWebLinks59.TryResolve(targetUrl, frame.Url, out var link) && !BrowserWebLinks59.IsSelectionCallback(link, bootstrap())) externalLink(link.AbsoluteUri);
+        return true;
+    }
     protected override IResourceRequestHandler GetResourceRequestHandler(IWebBrowser chromiumWebBrowser,IBrowser browser,
         IFrame frame,IRequest request,bool isNavigation,bool isDownload,string requestInitiator,ref bool disableDefaultHandling)=>
         new RestrictedResources(origins,bootstrap);
@@ -48,12 +56,17 @@ internal sealed class RestrictedResources(IReadOnlySet<string> origins,Func<Brow
 }
 
 /// <summary>Suppresses independent popup windows; configured form navigation stays in the owning document view.</summary>
-internal sealed class RestrictedLifeSpanHandler(Action<string> blocked):LifeSpanHandler
+internal sealed class RestrictedLifeSpanHandler(Action<string> blocked, Func<BrowserBootstrap?> bootstrap, Action<string> externalLink):LifeSpanHandler
 {
     protected override bool OnBeforePopup(IWebBrowser chromiumWebBrowser,IBrowser browser,IFrame frame,string targetUrl,
         string targetFrameName,WindowOpenDisposition targetDisposition,bool userGesture,IPopupFeatures popupFeatures,
         IWindowInfo windowInfo,IBrowserSettings browserSettings,ref bool noJavascriptAccess,out IWebBrowser newBrowser)
-    {newBrowser=null!;noJavascriptAccess=true;blocked("PopupDenied");return true;}
+    {
+        newBrowser=null!;noJavascriptAccess=true;
+        if (userGesture && BrowserWebLinks59.TryResolve(targetUrl, frame.Url, out var link) && !BrowserWebLinks59.IsSelectionCallback(link, bootstrap())) externalLink(link.AbsoluteUri);
+        else blocked("PopupDenied");
+        return true;
+    }
 }
 
 /// <summary>Prevents implicit browser downloads; document export remains a separate authorized use case.</summary>

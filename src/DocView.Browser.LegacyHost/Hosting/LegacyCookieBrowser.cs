@@ -46,8 +46,8 @@ internal sealed class LegacyCookieBrowser : WebBrowser
         { this.owner = owner; AssignHandle(handle); }
         protected override void WndProc(ref Message message)
         {
-            if (message.Msg is 0x201 or 0x100 or 0x7)
-                owner.NativeInput?.Invoke(message.Msg == 0x201 ? "MouseButton" : message.Msg == 0x100 ? "KeyDown" : "Focus");
+            if (message.Msg is 0x201 or 0x202 or 0x204 or 0x205 or 0x100 or 0x101 or 0x7)
+                owner.NativeInput?.Invoke(message.Msg is 0x201 or 0x202 or 0x204 or 0x205 ? "MouseButton" : message.Msg is 0x100 or 0x101 ? "KeyDown" : "Focus");
             if (message.Msg == 0x20)
             {
                 bool wait = owner.IsLoading || owner.IsDesktopWaiting;
