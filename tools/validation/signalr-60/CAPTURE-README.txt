@@ -1,27 +1,43 @@
-SignalR native termination capture (diagnostic add-on, not a new application build)
+﻿SignalR: сбор дампа LegacyBrowserHost
 
-1. Copy Capture-LegacyHost.ps1 and Capture-SignalR.cmd beside DocView.exe
-   in the dffb99ac diagnostic package.
-2. Run Capture-SignalR.cmd. It downloads Microsoft Sysinternals ProcDump,
-   checks its Microsoft signature, and accepts the Sysinternals EULA.
-   Wait for "Capture ready". Internet access is required for the download.
-3. Start DocView from that same package, open the affected form and reproduce
-   its disappearance within 3 minutes. Keep the capture console open.
-4. After "Finished", copy the entire logs/signalr-native-* folder plus the
-   ordinary application logs. The .dmp files are required, not just .txt.
+1. Скопируйте Capture-LegacyHost.ps1 и Capture-SignalR.cmd рядом с DocView.exe
+   диагностической поставки dffb99ac. Используйте обычный PowerShell/cmd,
+   не PowerShell ISE и не перенаправление ввода из файла.
 
-The watcher captures up to four host lifetimes, one full dump per host.
-This includes normal termination: keep the application log for correlation.
-It attaches only to LegacyBrowserHost at this exact package path, never kills
-the app, and cancels its own monitors after 3 minutes. It does not install a
-system debugger or change browser registry/compatibility settings.
-It records nearby Windows Application error events as well.
+2. Откройте PowerShell в этой папке и выполните:
 
-Dumps contain process memory, potentially form data and session credentials.
-Keep them in the local error-logs workspace for analysis; do not publish to Git.
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Capture-LegacyHost.ps1 -PackageDirectory . -ProcDumpPath "C:\Tools\procdump64.exe"
 
-Manual use with an already downloaded, Microsoft-signed ProcDump:
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Capture-LegacyHost.ps1 -PackageDirectory . -ProcDumpPath C:\Tools\procdump64.exe
+   Замените C:\Tools\procdump64.exe фактическим путём к установленному ProcDump64.
+   Интернет не требуется: скачивание и сетевые проверки сертификатов отсутствуют.
+   Используется установленный ProcDump64; его SHA256 записывается в capture.json.
+   При запуске ProcDump автоматически принимается лицензия Sysinternals.
 
-Microsoft documentation and license:
+   Альтернатива: запустите Capture-SignalR.cmd двойным щелчком.
+   Скрипт ищет procdump64.exe рядом с собой и в PATH; если не находит,
+   предложит ввести полный путь.
+
+3. На приглашении Ready нажмите ENTER — начнётся захват.
+   Дождитесь CAPTURING, откройте проблемную форму в DocView из этой же папки
+   и воспроизведите исчезновение. Не переключайтесь между другими поставками.
+
+4. Вернитесь в консоль сборщика и нажмите ENTER ещё раз — захват остановится,
+   отладчик отсоединится, приложение останется работать.
+   Дождитесь Finished. Второй Enter останавливает мониторинг, а не создаёт
+   дополнительный дамп: дамп пишется при ошибке или завершении host.
+   Автоматическое ограничение — 180 секунд, максимум 4 host, по одному дампу.
+   При необходимости до запуска задайте -DurationSeconds 300 (максимум 5 минут).
+
+5. Скопируйте всю папку logs\signalr-native-* вместе с обычными логами
+   приложения в локальную error-logs. Нужны .dmp, а не только .txt.
+   capture.json содержит StopReason: UserEnter либо TimeLimit.
+
+При любом завершении host, включая штатное, может появиться дамп;
+обычный лог нужен, чтобы отличить падение от закрытия. Скрипт собирает также
+связанные ошибки журнала Windows. Он не отправляет данные, не устанавливает
+системный отладчик, не меняет настройки браузера/реестра и не убивает DocView.
+Дамп содержит память процесса, включая возможные данные формы и токены.
+Храните его локально для анализа, не публикуйте в Git.
+
+Документация и лицензия Microsoft:
 https://learn.microsoft.com/en-us/sysinternals/downloads/procdump
