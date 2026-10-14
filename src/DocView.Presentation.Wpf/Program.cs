@@ -681,6 +681,7 @@ internal static partial class Program
             database is null ? null : CreateArchiveOutput,
             capture => new MessageSendViewModel(capture, new(composeService, ReadContentDetails), composeService, sendService, mailingService, catalogBrowser.SearchEmployeeNamesAsync),
             new(composeService, ReadContentDetails), operatorLanguage, externalProfiles);
+        main.ConfigureDocumentHttpLinks60(database is null ? null : new SqlDocumentHttpLinkReader(database));
         using var errors = new DesktopExceptionObserver(application, main, logging.CreateLogger<DesktopExceptionObserver>(), main.RequestFatalShutdown, () => sink.DisposeAsync().AsTask());
         using var sqlNotificationsPresenter = new SqlErrorNotificationPresenter(main, sqlDiagnostics, () => operatorLanguage.UiLanguage);
         if (launches is not null)

@@ -25,6 +25,8 @@ internal sealed partial class MainWindow
             {
                 await InitializeDisplayAsync(startupLifetime.Token);
                 if (closing) return;
+                await InitializeDocumentHttpLinks60Async();
+                if (closing) return;
                 if (language is not null) await language.ReloadAsync();
                 if (closing) return;
                 await workspace.Catalog.InitializeSessionAsync();
