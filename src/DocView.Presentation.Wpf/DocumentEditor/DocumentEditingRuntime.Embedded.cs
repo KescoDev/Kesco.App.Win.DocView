@@ -37,7 +37,7 @@ internal sealed partial class DocumentEditingRuntime
     private async Task<DocumentEditorViewModel> AcquireEmbeddedAsync(DocumentEditingOwnerKey key, CancellationToken token)
     {
         VerifyDesktop(); token.ThrowIfCancellationRequested();
-        if (reviewingShutdown || disposed || windows.Count + opening.Count + embedded.Count + panes.Count(pane => pane.OpeningKey is not null) > DocumentEditingOwnerRegistry.MaximumOwners)
+        if (reviewingShutdown || disposed || LocalWindowCount60 + windows.Count + opening.Count + embedded.Count + panes.Count(pane => pane.OpeningKey is not null) > DocumentEditingOwnerRegistry.MaximumOwners)
             throw new DocumentContentException("Редактор закрывается или достигнут предел открытых изображений.");
         var lease = await Host.AcquireAsync(key, token); DocumentEditorViewModel? model = null; SelectedImageFileObserver? observer = null;
         try

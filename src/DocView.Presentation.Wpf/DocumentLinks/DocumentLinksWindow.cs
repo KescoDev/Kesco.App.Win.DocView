@@ -32,9 +32,13 @@ internal sealed class DocumentLinksWindow : Window
     private Task mutation = Task.CompletedTask;
     private bool holding;
     private readonly IncrementalGrid59 incremental;
+    internal Func<int, string?>? HttpLink60 { get; }
+    internal Func<int, IReadOnlyList<DocumentOpenTarget60>>? ExistingWindows60 { get; }
     internal DocumentLinksWindow(DocumentLinkPopupViewModel controller, FrameworkElement anchor, Func<int, Task>? openDocument = null,
-        Func<Window, DocumentLinksViewModel>? editorFactory = null, Action<int>? publish = null, bool startCreate = false)
+        Func<Window, DocumentLinksViewModel>? editorFactory = null, Action<int>? publish = null, bool startCreate = false,
+        Func<int, string?>? httpLink = null, Func<int, IReadOnlyList<DocumentOpenTarget60>>? existingWindows = null)
     {
+        HttpLink60 = httpLink; ExistingWindows60 = existingWindows;
         this.controller = controller; this.openDocument = openDocument; Title = "Связи документа"; DesktopLanguagePresentation.Mark(this, Window.TitleProperty); Width = 296; Height = 200; FontSize = 11;
         LegacyParityVisuals.Dialog(this);
         this.publish = publish; editor = editorFactory?.Invoke(this);

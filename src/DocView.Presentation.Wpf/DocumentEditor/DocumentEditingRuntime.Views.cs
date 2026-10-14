@@ -87,7 +87,7 @@ internal sealed partial class DocumentEditingRuntime
         }
         if (opening.TryGetValue(key, out var pending))
         { await pending.WaitAsync(token); if (windows.TryGetValue(key, out displayed)) Activate(displayed); return; }
-        if (windows.Count + opening.Count + embedded.Count + panes.Count(pane => pane.OpeningKey is not null) >= DocumentEditingOwnerRegistry.MaximumOwners)
+        if (LocalWindowCount60 + windows.Count + opening.Count + embedded.Count + panes.Count(pane => pane.OpeningKey is not null) >= DocumentEditingOwnerRegistry.MaximumOwners)
             throw new DocumentContentException("Достигнут предел открытых редакторов.");
         var operation = OpenCoreAsync(key, owner, token); opening.Add(key, operation); ViewsChanged?.Invoke(this, EventArgs.Empty);
         try { await operation; }
@@ -105,15 +105,7 @@ internal sealed partial class DocumentEditingRuntime
             model = new(lease, logging.CreateLogger<DocumentEditorViewModel>()); observer = fileObserver?.Invoke();
             // A readonly child may close while this independent captured draft is still open.
             // Owning by the application avoids WPF forcibly closing a dirty editor with that readonly child.
-            window = new DocumentEditorWindow(model, logging, observer, artifacts.RegisterImport,
-                editor => new EditorAnnotationGroupsViewModel(editor, authors, logging.CreateLogger<EditorAnnotationGroupsViewModel>()), physicalDisplay,
-                nativeSaveAs is null ? null : (editor, selected, ct) => nativeSaveAs(window ?? applicationOwner!, editor, selected, ct),
-                nativeDownload is null ? null : (editor, selected, ct) => nativeDownload(window ?? applicationOwner!, editor, selected, ct),
-                nativeEditorMail is null ? null : (editor, selected, ct) => nativeEditorMail(window ?? applicationOwner!, editor, selected, ct),
-                nativeEditorPrint is null ? null : (editor, selected, ct) => nativeEditorPrint(window ?? applicationOwner!, editor, selected, ct),
-                nativeSelectionSave is null ? null : (editor, capture, selection, ct) => nativeSelectionSave(window ?? applicationOwner!, editor, capture, selection, ct),
-                stampMaintenance is null ? null : (editor, capture, crop, ct) => OpenStampMaintenanceAsync(window ?? applicationOwner!, editor, capture, crop, ct))
-            { Owner = applicationOwner };
+            window = CreateOwnedEditorWindow60(model, observer);
             windows.Add(key, window);
             window.Closed += (_, _) => { windows.Remove(key); ViewsChanged?.Invoke(this, EventArgs.Empty); };
             window.Show(); ViewsChanged?.Invoke(this, EventArgs.Empty);
@@ -142,21 +134,26 @@ internal sealed partial class DocumentEditingRuntime
         {
             foreach (var pane in panes) pane.SetSuspended(true);
             await Task.WhenAll(panes.Select(pane => pane.DrainOpeningAsync()));
-            try { await Task.WhenAll(opening.Values.ToArray()).WaitAsync(token); }
+            try { await Task.WhenAll(opening.Values.Concat(localOpening60.Values).ToArray()).WaitAsync(token); }
             catch (Exception failure) when (!token.IsCancellationRequested)
             { logging.CreateLogger<DocumentEditingRuntime>().LogWarning("Editor opening ended during shutdown with {ExceptionType}", failure.GetType().Name); }
             token.ThrowIfCancellationRequested();
             foreach (var window in windows.Values) window.IsEnabled = false;
+            foreach (var window in localWindows60.Values) window.IsEnabled = false;
+            foreach (var window in localWindows60.Values.ToArray())
+                if (!await window.ViewModel.PrepareLeaveAsync(EditingLeaveReason.WindowClose, token))
+                    return new(false, "Закрытие редактора файла отменено.");
             var decision = host is null ? new EditingHostDecision(true) : await host.PrepareShutdownAsync(token);
             if (!decision.Allowed) return decision;
             foreach (var window in windows.Values.ToArray()) await window.CloseOwnedAsync();
+            foreach (var window in localWindows60.Values.ToArray()) await window.CloseOwnedAsync();
             approved = true;
             return decision;
         }
         finally
         {
             // Accepted shutdown keeps admission closed while the main window tears down other still-visible children.
-            if (!approved) { reviewingShutdown = false; foreach (var pane in panes) pane.SetSuspended(false); foreach (var window in windows.Values) window.IsEnabled = true; }
+            if (!approved) { reviewingShutdown = false; foreach (var pane in panes) pane.SetSuspended(false); foreach (var window in windows.Values.Concat(localWindows60.Values)) window.IsEnabled = true; }
         }
     }
 

@@ -20,8 +20,10 @@ internal sealed class SimilarDocumentsWindow : Window, IOwnedLookupWindow
     private readonly IncrementalRows59<SimilarDocument> rows = new();
     private readonly IncrementalGrid59 incremental;
     private bool rendering;
-    internal SimilarDocumentsWindow(SimilarDocumentsViewModel viewModel)
+    internal CandidateMenuActions60? MenuActions60 { get; }
+    internal SimilarDocumentsWindow(SimilarDocumentsViewModel viewModel, CandidateMenuActions60? menuActions = null)
     {
+        MenuActions60 = menuActions;
         this.viewModel = viewModel; DataContext = viewModel; Title = "Похожие документы"; DesktopLanguagePresentation.Mark(this, Window.TitleProperty); Width = 650; Height = 390;
         MinWidth = 620; MinHeight = 340; WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false;
         LegacyParityVisuals.Dialog(this);

@@ -26,7 +26,12 @@ internal sealed class DocumentPropertyInteractions(Func<Window> owner, CatalogBr
     /// <inheritdoc />
     public Task<SimilarDocumentDecision> ChooseAsync(SimilarDocumentsViewModel viewModel, CancellationToken token) => OnUi(async () =>
     {
-        token.ThrowIfCancellationRequested(); var window = new SimilarDocumentsWindow(viewModel) { Owner = owner() };
+        bool Current(int id) => !token.IsCancellationRequested && viewModel.Loaded &&
+            !viewModel.LoadCommand.IsRunning && viewModel.Page?.Items.Any(row => row.DocumentId == id) == true;
+        var actions = new CandidateMenuActions60(Current,
+            id => Current(id) ? OpenDocumentAsync(new DocumentNodeContext(id), id, token) : Task.CompletedTask,
+            id => Current(id) ? ShowRightsAsync(new DocumentNodeContext(id), id, token) : Task.CompletedTask);
+        token.ThrowIfCancellationRequested(); var window = new SimilarDocumentsWindow(viewModel, actions) { Owner = owner() };
         var shown = window.PickAsync(); await OwnedWindowRequest.ObserveAsync(window, shown, token); return await shown;
     });
     /// <inheritdoc />

@@ -18,6 +18,22 @@ internal sealed partial class MainWindow
     internal string? CaptureDocumentHttpLink60(int documentId, int? imageId = null)
         => DocumentHttpLink60.Build(documentHttpTemplate60, documentId, imageId);
 
+    internal IReadOnlyList<DocumentOpenTarget60> CaptureExistingDocumentTargets60(int documentId)
+    {
+        Dispatcher.VerifyAccess();
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(documentId);
+        return System.Windows.Application.Current.Windows.OfType<MainWindow>().Where(window => !window.closing)
+            .Select(window => new DocumentOpenTarget60(window.Title, () => !window.closing && window.IsLoaded,
+                async () =>
+                {
+                    if (window.closing || !window.IsLoaded) return;
+                    await window.workspace.GoToCatalogAsync(documentId);
+                    if (window.closing || window.workspace.Details?.DocumentId != documentId) return;
+                    if (window.WindowState == System.Windows.WindowState.Minimized) window.WindowState = System.Windows.WindowState.Normal;
+                    window.Activate();
+                })).ToArray();
+    }
+
     private async Task InitializeDocumentHttpLinks60Async()
     {
         if (documentHttpLinkReader60 is not { } reader) return;
