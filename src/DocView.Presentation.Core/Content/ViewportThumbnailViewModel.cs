@@ -100,7 +100,7 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
     private sealed record Demand(DocumentReadContext Context, DocumentImageMetadata Image, int Rotation, int[] Ahead, CancellationToken Token,
         IReadOnlyDictionary<int,int> PageRotations)
     { internal int RotationFor(int page) => PageRotations.GetValueOrDefault(page, Rotation); }
-    private readonly DocumentRenditionCache cache = new();
+    private readonly DocumentRenditionCache cache = new(ThumbnailProfile.CacheBytes, ThumbnailProfile.CacheEntries);
     private IReadOnlyList<PageThumbnail> visible = [];
     private long generation;
     private bool closed, busy;
@@ -156,7 +156,7 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
             {
                 if (row.Frame is { } ready && loadedImage is { } prepared && prepared.TryRotation(row.PageIndex, out int stored))
                 {
-                    var key = new DocumentRenditionKey(context,image,row.PageIndex,240,320,(stored+offset)%4,DocumentRenderPurpose.Thumbnail);
+                    var key = new DocumentRenditionKey(context,image,row.PageIndex,ThumbnailProfile.Width,ThumbnailProfile.Height,(stored+offset)%4,DocumentRenderPurpose.Thumbnail);
                     // A stored-orientation row is a canonical source even after LRU eviction.
                     // A derived row may already have been downsampled: never rotate it again.
                     if (row.ViewQuarterTurns == 0) cache.Put(key with { QuarterTurns = stored }, ready);
@@ -171,7 +171,7 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
             if (failures.TryGetValue(row.PageIndex, out var prior) && CanRetry(prior)) { failures.Remove(row.PageIndex); prior = null; }
             var blocked = imageFailure ?? prior;
             if (blocked is null && loadedImage is { } prepared && prepared.TryRotation(row.PageIndex, out int stored) &&
-                TryCachedFrame(new(context, image, row.PageIndex, 240, 320, (row.ViewQuarterTurns + stored) % 4, DocumentRenderPurpose.Thumbnail), stored, out var warm))
+                TryCachedFrame(new(context, image, row.PageIndex, ThumbnailProfile.Width, ThumbnailProfile.Height, (row.ViewQuarterTurns + stored) % 4, DocumentRenderPurpose.Thumbnail), stored, out var warm))
             { row.Apply(warm); WarmRestoreCount++; }
             else row.Apply(null, blocked?.Message ?? "");
             if (blocked is not null) suppressed++;
@@ -268,7 +268,7 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(caller, limit.Token);
         var token = linked.Token;
         var prepared = loadedImage ?? throw new InvalidOperationException("Image source was not prepared.");
-        token.ThrowIfCancellationRequested(); var key = new DocumentRenditionKey(context, image, page, 240, 320, (rotation + prepared.Rotation(page)) % 4, DocumentRenderPurpose.Thumbnail);
+        token.ThrowIfCancellationRequested(); var key = new DocumentRenditionKey(context, image, page, ThumbnailProfile.Width, ThumbnailProfile.Height, (rotation + prepared.Rotation(page)) % 4, DocumentRenderPurpose.Thumbnail);
         if (!TryCachedFrame(key, prepared.Rotation(page), out var frame))
         {
             DecodeCount++;

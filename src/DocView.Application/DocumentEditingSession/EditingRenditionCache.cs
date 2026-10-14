@@ -19,7 +19,7 @@ internal sealed class EditingRenditionCache
     private sealed class ViewIdentity { internal Guid Id { get; } = Guid.NewGuid(); }
     private readonly ConditionalWeakTable<EditingAnnotationView, ViewIdentity> views = new();
     private readonly Bucket pages;
-    private readonly Bucket thumbnails = new(16L * 1024 * 1024, 64);
+    private readonly Bucket thumbnails = new(ThumbnailProfile.CacheBytes, ThumbnailProfile.CacheEntries);
     internal bool Enabled { get; }
 
     internal EditingRenditionCache(DocumentFullPageCacheOptions? options)
@@ -79,6 +79,11 @@ internal sealed class EditingRenditionCache
                 frame.Pixels.LongLength != (long)frame.Width * frame.Height * 4) throw new InvalidDataException("Invalid draft cache frame.");
             lock (sync)
             {
+                // Keep one current base rendition per page, as legacy PageModel does.
+                // Repeated edits must not consume the document's retention budget with obsolete transforms.
+                if (key.Purpose == DocumentRenderPurpose.Thumbnail)
+                    foreach (var obsolete in entries.Keys.Where(candidate => candidate.Owner == key.Owner && candidate.Page == key.Page && candidate != key).ToArray())
+                        RemoveLocked(obsolete);
                 RemoveLocked(key);
                 if (frame.Pixels.LongLength > maximumBytes) return;
                 var node = order.AddFirst(new Entry(key, frame)); entries.Add(key, node); bytes += frame.Pixels.LongLength;

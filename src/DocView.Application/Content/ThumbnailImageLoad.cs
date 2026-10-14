@@ -124,9 +124,9 @@ public sealed partial class DocumentContentCatalog
             int effective = (rotation + loaded.Rotation(page)) % 4;
             if (rotation is < 0 or > 3 || page < 0) throw new ArgumentOutOfRangeException(nameof(page));
             if (renderer is not IThumbnailImagePageRenderer thumbnails) throw new NotSupportedException("Base-only thumbnail renderer is required.");
-            var frame = await thumbnails.RenderThumbnailAsync(loaded.Source with { StoredQuarterTurns = loaded.Rotation(page) }, page, 240, 320, effective, ct).ConfigureAwait(false);
+            var frame = await thumbnails.RenderThumbnailAsync(loaded.Source with { StoredQuarterTurns = loaded.Rotation(page) }, page, ThumbnailProfile.Width, ThumbnailProfile.Height, effective, ct).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested();
-            if (frame.Purpose != PageRenderPurpose.Thumbnail || frame.PageCount <= page || frame.Width is < 1 or > 240 || frame.Height is < 1 or > 320 ||
+            if (frame.Purpose != PageRenderPurpose.Thumbnail || frame.PageCount <= page || frame.Width is < 1 or > ThumbnailProfile.Width || frame.Height is < 1 or > ThumbnailProfile.Height ||
                 frame.Pixels.LongLength != (long)frame.Width * frame.Height * 4) throw new InvalidDataException("Invalid base thumbnail frame.");
             if (frame.SourceGeometry is { } geometry)
             {

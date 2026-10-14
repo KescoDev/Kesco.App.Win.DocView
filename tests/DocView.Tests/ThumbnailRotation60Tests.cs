@@ -8,6 +8,31 @@ namespace DocView.Tests;
 
 public sealed class ThumbnailRotation60Tests
 {
+    [Theory]
+    [InlineData("TIF")]
+    [InlineData("PDF")]
+    public async Task ThousandPagesReturnWithoutAnotherDecodeOrSqlRead(string format)
+    {
+        var source = new Source(format: "TIF", stored: 0);
+        source.Image = source.Image with { Pages = 1000, Format = format };
+        var renderer = new FullSizedRenderer();
+        var catalog = new DocumentContentCatalog(source, source, renderer, NullLogger<DocumentContentCatalog>.Instance);
+        await using var lane = new ViewportThumbnailViewModel(catalog);
+        for (int start = 0; start < 1000; start += 20)
+            await lane.SetViewportAsync(DocumentViewerContentTests.Scope, source.Image, Enumerable.Range(start, 20).ToArray());
+        Assert.Equal(1000, renderer.Decodes);
+        int reads = source.Reads;
+        for (int start = 980; start >= 0; start -= 20)
+        {
+            await lane.SetViewportAsync(DocumentViewerContentTests.Scope, source.Image, Enumerable.Range(start, 20).ToArray());
+            Assert.All(lane.Visible, row => Assert.Equal((110, 110), (row.Frame!.Width, row.Frame.Height)));
+        }
+        Assert.Equal(1000, renderer.Decodes);
+        Assert.Equal(reads, source.Reads);
+        Assert.Equal(1000L * 110 * 110 * 4, lane.CachedBytes);
+        lane.Clear(); Assert.Equal(0, lane.CachedBytes);
+        await catalog.ReleaseDisplayAsync();
+    }
     private sealed class FullSizedRenderer : IImagePageRenderer, IThumbnailImagePageRenderer
     {
         internal int Decodes;
@@ -16,17 +41,17 @@ public sealed class ThumbnailRotation60Tests
         public Task<PageFrame> RenderThumbnailAsync(DocumentImage image,int page,int width,int height,int angle,CancellationToken token)
         {
             Decodes++; token.ThrowIfCancellationRequested();
-            var pixels=new byte[240*320*4];
-            for(int y=0;y<320;y++)for(int x=0;x<240;x++)
-            {int i=(y*240+x)*4;pixels[i]=(byte)x;pixels[i+1]=(byte)y;pixels[i+2]=(byte)(x^y);pixels[i+3]=255;}
-            return Task.FromResult(new PageFrame(image.DeclaredPages,240,320,pixels,0){Purpose=PageRenderPurpose.Thumbnail,SourceGeometry=new(240,320,image.Format=="PDF"?"PdfPoints":"Pixels",page,angle)});
+            var pixels=new byte[width*height*4];
+            for(int y=0;y<height;y++)for(int x=0;x<width;x++)
+            {int i=(y*width+x)*4;pixels[i]=(byte)x;pixels[i+1]=(byte)y;pixels[i+2]=(byte)(x^y);pixels[i+3]=255;}
+            return Task.FromResult(new PageFrame(image.DeclaredPages,width,height,pixels,0){Purpose=PageRenderPurpose.Thumbnail,SourceGeometry=new(240,320,image.Format=="PDF"?"PdfPoints":"Pixels",page,angle)});
         }
         public ValueTask DisposeAsync()=>ValueTask.CompletedTask;
     }
     [Theory]
     [InlineData("TIF",0)] [InlineData("TIF",1)] [InlineData("TIF",2)] [InlineData("TIF",3)]
     [InlineData("PDF",0)] [InlineData("PDF",1)] [InlineData("PDF",2)] [InlineData("PDF",3)]
-    public async Task FullSizedRasterReturnsLosslesslyAfterFourTurnsAndLruEviction(string format,int stored)
+    public async Task FullSizedRasterReturnsLosslesslyAfterFourTurns(string format,int stored)
     {
         var source=new Source(format,stored);source.Image=source.Image with{Pages=128};var renderer=new FullSizedRenderer();
         var catalog=new DocumentContentCatalog(source,source,renderer,NullLogger<DocumentContentCatalog>.Instance);
@@ -39,18 +64,18 @@ public sealed class ThumbnailRotation60Tests
             await lane.SetPageRotationAsync(DocumentViewerContentTests.Scope,source.Image,0,offset%4);
             Assert.Equal((stored+offset)%4,lane.Visible[0].Frame!.SourceGeometry!.QuarterTurns);
         }
-        Assert.Equal((240,320),(lane.Visible[0].Frame!.Width,lane.Visible[0].Frame!.Height));
+        Assert.Equal((110,110),(lane.Visible[0].Frame!.Width,lane.Visible[0].Frame!.Height));
         Assert.Equal(original.Pixels,lane.Visible[0].Frame!.Pixels);
         await lane.SetPageRotationAsync(DocumentViewerContentTests.Scope,source.Image,0,1);
         await lane.SetPageRotationAsync(DocumentViewerContentTests.Scope,source.Image,0,0);
         Assert.Equal(original.Pixels,lane.Visible[0].Frame!.Pixels);Assert.Same(neighbor,lane.Visible[1].Frame);
-        Assert.Equal(reads,source.Reads);Assert.InRange(renderer.Decodes-decodes,0,1);Assert.True(lane.CachedBytes<=16L*1024*1024);
+        Assert.Equal(reads,source.Reads);Assert.InRange(renderer.Decodes-decodes,0,1);Assert.True(lane.CachedBytes<=ThumbnailProfile.CacheBytes);
         await catalog.ReleaseDisplayAsync();
     }
     [Fact]
     public async Task MissingCanonicalRasterDecodesOnlyTargetOnceWithoutReusingReducedPixels()
     {
-        var source=new Source("TIF",2);source.Image=source.Image with{Pages=256};var renderer=new FullSizedRenderer();
+        var source=new Source("TIF",2);source.Image=source.Image with{Pages=1200};var renderer=new FullSizedRenderer();
         var catalog=new DocumentContentCatalog(source,source,renderer,NullLogger<DocumentContentCatalog>.Instance);
         await using var lane=new ViewportThumbnailViewModel(catalog);
         await lane.SetViewportAsync(DocumentViewerContentTests.Scope,source.Image,Enumerable.Range(0,128).ToArray());
@@ -58,13 +83,18 @@ public sealed class ThumbnailRotation60Tests
         await lane.SetPageRotationAsync(DocumentViewerContentTests.Scope,source.Image,0,1);
         await lane.SetViewportAsync(DocumentViewerContentTests.Scope,source.Image,new[]{0}.Concat(Enumerable.Range(128,127)).ToArray(),
             pageViewRotations:new Dictionary<int,int>{{0,1}});
+        // Evict the rotated row's canonical raster with more than the new 1024-entry budget.
+        for (int start=255; start<1200; start+=127)
+            await lane.SetViewportAsync(DocumentViewerContentTests.Scope,source.Image,
+                new[]{0}.Concat(Enumerable.Range(start,Math.Min(127,1200-start))).ToArray(),
+                pageViewRotations:new Dictionary<int,int>{{0,1}});
         var neighbor=lane.Visible[1].Frame;int decodes=renderer.Decodes,reads=source.Reads;
         await lane.SetPageRotationAsync(DocumentViewerContentTests.Scope,source.Image,0,2);
         await lane.SetPageRotationAsync(DocumentViewerContentTests.Scope,source.Image,0,0);
         Assert.Equal(decodes+1,renderer.Decodes);Assert.Equal(reads,source.Reads);
-        Assert.Equal((240,320),(lane.Visible[0].Frame!.Width,lane.Visible[0].Frame!.Height));
+        Assert.Equal((110,110),(lane.Visible[0].Frame!.Width,lane.Visible[0].Frame!.Height));
         Assert.Equal(original.Pixels,lane.Visible[0].Frame!.Pixels);Assert.Same(neighbor,lane.Visible[1].Frame);
-        Assert.True(lane.CachedBytes<=16L*1024*1024);
+        Assert.True(lane.CachedBytes<=ThumbnailProfile.CacheBytes);
         await catalog.ReleaseDisplayAsync();
     }
     private sealed class Source(string format, int stored) : IDocumentContentReader, IArchiveLocationProvider, IDocumentImageRotationReader
