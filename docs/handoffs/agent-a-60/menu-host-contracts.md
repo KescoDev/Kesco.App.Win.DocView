@@ -115,6 +115,31 @@ MainFormDialog.On_DocProperties / PropertiesImageDialog. Scanner description ren
 is an additional part of that source dialog and must be accounted for separately;
 OS shell Properties is not an equivalent replacement.
 
+## Linked/candidate host callbacks (A-owned)
+
+```csharp
+internal sealed record DocumentOpenTarget60(string Caption, Func<bool> IsAvailable, Func<Task> OpenAsync);
+internal sealed record CandidateMenuActions60(Func<int, bool> CanShow,
+    Func<int, Task> ShowAsync, Func<int, Task> RightsAsync);
+// MainWindow:
+internal IReadOnlyList<DocumentOpenTarget60> CaptureExistingDocumentTargets60(int documentId);
+// DocumentLinksWindow optional constructor parameters, exposed to B's host patch:
+Func<int, string?>? httpLink = null,
+Func<int, IReadOnlyList<DocumentOpenTarget60>>? existingWindows = null
+// SimilarDocumentsWindow optional constructor parameter / property:
+CandidateMenuActions60? menuActions = null; // internal MenuActions60 property
+```
+
+Existing targets enumerate live MainWindow instances, matching legacy's main-window
+submenu. Immutable document child windows cannot be retargeted and are not falsely
+advertised as destinations. Open captures target window and document ID and uses its
+existing catalog navigation/dirty guard. Consumer checks its own stale-menu revision.
+Similar callback composition reuses DocumentPropertyInteractions.OpenDocumentAsync /
+ShowRightsAsync; current visible authorized candidates admit Show, Rights is separate.
+B adds the menu consumer and minimal host event patch. Loop has no existing WPF host
+in this source; reuse CandidateMenuActions60 when that consumer/host is supplied,
+do not count a descriptor alone as an implemented loop dialog.
+
 All three pinned patches applied with `git apply --check` then `git apply` to A's
 current files: FileFolders, MainWindow shortcut hook, DocumentLinksWindow.
 No old whole files imported. They reference B menu modules, so final compilation
