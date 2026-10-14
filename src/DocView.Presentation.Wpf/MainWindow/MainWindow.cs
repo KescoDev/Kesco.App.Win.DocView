@@ -959,6 +959,7 @@ internal sealed partial class MainWindow : Window
         {
             try { await messagePreparationTask; } catch (OperationCanceledException) { }
             if (menuWork60 is not null) await menuWork60.DisposeAsync();
+            await filePropertiesOperation60;
             try { await batchPreparationTask; } catch (OperationCanceledException) { }
             notifications.SetEnabled(false);
             if (imageFiles is not null) await imageFiles.DisposeAsync();

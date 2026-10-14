@@ -12,6 +12,7 @@ internal sealed partial class DocumentEditingRuntime
     private readonly Dictionary<string, DocumentEditorWindow> localWindows60 = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, Task> localOpening60 = new(StringComparer.OrdinalIgnoreCase);
     private int LocalWindowCount60 => localWindows60.Count + localOpening60.Count;
+    internal bool HasLocalWindow60(string path) => localWindows60.ContainsKey(path) || localOpening60.ContainsKey(path);
 
     internal async Task OpenLocalWindow60Async(string path, Window owner, CancellationToken token)
     {
