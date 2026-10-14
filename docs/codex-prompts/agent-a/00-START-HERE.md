@@ -1,3 +1,11 @@
+# Этап60 — postmerge59 принят, отдельные ветки подготовлены
+
+14.10.2026. Source база **6e94865cfe9d7f8b95b262accd830cb07e136969**, включая уже объединённое оформление Legacy/Light/Dark. **А WAIT_ASSIGNMENT60** в **codex/agent-a-60-2026-10-14**. **Б WAIT_ASSIGNMENT60** в **codex/agent-b-60-2026-10-14**. Пользователь попросил создать ветки; новых продуктовых заданий пока нет. Старые ACTIVE59/postmerge поручения завершены и автоматически не продолжаются. В integration/main/старые agent ветки новую работу не вносить; прежнее узкое разрешение postmerge push в integration закончено. Локальную работу сохранять, без reset/clean/force. После назначения задачи — обычный push только своей ветки; ownership задаётся отдельным поручением, до него shared files не менять. Факсы paused, protected host, central SQL120, base-only thumbnails, SingleInstance, актуальный профиль поставки и все постоянные ограничения сохраняются. Production SignalR/live SQL gates остаются OPEN. Эта публикация не запускает внешних агентов.
+
+[Review](../../audits/postmerge-review-60-2026-10-14/coordinator-review.md) · [Ветки](../../tasks/parallel-60-2026-10-14.md)
+
+---
+
 # Merge59 выполнен — А проверяет integration без GUI
 
 13.10.2026. Merge **2ac7beeeff43f581cb62dff66932e09aca1ecd42**. **А ACTIVE A-POSTMERGE59-NOGUI** непосредственно в **codex/docview-rewrite**: приоритетно проверить/исправить отмену общей начальной загрузки изображения, затем combined build/focused regressions. Обычные commits/push в integration разрешены только для этого задания; новую ветку не создавать. **Б WAIT_POSTMERGE59**, старые agent ветки59 завершены, новых product commits в них не делать. Исходный production SignalR incident и live SQL acceptance остаются OPEN. Это интеграция текущих результатов, не полная приёмка. GUI/Full/soak в postmerge59 не запускать. Protected/факсы/SQL120/профиль поставки сохраняются. Публикация задания не запускает внешних агентов.
