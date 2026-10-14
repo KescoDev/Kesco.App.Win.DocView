@@ -1,0 +1,53 @@
+{
+    "date":  "2026-10-14",
+    "branch":  "codex/agent-b-60-2026-10-14",
+    "sourcePin":  "e564d79665e638cc9fc570f654ae20bdbd3d9c7c",
+    "helperPin":  "e564d79665e638cc9fc570f654ae20bdbd3d9c7c",
+    "publicationPin":  "a7edd2061658dfda06d8e97cc48be99c59a68a1a",
+    "statuses":  {
+                     "B60_01":  "OPEN_PARTIAL_HANDOFF_AND_CAPABILITIES_PENDING",
+                     "B60_02":  "USER_REPORTED_PASS_X86_SCENARIO"
+                 },
+    "validation":  {
+                       "build":  "PASS",
+                       "focusedTests":  5,
+                       "wpfThemes":  [
+                                         "Legacy",
+                                         "Light",
+                                         "Dark"
+                                     ],
+                       "checksPerTheme":  21,
+                       "patchedBaseBuild":  "PASS",
+                       "patchedBaseGui":  "PASS_21_PER_THEME",
+                       "actualCurrentACombined":  "NOT_RUN",
+                       "productionSql":  "NOT_RUN",
+                       "fullSoak":  "NOT_RUN"
+                   },
+    "patches":  [
+                    {
+                        "name":  "document-list-shortcuts.patch",
+                        "sha256":  "C92E9B2556C4CC201A74E7DFB41BDBE4BEBFC4E32F6F1819B822C0A28E76E776"
+                    },
+                    {
+                        "name":  "file-list-menu.patch",
+                        "sha256":  "AD73B718E7649DEA773D431A5DC14F4C9859F991E27DF85A1A68C132DE0BD161"
+                    },
+                    {
+                        "name":  "linked-document-menu.patch",
+                        "sha256":  "BE0F842744AE69762D0CBB8B134F7F791DD8B9BF798CF1FF18C952911B564B63"
+                    }
+                ],
+    "publication":  {
+                        "path":  "C:/docView_migration/publish/DocView-Native-LegacyHost-x86-20261014.zip",
+                        "sha256":  "B5B2EBB12C0BD64F55F9A266A6697EE72C681F5116C966879D52955A49AF39E4",
+                        "containsMenus60":  false
+                    },
+    "remaining":  [
+                      "Typed child/answer forms",
+                      "HTTP link and legacy clipboard format",
+                      "Observed work membership and multi placement",
+                      "File properties and separate opening",
+                      "Secondary dialogs/header hosts",
+                      "Current A60 right-click and keyboard combined validation"
+                  ]
+}
