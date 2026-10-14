@@ -1,3 +1,9 @@
+# Review60 — А принят; завершение legacy menus в прежних ветках
+
+14.10.2026. А: три R60-A замечания закрыты scoped, **ACTIVE A60-MENU-HOSTS**. Б: x86 LegacyHost результат принят для описанного пользовательского случая, **ACTIVE B60-MENU-COMPLETE**; полные меню ещё OPEN. Выполнять [актуальное распределённое задание](../../tasks/agents-menu-completion-60-2026-10-14.md) и [review](../../audits/agents-review-60-2026-10-14/coordinator-review.md). Этот блок заменяет прежние статусы review/wait ниже. Ветки60 прежние; А host/Application hooks и итоговая combined проверка, Б menu consumers/ElectronicForms. Product merge не выполнен. Protected/факсы/SQL0+120/ownership сохранены. Публикация не запускает внешних агентов.
+
+---
+
 # Review A60 — доработки в прежней ветке
 
 14.10.2026. А **ACTIVE A60-REVIEW-FIXES** в codex/agent-a-60-2026-10-14. Reviewed c5d30846 / product83ebb926: три замечания — отмена eager Scanner discovery обычной навигацией, несогласованные tree/grid при timeout папки, деградация миниатюры после поворотов и LRU eviction. А исправляет их до приёмки, сохраняя готовый row-selection и остальные изменения. **Б продолжает B60** в своей ветке; product paths сейчас не пересекаются, menu hooks по прежнему handoff. Merge не выполнен. Protected/факсы/SQL120/публикационный профиль и ownership60 сохраняются.
