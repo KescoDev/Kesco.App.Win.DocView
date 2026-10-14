@@ -1,3 +1,11 @@
+# Review A60 — доработки в прежней ветке
+
+14.10.2026. А **ACTIVE A60-REVIEW-FIXES** в codex/agent-a-60-2026-10-14. Reviewed c5d30846 / product83ebb926: три замечания — отмена eager Scanner discovery обычной навигацией, несогласованные tree/grid при timeout папки, деградация миниатюры после поворотов и LRU eviction. А исправляет их до приёмки, сохраняя готовый row-selection и остальные изменения. **Б продолжает B60** в своей ветке; product paths сейчас не пересекаются, menu hooks по прежнему handoff. Merge не выполнен. Protected/факсы/SQL120/публикационный профиль и ownership60 сохраняются.
+
+[Исправления А](../../tasks/agent-a-review-fixes-60-2026-10-14.md) · [Review](../../audits/agent-a-review-60-2026-10-14/coordinator-review.md)
+
+---
+
 # Этап60 ACTIVE — А: Сканер/миниатюры/строки; Б: меню/SignalR
 
 14.10.2026, поручение пользователя10:47 МСК. **А ACTIVE A60** в **codex/agent-a-60-2026-10-14**: «Сканер» как раскрываемая папка, файлы выбранного каталога, синхронный поворот только целевой миниатюры и страницы, row selection без cell-focus scroll jump. **Б ACTIVE B60** в **codex/agent-b-60-2026-10-14**: полный legacy context-menu parity списков и причина/исправление исчезновения SignalR форм; учитывать пользовательское IE=Edge и кроссбраузерность. WAIT60 отменён. Единственный владелец общих list host/selection файлов — А; Б подключает menu modules через exact handoff А. Browser/ElectronicForms и menu composition — Б. Полный ownership обязателен. Целевые GUI проверки разрешены, общий стенд последовательно, без Full/soak. SQL0 на page/focus/rotation, shared cancellation fix59, protected, fax pause, central SQL120 и публикационный профиль сохраняются. Product push только в свою ветку, не integration/main. Публикация заданий не запускает внешних агентов.
