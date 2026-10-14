@@ -428,6 +428,7 @@ internal sealed partial class MainWindow : Window
                 if (contentSurface?.TryCancelStampPlacement() != true) workspace.Cancel();
             }
             if (e.Key == Key.F7) { e.Handled = true; if (sendMessage?.Command is AsyncUiCommand send) await send.ExecuteAsync(); }
+            if (TryExecuteDocumentListShortcut60(e.Key, Keyboard.Modifiers)) { e.Handled = true; return; }
             if (e.Key == Key.W && Keyboard.Modifiers == ModifierKeys.Control)
             { e.Handled = true; if (shell.Commands.TryGetValue("Menu.NewWindow", out var command)) await command.ExecuteAsync(); }
             if (Keyboard.Modifiers == ModifierKeys.Control && Keyboard.FocusedElement is not TextBoxBase && e.Key is Key.Z or Key.Y)
@@ -478,6 +479,8 @@ internal sealed partial class MainWindow : Window
             header.Setters.Add(new Setter(Control.ForegroundProperty, InterfaceBrushes.ControlText));
             header.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, "Archive.Column." + column.SortMemberPath)); column.HeaderStyle = header;
         }
+        DocumentColumnHeaderMenu60.Install(grid, column => column.SortMemberPath == nameof(WorkDocument.DocumentId),
+            CaptureColumns, ResetHeaderColumns60, () => !closing && displayReady && !workspace.IsExternalFile);
         grid.Sorting += async (_, e) => { e.Handled = true; if (Enum.TryParse<DocumentSortField>(e.Column.SortMemberPath, out var field)) await RunAsync(() => workspace.SortByAsync(field)); };
         grid.ColumnReordered += (_, _) => CaptureColumns();
         grid.PreviewMouseLeftButtonUp += (_, _) => CaptureColumns();

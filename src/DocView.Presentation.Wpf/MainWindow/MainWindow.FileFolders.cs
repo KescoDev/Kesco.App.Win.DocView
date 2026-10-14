@@ -149,13 +149,13 @@ internal sealed partial class MainWindow
             externalFileList.ContextMenuOpening += (_, _) =>
             {
                 var menu = externalFileList.ContextMenu;
-                foreach (var item in menu.Items.OfType<MenuItem>().Where(item => !item.IsCheckable).ToArray()) menu.Items.Remove(item);
+                foreach (var item in menu.Items.Cast<object>().Where(item => item is not MenuItem { IsCheckable: true }).ToArray()) menu.Items.Remove(item);
                 void Item(string caption, string id, Func<Task> action, bool enabled = true)
                 {
                     var item = new MenuItem { Header = caption, IsEnabled = enabled };
                     AutomationProperties.SetAutomationId(item, id); item.Click += async (_, _) => await RunAsync(action); menu.Items.Add(item);
                 }
-                Item("Обновить", "External.Files.Refresh", RefreshExternalDirectoryAsync);
+                PopulateExternalFileMenu60(menu);
                 Item("Повторить дозагрузку", "External.Files.More", () => { externalPaging59?.Retry(); return Task.CompletedTask; }, externalFolder?.HasMore == true && !externalFolderPaging);
                 Item("Вверх", "External.Files.Up", () => externalFolder is { } folder && Path.GetDirectoryName(folder.Directory) is { } parent
                     ? OpenExternalDirectoryAsync(parent, externalFolderKind) : Task.CompletedTask, externalFolder is { } current && Path.GetDirectoryName(current.Directory) is { } above &&

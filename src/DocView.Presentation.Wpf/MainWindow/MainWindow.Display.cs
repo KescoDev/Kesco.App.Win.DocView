@@ -169,6 +169,14 @@ internal sealed partial class MainWindow
         if (columns.OrderBy(x => x.Field).SequenceEqual(profile.Columns.OrderBy(x => x.Field))) return;
         display.SetProfile(profile with { Columns = Array.AsReadOnly(columns) });
     }
+
+    private void ResetHeaderColumns60()
+    {
+        var profile = display.Profile(workspace.ListStyle);
+        display.SetProfile(profile with { Columns = WorkspaceDisplayPreferences.DefaultProfile(profile.Style).Columns });
+        appliedProfile = null;
+        ApplyDisplayProfile();
+    }
     /// <summary>Captures completed splitter changes into the portable layout snapshot, preserving hidden tracks.</summary>
     private void CaptureLayout()
     {
