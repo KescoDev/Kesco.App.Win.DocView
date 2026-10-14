@@ -1,3 +1,9 @@
+# Premerge60 — MERGE HOLD, конкретные исправления
+
+14.10.2026, review по запросу16:41 МСК. **А ACTIVE R60-I01**: применить окончательные B handoffs в свои product hosts/display и проверить pinned combined source. **Б ACTIVE R60-B04**: отказ записи mail stub не должен прерывать отображение восстановленного изображения. [Приоритетное задание](../../tasks/premerge-fixes-60-2026-10-14.md) · [Review](../../audits/premerge-review-60-2026-10-14/coordinator-review.md). Старые A замечания закрыты; не переделывать. Полный menu parity ещё OPEN. Ветки60 прежние, ownership/protected/факсы/SQL0+120 сохранены. Product merge не выполнен, это обновление только документации. Внешние агенты публикацией не запускаются.
+
+---
+
 # Review60 — А принят; завершение legacy menus в прежних ветках
 
 14.10.2026. А: три R60-A замечания закрыты scoped, **ACTIVE A60-MENU-HOSTS**. Б: x86 LegacyHost результат принят для описанного пользовательского случая, **ACTIVE B60-MENU-COMPLETE**; полные меню ещё OPEN. Выполнять [актуальное распределённое задание](../../tasks/agents-menu-completion-60-2026-10-14.md) и [review](../../audits/agents-review-60-2026-10-14/coordinator-review.md). Этот блок заменяет прежние статусы review/wait ниже. Ветки60 прежние; А host/Application hooks и итоговая combined проверка, Б menu consumers/ElectronicForms. Product merge не выполнен. Protected/факсы/SQL0+120/ownership сохранены. Публикация не запускает внешних агентов.
