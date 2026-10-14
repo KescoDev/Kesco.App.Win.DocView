@@ -114,7 +114,7 @@ internal sealed class MailingListEditorWindow : Window
         Title = deleting ? "Удалить список рассылки" : sharing ? "Общий доступ к списку" : controller.Mode == MailingListEditMode.Create ? "Создать список рассылки" : "Изменить список рассылки";
         Width = deleting ? 530 : 850; Height = deleting ? 230 : 560; MinWidth = 500; MinHeight = deleting ? 230 : 430; WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false;
         AutomationProperties.SetAutomationId(this, "Mailing.Editor"); var layout = new DockPanel { Margin = new Thickness(16) };
-        status = new TextBlock { Foreground = Brushes.DarkRed, Margin = new Thickness(0, 8, 0, 8), TextWrapping = TextWrapping.Wrap }; AutomationProperties.SetAutomationId(status, "Mailing.EditorStatus");
+        status = new TextBlock { Foreground = InterfaceBrushes.DarkRed, Margin = new Thickness(0, 8, 0, 8), TextWrapping = TextWrapping.Wrap }; AutomationProperties.SetAutomationId(status, "Mailing.EditorStatus");
         DockPanel.SetDock(status, Dock.Bottom); layout.Children.Add(status);
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
         save = MailingUi.Button(deleting ? "Да" : "Сохранить", "Mailing.Save", async () => { await controller.SaveAsync(deleting); if (controller.LastWriteSucceeded && !closing) await CloseOwnedAsync(); });

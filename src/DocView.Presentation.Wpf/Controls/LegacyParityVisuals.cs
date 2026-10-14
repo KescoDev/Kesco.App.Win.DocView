@@ -14,9 +14,10 @@ internal static class LegacyParityVisuals
     /// <summary>Applies the source dialog typography and system control background to one assigned window.</summary>
     internal static void Dialog(Window window)
     {
+        ExperimentalVisualTheme.Initialize();
         window.FontFamily = new FontFamily("Microsoft Sans Serif");
         window.FontSize = 11;
-        window.Background = SystemColors.ControlBrush;
+        window.Background = InterfaceBrushes.Control;
         window.UseLayoutRounding = true;
         window.SnapsToDevicePixels = true;
     }

@@ -205,7 +205,7 @@ internal sealed partial class MainWindow : Window
         }
         historyStatus = new TextBlock { Margin = new Thickness(8, 2, 8, 2), TextWrapping = TextWrapping.Wrap };
         AutomationProperties.SetAutomationId(historyStatus, "Archive.HistoryStatus");
-        var tree = navigationTree = new TreeView { Margin = new Thickness(0), BorderBrush = Brushes.LightGray };
+        var tree = navigationTree = new TreeView { Margin = new Thickness(0), BorderBrush = InterfaceBrushes.LightGray };
         if (featureEntries?.ExternalFolders is not null) workspace.ConfigureExternalNavigation([
             new(DocView.Application.LegacyWorkspaceContext.FaxIn, "Входящие факсы", "External.FaxIn"),
             new(DocView.Application.LegacyWorkspaceContext.FaxOut, "Исходящие факсы", "External.FaxOut"),
@@ -379,6 +379,7 @@ internal sealed partial class MainWindow : Window
             messageViewModel.PropertyChanged += ModelChanged;
         }
         Content = CreateLegacyLayout(tree, WrapExternalList(list), WrapExternalViewer(CreatePreviewPane()));
+        AttachWorkflowPreferences();
         model.PropertyChanged += ModelChanged;
         workspace.PropertyChanged += ModelChanged;
         if (history is not null) history.PropertyChanged += ModelChanged;
@@ -468,6 +469,8 @@ internal sealed partial class MainWindow : Window
         foreach (var column in grid.Columns)
         {
             var header = new Style(typeof(System.Windows.Controls.Primitives.DataGridColumnHeader));
+            header.Setters.Add(new Setter(Control.BackgroundProperty, InterfaceBrushes.Control));
+            header.Setters.Add(new Setter(Control.ForegroundProperty, InterfaceBrushes.ControlText));
             header.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, "Archive.Column." + column.SortMemberPath)); column.HeaderStyle = header;
         }
         grid.Sorting += async (_, e) => { e.Handled = true; if (Enum.TryParse<DocumentSortField>(e.Column.SortMemberPath, out var field)) await RunAsync(() => workspace.SortByAsync(field)); };

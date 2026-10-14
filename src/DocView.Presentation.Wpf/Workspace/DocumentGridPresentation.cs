@@ -12,10 +12,10 @@ internal static class DocumentGridPresentation
 {
     private static readonly Style text = Create();
     internal const string BorderResource = "DocView.DocumentList.Border";
-    internal static Brush BorderBrush => System.Windows.Application.Current?.TryFindResource(BorderResource) as Brush ?? Brushes.LightGray;
+    internal static Brush BorderBrush => System.Windows.Application.Current?.TryFindResource(BorderResource) as Brush ?? InterfaceBrushes.LightGray;
     internal static void InstallThemeResource()
     {
-        if (System.Windows.Application.Current is { } app && !app.Resources.Contains(BorderResource)) app.Resources.Add(BorderResource, Brushes.LightGray);
+        if (System.Windows.Application.Current is { } app && !app.Resources.Contains(BorderResource)) app.Resources.Add(BorderResource, InterfaceBrushes.LightGray);
     }
     private static readonly Style rows = CreateRows();
     private static Style CreateRows()

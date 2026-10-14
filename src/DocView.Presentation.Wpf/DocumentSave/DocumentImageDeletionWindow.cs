@@ -25,7 +25,7 @@ internal sealed class DocumentImageDeletionWindow : Window, IOwnedLookupWindow
         LegacyParityVisuals.Dialog(this);
         Title = recovery ? "Проверка удаления изображения" : "Удаление изображения";
         Width = 490; SizeToContent = SizeToContent.Height; ResizeMode = ResizeMode.NoResize;
-        WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false; Background = SystemColors.ControlBrush;
+        WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false; Background = InterfaceBrushes.Control;
         AutomationProperties.SetAutomationId(this, "Save.ImageDeletion.Window");
         var root = new StackPanel { Margin = new Thickness(12) }; Content = root;
         var capture = model.Request;

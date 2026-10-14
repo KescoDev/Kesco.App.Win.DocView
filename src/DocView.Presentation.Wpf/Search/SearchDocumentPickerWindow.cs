@@ -58,7 +58,7 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
         Title = "Выбор документа";         DesktopLanguagePresentation.Mark(this, Window.TitleProperty); Width = 616; Height = 588; MinWidth = 606; MinHeight = 574;
         FontFamily = new FontFamily("Microsoft Sans Serif"); FontSize = 11; ShowInTaskbar = false;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; AutomationProperties.SetAutomationId(this, "Found.DocumentPicker.Window");
-        var root = new Grid { Background = SystemColors.ControlBrush }; Content = root;
+        var root = new Grid { Background = InterfaceBrushes.Control }; Content = root;
         int lines = summary.Count(x => x == '\n') + 1;
         root.RowDefinitions.Add(new() { Height = new GridLength(Math.Clamp(lines * 15 + 20, 38, 120)) });
         root.RowDefinitions.Add(new() { Height = new GridLength(184), MinHeight = 70 });
@@ -139,7 +139,7 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
             ResizeDirection = GridResizeDirection.Rows,
             ResizeBehavior = GridResizeBehavior.PreviousAndNext
         }; DialogCaptions.Name(peopleSplitter, "Изменить размер панелей"); Grid.SetRow(peopleSplitter, 1); left.Children.Add(peopleSplitter);
-        links = new TreeView { Background = SystemColors.ControlLightBrush, BorderThickness = new Thickness(0) };
+        links = new TreeView { Background = InterfaceBrushes.ControlLight, BorderThickness = new Thickness(0) };
         AutomationProperties.SetAutomationId(links, "Found.DocumentPicker.Links"); var linkGroup = DialogCaptions.Static(new GroupBox { Header = "Связи", Content = links }, System.Windows.Controls.HeaderedContentControl.HeaderProperty);
         DialogCaptions.Name(links, "Связи документа");
         Grid.SetRow(linkGroup, 2); left.Children.Add(linkGroup); ConfigureLinks();

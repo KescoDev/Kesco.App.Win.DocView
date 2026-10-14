@@ -14,6 +14,8 @@ internal static class ThumbnailVisuals
     internal const double TileHeight = 142;
     internal static void ApplyTile(ListBoxItem tile)
     {
+        // These containers are derived controls, so WPF does not find a ListBoxItem implicit style by type.
+        tile.SetResourceReference(FrameworkElement.StyleProperty, typeof(ListBoxItem));
         tile.Height = TileHeight;
         tile.BorderThickness = new Thickness(1);
         tile.Padding = new Thickness(7, 7, 7, 0);
@@ -21,12 +23,13 @@ internal static class ThumbnailVisuals
     }
     internal static void Apply(ListBox list)
     {
-        list.Background = Brushes.AliceBlue;
-        list.BorderBrush = SystemColors.ControlDarkBrush;
+        list.SetResourceReference(FrameworkElement.StyleProperty, typeof(ListBox));
+        list.Background = InterfaceBrushes.AliceBlue;
+        list.BorderBrush = InterfaceBrushes.ControlDark;
         list.BorderThickness = new Thickness(1);
         list.Padding = new Thickness(0);
-        list.FontFamily = new FontFamily("Microsoft Sans Serif");
-        list.FontSize = 11;
+        list.SetResourceReference(Control.FontFamilyProperty, ExperimentalVisualTheme.FontResource);
+        list.SetResourceReference(Control.FontSizeProperty, ExperimentalVisualTheme.FontSizeResource);
         list.HorizontalContentAlignment = HorizontalAlignment.Stretch;
         list.UseLayoutRounding = true;
         list.SnapsToDevicePixels = true;

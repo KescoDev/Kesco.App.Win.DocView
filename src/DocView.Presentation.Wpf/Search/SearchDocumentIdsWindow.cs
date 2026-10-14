@@ -20,7 +20,7 @@ internal sealed class SearchDocumentIdsWindow : Window, IOwnedLookupWindow
         ResizeMode = ResizeMode.NoResize; SizeToContent = SizeToContent.WidthAndHeight;
         FontFamily = new FontFamily("Microsoft Sans Serif"); FontSize = 11;
         AutomationProperties.SetAutomationId(this, "Found.DocumentIds.Window");
-        var panel = new Canvas { Width = 256, Height = 136, Background = SystemColors.ControlBrush }; Content = panel;
+        var panel = new Canvas { Width = 256, Height = 136, Background = InterfaceBrushes.Control }; Content = panel;
         void Put(FrameworkElement control, int x, int y, int width, int height, string id)
         { control.Width = width; control.Height = height; Canvas.SetLeft(control, x); Canvas.SetTop(control, y); AutomationProperties.SetAutomationId(control, id); panel.Children.Add(control); }
         Put(DialogCaptions.Static(new TextBlock { Text = "Код документа:" }, TextBlock.TextProperty), 8, 8, 88, 16, "Found.DocumentIds.Label");
@@ -36,7 +36,7 @@ internal sealed class SearchDocumentIdsWindow : Window, IOwnedLookupWindow
         Put(list, 8, 32, 176, 56, "Found.DocumentIds.List");
         var add = DialogCaptions.Static(new Button { Content = "Добавить" }, ContentControl.ContentProperty); Put(add, 188, 5, 65, 23, "Found.DocumentIds.Add");
         var remove = DialogCaptions.Static(new Button { Content = "Удалить", IsEnabled = false }, ContentControl.ContentProperty); Put(remove, 188, 32, 65, 23, "Found.DocumentIds.Delete");
-        var error = new TextBlock { Foreground = Brushes.Firebrick, TextTrimming = TextTrimming.CharacterEllipsis, FontSize = 9 };
+        var error = new TextBlock { Foreground = InterfaceBrushes.Firebrick, TextTrimming = TextTrimming.CharacterEllipsis, FontSize = 9 };
         Put(error, 8, 88, 240, 11, "Found.DocumentIds.Error");
         var ok = new Button { Content = "OK", IsDefault = true }; Put(ok, 96, 104, 75, 23, "Found.DocumentIds.OK");
         var cancel = DialogCaptions.Static(new Button { Content = "Отмена", IsCancel = true }, ContentControl.ContentProperty); Put(cancel, 176, 104, 75, 23, "Found.DocumentIds.Cancel");

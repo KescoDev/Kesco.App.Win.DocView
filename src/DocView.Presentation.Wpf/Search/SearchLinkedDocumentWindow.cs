@@ -33,7 +33,7 @@ internal sealed class SearchLinkedDocumentWindow : Window, IOwnedLookupWindow
         SizeToContent = SizeToContent.WidthAndHeight; WindowStartupLocation = WindowStartupLocation.CenterOwner;
         FontFamily = new FontFamily("Microsoft Sans Serif"); FontSize = 11;
         AutomationProperties.SetAutomationId(this, "Found.Linked.Window");
-        var panel = new Canvas { Width = 292, Height = 151, Background = SystemColors.ControlBrush }; Content = panel;
+        var panel = new Canvas { Width = 292, Height = 151, Background = InterfaceBrushes.Control }; Content = panel;
         void Put(FrameworkElement control, int x, int y, int width, int height, string id)
         { control.Width = width; control.Height = height; Canvas.SetLeft(control, x); Canvas.SetTop(control, y); AutomationProperties.SetAutomationId(control, id); panel.Children.Add(control); }
         Put(input, 0, 6, 212, 20, "Found.Linked.Text"); input.Text = controller.Caption;

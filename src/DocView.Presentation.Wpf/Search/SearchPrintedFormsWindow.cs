@@ -30,7 +30,7 @@ internal sealed class SearchPrintedFormsWindow : Window, IOwnedLookupWindow
         WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false;
         FontFamily = new FontFamily("Microsoft Sans Serif"); FontSize = 11;
         AutomationProperties.SetAutomationId(this, "Found.PrintForms.Window");
-        var panel = new Canvas { Width = 402, Height = 166, Background = SystemColors.ControlBrush }; Content = panel;
+        var panel = new Canvas { Width = 402, Height = 166, Background = InterfaceBrushes.Control }; Content = panel;
         void Put(FrameworkElement item, int x, int y, int width, int height, string id)
         { item.Width = width; item.Height = height; Canvas.SetLeft(item, x); Canvas.SetTop(item, y); AutomationProperties.SetAutomationId(item, id); panel.Children.Add(item); }
         CompletedDialogVisuals.RowCaptions(list, nameof(Row.Caption)); Put(list, 8, 8, 305, 108, "Found.PrintForms.Items");

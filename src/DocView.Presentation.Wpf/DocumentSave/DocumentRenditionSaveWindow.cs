@@ -46,7 +46,7 @@ internal sealed class DocumentRenditionSaveWindow : Window, IOwnedLookupWindow
         LegacyParityVisuals.Dialog(this);
         Title = replacement ? "Сохранение изменений изображения" : "Сохранение изображения в документ"; Width = 730; SizeToContent = SizeToContent.Height;
         ResizeMode = ResizeMode.NoResize; WindowStartupLocation = WindowStartupLocation.CenterOwner;
-        ShowInTaskbar = false; Background = SystemColors.ControlBrush;
+        ShowInTaskbar = false; Background = InterfaceBrushes.Control;
         Id(this, "Window");
         var root = new DockPanel { Margin = new Thickness(6) }; Content = root;
         var footer = new DockPanel { Margin = new Thickness(0, 8, 0, 0) }; DockPanel.SetDock(footer, Dock.Bottom); root.Children.Add(footer);

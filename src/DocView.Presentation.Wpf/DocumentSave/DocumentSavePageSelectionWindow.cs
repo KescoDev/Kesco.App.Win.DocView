@@ -21,7 +21,7 @@ internal sealed class DocumentSavePageSelectionWindow : Window, IOwnedLookupWind
     {
         DataContext = model; Title = "Сохранение части документа"; DesktopLanguagePresentation.Mark(this, Window.TitleProperty);         LegacyParityVisuals.Dialog(this);
         Width = 540; SizeToContent = SizeToContent.Height; ResizeMode = ResizeMode.NoResize;
-        WindowStartupLocation = WindowStartupLocation.CenterOwner; Background = SystemColors.ControlBrush;
+        WindowStartupLocation = WindowStartupLocation.CenterOwner; Background = InterfaceBrushes.Control;
         AutomationProperties.SetAutomationId(this, "Save.Part.Window");
         var root = new StackPanel { Margin = new Thickness(12) }; Content = root;
         var range = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 5, 0, 8) };

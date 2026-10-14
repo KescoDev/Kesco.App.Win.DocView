@@ -24,7 +24,7 @@ internal sealed class SearchTextWindow : Window, IOwnedLookupWindow
         ResizeMode = ResizeMode.NoResize; WindowStartupLocation = WindowStartupLocation.CenterOwner;
         FontFamily = new FontFamily("Microsoft Sans Serif"); FontSize = 11;
         AutomationProperties.SetAutomationId(this, "Found.Text.Window");
-        var panel = new Canvas { Width = width, Height = height, Background = SystemColors.ControlBrush }; Content = panel;
+        var panel = new Canvas { Width = width, Height = height, Background = InterfaceBrushes.Control }; Content = panel;
         void Put(FrameworkElement control, int x, int y, int w, int h, string id)
         { control.Width = w; control.Height = h; Canvas.SetLeft(control, x); Canvas.SetTop(control, y); AutomationProperties.SetAutomationId(control, id); panel.Children.Add(control); }
         var input = new TextBox { Text = draft.Value, MaxLength = 110000 };
@@ -45,7 +45,7 @@ internal sealed class SearchTextWindow : Window, IOwnedLookupWindow
             prefix.Checked += (_, _) => draft.Position = DocumentTextPosition.Prefix;
             contains.Checked += (_, _) => draft.Position = DocumentTextPosition.Contains;
         }
-        var error = new TextBlock { Foreground = Brushes.Firebrick, FontSize = 9, TextWrapping = TextWrapping.Wrap };
+        var error = new TextBlock { Foreground = InterfaceBrushes.Firebrick, FontSize = 9, TextWrapping = TextWrapping.Wrap };
         Put(error, 4, height - 38, width - 172, 36, "Found.Text.Error");
         var ok = new Button { Content = "OK", IsDefault = true }; Put(ok, width - 160, height - 32, 75, 23, "Found.Text.OK");
         var cancel = DialogCaptions.Static(new Button { Content = "Отмена", IsCancel = true }, ContentControl.ContentProperty); Put(cancel, width - 80, height - 32, 75, 23, "Found.Text.Cancel");

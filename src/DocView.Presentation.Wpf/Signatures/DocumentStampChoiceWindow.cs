@@ -40,7 +40,7 @@ internal sealed class DocumentStampChoiceWindow : Window, IOwnedLookupWindow
         // A definition is an object model. Give its selectable container the visible caption for UIA,
         // rather than exposing only the inner text element while the row has a generated type name.
         style.Setters.Add(new Setter(AutomationProperties.NameProperty, new Binding(nameof(DocumentStampDefinition.Caption))));
-        denied.Setters.Add(new Setter(ForegroundProperty, SystemColors.GrayTextBrush)); style.Triggers.Add(denied);
+        denied.Setters.Add(new Setter(ForegroundProperty, InterfaceBrushes.GrayText)); style.Triggers.Add(denied);
         style.Setters.Add(new Setter(ToolTipProperty, new Binding(nameof(DocumentStampDefinition.RequiredSignatures)))); list.ItemContainerStyle = style;
         list.SelectionChanged += async (_, _) =>
         {

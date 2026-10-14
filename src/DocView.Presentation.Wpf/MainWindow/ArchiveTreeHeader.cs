@@ -22,6 +22,8 @@ internal static class ArchiveTreeHeader
         image.SetValue(UIElement.IsHitTestVisibleProperty, false); image.SetValue(UIElement.FocusableProperty, false);
         var binding = new MultiBinding { Converter = new IconConverter() }; binding.Bindings.Add(new Binding("."));
         binding.Bindings.Add(new Binding(nameof(TreeViewItem.IsExpanded)) { RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(TreeViewItem), 1) });
+        binding.Bindings.Add(new Binding { Path = new PropertyPath(ExperimentalVisualTheme.EnabledProperty), RelativeSource = RelativeSource.Self });
+        binding.Bindings.Add(new Binding { Path = new PropertyPath(ExperimentalVisualTheme.DarkProperty), RelativeSource = RelativeSource.Self });
         image.SetBinding(Image.SourceProperty, binding); panel.AppendChild(image);
         var text = new FrameworkElementFactory(typeof(TextBlock)); text.SetBinding(TextBlock.TextProperty, new Binding("Caption"));
         text.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center); panel.AppendChild(text);
@@ -55,6 +57,12 @@ internal static class ArchiveTreeHeader
                 _ => -1
             };
             if (index < 0) return DependencyProperty.UnsetValue;
+            if (values.Length > 3 && values[2] is true)
+                return ExperimentalIcons.Drawing(index switch
+                {
+                    0 or 7 or 10 => "folder", 1 or 8 or 11 => "folderOpen", 2 or 6 => "archive", 3 => "scan",
+                    4 => "print", 9 or 14 or 15 => "person", 12 => "search", 16 => "link", _ => "document"
+                }, values[3] is true);
             if (!images.TryGetValue(index, out var source))
             {
                 var resource = System.Windows.Application.GetResourceStream(new Uri("/DocView.Presentation.Wpf;component/Assets/Icons/tree-" + index.ToString("00", CultureInfo.InvariantCulture) + ".png", UriKind.Relative))

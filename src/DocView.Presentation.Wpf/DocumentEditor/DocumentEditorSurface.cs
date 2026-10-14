@@ -82,10 +82,10 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         Func<DocumentEditorViewModel, EditorArchiveCopyCapture, EditorCropIntent, CancellationToken, Task>? nativeStampMaintenance = null)
     {
         this.nativeSelectionSave = nativeSelectionSave; this.nativeStampMaintenance = nativeStampMaintenance;
-        this.editor = editor; this.registerImport = registerImport; this.createGroups = createGroups; logger = logging.CreateLogger<DocumentEditorSurface>(); DataContext = editor; Background = SystemColors.ControlBrush;
+        this.editor = editor; this.registerImport = registerImport; this.createGroups = createGroups; logger = logging.CreateLogger<DocumentEditorSurface>(); DataContext = editor; Background = InterfaceBrushes.Control;
         AutomationProperties.SetAutomationId(this, "Editor.Surface");
         page = new(editor, logger); thumbnails = new(editor);
-        scroll = new ScrollViewer { Content = page, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Background = Brushes.AliceBlue, BorderBrush = SystemColors.ControlDarkBrush, BorderThickness = new Thickness(1) };
+        scroll = new ScrollViewer { Content = page, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Background = InterfaceBrushes.AliceBlue, BorderBrush = InterfaceBrushes.ControlDark, BorderThickness = new Thickness(1) };
         AutomationProperties.SetAutomationId(scroll, "Editor.PageScroll");
         InitializeWaitPanels();
 

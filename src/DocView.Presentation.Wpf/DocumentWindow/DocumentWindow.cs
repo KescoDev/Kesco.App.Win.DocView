@@ -105,7 +105,7 @@ internal sealed partial class DocumentWindow : Window
         Grid.SetRow(messagePane, 0); Grid.SetColumn(messagePane, 0);
         var splitter = new GridSplitter
         {
-            Background = SystemColors.ControlDarkBrush,
+            Background = InterfaceBrushes.ControlDark,
             HorizontalAlignment = HorizontalAlignment.Stretch,
             VerticalAlignment = VerticalAlignment.Stretch,
             ResizeBehavior = GridResizeBehavior.PreviousAndNext,

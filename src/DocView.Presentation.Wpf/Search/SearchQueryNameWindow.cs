@@ -25,7 +25,7 @@ internal sealed class SearchQueryNameWindow : Window, IOwnedLookupWindow
         this.controller = controller; Title = "Имя запроса"; DesktopLanguagePresentation.Mark(this, Window.TitleProperty); ResizeMode = ResizeMode.NoResize; SizeToContent = SizeToContent.WidthAndHeight;
         ShowInTaskbar = false; WindowStartupLocation = WindowStartupLocation.CenterOwner; FontFamily = new FontFamily("Microsoft Sans Serif"); FontSize = 11;
         AutomationProperties.SetAutomationId(this, "Found.QueryName.Window");
-        var panel = new Canvas { Width = 282, Height = 95, Background = SystemColors.ControlBrush }; Content = panel;
+        var panel = new Canvas { Width = 282, Height = 95, Background = InterfaceBrushes.Control }; Content = panel;
         void Put(FrameworkElement control, int x, int y, int width, int height, string id)
         { control.Width = width; control.Height = height; Canvas.SetLeft(control, x); Canvas.SetTop(control, y); AutomationProperties.SetAutomationId(control, id); panel.Children.Add(control); }
         label = new() { Text = "Введите имя запроса:", TextTrimming = TextTrimming.CharacterEllipsis, TextWrapping = TextWrapping.Wrap }; Put(label, 8, 4, 264, 26, "Found.QueryName.Status");

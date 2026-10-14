@@ -31,7 +31,7 @@ internal sealed class DocumentPropertyAuditWindow : Window
                 Text = value,
                 IsReadOnly = true,
                 BorderThickness = new Thickness(0),
-                Background = SystemColors.WindowBrush,
+                Background = InterfaceBrushes.Window,
                 TextWrapping = TextWrapping.Wrap,
                 Margin = new Thickness(0, 0, 0, 6)
             };

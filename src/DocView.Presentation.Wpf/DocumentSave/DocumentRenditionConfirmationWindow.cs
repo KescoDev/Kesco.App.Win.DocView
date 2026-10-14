@@ -15,7 +15,7 @@ internal sealed class DocumentRenditionConfirmationWindow : Window, IOwnedLookup
     {
         LegacyParityVisuals.Dialog(this);
         Title = "Замена печатной формы";         DesktopLanguagePresentation.Mark(this, Window.TitleProperty); Width = 490; SizeToContent = SizeToContent.Height;
-        ResizeMode = ResizeMode.NoResize; WindowStartupLocation = WindowStartupLocation.CenterOwner; Background = SystemColors.ControlBrush;
+        ResizeMode = ResizeMode.NoResize; WindowStartupLocation = WindowStartupLocation.CenterOwner; Background = InterfaceBrushes.Control;
         AutomationProperties.SetAutomationId(this, "Save.Rendition.Confirmation.Window");
         var root = new StackPanel { Margin = new Thickness(16) }; Content = root;
         root.Children.Add(new TextBlock

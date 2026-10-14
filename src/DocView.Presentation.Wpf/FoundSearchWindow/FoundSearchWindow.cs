@@ -86,7 +86,7 @@ internal sealed partial class FoundSearchWindow : Window
         reviewHost = new StackPanel { Visibility = Visibility.Collapsed }; criteria.Children.Add(reviewHost);
         var footer = new StackPanel(); DockPanel.SetDock(footer, Dock.Bottom); layout.Children.Add(footer);
         status = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 8) }; AutomationProperties.SetAutomationId(status, "Found.Status"); footer.Children.Add(status);
-        integrityError = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = System.Windows.Media.Brushes.Firebrick, Margin = new Thickness(0, 0, 0, 8) };
+        integrityError = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = InterfaceBrushes.Firebrick, Margin = new Thickness(0, 0, 0, 8) };
         AutomationProperties.SetAutomationId(integrityError, "Found.IntegrityError"); footer.Children.Add(integrityError);
         var navigation = new WrapPanel(); footer.Children.Add(navigation);
         refresh = Button("Обновить", "Refresh", async () => { await controller.RefreshAsync(); paging59?.Retry(); });

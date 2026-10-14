@@ -40,8 +40,8 @@ internal sealed class FolderNameWindow : Window
         input.SetBinding(IsEnabledProperty, new Binding(nameof(model.IsInputEnabled)));
         AutomationProperties.SetAutomationId(input, prefix + ".Name"); DialogCaptions.Name(input, "Название папки");
         layout.Children.Add(input);
-        layout.Children.Add(DialogCaptions.Static(new TextBlock { Text = create ? "Название: не более 50 символов." : "Сохраняются первые 50 символов названия.", Foreground = Brushes.DimGray, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) }, TextBlock.TextProperty));
-        status = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.DarkRed, Margin = new Thickness(0, 8, 0, 8) };
+        layout.Children.Add(DialogCaptions.Static(new TextBlock { Text = create ? "Название: не более 50 символов." : "Сохраняются первые 50 символов названия.", Foreground = InterfaceBrushes.DimGray, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) }, TextBlock.TextProperty));
+        status = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = InterfaceBrushes.DarkRed, Margin = new Thickness(0, 8, 0, 8) };
         CompletedDialogVisuals.BoundedText(status); status.SetBinding(TextBlock.TextProperty, new Binding(nameof(model.Status)));
         AutomationProperties.SetAutomationId(status, prefix + ".Status"); layout.Children.Add(status);
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };

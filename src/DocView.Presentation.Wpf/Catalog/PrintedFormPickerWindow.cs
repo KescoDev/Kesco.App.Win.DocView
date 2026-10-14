@@ -34,7 +34,7 @@ internal sealed class PrintedFormPickerWindow : Window, IOwnedLookupWindow
         WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false;
         FontFamily = new FontFamily("Microsoft Sans Serif"); FontSize = 11; LegacyDialogFrame.HideResizeButtons(this);
         AutomationProperties.SetAutomationId(this, "Found.PrintPicker.Window");
-        var root = new DockPanel { Background = SystemColors.ControlBrush }; Content = root;
+        var root = new DockPanel { Background = InterfaceBrushes.Control }; Content = root;
         var top = new Grid { Margin = new Thickness(12, 6, 12, 2) }; DockPanel.SetDock(top, Dock.Top); root.Children.Add(top);
         top.RowDefinitions.Add(new() { Height = new GridLength(20) }); top.RowDefinitions.Add(new() { Height = GridLength.Auto });
         top.ColumnDefinitions.Add(new() { Width = new GridLength(51) }); top.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });

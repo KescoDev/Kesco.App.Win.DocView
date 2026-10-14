@@ -19,7 +19,7 @@ internal sealed class DocumentImageWorkflowConfirmationWindow : Window, IOwnedLo
         LegacyParityVisuals.Dialog(this);
         Title = deletion ? "Удаление изображения" : "Сохранение изменений изображения";
         Width = 460; SizeToContent = SizeToContent.Height; ResizeMode = ResizeMode.NoResize;
-        WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false; Background = SystemColors.ControlBrush;
+        WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false; Background = InterfaceBrushes.Control;
         AutomationProperties.SetAutomationId(this, "Save.Image.Confirmation.Window");
         var root = new StackPanel { Margin = new Thickness(16) }; Content = root;
         root.Children.Add(new TextBlock

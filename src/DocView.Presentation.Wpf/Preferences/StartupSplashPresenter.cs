@@ -64,14 +64,14 @@ public sealed class StartupSplashPresenter : IStartupSplashLifecycle
         caption = new TextBlock { Text = Caption(language), FontFamily = new FontFamily("Verdana"), FontSize = 23, FontWeight = FontWeights.Bold, TextAlignment = TextAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8,0,8,0), TextWrapping = TextWrapping.Wrap };
         AutomationProperties.SetAutomationId(caption,"Startup.Splash.Caption"); AutomationProperties.SetName(caption,caption.Text);
-        var layout = new Grid { Width = 336, Height = 272, Background = SystemColors.ControlBrush };
+        var layout = new Grid { Width = 336, Height = 272, Background = InterfaceBrushes.Control };
         layout.RowDefinitions.Add(new RowDefinition { Height = new GridLength(230) }); layout.RowDefinitions.Add(new RowDefinition { Height = new GridLength(42) });
         layout.Children.Add(cabinet); Grid.SetRow(caption,1); layout.Children.Add(caption);
         var work = SystemParameters.WorkArea; double scale = Math.Min(1,Math.Min(work.Width/336,work.Height/272));
         window = new Window { Title = Caption(language), WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize,
             ShowInTaskbar = false, ShowActivated = false, Topmost = false, Width = 336*scale, Height = 272*scale,
             Left = work.Left+(work.Width-336*scale)/2, Top = work.Top+(work.Height-272*scale)/2,
-            Content = new Viewbox { Child = layout, Stretch = Stretch.Uniform }, Background = SystemColors.ControlBrush };
+            Content = new Viewbox { Child = layout, Stretch = Stretch.Uniform }, Background = InterfaceBrushes.Control };
         AutomationProperties.SetAutomationId(window,"Startup.Splash.Window");
         window.ContentRendered += ContentRendered; window.Closed += WindowClosed; window.Show(); Observe("SplashShown");
     }

@@ -29,7 +29,7 @@ internal sealed class SearchSaveAsWindow : Window, IOwnedLookupWindow
         Title = "Сохранить как запрос ...";         DesktopLanguagePresentation.Mark(this, Window.TitleProperty); SizeToContent = SizeToContent.WidthAndHeight; ResizeMode = ResizeMode.NoResize;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; FontFamily = new FontFamily("Microsoft Sans Serif"); FontSize = 11;
         AutomationProperties.SetAutomationId(this, "Found.SaveAs.Window");
-        var panel = new Canvas { Width = 224, Height = 237, Background = SystemColors.ControlBrush }; Content = panel;
+        var panel = new Canvas { Width = 224, Height = 237, Background = InterfaceBrushes.Control }; Content = panel;
         void Place(FrameworkElement item, int x, int y, int width, int height, string id)
         { item.Width = width; item.Height = height; Canvas.SetLeft(item, x); Canvas.SetTop(item, y); AutomationProperties.SetAutomationId(item, id); panel.Children.Add(item); }
         Place(DialogCaptions.Static(new TextBlock { Text = "Сохраненные запросы:" }, TextBlock.TextProperty), 0, 8, 224, 16, "Found.SaveAs.SavedLabel");
@@ -40,7 +40,7 @@ internal sealed class SearchSaveAsWindow : Window, IOwnedLookupWindow
         Place(DialogCaptions.Static(new TextBlock { Text = "Сохраняемый запрос:" }, TextBlock.TextProperty), 0, 140, 224, 16, "Found.SaveAs.NameLabel");
         name = new TextBox { MaxLength = 300, Text = controller.OpenedQuery?.Name ?? "" }; Place(name, 0, 156, 224, 20, "Found.SaveAs.Name");
         DialogCaptions.Name(name, "Сохраняемый запрос");
-        status = new TextBlock { Foreground = Brushes.Firebrick, TextTrimming = TextTrimming.CharacterEllipsis, TextWrapping = TextWrapping.Wrap };
+        status = new TextBlock { Foreground = InterfaceBrushes.Firebrick, TextTrimming = TextTrimming.CharacterEllipsis, TextWrapping = TextWrapping.Wrap };
         Place(status, 0, 178, 224, 26, "Found.SaveAs.Status");
         apply = DialogCaptions.Static(new Button { Content = "Сохранить", IsDefault = true }, ContentControl.ContentProperty); Place(apply, 64, 208, 75, 23, "Found.SaveAs.Save");
         var cancel = DialogCaptions.Static(new Button { Content = "Отмена", IsCancel = true }, ContentControl.ContentProperty); Place(cancel, 144, 208, 75, 23, "Found.SaveAs.Cancel");

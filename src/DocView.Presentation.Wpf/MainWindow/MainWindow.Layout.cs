@@ -29,16 +29,20 @@ internal sealed partial class MainWindow
     /// Embedded document controls remain separately owned; source comparison alone does not establish runtime visual acceptance.</remarks>
     private FrameworkElement CreateLegacyLayout(TreeView tree, FrameworkElement list, FrameworkElement viewer)
     {
-        var root = new DockPanel { Background = SystemColors.ControlBrush };
+        var root = new DockPanel { Background = InterfaceBrushes.Control };
         var menu = CreateLegacyMenu(); DockPanel.SetDock(menu, Dock.Top); root.Children.Add(menu);
-        var tools = new WrapPanel { Background = SystemColors.ControlBrush, Margin = new Thickness(0, 5, 0, 0) };
+        var tools = new WrapPanel { Background = InterfaceBrushes.Control, Margin = new Thickness(0, 5, 0, 0) };
         void Add(Button button, string tip)
         {
             string id = AutomationProperties.GetAutomationId(button); button.Content = CommandIcons.Content(id, id == "Catalog.Goto" ? "Архив" : AutomationProperties.GetName(button), true);
             button.ToolTip = tip; button.Padding = new Thickness(4, 1, 4, 1); button.Margin = new Thickness(0); button.MinWidth = 25; button.MinHeight = 23;
             button.BorderThickness = new Thickness(0); button.Background = Brushes.Transparent; tools.Children.Add(button);
         }
-        void Separate() => tools.Children.Add(new Border { Width = 7, Height = 22, BorderBrush = SystemColors.ControlDarkBrush, BorderThickness = new Thickness(1, 0, 0, 0), Margin = new Thickness(3, 1, 0, 1) });
+        void Separate()
+        {
+            var separator = new Border { Width = 7, Height = 22, BorderBrush = InterfaceBrushes.ControlDark, BorderThickness = new Thickness(1, 0, 0, 0), Margin = new Thickness(3, 1, 0, 1) };
+            tools.Children.Add(separator);
+        }
         Add(searchDocuments, "Найти документ в архиве (F3)"); Separate();
         // Both entry points borrow the same portable command and selected typed context.
         var windowItem = menu.Items.OfType<MenuItem>().SelectMany(item => item.Items.OfType<MenuItem>())
@@ -83,7 +87,7 @@ internal sealed partial class MainWindow
         cancel.Padding = new Thickness(3, 0, 3, 0); cancel.Margin = new Thickness(0); cancel.Content = "Отмена"; DockPanel.SetDock(cancel, Dock.Right); bottom.Children.Add(cancel);
         activeStatus = new TextBlock { Margin = new Thickness(3, 1, 3, 0), TextTrimming = TextTrimming.CharacterEllipsis };
         AutomationProperties.SetAutomationId(activeStatus, "Archive.Status"); bottom.Children.Add(activeStatus); DockPanel.SetDock(bottom, Dock.Bottom); root.Children.Add(bottom);
-        var error = BoundText(nameof(workspace.Error), "Archive.Error"); error.Foreground = Brushes.DarkRed; error.TextWrapping = TextWrapping.Wrap;
+        var error = BoundText(nameof(workspace.Error), "Archive.Error"); error.Foreground = InterfaceBrushes.DarkRed; error.TextWrapping = TextWrapping.Wrap;
         var errorStyle = new Style(typeof(TextBlock)); var noError = new DataTrigger { Binding = new Binding(nameof(workspace.Error)), Value = "" };
         noError.Setters.Add(new Setter(VisibilityProperty, Visibility.Collapsed)); errorStyle.Triggers.Add(noError); error.Style = errorStyle;
         DockPanel.SetDock(error, Dock.Top); root.Children.Add(error);
@@ -110,7 +114,8 @@ internal sealed partial class MainWindow
         DockPanel.SetDock(card, Dock.Top); document.Children.Add(card); document.Children.Add(viewer); legacyRight.Children.Add(document);
         AddSplitter(legacyRight, false, 1, "Layout.MessageBottomSplitter"); Grid.SetColumn(legacyRight, 4); legacyBody.Children.Add(legacyRight);
         legacyBody.SizeChanged += (_, _) => FitWorkspaceTracks();
-        root.Children.Add(legacyBody); ApplyMessagePlacement(); return root;
+        root.Children.Add(legacyBody); ApplyMessagePlacement();
+        return root;
     }
 
     /// <summary>Identifies the actual neighboring panels rather than an optional hidden message track.</summary>

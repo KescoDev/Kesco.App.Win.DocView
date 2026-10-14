@@ -20,7 +20,7 @@ internal sealed class SearchNumberWindow : Window, IOwnedLookupWindow
         Title = "Номер документа";         DesktopLanguagePresentation.Mark(this, Window.TitleProperty); SizeToContent = SizeToContent.WidthAndHeight; ResizeMode = ResizeMode.NoResize;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; FontFamily = new FontFamily("Microsoft Sans Serif"); FontSize = 11;
         AutomationProperties.SetAutomationId(this, "Found.Number.Window");
-        var panel = new Canvas { Width = 484, Height = 143, Background = SystemColors.ControlBrush }; Content = panel;
+        var panel = new Canvas { Width = 484, Height = 143, Background = InterfaceBrushes.Control }; Content = panel;
         void Put(FrameworkElement control, int x, int y, int width, int height, string id)
         { control.Width = width; control.Height = height; Canvas.SetLeft(control, x); Canvas.SetTop(control, y); AutomationProperties.SetAutomationId(control, id); panel.Children.Add(control); }
         var input = new TextBox { Text = draft.Value, MaxLength = 4000, IsEnabled = !draft.Missing }; Put(input, 16, 16, 458, 20, "Found.Number.Value");

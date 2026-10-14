@@ -22,7 +22,7 @@ internal sealed class SearchChoiceWindow : Window, IOwnedLookupWindow
         ResizeMode = ResizeMode.NoResize; WindowStartupLocation = WindowStartupLocation.CenterOwner;
         FontFamily = new FontFamily("Microsoft Sans Serif"); FontSize = 11;
         AutomationProperties.SetAutomationId(this, "Found.Choice.Window");
-        var panel = new DockPanel { MinWidth = 168, Background = SystemColors.ControlBrush }; Content = panel;
+        var panel = new DockPanel { MinWidth = 168, Background = InterfaceBrushes.Control }; Content = panel;
         var footer = new Grid { Height = 40 }; DockPanel.SetDock(footer, Dock.Bottom); panel.Children.Add(footer);
         var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Width = 168 }; footer.Children.Add(actions);
         var ok = new Button { Content = "OK", IsDefault = true, Width = 75, Height = 23, Margin = new Thickness(8, 0, 0, 0) };

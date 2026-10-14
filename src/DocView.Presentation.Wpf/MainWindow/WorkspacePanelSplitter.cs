@@ -36,11 +36,11 @@ internal sealed class WorkspacePanelSplitter : Thumb
         this.owner = owner; this.columns = columns; this.first = first; this.second = second; this.committed = committed;
         this.logger = logger; action = id;
         HorizontalAlignment = HorizontalAlignment.Stretch; VerticalAlignment = VerticalAlignment.Stretch;
-        Background = SystemColors.ControlBrush; Focusable = true; Cursor = columns ? Cursors.SizeWE : Cursors.SizeNS;
+        Background = InterfaceBrushes.Control; Focusable = true; Cursor = columns ? Cursors.SizeWE : Cursors.SizeNS;
         AutomationProperties.SetAutomationId(this, id);
         AutomationProperties.SetName(this, columns ? "Изменить ширину панелей" : "Изменить высоту панелей");
         var border = new FrameworkElementFactory(typeof(Border));
-        border.SetValue(Border.BackgroundProperty, SystemColors.ControlBrush);
+        border.SetBinding(Border.BackgroundProperty, new System.Windows.Data.Binding(nameof(Background)) { RelativeSource = System.Windows.Data.RelativeSource.TemplatedParent });
         Template = new ControlTemplate(typeof(Thumb)) { VisualTree = border };
         DragStarted += (_, _) => { Begin(previewOnly: true); dragOrigin = Mouse.GetPosition(owner); };
         DragDelta += (_, _) =>

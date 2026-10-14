@@ -12,7 +12,7 @@
   </PropertyGroup>
   <Target Name="NameDocViewBuildAppHost" AfterTargets="_ComputeNETCoreBuildOutputFiles" Condition="'$(UseAppHost)' == 'true' and '$(PublishSingleFile)' != 'true' and '$(AppHostIntermediatePath)' != ''">
     <ItemGroup>
-      <None Update="$(AppHostIntermediatePath)" Link="$(DocViewMainExecutableName)" TargetPath="$(DocViewMainExecutableName)" />
+      <None Condition="'%(None.Identity)' == '$(AppHostIntermediatePath)'" Link="$(DocViewMainExecutableName)" TargetPath="$(DocViewMainExecutableName)" />
     </ItemGroup>
   </Target>
   <Target Name="NameDocViewPublishAppHost" AfterTargets="ComputeFilesToPublish" BeforeTargets="_ComputeFilesToBundle" Condition="'$(UseAppHost)' == 'true'">

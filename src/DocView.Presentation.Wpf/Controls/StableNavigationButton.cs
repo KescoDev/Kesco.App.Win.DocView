@@ -19,9 +19,19 @@ internal static class StableNavigationButton
         content.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center); border.AppendChild(content);
         var template = new ControlTemplate(typeof(Button)) { VisualTree = border };
         var hover = new MultiTrigger(); hover.Conditions.Add(new Condition(UIElement.IsEnabledProperty, true)); hover.Conditions.Add(new Condition(UIElement.IsMouseOverProperty, true));
-        hover.Setters.Add(new Setter(Control.BackgroundProperty, SystemColors.ControlLightBrush)); template.Triggers.Add(hover);
+        hover.Setters.Add(new Setter(Control.BackgroundProperty, InterfaceBrushes.ControlLight)); template.Triggers.Add(hover);
         var press = new Trigger { Property = Button.IsPressedProperty, Value = true };
-        press.Setters.Add(new Setter(Control.BackgroundProperty, SystemColors.ControlDarkBrush)); template.Triggers.Add(press);
-        button.Template = template; button.Foreground = SystemColors.ControlTextBrush; button.Opacity = 1;
+        press.Setters.Add(new Setter(Control.BackgroundProperty, InterfaceBrushes.ControlDark)); template.Triggers.Add(press);
+        button.SetValue(ExperimentalVisualTheme.StableProperty, true);
+        button.SetBinding(Control.TemplateProperty, new Binding { Path = new PropertyPath(ExperimentalVisualTheme.EnabledProperty),
+            RelativeSource = RelativeSource.Self, Converter = new Appearance(template) });
+        button.Foreground = InterfaceBrushes.ControlText; button.Opacity = 1;
+    }
+    private sealed class Appearance(ControlTemplate legacy) : IValueConverter
+    {
+        private ControlTemplate? modern;
+        public object Convert(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture) =>
+            value is true ? modern ??= ExperimentalVisualTheme.ButtonTemplate() : legacy;
+        public object ConvertBack(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture) => throw new NotSupportedException();
     }
 }

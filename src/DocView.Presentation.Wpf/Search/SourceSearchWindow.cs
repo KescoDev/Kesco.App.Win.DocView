@@ -53,8 +53,8 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
         LegacyDialogFrame.HideResizeButtons(this);
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         AutomationProperties.SetAutomationId(this, "Found.Window");
-        var root = new Grid { Background = SystemColors.ControlBrush }; Content = root;
-        status = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Firebrick, Margin = new Thickness(4, 1, 4, 1) };
+        var root = new Grid { Background = InterfaceBrushes.Control }; Content = root;
+        status = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = InterfaceBrushes.Firebrick, Margin = new Thickness(4, 1, 4, 1) };
         root.RowDefinitions.Add(new() { Height = GridLength.Auto });
         root.RowDefinitions.Add(new() { Height = new GridLength(232), MinHeight = 60 });
         root.RowDefinitions.Add(new() { Height = new GridLength(3) });
@@ -74,7 +74,7 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
             if (closing || childOpen || controller.IsBusy || categories.SelectedItem is not TabItem { Tag: int current } || current != id) return;
             await controller.SelectCategoryAsync(id); Render(true);
         };
-        options = new ListBox { BorderThickness = new Thickness(1), Background = SystemColors.WindowBrush };
+        options = new ListBox { BorderThickness = new Thickness(1), Background = InterfaceBrushes.Window };
         TypeSelectionWindow.Virtualize(options); CompletedDialogVisuals.WrapRows(options); AutomationProperties.SetAutomationId(options, "Found.Options"); Grid.SetRow(options, 1); root.Children.Add(options);
         var checkbox = new FrameworkElementFactory(typeof(CheckBox));
         checkbox.SetBinding(ContentControl.ContentProperty, new Binding(nameof(ConditionRow.Caption)));
@@ -101,9 +101,9 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
         var splitter = new GridSplitter { Height = 3, HorizontalAlignment = HorizontalAlignment.Stretch, ResizeDirection = GridResizeDirection.Rows, ResizeBehavior = GridResizeBehavior.PreviousAndNext };
         AutomationProperties.SetAutomationId(splitter, "Found.SummarySplitter"); Grid.SetRow(splitter, 2); root.Children.Add(splitter);
         DialogCaptions.Name(splitter, "Размер списка условий поиска");
-        var description = new DockPanel { Background = SystemColors.WindowBrush }; Grid.SetRow(description, 3); root.Children.Add(description);
+        var description = new DockPanel { Background = InterfaceBrushes.Window }; Grid.SetRow(description, 3); root.Children.Add(description);
         CompletedDialogVisuals.BoundedText(status); AutomationProperties.SetAutomationId(status, "Found.Status"); DockPanel.SetDock(status, Dock.Bottom); description.Children.Add(status);
-        summary = new ListBox { Background = SystemColors.WindowBrush, BorderThickness = new Thickness(0) };
+        summary = new ListBox { Background = InterfaceBrushes.Window, BorderThickness = new Thickness(0) };
         TypeSelectionWindow.Virtualize(summary); CompletedDialogVisuals.WrapRows(summary); AutomationProperties.SetAutomationId(summary, "Found.Summary"); description.Children.Add(summary);
         var link = new FrameworkElementFactory(typeof(Button));
         link.SetBinding(ContentControl.ContentProperty, new Binding(nameof(SummaryRow.Caption)));
@@ -112,7 +112,7 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
         link.SetBinding(AutomationProperties.AutomationIdProperty, new Binding(nameof(SummaryRow.AutomationId)));
         link.SetBinding(IsEnabledProperty, new Binding(nameof(SummaryRow.Editable)));
         link.SetValue(Control.BorderThicknessProperty, new Thickness(0)); link.SetValue(Control.BackgroundProperty, Brushes.Transparent);
-        link.SetValue(Control.ForegroundProperty, Brushes.Blue); link.SetValue(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Stretch);
+        link.SetValue(Control.ForegroundProperty, InterfaceBrushes.Blue); link.SetValue(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Stretch);
         summary.ItemTemplate = new DataTemplate { VisualTree = link };
         summary.AddHandler(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, new RoutedEventHandler(async (_, args) =>
         { if (args.OriginalSource is Button { DataContext: SummaryRow row }) await EditAsync(row.Option); }));
