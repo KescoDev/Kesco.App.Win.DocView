@@ -53,6 +53,25 @@ construction and never reads SQL. Shutdown uses the existing startup lifetime.
 
 ## Exact B patches
 
+## Header host port (A-owned)
+
+```csharp
+internal static class DocumentColumnHeaderMenu60
+{
+    internal static void Install(DataGrid grid, Func<DataGridColumn, bool> locked,
+        Action changed, Action reset, Func<bool>? current = null);
+}
+```
+
+Installs on column headers only, leaving B row menus untouched. Every open captures
+the actual column set and rejects old menu actions after source/profile replacement.
+Visibility changes call the existing persistence owner. Reset is supplied by that
+owner and preserves sort. Main archive key: DocumentId; external key is FullPath
+(not among the existing visible external column definitions). Last visible column
+cannot be hidden. Existing header styles remain the base style.
+
+## Exact B patches (application)
+
 All three pinned patches applied with `git apply --check` then `git apply` to A's
 current files: FileFolders, MainWindow shortcut hook, DocumentLinksWindow.
 No old whole files imported. They reference B menu modules, so final compilation
