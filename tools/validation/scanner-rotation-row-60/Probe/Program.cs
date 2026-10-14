@@ -54,6 +54,7 @@ internal static partial class Program
                 {
                     await (Task)Field(main,"scannerStartupTask");
                     if(reviewCase=="Timeout") await CheckFolderTimeout(main);
+                    else if(reviewCase=="Menu") await CheckMenuHosts60(main);
                     else await RunMain(main,evidence);
                 }
                 code=0;

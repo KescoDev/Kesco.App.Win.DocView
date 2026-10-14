@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param([ValidateSet('Build','Tests','Gui')][string]$Mode,
  [ValidateSet('Managed','Native')][string]$Backend='Managed',
- [ValidateSet('Legacy','Light','Dark')][string]$Theme='Legacy',[ValidateSet('All','Discovery','Timeout')][string]$ReviewCase='All',[Parameter(Mandatory)][string]$ArtifactDirectory,[string]$AdmissionFile,[string]$PackageDirectory,
+ [ValidateSet('Legacy','Light','Dark')][string]$Theme='Legacy',[ValidateSet('All','Discovery','Timeout','Menu')][string]$ReviewCase='All',[Parameter(Mandatory)][string]$ArtifactDirectory,[string]$AdmissionFile,[string]$PackageDirectory,
  [ValidateRange(30,900)][int]$DeadlineSeconds=300,[int]$TargetProcessId,[long]$TargetStartTicks)
 $ErrorActionPreference='Stop'
 $root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))

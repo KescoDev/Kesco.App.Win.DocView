@@ -44,6 +44,7 @@ internal static class DocumentColumnHeaderMenu60
                     AutomationProperties.SetAutomationId(defaults, "Columns.Reset");
                     defaults.Click += (_, _) => { if (Current()) reset(); };
                     menu.Items.Add(defaults);
+                    header.ContextMenu = menu;
                     menu.IsOpen = true;
                 })));
             column.HeaderStyle = style;
