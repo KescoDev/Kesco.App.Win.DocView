@@ -20,6 +20,23 @@ internal static class Program
     private static object Field(object owner, string name) => owner.GetType().GetField(name, Any)!.GetValue(owner)!;
     private static void Open(DataGrid grid) => grid.RaiseEvent((ContextMenuEventArgs)Activator.CreateInstance(typeof(ContextMenuEventArgs), Any, null, [grid, true], null)!);
     private static async Task Wait(Func<bool> ready) { using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(25)); while (!ready()) await Task.Delay(20, deadline.Token); }
+    private static async Task CheckFrameworkClipboard(string[] args, string name)
+    {
+        if (args.Length < 3) return;
+        string text = Clipboard.GetText(), html = Clipboard.GetData(DataFormats.Html) as string ?? "";
+        string result = Path.Combine(Path.GetFullPath(args[0]), name + "-framework.txt");
+        var start = new System.Diagnostics.ProcessStartInfo(Path.GetFullPath(args[2])) { UseShellExecute = false, CreateNoWindow = true };
+        start.ArgumentList.Add("read"); start.ArgumentList.Add(result);
+        using var process = System.Diagnostics.Process.Start(start)!;
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        try { await process.WaitForExitAsync(deadline.Token); }
+        catch { if (!process.HasExited) process.Kill(); throw; }
+        Check(process.ExitCode == 0, name + "FrameworkReaderExited");
+        var lines = File.ReadAllLines(result);
+        Check(lines.Contains("TextBase64=" + Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(text))), name + "FrameworkTextMatches");
+        Check(lines.Contains("HtmlBase64=" + Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(html))), name + "FrameworkHtmlMatches");
+        Check(lines.Contains("FormatAdvertised=False"), name + "DoesNotAdvertiseUnusableLegacyObject");
+    }
     [STAThread]
     private static int Main(string[] args)
     {
@@ -47,11 +64,13 @@ internal static class Program
                 MenuItem Item(string id) => grid.ContextMenu.Items.OfType<MenuItem>().Single(item => AutomationProperties.GetAutomationId(item) == id);
                 var copy = Item("DocumentList60.CopyId"); copy.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
                 Check(Clipboard.GetText() == workspace.Documents[0].DocumentId.ToString(), "ActualMainMenuCopiesCapturedCode");
+                await CheckFrameworkClipboard(args, "SingleCode");
                 grid.Focus(); Keyboard.Focus(grid);
                 bool handled = (bool)main.GetType().GetMethod("TryExecuteDocumentListShortcut60", Any)!.Invoke(main, [Key.C, ModifierKeys.Control])!;
                 Check(handled && Clipboard.GetText() == workspace.Documents[0].DocumentId.ToString(), "KeyboardAdapterUsesSameCapturedCode");
                 Item("DocumentList60.CopyName").RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
                 Check(Clipboard.GetText().Contains(workspace.Documents[0].Title), "ActualMainMenuCopiesName");
+                await CheckFrameworkClipboard(args, "DocumentName");
                 Check(ReferenceEquals(card, workspace.Details), "MenuOpeningDoesNotReloadCard");
                 grid.ContextMenu.PlacementTarget = grid; grid.ContextMenu.IsOpen = true;
                 await Task.Delay(100); grid.ContextMenu.UpdateLayout();
@@ -71,6 +90,10 @@ internal static class Program
                 grid.SelectedItems.Add(workspace.Documents[2]); await Wait(() => workspace.SelectedCount == 2);
                 Open(grid);
                 Check(!grid.ContextMenu.Items.OfType<MenuItem>().Any(item => AutomationProperties.GetAutomationId(item).Contains("CopyId")), "MultipleSelectionDoesNotAcquireSingleRowClipboard");
+                grid.Focus(); Keyboard.Focus(grid);
+                main.GetType().GetMethod("TryExecuteDocumentListShortcut60", Any)!.Invoke(main, [Key.C, ModifierKeys.Control]);
+                Check(Clipboard.GetText() == DocumentClipboard60.Codes(grid.SelectedItems.Cast<ArchiveDocumentRow>().Select(row => row.DocumentId).ToArray()), "MultipleSelectionCopiesAllCodes");
+                await CheckFrameworkClipboard(args, "MultipleCodes");
                 Check(!grid.ContextMenu.Items.OfType<MenuItem>().Any(item => AutomationProperties.GetAutomationId(item).Contains("NativeImageDelete")), "MultipleSelectionDoesNotAcquireImageDelete");
                 var wpf = Assembly.Load("DocView.Presentation.Wpf"); var builder = wpf.GetType("DocView.Presentation.Wpf.LegacyListMenuBuilder60", true)!;
                 foreach (var kind in Enum.GetValues<LegacyListMenuKind60>())
@@ -108,6 +131,7 @@ internal static class Program
                     [links, 11507, "Письмо & ответ", new Func<bool>(() => linkCurrent), "https://example.test/doc?docid=11507", targets, new Action<Exception>(error => throw error)]);
                 links.Items.OfType<MenuItem>().Single(item => AutomationProperties.GetAutomationId(item) == "Links.CopyLink").RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
                 Check(Clipboard.GetText() == "https://example.test/doc?docid=11507" && Clipboard.ContainsData(DataFormats.Html), "LinkedCopiesPlainAndHtmlHttpLink");
+                await CheckFrameworkClipboard(args, "HttpLink");
                 var destination = (MenuItem)links.Items.OfType<MenuItem>().Single(item => AutomationProperties.GetAutomationId(item) == "Links.OpenDocument").Items[0];
                 destination.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
                 linkCurrent = false; destination.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
