@@ -44,7 +44,27 @@ public sealed class ThumbnailRotation60Tests
         await lane.SetPageRotationAsync(DocumentViewerContentTests.Scope,source.Image,0,1);
         await lane.SetPageRotationAsync(DocumentViewerContentTests.Scope,source.Image,0,0);
         Assert.Equal(original.Pixels,lane.Visible[0].Frame!.Pixels);Assert.Same(neighbor,lane.Visible[1].Frame);
-        Assert.Equal(reads,source.Reads);Assert.InRange(renderer.Decodes-decodes,0,1);Assert.True(lane.CachedBytes<=64L*240*320*4);
+        Assert.Equal(reads,source.Reads);Assert.InRange(renderer.Decodes-decodes,0,1);Assert.True(lane.CachedBytes<=16L*1024*1024);
+        await catalog.ReleaseDisplayAsync();
+    }
+    [Fact]
+    public async Task MissingCanonicalRasterDecodesOnlyTargetOnceWithoutReusingReducedPixels()
+    {
+        var source=new Source("TIF",2);source.Image=source.Image with{Pages=256};var renderer=new FullSizedRenderer();
+        var catalog=new DocumentContentCatalog(source,source,renderer,NullLogger<DocumentContentCatalog>.Instance);
+        await using var lane=new ViewportThumbnailViewModel(catalog);
+        await lane.SetViewportAsync(DocumentViewerContentTests.Scope,source.Image,Enumerable.Range(0,128).ToArray());
+        var original=lane.Visible[0].Frame!;
+        await lane.SetPageRotationAsync(DocumentViewerContentTests.Scope,source.Image,0,1);
+        await lane.SetViewportAsync(DocumentViewerContentTests.Scope,source.Image,new[]{0}.Concat(Enumerable.Range(128,127)).ToArray(),
+            pageViewRotations:new Dictionary<int,int>{{0,1}});
+        var neighbor=lane.Visible[1].Frame;int decodes=renderer.Decodes,reads=source.Reads;
+        await lane.SetPageRotationAsync(DocumentViewerContentTests.Scope,source.Image,0,2);
+        await lane.SetPageRotationAsync(DocumentViewerContentTests.Scope,source.Image,0,0);
+        Assert.Equal(decodes+1,renderer.Decodes);Assert.Equal(reads,source.Reads);
+        Assert.Equal((240,320),(lane.Visible[0].Frame!.Width,lane.Visible[0].Frame!.Height));
+        Assert.Equal(original.Pixels,lane.Visible[0].Frame!.Pixels);Assert.Same(neighbor,lane.Visible[1].Frame);
+        Assert.True(lane.CachedBytes<=16L*1024*1024);
         await catalog.ReleaseDisplayAsync();
     }
     private sealed class Source(string format, int stored) : IDocumentContentReader, IArchiveLocationProvider, IDocumentImageRotationReader

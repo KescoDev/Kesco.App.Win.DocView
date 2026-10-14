@@ -157,13 +157,10 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
                 if (row.Frame is { } ready && loadedImage is { } prepared && prepared.TryRotation(row.PageIndex, out int stored))
                 {
                     var key = new DocumentRenditionKey(context,image,row.PageIndex,240,320,(stored+offset)%4,DocumentRenderPurpose.Thumbnail);
-                    if (!TryCachedFrame(key,stored,out var rotated))
-                    {
-                        // A realized row may outlive its LRU entry. Borrow its ready pixels before clearing it.
-                        rotated = ThumbnailRasterRotation60.Rotate(ready,(offset-row.ViewQuarterTurns+4)%4);
-                        cache.Put(key,rotated); RasterRotationCount++;
-                    }
-                    row.Apply(rotated);
+                    // A stored-orientation row is a canonical source even after LRU eviction.
+                    // A derived row may already have been downsampled: never rotate it again.
+                    if (row.ViewQuarterTurns == 0) cache.Put(key with { QuarterTurns = stored }, ready);
+                    row.Apply(TryCachedFrame(key,stored,out var rotated) ? rotated : null);
                 }
                 else row.Apply(null);
             }
@@ -275,9 +272,13 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
         if (!TryCachedFrame(key, prepared.Rotation(page), out var frame))
         {
             DecodeCount++;
-            frame = await content.RenderThumbnailAsync(prepared, page, rotation, token);
+            // Keep only the stored-orientation source in the existing bounded LRU. Derived
+            // view pixels belong to the row, so repeated turns cannot accumulate resampling.
+            var canonical = await content.RenderThumbnailAsync(prepared, page, 0, token);
             token.ThrowIfCancellationRequested();
-            cache.Put(key, frame);
+            cache.Put(key with { QuarterTurns = prepared.Rotation(page) }, canonical);
+            frame = rotation == 0 ? canonical : ThumbnailRasterRotation60.Rotate(canonical, rotation);
+            if (rotation != 0) RasterRotationCount++;
         }
         // The cache holds only file pixels: signatures/artwork can change without a new image revision.
         return frame!;
@@ -294,14 +295,14 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
     public long RasterRotationCount { get; private set; }
     private bool TryCachedFrame(DocumentRenditionKey key, int stored, out PageFrame? frame)
     {
-        if (cache.TryGet(key, out frame)) return true;
-        // Prefer the source's stored orientation, so successive turns do not accumulate resampling.
-        foreach (int turn in Enumerable.Range(0,4).Select(offset => (stored + offset) % 4))
-            if (cache.TryGet(key with { QuarterTurns = turn }, out var original))
-            {
-                frame = ThumbnailRasterRotation60.Rotate(original!, (key.QuarterTurns - turn + 4) % 4);
-                cache.Put(key, frame); RasterRotationCount++; return true;
-            }
+        if (cache.TryGet(key with { QuarterTurns = stored }, out var canonical))
+        {
+            int turns = (key.QuarterTurns - stored + 4) % 4;
+            frame = turns == 0 ? canonical : ThumbnailRasterRotation60.Rotate(canonical!, turns);
+            if (turns != 0) RasterRotationCount++;
+            return true;
+        }
+        frame = null;
         return false;
     }
     /// <summary>Preempts pending decode/prefetch while retaining already authorized visible/cache frames.</summary>

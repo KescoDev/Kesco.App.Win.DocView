@@ -14,7 +14,13 @@ public sealed partial class ArchiveWorkspaceViewModel
             new ExternalNavigationNode(LegacyWorkspaceContext.Scaner, ScannerCaption(path, index, normalized.Length),
                 "External.Scaner." + index) { ScannerPath = path }).ToArray();
         for (int index = 0; index < nodes.Length; index++)
+        {
             nodes[index].Rename(ScannerCaption(normalized[index], index, nodes.Length));
+            // The configured root is a folder before its directory read completes. Selecting
+            // it must not create a second UNC root or rebind IsSelected during file admission.
+            if (nodes[index].DirectoryNode is null)
+                nodes[index].InstallDirectory(new(normalized[index], true) { DisplayCaption = "Сканер" }, false);
+        }
         var replacement = new List<ExternalNavigationNode>(); bool added = false;
         foreach (var node in externalRoots)
         {

@@ -254,7 +254,6 @@ internal sealed partial class MainWindow : Window
             {
                 if (e.NewValue is LocalFileNavigationNode fileNode)
                 {
-                    scannerReadCancellation?.Cancel();
                     if (fileNode.IsDirectory) await RunAsync(() => OpenExternalDirectoryAsync(fileNode.FullPath,
                         IsScannerDirectory(fileNode.FullPath) ? DocView.Domain.IncomingFolderKind.Scanner : DocView.Domain.IncomingFolderKind.SystemFolder));
                     if (!fileNode.IsDirectory)
@@ -267,12 +266,12 @@ internal sealed partial class MainWindow : Window
                 if (e.NewValue is ExternalNavigationNode { Kind: DocView.Application.LegacyWorkspaceContext.Scaner, ScannerPath: { } scanPath })
                 { await RunAsync(() => OpenExternalDirectoryAsync(scanPath, DocView.Domain.IncomingFolderKind.Scanner)); return; }
                 if (e.NewValue is ExternalNavigationNode) return;
-                if (e.NewValue is SharedFolderNode shared && !shared.IsPlaceholder) { scannerReadCancellation?.Cancel(); await RunAsync(() => workspace.SelectAsync(shared)); return; }
+                if (e.NewValue is SharedFolderNode shared && !shared.IsPlaceholder) { await RunAsync(() => workspace.SelectAsync(shared)); return; }
                 if (e.NewValue is SearchNavigationNode found && !found.IsPlaceholder && (!workspace.IsSearch || !ReferenceEquals(workspace.Search?.Selected, found)))
-                { scannerReadCancellation?.Cancel(); await RunAsync(() => SelectSearchNodeAsync(found)); return; }
-                if (e.NewValue is FolderNode folder && (!workspace.IsWork || !ReferenceEquals(folder, model.SelectedFolder))) { scannerReadCancellation?.Cancel(); await RunAsync(() => workspace.SelectAsync(folder)); }
-                else if (e.NewValue is CatalogNavigationNode catalogNode && !catalogNode.IsPlaceholder && (!workspace.IsCatalog || workspace.Catalog.Path != catalogNode.Item.Path || workspace.Catalog.Preferences is null)) { scannerReadCancellation?.Cancel(); await RunAsync(() => workspace.SelectAsync(catalogNode)); }
-                else if (e.NewValue is CatalogDocumentNode pinned && !pinned.IsPlaceholder && (!workspace.IsCatalog || workspace.Catalog.ReadContext != new DocumentNodeContext(pinned.DocumentId, pinned.Direction))) { scannerReadCancellation?.Cancel(); await RunAsync(() => workspace.SelectAsync(pinned)); }
+                { await RunAsync(() => SelectSearchNodeAsync(found)); return; }
+                if (e.NewValue is FolderNode folder && (!workspace.IsWork || !ReferenceEquals(folder, model.SelectedFolder))) { await RunAsync(() => workspace.SelectAsync(folder)); }
+                else if (e.NewValue is CatalogNavigationNode catalogNode && !catalogNode.IsPlaceholder && (!workspace.IsCatalog || workspace.Catalog.Path != catalogNode.Item.Path || workspace.Catalog.Preferences is null)) { await RunAsync(() => workspace.SelectAsync(catalogNode)); }
+                else if (e.NewValue is CatalogDocumentNode pinned && !pinned.IsPlaceholder && (!workspace.IsCatalog || workspace.Catalog.ReadContext != new DocumentNodeContext(pinned.DocumentId, pinned.Direction))) { await RunAsync(() => workspace.SelectAsync(pinned)); }
             }
             finally
             {

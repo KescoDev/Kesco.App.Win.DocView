@@ -33,18 +33,20 @@ internal sealed partial class MainWindow
         if (!forceRefresh && !selectingDirectory && externalFolderVisible && workspace.IsExternalFile && externalFolder is { } current &&
             string.Equals(current.Directory, Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase)) return Task.CompletedTask;
         var previous = directorySelectionTask;
+        string? previousDirectory = externalFolder?.Directory ?? selectedExternalDirectory;
         long revision = ++directorySelectionRevision;
         selectedExternalDirectory = Path.GetFullPath(path);
         externalOpenCancellation?.Cancel();
-        directorySelectionTask = SelectExternalDirectoryAsync(Path.GetFullPath(path), kind, revision, previous, forceRefresh);
+        directorySelectionTask = SelectExternalDirectoryAsync(Path.GetFullPath(path), kind, revision, previous, forceRefresh, previousDirectory);
         externalOpenTask = directorySelectionTask; return directorySelectionTask;
     }
-    private async Task SelectExternalDirectoryAsync(string path, IncomingFolderKind kind, long revision, Task previous, bool forceRefresh)
+    private async Task SelectExternalDirectoryAsync(string path, IncomingFolderKind kind, long revision, Task previous, bool forceRefresh, string? previousDirectory)
     {
         try { await previous; } catch (OperationCanceledException) { }
         catch (Exception error) { logger.LogDebug(error, "Previous folder selection drained"); }
         if (closing || revision != directorySelectionRevision) return;
         selectingDirectory = true;
+        long refusal = workspace.NavigationRefusalVersion;
         try
         {
             if (forceRefresh && externalFolder is { } current && string.Equals(current.Directory,path,StringComparison.OrdinalIgnoreCase))
@@ -57,19 +59,29 @@ internal sealed partial class MainWindow
             else await OpenExternalDirectoryCoreAsync(path, kind);
         }
         catch (OperationCanceledException) when (revision != directorySelectionRevision || startupLifetime.IsCancellationRequested) { }
-        catch (Exception error) when (error is not OperationCanceledException)
+        // Only the current owner reaches this handler. Its deadline is an error for this
+        // folder, whereas a superseded intent/shutdown above must never clear newer rows.
+        catch (Exception error)
         {
             if (revision != directorySelectionRevision || closing) return;
             logger.LogWarning(error, "Selected folder unavailable {SourcePath}", path);
             if (!await workspace.PrepareNavigationAsync(startupLifetime.Token)) return;
+            if (revision != directorySelectionRevision || closing) return;
             var old = externalFolder; externalFolder = null;
             if (old is not null) await old.DisposeAsync();
             externalFolderKind = kind; workspace.ShowExternalDirectory(path, []);
             ShowFolderList(); await ConfigureExternalProfileAsync(); externalGridRows.Clear();
             externalFileList!.ItemsSource = externalGridRows;
-            externalFolderStatus!.Text = ExternalDirectoryCaption(path) + " · Папка недоступна. Используйте Обновить.";
+            externalFolderStatus!.Text = ExternalDirectoryCaption(path) + (error is OperationCanceledException
+                ? " · Истекло время чтения папки. Используйте Обновить."
+                : " · Папка недоступна. Используйте Обновить.");
         }
-        finally { selectingDirectory = false; if (!closing) UpdateState(); }
+        finally
+        {
+            if (revision == directorySelectionRevision && workspace.NavigationRefusalVersion != refusal)
+                selectedExternalDirectory = externalFolder?.Directory ?? previousDirectory;
+            selectingDirectory = false; if (!closing) UpdateState();
+        }
     }
     private async Task OpenExternalDirectoryCoreAsync(string path, IncomingFolderKind kind)
     {

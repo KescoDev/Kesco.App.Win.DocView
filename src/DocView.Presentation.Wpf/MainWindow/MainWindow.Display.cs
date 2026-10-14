@@ -88,7 +88,8 @@ internal sealed partial class MainWindow
                 if (current is TreeViewItem item)
                 {
                     // Action nodes launch dialogs; restoring them would execute the action again.
-                    if (previous is not ExternalNavigationNode && ReferenceEquals(item.DataContext, previous)) old = item;
+                    if ((previous is not ExternalNavigationNode || previous is ExternalNavigationNode { ScannerPath: not null }) &&
+                        ReferenceEquals(item.DataContext, previous)) old = item;
                     if (ReferenceEquals(item.DataContext, rejected)) next = item;
                 }
                 for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(current); i++)
