@@ -1,0 +1,52 @@
+# A60 menu host contracts — implementation handoff
+
+Base A: `981ffbcf`. B menu source reviewed at `e564d79665e638cc9fc570f654ae20bdbd3d9c7c`.
+Owner: A for the ports below and existing host wiring; B for menu consumers.
+This document is published before implementation. It is not a completion report.
+
+## HTTP document links (first independent port)
+
+Application namespace `DocView.Application`:
+
+```csharp
+public interface IDocumentHttpLinkReader
+{
+    Task<string?> ReadTemplateAsync(CancellationToken token);
+}
+public static class DocumentHttpLink60
+{
+    public static string? Build(string? template, int documentId, int? imageId = null);
+}
+```
+
+Persistence: `SqlDocumentHttpLinkReader(IDatabaseExecutor documents)` reads the original
+`URLs.URL WHERE КодURL = 15`. No schema checks, guessed hosts, browser navigation,
+or additions to B-owned ElectronicForms contracts. The caller admits the template
+once; Build is synchronous, pure and performs zero SQL. Missing/invalid HTTP(S)
+template returns null. Positive document/image identities required. Preserve query
+parameters and fragment; replace the docid value, append optional imageID.
+Legacy references: URLsDALC.URLsCode.DocumentUrl; DocumentEnvironment.MakeHTTPProtocolUrl.
+The menu consumer owns plain-text/HTML/legacy clipboard formats and captured-selection guards.
+
+## Existing capabilities to reuse (no duplicate workflow)
+
+- Work membership: `WorkBatchService.ReadAsync(int employeeId, IReadOnlyList<int> ids,
+  CancellationToken token)` returns admitted `WorkBatchSnapshot`; menu rendering
+  does not trigger reads. Unknown membership must remain unknown, not inferred from origin.
+- Multi placement: existing `WorkBatchService.ApplyAsync(WorkBatchRequest request,
+  CancellationToken token)` owns authorization, transaction and receipt. Host will reuse
+  WorkBatchViewModel/WorkBatchWindow; no repeated single-row mutation loop.
+- Local file preparation: `DocumentEditingRuntime.OpenLocalFileAsync(string path,
+  Window owner, CancellationToken token)` owns the existing isolated worker path.
+  Separate-window lifetime and properties wiring remain in progress.
+- Header settings: retain WorkspaceDisplayViewModel/ExternalListProfileBinding storage,
+  sorting and queue lifetimes. Header commands must not invoke document navigation.
+
+## Exact B patches
+
+All three pinned patches applied with `git apply --check` then `git apply` to A's
+current files: FileFolders, MainWindow shortcut hook, DocumentLinksWindow.
+No old whole files imported. They reference B menu modules, so final compilation
+requires the separate pinned combined snapshot. Application commit will be recorded
+in the final report. New contracts for remaining host callbacks will be added here
+before their implementation; they are not yet ready for B consumption.
