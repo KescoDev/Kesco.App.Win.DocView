@@ -1,3 +1,9 @@
+# Review60 — А принят; завершение legacy menus в прежних ветках
+
+14.10.2026. А: три R60-A замечания закрыты scoped, **ACTIVE A60-MENU-HOSTS**. Б: x86 LegacyHost результат принят для описанного пользовательского случая, **ACTIVE B60-MENU-COMPLETE**; полные меню ещё OPEN. Выполнять [актуальное распределённое задание](../../tasks/agents-menu-completion-60-2026-10-14.md) и [review](../../audits/agents-review-60-2026-10-14/coordinator-review.md). Этот блок заменяет прежние статусы review/wait ниже. Ветки60 прежние; А host/Application hooks и итоговая combined проверка, Б menu consumers/ElectronicForms. Product merge не выполнен. Protected/факсы/SQL0+120/ownership сохранены. Публикация не запускает внешних агентов.
+
+---
+
 # Этап60 ACTIVE — А: Сканер/миниатюры/строки; Б: меню/SignalR
 
 14.10.2026, поручение пользователя10:47 МСК. **А ACTIVE A60** в **codex/agent-a-60-2026-10-14**: «Сканер» как раскрываемая папка, файлы выбранного каталога, синхронный поворот только целевой миниатюры и страницы, row selection без cell-focus scroll jump. **Б ACTIVE B60** в **codex/agent-b-60-2026-10-14**: полный legacy context-menu parity списков и причина/исправление исчезновения SignalR форм; учитывать пользовательское IE=Edge и кроссбраузерность. WAIT60 отменён. Единственный владелец общих list host/selection файлов — А; Б подключает menu modules через exact handoff А. Browser/ElectronicForms и menu composition — Б. Полный ownership обязателен. Целевые GUI проверки разрешены, общий стенд последовательно, без Full/soak. SQL0 на page/focus/rotation, shared cancellation fix59, protected, fax pause, central SQL120 и публикационный профиль сохраняются. Product push только в свою ветку, не integration/main. Публикация заданий не запускает внешних агентов.
