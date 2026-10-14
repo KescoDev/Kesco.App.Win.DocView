@@ -6,6 +6,8 @@ internal sealed partial class MainWindow
 {
     private bool initializingWorkspace = true;
     private Task? workspaceStartup;
+    private Task scannerStartupTask = Task.CompletedTask;
+    private readonly CancellationTokenSource scannerStartupLifetime = new();
     private readonly CancellationTokenSource startupLifetime = new();
 
     /// <summary>Owns the initial preferences/navigation reads before commands can capture a coherent workspace.</summary>
@@ -44,16 +46,8 @@ internal sealed partial class MainWindow
                 if (closing) return;
                 await OpenUdcCallbackAsync();
                 if (closing) return;
-                // Populate scanner folders before expansion; do not replace the current document/file list.
-                try
-                {
-                    if (featureEntries?.ResolveScannerFolders is { } scanners)
-                        await OpenScannersAsync(await scanners(startupLifetime.Token), selectFiles: false);
-                    else if (featureEntries?.ResolveScannerFolder is { } scanner)
-                        await OpenScannersAsync([await scanner(startupLifetime.Token)], selectFiles: false);
-                }
-                catch (Exception error) when (error is not OperationCanceledException)
-                { logger.LogWarning(error, "Scanner folder initialization failed; explicit retry remains available"); }
+                // Eager directory discovery has its own joined lifetime and does not hold workspace readiness.
+                scannerStartupTask = InitializeScannerFolders60Async();
             });
         }
         finally
@@ -64,6 +58,25 @@ internal sealed partial class MainWindow
                 watch.ElapsedMilliseconds, archiveLoaded, closing);
             if (!closing) UpdateState();
         }
+    }
+
+    private async Task InitializeScannerFolders60Async()
+    {
+        long revision = scannerReadRevision;
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(startupLifetime.Token, scannerStartupLifetime.Token);
+        deadline.CancelAfter(TimeSpan.FromMinutes(5));
+        try
+        {
+            IReadOnlyList<string>? paths = featureEntries?.ResolveScannerFolders is { } scanners
+                ? await scanners(deadline.Token)
+                : featureEntries?.ResolveScannerFolder is { } scanner ? [await scanner(deadline.Token)] : null;
+            deadline.Token.ThrowIfCancellationRequested();
+            if (!closing && revision == scannerReadRevision && paths is { Count: > 0 })
+                await OpenScannersAsync(paths, selectFiles: false);
+        }
+        catch (OperationCanceledException) when (deadline.IsCancellationRequested) { }
+        catch (Exception error)
+        { logger.LogWarning(error, "Scanner folder initialization failed; explicit retry remains available"); }
     }
 }
 

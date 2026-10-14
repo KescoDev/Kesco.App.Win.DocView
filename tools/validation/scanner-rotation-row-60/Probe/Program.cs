@@ -22,6 +22,7 @@ internal static class Program
     private static readonly List<string> checks=[];
     private static readonly Assembly wpf=Assembly.Load("DocView.Presentation.Wpf");
     private static DocumentSessionRegistry? stampSessions;
+    private static readonly TaskCompletionSource scannerResolution = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private static string uncStatus="NotRun",uncReason="";
     private static object Field(object target,string name)=>target.GetType().GetField(name,Instance)!.GetValue(target)!;
     private static object? Invoke(object target,string name,params object[] args)=>target.GetType().GetMethod(name,Instance)!.Invoke(target,args);
@@ -43,6 +44,9 @@ internal static class Program
                 string settings=Path.Combine(evidence,"appsettings.json");File.WriteAllText(settings,JsonSerializer.Serialize(new { UserInterface=new { Variant=theme } }));
                 wpf.GetType("DocView.Presentation.Wpf.ExperimentalVisualTheme",true)!.GetMethod("Initialize",Static)!.Invoke(null,[settings]);
                 proofRoot = evidence; CreateFolders(evidence); main=CreateMain();main.Show();await Wait(()=>!(bool)Field(main,"initializingWorkspace"));
+                Check(!((Task)Field(main,"scannerStartupTask")).IsCompleted && ((TreeView)Field(main,"navigationTree")).IsEnabled,"SlowScannerDiscoveryDoesNotHoldWorkspaceReadiness");
+                scannerResolution.SetResult();
+                await (Task)Field(main,"scannerStartupTask");
                 await RunMain(main,evidence);
                 code=0;
             }
@@ -85,7 +89,7 @@ internal static class Program
         Set("lookupFactory",(Func<LookupKind,string,LookupValueFormat,bool,LookupViewModel>)((kind,text,format,multiple)=>new(browser,kind,text,format,multiple)));
                 var featureCtor=wpf.GetType("DocView.Presentation.Wpf.FeatureEntryPoints",true)!.GetConstructors(Instance).OrderByDescending(c=>c.GetParameters().Length).First();
         var fp=featureCtor.GetParameters(); var fv=fp.Select(p=>p.HasDefaultValue?p.DefaultValue:null).ToArray();
-        fv[Array.FindIndex(fp,p=>p.Name=="ResolveScannerFolders")]=(Func<CancellationToken,Task<IReadOnlyList<string>>>)(_=>Task.FromResult<IReadOnlyList<string>>([Path.Combine(proofRoot,"scanner"),Path.Combine(proofRoot,"other"),Path.Combine(proofRoot,"missing")]));
+        fv[Array.FindIndex(fp,p=>p.Name=="ResolveScannerFolders")]=(Func<CancellationToken,Task<IReadOnlyList<string>>>)(async token=>{await scannerResolution.Task.WaitAsync(token);return [Path.Combine(proofRoot,"scanner"),Path.Combine(proofRoot,"other"),Path.Combine(proofRoot,"missing")];});
         fv[Array.FindIndex(fp,p=>p.Name=="ExternalFolders")]=(Func<Window,LegacyWorkspaceContext,string?,CancellationToken,Task<Window>>)((_,_,_,_)=>throw new InvalidOperationException("Unexpected external window"));
         Set("featureEntries",featureCtor.Invoke(fv));
         return (Window)constructor.Invoke(values);

@@ -154,7 +154,7 @@ internal sealed partial class MainWindow
             externalListPanel.Children.Add(externalFileList);
             externalFileList.PreviewKeyDown += async (_, args) =>
             {
-                if (args.Key != System.Windows.Input.Key.F5 || externalFolder is null) return;
+                if (args.Key != System.Windows.Input.Key.F5 || externalFolder is null && selectedExternalDirectory is null) return;
                 args.Handled = true;
                 try { await RefreshExternalDirectoryAsync(); }
                 catch (OperationCanceledException) { }

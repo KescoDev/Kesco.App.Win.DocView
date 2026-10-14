@@ -890,7 +890,9 @@ internal sealed partial class MainWindow : Window
         {
             using var externalCloseLimit = new CancellationTokenSource(TimeSpan.FromMinutes(2));
             externalOpenCancellation?.Cancel();
+            scannerStartupLifetime.Cancel();
             scannerReadCancellation?.Cancel();
+            await scannerStartupTask.WaitAsync(externalCloseLimit.Token);
             try { await scannerReadTask.WaitAsync(externalCloseLimit.Token); }
             catch (Exception error) when (!externalCloseLimit.IsCancellationRequested)
             { logger.LogWarning(error,"Failed scanner enumeration drained during shutdown"); }
@@ -1014,6 +1016,7 @@ internal sealed partial class MainWindow : Window
             copyEvents?.Dispose();
             if (webSelections is not null) await webSelections.DisposeAsync();
             if (workspaceStartup is not null) await workspaceStartup;
+            scannerStartupLifetime.Dispose();
             startupLifetime.Dispose();
             logger.LogInformation(new EventId(1011, "ApplicationResourcesDrained"),
                 "Application resources drained in {ElapsedMs} ms", shutdownWatch.ElapsedMilliseconds);

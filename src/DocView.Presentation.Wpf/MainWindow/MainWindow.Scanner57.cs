@@ -93,7 +93,7 @@ internal sealed partial class MainWindow
         var snapshot = await new ExternalDirectoryTreeReader(access.OpenAsync,(_,error)=>logger.LogWarning(error,"Scanner metadata subtree unavailable")).ReadAsync(path, IncomingFolderKind.Scanner, token);
         token.ThrowIfCancellationRequested();
         if (closing || !IsScannerDirectory(path)) return;
-        workspace.InstallScannerTree(snapshot, replaceRoot: false);
+        InstallScannerSnapshot60(snapshot, replaceRoot: false);
         await DiscardRemovedScannerSelectionAsync(snapshot);
         if (!snapshot.Complete && ScannerRootFor(path) is { } ownerRoot) scannerStatuses[ownerRoot] = $" · Перечисление неполное: недоступно каталогов — {snapshot.UnavailableDirectories.Length}";
         if (workspace.IsExternalFile && externalFolderKind == IncomingFolderKind.Scanner) UpdateFolderList();
@@ -128,7 +128,7 @@ internal sealed partial class MainWindow
             var snapshot = await new ExternalDirectoryTreeReader(access.OpenAsync,(_,error)=>logger.LogWarning(error,"Scanner metadata subtree unavailable")).ReadAsync(path, IncomingFolderKind.Scanner, cancellation.Token);
             cancellation.Token.ThrowIfCancellationRequested();
             if (closing || revision != scannerReadRevision) return;
-            workspace.InstallScannerTree(snapshot);
+            InstallScannerSnapshot60(snapshot);
             if (await DiscardRemovedScannerSelectionAsync(snapshot)) selectFiles = false;
             scannerRoot = path;
             scannerEnumerationStatus = snapshot.Complete ? "" : $" · Перечисление неполное: недоступно каталогов — {snapshot.UnavailableDirectories.Length}";
@@ -189,5 +189,15 @@ internal sealed partial class MainWindow
         externalGridRows.Clear();
         if (externalFolderStatus is not null) externalFolderStatus.Text = caption + " · Папка удалена. Выберите другую папку.";
         UpdateState(); return true;
+    }
+
+    private void InstallScannerSnapshot60(ExternalDirectoryTreeSnapshot snapshot, bool replaceRoot = true)
+    {
+        // Removing the selected TreeViewItem can select its parent. This is reconciliation,
+        // not a new user folder intent, and must not race the selected-folder cleanup.
+        bool previous = restoringTreeSelection;
+        restoringTreeSelection = true;
+        try { workspace.InstallScannerTree(snapshot, replaceRoot); }
+        finally { restoringTreeSelection = previous; }
     }
 }
