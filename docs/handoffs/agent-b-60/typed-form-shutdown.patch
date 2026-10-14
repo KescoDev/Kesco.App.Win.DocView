@@ -1,0 +1,12 @@
+diff --git a/src/DocView.Presentation.Wpf/MainWindow/MainWindow.cs b/src/DocView.Presentation.Wpf/MainWindow/MainWindow.cs
+index f739b363..d5a0bc40 100644
+--- a/src/DocView.Presentation.Wpf/MainWindow/MainWindow.cs
++++ b/src/DocView.Presentation.Wpf/MainWindow/MainWindow.cs
+@@ -1007,6 +1007,7 @@ internal sealed partial class MainWindow : Window
+             await savedQueryRefreshTask;
+             await display.DisposeAsync();
+             if (externalProfileBinding is not null) await externalProfileBinding.DisposeAsync();
++            await DisposeTypedFormMenus60Async();
+             await workspace.DisposeAsync(); workspace.PropertyChanged -= ModelChanged;
+             await model.DisposeAsync(); model.PropertyChanged -= ModelChanged;
+             if (model.Messages is not null) model.Messages.PropertyChanged -= ModelChanged;

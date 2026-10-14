@@ -1,0 +1,30 @@
+diff --git a/src/DocView.Presentation.Wpf/MainWindow/MainWindow.MenuWork60.cs b/src/DocView.Presentation.Wpf/MainWindow/MainWindow.MenuWork60.cs
+index 33e312af..2d579382 100644
+--- a/src/DocView.Presentation.Wpf/MainWindow/MainWindow.MenuWork60.cs
++++ b/src/DocView.Presentation.Wpf/MainWindow/MainWindow.MenuWork60.cs
+@@ -27,16 +27,22 @@ internal sealed partial class MainWindow
+     internal Task OpenCapturedWorkPlacement60Async(IReadOnlyList<int> ids, Func<bool> current)
+     {
+         var captured = ids.Distinct().Order().ToArray();
+-        return batchPreparationTask = OpenCapturedWorkPlacementCore60Async(captured, current);
++        return batchPreparationTask = OpenCapturedWorkPlacementCore60Async(captured, current, false);
+     }
+ 
+-    private async Task OpenCapturedWorkPlacementCore60Async(int[] captured, Func<bool> current)
++    internal Task EndCapturedWork60Async(IReadOnlyList<int> ids, Func<bool> current)
++    {
++        var captured = ids.Distinct().Order().ToArray();
++        return batchPreparationTask = OpenCapturedWorkPlacementCore60Async(captured, current, true);
++    }
++
++    private async Task OpenCapturedWorkPlacementCore60Async(int[] captured, Func<bool> current, bool endWork)
+     {
+         if (closing || workWindow is not null || workViewModel is not null || workBatchFactory is null ||
+             shell.OwnEmployeeId is not { } employee || captured.Length is 0 or > WorkBatchService.MaximumDocuments ||
+             captured.Any(id => id <= 0) || !current()) return;
+         if (!await workspace.PrepareNavigationAsync() || closing || !current() || workWindow is not null || workViewModel is not null) return;
+-        var operation = workBatchFactory(new WorkFolderKey(employee, null), captured, false);
++        var operation = workBatchFactory(new WorkFolderKey(employee, null), captured, endWork);
+         workViewModel = operation;
+         var view = new WorkBatchWindow(operation, logger, messagePreferences?.Current?.ReadOnEndWork ?? 2) { Owner = this };
+         workWindow = view;

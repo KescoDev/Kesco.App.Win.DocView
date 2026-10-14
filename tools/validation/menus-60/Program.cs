@@ -8,6 +8,8 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using DocView.Infrastructure;
+using DocView.Application;
+using DocView.Domain;
 using DocView.Presentation.Core;
 
 internal static class Program
@@ -62,6 +64,10 @@ internal static class Program
                 copy.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
                 Check(Clipboard.GetText() == previous, "StaleMenuCannotCopyAnotherRow");
                 await Wait(() => !workspace.IsBusy && workspace.Details is not null);
+                grid.SelectedItem = workspace.Documents[0]; await Wait(() => !workspace.IsBusy);
+                Clipboard.SetText("selection-return"); copy.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+                Check(Clipboard.GetText() == "selection-return", "SelectionReturnDoesNotReviveOldMenu");
+                grid.SelectedItem = workspace.Documents[1]; await Wait(() => !workspace.IsBusy);
                 grid.SelectedItems.Add(workspace.Documents[2]); await Wait(() => workspace.SelectedCount == 2);
                 Open(grid);
                 Check(!grid.ContextMenu.Items.OfType<MenuItem>().Any(item => AutomationProperties.GetAutomationId(item).Contains("CopyId")), "MultipleSelectionDoesNotAcquireSingleRowClipboard");
@@ -86,7 +92,7 @@ internal static class Program
                 }
                 bool linkCurrent = true;
                 wpf.GetType("DocView.Presentation.Wpf.LinkedDocumentMenu60", true)!.GetMethod("Complete", Any)!.Invoke(null,
-                    [links, 11507, "Synthetic linked document", new Func<bool>(() => linkCurrent)]);
+                    [links, 11507, "Synthetic linked document", new Func<bool>(() => linkCurrent), null, null, null]);
                 Check(links.Items.OfType<MenuItem>().Select(AutomationProperties.GetAutomationId).SequenceEqual(
                     new[] { "Links.MoveUp", "Links.MoveDown", "Links.Delete", "Links.CopyId", "Links.CopyName", "Links.OpenDocument" }), "LinkedMenuSourceOrder");
                 var linkCopy = links.Items.OfType<MenuItem>().Single(item => AutomationProperties.GetAutomationId(item) == "Links.CopyId");
@@ -94,6 +100,55 @@ internal static class Program
                 Check(Clipboard.GetText() == "11507", "LinkedMenuCopiesCapturedId");
                 linkCurrent = false; Clipboard.SetText("unchanged"); linkCopy.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
                 Check(Clipboard.GetText() == "unchanged", "LinkedMenuRejectsStaleTarget");
+                linkCurrent = true;
+                int opened = 0;
+                var targets = new List<(string Caption, Func<bool> IsAvailable, Func<Task> OpenAsync)>
+                    { ("Existing window", () => true, () => { opened++; return Task.CompletedTask; }) };
+                wpf.GetType("DocView.Presentation.Wpf.LinkedDocumentMenu60", true)!.GetMethod("Complete", Any)!.Invoke(null,
+                    [links, 11507, "Письмо & ответ", new Func<bool>(() => linkCurrent), "https://example.test/doc?docid=11507", targets, new Action<Exception>(error => throw error)]);
+                links.Items.OfType<MenuItem>().Single(item => AutomationProperties.GetAutomationId(item) == "Links.CopyLink").RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+                Check(Clipboard.GetText() == "https://example.test/doc?docid=11507" && Clipboard.ContainsData(DataFormats.Html), "LinkedCopiesPlainAndHtmlHttpLink");
+                var destination = (MenuItem)links.Items.OfType<MenuItem>().Single(item => AutomationProperties.GetAutomationId(item) == "Links.OpenDocument").Items[0];
+                destination.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+                linkCurrent = false; destination.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+                Check(opened == 1, "ExistingWindowCallbackRejectsStaleLinkMenu");
+                var candidates = new DataGrid { ContextMenu = new ContextMenu(), SelectionMode = DataGridSelectionMode.Single };
+                candidates.Items.Add(1); candidates.Items.Add(2); candidates.SelectedIndex = 0;
+                int shown = 0, rights = 0;
+                wpf.GetType("DocView.Presentation.Wpf.CandidateDocumentMenu60", true)!.GetMethod("Install", Any)!.Invoke(null,
+                    [candidates, new Func<object?, int?>(row => row as int?), new Func<int, bool>(id => id == 1),
+                    new Func<int, Task>(id => { shown++; return Task.CompletedTask; }), new Func<int, Task>(id => { rights++; return Task.CompletedTask; }),
+                    new Func<bool>(() => true), new Action<Exception>(error => throw error)]);
+                Open(candidates);
+                Check(candidates.ContextMenu.Items.Count == 2, "AuthorizedCandidateShowsShowAndRights");
+                var oldRights = (MenuItem)candidates.ContextMenu.Items[1];
+                ((MenuItem)candidates.ContextMenu.Items[0]).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+                candidates.SelectedIndex = 1; oldRights.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+                Open(candidates);
+                Check(candidates.ContextMenu.Items.Count == 1 && AutomationProperties.GetAutomationId((MenuItem)candidates.ContextMenu.Items[0]) == "Candidate60.Rights", "UnauthorizedCandidateHasRightsOnly");
+                ((MenuItem)candidates.ContextMenu.Items[0]).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+                Check(shown == 1 && rights == 1, "CandidateCallbacksRejectStaleSelection");
+                grid.SelectedItems.Clear(); grid.SelectedItem = workspace.Documents[0];
+                await Wait(() => !workspace.IsBusy && workspace.Details is not null);
+                var formReader = new MenuFormReader();
+                var shell = (ArchiveShellViewModel)Field(main, "shell");
+                if (!shell.Commands.ContainsKey("Menu.AddForm")) shell.Register("Menu.AddForm", () => Task.CompletedTask);
+                main.GetType().GetMethod("ConfigureTypedFormMenus60", Any)!.Invoke(main,
+                    [new TypedElectronicFormService60(formReader, new TypedElectronicFormAddress60())]);
+                var admission = (TypedFormMenuAdmission60)Field(main, "typedFormAdmission60");
+                await Wait(() => admission.Snapshot is not null);
+                Open(grid);
+                var children = Item("DocumentList60.ChildForm");
+                Check(children.IsEnabled && children.Items.Count == 1 && Item("DocumentList60.AnswerForm").IsEnabled,
+                    "TypedChildAndAnswerUseAdmittedMetadata");
+                Check(!Item("DocumentList60.AddForm").IsEnabled, "ExistingElectronicDataDisablesAddForm");
+                var oldChild = (MenuItem)children.Items[0];
+                grid.SelectedItem = workspace.Documents[1]; await Wait(() => !workspace.IsBusy && admission.Snapshot?.DocumentId == workspace.Documents[1].DocumentId);
+                int beforeStale = formReader.Reads;
+                oldChild.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+                await Task.Delay(30);
+                Check(formReader.Reads == beforeStale, "StaleTypedFormDoesNotRecheckOrLaunch");
+                await (Task)main.GetType().GetMethod("DisposeTypedFormMenus60Async", Any)!.Invoke(main, null)!;
                 exit = 0;
             }
             catch (Exception error) { failure = error.ToString(); Console.Error.WriteLine(failure); }
@@ -113,5 +168,17 @@ internal static class Program
         public event EventHandler? CanExecuteChanged { add { } remove { } }
         public bool CanExecute(object? parameter) => true;
         public void Execute(object? parameter) => Executions++;
+    }
+    private sealed class MenuFormReader : ITypedElectronicFormMenuReader60
+    {
+        internal int Reads;
+        public Task<TypedElectronicFormMenu60?> ReadAsync(DocumentReadContext context, int documentId, CancellationToken token)
+        {
+            Reads++;
+            return Task.FromResult<TypedElectronicFormMenu60?>(new(documentId, 3, false,
+                [new(8, 42, "Child (field 42)", "https://example.test/child")], new(9, null, "Answer", "https://example.test/answer")));
+        }
+        public Task<bool> HasExistingChildAsync(DocumentReadContext context, int documentId, TypedElectronicFormTarget60 target, CancellationToken token)
+            => Task.FromResult(false);
     }
 }

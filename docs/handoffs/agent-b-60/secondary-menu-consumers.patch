@@ -1,0 +1,29 @@
+diff --git a/src/DocView.Presentation.Wpf/DocumentLinks/DocumentLinksWindow.cs b/src/DocView.Presentation.Wpf/DocumentLinks/DocumentLinksWindow.cs
+index 8298ad5d..bcca0613 100644
+--- a/src/DocView.Presentation.Wpf/DocumentLinks/DocumentLinksWindow.cs
++++ b/src/DocView.Presentation.Wpf/DocumentLinks/DocumentLinksWindow.cs
+@@ -106,7 +106,9 @@ internal sealed class DocumentLinksWindow : Window
+                 }
+             }
+             if (controller.IncrementalTarget is not null) Item("Повторить дозагрузку", "Links.Next", () => { incremental.Retry(); return Task.CompletedTask; });
+-            if (node.Item?.DocumentId is { } clipboardId) LinkedDocumentMenu60.Complete(menu, clipboardId, node.Caption, Current);
++            if (node.Item?.DocumentId is { } clipboardId) LinkedDocumentMenu60.Complete(menu, clipboardId, node.Caption, Current,
++                HttpLink60?.Invoke(clipboardId), ExistingWindows60?.Invoke(clipboardId).Select(target => (target.Caption, target.IsAvailable, target.OpenAsync)).ToArray(),
++                error => { status.Text = error.Message; status.Visibility = Visibility.Visible; });
+             if (menu.Items.Count == 0) args.Handled = true;
+         };
+         PreviewKeyDown += (_, args) => { if (args.Key == Key.Escape) { args.Handled = true; Close(); } };
+diff --git a/src/DocView.Presentation.Wpf/DocumentLinks/SimilarDocumentsWindow.cs b/src/DocView.Presentation.Wpf/DocumentLinks/SimilarDocumentsWindow.cs
+index 05121304..88fb9052 100644
+--- a/src/DocView.Presentation.Wpf/DocumentLinks/SimilarDocumentsWindow.cs
++++ b/src/DocView.Presentation.Wpf/DocumentLinks/SimilarDocumentsWindow.cs
+@@ -57,6 +57,9 @@ internal sealed class SimilarDocumentsWindow : Window, IOwnedLookupWindow
+             () => viewModel.Page?.Items.Length ?? 0, viewModel.LoadMoreAsync, _ => { });
+         var retry = new MenuItem { Header = "Повторить дозагрузку" }; retry.Click += (_, _) => incremental.Retry();
+         grid.ContextMenu = new ContextMenu(); grid.ContextMenu.Items.Add(retry);
++        if (MenuActions60 is { } menus) CandidateDocumentMenu60.Install(grid,
++            row => (row as SimilarDocument)?.DocumentId, menus.CanShow, menus.ShowAsync, menus.RightsAsync,
++            () => IsVisible && !completion.Task.IsCompleted, error => status.Text = error.Message);
+         viewModel.PropertyChanged += Changed; viewModel.LoadCommand.PropertyChanged += Changed;
+         Closed += (_, _) => { incremental.Dispose(); viewModel.PropertyChanged -= Changed; viewModel.LoadCommand.PropertyChanged -= Changed; completion.TrySetResult(result); }; Update();
+     }

@@ -1,5 +1,22 @@
 # Legacy menu inventory and implementation matrix
 
+## Completion follow-up
+
+The original inventory below is retained as the source baseline. The current implementation supersedes its initial OPEN statements as follows; full parity remains OPEN.
+
+| Area | Current result |
+|---|---|
+| Typed child / answer / AddForm | New separate SQL reader, bounded selection admission, fresh launch preflight, typed URI policy and owned browser window. Exact A composition/shutdown patches supplied. Synthetic composition/service tests pass; production route and full existing-child review list remain open. |
+| HTTP clipboard | Plain text + escaped CF_HTML implemented, UTF-8 byte offsets verified. Uses A's admitted HTTP template through the exact bridge. |
+| Work membership / multi AddToWork | Consumer uses A's nullable observation and batch-placement callback. Unknown is disabled. Outside-Work EndWork has a dedicated consumer and exact A host patch, including Delete and membership/revision guards; A application pending. |
+| External Open/Properties | Single/multi captured-path consumers and F2/Ctrl+F2/F6/Ctrl+W adapter supplied against A's host ports. Actual file host final acceptance belongs to A. |
+| Links | Captured HTTP copy and existing-window submenu implemented; exact A window patch supplied. |
+| Similar / Loop | Rights-aware candidate module implemented and Similar patch supplied. No Loop host exists at the checked A pin. |
+| Stale actions | Selection revision now rejects old actions even after returning to the same row. |
+| DocViewCopy | Still OPEN: old serialized CLR Context compatibility; ordinary text/HTML is not presented as binary compatibility. |
+
+Exact pins, patches, tests and remaining owners: [consumer completion handoff](../../handoffs/agent-b-60/menu-consumer-completion.md). Final synthetic WPF probe passes 30 checks per theme; Native B build and Managed combined A+B UI build pass. No live SQL/server URL or native mouse/keyboard end-to-end acceptance is inferred.
+
 Source root: `C:/docView_migration/docView_old`. New implementation: `DocumentListMenus60` in Presentation.Core and Presentation.Wpf. Status is partial; this inventory must not be interpreted as full parity acceptance. `|` below denotes a separator. Ordinary legacy MenuItem entries have no custom bitmap; migrated commands use existing CommandIcons where available. Captions are localized by the WPF renderer. Shortcuts are shown in a dedicated gesture column.
 
 ## Archive lists

@@ -15,6 +15,7 @@ internal sealed partial class MainWindow
     private void WireDocumentContextMenu()
     {
         var menu = new ContextMenu(); documents.ContextMenu = menu;
+        documents.SelectionChanged += (_, _) => documentMenuRevision60++;
         documents.PreviewKeyDown += (_, args) =>
         {
             if (!args.Handled && !args.IsRepeat && TryExecuteDocumentListShortcut60(args.Key, Keyboard.Modifiers)) args.Handled = true;
@@ -42,7 +43,7 @@ internal sealed partial class MainWindow
                 if (workspace.IsSearch && workspace.Search is { CanRemove: true } search)
                 {
                     var remove = new MenuItem { Header = "Удалить из найденных" }; AutomationProperties.SetAutomationId(remove, "Found.Remove");
-                    remove.Click += async (_, _) => await RunAsync(() => workspace.ReadContext == context && ReferenceEquals(documents.SelectedItem, row)
+                    remove.Click += async (_, _) => await RunAsync(() => current()
                         ? workspace.RemoveFoundAsync(row.DocumentId) : Task.CompletedTask); foundRemove = remove;
                 }
                 if (propertiesWindowFactory is not null)
@@ -52,42 +53,52 @@ internal sealed partial class MainWindow
                     var properties = LegacyListMenuBuilder60.Command("Свойства…", shell.Commands["Menu.Properties"], current, "Menu.Properties");
                     AutomationProperties.SetAutomationId(properties, "Document.Properties"); bindings["Properties"] = properties;
                 }
+                if (workspace.Catalog.Preferences?.Order.Contains('L') == true)
+                {
                 var personMenu = new MenuItem { Header = "Перейти к папке…" }; AutomationProperties.SetAutomationId(personMenu, "Catalog.PersonFolder"); bindings["PersonFolder"] = personMenu;
                 personMenu.Items.Add(new MenuItem { Header = "Загрузка…", IsEnabled = false });
                 personMenu.SubmenuOpened += async (_, _) => await RunAsync(async () =>
                 {
-                    if (documentPeople is not null) return;
+                    if (!current() || documentPeople is not null) return;
                     var people = workspace.Catalog.CreatePeopleViewModel(context, row.DocumentId); documentPeople = people;
                     void Populate()
                     {
-                        if (closing || !ReferenceEquals(documentPeople, people) || workspace.ReadContext != context || !ReferenceEquals(documents.SelectedItem, row)) return;
+                        if (!current() || !ReferenceEquals(documentPeople, people)) return;
                         personMenu.Items.Clear();
                         if (people.IsBusy) { personMenu.Items.Add(new MenuItem { Header = "Загрузка…", IsEnabled = false }); return; }
                         bool single = people.Offset == 0 && !people.HasMore && people.Items.Count == 1;
                         foreach (var entry in people.Items.Where(x => single || x.Id != workspace.Catalog.Preferences?.CurrentOrganizationId))
                         {
                             var item = new MenuItem { Header = entry.Caption }; AutomationProperties.SetAutomationId(item, $"Catalog.PersonFolder.{entry.Id}");
-                            item.Click += async (_, _) => await RunAsync(() => workspace.ReadContext == context && ReferenceEquals(documents.SelectedItem, row)
+                            item.Click += async (_, _) => await RunAsync(() => current()
                                 ? workspace.GoToCatalogAsync(row.DocumentId, entry.Id) : System.Threading.Tasks.Task.CompletedTask); personMenu.Items.Add(item);
                         }
                         void Page(string caption, int offset, string id)
                         {
                             var item = new MenuItem { Header = caption, StaysOpenOnClick = true }; AutomationProperties.SetAutomationId(item, id);
-                            item.Click += async (_, _) => await RunAsync(() => people.ReadAsync(offset)); personMenu.Items.Add(item);
+                            item.Click += async (_, _) => await RunAsync(() => current() && ReferenceEquals(documentPeople, people) ? people.ReadAsync(offset) : Task.CompletedTask); personMenu.Items.Add(item);
                         }
                         if (people.Offset > 0) Page("◀ Предыдущие лица", Math.Max(0, people.Offset - 100), "Catalog.PersonFolder.Previous");
                         if (people.HasMore) Page("Следующие лица ▶", checked(people.Offset + 100), "Catalog.PersonFolder.Next");
                         if (personMenu.Items.Count == 0) personMenu.Items.Add(new MenuItem { Header = people.Status.Length > 0 ? people.Status : "Нет доступных лиц", IsEnabled = false });
                     }
                     people.PropertyChanged += (_, _) => Populate();
-                    if (workspace.Catalog.Preferences is null) await workspace.Catalog.RefreshCurrentAsync();
-                    if (!ReferenceEquals(documentPeople, people) || workspace.ReadContext != context) return;
+                    if (!current() || !ReferenceEquals(documentPeople, people)) return;
                     if (workspace.Catalog.Preferences?.Order.Contains('L') != true) { personMenu.Items.Clear(); personMenu.Items.Add(new MenuItem { Header = "В группировке нет лиц", IsEnabled = false }); return; }
                     await people.ReadAsync();
                 });
+                }
+            }
+            bool inWork = workspace.IsWork;
+            if (documents.SelectedItems.Count == 1 && documents.SelectedItem is ArchiveDocumentRow captured)
+            {
+                var observed = CaptureMenuConsumerPorts60().WorkMembership?.Invoke(captured.DocumentId);
+                if (observed is { } membership) inWork = membership;
+                else foreach (string key in new[] { "WorkPlaces", "EndWork", "AddToWork" })
+                    if (bindings.TryGetValue(key, out var action)) action.IsEnabled = false;
             }
             lastDocumentMenuMissing60 = LegacyListMenuBuilder60.Populate(menu,
-                new(LegacyListMenuKind60.Archive, documents.SelectedItems.Count, workspace.IsWork, workspace.IsWork),
+                new(LegacyListMenuKind60.Archive, documents.SelectedItems.Count, inWork, workspace.IsWork),
                 key => bindings.GetValueOrDefault(key));
             if (foundRemove is not null) { if (menu.Items.Count > 0) menu.Items.Add(new Separator()); menu.Items.Add(foundRemove); }
             // Keep existing migration-only archive actions in a separate, selection-specific group.
