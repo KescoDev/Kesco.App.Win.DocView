@@ -84,3 +84,8 @@ Dark screenshot was visually inspected: row highlight without a cell focus recta
 No A60 independent product work is deferred to B. The contract for B's menu hooks is in `docs/handoffs/agent-a-60/list-and-scanner-contract.md`; no hook patch has been delivered at this checkpoint, and no moving B product files were imported. Combined integration/menu validation follows coordinator review. SignalR investigation belongs to B and remains outside this result.
 
 Production SQL Profiler, domain UNC/ACL behavior, real user images and hardware input are **NOT_VERIFIED**; fixture zero-reader counters and local WPF/watchers are not production parity. Inherited live SQL/SignalR gates are not closed here. Protected `DocumentEditingHostService.cs` was neither read, modified nor hashed: Git blob metadata remains `abf9a00dd0f61be53ee2f8530d805368d6b83e76`. Root untracked host file, `tools/validation/merge-only-09/` and the earlier preservation stash remain untouched. SQL120, shared-preparation cancellation59, write preflight, base-only thumbnails, fax pause, panel-local wait, SingleInstance, main-close minimization and publication profile are preserved.
+# Menu-host continuation checkpoint
+
+14.10.2026: independent A60 menu hosts implemented and pushed; final menu integration awaits B consumers.
+See [menu-hosts-report.md](menu-hosts-report.md) for exact pins, 19 focused tests, 13 GUI checks and remaining gates.
+This continuation does not replace or broaden the previously accepted scanner/rotation evidence above.

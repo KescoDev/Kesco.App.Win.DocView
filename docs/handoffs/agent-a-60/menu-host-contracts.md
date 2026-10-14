@@ -2,7 +2,7 @@
 
 Base A: `981ffbcf`. B menu source reviewed at `e564d79665e638cc9fc570f654ae20bdbd3d9c7c`.
 Owner: A for the ports below and existing host wiring; B for menu consumers.
-This document is published before implementation. It is not a completion report.
+Contracts were published before implementation. Implementation checkpoint: `3680b51a`. B consumer wiring and final acceptance remain pending.
 
 ## HTTP document links (first independent port)
 
@@ -47,11 +47,9 @@ construction and never reads SQL. Shutdown uses the existing startup lifetime.
   WorkBatchViewModel/WorkBatchWindow; no repeated single-row mutation loop.
 - Local file preparation: `DocumentEditingRuntime.OpenLocalFileAsync(string path,
   Window owner, CancellationToken token)` owns the existing isolated worker path.
-  Separate-window lifetime and properties wiring remain in progress.
+  Separate-window lifetime and properties wiring are implemented at the checkpoint.
 - Header settings: retain WorkspaceDisplayViewModel/ExternalListProfileBinding storage,
   sorting and queue lifetimes. Header commands must not invoke document navigation.
-
-## Exact B patches
 
 ## Header host port (A-owned)
 
@@ -70,7 +68,7 @@ owner and preserves sort. Main archive key: DocumentId; external key is FullPath
 (not among the existing visible external column definitions). Last visible column
 cannot be hidden. Existing header styles remain the base style.
 
-## Exact B patches (application)
+## Applied handoffs and available host ports
 
 ## Work membership / placement host (A-owned)
 
@@ -154,6 +152,4 @@ do not count a descriptor alone as an implemented loop dialog.
 All three pinned patches applied with `git apply --check` then `git apply` to A's
 current files: FileFolders, MainWindow shortcut hook, DocumentLinksWindow.
 No old whole files imported. They reference B menu modules, so final compilation
-requires the separate pinned combined snapshot. Application commit will be recorded
-in the final report. New contracts for remaining host callbacks will be added here
-before their implementation; they are not yet ready for B consumption.
+requires the separate pinned combined snapshot. Application commit: `321ceef1`. The host contracts above are now available for B consumption; request exact host patches against A3680b51a.

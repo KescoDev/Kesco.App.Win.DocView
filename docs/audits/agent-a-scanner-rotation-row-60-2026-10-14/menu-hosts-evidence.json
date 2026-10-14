@@ -1,0 +1,165 @@
+{
+    "Status":  "INDEPENDENT_HOST_CHECKPOINT_PENDING_B_CONSUMERS",
+    "AgentSource":  "3680b51a3e30f4a0cc0f45fe73ba2f6e615e9c28",
+    "BMenuSource":  "e564d79665e638cc9fc570f654ae20bdbd3d9c7c",
+    "CombinedSource":  "39039d15dce9f198bca0b478480a4c00232a2ea0",
+    "CombinedTree":  "fe7314004f79fc5ac51a5f54fca86e429047b11a",
+    "CombinedDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\docview-a60-menu-combined-465cb172",
+    "TestSnapshot":  "704cf6e66112ef159fddd9591c9c5b8258d82cce",
+    "Tests":  [
+                  {
+                      "Name":  "DocView.Tests.LegacyListMenu60Tests.ScannerAndDiskRowsKeepDifferentLegacyOrdering",
+                      "Outcome":  "Passed"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentHttpLink60Tests.UsesCapturedIdentityAndPreservesUnrelatedParameters(template: \"https://archive.test/view?\", expected: \"https://archive.test/view?docid=119\")",
+                      "Outcome":  "Passed"
+                  },
+                  {
+                      "Name":  "DocView.Tests.LegacyListMenu60Tests.ArchiveMultipleNeverAcquiresSingleDocumentMutations",
+                      "Outcome":  "Passed"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentHttpLink60Tests.UsesCapturedIdentityAndPreservesUnrelatedParameters(template: \"https://archive.test/view?docid=4\u0026docid=7\u0026mode=x\", expected: \"https://archive.test/view?docid=119\u0026mode=x\")",
+                      "Outcome":  "Passed"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentMenuWorkAdmission60Tests.SupersededUncooperativeReadCannotPublishOldMembership",
+                      "Outcome":  "Passed"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentHttpLink60Tests.UsesCapturedIdentityAndPreservesUnrelatedParameters(template: \"https://archive.test/view?mode=a%20b\u0026DocID=#page\", expected: \"https://archive.test/view?mode=a%20b\u0026docid=119#pag\"···)",
+                      "Outcome":  "Passed"
+                  },
+                  {
+                      "Name":  "DocView.Tests.LegacyListMenu60Tests.ZeroSelectionIsSourceSpecific",
+                      "Outcome":  "Passed"
+                  },
+                  {
+                      "Name":  "DocView.Tests.LocalImageFileProperties60Tests.RenamePreservesLegacyTimestampAndFileContent",
+                      "Outcome":  "Passed"
+                  },
+                  {
+                      "Name":  "DocView.Tests.LegacyListMenu60Tests.ArchiveSingleHasSourceOrderAndAllLegacyCommands",
+                      "Outcome":  "Passed"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentHttpLink60Tests.MissingHttpConfigurationDoesNotInventAddress(template: \"\")",
+                      "Outcome":  "Passed"
+                  },
+                  {
+                      "Name":  "DocView.Tests.LegacyListMenu60Tests.NonWorkSelectionOffersPlacementInsteadOfEndingObservedWork",
+                      "Outcome":  "Passed"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentHttpLink60Tests.MissingHttpConfigurationDoesNotInventAddress(template: \"/view\")",
+                      "Outcome":  "Passed"
+                  },
+                  {
+                      "Name":  "DocView.Tests.LocalImageFileProperties60Tests.ExistingDestinationIsNeverOverwritten",
+                      "Outcome":  "Passed"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentHttpLink60Tests.MissingHttpConfigurationDoesNotInventAddress(template: null)",
+                      "Outcome":  "Passed"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentHttpLink60Tests.UsesCapturedIdentityAndPreservesUnrelatedParameters(template: \"https://archive.test/view\", expected: \"https://archive.test/view?docid=119\")",
+                      "Outcome":  "Passed"
+                  },
+                  {
+                      "Name":  "DocView.Tests.LocalImageFileProperties60Tests.ChangedSourceAndPathCharactersAreRejected",
+                      "Outcome":  "Passed"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentHttpLink60Tests.ImageIdentityPrecedesFragmentAndReplacesOldValue",
+                      "Outcome":  "Passed"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentMenuWorkAdmission60Tests.RepeatedMenuAndPageObservationsReuseAdmission",
+                      "Outcome":  "Passed"
+                  },
+                  {
+                      "Name":  "DocView.Tests.DocumentHttpLink60Tests.MissingHttpConfigurationDoesNotInventAddress(template: \"file:///C:/view\")",
+                      "Outcome":  "Passed"
+                  }
+              ],
+    "GuiAgentSource":  "71a074f99b8344b526ce97ab2c83d17df66d3c26",
+    "GuiDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\docview-a60-menu-files-3f08a0baae184e8fabcdfb130203d36b",
+    "Gui":  {
+                "Passed":  true,
+                "Failure":  null,
+                "Checks":  [
+                               "SlowScannerDiscoveryDoesNotHoldWorkspaceReadiness",
+                               "HeaderRoutedEventOpensColumnMenu",
+                               "HeaderListsAllColumns",
+                               "KeyColumnIsLocked",
+                               "HeaderClickChangesVisibility",
+                               "HeaderResetPreservesSort",
+                               "HeaderCommandsPreserveSelectedRow",
+                               "ScannerHeaderAvailableWithoutProfileStore",
+                               "OldHeaderCannotChangeReplacementProfile",
+                               "CapturedMultiFileHostOpensTwoRealWorkerEditors",
+                               "RepeatedFileOpenReusesExactWindow",
+                               "StaleFileHostActionDoesNotOpenReplacement",
+                               "FilePropertiesUsesCapturedPhysicalFile"
+                           ],
+                "ActualWpf":  true,
+                "SyntheticArchive":  true,
+                "ProductionSql":  false,
+                "ProductionUnc":  false,
+                "LocalUncStatus":  "NotRun",
+                "LocalUncReason":  "",
+                "Dpi":  1,
+                "Theme":  "Legacy",
+                "ReviewCase":  "Menu",
+                "TimeoutObservation":  null,
+                "GuardObservation":  null,
+                "Input":  "Routed mouse/key events; explicit modifier helper calls; TreeView toggle/selection injection; no hardware input",
+                "Pid":  11160,
+                "ActiveCount":  0,
+                "GlobalWait":  null
+            },
+    "GuiInputBoundary":  "Header routed context-menu/click events; file host methods called directly, not final B input routing",
+    "Harness":  {
+                    "Success":  true,
+                    "NativeExitCode":  0,
+                    "NormalExit":  true,
+                    "ForcedCleanup":  false,
+                    "DeadlineSeconds":  300,
+                    "WholeTreeProven":  true,
+                    "RetainedSubsetProven":  true,
+                    "PipesDrained":  true,
+                    "ObservedOwnProcesses":  29,
+                    "FailureType":  null
+                },
+    "Release":  {
+                    "MutexReturned":  true,
+                    "SharedAdmission":  false,
+                    "Mode":  "Gui",
+                    "Backend":  "Managed",
+                    "Theme":  "Legacy"
+                },
+    "Artifacts":  [
+                      {
+                          "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\docview-a60-menu-combined-465cb172\\evidence-menu-tests\\menu-hosts60.trx",
+                          "Sha256":  "99C63D05AEB7AA3C5BB025F8C4BF760BDBBA5F43F38D1B9382D1548C8F0B48BF"
+                      },
+                      {
+                          "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\docview-a60-menu-combined-465cb172\\combined-build-final.log",
+                          "Sha256":  "88A23CD6829A69D6A8DCFCDAAE4A15A73C901AD3CC622EAECE7E0F8471242292"
+                      },
+                      {
+                          "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\docview-a60-menu-files-3f08a0baae184e8fabcdfb130203d36b\\gui60.json",
+                          "Sha256":  "B42549BDF0354BF1109C8BF4A5B02D7D0B8E27E2F4A73CA5669B58162D78C0D8"
+                      },
+                      {
+                          "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\docview-a60-menu-files-3f08a0baae184e8fabcdfb130203d36b\\harness-result.json",
+                          "Sha256":  "D880B94732852AAB075D03C7579EC42CDDEB2CC7657CA268CC09FEEEFD6F3A5E"
+                      },
+                      {
+                          "Path":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\docview-a60-menu-files-3f08a0baae184e8fabcdfb130203d36b\\invocation-release.json",
+                          "Sha256":  "4E11A2A3F7F7CC1FD0EDB4BF16F80E4A13CEC014102636F0F2A41AED80EBF273"
+                      }
+                  ]
+}
