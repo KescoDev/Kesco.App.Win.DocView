@@ -8,7 +8,7 @@ namespace DocView.Infrastructure;
 public sealed record PageCountMismatchNotice(int ImageId, int DatabasePages, int ActualPages, long? Bytes, Guid CopyId,
     long? ActualBytes = null);
 
-/// <summary>Persists mismatch mail before displaying the recovered frame, subject to legacy repeat suppression.</summary>
+/// <summary>Attempts durable mismatch mail admission, subject to legacy repeat suppression; callers handle storage failure separately from display.</summary>
 public interface IPageCountMismatchOutbox
 {
     /// <summary>Completes after durable admission or suppression within the legacy 20-minute window.</summary>

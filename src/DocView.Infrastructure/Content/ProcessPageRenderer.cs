@@ -20,7 +20,7 @@ internal sealed class PrivatePageDecodeFailureException(string code) : Exception
 /// inferred or changed during this renderer/cache lifetime. Null leaves unknown Wang text opaque.
 /// </remarks>
 public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRenderer> logger, int? sourceCodePage = null, IManagementDiagnostics? management = null,
-    IPageCountMismatchOutbox? mismatchOutbox = null) : IImagePageRenderer, IImagePageCacheValidator, IImageRegionRenderer, IThumbnailImagePageRenderer
+    IPageCountMismatchOutbox? mismatchOutbox = null, TimeProvider? notificationTimeProvider = null) : IImagePageRenderer, IImagePageCacheValidator, IImageRegionRenderer, IThumbnailImagePageRenderer
 {
     // Protects the request/response pairing and process lifecycle from overlapping callers.
     private readonly SemaphoreSlim gate = new(1, 1);
@@ -33,6 +33,9 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
     private bool processUsesCpu;
     private bool terminationUnconfirmed;
     private readonly IPageCountMismatchOutbox mismatchNotifications = mismatchOutbox ?? new FilePageCountMismatchOutbox(FilePageCountMismatchOutbox.DefaultDirectory);
+    private readonly SemaphoreSlim notificationGate = new(1, 1);
+    private readonly TimeProvider notificationClock = notificationTimeProvider ?? TimeProvider.System;
+    private DateTimeOffset notificationRetryAfter;
     private readonly object observedCountsSync = new();
     private readonly Dictionary<(Guid Copy, long? Bytes, int DatabasePages), (int Pages, long? Bytes)> observedCounts = [];
     private sealed class ArchivePageCountMismatch(PageRequest request, long actual, bool size = false) : Exception
@@ -85,16 +88,13 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
                 if (!discovered && frame.PageCount == image.DeclaredPages &&
                     (image.DeclaredBytes is null || image.DeclaredBytes == actualBytes)) return frame;
                 var copyId = CopyIdentity(corrected.FilePath);
-                await mismatchNotifications.EnqueueAsync(new(image.ImageId, image.DeclaredPages, frame.PageCount,
-                    image.DeclaredBytes, copyId, actualBytes), token).ConfigureAwait(false);
-                logger.LogWarning(new EventId(2117, "ArchiveMetadataMismatchQueued"),
-                    "Archive metadata mismatch queued for mail: image {ImageId}, expected pages {Expected}, actual pages {Actual}, expected bytes {Bytes}, actual bytes {ActualBytes}, copy {CopyId}",
-                    image.ImageId, image.DeclaredPages, frame.PageCount, image.DeclaredBytes, actualBytes, copyId);
                 lock (observedCountsSync)
                 {
                     if (observedCounts.Count >= 128) observedCounts.Clear();
                     observedCounts[(copyId, image.DeclaredBytes, image.DeclaredPages)] = (frame.PageCount, actualBytes);
                 }
+                await NotifyMismatchAsync(new(image.ImageId, image.DeclaredPages, frame.PageCount,
+                    image.DeclaredBytes, copyId, actualBytes), token).ConfigureAwait(false);
                 return frame;
             }
             catch (ArchivePageCountMismatch mismatch)
@@ -105,6 +105,39 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
             }
         }
         throw new PreviewException("Метаданные файла изменяются во время открытия. Повторите загрузку.");
+    }
+
+    private async Task NotifyMismatchAsync(PageCountMismatchNotice notice, CancellationToken token)
+    {
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token);
+        await notificationGate.WaitAsync(linked.Token).ConfigureAwait(false);
+        try
+        {
+            linked.Token.ThrowIfCancellationRequested();
+            // A failed storage location is shared by all pages/images in this renderer.
+            // Retry only on later demand, never once per thumbnail or in a background loop.
+            if (notificationClock.GetUtcNow() < notificationRetryAfter) return;
+            try
+            {
+                await mismatchNotifications.EnqueueAsync(notice, linked.Token).ConfigureAwait(false);
+                linked.Token.ThrowIfCancellationRequested();
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+            {
+                // Cancellation wins even if the interrupted filesystem operation reports IO failure.
+                linked.Token.ThrowIfCancellationRequested();
+                notificationRetryAfter = notificationClock.GetUtcNow().AddMinutes(1);
+                logger.LogError(new EventId(2119, "ArchiveMetadataNotificationWriteFailed"),
+                    "Archive metadata notification was not persisted; displaying recovered image {ImageId}. Failure {ExceptionType}; next demand may retry after {RetryAfter}",
+                    notice.ImageId, error.GetType().Name, notificationRetryAfter);
+                return;
+            }
+            notificationRetryAfter = default;
+            logger.LogWarning(new EventId(2117, "ArchiveMetadataNotificationAccepted"),
+                "Archive metadata notification accepted by pending connector or legacy duplicate suppression; not sent: image {ImageId}, expected pages {Expected}, actual pages {Actual}, expected bytes {Bytes}, actual bytes {ActualBytes}, copy {CopyId}",
+                notice.ImageId, notice.DatabasePages, notice.ActualPages, notice.Bytes, notice.ActualBytes, notice.CopyId);
+        }
+        finally { notificationGate.Release(); }
     }
 
     /// <summary>Infrastructure-only immutable private-source path; caller owns the artifact read and fresh authority.</summary>
