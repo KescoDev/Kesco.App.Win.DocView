@@ -63,6 +63,10 @@ public static class WangAnnotationValueReader
                     mark.Points = Points(bytes.Span, mark.Issues, token); break;
                 case "OiAnoDat" when mark.Attributes?.Kind is 1 or 2 or 7 or 10 or 12:
                     mark.Rotation = Rotation(bytes.Span, mark.Issues, token); break;
+                // Legacy ignores OiAnoDat for a rectangular marker. Preserve its bytes in Records;
+                // interpreting this payload as rotation would change the legacy marker geometry.
+                case "OiAnoDat" when mark.Attributes?.Kind is 6:
+                    break;
                 // Resource bytes stay inert in their original record. A renderer must separately inspect capability.
                 case "OiDIB": case "OiFilNam": break;
                 default: mark.Issues.Add(WangAnnotationValueIssue.UnknownNamedBlock); break;
