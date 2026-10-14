@@ -152,7 +152,21 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
         foreach (var row in next)
         {
             int offset = offsets[row.PageIndex];
-            if (row.ViewQuarterTurns != offset) row.Apply(null);
+            if (row.ViewQuarterTurns != offset)
+            {
+                if (row.Frame is { } ready && loadedImage is { } prepared && prepared.TryRotation(row.PageIndex, out int stored))
+                {
+                    var key = new DocumentRenditionKey(context,image,row.PageIndex,240,320,(stored+offset)%4,DocumentRenderPurpose.Thumbnail);
+                    if (!TryCachedFrame(key,stored,out var rotated))
+                    {
+                        // A realized row may outlive its LRU entry. Borrow its ready pixels before clearing it.
+                        rotated = ThumbnailRasterRotation60.Rotate(ready,(offset-row.ViewQuarterTurns+4)%4);
+                        cache.Put(key,rotated); RasterRotationCount++;
+                    }
+                    row.Apply(rotated);
+                }
+                else row.Apply(null);
+            }
             row.ViewQuarterTurns = offset;
         }
         foreach (var row in next.Where(row => row.Frame is null))

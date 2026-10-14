@@ -68,6 +68,20 @@ public sealed class ThumbnailRotation60Tests
         Assert.Equal(reads,source.Reads); Assert.Equal(decodes,render.Calls.Count(call=>call.Thumbnail));
     }
     [Fact]
+    public async Task RealizedThumbnailSurvivingLruEvictionRotatesWithoutDecode()
+    {
+        var source=new Source("TIF",0);source.Image=source.Image with { Pages=128 };
+        var renderer=new Renderer();var catalog=new DocumentContentCatalog(source,source,renderer,NullLogger<DocumentContentCatalog>.Instance);
+        await using var lane=new ViewportThumbnailViewModel(catalog);
+        await lane.SetViewportAsync(DocumentViewerContentTests.Scope,source.Image,Enumerable.Range(0,128).ToArray());
+        var neighbor=lane.Visible[1].Frame;int calls=renderer.Calls.Count;
+        await lane.SetPageRotationAsync(DocumentViewerContentTests.Scope,source.Image,0,1);
+        Assert.Equal(1,lane.Visible[0].Frame!.SourceGeometry!.QuarterTurns);
+        Assert.Equal(new byte[]{5,3,1,6,4,2},lane.Visible[0].Frame!.Pixels.Where((_,index)=>index%4==0).ToArray());
+        Assert.Equal(calls,renderer.Calls.Count);Assert.Same(neighbor,lane.Visible[1].Frame);Assert.Equal(3,source.Reads);
+        await catalog.ReleaseDisplayAsync();
+    }
+    [Fact]
     public async Task IndependentWindowsShareAdmissionButNotPageRotationOrPixels()
     {
         var source=new Source("PDF",1); var renderer=new Renderer();
