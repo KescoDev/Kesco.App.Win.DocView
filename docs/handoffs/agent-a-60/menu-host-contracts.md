@@ -28,6 +28,15 @@ parameters and fragment; replace the docid value, append optional imageID.
 Legacy references: URLsDALC.URLsCode.DocumentUrl; DocumentEnvironment.MakeHTTPProtocolUrl.
 The menu consumer owns plain-text/HTML/legacy clipboard formats and captured-selection guards.
 
+WPF MainWindow (A-owned new partial `MainWindow.MenuHosts60.cs`):
+```csharp
+internal void ConfigureDocumentHttpLinks60(IDocumentHttpLinkReader? reader);
+internal string? CaptureDocumentHttpLink60(int documentId, int? imageId = null);
+```
+Configure is called by Program before Loaded. Startup owns and awaits the one read;
+failure is logged and disables only HTTP copying. Capture is safe for B's menu
+construction and never reads SQL. Shutdown uses the existing startup lifetime.
+
 ## Existing capabilities to reuse (no duplicate workflow)
 
 - Work membership: `WorkBatchService.ReadAsync(int employeeId, IReadOnlyList<int> ids,
