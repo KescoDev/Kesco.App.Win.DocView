@@ -72,6 +72,29 @@ cannot be hidden. Existing header styles remain the base style.
 
 ## Exact B patches (application)
 
+## Work membership / placement host (A-owned)
+
+```csharp
+// MainWindow partial; configure from Program before Loaded.
+internal void ConfigureMenuWork60(WorkBatchService service);
+internal bool? CaptureWorkMembership60(int documentId);
+internal Task OpenCapturedWorkPlacement60Async(IReadOnlyList<int> ids, Func<bool> current);
+```
+
+Membership is read by an owned selection-admission controller, never by Capture or
+menu opening. Same employee/ID set (including page/thumbnail/focus changes) reuses
+the observation. Null means pending/unavailable/not captured. Source changes cancel
+and supersede old results; bounded latest-selection queue, drained on shutdown.
+Batch placement copies IDs before await, uses current employee root as the existing
+WorkBatchWindow entry, checks `current` before and after navigation guard. The window
+then owns immutable intent and existing fresh write checks/receipt/history. B's
+adapter supplies its full selection/origin revision guard.
+
+Core controller: `DocumentMenuWorkAdmission60(WorkBatchService service)` implements
+IAsyncDisposable, with `void Select(int? employeeId, IReadOnlyList<int> ids)`,
+`bool? Membership(int documentId)`, `void Invalidate()`, and `event EventHandler? Changed`.
+It does not open windows or modify work membership.
+
 All three pinned patches applied with `git apply --check` then `git apply` to A's
 current files: FileFolders, MainWindow shortcut hook, DocumentLinksWindow.
 No old whole files imported. They reference B menu modules, so final compilation
