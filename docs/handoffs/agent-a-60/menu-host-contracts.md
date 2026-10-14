@@ -115,6 +115,17 @@ MainFormDialog.On_DocProperties / PropertiesImageDialog. Scanner description ren
 is an additional part of that source dialog and must be accounted for separately;
 OS shell Properties is not an equivalent replacement.
 
+Scanner properties completion, A-owned Infrastructure/Acquisition service:
+`LocalImageFileProperties60.ReadAsync(string path, CancellationToken token)` returns
+`LocalImageFileFacts60(string Path, long Bytes, DateTime CreatedUtc, DateTime WrittenUtc)`;
+`RenameScanAsync(LocalImageFileFacts60 captured, string description, CancellationToken token)`
+returns the resulting path. File metadata and mutation stay outside WPF handlers.
+Use existing ScanFileMetadata.Parse and original TextProcessor.FormScanFileName
+format: empty description `_MMddHHmmss.ext`, otherwise `description_yyyyMMddHHmmss.ext`.
+Reject invalid filename characters, changed source metadata and existing target;
+never overwrite. Host rechecks folder/selection around dirty navigation guard and
+refreshes/reopens only the still-current folder. No archive mutation or SQL.
+
 ## Linked/candidate host callbacks (A-owned)
 
 ```csharp
