@@ -95,6 +95,26 @@ IAsyncDisposable, with `void Select(int? employeeId, IReadOnlyList<int> ids)`,
 `bool? Membership(int documentId)`, `void Invalidate()`, and `event EventHandler? Changed`.
 It does not open windows or modify work membership.
 
+## External file host (A-owned)
+
+```csharp
+// MainWindow; immutable paths captured by B with its source/selection revision guard.
+internal Task OpenCapturedFiles60Async(IReadOnlyList<string> paths, Func<bool> current);
+internal Task ShowCapturedFileProperties60Async(string path, Func<bool> current);
+// DocumentEditingRuntime.LocalWindows60.cs
+internal Task OpenLocalWindow60Async(string path, Window owner, CancellationToken token);
+```
+
+Open uses the existing local-file worker preparation and DocumentEditorWindow, not
+an archive identity or shell file association. Each path has one owned window;
+multi-open checks the selection guard between awaits. These windows participate in
+the existing editor limit and application shutdown/dirty review. Properties reuses
+the admitted matching local editor (otherwise prepares/disposes a temporary one),
+and displays real file size/page count/current-page geometry and DPI. Legacy source:
+MainFormDialog.On_DocProperties / PropertiesImageDialog. Scanner description rename
+is an additional part of that source dialog and must be accounted for separately;
+OS shell Properties is not an equivalent replacement.
+
 All three pinned patches applied with `git apply --check` then `git apply` to A's
 current files: FileFolders, MainWindow shortcut hook, DocumentLinksWindow.
 No old whole files imported. They reference B menu modules, so final compilation
