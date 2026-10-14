@@ -1,0 +1,62 @@
+{
+    "Task":  "POSTMERGE60-NOGUI",
+    "Merge":  "50c8f32eb3f02740fd223ef0f2294ab8c14e2ba6",
+    "MergeTree":  "925f24c0dc93a8b78f9e98ec29ff6988c7be67e0",
+    "TestedDocsHead":  "b5702e9848500e8d7e1f9a1b8c18585166c7ed12",
+    "TestedDocsTree":  "b926ff8d353e3c4dda3ab2f2d297947e0ac37398",
+    "Helper":  "19f64c57bc71f3cbceb9c3696f7df14d4d2f45ac",
+    "ProductFixes":  [
+
+                     ],
+    "Parents":  [
+                    "51dbfe6e696e9a1042e5f0d8f51b61b84b1db45a",
+                    "185e8fdf772fbf81552c70568432929fc7b2ae6b",
+                    "1ee46d893a8495285da3fc072e84b7f848222c60"
+                ],
+    "Build":  {
+                  "Configuration":  "Release",
+                  "Backend":  "Native",
+                  "Succeeded":  true,
+                  "Warnings":  24,
+                  "Errors":  0
+              },
+    "Tests":  [
+                  {
+                      "File":  "postmerge60.trx",
+                      "Total":  184,
+                      "Passed":  184,
+                      "Failed":  0,
+                      "NotExecuted":  0,
+                      "Outcome":  "Completed"
+                  },
+                  {
+                      "File":  "postmerge60-lifetime.trx",
+                      "Total":  2,
+                      "Passed":  2,
+                      "Failed":  0,
+                      "NotExecuted":  0,
+                      "Outcome":  "Completed"
+                  }
+              ],
+    "Filter":  "ArchivePageCountMismatch60Tests|ArchiveMetadataDisplay60Tests|DocumentClipboard60Tests|LegacyListMenu60Tests|TypedElectronicFormMenu60Tests|ScannerTree57Tests|ScannerWatch57Tests|Ui59ScannerEnumerationTests|Ui59ScannerRootsTests|LocalFolderSessionTests|ExternalFileWorkspaceTests|ThumbnailRotation60Tests|ImageDisplay59Tests|SharedDisplayCancellation60Tests|ThumbnailSql56Tests|ThumbnailWarm57Tests|PreviewNavigation57Tests|DocumentViewerContentTests|DocumentSessionBudgetTests|EditingRenditionThumbnailTests|DocumentEditorViewModelTests.SelectionHydrationAndSinglePageEditRetainOtherThumbnailPixels|DocumentMenuWorkAdmission60Tests|LocalImageFileProperties60Tests|DocumentHttpLink60Tests|ErrorEmailTests|LegacyErrorMail60Tests",
+    "AdditionalFilter":  "Postmerge60MailLifetimeTests",
+    "Gui":  "NOT_RUN",
+    "RealSmtp":  "NOT_RUN",
+    "ProductionSql":  "NOT_RUN",
+    "RegistryWrites":  false,
+    "DefaultRegistryOutboxOwnership":  "SOURCE_REVIEW_ONLY",
+    "FakeOutboxDrain":  "PASS",
+    "InjectedOutboxOwnership":  "PASS",
+    "ExplicitSettingsPrecedence":  "SOURCE_REVIEW",
+    "ProtectedBlob":  "abf9a00dd0f61be53ee2f8530d805368d6b83e76",
+    "Processes":  {
+                      "RemainingDocViewOrTesthost":  0,
+                      "LifetimeTestsExit":  0,
+                      "Stand":  "STAND_RELEASED",
+                      "GuiGuardAcquired":  false,
+                      "BuildExit":  0,
+                      "TestsExit":  0,
+                      "ForcedCleanup":  false
+                  },
+    "Publication":  "NOT_RUN"
+}
