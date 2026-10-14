@@ -15,7 +15,7 @@ internal static class LegacyHostFatal59
     private static readonly Regex UserInfo = new(@"(https?://)[^/\s]+@", RegexOptions.IgnoreCase, TimeSpan.FromMilliseconds(100));
     private static readonly Regex Secrets = new(@"(?i)(password|pwd|access_token|token|authorization|capability|secret)\s*[:=]\s*[^\s;,]+|Bearer\s+[^\s;,]+", RegexOptions.None, TimeSpan.FromMilliseconds(100));
     private static int sequence;
-    internal static void Record(string stage, Exception error)
+    internal static void Record(string stage, Exception error, string? observationStack = null)
     {
         try
         {
@@ -29,7 +29,8 @@ internal static class LegacyHostFatal59
                 if (next is AggregateException aggregate) foreach (var nested in aggregate.InnerExceptions.Take(8)) pending.Enqueue(nested);
             }
             string json = JsonSerializer.Serialize(new { Stage = stage, Invocation, FatalDirectory = Root, ProcessId = Environment.ProcessId,
-                Timestamp = DateTimeOffset.UtcNow, Chain = chain });
+                Timestamp = DateTimeOffset.UtcNow, ThreadId = Environment.CurrentManagedThreadId,
+                ObservationStack = observationStack is null ? null : Safe(observationStack, 8192), Chain = chain });
             Directory.CreateDirectory(Root);
             using (var file = new FileStream(Path.Combine(Root, Interlocked.Increment(ref sequence) + ".json"), FileMode.CreateNew,
                 FileAccess.Write, FileShare.Read, 4096, FileOptions.WriteThrough))
