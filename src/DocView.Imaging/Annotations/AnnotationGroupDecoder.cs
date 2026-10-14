@@ -45,7 +45,10 @@ public static class AnnotationGroupDecoder
         if (tag is null) return;
         var envelope = WangAnnotationEnvelope.TakeOwnership(tag);
         if (envelope.Issue != WangAnnotationEnvelopeIssue.None) throw new UnsupportedDocumentFeaturesException();
-        var encoding = WangAnnotationValueReader.EncodingFor(codePage ?? 0); bool mark = false, hasGroup = false;
+        // Use the same per-tag encoding decision as preview/inspection/Keep output, including labels whose
+        // bytes alone might be valid UTF-8 while another field establishes the Windows-1251 fallback.
+        int effectiveCodePage = WangAnnotationValueReader.Read(envelope, codePage ?? 0).SourceCodePage;
+        var encoding = WangAnnotationValueReader.EncodingFor(effectiveCodePage); bool mark = false, hasGroup = false;
         foreach (var block in envelope.Blocks)
         {
             if (block.Kind == 5) { mark = true; hasGroup = false; continue; }

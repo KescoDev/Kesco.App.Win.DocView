@@ -5,14 +5,14 @@ using System.Text.Json;
 namespace DocView.Infrastructure;
 
 /// <summary>Captures the explicitly declared archive Wang encoding before creating any viewer/editor workers.</summary>
-/// <remarks>Composition reads at most 64 KiB of local configuration before WPF starts. Missing/invalid profile
-/// remains unknown; neither the machine locale nor document contents are encoding evidence. The same immutable
+/// <remarks>Composition reads at most 64 KiB of local configuration before WPF starts. Missing configuration defaults
+/// to strict UTF-8 with the worker's Windows-1251 text-error fallback. Explicit null/invalid profiles remain unknown. The same immutable
 /// profile is lent to all renderer/editor lifetimes, with no live reload or cross-profile rendition reuse.
 /// Values, paths and parser exception messages never enter returned diagnostic codes.</remarks>
 public sealed record DocumentAnnotationRuntimeOptions
 {
-    /// <summary>Archive operator's declared codepage; null preserves unknown source text as opaque.</summary>
-    public int? SourceCodePage { get; init; }
+    /// <summary>Requested codepage; UTF-8 enables the legacy fallback policy, null preserves unknown text as opaque.</summary>
+    public int? SourceCodePage { get; init; } = 65001;
     /// <summary>Fixed safe diagnostic codes for invalid JSON or the one explicitly named environment override.</summary>
     public IReadOnlyList<string> Issues { get; init; } = [];
 
@@ -20,7 +20,7 @@ public sealed record DocumentAnnotationRuntimeOptions
     public static DocumentAnnotationRuntimeOptions Load(string file, Func<string, string?>? environment = null)
     {
         environment ??= Environment.GetEnvironmentVariable;
-        int? codePage = null; var issues = new List<string>();
+        int? codePage = 65001; var issues = new List<string>();
         try
         {
             if (File.Exists(file))
@@ -43,6 +43,7 @@ public sealed record DocumentAnnotationRuntimeOptions
                             throw new InvalidDataException();
                         codePage = parsed;
                     }
+                    else if (profiles.Length == 1) codePage = null;
                 }
             }
         }

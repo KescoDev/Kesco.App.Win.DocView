@@ -23,6 +23,18 @@ public static class WangAnnotationValueReader
     /// <summary>Reads ordered metadata without altering or dropping the envelope or any source mark.</summary>
     public static WangAnnotationValues Read(WangAnnotationEnvelope original, int sourceCodePage, CancellationToken token = default)
     {
+        var values = ReadCore(original, sourceCodePage, token);
+        // User-selected compatibility policy: strict UTF-8 first, then Windows-1251 only on a text decoding failure.
+        // Re-read the entire tag with one encoding so rendering and subsequent targeted edits stay consistent.
+        if (sourceCodePage == 65001 && original.Issue == WangAnnotationEnvelopeIssue.None &&
+            (values.Issues.Contains(WangAnnotationValueIssue.UnsupportedEncoding) ||
+             values.Marks.Any(mark => mark.Issues.Contains(WangAnnotationValueIssue.UnsupportedEncoding))))
+            return ReadCore(original, 1251, token) with { UsedEncodingFallback = true };
+        return values;
+    }
+
+    private static WangAnnotationValues ReadCore(WangAnnotationEnvelope original, int sourceCodePage, CancellationToken token)
+    {
         ArgumentNullException.ThrowIfNull(original); token.ThrowIfCancellationRequested();
         var documentIssues = new List<WangAnnotationValueIssue>(); var documentRecords = ImmutableArray.CreateBuilder<WangAnnotationBlock>();
         var marks = ImmutableArray.CreateBuilder<WangAnnotationMark>(); var encoding = EncodingFor(sourceCodePage);

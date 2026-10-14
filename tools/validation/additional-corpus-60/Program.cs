@@ -14,6 +14,7 @@ internal static class Program
 {
     static async Task<int> Main(string[] args)
     {
+        if (args[0] == "--encoding") return WangEncoding60Checks.Run();
         if (args[0] == "--wang")
         {
             using var stream = File.OpenRead(args[1]);
@@ -22,6 +23,7 @@ internal static class Program
             var envelope = DocView.Imaging.WangAnnotationEnvelope.Read(tag);
             var values = DocView.Imaging.WangAnnotationValueReader.Read(envelope, int.Parse(args[2]));
             Console.WriteLine(JsonSerializer.Serialize(new { envelope.Issue, envelope.Blocks,
+                values.SourceCodePage, values.UsedEncodingFallback,
                 Issues = values.Issues.Select(issue => issue.ToString()), Marks = values.Marks.Select(mark => new {
                     mark.Ordinal, Kind = mark.Attributes?.Kind, Issues = mark.Issues.Select(issue => issue.ToString()) }) },
                 new JsonSerializerOptions { WriteIndented = true }));
