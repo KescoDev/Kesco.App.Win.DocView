@@ -1,0 +1,37 @@
+[
+  {
+    "Id": "Menu.ScannerAdd",
+    "MainEnabled": true,
+    "SeparateEnabled": true
+  },
+  {
+    "Id": "Menu.NativeRendition",
+    "MainEnabled": false,
+    "SeparateEnabled": false
+  },
+  {
+    "Id": "Menu.AddForm",
+    "MainEnabled": false,
+    "SeparateEnabled": false
+  },
+  {
+    "Id": "Menu.Properties",
+    "MainEnabled": false,
+    "SeparateEnabled": false
+  },
+  {
+    "Id": "Menu.Email",
+    "MainEnabled": true,
+    "SeparateEnabled": true
+  },
+  {
+    "Id": "Menu.ArchiveImageOutput",
+    "MainEnabled": false,
+    "SeparateEnabled": false
+  },
+  {
+    "Id": "Menu.NativeDocumentDelete",
+    "MainEnabled": true,
+    "SeparateEnabled": true
+  }
+]

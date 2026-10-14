@@ -1,0 +1,28 @@
+﻿{
+    "ProductAndHelperPin":  "fc22142ad757b2d527ef88203dc5d456ad9a6754",
+    "NativeRelease":  {
+                          "ExitCode":  0,
+                          "Errors":  0,
+                          "Warnings":  445,
+                          "WarningCodes":  [
+                                               "CS1591",
+                                               "CS8600",
+                                               "CS8602",
+                                               "CS9124",
+                                               "NU1902",
+                                               "NU1903"
+                                           ],
+                          "ChangedA61SourceWarnings":  0,
+                          "FullLocalLog":  "%TEMP%\\docview-ctrlw61-native-release.log"
+                      },
+    "ProbeBuild":  {
+                       "ExitCode":  0,
+                       "Errors":  0,
+                       "Warnings":  10,
+                       "WarningCodes":  [
+                                            "NU1902",
+                                            "NU1903"
+                                        ],
+                       "FullLocalLog":  "%TEMP%\\docview-ctrlw61-probe-build.log"
+                   }
+}
