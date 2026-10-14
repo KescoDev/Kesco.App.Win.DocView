@@ -19,7 +19,7 @@ public sealed class ThumbnailRotation60Tests
             var pixels=new byte[240*320*4];
             for(int y=0;y<320;y++)for(int x=0;x<240;x++)
             {int i=(y*240+x)*4;pixels[i]=(byte)x;pixels[i+1]=(byte)y;pixels[i+2]=(byte)(x^y);pixels[i+3]=255;}
-            return Task.FromResult(new PageFrame(image.DeclaredPages,240,320,pixels,0){Purpose=PageRenderPurpose.Thumbnail,SourceGeometry=new(240,320,"Pixels",page,angle)});
+            return Task.FromResult(new PageFrame(image.DeclaredPages,240,320,pixels,0){Purpose=PageRenderPurpose.Thumbnail,SourceGeometry=new(240,320,image.Format=="PDF"?"PdfPoints":"Pixels",page,angle)});
         }
         public ValueTask DisposeAsync()=>ValueTask.CompletedTask;
     }
@@ -32,6 +32,7 @@ public sealed class ThumbnailRotation60Tests
         var catalog=new DocumentContentCatalog(source,source,renderer,NullLogger<DocumentContentCatalog>.Instance);
         await using var lane=new ViewportThumbnailViewModel(catalog);
         await lane.SetViewportAsync(DocumentViewerContentTests.Scope,source.Image,Enumerable.Range(0,128).ToArray());
+        Assert.All(lane.Visible,row=>Assert.NotNull(row.Frame));
         var original=lane.Visible[0].Frame!;var neighbor=lane.Visible[1].Frame;int reads=source.Reads,decodes=renderer.Decodes;
         for(int offset=1;offset<=4;offset++)
         {
