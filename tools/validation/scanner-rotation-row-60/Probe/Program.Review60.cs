@@ -12,6 +12,7 @@ internal static partial class Program
     private static readonly TaskCompletionSource directoryRelease = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private static CancellationToken heldDirectoryToken;
     private static object? timeoutObservation;
+    private static object? guardObservation;
     private static void Property(object owner,string name,object? value) => owner.GetType().GetProperty(name,Instance)!.SetValue(owner,value);
     private static ExternalNavigationNode[] ScannerRoots(Window main) => ((ArchiveWorkspaceViewModel)Field(main,"workspace")).Folders
         .OfType<ExternalNavigationNode>().Where(node=>node.Kind==LegacyWorkspaceContext.Scaner).ToArray();
@@ -73,6 +74,8 @@ internal static partial class Program
     {
         var tree=(TreeView)Field(main,"navigationTree");var workspace=(ArchiveWorkspaceViewModel)Field(main,"workspace");var roots=ScannerRoots(main);
         Container(tree,roots[0]).SetCurrentValue(TreeViewItem.IsSelectedProperty,true);
+        await (Task)Field(main,"directorySelectionTask");
+        await main.Dispatcher.InvokeAsync(()=>main.UpdateLayout(),System.Windows.Threading.DispatcherPriority.ContextIdle);
         await Wait(()=>CurrentDirectory(main)==roots[0].ScannerPath&&!(bool)Field(main,"externalOpening"));
         var grid=(DataGrid)Field(main,"externalFileList");Check(grid.Items.Count>0,"FolderAHasRowsBeforeTimeout");
         var timeoutEntered=new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -97,6 +100,8 @@ internal static partial class Program
         await Call(main,"RefreshExternalDirectoryAsync");
         Check(CurrentDirectory(main)==roots[1].ScannerPath&&grid.Items.Count==1,"F5RecoversTimedOutFolderWithoutOldRows");
         Container(tree,roots[0]).SetCurrentValue(TreeViewItem.IsSelectedProperty,true);
+        await (Task)Field(main,"directorySelectionTask");
+        await main.Dispatcher.InvokeAsync(()=>main.UpdateLayout(),System.Windows.Threading.DispatcherPriority.ContextIdle);
         await Wait(()=>CurrentDirectory(main)==roots[0].ScannerPath&&!(bool)Field(main,"externalOpening"));
         Check(grid.Items.Count>0,"LaterSuccessfulSelectionSurvivesPriorTimeout");
         var originalGuard=Field(workspace,"navigationGuard");var preserved=Field(main,"externalFolder");int guardCalls=0;
@@ -109,6 +114,15 @@ internal static partial class Program
             Container(tree,roots[1]).SetCurrentValue(TreeViewItem.IsSelectedProperty,true);
             await (Task)Field(main,"directorySelectionTask");
             await Wait(()=>!(bool)Field(main,"selectingDirectory")&&!(bool)Field(main,"externalOpening"));
+            object GuardState()=>new{GuardCalls=guardCalls,SameFolder=ReferenceEquals(Field(main,"externalFolder"),preserved),
+                TreeRestored=ReferenceEquals(tree.SelectedItem,roots[0]),Rows=grid.Items.Count,Selected=Path.GetFileName((string)Field(main,"selectedExternalDirectory"))};
+            var before=GuardState();
+            // The outer SelectedItemChanged async handler restores the tree after awaiting
+            // the directory task; join its dispatcher continuation before inspecting visuals.
+            await main.Dispatcher.InvokeAsync(()=>main.UpdateLayout(),System.Windows.Threading.DispatcherPriority.ContextIdle);
+            guardObservation=new{BeforeVisualContinuation=before,AfterVisualContinuation=GuardState()};
+            if(!(guardCalls>0&&ReferenceEquals(Field(main,"externalFolder"),preserved)&&ReferenceEquals(tree.SelectedItem,roots[0])&&grid.Items.Count>0))
+                throw new InvalidOperationException("DraftGuardRefusalRestoresTreeAndPreservesPriorFolder: "+System.Text.Json.JsonSerializer.Serialize(guardObservation));
             Check(guardCalls>0&&ReferenceEquals(Field(main,"externalFolder"),preserved)&&ReferenceEquals(tree.SelectedItem,roots[0])&&grid.Items.Count>0,
                 "DraftGuardRefusalRestoresTreeAndPreservesPriorFolder");
             Check((string)Field(main,"selectedExternalDirectory")==roots[0].ScannerPath,"RefusalRestoresActionIdentity");
