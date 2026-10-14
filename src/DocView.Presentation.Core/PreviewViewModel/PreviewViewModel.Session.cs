@@ -21,8 +21,9 @@ public sealed partial class PreviewViewModel
         var current = thumbnails; var image = selectedMetadata; var scope = folder; var lease = resources?.Lease;
         if (current is null || image is null || scope is null) return;
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lease?.Lifetime ?? CancellationToken.None);
-        // Base miniatures use stored per-page orientation, never the current page's view offset.
-        await current.SetViewportAsync(scope, image, pages, 0, prefetch, linked.Token);
+        // Each page has its own view offset; stored orientation is added by the prepared source exactly once.
+        var offsets = pages.Concat(prefetch ?? []).Distinct().ToDictionary(page => page, RotationForPage);
+        await current.SetViewportAsync(scope, image, pages, 0, prefetch, linked.Token, pageViewRotations: offsets);
     }
 
     /// <summary>Reads a complete catalog, acquiring a new owned lease only when this window changes its captured document origin.</summary>

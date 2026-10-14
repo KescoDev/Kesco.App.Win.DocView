@@ -45,6 +45,7 @@ internal sealed class SimilarDocumentsWindow : Window, IOwnedLookupWindow
         var cancel = Action("Отмена", "Properties.Similar.Cancel", () => Close()); cancel.IsCancel = cancel.IsDefault = true;
         var status = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0) }; status.SetBinding(TextBlock.TextProperty, new Binding(nameof(viewModel.Status))); DockPanel.SetDock(status, Dock.Bottom); panel.Children.Add(status);
         var grid = new DataGrid { IsReadOnly = true, AutoGenerateColumns = false, CanUserAddRows = false, CanUserDeleteRows = false, CanUserSortColumns = false, SelectionMode = DataGridSelectionMode.Single, EnableRowVirtualization = true, EnableColumnVirtualization = true, HeadersVisibility = DataGridHeadersVisibility.Column };
+        DocumentRowSelection60.Apply(grid);
         AutomationProperties.SetAutomationId(grid, "Properties.Similar.Documents"); TypeSelectionWindow.Virtualize(grid);
         void Column(string caption, string property, double width) => grid.Columns.Add(new DataGridTextColumn { Header = caption, Binding = new Binding(property), Width = width });
         Column("Документ", nameof(SimilarDocument.Name), 160); Column("Тип", nameof(SimilarDocument.TypeName), 120); Column("Номер", nameof(SimilarDocument.Number), 100); Column("Дата", nameof(SimilarDocument.Date), 95);

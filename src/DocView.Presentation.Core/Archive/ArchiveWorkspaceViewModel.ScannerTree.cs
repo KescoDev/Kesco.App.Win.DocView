@@ -11,10 +11,10 @@ public sealed partial class ArchiveWorkspaceViewModel
         if (closed || normalized.Length is < 1 or > 32) throw new InvalidOperationException("Invalid scanner roots.");
         var old = externalRoots.Where(node => node.Kind == LegacyWorkspaceContext.Scaner).ToArray();
         var nodes = normalized.Select((path,index) => old.FirstOrDefault(node => string.Equals(node.ScannerPath,path,StringComparison.OrdinalIgnoreCase)) ??
-            new ExternalNavigationNode(LegacyWorkspaceContext.Scaner, normalized.Length == 1 ? "Сканер" : "Сканер · " + path,
+            new ExternalNavigationNode(LegacyWorkspaceContext.Scaner, ScannerCaption(path, index, normalized.Length),
                 "External.Scaner." + index) { ScannerPath = path }).ToArray();
         for (int index = 0; index < nodes.Length; index++)
-            nodes[index].Rename(nodes.Length == 1 ? "Сканер" : "Сканер · " + normalized[index]);
+            nodes[index].Rename(ScannerCaption(normalized[index], index, nodes.Length));
         var replacement = new List<ExternalNavigationNode>(); bool added = false;
         foreach (var node in externalRoots)
         {
@@ -25,6 +25,8 @@ public sealed partial class ArchiveWorkspaceViewModel
         externalRoots = replacement;
         workRoots = null; Publish();
     }
+    private static string ScannerCaption(string path, int index, int count) => count == 1 ? "Сканер" :
+        $"Сканер {index + 1} · {Path.GetFileName(path.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar))}";
     /// <summary>Installs metadata beneath the existing Scanner identity without an extra UNC root or pixel work.</summary>
     public LocalFileNavigationNode InstallScannerTree(ExternalDirectoryTreeSnapshot snapshot, bool replaceRoot = true)
     {

@@ -76,6 +76,7 @@ internal sealed class DocumentSaveTargetWindow : Window, IOwnedLookupWindow
             EnableColumnVirtualization = true
         };
         VirtualizingPanel.SetVirtualizationMode(rows, VirtualizationMode.Recycling);
+        DocumentRowSelection60.Apply(rows);
         rows.SetBinding(ItemsControl.ItemsSourceProperty, new Binding(source));
         rows.SetBinding(DataGrid.SelectedItemProperty, new Binding(selected) { Mode = BindingMode.TwoWay });
         rows.SetBinding(IsEnabledProperty, new Binding(nameof(model.CanChoose))); Id(rows, id); return rows;

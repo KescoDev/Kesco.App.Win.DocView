@@ -18,13 +18,56 @@ internal sealed partial class MainWindow
     private bool externalFolderPaging;
     private bool externalFolderVisible;
     private IncrementalGrid59? externalPaging59;
+    private long directorySelectionRevision;
+    private Task directorySelectionTask = Task.CompletedTask;
+    private bool selectingDirectory;
+    private string? selectedExternalDirectory;
     private Task OpenExternalDirectoryAsync(string path, IncomingFolderKind kind)
+        => SelectExternalFolder60Async(path, kind, false);
+    private Task SelectExternalFolder60Async(string path, IncomingFolderKind kind, bool forceRefresh)
     {
         if (kind == IncomingFolderKind.Scanner && !IsScannerDirectory(path)) return OpenScannerAsync(path);
-        if (closing || externalOpening || nativeSaveBusy) return Task.CompletedTask;
-        if (externalFolderVisible && workspace.IsExternalFile && externalFolder is { } current &&
+        if (closing || nativeSaveBusy || externalOpening && !selectingDirectory) return Task.CompletedTask;
+        if (!forceRefresh && !selectingDirectory && externalFolderVisible && workspace.IsExternalFile && externalFolder is { } current &&
             string.Equals(current.Directory, Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase)) return Task.CompletedTask;
-        externalOpenTask = OpenExternalDirectoryCoreAsync(Path.GetFullPath(path), kind); return externalOpenTask;
+        var previous = directorySelectionTask;
+        long revision = ++directorySelectionRevision;
+        selectedExternalDirectory = Path.GetFullPath(path);
+        externalOpenCancellation?.Cancel();
+        directorySelectionTask = SelectExternalDirectoryAsync(Path.GetFullPath(path), kind, revision, previous, forceRefresh);
+        externalOpenTask = directorySelectionTask; return directorySelectionTask;
+    }
+    private async Task SelectExternalDirectoryAsync(string path, IncomingFolderKind kind, long revision, Task previous, bool forceRefresh)
+    {
+        try { await previous; } catch (OperationCanceledException) { }
+        catch (Exception error) { logger.LogDebug(error, "Previous folder selection drained"); }
+        if (closing || revision != directorySelectionRevision) return;
+        selectingDirectory = true;
+        try
+        {
+            if (forceRefresh && externalFolder is { } current && string.Equals(current.Directory,path,StringComparison.OrdinalIgnoreCase))
+            {
+                using var refresh = CancellationTokenSource.CreateLinkedTokenSource(startupLifetime.Token);
+                refresh.CancelAfter(TimeSpan.FromSeconds(40)); externalOpenCancellation = refresh; externalOpening = true; UpdateState();
+                try { await current.RefreshAsync(refresh.Token); refresh.Token.ThrowIfCancellationRequested(); UpdateFolderList(); }
+                finally { if (ReferenceEquals(externalOpenCancellation,refresh)) externalOpenCancellation = null; externalOpening = false; }
+            }
+            else await OpenExternalDirectoryCoreAsync(path, kind);
+        }
+        catch (OperationCanceledException) when (revision != directorySelectionRevision || startupLifetime.IsCancellationRequested) { }
+        catch (Exception error) when (error is not OperationCanceledException)
+        {
+            if (revision != directorySelectionRevision || closing) return;
+            logger.LogWarning(error, "Selected folder unavailable {SourcePath}", path);
+            if (!await workspace.PrepareNavigationAsync(startupLifetime.Token)) return;
+            var old = externalFolder; externalFolder = null;
+            if (old is not null) await old.DisposeAsync();
+            externalFolderKind = kind; workspace.ShowExternalDirectory(path, []);
+            ShowFolderList(); await ConfigureExternalProfileAsync(); externalGridRows.Clear();
+            externalFileList!.ItemsSource = externalGridRows;
+            externalFolderStatus!.Text = ExternalDirectoryCaption(path) + " · Папка недоступна. Используйте Обновить.";
+        }
+        finally { selectingDirectory = false; if (!closing) UpdateState(); }
     }
     private async Task OpenExternalDirectoryCoreAsync(string path, IncomingFolderKind kind)
     {

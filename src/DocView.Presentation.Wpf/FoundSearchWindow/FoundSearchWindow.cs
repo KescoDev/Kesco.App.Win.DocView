@@ -98,6 +98,7 @@ internal sealed partial class FoundSearchWindow : Window
         navigation.Children.Add(openFound);
         navigation.Children.Add(Button("Закрыть", "Close", () => { Close(); return Task.CompletedTask; }));
         results = new DataGrid { IsReadOnly = true, AutoGenerateColumns = false, EnableRowVirtualization = true, EnableColumnVirtualization = true, SelectionMode = DataGridSelectionMode.Single };
+        DocumentRowSelection60.Apply(results);
         ScrollViewer.SetCanContentScroll(results, true);
         VirtualizingPanel.SetVirtualizationMode(results, VirtualizationMode.Recycling);
         VirtualizingPanel.SetCacheLength(results, new VirtualizationCacheLength(0));

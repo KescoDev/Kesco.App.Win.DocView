@@ -15,6 +15,7 @@ public sealed class PageThumbnail : INotifyPropertyChanged
     public int PageNumber => PageIndex + 1;
     /// <summary>Borrowed immutable cache frame, or null while pending/offscreen/unavailable.</summary>
     public PageFrame? Frame { get; private set; }
+    internal int ViewQuarterTurns { get; set; }
     /// <summary>Safe page-level error; no filenames or provider exception text.</summary>
     public string Error { get; private set; } = "";
     /// <summary>Accessible state for the realized thumbnail; loading is distinct from a decoded page or failure.</summary>
@@ -96,7 +97,9 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
     private Demand? demand;
     private TaskCompletionSource? completion;
     private readonly HashSet<int> prefetched = [];
-    private sealed record Demand(DocumentReadContext Context, DocumentImageMetadata Image, int Rotation, int[] Ahead, CancellationToken Token);
+    private sealed record Demand(DocumentReadContext Context, DocumentImageMetadata Image, int Rotation, int[] Ahead, CancellationToken Token,
+        IReadOnlyDictionary<int,int> PageRotations)
+    { internal int RotationFor(int page) => PageRotations.GetValueOrDefault(page, Rotation); }
     private readonly DocumentRenditionCache cache = new();
     private IReadOnlyList<PageThumbnail> visible = [];
     private long generation;
@@ -115,13 +118,17 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
 
     /// <summary>Loads requested visible pages sequentially and optional prefetch afterwards; a new viewport cancels obsolete work.</summary>
     public Task SetViewportAsync(DocumentReadContext context, DocumentImageMetadata image, IReadOnlyList<int> pages,
-        int viewQuarterTurns = 0, IReadOnlyList<int>? prefetch = null, CancellationToken token = default, bool forceRefresh = false)
+        int viewQuarterTurns = 0, IReadOnlyList<int>? prefetch = null, CancellationToken token = default, bool forceRefresh = false,
+        IReadOnlyDictionary<int,int>? pageViewRotations = null)
     {
         ObjectDisposedException.ThrowIf(closed, this);
         if (pages.Count > 128 || pages.Any(x => x < 0 || image.Pages > 0 && x >= image.Pages) || pages.Distinct().Count() != pages.Count
             || viewQuarterTurns is < 0 or > 3 || prefetch?.Count > 2 || prefetch?.Any(x => x < 0 || image.Pages > 0 && x >= image.Pages) == true)
             throw new ArgumentException("Invalid thumbnail viewport.");
         token.ThrowIfCancellationRequested();
+        var offsets = pages.Concat(prefetch ?? []).Distinct().ToDictionary(page => page,
+            page => pageViewRotations?.GetValueOrDefault(page, viewQuarterTurns) ?? viewQuarterTurns);
+        if (offsets.Values.Any(value => value is < 0 or > 3)) throw new ArgumentException("Invalid page rotation.");
         var nextSource = new SourceKey(context, image, viewQuarterTurns);
         if (source?.Context != context || source.Image != image || forceRefresh) { loadedImage = null; imagePreparation = null; imageGeneration++; }
         bool sameSource = source == nextSource; source = nextSource;
@@ -134,16 +141,26 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
         var next = pages.Select(index => retained.GetValueOrDefault(index) ?? new PageThumbnail(index)).ToArray();
         foreach (var row in visible.Except(next)) row.Apply(null);
         var ahead = (prefetch ?? []).Except(pages).Distinct().ToArray();
-        demand = new(context, image, viewQuarterTurns, ahead, token);
+        var previousDemand = demand;
+        demand = new(context, image, viewQuarterTurns, ahead, token, offsets);
         cancelRead |= currentPage >= 0 && !pages.Contains(currentPage) && !ahead.Contains(currentPage);
+        cancelRead |= currentPage >= 0 && previousDemand is not null && previousDemand.RotationFor(currentPage) != demand.RotationFor(currentPage);
+        foreach (int page in offsets.Keys.Where(page => previousDemand is not null && previousDemand.RotationFor(page) != offsets[page]))
+            prefetched.Remove(page);
         completion?.TrySetResult(); completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
         var requested = completion; visible = next;
+        foreach (var row in next)
+        {
+            int offset = offsets[row.PageIndex];
+            if (row.ViewQuarterTurns != offset) row.Apply(null);
+            row.ViewQuarterTurns = offset;
+        }
         foreach (var row in next.Where(row => row.Frame is null))
         {
             if (failures.TryGetValue(row.PageIndex, out var prior) && CanRetry(prior)) { failures.Remove(row.PageIndex); prior = null; }
             var blocked = imageFailure ?? prior;
             if (blocked is null && loadedImage is { } prepared && prepared.TryRotation(row.PageIndex, out int stored) &&
-                cache.TryGet(new(context, image, row.PageIndex, 240, 320, (viewQuarterTurns + stored) % 4, DocumentRenderPurpose.Thumbnail), out var warm))
+                TryCachedFrame(new(context, image, row.PageIndex, 240, 320, (row.ViewQuarterTurns + stored) % 4, DocumentRenderPurpose.Thumbnail), stored, out var warm))
             { row.Apply(warm); WarmRestoreCount++; }
             else row.Apply(null, blocked?.Message ?? "");
             if (blocked is not null) suppressed++;
@@ -196,8 +213,9 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
                     try { await content.PrepareThumbnailRotationsAsync(prepared, group, reading.Token); }
                     catch (Exception failure) when (failure is not OperationCanceledException) { throw new RotationBatchFailure(failure, group); }
                     reading.Token.ThrowIfCancellationRequested();
-                    var frame = await Load(captured.Context, captured.Image, page, captured.Rotation, reading.Token);
-                    if (!closed && sourceGeneration == generation && !reading.IsCancellationRequested)
+                    int rotation = captured.RotationFor(page);
+                    var frame = await Load(captured.Context, captured.Image, page, rotation, reading.Token);
+                    if (!closed && sourceGeneration == generation && !reading.IsCancellationRequested && demand?.RotationFor(page) == rotation)
                     {
                         prefetched.Add(page);
                         visible.FirstOrDefault(value => value.PageIndex == page)?.Apply(frame);
@@ -240,7 +258,7 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
         var token = linked.Token;
         var prepared = loadedImage ?? throw new InvalidOperationException("Image source was not prepared.");
         token.ThrowIfCancellationRequested(); var key = new DocumentRenditionKey(context, image, page, 240, 320, (rotation + prepared.Rotation(page)) % 4, DocumentRenderPurpose.Thumbnail);
-        if (!cache.TryGet(key, out var frame))
+        if (!TryCachedFrame(key, prepared.Rotation(page), out var frame))
         {
             DecodeCount++;
             frame = await content.RenderThumbnailAsync(prepared, page, rotation, token);
@@ -249,6 +267,28 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
         }
         // The cache holds only file pixels: signatures/artwork can change without a new image revision.
         return frame!;
+    }
+    /// <summary>Updates one current image's page intent without retiring other rows or their cache entries.</summary>
+    public Task SetPageRotationAsync(DocumentReadContext context, DocumentImageMetadata image, int page, int rotation)
+    {
+        if (closed || source?.Context != context || source.Image != image || demand is not { } current) return Task.CompletedTask;
+        var offsets = current.PageRotations.ToDictionary(pair => pair.Key, pair => pair.Value);
+        offsets[page] = rotation;
+        return SetViewportAsync(context, image, visible.Select(row => row.PageIndex).ToArray(), current.Rotation,
+            current.Ahead, current.Token, pageViewRotations: offsets);
+    }
+    public long RasterRotationCount { get; private set; }
+    private bool TryCachedFrame(DocumentRenditionKey key, int stored, out PageFrame? frame)
+    {
+        if (cache.TryGet(key, out frame)) return true;
+        // Prefer the source's stored orientation, so successive turns do not accumulate resampling.
+        foreach (int turn in Enumerable.Range(0,4).Select(offset => (stored + offset) % 4))
+            if (cache.TryGet(key with { QuarterTurns = turn }, out var original))
+            {
+                frame = ThumbnailRasterRotation60.Rotate(original!, (key.QuarterTurns - turn + 4) % 4);
+                cache.Put(key, frame); RasterRotationCount++; return true;
+            }
+        return false;
     }
     /// <summary>Preempts pending decode/prefetch while retaining already authorized visible/cache frames.</summary>
     public void CancelPending() { generation++; demand = null; completion?.TrySetResult(); currentRead?.Cancel(); }

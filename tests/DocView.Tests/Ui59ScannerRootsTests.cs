@@ -24,7 +24,8 @@ public sealed class Ui59ScannerRootsTests
         var roots = workspace.Folders.OfType<ExternalNavigationNode>().Where(node=>node.Kind==LegacyWorkspaceContext.Scaner).ToArray();
         Assert.Equal(2,roots.Length); Assert.True(roots[0].Complete); Assert.False(roots[1].Complete);
         Assert.Same(first,roots[0].DirectoryNode); Assert.Equal(child,Assert.Single(roots[0].Children).FullPath);
-        Assert.Equal(b,roots[1].DirectoryNode!.FullPath); Assert.Contains(a,roots[0].Caption); Assert.Contains(b,roots[1].Caption);
+        Assert.Equal(b,roots[1].DirectoryNode!.FullPath); Assert.Contains(Path.GetFileName(a),roots[0].Caption); Assert.Contains(Path.GetFileName(b),roots[1].Caption);
+        Assert.DoesNotContain(Path.GetTempPath(), roots[0].Caption);
         var file = new IncomingFile(Guid.Empty,"one.tif",1,DateTime.UtcNow,DateTime.UtcNow,DateTime.UtcNow,"one","1");
         workspace.ShowExternalDirectory(a,[new(Path.Combine(a,file.RelativeName),false) { File=file }]);
         var row=Assert.Single(first.Files);

@@ -18,12 +18,14 @@ public sealed partial class PreviewViewModel
         }
         if (rotation == 0) pageRotations.Remove(key); else pageRotations[key] = rotation;
     }
-    private Task RotateRequestedPageAsync(int delta)
+    private async Task RotateRequestedPageAsync(int delta)
     {
-        if (Frame is null || IsContentBusy || IsTransitionBusy) return Task.CompletedTask;
+        if (Frame is null || IsContentBusy || IsTransitionBusy) return;
         int page = NavigationPageIndex;
         int rotation = (RotationForPage(page) + delta + 4) % 4;
         RememberPageRotation(page, rotation);
-        return LoadAsync(page, rotation, requestedResolution);
+        Task thumbnail = thumbnails is { } lane && folder is { } context && selectedMetadata is { } image
+            ? lane.SetPageRotationAsync(context, image, page, rotation) : Task.CompletedTask;
+        await Task.WhenAll(LoadAsync(page, rotation, requestedResolution), thumbnail);
     }
 }

@@ -37,6 +37,7 @@ internal static class DocumentGridPresentation
     }
     internal static void Apply(DataGrid grid)
     {
+        DocumentRowSelection60.Apply(grid);
         InstallThemeResource();
         grid.BorderBrush = BorderBrush; grid.HorizontalGridLinesBrush = BorderBrush; grid.VerticalGridLinesBrush = BorderBrush;
         grid.SetResourceReference(Control.BorderBrushProperty, BorderResource);

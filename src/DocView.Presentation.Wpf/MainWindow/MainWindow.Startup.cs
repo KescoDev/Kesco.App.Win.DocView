@@ -43,6 +43,17 @@ internal sealed partial class MainWindow
                 if (notificationSource is not null) notificationReceiver = ReceiveNotificationsAsync();
                 if (closing) return;
                 await OpenUdcCallbackAsync();
+                if (closing) return;
+                // Populate scanner folders before expansion; do not replace the current document/file list.
+                try
+                {
+                    if (featureEntries?.ResolveScannerFolders is { } scanners)
+                        await OpenScannersAsync(await scanners(startupLifetime.Token), selectFiles: false);
+                    else if (featureEntries?.ResolveScannerFolder is { } scanner)
+                        await OpenScannersAsync([await scanner(startupLifetime.Token)], selectFiles: false);
+                }
+                catch (Exception error) when (error is not OperationCanceledException)
+                { logger.LogWarning(error, "Scanner folder initialization failed; explicit retry remains available"); }
             });
         }
         finally

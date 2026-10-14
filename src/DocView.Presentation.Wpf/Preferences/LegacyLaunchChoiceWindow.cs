@@ -45,6 +45,7 @@ internal sealed class LegacyLaunchChoiceWindow : Window, IOwnedLookupWindow
         newDocument.Visibility = model.AllowNew ? Visibility.Visible : Visibility.Collapsed;
         status = new TextBlock { TextWrapping = TextWrapping.Wrap }; AutomationProperties.SetAutomationId(status, "Launch.Choice.Status"); DockPanel.SetDock(status, Dock.Bottom); root.Children.Add(status);
         var grid = new DataGrid { IsReadOnly = true, AutoGenerateColumns = false, CanUserAddRows = false, CanUserDeleteRows = false, CanUserSortColumns = false, SelectionMode = DataGridSelectionMode.Single, EnableRowVirtualization = true, EnableColumnVirtualization = true };
+        DocumentRowSelection60.Apply(grid);
         AutomationProperties.SetAutomationId(grid, "Launch.Choice.Documents"); TypeSelectionWindow.Virtualize(grid); grid.SetBinding(ItemsControl.ItemsSourceProperty, new Binding(nameof(model.Items)) { Source = model });
         foreach (var (caption, name) in new[] { ("Код", nameof(LegacyLaunchCandidate.DocumentId)), ("Название", nameof(LegacyLaunchCandidate.Name)), ("Тип", nameof(LegacyLaunchCandidate.TypeName)), ("Номер", nameof(LegacyLaunchCandidate.Number)), ("Дата", nameof(LegacyLaunchCandidate.Date)) })
         { var column = new DataGridTextColumn { Header = caption, Binding = new Binding(name), Width = new DataGridLength(1, DataGridLengthUnitType.Star) }; DesktopLanguagePresentation.Mark(column, DataGridColumn.HeaderProperty); grid.Columns.Add(column); }

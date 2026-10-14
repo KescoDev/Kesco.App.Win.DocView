@@ -232,6 +232,8 @@ internal sealed partial class MainWindow : Window
         tree.PreviewMouseDown += async (_, e) =>
         {
             if (e.ChangedButton != MouseButton.Left || FindNavigationItem(e.OriginalSource as DependencyObject)?.DataContext is not ExternalNavigationNode external) return;
+            // A configured scanner is a folder, including its ordinary expander and selection.
+            if (external.Kind == DocView.Application.LegacyWorkspaceContext.Scaner && external.ScannerPath is not null) return;
             e.Handled = true;
             await RunExternalTreeActionAsync(external);
         };
@@ -239,6 +241,7 @@ internal sealed partial class MainWindow : Window
         {
             if (e.Key is not (Key.Enter or Key.Space) ||
                 FindNavigationItem(Keyboard.FocusedElement as DependencyObject)?.DataContext is not ExternalNavigationNode external) return;
+            if (external.Kind == DocView.Application.LegacyWorkspaceContext.Scaner && external.ScannerPath is not null) return;
             e.Handled = true;
             if (e.IsRepeat) return;
             await RunExternalTreeActionAsync(external);
@@ -252,7 +255,8 @@ internal sealed partial class MainWindow : Window
                 if (e.NewValue is LocalFileNavigationNode fileNode)
                 {
                     scannerReadCancellation?.Cancel();
-                    if (fileNode.IsDirectory) await RunAsync(() => OpenExternalDirectoryAsync(fileNode.FullPath, externalFolderKind));
+                    if (fileNode.IsDirectory) await RunAsync(() => OpenExternalDirectoryAsync(fileNode.FullPath,
+                        IsScannerDirectory(fileNode.FullPath) ? DocView.Domain.IncomingFolderKind.Scanner : DocView.Domain.IncomingFolderKind.SystemFolder));
                     if (!fileNode.IsDirectory)
                     {
                         await RunAsync(() => OpenExternalFileAsync(fileNode.FullPath, startupLifetime.Token));
@@ -260,6 +264,8 @@ internal sealed partial class MainWindow : Window
                     }
                     return;
                 }
+                if (e.NewValue is ExternalNavigationNode { Kind: DocView.Application.LegacyWorkspaceContext.Scaner, ScannerPath: { } scanPath })
+                { await RunAsync(() => OpenExternalDirectoryAsync(scanPath, DocView.Domain.IncomingFolderKind.Scanner)); return; }
                 if (e.NewValue is ExternalNavigationNode) return;
                 if (e.NewValue is SharedFolderNode shared && !shared.IsPlaceholder) { scannerReadCancellation?.Cancel(); await RunAsync(() => workspace.SelectAsync(shared)); return; }
                 if (e.NewValue is SearchNavigationNode found && !found.IsPlaceholder && (!workspace.IsSearch || !ReferenceEquals(workspace.Search?.Selected, found)))
@@ -270,7 +276,7 @@ internal sealed partial class MainWindow : Window
             }
             finally
             {
-                if (e.NewValue is not ExternalNavigationNode && workspace.NavigationRefusalVersion != refusal && origin == workspace.ReadContext)
+                if ((e.NewValue is not ExternalNavigationNode || e.NewValue is ExternalNavigationNode { ScannerPath: not null }) && workspace.NavigationRefusalVersion != refusal && origin == workspace.ReadContext)
                     RestoreTreeSelection(tree, e.OldValue, e.NewValue);
             }
         };
@@ -548,7 +554,7 @@ internal sealed partial class MainWindow : Window
             workWindow is not null || nativeSaveBusy || NativeCommandIsOpen || catalogDialog is not null || folderEditor is not null || history?.IsBusy == true);
         if (contentSurface is not null) contentSurface.IsEnabled = !nativeSaveBusy && !externalOpening;
         if (externalEditorSurface is not null) externalEditorSurface.IsEnabled = !externalOpening;
-        if (navigationTree is not null) navigationTree.IsEnabled = !initializingWorkspace && !workspace.IsPreparingNavigation && !externalOpening;
+        if (navigationTree is not null) navigationTree.IsEnabled = !initializingWorkspace && !workspace.IsPreparingNavigation && (!externalOpening || selectingDirectory);
         if (archiveList is not null) archiveList.IsEnabled = !externalOpening;
         if (externalFileList is not null) externalFileList.IsEnabled = !externalOpening;
         if (documents is not null) documents.IsEnabled = !initializingWorkspace && !workspace.IsPreparingNavigation && !externalOpening;
