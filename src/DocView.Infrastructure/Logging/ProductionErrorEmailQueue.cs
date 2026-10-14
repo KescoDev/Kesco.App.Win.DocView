@@ -5,7 +5,7 @@ namespace DocView.Infrastructure;
 
 /// <summary>Event-driven, bounded support notifications owned by the common logging provider.</summary>
 /// <remarks>Concurrent log producers propose Error/Critical reports; one consumer sends sequentially. Admission
-/// suppresses a category/event/template/exception-type repeat for ten minutes and permits three reports/minute.
+/// suppresses host/user/function/subject repeats for twenty minutes and permits three reports/minute.
 /// No raw exception is retained after admission/capture, no periodic timer, retry or attachment. Delivery has a
 /// ten-second deadline; shutdown drains for three seconds then cancels. Transport failure stays a local Warning.
 /// SMTP never runs on the caller/Dispatcher. Tests inject a transport/clock; production composition supplies MailKit.</remarks>
@@ -21,7 +21,8 @@ internal sealed class ProductionErrorEmailQueue:IAsyncDisposable
     private readonly Task consumer;
     // Protects bounded dedup/rate admission and the single shutdown task, never a network operation.
     private readonly object admission=new();
-    private readonly Dictionary<string,DateTimeOffset> repeats=new(StringComparer.Ordinal);
+    private readonly Dictionary<string,DateTimeOffset> repeats=new(StringComparer.InvariantCultureIgnoreCase);
+    private readonly bool domainPresent = LegacyErrorMailPolicy60.DomainPresent();
     private readonly Queue<DateTimeOffset> admissions=new();
     private Task? shutdown;
     private int stopped;
@@ -41,14 +42,18 @@ internal sealed class ProductionErrorEmailQueue:IAsyncDisposable
     /// <summary>Reserves bounded rate/dedup admission, detaches full stacks and enqueues without waiting for SMTP.</summary>
     internal void Publish(string category,LogLevel level,EventId eventId,SafeLogState state,Exception? error,Guid instance)
     {
-        if(level is not (LogLevel.Error or LogLevel.Critical))return;
+        if (!LegacyErrorMailPolicy60.Allows(level,eventId,state,error,domainPresent)) return;
         lock(admission)
         {
             if(stopped!=0){Interlocked.Increment(ref rejected);return;}
             var now=clock.GetUtcNow();
-            foreach(string key in repeats.Where(x=>now-x.Value>=TimeSpan.FromMinutes(10)).Select(x=>x.Key).ToArray())repeats.Remove(key);
+            foreach(string key in repeats.Where(x=>now-x.Value>=TimeSpan.FromMinutes(20)).Select(x=>x.Key).ToArray())repeats.Remove(key);
             while(admissions.TryPeek(out var oldest)&&now-oldest>=TimeSpan.FromMinutes(1))admissions.Dequeue();
-            string fingerprint=$"{category}|{eventId.Id}|{state}|{error?.GetType().FullName}";
+            var method = error is null ? null : new System.Diagnostics.StackTrace(error,false).GetFrame(0)?.GetMethod();
+            string function = method is System.Reflection.MethodBase frame ? $"{frame.DeclaringType?.FullName}.{frame.Name}" : category;
+            string subject = LegacyErrorEmailFormatter.Subject(new(Guid.Empty,now,category,level,eventId.Id,state.ToString(),new Dictionary<string,string>(),""));
+            // Legacy user-key bug reads Computer twice; body values and event IDs are not duplicate identity.
+            string fingerprint=$"{Environment.MachineName}\n{Environment.MachineName}\n{function}\n{subject}";
             if(repeats.ContainsKey(fingerprint)||admissions.Count>=3){Interlocked.Increment(ref suppressed);return;}
             if(repeats.Count>=128)repeats.Remove(repeats.MinBy(x=>x.Value).Key);
             repeats[fingerprint]=now;admissions.Enqueue(now);

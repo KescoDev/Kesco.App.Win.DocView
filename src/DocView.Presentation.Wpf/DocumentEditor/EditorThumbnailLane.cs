@@ -5,6 +5,7 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
+using DocView.Application;
 using DocView.Domain;
 using DocView.Imaging.Contracts;
 using DocView.Presentation.Core;
@@ -22,6 +23,12 @@ internal sealed class EditorThumbnailLane : ListBox, IDisposable
     private readonly HashSet<PageItem> realized = [];
     private readonly ThumbnailBitmapCache57 bitmaps = new();
     private ImmutableArray<EditingPage> indexed = [];
+    private readonly HashSet<Guid> selectedIds = [];
+    private Dictionary<Guid, EditingPage> itemsById = [];
+    private IReadOnlyList<EditingPageThumbnail>? boundThumbnails;
+    private DocumentEditingAvailability? availability;
+    private bool editorClosed;
+    internal long ProjectionUpdates { get; private set; }
     private ScrollViewer? scroll;
     private DispatcherOperation? measure;
     private DispatcherOperation? reveal;
@@ -62,23 +69,48 @@ internal sealed class EditorThumbnailLane : ListBox, IDisposable
         try
         {
             var pages = editor.State?.Graph.Pages ?? ImmutableArray<EditingPage>.Empty;
-            bool reordered = indexed.Length != pages.Length || !indexed.Select(page => page.Id).SequenceEqual(pages.Select(page => page.Id));
-            if (reordered) { ItemsSource = editor.Pages; ScheduleMeasure(); }
-            indexed = pages;
+            // Immutable graph identity is O(1): full-page renders and command status notifications
+            // must not scan every page or rebind every realized thumbnail.
+            bool graphChanged = indexed != pages;
+            bool selectionChanged = !selectedIds.SetEquals(editor.SelectedPages);
+            bool thumbnailsChanged = !ReferenceEquals(boundThumbnails, editor.VisibleThumbnails);
+            bool accessChanged = availability != editor.State?.Availability || editorClosed != editor.IsClosed;
             var current = editor.ActivePage?.Id;
+            if (!graphChanged && !selectionChanged && !thumbnailsChanged && !accessChanged && activePage == current) return;
+            ProjectionUpdates++;
+            bool reordered = graphChanged && (indexed.Length != pages.Length || !indexed.Select(page => page.Id).SequenceEqual(pages.Select(page => page.Id)));
+            if (reordered)
+            {
+                ItemsSource = editor.Pages;
+                itemsById = pages.ToDictionary(page => page.Id);
+                ScheduleMeasure();
+            }
+            indexed = pages;
+            boundThumbnails = editor.VisibleThumbnails;
+            availability = editor.State?.Availability; editorClosed = editor.IsClosed;
             if (activePage != current || reordered) { activePage = current; ScheduleReveal(); }
             // SelectedItems retains metadata for offscreen rows; recycled containers must not truncate selection.
-            foreach (var page in SelectedItems.Cast<EditingPage>().ToArray())
-                if (!editor.SelectedPages.Contains(page.Id) || editor.FindPage(page.Id) is null) SelectedItems.Remove(page);
-            var selected = SelectedItems.Cast<EditingPage>().Select(page => page.Id).ToHashSet();
-            foreach (var id in editor.SelectedPages)
-                if (!selected.Contains(id) && Items.Cast<EditingPage>().FirstOrDefault(page => page.Id == id) is { } page) SelectedItems.Add(page);
+            if (selectionChanged || reordered)
+            {
+                foreach (var page in SelectedItems.Cast<EditingPage>().ToArray())
+                    if (!editor.SelectedPages.Contains(page.Id) || editor.FindPage(page.Id) is null) SelectedItems.Remove(page);
+                var selected = SelectedItems.Cast<EditingPage>().Select(page => page.Id).ToHashSet();
+                // ItemsSource retains its objects while order is unchanged; use those identities for WPF selection.
+                foreach (var id in editor.SelectedPages)
+                    if (!selected.Contains(id) && itemsById.TryGetValue(id, out var page)) SelectedItems.Add(page);
+                selectedIds.Clear(); selectedIds.UnionWith(editor.SelectedPages);
+            }
+            var thumbnails = thumbnailsChanged || graphChanged || accessChanged
+                ? editor.VisibleThumbnails.ToDictionary(row => row.Page) : null;
             foreach (var row in realized)
             {
-                int index = ItemContainerGenerator.IndexFromContainer(row);
-                if (index >= 0 && index < pages.Length) row.SetPage(pages[index], index + 1);
-                row.Bind(editor.VisibleThumbnails.FirstOrDefault(thumbnail => thumbnail.Page == row.Page?.Id));
-                row.IsSelected = row.Page is { } page && editor.SelectedPages.Contains(page.Id);
+                if (graphChanged)
+                {
+                    int index = ItemContainerGenerator.IndexFromContainer(row);
+                    if (index >= 0 && index < pages.Length) row.SetPage(pages[index], index + 1);
+                }
+                if (thumbnails is not null) row.Bind(row.Page is { } page ? thumbnails.GetValueOrDefault(page.Id) : null);
+                if (selectionChanged || reordered) row.IsSelected = row.Page is { } selectedPage && selectedIds.Contains(selectedPage.Id);
             }
         }
         finally { updating = false; }
@@ -139,6 +171,7 @@ internal sealed class EditorThumbnailLane : ListBox, IDisposable
         if (disposed) return; disposed = true; editor.PropertyChanged -= Changed;
         DetachScroll(); measure?.Abort(); measure = null; reveal?.Abort(); reveal = null;
         foreach (var row in realized) row.Bind(null); realized.Clear(); ItemsSource = null; bitmaps.Clear();
+        itemsById.Clear(); selectedIds.Clear(); boundThumbnails = null; indexed = [];
     }
 
     private sealed class PageItem : ListBoxItem
@@ -158,6 +191,7 @@ internal sealed class EditorThumbnailLane : ListBox, IDisposable
         }
         internal void SetPage(EditingPage page, int number)
         {
+            if (ReferenceEquals(Page, page) && pageNumber == number) return;
             Page = page; pageNumber = number; Opacity = page.IsIncluded ? 1 : .5;
             AutomationProperties.SetAutomationId(this, "Editor.Thumbnail." + page.Id.ToString("N"));
         }

@@ -325,7 +325,7 @@ public sealed partial class ArchiveWorkspaceViewModel : INotifyPropertyChanged, 
             await Task.WhenAll(Content(), LoadLinkCapabilityAsync(revision, cancellationToken));
         }
     }
-    private void Switch(bool catalog, bool search = false, bool shared = false) { IsExternalFile = false; selectionRevision++; selection.Clear(); selectionError = ""; ClearSurface(); if (!search) Search?.Cancel(); if (!shared) Shared?.Cancel(); IsCatalog = catalog; IsSearch = search; IsShared = shared; workPage = null; catalogPage = null; searchPage = null; sharedPage = null; Publish(); }
+    private void Switch(bool catalog, bool search = false, bool shared = false) { IsExternalFile = false; ClearExternalFileSelection(); selectionRevision++; selection.Clear(); selectionError = ""; ClearSurface(); if (!search) Search?.Cancel(); if (!shared) Shared?.Cancel(); IsCatalog = catalog; IsSearch = search; IsShared = shared; workPage = null; catalogPage = null; searchPage = null; sharedPage = null; Publish(); }
     private void ClearSurface() { linkCapability.Cancel(); HasDocumentLinks = false; work.ReadMarks?.CancelAutomatic(); work.Preview?.Clear(); work.Messages?.Clear(); }
     /// <summary>A small presence read runs independently of media; cancellation and revision checks reject recycled-card results.</summary>
     private Task LoadLinkCapabilityAsync(long revision, CancellationToken cancellationToken = default)

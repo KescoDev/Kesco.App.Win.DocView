@@ -1,0 +1,25 @@
+diff --git a/src/DocView.Presentation.Wpf/DocumentLinks/DocumentLinksWindow.cs b/src/DocView.Presentation.Wpf/DocumentLinks/DocumentLinksWindow.cs
+index a93ad9fa..861ea85d 100644
+--- a/src/DocView.Presentation.Wpf/DocumentLinks/DocumentLinksWindow.cs
++++ b/src/DocView.Presentation.Wpf/DocumentLinks/DocumentLinksWindow.cs
+@@ -86,9 +86,10 @@ internal sealed class DocumentLinksWindow : Window
+         tree.ContextMenuOpening += (_, args) =>
+         {
+             menu.Items.Clear(); if (closing || holding || controller.IsBusy || tree.SelectedItem is not DocumentLinkPopupNode node || node.IsPlaceholder) { args.Handled = true; return; }
++            bool Current() => !closing && !holding && !controller.IsBusy && ReferenceEquals(tree.SelectedItem, node);
+             void Item(string caption, string id, Func<Task> action, bool enabled = true)
+-            { var item = new MenuItem { Header = caption, IsEnabled = enabled }; AutomationProperties.SetAutomationId(item, id); item.Click += async (_, _) => await action(); menu.Items.Add(item); }
+-            if (node.Item?.DocumentId is not null) Item("Открыть в новом окне", "Links.OpenDocument", OpenSelectedAsync, openDocument is not null);
++            { var item = new MenuItem { Header = caption, IsEnabled = enabled }; AutomationProperties.SetAutomationId(item, id); item.Click += async (_, _) => { if (Current()) await action(); }; menu.Items.Add(item); }
++            if (node.Item?.DocumentId is { } capturedId) Item("Открыть в новом окне", "Links.OpenDocument", async () => { if (openDocument is not null) { await openDocument(capturedId); Close(); } }, openDocument is not null);
+             if (editor is not null && controller.SelectionFor(node) is { } selected)
+             {
+                 Item("Удалить связь…", "Links.Delete", () => RunMutationAsync(async () =>
+@@ -101,6 +102,7 @@ internal sealed class DocumentLinksWindow : Window
+                 }
+             }
+             if (controller.IncrementalTarget is not null) Item("Повторить дозагрузку", "Links.Next", () => { incremental.Retry(); return Task.CompletedTask; });
++            if (node.Item?.DocumentId is { } clipboardId) LinkedDocumentMenu60.Complete(menu, clipboardId, node.Caption, Current);
+             if (menu.Items.Count == 0) args.Handled = true;
+         };
+         PreviewKeyDown += (_, args) => { if (args.Key == Key.Escape) { args.Handled = true; Close(); } };

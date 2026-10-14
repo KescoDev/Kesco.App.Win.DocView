@@ -14,6 +14,7 @@ internal static class Program
     {
         if (args is not ["--stdio"]) return 2;
         Console.OutputEncoding = new System.Text.UTF8Encoding(false);
+        AppDomain.CurrentDomain.FirstChanceException += LegacySecurityObservation60.OnFirstChance;
         AppDomain.CurrentDomain.UnhandledException += (_, args) =>
         {
             if (args.ExceptionObject is Exception error) LegacyHostFatal59.Record("UnhandledException", error);

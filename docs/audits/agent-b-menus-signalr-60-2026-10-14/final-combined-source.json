@@ -1,0 +1,235 @@
+{
+    "SchemaVersion":  1,
+    "Status": "HISTORICAL: excludes clipboard 67ff6649 and mail failure isolation 4aa24ad1; new combined validation belongs to A R60-I01",
+    "AgentABase":  "80210635d7ff1605b459ccc08fdf93367cbde4f0",
+    "AgentBProduct":  "bbcfd56faef1eeb85bc31bfb916e52e0c18025f8",
+    "Backend":  "Native",
+    "SourceOverrides":  [
+                            {
+                                "Path":  "src/DocView.Application/Content/DocumentContentCatalog.cs",
+                                "Sha256":  "0919ED4E74D08F4400643E6C28533F2E190E94698E6033F2DCCEAF1C9AD0C580"
+                            },
+                            {
+                                "Path":  "src/DocView.Application/Content/DocumentContentCatalog.Display59.cs",
+                                "Sha256":  "37CB8411F64510252BBE693E5C650CFFE5F0D49E0DB67B33232120114CD4B798"
+                            },
+                            {
+                                "Path":  "src/DocView.Application/Content/ThumbnailImageLoad.cs",
+                                "Sha256":  "A5700704B55C4528AAAF6F3D6BBE7FDD97C197AD3AE248721CA58592FD42A512"
+                            },
+                            {
+                                "Path":  "src/DocView.Application/ElectronicForms/TypedElectronicFormMenu60.cs",
+                                "Sha256":  "4D9C6996739D9498A39A6FF2D7C6060F4A2465B2B540F5E971E3D96C2D42ED27"
+                            },
+                            {
+                                "Path":  "src/DocView.Browser.LegacyHost/DocView.Browser.LegacyHost.csproj",
+                                "Sha256":  "11997C16CF41632E4C28160A109A3624A45FC54C9B13A2FDCEE8DDA93A0A2761"
+                            },
+                            {
+                                "Path":  "src/DocView.Browser.LegacyHost/Hosting/LegacyHostFatal59.cs",
+                                "Sha256":  "464F67FB2E02075D1C16A515FED6EC7F96FA5B11773546522888BC81925DDA18"
+                            },
+                            {
+                                "Path":  "src/DocView.Browser.LegacyHost/Hosting/LegacySecurityObservation60.cs",
+                                "Sha256":  "AFD9F4CC62FA09AAEB5AAE4B9FB38ADD153675FBA11DEC0593C8332B17ACC3BD"
+                            },
+                            {
+                                "Path":  "src/DocView.Browser.LegacyHost/Program.cs",
+                                "Sha256":  "5AC1AD6C97D17A32AA5AB117419EAC34DF885E9AA33E5226C07112818747786D"
+                            },
+                            {
+                                "Path":  "src/DocView.Browser.LegacyHost/README.md",
+                                "Sha256":  "FA8A062DE5926EA0F82679019CDD18A1C9B4D511F2875EFF816204EEC9840D55"
+                            },
+                            {
+                                "Path":  "src/DocView.Imaging/Annotations/AnnotationGroupDecoder.cs",
+                                "Sha256":  "3A9EFFEC60242110BECDCCC68894FCE1B7171B692D8E21A3F1ABE2FA3329B73F"
+                            },
+                            {
+                                "Path":  "src/DocView.Imaging/Wang/WangAnnotationRasterSource.cs",
+                                "Sha256":  "EAE28545D98AAE392CBA43EBCBA4D21215E61C36142B68BF289DD2D44697BFDA"
+                            },
+                            {
+                                "Path":  "src/DocView.Imaging/Wang/WangAnnotationValueReader.cs",
+                                "Sha256":  "E4D1516FBE67AB8E1382445BCFA11B199E138171E59DF1A2A07E1DBDF5994BB6"
+                            },
+                            {
+                                "Path":  "src/DocView.Imaging/Wang/WangAnnotationValues.cs",
+                                "Sha256":  "F564FA9073DCF709E517D6331198BDBD735FB79EF35DDCDCDE7CABC641824E12"
+                            },
+                            {
+                                "Path":  "src/DocView.Infrastructure/Configuration/DocumentAnnotationRuntimeOptions.cs",
+                                "Sha256":  "9909586775533952D994482D9BA1E0F69522F17601B5EECE0A6789F2DE641047"
+                            },
+                            {
+                                "Path":  "src/DocView.Infrastructure/Content/LegacyArchiveErrorMailSettings60.cs",
+                                "Sha256":  "BCF53E9EFB388979C24C7D224F1812DF692AA03BBD5F6D9AB14B7C0469F768F9"
+                            },
+                            {
+                                "Path":  "src/DocView.Infrastructure/Content/PageCountMismatchOutbox.cs",
+                                "Sha256":  "60F7880C908C1B71AA466942BC27B9802BF7F63EC28C1E0FF0972DAD67711825"
+                            },
+                            {
+                                "Path":  "src/DocView.Infrastructure/Content/ProcessPageRenderer.cs",
+                                "Sha256":  "CEC07BFDB0CD8CB53850698073887F9CA8407BAFFEC1EF4DB303EA7549A6044D"
+                            },
+                            {
+                                "Path":  "src/DocView.Infrastructure/ElectronicForms/TypedElectronicFormAddress60.cs",
+                                "Sha256":  "2394717465FC16B1CA37560679001584621935122E13E55AB216331E87F5669A"
+                            },
+                            {
+                                "Path":  "src/DocView.Persistence.SqlServer/ElectronicForms/SqlTypedElectronicFormMenu60.cs",
+                                "Sha256":  "CC56774862089612A42BA01C05E1858BAC81A75A48D451589E905E81DE6AE178"
+                            },
+                            {
+                                "Path":  "src/DocView.Presentation.Core/Content/ViewportThumbnailViewModel.cs",
+                                "Sha256":  "AA38177303627FE1945D291ED6661A867567732E99739326694C0E65A4781756"
+                            },
+                            {
+                                "Path":  "src/DocView.Presentation.Core/DocumentListMenus60/DocumentClipboard60.cs",
+                                "Sha256":  "0D1990429B914F6AD9C56C670B948C92295BA68C404312D7E8C5A7B9CACB84E0"
+                            },
+                            {
+                                "Path":  "src/DocView.Presentation.Core/DocumentListMenus60/LegacyListMenu60.cs",
+                                "Sha256":  "0A3235877D22D1865C035EEAA7874EDFAE7902D0E9FA91075E830604143131AF"
+                            },
+                            {
+                                "Path":  "src/DocView.Presentation.Core/ElectronicForms/TypedFormMenuAdmission60.cs",
+                                "Sha256":  "59A92913CE809B1050C57664029B95EB3C714167A5B0718B935301C568968319"
+                            },
+                            {
+                                "Path":  "src/DocView.Presentation.Core/PreviewViewModel/PreviewViewModel.cs",
+                                "Sha256":  "CEBA6E02ED754592EDF66ED874319A094395CEF8BE8E69C5396FE47EF8F2617A"
+                            },
+                            {
+                                "Path":  "src/DocView.Presentation.Wpf/appsettings.json",
+                                "Sha256":  "AB9A25100C0C603A44C5281521832F6FB6DC3A4F4FFAC01BDB7EE93CD3042C4E"
+                            },
+                            {
+                                "Path":  "src/DocView.Presentation.Wpf/Content/ThumbnailLane.cs",
+                                "Sha256":  "C3D9A43B28542A3B9B3C28B4F105B9FBCAE65B4A69859EEEB10B5E9D0CFB52F8"
+                            },
+                            {
+                                "Path":  "src/DocView.Presentation.Wpf/DocumentLinks/DocumentLinksWindow.cs",
+                                "Sha256":  "14857D287947EE79AE23C7942A434786A01A0959FCB829553956B14B80372BCF"
+                            },
+                            {
+                                "Path":  "src/DocView.Presentation.Wpf/DocumentLinks/SimilarDocumentsWindow.cs",
+                                "Sha256":  "61BA244D579429C11045E63BEB04BE8961F79AD220910964D86592DEC3FA8FED"
+                            },
+                            {
+                                "Path":  "src/DocView.Presentation.Wpf/DocumentListMenus60/CandidateDocumentMenu60.cs",
+                                "Sha256":  "ECBD5C750309DBC9C440C166756B7DF490064436F4BCA0AF90EF5CAA87930B04"
+                            },
+                            {
+                                "Path":  "src/DocView.Presentation.Wpf/DocumentListMenus60/EditorListMenuCommands60.cs",
+                                "Sha256":  "84864B8E7C69FD543C7DE9BB6ECF37A1213722F5B9F291938761D858630CE1FE"
+                            },
+                            {
+                                "Path":  "src/DocView.Presentation.Wpf/DocumentListMenus60/LegacyListMenuBuilder60.cs",
+                                "Sha256":  "1ECCD26E3C808F1A3FEA92B54D9794DAD39E0A73582A5123A7F0115C7AF2366E"
+                            },
+                            {
+                                "Path":  "src/DocView.Presentation.Wpf/DocumentListMenus60/LinkedDocumentMenu60.cs",
+                                "Sha256":  "3A738CB62CB2C133F70895DBCB57115965988D075897784ACCDA170EFBC1C2A3"
+                            },
+                            {
+                                "Path":  "src/DocView.Presentation.Wpf/DocumentListMenus60/MainWindow.FileListMenu60.cs",
+                                "Sha256":  "413881034569E59DD845EBA943A6D917E77B2E794F08529D677C54CF03302725"
+                            },
+                            {
+                                "Path":  "src/DocView.Presentation.Wpf/DocumentListMenus60/MainWindow.ListMenuBindings60.cs",
+                                "Sha256":  "0B127C394F843A9AB60FE7516E2E3FADB8BD925638BE65FEDEC9508F26899B60"
+                            },
+                            {
+                                "Path":  "src/DocView.Presentation.Wpf/DocumentListMenus60/MainWindow.MenuConsumerPorts60.cs",
+                                "Sha256":  "C52F34A3792AEF402BD9C592BF51F4FE38040C1B48DB466C91C755F3BB5E6681"
+                            },
+                            {
+                                "Path":  "src/DocView.Presentation.Wpf/ElectronicForms/MainWindow.TypedFormMenus60.cs",
+                                "Sha256":  "26E03231286BFDD2D7DF6FEF094EAD0BFE15FD17411709E98A45A5C3EBF24B01"
+                            },
+                            {
+                                "Path":  "src/DocView.Presentation.Wpf/ElectronicForms/TypedElectronicFormWindow60.cs",
+                                "Sha256":  "210E08E94C3D42654C529D8F56C0646122ADE9BCB3B3153B540953714DD323B6"
+                            },
+                            {
+                                "Path":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.cs",
+                                "Sha256":  "176CC481948F9F4A61E058AA7B094C7B72B68D12665469BBBEA3F937887CAEB5"
+                            },
+                            {
+                                "Path":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.DocumentMenu.cs",
+                                "Sha256":  "1E99BEF42F329F834297B87CA7B2EFB7FDEBB0267339AD793DEA6E8B20CAE19D"
+                            },
+                            {
+                                "Path":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.MenuConsumers60.cs",
+                                "Sha256":  "2A382B5FA4E274B45CACCD382CCA3CC4492501AD41F070263972858E03B2F973"
+                            },
+                            {
+                                "Path":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.MenuWork60.cs",
+                                "Sha256":  "DF2A6FF80C6E241A4369477F132C5FE8F2FC8CFBF3FA9FB59A477E5ABA438E79"
+                            },
+                            {
+                                "Path":  "src/DocView.Presentation.Wpf/Program.cs",
+                                "Sha256":  "99FC76FF460CB41D648DBA73DC6187B40405D1CA4071F1164718DA9B6E2D9797"
+                            },
+                            {
+                                "Path":  "tests/DocView.Tests/AnnotationEncodingDefault60Tests.cs",
+                                "Sha256":  "34F9CE3EB9589A86785A4458C0316290DC619C2DC3109B4FA27431A1F5D5E505"
+                            },
+                            {
+                                "Path":  "tests/DocView.Tests/ArchiveMetadataDisplay60Tests.cs",
+                                "Sha256":  "FD50901FC6587DA99AC326E9A68D8F42F84F6BE3965ED42ED35F163608594707"
+                            },
+                            {
+                                "Path":  "tests/DocView.Tests/ArchivePageCountMismatch60Tests.cs",
+                                "Sha256":  "FBA8CF093AB7024AA44EA016036EDD77EF954CECFEB9C90102D602AA3712B08B"
+                            },
+                            {
+                                "Path":  "tests/DocView.Tests/DocumentClipboard60Tests.cs",
+                                "Sha256":  "A761A47F22442DA0E242D735C1A76D4E61692F316603A225DDB148C86D10CB39"
+                            },
+                            {
+                                "Path":  "tests/DocView.Tests/LegacyListMenu60Tests.cs",
+                                "Sha256":  "2D98E28A5BA9D490D8E639E5E550990A638BAB1809CAA87D85CBFE9A0188A356"
+                            },
+                            {
+                                "Path":  "tests/DocView.Tests/TypedElectronicFormMenu60Tests.cs",
+                                "Sha256":  "517C3A82D60D76B3FC4250EBB65AD04F0976C27CB4A260BDC700BFB999D2DA63"
+                            },
+                            {
+                                "Path":  "tools/validation/additional-corpus-60/ArchiveCorpus60.cs",
+                                "Sha256":  "D4497FC8BC5BB5FE1B35D40E9DD373B74DD632A9C1339EC5972ABC9F33F7F541"
+                            },
+                            {
+                                "Path":  "tools/validation/additional-corpus-60/Corpus60.csproj",
+                                "Sha256":  "5277A20BBA4A715830C5181A83B975B242B2F3EB5EBAD1D3688CBC731A031B4E"
+                            },
+                            {
+                                "Path":  "tools/validation/additional-corpus-60/Program.cs",
+                                "Sha256":  "8984CCFBD7E2C3EDD1ACBA327C6E8FD122557842E93248E3B0EFF2883D4CE55B"
+                            },
+                            {
+                                "Path":  "tools/validation/additional-corpus-60/README.md",
+                                "Sha256":  "08ABDF6F5625EF1464CFACEEA3EFA99AC1788F9DC0AB6793EB2E72CAEB589D23"
+                            },
+                            {
+                                "Path":  "tools/validation/additional-corpus-60/Test-Corpus60.ps1",
+                                "Sha256":  "17717D9E257B2817A1BDDFAF21D685112C907EC8190BBC07D887D8B4B67E38C6"
+                            },
+                            {
+                                "Path":  "tools/validation/additional-corpus-60/WangEncoding60Checks.cs",
+                                "Sha256":  "885E31F856C2C71DE6F007D5CF3EF15C6167C956C6B2F84252D38A7726C533C0"
+                            },
+                            {
+                                "Path":  "tools/validation/menus-60/MenuProbe60.csproj",
+                                "Sha256":  "F87CB019502C850CC56F9AAB8F5A68191041302618940A8A57D3975917BC3378"
+                            },
+                            {
+                                "Path":  "tools/validation/menus-60/Program.cs",
+                                "Sha256":  "0FEC6F6A5A6CF695374E42C24250A7E0E5F3E97F56F7D3F22B0179438024A354"
+                            }
+                        ],
+    "ProtectedFileUnchanged":  true,
+    "ProductMerge":  false
+}

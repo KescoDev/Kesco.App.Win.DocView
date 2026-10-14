@@ -1,0 +1,12 @@
+diff --git a/src/DocView.Presentation.Wpf/MainWindow/MainWindow.cs b/src/DocView.Presentation.Wpf/MainWindow/MainWindow.cs
+index ed81fe87..1453a349 100644
+--- a/src/DocView.Presentation.Wpf/MainWindow/MainWindow.cs
++++ b/src/DocView.Presentation.Wpf/MainWindow/MainWindow.cs
+@@ -423,6 +423,7 @@ internal sealed partial class MainWindow : Window
+                 if (contentSurface?.TryCancelStampPlacement() != true) workspace.Cancel();
+             }
+             if (e.Key == Key.F7) { e.Handled = true; if (sendMessage?.Command is AsyncUiCommand send) await send.ExecuteAsync(); }
++            if (TryExecuteDocumentListShortcut60(e.Key, Keyboard.Modifiers)) { e.Handled = true; return; }
+             if (e.Key == Key.W && Keyboard.Modifiers == ModifierKeys.Control)
+             { e.Handled = true; if (shell.Commands.TryGetValue("Menu.NewWindow", out var command)) await command.ExecuteAsync(); }
+             if (Keyboard.Modifiers == ModifierKeys.Control && Keyboard.FocusedElement is not TextBoxBase && e.Key is Key.Z or Key.Y)

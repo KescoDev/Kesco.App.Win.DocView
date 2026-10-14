@@ -7,6 +7,42 @@ namespace DocView.Tests;
 
 public sealed class EditingRenditionThumbnailTests
 {
+    [Fact]
+    public void ThousandLegacySizedThumbnailsSurviveReverseTraversalWithFullPageCacheOff()
+    {
+        var type = typeof(DocumentEditingSession).Assembly.GetType("DocView.Application.EditingRenditionCache", true)!;
+        var cache = Activator.CreateInstance(type, BindingFlags.NonPublic | BindingFlags.Instance, null, [null], null)!;
+        object? Call(string name, params object?[] args) => type.GetMethod(name, BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(cache, args);
+        var owner = Guid.NewGuid();
+        var keys = new List<object>();
+        var changedPage = Page();
+        for (int i = 0; i < 1000; i++)
+        {
+            var page = i == 0 ? changedPage : Page();
+            var request = new RenderEditingPage(page.Id, 1, ThumbnailProfile.Width, ThumbnailProfile.Height, Purpose: DocumentRenderPurpose.Thumbnail);
+            var key = Call("Capture", owner, request, new EditingAnnotationView(), page)!;
+            keys.Add(key);
+            Call("Put", key, new PageFrame(1000, 110, 110, new byte[110 * 110 * 4], 0) { Purpose = PageRenderPurpose.Thumbnail });
+        }
+        // Replacing the same page repeatedly must not evict unrelated pages.
+        for (int i = 0; i < 100; i++)
+        {
+            changedPage = changedPage with { ArtifactId = Guid.NewGuid() };
+            var request = new RenderEditingPage(changedPage.Id, i + 2, 110, 110, Purpose: DocumentRenderPurpose.Thumbnail);
+            keys[0] = Call("Capture", owner, request, new EditingAnnotationView(), changedPage)!;
+            Call("Put", keys[0], new PageFrame(1000, 110, 110, new byte[110 * 110 * 4], 0) { Purpose = PageRenderPurpose.Thumbnail });
+        }
+        Call("RemoveFullPages", owner);
+        foreach (var key in keys.AsEnumerable().Reverse())
+        {
+            object?[] args = [key, null];
+            Assert.True((bool)Call("TryGet", args)!);
+            Assert.NotNull(args[1]);
+        }
+        Assert.Equal((1000L * 110 * 110 * 4, 1000), Call("Stats", DocumentRenderPurpose.Thumbnail));
+        Call("RemoveOwner", owner);
+        Assert.Equal((0L, 0), Call("Stats", DocumentRenderPurpose.Thumbnail));
+    }
     private static EditingPage Page() => new(Guid.NewGuid(), Guid.NewGuid(), 0, new(100, 200, 96, 96, EditingCoordinateSpace.Pixels), new(0), new(0, 0, 100, 200));
     [Fact]
     public void ThumbnailCacheIgnoresRevisionViewAndOutputLayersButKeepsEveryPhysicalIdentity()

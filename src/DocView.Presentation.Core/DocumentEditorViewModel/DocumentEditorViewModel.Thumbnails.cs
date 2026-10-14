@@ -228,7 +228,7 @@ public sealed partial class DocumentEditorViewModel
                         }
                         if (closed || !demand || epoch != refresh || source.IsCancellationRequested || !owner.IsThumbnailPageCurrent(page)) continue;
                         rotationsRefreshed = epoch;
-                        var request = new RenderEditingPage(page.Id, published.State.Graph.Revision, 240, 320,
+                        var request = new RenderEditingPage(page.Id, published.State.Graph.Revision, ThumbnailProfile.Width, ThumbnailProfile.Height,
                             new() { Mode = EditingAnnotationViewMode.Hidden }, DocumentRenderPurpose.Thumbnail) { ForceRefresh = refreshPages.Contains(page.Id) };
                         owner.ThumbnailExecuteCount++;
                         var result = await owner.view.DraftOwner.ExecuteAsync(request, source.Token);

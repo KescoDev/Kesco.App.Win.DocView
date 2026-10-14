@@ -26,7 +26,7 @@ internal static class WangAnnotationRasterSource
                     WangAnnotationValueReader.HasDecodingFailure(values.Original.BorrowPayload(block).Span, values.SourceCodePage)) : null;
             throw new UnsupportedDocumentFeaturesException() { Diagnostic = new("WangValues", "DocumentValuesRejected",
                 values.Issues[0].ToString(), Actual: values.Issues.Length, CodePage: values.SourceCodePage)
-                { CodePageSource = values.SourceCodePage > 0 ? "ExplicitArchiveProfile" : "Unknown",
+                { CodePageSource = values.UsedEncodingFallback ? "Utf8Fallback1251" : values.SourceCodePage > 0 ? "ExplicitArchiveProfile" : "Unknown",
                   EncodingField = encodedField?.Name, EncodedFieldBytes = encodedField?.DataLength } };
         }
         var removed = plan is null || plan.Removed.IsDefault ? [] : plan.Removed.ToHashSet();

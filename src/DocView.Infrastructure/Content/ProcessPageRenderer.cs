@@ -19,7 +19,8 @@ internal sealed class PrivatePageDecodeFailureException(string code) : Exception
 /// The optional archive codepage is captured once by startup configuration, shared with editing, and never
 /// inferred or changed during this renderer/cache lifetime. Null leaves unknown Wang text opaque.
 /// </remarks>
-public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRenderer> logger, int? sourceCodePage = null, IManagementDiagnostics? management = null) : IImagePageRenderer, IImagePageCacheValidator, IImageRegionRenderer, IThumbnailImagePageRenderer
+public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRenderer> logger, int? sourceCodePage = null, IManagementDiagnostics? management = null,
+    IPageCountMismatchOutbox? mismatchOutbox = null, TimeProvider? notificationTimeProvider = null) : IImagePageRenderer, IImagePageCacheValidator, IImageRegionRenderer, IThumbnailImagePageRenderer
 {
     // Protects the request/response pairing and process lifecycle from overlapping callers.
     private readonly SemaphoreSlim gate = new(1, 1);
@@ -31,6 +32,14 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
     private int forceCpu;
     private bool processUsesCpu;
     private bool terminationUnconfirmed;
+    private readonly IPageCountMismatchOutbox mismatchNotifications = mismatchOutbox ?? FilePageCountMismatchOutbox.CreateRegistryConnected(logger);
+    private readonly SemaphoreSlim notificationGate = new(1, 1);
+    private readonly TimeProvider notificationClock = notificationTimeProvider ?? TimeProvider.System;
+    private DateTimeOffset notificationRetryAfter;
+    private readonly object observedCountsSync = new();
+    private readonly Dictionary<(Guid Copy, long? Bytes, int DatabasePages), (int Pages, long? Bytes)> observedCounts = [];
+    private sealed class ArchivePageCountMismatch(PageRequest request, long actual, bool size = false) : Exception
+    { internal PageRequest Request { get; } = request; internal long Actual { get; } = actual; internal bool Size { get; } = size; }
 
     /// <summary>Signals a completed transport teardown eligible for one read-only CPU recovery attempt.</summary>
     private sealed class PreviewTransportFailureException : Exception { }
@@ -55,7 +64,80 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
             throw new PreviewException("Для документа стенда требуется отдельный просмотрщик сохранённых файлов.");
         var requests = image.ArchiveRoots.Take(16).Select(root => new PageRequest(ArchiveImagePath.Resolve(root, image.ImageId, image.Format),
             pageIndex, maxWidth, maxHeight, quarterTurns, image.DeclaredBytes, image.Format, image.DeclaredPages, Region: region, SourceCodePage: annotationCodePage, Purpose: purpose)).ToArray();
-        return RenderWithFallbackAsync(requests, image.ImageId, cancellationToken);
+        return RenderArchiveCompatibleAsync(requests, image, cancellationToken);
+    }
+
+    private async Task<PageFrame> RenderArchiveCompatibleAsync(PageRequest[] requests, DocumentImage image, CancellationToken token)
+    {
+        var correctedRequests = requests.Select(request =>
+        {
+            lock (observedCountsSync)
+                return observedCounts.TryGetValue((CopyIdentity(request.FilePath), request.ExpectedBytes, request.ExpectedPages), out var count)
+                    ? request with { ExpectedPages = count.Pages, ExpectedBytes = count.Bytes } : request;
+        }).ToArray();
+        bool discovered = false;
+        for (int attempt = 0; attempt < 3; attempt++)
+        {
+            try
+            {
+                var frame = await RenderWithFallbackAsync(correctedRequests, image.ImageId, token).ConfigureAwait(false);
+                var corrected = discovered ? correctedRequests.Single() : correctedRequests.FirstOrDefault(
+                    request => CopyIdentity(request.FilePath) == frame.SourceEvidence?.CopyId);
+                if (corrected is null) return frame;
+                long actualBytes = corrected.ExpectedBytes ?? frame.SourceEvidence?.Stamp.Bytes ?? 0;
+                if (!discovered && frame.PageCount == image.DeclaredPages &&
+                    (image.DeclaredBytes is null || image.DeclaredBytes == actualBytes)) return frame;
+                var copyId = CopyIdentity(corrected.FilePath);
+                lock (observedCountsSync)
+                {
+                    if (observedCounts.Count >= 128) observedCounts.Clear();
+                    observedCounts[(copyId, image.DeclaredBytes, image.DeclaredPages)] = (frame.PageCount, actualBytes);
+                }
+                await NotifyMismatchAsync(new(image.ImageId, image.DeclaredPages, frame.PageCount,
+                    image.DeclaredBytes, copyId, actualBytes), token).ConfigureAwait(false);
+                return frame;
+            }
+            catch (ArchivePageCountMismatch mismatch)
+            {
+                discovered = true;
+                correctedRequests = [mismatch.Size ? mismatch.Request with { ExpectedBytes = mismatch.Actual }
+                    : mismatch.Request with { ExpectedPages = checked((int)mismatch.Actual) }];
+            }
+        }
+        throw new PreviewException("Метаданные файла изменяются во время открытия. Повторите загрузку.");
+    }
+
+    private async Task NotifyMismatchAsync(PageCountMismatchNotice notice, CancellationToken token)
+    {
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token);
+        await notificationGate.WaitAsync(linked.Token).ConfigureAwait(false);
+        try
+        {
+            linked.Token.ThrowIfCancellationRequested();
+            // A failed storage location is shared by all pages/images in this renderer.
+            // Retry only on later demand, never once per thumbnail or in a background loop.
+            if (notificationClock.GetUtcNow() < notificationRetryAfter) return;
+            try
+            {
+                await mismatchNotifications.EnqueueAsync(notice, linked.Token).ConfigureAwait(false);
+                linked.Token.ThrowIfCancellationRequested();
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+            {
+                // Cancellation wins even if the interrupted filesystem operation reports IO failure.
+                linked.Token.ThrowIfCancellationRequested();
+                notificationRetryAfter = notificationClock.GetUtcNow().AddMinutes(1);
+                logger.LogError(new EventId(2119, "ArchiveMetadataNotificationWriteFailed"),
+                    "Archive metadata notification was not persisted; displaying recovered image {ImageId}. Failure {ExceptionType}; next demand may retry after {RetryAfter}",
+                    notice.ImageId, error.GetType().Name, notificationRetryAfter);
+                return;
+            }
+            notificationRetryAfter = default;
+            logger.LogWarning(new EventId(2117, "ArchiveMetadataNotificationAccepted"),
+                "Archive metadata notification accepted by pending connector or legacy duplicate suppression; not sent: image {ImageId}, expected pages {Expected}, actual pages {Actual}, expected bytes {Bytes}, actual bytes {ActualBytes}, copy {CopyId}",
+                notice.ImageId, notice.DatabasePages, notice.ActualPages, notice.Bytes, notice.ActualBytes, notice.CopyId);
+        }
+        finally { notificationGate.Release(); }
     }
 
     /// <summary>Infrastructure-only immutable private-source path; caller owns the artifact read and fresh authority.</summary>
@@ -134,6 +216,14 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
                         reply.Failure?.ExpectedFormat, reply.Failure?.ActualFormat, request.ExpectedBytes, request.ExpectedPages);
                     if (imageId == 0) throw new PrivatePageDecodeFailureException(reply.Error is "MissingFile" or "AccessDenied" or "UnsupportedContent" or
                         "Unsupported" or "PageRange" or "IntegrityViolation" ? reply.Error : "DecodeFailed");
+                    if (imageId > 0 && reply.Error == "IntegrityViolation" &&
+                        reply.Failure is { Stage: "SourceMetadata", Reason: "PageCountMismatch", Actual: > 0 and <= 32768 } mismatch &&
+                        mismatch.Expected == request.ExpectedPages && request.ExpectedPages > 0)
+                        throw new ArchivePageCountMismatch(request, checked((int)mismatch.Actual.Value));
+                    if (imageId > 0 && reply.Error == "IntegrityViolation" &&
+                        reply.Failure is { Stage: "SourceMetadata", Reason: "ByteLengthMismatch", Actual: > 0 } size &&
+                        size.Expected == request.ExpectedBytes && request.ExpectedBytes is > 0)
+                        throw new ArchivePageCountMismatch(request, size.Actual.Value, size: true);
                     if (reply.Error == "MissingFile") continue;
                     if (request.Purpose == PageRenderPurpose.Thumbnail)
                         throw new ThumbnailRenderException(reply.Error, reply.Failure, "Не удалось загрузить миниатюры. Обновите документ и проверьте архивную копию.");
@@ -186,6 +276,7 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
             throw new PreviewTransportFailureException();
         }
         catch (PrivatePageDecodeFailureException) { throw; }
+        catch (ArchivePageCountMismatch) { throw; }
         catch (ThumbnailRenderException) { throw; }
         catch (PreviewException) { throw; }
         catch (Exception error)
@@ -216,8 +307,8 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
         try
         {
             await gate.WaitAsync(linked.Token).ConfigureAwait(false); acquired = true; ObjectDisposedException.ThrowIf(disposed, this);
-            var request = new PageRequest(path, 0, 1, 1, ExpectedBytes: image.DeclaredBytes, ExpectedFormat: image.Format,
-                ExpectedPages: image.DeclaredPages, ProbeOnly: true); PageProtocol.Validate(request); EnsureStarted();
+            var request = new PageRequest(path, 0, 1, 1, ExpectedBytes: expected.Bytes, ExpectedFormat: image.Format,
+                ExpectedPages: cached.PageCount, ProbeOnly: true); PageProtocol.Validate(request); EnsureStarted();
             byte[] json = JsonSerializer.SerializeToUtf8Bytes(request);
             if (json.Length > PageProtocol.MaxHeaderBytes) throw new InvalidDataException("Unbounded cache probe.");
             byte[] prefix = new byte[4]; BinaryPrimitives.WriteInt32LittleEndian(prefix, json.Length);
@@ -303,9 +394,10 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
     /// <summary>Cancels any request, observes its exit and closes the owned process; no worker survives window shutdown.</summary>
     public async ValueTask DisposeAsync()
     {
-        if (disposed) return;
         lifetime.Cancel(); await gate.WaitAsync().ConfigureAwait(false);
-        try { if (disposed) return; await StopAsync().ConfigureAwait(false); disposed = true; }
+        try { if (!disposed) { await StopAsync().ConfigureAwait(false); disposed = true; } }
         finally { gate.Release(); }
+        if (mismatchOutbox is null && mismatchNotifications is IAsyncDisposable owned)
+            await owned.DisposeAsync().ConfigureAwait(false);
     }
 }

@@ -1,0 +1,31 @@
+{
+  "Passed": true,
+  "Theme": "Light",
+  "Failure": null,
+  "Checks": [
+    "ZeroArchiveSelectionHasNoDocumentCommands",
+    "ActualMainMenuCopiesCapturedCode",
+    "KeyboardAdapterUsesSameCapturedCode",
+    "ActualMainMenuCopiesName",
+    "MenuOpeningDoesNotReloadCard",
+    "ActualPopupRendered:Light",
+    "StaleMenuCannotCopyAnotherRow",
+    "MultipleSelectionDoesNotAcquireSingleRowClipboard",
+    "MultipleSelectionDoesNotAcquireImageDelete",
+    "NoEdgeSeparators:Archive",
+    "NoAdjacentSeparators:Archive",
+    "NoEdgeSeparators:DiskImages",
+    "NoAdjacentSeparators:DiskImages",
+    "NoEdgeSeparators:Scanner",
+    "NoAdjacentSeparators:Scanner",
+    "NoEdgeSeparators:OuterScanner",
+    "NoAdjacentSeparators:OuterScanner",
+    "BorrowedCommandRejectsStaleTarget",
+    "LinkedMenuSourceOrder",
+    "LinkedMenuCopiesCapturedId",
+    "LinkedMenuRejectsStaleTarget"
+  ],
+  "ActualWpf": true,
+  "SyntheticArchive": true,
+  "ProductionSql": false
+}

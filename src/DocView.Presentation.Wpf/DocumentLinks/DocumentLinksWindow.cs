@@ -32,9 +32,13 @@ internal sealed class DocumentLinksWindow : Window
     private Task mutation = Task.CompletedTask;
     private bool holding;
     private readonly IncrementalGrid59 incremental;
+    internal Func<int, string?>? HttpLink60 { get; }
+    internal Func<int, IReadOnlyList<DocumentOpenTarget60>>? ExistingWindows60 { get; }
     internal DocumentLinksWindow(DocumentLinkPopupViewModel controller, FrameworkElement anchor, Func<int, Task>? openDocument = null,
-        Func<Window, DocumentLinksViewModel>? editorFactory = null, Action<int>? publish = null, bool startCreate = false)
+        Func<Window, DocumentLinksViewModel>? editorFactory = null, Action<int>? publish = null, bool startCreate = false,
+        Func<int, string?>? httpLink = null, Func<int, IReadOnlyList<DocumentOpenTarget60>>? existingWindows = null)
     {
+        HttpLink60 = httpLink; ExistingWindows60 = existingWindows;
         this.controller = controller; this.openDocument = openDocument; Title = "Связи документа"; DesktopLanguagePresentation.Mark(this, Window.TitleProperty); Width = 296; Height = 200; FontSize = 11;
         LegacyParityVisuals.Dialog(this);
         this.publish = publish; editor = editorFactory?.Invoke(this);
@@ -86,9 +90,10 @@ internal sealed class DocumentLinksWindow : Window
         tree.ContextMenuOpening += (_, args) =>
         {
             menu.Items.Clear(); if (closing || holding || controller.IsBusy || tree.SelectedItem is not DocumentLinkPopupNode node || node.IsPlaceholder) { args.Handled = true; return; }
+            bool Current() => !closing && !holding && !controller.IsBusy && ReferenceEquals(tree.SelectedItem, node);
             void Item(string caption, string id, Func<Task> action, bool enabled = true)
-            { var item = new MenuItem { Header = caption, IsEnabled = enabled }; AutomationProperties.SetAutomationId(item, id); item.Click += async (_, _) => await action(); menu.Items.Add(item); }
-            if (node.Item?.DocumentId is not null) Item("Открыть в новом окне", "Links.OpenDocument", OpenSelectedAsync, openDocument is not null);
+            { var item = new MenuItem { Header = caption, IsEnabled = enabled }; AutomationProperties.SetAutomationId(item, id); item.Click += async (_, _) => { if (Current()) await action(); }; menu.Items.Add(item); }
+            if (node.Item?.DocumentId is { } capturedId) Item("Открыть в новом окне", "Links.OpenDocument", async () => { if (openDocument is not null) { await openDocument(capturedId); Close(); } }, openDocument is not null);
             if (editor is not null && controller.SelectionFor(node) is { } selected)
             {
                 Item("Удалить связь…", "Links.Delete", () => RunMutationAsync(async () =>
@@ -101,6 +106,9 @@ internal sealed class DocumentLinksWindow : Window
                 }
             }
             if (controller.IncrementalTarget is not null) Item("Повторить дозагрузку", "Links.Next", () => { incremental.Retry(); return Task.CompletedTask; });
+            if (node.Item?.DocumentId is { } clipboardId) LinkedDocumentMenu60.Complete(menu, clipboardId, node.Caption, Current,
+                HttpLink60?.Invoke(clipboardId), ExistingWindows60?.Invoke(clipboardId).Select(target => (target.Caption, target.IsAvailable, target.OpenAsync)).ToArray(),
+                error => { status.Text = error.Message; status.Visibility = Visibility.Visible; });
             if (menu.Items.Count == 0) args.Handled = true;
         };
         PreviewKeyDown += (_, args) => { if (args.Key == Key.Escape) { args.Handled = true; Close(); } };

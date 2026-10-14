@@ -276,7 +276,8 @@ internal sealed partial class MainWindow
         if (closing || catalogDialog is not null || workWindow is not null || (create ? !shell.CanOpenDocumentProperties : !workspace.HasDocumentLinks) || workspace.Details is not { } details || workspace.ReadContext is not { } context || linksButton is null) return;
         var dialog = new DocumentLinksWindow(workspace.Catalog.CreateLinkPopup(context, details.DocumentId), linksButton,
             documentWindowFactory is null ? null : id => OpenDocumentAsync(new DocumentNodeContext(details.DocumentId), id),
-            linkEditorFactory is null ? null : owner => linkEditorFactory(new(context, details.DocumentId), owner), PublishDocumentMutation, create)
+            linkEditorFactory is null ? null : owner => linkEditorFactory(new(context, details.DocumentId), owner), PublishDocumentMutation, create,
+            id => CaptureDocumentHttpLink60(id), CaptureExistingDocumentTargets60)
         { Owner = this }; catalogDialog = dialog; UpdateState();
         bool pin = await dialog.PickAsync(); catalogDialog = null;
         if (!closing && pin) await workspace.PinAndSelectAsync(details.DocumentId); UpdateState();

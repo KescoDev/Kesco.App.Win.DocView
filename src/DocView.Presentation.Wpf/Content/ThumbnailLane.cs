@@ -90,7 +90,7 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
             if (controller is not null) controller.PropertyChanged -= Changed;
             bitmaps.Clear(); controller = preview.Thumbnails; if (controller is not null) controller.PropertyChanged += Changed; wanted = null; BindRows();
         }
-        int next = preview.IsContentBusy ? 0 : preview.SelectedImage?.Pages ?? 0;
+        int next = preview.IsContentBusy ? 0 : preview.NavigationPageCount;
         if (next == 0 && preview.SelectedImage is not null) next = preview.Frame?.PageCount ?? 0;
         if (next != count) { count = next; pages.ItemsSource = new PageIndices(count); wanted = null; }
         SynchronizeCurrentPage();
@@ -146,7 +146,8 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
         var visible = IsVisible && IsLoaded ? pages.Realized.Where(row => row.ActualHeight > 0 && row.IsVisible)
             .Where(row => { double top = row.TranslatePoint(new Point(), pages).Y; return top < pages.ActualHeight && top + row.ActualHeight > 0; })
             .OrderBy(row => row.Index).Take(128).Select(row => row.Index).ToArray() : [];
-        var image = preview.IsContentBusy ? null : preview.SelectedImage; var scope = preview.ContentContext; int rotation = preview.QuarterTurns;
+        // Core updates the affected row in place. A page angle is not a new source for the entire lane.
+        var image = preview.IsContentBusy ? null : preview.SelectedImage; var scope = preview.ContentContext; int rotation = 0;
         if (wanted is { } previous && previous.Image == image && previous.Context == scope && previous.Rotation == rotation && previous.Pages.SequenceEqual(visible)) return;
         if (wanted is { } old && (old.Image != image || old.Context != scope || old.Rotation != rotation)) request?.Cancel();
         wanted = new(scope, image, rotation, visible, ++generation, origin); changes.Writer.TryWrite(wanted);

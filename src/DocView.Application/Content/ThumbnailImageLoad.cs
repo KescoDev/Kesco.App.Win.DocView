@@ -24,6 +24,9 @@ public sealed class ThumbnailImageLoad
     public const int MaximumBatch = 128;
     internal DocumentImage Source { get; }
     internal DocumentImageMetadata Metadata { get; }
+    private int observedPageCount;
+    public int DisplayPageCount => Volatile.Read(ref observedPageCount) is > 0 and var observed ? observed : Metadata.Pages;
+    internal void ObservePageCount(int count) { if (count <= 0) throw new ArgumentOutOfRangeException(nameof(count)); Volatile.Write(ref observedPageCount, count); }
     internal ConcurrentDictionary<int, int> Rotations { get; } = new();
     internal SemaphoreSlim Gate { get; } = new(1, 1);
     internal bool AllRotationsPrepared { get; set; }
@@ -91,7 +94,7 @@ public sealed partial class DocumentContentCatalog
     public Task PrepareThumbnailRotationsAsync(ThumbnailImageLoad loaded, IReadOnlyList<int> pages, CancellationToken token)
         => Run("Content.ThumbnailRotations", async ct =>
         {
-            if (pages.Count > ThumbnailImageLoad.MaximumBatch + 2 || pages.Any(x => x < 0 || loaded.Metadata.Pages > 0 && x >= loaded.Metadata.Pages))
+            if (pages.Count > ThumbnailImageLoad.MaximumBatch + 2 || pages.Any(x => x < 0 || loaded.DisplayPageCount > 0 && x >= loaded.DisplayPageCount))
                 throw new ArgumentException("Invalid rotation demand.");
             if(loaded.AllRotationsPrepared) return true;
             await loaded.Gate.WaitAsync(ct).ConfigureAwait(false);
@@ -124,9 +127,9 @@ public sealed partial class DocumentContentCatalog
             int effective = (rotation + loaded.Rotation(page)) % 4;
             if (rotation is < 0 or > 3 || page < 0) throw new ArgumentOutOfRangeException(nameof(page));
             if (renderer is not IThumbnailImagePageRenderer thumbnails) throw new NotSupportedException("Base-only thumbnail renderer is required.");
-            var frame = await thumbnails.RenderThumbnailAsync(loaded.Source with { StoredQuarterTurns = loaded.Rotation(page) }, page, 240, 320, effective, ct).ConfigureAwait(false);
+            var frame = await thumbnails.RenderThumbnailAsync(loaded.Source with { StoredQuarterTurns = loaded.Rotation(page) }, page, ThumbnailProfile.Width, ThumbnailProfile.Height, effective, ct).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested();
-            if (frame.Purpose != PageRenderPurpose.Thumbnail || frame.PageCount <= page || frame.Width is < 1 or > 240 || frame.Height is < 1 or > 320 ||
+            if (frame.Purpose != PageRenderPurpose.Thumbnail || frame.PageCount <= page || frame.Width is < 1 or > ThumbnailProfile.Width || frame.Height is < 1 or > ThumbnailProfile.Height ||
                 frame.Pixels.LongLength != (long)frame.Width * frame.Height * 4) throw new InvalidDataException("Invalid base thumbnail frame.");
             if (frame.SourceGeometry is { } geometry)
             {

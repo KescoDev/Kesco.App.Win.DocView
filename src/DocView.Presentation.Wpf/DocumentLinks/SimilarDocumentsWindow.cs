@@ -20,8 +20,10 @@ internal sealed class SimilarDocumentsWindow : Window, IOwnedLookupWindow
     private readonly IncrementalRows59<SimilarDocument> rows = new();
     private readonly IncrementalGrid59 incremental;
     private bool rendering;
-    internal SimilarDocumentsWindow(SimilarDocumentsViewModel viewModel)
+    internal CandidateMenuActions60? MenuActions60 { get; }
+    internal SimilarDocumentsWindow(SimilarDocumentsViewModel viewModel, CandidateMenuActions60? menuActions = null)
     {
+        MenuActions60 = menuActions;
         this.viewModel = viewModel; DataContext = viewModel; Title = "Похожие документы"; DesktopLanguagePresentation.Mark(this, Window.TitleProperty); Width = 650; Height = 390;
         MinWidth = 620; MinHeight = 340; WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false;
         LegacyParityVisuals.Dialog(this);
@@ -45,6 +47,7 @@ internal sealed class SimilarDocumentsWindow : Window, IOwnedLookupWindow
         var cancel = Action("Отмена", "Properties.Similar.Cancel", () => Close()); cancel.IsCancel = cancel.IsDefault = true;
         var status = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0) }; status.SetBinding(TextBlock.TextProperty, new Binding(nameof(viewModel.Status))); DockPanel.SetDock(status, Dock.Bottom); panel.Children.Add(status);
         var grid = new DataGrid { IsReadOnly = true, AutoGenerateColumns = false, CanUserAddRows = false, CanUserDeleteRows = false, CanUserSortColumns = false, SelectionMode = DataGridSelectionMode.Single, EnableRowVirtualization = true, EnableColumnVirtualization = true, HeadersVisibility = DataGridHeadersVisibility.Column };
+        DocumentRowSelection60.Apply(grid);
         AutomationProperties.SetAutomationId(grid, "Properties.Similar.Documents"); TypeSelectionWindow.Virtualize(grid);
         void Column(string caption, string property, double width) => grid.Columns.Add(new DataGridTextColumn { Header = caption, Binding = new Binding(property), Width = width });
         Column("Документ", nameof(SimilarDocument.Name), 160); Column("Тип", nameof(SimilarDocument.TypeName), 120); Column("Номер", nameof(SimilarDocument.Number), 100); Column("Дата", nameof(SimilarDocument.Date), 95);
@@ -54,6 +57,9 @@ internal sealed class SimilarDocumentsWindow : Window, IOwnedLookupWindow
             () => viewModel.Page?.Items.Length ?? 0, viewModel.LoadMoreAsync, _ => { });
         var retry = new MenuItem { Header = "Повторить дозагрузку" }; retry.Click += (_, _) => incremental.Retry();
         grid.ContextMenu = new ContextMenu(); grid.ContextMenu.Items.Add(retry);
+        if (MenuActions60 is { } menus) CandidateDocumentMenu60.Install(grid,
+            row => (row as SimilarDocument)?.DocumentId, menus.CanShow, menus.ShowAsync, menus.RightsAsync,
+            () => IsVisible && !completion.Task.IsCompleted, error => status.Text = error.Message);
         viewModel.PropertyChanged += Changed; viewModel.LoadCommand.PropertyChanged += Changed;
         Closed += (_, _) => { incremental.Dispose(); viewModel.PropertyChanged -= Changed; viewModel.LoadCommand.PropertyChanged -= Changed; completion.TrySetResult(result); }; Update();
     }

@@ -23,17 +23,18 @@ internal sealed class ExternalListProfileBinding(IExternalListProfileStore? stor
     private bool closed, applying;
     internal Task InitializeAsync(DataGrid view, string[] fields)
     {
-        if (closed || store is null) return Task.CompletedTask;
+        if (closed) return Task.CompletedTask;
         return initialization ??= InitializeCoreAsync(view, fields);
     }
     private async Task InitializeCoreAsync(DataGrid view, string[] fields)
     {
         grid = view; keys = fields;
+        var defaults = view.Columns.Select(column => (Column: column, column.Width, column.DisplayIndex, column.Visibility)).ToArray();
         bool repairFields = false;
         if (fields.Length != view.Columns.Count) throw new InvalidOperationException("External column identity mismatch.");
         try
         {
-            var profile = await store!.ReadAsync(context, lifetime.Token);
+            var profile = store is null ? null : await store.ReadAsync(context, lifetime.Token);
             if (closed) return;
             if (profile is not null)
             {
@@ -52,7 +53,7 @@ internal sealed class ExternalListProfileBinding(IExternalListProfileStore? stor
         catch (InvalidDataException error) { applying = false; repairFields = true; log.LogWarning(error, "External {Context} profile reset to current file columns", context); }
         catch (Exception error) { applying = false; try { log.LogWarning(error, "External {Context} profile load failed", context); } catch { } }
         if (closed) return;
-        consumer = SaveAsync();
+        consumer = store is null ? Task.CompletedTask : SaveAsync();
         if (repairFields) Capture();
         view.ColumnReordered += Reordered;
         foreach (var column in view.Columns)
@@ -63,17 +64,17 @@ internal sealed class ExternalListProfileBinding(IExternalListProfileStore? stor
                 descriptor.AddValueChanged(column, ColumnChanged); subscriptions.Add((column, descriptor));
             }
         }
-        var menu = view.ContextMenu ??= new ContextMenu();
-        foreach (var column in view.Columns)
+        DocumentColumnHeaderMenu60.Install(view, column => column.SortMemberPath == "FullPath", Capture, () =>
         {
-            var choice = new MenuItem { Header = column.Header, IsCheckable = true, IsChecked = column.Visibility == Visibility.Visible };
-            choice.Click += (_, _) =>
+            applying = true;
+            try
             {
-                if (!choice.IsChecked && view.Columns.Count(value => value.Visibility == Visibility.Visible) == 1) { choice.IsChecked = true; return; }
-                column.Visibility = choice.IsChecked ? Visibility.Visible : Visibility.Collapsed;
-            };
-            menu.Items.Add(choice);
-        }
+                foreach (var value in defaults.OrderBy(value => value.DisplayIndex))
+                { value.Column.Width = value.Width; value.Column.DisplayIndex = value.DisplayIndex; value.Column.Visibility = value.Visibility; }
+            }
+            finally { applying = false; }
+            Capture();
+        }, () => !closed);
     }
     private void Reordered(object? sender, DataGridColumnEventArgs args) => Capture();
     private void ColumnChanged(object? sender, EventArgs args) => Capture();

@@ -23,6 +23,18 @@ public static class WangAnnotationValueReader
     /// <summary>Reads ordered metadata without altering or dropping the envelope or any source mark.</summary>
     public static WangAnnotationValues Read(WangAnnotationEnvelope original, int sourceCodePage, CancellationToken token = default)
     {
+        var values = ReadCore(original, sourceCodePage, token);
+        // User-selected compatibility policy: strict UTF-8 first, then Windows-1251 only on a text decoding failure.
+        // Re-read the entire tag with one encoding so rendering and subsequent targeted edits stay consistent.
+        if (sourceCodePage == 65001 && original.Issue == WangAnnotationEnvelopeIssue.None &&
+            (values.Issues.Contains(WangAnnotationValueIssue.UnsupportedEncoding) ||
+             values.Marks.Any(mark => mark.Issues.Contains(WangAnnotationValueIssue.UnsupportedEncoding))))
+            return ReadCore(original, 1251, token) with { UsedEncodingFallback = true };
+        return values;
+    }
+
+    private static WangAnnotationValues ReadCore(WangAnnotationEnvelope original, int sourceCodePage, CancellationToken token)
+    {
         ArgumentNullException.ThrowIfNull(original); token.ThrowIfCancellationRequested();
         var documentIssues = new List<WangAnnotationValueIssue>(); var documentRecords = ImmutableArray.CreateBuilder<WangAnnotationBlock>();
         var marks = ImmutableArray.CreateBuilder<WangAnnotationMark>(); var encoding = EncodingFor(sourceCodePage);
@@ -63,6 +75,10 @@ public static class WangAnnotationValueReader
                     mark.Points = Points(bytes.Span, mark.Issues, token); break;
                 case "OiAnoDat" when mark.Attributes?.Kind is 1 or 2 or 7 or 10 or 12:
                     mark.Rotation = Rotation(bytes.Span, mark.Issues, token); break;
+                // Legacy ignores OiAnoDat for a rectangular marker. Preserve its bytes in Records;
+                // interpreting this payload as rotation would change the legacy marker geometry.
+                case "OiAnoDat" when mark.Attributes?.Kind is 6:
+                    break;
                 // Resource bytes stay inert in their original record. A renderer must separately inspect capability.
                 case "OiDIB": case "OiFilNam": break;
                 default: mark.Issues.Add(WangAnnotationValueIssue.UnknownNamedBlock); break;

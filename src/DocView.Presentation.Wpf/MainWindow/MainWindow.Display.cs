@@ -88,7 +88,8 @@ internal sealed partial class MainWindow
                 if (current is TreeViewItem item)
                 {
                     // Action nodes launch dialogs; restoring them would execute the action again.
-                    if (previous is not ExternalNavigationNode && ReferenceEquals(item.DataContext, previous)) old = item;
+                    if ((previous is not ExternalNavigationNode || previous is ExternalNavigationNode { ScannerPath: not null }) &&
+                        ReferenceEquals(item.DataContext, previous)) old = item;
                     if (ReferenceEquals(item.DataContext, rejected)) next = item;
                 }
                 for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(current); i++)
@@ -167,6 +168,14 @@ internal sealed partial class MainWindow
             column.DisplayIndex, Math.Clamp(column.ActualWidth, 35, 2000), column.Visibility == Visibility.Visible)).ToArray();
         if (columns.OrderBy(x => x.Field).SequenceEqual(profile.Columns.OrderBy(x => x.Field))) return;
         display.SetProfile(profile with { Columns = Array.AsReadOnly(columns) });
+    }
+
+    private void ResetHeaderColumns60()
+    {
+        var profile = display.Profile(workspace.ListStyle);
+        display.SetProfile(profile with { Columns = WorkspaceDisplayPreferences.DefaultProfile(profile.Style).Columns });
+        appliedProfile = null;
+        ApplyDisplayProfile();
     }
     /// <summary>Captures completed splitter changes into the portable layout snapshot, preserving hidden tracks.</summary>
     private void CaptureLayout()

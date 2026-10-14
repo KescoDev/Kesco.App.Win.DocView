@@ -232,6 +232,8 @@ internal sealed partial class MainWindow : Window
         tree.PreviewMouseDown += async (_, e) =>
         {
             if (e.ChangedButton != MouseButton.Left || FindNavigationItem(e.OriginalSource as DependencyObject)?.DataContext is not ExternalNavigationNode external) return;
+            // A configured scanner is a folder, including its ordinary expander and selection.
+            if (external.Kind == DocView.Application.LegacyWorkspaceContext.Scaner && external.ScannerPath is not null) return;
             e.Handled = true;
             await RunExternalTreeActionAsync(external);
         };
@@ -239,6 +241,7 @@ internal sealed partial class MainWindow : Window
         {
             if (e.Key is not (Key.Enter or Key.Space) ||
                 FindNavigationItem(Keyboard.FocusedElement as DependencyObject)?.DataContext is not ExternalNavigationNode external) return;
+            if (external.Kind == DocView.Application.LegacyWorkspaceContext.Scaner && external.ScannerPath is not null) return;
             e.Handled = true;
             if (e.IsRepeat) return;
             await RunExternalTreeActionAsync(external);
@@ -251,8 +254,8 @@ internal sealed partial class MainWindow : Window
             {
                 if (e.NewValue is LocalFileNavigationNode fileNode)
                 {
-                    scannerReadCancellation?.Cancel();
-                    if (fileNode.IsDirectory) await RunAsync(() => OpenExternalDirectoryAsync(fileNode.FullPath, externalFolderKind));
+                    if (fileNode.IsDirectory) await RunAsync(() => OpenExternalDirectoryAsync(fileNode.FullPath,
+                        IsScannerDirectory(fileNode.FullPath) ? DocView.Domain.IncomingFolderKind.Scanner : DocView.Domain.IncomingFolderKind.SystemFolder));
                     if (!fileNode.IsDirectory)
                     {
                         await RunAsync(() => OpenExternalFileAsync(fileNode.FullPath, startupLifetime.Token));
@@ -260,17 +263,19 @@ internal sealed partial class MainWindow : Window
                     }
                     return;
                 }
+                if (e.NewValue is ExternalNavigationNode { Kind: DocView.Application.LegacyWorkspaceContext.Scaner, ScannerPath: { } scanPath })
+                { await RunAsync(() => OpenExternalDirectoryAsync(scanPath, DocView.Domain.IncomingFolderKind.Scanner)); return; }
                 if (e.NewValue is ExternalNavigationNode) return;
-                if (e.NewValue is SharedFolderNode shared && !shared.IsPlaceholder) { scannerReadCancellation?.Cancel(); await RunAsync(() => workspace.SelectAsync(shared)); return; }
+                if (e.NewValue is SharedFolderNode shared && !shared.IsPlaceholder) { await RunAsync(() => workspace.SelectAsync(shared)); return; }
                 if (e.NewValue is SearchNavigationNode found && !found.IsPlaceholder && (!workspace.IsSearch || !ReferenceEquals(workspace.Search?.Selected, found)))
-                { scannerReadCancellation?.Cancel(); await RunAsync(() => SelectSearchNodeAsync(found)); return; }
-                if (e.NewValue is FolderNode folder && (!workspace.IsWork || !ReferenceEquals(folder, model.SelectedFolder))) { scannerReadCancellation?.Cancel(); await RunAsync(() => workspace.SelectAsync(folder)); }
-                else if (e.NewValue is CatalogNavigationNode catalogNode && !catalogNode.IsPlaceholder && (!workspace.IsCatalog || workspace.Catalog.Path != catalogNode.Item.Path || workspace.Catalog.Preferences is null)) { scannerReadCancellation?.Cancel(); await RunAsync(() => workspace.SelectAsync(catalogNode)); }
-                else if (e.NewValue is CatalogDocumentNode pinned && !pinned.IsPlaceholder && (!workspace.IsCatalog || workspace.Catalog.ReadContext != new DocumentNodeContext(pinned.DocumentId, pinned.Direction))) { scannerReadCancellation?.Cancel(); await RunAsync(() => workspace.SelectAsync(pinned)); }
+                { await RunAsync(() => SelectSearchNodeAsync(found)); return; }
+                if (e.NewValue is FolderNode folder && (!workspace.IsWork || !ReferenceEquals(folder, model.SelectedFolder))) { await RunAsync(() => workspace.SelectAsync(folder)); }
+                else if (e.NewValue is CatalogNavigationNode catalogNode && !catalogNode.IsPlaceholder && (!workspace.IsCatalog || workspace.Catalog.Path != catalogNode.Item.Path || workspace.Catalog.Preferences is null)) { await RunAsync(() => workspace.SelectAsync(catalogNode)); }
+                else if (e.NewValue is CatalogDocumentNode pinned && !pinned.IsPlaceholder && (!workspace.IsCatalog || workspace.Catalog.ReadContext != new DocumentNodeContext(pinned.DocumentId, pinned.Direction))) { await RunAsync(() => workspace.SelectAsync(pinned)); }
             }
             finally
             {
-                if (e.NewValue is not ExternalNavigationNode && workspace.NavigationRefusalVersion != refusal && origin == workspace.ReadContext)
+                if ((e.NewValue is not ExternalNavigationNode || e.NewValue is ExternalNavigationNode { ScannerPath: not null }) && workspace.NavigationRefusalVersion != refusal && origin == workspace.ReadContext)
                     RestoreTreeSelection(tree, e.OldValue, e.NewValue);
             }
         };
@@ -423,6 +428,7 @@ internal sealed partial class MainWindow : Window
                 if (contentSurface?.TryCancelStampPlacement() != true) workspace.Cancel();
             }
             if (e.Key == Key.F7) { e.Handled = true; if (sendMessage?.Command is AsyncUiCommand send) await send.ExecuteAsync(); }
+            if (TryExecuteDocumentListShortcut60(e.Key, Keyboard.Modifiers)) { e.Handled = true; return; }
             if (e.Key == Key.W && Keyboard.Modifiers == ModifierKeys.Control)
             { e.Handled = true; if (shell.Commands.TryGetValue("Menu.NewWindow", out var command)) await command.ExecuteAsync(); }
             if (Keyboard.Modifiers == ModifierKeys.Control && Keyboard.FocusedElement is not TextBoxBase && e.Key is Key.Z or Key.Y)
@@ -473,6 +479,8 @@ internal sealed partial class MainWindow : Window
             header.Setters.Add(new Setter(Control.ForegroundProperty, InterfaceBrushes.ControlText));
             header.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, "Archive.Column." + column.SortMemberPath)); column.HeaderStyle = header;
         }
+        DocumentColumnHeaderMenu60.Install(grid, column => column.SortMemberPath == nameof(WorkDocument.DocumentId),
+            CaptureColumns, ResetHeaderColumns60, () => !closing && displayReady && !workspace.IsExternalFile);
         grid.Sorting += async (_, e) => { e.Handled = true; if (Enum.TryParse<DocumentSortField>(e.Column.SortMemberPath, out var field)) await RunAsync(() => workspace.SortByAsync(field)); };
         grid.ColumnReordered += (_, _) => CaptureColumns();
         grid.PreviewMouseLeftButtonUp += (_, _) => CaptureColumns();
@@ -548,7 +556,7 @@ internal sealed partial class MainWindow : Window
             workWindow is not null || nativeSaveBusy || NativeCommandIsOpen || catalogDialog is not null || folderEditor is not null || history?.IsBusy == true);
         if (contentSurface is not null) contentSurface.IsEnabled = !nativeSaveBusy && !externalOpening;
         if (externalEditorSurface is not null) externalEditorSurface.IsEnabled = !externalOpening;
-        if (navigationTree is not null) navigationTree.IsEnabled = !initializingWorkspace && !workspace.IsPreparingNavigation && !externalOpening;
+        if (navigationTree is not null) navigationTree.IsEnabled = !initializingWorkspace && !workspace.IsPreparingNavigation && (!externalOpening || selectingDirectory);
         if (archiveList is not null) archiveList.IsEnabled = !externalOpening;
         if (externalFileList is not null) externalFileList.IsEnabled = !externalOpening;
         if (documents is not null) documents.IsEnabled = !initializingWorkspace && !workspace.IsPreparingNavigation && !externalOpening;
@@ -561,6 +569,7 @@ internal sealed partial class MainWindow : Window
         shell.UpdateViewState(new(closing, workWindow is not null || nativeSaveBusy || NativeCommandIsOpen || externalOpening, catalogDialog is not null, searchActionBusy,
             Initializing: initializingWorkspace, NativeOperationOpen: NativeCommandIsOpen, NativeCopyReady: NativeCopyReady));
         UpdateMessageNoticeActor();
+        AdmitMenuWork60();
         notifications.SetAvailability(!closing && archiveLoaded && (RootCanReconcile || ActiveDocumentChild ||
             applyingOverlays && OverlayViews().Any(view => view.Surface.OverlayGuardInProgress)),
             !ActiveDocumentChild && (workspace.IsBusy || workspace.IsCardBusy));
@@ -884,11 +893,17 @@ internal sealed partial class MainWindow : Window
         {
             using var externalCloseLimit = new CancellationTokenSource(TimeSpan.FromMinutes(2));
             externalOpenCancellation?.Cancel();
+            scannerStartupLifetime.Cancel();
             scannerReadCancellation?.Cancel();
+            await scannerStartupTask.WaitAsync(externalCloseLimit.Token);
             try { await scannerReadTask.WaitAsync(externalCloseLimit.Token); }
             catch (Exception error) when (!externalCloseLimit.IsCancellationRequested)
             { logger.LogWarning(error,"Failed scanner enumeration drained during shutdown"); }
             await ExternalFileOpenDrain.WaitAsync(externalOpenTask, externalCloseLimit.Token);
+            try { await filePropertiesPreparation60.WaitAsync(externalCloseLimit.Token); }
+            catch (Exception error) when (!externalCloseLimit.IsCancellationRequested)
+            { logger.LogWarning(error, "File properties preparation drained before editor shutdown"); }
+            await filePropertiesOperation60.WaitAsync(externalCloseLimit.Token);
             if (!await CloseExternalFileAsync(externalCloseLimit.Token)) { if (fatalShutdown) return; closing = false; IsEnabled = true; UpdateState(); return; }
             archivePaging59?.Dispose();
             externalPaging59?.Dispose();
@@ -947,6 +962,7 @@ internal sealed partial class MainWindow : Window
         try
         {
             try { await messagePreparationTask; } catch (OperationCanceledException) { }
+            if (menuWork60 is not null) await menuWork60.DisposeAsync();
             try { await batchPreparationTask; } catch (OperationCanceledException) { }
             notifications.SetEnabled(false);
             if (imageFiles is not null) await imageFiles.DisposeAsync();
@@ -995,6 +1011,7 @@ internal sealed partial class MainWindow : Window
             await savedQueryRefreshTask;
             await display.DisposeAsync();
             if (externalProfileBinding is not null) await externalProfileBinding.DisposeAsync();
+            await DisposeTypedFormMenus60Async();
             await workspace.DisposeAsync(); workspace.PropertyChanged -= ModelChanged;
             await model.DisposeAsync(); model.PropertyChanged -= ModelChanged;
             if (model.Messages is not null) model.Messages.PropertyChanged -= ModelChanged;
@@ -1008,6 +1025,7 @@ internal sealed partial class MainWindow : Window
             copyEvents?.Dispose();
             if (webSelections is not null) await webSelections.DisposeAsync();
             if (workspaceStartup is not null) await workspaceStartup;
+            scannerStartupLifetime.Dispose();
             startupLifetime.Dispose();
             logger.LogInformation(new EventId(1011, "ApplicationResourcesDrained"),
                 "Application resources drained in {ElapsedMs} ms", shutdownWatch.ElapsedMilliseconds);

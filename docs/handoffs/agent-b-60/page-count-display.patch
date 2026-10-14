@@ -1,0 +1,112 @@
+diff --git a/src/DocView.Presentation.Core/PreviewViewModel/PreviewViewModel.cs b/src/DocView.Presentation.Core/PreviewViewModel/PreviewViewModel.cs
+index 271009d1..30961ade 100644
+--- a/src/DocView.Presentation.Core/PreviewViewModel/PreviewViewModel.cs
++++ b/src/DocView.Presentation.Core/PreviewViewModel/PreviewViewModel.cs
+@@ -37,7 +37,7 @@ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDis
+     private int requestedPage, requestedRotation, requestedResolution = 1600;
+     private int? boundMainImageId;
+     private long pageRequestGeneration;
+-    public int NavigationPageCount => SelectedImage is { Pages: > 0 } image ? image.Pages : Frame?.PageCount ?? 0;
++    public int NavigationPageCount => Frame is { } current && renderedMetadata == SelectedImage ? current.PageCount : SelectedImage?.Pages ?? 0;
+     private PageFrame? frame;
+     private DocumentReadContext? renderedContext;
+     private DocumentImageMetadata? renderedMetadata;
+diff --git a/src/DocView.Presentation.Wpf/Content/ThumbnailLane.cs b/src/DocView.Presentation.Wpf/Content/ThumbnailLane.cs
+index b65bb8b3..7d92cca7 100644
+--- a/src/DocView.Presentation.Wpf/Content/ThumbnailLane.cs
++++ b/src/DocView.Presentation.Wpf/Content/ThumbnailLane.cs
+@@ -90,7 +90,7 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
+             if (controller is not null) controller.PropertyChanged -= Changed;
+             bitmaps.Clear(); controller = preview.Thumbnails; if (controller is not null) controller.PropertyChanged += Changed; wanted = null; BindRows();
+         }
+-        int next = preview.IsContentBusy ? 0 : preview.SelectedImage?.Pages ?? 0;
++        int next = preview.IsContentBusy ? 0 : preview.NavigationPageCount;
+         if (next == 0 && preview.SelectedImage is not null) next = preview.Frame?.PageCount ?? 0;
+         if (next != count) { count = next; pages.ItemsSource = new PageIndices(count); wanted = null; }
+         SynchronizeCurrentPage();
+diff --git a/src/DocView.Application/Content/ThumbnailImageLoad.cs b/src/DocView.Application/Content/ThumbnailImageLoad.cs
+index 1fad77bc..14075591 100644
+--- a/src/DocView.Application/Content/ThumbnailImageLoad.cs
++++ b/src/DocView.Application/Content/ThumbnailImageLoad.cs
+@@ -24,6 +24,9 @@ public sealed class ThumbnailImageLoad
+     public const int MaximumBatch = 128;
+     internal DocumentImage Source { get; }
+     internal DocumentImageMetadata Metadata { get; }
++    private int observedPageCount;
++    public int DisplayPageCount => Volatile.Read(ref observedPageCount) is > 0 and var observed ? observed : Metadata.Pages;
++    internal void ObservePageCount(int count) { if (count <= 0) throw new ArgumentOutOfRangeException(nameof(count)); Volatile.Write(ref observedPageCount, count); }
+     internal ConcurrentDictionary<int, int> Rotations { get; } = new();
+     internal SemaphoreSlim Gate { get; } = new(1, 1);
+     internal bool AllRotationsPrepared { get; set; }
+@@ -91,7 +94,7 @@ public sealed partial class DocumentContentCatalog
+     public Task PrepareThumbnailRotationsAsync(ThumbnailImageLoad loaded, IReadOnlyList<int> pages, CancellationToken token)
+         => Run("Content.ThumbnailRotations", async ct =>
+         {
+-            if (pages.Count > ThumbnailImageLoad.MaximumBatch + 2 || pages.Any(x => x < 0 || loaded.Metadata.Pages > 0 && x >= loaded.Metadata.Pages))
++            if (pages.Count > ThumbnailImageLoad.MaximumBatch + 2 || pages.Any(x => x < 0 || loaded.DisplayPageCount > 0 && x >= loaded.DisplayPageCount))
+                 throw new ArgumentException("Invalid rotation demand.");
+             if(loaded.AllRotationsPrepared) return true;
+             await loaded.Gate.WaitAsync(ct).ConfigureAwait(false);
+diff --git a/src/DocView.Application/Content/DocumentContentCatalog.cs b/src/DocView.Application/Content/DocumentContentCatalog.cs
+index 912271e6..4dd11ca3 100644
+--- a/src/DocView.Application/Content/DocumentContentCatalog.cs
++++ b/src/DocView.Application/Content/DocumentContentCatalog.cs
+@@ -84,7 +84,7 @@ public sealed partial class DocumentContentCatalog(IDocumentContentReader reader
+             ValidateImage(current.Image, expected.DocumentId);
+             if (current.Image != expected) throw new DocumentContentException("Изображение изменилось. Обновите список вариантов.");
+             if (current.StoredQuarterTurns is < 0 or > 3) throw new InvalidDataException("Invalid stored rotation.");
+-            if (expected.Pages > 0 && pageIndex >= expected.Pages) throw new DocumentContentException("Страница отсутствует в выбранном изображении.");
++            if (prepared.DisplayPageCount > 0 && pageIndex >= prepared.DisplayPageCount) throw new DocumentContentException("Страница отсутствует в выбранном изображении.");
+             return Task.FromResult(current);
+         }, token);
+     }
+@@ -161,7 +161,7 @@ public sealed partial class DocumentContentCatalog(IDocumentContentReader reader
+             ValidateImage(current.Image, expected.DocumentId);
+             if (current.Image != expected) throw new DocumentContentException("Изображение изменилось. Обновите список вариантов.");
+             if (current.StoredQuarterTurns is < 0 or > 3) throw new InvalidDataException("Invalid stored rotation.");
+-            if (expected.Pages > 0 && pageIndex >= expected.Pages) throw new DocumentContentException("Страница отсутствует в выбранном изображении.");
++            if (loaded.DisplayPageCount > 0 && pageIndex >= loaded.DisplayPageCount) throw new DocumentContentException("Страница отсутствует в выбранном изображении.");
+             var image = loaded.Source with { StoredQuarterTurns = current.StoredQuarterTurns };
+             int effectiveRotation = (viewQuarterTurns + current.StoredQuarterTurns) % 4;
+             var cacheKey = new DocumentRenditionKey(context, expected, pageIndex, width, height, effectiveRotation);
+@@ -193,6 +193,7 @@ public sealed partial class DocumentContentCatalog(IDocumentContentReader reader
+                     throw new InvalidDataException("Invalid content source geometry.");
+             }
+             ct.ThrowIfCancellationRequested();
++            loaded.ObservePageCount(frame.PageCount);
+             PageFrame result = frame;
+             if(compose && purpose == DocumentRenderPurpose.Page && loaded.Overlays is { } layers)
+                 result = await layers.ComposeAsync(pageIndex,viewQuarterTurns,current.StoredQuarterTurns,frame,ct).ConfigureAwait(false);
+diff --git a/src/DocView.Application/Content/DocumentContentCatalog.Display59.cs b/src/DocView.Application/Content/DocumentContentCatalog.Display59.cs
+index abee7d3b..ffe761f3 100644
+--- a/src/DocView.Application/Content/DocumentContentCatalog.Display59.cs
++++ b/src/DocView.Application/Content/DocumentContentCatalog.Display59.cs
+@@ -54,6 +54,12 @@ public sealed partial class DocumentContentCatalog
+         // Faults are retained until an explicit reload. Page selection never retries IO.
+     }
+ 
++    public int DisplayPageCount(DocumentReadContext context, DocumentImageMetadata image)
++    {
++        lock (displaySync) return displayLoads.TryGetValue((context, image), out var entry) && entry.Completion.Task.IsCompletedSuccessfully
++            ? entry.Completion.Task.Result.DisplayPageCount : image.Pages;
++    }
++
+     private ThumbnailImageLoad PreparedDisplay(DocumentReadContext context, DocumentImageMetadata image)
+     {
+         lock(displaySync) {
+diff --git a/src/DocView.Presentation.Core/Content/ViewportThumbnailViewModel.cs b/src/DocView.Presentation.Core/Content/ViewportThumbnailViewModel.cs
+index b1c01a7c..540ed7eb 100644
+--- a/src/DocView.Presentation.Core/Content/ViewportThumbnailViewModel.cs
++++ b/src/DocView.Presentation.Core/Content/ViewportThumbnailViewModel.cs
+@@ -118,8 +118,9 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
+         int viewQuarterTurns = 0, IReadOnlyList<int>? prefetch = null, CancellationToken token = default, bool forceRefresh = false)
+     {
+         ObjectDisposedException.ThrowIf(closed, this);
+-        if (pages.Count > 128 || pages.Any(x => x < 0 || image.Pages > 0 && x >= image.Pages) || pages.Distinct().Count() != pages.Count
+-            || viewQuarterTurns is < 0 or > 3 || prefetch?.Count > 2 || prefetch?.Any(x => x < 0 || image.Pages > 0 && x >= image.Pages) == true)
++        int displayPages = content.DisplayPageCount(context, image);
++        if (pages.Count > 128 || pages.Any(x => x < 0 || displayPages > 0 && x >= displayPages) || pages.Distinct().Count() != pages.Count
++            || viewQuarterTurns is < 0 or > 3 || prefetch?.Count > 2 || prefetch?.Any(x => x < 0 || displayPages > 0 && x >= displayPages) == true)
+             throw new ArgumentException("Invalid thumbnail viewport.");
+         token.ThrowIfCancellationRequested();
+         var nextSource = new SourceKey(context, image, viewQuarterTurns);

@@ -57,7 +57,11 @@ public sealed record WangAnnotationMark(int Ordinal, WangAnnotationBlock Attribu
 /// Original passthrough remains possible even when Issues/mark Issues prevent a targeted rewrite.</remarks>
 public sealed record WangAnnotationValues(WangAnnotationEnvelope Original, int SourceCodePage, string? Group, string? Index,
     ImmutableArray<WangAnnotationBlock> DocumentRecords, ImmutableArray<WangAnnotationMark> Marks,
-    ImmutableArray<WangAnnotationValueIssue> Issues);
+    ImmutableArray<WangAnnotationValueIssue> Issues)
+{
+    /// <summary>The requested UTF-8 profile failed strict text decoding and this tag was re-read as Windows-1251.</summary>
+    public bool UsedEncodingFallback { get; init; }
+}
 /// <summary>Explicit replacement of selected known fields; null means leave that original field unchanged.</summary>
 /// <remarks>Codec is not an authorization mechanism. Application must approve the operation and keep view
 /// visibility separate from output/removal. Payload resource replacement belongs to a separately owned adapter.</remarks>

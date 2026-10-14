@@ -104,6 +104,7 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
             EnableColumnVirtualization = true,
             Margin = new Thickness(6, 0, 6, 6)
         };
+        DocumentRowSelection60.Apply(documents);
         Column("Код Документа", nameof(FoundDocument.DocumentId), 60); Column("Название документа", nameof(FoundDocument.Title), 75);
         Column("Дата Документа", nameof(FoundDocument.DocumentDate), 68, "dd.MM.yyyy"); Column("Номер Документа", nameof(FoundDocument.Number), 75);
         Column("Описание", nameof(FoundDocument.Description), 200);
