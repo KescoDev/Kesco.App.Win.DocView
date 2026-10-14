@@ -122,8 +122,9 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
         IReadOnlyDictionary<int,int>? pageViewRotations = null)
     {
         ObjectDisposedException.ThrowIf(closed, this);
-        if (pages.Count > 128 || pages.Any(x => x < 0 || image.Pages > 0 && x >= image.Pages) || pages.Distinct().Count() != pages.Count
-            || viewQuarterTurns is < 0 or > 3 || prefetch?.Count > 2 || prefetch?.Any(x => x < 0 || image.Pages > 0 && x >= image.Pages) == true)
+        int displayPages = content.DisplayPageCount(context, image);
+        if (pages.Count > 128 || pages.Any(x => x < 0 || displayPages > 0 && x >= displayPages) || pages.Distinct().Count() != pages.Count
+            || viewQuarterTurns is < 0 or > 3 || prefetch?.Count > 2 || prefetch?.Any(x => x < 0 || displayPages > 0 && x >= displayPages) == true)
             throw new ArgumentException("Invalid thumbnail viewport.");
         token.ThrowIfCancellationRequested();
         var offsets = pages.Concat(prefetch ?? []).Distinct().ToDictionary(page => page,

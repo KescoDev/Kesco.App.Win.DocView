@@ -106,7 +106,9 @@ internal sealed class DocumentLinksWindow : Window
                 }
             }
             if (controller.IncrementalTarget is not null) Item("Повторить дозагрузку", "Links.Next", () => { incremental.Retry(); return Task.CompletedTask; });
-            if (node.Item?.DocumentId is { } clipboardId) LinkedDocumentMenu60.Complete(menu, clipboardId, node.Caption, Current);
+            if (node.Item?.DocumentId is { } clipboardId) LinkedDocumentMenu60.Complete(menu, clipboardId, node.Caption, Current,
+                HttpLink60?.Invoke(clipboardId), ExistingWindows60?.Invoke(clipboardId).Select(target => (target.Caption, target.IsAvailable, target.OpenAsync)).ToArray(),
+                error => { status.Text = error.Message; status.Visibility = Visibility.Visible; });
             if (menu.Items.Count == 0) args.Handled = true;
         };
         PreviewKeyDown += (_, args) => { if (args.Key == Key.Escape) { args.Handled = true; Close(); } };

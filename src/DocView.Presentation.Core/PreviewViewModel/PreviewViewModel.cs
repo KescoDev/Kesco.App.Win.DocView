@@ -37,7 +37,7 @@ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDis
     private int requestedPage, requestedRotation, requestedResolution = 1600;
     private int? boundMainImageId;
     private long pageRequestGeneration;
-    public int NavigationPageCount => SelectedImage is { Pages: > 0 } image ? image.Pages : Frame?.PageCount ?? 0;
+    public int NavigationPageCount => Frame is { } current && renderedMetadata == SelectedImage ? current.PageCount : SelectedImage?.Pages ?? 0;
     private PageFrame? frame;
     private DocumentReadContext? renderedContext;
     private DocumentImageMetadata? renderedMetadata;

@@ -1011,6 +1011,7 @@ internal sealed partial class MainWindow : Window
             await savedQueryRefreshTask;
             await display.DisposeAsync();
             if (externalProfileBinding is not null) await externalProfileBinding.DisposeAsync();
+            await DisposeTypedFormMenus60Async();
             await workspace.DisposeAsync(); workspace.PropertyChanged -= ModelChanged;
             await model.DisposeAsync(); model.PropertyChanged -= ModelChanged;
             if (model.Messages is not null) model.Messages.PropertyChanged -= ModelChanged;

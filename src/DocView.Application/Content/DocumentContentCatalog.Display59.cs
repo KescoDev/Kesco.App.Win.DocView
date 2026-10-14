@@ -54,6 +54,12 @@ public sealed partial class DocumentContentCatalog
         // Faults are retained until an explicit reload. Page selection never retries IO.
     }
 
+    public int DisplayPageCount(DocumentReadContext context, DocumentImageMetadata image)
+    {
+        lock (displaySync) return displayLoads.TryGetValue((context, image), out var entry) && entry.Completion.Task.IsCompletedSuccessfully
+            ? entry.Completion.Task.Result.DisplayPageCount : image.Pages;
+    }
+
     private ThumbnailImageLoad PreparedDisplay(DocumentReadContext context, DocumentImageMetadata image)
     {
         lock(displaySync) {

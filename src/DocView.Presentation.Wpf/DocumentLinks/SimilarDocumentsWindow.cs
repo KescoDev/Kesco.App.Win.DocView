@@ -57,6 +57,9 @@ internal sealed class SimilarDocumentsWindow : Window, IOwnedLookupWindow
             () => viewModel.Page?.Items.Length ?? 0, viewModel.LoadMoreAsync, _ => { });
         var retry = new MenuItem { Header = "Повторить дозагрузку" }; retry.Click += (_, _) => incremental.Retry();
         grid.ContextMenu = new ContextMenu(); grid.ContextMenu.Items.Add(retry);
+        if (MenuActions60 is { } menus) CandidateDocumentMenu60.Install(grid,
+            row => (row as SimilarDocument)?.DocumentId, menus.CanShow, menus.ShowAsync, menus.RightsAsync,
+            () => IsVisible && !completion.Task.IsCompleted, error => status.Text = error.Message);
         viewModel.PropertyChanged += Changed; viewModel.LoadCommand.PropertyChanged += Changed;
         Closed += (_, _) => { incremental.Dispose(); viewModel.PropertyChanged -= Changed; viewModel.LoadCommand.PropertyChanged -= Changed; completion.TrySetResult(result); }; Update();
     }

@@ -90,7 +90,7 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
             if (controller is not null) controller.PropertyChanged -= Changed;
             bitmaps.Clear(); controller = preview.Thumbnails; if (controller is not null) controller.PropertyChanged += Changed; wanted = null; BindRows();
         }
-        int next = preview.IsContentBusy ? 0 : preview.SelectedImage?.Pages ?? 0;
+        int next = preview.IsContentBusy ? 0 : preview.NavigationPageCount;
         if (next == 0 && preview.SelectedImage is not null) next = preview.Frame?.PageCount ?? 0;
         if (next != count) { count = next; pages.ItemsSource = new PageIndices(count); wanted = null; }
         SynchronizeCurrentPage();
