@@ -2,6 +2,8 @@
 
 User revision: no dialog, no metadata synchronization and no SQL writes. Render an archive image using the physical file's page count and byte length; report the discrepancy through the mail connector stub. Private editing/import integrity checks remain strict.
 
+Current premerge correction: see [R60-B04](mail-storage-failure.md), product pin `4aa24ad1`. Storage failure must not prevent display; retry is demand-driven after one minute. For A80210635 use `page-count-display-A80210635.patch`; the older base and evidence below are historical.
+
 ## A-owned display handoff
 
 Base: `52ef08faeb5e6a42c641a92a8834e6f955812e30`. Apply `page-count-display.patch` to the six A-owned files listed in that patch. The patch records their base blob IDs. Copy `ArchiveMetadataDisplay60Tests.cs` into `tests/DocView.Tests` for the regression check. B has not edited those product files in its branch.

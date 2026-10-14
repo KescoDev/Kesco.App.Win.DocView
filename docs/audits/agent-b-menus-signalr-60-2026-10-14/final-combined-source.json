@@ -1,5 +1,6 @@
 {
     "SchemaVersion":  1,
+    "Status": "HISTORICAL: excludes clipboard 67ff6649 and mail failure isolation 4aa24ad1; new combined validation belongs to A R60-I01",
     "AgentABase":  "80210635d7ff1605b459ccc08fdf93367cbde4f0",
     "AgentBProduct":  "bbcfd56faef1eeb85bc31bfb916e52e0c18025f8",
     "Backend":  "Native",

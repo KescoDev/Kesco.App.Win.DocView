@@ -1,0 +1,45 @@
+{
+    "Task":  "R60-B04",
+    "ProductAndTestPin":  "4aa24ad18e3d32df46cd1ec5f46af3f22eda7f7a",
+    "Backend":  "Native",
+    "Before":  {
+                   "Base":  "f844a74422be63032cc0a5833f8d100dda84b8a9",
+                   "Passed":  0,
+                   "Failed":  2,
+                   "FailureTypes":  [
+                                        "IOException",
+                                        "UnauthorizedAccessException"
+                                    ],
+                   "Worker":  "Real isolated worker"
+               },
+    "After":  {
+                  "Passed":  12,
+                  "Failed":  0,
+                  "TestExitCode":  0,
+                  "WpfBuildExitCode":  0,
+                  "WpfBuildWarnings":  0,
+                  "WpfBuildErrors":  0
+              },
+    "Checks":  [
+                   "RecoveredFrameReturned",
+                   "ActualThumbnailPageBounds",
+                   "SourceCurrentWithObservedMetadata",
+                   "ConcurrentFailureAttemptAndLogBound",
+                   "FailedPersistenceThen60SecondDemandRecovery",
+                   "DurablePendingConnectorOnly",
+                   "TwentyMinuteSuppressionAfterSuccess",
+                   "CancellationPropagates",
+                   "IoDuringCancellationPropagates",
+                   "PrivateIntegrityRemainsStrict",
+                   "DatabaseMetadataUnchanged",
+                   "ClipboardRegression"
+               ],
+    "NotificationFailureEvent":  2119,
+    "FailureCooldownSeconds":  60,
+    "BackgroundRetry":  false,
+    "SmtpDelivery":  false,
+    "DatabaseWrites":  false,
+    "GuiRun":  false,
+    "CombinedAcceptance":  "Pending A R60-I01",
+    "OldCombinedManifest":  "Historical"
+}
