@@ -1,4 +1,12 @@
-﻿SignalR: сбор дампа LegacyBrowserHost
+﻿Для повторного сбора после дампа 12:11 используйте Capture-FirstFault.cmd.
+Он сохраняет дамп в момент ACCESS_VIOLATION (C0000005), до уничтожения
+ошибочного потока. Первый Enter — старт, второй — конец, интернет не нужен.
+Для явного пути к ProcDump команда:
+
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Capture-LegacyHost.ps1 -PackageDirectory . -ProcDumpPath "C:\Tools\procdump64.exe" -FirstChanceAccessViolation
+
+Capture-SignalR.cmd сохраняет прежний режим: необработанная ошибка/завершение.
+SignalR: сбор дампа LegacyBrowserHost
 
 1. Скопируйте Capture-LegacyHost.ps1 и Capture-SignalR.cmd рядом с DocView.exe
    диагностической поставки dffb99ac. Используйте обычный PowerShell/cmd,
@@ -41,3 +49,4 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Capture-LegacyHost.ps1
 
 Документация и лицензия Microsoft:
 https://learn.microsoft.com/en-us/sysinternals/downloads/procdump
+

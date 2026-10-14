@@ -3,7 +3,8 @@
 param(
     [Parameter(Mandatory=$true)][string]$PackageDirectory,
     [ValidateRange(5,300)][int]$DurationSeconds=180,
-    [string]$ProcDumpPath
+    [string]$ProcDumpPath,
+    [switch]$FirstChanceAccessViolation
 )
 $ErrorActionPreference='Stop'
 $package=(Resolve-Path -LiteralPath $PackageDirectory).Path
@@ -48,7 +49,8 @@ try {
                 $targetStart=$candidate.StartTime.ToUniversalTime().Ticks
                 $targetRoot=Join-Path $output ('host-'+$targetId)
                 $null=New-Item -ItemType Directory -Path $targetRoot
-                $arguments='-accepteula -ma -g -e -t -n 1 '+$targetId+' "'+$targetRoot+'"'
+                $triggers=if($FirstChanceAccessViolation){'-e 1 -f C0000005 -t'}else{'-e -t'}
+                $arguments='-accepteula -ma -g '+$triggers+' -n 1 '+$targetId+' "'+$targetRoot+'"'
                 $monitor=Start-Process -FilePath $ProcDumpPath -ArgumentList $arguments -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $targetRoot 'procdump.txt') -RedirectStandardError (Join-Path $targetRoot 'stderr.txt')
                 $null=$monitor.Handle
                 $monitors.Add([pscustomobject]@{Process=$monitor;TargetId=$targetId;TargetStart=$targetStart;MonitorStart=$monitor.StartTime.ToUniversalTime().Ticks;Directory=$targetRoot})
@@ -76,7 +78,7 @@ try {
     @(Get-WinEvent -FilterHashtable @{LogName='Application';StartTime=$started.AddMinutes(-1);Id=1000,1001,1023,1026} -MaxEvents 100 -ErrorAction SilentlyContinue -ErrorVariable eventErrors |
         Where-Object {$_.Message -match 'DocView.Browser.LegacyHost|DocView.Browser'} |
         Select-Object TimeCreated,Id,ProviderName,Message) | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $output 'windows-events.json') -Encoding UTF8
-    @{Package=$package;HostSha256=(Get-FileHash -LiteralPath $hostPath).Hash;ProcDumpPath=$ProcDumpPath;ProcDumpSha256=$procDumpHash;Started=$started.ToUniversalTime();Finished=(Get-Date).ToUniversalTime();StopReason=$stopReason;ObservedHosts=$monitors.Count;
+    @{Package=$package;HostSha256=(Get-FileHash -LiteralPath $hostPath).Hash;ProcDumpPath=$ProcDumpPath;ProcDumpSha256=$procDumpHash;FirstChanceAccessViolation=[bool]$FirstChanceAccessViolation;Started=$started.ToUniversalTime();Finished=(Get-Date).ToUniversalTime();StopReason=$stopReason;ObservedHosts=$monitors.Count;
       Dumps=@(Get-ChildItem -LiteralPath $output -Filter '*.dmp' -Recurse).Count;EventQueryErrors=@($eventErrors | ForEach-Object {$_.Exception.Message})} |
         ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $output 'capture.json') -Encoding UTF8
 }
