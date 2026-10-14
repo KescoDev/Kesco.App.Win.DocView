@@ -1,3 +1,9 @@
+# Merge60 выполнен — А проверяет integration без GUI
+
+14.10.2026. Merge **50c8f32eb3f02740fd223ef0f2294ab8c14e2ba6**. R60-I01/R60-B04 закрыты в проверенном объёме. **А ACTIVE POSTMERGE60-NOGUI непосредственно в codex/docview-rewrite**, обычные commits/push для узких integration fixes разрешены; новую ветку не создавать. **Б WAIT_POSTMERGE60**. Новую product работу в старых agent ветках60 не вести. [Задание А](../../tasks/agent-a-postmerge-60-nogui-2026-10-14.md) · [Review](../../audits/merge60-2026-10-14/coordinator-review.md). Проверить поздний SMTP commit на actual merge только fake transports, без реальных писем/GUI/production SQL. Полная legacy parity и live gates остаются OPEN. Protected/факсы/SQL0+120/профиль поставки сохранены. Этот блок имеет приоритет над прежними ACTIVE/HOLD ниже. Публикация задания не запускает внешние процессы.
+
+---
+
 # Premerge60 — MERGE HOLD, конкретные исправления
 
 14.10.2026, review по запросу16:41 МСК. **А ACTIVE R60-I01**: применить окончательные B handoffs в свои product hosts/display и проверить pinned combined source. **Б ACTIVE R60-B04**: отказ записи mail stub не должен прерывать отображение восстановленного изображения. [Приоритетное задание](../../tasks/premerge-fixes-60-2026-10-14.md) · [Review](../../audits/premerge-review-60-2026-10-14/coordinator-review.md). Старые A замечания закрыты; не переделывать. Полный menu parity ещё OPEN. Ветки60 прежние, ownership/protected/факсы/SQL0+120 сохранены. Product merge не выполнен, это обновление только документации. Внешние агенты публикацией не запускаются.
