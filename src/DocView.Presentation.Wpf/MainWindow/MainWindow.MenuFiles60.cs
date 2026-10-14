@@ -85,7 +85,7 @@ internal sealed partial class MainWindow
                     {
                         _ = LocalImageFileProperties60.ScanRenameTarget(facts, description.Text);
                         if (runtime.HasLocalWindow60(path)) throw new InvalidOperationException("Закройте отдельное окно этого файла перед изменением описания.");
-                        if (!await CloseExternalFileAsync(startupLifetime.Token) || closing || directoryRevision != directorySelectionRevision || !ReferenceEquals(capturedFolder, externalFolder)) return;
+                        if (!await CloseExternalFileAsync(startupLifetime.Token) || closing || !current() || directoryRevision != directorySelectionRevision || !ReferenceEquals(capturedFolder, externalFolder)) return;
                         if (externalOpening) return;
                         externalOpening = ownsOpening = true; UpdateState();
                         string renamed = await LocalImageFileProperties60.RenameScanAsync(facts, description.Text, startupLifetime.Token);
@@ -107,7 +107,7 @@ internal sealed partial class MainWindow
                         applying = false; save.IsEnabled = close.IsEnabled = true; UpdateState();
                     }
                 }
-                save.Click += async (_, _) => { if (!applying) await (filePropertiesOperation60 = ApplyAsync()); };
+                save.Click += async (_, _) => { if (!applying && filePropertiesOperation60.IsCompleted) await (filePropertiesOperation60 = ApplyAsync()); };
             }
             close.Click += (_, _) => window.Close(); panel.Children.Add(close); window.Content = panel; window.Show();
         }
