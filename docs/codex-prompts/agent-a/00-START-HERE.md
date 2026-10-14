@@ -1,3 +1,13 @@
+# Этап60 ACTIVE — А: Сканер/миниатюры/строки; Б: меню/SignalR
+
+14.10.2026, поручение пользователя10:47 МСК. **А ACTIVE A60** в **codex/agent-a-60-2026-10-14**: «Сканер» как раскрываемая папка, файлы выбранного каталога, синхронный поворот только целевой миниатюры и страницы, row selection без cell-focus scroll jump. **Б ACTIVE B60** в **codex/agent-b-60-2026-10-14**: полный legacy context-menu parity списков и причина/исправление исчезновения SignalR форм; учитывать пользовательское IE=Edge и кроссбраузерность. WAIT60 отменён. Единственный владелец общих list host/selection файлов — А; Б подключает menu modules через exact handoff А. Browser/ElectronicForms и menu composition — Б. Полный ownership обязателен. Целевые GUI проверки разрешены, общий стенд последовательно, без Full/soak. SQL0 на page/focus/rotation, shared cancellation fix59, protected, fax pause, central SQL120 и публикационный профиль сохраняются. Product push только в свою ветку, не integration/main. Публикация заданий не запускает внешних агентов.
+
+[Задание А](../../tasks/agent-a-scanner-rotation-row-60-2026-10-14.md) · [Задание Б](../../tasks/agent-b-menus-signalr-60-2026-10-14.md) · [Ownership](../../tasks/parallel-60-2026-10-14.md)
+
+Вы — агент А. Выполнять только своё задание; чужое читать для контрактов и границ. Открыть свой task и ownership до изменений.
+
+---
+
 # Этап60 — postmerge59 принят, отдельные ветки подготовлены
 
 14.10.2026. Source база **6e94865cfe9d7f8b95b262accd830cb07e136969**, включая уже объединённое оформление Legacy/Light/Dark. **А WAIT_ASSIGNMENT60** в **codex/agent-a-60-2026-10-14**. **Б WAIT_ASSIGNMENT60** в **codex/agent-b-60-2026-10-14**. Пользователь попросил создать ветки; новых продуктовых заданий пока нет. Старые ACTIVE59/postmerge поручения завершены и автоматически не продолжаются. В integration/main/старые agent ветки новую работу не вносить; прежнее узкое разрешение postmerge push в integration закончено. Локальную работу сохранять, без reset/clean/force. После назначения задачи — обычный push только своей ветки; ownership задаётся отдельным поручением, до него shared files не менять. Факсы paused, protected host, central SQL120, base-only thumbnails, SingleInstance, актуальный профиль поставки и все постоянные ограничения сохраняются. Production SignalR/live SQL gates остаются OPEN. Эта публикация не запускает внешних агентов.
