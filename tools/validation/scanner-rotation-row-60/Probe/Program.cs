@@ -15,7 +15,7 @@ using DocView.Presentation.Core;
 using DocView.Simulation;
 using Microsoft.Extensions.Logging.Abstractions;
 
-internal static class Program
+internal static partial class Program
 {
     private static readonly BindingFlags Instance = BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Instance;
     private static readonly BindingFlags Static = BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Static;
@@ -33,6 +33,7 @@ internal static class Program
     {
         string evidence=Path.GetFullPath(args[0]);Directory.CreateDirectory(evidence);
         string theme=args.Length>1?args[1]:"Legacy";
+        string reviewCase=args.Length>2?args[2]:"All";
         var app=new System.Windows.Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};int code=1;string? failure=null;
         app.Startup+=async(_,_)=>
         {
@@ -43,11 +44,18 @@ internal static class Program
                 wait=(IDisposable)Activator.CreateInstance(waitType,Instance,null,[app.Dispatcher],null)!;
                 string settings=Path.Combine(evidence,"appsettings.json");File.WriteAllText(settings,JsonSerializer.Serialize(new { UserInterface=new { Variant=theme } }));
                 wpf.GetType("DocView.Presentation.Wpf.ExperimentalVisualTheme",true)!.GetMethod("Initialize",Static)!.Invoke(null,[settings]);
-                proofRoot = evidence; CreateFolders(evidence); main=CreateMain();main.Show();await Wait(()=>!(bool)Field(main,"initializingWorkspace"));
+                proofRoot = evidence; CreateFolders(evidence); main=CreateMain();
+                if(reviewCase=="Discovery") InstallHeldDiscovery(main);
+                main.Show();await Wait(()=>!(bool)Field(main,"initializingWorkspace"));
                 Check(!((Task)Field(main,"scannerStartupTask")).IsCompleted && ((TreeView)Field(main,"navigationTree")).IsEnabled,"SlowScannerDiscoveryDoesNotHoldWorkspaceReadiness");
                 scannerResolution.SetResult();
-                await (Task)Field(main,"scannerStartupTask");
-                await RunMain(main,evidence);
+                if(reviewCase=="Discovery") await CheckHeldDiscovery(main);
+                else
+                {
+                    await (Task)Field(main,"scannerStartupTask");
+                    if(reviewCase=="Timeout") await CheckFolderTimeout(main);
+                    else await RunMain(main,evidence);
+                }
                 code=0;
             }
             catch(Exception error){failure=error.ToString();Console.Error.WriteLine(failure);if(main is not null)Capture(main,Path.Combine(evidence,"failure.png"));}
@@ -58,7 +66,7 @@ internal static class Program
                 if(stampSessions is not null)await stampSessions.DisposeAsync();
                 File.WriteAllText(Path.Combine(evidence,"gui60.json"),JsonSerializer.Serialize(new{Passed=code==0,Failure=failure,Checks=checks,ActualWpf=true,
                     SyntheticArchive=true,ProductionSql=false,ProductionUnc=false,LocalUncStatus=uncStatus,LocalUncReason=uncReason,Dpi=main is null?null:(double?)VisualTreeHelper.GetDpi(main).DpiScaleX,
-                    Theme=theme,Input="Routed mouse/key events; explicit modifier helper calls; TreeView toggle/selection injection; no hardware input",
+                    Theme=theme,ReviewCase=reviewCase,Input="Routed mouse/key events; explicit modifier helper calls; TreeView toggle/selection injection; no hardware input",
                     Pid=Environment.ProcessId,DatabaseActivity.ActiveCount,GlobalWait=Mouse.OverrideCursor?.ToString()},new JsonSerializerOptions{WriteIndented=true}));
                 app.Shutdown(code);
             }

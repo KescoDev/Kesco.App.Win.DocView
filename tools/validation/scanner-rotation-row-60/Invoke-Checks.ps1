@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param([ValidateSet('Build','Tests','Gui')][string]$Mode,
  [ValidateSet('Managed','Native')][string]$Backend='Managed',
- [ValidateSet('Legacy','Light','Dark')][string]$Theme='Legacy',[Parameter(Mandatory)][string]$ArtifactDirectory,[string]$AdmissionFile,[string]$PackageDirectory,
+ [ValidateSet('Legacy','Light','Dark')][string]$Theme='Legacy',[ValidateSet('All','Discovery','Timeout')][string]$ReviewCase='All',[Parameter(Mandatory)][string]$ArtifactDirectory,[string]$AdmissionFile,[string]$PackageDirectory,
  [ValidateRange(30,900)][int]$DeadlineSeconds=300,[int]$TargetProcessId,[long]$TargetStartTicks)
 $ErrorActionPreference='Stop'
 $root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))
@@ -19,7 +19,7 @@ if($AdmissionFile){
   'Gui'{
    & dotnet build tools/validation/scanner-rotation-row-60/Probe/A60.Probe.csproj @common
    if($LASTEXITCODE){exit $LASTEXITCODE}
-   & (Join-Path $root ('tools/validation/scanner-rotation-row-60/Probe/bin/tiff/'+$Backend+'/Release/net10.0-windows/A60.Probe.exe')) $artifact $Theme
+   & (Join-Path $root ('tools/validation/scanner-rotation-row-60/Probe/bin/tiff/'+$Backend+'/Release/net10.0-windows/A60.Probe.exe')) $artifact $Theme $ReviewCase
   }
  }
  exit $LASTEXITCODE
@@ -30,7 +30,7 @@ $null=New-Item -ItemType Directory -Path $artifact
 . (Join-Path $root 'tools/Write-DocViewUiScenarioState.ps1')
 $admission=Join-Path $artifact 'admitted'
 foreach($literal in @($PSCommandPath,$artifact,$admission,$PackageDirectory)){if($literal -and $literal.Contains('"')){throw 'LITERAL_ARGUMENT_REQUIRED'}}
-$arguments='-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "'+$PSCommandPath+'" -Mode '+$Mode+' -Backend '+$Backend+' -Theme '+$Theme+' -ArtifactDirectory "'+$artifact+'" -AdmissionFile "'+$admission+'"'
+$arguments='-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "'+$PSCommandPath+'" -Mode '+$Mode+' -Backend '+$Backend+' -Theme '+$Theme+' -ReviewCase '+$ReviewCase+' -ArtifactDirectory "'+$artifact+'" -AdmissionFile "'+$admission+'"'
 if($PackageDirectory){$arguments+=' -PackageDirectory "'+$PackageDirectory+'"'}
 if($TargetProcessId -gt 0){$arguments+=' -TargetProcessId '+$TargetProcessId+' -TargetStartTicks '+$TargetStartTicks}
 $start=[Diagnostics.ProcessStartInfo]::new((Join-Path $PSHOME 'powershell.exe'),$arguments)

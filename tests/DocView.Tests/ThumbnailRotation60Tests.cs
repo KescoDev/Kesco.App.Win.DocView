@@ -8,6 +8,44 @@ namespace DocView.Tests;
 
 public sealed class ThumbnailRotation60Tests
 {
+    private sealed class FullSizedRenderer : IImagePageRenderer, IThumbnailImagePageRenderer
+    {
+        internal int Decodes;
+        public Task<PageFrame> RenderAsync(DocumentImage image,int page,int width,int height,int angle,CancellationToken token)
+            => RenderThumbnailAsync(image,page,width,height,angle,token);
+        public Task<PageFrame> RenderThumbnailAsync(DocumentImage image,int page,int width,int height,int angle,CancellationToken token)
+        {
+            Decodes++; token.ThrowIfCancellationRequested();
+            var pixels=new byte[240*320*4];
+            for(int y=0;y<320;y++)for(int x=0;x<240;x++)
+            {int i=(y*240+x)*4;pixels[i]=(byte)x;pixels[i+1]=(byte)y;pixels[i+2]=(byte)(x^y);pixels[i+3]=255;}
+            return Task.FromResult(new PageFrame(image.DeclaredPages,240,320,pixels,0){Purpose=PageRenderPurpose.Thumbnail,SourceGeometry=new(240,320,"Pixels",page,angle)});
+        }
+        public ValueTask DisposeAsync()=>ValueTask.CompletedTask;
+    }
+    [Theory]
+    [InlineData("TIF",0)] [InlineData("TIF",1)] [InlineData("TIF",2)] [InlineData("TIF",3)]
+    [InlineData("PDF",0)] [InlineData("PDF",1)] [InlineData("PDF",2)] [InlineData("PDF",3)]
+    public async Task FullSizedRasterReturnsLosslesslyAfterFourTurnsAndLruEviction(string format,int stored)
+    {
+        var source=new Source(format,stored);source.Image=source.Image with{Pages=128};var renderer=new FullSizedRenderer();
+        var catalog=new DocumentContentCatalog(source,source,renderer,NullLogger<DocumentContentCatalog>.Instance);
+        await using var lane=new ViewportThumbnailViewModel(catalog);
+        await lane.SetViewportAsync(DocumentViewerContentTests.Scope,source.Image,Enumerable.Range(0,128).ToArray());
+        var original=lane.Visible[0].Frame!;var neighbor=lane.Visible[1].Frame;int reads=source.Reads,decodes=renderer.Decodes;
+        for(int offset=1;offset<=4;offset++)
+        {
+            await lane.SetPageRotationAsync(DocumentViewerContentTests.Scope,source.Image,0,offset%4);
+            Assert.Equal((stored+offset)%4,lane.Visible[0].Frame!.SourceGeometry!.QuarterTurns);
+        }
+        Assert.Equal((240,320),(lane.Visible[0].Frame!.Width,lane.Visible[0].Frame!.Height));
+        Assert.Equal(original.Pixels,lane.Visible[0].Frame!.Pixels);
+        await lane.SetPageRotationAsync(DocumentViewerContentTests.Scope,source.Image,0,1);
+        await lane.SetPageRotationAsync(DocumentViewerContentTests.Scope,source.Image,0,0);
+        Assert.Equal(original.Pixels,lane.Visible[0].Frame!.Pixels);Assert.Same(neighbor,lane.Visible[1].Frame);
+        Assert.Equal(reads,source.Reads);Assert.InRange(renderer.Decodes-decodes,0,1);Assert.True(lane.CachedBytes<=64L*240*320*4);
+        await catalog.ReleaseDisplayAsync();
+    }
     private sealed class Source(string format, int stored) : IDocumentContentReader, IArchiveLocationProvider, IDocumentImageRotationReader
     {
         internal int Reads;

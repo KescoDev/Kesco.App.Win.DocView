@@ -13,6 +13,12 @@ internal sealed partial class MainWindow
     private string scannerEnumerationStatus = "";
     private CancellationTokenSource? scannerReadCancellation;
     private Task scannerReadTask = Task.CompletedTask;
+    // Injectable I/O boundary for finite directory-read regressions; normal hosts use isolated access below.
+    internal Func<string, CancellationToken, Task<ExternalDirectoryTreeSnapshot>>? ScannerDirectoryReader60 { get; set; }
+    private Task<ExternalDirectoryTreeSnapshot> ReadScannerDirectories60Async(string path, ExternalDirectoryAccess access, CancellationToken token)
+        => ScannerDirectoryReader60 is { } reader ? reader(path, token) :
+            new ExternalDirectoryTreeReader(access.OpenAsync, (_, error) => logger.LogWarning(error, "Scanner metadata subtree unavailable"))
+                .ReadAsync(path, IncomingFolderKind.Scanner, token);
     private long scannerReadRevision;
     private readonly Dictionary<string, ScannerTreeWatchSession> scannerWatches = new(StringComparer.OrdinalIgnoreCase);
     private IReadOnlyList<string> scannerRoots = [];
@@ -90,7 +96,7 @@ internal sealed partial class MainWindow
         using var route = listWait?.Route();
         if (!IsScannerDirectory(path)) return;
         var access = new ExternalDirectoryAccess(Environment.ProcessPath!);
-        var snapshot = await new ExternalDirectoryTreeReader(access.OpenAsync,(_,error)=>logger.LogWarning(error,"Scanner metadata subtree unavailable")).ReadAsync(path, IncomingFolderKind.Scanner, token);
+        var snapshot = await ReadScannerDirectories60Async(path, access, token);
         token.ThrowIfCancellationRequested();
         if (closing || !IsScannerDirectory(path)) return;
         InstallScannerSnapshot60(snapshot, replaceRoot: false);
@@ -125,7 +131,7 @@ internal sealed partial class MainWindow
             { logger.LogWarning(error,"Scanner metadata watcher unavailable"); }
             try
             {
-            var snapshot = await new ExternalDirectoryTreeReader(access.OpenAsync,(_,error)=>logger.LogWarning(error,"Scanner metadata subtree unavailable")).ReadAsync(path, IncomingFolderKind.Scanner, cancellation.Token);
+            var snapshot = await ReadScannerDirectories60Async(path, access, cancellation.Token);
             cancellation.Token.ThrowIfCancellationRequested();
             if (closing || revision != scannerReadRevision) return;
             InstallScannerSnapshot60(snapshot);

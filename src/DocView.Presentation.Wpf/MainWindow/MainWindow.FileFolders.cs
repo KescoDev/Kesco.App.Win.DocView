@@ -22,6 +22,8 @@ internal sealed partial class MainWindow
     private Task directorySelectionTask = Task.CompletedTask;
     private bool selectingDirectory;
     private string? selectedExternalDirectory;
+    internal TimeSpan DirectoryReadTimeout60 { get; set; } = TimeSpan.FromSeconds(40);
+    internal Func<string, IncomingFolderKind, CancellationToken, Task<LocalFolderSession>>? DirectorySessionReader60 { get; set; }
     private Task OpenExternalDirectoryAsync(string path, IncomingFolderKind kind)
         => SelectExternalFolder60Async(path, kind, false);
     private Task SelectExternalFolder60Async(string path, IncomingFolderKind kind, bool forceRefresh)
@@ -48,7 +50,7 @@ internal sealed partial class MainWindow
             if (forceRefresh && externalFolder is { } current && string.Equals(current.Directory,path,StringComparison.OrdinalIgnoreCase))
             {
                 using var refresh = CancellationTokenSource.CreateLinkedTokenSource(startupLifetime.Token);
-                refresh.CancelAfter(TimeSpan.FromSeconds(40)); externalOpenCancellation = refresh; externalOpening = true; UpdateState();
+                refresh.CancelAfter(DirectoryReadTimeout60); externalOpenCancellation = refresh; externalOpening = true; UpdateState();
                 try { await current.RefreshAsync(refresh.Token); refresh.Token.ThrowIfCancellationRequested(); UpdateFolderList(); }
                 finally { if (ReferenceEquals(externalOpenCancellation,refresh)) externalOpenCancellation = null; externalOpening = false; }
             }
@@ -73,7 +75,7 @@ internal sealed partial class MainWindow
     {
         externalOpening = true;
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(startupLifetime.Token);
-        cancellation.CancelAfter(TimeSpan.FromSeconds(40)); externalOpenCancellation = cancellation; UpdateState();
+        cancellation.CancelAfter(DirectoryReadTimeout60); externalOpenCancellation = cancellation; UpdateState();
         LocalFolderSession? prepared = null;
         try
         {
@@ -95,6 +97,7 @@ internal sealed partial class MainWindow
     }
     private async Task<LocalFolderSession> PrepareLocalFolderAsync(string path, IncomingFolderKind kind, CancellationToken token)
     {
+        if (DirectorySessionReader60 is { } reader) return await reader(path, kind, token);
         var access = new ExternalDirectoryAccess(Environment.ProcessPath!);
         var source = await access.OpenAsync(path, kind, token);
         LocalFolderSession? session = null;
