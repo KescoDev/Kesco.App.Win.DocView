@@ -1,0 +1,15 @@
+# A60 review fixes — три точечных исправления
+
+14.10.2026. ACTIVE в **codex/agent-a-60-2026-10-14**. Исходный reviewed HEAD **c5d308464b6038ff9e1d3386185248d88899c51a**, product/helper **83ebb9266d6c0955149f2a9af635833701fb4336**. [Review](../audits/agent-a-review-60-2026-10-14/coordinator-review.md). Это продолжение A60, без новой ветки и без merge в integration.
+
+Выполнить последовательно, сохраняя остальные готовые исправления:
+
+1. **R60-A01:** отделить eager scanner directory discovery от обычной навигации. Открытие Work/Found/внешней папки/другого scanner не должно оставлять дерево неинициализированным. Root discovery не выбирает файлы и не держит UI disabled. Отмена/смена sources/shutdown остаются конечными, с drain и запретом late publish. Тест удерживает именно directory read, а не только resolver путей, и реально меняет selection в это время.
+2. **R60-A03:** обрабатывать timeout актуальной загрузки каталога отдельно от отменённого старого intent. Нельзя оставлять строки A при выделенном узле B; ошибка и action target должны принадлежать одному согласованному контексту. Защитить navigation guard/unsaved editor, later successful selection, F5, shutdown. Для теста использовать управляемый short deadline/reader без ожидания40s, а GUI проверить итоговые tree/grid/error/actions.
+3. **R60-A02:** canonical thumbnail source без накопительного уменьшения при поворотах после eviction. Не увеличивать бюджеты бесконтрольно и не пересоздавать всю полосу. Тест с полноразмерной240×320 thumbnail,128 visible/64LRU или эквивалентным forced eviction, четыре поворота/right-left, исходные размеры/пиксели при возврате, orientation/stored rotation, соседи identity stable и SQL delta0. Если исходный raster отсутствует, один обоснованный targeted decode допустим; старое искусственное требование no-decode любой ценой не должно сохранять деградацию.
+
+Для каждого случая сначала meaningful regression на reviewed code, затем исправление и PASS. Проверить Native WPF build и прежний affected Managed/Native regression scope; actual WPF целевые сценарии на Legacy/Light/Dark в достаточном объёме без повторения Full/soak. Общий стенд согласовать с Б, не останавливать его процессы. Исторический NOGUI59 к60 не относится.
+
+A60 row selection не переписывать без новой подтверждённой причины. B menu hooks принимать по прежнему exclusive ownership и exact patch; menu composition/browser не забирать. Факсы paused. Protected host не читать/изменять/хешировать содержимое. Сохранить SQL0 page/focus/rotation, shared cancellation59, central SQL120, base-only thumbnails, panel cursor, SingleInstance и профиль поставки. Не выполнять публикацию дистрибутива.
+
+Дополнить прежний report.md/report.json и handoff новыми exact source/helper/tree pins, before/after test outcomes, ограничениями. Добавить в Git компактные очищенные case receipts/GUI check JSON, чтобы результаты можно было прочитать удалённо, а не только TEMP пути и хеши. Не добавлять секреты, private endpoints или реальные документы. Обычный commit/push только своей ветки, проверить remote HEAD, затем ждать review. Merge и новую работу самостоятельно не начинать.
