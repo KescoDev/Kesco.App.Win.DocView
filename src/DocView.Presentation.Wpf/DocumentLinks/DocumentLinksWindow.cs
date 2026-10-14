@@ -24,6 +24,7 @@ internal sealed class DocumentLinksWindow : Window
     private readonly ContextMenu menu = new();
     private readonly TaskCompletionSource<bool> completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private bool result, closing, allowClose;
+    internal bool ShowInCatalogRequested => result;
     private readonly Func<int, Task>? openDocument;
     private readonly DocumentLinksViewModel? editor;
     private readonly Action<int>? publish;

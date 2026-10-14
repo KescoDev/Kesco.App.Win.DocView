@@ -131,10 +131,7 @@ internal sealed partial class MainWindow
     private ICommand LegacyAction(string id, Func<Task> action) => shell.Commands.GetValueOrDefault(id) ?? shell.Register(id, action);
     private void Add(MenuItem parent, string id, string caption) => Direct(parent, id, caption, legacyMenuCommands.GetValueOrDefault(id)?.Command);
     private static MenuItem Direct(MenuItem parent, string id, string caption, ICommand? command, object? parameter = null)
-    {
-        var item = new MenuItem { Header = caption, Command = command, CommandParameter = parameter, IsEnabled = command is not null, Icon = CommandIcons.Create(id) };
-        AutomationProperties.SetAutomationId(item, id); parent.Items.Add(item); return item;
-    }
+        => DocumentMenu61.Add(parent, id, caption, command, parameter);
     private static MenuItem Group(MenuItem parent, string caption, string id)
     { var item = new MenuItem { Header = caption }; AutomationProperties.SetAutomationId(item, id); parent.Items.Add(item); return item; }
     private static void Sep(MenuItem parent) => parent.Items.Add(new Separator());

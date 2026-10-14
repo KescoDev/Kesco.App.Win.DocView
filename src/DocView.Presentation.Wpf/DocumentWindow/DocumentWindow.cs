@@ -50,9 +50,10 @@ internal sealed partial class DocumentWindow : Window
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         AutomationProperties.SetAutomationId(this, "Document.Window"); AutomationProperties.SetAutomationId(caption, "Document.Caption");
         var root = new DockPanel(); var toolbar = new WrapPanel { Orientation = Orientation.Horizontal };
+        actionToolbar61 = toolbar;
         var refresh = new Button { Content = "Обновить (F5)", Margin = new Thickness(3) }; AutomationProperties.SetAutomationId(refresh, "Document.Refresh");
         CommandIcons.Toolbar(refresh, "Document.Refresh", "Обновить (F5)");
-        refresh.Click += async (_, _) => { if (!closing) await controller.RefreshAsync(); }; toolbar.Children.Add(refresh); DockPanel.SetDock(toolbar, Dock.Top); root.Children.Add(toolbar);
+        refresh.Click += async (_, _) => { if (!closing && !actionHeld) await RefreshAsync(actionLifetime.Token); }; toolbar.Children.Add(refresh); DockPanel.SetDock(toolbar, Dock.Top); root.Children.Add(toolbar);
         var placement = messagePlacement = new ComboBox { Width = 170, Margin = new Thickness(3), ItemsSource = new[] { "Сообщения скрыты", "Сообщения слева", "Сообщения снизу" }, SelectedIndex = 0 };
         AutomationProperties.SetAutomationId(placement, "Document.MessagePlacement"); toolbar.Children.Add(placement);
         placement.SelectionChanged += async (_, _) => { await ChangeMessagePlacementAsync(placement.SelectedIndex); };
@@ -62,13 +63,14 @@ internal sealed partial class DocumentWindow : Window
             signaturePanel: signaturePanelFactory?.Invoke(controller.Preview, this), editingEntry: editingEntryFactory?.Invoke(controller.Preview, this),
             stampEntryFactory: stampEntryFactory is null ? null : view => stampEntryFactory(controller.Preview, this, view), hostCommands: true);
         toolbar.Children.Add(surface.HostCommandBand!); body.Children.Add(surface); root.Children.Add(body); Content = root;
+        BuildMenu61(root);
         controller.PropertyChanged += Changed; controller.Preview.PropertyChanged += Changed;
         Loaded += async (_, _) => { if (!closing) { initial = InitializeWithPreferencesAsync(); loaded.TrySetResult(); await initial; } };
         PreviewKeyDown += async (_, args) =>
         {
             if (closing) return;
             if (await surface.TryHandlePageNavigationAsync(args)) return;
-            if (args.Key == Key.F5 && !closing) { args.Handled = true; await controller.RefreshAsync(); }
+            if (!args.Handled && !args.IsRepeat && args.Key == Key.F5 && !closing && !actionHeld) { args.Handled = true; await RefreshAsync(actionLifetime.Token); }
         };
         Closing += OnClosing;
         SourceInitialized += (_, _) => AttachCloseTrace();
@@ -80,7 +82,11 @@ internal sealed partial class DocumentWindow : Window
         };
         Update();
     }
-    internal Task RefreshAsync(CancellationToken token) => closing ? Task.CompletedTask : controller.RefreshAsync(token);
+    internal Task RefreshAsync(CancellationToken token)
+    {
+        if (closing) return Task.CompletedTask;
+        menuPorts61?.Refresh?.Invoke(); return controller.RefreshAsync(token);
+    }
     private void Changed(object? sender, PropertyChangedEventArgs args) { if (!closing) { Update(); UpdateActions(); } }
     private void Update()
     {
@@ -136,8 +142,13 @@ internal sealed partial class DocumentWindow : Window
         try
         {
             TraceClose("DrainStarted", args.Cancel);
-            if (activeAction is IOwnedLookupWindow ownedAction) try { await ownedAction.CloseOwnedAsync(); } catch (Exception error) { failures.Add(error); }
+            if (activeAction is { } childAction) try
+            {
+                if (childAction is IOwnedLookupWindow ownedAction) await ownedAction.CloseOwnedAsync();
+                else childAction.Close();
+            } catch (Exception error) { failures.Add(error); }
             try { await actionTask; } catch (Exception error) { failures.Add(error); }
+            if (menuPorts61?.Dispose is { } disposeMenu) try { await disposeMenu(); } catch (Exception error) { failures.Add(error); }
             if (files is not null) try { await files.DisposeAsync(); } catch (Exception error) { failures.Add(error); }
             try { await surface.DisposeAsync(); } catch (Exception error) { failures.Add(error); }
             TraceClose("SurfaceDrained");

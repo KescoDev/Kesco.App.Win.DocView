@@ -46,18 +46,14 @@ internal sealed partial class MainWindow
     }
     private Task OpenNativePrintAsync()
     {
-        if (!closing && model.Preview?.SelectedVariant?.Kind == DocView.Domain.ContentVariantKind.ElectronicData &&
-            model.Preview.ContentContext is { } formOrigin && workspace.Details is { } formDocument)
-        {
-            if (featureEntries?.NativeElectronicFormPrint is not { } formFactory)
-                throw new DocView.Application.DocumentSaveOperationException(DocView.Domain.DocumentSaveIssue.CapabilityUnavailable);
-            return OpenCapturedFeatureAsync("ElectronicFormPrint:" + formDocument.DocumentId,
-                token => formFactory(this, formOrigin, formDocument.DocumentId, token));
-        }
-        if (featureEntries?.NativePrint is not { } factory) return OpenFeatureAsync("Print", featureEntries?.Print);
-        if (closing || model.Preview?.ContentContext is not { } origin || model.Preview.SelectedImage is not { } image)
+        if (model.Preview?.SelectedVariant?.Kind != DocView.Domain.ContentVariantKind.ElectronicData && featureEntries?.NativePrint is null)
+            return OpenFeatureAsync("Print", featureEntries?.Print);
+        if (closing || featureEntries is not { } features || model.Preview?.ContentContext is not { } origin || workspace.Details is not { } document)
             return Task.CompletedTask;
-        return OpenCapturedFeatureAsync("Print", token => factory(this, origin, image, token));
+        var image = model.Preview.SelectedImage; var variant = model.Preview.SelectedVariant;
+        string key = variant?.Kind == DocView.Domain.ContentVariantKind.ElectronicData ? "ElectronicFormPrint:" + document.DocumentId : "Print";
+        return OpenCapturedFeatureAsync(key, token =>
+            DocumentFeatureRoutes61.PrintAsync(features, this, origin, document.DocumentId, image, variant, token));
     }
     /// <summary>Captures the selected native image before any await; common menu binding is handed to its owner.</summary>
     internal Task OpenNativeImageDeleteAsync()
@@ -103,13 +99,13 @@ internal sealed partial class MainWindow
     }
     private Task OpenNativeMailAsync(bool history)
     {
-        if (!history && featureEntries?.NativeMailSelection is { } selectedFactory)
+        if (!history && featureEntries?.NativeMailSelection is not null)
         {
             if (closing || workspace.ReadContext is not { } context) return Task.CompletedTask;
             int[] ids = documents.SelectedItems.Cast<DocView.Presentation.Core.ArchiveDocumentRow>().Select(row => row.DocumentId).Distinct().ToArray();
             if (ids.Length is < 1 or > 16) return Task.CompletedTask;
             var selected = ids.Length == 1 && model.Preview?.SelectedImage is { } rendition && rendition.DocumentId == ids[0] ? rendition : null;
-            return OpenCapturedFeatureAsync("Mail", token => selectedFactory(this, context, ids, selected, token));
+            return OpenCapturedFeatureAsync("Mail", token => DocumentFeatureRoutes61.MailAsync(featureEntries!, this, context, ids, selected, token));
         }
         string key = history ? "MailHistory" : "Mail";
         if (history ? featureEntries?.NativeMailHistory is null : featureEntries?.NativeMail is null)

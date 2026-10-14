@@ -84,17 +84,20 @@ internal sealed partial class MainWindow
             if (menu.Items.Count == 0) args.Handled = true;
         };
     }
-    private MenuItem CreatePersonFolderMenu(DocView.Domain.DocumentReadContext context, ArchiveDocumentRow row, Func<bool> current)
+    private MenuItem CreatePersonFolderMenu(DocView.Domain.DocumentReadContext context, ArchiveDocumentRow row, Func<bool> current,
+        DocumentPeopleMenuLifetime61? lifetime = null)
     {
+                DocumentPeopleViewModel? People() => lifetime is null ? documentPeople : lifetime.Active;
+                void Own(DocumentPeopleViewModel? people) { if (lifetime is null) documentPeople = people; else lifetime.Active = people; }
                 var personMenu = new MenuItem { Header = "Перейти к папке…" }; AutomationProperties.SetAutomationId(personMenu, "Catalog.PersonFolder");
                 personMenu.Items.Add(new MenuItem { Header = "Загрузка…", IsEnabled = false });
                 personMenu.SubmenuOpened += async (_, _) => await RunAsync(async () =>
                 {
-                    if (!current() || documentPeople is not null) return;
-                    var people = workspace.Catalog.CreatePeopleViewModel(context, row.DocumentId); documentPeople = people;
+                    if (!current() || People() is not null) return;
+                    var people = workspace.Catalog.CreatePeopleViewModel(context, row.DocumentId); Own(people);
                     void Populate()
                     {
-                        if (!current() || !ReferenceEquals(documentPeople, people)) return;
+                        if (!current() || !ReferenceEquals(People(), people)) return;
                         personMenu.Items.Clear();
                         if (people.IsBusy) { personMenu.Items.Add(new MenuItem { Header = "Загрузка…", IsEnabled = false }); return; }
                         bool single = people.Offset == 0 && !people.HasMore && people.Items.Count == 1;
@@ -107,17 +110,22 @@ internal sealed partial class MainWindow
                         void Page(string caption, int offset, string id)
                         {
                             var item = new MenuItem { Header = caption, StaysOpenOnClick = true }; AutomationProperties.SetAutomationId(item, id);
-                            item.Click += async (_, _) => await RunAsync(() => current() && ReferenceEquals(documentPeople, people) ? people.ReadAsync(offset) : Task.CompletedTask); personMenu.Items.Add(item);
+                            item.Click += async (_, _) => await RunAsync(() => current() && ReferenceEquals(People(), people) ? people.ReadAsync(offset) : Task.CompletedTask); personMenu.Items.Add(item);
                         }
                         if (people.Offset > 0) Page("◀ Предыдущие лица", Math.Max(0, people.Offset - 100), "Catalog.PersonFolder.Previous");
                         if (people.HasMore) Page("Следующие лица ▶", checked(people.Offset + 100), "Catalog.PersonFolder.Next");
                         if (personMenu.Items.Count == 0) personMenu.Items.Add(new MenuItem { Header = people.Status.Length > 0 ? people.Status : "Нет доступных лиц", IsEnabled = false });
                     }
                     people.PropertyChanged += (_, _) => Populate();
-                    if (!current() || !ReferenceEquals(documentPeople, people)) return;
+                    if (!current() || !ReferenceEquals(People(), people)) return;
                     if (workspace.Catalog.Preferences?.Order.Contains('L') != true) { personMenu.Items.Clear(); personMenu.Items.Add(new MenuItem { Header = "В группировке нет лиц", IsEnabled = false }); return; }
                     await people.ReadAsync();
                 });
+        personMenu.SubmenuClosed += async (_, args) =>
+        {
+            if (!ReferenceEquals(args.OriginalSource, personMenu)) return;
+            if (lifetime is not null) await lifetime.DismissAsync();
+        };
         return personMenu;
     }
 

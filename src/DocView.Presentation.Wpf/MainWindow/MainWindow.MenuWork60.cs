@@ -13,6 +13,7 @@ internal sealed partial class MainWindow
         Dispatcher.VerifyAccess();
         if (workspaceStartup is not null || menuWork60 is not null) throw new InvalidOperationException("Configure work menus once before startup.");
         menuWork60 = new(service);
+        documentMenuWorkService61 = service;
     }
 
     internal bool? CaptureWorkMembership60(int documentId) => menuWork60?.Membership(documentId);

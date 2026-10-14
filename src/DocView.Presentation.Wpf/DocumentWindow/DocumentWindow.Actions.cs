@@ -38,7 +38,6 @@ internal sealed partial class DocumentWindow
         if (closing) throw new LegacyLaunchException("LaunchWindowClosing");
         await controller.ApplyLaunchSelectionAsync(request.ImageId, request.Page, token);
     }
-    private readonly List<Button> actionButtons = [];
     private Window? activeAction;
     private Task actionTask = Task.CompletedTask;
     private bool actionHeld;
@@ -48,32 +47,28 @@ internal sealed partial class DocumentWindow
         Func<ElectronicFormEntryRequest, Window, ElectronicFormWorkflowWindow>? forms, Action<int>? publish,
         Func<DocumentReadContext, int, Window, CancellationToken, Task<MessageSendWindow>>? messages)
     {
-        void Action(string caption, string id, Func<Task> operation)
+        void Action(string caption, string id, string menuId, Func<DocumentWindowAction61, Task> operation)
         {
             var button = new Button { Content = caption, Margin = new Thickness(3) }; AutomationProperties.SetAutomationId(button, id);
             if (id is "Document.Properties" or "Document.SendMessage") CommandIcons.Toolbar(button, id, caption);
-            button.Click += async (_, _) => { if (closing || actionHeld || !controller.CanOpenActions) return; actionHeld = true; UpdateActions(); actionTask = RunActionAsync(operation); await actionTask; };
-            actionButtons.Add(button); toolbar.Children.Add(button);
+            button.Command = RegisterMenuAction61(menuId, operation);
+            toolbar.Children.Add(button);
         }
-        if (properties is not null) Action("Свойства…", "Document.Properties", async () =>
+        if (properties is not null) Action("Свойства…", "Document.Properties", "Menu.Properties", async capture =>
         {
             var window = properties(controller.Context, controller.DocumentId, this); activeAction = window;
-            var result = await window.ShowOwnedAsync(); if (!closing && result.NeedsRefresh) publish?.Invoke(controller.DocumentId);
+            var result = await window.ShowOwnedAsync(); if (capture.IsCurrent() && result.NeedsRefresh) publish?.Invoke(controller.DocumentId);
         });
-        if (forms is not null) Action("Электронная форма…", "Document.AddForm", async () =>
+        if (forms is not null) Action("Электронная форма…", "Document.AddForm", "Menu.AddForm", async capture =>
         {
             var request = new ElectronicFormEntryRequest(ElectronicFormEntryKind.Existing, new(controller.Context, controller.DocumentId), controller.Preview,
                 null, null, ElectronicFormDirection.None, IsMainWindow: false);
-            var window = forms(request, this); activeAction = window; await window.ShowOwnedAsync(); if (!closing) publish?.Invoke(controller.DocumentId);
+            var window = forms(request, this); activeAction = window; await window.ShowOwnedAsync(); if (capture.IsCurrent()) publish?.Invoke(controller.DocumentId);
         });
-        if (messages is not null) Action("Отправить сообщение…", "Document.SendMessage", async () =>
+        if (messages is not null) Action("Отправить сообщение…", "Document.SendMessage", "Archive.SendMessage", async capture =>
         {
-            var window = await messages(controller.Context, controller.DocumentId, this, actionLifetime.Token);
-            activeAction = window;
-            var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            window.Closed += (_, _) => closed.TrySetResult();
-            window.Show(); await OwnedWindowRequest.ObserveAsync(window, closed.Task, actionLifetime.Token);
-            if (!closing) publish?.Invoke(controller.DocumentId);
+            await capture.ShowAsync(async token => await messages(capture.Context, capture.DocumentId, this, token));
+            if (capture.IsCurrent()) publish?.Invoke(controller.DocumentId);
         });
         UpdateActions();
     }
@@ -82,7 +77,19 @@ internal sealed partial class DocumentWindow
         try { await action(); }
         catch (OperationCanceledException) when (closing) { }
         catch (Exception error) { logger.LogWarning("Owned document action failed: {ExceptionType}", error.GetType().Name); if (!closing) caption.Text = "Не удалось завершить действие. Обновите документ."; }
-        finally { if (activeAction is IOwnedLookupWindow owned) await owned.CloseOwnedAsync(); activeAction = null; actionHeld = false; if (!closing) UpdateActions(); }
+        finally
+        {
+            try { if (activeAction is IOwnedLookupWindow owned) await owned.CloseOwnedAsync(); }
+            finally
+            {
+                activeAction = null; actionHeld = false;
+                if (!closing) { UpdateActions(); Activate(); }
+            }
+        }
     }
-    private void UpdateActions() { foreach (var button in actionButtons) button.IsEnabled = !closing && !actionHeld && controller.CanOpenActions; }
+    private void UpdateActions()
+    {
+        foreach (var command in menuCommands61.Values) command.Update();
+        if (surface is not null) surface.IsEnabled = !closing && !actionHeld;
+    }
 }

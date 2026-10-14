@@ -16,7 +16,7 @@ internal sealed partial class MainWindow
     private Func<Action<DatabaseNotification>, SelectedImageFileObserver>? documentFileObserverFactory;
     private readonly Func<DocumentReadContext, int, Action<DatabaseNotification>, DocumentWindow>? documentWindowFactory;
     private bool deferredRootRefresh;
-    private bool ActiveDocumentChild => documentWindows.Values.Any(x => x.IsActive && x.WindowState != WindowState.Minimized)
+    private bool ActiveDocumentChild => documentWindows.Values.Any(x => (x.IsActive || x.HasMenuAction61) && x.WindowState != WindowState.Minimized)
         || documentPickers.Keys.Any(x => x.IsActive && x.WindowState != WindowState.Minimized);
     private bool RootCanReconcile => archiveLoaded && IsActive && WindowState != WindowState.Minimized && !closing
         && folderViewModel.ActiveEditor is null && catalogDialog is null && workWindow is null && history?.IsBusy != true && model.ReadMarks?.IsBusy != true;
@@ -42,7 +42,7 @@ internal sealed partial class MainWindow
             try { await window.CloseOwnedAsync(); } catch (Exception error) { logger.LogWarning("Owned document cleanup failed: {ExceptionType}", error.GetType().Name); }
             if (!closing) UpdateState();
         };
-        try { window.Show(); UpdateDocumentSubscriptions(); }
+        try { ConfigureDocumentMenu61(window); window.Show(); UpdateDocumentSubscriptions(); }
         catch { documentWindows.Remove(key); window.Close(); throw; }
         return Task.CompletedTask;
     }

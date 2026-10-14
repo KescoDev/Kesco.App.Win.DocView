@@ -570,9 +570,7 @@ internal sealed partial class MainWindow : Window
             Initializing: initializingWorkspace, NativeOperationOpen: NativeCommandIsOpen, NativeCopyReady: NativeCopyReady));
         UpdateMessageNoticeActor();
         AdmitMenuWork60();
-        notifications.SetAvailability(!closing && archiveLoaded && (RootCanReconcile || ActiveDocumentChild ||
-            applyingOverlays && OverlayViews().Any(view => view.Surface.OverlayGuardInProgress)),
-            !ActiveDocumentChild && (workspace.IsBusy || workspace.IsCardBusy));
+        UpdateDocumentNotificationAvailability61();
         if (deferredRootRefresh && RootCanReconcile && !workspace.IsBusy && !workspace.IsCardBusy)
         { deferredRootRefresh = false; notifications.RequestReconciliation(); }
         model.ReadMarks?.SetSuspended(closing || !workspace.IsWork || folderViewModel.ActiveEditor is not null || workWindow is not null || history?.IsBusy == true);
