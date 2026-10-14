@@ -569,6 +569,7 @@ internal sealed partial class MainWindow : Window
         shell.UpdateViewState(new(closing, workWindow is not null || nativeSaveBusy || NativeCommandIsOpen || externalOpening, catalogDialog is not null, searchActionBusy,
             Initializing: initializingWorkspace, NativeOperationOpen: NativeCommandIsOpen, NativeCopyReady: NativeCopyReady));
         UpdateMessageNoticeActor();
+        AdmitMenuWork60();
         notifications.SetAvailability(!closing && archiveLoaded && (RootCanReconcile || ActiveDocumentChild ||
             applyingOverlays && OverlayViews().Any(view => view.Surface.OverlayGuardInProgress)),
             !ActiveDocumentChild && (workspace.IsBusy || workspace.IsCardBusy));
@@ -957,6 +958,7 @@ internal sealed partial class MainWindow : Window
         try
         {
             try { await messagePreparationTask; } catch (OperationCanceledException) { }
+            if (menuWork60 is not null) await menuWork60.DisposeAsync();
             try { await batchPreparationTask; } catch (OperationCanceledException) { }
             notifications.SetEnabled(false);
             if (imageFiles is not null) await imageFiles.DisposeAsync();
