@@ -1,0 +1,47 @@
+﻿{
+    "Notes":  "Intermediate failures retained; excluded from final PASS. Reader admission/current intent and the outer async tree-handler visual continuation are awaited by the final probe.",
+    "Cases":  [
+                  {
+                      "Case":  "IntermediateLightTimeout",
+                      "SourceHelperCommit":  "c4c0b6a55632329e9f77c097f0242fc752c69e4f",
+                      "Passed":  false,
+                      "Failure":  "System.InvalidOperationException: CurrentTimeoutClearsForeignRowsAndActionTargets",
+                      "ReachedChecks":  [
+                                            "SlowScannerDiscoveryDoesNotHoldWorkspaceReadiness",
+                                            "FolderAHasRowsBeforeTimeout"
+                                        ],
+                      "NativeExitCode":  1,
+                      "ForcedCleanup":  false,
+                      "CountedAsPass":  false,
+                      "Followup":  "Probe now awaits reader admission and the current directorySelectionTask, then WPF layout. The old idle-flag condition could observe a queued intent before it ran. Final receipts record concrete tree/grid/status/task state. Product source unchanged by this helper correction."
+                  },
+                  {
+                      "Case":  "IntermediateLegacyGuard",
+                      "SourceHelperCommit":  "806ff3454a3f8119d629b479069ba75cfd75d024",
+                      "Passed":  false,
+                      "Failure":  "System.InvalidOperationException: DraftGuardRefusalRestoresTreeAndPreservesPriorFolder",
+                      "ReachedChecks":  [
+                                            "SlowScannerDiscoveryDoesNotHoldWorkspaceReadiness",
+                                            "FolderAHasRowsBeforeTimeout",
+                                            "CurrentTimeoutClearsForeignRowsAndActionTargets",
+                                            "TimeoutKeepsSelectedFolderIdentity",
+                                            "TimeoutExplainsSelectedFolderFailure",
+                                            "F5RecoversTimedOutFolderWithoutOldRows",
+                                            "LaterSuccessfulSelectionSurvivesPriorTimeout"
+                                        ],
+                      "TimeoutObservation":  {
+                                                 "Tree":  "Сканер 2 · other",
+                                                 "Rows":  0,
+                                                 "Directory":  null,
+                                                 "Status":  "Сканер 2 · other · Истекло время чтения папки. Используйте Обновить.",
+                                                 "Selected":  "other",
+                                                 "Revision":  3,
+                                                 "Task":  "RanToCompletion"
+                                             },
+                      "NativeExitCode":  1,
+                      "ForcedCleanup":  false,
+                      "CountedAsPass":  false,
+                      "Followup":  "Join the outer SelectedItemChanged visual continuation on the dispatcher before inspecting restored tree selection; record before/after states."
+                  }
+              ]
+}

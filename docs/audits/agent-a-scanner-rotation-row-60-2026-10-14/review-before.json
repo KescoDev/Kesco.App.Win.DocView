@@ -1,0 +1,100 @@
+﻿{
+    "Review":  "A60-REVIEW-FIXES",
+    "BaselineProduct":  "83ebb9266d6c0955149f2a9af635833701fb4336",
+    "Notes":  "Before fixes: original behavior with injectable directory I/O/deadline seams; valid PdfPoints fixture; expected failures finished without forced cleanup. No private document or endpoint data.",
+    "Cases":  [
+                  {
+                      "Case":  "Discovery",
+                      "SourceHelperCommit":  "444af0e1612b6238f1b62649b750e57c88e72b53",
+                      "ExpectedOutcome":  "FAIL",
+                      "ActualPassed":  false,
+                      "Failure":  "System.InvalidOperationException: OrdinarySelectionDoesNotCancelDirectoryDiscovery",
+                      "ReachedChecks":  [
+                                            "SlowScannerDiscoveryDoesNotHoldWorkspaceReadiness",
+                                            "ActualDirectoryReadHeldWhileTreeEnabled"
+                                        ],
+                      "ActualWpf":  true,
+                      "Input":  "Routed mouse/key events; explicit modifier helper calls; TreeView toggle/selection injection; no hardware input",
+                      "Theme":  "Legacy",
+                      "ProductionSql":  false,
+                      "ProductionUnc":  false,
+                      "ActiveCount":  0,
+                      "GlobalWait":  null,
+                      "NativeExitCode":  1,
+                      "ForcedCleanup":  false,
+                      "WholeTreeProven":  true,
+                      "MutexReturned":  true,
+                      "RawReceiptSha256":  "6593EFBBF2028B846E4BEAFED01A268CB50B79464F5869FC714735FF449BBE49"
+                  },
+                  {
+                      "Case":  "Timeout",
+                      "SourceHelperCommit":  "444af0e1612b6238f1b62649b750e57c88e72b53",
+                      "ExpectedOutcome":  "FAIL",
+                      "ActualPassed":  false,
+                      "Failure":  "System.InvalidOperationException: CurrentTimeoutClearsForeignRowsAndActionTargets",
+                      "ReachedChecks":  [
+                                            "SlowScannerDiscoveryDoesNotHoldWorkspaceReadiness",
+                                            "FolderAHasRowsBeforeTimeout"
+                                        ],
+                      "ActualWpf":  true,
+                      "Input":  "Routed mouse/key events; explicit modifier helper calls; TreeView toggle/selection injection; no hardware input",
+                      "Theme":  "Legacy",
+                      "ProductionSql":  false,
+                      "ProductionUnc":  false,
+                      "ActiveCount":  0,
+                      "GlobalWait":  null,
+                      "NativeExitCode":  1,
+                      "ForcedCleanup":  false,
+                      "WholeTreeProven":  true,
+                      "MutexReturned":  true,
+                      "RawReceiptSha256":  "21317C869AAE848DE1C48CD0C537203DE645CCC96CFE76FDE013802AC6D5A0AE"
+                  },
+                  {
+                      "Case":  "Rotation240x320",
+                      "SourceHelperCommit":  "dda5d2c7441072eb480f9e284d3db32ddfdb6fb5",
+                      "ExpectedOutcome":  "8_NEW_CASES_FAIL_106_EXISTING_PASS",
+                      "Total":  114,
+                      "Passed":  106,
+                      "Failed":  8,
+                      "Failures":  [
+                                       {
+                                           "Test":  "DocView.Tests.ThumbnailRotation60Tests.FullSizedRasterReturnsLosslesslyAfterFourTurnsAndLruEviction(format: \"PDF\", stored: 2)",
+                                           "Error":  "Assert.Equal() Failure: Values differ\r\nExpected: Tuple (240, 320)\r\nActual:   Tuple (180, 240)"
+                                       },
+                                       {
+                                           "Test":  "DocView.Tests.ThumbnailRotation60Tests.FullSizedRasterReturnsLosslesslyAfterFourTurnsAndLruEviction(format: \"TIF\", stored: 1)",
+                                           "Error":  "Assert.Equal() Failure: Values differ\r\nExpected: Tuple (240, 320)\r\nActual:   Tuple (180, 240)"
+                                       },
+                                       {
+                                           "Test":  "DocView.Tests.ThumbnailRotation60Tests.FullSizedRasterReturnsLosslesslyAfterFourTurnsAndLruEviction(format: \"TIF\", stored: 0)",
+                                           "Error":  "Assert.Equal() Failure: Values differ\r\nExpected: Tuple (240, 320)\r\nActual:   Tuple (180, 240)"
+                                       },
+                                       {
+                                           "Test":  "DocView.Tests.ThumbnailRotation60Tests.FullSizedRasterReturnsLosslesslyAfterFourTurnsAndLruEviction(format: \"PDF\", stored: 3)",
+                                           "Error":  "Assert.Equal() Failure: Values differ\r\nExpected: Tuple (240, 320)\r\nActual:   Tuple (180, 240)"
+                                       },
+                                       {
+                                           "Test":  "DocView.Tests.ThumbnailRotation60Tests.FullSizedRasterReturnsLosslesslyAfterFourTurnsAndLruEviction(format: \"TIF\", stored: 3)",
+                                           "Error":  "Assert.Equal() Failure: Values differ\r\nExpected: Tuple (240, 320)\r\nActual:   Tuple (180, 240)"
+                                       },
+                                       {
+                                           "Test":  "DocView.Tests.ThumbnailRotation60Tests.FullSizedRasterReturnsLosslesslyAfterFourTurnsAndLruEviction(format: \"PDF\", stored: 0)",
+                                           "Error":  "Assert.Equal() Failure: Values differ\r\nExpected: Tuple (240, 320)\r\nActual:   Tuple (180, 240)"
+                                       },
+                                       {
+                                           "Test":  "DocView.Tests.ThumbnailRotation60Tests.FullSizedRasterReturnsLosslesslyAfterFourTurnsAndLruEviction(format: \"TIF\", stored: 2)",
+                                           "Error":  "Assert.Equal() Failure: Values differ\r\nExpected: Tuple (240, 320)\r\nActual:   Tuple (180, 240)"
+                                       },
+                                       {
+                                           "Test":  "DocView.Tests.ThumbnailRotation60Tests.FullSizedRasterReturnsLosslesslyAfterFourTurnsAndLruEviction(format: \"PDF\", stored: 1)",
+                                           "Error":  "Assert.Equal() Failure: Values differ\r\nExpected: Tuple (240, 320)\r\nActual:   Tuple (180, 240)"
+                                       }
+                                   ],
+                      "NativeExitCode":  1,
+                      "ForcedCleanup":  false,
+                      "WholeTreeProven":  true,
+                      "MutexReturned":  true,
+                      "RawTrxSha256":  "BA0A681E763DA33AFB6B6FCB57CCE159AACD566284D3E0ADF26E1AD9855F2C45"
+                  }
+              ]
+}

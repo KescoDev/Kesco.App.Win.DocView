@@ -10,8 +10,16 @@ Scanner folder roots/children are directory identities. Expanding only changes e
 
 No Browser/ElectronicForms/menu composition changes are part of A60. Exact menu module/hooks patches from B are applied by A to these common host files.
 
-## Final A checkpoint
+## Original A checkpoint (superseded by review fixes below)
 
 Source/helper pin `83ebb9266d6c0955149f2a9af635833701fb4336`, tree `1cb4c7c869b75d277f0f82ebdce939245c24013e`. Scanner discovery is eagerly started with its own joined startup task; it does not hold main workspace readiness. Directory metadata reconciliation does not turn an automatic parent selection into a new folder command.
 
 Managed/Native focused tests: 106/106 each; actual WPF Legacy/Light/Dark: 35 checks each. Detailed proof/limits: `docs/audits/agent-a-scanner-rotation-row-60-2026-10-14/report.md` and `report.json`. **STAND_RELEASED**, all own check processes drained and session mutexes returned. No menu hook patch delivered at this checkpoint; no B product files imported. A independent work is complete and awaits coordinator review/any exact hook handoff.
+
+## Review-fixes final checkpoint
+
+Product `c4c0b6a55632329e9f77c097f0242fc752c69e4f` / tree `59c9b206580173442b68587a9b589fb4df6c2ab9`; final helper `3f287ab6032c4feb931c5444a189d2d926d20745` / tree `047d80599bc5f2c1f21318c264d80c61801bcfb9`. Product/unit-test source unchanged between these pins; per-run pins in receipts.
+
+Ordinary selection no longer cancels scanner discovery. Configured roots have immediate stable folder identities, and leaving filesystem context clears old model selection. Current folder timeout admits an empty error context only after the draft/navigation guard; refusal restores prior scanner selection and action identity. Canonical thumbnails occupy the original 16 MiB/64-entry LRU; derived rotations never become canonical, and a missing original permits one targeted decode.
+
+115/115 Managed and Native; 55 actual WPF checks per Legacy/Light/Dark. Readable `review-before.json`, `review-intermediate.json`, `review-after.json` are committed beside the updated report. **STAND_RELEASED**, owners drained and mutexes returned. No menu/browser ownership taken, no B source imported, no publication. A awaits coordinator review; domain SQL/UNC and combined integration acceptance remain separate.

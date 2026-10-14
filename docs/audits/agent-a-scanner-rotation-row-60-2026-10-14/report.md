@@ -1,6 +1,35 @@
 # Agent A — A60 scanner / page rotation / row selection
 
-Branch: `codex/agent-a-60-2026-10-14`. Base/task `7b719d36`, inherited product `6e94865c`. Final product **and executable helper** pin `83ebb9266d6c0955149f2a9af635833701fb4336`, tree `1cb4c7c869b75d277f0f82ebdce939245c24013e`. Product commits: `a458487f`, `19f69f8c`, `83ebb926`. Later report-only commits do not change this tested source/helper pin. Status: implemented and targeted validation; awaiting coordinator review. No integration merge or publication.
+Branch: `codex/agent-a-60-2026-10-14`. Base/task `7b719d36`, inherited product `6e94865c`. Original submission product/helper `83ebb9266d6c0955149f2a9af635833701fb4336`, tree `1cb4c7c869b75d277f0f82ebdce939245c24013e`; original product commits `a458487f`, `19f69f8c`, `83ebb926`. The review-fixes checkpoint below supersedes that submission. No integration merge or publication.
+
+## Review fixes — R60-A01 / A03 / A02
+
+Coordinator task `621feb40`. Current product pin **`c4c0b6a55632329e9f77c097f0242fc752c69e4f`**, tree **`59c9b206580173442b68587a9b589fb4df6c2ab9`**. Final executable helper pin **`3f287ab6032c4feb931c5444a189d2d926d20745`**, tree **`047d80599bc5f2c1f21318c264d80c61801bcfb9`**. `src/` and affected unit-test sources are identical between these pins; each receipt records its actual execution snapshot. Regression/seam commits `444af0e1`, `dda5d2c7`; fixes `c4c0b6a5`; helper synchronization `806ff345`, `3f287ab6`. The normal directory deadline remains 40 seconds; internal I/O/deadline boundaries let the WPF probe hold a directory read and use a 150 ms test deadline without changing product defaults. Canonical cache limits remain **16 MiB / 64 entries**; visible rows remain bounded at 128. No row-helper redesign.
+
+**R60-A01:** navigation no longer cancels the scanner directory owner. Explicit source replacement/refresh and shutdown retain their cancellation/drain paths. A configured root has a stable directory identity immediately, so selecting it while discovery is pending does not manufacture an extra path root or rebind its selection during file admission. Returning to Work/Found/catalog clears the old filesystem selection, preventing a late metadata notification from selecting that old root again. Actual WPF proof holds the directory read *after* path resolution, selects another scanner and then Work, releases the read, and observes the complete nested tree without F5 or replacement of the selected list. Additional checks replace sources while an old reader ignores cancellation, verify late snapshots are rejected, and close with a held cancellable directory read.
+
+**R60-A03:** a superseded/shutdown cancellation exits silently; a current folder deadline clears the old rows/action targets only after the navigation guard permits transition. The current selected path remains the recovery target and the status explicitly says its read timed out. A refused guard restores the prior path and configured scanner tree selection while retaining the previous folder session. Checks start with populated A, time out B at 150 ms, verify tree/grid/error/action identity, recover B with F5, select A successfully, inject a rejecting draft guard and verify retained ownership, then release a delayed old cancellation after a newer selection. The guard callback is injected; this is not a real edited user document or a hardware-input proof.
+
+**R60-A02:** the LRU stores only canonical stored-orientation rasters. A ready row with zero temporary offset can restore that canonical raster after eviction. All other angles are derived directly from canonical pixels and are retained by the visible row, never used as a new canonical source. If only a reduced derived frame survives, one targeted canonical decode is allowed. Full-size 240×320 tests with 128 rows prove exact original dimensions/pixels after four turns and right/left, TIFF/PDF and stored angles 0–3, unchanged neighbor identities, unchanged data-reader counters and bounded bytes. A second eviction while a rotated row survives proves exactly one targeted decode, zero additional data reads, and lossless return to the original pixels. Small asymmetric-pixel and shared-cancellation59 tests remain in the affected suite.
+
+**Before:** [review-before.json](review-before.json) contains the actual failed WPF assertions for discovery and timeout at `444af0e1`, plus the corrected full-size regression at `dda5d2c7`: 106 inherited cases passed and all 8 new TIFF/PDF cases failed with **240×320 expected / 180×240 actual**. An initial PDF fixture incorrectly used Pixels rather than PdfPoints; it was corrected before recording this eight-case result. Expected-failure processes exited with code 1 and drained without forced cleanup. Further GUI checks exposed the related stale root selection described above; those were fixed before the final checkpoint.
+
+**After:** final Managed and Native affected suites each pass **115/115**, zero failed/skipped. The final GUI receipts and complete check names are in [review-after.json](review-after.json); they are retained in Git rather than only TEMP hashes. `report.json` gives exact source/helper hashes and local artifact pointers. Historical 106/106 and 35-check results below describe the original submission, not review acceptance. Production domain SQL/UNC, actual user documents and hardware input remain unverified. No B menu hooks were delivered/imported at this checkpoint; combined menu/integration acceptance remains with the coordinator.
+
+| Current validation | Result |
+|---|---|
+| Native WPF build | PASS; inherited CS9124 in ManagementFilters on rebuild |
+| Managed affected tests | 115/115, 0 failed/skipped |
+| Native affected tests | 115/115, 0 failed/skipped |
+| Legacy actual WPF | 35 existing + 10 discovery + 10 timeout/guard = 55 PASS |
+| Light actual WPF | 35 existing + 10 discovery + 10 timeout/guard = 55 PASS |
+| Dark actual WPF | 35 existing + 10 discovery + 10 timeout/guard = 55 PASS |
+
+[Intermediate failed receipts](review-intermediate.json) are retained and excluded from these PASS counts. The probe initially checked idle booleans while a directory intent could still be queued, and inspected guard restoration before the outer async tree-selection handler resumed. It now waits for reader admission, the captured intent and the dispatcher visual continuation. The final receipts explicitly show tree restoration **false before that continuation / true after it in all three themes**, one guard call, retained folder identity/100 rows on refusal; the timeout case has zero rows, the selected B identity and a completed task. No product source was changed for these probe synchronization fixes.
+
+**STAND_RELEASED** after final checks: all owned processes drained normally, no forced cleanup, all per-invocation session mutexes returned, no held global guard. Await coordinator review; no further merge or publication was started.
+
+## Original A60 implementation and evidence
 
 ## A60-01 — Scanner is a folder in the actual main tree
 
