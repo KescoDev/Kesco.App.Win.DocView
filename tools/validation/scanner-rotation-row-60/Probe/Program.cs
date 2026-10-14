@@ -66,7 +66,7 @@ internal static partial class Program
                 if(stampSessions is not null)await stampSessions.DisposeAsync();
                 File.WriteAllText(Path.Combine(evidence,"gui60.json"),JsonSerializer.Serialize(new{Passed=code==0,Failure=failure,Checks=checks,ActualWpf=true,
                     SyntheticArchive=true,ProductionSql=false,ProductionUnc=false,LocalUncStatus=uncStatus,LocalUncReason=uncReason,Dpi=main is null?null:(double?)VisualTreeHelper.GetDpi(main).DpiScaleX,
-                    Theme=theme,ReviewCase=reviewCase,Input="Routed mouse/key events; explicit modifier helper calls; TreeView toggle/selection injection; no hardware input",
+                    Theme=theme,ReviewCase=reviewCase,TimeoutObservation=timeoutObservation,Input="Routed mouse/key events; explicit modifier helper calls; TreeView toggle/selection injection; no hardware input",
                     Pid=Environment.ProcessId,DatabaseActivity.ActiveCount,GlobalWait=Mouse.OverrideCursor?.ToString()},new JsonSerializerOptions{WriteIndented=true}));
                 app.Shutdown(code);
             }

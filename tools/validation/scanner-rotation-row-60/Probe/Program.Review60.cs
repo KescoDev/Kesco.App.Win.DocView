@@ -11,6 +11,7 @@ internal static partial class Program
     private static readonly TaskCompletionSource directoryEntered = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private static readonly TaskCompletionSource directoryRelease = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private static CancellationToken heldDirectoryToken;
+    private static object? timeoutObservation;
     private static void Property(object owner,string name,object? value) => owner.GetType().GetProperty(name,Instance)!.SetValue(owner,value);
     private static ExternalNavigationNode[] ScannerRoots(Window main) => ((ArchiveWorkspaceViewModel)Field(main,"workspace")).Folders
         .OfType<ExternalNavigationNode>().Where(node=>node.Kind==LegacyWorkspaceContext.Scaner).ToArray();
@@ -46,6 +47,7 @@ internal static partial class Program
         Check(roots[0].Children.Single(node=>node.Caption=="child").Children.Single().Caption=="deep","HeldDirectoryReadCompletesWithoutF5");
         Check(workspace.IsWork&&ReferenceEquals(tree.SelectedItem,work),"DiscoveryDoesNotReplaceNewSelectedList");
         Container(tree,roots[0]).SetCurrentValue(TreeViewItem.IsSelectedProperty,true);
+        await (Task)Field(main,"directorySelectionTask");
         await Wait(()=>CurrentDirectory(main)==roots[0].ScannerPath&&!(bool)Field(main,"externalOpening"));
         Check(roots[0].Complete&&roots[1].Complete,"AllIndependentRootsDiscoveredAfterNavigation");
         var entered=new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -73,11 +75,21 @@ internal static partial class Program
         Container(tree,roots[0]).SetCurrentValue(TreeViewItem.IsSelectedProperty,true);
         await Wait(()=>CurrentDirectory(main)==roots[0].ScannerPath&&!(bool)Field(main,"externalOpening"));
         var grid=(DataGrid)Field(main,"externalFileList");Check(grid.Items.Count>0,"FolderAHasRowsBeforeTimeout");
+        var timeoutEntered=new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         Property(main,"DirectoryReadTimeout60",TimeSpan.FromMilliseconds(150));
         Property(main,"DirectorySessionReader60",(Func<string,IncomingFolderKind,CancellationToken,Task<LocalFolderSession>>)(async(_,_,token)=>
-        {await Task.Delay(Timeout.InfiniteTimeSpan,token);throw new InvalidOperationException("Unreachable");}));
+        {timeoutEntered.TrySetResult();await Task.Delay(Timeout.InfiniteTimeSpan,token);throw new InvalidOperationException("Unreachable");}));
         Container(tree,roots[1]).SetCurrentValue(TreeViewItem.IsSelectedProperty,true);
+        await timeoutEntered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        await (Task)Field(main,"directorySelectionTask");
         await Wait(()=>!(bool)Field(main,"selectingDirectory")&&!(bool)Field(main,"externalOpening"));
+        object State()=>new{Tree=(tree.SelectedItem as ExternalNavigationNode)?.Caption,Rows=grid.Items.Count,
+            Directory=CurrentDirectory(main) is {} path?Path.GetFileName(path):null,Status=((TextBlock)Field(main,"externalFolderStatus")).Text,
+            Selected=Path.GetFileName((string)Field(main,"selectedExternalDirectory")),Revision=Field(main,"directorySelectionRevision"),Task=((Task)Field(main,"directorySelectionTask")).Status.ToString()};
+        await main.Dispatcher.InvokeAsync(()=>main.UpdateLayout(),System.Windows.Threading.DispatcherPriority.ContextIdle);
+        timeoutObservation=State();
+        if(!(ReferenceEquals(tree.SelectedItem,roots[1])&&CurrentDirectory(main) is null&&grid.Items.Count==0))
+            throw new InvalidOperationException("CurrentTimeoutClearsForeignRowsAndActionTargets: "+System.Text.Json.JsonSerializer.Serialize(timeoutObservation));
         Check(ReferenceEquals(tree.SelectedItem,roots[1])&&CurrentDirectory(main) is null&&grid.Items.Count==0,"CurrentTimeoutClearsForeignRowsAndActionTargets");
         Check((string)Field(main,"selectedExternalDirectory")==roots[1].ScannerPath&&workspace.IsExternalFile,"TimeoutKeepsSelectedFolderIdentity");
         Check(((TextBlock)Field(main,"externalFolderStatus")).Text.Contains("время",StringComparison.OrdinalIgnoreCase),"TimeoutExplainsSelectedFolderFailure");
@@ -95,6 +107,7 @@ internal static partial class Program
             Property(main,"DirectorySessionReader60",(Func<string,IncomingFolderKind,CancellationToken,Task<LocalFolderSession>>)(async(_,_,token)=>
             {await Task.Delay(Timeout.InfiniteTimeSpan,token);throw new InvalidOperationException("Unreachable");}));
             Container(tree,roots[1]).SetCurrentValue(TreeViewItem.IsSelectedProperty,true);
+            await (Task)Field(main,"directorySelectionTask");
             await Wait(()=>!(bool)Field(main,"selectingDirectory")&&!(bool)Field(main,"externalOpening"));
             Check(guardCalls>0&&ReferenceEquals(Field(main,"externalFolder"),preserved)&&ReferenceEquals(tree.SelectedItem,roots[0])&&grid.Items.Count>0,
                 "DraftGuardRefusalRestoresTreeAndPreservesPriorFolder");
@@ -112,6 +125,7 @@ internal static partial class Program
         Container(tree,roots[1]).SetCurrentValue(TreeViewItem.IsSelectedProperty,true);await entered.Task;
         Property(main,"DirectorySessionReader60",null);
         Container(tree,roots[0]).SetCurrentValue(TreeViewItem.IsSelectedProperty,true);release.TrySetResult();
+        await (Task)Field(main,"directorySelectionTask");
         await Wait(()=>CurrentDirectory(main)==roots[0].ScannerPath&&!(bool)Field(main,"selectingDirectory"));
         Check(grid.Items.Count>0&&!((TextBlock)Field(main,"externalFolderStatus")).Text.Contains("время",StringComparison.OrdinalIgnoreCase),
             "LateSupersededCancellationDoesNotClearSuccessfulRows");
