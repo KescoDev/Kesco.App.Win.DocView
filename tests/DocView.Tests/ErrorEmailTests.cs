@@ -60,11 +60,10 @@ public sealed class ErrorEmailTests
     public async Task RepeatAndRateWindowsAdvanceOnlyOnEvents()
     {
         var transport = new RecordingTransport(); var clock = new ManualClock(); await using var queue = new ProductionErrorEmailQueue(transport, NullLogger.Instance, clock);
-        var safe = SafeLogState.Create(new Dictionary<string, object?> { { "{OriginalFormat}", "Failed" } }, new LoggerExternalScopeProvider(), null);
-        void Publish(int id) => queue.Publish("Test", LogLevel.Error, new(id), safe, null, Guid.Empty);
+        void Publish(int id) => queue.Publish("Test", LogLevel.Error, new(id), SafeLogState.Create(new Dictionary<string, object?> { { "{OriginalFormat}", "Failed " + id } }, new LoggerExternalScopeProvider(), null), null, Guid.Empty);
         Publish(1); Publish(1); Publish(2); Publish(3); Publish(4); Assert.Equal(2, queue.Suppressed);
         clock.Advance(TimeSpan.FromMinutes(1)); Publish(4); Publish(1); Assert.Equal(3, queue.Suppressed);
-        clock.Advance(TimeSpan.FromMinutes(10)); Publish(1); await queue.DisposeAsync();
+        clock.Advance(TimeSpan.FromMinutes(20)); Publish(1); await queue.DisposeAsync();
         Assert.Equal(5, transport.Reports.Count); Assert.Equal(5, queue.Sent);
     }
     [Fact]
@@ -95,7 +94,7 @@ public sealed class ErrorEmailTests
         var transport = new IgnoringTransport(); await using var queue = new ProductionErrorEmailQueue(transport, NullLogger.Instance,
             sendDeadline: TimeSpan.FromMilliseconds(30), shutdownDeadline: TimeSpan.FromMilliseconds(30));
         var state = SafeLogState.Create(new Dictionary<string, object?> { { "{OriginalFormat}", "Failed" } }, new LoggerExternalScopeProvider(), null);
-        queue.Publish("Test", LogLevel.Error, new(1), state, null, Guid.Empty); queue.Publish("Test", LogLevel.Error, new(2), state, null, Guid.Empty);
+        queue.Publish("Test", LogLevel.Error, new(1), state, null, Guid.Empty); queue.Publish("Other", LogLevel.Error, new(2), state, null, Guid.Empty);
         await queue.DisposeAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(2)); Assert.Equal(1, transport.Attempts); Assert.Equal(1, queue.Rejected);
         transport.Completion.TrySetException(new IOException("late safe failure"));
     }

@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Durable notification awaiting the future mail connector; it is never marked sent by the stub.</summary>
+/// <summary>Durable archive notifications with optional owned registry SMTP delivery.</summary>
 public sealed record PageCountMismatchNotice(int ImageId, int DatabasePages, int ActualPages, long? Bytes, Guid CopyId,
     long? ActualBytes = null);
 
@@ -15,15 +15,24 @@ public interface IPageCountMismatchOutbox
     Task EnqueueAsync(PageCountMismatchNotice notice, CancellationToken token);
 }
 
-/// <summary>Local pending-mail connector stub. Contains scalar diagnostics, never a document attachment or SMB credentials.</summary>
-public sealed class FilePageCountMismatchOutbox(string directory, TimeProvider? timeProvider = null) : IPageCountMismatchOutbox
+/// <summary>Durable mail admission with optional SMTP consumer. Contains scalar diagnostics, never attachments or SMB credentials.</summary>
+public sealed class FilePageCountMismatchOutbox(string directory, TimeProvider? timeProvider = null,
+    Func<IErrorEmailTransport?>? deliveryTransportFactory = null, ILogger? deliveryLogger = null) : IPageCountMismatchOutbox, IAsyncDisposable
 {
     private readonly SemaphoreSlim gate = new(1, 1);
     private readonly Dictionary<string, DateTimeOffset> recent = new(StringComparer.InvariantCultureIgnoreCase);
     private readonly TimeProvider clock = timeProvider ?? TimeProvider.System;
+    private readonly ArchiveErrorMailDelivery60? delivery = deliveryTransportFactory is null ? null : new(directory,
+        deliveryTransportFactory, deliveryLogger ?? Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance);
+    private readonly object shutdownSync = new();
+    private Task? shutdown;
     /// <summary>Stable per-user location, independent of run-log retention.</summary>
     public static string DefaultDirectory => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "DocView", "PendingErrorMail", "ArchiveMetadataMismatch");
+
+    /// <summary>Production registry connector; no JSON enable flag or SMTP credentials are required by legacy policy.</summary>
+    public static FilePageCountMismatchOutbox CreateRegistryConnected(ILogger logger) => new(DefaultDirectory,
+        deliveryTransportFactory: LegacyArchiveErrorMailTransport60.FromRegistry, deliveryLogger: logger);
 
     /// <inheritdoc />
     public async Task EnqueueAsync(PageCountMismatchNotice notice, CancellationToken token)
@@ -41,6 +50,7 @@ public sealed class FilePageCountMismatchOutbox(string directory, TimeProvider? 
             foreach (var old in recent.Where(item => item.Value <= now.AddMinutes(-20)).Select(item => item.Key).ToArray()) recent.Remove(old);
             if (recent.ContainsKey(identity)) return;
             // All disk access is off the caller's Dispatcher; atomic rename publishes a complete JSON record.
+            string? published = null;
             await Task.Run(async () =>
             {
                 Directory.CreateDirectory(directory);
@@ -74,11 +84,21 @@ public sealed class FilePageCountMismatchOutbox(string directory, TimeProvider? 
                         await file.FlushAsync(token); file.Flush(true);
                     }
                     File.Move(pending, target);
+                    published = target;
                 }
                 finally { if (File.Exists(pending)) File.Delete(pending); }
             }, token).ConfigureAwait(false);
             recent[identity] = now;
+            if (published is not null) delivery?.Offer(published);
         }
         finally { gate.Release(); }
     }
+
+    /// <summary>Drains the owned SMTP consumer, then cancels outstanding transport after three seconds.</summary>
+    public ValueTask DisposeAsync()
+    {
+        lock (shutdownSync) return new(shutdown ??= StopDeliveryAsync());
+    }
+    private async Task StopDeliveryAsync()
+    { if (delivery is not null) await delivery.DisposeAsync().ConfigureAwait(false); }
 }

@@ -91,8 +91,9 @@ public sealed class JsonFileLoggerProvider : ILoggerProvider, ISupportExternalSc
             bufferSize: options.ConsoleQueueCapacity, blockWhenFull: false, monitor: consoleHealth));
         engine = configuration.CreateLogger();
         bridge = new(engine, dispose: false);
-        if (transport is not null || options.ErrorMail is not null)
-            mail = new(transport ?? new SmtpErrorEmailTransport(options.ErrorMail!),
+        var mailTransport = transport ?? (options.ErrorMail is not null ? new SmtpErrorEmailTransport(options.ErrorMail) : LegacyArchiveErrorMailTransport60.FromRegistry());
+        if (mailTransport is not null)
+            mail = new(mailTransport,
                 new Sink(this, bridge.CreateLogger("DocView.ErrorNotifications"), options.MinimumFor("DocView.ErrorNotifications"), "DocView.ErrorNotifications", true));
         if (options.DebugConsole && !ConsoleAvailable) CreateLogger("DocView.LogCollector").LogWarning("Diagnostic console unavailable; failures {FailureCount}", ConsoleWriteFailureCount);
         if (!fileReady) CreateLogger("DocView.LogCollector").LogWarning("File logging unavailable; failures {FailureCount}", WriteFailureCount);

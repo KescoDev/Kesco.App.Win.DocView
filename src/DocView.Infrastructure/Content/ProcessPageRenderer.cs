@@ -32,7 +32,7 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
     private int forceCpu;
     private bool processUsesCpu;
     private bool terminationUnconfirmed;
-    private readonly IPageCountMismatchOutbox mismatchNotifications = mismatchOutbox ?? new FilePageCountMismatchOutbox(FilePageCountMismatchOutbox.DefaultDirectory);
+    private readonly IPageCountMismatchOutbox mismatchNotifications = mismatchOutbox ?? FilePageCountMismatchOutbox.CreateRegistryConnected(logger);
     private readonly SemaphoreSlim notificationGate = new(1, 1);
     private readonly TimeProvider notificationClock = notificationTimeProvider ?? TimeProvider.System;
     private DateTimeOffset notificationRetryAfter;
@@ -394,9 +394,10 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
     /// <summary>Cancels any request, observes its exit and closes the owned process; no worker survives window shutdown.</summary>
     public async ValueTask DisposeAsync()
     {
-        if (disposed) return;
         lifetime.Cancel(); await gate.WaitAsync().ConfigureAwait(false);
-        try { if (disposed) return; await StopAsync().ConfigureAwait(false); disposed = true; }
+        try { if (!disposed) { await StopAsync().ConfigureAwait(false); disposed = true; } }
         finally { gate.Release(); }
+        if (mismatchOutbox is null && mismatchNotifications is IAsyncDisposable owned)
+            await owned.DisposeAsync().ConfigureAwait(false);
     }
 }
