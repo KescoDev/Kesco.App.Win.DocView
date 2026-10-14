@@ -51,5 +51,27 @@ internal static partial class Program
         await Call(main, "OpenExternalDirectoryAsync", System.IO.Path.Combine(proofRoot, "other"), IncomingFolderKind.SystemFolder);
         oldToggle.IsChecked = false; oldToggle.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
         Check(files.Columns.All(column => column.Visibility == Visibility.Visible), "OldHeaderCannotChangeReplacementProfile");
+
+        string first = System.IO.Path.Combine(proofRoot, "private-menu-image.tif");
+        string second = System.IO.Path.Combine(proofRoot, "private-menu-image-2.tif");
+        var encoder = new System.Windows.Media.Imaging.TiffBitmapEncoder();
+        var pixels = Enumerable.Repeat((byte)210, 32 * 48 * 3).ToArray();
+        encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(System.Windows.Media.Imaging.BitmapSource.Create(
+            32, 48, 96, 96, System.Windows.Media.PixelFormats.Rgb24, null, pixels, 32 * 3)));
+        using (var output = System.IO.File.Create(first)) encoder.Save(output);
+        System.IO.File.Copy(first, second);
+        Func<bool> captured = () => true;
+        await Call(main, "OpenCapturedFiles60Async", new[] { first, second }, captured);
+        var runtime = Field(main, "editingResources");
+        var opened = (System.Collections.IDictionary)Field(runtime, "localWindows60");
+        Check(opened.Count == 2, "CapturedMultiFileHostOpensTwoRealWorkerEditors");
+        await Call(main, "OpenCapturedFiles60Async", new[] { first }, captured);
+        Check(opened.Count == 2, "RepeatedFileOpenReusesExactWindow");
+        await Call(main, "OpenCapturedFiles60Async", new[] { first + ".missing" }, (Func<bool>)(() => false));
+        Check(opened.Count == 2, "StaleFileHostActionDoesNotOpenReplacement");
+        await Call(main, "ShowCapturedFileProperties60Async", first, captured);
+        var properties = System.Windows.Application.Current.Windows.OfType<Window>().Single(window => AutomationProperties.GetAutomationId(window) == "External.FileProperties");
+        Check(properties.IsVisible && Visuals(properties).OfType<TextBox>().Any(box => box.Text == first), "FilePropertiesUsesCapturedPhysicalFile");
+        properties.Close();
     }
 }

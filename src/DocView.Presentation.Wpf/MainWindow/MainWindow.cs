@@ -900,6 +900,10 @@ internal sealed partial class MainWindow : Window
             catch (Exception error) when (!externalCloseLimit.IsCancellationRequested)
             { logger.LogWarning(error,"Failed scanner enumeration drained during shutdown"); }
             await ExternalFileOpenDrain.WaitAsync(externalOpenTask, externalCloseLimit.Token);
+            try { await filePropertiesPreparation60.WaitAsync(externalCloseLimit.Token); }
+            catch (Exception error) when (!externalCloseLimit.IsCancellationRequested)
+            { logger.LogWarning(error, "File properties preparation drained before editor shutdown"); }
+            await filePropertiesOperation60.WaitAsync(externalCloseLimit.Token);
             if (!await CloseExternalFileAsync(externalCloseLimit.Token)) { if (fatalShutdown) return; closing = false; IsEnabled = true; UpdateState(); return; }
             archivePaging59?.Dispose();
             externalPaging59?.Dispose();
@@ -959,9 +963,6 @@ internal sealed partial class MainWindow : Window
         {
             try { await messagePreparationTask; } catch (OperationCanceledException) { }
             if (menuWork60 is not null) await menuWork60.DisposeAsync();
-            try { await filePropertiesPreparation60; } catch (OperationCanceledException) { }
-            catch (Exception error) { logger.LogWarning(error, "File properties preparation ended with an error before shutdown"); }
-            await filePropertiesOperation60;
             try { await batchPreparationTask; } catch (OperationCanceledException) { }
             notifications.SetEnabled(false);
             if (imageFiles is not null) await imageFiles.DisposeAsync();
