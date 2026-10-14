@@ -13,7 +13,7 @@ The original inventory below is retained as the source baseline. The current imp
 | Links | Captured HTTP copy and existing-window submenu implemented; exact A window patch supplied. |
 | Similar / Loop | Rights-aware candidate module implemented and Similar patch supplied. No Loop host exists at the checked A pin. |
 | Stale actions | Selection revision now rejects old actions even after returning to the same row. |
-| DocViewCopy | Still OPEN: old serialized CLR Context compatibility; ordinary text/HTML is not presented as binary compatibility. |
+| DocViewCopy | CLOSED for the supplied source: Framework cross-process reproduction returns null (Context is not serializable; paste handler commented out). Real text/HTML interop verified; ANSI-corrupted Cyrillic HTML fixed. See clipboard-completion.md. |
 
 Exact pins, patches, tests and remaining owners: [consumer completion handoff](../../handoffs/agent-b-60/menu-consumer-completion.md). Final synthetic WPF probe passes 30 checks per theme; Native B build and Managed combined A+B UI build pass. No live SQL/server URL or native mouse/keyboard end-to-end acceptance is inferred.
 
