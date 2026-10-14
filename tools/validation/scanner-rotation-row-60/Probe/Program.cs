@@ -55,6 +55,7 @@ internal static partial class Program
                     await (Task)Field(main,"scannerStartupTask");
                     if(reviewCase=="Timeout") await CheckFolderTimeout(main);
                     else if(reviewCase=="Menu") await CheckMenuHosts60(main);
+                    else if(reviewCase=="Routing") await CheckPremergeRoutes60(main);
                     else await RunMain(main,evidence);
                 }
                 code=0;
@@ -67,7 +68,7 @@ internal static partial class Program
                 if(stampSessions is not null)await stampSessions.DisposeAsync();
                 File.WriteAllText(Path.Combine(evidence,"gui60.json"),JsonSerializer.Serialize(new{Passed=code==0,Failure=failure,Checks=checks,ActualWpf=true,
                     SyntheticArchive=true,ProductionSql=false,ProductionUnc=false,LocalUncStatus=uncStatus,LocalUncReason=uncReason,Dpi=main is null?null:(double?)VisualTreeHelper.GetDpi(main).DpiScaleX,
-                    Theme=theme,ReviewCase=reviewCase,TimeoutObservation=timeoutObservation,GuardObservation=guardObservation,Input="Routed mouse/key events; explicit modifier helper calls; TreeView toggle/selection injection; no hardware input",
+                    Theme=theme,ReviewCase=reviewCase,TimeoutObservation=timeoutObservation,GuardObservation=guardObservation,Input=reviewCase=="Routing"?"Native injected keyboard to verified owned foreground; routed right-click/header; synthetic save/subset dispatch counters; no real output write":"Routed mouse/key events; explicit modifier helper calls; TreeView toggle/selection injection; no hardware input",
                     Pid=Environment.ProcessId,DatabaseActivity.ActiveCount,GlobalWait=Mouse.OverrideCursor?.ToString()},new JsonSerializerOptions{WriteIndented=true}));
                 app.Shutdown(code);
             }

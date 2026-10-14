@@ -28,6 +28,7 @@ internal sealed class EditorThumbnailLane : ListBox, IDisposable
     private IReadOnlyList<EditingPageThumbnail>? boundThumbnails;
     private DocumentEditingAvailability? availability;
     private bool editorClosed;
+    internal long ProjectionUpdates { get; private set; }
     private ScrollViewer? scroll;
     private DispatcherOperation? measure;
     private DispatcherOperation? reveal;
@@ -76,6 +77,7 @@ internal sealed class EditorThumbnailLane : ListBox, IDisposable
             bool accessChanged = availability != editor.State?.Availability || editorClosed != editor.IsClosed;
             var current = editor.ActivePage?.Id;
             if (!graphChanged && !selectionChanged && !thumbnailsChanged && !accessChanged && activePage == current) return;
+            ProjectionUpdates++;
             bool reordered = graphChanged && (indexed.Length != pages.Length || !indexed.Select(page => page.Id).SequenceEqual(pages.Select(page => page.Id)));
             if (reordered)
             {

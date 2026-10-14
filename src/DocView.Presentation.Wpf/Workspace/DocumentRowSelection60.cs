@@ -100,6 +100,9 @@ internal sealed class DocumentRowSelection60
         if (e.Key == Key.A && modifiers.HasFlag(ModifierKeys.Control) && grid.SelectionMode == DataGridSelectionMode.Extended)
         { grid.SelectAll(); e.Handled = true; return; }
         object? selected = current is not null && grid.Items.Contains(current) ? current : grid.SelectedItem;
+        // Initial/programmatic selection has no mouse anchor yet. Shift navigation
+        // must extend from that selected row rather than replacing it with the next row.
+        if (modifiers.HasFlag(ModifierKeys.Shift) && (anchor is null || !grid.Items.Contains(anchor))) anchor = selected;
         int index = selected is null ? -1 : grid.Items.IndexOf(selected);
         var scroll = Descendant<ScrollViewer>(grid);
         int page = Math.Max(1, (int)(scroll?.ViewportHeight ?? 10));
