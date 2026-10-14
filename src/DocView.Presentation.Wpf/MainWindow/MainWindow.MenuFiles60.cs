@@ -11,6 +11,7 @@ namespace DocView.Presentation.Wpf;
 internal sealed partial class MainWindow
 {
     private Task filePropertiesOperation60 = Task.CompletedTask;
+    private Task filePropertiesPreparation60 = Task.CompletedTask;
     internal async Task OpenCapturedFiles60Async(IReadOnlyList<string> paths, Func<bool> current)
     {
         var captured = paths.Select(Path.GetFullPath).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
@@ -22,7 +23,13 @@ internal sealed partial class MainWindow
         }
     }
 
-    internal async Task ShowCapturedFileProperties60Async(string path, Func<bool> current)
+    internal Task ShowCapturedFileProperties60Async(string path, Func<bool> current)
+    {
+        if (!filePropertiesPreparation60.IsCompleted) return filePropertiesPreparation60;
+        return filePropertiesPreparation60 = ShowCapturedFilePropertiesCore60Async(path, current);
+    }
+
+    private async Task ShowCapturedFilePropertiesCore60Async(string path, Func<bool> current)
     {
         if (closing || !current() || editingResources is not DocumentEditingRuntime runtime) return;
         path = Path.GetFullPath(path);
