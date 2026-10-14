@@ -15,11 +15,13 @@ internal sealed partial class MainWindow
     {
         if (closing || loadPreferencesEntry is not null) return;
         var menu = FindLinkPreferenceMenu(this, "Menu.Settings"); if (menu is null) return;
-        if (FindLinkPreferenceMenu(this, "Menu.DocumentLoadSettings") is null)
+        if (loadPreferencesEntry is null)
         {
-            var item = new MenuItem { Header = "Загрузка документов…" }; AutomationProperties.SetAutomationId(item, "Menu.DocumentLoadSettings");
+            var existing = FindLinkPreferenceMenu(this, "Menu.DocumentLoadSettings");
+            var item = existing ?? new MenuItem { Header = "Изображения документа..." }; AutomationProperties.SetAutomationId(item, "Menu.DocumentLoadSettings");
             DesktopLanguagePresentation.Mark(item, HeaderedItemsControl.HeaderProperty);
-            item.Command = shell.Register("Menu.DocumentLoadSettings", OpenLoadPreferencesAsync); menu.Items.Add(item); loadPreferencesEntry = item;
+            item.Command = shell.Register("Menu.DocumentLoadSettings", OpenLoadPreferencesAsync); item.IsEnabled = true;
+            if (existing is null) menu.Items.Add(item); loadPreferencesEntry = item;
         }
         if (model.Preview is { } preview) loadPreferences = new(preview, display, true, () => !closing);
         workspace.PropertyChanged += InitializeLoadPreferences; InitializeLoadPreferences(this, new(null));

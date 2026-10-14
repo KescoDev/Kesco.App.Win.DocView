@@ -326,6 +326,35 @@ public sealed class ImageDisplay59Tests
         Assert.Equal(2,stamps.ImageReads); Assert.Equal(1,viewer.Frame!.Pixels[0]); Assert.Equal(1,viewer.PageIndex);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AnnulmentIsImageWideAndRefreshesWithoutPageSqlOrThumbnailOverlay(bool withStamps)
+    {
+        var source = new Source(3); var renderer = new Renderer(); var stamps = new Stamps { Annulled = true };
+        if (!withStamps) stamps.Rows = [];
+        var service = new DocumentStampOverlayService(stamps, null!, NullLogger<DocumentStampOverlayService>.Instance, new Compositor(), null!);
+        var composer = new DocumentStampPageComposer(source, null!, service, NullLogger<DocumentStampPageComposer>.Instance);
+        var catalog = new DocumentContentCatalog(source, source, renderer, NullLogger<DocumentContentCatalog>.Instance, overlays: composer);
+        await using var viewer = new PreviewViewModel(catalog);
+        await viewer.SelectContextAsync(DocumentViewerContentTests.Scope, DocumentViewerContentTests.Details());
+        Assert.True(viewer.Frame!.IsAnnulled);
+        int reads = source.Reads;
+        await viewer.GoToPageAsync("2"); Assert.True(viewer.Frame!.IsAnnulled);
+        await viewer.GoToPageAsync("3"); Assert.True(viewer.Frame!.IsAnnulled);
+        await viewer.RotateAsync(); Assert.True(viewer.Frame!.IsAnnulled);
+        await viewer.LoadThumbnailsAsync([0, 1, 2]);
+        Assert.All(viewer.Thumbnails!.Visible, item => Assert.False(item.Frame!.IsAnnulled));
+        Assert.Equal(1, stamps.ImageReads); Assert.Equal(reads, source.Reads);
+        stamps.Annulled = false;
+        Assert.True(await viewer.RefreshOverlaysAsync(new(DocumentViewerContentTests.Scope, 1, 10)));
+        Assert.False(viewer.Frame!.IsAnnulled); Assert.Equal(2, stamps.ImageReads);
+        await viewer.GoToPageAsync("1"); Assert.False(viewer.Frame!.IsAnnulled);
+        stamps.Annulled = true;
+        Assert.True(await viewer.RefreshOverlaysAsync(new(DocumentViewerContentTests.Scope, 1, 10)));
+        Assert.True(viewer.Frame!.IsAnnulled); Assert.Equal(3, stamps.ImageReads);
+    }
+
     [Fact]
     public async Task InvalidationRejectsLateSourceEvenWhenRendererIgnoresCancellationAndClickCannotReload()
     {
@@ -411,6 +440,9 @@ public sealed class ImageDisplay59Tests
     }
     private sealed class Stamps : IDocumentStampOverlayReader,IDocumentImageStampReader
     {
+        internal bool Annulled;
+        public async Task<DocumentImageDisplayOverlays?> ReadImageDisplayStateAsync(DocumentSignatureScope scope, CancellationToken token)
+            => new((await ReadImageDisplayAsync(scope, token))!, Annulled);
         internal int ImageReads;
         internal Func<CancellationToken,Task>? Before;
         internal IReadOnlyList<DocumentStampOverlaySource> Rows=[new(new(new(91,10,1,1,new(2026,1,1),100,9,2,0,0,100,0),3),[1,2,3])];

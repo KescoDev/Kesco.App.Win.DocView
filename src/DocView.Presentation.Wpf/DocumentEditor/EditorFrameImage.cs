@@ -16,6 +16,6 @@ internal static class EditorFrameImage
             (long)frame.Width * frame.Height > PageProtocol.MaxPixels || frame.Pixels.LongLength != (long)frame.Width * frame.Height * 4)
             throw new InvalidDataException("Invalid editor rendition bounds.");
         var image = BitmapSource.Create(frame.Width, frame.Height, 96, 96, PixelFormats.Bgra32, null, frame.Pixels, checked(frame.Width * 4));
-        image.Freeze(); return image;
+        image.Freeze(); return AnnulledPageImage.Apply(frame, image);
     }
 }

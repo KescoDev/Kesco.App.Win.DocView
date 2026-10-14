@@ -12,6 +12,9 @@ namespace DocView.Persistence.SqlServer;
 public sealed class SqlDocumentStampOverlayReader(IDatabaseExecutor database) : IDocumentStampOverlayReader, IDocumentImageStampReader
 {
     public async Task<IReadOnlyList<DocumentStampOverlaySource>?> ReadImageDisplayAsync(DocumentSignatureScope scope,CancellationToken token)
+        => (await ReadImageDisplayStateAsync(scope, token).ConfigureAwait(false))?.Stamps;
+
+    public async Task<DocumentImageDisplayOverlays?> ReadImageDisplayStateAsync(DocumentSignatureScope scope,CancellationToken token)
     {
         var values = Parameters(scope,1,out var guard);
         values["Limit"] = DocumentStampOverlayService.MaximumStamps + 1;
@@ -19,6 +22,10 @@ public sealed class SqlDocumentStampOverlayReader(IDatabaseExecutor database) : 
         values["MaximumImageBytes"] = DocumentStampOverlayService.MaximumDisplayImageBytes;
         var rows = await Query("Stamp.DisplayImage",guard + $$"""
             SELECT TOP (@Limit) {{Projection}},
+                CONVERT(bit,CASE WHEN EXISTS (
+                    SELECT 1 FROM dbo.ПодписиДокументов a
+                    WHERE a.КодИзображенияДокумента = @ImageId AND a.ТипПодписи = 2
+                ) THEN 1 ELSE 0 END) AS IsAnnulled,
                 CASE WHEN s.ТипПодписи = 100
                     AND DATALENGTH(s.Изображение) BETWEEN 1 AND @MaximumBytes
                     AND SUM(CASE WHEN s.ТипПодписи = 100 THEN CONVERT(bigint,COALESCE(DATALENGTH(s.Изображение),0)) ELSE 0 END) OVER() <= @MaximumImageBytes
@@ -31,7 +38,7 @@ public sealed class SqlDocumentStampOverlayReader(IDatabaseExecutor database) : 
         token.ThrowIfCancellationRequested();
         if(rows.Count == 0) return null;
         if(rows.Count > DocumentStampOverlayService.MaximumStamps || rows.Count > 1 && rows.Any(x => x.Id is null)) throw new InvalidDataException("Invalid image display stamps.");
-        return rows.Where(x => x.Id is not null).Select(x => new DocumentStampOverlaySource(x.Overlay(),x.Encoded)).ToArray();
+        return new(rows.Where(x => x.Id is not null).Select(x => new DocumentStampOverlaySource(x.Overlay(),x.Encoded)).ToArray(), rows[0].IsAnnulled);
     }
     /// <inheritdoc/>
     public async Task<DocumentStampPageSource?> ReadPageAsync(DocumentSignatureScope scope, int page, CancellationToken token)
@@ -120,6 +127,7 @@ public sealed class SqlDocumentStampOverlayReader(IDatabaseExecutor database) : 
     /// <summary>Private nullable LEFT JOIN transfer; null identity denotes only an empty page, never a synthetic stamp.</summary>
     private sealed class OverlayRow
     {
+        public bool IsAnnulled { get; set; }
         public int RequestedPage { get; set; }
         public int PageRotation { get; set; }
         public int? Id { get; set; }

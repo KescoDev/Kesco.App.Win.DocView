@@ -91,6 +91,7 @@ internal sealed partial class DocumentEditorSurface
             AutomationProperties.SetAutomationId(item, id); menu.Items.Add(item);
         }
         ViewAction("Выбирать заметки", "Editor.Menu.Annotation.Select", _ => { page.FragmentMode = false; page.CancelGesture(); return Task.CompletedTask; }, () => !editor.IsClosed);
+        ViewAction("Выбрать фрагмент", "Editor.Menu.Fragment", _ => { page.FragmentMode = true; page.CancelGesture(); return Task.CompletedTask; }, () => editor.CanEdit);
         ViewAction("Показать все заметки", "Editor.Menu.Annotation.Show", _ => { editor.SetAnnotationView(new(EditingAnnotationViewMode.All)); return Task.CompletedTask; }, () => !editor.IsClosed);
         ViewAction("Скрыть заметки", "Editor.Menu.Annotation.Hide", _ => { editor.SetAnnotationView(new(EditingAnnotationViewMode.Hidden)); return Task.CompletedTask; }, () => !editor.IsClosed);
         if (createGroups is not null) ViewAction("Группы заметок…", "Editor.Menu.Annotation.Groups", GroupsAsync, () => !editor.IsClosed && editor.ActiveAnnotations is not null);

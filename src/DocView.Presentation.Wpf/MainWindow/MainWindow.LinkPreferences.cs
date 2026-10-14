@@ -12,12 +12,13 @@ internal sealed partial class MainWindow
     private DocumentLinkSettingsWindow? linkPreferencesWindow;
     internal void AttachLinkPreferences()
     {
-        if (closing || linkPreferencesEntry is not null || FindLinkPreferenceMenu(this, "Menu.LinkSettings") is not null) return;
+        if (closing || linkPreferencesEntry is not null) return;
         var settings = FindLinkPreferenceMenu(this, "Menu.Settings"); if (settings is null) return;
-        var item = new MenuItem { Header = "Отображение связей…" }; AutomationProperties.SetAutomationId(item, "Menu.LinkSettings");
+        var existing = FindLinkPreferenceMenu(this, "Menu.LinkSettings");
+        var item = existing ?? new MenuItem { Header = "Отображения связей..." }; AutomationProperties.SetAutomationId(item, "Menu.LinkSettings");
         DesktopLanguagePresentation.Mark(item, HeaderedItemsControl.HeaderProperty);
         item.Command = shell.Register("Menu.LinkSettings", OpenLinkPreferencesAsync);
-        settings.Items.Add(item); linkPreferencesEntry = item;
+        item.IsEnabled = true; if (existing is null) settings.Items.Add(item); linkPreferencesEntry = item;
         workspace.PropertyChanged += InitializeLinkPreferences; InitializeLinkPreferences(this, new(null));
     }
     private void InitializeLinkPreferences(object? sender, PropertyChangedEventArgs args)

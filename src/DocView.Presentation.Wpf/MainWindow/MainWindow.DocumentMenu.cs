@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -55,7 +55,38 @@ internal sealed partial class MainWindow
                 }
                 if (workspace.Catalog.Preferences?.Order.Contains('L') == true)
                 {
-                var personMenu = new MenuItem { Header = "Перейти к папке…" }; AutomationProperties.SetAutomationId(personMenu, "Catalog.PersonFolder"); bindings["PersonFolder"] = personMenu;
+                    bindings["PersonFolder"] = CreatePersonFolderMenu(context, row, current);
+                }
+            }
+            bool inWork = workspace.IsWork;
+            if (documents.SelectedItems.Count == 1 && documents.SelectedItem is ArchiveDocumentRow captured)
+            {
+                var observed = CaptureMenuConsumerPorts60().WorkMembership?.Invoke(captured.DocumentId);
+                if (observed is { } membership) inWork = membership;
+                else foreach (string key in new[] { "WorkPlaces", "EndWork", "AddToWork" })
+                    if (bindings.TryGetValue(key, out var action)) action.IsEnabled = false;
+            }
+            lastDocumentMenuMissing60 = LegacyListMenuBuilder60.Populate(menu,
+                new(LegacyListMenuKind60.Archive, documents.SelectedItems.Count, inWork, workspace.IsWork),
+                key => bindings.GetValueOrDefault(key));
+            if (foundRemove is not null) { if (menu.Items.Count > 0) menu.Items.Add(new Separator()); menu.Items.Add(foundRemove); }
+            // Keep existing migration-only archive actions in a separate, selection-specific group.
+            bool nativeSeparator = menu.Items.Count > 0;
+            foreach (string id in new[] { "Menu.NativeCopy", "Menu.NativeImageDelete", "Menu.NativeElectronicDelete", "Menu.NativeMerge" })
+            {
+                if (id == "Menu.NativeMerge" ? documents.SelectedItems.Count != 2 : documents.SelectedItems.Count != 1) continue;
+                if (!shell.Commands.TryGetValue(id, out var command)) continue;
+                if (nativeSeparator) { menu.Items.Add(new Separator()); nativeSeparator = false; }
+                var native = LegacyListMenuBuilder60.Command(NativeCommandCaption(id), command, current, id);
+                DesktopLanguagePresentation.SetStatic(native, HeaderedItemsControl.HeaderProperty, NativeCommandCaption(id));
+                AutomationProperties.SetAutomationId(native, "Document." + id[5..]); menu.Items.Add(native);
+            }
+            if (menu.Items.Count == 0) args.Handled = true;
+        };
+    }
+    private MenuItem CreatePersonFolderMenu(DocView.Domain.DocumentReadContext context, ArchiveDocumentRow row, Func<bool> current)
+    {
+                var personMenu = new MenuItem { Header = "Перейти к папке…" }; AutomationProperties.SetAutomationId(personMenu, "Catalog.PersonFolder");
                 personMenu.Items.Add(new MenuItem { Header = "Загрузка…", IsEnabled = false });
                 personMenu.SubmenuOpened += async (_, _) => await RunAsync(async () =>
                 {
@@ -87,32 +118,7 @@ internal sealed partial class MainWindow
                     if (workspace.Catalog.Preferences?.Order.Contains('L') != true) { personMenu.Items.Clear(); personMenu.Items.Add(new MenuItem { Header = "В группировке нет лиц", IsEnabled = false }); return; }
                     await people.ReadAsync();
                 });
-                }
-            }
-            bool inWork = workspace.IsWork;
-            if (documents.SelectedItems.Count == 1 && documents.SelectedItem is ArchiveDocumentRow captured)
-            {
-                var observed = CaptureMenuConsumerPorts60().WorkMembership?.Invoke(captured.DocumentId);
-                if (observed is { } membership) inWork = membership;
-                else foreach (string key in new[] { "WorkPlaces", "EndWork", "AddToWork" })
-                    if (bindings.TryGetValue(key, out var action)) action.IsEnabled = false;
-            }
-            lastDocumentMenuMissing60 = LegacyListMenuBuilder60.Populate(menu,
-                new(LegacyListMenuKind60.Archive, documents.SelectedItems.Count, inWork, workspace.IsWork),
-                key => bindings.GetValueOrDefault(key));
-            if (foundRemove is not null) { if (menu.Items.Count > 0) menu.Items.Add(new Separator()); menu.Items.Add(foundRemove); }
-            // Keep existing migration-only archive actions in a separate, selection-specific group.
-            bool nativeSeparator = menu.Items.Count > 0;
-            foreach (string id in new[] { "Menu.NativeCopy", "Menu.NativeImageDelete", "Menu.NativeElectronicDelete", "Menu.NativeMerge" })
-            {
-                if (id == "Menu.NativeMerge" ? documents.SelectedItems.Count != 2 : documents.SelectedItems.Count != 1) continue;
-                if (!shell.Commands.TryGetValue(id, out var command)) continue;
-                if (nativeSeparator) { menu.Items.Add(new Separator()); nativeSeparator = false; }
-                var native = LegacyListMenuBuilder60.Command(NativeCommandCaption(id), command, current, id);
-                DesktopLanguagePresentation.SetStatic(native, HeaderedItemsControl.HeaderProperty, NativeCommandCaption(id));
-                AutomationProperties.SetAutomationId(native, "Document." + id[5..]); menu.Items.Add(native);
-            }
-            if (menu.Items.Count == 0) args.Handled = true;
-        };
+        return personMenu;
     }
+
 }

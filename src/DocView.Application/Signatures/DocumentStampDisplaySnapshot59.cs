@@ -13,9 +13,10 @@ public sealed partial class DocumentStampOverlayService
     public Task<IDocumentImageDisplayOverlays> LoadDisplayAsync(DocumentReadContext context,DocumentImageMetadata image,CancellationToken token)
         => Run("Stamp.DisplayImage",new(context,image.DocumentId,image.ImageId),async ct => {
             if(reader is not IDocumentImageStampReader imageReader) throw new NotSupportedException("Image display stamp provider is required.");
-            var source = await imageReader.ReadImageDisplayAsync(new(context,image.DocumentId,image.ImageId),ct).ConfigureAwait(false);
+            var state = await imageReader.ReadImageDisplayStateAsync(new(context,image.DocumentId,image.ImageId),ct).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested();
-            if(source is null) throw new DocumentContentException("Доступ к штампам изображения отозван.");
+            if(state is null) throw new DocumentContentException("Доступ к штампам изображения отозван.");
+            var source = state.Stamps;
             if(source.Count > MaximumStamps || source.Select(x => x.Overlay.Signature.Id).Distinct().Count() != source.Count) throw new InvalidDataException("Invalid image stamp identities.");
             var layers = new Dictionary<int,List<DisplayStampLayer>>();
             ReadOnlyMemory<byte> internalArtwork = default; long bytes = 0;
@@ -38,25 +39,25 @@ public sealed partial class DocumentStampOverlayService
                 group.Add(new(signature.X!.Value,signature.Y!.Value,signature.Rotation ?? 0,internalMark,encoded));
             }
             ct.ThrowIfCancellationRequested();
-            return (IDocumentImageDisplayOverlays)new StampDisplaySnapshot(layers.ToImmutableDictionary(x => x.Key,x => x.Value.ToImmutableArray()),bytes,compositor);
+            return (IDocumentImageDisplayOverlays)new StampDisplaySnapshot(layers.ToImmutableDictionary(x => x.Key,x => x.Value.ToImmutableArray()),bytes,compositor,state.IsAnnulled);
         },token);
 
     private sealed record DisplayStampLayer(int X,int Y,int Rotation,bool Internal,ReadOnlyMemory<byte> Encoded);
-    private sealed class StampDisplaySnapshot(ImmutableDictionary<int,ImmutableArray<DisplayStampLayer>> pages,long bytes,IStampPageCompositor compositor) : IDocumentImageDisplayOverlays
+    private sealed class StampDisplaySnapshot(ImmutableDictionary<int,ImmutableArray<DisplayStampLayer>> pages,long bytes,IStampPageCompositor compositor,bool annulled) : IDocumentImageDisplayOverlays
     {
         public long EncodedBytes => bytes;
         public async Task<PageFrame> ComposeAsync(int pageIndex,int viewQuarterTurns,int storedQuarterTurns,PageFrame frame,CancellationToken token)
         {
             token.ThrowIfCancellationRequested();
             if(pageIndex < 0 || viewQuarterTurns is < 0 or > 3 || storedQuarterTurns is < 0 or > 3 || frame.PageCount <= pageIndex) throw new InvalidDataException("Invalid display page.");
-            if(!pages.TryGetValue(pageIndex,out var layers) || layers.IsEmpty) return frame with { SourceEvidence = null };
+            if(!pages.TryGetValue(pageIndex,out var layers) || layers.IsEmpty) return frame with { SourceEvidence = null, IsAnnulled = annulled };
             var view = frame.StampView ?? throw new NotSupportedException("Unknown stamp source coordinates.");
             view.Validate();
             if(view.PageIndex != pageIndex || view.QuarterTurns != (storedQuarterTurns + viewQuarterTurns) % 4) throw new InvalidDataException("Stamp snapshot geometry mismatch.");
             var result = await compositor.ComposeStampsAsync(frame,view.Page,view.PageToFrame,layers.Length,Encoded(layers,storedQuarterTurns*90,token),token).ConfigureAwait(false);
             token.ThrowIfCancellationRequested();
             if(result.PageCount != frame.PageCount || result.Width != frame.Width || result.Height != frame.Height || result.Pixels.Length != frame.Pixels.Length || result.StampView != frame.StampView || result.SourceEvidence is not null) throw new InvalidDataException("Invalid display stamp composite.");
-            return result;
+            return result with { IsAnnulled = annulled };
         }
         private static async IAsyncEnumerable<EncodedStampLayer> Encoded(ImmutableArray<DisplayStampLayer> layers,int storedDegrees,[EnumeratorCancellation]CancellationToken token)
         {

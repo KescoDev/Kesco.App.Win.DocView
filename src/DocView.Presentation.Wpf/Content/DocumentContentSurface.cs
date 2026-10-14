@@ -66,6 +66,11 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
     /// <remarks>The creating host attaches it once during construction. It is never shared across windows;
     /// this surface retains command visibility, bindings and shutdown responsibility.</remarks>
     internal FrameworkElement? HostCommandBand => hostCommands ? toolbar : null;
+    internal DocumentEditorSurface? ActiveEditorSurface => editorSurface;
+    internal System.Windows.Input.ICommand? FindViewCommand(string id) => commands.FirstOrDefault(button => AutomationProperties.GetAutomationId(button) == id)?.Command;
+    internal void FocusScaleChoice() { zoom.Focus(); zoom.IsDropDownOpen = true; }
+    internal void SetDisplayInterpolation(BitmapScalingMode mode)
+    { RenderOptions.SetBitmapScalingMode(page, mode); RenderOptions.SetBitmapScalingMode(sourceDetailImage, mode); }
 
     internal DocumentContentSurface(PreviewViewModel preview, ILogger logger, ElectronicFormNavigationService? forms = null,
         IReadOnlySet<string>? origins = null, Uri? fallback = null, bool mainWindow = false,
@@ -273,7 +278,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
                 else
                 {
                     var bitmap = BitmapSource.Create(frame.Width, frame.Height, 96, 96, PixelFormats.Bgra32, null, frame.Pixels, frame.Width * 4);
-                    bitmap.Freeze(); page.Source = bitmap; UpdateWidth(); var target = preview.ScrollPosition;
+                    bitmap.Freeze(); page.Source = AnnulledPageImage.Apply(frame, bitmap); UpdateWidth(); var target = preview.ScrollPosition;
                     // One owned deferred layout action per displayed frame; superseded frames abort it before applying.
                     restoreScroll = Dispatcher.InvokeAsync(() =>
                     {

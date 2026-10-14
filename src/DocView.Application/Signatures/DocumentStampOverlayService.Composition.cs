@@ -105,7 +105,10 @@ public sealed partial class DocumentStampOverlayService
                 if (!expected.Baseline.HasSameRevision(confirmed)) return new(DocumentStampReviewOutcome.Conflict);
                 after = after with { Review = after.Review! with { Baseline = confirmed } };
             }
-            return new(DocumentStampReviewOutcome.Available, after.Review, result);
+            return new(DocumentStampReviewOutcome.Available, after.Review, result with {
+                IsAnnulled = after.Review!.Baseline.Properties.Signatures.Any(signature =>
+                    signature.ImageId == after.Review.Baseline.Scope.ImageId && signature.Kind == (byte)DocumentSignatureKind.Annul)
+            });
         }
 
     /// <summary>Reads one source per consumer advance; full page reviews bracket this stream rather than repeat for every layer.</summary>

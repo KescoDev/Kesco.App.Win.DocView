@@ -21,7 +21,15 @@ public interface IDocumentStampOverlayReader
 public interface IDocumentImageStampReader
 {
     Task<IReadOnlyList<DocumentStampOverlaySource>?> ReadImageDisplayAsync(DocumentSignatureScope scope,CancellationToken token);
+    async Task<DocumentImageDisplayOverlays?> ReadImageDisplayStateAsync(DocumentSignatureScope scope, CancellationToken token)
+    {
+        var stamps = await ReadImageDisplayAsync(scope, token).ConfigureAwait(false);
+        return stamps is null ? null : new(stamps, false);
+    }
 }
+
+/// <summary>Image-level display state, loaded once; annulment is independent of page-specific stamp rows.</summary>
+public sealed record DocumentImageDisplayOverlays(IReadOnlyList<DocumentStampOverlaySource> Stamps, bool IsAnnulled);
 
 /// <summary>Provider-owned page metadata transfer; page numbers are one-based, rotation is persisted clockwise degrees.</summary>
 public sealed record DocumentStampPageSource(int Page, int Rotation, IReadOnlyList<DocumentStampOverlay> Rows);

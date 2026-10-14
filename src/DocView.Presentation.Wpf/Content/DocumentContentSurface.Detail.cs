@@ -43,7 +43,7 @@ internal sealed partial class DocumentContentSurface
             else
             {
                 var bitmap = BitmapSource.Create(detail.Width, detail.Height, 96, 96, PixelFormats.Bgra32, null, detail.Pixels, detail.Width * 4);
-                bitmap.Freeze(); sourceDetailImage.Source = bitmap;
+                bitmap.Freeze(); sourceDetailImage.Source = AnnulledPageImage.Apply(detail, bitmap);
                 if (viewport is not null) DetailPublicationDiagnostics.Write(logger, "Main", new
                 { preview.SelectedVariant, preview.PageIndex, preview.QuarterTurns, preview.DetailGeneration, detail.SourceGeometry, detail.SourceEvidence },
                     bitmap, viewport, VisualTreeHelper.GetDpi(this), preview.DetailGeneration,

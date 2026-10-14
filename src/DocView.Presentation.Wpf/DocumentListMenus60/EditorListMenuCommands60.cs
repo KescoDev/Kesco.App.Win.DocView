@@ -7,6 +7,10 @@ namespace DocView.Presentation.Wpf;
 
 internal sealed partial class DocumentEditorSurface
 {
+    // CanExecute must be passive: opening/capturing the menu here would recursively notify its commands.
+    internal bool CanExecuteMainToolbarAction(string id) => !closing && nativeSelectionSave is not null && editor.CanEdit &&
+        (id == "Editor.Menu.SavePart" && editor.ActivePage is not null && editor.Pages.Count(value => value.IsIncluded) > 1 ||
+         id == "Editor.Menu.SaveFragment" && page.Selection.CropIntent is not null);
     /// <summary>Captures the existing editor menu's revision/page/fragment guards without loading content again.</summary>
     internal IReadOnlyDictionary<string, ICommand> CaptureListMenuCommands60()
     {
@@ -23,6 +27,7 @@ internal sealed partial class DocumentEditorSurface
             }
         }
         Visit(menu.Items);
+        if (thumbnails.ContextMenu is { } rows) Visit(rows.Items);
         return result;
     }
 }

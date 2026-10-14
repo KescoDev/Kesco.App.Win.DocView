@@ -1,0 +1,26 @@
+﻿[
+    {
+        "File":  "send-two.png",
+        "Source":  "Kesco.Lib.Win.Document/Dialogs/SendMessageDialog.resx",
+        "Resource":  "pictureBox_two.Image",
+        "Sha256":  "868CA21BCE63F3C374090DE541D2A802D8D669FB22FD870DB29218E4BBE5A4CC"
+    },
+    {
+        "File":  "send-one.png",
+        "Source":  "Kesco.Lib.Win.Document/Dialogs/SendMessageDialog.resx",
+        "Resource":  "pictureBox_one.Image",
+        "Sha256":  "46DB02BF4C2B55645B8EEA1ECF68C4F6FE5754B1B4C3B74606F7ED55D46429E5"
+    },
+    {
+        "File":  "send-last.png",
+        "Source":  "Kesco.Lib.Win.Document/Dialogs/SendMessageDialog.resx",
+        "Resource":  "pictureBox_last.Image",
+        "Sha256":  "F341A9BAEFBAF5B93A30AD56967859B2D19C4F51BC39229249F3820D4CA8DDA9"
+    },
+    {
+        "File":  "send-five.png",
+        "Source":  "Kesco.Lib.Win.Document/Dialogs/SendMessageDialog.resx",
+        "Resource":  "pictureBox_five.Image",
+        "Sha256":  "868CA21BCE63F3C374090DE541D2A802D8D669FB22FD870DB29218E4BBE5A4CC"
+    }
+]

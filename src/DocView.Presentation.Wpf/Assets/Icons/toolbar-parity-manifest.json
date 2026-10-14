@@ -47,11 +47,25 @@
                       "Sha256":  "F9B6F1E13C3BD32142565950AA13929C492C57B2594ADEBC3D3BF8E84E1C5A27"
                   },
                   {
+                      "File":  "toolbar-32.png",
+                      "Source":  "Kesco.App.Win.DocView/Forms/MainFormDialog.resx",
+                      "Resource":  "toolbarImageList.ImageStream",
+                      "Index":  32,
+                      "Sha256":  "26B39D6FD8576630D5E21E9C79D4A485B83D818A87D2B651C485DE6C696DA422"
+                  },
+                  {
                       "File":  "toolbar-40.png",
                       "Source":  "Kesco.App.Win.DocView/Forms/MainFormDialog.resx",
                       "Resource":  "toolbarImageList.ImageStream",
                       "Index":  40,
                       "Sha256":  "FBFF5210D446249F49A39A7A2906C67B5DB7D48F88A288EAC8FD7BBE2B3576EB"
+                  },
+                  {
+                      "File":  "toolbar-41.png",
+                      "Source":  "Kesco.App.Win.DocView/Forms/MainFormDialog.resx",
+                      "Resource":  "toolbarImageList.ImageStream",
+                      "Index":  41,
+                      "Sha256":  "F61E069C4068FA506D2DA5D6916DD918197B35EB76F264ADEB25782D24BF19BC"
                   },
                   {
                       "File":  "viewer-return.png",

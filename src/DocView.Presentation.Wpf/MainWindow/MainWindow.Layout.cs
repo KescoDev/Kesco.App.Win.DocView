@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -11,7 +11,6 @@ namespace DocView.Presentation.Wpf;
 internal sealed partial class MainWindow
 {
     private Grid? legacyBody, legacyLeft, legacyRight;
-    private FrameworkElement? hostedViewerSeparator;
     private TextBlock? activeStatus;
     private bool restoringGridSelection;
     private IReadOnlyList<ArchiveDocumentRow>? lastGridPage;
@@ -43,46 +42,56 @@ internal sealed partial class MainWindow
             var separator = new Border { Width = 7, Height = 22, BorderBrush = InterfaceBrushes.ControlDark, BorderThickness = new Thickness(1, 0, 0, 0), Margin = new Thickness(3, 1, 0, 1) };
             tools.Children.Add(separator);
         }
-        Add(searchDocuments, "Найти документ в архиве (F3)"); Separate();
-        // Both entry points borrow the same portable command and selected typed context.
-        var windowItem = menu.Items.OfType<MenuItem>().SelectMany(item => item.Items.OfType<MenuItem>())
-            .Single(item => AutomationProperties.GetAutomationId(item) == "Menu.NewWindow");
-        var newWindowButton = new Button { Command = windowItem.Command, IsEnabled = windowItem.Command is not null };
-        AutomationProperties.SetAutomationId(newWindowButton, "Toolbar.NewWindow");
-        AutomationProperties.SetName(newWindowButton, "Открыть в новом окне");
-        Add(newWindowButton, "Открыть документ в новом окне (Ctrl+W)");
-        // This is a visual counterpart of the existing menu command, with no second registration or handler.
-        var properties = menu.Items.OfType<MenuItem>().SelectMany(item => item.Items.OfType<MenuItem>())
-            .Single(item => AutomationProperties.GetAutomationId(item) == "Menu.Properties");
-        var propertiesButton = new Button
+        AutomationProperties.SetAutomationId(tools, "Archive.MainToolbar");
+        Button Borrow(string menuId, string iconId, string caption)
         {
-            Command = properties.Command,
-            IsEnabled = properties.Command is not null,
-            Content = CommandIcons.Create("Menu.Properties"),
-            Padding = new Thickness(4, 1, 4, 1),
-            MinWidth = 25,
-            MinHeight = 23,
-            BorderThickness = new Thickness(0),
-            Background = Brushes.Transparent,
-            ToolTip = "Свойства документа"
-        };
-        AutomationProperties.SetAutomationId(propertiesButton, "Toolbar.Properties"); AutomationProperties.SetName(propertiesButton, "Свойства документа");
-        if (propertiesButton.Content is Image propertiesIcon) AutomationProperties.SetAutomationId(propertiesIcon, "Icon.Toolbar.Properties");
-        tools.Children.Add(propertiesButton); Separate();
-        Add(refresh, "Обновить список документов (F5)");
+            var item = menu.Items.OfType<MenuItem>().SelectMany(group => group.Items.OfType<MenuItem>())
+                .Single(entry => AutomationProperties.GetAutomationId(entry) == menuId);
+            var button = new Button { Command = item.Command, IsEnabled = item.Command is not null };
+            AutomationProperties.SetAutomationId(button, iconId); AutomationProperties.SetName(button, caption);
+            Add(button, caption); return button;
+        }
+        Add(searchDocuments, "Найти документ в архиве (F3)");
+        Borrow("Menu.NewWindow", "Toolbar.NewWindow", "Открыть в новом окне (Ctrl+W)"); Separate();
+        // scanButton/openFolder/navigation/profile controls were explicitly hidden in the legacy resource.
+        Borrow("Menu.Properties", "Toolbar.Properties", "Свойства документа");
+        Borrow("Menu.Save", "Menu.Save", "Сохранить документ в архив (F2)");
+        foreach (var (commandId, iconId, caption) in new[] {
+            ("Editor.Menu.SavePart", "Toolbar.SavePart", "Сохранить отдельные страницы (Ctrl+F2)"),
+            ("Editor.Menu.SaveFragment", "Toolbar.SaveFragment", "Сохранить выделенный фрагмент в архив") })
+        {
+            var button = new Button { Command = new CurrentEditorToolbarCommand(
+                () => (externalEditorSurface ?? contentSurface?.ActiveEditorSurface)?.CanExecuteMainToolbarAction(commandId) == true, () => {
+                var surface = externalEditorSurface ?? contentSurface?.ActiveEditorSurface;
+                return surface?.CaptureListMenuCommands60().GetValueOrDefault(commandId);
+            }) };
+            AutomationProperties.SetAutomationId(button, iconId); AutomationProperties.SetName(button, caption); Add(button, caption);
+        }
+        Separate(); Add(refresh, "Обновить список документов (F5)");
         groupingButton = ActionButton("Группировка…", "Catalog.Grouping", OpenCatalogGroupingAsync);
         filterButton = ActionButton("Фильтр…", "Catalog.Filter", OpenCatalogFilterAsync);
         Add(groupingButton, "Группировка документов (F4)"); Add(filterButton, "Фильтр (Ctrl+F)"); Separate();
+        var webButton = new Button { Command = model.Preview?.ToggleWebCommand, IsEnabled = model.Preview is not null };
+        AutomationProperties.SetAutomationId(webButton, "Preview.ShowWeb"); AutomationProperties.SetName(webButton, "Отображать электронную форму");
+        Add(webButton, "Отображать электронную форму");
         if (model.Messages is { } messages) Add(ActionButton("Сообщения", "Archive.ToggleMessages", () => messages.SetVisibleAsync(!messages.IsVisible)), "Отображать сообщения");
-        Separate(); if (sendMessage is not null) Add(sendMessage, "Отправить сообщение (F7)"); Separate();
+        Separate(); Borrow("Menu.Print", "Menu.Print", "Печать изображения");
+        if (sendMessage is not null) Add(sendMessage, "Отправить сообщение (F7)");
+        var output = new Button(); AutomationProperties.SetAutomationId(output, "Menu.Email"); AutomationProperties.SetName(output, "Отправить документы из архива");
+        var outputMenu = new ContextMenu();
+        foreach (var (id, caption) in new[] { ("Menu.Email", "По электронной почте…"), ("Menu.ArchiveImageOutput", "Сохранить на диск…") })
+        {
+            var item = menu.Items.OfType<MenuItem>().SelectMany(group => group.Items.OfType<MenuItem>()).Single(entry => AutomationProperties.GetAutomationId(entry) == id);
+            outputMenu.Items.Add(new MenuItem { Header = caption, Command = item.Command, IsEnabled = item.Command is not null });
+        }
+        output.ContextMenu = outputMenu; output.Click += (_, _) => { outputMenu.PlacementTarget = output; outputMenu.IsOpen = true; };
+        Add(output, "Отправить документы из архива"); Separate();
         linksButton = ActionButton("Связи документа", "Archive.Links", OpenLinksAsync); Add(linksButton, "Связи документа");
-        Add(ActionButton("В архив документов", "Catalog.Goto", () => workspace.GoToCatalogAsync(workspace.Details?.DocumentId)), "Перейти в архив документов");
-        Add(ActionButton("В рабочую папку", "Archive.GotoWork", () => (model.SelectedFolder ?? model.Folders.FirstOrDefault()) is { } folder ? workspace.SelectAsync(folder) : Task.CompletedTask), "Перейти к документам в работе");
         Separate(); Add(undoWork, "Отменить последнее действие"); Add(redoWork, "Повторить действие");
-        // This preview creates its own fresh band; command state remains owned by the surface, not the shell.
-        if (contentSurface?.HostCommandBand is { } viewerCommands)
-        { Separate(); hostedViewerSeparator=(FrameworkElement)tools.Children[tools.Children.Count-1]; tools.Children.Add(viewerCommands); }
         DockPanel.SetDock(tools, Dock.Top); root.Children.Add(tools);
+        // Image navigation belongs to its own band, not the legacy main command composition.
+        if (contentSurface?.HostCommandBand is { } viewerCommands)
+        { DockPanel.SetDock(viewerCommands, Dock.Top); root.Children.Add(viewerCommands); }
         var bottom = new DockPanel { Height = 22, LastChildFill = true };
         cancel.Padding = new Thickness(3, 0, 3, 0); cancel.Margin = new Thickness(0); cancel.Content = "Отмена"; DockPanel.SetDock(cancel, Dock.Right); bottom.Children.Add(cancel);
         activeStatus = new TextBlock { Margin = new Thickness(3, 1, 3, 0), TextTrimming = TextTrimming.CharacterEllipsis };
@@ -114,7 +123,7 @@ internal sealed partial class MainWindow
         DockPanel.SetDock(card, Dock.Top); document.Children.Add(card); document.Children.Add(viewer); legacyRight.Children.Add(document);
         AddSplitter(legacyRight, false, 1, "Layout.MessageBottomSplitter"); Grid.SetColumn(legacyRight, 4); legacyBody.Children.Add(legacyRight);
         legacyBody.SizeChanged += (_, _) => FitWorkspaceTracks();
-        root.Children.Add(legacyBody); ApplyMessagePlacement();
+        root.Children.Add(legacyBody); ApplyMessagePlacement(); ApplyLegacyMainMenu(menu);
         return root;
     }
 

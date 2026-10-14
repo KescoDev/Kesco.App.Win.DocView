@@ -56,10 +56,13 @@ internal sealed partial class MainWindow
         Add("Отображение факсов…", "Menu.FaxSettings", language?.FaxSettings is null ? null : OpenFaxSettingsAsync);
         void Add(string caption, string id, Func<Task>? open)
         {
-            var item = new MenuItem { Header = caption, IsEnabled = open is not null };
+            var existing = FindLinkPreferenceMenu(this, id);
+            var item = existing ?? new MenuItem { Header = caption };
+            item.IsEnabled = open is not null;
+            if (id == "Menu.WorkflowSettings") item.Visibility = Visibility.Collapsed;
             AutomationProperties.SetAutomationId(item, id); DesktopLanguagePresentation.Mark(item, HeaderedItemsControl.HeaderProperty);
             if (open is not null) item.Command = shell.Register(id, open);
-            menu.Items.Add(item);
+            if (existing is null) menu.Items.Add(item);
         }
     }
     private async Task OpenWorkflowSettingsAsync()

@@ -20,7 +20,7 @@ internal sealed partial class DocumentContentSurface
         AutomationProperties.SetAutomationId(button, "Preview.ShowWeb");
         CommandIcons.Toolbar(button, "Preview.ShowWeb", "Электронная форма");
         button.Command = preview.ToggleWebCommand;
-        toolbar.Children.Add(button); webPreference = button;
+        if (!main) toolbar.Children.Add(button); webPreference = button;
         preview.WebPreferenceConfirmed += WebPreferenceConfirmed;
         Unloaded += LoadPreferencesUnloaded;
         ApplyLoadPreferences();

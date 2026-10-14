@@ -19,6 +19,12 @@ internal static class CommandIcons
         ["Path.BrowseFolder"] = "toolbar-08.png",
         ["Archive.SearchFound"] = "toolbar-15.png",
         ["Toolbar.NewWindow"] = "toolbar-23.png",
+        ["Toolbar.SavePart"] = "toolbar-32.png",
+        ["Toolbar.SaveFragment"] = "toolbar-41.png",
+        ["Send.CommonHeader"] = "send-five.png",
+        ["Send.RecipientsHeader"] = "send-last.png",
+        ["Send.PersonalHeader"] = "send-one.png",
+        ["Send.SelectionHeader"] = "send-two.png",
         ["Columns.Up"] = "columns-up.png",
         ["Columns.Down"] = "columns-down.png",
         ["B15.Format.b"] = "html-bold.png",
@@ -108,6 +114,7 @@ internal static class CommandIcons
         ["Menu.GotoFax"] = "toolbar-20.png",
         ["Menu.Save"] = "toolbar-12.png",
         ["Menu.Properties"] = "toolbar-39.png",
+        ["Toolbar.Properties"] = "toolbar-39.png",
         ["Menu.DiskFolder"] = "toolbar-08.png",
         ["Menu.Email"] = "toolbar-16.png"
     };
@@ -126,7 +133,8 @@ internal static class CommandIcons
             {
                 if (stream.Length > 65536) throw new InvalidDataException("Packaged command icon exceeds bounds.");
                 var decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.IgnoreColorProfile, BitmapCacheOption.OnLoad);
-                var expected = file switch { "editor-fragment.png" => (Width: 17, Height: 17), "editor-dropdown.png" => (Width: 11, Height: 13), _ => (Width: 16, Height: 16) };
+                var expected = file switch { "editor-fragment.png" => (Width: 17, Height: 17), "editor-dropdown.png" => (Width: 11, Height: 13),
+                    "send-five.png" or "send-last.png" or "send-one.png" or "send-two.png" => (Width: 24, Height: 20), _ => (Width: 16, Height: 16) };
                 if (decoder.Frames.Count != 1 || decoder.Frames[0].PixelWidth != expected.Width || decoder.Frames[0].PixelHeight != expected.Height)
                     throw new InvalidDataException("Invalid packaged command icon dimensions.");
                 source = decoder.Frames[0]; source.Freeze();

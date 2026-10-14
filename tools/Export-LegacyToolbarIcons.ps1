@@ -28,7 +28,7 @@ if([BitConverter]::ToUInt16($atlas,$color+28) -ne 8 -or [BitConverter]::ToUInt16
 $pixels=$color+(I32 ($color+10));$maskPixels=$mask+(I32 ($mask+10))
 $records=@()
 # 01 is a decode regression against the already packaged source resource.
-foreach($index in @(1,0,23,27,28,29,30,40)){
+foreach($index in @(1,0,23,27,28,29,30,32,40,41)){
  $bitmap=[Drawing.Bitmap]::new(16,16,[Drawing.Imaging.PixelFormat]::Format32bppArgb)
  try{
   for($y=0;$y -lt 16;$y++){for($x=0;$x -lt 16;$x++){

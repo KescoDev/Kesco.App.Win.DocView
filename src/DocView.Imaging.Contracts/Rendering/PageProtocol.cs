@@ -53,6 +53,8 @@ public sealed record PageReply(int PageCount, int Width, int Height, int ByteCou
 public sealed record PageFrame(int PageCount, int Width, int Height, byte[] Pixels, long DecodeMilliseconds,
     PageSourceEvidence? SourceEvidence = null, StampPageView? StampView = null)
 {
+    /// <summary>Display-only image annulment, assigned after source rendering; never persisted into base pixels or thumbnails.</summary>
+    public bool IsAnnulled { get; init; }
     /// <summary>Actual layer policy, retained across transport and display caches.</summary>
     public PageRenderPurpose Purpose { get; init; }
     /// <summary>Source-native page geometry associated with these pixels, not authority or cache evidence.</summary>
