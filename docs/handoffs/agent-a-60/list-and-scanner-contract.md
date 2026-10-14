@@ -9,3 +9,9 @@ Additional explicit A row-host paths: `src/DocView.Presentation.Wpf/DocumentSave
 Scanner folder roots/children are directory identities. Expanding only changes expansion; selection chooses immediate files. Configured roots load directory metadata before expansion; multiple sources retain independent captions and paths. Menus should capture `LocalFileNavigationNode.FullPath` from the selected context, never derive a path from a displayed caption.
 
 No Browser/ElectronicForms/menu composition changes are part of A60. Exact menu module/hooks patches from B are applied by A to these common host files.
+
+## Final A checkpoint
+
+Source/helper pin `83ebb9266d6c0955149f2a9af635833701fb4336`, tree `1cb4c7c869b75d277f0f82ebdce939245c24013e`. Scanner discovery is eagerly started with its own joined startup task; it does not hold main workspace readiness. Directory metadata reconciliation does not turn an automatic parent selection into a new folder command.
+
+Managed/Native focused tests: 106/106 each; actual WPF Legacy/Light/Dark: 35 checks each. Detailed proof/limits: `docs/audits/agent-a-scanner-rotation-row-60-2026-10-14/report.md` and `report.json`. **STAND_RELEASED**, all own check processes drained and session mutexes returned. No menu hook patch delivered at this checkpoint; no B product files imported. A independent work is complete and awaits coordinator review/any exact hook handoff.

@@ -1,0 +1,534 @@
+﻿{
+    "Task":  "A60",
+    "Agent":  "A",
+    "Branch":  "codex/agent-a-60-2026-10-14",
+    "Status":  "TARGETED_VALIDATION_COMPLETE_AWAIT_REVIEW",
+    "ProductCommit":  "83ebb9266d6c0955149f2a9af635833701fb4336",
+    "HelperCommit":  "83ebb9266d6c0955149f2a9af635833701fb4336",
+    "Tree":  "1cb4c7c869b75d277f0f82ebdce939245c24013e",
+    "Base":  "7b719d36",
+    "ProductCommits":  [
+                           "a458487f",
+                           "19f69f8c",
+                           "83ebb926"
+                       ],
+    "Checks":  [
+                   {
+                       "Variant":  "Managed",
+                       "Mode":  "Tests",
+                       "ArtifactDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\docview-a60-final-Managed-e1181c17b2054e25afef16f0f951df9a",
+                       "Result":  {
+                                      "Total":  106,
+                                      "Passed":  106,
+                                      "Failed":  0,
+                                      "Skipped":  0
+                                  },
+                       "Owner":  {
+                                     "Success":  true,
+                                     "NativeExitCode":  0,
+                                     "NormalExit":  true,
+                                     "ForcedCleanup":  false,
+                                     "DeadlineSeconds":  300,
+                                     "WholeTreeProven":  true,
+                                     "RetainedSubsetProven":  true,
+                                     "PipesDrained":  true,
+                                     "ObservedOwnProcesses":  39,
+                                     "FailureType":  null
+                                 },
+                       "Release":  {
+                                       "MutexReturned":  true,
+                                       "SharedAdmission":  false,
+                                       "Mode":  "Tests",
+                                       "Backend":  "Managed",
+                                       "Theme":  "Legacy"
+                                   },
+                       "EvidenceHashes":  [
+                                              {
+                                                  "Name":  "harness-result.json",
+                                                  "SHA256":  "95A81F477553EAE6C5F6B0BEA440EF4FCF1FBF786A7053FB1DFEB5B48256DD5B"
+                                              },
+                                              {
+                                                  "Name":  "invocation-release.json",
+                                                  "SHA256":  "B21F8BDD81FDDD9B56A3634877C86F881D22295AC7E972E981436570555F4A7E"
+                                              },
+                                              {
+                                                  "Name":  "a60.trx",
+                                                  "SHA256":  "ADE9F3A3815932F155A22E990F74178F3F74F870BD305284E8A5FE120422053E"
+                                              }
+                                          ]
+                   },
+                   {
+                       "Variant":  "Native",
+                       "Mode":  "Tests",
+                       "ArtifactDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\docview-a60-final-Native-aeda9b0d1db7425aa3fb1ac946c06ee5",
+                       "Result":  {
+                                      "Total":  106,
+                                      "Passed":  106,
+                                      "Failed":  0,
+                                      "Skipped":  0
+                                  },
+                       "Owner":  {
+                                     "Success":  true,
+                                     "NativeExitCode":  0,
+                                     "NormalExit":  true,
+                                     "ForcedCleanup":  false,
+                                     "DeadlineSeconds":  300,
+                                     "WholeTreeProven":  true,
+                                     "RetainedSubsetProven":  true,
+                                     "PipesDrained":  true,
+                                     "ObservedOwnProcesses":  53,
+                                     "FailureType":  null
+                                 },
+                       "Release":  {
+                                       "MutexReturned":  true,
+                                       "SharedAdmission":  false,
+                                       "Mode":  "Tests",
+                                       "Backend":  "Native",
+                                       "Theme":  "Legacy"
+                                   },
+                       "EvidenceHashes":  [
+                                              {
+                                                  "Name":  "harness-result.json",
+                                                  "SHA256":  "7E60970DE5A2649A7C5F2CF26E8DA3C4CBE03909BCE80972387AFFE5BFF64ED4"
+                                              },
+                                              {
+                                                  "Name":  "invocation-release.json",
+                                                  "SHA256":  "BD6CB10A2DFD3CEBE172A8D76D1C0B86BB8261CEFCD5C0504186E2F93A74E0F3"
+                                              },
+                                              {
+                                                  "Name":  "a60.trx",
+                                                  "SHA256":  "777BAC6BAD4AB0333E3080BB114C0DD059498DEF19A0EF0CFEF7FCAE8D616BB2"
+                                              }
+                                          ]
+                   },
+                   {
+                       "Variant":  "Legacy",
+                       "Mode":  "Gui",
+                       "ArtifactDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\docview-a60-startup-legacy-9b3a706c592c4fe9a7ea1a46dcf3288f",
+                       "Result":  {
+                                      "Passed":  true,
+                                      "Failure":  null,
+                                      "Checks":  [
+                                                     "SlowScannerDiscoveryDoesNotHoldWorkspaceReadiness",
+                                                     "AllConfiguredRootsInstalledBeforeExpansion",
+                                                     "TwoDirectoryLevelsReadEagerly",
+                                                     "TreeAdmissionDoesNotReadFilesOrSelectFirstSource",
+                                                     "UnavailableSourceRemainsVisibleAsPartialResult",
+                                                     "FriendlyScannerCaptionsHideSourcePaths",
+                                                     "NoDuplicateScannerRoot",
+                                                     "WideGridCellClickKeepsBothOffsets",
+                                                     "MouseSelectsRowWithoutCellFocus",
+                                                     "DifferentColumnSameRowDoesNotScroll",
+                                                     "DownNavigatesRowsPreservingHorizontalTrack",
+                                                     "HomeSelectsFirstRow",
+                                                     "EndSelectsLastLoadedRow",
+                                                     "PageUpNavigatesRows",
+                                                     "ControlAddsIndependentRow",
+                                                     "ShiftSelectsAnchoredRange",
+                                                     "RightClickSelectedRowRetainsMultipleRows",
+                                                     "FullPageAndCurrentThumbnailRotateTogether",
+                                                     "OtherThumbnailRasterRetained",
+                                                     "RealizedThumbnailBitmapObservesRotation",
+                                                     "ScannerExpanderInputIsNotInterceptedAsCommand",
+                                                     "ExpansionDoesNotSelectFolderOrReplaceGrid",
+                                                     "ScannerRootShowsOnlyItsFirstFilePage",
+                                                     "ScannerFilesRetainBoundedPaging",
+                                                     "RootF5RetainsPagedRowsSortOwnerAndScroll",
+                                                     "SelectedChildShowsOnlyImmediateFiles",
+                                                     "RapidFolderSwitchPublishesOnlyLatestSelection",
+                                                     "F5RetainsSelectedSubfolderAndExpansion",
+                                                     "WatcherAddsDirectoryWithoutReplacingSelectionIdentity",
+                                                     "EmptyFolderShowsEmptyList",
+                                                     "SecondConfiguredRootHasIndependentFiles",
+                                                     "DeletedFixtureConfinedToOwnedEvidence",
+                                                     "WatcherRemovesSelectedFolderAndClearsItsFiles",
+                                                     "UnavailableSelectionClearsOldFilesAndExplainsFailure",
+                                                     "UnavailableRootF5RetriesItsOwnSelectedIdentity"
+                                                 ],
+                                      "ActualWpf":  true,
+                                      "SyntheticArchive":  true,
+                                      "ProductionSql":  false,
+                                      "ProductionUnc":  false,
+                                      "LocalUncStatus":  "NotRun",
+                                      "LocalUncReason":  "",
+                                      "Dpi":  1,
+                                      "Theme":  "Legacy",
+                                      "Input":  "Routed mouse/key events; explicit modifier helper calls; TreeView toggle/selection injection; no hardware input",
+                                      "Pid":  14764,
+                                      "ActiveCount":  0,
+                                      "GlobalWait":  null
+                                  },
+                       "Owner":  {
+                                     "Success":  true,
+                                     "NativeExitCode":  0,
+                                     "NormalExit":  true,
+                                     "ForcedCleanup":  false,
+                                     "DeadlineSeconds":  300,
+                                     "WholeTreeProven":  true,
+                                     "RetainedSubsetProven":  true,
+                                     "PipesDrained":  true,
+                                     "ObservedOwnProcesses":  7,
+                                     "FailureType":  null
+                                 },
+                       "Release":  {
+                                       "MutexReturned":  true,
+                                       "SharedAdmission":  false,
+                                       "Mode":  "Gui",
+                                       "Backend":  "Native",
+                                       "Theme":  "Legacy"
+                                   },
+                       "EvidenceHashes":  [
+                                              {
+                                                  "Name":  "harness-result.json",
+                                                  "SHA256":  "7CCCBF10ABF62CD4DFB95D68037835A4643C339E97509E8C14C19F37FFB6A631"
+                                              },
+                                              {
+                                                  "Name":  "invocation-release.json",
+                                                  "SHA256":  "2F3A0C3CDD64AC08F2AD6F384B5695A3720F3573A131D2D3F82AEC62033B8B57"
+                                              },
+                                              {
+                                                  "Name":  "gui60.json",
+                                                  "SHA256":  "FB7D93B8154C69388E5680CA5300C5D58D2815B30ED763864D88155C91EE3F46"
+                                              },
+                                              {
+                                                  "Name":  "rotation-and-row.png",
+                                                  "SHA256":  "392F530E983339A0BDC4FF947055FF7DC1BEE0A4AEDA62CDC36B53AD6245E938"
+                                              },
+                                              {
+                                                  "Name":  "scanner-partial.png",
+                                                  "SHA256":  "A7EA6CB54ABB8752AB137549666FAB2D4F661E68EA174BF782C2B5499C2E3B72"
+                                              },
+                                              {
+                                                  "Name":  "scanner-recovered.png",
+                                                  "SHA256":  "BB5D34627D82C4631E5F9A7B97873ACC0432EFAE845745CB977F94729CCBDD42"
+                                              }
+                                          ]
+                   },
+                   {
+                       "Variant":  "Light",
+                       "Mode":  "Gui",
+                       "ArtifactDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\docview-a60-final-Light-aacba0ea177747faac85d268317c82dd",
+                       "Result":  {
+                                      "Passed":  true,
+                                      "Failure":  null,
+                                      "Checks":  [
+                                                     "SlowScannerDiscoveryDoesNotHoldWorkspaceReadiness",
+                                                     "AllConfiguredRootsInstalledBeforeExpansion",
+                                                     "TwoDirectoryLevelsReadEagerly",
+                                                     "TreeAdmissionDoesNotReadFilesOrSelectFirstSource",
+                                                     "UnavailableSourceRemainsVisibleAsPartialResult",
+                                                     "FriendlyScannerCaptionsHideSourcePaths",
+                                                     "NoDuplicateScannerRoot",
+                                                     "WideGridCellClickKeepsBothOffsets",
+                                                     "MouseSelectsRowWithoutCellFocus",
+                                                     "DifferentColumnSameRowDoesNotScroll",
+                                                     "DownNavigatesRowsPreservingHorizontalTrack",
+                                                     "HomeSelectsFirstRow",
+                                                     "EndSelectsLastLoadedRow",
+                                                     "PageUpNavigatesRows",
+                                                     "ControlAddsIndependentRow",
+                                                     "ShiftSelectsAnchoredRange",
+                                                     "RightClickSelectedRowRetainsMultipleRows",
+                                                     "FullPageAndCurrentThumbnailRotateTogether",
+                                                     "OtherThumbnailRasterRetained",
+                                                     "RealizedThumbnailBitmapObservesRotation",
+                                                     "ScannerExpanderInputIsNotInterceptedAsCommand",
+                                                     "ExpansionDoesNotSelectFolderOrReplaceGrid",
+                                                     "ScannerRootShowsOnlyItsFirstFilePage",
+                                                     "ScannerFilesRetainBoundedPaging",
+                                                     "RootF5RetainsPagedRowsSortOwnerAndScroll",
+                                                     "SelectedChildShowsOnlyImmediateFiles",
+                                                     "RapidFolderSwitchPublishesOnlyLatestSelection",
+                                                     "F5RetainsSelectedSubfolderAndExpansion",
+                                                     "WatcherAddsDirectoryWithoutReplacingSelectionIdentity",
+                                                     "EmptyFolderShowsEmptyList",
+                                                     "SecondConfiguredRootHasIndependentFiles",
+                                                     "DeletedFixtureConfinedToOwnedEvidence",
+                                                     "WatcherRemovesSelectedFolderAndClearsItsFiles",
+                                                     "UnavailableSelectionClearsOldFilesAndExplainsFailure",
+                                                     "UnavailableRootF5RetriesItsOwnSelectedIdentity"
+                                                 ],
+                                      "ActualWpf":  true,
+                                      "SyntheticArchive":  true,
+                                      "ProductionSql":  false,
+                                      "ProductionUnc":  false,
+                                      "LocalUncStatus":  "NotRun",
+                                      "LocalUncReason":  "",
+                                      "Dpi":  1,
+                                      "Theme":  "Light",
+                                      "Input":  "Routed mouse/key events; explicit modifier helper calls; TreeView toggle/selection injection; no hardware input",
+                                      "Pid":  11340,
+                                      "ActiveCount":  0,
+                                      "GlobalWait":  null
+                                  },
+                       "Owner":  {
+                                     "Success":  true,
+                                     "NativeExitCode":  0,
+                                     "NormalExit":  true,
+                                     "ForcedCleanup":  false,
+                                     "DeadlineSeconds":  300,
+                                     "WholeTreeProven":  true,
+                                     "RetainedSubsetProven":  true,
+                                     "PipesDrained":  true,
+                                     "ObservedOwnProcesses":  10,
+                                     "FailureType":  null
+                                 },
+                       "Release":  {
+                                       "MutexReturned":  true,
+                                       "SharedAdmission":  false,
+                                       "Mode":  "Gui",
+                                       "Backend":  "Native",
+                                       "Theme":  "Light"
+                                   },
+                       "EvidenceHashes":  [
+                                              {
+                                                  "Name":  "harness-result.json",
+                                                  "SHA256":  "21BE52013BEBCD48496DDF37C9759131B7704EBE0E62203AC1B3E58546238D36"
+                                              },
+                                              {
+                                                  "Name":  "invocation-release.json",
+                                                  "SHA256":  "0FF79CC9B9D8E660907FBC4D44AB9F02BC17CCFB8FE5EB8959EF81D3D7089C98"
+                                              },
+                                              {
+                                                  "Name":  "gui60.json",
+                                                  "SHA256":  "2A19DF01E52CE8554E7B49A838A2820C2933CB812E03E173B613DA743A87D8AD"
+                                              },
+                                              {
+                                                  "Name":  "rotation-and-row.png",
+                                                  "SHA256":  "8C7A7026458906575AC76D21CBEAD4D42B5D82F119ACC3AFB532E30B5F06B234"
+                                              },
+                                              {
+                                                  "Name":  "scanner-partial.png",
+                                                  "SHA256":  "21D61424F0DA3C033A10671751A6AABB1297ECA2C0C13BEC5DCE3AB72C1CA974"
+                                              },
+                                              {
+                                                  "Name":  "scanner-recovered.png",
+                                                  "SHA256":  "D44ABEBB407698756CDA01B745DE19FF185070645E46B4DA55600A855738FADA"
+                                              }
+                                          ]
+                   },
+                   {
+                       "Variant":  "Dark",
+                       "Mode":  "Gui",
+                       "ArtifactDirectory":  "C:\\Users\\Nick\\AppData\\Local\\Temp\\docview-a60-final-Dark-a9b14a8f555440bab33d012732bde6f7",
+                       "Result":  {
+                                      "Passed":  true,
+                                      "Failure":  null,
+                                      "Checks":  [
+                                                     "SlowScannerDiscoveryDoesNotHoldWorkspaceReadiness",
+                                                     "AllConfiguredRootsInstalledBeforeExpansion",
+                                                     "TwoDirectoryLevelsReadEagerly",
+                                                     "TreeAdmissionDoesNotReadFilesOrSelectFirstSource",
+                                                     "UnavailableSourceRemainsVisibleAsPartialResult",
+                                                     "FriendlyScannerCaptionsHideSourcePaths",
+                                                     "NoDuplicateScannerRoot",
+                                                     "WideGridCellClickKeepsBothOffsets",
+                                                     "MouseSelectsRowWithoutCellFocus",
+                                                     "DifferentColumnSameRowDoesNotScroll",
+                                                     "DownNavigatesRowsPreservingHorizontalTrack",
+                                                     "HomeSelectsFirstRow",
+                                                     "EndSelectsLastLoadedRow",
+                                                     "PageUpNavigatesRows",
+                                                     "ControlAddsIndependentRow",
+                                                     "ShiftSelectsAnchoredRange",
+                                                     "RightClickSelectedRowRetainsMultipleRows",
+                                                     "FullPageAndCurrentThumbnailRotateTogether",
+                                                     "OtherThumbnailRasterRetained",
+                                                     "RealizedThumbnailBitmapObservesRotation",
+                                                     "ScannerExpanderInputIsNotInterceptedAsCommand",
+                                                     "ExpansionDoesNotSelectFolderOrReplaceGrid",
+                                                     "ScannerRootShowsOnlyItsFirstFilePage",
+                                                     "ScannerFilesRetainBoundedPaging",
+                                                     "RootF5RetainsPagedRowsSortOwnerAndScroll",
+                                                     "SelectedChildShowsOnlyImmediateFiles",
+                                                     "RapidFolderSwitchPublishesOnlyLatestSelection",
+                                                     "F5RetainsSelectedSubfolderAndExpansion",
+                                                     "WatcherAddsDirectoryWithoutReplacingSelectionIdentity",
+                                                     "EmptyFolderShowsEmptyList",
+                                                     "SecondConfiguredRootHasIndependentFiles",
+                                                     "DeletedFixtureConfinedToOwnedEvidence",
+                                                     "WatcherRemovesSelectedFolderAndClearsItsFiles",
+                                                     "UnavailableSelectionClearsOldFilesAndExplainsFailure",
+                                                     "UnavailableRootF5RetriesItsOwnSelectedIdentity"
+                                                 ],
+                                      "ActualWpf":  true,
+                                      "SyntheticArchive":  true,
+                                      "ProductionSql":  false,
+                                      "ProductionUnc":  false,
+                                      "LocalUncStatus":  "NotRun",
+                                      "LocalUncReason":  "",
+                                      "Dpi":  1,
+                                      "Theme":  "Dark",
+                                      "Input":  "Routed mouse/key events; explicit modifier helper calls; TreeView toggle/selection injection; no hardware input",
+                                      "Pid":  20192,
+                                      "ActiveCount":  0,
+                                      "GlobalWait":  null
+                                  },
+                       "Owner":  {
+                                     "Success":  true,
+                                     "NativeExitCode":  0,
+                                     "NormalExit":  true,
+                                     "ForcedCleanup":  false,
+                                     "DeadlineSeconds":  300,
+                                     "WholeTreeProven":  true,
+                                     "RetainedSubsetProven":  true,
+                                     "PipesDrained":  true,
+                                     "ObservedOwnProcesses":  4,
+                                     "FailureType":  null
+                                 },
+                       "Release":  {
+                                       "MutexReturned":  true,
+                                       "SharedAdmission":  false,
+                                       "Mode":  "Gui",
+                                       "Backend":  "Native",
+                                       "Theme":  "Dark"
+                                   },
+                       "EvidenceHashes":  [
+                                              {
+                                                  "Name":  "harness-result.json",
+                                                  "SHA256":  "8C28AB4A126CED1EFE3D39962EE2315BB0521C3F4B49BD74EFC14D17F50861A9"
+                                              },
+                                              {
+                                                  "Name":  "invocation-release.json",
+                                                  "SHA256":  "F6293BF926463D0FC425A0F505A3016A208015DA441681DCEB41114783D5EC39"
+                                              },
+                                              {
+                                                  "Name":  "gui60.json",
+                                                  "SHA256":  "6B4736AC410D37E15DB3BC0D5693A61A019217981AD5241F274E4722332AB3F9"
+                                              },
+                                              {
+                                                  "Name":  "rotation-and-row.png",
+                                                  "SHA256":  "CF1109BEDB69746ADC90BC4689426B21A4911095FB6DBC60D7A0FEA10963611E"
+                                              },
+                                              {
+                                                  "Name":  "scanner-partial.png",
+                                                  "SHA256":  "5E7E920C770EC9A21E18DC8FD1299126C15D30AF77DB67C72443A265CC8A6CAA"
+                                              },
+                                              {
+                                                  "Name":  "scanner-recovered.png",
+                                                  "SHA256":  "7FA83AE4FF9E007415054C6BCE5CC259198FFC27753F6998DEDD98A45059C59A"
+                                              }
+                                          ]
+                   }
+               ],
+    "SourceHelperSHA256":  [
+                               {
+                                   "Path":  "docs/handoffs/agent-a-60/list-and-scanner-contract.md",
+                                   "SHA256":  "D2802E3B3C43791DE9667B87E63E1144CFE1F0E71CC2FC1BBC815119E4A7D18A"
+                               },
+                               {
+                                   "Path":  "src/DocView.Presentation.Core/Archive/ArchiveWorkspaceViewModel.ScannerTree.cs",
+                                   "SHA256":  "5E22DAF4E81EBEC67DB3C66861265C7AB97E8BD97508AFC3553EFDB141CF8436"
+                               },
+                               {
+                                   "Path":  "src/DocView.Presentation.Core/Content/ThumbnailRasterRotation60.cs",
+                                   "SHA256":  "CD61D696077CE16C7B87863FFBE9F4A1C9C07CA5718A8C09FE2D27CB02F61C91"
+                               },
+                               {
+                                   "Path":  "src/DocView.Presentation.Core/Content/ViewportThumbnailViewModel.cs",
+                                   "SHA256":  "2768D610CD2BE96B649790237838E456AED0594B5799B85944F6C23741B5ADA9"
+                               },
+                               {
+                                   "Path":  "src/DocView.Presentation.Core/PreviewViewModel/PreviewViewModel.PageRotation59.cs",
+                                   "SHA256":  "368BB1F522F33263D7E740D7CF1AC04453AAC64812A2F98ADB6F45797B79E16D"
+                               },
+                               {
+                                   "Path":  "src/DocView.Presentation.Core/PreviewViewModel/PreviewViewModel.Session.cs",
+                                   "SHA256":  "5699B7E73E755287400DD90F012CF769F9FE79F62C21396EBA8C2AE0883329A9"
+                               },
+                               {
+                                   "Path":  "src/DocView.Presentation.Wpf/Content/ThumbnailLane.cs",
+                                   "SHA256":  "6168311B849C19B84A32F37FF32E729A201E19D57D72EBC5A9B9A179FD468A5B"
+                               },
+                               {
+                                   "Path":  "src/DocView.Presentation.Wpf/DocumentLinks/SimilarDocumentsWindow.cs",
+                                   "SHA256":  "2234FCE1AEAA26DBF02EFB809D6F3DB51B1AFA811838F205009CD971165A5933"
+                               },
+                               {
+                                   "Path":  "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveTargetWindow.cs",
+                                   "SHA256":  "98C9A44E8C15E8A9A7660DAF8524ED4723C5263AB46184D505E631A7F3CE2ACD"
+                               },
+                               {
+                                   "Path":  "src/DocView.Presentation.Wpf/FoundSearchWindow/FoundSearchWindow.cs",
+                                   "SHA256":  "757B5217A6006CDB39DCAF3BE115C015332C970B0F559023067E2B6AC5AC9A35"
+                               },
+                               {
+                                   "Path":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.FileFolders.cs",
+                                   "SHA256":  "7971EF55A69FE39D142F53E4DD9E647DE5543A5DADB1481EFCA7595DD7E014A6"
+                               },
+                               {
+                                   "Path":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.Scanner57.cs",
+                                   "SHA256":  "4265A189D3A54372C3DE382A984B19F9C70846DFF5A529FDDB3493E6E32C9D32"
+                               },
+                               {
+                                   "Path":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.Startup.cs",
+                                   "SHA256":  "1B4A93E65E5E447128F9F29324BBA5C4338384AC75497782E412E31170ED0686"
+                               },
+                               {
+                                   "Path":  "src/DocView.Presentation.Wpf/MainWindow/MainWindow.cs",
+                                   "SHA256":  "15CC72DB31F0073778693BB8E0DFED224999D45B64191B6A56AC149A161D9D1D"
+                               },
+                               {
+                                   "Path":  "src/DocView.Presentation.Wpf/Preferences/LegacyLaunchChoiceWindow.cs",
+                                   "SHA256":  "0E8B1C3BE221AA08E21721622B76CC9EDA8692693DD65B665278953449F85B7B"
+                               },
+                               {
+                                   "Path":  "src/DocView.Presentation.Wpf/Search/SearchDocumentPickerWindow.cs",
+                                   "SHA256":  "091EFA32F6B85171FE436EC2460CA216A1C888C01A3AE763565E83850A8D328C"
+                               },
+                               {
+                                   "Path":  "src/DocView.Presentation.Wpf/Workspace/DocumentGridPresentation.cs",
+                                   "SHA256":  "C9F0C1777144E951F33BC7C204DDC7BFBDCE3C06E8FD1CF33631E2AD0F63B17F"
+                               },
+                               {
+                                   "Path":  "src/DocView.Presentation.Wpf/Workspace/DocumentRowSelection60.cs",
+                                   "SHA256":  "76E4D1ABF33853FB97ACD7B384F5B5965FD28630985DE0D3DB944C03A482F034"
+                               },
+                               {
+                                   "Path":  "tests/DocView.Tests/ThumbnailRotation60Tests.cs",
+                                   "SHA256":  "CD98274F9DB30B2A92A93006BDAFF68E45C2B37AB759DE9D0C9B59FC54685FA2"
+                               },
+                               {
+                                   "Path":  "tests/DocView.Tests/Ui59ScannerRootsTests.cs",
+                                   "SHA256":  "4A4A22E1A95CDAC09D03F2617C70E298EFE2A1BEC5AD27682DB1EBA89BB0B4C2"
+                               },
+                               {
+                                   "Path":  "tools/validation/scanner-rotation-row-60/Invoke-Checks.ps1",
+                                   "SHA256":  "04CACEDD46BC5E91FEB02B06BD6D0C7B8F5EC4F7D8C5D49FCBF718C36D534A11"
+                               },
+                               {
+                                   "Path":  "tools/validation/scanner-rotation-row-60/Probe/A60.Probe.csproj",
+                                   "SHA256":  "C9FDD381EC82138558CD399312EE78C5D21DD792BA6D314C000BAA0C07D93409"
+                               },
+                               {
+                                   "Path":  "tools/validation/scanner-rotation-row-60/Probe/Program.cs",
+                                   "SHA256":  "C5A378FB460FD280525A96DFAF7FC4AC218273FAA61C4858E66793EDF4D09F34"
+                               }
+                           ],
+    "Proof":  {
+                  "Scanner":  "Actual WPF main tree, multiple private local roots, eager directory-only metadata, bounded files, F5/paging/selection/watchers/recovery, responsive readiness",
+                  "Rotation":  "Synthetic TIFF/PDF asymmetric pixels and reader/decode counts; actual WPF full frame and realized target bitmap; actual-worker regression routes inherited ImageDisplay59",
+                  "Rows":  "Actual realized WPF cell routed mouse/key events; modifier helper injection; same semantics Legacy/Light/Dark"
+              },
+    "ProductionSql":  "NOT_VERIFIED",
+    "ProductionDomainUnc":  "NOT_VERIFIED",
+    "HardwareInput":  "NOT_RUN",
+    "EverySecondaryWindowGui":  "NOT_RUN",
+    "CombinedBMenus":  "AWAIT_COORDINATOR_HANDOFF_REVIEW",
+    "ProtectedBlob":  "abf9a00dd0f61be53ee2f8530d805368d6b83e76",
+    "ProtectedVerification":  "Git metadata only; no protected content read or hash",
+    "Stand":  {
+                  "Status":  "STAND_RELEASED",
+                  "Timestamp":  "2026-10-14T11:58:49.7065803+03:00",
+                  "GlobalGuardHeld":  false,
+                  "OwnedProcessesDrained":  true,
+                  "SessionMutexesReturned":  true
+              },
+    "Publication":  "NOT_REQUESTED_NOT_RUN",
+    "Limitations":  [
+                        "Fixture counters do not prove production SQL Profiler parity",
+                        "Private local directories do not prove domain UNC/ACL behavior",
+                        "No B product files imported; no menu hook patch delivered at checkpoint",
+                        "No Full/soak; no production writes"
+                    ]
+}
